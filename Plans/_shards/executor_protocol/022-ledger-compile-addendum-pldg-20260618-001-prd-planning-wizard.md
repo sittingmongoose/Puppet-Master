@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L6471-L6541
+Source lines: L6637-L6712
 
-Source SHA256: `2632acf9eb180ba2602af219d8bac9476f7ea690fd4f0fad160a6f4bb04d2dde`
+Source SHA256: `151caa1ef30ff612168ba32d638f132c263ae8ac2e13aff83c3523d785ab9e85`
 
 ---
 
@@ -28,6 +28,11 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "Intake runs as Executor Structural Intake, Provisioning Preflight and Executor Activation Decision in that order, so graph and request validation completes before repository, worktree, safe-point, harness, model, permission and credential provisioning."
+- "Activation requires all required active-scope WorkNodeRequests to be accepted together, and a mixed result does not start a partial build."
+- "Optional work is explicitly excluded or deferred before activation, so it is not carried into the accepted set by omission."
+- "Provisioning Preflight confirms the selected test capabilities, installations, services, browsers, devices, simulators, credentials and commands are current and runnable immediately before WorkNode execution."
+- "After snapshot approval, Plan Compile and Executor provisioning each compare live repository and environment facts with the approved snapshot. A stale fact at either check routes to bounded re-analysis or recompile without executing work on the stale assumption."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

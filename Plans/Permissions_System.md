@@ -1434,6 +1434,10 @@ acceptance_criteria:
 - "PS-004 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "The permission data shape carries requested_account_id beside requested_account_policy and requested_account_binding."
+- "provider_account_id appears as subordinate provider-native metadata, not as canonical account identity."
+- "An OpenCode session id lives in a provider-native correlation field instead of canonical thread_id."
+- "approval_scope_key spans the actor, lane, run and account context."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1491,6 +1495,9 @@ acceptance_criteria:
 - "PS-005 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "An approval is scoped by actor and lane across the actor, run, lane, account and package/seam context."
+- "Session-centric and tier-boundary approval language survives only as compatibility."
+- "The permission layer keeps tier-boundary governance apart from tool-level HITL approval semantics."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1545,6 +1552,9 @@ acceptance_criteria:
 - "PS-006 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Permission resolution, approval carryover and approval cascade are scoped to the execution entity rather than to the session."
+- "Where lanes are parallel, approval carryover does not silently become same-session."
+- "The approval snapshot and the blocked-card explanation preserve the lane, package, lane/account and effective account identity facts."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1596,6 +1606,8 @@ acceptance_criteria:
 - "PS-007 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A permission card and a blocked-state record share blocked_reason_code, allowed_action_ids, failure_class, permission_snapshot_id and provider_attempt_ref."
+- "The drill-through does not fork the hook vocabulary between the two surfaces."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1650,6 +1662,9 @@ acceptance_criteria:
 - "PS-008 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A blocked-state approval action maps from the canonical allowed_action_ids, while a graph approval action targets request_id."
+- "A consumer surface does not split blocked-state authority away from request identity."
+- "Worktree and decision-policy routing stay lineage-aware."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1711,6 +1726,10 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "In ask or plan mode a task-file mutation is denied."
+- "In regular mode the effect-specific asks stay in place."
+- "In yolo mode a task-scoped ordinary git push, publication and needed repository creation proceed without another human yes."
+- "Retained guards, exact targets, currentness and the separately human-approved build grants are still enforced at final dispatch on every surface."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1765,6 +1784,8 @@ acceptance_criteria:
 - "PS-010 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "The requested and effective permission display stays compact only while requested equals effective and no control was skipped or clamped."
+- "A provider-gap state is disclosed as a provider gap, not as a generic override."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1814,6 +1835,8 @@ acceptance_criteria:
 - "PS-011 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A stale, degraded or restricted-trust render state does not appear as fresh authority on a permission card, approval surface, Orchestrator, Usage, widget or provider surface."
+- "Degraded-trust and projection-health reach permission cards and approval surfaces as permission-visible trust inputs."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1865,6 +1888,8 @@ acceptance_criteria:
 - "PS-012 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A permission card approves the exact route, search, subject-open, output, file, navigation, line, range and editor-group facts it displays."
+- "A permission card does not hide route, search and target facts behind a generic file-open prompt."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1967,6 +1992,9 @@ acceptance_criteria:
 - "PS-014 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Before a permission match, a path expands home references and resolves absolute components and symlinks through realpath, and only canonical paths are matched."
+- "A broken symlink, a permission error, a missing target, an unresolved path or an unexpanded runtime home token fails closed."
+- "An unresolved path is never compared as a fallback."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2025,6 +2053,9 @@ acceptance_criteria:
 - "PS-015 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Permissions decides whether a tool invocation is allowed, asks or is denied, while dispatch stays with Tools."
+- "DAE enforces the resolved permission ceiling through pre-spawn policy injection and post-hoc reconciliation, and creates no execution path that bypasses permission canon."
+- "Child, subagent or crew context is not a bypass."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2083,6 +2114,9 @@ acceptance_criteria:
 - "PS-016 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Permission state shared across threads or async tasks sits behind a read-write lock, and no allowlist, deny rule, session approval or cached effective policy is mutated without it."
+- "A hook that modifies arguments or context triggers a fresh permission evaluation on the modified arguments before dispatch."
+- "A hook may narrow permissions but must not widen them once the original check has passed."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2138,6 +2172,9 @@ acceptance_criteria:
 - "PS-017 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Plugin code, a custom tool, an MCP server binary, a command template or a formatter binary clears its permission and trust posture before it loads or executes."
+- "A source or version change invalidates the earlier approval and needs a new decision."
+- "Config presence, package discovery or catalog availability does not by itself approve execution."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2204,6 +2241,9 @@ acceptance_criteria:
 - "PS-018 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "An enterprise host, private registry or Kubernetes action inherits the shared host policy, trust and proxy checks, and reports a canonical blocked reason instead of a generic network failure."
+- "A policy-denied but otherwise valid registry or Kubernetes action is not reported as a generic network failure."
+- "Plugin-added, MCP and custom-tool surfaces get no plugin-private network exception."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2263,6 +2303,9 @@ acceptance_criteria:
 - "PS-019 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "allow proceeds without approval, ask pauses pending the canonical user resolution options, and deny blocks execution and returns an error."
+- "A deny emits the tool.denied event."
+- "Every tool invocation resolves to exactly one of the three actions, and the denied tool is not executed."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2334,6 +2377,10 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "Rule lookup runs strict mode, parent/run, session and Persona first, then Project, Computer and Everywhere, and then defaults."
+- "A grant intersects the parent and receiver ceilings, the managed policy and the retained guards."
+- "A child narrows authority and never widens or replaces away an inherited restriction."
+- "A higher-precedence layer shadows a lower one per rule without replacing the whole lower ruleset."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2409,6 +2456,9 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "Scope specificity orders lane before seam before package before project, then computer, then everywhere."
+- "A role-scoped account policy override and the execution_entity_id, account_id, permission_scope and approval_carryover_scope fields narrow the parent ceiling and never widen it."
+- "A no-project context skips the Project, package, seam and lane rungs that lack an owner, while the Computer and explicit Everywhere choices stay available."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2471,6 +2521,9 @@ acceptance_criteria:
 - "PS-022 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "The UI and the runtime show requested state apart from effective state for a tool, an MCP server or tool, browser trust, a project override, a Persona profile and a child ceiling."
+- "The owning surface names the layer that governs the effective state."
+- "The permission UI does not imply a terminal action is allowed while the effective permission or capability state is clamped."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2527,6 +2580,8 @@ acceptance_criteria:
 - "PS-023 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A granular permission rule is either a simple action string or an object whose pattern-based sub-rules match invocation context such as a file path, a bash command string or a URL."
+- "Which invocation contexts a sub-rule may name beyond file path, bash command string and URL has provenance: gap; gap_note: PS-023 gives those three as examples without a closed list."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2582,6 +2637,9 @@ acceptance_criteria:
 - "PS-024 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Among matching wildcard rules the last rule in definition order wins."
+- "Path case sensitivity follows the semantics of the resolved root, and where a stable canonical root cannot be determined the comparison fails closed instead of guessing a case mode."
+- "Wildcard syntax covers star, question mark, optional trailing command portions and tool-family prefixes."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2642,6 +2700,8 @@ acceptance_criteria:
 - "PS-025 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A pattern that begins with ~ or $HOME has that prefix expanded to the home directory."
+- "A ~ or $HOME in the middle of a pattern stays a literal character and is not expanded."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2701,6 +2761,10 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "An outside-root access checks the existing external-directory allowlist and then the configured allow, ask or deny, defaulting to ask, with no YOLO bypass."
+- "The home-folder read exception covers only task-needed, visibly listed non-secret reads while FileSafe is on and creates no write root, and a listed non-secret file inside a Project folder, PM private data or a credential, sign-in, mail or password-manager root gets no home-read exception."
+- "Turning FileSafe off removes the home-read exception."
+- "A source Project reached from another scope is read through project tools and is never directly mutated, even with an external-directory approval."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2759,6 +2823,9 @@ acceptance_criteria:
 - "PS-027 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "An always approval derives a suggested scope from the invocation context and presents scope-bound choices."
+- "An always approval binds approval_scope_key plus its real owner identity: the existing Orchestrator blocked episode, or the PS-145 app thread, tool, request and target, rather than a UI session id."
+- "The system does not silently mint a session-wide allow."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2814,6 +2881,9 @@ acceptance_criteria:
 - "PS-028 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A web-operation permission key derives from the normalized domain or the query category, not from the raw user-entered URL."
+- "A concrete web approval resolves to a normalized derived key even when it was authored through a wildcard family."
+- "webextract keys use the domain, and webresearch keys use the query category."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2869,6 +2939,9 @@ acceptance_criteria:
 - "PS-029 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "With network web tools enabled and no more specific policy applied, the default web-operation posture is ask."
+- "For extract, crawl or map, the permission card and audit payload both expose the operation’s fan-out under its own tool identity."
+- "An owner-defined contract alone cannot activate query/task pattern rules for search or research. Both an implemented matcher and validation evidence are also required."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2973,6 +3046,11 @@ acceptance_criteria:
 - "PS-031 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "For a web approval, Once covers only the current invocation. An Always decision binds its issuing request to the actual Orchestrator blocked episode or, for an ordinary app ask, the real thread, tool, request and target."
+- "MVP uses wildcard session approval for search and research, and a For Session websearch or webresearch approval permits no unrelated file, shell or network mutation tool."
+- "For a webcrawl session approval limited to a single normalized host, a follow-on crawl, map, extract or fetch is covered only if both the host pattern and tool-key semantics match. A second unapproved domain falls outside that grant."
+- "Denying a web invocation rejects it and a second pending member of the same approval ask in its batch or session, with the same blocked episode and exact approval_scope_key. A separate pending ask with a different scope key is unaffected by that denial."
+- "For an eligible web pattern, Always requires the person to choose the pattern and one offered scope without preselection. The resulting durable rule is revocable at the chosen owner."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3027,6 +3105,9 @@ acceptance_criteria:
 - "PS-032 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A screenshot or PDF capture on an ordinary BrowserSession needs session_granted approval and a canonical permission storage value."
+- "The protected AuthBrowserSession rejects capture, share, recording, inspection, persistence, agent or tool access and programmatic clipboard even where an ordinary session is approved."
+- "The protected AuthBrowserSession permits only foreground human interaction under its domain policy."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3086,6 +3167,8 @@ acceptance_criteria:
 - "PS-033 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A special guard is not bound to a specific tool: when its behavioural condition holds for invocations of two different tools, the same synthetic permission key is evaluated in both."
+- "A special guard is evaluated in addition to the tool-specific permissions of the invocation, so both results take part in the decision."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3131,6 +3214,9 @@ acceptance_criteria:
 - "PS-034 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Within a single run or session, the third consecutive call of the same tool with identical input triggers doom_loop at its default threshold of three, and the default action is ask."
+- "With the guard configured for four repetitions, three consecutive identical calls in one session do not trigger doom_loop. The fourth triggers its configured action."
+- "In headless mode an ask with no available human decision route denies the call and the tool is not executed, while an ask surfaced through an active HITL approval gate for the current blocked episode can still reach a person."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3193,6 +3279,11 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "For an otherwise eligible operation on an outside-root path with no applicable allowlist entry or read exception, the external_directory guard applies its configured action in Regular and YOLO, with ask as the default."
+- "In app chat with FileSafe on, a task-needed, visibly listed non-secret file under the user’s home, outside the working roots and all excluded locations, qualifies for reading without the extra outside-root ask and creates no write root. With no other grant or allowlist entry, disabling FileSafe or moving the test file outside both home and the working roots makes the guard apply its configured outside-root action."
+- "A direct write into a source Project from outside its scope remains denied even with an external-directory approval."
+- "The guard checks canonical paths against the current invocation’s admitted roots. In app chat, a Read only grant does not turn a place into a write root."
+- "An otherwise eligible cross-Project read goes through project tools when the requester has other_projects_read for the requested Project set and the source permits reading. Withholding either permission keeps that read outside the grant."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3260,6 +3351,11 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "DockerHub repository creation, DockerHub image push and managed template-repository create or push each pass the external_publish_side_effect exact-target admission point."
+- "In Regular mode an unapproved publish effect asks."
+- "Capability, auth, target and privacy, FileSafe, trust, currentness and remote reconciliation still run for an effect with task-scoped YOLO or build-grant authority."
+- "An ordinary tool allow is not target identity, capability or secret authority."
+- "An otherwise admitted publish effect under task-scoped YOLO or an applicable PS-147 build grant records its PS-146 authority, and no additional publication confirmation is asked for that effect."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3327,6 +3423,10 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "A direct user click approves only the exact remote effect it names, not a different remote side effect in the same chained flow."
+- "Chained effects are evaluated one by one in execution order."
+- "Every refusal names the blocked step, the guard and the canonical recovery actions inline and in the chat and evidence output."
+- "The same chained step asks in Regular when it has no applicable authority, and asks nothing when task YOLO or an applicable build grant already covers it under PS-146/147."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3389,6 +3489,8 @@ acceptance_criteria:
 - "PS-038 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Every tool permission key and preset name a permission rule can name appears in the taxonomy and preset vocabulary owned by Permissions."
+- "A durable always approval stays inspectable through the permission and audit surfaces."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3451,6 +3553,9 @@ acceptance_criteria:
 - "PS-039 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "The web approval summary contract points its renderer to FinalGUISpec §15.7, Permission approval card widget."
+- "A webcrawl approval summary shows the tool name, root URL and page/depth caps."
+- "Granting webresearch for the current session leaves unrelated tools outside that grant."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3499,6 +3604,8 @@ acceptance_criteria:
 - "PS-040 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A permission preset carries plan-mode web, batch webfetch, the four-tier approval ladder, web tool visibility, the strict read_only/no-network options, the blocked and unavailable payload fields, and the skill, lsp, question and web keys."
+- "Plan-mode permission behaviour takes the web tools out of any blanket deny."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3563,6 +3670,10 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "Once covers one invocation, and for session is ephemeral under approval_scope_key."
+- "Always requires a person's explicit pattern and a non-preselected This project, This computer or Everywhere scope, and a path rule never offers or writes Everywhere."
+- "The Always decision writes a revocable owner record through create_project_rule, create_computer_rule or create_global_rule."
+- "Always is never inferred from YOLO, and a no-project context hides This project."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3622,6 +3733,10 @@ acceptance_criteria:
 - "PS-042 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A blocked-action recovery payload carries blocked_reason_code and the ordered allowed_action_ids."
+- "A UI surface renders only the canonical allowed actions of the payload."
+- "A blocked recovery presents direct actions rather than a passive error string."
+- "A blocked action on the headless ask denial ground surfaces only the canonical actions for that ground, together with its blocked_reason_code."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3677,6 +3792,11 @@ acceptance_criteria:
 - "PS-043 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A permission prompt, denial, approval or blocked outcome writes its operational evidence to the audit stream."
+- "The same evidence appears in the concise collapsible in-thread transparency and in the dedicated log and audit inspector."
+- "Chat transparency is not the only place the operational history can be inspected, and the dedicated inspector does not replace the lightweight thread transparency."
+- "pm inspect, pm tail and pm export read the same permission and audit records."
+- "An on-demand payload read for a permission or audit row resolves that row's payload reference through the payload store, and the dereferenced payload is presented under the same redaction profile as the record, so a profile that redacts the record redacts its payload too."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3730,6 +3850,9 @@ acceptance_criteria:
 - "PS-044 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "The question, todowrite and todoread schemas stay in their owner contracts, while Permissions owns their allow, ask and deny posture."
+- "The permission layer does not redefine the question or task schemas locally."
+- "Inherited ceilings, the blocked and unavailable payloads, and audit visibility stay with Permissions for these tools."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3783,6 +3906,10 @@ acceptance_criteria:
 - "PS-045 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A batch web approval shows one confirmation prompt that lists all unique domains in the batch."
+- "The batch timeout is individual_timeout times min(url_count, 5), capped at 600 seconds."
+- "The batch timeout formula is locked and is not silently replaced."
+- "When For Session is chosen on a batch web approval, all listed domains in the batch are granted for that session."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3836,6 +3963,9 @@ acceptance_criteria:
 - "PS-046 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "The approval ladder carries approval_scope_key, blocked_sequence, execution_entity_id, lane_id, package_id and account_id with the Deny, Once, For session and Always labels."
+- "Approval scope does not silently become same-session when lanes are parallel."
+- "Session-wide approval policy stays distinct from blocked-episode approval."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3894,6 +4024,8 @@ acceptance_criteria:
 - "PS-047 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "In Plan mode a task-file edit is denied, while a write to an authorized planning or To-Do record can proceed through its owner command."
+- "Entering Plan mode does not itself deny the web family. A strict offline read-only preset can explicitly deny those same web operations."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4002,6 +4134,9 @@ acceptance_criteria:
 - "PS-049 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A non-interactive execution runs on the automation-first baseline posture, and the regular mode and visual_mode = auto defaults do not change it into a visible-first or mandatory-approval flow."
+- "A compatibility default does not silently prefer visible runs or mandatory approvals where the effective policy supports automation-first execution."
+- "The gate phrases Execution contract (recommended) and targeted for future enforcement stay compatibility notes only, and they do not weaken the enforcement that the owner doc requires."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4075,6 +4210,10 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "For a publication or build effect, the pipeline first composes mode and ceilings for the actual app or Project context, evaluates the applicable PS-146 publication or PS-147 build authority, then intersects every PS-148 retained guard and capability."
+- "Before an allowed invocation reaches dispatch, the pipeline persists the immutable requested and effective decision evidence with its actual authority source. A failed required audit append leaves the underlying tool uncalled."
+- "Immediately before local or remote dispatch, the pipeline rechecks changed hook arguments and final targets. A stale target or any decision short of final allow leaves the tool unexecuted."
+- "With working audit storage, ask, deny, blocked, unavailable and capability-failed decisions each leave audit evidence of the outcome and make zero calls to the underlying tool."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4141,6 +4280,9 @@ acceptance_criteria:
 - "PS-051 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A command whose arguments contain a banned destructive sequence is denied even though its first token is allowed."
+- "The evaluation scans the full command string, including shell metacharacters and the substitution forms $() and backticks."
+- "A first-token-only check is not used."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4200,6 +4342,8 @@ acceptance_criteria:
 - "PS-052 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "An arg-touching hook gets a permission check on the original invocation and another on the modified invocation, both before dispatch."
+- "The dispatch layer does not call the underlying tool until both checks pass on the final argument set."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4252,6 +4396,8 @@ acceptance_criteria:
 - "PS-053 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Shell and session process environment isolation is jointly owned by orchestrator-subagent integration and Tools, not by Permissions."
+- "Permissions takes that isolation invariant for the agent and crew execution context without defining shell lifecycle behaviour."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4301,6 +4447,8 @@ acceptance_criteria:
 - "PS-054 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A target with active-run ownership, unresolved blocked recovery, a required safe-point restore, unresolved conflict inspection or a newer lineage dependency stays retained, suspect or restoring rather than cleanup_eligible."
+- "A cleanup approval card does not present destructive cleanup as safe merely because the target is old."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4362,6 +4510,11 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "Session approvals stay ephemeral, and each of Everywhere, Computer, Project and Persona keeps its own durable writer."
+- "The global user-config TOML is a compatibility import and read-only Everywhere projection, never a second writer."
+- "A Computer path rule never syncs to Everywhere."
+- "Of two same-revision rule creates at one owner, the second returns a closed refusal and the stored rule keeps the revision/hash the first wrote instead of being overwritten."
+- "A revoke request goes to the rule's owning writer binding the actor, the explicit level/key, the rule_id and the expected owning revision/hash, and its result is the durable rule/revision/hash or a closed refusal."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4431,6 +4584,10 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "A durable rule persisted by create_project_rule, create_computer_rule or create_global_rule carries rule_id, tool_pattern, action, scope_key, created_at and created_by_thread_id plus issuer, origin, acceptance and revision metadata."
+- "rule_id is a lowercase hyphenated UUID generated once at create, unique at its owner, never derived from tool_pattern and never reused."
+- "Revoke and update find a rule by its rule_id, and a rule created before this form keeps its original rule_id."
+- "A rule update runs against the current owner revision under CAS, projection files do not become writers, and no path rule may target Everywhere."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4545,6 +4702,8 @@ acceptance_criteria:
 - "PS-058 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "The active-session permission set persisted to redb under config:v1 at tool_permissions is only a compatibility projection: the Project rules keep their existing permissions TOML owner and Everywhere keeps the settings-home writer, and the redb key replaces neither."
+- "The redb tool_permissions key does not become the durable source of truth."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4598,6 +4757,10 @@ acceptance_criteria:
 - "PS-059 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "The effective-state disclosure keeps inherited, overridden, requested, effective, honored, skipped, clamped, projection_freshness and projection_health apart."
+- "A stale or degraded projection does not become authoritative merely because the UI shows it."
+- "A mutating action revalidates or gates when a permission-relevant projection is stale, degraded or unavailable."
+- "Blocked and recovery action visibility uses allowed_action_ids and blocked-episode identity rather than legacy request-era fields."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4664,6 +4827,9 @@ acceptance_criteria:
 - "PS-060 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "The requested and effective Debug Automation Profile state appears in the active Debug headers, the detailed inspectors, the Permissions surface and the recovery banners."
+- "The disclosure includes the grant origin, the scope, the capability groups, the degraded or blocked reasons and the expiry or revocation state."
+- "A high-risk action outside the profile still shows its own explicit confirmation instead of being described as covered by the profile."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4725,6 +4891,9 @@ acceptance_criteria:
 - "PS-061 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A Debug Automation Profile grant is scoped to its run and investigation rather than to a durable global or static layer."
+- "Such a grant expires unless a separate durable permission rule is explicitly approved."
+- "The profile is never appended to the global, project, Persona or default profile layers as durable static policy."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4777,6 +4946,9 @@ acceptance_criteria:
 - "PS-062 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "An unresolved same-tier tie enters attention_required instead of a guessed target."
+- "Weaker or missing verification stays attention_required, failed or failed_cleanup according to the investigation state."
+- "The Debug Investigation Context records the stop, attention, blocked and budget reason codes."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4879,6 +5051,9 @@ acceptance_criteria:
 - "PS-064 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "The per-tool overrides table shows the tool category, an action dropdown and the expand affordance for granular rules."
+- "Opening a per-tool override row’s inline origin word, the Computer or Project name or Everywhere, shows the requested and effective values and the narrowing reason."
+- "The Permissions tab holds a Global wildcard default section whose single Allow, Ask or Deny dropdown defaults to Ask, and a separate Per-tool overrides section holding the overrides table."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4936,6 +5111,9 @@ acceptance_criteria:
 - "PS-065 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "An expanded tool row opens a granular rule editor with pattern and action entries, Add rule, reorder handles and delete controls."
+- "The editor keeps last-match-wins ordering, so the rule order the user sets decides which rule applies."
+- "The editor shows wildcard input help."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4990,6 +5168,9 @@ acceptance_criteria:
 - "PS-066 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A permission preset surface keeps the four-tier approval ladder."
+- "The question tool defaults to allow only where HITL is available."
+- "The six web tools appear as ask-gated and independently visible, with the strict read_only/no-network denial options and the blocked and unavailable payload fields beside them."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5042,6 +5223,9 @@ acceptance_criteria:
 - "PS-067 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "In each preset table, check the read, search, skill, LSP, question, To-Do, web, task, media and import tool families for an explicit action. Looking up todoread and todowrite at the preset layer returns allow for each key in both the read-only and full presets."
+- "At the preset layer, the read-only preset denies edit, bash, repo.import and media.generate, while the full preset asks for those operations."
+- "Comparing the preset tables with the mode-override text shows no blanket Plan-mode denial of the information-gathering web tools."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5099,6 +5283,9 @@ acceptance_criteria:
 - "PS-068 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "The allowlist manager shows a scrollable wildcard path list with a delete control on each row."
+- "An Add path input takes a path and offers the native directory picker optionally."
+- "Each listed entry shows its resolved home expansion."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5151,6 +5338,9 @@ acceptance_criteria:
 - "PS-069 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "The doom_loop policy card shows the current allow, ask or deny action."
+- "The repeat threshold spinner defaults to 3 and allows a value from 2 to 10."
+- "Explanation text states that the guard triggers when the same tool is called with identical input N consecutive times."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5203,6 +5393,9 @@ acceptance_criteria:
 - "PS-070 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A newly created, available named permission profile appears in the Permissions list and the Persona editor’s default_permissions_profile selector. Deleting that unused profile removes it from the list that supplies the selector."
+- "Adding a second granular rule for the same tool leaves the named profile row’s tool count unchanged."
+- "When an active Persona has a named default permissions profile, that profile supplies its Persona-layer rules within the run’s ceilings. A null selection inherits the run configuration."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5261,6 +5454,11 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "With no active project, the scope selector shows no This project entry and none of its nested scopes."
+- "Choosing Always leaves the place unselected, and a path rule's scope selector offers no Everywhere choice."
+- "The origin word on an effective rule opens Details for that rule."
+- "For an admitted rule edit at a selected level, the GUI, palette and API use the same canonical rule command and the selected owner’s revision-checked transaction. Only that owner’s rule is edited."
+- "Package, Seam and Lane are available only where the corresponding real Project owner exists."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5322,6 +5520,9 @@ acceptance_criteria:
 - "PS-072 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Driving the same rule change from Settings GUI, the command palette, API/CLI and an automation surface uses the same canonical permission commands and writes the same storage records."
+- "A durable approval can be created, revoked and inspected from API/CLI, so the Settings GUI is not the only path to those three operations."
+- "A rule mutated from an automation surface is written through the same canonical permission commands as a GUI mutation: create_project_rule, create_computer_rule and create_global_rule persist the rule record with rule_id, tool_pattern, action, scope_key, created_at and created_by_thread_id."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5426,6 +5627,8 @@ acceptance_criteria:
 - "PS-074 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "The security model carries a Trust boundaries and threat model section that names the user intent, runtime policy, tool execution backend and external service boundaries."
+- "The threat model lists prompt injection, privilege escalation and data exfiltration as three tracked threats."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5489,6 +5692,10 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "A tool that is not capability-registered does not run even when a rule says allow for it."
+- "A permission-allowed tool call runs only where the tool is capability-registered and available on the actual Computer/Host/Environment and execution strategy."
+- "yolo work goes through an admitted DAE path and never falls back to direct host execution."
+- "An actual network effect still answers to domain policy, scoped provider disclosure and secret scrub; the domain policy entries and scrub checks a tester would read have provenance: gap; gap_note: PS-075 names no domain policy key, disclosure scope or scrub field."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5546,6 +5753,10 @@ acceptance_criteria:
 - "PS-076 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A permission grant writes a seglog audit record, so the grant is readable from the audit trail."
+- "A seglog audit record for a permission deny reports tool_pattern, decision, scope and requesting_context, with all four present because the record needs at least those."
+- "A permission prompt writes a seglog audit record as a grant or a deny does, so all three decision kinds leave a trail."
+- "A prompt that becomes a durable rule leaves a seglog audit record; that record's type name and any further fields have provenance: gap; gap_note: PS-076 names only the four fields and no seglog record type."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5653,6 +5864,9 @@ acceptance_criteria:
 - "PS-078 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "For an interactive read-only or Plan run using the unmodified network-enabled preset, webfetch has an ask posture when no matching rule, approval or higher restriction applies. A strict no-network preset can deny it."
+- "A batch For Session grant for host-scoped web reads covers the unique domains approved in that batch. A new domain outside those scopes is not covered by that grant."
+- "An interactive web ask that is eligible for a durable rule offers Deny, Once, For session and Always."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5703,6 +5917,9 @@ acceptance_criteria:
 - "PS-079 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A deny cascade reaches another pending ask only when that ask's approval_scope_key exactly matches the blocked episode's key."
+- "Deny cannot reject a nonmatching pending ask, so a pending ask with a different approval_scope_key or from another episode stays pending."
+- "A deny rejects the matching pending asks of the current blocked episode; the state those asks carry afterwards has provenance: gap; gap_note: PS-079 names the cascade and the match rule but no resulting ask state or rejection code."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5762,6 +5979,11 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "With two applicable rules for the same key and no other narrowing, a Project rule takes precedence over a less specific Computer rule even if the Computer rule is later in definition order."
+- "For an ordinary YOLO push with a recorded mode-layer allow, a subsequent retained guard denial leaves the mode decision intact, records the effective blocker and prevents dispatch."
+- "In ask and plan modes the task files stay read-only, while a Plan, Goal or To-Do record written by its owner-authorized command is not task-file mutation."
+- "In one ruleset at one scope, let an ask rule and an allow rule both match the invocation. The ruleset yields allow when the allow rule is last and ask when their definition order is reversed."
+- "After context creation runs the §8.0 narrowing flow, each subsequent tool invocation within that context still evaluates §2.4 precedence (including when a narrower restriction applies to that invocation or an approved hook mutates arguments or context) and obeys any resulting restriction before dispatch."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5833,6 +6055,11 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "In application scope with FileSafe on, a task-needed listed home read skips the extra outside-root ask only after path normalization and the exclusion checks. A secret file or a registered Project folder cannot use this exception."
+- "The home-read exception and an allowlisted path grant no Project mutation, no PM private-data access, no secrets and no Everywhere path rule."
+- "An extract request to docs.example.com derives webextract:example.com. A research request categorized as docs derives webresearch:docs independently of any host."
+- "In an interactive run with the default doom_loop threshold and action, three consecutive identical invocations of the same tool trigger ask and do not execute before approval."
+- "For files inside an admitted root, the default read-rule matcher returns deny for .env and .env.production, and allow for a non-secret .env.example."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5897,6 +6124,11 @@ acceptance_criteria:
 - "PS-082 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A durable approval record written under Settings → Permissions is still listed after the app restarts."
+- "The Permissions tab shows each durable approval record and lets it be edited, and what is edited there persists."
+- "An approval taken with always does not act as a blind session-wide allow, so the approval does not silently cover every tool in the session."
+- "A listed durable approval can be revoked through cmd.permissions.revoke."
+- "A durable approval record is listed with its tool_pattern, scope_key and created_at; the record type that holds those fields has provenance: gap; gap_note: PS-082 names the durable approval record but no record type identifier."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5952,6 +6184,10 @@ acceptance_criteria:
 - "PS-083 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Permission execution passes the capability gate as well as the permission gate, so a permission-allowed call executes only where the capability admits it."
+- "A seglog audit entry for a denial carries tool_pattern, decision, scope and requesting_context."
+- "A grant, a denial and a prompt each leave a seglog audit entry, so none of the three decision kinds goes unaudited."
+- "Permission execution is capability-gated as well as permission-gated; the capability identifier the gate reads and the gate's result have provenance: gap; gap_note: PS-083 names neither the capability identifier nor a gate result."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6015,6 +6251,10 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "DockerHub repository creation, a DockerHub image push and an Unraid template create/push all consume the one external_publish_side_effect owner."
+- "These remote create and push actions create no rival approval engine, so a single approval path serves all of them."
+- "The authority a remote create or push consumes names the exact target it covers and records a durable outcome for the effect."
+- "A DockerHub repository creation, image push or template create/push is admitted by its applicable authority, an actual human decision, PS-146 scoped mode authority or a previously human-approved PS-147 build grant, for the exact target, with the retained guards still intersected."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6084,6 +6324,10 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "A local Build click and enabled defaults give no remote authority, so the follow-on remote effect still evaluates external_publish_side_effect at dispatch."
+- "In Regular mode a follow-on remote effect with no authority asks rather than running."
+- "In task-scoped YOLO, ordinary publication and the repository creation it needs run without another yes."
+- "A session approval does not become an unbounded standing grant, and a session-scoped always approval does not suppress the external_publish_side_effect guard globally."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6151,6 +6395,9 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "In Regular, clicking Push for one named image does not approve a separate repository create. The create is evaluated against its own target and authority."
+- "For an otherwise admitted YOLO task, a needed repository create and requested template push each proceed without an extra publication prompt only when that operation’s exact target, authority, capability and retained guards pass."
+- "For an admitted YOLO repository create, the preview or report names the namespace, repository, private default and capability limits. The effect retains result evidence."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6209,6 +6456,10 @@ acceptance_criteria:
 - "PS-087 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "When the external publish guard rejects a step, the local build results remain intact."
+- "When the external publish guard rejects a step, the local template generation and editing remain intact."
+- "When the external publish guard rejects a step, no remote side effect executes."
+- "When the external publish guard rejects a step, the runtime shows a corrected error that names the blocked remote step."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6267,6 +6518,9 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "external_publish_side_effect is a Guard whose Regular default is ask for remote publication and remote repository mutation."
+- "The setting safety.approvals.external-publish-ask describes Regular, so it is not read as a hidden veto on YOLO publication."
+- "Task-scoped YOLO auto-allow comes from PS-146 and exact build authority from PS-147, not from the Guard's Regular default."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6327,6 +6581,10 @@ acceptance_criteria:
 - "PS-089 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A deny rule that stops an operation leaves the runtime result blocked or denied, not a generic failure."
+- "A user ask rejection leaves the runtime result blocked or denied rather than a generic failure."
+- "A headless ask that turns into deny leaves the runtime result blocked or denied."
+- "An external_publish_side_effect block leaves the runtime result blocked or denied rather than a generic failure."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6379,6 +6637,11 @@ acceptance_criteria:
 - "PS-090 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A blocked permission outcome carries executed: false, its blocked family and the guard details."
+- "A blocked or denied outcome lists its allowed_action_ids, while recovery_options and allowed_actions appear only as compatibility aliases."
+- "A new blocked or recovery payload does not replace allowed_action_ids with recovery_options or allowed_actions."
+- "A prose-only recovery hint is non-conforming where allowed_action_ids are required."
+- "The closed payload lets a new blocked outcome carry allowed_action_ids; which payload version or schema identifier a tester should see has provenance: gap; gap_note: PS-090 closes the field names but names no payload version or schema identifier."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6445,6 +6708,10 @@ acceptance_criteria:
 - "PS-091 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A chat approval prompt states the exact target, the scope and the drift boundary before the user answers."
+- "A card's approve label maps to canonical one-shot approval, reusable scope approval or session approval depending on what policy allows."
+- "A decline label on an approval dialog maps to canonical deny and decline semantics rather than a local enum family."
+- "A reusable scope or session approval choice appears only where policy allows it; the policy condition that decides this has provenance: gap; gap_note: PS-091 names when policy allows but no policy field or condition."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6511,6 +6778,10 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "In ordinary YOLO, prune, remote branch or repository delete, destructive discard and Kubernetes delete/exec still ask with their exact targets, so an exact human approval covers that one action unless a separately human-approved PS-147 grant covers the exact operation on demonstrably grant-created resources."
+- "No grant widens force-push on main, default or a protected branch, nor secret, auth, trust or paid-signup authority."
+- "Docker exec, Docker attach, tunnels, workflow admin and protection changes keep their own authority checks and stay separate from generic tool permission."
+- "Under task-scoped YOLO, PS-146 admits ordinary push and publication, the needed repository creation and a leased force-push on a PM-created branch for this work."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6576,6 +6847,10 @@ acceptance_criteria:
 - "PS-093 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A queued or background approval request is bound to the exact queued attempt, target, guard and preflight snapshot it was raised for."
+- "Resuming a queued attempt re-runs preflight when the target, the policy or the permission snapshot may have changed."
+- "Resuming a queued approval can pause one node, block the run or block a follow-on step."
+- "A queued attempt whose exact target changed materially is not resumed on the approval it was bound to: the resume aborts with state_changed_refresh_required and requires a refresh or reselection."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6627,6 +6902,10 @@ acceptance_criteria:
 - "PS-094 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Identical mutating operations on one target coalesce under one per-target in-flight operation key."
+- "A conflicting mutation on a target surfaces operation_in_progress with the owning target and action context."
+- "The per-target in-flight operation key applies the same way from the main window, detached windows, the Dashboard and Orchestrator shortcuts."
+- "Conflicting mutating operations do not silently coalesce as if they were identical operations."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6679,6 +6958,10 @@ acceptance_criteria:
 - "PS-095 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Every mutating action revalidates stable target identity immediately before execution, including one started from a stale table row, a stale card or a stale selection."
+- "A material target change aborts the mutation with state_changed_refresh_required."
+- "A caller that hit state_changed_refresh_required is required to refresh or reselect its target."
+- "A stale visible target is not authoritative for a mutation once its material target identity has changed."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6731,6 +7014,8 @@ acceptance_criteria:
 - "PS-096 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "If confirmation is lost and the receipt shows indeterminate_remote_outcome, the UI offers Refresh remote state and does not label the action simply failed."
+- "After a successful remote reconciliation the receipt still holds its requested and transport_lost states and now shows the reconciled state."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6783,6 +7068,10 @@ acceptance_criteria:
 - "PS-097 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A permission snapshot is created before the attempt.started event becomes durable, and when a run has no narrower attempt record yet its snapshot is frozen before run start becomes durable."
+- "After an approval, policy, mode, Project, account, target or runtime-identity change, a new permission snapshot and lineage entry precede retry or resume. The earlier snapshot keeps its original contents."
+- "An existing attempt-scoped Project snapshot keeps its required attempt_id and node_id, and its historical enum and hash recipe stay intact when application snapshots are introduced."
+- "For an application run, the separately versioned application snapshot binds its real thread and run. It includes operation and attempt identities only where present and uses node, package, seam or lane identities only for real owners."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6840,6 +7129,10 @@ acceptance_criteria:
 - "PS-098 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A permission snapshot keeps approval_scope_key and approval_target_ref beside the resolved permissions it records."
+- "A permission snapshot keeps requested_account_binding and effective_account_binding as two distinct bindings rather than one."
+- "resolved_permissions on a snapshot carries requested_permission_state, effective_permission_state, downgrade_reason, source and the effective value."
+- "A consumer that indexes the decision-context refs does not collapse them into the runtime_identity_context block."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6897,6 +7190,9 @@ acceptance_criteria:
 - "PS-099 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A historical run view shows the frozen permission snapshot that governed that run, with its requested and effective permission states and the downgrade reasons recorded then."
+- "After Settings change, an audit view of an earlier attempt still shows that attempt's own effective permission state rather than the current Settings state."
+- "A chat view of an older session reports the downgrade reason that session's snapshot recorded, not a reason derived from current policy."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7003,6 +7299,9 @@ acceptance_criteria:
 - "PS-101 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "When a human approval resolves an external_side_effect_blocked episode, the approval handler emits prerequisite_resolved."
+- "The emitted prerequisite_resolved carries wake_reason: approval_resolved and the node_id or attempt_id of the work that was blocked."
+- "On a resolved external_side_effect_blocked, the scheduler runs an immediate event-driven wakeup pass rather than polling for the change."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7069,6 +7368,10 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "Admission for an SCM, CI, Docker or Kubernetes operation binds the operation class, the normalized actual targets and the Computer/Host/Environment it runs on, plus the account or route."
+- "Static policy and a cheap preflight come before any human prompt is shown for the operation."
+- "Final execution revalidates the current target, the expected remote head or lease, the grant generation, the ownership manifest, the permission generation and the Stop/revocation epoch."
+- "A changed target identity or a lost lease refuses the operation without any remote effect."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7149,6 +7452,9 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "For a task-authorized ordinary image push in YOLO, with no Project build grant and all retained guards passing, the receipt records mode authority and no duplicate publication prompt appears."
+- "An SCM, CI, registry, Docker or Kubernetes effect missing required capability, auth, target or retained consent leaves a typed, non-executed blocker. For a known target outside the permitted scope, the blocker identifies that target and reports executed=false."
+- "An otherwise admitted effect authorized by a current exact Project build grant records the grant as its authority. The receipt of an effect authorized by a real Regular approval identifies that human decision."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7213,6 +7519,9 @@ acceptance_criteria:
 - "PS-104 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A surface control disabled by partial auth still shows its requested versus effective capability disclosure."
+- "A surface control disabled by policy state still shows its requested versus effective capability disclosure."
+- "Disabling a control for partial auth or policy state hides neither the requested nor the effective side of the capability disclosure."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7266,6 +7575,10 @@ acceptance_criteria:
 - "PS-105 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Before a diff, log, manifest, discovered URL or screenshot reaches a provider-backed feature, the exposure rules have applied: explicit permission, /data-class labeling, per-feature opt-in, local-only fallback and secret-scrub."
+- "Secret-scrub runs before provider transmission, so scrubbing only before local persistence leaves a provider send uncovered."
+- "A provider-backed feature offers a local-only fallback for content the exposure rules do not admit."
+- "Exposure needs a per-feature opt-in; the setting key or surface that carries that opt-in has provenance: gap; gap_note: PS-105 names per-feature opt-in but no key or surface that holds it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7326,6 +7639,9 @@ acceptance_criteria:
 - "PS-106 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Review, diff, export, evidence/history and provider features tell an ephemeral in-memory view apart from a scrubbed persisted blob and from a user-exported file."
+- "A persisted, indexed, screenshotted or exported record carries its redaction profile, its mandatory scrub status and its display-detail hiding rules."
+- "A persisted or evidence/history record does not omit the redaction profile and the mandatory scrub metadata."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7392,6 +7708,11 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "A remote receipt carries approval_source, executing_subsystem, the effective account and a non-secret credential handle."
+- "A YOLO send records authority_kind=mode with the effective mode and the task, target and snapshot refs."
+- "A previously approved build grant records authority_kind=build_grant with its grant, revision, issuer and ownership refs."
+- "Only an actual human decision carries authority_kind=human, so a mode or grant admission does not read as a human decision."
+- "human_confirmed never stands in for mode or grant authority on a new remote-side-effect receipt."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7453,6 +7774,10 @@ acceptance_criteria:
 - "PS-108 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "An export masks remote URLs, private repo names, registry namespaces and the Docker Hub account identity by default."
+- "An export masks kube context names, namespace and workload names, discovered service URLs and port-forward endpoints by default."
+- "pm export, pm db dump, pm inspect, pm tail and the in-app record inspector apply the same default masking and redaction profile."
+- "A fuller view of a masked value appears only where the user explicitly chose a fuller export profile."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7509,6 +7834,10 @@ acceptance_criteria:
 - "PS-109 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A project delete clears or invalidates the validation snapshots, account identity, workflow admin receipts, registry capability snapshots, kube context selections, discovered endpoints and downloaded scrubbed artifacts that can identify the user or project."
+- "Project-delete cleanup releases the project's payload-store references through reference-counted garbage collection that honours holds and backups."
+- "Cleanup drops the project-scoped Parquet partitions and the Tantivy and DuckDB derived data."
+- "Cleanup does not delete pack files directly."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7564,6 +7893,9 @@ acceptance_criteria:
 - "PS-110 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A session-style privileged operation persists bounded metadata only: actor, target, timestamps, credential realm, transport, a relevant local bind address or port, and requested versus effective state."
+- "An interactive transcript and the stdin of a session-style privileged operation are not persisted by default."
+- "A kubectl exec session's stdin content does not appear in that session's persisted metadata under the default rule."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7621,6 +7953,10 @@ acceptance_criteria:
 - "PS-111 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A build arg that carries a sensitive value is neither echoed nor persisted by build and deploy secret handling."
+- "A generated deployment YAML holding sensitive values keeps them out of receipts and evidence, which carry at most the allowed redacted identity."
+- "Registry auth helpers and compose env files come under the same no-persist and no-echo handling as docker build secrets."
+- "A kube Secret manifest value enters no index, is not echoed or persisted, and appears in receipts and evidence at most as the allowed redacted identity."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7673,6 +8009,9 @@ acceptance_criteria:
 - "PS-112 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A Secret resource in a receipt or in evidence carries only kind, name, namespace and redacted status, never the full secret."
+- "A Secret resource is not indexed at all, so the index holds no part of its value, while a receipt or evidence entry may carry only kind, name, namespace and redacted status."
+- "ConfigMap rendering follows its own configurable redaction policy, separate from the Secret rule, because a ConfigMap may hold sensitive plaintext."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8159,6 +8498,11 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "Planning intake records the host, path, repository identity, currentness and permissions of an attached local directory, Git repository, optional GitHub repository or remote SSH host and project root."
+- "Clone, fork, repository creation, git init, remote changes, branch checkout or creation, worktree creation, commit, push, PR creation, stash, discard, reset and protected-branch operations each require the applicable permission policy and a durable receipt."
+- "For an SSH project, the discovery, FileSafe, Git, worktree, command, testing, path-authority, safe-point and execution work happens on the remote host through the authorized adapter, with no silent local fallback."
+- "Discovery that needs a global or privileged installation, a paid service, license acceptance, account creation, credential use or device enrollment requires applicable authority, and without it that step does not proceed as an unsafe silent install but may become a typed blocker."
+- "Planning, PRD, Plan Pack, WorkNodeRequest, receipts, logs and UI projections carry secret references or ephemeral handles instead of secret values, and visible testing captures, screenshots, video, logs, console, network traces and artifacts apply secret and sensitive-data redaction before display or persistence."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -8319,6 +8663,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "Resume, retry, reopen, send-forward, compare and export are gated on currentness, archive/retention, projection freshness, project scope and user permission."
+- "A stale projection blocks compare, export, reopen and send-forward until a rebuild succeeds."
+- "Exporting raw records or evidence requires an explicit evidence/redaction profile."
+- "An authority-sensitive action creates or binds a live continuation and never mutates the immutable historical record in place."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate
@@ -8431,6 +8779,11 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build
   tasks are created by this compile.
+- "Before a local image or screenshot reaches another vision provider, the app evaluates the application/Project policy, the source sensitivity and redaction, the source class, the provider and account, and the scoped human disclosure."
+- "Always accept is explicit, visible and revocable, preselects no This project, This computer or Everywhere choice, and a path rule never offers Everywhere."
+- "The always-accept key retains the user and account, the source class, the destination, the tool, the redaction class and the selected scope."
+- "Task YOLO may skip an ordinary computer_use ask but never creates, broadens or substitutes the provider and screen disclosure grant."
+- "A changed provider, account or source sensitivity invalidates reuse of an earlier disclosure."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate
@@ -8580,6 +8933,9 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "Teacher guides GUI use through safe route, highlight, focus, scroll, explain and read-only inspect actions."
+- "Any mutation, external side effect, settings change, file write, provider disclosure, memory save or command execution requires explicit confirmation or an existing policy permission."
+- "A permission-denied, unavailable-command, missing-target, stale-navigation, model-fallback, missing-help-entry or user-stop state stays visible with a next action instead of quietly proceeding."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate
@@ -9303,6 +9659,8 @@ unblocks: []
 acceptance_criteria:
 - atom-0120 source details remain traceable through source_lineage and preserved source fields.
 - No WorkNodes, NodeSeeds, executable queues, implementation files, production build tasks, generated governance artifacts, or governance seal outputs are created by this compile.
+- "The GUI exposes a granted command approval as a runtime/tool lease bound to normalized invocation, cwd/env, namespace, purpose, policy snapshot and retry lineage."
+- "Presenting a command approval for a different normalized invocation does not give that invocation CLI authority."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260703-001-feature-intake

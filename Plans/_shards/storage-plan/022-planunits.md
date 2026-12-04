@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L2837-L15688
+Source lines: L2837-L16261
 
-Source SHA256: `65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84`
+Source SHA256: `2f78594d194bca345fffdfdf11483d6e9a80da3431917e7f0eb427bffd0d93f9`
 
 ---
 
@@ -109,6 +109,9 @@ acceptance_criteria:
 - "SP-003 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "The retired Persona/Runtime snapshot payload contract is mapped into attempt and permission snapshot storage, and its snapshot payload fields appear in that storage."
+- "The requested and effective provider, model and account identity fields survive the mapping into attempt storage."
+- "The chat/GUI disclosure joins survive the mapping, so a chat or GUI view still reaches the snapshot it showed."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -168,6 +171,9 @@ acceptance_criteria:
 - "SP-004 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A command record stays graph-local and specific to its command family."
+- "A wrapper payload is normalized into route-derived target and subject fields in the stored command record."
+- "A listed command term stays migration-only and does not become a canonical storage family."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -300,6 +306,11 @@ acceptance_criteria:
 - "SP-006 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Recovery for a Project /card or badge rollup reads canonical records through direct canonical revalidation instead of projection-only state."
+- "A Project /card or badge rollup keeps every row instead of collapsing them into one synthetic project blocked blob."
+- "Attention cards, blocked notices and wizard surfaces keep no card-local or notice-local activation field as canon."
+- "A non-trivial bundle export preserves canonical IDs and refs and includes the manifest, so the export identity does not degrade into detached view data."
+- "Before a projection-heavy surface emits a strong notification claim, it discloses degraded or stale state, or canonical revalidation has been performed."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -362,6 +373,9 @@ acceptance_criteria:
 - "SP-007 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A receipt record joins an attempt to its usage, evidence, runtime artifacts and UI pivots."
+- "Lifecycle truth stays in the durable record families rather than in the receipt."
+- "usage_event_ref does not become a top-level route selector in a usage or artifact flow."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -427,6 +441,10 @@ acceptance_criteria:
 - "SP-008 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A runtime object family record carries the canonical object tuple together with operational_identity."
+- "A runtime object family record keeps the requested-side and effective-side model, auth and account routing apart rather than collapsed."
+- "A legacy event name appears in storage only as a migration alias, so newly written records use the canonical name."
+- "The rewrite-era execution unit stays attempt_record, so an event name such as run.tier_started does not own the attempt."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -563,6 +581,10 @@ acceptance_criteria:
 - "SP-010 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A trust read uses projection_freshness for the recency axis and projection_health for the integrity and availability axis, not one collapsed field."
+- "A concern lifecycle and a blocked lifecycle keep their own family-specific states rather than sharing one lifecycle."
+- "A direct-record action is storage-backed, so it acts on the canonical record rather than on projection-only state."
+- "The source of truth is split across seglog and redb: a replay rebuild keeps seglog authoritative over the redb projections and the Tantivy indices, while a JSONL export is on-demand output that never backfills seglog."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -628,6 +650,10 @@ acceptance_criteria:
 - "SP-011 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A multi-account run keeps its run snapshot and a distinct attempt boundary for each attempt in storage."
+- "An account pressure episode is stored as a durable record carrying episode_id, project_id, provider_id and account_id."
+- "Historical status keeps time status, replacement status and validity status as three separate values rather than one."
+- "A migration alias stays explicit but subordinate, so a historical alias does not take the place of the canonical value."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -694,6 +720,10 @@ acceptance_criteria:
 - "SP-012 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Storage keeps a record and the artifact it names as separate stored entities rather than one payload."
+- "A runtime ref stored on a record can be opened from that record."
+- "Storage migration runs forward only, from wrapper-local payloads to route-target forms."
+- "A new doc or producer uses the canonical route-target form for its payload."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -757,6 +787,8 @@ acceptance_criteria:
 - "SP-013 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "The storage summary names seglog as the canonical event stream, redb for durable KV state, Tantivy for full-text search, and projectors and analytics as the readers that maintain the read models."
+- "The summary keeps SQLite off the table for PM-owned stores, and SQLite-format engines stay banned for those stores."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -815,6 +847,10 @@ acceptance_criteria:
 - "SP-014 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A terminal tab is a panel tab of kind terminal whose terminal_tab_id is minted from the session it was first opened with."
+- "A Restart or a restore that gives a terminal a new session keeps the tab id it already had."
+- "terminal_section_id and terminal_pane_id are legacy identities read only by the SP-330 conversion, so no other reader consumes them."
+- "dev_session_id does not replace terminal_session_id where exact shell reuse is required."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -1085,6 +1121,10 @@ acceptance_criteria:
 - "SP-018 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Start a re-anchor build with one dirty entry, then dirty another path after build_generation is captured. The first entry stays visible during the build and clears on successful completion, while the newer entry survives."
+- "Every new generation file is flushed with sync_all before the single ArcSwap publication, so a crash after the swap cannot leave truncated content behind a valid filename."
+- "A query holding the old snapshot across the ArcSwap publication can finish on that snapshot. Its generation directory is still present while any reader holds it."
+- "When the indexed Git anchor is no longer reachable and git cat-file cannot find it, the index is invalidated and a full rebuild starts from current HEAD."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -1151,6 +1191,11 @@ acceptance_criteria:
 - "SP-019 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A local, remote Git and remote non-Git regex-index layout keeps its generation snapshot paths under the gen directories."
+- "A remote cache root uses the hash8 short path form, and the manifest maps that hash8 to project_id and submodule_path."
+- "The Windows app manifest declares longPathAware as defense-in-depth, and the cache paths use the hash8 short-path form whose manifest.json keeps the full full_id mapping, with both mitigations applying together."
+- "A schema migration of the local, remote Git and remote non-Git regex-index layout records is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
+- "A regex-index cache lookup with no captured Project selects no cache of the Project that currently has focus, because no empty Project or focus/main fallback supplies its key."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -1221,6 +1266,10 @@ acceptance_criteria:
 - "SP-020 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Remote cache settings persist per project and fall back to the global defaults where a project sets none."
+- "The shallow clone toggle and the partial clone toggle stay independent of each other, and both are off by default."
+- "A remote cache is evicted only by idle age, cache size pressure or explicit user action, and by no other trigger."
+- "Remote cache settings add no new grep permission key and no /plan-mode exception."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -1279,6 +1328,10 @@ acceptance_criteria:
 - "SP-021 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Disk-usage reporting shows the local and the remote project cache sizes, with the remote index portion and the Git portion reported separately."
+- "Each storage group shows its usage against its disk budget, its reclaimable bytes and the last store compaction."
+- "A storage group offers one reclaim action, cmd.storage.compaction.request, and its result is verified and shown for that group."
+- "Disk and storage errors appear in the same storage health view as the sizes and the reclaim action."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -1526,6 +1579,11 @@ acceptance_criteria:
 - "SP-025 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Before processing a seglog record, validation checks its CRC32 against the stored payload bytes. A payload with a mismatched checksum cannot be processed as a valid record."
+- "An admitted seal_degraded or block_mutation recovery starts no projector and advances neither checkpoint nor frontier. A truncate_unacknowledged_tail recovery admitted to resume from its verified checkpoint keeps the projector generation."
+- "For a frame-codec finding with a completed loss scan, detection_offset is the failed frame’s start and next_good_offset is the first fully verified candidate’s start, or authenticated EOF when the complete scan found none."
+- "A scan of a proved corrupt frame reports a one-frame hole only if the computed next boundary passes full validation. If an unsupported frame or unavailable validation authority interrupts the scan, the cursor stays put and the interruption supplies no loss endpoint."
+- "When a valid append sink completes publication for the original integrity finding and an admitted corrupt-range exclusion, the seglog contains storage.integrity_detected and storage.recovery_applied with the same integrity_id before projector admission; when the append sink is unsafe, the pending obligation and mutation fence remain in place without projector admission."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -1654,6 +1712,10 @@ acceptance_criteria:
 - "SP-027 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Only one active writable segment exists at a time, in the canonical active segment path format."
+- "A projector consumes the segments in lexicographic order."
+- "The background repack writes a new compressed file beside the sealed segment and verifies it decodes to the same EventRecord bytes, sequence ids and order before it atomically replaces the sealed file."
+- "A closed segment is never rewritten in place, and the active segment is never repacked."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -1707,6 +1769,9 @@ acceptance_criteria:
 - "SP-028 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "For a seglog-derived redb projection or Tantivy index, a recovery whose projection action resumes from a verified checkpoint replays the retained events in sequence_id order from that checkpoint."
+- "When compaction commits invalidate_and_rebuild, the target invalidates the affected checkpoint and index rows and rebuilds from the nearest matching survivor checkpoint, or from the first retained event if none matches. If compaction fails with CURRENT still proved to select the valid source, the source checkpoint remains authoritative and the target checkpoint does not advance."
+- "After the recovery full flush, tail truncation applies to an unissued tail past the last valid commit frame when no custody row covers those frames (including intact member frames with a missing or torn commit frame and macOS ordinary groups lost to power loss without custody rows); if a custody row exists without a valid commit frame or acknowledgment cannot otherwise be ruled out, recovery fences or preserves/seals rather than truncating."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -1811,6 +1876,9 @@ acceptance_criteria:
 - "SP-030 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A committed canonical record does not change, so a correction appears as a new record with explicit lineage."
+- "A canonical record for run, node, lane or execution state carries created_at_utc, updated_at_utc and created_by."
+- "Run, node, lane and execution state read from the canonical records as their single source of truth."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -1866,6 +1934,10 @@ acceptance_criteria:
 - "SP-031 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "concern_record is persisted separately from concern_projection and from the blocked episode linkage."
+- "On the original accepted creation of a Project concern, concern_record has status active, concern_revision equal to 1 and null resolution_kind."
+- "With a populated Project focused, an unbound concern lookup returns none of that Project's concern records."
+- "During shared-runtime schema migration of concern records and their projections, only StorageMigrationCoordinator mutates the schema, under the maintenance lease and after verifying the mandatory backup."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -2088,6 +2160,9 @@ acceptance_criteria:
 - "SP-035 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A projection is derived from the canonical records and events, not treated as the source of truth."
+- "Each projection type carries its own freshness state."
+- "Startup rehydration restores the projections from seglog and the redb canonical records."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -2139,6 +2214,9 @@ acceptance_criteria:
 - "SP-036 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Account pressure metrics are stored per account at each node and lane boundary."
+- "An account pressure history record is immutable and carries the canonical run and node identity it belongs to."
+- "Runtime attribution records the actor and role of the execution it reports."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -2193,6 +2271,10 @@ acceptance_criteria:
 - "SP-037 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "An artifact is indexed by its artifact ID."
+- "An export manifest binds an artifact collection to the project deliverable it belongs to."
+- "Route/open linkage records the active route args and the open contracts during execution."
+- "An app artifact lookup reads only its actual Server, thread, Host and root under the approved app counterpart, never an empty or sentinel Project and never an ambient merge with a Project index row."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -2248,6 +2330,10 @@ acceptance_criteria:
 - "SP-038 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A worktree lifecycle record tracks the worktree's allocation and its usage."
+- "A removed worktree leaves a reclamation event in its lifecycle record."
+- "A Source Control to Orchestrator handshake is recorded as its own handshake record."
+- "Cleanup lineage lets a removed stale worktree be audited after the fact."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -2302,6 +2388,10 @@ acceptance_criteria:
 - "SP-039 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A schema key follows the entity_type:entity_id:sub_key pattern."
+- "Re-running a migration is safe because the migrations are idempotent and versioned."
+- "An old schema version stays supported for at least one major release."
+- "Deprecation of a schema version appears explicitly in the migration notes."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -2404,6 +2494,11 @@ acceptance_criteria:
 - "SP-041 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Attempts, blocked projections, concerns, worktrees, lanes, project summaries, attention items, account pressure and account switch events share one record envelope."
+- "Each family keeps its own versioned key family, such as attempt_record.v1 with a project_id, node_id and attempt number."
+- "A schema migration of the attempt, blocked projection, concern, worktree, lane, project summary, attention item, account pressure and account switch records is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
+- "source-event refs, concern records and concern projections stay three separate structural layers rather than one collapsed object."
+- "An admitted app attempt record carries its real thread, run, attempt and root identity, and an optional node or worktree field never manufactures a WorkNode, with no empty or focus-derived Project key supplying that identity."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -2471,6 +2566,10 @@ acceptance_criteria:
 - "SP-042 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "The project runtime redb key set includes the artifact index, the projector checkpoint, attempt and blocked records, concern records, project summary and attention items, worktree and lane records and projections, thread state bindings, and account pressure and switch events."
+- "A worktree binding is read per thread through thread_state with the thread_id and the worktree_binding suffix."
+- "A schema migration of the project and runtime redb key families is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
+- "No empty Project or focus/main fallback supplies an identity for a missing key."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -2588,6 +2687,10 @@ acceptance_criteria:
 - "SP-044 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A command-originated alert is stored as a durable incident timeline record carrying parent_incident_id and root_cause_key linkage."
+- "An incident record carries its required alert fields: raised_at, source_surface, severity and owning_surface."
+- "An incident is delivered through one of the declared delivery classes (blocking_modal, interruptive_toast, persistent_banner_or_card or badge_only) as the attention routing precedence selects."
+- "An incident record keeps its escalation state and its waiting state alongside its acknowledgement or snooze state."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -2734,6 +2837,10 @@ acceptance_criteria:
 - "SP-046 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A persisted receipt summary reporting a spawned attempt identifies its source events, deriving projector, projector version and redaction profile."
+- "An exported audit item records mandatory_scrub_applied, heuristic_redaction_enabled, redaction_policy_version and display_may_hide_details. A bulk rerun/cancel outcome carries the same provenance packet."
+- "When a receipt and its linked evidence are under a hold, cleanup or pruning that would otherwise remove them leaves them in place until explicit release."
+- "An exported history view whose remote evidence was never snapshotted marks the record as lacking self-contained evidence."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -2801,6 +2908,11 @@ acceptance_criteria:
 - "SP-047 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "External operation evidence keeps the ephemeral in-memory view, the scrubbed persisted blob and the user-exported form apart."
+- "A privileged session stores bounded metadata only, and its interactive transcript and stdin are not persisted by default."
+- "A Kubernetes Secret resource is never rendered back in full, never indexed, and never included in a receipt or evidence beyond its kind, name/namespace and redacted status."
+- "Secret-bearing build and deploy data carries the no-persist and no-echo flags."
+- "Sensitive metadata and the Kubernetes Secret rendering are masked by default."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -3108,6 +3220,9 @@ acceptance_criteria:
 - "SP-052 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A worktree or lane row carries the owning package, lane and run refs, durable worktree_id and lane_id identities, package linkage, and cleanup/archive lineage."
+- "The row carries its lifecycle and blocked/recovery state, while lane-pool operational truth stays with Orchestrator and the repository work stays with Source Control."
+- "Storage persists the worktree_record and lane_record rows and their projections, while WorktreeGitImprovement owns operational behavior and cleanup."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -3165,6 +3280,11 @@ acceptance_criteria:
 - "SP-053 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A storage migration runs forward only, and new fields are added before any rename."
+- "A destructive rename carries a migration note in the same section as the change."
+- "A semantic name stays aligned with its meaning, or the change goes through an explicit translation layer."
+- "Account/profile-backed runtime records and server-profile-backed runtime records keep distinct shapes."
+- "A consumer takes the correction from the owner first and then propagates it."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -3269,6 +3389,10 @@ acceptance_criteria:
 - "SP-055 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "The redb key set includes the artifact index, the projector checkpoint, worktree, lane, thread binding, reverse binding and orchestrator project state families."
+- "A thread binding is read as thread_state with the thread_id and the worktree_binding suffix, and the reverse lookup uses its own worktree_binding_reverse key."
+- "The approved app counterpart carries an actual Server, thread, Host and root with versioned source, writer, read, backup and retention, so an app lookup never reads an empty or sentinel Project key and never merges a Project index row."
+- "Project-native SCM, PRD, Wizard, Orchestrator and WorkNode data stays Project-bound."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -3382,6 +3506,10 @@ acceptance_criteria:
 - "SP-057 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A retention policy for a receipt, log tail, watch buffer, explorer snapshot or stale cache stores retention_anchor_kind and retention_anchor_at_utc rather than inferring the anchor from file mtime alone."
+- "A change to follow-mode intent flushes immediately. After restart, a saved follow preference cannot establish a new live stream session until its source is revalidated."
+- "A blocked-state record for an actual wait retains its transition time and retention anchor kind and time. If that wait has a source timer reference, the record retains the reference as well."
+- "Creating a blocked episode flushes immediately or on the lifecycle transition, without relying on debounce alone."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -3447,6 +3575,9 @@ acceptance_criteria:
 - "SP-058 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A watch, follow-mode, log tail, explorer snapshot, stale cache or remote runtime projection family declares stale_window_policy and stale_window_expires_at_utc."
+- "A family declares one post-expiry posture and it is actionable, refresh-first or read-only."
+- "Freshness policy is stored separately from retention, so the two do not share one field."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -3501,6 +3632,9 @@ acceptance_criteria:
 - "SP-059 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A stale Actions readiness snapshot stays visible, while workflow generation, apply, rerun, cancel, pin/unpin and an Actions Settings mutation require a refresh first."
+- "The default expiry of an Actions readiness snapshot is 5m from the last observation."
+- "A workflow, settings, secret or environment input change expires the snapshot immediately."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -3555,6 +3689,9 @@ acceptance_criteria:
 - "SP-060 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A stale workflow run row stays as historical evidence, while live log follow, run mutation, rerun, cancel, pin and dispatch require refresh-first."
+- "The freshness default is 60s for run lists and 15s for an active run, its detail and its log follow."
+- "A run row is stale once last_observation_at_utc plus the run-list or active-run threshold has passed."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -3609,6 +3746,9 @@ acceptance_criteria:
 - "SP-061 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A stale Docker container, image or compose snapshot stays read-only until it is refreshed."
+- "A Docker lifecycle action requires refresh-first on a stale snapshot."
+- "The freshness default is 15s for containers and compose health and 60s for image and registry inventory."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -3661,6 +3801,9 @@ acceptance_criteria:
 - "SP-062 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Stale Kubernetes workload or watch state stays inspectable and read-only."
+- "Workload mutation, exec, port-forward and rollout recovery require refresh-first."
+- "The snapshot expires at last_observation_at_utc + 15s or on a watch disconnect."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -3715,6 +3858,9 @@ acceptance_criteria:
 - "SP-063 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A stale Orchestrator receipt or lineage view stays inspectable, while run-blocking recovery and CTA execution require canonical revalidation."
+- "Active run stitching uses a 30s freshness default."
+- "A completed historical receipt follows the retention policy instead of live freshness."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -3820,6 +3966,10 @@ acceptance_criteria:
 - "SP-065 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A watchable stream declares that polling pauses while the view is hidden."
+- "A surface declares whether return to visibility forces a refresh before claiming current state, and where its declaration forces one the stream refreshes before the surface presents itself as current."
+- "A watchable stream declares the relative timer's elapsed and reset semantics, including how hidden elapsed time counts."
+- "A consumer does not infer continuity from the last rendered frame."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -3929,6 +4079,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A schema migration of the Source Control, GitHub Actions, Docker Manager, Kubernetes and Unraid panel-state records is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
+- "For a Project record, Source Control panel state is stored at source_control.project_state.{project_id} and GitHub Actions state at github_actions.project_state.{project_id}, so each panel keeps its own state."
+- "When a legacy Docker Manager key and a new cmd.docker.* key both exist, the canonical cmd.docker.* alias supplies the value."
+- "Panel state is read for the Project the surface is bound to, and no empty Project or focus/main fallback supplies it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3988,6 +4142,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A canonical Docker Manager project-state write goes to container_manager.project_state.{project_id}."
+- "A legacy docker.project_state key is read only during migration and never written."
+- "The migration runs one way, so the legacy Docker key does not return as a write target."
+- "Adjacent owner families stay with Source Control, GitHub Actions and the Orchestrator receipts, so Docker Manager does not adopt them."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4043,6 +4201,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Concurrent mutable control of one project, repo, workspace root, runtime target or remote repository is unsupported unless a canonical project or target lock exists."
+- "A conflict without that lock degrades the second writer to read-only or to explicit override mode."
+- "A multi-repo project carries a stable workspace_root_id and repo_id below its project_id."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4096,6 +4257,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Before execution, a mutation-capable operation claims a lock for its target and persists the armed selection and version it validated."
+- "Changing the armed target between validation and execution causes stale-selection revalidation to fail. The mutation must rebuild against the new canonical identity before it can act and cannot apply to the formerly selected row."
+- "If cancellation races a remote run that has already completed, the receipt preserves completion and reconciles to an informational terminal reference_state."
+- "Coalescing two in-flight operations is allowed only if the Project/repo/workspace target, requested action, effective actor/account and validated selection version all match."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4199,6 +4364,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A shared assistant worktree default is a value only, so a cmd.chat.worktree or cmd.git.worktree call still requires its real bound Project, backend, root and lease."
+- "An assistant worktree preference row is a sparse own value at its offered Settings level, stored per setting as settings_own.v1 with that level key and setting id rather than as a whole config:project document."
+- "Assistant worktree settings do not replace the existing Branching, File Manager or Source Control panel-state keys."
+- "Branching, File Manager and Source Control panel and runtime records keep their distinct owners and keys."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4369,6 +4538,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Stitched receipt and long-running command lineage is ordered by the storage records, not by the remote clock."
+- "A command's operational metadata carries command_invocation_id, retry_count, correlation_id, observed_at, source_system, attempt_id and run_id."
+- "Deterministic replay takes its order from the stored records rather than from remote timestamps."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4429,6 +4601,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "An Orchestrator deep link to Source Control, GitHub Actions, Docker Manager or Kubernetes uses its typed context payload family instead of a generic URL."
+- "The typed payload carries allowed_action_ids and deep_link_context."
+- "The payload discloses partial_lineage and stale_data where the evidence is partial or stale."
+- "A restored pivot discloses partial evidence or stale data without inventing authority."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4483,6 +4659,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A schema migration of the per-project per-surface search, filter and focus inheritance records is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
+- "A deep link that carries a search filter records a visible context filter chip, so the inherited context can be cleared without erasing saved project filters."
+- "A deep link into isolated focus mode records an isolated focus marker, and clearing that inherited focus leaves the saved project filters in place."
+- "For a Project record, search, filter and focus inheritance state is stored per project, and no empty Project or focus/main fallback supplies it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4536,6 +4716,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A surface may reopen a visible local, remote, diff or editor-buffer query from the persisted query, filter and focus state."
+- "For an unsaved Project editor buffer in a repository worktree, a write from search binds to the buffer's owning Project, host, repo/worktree and recover-unsaved context."
+- "Reopening a visible query through a stale cross-reference grants no write authority. An app-scoped write still requires its actual Host, absolute root and file, and independent permission."
+- "During shared-runtime schema migration of file and editor search write-state records, only StorageMigrationCoordinator mutates the schema, under the maintenance lease and after verifying the mandatory backup."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4591,6 +4775,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "An SCM side-effect receipt keeps its context across a restart, including the repo, worktree, branch and head refs."
+- "Partial receipt availability is stored as its own field on the lineage."
+- "The lineage carries an explicit complete-or-partial state rather than omitting or inventing partiality."
+- "The destination filter or focus mode replays when the receipt is reopened."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4698,6 +4886,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "An attempt record carries repo_id, worktree_id, branch_name and head_commit_oid as exact SCM refs."
+- "A blocked projection carries dirty_file_paths and conflict_file_paths."
+- "An evidence record carries evidence_scm_state and the ownership_state of the work it covers."
+- "Replay shows the exact SCM state from the records instead of reconstructing it from UI text."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4760,6 +4952,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A project root deleted from the registry keeps a tombstone that preserves its immutable identity and its receipts."
+- "A project root whose folder is gone is held in the missing_on_disk tombstone state."
+- "A retired worktree keeps its immutable worktree_id, last path, last branch, retired timestamp, retirement cause and receipts."
+- "A historical deep link into a tombstoned project or worktree opens the tombstone detail or the nearest valid compare target, keeping the tombstoned identity."
+- "A missing root shows not-found with rebind_required instead of silently matching a same-name path, and resumable state is allowed only once the original root or worktree identity is validated, while /recreate creates a new identity."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4814,6 +5011,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A receipt whose identity disappeared degrades to a deterministic reference_state."
+- "A live-refreshing list keeps the row, menu, dialog and action anchors while the user focuses or arms a mutation."
+- "The list carries update-source metadata alongside those anchors."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4980,6 +5180,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A Project cmd.file.copy_relative_path receipt permits root_kind to be absent. When supplied, its typed value is project or worktree before display localization."
+- "When a Project cmd.file.paste_nodes operation produces a durable receipt payload, it records the selected Project's project_id and target_dir without inferring either from localized text or another focused Project."
+- "During shared-runtime schema migration of file command receipt records, only StorageMigrationCoordinator mutates the schema, under the maintenance lease and after verifying the mandatory backup."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5042,6 +5245,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "An effective account change hard-refreshes or invalidates the source_control, github_actions, docker_manager, kubernetes, receipts, blocked_state and requested_effective projections."
+- "A stale selected row bound to the old account is cleared after the account change."
+- "The historical focus refs stay in the event ledger after those projections are invalidated."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5154,6 +5360,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A runtime-backed panel projection persists its last refresh timestamp, active refresh state, stale marker, cached or live state, partial flag and last-known value."
+- "A mutation on a stale runtime projection records refresh-first or the explicit last-known warning posture before it executes."
+- "Visible stale data is not taken as current execution capability."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5208,6 +5417,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A receipt and storage record belongs to one of the three classes durable state, bounded cache or discardable state, with its retention policy and anchor fields."
+- "Project-delete cleanup removes the bounded-cache and discardable records under their class policy and leaves the durable receipts and canonical state transitions in place."
+- "A bounded-cache record such as a log tail, a watch buffer or an explorer snapshot carries its retention window, truncation rules and stale marker."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5316,6 +5528,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The v1 inventory keys a Project attempt by attempt_record.v1:{project_id}:{node_id}:{attempt_number}. A lookup cannot fill in a missing Project from UI focus."
+- "The v1 pressure-episode key uses provider_id, account_id and episode_id. The v1 account-switch key uses provider_id and event_id, so neither key acquires a Project component."
+- "For a materialized core runtime redb family, its registry entry declares a maximum value size of 16 KiB or less, its canonical or derived redb file and a disk budget."
+- "Changing a shipped family's encoding carries an explicit family/version or a migration note before writes begin."
+- "During shared-runtime schema migration of core runtime families such as Project attempts, account pressure episodes and account switches, only StorageMigrationCoordinator mutates the schema, under the maintenance lease and after verifying the mandatory backup."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5379,6 +5596,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A schema migration of the terminal session, command-block and dev-session records is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
+- "Terminal placement lives in the v2 Home record, and the workspace, section, tab, pane, leaf-pane, workgroup and editor-terminal-panel families are read-only migration inputs."
+- "Terminal restore is not collapsed into one bottom-panel blob: session, command-block and dev-session records stay current at their own keys."
+- "For a Project record, terminal session, command-block and dev-session records are read for the Project the surface is bound to, and no empty Project or focus/main fallback supplies that key."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5486,6 +5707,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The debug investigation record, the GHA panel state, the bundle registry, the note record, the revision run, the composer prep state, the preview state, the browser session state and the browser profile state each keep a v1 key template of their own family."
+- "An ordinary app browser, debug or document artifact requires a supported actual target, while the GHA and Project bundle and approval engines stay Project-only."
+- "A schema migration of the debug, GitHub Actions, bundle, note, revision, composer, preview, browser session and browser profile records is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
+- "A key in the debug, GHA, bundle, preview or browser family is never filled in from an empty Project or a focus/main fallback."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5592,6 +5817,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A debug investigation record persists its target binding and its instrumentation_manifest lineage."
+- "An arbitrary external target stores evidence and suggestions only and does not become durable workspace mutation authority without a workspace binding."
+- "An instrumentation manifest entry carries its instrumentation_id, scope, state, targets_or_files and introduced_at_utc."
+- "A schema migration of the debug investigation records is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
+- "With a Project focused, an application investigation read or write uses only the admitted application family and key, never that focused Project's debug investigation record under a substituted Project key."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5649,6 +5879,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "An investigation record persists its cross-surface identity links, its overlay state, the visible Investigation Context refs and the last restore/reopen outcome."
+- "The requested and effective mode overlay is persisted on the investigation record as two sides."
+- "DAP, browser, dev-session and runtime-artifact identities stay distinct rather than flattened into one generic debug session."
+- "When a restore or reopen runs with its recorded target missing, the investigation is not rebound to a different DAP, browser or process target by guess, and its persisted target binding stands."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5707,6 +5941,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "blocked_projection.v1:{project_id}:{node_id} is the only write target for blocked-state projections."
+- "An older run-scoped or three-component blocked_projection key is a migration-read alias only."
+- "A future redb key or value shape change carries an explicit family/version or a migration note before writes begin."
+- "Unversioned shape drift, three-way concurrent key ownership and silent redb rewrites are invalid."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5835,6 +6073,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The GHA panel state keeps gha_panel_state.v1:{project_id} with the workflow pins, filters, collapsed sections, last run focus and notification preferences."
+- "Pinned workflows, the last-opened run/job/log focus and the admin-readiness snapshots are invalidated when the active effective account no longer matches effective_account_id."
+- "notify_on_failure defaults to true and notify_on_success defaults to false."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5947,6 +6188,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "bundle_registry.v1:{project_id}:{bundle_id} preserves the bundle identity, the project identity, created_at and the bundle files."
+- "A bundle carries one status value from draft, in_review, approved, rejected or merged."
+- "A bundle keeps its review gate approvals as required_approvals against current_approvals, together with auto_merge."
+- "A bundle keeps its note records as NoteRecord entries."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6005,6 +6250,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A legacy annotation note remains readable when operation, intent_kind and source_surface are absent. If the note supplies these fields, reading it preserves their supplied values."
+- "Reopening a revised note through its semantic note key or its admitted typed mapping preserves each supplied last_revision_id, last_reanchor_result and updated_anchor, plus any existing anchor text and provenance."
+- "If a migration implements a typed mapping for the semantic note key, its projections and recovery diagnostics retain the semantic key name and the bundle and note revision lineage."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6064,6 +6312,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "revision_run.v1:{bundle_id}:{revision_id} persists the revision identity, its bundle, the trigger and the note_reply_index."
+- "A revision run carries one status from pending, running, completed or failed."
+- "A revision run keeps requested_revision_capability and effective_revision_capability as two fields."
+- "A revision run carries its annotation_ids, changes and created_at."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6127,6 +6379,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "composer_prep_state.v1:{thread_id} keeps the draft text, the attachments, the mode overlay, the requested and effective persona, the selection source, the override owner and saved_at."
+- "An attachment body or image lives in the payload store, and this value holds only the payload reference with its BLAKE3 id, size and media type."
+- "The value stays at or under the family's 16 KiB limit, and a longer draft text is stored as a payload and referenced."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6237,6 +6492,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A note creation records bundle.note_created and a note status change records bundle.note_status_changed with the annotation_ids."
+- "A revision lifecycle records bundle.revision_started, bundle.revision_completed or bundle.revision_interrupted."
+- "A selection-to-chat handoff records bundle.selection_sent_to_chat, and a blocked forward records bundle.selection_forward_blocked with a visible reason."
+- "Each audit event carries durable ids, provenance and the requested and effective capability."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6298,6 +6557,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Completing a protected AuthBrowserSession leaves no browser_session_state.v1 record for that session. A legacy browser value with session class auth_session is quarantined and cannot migrate into an ordinary persisted browser session."
+- "For an admitted ordinary browser session, requested and effective runtime capability, permission tier, profile scope and restore policy can be read independently from the split state."
+- "With a Project focused, an app browser-profile read is supplied only by the admitted application family, never by a lookup against that focused Project."
+- "During shared-runtime schema migration of preview, ordinary browser session and browser profile records, only StorageMigrationCoordinator mutates the schema, under the maintenance lease and after verifying the mandatory backup."
+- "Ending an ordinary session under a persistent profile with saveChanges disabled leaves that profile's stored cookies and localStorage unchanged by the session."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6372,6 +6636,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "For the Project edition the runtime artifact index defines artifacts_project_state.v1:{project_id} and projector.checkpoint.runtime_artifacts:{project_id}, while an owner-admitted application reader uses the selected application family and never a focused or empty Project key."
+- "The artifact index stores artifact identity refs together with projection_freshness and projection_health."
+- "An artifact projection is current, refreshing or stale, and its health is healthy, degraded or unavailable."
+- "A schema migration of the runtime artifact index records in artifacts_project_state is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6499,6 +6767,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A preview session start records preview.session.started and a stop records preview.session.stopped."
+- "A preview refresh records preview.session.refreshed in the same event family."
+- "A browser context capture records browser.context_captured as a related runtime event family."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6547,6 +6818,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A Project-bound run record carrying node and attempt attribution identifies the actual Project, run, node and attempt. An owner-admitted app record uses its application source graph without borrowing a focused Project."
+- "In a runtime-linked record with optional account and billing fields, preserve each requested or effective attribution supplied for that record. When the original supplies account attribution alone, neither billing-entity ID is required."
+- "During shared-runtime schema migration of runtime-linked identity and attribution records, only StorageMigrationCoordinator mutates the schema, under the maintenance lease and after verifying the mandatory backup."
+- "Where the source identifies different requested and effective provider families, a runtime record carrying both routing fields preserves the two provider-family IDs separately."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6642,6 +6917,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A new runtime snapshot carries terminal_tab_id and terminal_session_id for its terminal."
+- "terminal_section_id, terminal_pane_id, terminal_leaf_pane_id, terminal_workgroup_id and editor_terminal_panel_id remain readable on older snapshots and are not written into new ones."
+- "The workspace tab and dev-session identity fields stay explicit on a runtime-linked snapshot."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6695,6 +6973,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Provider/runtime identity storage keeps a selectable_unit snapshot with its selectable_unit_id and root_path."
+- "Lower-level provider-session identifiers stay out of the base canonical event history records."
+- "The backend vocabulary is direct_api, acp, stream_json or headless_json, and transport_class with ProviderTransport values is reused rather than redefined."
+- "The requested and effective runtime snapshot fields are preserved for the selectable unit."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6821,6 +7103,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A projection-state family exposes projection_freshness with current, refreshing or stale and projection_health with healthy, degraded or unavailable."
+- "stale and degraded stay two different states and do not collapse into one generic trust field."
+- "Account-backed runtime records and server-profile-backed runtime records stay distinct."
+- "Scheduler-only debug internals are excluded unless a concrete debug or audit use case proves otherwise."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6882,6 +7168,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "terminal_state:v1 may remain a GUI-facing projection name, while it owns neither terminal placement nor terminal history, which the amendment gives to other records."
+- "Canonical ownership of where a terminal tab sits is the v2 Home layout record (SP-330), and sessions and history belong to terminal_session_record and terminal_command_block."
+- "The section, workgroup, pane and panel records are migration inputs only."
+- "Route restoration resolves through canonical record identity rather than a feature-local ad hoc payload."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6939,6 +7229,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A PM-generated CLI adapter config or projection file is a derived runtime input carrying source refs, projection state and lineage."
+- "Those derived artifacts do not become canonical ownership stores for accounts, MCP state, instruction state or skills."
+- "Compact Now alone does not force a new cache lineage unless it also changes the logical run lineage."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7006,6 +7299,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 177.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Storage restores generated or staged content subject-first, with doc:<document_id> and artifact:<artifact_id> as the durable identity."
+- "resume_url and the route payloads restore navigation context around that subject rather than defining it."
+- "A tier_runtime_record stays only a compatibility/current-view overlay and owns no canonical runtime identity, joins or restoration authority."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7062,6 +7358,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 177.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "In the Project artifact index, an entry without SCM lineage still has artifact_id and artifact_type. It need not supply repo_id, path_ref, branch_ref or baseline_ref, and supplied joins retain their values."
+- "The Project runtime-artifacts checkpoint is inventoried under projector.checkpoint.runtime_artifacts:{project_id}. Changing panel focus cannot supply a substitute Project for that key."
+- "During shared-runtime schema migration of the runtime-artifact index, worktree and lane records, and projector checkpoints, only StorageMigrationCoordinator mutates the schema, under the maintenance lease and after verifying the mandatory backup."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7188,6 +7487,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 177.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The terminal project record keeps its project settings reference and its restore flag."
+- "The terminal_sections and terminal_tabs records, with dock_state, dock_zone, detached_window_bounds and layout_style, are read-only migration inputs."
+- "A terminal tab's place, order, label and active state live in the v2 Home record (SP-330), and review_only becomes part of the terminal tab's serialized state."
+- "Restoring an app terminal tab while a different Project is focused manufactures no Project and borrows no focused Project's restore flag or settings reference."
+- "A schema migration of the terminal project, section and tab records is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7380,6 +7684,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 177.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Storage owns durable joins for the tab/session and tab/session/dev-session lookups."
+- "Routing and open selectors persist the terminal ref and the optional dev_session_id and recover by those refs rather than by labels or last visible titles."
+- "A terminal_section_id or terminal_pane_id ref in an older selector resolves through the SP-330 conversion to that tab, never by label."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7442,6 +7749,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 177.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Terminal GUI persistence settings are stored as durable keys separate from the live PTY state."
+- "For an ordinary appearance field offered at both Project and Everywhere, give the bound Project and Everywhere different values. With no tab override or applicable Managed value, the terminal uses the bound Project’s value."
+- "Restoring a terminal tab reads its placement from the panel system and identifies it as a panel tab of kind terminal."
+- "During shared-runtime schema migration of terminal GUI persistence settings, only StorageMigrationCoordinator mutates the schema, under the maintenance lease and after verifying the mandatory backup."
+- "An unbound terminal whose lookup runs while another Project is focused receives no appearance value from that Project, even when the focused Project holds a distinct appearance value."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7578,6 +7890,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 177.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "When storage selects a safe-local fallback for an unsafe durable root, pm.lock is derived from that selected store, and diagnostics retain the logical root."
+- "With a proven lock conflict and a compatible safe snapshot, the second instance opens a read-only viewer frozen at one high-water mark and starts no writer."
+- "The second instance creates no project-local lock alongside the owner-derived lock path."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7637,6 +7952,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 177.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "For a Project run.completed carrying usage_ref, resolving the reference yields the run’s UF-085 usage data. The bounded completion figures agree with the corresponding canonical usage.event records, and the completion payload contains no inline token tuple."
+- "With no usage_ref on a run completion that has no usage snapshot, per-request usage.event records still provide the canonical accounting data."
+- "The snapshot keeps canonical attribution fields rather than the legacy tokens_in, tokens_out, cost and thread_id tuple."
+- "When compatibility import encounters legacy token or cost fields in a completion snapshot, it maps them to canonical token buckets, microdollar cost fields, attribution and runtime lineage, preserving the original bytes and IDs."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7761,6 +8080,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 177.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Storage-root selection prefers an explicit configured root, then a valid PUPPET_MASTER_DATA_DIR override, then a project-scoped durable root, then an app-level durable root."
+- "A session temp root holds only temporary data, and a feature writes there only where its contract classifies the artifact as temporary or disposable."
+- "Durable state survives a process restart unless the owning contract says otherwise."
+- "PM never writes a .noindex directory or any other marker into a user's project folder."
+- "On macOS a store root sits inside a directory ending .noindex, on Windows under AppData, and on Linux in the XDG data directory."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7817,6 +8141,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 177.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A writer that finds the durable store unavailable fails closed with a structured error instead of downgrading silently to temp-only persistence."
+- "Each migration step runs after a backup: validation, schema rewrite, file promotion, destructive cleanup and rollback-sensitive repair."
+- "An unsafe filesystem class fails closed or enters read-only mode, while a separately admitted safe-local fallback may take every canonical store and the aggregate lock together."
+- "Janitor cleanup touches neither an active durable target nor a preserved checkpoint."
+- "A durable file is not rewritten through a cross-filesystem temp path where the final contract depends on atomic rename."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7882,6 +8211,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 177.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The active durable-store lock is keyed by storage_root, authority_scope and store_family."
+- "A session id or a run id alone is not a sufficient durable-store lock identity."
+- "Two store families that need independent recovery or retention policies do not share a lock merely because they live under the same root."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7935,6 +8267,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 177.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Detailed usage.event records follow the configured usage-retention window, 90 days by default, without a count cap, while daily totals per account, provider and model are exempt from TTL and cardinality bounds. Those totals are written before the details they summarize expire and are kept whatever the setting says."
+- "Outside Projects, FileSafe override-request and override-refusal proof have no age or count expiry. When the Server's disk budget prevents a safe new save, the new history entry is refused and the old proof stays in place."
+- "During shared-runtime schema migration of live storage-managed collection families, only StorageMigrationCoordinator mutates the schema, under the maintenance lease and after verifying the mandatory backup."
+- "For a projector work queue, the owner declares a maximum depth. Work beyond the limit resumes from a checkpoint instead of accumulating without bound in memory."
+- "With a Project focused, an unbound retention lookup returns no safe-point records belonging to that Project, so no empty Project or focus fallback supplies them."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8003,6 +8340,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 177.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The regex-index projector extracts bytes as u8 and never decodes content to Unicode for frequency-table computation or n-gram extraction."
+- "One build slot per project runs on the shared build thread pool, with FIFO queueing of the other builds."
+- "On Windows the mmap uses memmap2 share_mode(0x7), while Linux and macOS keep inode-by-fd safety for deletion and open."
+- "A schema migration of the regex-index projector build records is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
+- "An app regex-index build uses the app index's one Server-wide builder and publication slot on the shared build thread pool, independently of whichever Project holds focus."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8064,6 +8406,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 177.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A projector advances in canonical seglog order from its redb checkpoint."
+- "A projector commits its checkpoint only after its durable writes."
+- "A projector writes only the projections it owns."
+- "No always-on JSONL mirror is written; stored state is read through pm db dump, pm inspect, pm tail and pm export."
+- "Nothing ever backfills seglog from an export."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8126,6 +8473,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 177.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Tantivy indices, analytics rollups and projections rebuild from seglog or from the owning projector's canonical source range."
+- "A partial projection write does not advance the checkpoint."
+- "A schema-version rebuild clears only the derived projection state it regenerates, leaving the canonical seglog and unrelated redb families untouched."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8185,6 +8535,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 177.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A projector checkpoint encodes the resume state and produces no duplicate semantic writes."
+- "The checkpoint commit is atomic with projector durability."
+- "Runtime checkpoint marker events and safe-point lineage records in seglog stay required before mutation-capable execution or a restore flow continues."
+- "run.completed.usage carries the optional usage snapshot attribution from usage.event records."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8308,6 +8662,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "An analytics scan reads the Parquet archive of the sealed segments and the unsealed seglog tail in sequence order over the canonical windows."
+- "The scan checkpoints the sequence plus the survivor identity idempotently."
+- "A timestamp filters the analysis window and never resumes replay."
+- "tool.denied events and FileSafe blocks contribute nothing to tool_usage.{window}."
+- "A redb usage rollup updates as each usage.event lands, and an analytics scan never feeds the Usage page its numbers."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8373,6 +8732,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "An assistant worktree event uses the underscore canonical name, and its dot-form alias is normalized before projection."
+- "The event binds to its thread/worktree redb projection key and to its worktree record."
+- "Background enqueue fields stay optional and invent no worktree context."
+- "Dispatch requires a captured explicit scope with the actual root and Host, rather than inferring main-Project or app scope from absent worktree fields."
+- "A schema migration of the assistant worktree event and projection records is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8434,6 +8798,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The ADDITIVE family shorthand expands only to chat.thread_worktree_pre_merge_test_started, chat.thread_worktree_pre_merge_test_passed and chat.thread_worktree_pre_merge_test_failed, and to no other worktree event."
+- "The worktree lifecycle keeps the exact chat.thread_worktree_bound, chat.thread_worktree_unbound, chat.thread_worktree_merged and chat.thread_worktree_create_failed event names."
+- "An event of the chat.thread_worktree_pr_failed type carries phase with the value push or api."
+- "chat.thread_worktree_bound and chat.thread_worktree_merged each carry their own closed payload edition, `pm.dch_event.chat_thread_worktree_bound.project.v1` and `pm.dch_event.chat_thread_worktree_merged.project.v1`, with application and Project as separate schema IDs rather than one swept schema shared by both."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8503,6 +8871,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A projector stores an assistant worktree event with the canonical envelope."
+- "A safe-point creation record for worktree-bound execution carries worktree_id, worktree_path, branch_name and HEAD_sha."
+- "The safe-point record with that worktree identity and HEAD exists before a mutation-capable merge or a pre-merge test continues."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8621,6 +8992,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The checklist keeps the projector requirement for the Tantivy and redb checkpoints."
+- "The checklist keeps the requirement for runtime checkpoint-marker events before a mutation or a restore."
+- "The checklist keeps the analytics rollups including tool_usage.{window}."
+- "The JSONL mirror requirement in the checklist is retired."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8734,6 +9109,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "An Assistant or Interview usage event in a top-level thread preserves its thread_id without inventing a parent run. A child run in that thread also records its actual parent_run_id."
+- "A usage.event is written for hidden or background model work such as title generation, summaries, compaction helpers and tool-triggered model calls, not only for work the user sees."
+- "If run.completed includes a usage snapshot, that bounded snapshot derives from the canonical per-request usage.event records and retains their applicable attribution. Omitting the snapshot leaves those records authoritative."
+- "Legacy token names are compatibility import and export aliases and do not replace the UF-085 usage fields in persisted storage, aggregation or GUI projection."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8875,6 +9254,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Shared runtime identity storage keeps requested_persona and effective_persona as two fields."
+- "The shared vocabulary carries requested_account_id, execution_role, credential_ref, login and auth_realm as the required account and auth terms."
+- "operational_identity and requested_account_binding are stored beside the effective account and provider identity fields."
+- "A schema migration of the shared runtime identity records is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
+- "Identity stored for an app run while another Project is focused records no ambient Project join: the run keeps its selected application family and key rather than the focused Project's identity."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8995,6 +9379,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A web, search, extract, research, crawl or map operation uses the shared runtime snapshot vocabulary in its web-facing record."
+- "A history or detail inspector reads the frozen requested/effective identity snapshot rather than the current selection."
+- "A provider or runtime selection preserves the no-silent-cross-fallback disclosure."
+- "An adapter-layer provider recommendation stays provisional."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -9060,6 +9448,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Reloading a partially answered questionnaire whose question item supplied draft_value, response_kind and validation_state restores those values in the same thread so answering can resume."
+- "After final submission, the submission state belongs to the same thread as the questionnaire's draft and answer state."
+- "A question item with caller-supplied default_values retains those option IDs. A question without defaults and its answer remain valid without a default_values entry on the question."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -9123,6 +9514,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Shared question-card persistence covers single-question and multi-question flows across the draft, incomplete, ready_to_submit, submitted and paused states."
+- "Storage records the state transition and the active-run linkage for a question card."
+- "The composer send and resend controls stay UI controls rather than becoming stored state."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -9242,6 +9636,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A stored item uses pending, in_progress, completed, blocked or skipped as its status. A superseded plan or legacy inline progress label cannot introduce another item status."
+- "After an accepted Deep Plan markdown edit changes the item list, execution cannot consume the revised plan with the pre-edit normalized to-do projection."
+- "Reordering the items in a plan counts as a structural edit even when none of the item statuses changes."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -9309,6 +9706,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "An auto-use refresh reaches execution only through the committed current controller projection."
+- "New durable to-do events follow TDR-012 admission and the atomic visibility boundaries without restoring unsupported item fields."
+- "Inline progress does not duplicate the full checklist on every turn."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -9368,6 +9768,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Reading a historical chat.plan_todo_updated preserves its plan and item IDs, changed field, old and new values and original agent or user mutation source without manufacturing a current revision."
+- "On an admitted compound-mutation event path, every affected event record and projection must become visible atomically before execution consumes the revised list. If only some required event families are admitted, their subset cannot be published as complete mutation history."
+- "After execution begins, an admitted reorder or status correction records a new revision and leaves the approved plan intact. An unavailable event path cannot substitute a new chat.plan_todo_updated append."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -9426,6 +9829,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "An activity transparency payload carries the canonical runtime bridge fields and its receipt refs."
+- "Storage owns the blocked and denied payload persistence, the adapter-selection payloads, the approval scope linkage and the immutable historical snapshots."
+- "Chat, GUI and web-tool consumers do not invent local variants of an adapter-selection payload."
+- "An adapter-selection payload carries the requested/effective adapter identity together with adapter_selection_reason."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -9484,6 +9891,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Long-running activity transparency persists progress_event payloads with the operation phase, detail text, completed and total counts, elapsed timing and estimated remaining time."
+- "A cancelled long-running operation persists its cancellation fields: cancelled, pages_completed and pages_total."
+- "Question state, to-do state, source-route lineage, runtime receipts and activity payloads carry through storage rather than living only as stale consumer-only variants."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -9551,6 +9961,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Command child-run, approval/HITL, watch-mode, terminal command and subagent task records persist the execution mode, the requested/effective Persona, the permission snapshots, terminal handoff refs and child-agent outcomes as durable activity state."
+- "An approval entry records its once, session, always or deny action rather than a local variant."
+- "Watch-mode and long-running commands create no separate background-card type."
+- "Open in Terminal and Show Terminal do not imply cmd.terminal.new_tab."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -9900,6 +10314,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Inline visualizer persistence stores the PM-managed source, metadata, PM-owned outputs, render config and approved host-mediated bridge metadata."
+- "Arbitrary bridge calls, direct DOM reach-through and client heap state are not durable storage."
+- "A question-flow embedded visual persists a PM-managed draft-state output instead of a generic send-message bridge payload."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -10076,6 +10493,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Unsaved editor recovery is required MVP live shared-buffer storage, and the checklist does not downgrade it to later."
+- "Recovery starts on the first dirty buffer capture and ends only on save, discard or an explicit recovery resolution, and multi-view editor surfaces share that recovery, restore and redo lineage."
+- "Recovery of an app buffer restores only that buffer's bound source: with another Project focused, the app buffer recovers no unsaved contents of that focused Project."
+- "Save success is claimed only after the effective destination confirms the write."
+- "A schema migration of the unsaved editor recovery records is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -10143,6 +10565,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "For the Project edition, editor recovery stores editor_state.v1:{project_id}:{file_path_hash} with the cursor position, scroll offset, selection ranges and an undo stack reference, while an admitted app buffer uses its distinct owner-admitted family with no substituted Project."
+- "The recovery record carries the unsaved changes flag."
+- "A session restore reloads the state before focus."
+- "A file changed on disk shows a diff rather than being reloaded over the unsaved state."
+- "A schema migration of the editor recovery state records is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -10201,6 +10628,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The persistence model stores the requested and the effective browser runtime and capabilities as two sides."
+- "The model stores requested versus effective LSP enablement together with the attached-server set."
+- "Freshness, health and write availability stay three distinct fields rather than one."
+- "The restore outcome is stored for the historical Search, LSP, browser and editor recovery surfaces."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -10309,6 +10740,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A schema migration of the search_projection and sc_projection records is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
+- "For a Project record, search state stores query intent, results, filter state and scope at search_projection.v1, and Source Control state stores repo projections, compare origins and review context at sc_projection.v1."
+- "Editor markers consume the Source Control and LSP projections rather than owning them, and diff-local search is not persisted as that project's Search state."
+- "For a Project record, search_projection and sc_projection records are read for the Project the surface is bound to, and no empty Project or focus/main fallback supplies that key."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -10379,6 +10814,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A schema migration of the Source Control review and conflict records is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
+- "A conflict command records its resolution event and blocked-state handoff outcome and does not persist the conflict content."
+- "For a Project record, review state keeps the compare targets, the review filters ignore-whitespace, file filter and collapse-unchanged, generated-file visibility and the local review-comments state."
+- "For a Project record, Source Control review and conflict records are read for the Project the surface is bound to, and no empty Project or focus/main fallback supplies that key."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -10453,6 +10892,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A schema migration of the GitHub Actions project state and receipt projections is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
+- "Log-to-file correlation candidates stay evidence with confidence and uncertainty labels and do not become canonical source truth unless a stronger owner record confirms the mapping."
+- "For a Project record, the commands that open a run, a job or step logs store the last-opened run/job/step focus and the log focus in github_actions.project_state."
+- "For a Project record, the GitHub Actions project-state and receipt projections are read for the Project the surface is bound to, and no empty Project or focus/main fallback supplies that key."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -10524,6 +10967,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Host-aware LSP persistence keeps its lifecycle and restart budget under the host-aware session key."
+- "The LSP session discloses its current, refreshing, stale, degraded or unavailable state."
+- "A remote-mode project never restores into a silent local fallback path."
+- "After a transport or sync loss the attached documents replay in deterministic URI order."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -10643,6 +11090,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "LSP server state persists under lsp_server_state.v1:{host_id}:{server_id}:{root_hash}."
+- "The record carries the server config, the capabilities snapshot, the last known status, the restart count and the recovery path."
+- "The persisted restart count feeds the budget enforcement and the degraded-state disclosure."
+- "A schema migration of the LSP server state records is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
+- "A read with no Project keeps LSP state inside its bound Host, server and root-hash domain: two servers of the same name under different roots read their own records, and a missing Project is never filled in."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -10700,6 +11152,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Storage recovery validates a SeglogFrameV2 frame against the durable watermark and the deterministic survivor set."
+- "Canonical non-rebuildable redb restores only from a verified backup."
+- "Only registry-declared derived state rebuilds, and only from retained canon."
+- "A projector panic or crash does not advance the checkpoint; it restarts from the last good checkpoint."
+- "A failed commit leaves the checkpoint where it was, because recovery stays sequence- and survivor-bound."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -10764,6 +11221,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "An analytics scan runs in the background with a freshness state instead of blocking the UI."
+- "A disk or storage I/O problem surfaces as a user-facing error."
+- "A half-migrated store is not opened, and the previous version stays intact."
+- "Multiple app instances are held off by an exclusive flock on the lock-path pm.lock, and a held lock puts the instance in read-only mode."
+- "storage.boot_recovery is emitted after the boot-time janitor cleanup."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -10833,6 +11295,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "append() and every redb write operation return a structured Result value with no silent swallow."
+- "In-memory file records are capped at 10,000 and rebuild lazily on access."
+- "The DB and redb handle close in the shutdown sequence before process exit."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -10890,6 +11355,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Compaction preserves sequence order while excluding the active segment from the frozen removal set and policy inputs. Its authenticated bytes carry forward unchanged with their original receipt coordinates."
+- "Within 250 ms at p99, the backup barrier records a consistent point across the canonical stores and releases for copying, which excludes derived families and holds no writer lock. Restore validates checksums and rebuilds Tantivy and other disposable projections from the restored sources."
+- "Given an admitted app permission snapshot and a distinct Project snapshot with the same snapshot ID, a Full Server Backup captures the app snapshot from its application family for the actual storage instance, Server and thread. Changing Project focus cannot substitute the Project snapshot for that app entry."
+- "Given a backup at Structure verified or higher followed by a newer unverified backup, the shared status record still identifies the verified backup, its capture time and its last event as the restore-loss boundary."
+- "A schema migration of the segment, payload pack and redb canonical store records is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -10953,6 +11423,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "For a shared-runtime schema migration affecting the records that supply history exports, only StorageMigrationCoordinator performs the migration, holding the maintenance lease and verifying the mandatory backup before mutation."
+- "For a requested JSON export of a thread, pm export writes that thread’s history in JSON to the named output. A pm db dump of a selected store family reads that family from a read-only snapshot."
+- "For a Project-bound history export, EventRecord scope selects the bound Project’s partition. Neither an empty Project nor a fallback to focus or main can supply the missing binding."
+- "Running the optional pm export --sqlite writes only the user-named output and does not write to PM’s stores."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -11021,6 +11495,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Phase 3 builds the projector framework and the on-demand readers pm tail, pm inspect, pm db dump and pm export, and no longer builds a JSONL mirror projector."
+- "The projector checkpoint stays in redb and encodes the projector's resume state."
+- "Phase 1 is the seglog foundation with the seglog writer only, phase 2 covers redb and schema, and phase 4 builds the Tantivy chat index."
+- "Phases 1-4 are PlanUnit readiness metadata and are not WorkNodes or executable build tasks."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -11166,6 +11644,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The seglog writer exists before any projector starts."
+- "A projector does not start until redb is open and the checkpoints namespace exists."
+- "An analytics scan does not run until the rollups namespace and the scan checkpoint key exist."
+- "redb schema and migrations come before the projector checkpoints are used, and the rollups come before the analytics writes."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -11227,6 +11709,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "On writer startup, PM probes the selected logical root and acquires the aggregate lock before any writer. The ordinary seglog writer and projectors wait until storage access reaches writer."
+- "With a confirmed startup lock conflict and a compatible safe snapshot, the second instance opens a frozen viewer at one high-water mark. A second writer cannot start while the lock is held, including when a safe snapshot is unavailable."
+- "When startup reads a Project-native Orchestrator record, it uses the Project edition and cannot substitute an empty Project, the Project in focus or main."
+- "With durable-store fallback active, session snapshot metadata goes to the safe local fallback and diagnostics still identify the selected logical root."
+- "A schema migration of the durable store families opened at startup is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -11296,6 +11783,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Startup recovery scans the regex_index directories after project context and selects and validates the gen-{N} candidates."
+- "A candidate is verified through index_meta, its xxh3 checksums, lookup.bin and the git anchors."
+- "A ready snapshot becomes an IndexSnapshot, while no_index or a corrupt snapshot serves raw ripgrep."
+- "Recovery deletes the corrupt and the orphaned or partial generations."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -11359,6 +11850,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Shutdown signals the projectors to stop and cancels the in-flight regex builds."
+- "The active durable-store lock is released only after the final writer flush."
+- "Shutdown flushes and closes the seglog writer and then closes redb."
+- "A valid regex snapshot and the reusable remote cache state stay in place after an ordinary shutdown."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -11416,6 +11911,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Seglog remains a single-writer stream."
+- "Regex-index publication is single-writer per project, with ArcSwap reader snapshots."
+- "A multi-instance prompt or session file such as kv.json or prompt-history.jsonl is either migrated to the canonical durable store or written with atomic write and file-locking semantics that keep session/run lineage and conflict evidence, so concurrent instances never lose state last-write-wins."
+- "The app index uses one Server-wide builder and publication slot, and a converted source stops its old live publication."
+- "A schema migration of the seglog, regex-index publication and compatibility prompt and session file records is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -11480,6 +11980,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "First run creates the missing storage directories and the first seglog segment on the first append."
+- "redb initializes its schema_version and meta namespace through the initial migration to schema_version 1."
+- "A missing projector checkpoint means start from the beginning of seglog, and an empty seglog leaves the projectors with no work."
+- "First run creates every store atomically in <name>.creating/, syncs it, renames it into place and syncs the parent directory."
+- "redb is created as two separate files, canonical and derived, opened with quick repair and an explicit cache size."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -11539,6 +12044,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "With no analytics scan checkpoint the scan starts from seq 0, the beginning of seglog."
+- "A large seglog is paginated in 1000-event batches with a yield between batches."
+- "The scan writes analytics:scan_checkpoint to the last processed seq and later runs resume from it."
+- "analytics.scan_batch_size defaults to 1000."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -11594,6 +12103,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The testing strategy keeps phase-specific unit and integration verification for the data root, seglog append and readback, redb namespaces, Tantivy chat index, analytics rollups and the end-to-end chat, editor and Usage flow."
+- "In place of the phase 3 mirror append test, the tester appends N events and then pm tail, pm inspect and pm export return the same N records."
+- "A restarted reader resumes without duplicates."
+- "No test expects a continuous mirror file."
+- "The testing strategy rows stay PlanUnit validation metadata and are not WorkNodes or executable tasks."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -11661,6 +12175,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Starting from a checkpoint, append N known events to the test log. Readback with pm tail and pm export yields the same N records, and pm inspect can read each record individually."
+- "pm tail and pm export resume from a checkpoint without duplicating or skipping events."
+- "On each of Windows, macOS and Linux, with 20 producer streams writing while a 100k-event thread pages and a backup runs and maintenance compacts, first page p95 stays at most 150 ms warm or cold, commit confirmation p99 at most 50 ms, and no storage-caused UI stall exceeds 50 ms."
+- "No acknowledged event is lost, duplicated or corrupted after kill -9, a torn write or a store-creation crash."
+- "After simulated power cuts, the suite finds no reordered or corrupted events on any release platform, and no missing acknowledged events on Linux or Windows. On macOS, only the most recent ordinary groups may be lost within the permitted durability window."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -11844,6 +12363,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Ingestion accepts both the canonical and the legacy event names during migration."
+- "An ingested event normalizes to its canonical name before it reaches a projection."
+- "New storage code does not emit a legacy event name."
+- "Scheduler, node blocked and unblocked, safe-point and remediation events are ingested and projected."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -11912,6 +12435,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A schema migration of the scheduler runtime redb projections is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
+- "A blocked_projection record is stored under the canonical blocked_projection.v1:{project_id}:{node_id} key with blocked reason, family, approval scope and allowed actions; the older blocked_projection.{run_id}.{node_id}.{blocked_sequence} key is superseded."
+- "Node-based scheduler and blocked keys stay Project-only: an app task, approval or Stop record uses its app counterpart and no fictitious node ID."
+- "scheduler_pass, remediation and safe_point records keep their existing key patterns while blocked_projection moves to the canonical key."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -11971,6 +12498,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "An attempt, safe-point or queue analysis projection is persisted without SQLite."
+- "A run-graph or orchestrator projection resolves by attempt_id."
+- "The latest blocked state survives an app restart."
+- "ready_since_utc is preserved while the attempt stays continuously ready."
+- "An attempt from an older replan_generation stays queryable for history and is not resumable as active work."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -12031,6 +12563,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Safe-point metadata exists before a mutation-capable attempt execution begins."
+- "A local-work-preserved blocked outcome is represented explicitly rather than inferred from missing failure rows."
+- "Queue-analysis records are append-only observability data whose canonical pass history stays reconstructable even when a later projection summarizes it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -12086,6 +12621,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "attempt_count is the ground-truth count of started attempts."
+- "retry_count is derived display data only, computed as max(attempt_count - 1, 0)."
+- "The sub-counters decompose into initial_attempts, retry_attempts, resume_attempts and remediation_retry_attempts."
+- "A permission, auth, approval, safe-point or revalidation change produces a new immutable attempt snapshot and does not mutate the prior attempt counters in place."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -12151,6 +12690,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A run-graph or orchestrator projection resolves by attempt_id and not only by node_id."
+- "A blocked projection stays historical after resolution, and unblocking does not overwrite the prior blocked rows."
+- "ready_since_utc is kept only while the attempt is continuously ready."
+- "An attempt from an older generation is labeled stale and never resumable."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -12206,6 +12749,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Projection trust metadata exposes projection_freshness, projection_health, last_projected_at_utc, projector_lag, degraded_reason_code, fallback_policy and the runtime_artifact terms."
+- "Action gating reads the projection trust before it surfaces a mutation action."
+- "Projection freshness is not read as action authority."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -12271,6 +12817,8 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A permission, auth, approval or replan resolution change creates a new attempt snapshot, and the old attempt snapshots stay immutable."
+- "A safe-point restore creates a new attempt record tied back by lineage rather than mutating the originating attempt."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -12323,6 +12871,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Restart history keeps historical, archived and removed records distinct."
+- "A recovery record carries projection_freshness, projection_health, historical_lineage_refs, worktree_id, lane_id, owner_run_id, owner_attempt_id and last_seen_at_utc."
+- "A missing live worktree or lane stays historically inspectable."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -12387,6 +12938,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "For a Project attempt, permission_snapshot_id links to the immutable snapshot under permission_snapshot_record.v1:{project_id}:{snapshot_id}, while an admitted application snapshot uses permission_snapshot_record.application.v1 with its storage instance, Server, thread and snapshot identity. A snapshot id present only in a Project is not returned to a query made in application scope."
+- "The snapshot record is written before the attempt that links it through permission_snapshot_id becomes durable or dispatchable, so no attempt is durable or dispatchable while its snapshot record is unwritten."
+- "The permission snapshot payload is immutable after creation; after a later approval or policy change, an admitted retry or resume creates and links a new snapshot rather than rewriting the old one."
+- "A storage projector that caches approval_scope_key for indexing still uses the Permissions owner’s nested snapshot schema."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -12456,6 +13011,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "In a Project containing a user restore point and a runtime safe point, a Project restore-point query returns the rp: record and excludes the sp: record."
+- "When listing restore points for a bound Project, the list uses that Project’s key and cannot obtain a missing Project from focus or main."
+- "A schema migration of the safe point and restore point records is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
+- "A Project runtime safe point for a given run, node and attempt uses sp:{run_id}:{node_id}:{attempt_id}:{safe_point_id}."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -12568,6 +13127,10 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A schema migration of the web content cache records is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
+- "An admitted request with actions skips the read-time cache. If cache storage is enabled, PM may store the result after the actions execute."
+- "On an eligible fetch, PM checks url and formats_hash before provider selection. If the candidate’s adapter_id differs from the selected adapter, PM discards the candidate and fetches fresh content."
+- "A Project-bound fetch uses its own Project cache bucket without using focus or main as a fallback. All no-project chats on the same owning Server share one application bucket with a 500 MB default."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -12633,6 +13196,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A schema migration of the web cache entry records is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
+- "A cache entry stores the cached content by reference, with content_ref pointing at the cached content, and the entry never inlines it."
+- "An entry's cache_key is the hash of url, formats and adapter_id, with url stored as the normalized URL and the requested formats kept as the formats_requested list."
+- "An entry expires at fetched_at plus its TTL. Eviction uses TTL and LRU within the budget resolved through web.fetch.cache-size, which defaults to 500 MB."
+- "For a Project record, web cache entries are held in the bucket of the Project the surface is bound to, and no empty Project or focus/main fallback selects that bucket."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -12705,6 +13273,11 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 179.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "For an eligible action-free read, the preselection lookup uses url and formats_hash. If the candidate’s adapter_id differs from the selected provider adapter, PM discards it and fetches fresh content."
+- "For an admitted request with actions, PM executes the actions fresh. If storing is enabled, the post-action result may be cached for a later action-free request."
+- "The lookup records bypass when max_age_seconds is 0 or store is false, with cache_state set to bypassed."
+- "For a cacheable fetch with storage enabled, positive max_age_seconds, change tracking off and no actions, an entry within the allowed age and TTL for the selected adapter returns a hit without provider execution. If change tracking is enabled for an existing entry, PM fetches fresh content even if the entry has expired."
+- "cache_state keeps exactly the four values hit, miss, bypassed and expired_used_for_diff."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

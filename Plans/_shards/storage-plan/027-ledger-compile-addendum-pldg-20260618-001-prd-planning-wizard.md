@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L15974-L16068
+Source lines: L16547-L16646
 
-Source SHA256: `65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84`
+Source SHA256: `2f78594d194bca345fffdfdf11483d6e9a80da3431917e7f0eb427bffd0d93f9`
 
 ---
 
@@ -29,6 +29,11 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "PlanningRun owns the source pack identity, the project and work-intent context, the thread group, the global planning ledger, the dynamic topic map, the topic threads, the topic plan drafts, the amendments, the invalidations, the audit cycles, the final plan pack, the status, the hashes and the handoff events."
+- "A Planning Wizard child-thread record persists thread_type planning_wizard, its thread_role and its Planning Run membership, so intake, topic, final_integration, audit_review and final_review stay one typed thread family."
+- "A PlanCompileRun persists its stage, cursor, bounded worklists, assignment receipts, source hashes, currentness status, blockers, repairs, artifacts, retries, cancellation, supersession and exact next action across a context and process restart."
+- "Executor materializes a canonical WorkNodeRecord from an accepted WorkNodeRequest after the Activation Decision accepts the graph, and emits a WorkNodeMaterializationReceipt."
+- "An audit finding whose closure is unchanged becomes previously closed on the next audit instead of recurring, through its finding_key, closure status and reopen conditions."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

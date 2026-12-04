@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L8141-L8248
+Source lines: L8480-L8592
 
-Source SHA256: `ea2e9731b525d07ecd9450e1a5935f8338ebc7623b308a45fbb268b0bcc4b659`
+Source SHA256: `2beb9c19df88c91cb01d0d3ceacd912a877c80d618c9423fac89235173f57c59`
 
 ---
 
@@ -29,6 +29,11 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "Planning intake records the host, path, repository identity, currentness and permissions of an attached local directory, Git repository, optional GitHub repository or remote SSH host and project root."
+- "Clone, fork, repository creation, git init, remote changes, branch checkout or creation, worktree creation, commit, push, PR creation, stash, discard, reset and protected-branch operations each require the applicable permission policy and a durable receipt."
+- "For an SSH project, the discovery, FileSafe, Git, worktree, command, testing, path-authority, safe-point and execution work happens on the remote host through the authorized adapter, with no silent local fallback."
+- "Discovery that needs a global or privileged installation, a paid service, license acceptance, account creation, credential use or device enrollment requires applicable authority, and without it that step does not proceed as an unsafe silent install but may become a typed blocker."
+- "Planning, PRD, Plan Pack, WorkNodeRequest, receipts, logs and UI projections carry secret references or ephemeral handles instead of secret values, and visible testing captures, screenshots, video, logs, console, network traces and artifacts apply secret and sensitive-data redaction before display or persistence."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

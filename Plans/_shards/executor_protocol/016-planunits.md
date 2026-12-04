@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L1008-L5956
+Source lines: L1008-L6122
 
-Source SHA256: `2632acf9eb180ba2602af219d8bac9476f7ea690fd4f0fad160a6f4bb04d2dde`
+Source SHA256: `151caa1ef30ff612168ba32d638f132c263ae8ac2e13aff83c3523d785ab9e85`
 
 ---
 
@@ -28,6 +28,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "For the same sharded plan_graph, two scheduler passes given identical ready candidates, normalized scores, capacity, wake inputs and dispatch constraints produce the same selection order."
+- "For a ready-node selection, queue analysis exposes the terms of the score tuple used to choose that node."
+- "When a scheduler input uses legacy phase, task or subtask labels, any active concurrency constraint they supply is evaluated at its normalized package, lane or seam scope."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -85,6 +88,8 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Executor Protocol's role definitions name Builder/node worker, Verifier/reviewer/corroborator, Package Overseer and Seam Overseer."
+- "An execution-support actor in one of those roles is not the scheduler, so no run's scheduling authority is held by Builder/node worker, Verifier/reviewer/corroborator, Package Overseer or Seam Overseer."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -135,6 +140,8 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A package or seam overseer cannot move a node or dispatch work: readiness, transitions and dispatch belong to the Runtime scheduler, and an overseer is not a second scheduler."
+- "A blocked node's exit into readiness is a Runtime scheduler transition, so the retry budget and wakeup that allow it come from scheduler-owned state rather than from an overseer."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -243,6 +250,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A runtime object opening a blocked episode or a Feature Seam goes through route_target and an OpenSubject consumer."
+- "A projection-backed action on a blocked episode shows projection_health and projection_freshness before the mutation."
+- "A projection-backed action with no health or freshness context does not mutate the runtime object."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -433,6 +443,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A node that passes verification moves from queued to in_progress, then verify_pending, then verified, then done."
+- "A failed verification moves the node from verify_pending to failed, and the node is not sent to done."
+- "A transition that skips a status, such as queued straight to verified, is rejected."
+- "Once a node is done or failed it stays there, and no later status transition is accepted from either."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -480,6 +494,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A node waiting for approval shows waiting_approval as a run-local overlay while its canonical node status keeps the lifecycle value."
+- "A cancelled or complete_with_warnings label on a run does not replace the node's canonical status."
+- "A needs_review label is persisted separately from the canonical status record for the node."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -528,6 +545,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When verifier_result carries outcome == \"pass\", the node status moves to verified and only then to done."
+- "The verified step is not skippable on a passing node, and no manual mark-complete action is required to reach done."
+- "When verifier_result.outcome == \"fail\", the node status becomes failed."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -761,6 +781,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "At turn start the turn freezes worktree_id and working_directory from the thread_state worktree binding, so a binding change during the turn does not move the turn's directory."
+- "The frozen working directory reaches FileSafe, tool invocations, MCP tools and the provider CLI as the same directory."
+- "Before mutation-capable execution, the turn records the worktree-bound safe point fields, including worktree_path, branch_name and HEAD_sha."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -816,6 +839,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Successful recovery of a conflicted worktree restores or reconciles the workspace to a known safe state. Archiving a worktree ends its active use and retains its metadata and lineage."
+- "Pruning is limited to policy-eligible worktrees no longer needed live. Removing a worktree’s live backing requires both confirmation and eligibility checks."
+- "After live worktree cleanup, a run or node reference still carries its recorded worktree identity and snapshot even when the backing worktree is gone."
+- "With two active package-lane worktrees, the worktree display reads the active set and can identify both worktrees."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -995,6 +1022,8 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Runtime worker copy prefers overseer-spawned node worker, keeps Overseer where the protocol title and legacy role framing require it, and does not use delegated worker as the canonical execution actor name."
+- "For an otherwise eligible edit in a worktree that has since been removed, cmd.chat.revert reports “Cannot restore file: original path no longer exists. The worktree may have been removed.” and recreates no missing directories."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1043,6 +1072,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When two ready nodes tie on scheduler lane, manual priority, transitive unblock count and ready-since time, the loop takes the one with the smaller lexical node_id first."
+- "Within a node the loop dispatches Builder before Verifier."
+- "After applying auto-marking to a node, the loop repeats over the remaining queued nodes."
+- "Where a later scheduler addendum rule conflicts with this loop wording, the addendum rule governs the dispatch."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1095,6 +1128,8 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A run whose reconstruction, line accounting, idempotency, index-manifest or clean-room audit fails is not marked complete."
+- "A triggered Markdown or text artifact under .puppet-master/** is audited under Document Packaging Policy before the run is finalized."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1187,6 +1222,8 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Each scheduler pass rebuilds or refreshes the candidate node set and recomputes readiness, blocked, backoff and capacity state before it builds the ready set."
+- "A pass emits queue-analysis observability for the ready set it scored before dispatching the selected nodes."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1293,6 +1330,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A ready node in the remediation lane is selected before an unblocker-lane node, and an unblocker-lane node before a normal-lane node, when all three are ready in the same set."
+- "Two ready nodes in the same lane order by the larger `manual_priority` first, then by the larger `transitive_unblock_count`, then by the older `ready_since_utc`, then by the lexicographically smaller `node_id`."
+- "The queue analysis a user opens for a ready set shows the tuple breakdown of every listed node: its scheduler_lane, manual_priority, transitive_unblock_count, ready_since_utc and node_id."
+- "No critical-path weighting term enters the score, so two ready nodes that differ only in critical-path length keep the order their five tuple keys give them."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1441,6 +1482,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When a prerequisite node resolves, its direct dependents are reevaluated immediately and can enter the ready set of the same scheduler wake cycle."
+- "The node.prerequisite_resolved event carries source_node_id, resolved_prerequisite_id, target_node_ids[] and its resolution, and its target nodes are reevaluated in the same scheduler wake cycle that receives it."
+- "When all prerequisites of a dependent are now resolved, its blocked projection clears and it moves from blocked to pending or ready-eligible in the same scheduler wake; a dependent still owing another prerequisite stays blocked."
+- "A blocked or waiting node unrelated to the resolution does not stall runnable work elsewhere in the graph."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1495,6 +1540,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A failed attempt reaches retry, backoff, remediation, safe-point restore or escalation only after one canonical failure class or blocked-episode cause is recorded for it."
+- "An attempt that never executed is classified the same way as a failed one, into one canonical failure class or blocked-episode cause, before any follow-up action is chosen."
+- "An attempt that failed on quota pressure and an attempt held by a FileSafe block land in different causes, quota pressure and FileSafe block, rather than in one shared generic class."
+- "No consumer of the classification revives legacy approval arrays, opaque recovery option lists, or tier-era compatibility nouns."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1609,6 +1658,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Each classifier_family in the classified outcome matrix carries its own max retries, backoff, auto-retry posture and per-class retry rules."
+- "A rate_limited failure resolves to the distinct rate_limited handling of the matrix, not to the handling its provider_transient neighbour carries."
+- "Generic retry without prior classification is prohibited, so a retry is taken only for a named failure_class or blocked_reason_code that has a matrix row."
+- "The provider_transient row of the matrix records the 1s -> 2s -> 4s backoff together with that class's own max retries and per-class retry rules."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1776,6 +1829,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Provider-transient retry evidence for a single error records the 1s -> 2s -> 4s delays across the first three retries of that error."
+- "The /2s/4s shorthand names the second and third delays of the same 1s -> 2s -> 4s sequence, so evidence written either way carries the same delays."
+- "A retry counter is kept per-error after that error's classification, so two errors of one run show two separate counters."
+- "kill.identical_failure and stop.identical_failure name the same stop outcome, with stop.identical_failure treated as the compatibility alias and excluded from persisted events."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1826,6 +1883,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A retry may dispatch another overseer-spawned node worker, so a retry of a failed attempt is not required to run on the worker that ran that attempt."
+- "The fresh-worker retry value reaches that new worker through the explicit handoff artifacts, so the retry's value survives the exit of the first worker."
+- "A retry that enters remediation, requests review or corroboration, opens graph patch/replan, or restores through safe-point logic keeps the explicit handoff artifacts that hold the fresh-worker retry value."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1873,6 +1933,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "If listTools discovery keeps failing on an enabled server, it retries three times with one-second backoff. Discovery failure by itself does not permanently terminate the executor, provider session or run."
+- "During refresh, a stale catalog is eligible for discovery only if the current server, config, auth, transport, protocol, cache and schema safety checks match and it is bound to the current home/reach/Project-switch revision and exact work Computer."
+- "While refresh runs, eligible stale descriptors may support an already-selected compatible tool. A cached entry from a revoked or unknown epoch is never callable, and the cache alone grants no invocation authority."
+- "After three failed retries on a still-active server with an eligible compatible catalog, discovery reports degraded and supplies the retained list while compatibility holds and no earlier refresh succeeds, through the five-minute periodic refresh. While that list is in use during refresh, the catalog state is stale_refreshing and the materialization receipt identifies the descriptors as stale."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1921,6 +1985,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Bridged-provider execution consumes the CLI_Bridged_Providers facade and its guard rails instead of calling the provider directly."
+- "A bridged-provider call completes parsing, sanitization and payload-preflight before its outcome is classified."
+- "A stream disconnect during a bridged-provider response is handled with resume and bounded reconnects, capped at three reconnect attempts."
+- "The circuit breaker reports a bridged provider in one of the three states open, half-open or close as it responds to disconnects, rather than reporting a single healthy or failed flag."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1973,6 +2041,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "An Executor receipt for a finished run carries the checkpoint-marker and the run.completed.usage record for that run."
+- "After the 2026-10-31 amendment no live usage.jsonl file is written: a receipt carries usage.event refs and points at redb daily rollups instead."
+- "A request under the compatibility-retirement path is served as pm export on request rather than by reviving usage.jsonl as a live file."
+- "A budget stop is classified as kill.budget_exceeded when it precedes the dispatch and done.budget_exceeded when it follows the response, not under a single shared budget code."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2026,6 +2098,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When a regex-index build is superseded and cancelled, its partial generation directories are cleaned up."
+- "Two builds in the same Project cannot write its regex-index generation directories concurrently."
+- "When builds from different Projects saturate the shared thread pool, their waiting per-project build slots enter FIFO order."
+- "On a successful initial full build, the executor can observe building_full followed by ready. During a successful incremental rebuild it can observe rebuilding_incremental followed by ready."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2124,6 +2200,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A second shutdown call on a lifecycle consumer is guarded by the Once/idempotent root and becomes a safe no-op instead of a second destructive lifecycle transition."
+- "Two shutdown calls issued back to back leave each lifecycle shutdown consumer in the same state as a single call."
+- "Every lifecycle shutdown consumer applies the idempotent rule, so a double shutdown raised from any one of them ends as a safe no-op rather than as a second teardown of its resources."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2282,6 +2361,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Before a mutation-capable node attempt, its new or attached runtime safe point identifies the safe point, run, node and attempt, and records worktree_path or an equivalent execution root, baseline references and the active replan_generation."
+- "For a worktree-bound attempt, the pre-mutation safe point identifies the worktree and branch and records the HEAD_sha captured in that worktree."
+- "A runtime recovery safe point does not become a user-selectable restore point for thread rewind."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2336,6 +2418,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A fix cycle started for a failed attempt records remediation_parent_attempt_id as that failed attempt and remediation_root_id as the remediation root record, with the child attempt under its own child_attempt_id."
+- "Remediation generation, the finding IDs and issue IDs the fix addresses, and the final resolution state stay recorded through later fix cycles of the same failure."
+- "A remediation that stays within the failed attempt's scope adds no canonical graph node; a canonical graph node is created only when the remediation requires a replan that changes scope."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2386,6 +2471,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Where a draft decomposition takes the permitted fallback to flat sequencing, the run carries warning evidence naming that degradation."
+- "An invalid canonical graph after graph lock fails as a graph_integrity failure rather than being flattened into a runnable sequence."
+- "Canonical graph execution never silently flattens an invalid canonical graph and never otherwise degrades it; the run reports the graph_integrity failure instead."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2481,6 +2569,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When auto-use fires before canonical execution, the on-trigger behaviour surfaces the sticky Plan panel together with the draft plan it created or refreshed."
+- "The sticky Plan panel stays user-dismissible and reviewable, so a user can dismiss it and can read the draft plan before execution begins."
+- "Execution reads the revised projection only after the draft plan has been written, so what it reads reflects the refreshed draft rather than the plan as it stood before auto-use fired."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2724,6 +2815,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A dispatch from the editor-agent, workbench, terminal, browser, document or artifact surface goes through execution_unit_context rather than bypassing it."
+- "Dispatches from persisted tabs, splits/windows and history/navigation surfaces carry the same execution_unit_context and keep the attempt identity of the unit they dispatch into."
+- "The dispatch carries the unit's safe points and worktree binding, so the unit a surface dispatches into keeps the same safe point it held."
+- "The user-visible autonomy defaults apply to the workbench, terminal, browser and document surfaces, not to the editor-agent surface alone."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2782,6 +2877,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A browser-driven debug handoff has explicit pause and resume, and each pause and resume transition happens inside the isolated automation session."
+- "A handoff that reaches an auth or /manual-repro boundary degrades to attention_required instead of carrying on with automation."
+- "Richer co-piloting and collaborative browser steering stay out of the shipped handoff: the handoff offers pause and resume, with co-piloting left as future expansion."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2879,6 +2977,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A UI checkpoint, approve/deny, retry or seam/lane/promotion/resolution-thread action is keyed by the blocked_sequence it belongs to and the allowed_action_ids of that episode."
+- "The actions offered for a blocked episode come from its allowed_action_ids, not from the graph-local commands of the node the task sits on."
+- "Retry and approve/deny act on the episode named by blocked_sequence rather than on a single-current-task state, so two open blocked episodes keep separate action sets."
+- "A seam, lane, promotion or resolution-thread action arrives through the same runtime action families as checkpoint and retry, not as a per-node command."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2976,6 +3078,8 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When a PM Outdated projection is safe to update at launch, the expected launch order places automatic reprojection before the run starts."
+- "A PM-controlled target with Provider Modified drift at launch receives a warning and is not automatically overwritten."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3066,6 +3170,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Every non-success outcome is classified before policy is applied, so policy sees a failure class or a blocked-episode cause rather than an unclassified stop."
+- "A blocked episode keeps its local work, its runtime identity and the prerequisites a resume needs, so a resume continues that episode instead of starting fresh work."
+- "A FileSafe block or an external side-effect block waits for the owning action rather than being progressed by the executor."
+- "One decision path never treats a single situation as both a failure class and a blocked-episode cause; the two classifications are exclusive on that path."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3115,6 +3223,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Every dispatch carries an attempt_id, either newly created for that dispatch or reused from the attempt it continues."
+- "A mutation or remediation step has its safe_point_id created before that step executes, so the id is present when the step starts."
+- "A safe point stays a runtime recovery anchor only: it is not offered among restore points and is not listed as one."
+- "MVP cleanup resolves the workspace through the canonical workspace or the remote project binding with the temporary-vs-durable mutation lineage recorded, and does not require sandbox worktree /jail semantics."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3214,6 +3326,8 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A node with an otherwise ready graph state and an active backoff overlay keeps its graph lifecycle value and is excluded from the scheduler’s ready set while backoff is active."
+- "On an approval wait, the runtime record carries waiting_approval and persists it separately from the graph’s node status."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3312,6 +3426,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When a dependency or blocking condition clears, its direct dependents reevaluate synchronously inside the same wake cycle rather than in a later one."
+- "Newly ready nodes join the same ready set before dispatch completes, so they are in the set the running pass dispatches from."
+- "The pass that saw the clearing also notices the newly ready nodes, so they are seen without an extra scheduler pass; which of them dispatch still follows available_slots and canonical score order."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3356,6 +3473,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "For a graph node that requires a worktree, dispatch follows resolution of provider/model selection, worktree availability and prerequisite readiness."
+- "If a dirty baseline, merge conflict, approval, auth or validation prerequisite blocks dispatch, the operator sees a canonical blocked episode for that node."
+- "When such a blocked episode exists before an attempt has been created, its recovery target is the blocked_sequence and the episode has no fabricated attempt_id."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3405,6 +3525,8 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The HTE and DAE execution paths run under the same graph-lock and write-scope safety rather than each holding its own."
+- "A generation staleness, degradation, cleanup-remediation loop, FileSafe bypass, side-effect uncertainty, safe-point/restore conflict or projection trust failure surfaces as a blocked, degraded or remediation class, not as an ordinary failure."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3457,6 +3579,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The node-blocked, wizard-blocked and thread-blocked projections keep their family-local fields separate, so a field of one family does not carry into another family's projection."
+- "A blocked episode keeps the same blocked_sequence across HITL, auth, storage and recovery updates instead of minting a new one."
+- "Startup recovery restores an existing blocked episode rather than reminting it, so the episode's blocked_sequence after restart is the one it had before."
+- "Recovery causes no silent block-loss: an episode that existed before restart is still present afterwards."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3512,6 +3638,8 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "For each reserved execution, audit, handoff or HITL diagnostic schema, inspection of its fields finds attempt_id."
+- "Reserved diagnostics describing the same attempt identify it by the same attempt_id across the four schemas."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3559,6 +3687,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Draft decomposition fallback is available only before run.graph_canonical_locked is set; once the graph is locked the fallback is gone."
+- "After graph lock a graph_integrity structure error stops new dispatches instead of starting further nodes."
+- "After graph lock no silent flattening and no degraded canonical execution take place; the structure error is reported as graph_integrity."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3666,6 +3797,11 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "execution_unit_context is the canonical runtime-facing context object, and execution_unit_context plus execution_unit_type define the authoritative runtime scope of a dispatch."
+- "The retired tier-era context object is no longer the live runtime contract, so a dispatch resolves its scope from execution_unit_context."
+- "The original Project's exact context, hash/idempotency/accepted-source and passive replay resources stay valid under the new scope contract."
+- "No null Project is cast into an existing Project-only identity recipe."
+- "An app dispatch is admitted only through the explicit scope-aware sibling of the context/source/identity contract that EP-132 selects, supplied with real thread, Computer, roots and Stop/writer/permission evidence."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3722,6 +3858,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Worker spawn, recovery, remediation, coordination services, scheduler joins and UI inspection surfaces read one shared execution_unit_context, so each resolves the same runtime unit."
+- "After a restart the runtime unit resolves through the same execution_unit_context that the spawn used, except for app execution, which resolves through the scope-aware sibling that EP-132 selects."
+- "An audit view of a blocked episode resolves the same runtime unit as the coordination service that handled it."
+- "The original Project's exact context, hash/idempotency/accepted-source and passive replay resources stay valid under the shared context."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3776,6 +3916,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A compatibility adapter may derive the retired tier-era object for legacy selector translation or decomposition. A live dispatch packet derives no runtime authority from that object."
+- "On recovery of a Project worker, the runtime rehydrates its execution_unit_context packet without reconstructing scope from retired tier-era fields."
+- "A compatibility adapter that derives a retired tier-era object for translation neither persists nor exchanges it as the live runtime contract."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3822,6 +3965,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "blocked_sequence is canonical per run_id/node_id blocked episode, so one episode of a node carries one blocked_sequence and no second one is minted for it."
+- "An unresolved blocked episode restores on restart without reminting, so its blocked_sequence after restart is the one it had before."
+- "request_id is kept only as subordinate compatibility lookup metadata and does not identify the episode, which blocked_sequence does."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3871,6 +4017,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "An approval given for a blocked episode sits in that episode's approval scope and does not widen the session-wide policy scope."
+- "An approval event and a rejection event each record the durable approver identity fields of the person who acted."
+- "The approver identity on an approval event is still readable after a restart, because the identity fields are durable rather than session-only."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4118,6 +4267,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "With at least one node runnable, the run stays active even while other nodes are blocked, in backoff or prerequisite-waiting."
+- "With no node runnable but blocked, backoff or prerequisite-waiting work present, the run moves to deferred instead of staying active."
+- "A prerequisite, restore, remediation, auth or capacity wakeup wakes the scheduler, and a run that still has no runnable node stays deferred rather than becoming active."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4169,6 +4321,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "attempt_count equals automatic_retry_count plus prerequisite_resume_count plus manual_resume_count plus remediation_retry_count plus one for the initial attempt."
+- "Each sub-counter increments when its attempt starts, so a count appears only after the attempt it counts has begun."
+- "An independent policy counter is read from its own record rather than inferred by subtracting the other counters from attempt_count."
+- "After one automatic retry and no other retry kind, attempt_count reads two: the initial attempt plus the automatic_retry_count of one."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4220,6 +4376,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A debug-mode verification records a verification_summary carrying adapter_kind, attempt_count, passed and heuristic_version, with latest_receipt_ref and notes both optional."
+- "A rerun passes only when the prior class, reason and signature do not recur and the rerun reaches its expected terminal state; with either condition missing, passed stays false."
+- "latest_receipt_ref is optional, so a verification_summary taken without a receipt leaves that field out and still records the required fields."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4271,6 +4430,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Delivering an event twice with identical event_name, node_id, attempt_id and ts produces one delivery to the consumer."
+- "Given interleaved events from two nodes, the consumer tolerates either relative order across nodes and processes each individual node’s events in emission order."
+- "Two ordinary event-driven wakes in the same live scheduler-pass window cause one pass. The earliest wake in (recorded_at_utc, event_id) order supplies its primary wake_reason, and the other wake’s reason is retained."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4323,6 +4485,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A run starts at replan_generation 0 and the value only moves upward from there."
+- "One applied replan increments replan_generation exactly once, so a replan that both adds edges and removes nodes advances the value by one."
+- "The increment marks prior attempts, prior safe points and prior blocked projections stale."
+- "A stale attempt stays queryable for audit and is never resumable."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

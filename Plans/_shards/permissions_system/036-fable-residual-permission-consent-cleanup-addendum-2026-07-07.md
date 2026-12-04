@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L9082-L9333
+Source lines: L9438-L9691
 
-Source SHA256: `ea2e9731b525d07ecd9450e1a5935f8338ebc7623b308a45fbb268b0bcc4b659`
+Source SHA256: `2beb9c19df88c91cb01d0d3ceacd912a877c80d618c9423fac89235173f57c59`
 
 ---
 
@@ -232,6 +232,8 @@ unblocks: []
 acceptance_criteria:
 - atom-0120 source details remain traceable through source_lineage and preserved source fields.
 - No WorkNodes, NodeSeeds, executable queues, implementation files, production build tasks, generated governance artifacts, or governance seal outputs are created by this compile.
+- "The GUI exposes a granted command approval as a runtime/tool lease bound to normalized invocation, cwd/env, namespace, purpose, policy snapshot and retry lineage."
+- "Presenting a command approval for a different normalized invocation does not give that invocation CLI authority."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260703-001-feature-intake

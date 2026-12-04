@@ -64426,3 +64426,62 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-091, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-117, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-118
+
+### DL-2618 - Thin-spec K4: real acceptance criteria for the risky boilerplate requirements
+
+```yaml
+plan_unit_id: DL-2618
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  Between 2026-11-29 and 2026-12-01 Jared answered five cards about the 3,054 active requirements whose only acceptance criteria were migration boilerplate.
+
+  TS-K4 (C, 2026-11-29 19:40 UTC, "Risky ones now, the rest at build time"). Each requirement was sorted by PWIZ-111's four risk properties. Risky requirements get real acceptance criteria now. The others get them when their WorkNodes are created, under PWIZ-112 and PNC-039; DL-2605 records Jared's approval of that deferred list.
+
+  TS-K4-REGATE (B, 2026-11-30 04:21 UTC, "Deep-review the corrected ones again first"). Criteria corrected after the first deep review went through a second deep review before any of them merged.
+
+  TS-K4-FIXER (A, 2026-11-30 18:39 UTC). The deep reviewer fixed the criteria that still failed, and a separate deep review checked those fixes.
+
+  TS-K4-FIXER2 (2026-12-01 18:41 UTC). Jared wrote "have neon xhigh review it". Neon xhigh reviewed the criteria that passed the second fix round and the ones that still failed.
+
+  TS-K4-FIXER3 (A, 2026-12-01). Neon's fixes were applied and a fresh Neon xhigh check passed all but one requirement. F2-107 keeps only its placeholder criteria and stays on the open findings list.
+
+  As a result, 1,457 risky requirements gain real acceptance criteria. The new criteria follow each requirement's existing items, and nothing else in a requirement changes. They land in two batches. A requirement whose owner text changed after its criteria were reviewed lands only after its criteria are rechecked against the current text.
+gui_related: false
+gui_classification_reason: Records how acceptance criteria were written and reviewed for many owner documents; it adds no user-visible surface of its own.
+split_recommended: false
+depends_on: [PWIZ-111, PWIZ-112, PNC-039, DL-2605]
+unblocks: []
+acceptance_criteria:
+- Each of the 1,457 requirements keeps its existing acceptance criteria in order, and the reviewed criteria follow them.
+- No other field of those requirements changes when the criteria are added.
+- F2-107 keeps only its placeholder criteria and stays on the open findings list.
+- A requirement whose owner text changed after review gains criteria only after they were rechecked against the current text.
+validation_surfaces:
+- python3 scripts/pm-plan-index.py validate
+risk_class: owner_choice_drift
+reasoning_tier: medium
+context_scope: owner_decision_contract
+implementation_surfaces:
+- Plans/Planning_Wizard.md
+- Plans/Plan_To_Node_Compilation.md
+node_compile_hint:
+  mode: owner_decision_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/card-ts-k4.json, SHA-256 69f6f1884a9433fbacbdc4c9b3afa4960fb0fa729c0f35e511b16c436dfa2597"
+- "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/card-ts-k4-regate.json, SHA-256 e18ec64f60b43c332d3cc2b467d85ab7adcd2e4e11c3a583287b48e1955b98e0"
+- "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/card-ts-k4-fixer.json, SHA-256 bd5ad0678e1205527ebe6beb3505e9c4ccf93a117a08400b7a6c5db8784f08f2"
+- "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/card-ts-k4-fixer2.json, SHA-256 5737d239947cbc539e71e49175e360ebe1bae28b86ceae84f5cd99c06ce1b14b"
+- "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/card-ts-k4-fixer3.json, SHA-256 f84c2f6756102a08b92902065b2bbab24ee8e23a6d63f3fb82f84be070f9e338"
+- "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/k4-lists/README.md, SHA-256 8ca21cdb094cf06c8a959106df92f1ffa4cc713872e26da767032c8fc8f354c3"
+- "/mnt/Cursor/PuppetMaster-Evidence/scratch/ts-k4-criteria-20261129/landing-20261204/merge-set-1457.json, SHA-256 f1e29c56b332e21364229a49fd65924136f466a94e68e1a59a0f542034cf30b8"
+preserved_exact_tokens: [DL-2618, TS-K4, TS-K4-REGATE, TS-K4-FIXER, TS-K4-FIXER2, TS-K4-FIXER3, F2-107]
+negative_constraints:
+- Adding the criteria never removes or rewrites a requirement's existing acceptance criteria or any other field.
+owner_hints: [Plans/Decision_Log.md, Plans/Planning_Wizard.md, Plans/Plan_To_Node_Compilation.md]
+```
+
+ContractRef: ContractName:Plans/Planning_Wizard.md#PWIZ-111, ContractName:Plans/Planning_Wizard.md#PWIZ-112, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-039, ContractName:Plans/Decision_Log.md#DL-2605

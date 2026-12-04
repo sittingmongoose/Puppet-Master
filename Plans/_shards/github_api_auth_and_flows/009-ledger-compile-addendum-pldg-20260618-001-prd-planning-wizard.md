@@ -2,9 +2,9 @@
 
 Source: `Plans/GitHub_API_Auth_and_Flows.md`
 
-Source lines: L836-L898
+Source lines: L874-L939
 
-Source SHA256: `5786d4a1464404ff6113afa5c25d67b3bd1a62adc50170c49912c74f2d28be31`
+Source SHA256: `7db2797c403d7ab1dcdb9f89c978eac8c6e2c8b38baee09752efa94b398c8aba`
 
 ---
 
@@ -28,6 +28,9 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "With no GitHub credential configured, local Git and FileSafe remain usable for otherwise authorized local-only planning or build work. GitHub’s absence alone does not block completion."
+- "A GitHub-hosted PR request uses the github_api realm. With insufficient GitHub API authority it shows a blocked outcome routed to GitHub Actions or GitHub API auth recovery."
+- "For an SSH Project, discovery, Git and FileSafe use the authorized remote adapter on the actual host. A missing remote connection does not redirect that work to a local checkout."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

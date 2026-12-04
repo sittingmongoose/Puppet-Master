@@ -2,9 +2,9 @@
 
 Source: `Plans/FileManager.md`
 
-Source lines: L642-L4337
+Source lines: L642-L4406
 
-Source SHA256: `0227a8fdd55ae734d38fb530cf21e00428a7dd4f36e95e3b04cb6bca10314d69`
+Source SHA256: `5ce0fa017e3c11d77286f0d32ddaf503c8749b5aa8f3c2fcea9239beea56fd0a`
 
 ---
 
@@ -135,6 +135,10 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad F-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A save of an editor buffer is atomic: a crash during the save leaves either the previous file content or the new content, never a partially written file."
+- "The editor/File Manager uses a reusable Rust text core."
+- "The File Manager offers preview and manage operations as first-class operations next to editing."
+- "Where the persistent search/replace/location histories are stored has provenance: gap; gap_note: F-004 names the histories but no store or schema."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -348,6 +352,11 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad F-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "One save authority per file path governs split panes, previews, LSP edits and agent mutations, so two panes on one path do not each hold a save authority."
+- "A mutation from the user, a preview, an agent, FileSafe/LSP, restore/revert or recovery replay enters the shared buffer through a typed transaction source before dirty state, undo grouping and save authority update."
+- "A multi-file apply-edit, a rename, a hunk-level patch-apply, a repo/worktree restore or a conflict-resolution flow does not appear in ordinary editor undo."
+- "A runtime safe point stays an internal blocked recovery anchor and is not offered as a restore point."
+- "Editor Ctrl+Z stays scoped to the buffer it is pressed in and never becomes cross-file global undo."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -594,6 +603,10 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad F-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Drop two permitted files, supplied in reverse normalized path order, onto a writable Project folder with no name conflict. The default drop copies both and processes them in lexicographic order of normalized source path."
+- "On a successful Shift-drop, the file is copied to the target and then removed from the source."
+- "In app context, granting read access to a Project reference does not make it a writable drop target. A saved drop uses the owned chat folder or an explicitly admitted destination."
+- "If a Project drop target resolves outside the Project root, validation rejects the drop with a message and writes nothing there."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -654,6 +667,10 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad F-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Before a drop writes, a Project target is normalized and checked against its Project root. An app target is checked on the actual Computer against its admitted root."
+- "A large file drop runs in the background with progress and cancellation available while the tree UI remains responsive."
+- "In a multi-item Shift-move, if copying one item succeeds but deleting its source fails, both copies remain and an error is shown. Processing continues with the other items and the final summary includes the failed item."
+- "Dragging over a valid folder highlights its target row. A name conflict uses the configured conflict behavior or presents the decision in a dialog."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -713,6 +730,9 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad F-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A dragged-in path is checked against the allowed workspace and project boundaries before anything is mutated, and a path outside them leaves the project unchanged."
+- "After a cancel or a failure mid-copy, rollback cleanup runs; which artefacts that cleanup removes has provenance: gap; gap_note: F-014 lists rollback cleanup without saying what it removes."
+- "While a large drop copies in the background, the main thread and the tree UI stay free."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -920,6 +940,10 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad F-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Where more than one editor holds the same file, the shared buffer stays the authoritative copy of the content."
+- "A save that fails leaves the buffer dirty and shows the reason with retry and save-as."
+- "Dirty, read-only, degraded, change-marker, write-lock, stale-disk and changed-on-disk are tracked as independent facts, so a write-lock on the file does not make the buffer dirty."
+- "Typing in the editor updates the one shared authoritative buffer for that file path without writing the target file, which changes only when Save writes the current buffer to the file path."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -975,6 +999,9 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad F-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "On first delivery, cmd.chat.revert resolves a valid target_message_id for an eligible mutating turn to its immutable mutation record, or, with no target, selects the latest eligible assistant turn with persisted file mutations in the current thread. Replaying the original command identity after a newer mutating turn returns the recorded result or resumes or reconciles the same nonterminal FileSafe transaction."
+- "After a successful multi-file revert, every affected buffer refreshes from the backend only after the owner’s restore result is durable, and the conversation transcript retains the intervening turns."
+- "File Editor and the document pane get restore points from the backend and invoke the same restore pipeline. A revert creates no separate history branch on either surface."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1027,6 +1054,10 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad F-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Recover-unsaved is offered for a local buffer and for a remote-backed buffer alike."
+- "A recovered remote-backed buffer shows the recovery banner Recovered local edits — remote destination not yet synchronized, and its content counts as local unsaved memory only."
+- "A save or flush of a recovered remote-backed buffer reconnects or revalidates the destination before it reports remote success."
+- "Editing a remote-backed file promises neither a remote terminal nor /run-debug execution."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1242,6 +1273,10 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad F-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "While DocumentPane status is writing, File Editor and the document pane are read-only for user edits and show a visible lock banner."
+- "While user edits are locked, streaming updates still apply to the buffer."
+- "The document pane shares the File Editor's file buffer, dirty state, save authority, restore pipeline and history model."
+- "Taking the writing lock creates no separate buffer and no separate history branch."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1294,6 +1329,9 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad F-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Send selection to chat leaves the document buffer's content untouched."
+- "Creating or resolving an annotation adds no second buffer, no second dirty flag and no separate undo/history branch."
+- "An annotation created from a stale rendered selection fails explicitly instead of silently rebasing onto the current text."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1348,6 +1386,10 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad F-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Opening the same file path twice in one group shows one tab and one buffer for that path."
+- "A revert on a dirty buffer asks before discarding, and the prompt offers discarding the unsaved changes and reloading."
+- "A file that is both dirty and changed on disk yields one combined prompt offering reload, overwrite and cancel, not two dialogs in sequence."
+- "Dirty state compares in-memory content with the last-saved content."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1560,6 +1602,9 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad F-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Editor persistence writes scroll and cursor state, session view state, recent files and lazy-load restore state, and never writes full buffer content as ordinary editor state."
+- "Open tab order, the active tab, pinned and preview state and the panel layout live in the v2 Home layout record, the only Home layout authority, and the redb tabs and active_tab keys are superseded by it."
+- "On the next start the editor restores its tabs lazily, and recover-unsaved availability is offered rather than a persisted buffer."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1676,6 +1721,10 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad F-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "@ opens a picker rooted in the active project context, and its results can come from recent, modified, folder and symbol-aware sources."
+- "An inserted @ mention keeps the canonical file identity/path of the picked file, and a file already open resolves to its existing editor state."
+- "A pick of a file from a foreign Project follows the read grants of that scope and keeps the source's identity and read-only posture."
+- "The app picker lists the chat folder and the explicitly admitted directories, never every Project."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1737,6 +1786,9 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad F-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A single click on a file path in chat opens it in the panel preview tab by the file tree rules, a path already open is revealed where it is instead of opened twice, and with Preview Tabs off the same click opens the file kept."
+- "@ mention resolves against the same file list the File Manager shows, so both name the same project files."
+- "A selected foreign read reference keeps its own source scope and grant instead of rebinding the active editor."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1853,6 +1905,8 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "An artifact opened under a restricted approval scope is absent from the open-file list for a viewer whose active execution_role and approval_scope do not admit it."
+- "On a current identity-backed artifact open, the stored artifact is addressed by content hash and the index identifies it by concern_id, route_target, artifact_type and timestamp."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -2526,6 +2580,9 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "When a supported code action applies an edit from the FileManager editor, the mutation goes through FileSafe."
+- "For a focused file without an available language server, the editor offers no LSP code actions. If a code-action request times out, the editor hides those actions."
+- "For an available language server that supports definition, references and hover on the focused file, those semantic actions route through the FileManager editor surface."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -3130,6 +3187,9 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "Git stage, unstage and discard stay with Source Control, while review of the same change is offered in the docked editor review surface."
+- "A change opened for review from a FileManager entrypoint lands in the compare source-level view, with the editor gutter or scrollbar showing change-marker feedback."
+- "A rerun of a FileSafe-blocked mutation that preserved local work runs as restore_safe_point_then_retry, so the safe-point restore happens before the retry and no other rerun path is taken."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -3418,6 +3478,10 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "A git discard, compare or stage stays outside the ordinary editor undo, so undo and redo never step through a staged change."
+- "Restore points, rollback and revert-last-agent-edit appear as explicit restore-history actions and are not hidden behind git-panel affordances."
+- "A conflicted file keeps its conflicted marker, over staged and unstaged styling, until the conflict is resolved."
+- "A revert or restore outcome adds no new persistent heat-map class; the existing diff-specific heat-map and change-marker classes carry that feedback."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -3480,6 +3544,8 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "Typing in a writable source buffer outside recovery replay creates buffer-local undo history. Staging a change is a Git action."
+- "A confirmed Restore to… affecting multiple open buffers refreshes those buffers from the backend without consuming their local undo stacks."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -3544,6 +3610,9 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "Diff undo and redo stay scoped by action class and never collapse into the editor global undo stack, while a revert of the last assistant turn restores that whole turn through backend history."
+- "Chat routing exposes the files-touched strip, the diff card, open-in-editor and open-in-diff as distinct affordances."
+- "A revert declares its scope as last edit, last turn, per-file or per-thread."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"

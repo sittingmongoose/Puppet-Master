@@ -2,9 +2,9 @@
 
 Source: `Plans/Containers_Registry_and_Unraid.md`
 
-Source lines: L977-L5788
+Source lines: L977-L5793
 
-Source SHA256: `d1a3009b0cb10d814548d58084208060b0f0a274df998b50944d2fa1b9b41e71`
+Source SHA256: `349375792092fdc3645c6d9891e423e7c3e66daad946fa930a3009d14379fa83`
 
 ---
 
@@ -4496,6 +4496,11 @@ unblocks: []
 acceptance_criteria:
 - The S0081 acceptance checklist remains preserved as validation overlay.
 - Acceptance bullets map to owner units rather than creating duplicate WorkNode or implementation scope.
+- "Leave the private default selected in a missing DockerHub repository preview and complete the otherwise authorized create on a capable account. The result is a private repository in each case, with Regular using human confirmation and task-scoped YOLO or an exact build grant using the same creation path without a fabricated confirmation."
+- "For an otherwise permitted listed cleanup, the cleanup succeeds on the exact grant-created object when ownership and grant authority are current at the effect. The same automatic cleanup is refused for a pre-existing object or a same-name replacement."
+- "After Stop or revocation, a new build-grant action performs no remote effect, and the history preserves completed effects. A static fixture demonstrating this boundary counts only as planning evidence."
+- "In a successful publication case, the local build and remote image push are distinct, and the push result identifies the target, digest, tag and registry. With authorized managed template updates enabled and commit and push settings at their defaults, template changes commit locally and the UI offers a one-click push without pushing the template changes automatically."
+- "With a validated account and authorized repository listing but no create capability, listing works and creation is visible and disabled with the missing capability and reason. A synthetic credential used in this case appears in none of the redb data, Project files, YAML, evidence or logs."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

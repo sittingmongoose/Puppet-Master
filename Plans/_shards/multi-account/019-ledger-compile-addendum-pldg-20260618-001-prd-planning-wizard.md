@@ -2,9 +2,9 @@
 
 Source: `Plans/Multi-Account.md`
 
-Source lines: L4911-L4963
+Source lines: L4911-L4965
 
-Source SHA256: `19ebb63138a4247b2c8efd0c316ef8d3adf50e2dc56e848cb854da301757f442`
+Source SHA256: `6290c23e1796cf922a80cec483b58df75d39d3e08e95592384471d160121d248`
 
 ---
 
@@ -28,6 +28,8 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "A project may inherit the global testing capability policy or override it, producing an effective policy snapshot."
+- "The effective testing-capability snapshot is carried into Planning Wizard, Plan Compile, Executor and Orchestrator."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

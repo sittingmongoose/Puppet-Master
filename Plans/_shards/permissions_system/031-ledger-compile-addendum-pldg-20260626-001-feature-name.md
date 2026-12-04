@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L8294-L8687
+Source lines: L8638-L9043
 
-Source SHA256: `ea2e9731b525d07ecd9450e1a5935f8338ebc7623b308a45fbb268b0bcc4b659`
+Source SHA256: `2beb9c19df88c91cb01d0d3ceacd912a877c80d618c9423fac89235173f57c59`
 
 ---
 
@@ -36,6 +36,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "Resume, retry, reopen, send-forward, compare and export are gated on currentness, archive/retention, projection freshness, project scope and user permission."
+- "A stale projection blocks compare, export, reopen and send-forward until a rebuild succeeds."
+- "Exporting raw records or evidence requires an explicit evidence/redaction profile."
+- "An authority-sensitive action creates or binds a live continuation and never mutates the immutable historical record in place."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate
@@ -148,6 +152,11 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build
   tasks are created by this compile.
+- "Before a local image or screenshot reaches another vision provider, the app evaluates the application/Project policy, the source sensitivity and redaction, the source class, the provider and account, and the scoped human disclosure."
+- "Always accept is explicit, visible and revocable, preselects no This project, This computer or Everywhere choice, and a path rule never offers Everywhere."
+- "The always-accept key retains the user and account, the source class, the destination, the tool, the redaction class and the selected scope."
+- "Task YOLO may skip an ordinary computer_use ask but never creates, broadens or substitutes the provider and screen disclosure grant."
+- "A changed provider, account or source sensitivity invalidates reuse of an earlier disclosure."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate
@@ -297,6 +306,9 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "Teacher guides GUI use through safe route, highlight, focus, scroll, explain and read-only inspect actions."
+- "Any mutation, external side effect, settings change, file write, provider disclosure, memory save or command execution requires explicit confirmation or an existing policy permission."
+- "A permission-denied, unavailable-command, missing-target, stale-navigation, model-fallback, missing-help-entry or user-stop state stays visible with a next action instead of quietly proceeding."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

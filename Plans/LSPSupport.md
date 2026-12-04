@@ -1269,6 +1269,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-005 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Each LSP feature records its inputs, outputs, success and failure behaviour, edge cases, config keys and its fallback for when LSP is unavailable."
+- "A response that arrives after its request has timed out is discarded as stale rather than delivered to the feature."
+- "An unavailable LSP fabricates no diagnostics, hover, completion or healthy semantic capability state."
+- "With no server running, the feature follows the shared fallback contract and reports the no-server behaviour it records."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1327,6 +1331,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-006 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Puppet Master is the LSP client and lifecycle owner for a mainstream language server, not the language-analysis engine and not a custom language server."
+- "A default language server runs as a local stdio RPC process."
+- "A remote workspace places the server over SSH with host-aware path mapping and worktree-aware root resolution."
+- "A remote workspace does not use a hidden local mirror as the LSP authority."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1550,6 +1558,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-010 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Two full-primary candidates for one file settle on one effective primary, and a supplementary server attaches beside it only when its capability families are declared compatible with that primary's family."
+- "Overlap is settled by selection metadata recorded on the effective catalog entry - selection_mode, selection_family, primary_priority, context_markers, supplementary_families, capability_profile and degraded_attach_rules - rather than by a one-off hard-coded exception."
+- "A server that is disabled, unavailable or only partially attached is shown with its degraded attach rule rather than fabricated healthy capability state."
+- "Effective overlap resolution is user-visible in Settings > LSP and in status surfaces, not only inside the registry record."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1603,6 +1615,9 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-011 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Effective ServerSpec selection records selectors, file/context conditions, command/env/init options, root discovery, platform restrictions, version and position-encoding metadata, provisioning hints and lifecycle state before it chooses the primary and supplementary attachments."
+- "The recorded selection_mode is drawn from the closed vocabulary standalone_primary, contextual_primary, supplementary_diagnostics and standalone_diagnostics."
+- "A persisted registry value uses the underscore spelling rather than a hyphenated storage value or an ad hoc short name."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1663,6 +1678,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-012 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Per-server source identity stays in storage, and merging happens only on presentation surfaces such as Problems, editor markers and Assistant/Interview context."
+- "Diagnostics are stored per (server_id, session/root, uri) rather than flattened across servers, so two servers' diagnostics stay distinguishable."
+- "A diagnostics-only sidecar does not imply full completion, navigation, hover or semantic capability."
+- "A presentation merge does not erase per-server source identity in storage."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1718,6 +1737,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-013 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A language server session follows the protocol lifecycle initialize -> initialized -> normal traffic -> shutdown -> exit."
+- "Rename, format, code action and workspace edits always route through FileSafe rather than writing the file directly."
+- "Dynamic registration stays disabled until the client can handle /unregister."
+- "The client does not advertise snippets, resolve support, progress, workspace edit or workspaceFolders behaviour it does not support."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1839,6 +1862,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-015 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Tool events from LSP traffic stay run-scoped, so each record carries the run_id of the run it belongs to."
+- "A mutation_capable apply-edit stays separate from read-only LSP traffic rather than sharing one path."
+- "DAE host writes do not trigger the LSP internal tools."
+- "Formatter, plugin, telemetry, policy, workspace-tab, multi-project, mutation-capable and apply-edit paths do not bypass one another."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2007,6 +2034,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-018 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "On an admitted initial start with no restart hold, opening the first matching file for a needed, enabled, available and selected server with no process starts one for its host_id, server_id and root_identity. A second matching file using the same server on that host and root reuses the healthy process."
+- "An effectively disabled server stays unattached even when its availability probe succeeds and a file matches that server’s selector."
+- "For a newly spawned server that initializes successfully, the initialize handshake precedes the first didOpen notification with document content and version."
+- "When a primary language server and a compatible supplementary server with different server_id values are both selected and running for the same host and root, their supervised processes are distinct."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2112,6 +2143,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-020 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The shared authoritative document store is the sole authority for open-document text, and the language server reads the store's text once the request's sync barrier is passed, so an edit still awaiting sync does not count as already read."
+- "Rename, format and code action workspace edits go through the FileSafe-backed mutation path rather than writing the document directly."
+- "A document-scoped request is gated behind the sync barrier, and a stale document version is not used to answer it."
+- "LSP never becomes the owner of Search, diff/review or chat restore semantics."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2281,6 +2316,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-023 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Chat LSP offers read-only language intelligence, so a chat-originated feature does not mutate the file it reasons about."
+- "Chat LSP spawns no separate chat-only server pool: it uses the editor server instances of the thread's associated project."
+- "With no associated project or no LSP servers running, chat shows the degraded-state disclosure instead of language intelligence."
+- "Chat is a context and navigation consumer for diagnostics rather than another diagnostics owner: Problem placement and the Problems footer link carry them."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2338,6 +2377,9 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-024 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A diagnostic packaged for chat keeps the same entry shape as the LSP evidence schema, carrying path, line, character, severity, message and source with code optional, plus refs to the originating LSP session and URI."
+- "A quick fix, code action, rename or workspace edit started from chat opens preview/confirmation before it applies."
+- "Such an edit applies only through the FileSafe-backed workspace/applyEdit path, not directly from the chat message."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2399,6 +2441,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-025 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "An LSP server is registered in the session map before its process is spawned, so no spawned process sits outside a session record."
+- "Asynchronous startup registers a cancellable lifecycle-tracker before the subprocess is created or the watcher is launched."
+- "A spawn or handshake failure marks the session record failed or cleans it up, so the record does not stay in the starting state."
+- "Spawning before registration is forbidden, because it creates an untracked process window."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2454,6 +2500,9 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-026 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "If a language server dies unexpectedly, its status surface shows Error, its owned documents’ diagnostics are cleared and the Problems panel and gutter refresh. A process exiting during orderly stopping instead reaches stopped."
+- "While a slow server request is outstanding, the status bar reads “Waiting for language server...” and the UI remains responsive. If the request times out, the response is discarded and the surface shows “Timed out”."
+- "When a server exits unexpectedly with a reported nonzero exit code and stderr output, the failure log includes the code and stderr tail. If automatic restart is used, its attempts follow bounded backoff."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2511,6 +2560,9 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-027 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Where the optional cap is configured at max 50 open docs per server, exceeding it evicts a buffer and sends didClose for the evicted URI."
+- "Initialize roots are capped at 10, so the client does not send thousands of paths."
+- "didChange is debounced at 100 ms after the last edit by default, the timer starts and resets on every buffer edit, and incremental contentChanges are preferred over full content where the server supports them."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2743,6 +2795,9 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-031 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "rename is the one write-capable LSP operation and is approval-gated, while the other nine operations stay read-only."
+- "lsp_rename is a legacy alias for rename, not a second operation alongside it."
+- "A rename call carries path, position and newName, and a call missing any one of the three is not a complete rename."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2852,6 +2907,11 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-033 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "For a successful LSP rename or format that changes a file, FileSafe publishes the final edits atomically before didSave is sent for that change."
+- "In a Project thread with running language servers, MVP Chat LSP offers read-only intelligence and exposes neither refactoring nor code actions."
+- "Settings > LSP lists the built-in servers and supports custom entries with validation."
+- "For a Ready server offering the relevant capabilities and an admitted edit, the editor supports Go to definition, Find references and code lens, and applies code-action edits via FileSafe."
+- "A Phase 3 enhancement can still be deferred when evaluating the MVP foundation and Phase 2 surfaces."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3199,6 +3259,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-039 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A worktree LSP session key is the triple (host_id, server_id, root_identity), with root_identity taken from the canonical on-host worktree path."
+- "Switching threads does not by itself kill the worktree's LSP session; it lives until the worktree's lifecycle ends or, per ACD-390, until it idle-collects after five minutes with no open files."
+- "When the worktree is removed, that worktree's LSP sessions shut down rather than staying up for it."
+- "A worktree root_identity is not a raw path copied across hosts, because the identity is the canonical path on that host."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3253,6 +3317,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-040 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Remote LSP carries stdio over the SSH connection rather than exposing the server through port forwarding."
+- "The remote session proceeds SSH connection established → remote LSP server spawned → stdio streams connected → initialize handshake → ready."
+- "After a reconnect the remote session is re-initialized, and a remote timeout multiplier applies to its requests."
+- "Remote LSP relies on no hidden local sync or mirror for its operations."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3307,6 +3375,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-041 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Remote LSP identity keeps the user-visible SSH authority of the form user@host:/path/to/project together with the remote-host working-folder path."
+- "Path mapping is host-scoped, so a mapping recorded for one host does not apply to another."
+- "A session key is a live host/server/root key, so a stale local-only (server_id, root) key does not stand in for a remote session."
+- "Puppet Master creates no hidden local mirror, does not silently retarget multi-context work to the local host, and does not let host-local URI collisions occur."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3364,6 +3436,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-042 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "On connection loss the remote LSP surface shows Connection lost together with a Reconnect action."
+- "Work offline is offered only when a validated cache exists, and it covers cached files only."
+- "Credentials for a remote LSP connection follow the system keychain/agent flows."
+- "Settings > SSH and the GUI remote-editor surfaces consume the SSH owner contract instead of redefining it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3422,6 +3498,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-043 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A remote rename, broad format or multi-file code action requires preview confirmation before it applies."
+- "A partial workspace-edit failure reports per-file results rather than one aggregate outcome."
+- "A remote session discloses whether it is in full_remote_lsp, degraded_remote_diagnostics_only or remote_edit_no_lsp state."
+- "Remote Source Control does not silently fall back to local Git."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3586,6 +3666,11 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-046 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A session in Starting or Initializing may queue document sync work, but normal feature traffic is emitted only in Ready."
+- "A Degraded session returns to Ready when the server recovers or the error clears, and full capabilities are restored."
+- "While a session is in RestartBackoff the surface shows a countdown plus the last error."
+- "Each document is attached once per session, including virtual-doc buffers, and didClose is emitted only when the final attachment for that (session, uri) disappears."
+- "A session projection for a server whose global enablement is masked by a project override reports requested enablement and effective enablement as two values, with lifecycle, freshness, health and last error beside them."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3648,6 +3733,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-047 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When a user stops a ready server, it enters stopping and sends shutdown and exit. Once the server process exits, the session reaches stopped."
+- "Normal feature traffic comes only from Ready sessions. A degraded session exposes reduced capability or recovery status."
+- "With default settings the per-server memory limit is 512 MB and can be configured. A single request has a maximum of 30 seconds of CPU time."
+- "After an unexpected exit, automatic restart attempts are capped at three. If that limit is exhausted, the UI shows an error and requires manual restart."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3705,6 +3794,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-048 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "LspSupervisor plus DocumentStore is the single authority for document panes, editor tabs and chat virtual documents, and LSP never reads a second document authority for an open file."
+- "didSave is emitted only after the shared document store records a successful save."
+- "A virtual-document URI and a real-file URI do not collide, so one open document keeps one identity."
+- "A revert and a restore/reload act on the same authoritative buffer, and pending-sync state is held with it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3815,6 +3908,9 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-050 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The client can identify which session epoch, URI, document version, request generation and request class a document-scoped reply belongs to before using it."
+- "A hover reply for an obsolete document version leaves the current UI unchanged, remains visible in the trace and causes no automatic repeat hover request."
+- "A stale completion response cannot apply a completion, and a superseded navigation reply cannot move the user to its target."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3930,6 +4026,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-052 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Sync events are FIFO per session, so a didChange sent later is not applied before one sent earlier in the same session."
+- "A document-scoped request waits for Ready and for the sync barrier before it is sent."
+- "For soft requests the newest pending request is kept per document and per request class, so a new hover leaves a pending completion request in place."
+- "A failed save emits no didSave and does not leave the UI looking saved or synchronized."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4259,6 +4359,9 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-058 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Rendering a chat block that needs no LSP feature sends no didOpen for that block."
+- "Evicting one view keeps the virtual document open while another attachment for that session and URI remains. Eviction or idle cleanup that removes the last attachment sends didClose."
+- "An immutable chat block sends no didChange, and editing its message content gives the changed block a new opaque identity."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4491,6 +4594,11 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-062 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "On a permitted initial start for a selected, enabled and available server with no running process or restart hold, the first matching file on that host and root starts the process and the initialize handshake. On an orderly shutdown of a ready server, the client sends shutdown before exit and the server process exits to stopped."
+- "Opening a matching file for a provisioned server whose effective row is off leaves that row off and does not spawn that server."
+- "With a trustworthy baseline and incremental sync support, a debounced edit to an attached document sends an incremental didChange with an increased version. When incremental confidence is lost, the client sends a whole-document replacement and, if the baseline is still unreliable, restarts the session and replays the attached documents."
+- "The foundation loads server configuration and maintains its server registry in memory."
+- "For a document attached to a ready server, the client sends didOpen on open and debounced didChange on edit. A failed save sends no didSave, and removing the final attachment for that session and URI sends didClose."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4599,6 +4707,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-064 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A hover or completion request that times out or is cancelled is not left pending, and its stale response is discarded."
+- "A hover request uses textDocument/hover and its result appears as a tooltip, while a completion request uses textDocument/completion and its result is a completion list."
+- "A stale hover, completion or navigation response is discarded rather than displayed."
+- "Breadcrumbs, go-to-symbol and definition navigation use LSP where it is available."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4655,6 +4767,9 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-065 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Inlay hints, semantic tokens, signature help, code actions and code lens render or invoke through editor affordances rather than a separate surface."
+- "A code action or workspace edit applies through the FileSafe-backed workspace/applyEdit path."
+- "A quick fix appears in the editor and applies, and a code lens link invokes its command."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5010,6 +5125,9 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-072 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "workspace/applyEdit, rename and code-action application use the same FileSafe-backed apply-edit path as other agent mutations."
+- "A multi-file or destructive edit carries the same safety, approval, tool-policy and blocked-state reporting rules as any other agent mutation."
+- "LSP does not bypass FileSafe, tool policy or blocked-state reporting."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5445,6 +5563,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-080 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A rename or format edit applies through FileSafe-backed workspace/applyEdit rather than writing the file directly."
+- "Rename is driven by textDocument/rename with textDocument/prepareRename and invoked from Rename symbol."
+- "Both formatting and rangeFormatting are implemented, reached from Format document and Format selection."
+- "A remote rename or broad format requires preview confirmation before the edit applies (LSPS-043)."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5498,6 +5620,11 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-081 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A late hover reply for an older document version cannot update the hover UI or trigger an automatic repeat request."
+- "When an attached server’s effective setting changes to disabled, that server stops serving the language. An independently enabled and selected compatible server whose own attachment conditions hold can continue serving it."
+- "The Settings > LSP row in the unified Settings panel provides a per-server Enable toggle for each built-in server."
+- "When a request times out, the client treats that request as failed and either shows “Timed out” or discards it."
+- "Navigating away while a hover request is in flight sends an LSP cancel for that request."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5594,6 +5721,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-083 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A language server is spawned on first file open, keyed by (host_id, server_id, root_identity)."
+- "A crashed server is restarted with backoff."
+- "A stdio↔TCP bridge command is supported as a custom command for servers that need one."
+- "The bridge pattern is documented for users."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5897,6 +6028,9 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-089 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "lsp.rename stays behind user approval when promoted, so a promoted rename still asks the user for approval."
+- "Promotion may expose lsp.references, lsp.definition and lsp.hover as tools."
+- "OPENCODE_EXPERIMENTAL_LSP_TOOL is removed or relaxed only when the promoted tool is ready."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6170,6 +6304,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-094 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When LSP diagnostics fail the gate, the criterion result carries passed: false and met: false."
+- "The failed gate then follows the standard orchestrator retry, escalation or stop policy rather than a special LSP-only gate-runner path."
+- "The criterion result carries an actual diagnostic summary, such as the count of LSP errors in scope."
+- "There is no special case for the LSP gate in the orchestrator."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6271,6 +6409,9 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-096 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Whenever the LSP gate runs, pass or fail, it captures and attaches an LSP diagnostics snapshot as evidence referenced as lsp_snapshot."
+- "Under the amendment the snapshot is a typed evidence record in the evidence store, referenced from the gate report, and the snapshots directory location is retired."
+- "A failing gate run leaves a snapshot as well, so evidence exists for a pass and for a fail alike."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6477,6 +6618,9 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-100 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Prompt-consumable LSP evidence auto-ingests at most the top five evidence items, ranked by current relevance or severity."
+- "Beyond that cap, additional diagnostics or trace material enters summarization-only mode rather than the prompt."
+- "The summarization-only mode lifts for a user who explicitly opens the full runtime artifact."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6626,6 +6770,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-103 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A snapshot is a typed evidence record in the canonical redb evidence family with a value of at most 16 KiB, and the GateReport carries the record reference."
+- "A diagnostic list larger than the record size cap goes to the BLAKE3 payload store."
+- "No LSP snapshot is written as a JSON file under .puppet-master/evidence/, because that storage is retired."
+- "The keys captured_at, scope, project_root and diagnostics remain the snapshot's field set."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6675,6 +6823,9 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-104 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "MVP capture takes one snapshot per gate run at the moment the gate is evaluated, after the iteration and before promotion, and the verifier attaches the record reference to VerifierResult before it returns pass or fail."
+- "Before-run capture is not required for MVP."
+- "Capture happens only when the gate runs, so an iteration without a gate run leaves no after-run snapshot."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6723,6 +6874,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-105 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The gate runner invokes LspGateVerifier, which gets diagnostics, persists a typed evidence record and attaches its reference to VerifierResult before it returns pass/fail."
+- "EvidenceStore persists the record reference rather than a path."
+- "GateReport criteria carry the per-criterion evidence for the verifier result."
+- "pm export is the only JSON path for that evidence."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6880,6 +7035,10 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-108 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "LSP bias acts as a tie-breaker and ranking hint, not an absolute selector, and yields to explicit plan requirements, node override lists or required_subagents."
+- "The preferred scope order puts the explicit node file list first, then changed files in the current node, then open files."
+- "The default bias threshold is Error, with Warning used when it is configured."
+- "The chosen bias inputs and outcomes are persisted in run metadata or verification evidence, so a ranking can be explained afterwards."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6938,6 +7097,11 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-109 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When the LSP client is not ready, the gate skips by default rather than blocking on LSP startup."
+- "A diagnostics query timeout fails the criterion, with a partial snapshot attached when one is available."
+- "A file with no server for its language is treated as having an empty diagnostics list rather than as a failure."
+- "A server crash or disconnection follows the lsp_gate.when_unavailable setting rather than a fixed outcome."
+- "An empty scope passes rather than being skipped."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

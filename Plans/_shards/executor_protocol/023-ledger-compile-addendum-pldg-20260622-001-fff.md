@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L6543-L6680
+Source lines: L6714-L6856
 
-Source SHA256: `2632acf9eb180ba2602af219d8bac9476f7ea690fd4f0fad160a6f4bb04d2dde`
+Source SHA256: `151caa1ef30ff612168ba32d638f132c263ae8ac2e13aff83c3523d785ab9e85`
 
 ---
 
@@ -73,6 +73,11 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "After successful provisioning and an accepted Activation Decision, the clean-room fixture finds the accepted requests materialized atomically as WorkNodeRecord objects, their materialization receipts and a queued entrypoint."
+- "A materialized WorkNodeRecord binds the worknode_id to the workgraph_id, graph revision and source_request_id, and a retry or completion receipt identifies the actual worknode_id and attempt_id together with the source_request_id and graph revision. Importing a legacy project_plan_node goes through an explicit adapter."
+- "The fixture restarts the Executor during each activation step and checks the outcome against the original intake. With successful provisioning, current authority and the full required graph accepted, materialization is atomic, while a restart with only part of the required intake accepted starts no partial build, and a restart after materialization resumes idempotently with the original WorkNode identities and receipts and no duplicate materialization or entrypoint."
+- "Cancelling activation before mutation records cancelled_before_mutation with no mutation started, while cancelling after mutation began follows the post-mutation cancellation outcome rather than cancelled_before_mutation."
+- "Redelivery of PlanApproved with the same approval inputs and idempotency key returns the original PlanCompileRun."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

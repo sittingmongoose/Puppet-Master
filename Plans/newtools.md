@@ -1369,6 +1369,9 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "An agent-usable tool attempt passes through the canonical policy engine for permission and validation before execution or rejection."
+- "Per-tool count, latency and error in the executed-tool rollup derive from tool.invoked records already present in the seglog. A denied call without a tool.invoked record contributes no error to that rollup."
+- "The Usage page can render the executed-tool rollup without scanning raw seglog events."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1513,6 +1516,9 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "regular, visual_mode, visual_mode = auto, optional HITL and /HTE-by-default all resolve from the single automation-first mode policy rather than from per-surface modes."
+- "An open-resolution focus resolves through the shared object and surface routing, and the resolved target carries a surface identity and a sub-selection focus."
+- "A local visual run keeps the automation-first posture instead of turning it off for the surface."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1744,6 +1750,9 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Web browser automation and testing run only through Browser Program or the policy-gated Expert Browser Program, with no third PM-native browser path."
+- "A native or framework GUI such as Iced, Dioxus, Qt, Electron or Tauri is served by a discoverable existing tool or by a custom headless GUI tool that writes full debug logs."
+- "An independent user Project test runner runs as a generic external Project process rather than as a PM GUI automation path."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1930,6 +1939,9 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Interview toggles are stored in gui_config.interview, appear in the Interview tab, and build the run config through the same Option B run-config build."
+- "Worktree evidence stays under the run workspace and .puppet-master/evidence/ keeps its cleanup allowlisting, so a cleanup pass leaves that evidence in place."
+- "The change adds no run_with_cleanup call sites."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2664,6 +2676,9 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "For a detected non-web GUI framework with catalog tools, Testing & Verification lists the existing tools from GuiToolCatalog. An unknown framework with no tools in the catalog still offers planning or building the full-featured custom headless tool."
+- "For a detected web target, Expert Browser Program is offered only when its policy gates and the target's needs apply."
+- "An independent user Project runner selected for testing is classified as a generic external Project command or process."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2754,6 +2769,8 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The tool-selection UI builds its Browser Program, Expert Browser Program, per-framework tool and custom-headless controls from the existing widgets rather than from one-off UI patterns."
+- "The Expert Browser Program control appears under its policy gate with a tooltip, beside the per-framework existing tools and the custom-headless option."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3140,6 +3157,9 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The evidence bundle exported for a headless run contains that run's timeline.jsonl, its summary.md and the canonical manifest, while a live run holds its state as typed records rather than as a live file mirror."
+- "Screenshots and state dumps captured per step appear as artifacts of the headless run."
+- "The exported bundle's canonical manifest and its evidence sit under .puppet-master/evidence/gui-automation/<run_id>/."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4155,6 +4175,9 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "STATE_FILES.md carries an entry for .puppet-master/evidence/gui-automation/."
+- "The cleanup allowlist contains .puppet-master/evidence/gui-automation/, so prepare and cleanup never remove generated evidence."
+- "A prepare or cleanup pass over a project holding gui-automation evidence leaves that evidence on disk."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4381,6 +4404,9 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "CliBridge provider MCP adapter config exists in the actual spawn cwd before the CLI starts."
+- "The adapter config is derived from the central registry and preferably generated at spawn time so a worktree run sees its own project-local files."
+- "A DirectApi provider runs with no provider-side MCP config file."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4791,6 +4817,9 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A tool-discovery crew writes its findings to the canonical event and storage structures and not to a .puppet-master/memory/* file."
+- "Crew communication happens on an attributable crew board when the board is enabled."
+- "When crew coordination is unavailable, the run discloses the degradation to independent child runs or to a single child."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4838,6 +4867,9 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A tool-discovery reroute, replacement or cancellation keeps the lineage of the run it changes."
+- "Tool-discovery blocked and quality state lives in the canonical blocked payload fields and the canonical state, not in active-agent or child-memory side files."
+- "A tool-discovery handoff reports through the child-run or crew events and carries a handoff bundle."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5116,6 +5148,10 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "At the start of gui_run_scenario, manifest and timeline state are initialized as typed run records before the first step is recorded. The run folder, manifest.json and timeline.jsonl are produced on evidence bundle export."
+- "For a scenario step that produces screenshot evidence and then fails, the timeline records its start followed by its failure, with the produced artifact IDs linked to the failed step."
+- "Once the run's chat_cards are finalized, chat loads their referenced artifacts lazily from the manifest."
+- "During a GUI run that captures a screenshot or recording, the evidence references a payload-store entry by BLAKE3 ID."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5161,6 +5197,9 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A Generic Test Capture attachment carries its contentType and its file path in the form the PM artifact contract uses."
+- "An artifact produced by a generic external Project command keeps explicit producer and external-Project attribution and confers no PM browser authority."
+- "Evidence whose attachment metadata follows the PM artifact contract stays portable across reporters."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5335,6 +5374,10 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A live visualization session emits live.session.started before it executes scenario actions and emits live.session.completed after it finalizes the manifest, summary and checks."
+- "Preflight runs before the visible target launches."
+- "The session selects a provider and tool profile, then renders its evidence under the Section 13 media rules."
+- "Evidence is captured in parallel with the scenario actions while progress streams to chat."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5382,6 +5425,10 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Web live visualization runs only through Browser Program or the policy-gated Expert Browser Program over BrowserRuntimeService."
+- "An external Project artifact is ingested only with explicit attribution, and it confers no browser, profile or credential authority."
+- "BrowserWorkspace, BrowserPage, PageGeneration, BrowserAction and Test Capture stay PM-owned contracts."
+- "A user Project's independently managed Playwright suite is treated as a generic external Project command and not as a PM browser path."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5716,6 +5763,10 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A forced_visible run whose BrowserRuntimeService prerequisites are missing fails fast instead of swapping to another browser product model."
+- "Missing BrowserRuntimeService prerequisites surface as runtime_unavailable."
+- "A Browser Program headless run stays valid for CI or an explicitly headless flow, and it does not redefine the visible browser UX contract."
+- "A browser-capable web run takes Browser Program as its PM-native visible path."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5964,6 +6015,10 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A live visualization run emits live.session.started when it launches the visible target, live.step.updated and live.artifact.created as its steps and artifacts change, and live.session.completed when it finalizes."
+- "When a live visualization occurrence suffers an actual capability loss, including through prelaunch fallback, the run records live.session.degraded for that occurrence."
+- "A live visualization run that keeps every capability it needs emits live.session.started through live.session.completed with no live.session.degraded event."
+- "A visible Browser Program target carries browser_session_id and session_class on its live events when those values are available."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6533,6 +6588,10 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "While the Dashboard board engine has no admitted Orchestrator widget source, Home does not offer the old Orchestrator run-progress widget as a Preview entry point."
+- "When cmd.orchestrator.preview_open launches a new preview for a resolved target, that action creates one preview_session_id. Revealing the existing live session emits no new start."
+- "If an available Orchestrator preview media artifact cannot render inline, the chat evidence offers a clickable artifact path."
+- "For an Orchestrator preview launch, the resolved target uses the selected stack and the run configuration’s visual_targets."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6775,6 +6834,10 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A Docker Manager registry operation reports the requested auth capability separately from the effective auth capability."
+- "Approving an image push does not approve creating a missing DockerHub repository: the missing-repository creation stays a separate, explicit and visible effect naming its namespace, repository and privacy, with private as the default."
+- "Creating a missing repository is a protected operation in the Docker Manager surface."
+- "Docker is the default runtime mode and Podman an alternate runtime mode inside the same Docker Manager surface."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7024,6 +7087,10 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "After a preview /save or apply, the repository workflow files under .github/workflows/ are the runtime source of truth over a generated-workflow list."
+- "A generated required-secrets /configuration list does not override the current repo workflow YAML, the hosted /variables/environments or the GitHub Actions > Current Branch context."
+- "A repo-level Actions /admin operation creates a project-scoped /receipt record that may link a run_id through github_api evidence."
+- "A /receipt record stores no secret value and no reversible value-derived material."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7133,6 +7200,9 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A Preview, Build, Docker or Actions flow runs its named doctor readiness checks before it executes."
+- "When doctor.docker.engine fails, the local Docker build and publish entry points are blocked and the remediation steps are shown."
+- "The doctor matrix carries the dockerhub auth capability check as doctor.dockerhub.auth.capability and the evidence media check as doctor.evidence.media."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7336,6 +7406,10 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Debug Mode stays inside the overlay/runtime architecture and creates no new runtime mode."
+- "MVP temporary instrumentation is allowed only under an explicit instrumentation contract."
+- "Debug evidence goes through the runtime-artifact and seglog pipelines."
+- "A web debug repro runs through Browser Program with dev_session_id and output-problems-ports linkage, while a classical DAP debugger stays a separate adapter."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7389,6 +7463,11 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A research-grade non-browser adapter is offered only as an advanced option behind target-registry and policy checks."
+- "When a target needs authentication that requires protected interaction, Debug moves to attention_required and hands control to a human-only protected AuthBrowserSession."
+- "Protected content and state of a protected AuthBrowserSession appear in no agent, tool, recorder, PageRepresentation, screenshot, console or network capture."
+- "A tool-emitted debug artifact reaches chat only through the bounded user-visible attach rules."
+- "Browser Program runs in an isolated ephemeral BrowserWorkspace."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7441,6 +7520,11 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "An undeclared host, domain, proxy target or remote authority on a /custom/plugin/networked tool profile returns blocked_preflight before dispatch."
+- "Debug, MCP, custom-plugin, networked-tool, /shell/debugger and /tunnel/browser actions run through the shared /trust/proxy/governance preflight."
+- "A host or trust decision that survives restart is stored as an explicit /durable permission or trust record and never inferred from a transient debug run."
+- "A governance denial keeps its deny-code family in the reported denial."
+- "A governance denial reports blocked_family and blocked_reason_code from the fixed map of the eight deny codes, and a blocked_preflight action becomes retryable only once its named precondition is met, with the retry re-running the whole preflight."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7491,6 +7575,11 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A temporary_source_patch carries a revert path before the patch executes."
+- "wrapper_launcher and debugger_or_profiler_attach are classified as stricter than read-only inspection."
+- "Each instrumentation scope records its temporary or durable status, its cleanup path, its sensitive-runtime impact and its cleanup-failure recovery."
+- "An ephemeral_tool_install records its install location, provenance and cleanup path before dispatch."
+- "An unresolved instrumentation cleanup enters cleanup-recovery before any new mutation-capable loop starts."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7544,6 +7633,9 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "For an ephemeral_tool_install, Debug discovery identifies the instrumentation's install and rollback path, and dispatch requires its install location, provenance and cleanup path. The scope also records cleanup-failure recovery."
+- "Debug discovery output names the preferred local or remote dev/test runner and the browser automation stack with the visibility modes that stack supports."
+- "Debug discovery output reports DAP adapter availability and source-map or symbolization support for a debugger attach, and the structured log and trace collectors for the target."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7592,6 +7684,11 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Debug selection takes project-native or repo-declared tooling first and already-installed environment tooling second."
+- "A temporary investigation-scoped tooling /install happens only when a cleanup path exists and policy allows it."
+- "Unresolved cleanup enters cleanup-recovery before any new mutation-capable loop starts."
+- "A temporary instrumentation patch is applied only after the lower escalation tiers proved insufficient."
+- "Imported evidence bundles and manual attach stay the fallback inputs of debug selection."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7691,6 +7788,11 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A failing doctor.docker.engine check blocks the local Docker build and publish entry points."
+- "A build-only action needs doctor.docker.engine and doctor.docker.buildx, and does not need doctor.docker.compose unless compose is the selected build path."
+- "A publish needs doctor.dockerhub.auth.capability and doctor.dockerhub.repo.access, and does not fail solely because compose validation is irrelevant to the publish path."
+- "A failing Unraid template-repo or ca-profile check blocks only the managed template-repo follow-on stage or auto-push and leaves the local Docker image push result intact with visible remediation."
+- "A doctor.unraid.ca-profile in needs_review state does not block the local Docker image push."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7744,6 +7846,10 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "push_policy = after_build dispatches cmd.orchestrator.push_image only after a successful local build result exists."
+- "The image push is dispatched as its own remote side-effect step after the local build."
+- "A permission-guard or confirmation block resolves the step to a *.blocked outcome rather than a *.failed outcome."
+- "A denied after-build push emits docker.publish.blocked with blocked_step push_image and preserves the local build result."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7791,6 +7897,9 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A DockerHub validation request with `requested_auth_mode` set to `browser` resolves to an `effective_auth_provider_state` and `effective_capabilities[]` for that mode, and the browser path is not read as a PAT-only contract."
+- "A resolved capability set that covers only part of the requested DockerHub operation comes back with a degraded reason beside the validated account identity."
+- "Repository discovery and creation use the validated effective capability set, and browser login or a PAT is not taken to imply full management access (N2-140)."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7839,6 +7948,11 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Namespace and repository discovery and repository creation use the validated effective capability set, and a browser login or PAT is not read as full management access."
+- "A requested publish whose target repository does not exist creates that repository only after its own admission under PS-146/147 for the exact target and effect, with the actual namespace, repository and privacy, private by default."
+- "In Regular mode an absent exact-effect approval makes the repository-creation confirmation mandatory."
+- "Admitted YOLO/autonomy behavior or an exact build grant invokes the same repository writer with typed authority and fabricates no human confirmation."
+- "When a repository creation's outcome is unknown, the flow reconciles the original effect before retrying, so no second speculative create reaches the registry."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7937,6 +8051,9 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A build-only Docker action requires only doctor.docker.engine and doctor.docker.buildx unless compose is selected."
+- "A Run or preview action requires doctor.docker.compose when compose is the selected runtime path, and port availability only when a user-facing access URL is expected."
+- "A Publish action requires doctor.dockerhub.auth.capability and doctor.dockerhub.repo.access and does not fail solely because compose validation is irrelevant."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8257,6 +8374,11 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A Docker-assisted auth flow resolves requested_auth_mode, launches the selected browser or device login or PAT path, and uses the capabilities validated by that flow's docker.auth.capability_validated outcome for namespace and repository management."
+- "The DockerHub auth flow allows browser/device login and PAT-based auth, and it presents PAT as the recommended explicit path."
+- "A missing repository is created as its own effect under PS-146/147 authority, showing its namespace, repository name and privacy, private by default."
+- "In Regular mode the mandatory confirmation dialog appears when exact-effect approval is absent, while an admitted YOLO/autonomy mode or an exact build grant goes through the same writer with typed authority."
+- "After a lost reply from the missing-repository create, the unknown remote outcome is reconciled before any retry and the creation is never repeated speculatively."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8309,6 +8431,10 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The publish flow builds with docker buildx build, runs containers for preview and testing, and surfaces user-facing access points when available."
+- "The flow pushes to DockerHub using the selected namespace, repository and tag set."
+- "Unraid XML is generated or updated by default unless the user disabled it."
+- "A managed template-repo workflow auto-commits by default, exposes the one-click push UI action, and keeps auto-push disabled by default."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

@@ -6938,6 +6938,10 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A PM-native child run is supervised by its parent and carries thread and run lineage."
+- "A parent timeout propagates to the child run it supervises."
+- "Cancellation and crew scheduling of child runs are owned by PM-native orchestration rather than by an external owner."
+- "A child run's shell work is isolated from the shell work of other child runs."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6991,6 +6995,9 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "External bridge or A2A mapping material stays adapter guidance and approves no move of PM-internal child orchestration, control messages, budget propagation or crew coordination onto A2A semantics."
+- "A2A mapping material is not read as approval for a change of PM-internal child orchestration semantics."
+- "Child-run control messages and budget propagation stay on the PM-internal contract that the mapping material cannot move to A2A."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7047,6 +7054,9 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A child spawn, retry, cancellation, timeout, pause, resume or completion carries run_id, thread_id, parent_run_id and child_run_id into the record."
+- "A paused child resumes from the PM-owned resume envelope with parent oversight and audit visibility kept intact."
+- "A child re-entry uses a PM-owned resume envelope and creates no hidden inter-agent channel, implicit shared state or unbounded task queue outside the crew board contract."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7105,6 +7115,8 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A child's effective authority is clamped before dispatch across child-permission, tool policy, write scope, FileSafe scope, mode ceiling, provider/model/account availability, crew admission and budget outcome."
+- "A child dispatch that would overrun the child budget is denied before dispatch, and a budget overrun after the response is audited after completion."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7210,6 +7222,8 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A task-tool delegation to a target covered by a per-target deny rule does not proceed, and an unsafe self-dispatch loop is rejected."
+- "A long-running session_id task is treated as a governed child session with lifecycle, resume, timeout and parent supervision."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7264,6 +7278,8 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A subagent that needs clarification asks its parent orchestrator and does not address the user directly."
+- "A subagent clarification follows the parent /question flow and the child lifecycle contract."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7315,6 +7331,9 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A child launch carries the effective skill, tool, permission and MCP snapshots after they are narrowed to the compatible parent-allowed subset, so the child set never exceeds the parent permission ceiling."
+- "Child launch context carries cache-affinity, cache-hit, compaction-state, compaction-regression and subagent context visibility inputs."
+- "A child launch opens no provider-specific hidden channel."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7368,6 +7387,8 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "An AgentCard is an inspectable capability summary for subagent selection and replaces neither the registry, the permission ceiling, the runtime snapshot nor the provider capability contract."
+- "A capability shown only on an AgentCard does not widen the permitted scope of the subagent selected from it, because the permission ceiling still applies."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7473,6 +7494,8 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "If BrainStorm, Crew or Assistant displays a summary of an exchange on a run’s crew board, the board remains the authoritative collaboration surface for that exchange."
+- "A cross-thread request is routed through the cross-thread request owner and never through the run-internal crew board, even when the board has a visible summary in another surface."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7585,6 +7608,9 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Scheduling picks from runnable graph nodes by DAG readiness and the scored ready-set, with runtime selection through /node and /node/runtime."
+- "Phase, Task, Subtask, Iteration, tier_id, TierType and Tiers terms stay derived display, source-lineage or compatibility and are no scheduling authority."
+- "A graph schema does not hard-code lexicographic selection as execution authority."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7653,6 +7679,8 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "An override record is scoped to its turn, session, run, task or subagent and does not collapse into one sticky runtime setting."
+- "Runtime identity carry-through keeps the requested and effective account and role disclosure together with tool_use_id and execution_unit_context."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7708,6 +7736,9 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A worktree is restored before it is reused, and a contaminated worktree goes into quarantine."
+- "promote-then-fork is used only for safe parallelism, and allocation defaults to the same lane."
+- "Worktree and SCM usage attribution is recorded on the package, seam, attempt and remediation dimensions."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7765,6 +7796,8 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A fresh iteration that reads plan, progress, reusable-pattern summaries, repo state, git history, gotchas or files changed creates no hidden orchestrator memory and no FIFO chat ordering."
+- "Delegated work and memory loops stay parent-owned, and a task, run or subagent scope does not collapse into FIFO chat ordering."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7822,6 +7855,9 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Given a shared runtime event with role routing, the permission consumer exposes only the routing made visible by the applicable policy."
+- "A compatibility projection that displays tier scope retains the account/trust metadata relevant to the permission decision."
+- "On an event carrying a blocked reason and safe-point reference, the permission consumer projects both from the shared runtime event."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7985,6 +8021,8 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "non_reversible is the canonical class for a destructive action that changes durable /live state."
+- "FinalGUISpec, page-spec, detached_window, project-state, artifact_kind, task_id and UI_Command_Catalog stay consumer or compatibility vocabulary unless the section names the runtime owner."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8093,6 +8131,9 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Bulk mutation stays disabled unless both the catalog contract and the permission contract allow it."
+- "An orchestrator action is bound to its command owner in UI_Command_Catalog with the palette-visible, shortcut-worthy, context-menu only, bulk-safe and bulk-forbidden flags."
+- "The GUI execution-policy setting chooses the retry identity and the node worker class explicitly."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8205,6 +8246,9 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Each failed node attempt emits a structured-attempt-handoff receipt saying what happened, what changed, why it failed or was blocked, and what to try next."
+- "A retry from a failed attempt is policy-driven and may route to remediation, graph patch, worker replacement or HITL."
+- "A blocked attempt's handoff states why it was blocked and what to try next."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8311,6 +8355,9 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Start and end verification, built-but-not-wired checks and tier boundary semantics are represented as explicit replayable events."
+- "Tool gating is centralized in the tool policy engine."
+- "Providers emit normalized streaming events."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8364,6 +8411,9 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "At the orchestrator boundaries that produce checkpoints, redb retains the checkpoints together with run metadata and session linkage."
+- "When storage interprets a historical run.tier_started or run.tier_completed as a tier-era alias, its payload must resolve into the package/seam/lane execution model. The tier label alone cannot drive live scheduling."
+- "Recording run history through the orchestrator adds no one-off history log file."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8419,6 +8469,9 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "At run start the execution config is built by merging GUI config defaults, interview output config and per-tier overrides."
+- "A scalar set by two config layers takes the last writer's value, arrays concatenate and deduplicate, and objects deep merge."
+- "At run start the execution config build runs validate_config_wiring_for_tier()."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8586,6 +8639,9 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Node execution freezes the requested and effective runtime snapshot it selected."
+- "Worker strategy is owned by the graph, and node execution selects from the provider-entry and account-or-profile models."
+- "OpenCode server profiles and direct Codex and Copilot account rows are used as the model sources."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8643,6 +8699,10 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Only one mutation-capable investigation targets a project or worktree unless it is isolated."
+- "Workers that share investigation evidence carry the same investigation_id on that shared evidence."
+- "Investigation state stays subordinate to the attempt and remediation lineage that owns it."
+- "A second mutation-capable investigation targets the same project or worktree only when the work is isolated in a separate worktree or host context."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8759,6 +8819,8 @@ acceptance_criteria:
 - Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Subagent selection carries requested_account_id, effective_account_id, requested_account_binding, requested_account_policy, operational_identity and tool_use_id into selection, audit, lineage, approval and usage joins with no local substitute fields."
+- "An approval or usage join for a delegated run reads the canonical account identity rather than a substitute field."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -8923,6 +8985,10 @@ acceptance_criteria:
   retain their own contracts.
 - Source example paths and code snippets are preserved as plan evidence and do not create production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The preserved tier-start example builds its ExecutionUnitContext from the same frozen tier-start config snapshot that validation and persistence use."
+- "Live execution reads the canonical execution_unit_context that Plans/Executor_Protocol.md owns, with the fields, nullability, enum values and schema_version that owner fixes."
+- "The ExecutionUnitContext in the compatibility example does not define execution_unit_context fields."
+- "TierNode, tier_type and TierType stay compatibility and source-example vocabulary in this span."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -9049,6 +9115,9 @@ acceptance_criteria:
   retain their own contracts.
 - Source example paths and code snippets are preserved as plan evidence and do not create production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Each selected agent is registered in coordination state before execution, and an initial operation description becomes its own coordination.agent_operation_updated event after registration returns its first receipt."
+- "Subagent execution resolves the platform and model for the tier and fetches the coordination context first."
+- "Registration stores worktree_id and no worktree path, and each claimed file appears as its own coordination.agent_file_ownership_updated record."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -9108,6 +9177,10 @@ acceptance_criteria:
   retain their own contracts.
 - Source example paths and code snippets are preserved as plan evidence and do not create production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A parallel subagent run dispatches asynchronously and propagates its results through join_all."
+- "A sequential subagent run calls execute_subagent one agent at a time."
+- "After execution the agent's coordination.agent_unregistered event sets its terminal_status, while a crash or abort resolves through coordination.agent_crashed or coordination.agent_aborted instead."
+- "Both the configured parallel lifecycle path and the sequential lifecycle path stay supported."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -9164,6 +9237,10 @@ acceptance_criteria:
   retain their own contracts.
 - Source example paths and code snippets are preserved as plan evidence and do not create production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Single-subagent execution marks the agent operation active before it runs through the platform runner with the selected subagent."
+- "For a registered Project subagent's new high-confidence file claim on a previously unclaimed path, an admitted coordinator append records coordination.agent_file_ownership_updated and supplies the redb ownership projection. A low-confidence observation alone creates neither a coordination event nor a projected claim."
+- "On successful completion the single-subagent call returns SubagentOutput."
+- "An admitted coordination change in a normal run feeds the redb projection without creating a live active-agents.json mirror. JSON export is written only on request."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -9390,6 +9467,10 @@ acceptance_criteria:
   retain their own contracts.
 - Source examples, command lines, and test paths are preserved as plan evidence and do not create production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A persisted orchestrator payload that embeds execution_unit_context also carries schema_version."
+- "An execution_unit_context payload holds no secret, token, password, credential, API key, provider auth value or local machine secret."
+- "The Orchestrator uses the Executor-owned execution_unit_context contract for worker spawn, recovery, remediation and coordination without redefining its fields."
+- "TierContext and tier_id stay compatibility-only vocabulary and never canonical runtime state."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -9505,6 +9586,10 @@ acceptance_criteria:
   retain their own contracts.
 - Source examples, command lines, and test paths are preserved as plan evidence and do not create production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Each execution_unit_context receives a lane-managed worktree lease."
+- "Package or seam reuse is allowed only when the lineage matches the lane assignment and no contamination guard is active."
+- "A contaminated worktree is quarantined."
+- "Cleanup of a worktree waits for its archive, receipt and recovery checks rather than for age alone."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -9744,6 +9829,10 @@ acceptance_criteria:
   retain their own contracts.
 - Source examples, command lines, and test paths are preserved as plan evidence and do not create production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A pre-dispatch budget denial reports kill.budget_exceeded."
+- "A post-response overrun after durable usage recording reports done.budget_exceeded."
+- "Child effective authority surfaces that outcome without inventing a local stop-state dialect."
+- "A child timeout from elapsed-budget exhaustion after graceful teardown reports done.task_timeout, while kill.task_timeout stays internal-only bookkeeping."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -10608,6 +10697,10 @@ acceptance_criteria:
   retain their own contracts.
 - Source examples, command lines, and test paths are preserved as plan evidence and do not create production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When the ignored Cursor CLI test is enabled, lookup selects agent if both executables are present and selects cursor-agent when it is the only one available."
+- "In the enabled test the executable returned by lookup receives the CursorRunner plan-mode arguments, including --mode plan, for request.plan_mode=true."
+- "The enabled Cursor test prompts for PLAN_OK and requires both a successful exit and non-empty stdout."
+- "The example may inspect stderr for file writes as evidence about plan-mode behavior. If this optional assertion is omitted, the plan-mode arguments and required output checks still apply."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -10662,6 +10755,10 @@ acceptance_criteria:
   retain their own contracts.
 - Source examples, command lines, and test paths are preserved as plan evidence and do not create production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "In ask or plan mode, a delegated child run launches only for read-only research or analysis."
+- "The parent mode is a hard ceiling for a delegated child run."
+- "Plan stays read-only until execution and does not silently widen into execution authority."
+- "When planning delegates a required planning dependency, that dependency may still be a read-only child run within the parent's read-only ceiling."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -10825,6 +10922,9 @@ acceptance_criteria:
 - Section-only headings and checklist boundary spans in this window are preserved as coverage material attached to adjacent
   units, not as standalone implementation tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Where the compatibility setting is retained, loading an existing configuration without an explicit use_plan_mode_all_tiers override yields false."
+- "In a retained compatibility configuration, enabling the global plan-mode toggle sets all four tier values to true. Disabling it restores the saved per-tier values or sets all four to false."
+- "Saving the compatibility toggle creates no separate settings.json entry for it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -10945,6 +11045,10 @@ acceptance_criteria:
 - Section-only headings and checklist boundary spans in this window are preserved as coverage material attached to adjacent
   units, not as standalone implementation tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When runtime admission under `SubagentPolicy` admits subagent execution for a unit, the `ExecutionRequest` built for its subagent carries that unit's plan_mode as request.plan_mode."
+- "A unit left at the migration-safe plan_mode default of false keeps its subagent requests out of plan mode, so enabling tier subagents does not put existing configurations into plan mode."
+- "`enable_tier_subagents` is an import/export compatibility key that `SubagentPolicy` normalization consumes, and setting it is never read as the runtime gate for subagent execution."
+- "A unit whose subagent execution is skipped propagates no plan_mode into a subagent `ExecutionRequest`, so a skipped unit yields no plan-mode request."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -11001,6 +11105,10 @@ acceptance_criteria:
 - Section-only headings and checklist boundary spans in this window are preserved as coverage material attached to adjacent
   units, not as standalone implementation tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Each delegated launch creates a canonical child-run record, marks it required or optional, resolves the requested and effective Persona, runtime, model and effort, and narrows its capabilities."
+- "Parent orchestration state is a projected rollup over the canonical child records and events, not a separate ad hoc child-state store."
+- "A child launch is a PM child run and not a provider-native ad hoc agent process."
+- "The child-run history preserves which lifecycle action occurred, keeping retry, reroute, replacement, resume and cancellation distinct."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -11060,6 +11168,11 @@ acceptance_criteria:
 - Section-only headings and checklist boundary spans in this window are preserved as coverage material attached to adjacent
   units, not as standalone implementation tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Delegated orchestration keeps the parent ceilings for permissions, scopes, runtime and account restrictions, and budget."
+- "Delegated orchestration enters the same task tool child-run contract used elsewhere."
+- "Aggressive specialist-fit and task-fit delegation defaults apply when the checks pass."
+- "Provider-native subagent, agent, fleet or delegate syntax is not normative orchestrator runtime behavior."
+- "An Antigravity-style manager or agent-terminal pattern does not override PM-native parent supervision, terminal ownership or the delegated-run contracts."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -11122,6 +11235,10 @@ acceptance_criteria:
 - Section-only headings and checklist boundary spans in this window are preserved as coverage material attached to adjacent
   units, not as standalone implementation tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "For one execution unit whose normalized SubagentPolicy lists a subagent in both required_subagents and disabled_subagents, runtime selection includes that subagent because required wins over disabled."
+- "Import of a v1 tier override that is missing or empty for a tier type leaves that tier on auto-selection instead of an explicit override."
+- "Runtime admission for a subagent execution unit reads only the normalized SubagentPolicy, and the compatibility fields enable_tier_subagents and tier_overrides stay import/export compatibility fields."
+- "Subagent configuration is stored in GuiConfig as a top-level subagent SubagentGuiConfig serialized as subagentConfig, and a persona instruction edit does not persist inside SubagentGuiConfig."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -11249,6 +11366,11 @@ acceptance_criteria:
 - Section-only headings and checklist boundary spans in this window are preserved as coverage material attached to adjacent
   units, not as standalone implementation tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Duplicating a protected core built-in creates a Persona under a non-reserved ID and leaves the built-in read-only."
+- "A user-created or imported Persona can be deleted with confirmation. For a customized first-party bundled specialty, disabling it and restoring its shipped default are available management actions."
+- "Importing a provider-native Persona definition uses its content as a seed. The provider directory remains an import or refresh source after import."
+- "Agent Config > Personas shows list metadata and a prompt preview for a persona."
+- "If the user applies Persona trimming, the smaller result retains the original Persona's intent and provenance."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -11305,6 +11427,10 @@ acceptance_criteria:
 - Section-only headings and checklist boundary spans in this window are preserved as coverage material attached to adjacent
   units, not as standalone implementation tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Canonical Persona content persists only in Puppet Master Persona storage, and a provider-native directory serves only as an import or refresh source."
+- "SubagentGuiConfig is not a second runtime source for persona content."
+- "The orchestrator and the interview resolve and inject personas through the same logic."
+- "Persona storage layout, schema, validation, GUI management and context-injection rules are owned by Plans/Personas.md."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -11600,6 +11726,11 @@ acceptance_criteria:
 - Section-only headings and checklist boundary spans in this window are preserved as coverage material attached to adjacent
   units, not as standalone implementation tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A phase is accepted as complete only once the current phase's question count reaches min_questions_per_phase."
+- "max_questions_per_phase accepts None as unlimited and enforces a soft cap with max + 1 grace."
+- "A phase that already collected valid answers is never rejected."
+- "When the cap forces ordinary phase completion, phase.force_completed is emitted with max_questions_exceeded."
+- "Only the user's Confirm completes a gated phase."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -11836,6 +11967,10 @@ acceptance_criteria:
 - Section-only headings and checklist boundary spans in this window are preserved as coverage material attached to adjacent
   units, not as standalone implementation tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When a transport's structured output fails to parse, a parser.error record carrying an excerpt of the raw output is kept in the seglog and the raw output is not dropped."
+- "A handoff completed through generic fallback extraction carries parser_fallback_used metadata and still preserves the raw output."
+- "A DirectApi provider such as Codex, Copilot or Gemini builds SubagentOutput with serde_json from the direct-provider response's final assistant content, and there is no CLI output to parse for it."
+- "The handoff parser suite includes malformed input, missing-field and edge-case integration tests for each transport."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -11898,6 +12033,9 @@ acceptance_criteria:
 - Section-only headings and checklist boundary spans in this window are preserved as coverage material attached to adjacent
   units, not as standalone implementation tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When the handoff stays invalid after platform parsing and generic fallback and the Handoff Retry Ceiling budget is exhausted, the provider error surfaces through the needs_review recovery point."
+- "The Retry, Skip and View raw output controls follow the Executor's live allowed_action_ids."
+- "At exhaustion the attempt settles with failure_class = structured_output_invalid, keeps the extracted partial output on the failed attempt for review only, and takes the needs_review recovery point."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -12007,6 +12145,11 @@ acceptance_criteria:
 - Section-only headings and checklist boundary spans in this window are preserved as coverage material attached to adjacent
   units, not as standalone implementation tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The project context cache is keyed by canonical workspace path and invalidated on config reload or workspace changes."
+- "get_project_context(workspace) exposes the cached project context for a workspace."
+- "With a real admitted Computer and Host and no folder, app detection returns an honest no-folder context and no fabricated Project."
+- "A cached context can be scoped by TTL or by run duration so a long session does not hold stale data."
+- "After the Computer, Host or root binding changes, app detection does not reuse the prior binding's cached result."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -12069,6 +12212,10 @@ acceptance_criteria:
 - Section-only headings and checklist boundary spans in this window are preserved as coverage material attached to adjacent
   units, not as standalone implementation tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "There is one settings writer for plan and subagent preferences, and no direct feature-local GuiConfig or YAML writer."
+- "A preference save commits through the atomic transaction at its declared Everywhere, Computer, Project or owner level."
+- "Saved configuration never revives tier routing and never requires a user Project to edit app defaults."
+- "A frozen admitted run config changes only through its explicit owner operation."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -12186,6 +12333,11 @@ acceptance_criteria:
 - Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "require_architecture_confirmation is wired into InterviewOrchestratorConfig from gui_config.interview, and when it is enabled the phase completes only after the user answers Confirm, recorded as explicit confirmation in that phase's validation artifacts."
+- "A Change answer keeps the phase open with the user's note as new phase input and asks again at the next phase-complete attempt."
+- "The gate runs on the architecture_technology phase completion transition at Full or Short depth."
+- "When the setting is false, or the phase plan sets the architecture_technology phase to Skip, the gate does not run."
+- "The gate has no timeout and no agent self-confirmation, and the soft cap from OSI-089 cannot complete the phase."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -12303,6 +12455,10 @@ acceptance_criteria:
 - Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A Config tab save keeps the values the run expects: no execution-affecting field is dropped or defaulted, so the next real Project run loads the saved values."
+- "A project-hinted run prefers discover_with_hint(project_path) for its configuration."
+- "An ordinary app chat, Goal, Crew or Plan dispatch reads the Settings-owned Everywhere and Computer defaults through SIR-055 and invents no Project YAML or second configuration writer."
+- "This Orchestrator route still needs its real Project."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -12651,6 +12807,11 @@ acceptance_criteria:
 - Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Start verification and end verification bracket the Phase, Task and Subtask boundaries."
+- "Verification and QA-cycle results are persisted as canonical events and projections."
+- "waiting_approval, needs_review and warning appear as overlays and never as Executor node statuses."
+- "When the matching HITL grouping is enabled, the pause happens at the package or seam decision point after end verification and before the tier advances."
+- "A run-local overlay such as waiting_approval or needs_review persists separately, and the Executor node status stays intact beside it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -12710,6 +12871,9 @@ acceptance_criteria:
 - Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "On entering a Phase, Task or Subtask the orchestrator runs start verification before building execution context or spawning the agent."
+- "Start verification runs the config-wiring checks, the GUI-to-backend and backend-to-GUI mapping checks, operation sequence validation and known-gap checks."
+- "For a UI-scoped project node, start verification checks that the node's contract_refs include at least one wiring matrix entry or command catalog ID, while the no unbound UI actions check is re-run at end verification."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -12770,6 +12934,10 @@ acceptance_criteria:
 - Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "VerifyUnitStart separates its before, during and after phases."
+- "A verification outcome emits the canonical config.validation.passed, warning or failed validation event."
+- "The verification updates the redb projections and the verification history."
+- "The verification builds a StartVerificationResult and logs or handles its failures."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -12830,6 +12998,9 @@ acceptance_criteria:
 - Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Execution context is built only after verification passed or the warn-and-continue policy allowed continuation."
+- "A VerificationStatus Pass, Fail or Warning runs through the FailFast or WarnAndContinue policy, and the result is logged and persisted."
+- "VerifyUnitStart runs at unit entry before execution context is built."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -12887,6 +13058,8 @@ acceptance_criteria:
 - Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A StartVerificationResult carries a VerificationStatus of Pass, Fail or Warning."
+- "A VerificationFinding carries a FindingCategory from ConfigWiring, GuiBackendMapping, BackendGuiMapping, OperationSequence or KnownGaps together with a FindingSeverity."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -12951,6 +13124,9 @@ acceptance_criteria:
 - Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "VerifyUnitStart maps the collected finding severities to fail, warning or pass in the StartVerificationResult it returns."
+- "The returned StartVerificationResult carries tier_type, node_id, findings and a Utc timestamp."
+- "VerifyUnitStart collects the config wiring, GUI-backend mapping, backend-GUI mapping, operation sequence and known-gap findings."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -13065,6 +13241,9 @@ acceptance_criteria:
 - Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A config loading failure becomes VerificationStatus::Fail with a Critical finding."
+- "A mapping load failure becomes VerificationStatus::Warning with an Info finding."
+- "A gap-check failure logs a warning and execution continues because gaps are informational."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -13122,6 +13301,9 @@ acceptance_criteria:
 - Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "End-tier verification runs the existing acceptance criteria as the spec-compliance check before the tier completes."
+- "End-tier verification reruns wiring and readiness in completion context for Phase, Task and Subtask completion."
+- "The end check reports whether new or touched config and settings are wired across GUI, backend and execution."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -13183,6 +13365,11 @@ acceptance_criteria:
 - Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "End-tier quality verification has no human-review path and no skip path, and a dedicated reviewer subagent runs the review."
+- "The reviewer reviews code or artifacts for maintainability, correctness and project-standard alignment."
+- "For an ordinary app chat review the absence of a Project neither refuses the review nor authorizes skipping its required checks, while the Project Orchestrator end-tier rules keep their original prerequisites."
+- "An app chat review aligns against its admitted task and source constraints and the Everywhere and Computer defaults."
+- "The gate runs automated quality checks beside the reviewer result at the severity configured for each check: by default linter, test, build and type errors fail, linter warnings, formatter violations and a negative coverage delta warn, and `quality.gate.{check_name}.action` overrides the action for a check."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -13242,6 +13429,8 @@ acceptance_criteria:
 - Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A packaging verification breach blocks tier completion where the Document Set audit applies."
+- "End-of-run verification enforces Plans/Document_Packaging_Policy.md for Markdown and text artifacts under .puppet-master/** that reached packaging triggers."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -13301,6 +13490,9 @@ acceptance_criteria:
 - Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A linter, test, build or type error is a fail-worthy critical check by default, while a linter warning, formatter violation or test coverage delta below zero is an advisory warning."
+- "A per-check override through quality.gate.{check_name}.action sets that check to fail or warn."
+- "The .puppet-master/quality.json override is a real-Project source only, so an ordinary app quality review takes its thresholds from the explicitly resolved Everywhere and Computer policy and invents no Project file or standard."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -13430,6 +13622,9 @@ acceptance_criteria:
 - Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The during phase of VerifyUnitEnd determines a tier status of complete, incomplete or complete-with-warnings."
+- "complete-with-warnings is the outcome for non-blocking quality findings on a validated handoff and never the outcome of a failed handoff."
+- "The during phase reruns wiring checks, acceptance criteria, quality verification through the reviewer subagent, automated gate criteria and the Document Set audit checks."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -13489,6 +13684,9 @@ acceptance_criteria:
 - Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The after phase of VerifyUnitEnd handles a verification failure as rework or as complete-with-warnings according to policy."
+- "The after phase persists the verification results and updates the tier status in PRD state."
+- "When verification fails, the after phase generates feedback for the agent or the user."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -13550,6 +13748,9 @@ acceptance_criteria:
 - Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The unit-end integration maps each verification status the example names - VerificationStatus::Pass, VerificationStatus::Fail and VerificationStatus::Warning - onto a tier status, so each of the three produces a TierStatus value."
+- "The unit-end integration collects the artifacts and diff before it calls VerifyUnitEnd."
+- "The integration persists the results, updates the tier status and generates feedback when the tier is incomplete."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -13609,6 +13810,9 @@ acceptance_criteria:
 - Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The EndVerificationResult algorithm maps critical and major findings to fail or warning."
+- "An EndVerificationResult carries the tier type, node id, status, wiring check, acceptance check, quality check, findings, feedback and timestamp."
+- "Verification feedback is generated when the verification fails."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -13849,6 +14053,10 @@ acceptance_criteria:
 - Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A reviewer subagent failure is a fail with a Critical finding because the reviewer is required."
+- "An artifact collection failure is a warning with an Info finding."
+- "A diff computation failure logs a warning and execution continues."
+- "A quality gate failure takes its status from the finding severity, with Critical mapping to Fail and Major or Minor mapping to Warning."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -14044,6 +14252,9 @@ acceptance_criteria:
   Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Start-of-phase, start-of-task and start-of-subtask verification run before tier execution may start."
+- "Start verification runs config-wiring validation, readiness validation, operation-sequence validation and known-gap detection."
+- "A tier does not start when a required execution-affecting field is unwired, unavailable or inconsistent."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -14106,6 +14317,8 @@ acceptance_criteria:
   Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "End-of-phase, end-of-task and end-of-subtask verification run the config-wiring re-checks, acceptance checks and quality review before feedback is emitted."
+- "A failed requirement, a quality finding, and a retry or remediation trigger each produce feedback emission from the end verification."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -14227,6 +14440,8 @@ acceptance_criteria:
   Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The reviewer and quality path runs at the end of every tier completion path, including a retry path after a failed tier is re-attempted."
+- "When a quality gate failure feeds remediation back into the same tier, the reviewer and quality path runs again."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -14285,6 +14500,9 @@ acceptance_criteria:
   Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "An execution-affecting mismatch or a missing required upstream dependency fails the verification."
+- "Only a display-only, observability-only or deferred non-execution-affecting mismatch may warn."
+- "A performance concern does not weaken a verification category, and no category is silently skipped."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -14351,6 +14569,9 @@ acceptance_criteria:
   Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "An interview phase starts with the wiring, readiness and sequence checks and ends with the wiring re-check, acceptance and quality checks."
+- "interview-subagent-integration.md owns the phase-specific quality criteria and the UI and runtime consequences."
+- "Interview phases mirror this contract and invent no alternate lifecycle."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -14547,6 +14768,8 @@ acceptance_criteria:
   Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "BeforeUnit and AfterUnit hooks run automatically at the Phase, Task, Subtask and Iteration execution unit boundaries."
+- "At a unit boundary the BeforeUnit hook runs before VerifyUnitStart and the AfterUnit hook validates the handoff before VerifyUnitEnd, so only a validated handoff reaches end verification."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -14614,6 +14837,9 @@ acceptance_criteria:
   Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When native platform hooks are integrated, they are integrated only for the CliBridge providers, while Codex, Copilot and Gemini use orchestrator-level Direct API hooks with no native config file."
+- "Orchestrator-level hooks are the primary middleware for hook registration."
+- "When the optional native integration is enabled for a CliBridge provider, the declared forms are the Cursor hook files and events and the Claude settings hooks with blocking and context behavior."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -14884,6 +15110,9 @@ acceptance_criteria:
   Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A BeforeUnitResult carries the block decision and its block_reason for the unit."
+- "A BeforeUnitResult carries the active subagent selection and the injected context."
+- "An AfterUnitResult carries the validation status, the validation error, the retry request and the retry reason."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -15002,6 +15231,10 @@ acceptance_criteria:
   Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A BeforeUnit hook that blocks short-circuits the remaining hooks and returns a combined BeforeUnitResult carrying the block."
+- "Each BeforeUnit hook runs through safe_hook_main."
+- "The hook-provided active_subagent is preserved in the combined BeforeUnitResult."
+- "Injected contexts are accumulated and joined by blank lines."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -15063,6 +15296,10 @@ acceptance_criteria:
   Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A validation failure or an error from the required HandoffValidatorHook short-circuits with failed validation and blocks VerifyUnitEnd."
+- "The combined AfterUnitResult carries validation_error, request_retry and retry_reason."
+- "An error from an ancillary hook is logged as a warning."
+- "Each AfterUnit hook runs through safe_hook_main."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -15125,6 +15362,10 @@ acceptance_criteria:
   Plans/orchestrator-subagent-integration.md remains the owner for PM-native child orchestration while referenced owner docs
   retain their own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The built-in hooks stay registered and integrated before and after subagent execution even when platform-native hooks are also registered."
+- "safe_hook_main wraps hook execution."
+- "ActiveSubagentTrackerHook updates ExecutionUnitContext.active_subagent."
+- "ActiveSubagentTrackerHook, TierContextInjectorHook, StaleStatePrunerHook and HandoffValidatorHook are the built-in hooks."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -15195,6 +15436,8 @@ acceptance_criteria:
   Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Malformed handoff output blocks completion and takes the format retry or exhaustion path defined by the Handoff Retry Ceiling."
+- "Every subagent invocation produces a structured handoff report with its required fields."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -15261,6 +15504,11 @@ acceptance_criteria:
   Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A format retry is requested only while the Handoff Retry Ceiling budget remains."
+- "AfterHandoffValidation updates the execution-unit context with a validated SubagentOutput only."
+- "BeforeHandoffValidation detects the output format, loads the SubagentOutput schema and prepares the validation context."
+- "At exhaustion, partial output from a still-invalid handoff stays on the failed attempt for review only and the node takes the needs_review recovery point."
+- "A failed validation's results are recoverable from canonical events plus a redb projection, read through pm inspect or pm export, and no handoff-validation file is written."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -15810,6 +16058,9 @@ acceptance_criteria:
   Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Another format retry is requested for a JSON parse, missing field or invalid severity failure only if the output is still invalid after fallback and the Handoff Retry Ceiling budget remains."
+- "At exhaustion the node takes the needs_review recovery point with the allowed Retry, Skip and View raw output controls."
+- "Partial output stays on the failed attempt for review only."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -16302,6 +16553,9 @@ acceptance_criteria:
   Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Output still invalid after fallback qualifies for another structured JSON format retry only within the Handoff Retry Ceiling."
+- "At exhaustion the ExecutionUnitContext stays unchanged, partial output stays on the failed attempt for review only, and the node takes the needs_review recovery point."
+- "The AfterUnit handoff validation logs the platform, the error type and a partial output snippet."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -16440,6 +16694,8 @@ acceptance_criteria:
   Source examples, tables, YAML snippets, and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds,
   executable queues, final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Critical and Major quality findings block tier completion and enter remediation."
+- "Minor and Info findings are logged and the tier proceeds."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -16503,6 +16759,9 @@ acceptance_criteria:
   Source examples, tables, YAML snippets, and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds,
   executable queues, final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The remediation loop exits complete when only Minor or Info findings remain."
+- "The loop filters the reviewer findings for Critical or Major severity."
+- "Nonblocking findings are logged on the complete exit."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -16565,6 +16824,9 @@ acceptance_criteria:
   Source examples, tables, YAML snippets, and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds,
   executable queues, final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Critical or Major remediation marks the tier incomplete and builds a remediation prompt."
+- "The overseer and the reviewer rerun through registry-backed subagent lookup."
+- "Reviewer and overseer subagent names come from subagent_registry and are never hardcoded."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -16631,6 +16893,9 @@ acceptance_criteria:
   Source examples, tables, YAML snippets, and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds,
   executable queues, final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The loop returns Resolved when no new Critical or Major findings remain."
+- "The retry count increments when findings are unchanged and resets when progress is made."
+- "Unresolved findings escalate after retry exhaustion."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -16821,6 +17086,9 @@ acceptance_criteria:
   Source examples, tables, YAML snippets, and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds,
   executable queues, final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Orchestrator remediation handles the Complete, Resolved and Escalate outcomes and reruns the gate after resolution."
+- "Unresolved findings escalate to parent orchestration."
+- "Remediation runs after the gate passes and before tier completion."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -16889,6 +17157,8 @@ acceptance_criteria:
   Source examples, tables, YAML snippets, and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds,
   executable queues, final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Continuity for a child run's architectural decisions, established patterns, tech choices and lessons learned reads from canonical runtime storage, seglog/redb-backed runtime state and normalized handoff bundles, not from .puppet-master/memory side files."
+- "A decision extracted at phase completion is stored through the runtime persistence path, so continuity context for a later run is assembled from persisted decisions and stored outputs rather than from a memory side file."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -16955,6 +17225,9 @@ acceptance_criteria:
   Source examples, tables, YAML snippets, and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds,
   executable queues, final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "At phase completion, durable decisions and patterns are extracted from canonical outputs and stored through the runtime and project persistence path."
+- "At run start before Phase 1, continuity context is assembled from persisted decisions, stored outputs and handoff projections."
+- "Continuity inputs may inform child selection but create no subagent-specific durable memory."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -17024,6 +17297,9 @@ acceptance_criteria:
   Source examples, tables, YAML snippets, and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds,
   executable queues, final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Active child tracking projects from the seglog and redb projections rather than from a mutable side file, and active-agents.json is not canonical runtime truth."
+- "A stale child entry is resolved through the canonical status and expiry logic and not through a side-file cleanup heuristic."
+- "Child visibility, conflict prevention, status rollups, launch order, batch membership, subgroup membership and parent-child lineage come from the seglog and redb projections."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -17288,6 +17564,8 @@ acceptance_criteria:
   Source examples, tables, YAML snippets, and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds,
   executable queues, final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "An active verification record that is old by modification time survives a stale-state cleanup pass while the canonical status and expiry rules still classify it as active."
+- "For a tracked child with no governing timer, stale verification evidence alone cannot supply an expiry or a runtime failure."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -17359,6 +17637,9 @@ acceptance_criteria:
   Source examples, tables, YAML snippets, and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds,
   executable queues, final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Runtime handoff contract enforcement validates Task Report, Downstream Context and Findings through AfterUnit validation and blocks a malformed response."
+- "A format retry is requested while the output remains invalid after fallback and the Handoff Retry Ceiling budget remains."
+- "At exhaustion the node takes the needs_review recovery point and partial output stays on the failed attempt for review only."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -17650,6 +17931,9 @@ acceptance_criteria:
   Source examples, tables, YAML snippets, and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds,
   executable queues, final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "BeforeUnit runs before VerifyUnitStart, and AfterUnit runs after execution and before VerifyUnitEnd."
+- "A required handoff passes AfterUnit validation to enter VerifyUnitEnd."
+- "BeforeTier hook, verify_tier_start, AfterTier hook and verify_tier_end are import-only aliases under Execution-Unit Hook Naming."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -17785,6 +18069,9 @@ acceptance_criteria:
   Source examples, tables, YAML snippets, and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds,
   executable queues, final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Hook execution runs the built-in hooks, then the platform-native hooks, then the custom hooks."
+- "The first blocking hook stops execution and logs the hook and the reason."
+- "Hooks stay independent and share data through BeforeUnitContext or AfterUnitContext."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -17863,6 +18150,10 @@ acceptance_criteria:
   Source examples, tables, YAML snippets, and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds,
   executable queues, final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "For a Cursor or Claude Code handoff using stream-json, the parser reads the final assistant content assembled from CliBridge NDJSON events. For a DirectApi handoff from Codex, Copilot or Gemini, it parses final assistant content as JSON with generic text extraction as fallback."
+- "If the handoff remains invalid after transport parsing and generic fallback, it cannot advance its node as complete with warnings."
+- "If the handoff remains invalid after fallback and dispatched format retries exhaust the effective budget, the failed attempt records failure_class structured_output_invalid and the new blocked_sequence carries needs_review as an overlay persisted separately from canonical node status. Partial output stays on that attempt for review, including after Skip, and is never forwarded."
+- "Parser version tracking identifies the parser and the platform CLI version for a CliBridge provider. For a DirectApi provider it identifies the parser and the provider API and model versions."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -17928,6 +18219,10 @@ acceptance_criteria:
   Source examples, tables, YAML snippets, and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds,
   executable queues, final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "At retry exhaustion with unresolved Critical, Major, Minor and Info findings, the loop escalates only the unresolved Critical and Major findings."
+- "On escalation, a recovery surface cannot offer Skip node when skipping would violate graph integrity. Its recovery controls derive from the episode's ordered allowed actions."
+- "Exceeding the remediation loop's overall timeout triggers escalation through the current remediation lineage."
+- "If the same unresolved Critical or Major findings remain unchanged through two remediation retries, the loop escalates."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -18062,6 +18357,9 @@ acceptance_criteria:
   Source examples, tables, YAML snippets, and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds,
   executable queues, final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "ExecutionUnitContext.active_subagent is set by the BeforeUnit hook before an execution unit starts, and a platform-native hook that overrides subagent selection updates the same field."
+- "The active-subagent tracking gap records inaccurate tracking risk from subagent selection changes mid-tier and from platform-native hooks that override selection."
+- "After a platform-native override, the active child another surface reads comes from the seglog and redb projection of child tracking rather than from a mutable side file."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -18331,6 +18629,9 @@ acceptance_criteria:
   Source examples, JSON snippets, Rust snippets, and blank boundary lines are preserved as plan evidence or attached coverage
   and do not create WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Every provider gets an explicit JSON schema example for the structured handoff, and validation-error feedback goes into retry prompts while the Handoff Retry Ceiling budget remains."
+- "Copilot is DirectApi and gets the same JSON schema example as the other providers."
+- "At exhaustion the best-effort partial output is kept for review only and the node takes the needs_review recovery point."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -18543,6 +18844,8 @@ acceptance_criteria:
   Source examples, JSON snippets, Rust snippets, and blank boundary lines are preserved as plan evidence or attached coverage
   and do not create WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A remediation rerun appends the remediation prompt to the original context and includes the previous iteration's output."
+- "Tier state is preserved between retries and progress such as modified files and tests run is retained."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -19211,6 +19514,9 @@ acceptance_criteria:
   Checklists and placement notes are preserved as compatibility/source-lineage plan evidence and do not create WorkNodes,
   NodeSeeds, executable queues, final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Selector language detection reports both Rust and TypeScript for a multi-language project and uses both languages for project context and subagent selection."
+- "The resource detector works on the explicitly permitted app files and roots that carry a real Host identity."
+- "A detection run that finds no language or no folder returns the honest no-language or no-folder result and creates no Project."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -20823,6 +21129,8 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - Execution-flow examples remain plan evidence and do not create executable work.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, or implementation files are created.
+- "Subtasks run in parallel at each dependency level inside git worktree isolation."
+- "DependencyAnalyzer uses Kahn's topological sort and TierNode.dependencies to form the ordered execution levels."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -20879,6 +21187,8 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - Rust snippets are preserved as plan examples unless a surrounding contract states a normative rule.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, or implementation files are created.
+- "Parallel subtasks are grouped by dependency level and each group creates a worktree for each of its subtasks."
+- "Group members run concurrently through join_all while the groups execute sequentially in dependency order."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -21863,6 +22173,8 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - Prompt examples are preserved as evidence and do not define hardcoded message text.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, or implementation files are created.
+- "If a file moves from one active agent to another and the prompt requires the reassignment’s seglog sequence, it cannot present the former assignment as current while the redb projection lags. A prompt for that task generated after the checkpoint covers the move shows the new active agent, file and platform context."
+- "When an assigned task overlaps a file another active worker is modifying, the coordination prompt gives task-specific conflict guidance. Asking the assignee to wait for the worker is one permitted example."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -21916,6 +22228,9 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - JSON examples are preserved as evidence and not as a final storage schema override.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, or implementation files are created.
+- "In the Codex and Claude Code example, rust-engineer-1.1.1 and test-automator-1.1.2 both register, write their own projected file-status updates, and unregister after completing work."
+- "Each agent reads the other's projected file status periodically, and conflict guidance tells the second agent to avoid a file until the active worker finishes."
+- "Both agents write their own status through the same coordination path before starting work and update their active file and operation status during work."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -22146,6 +22461,9 @@ acceptance_criteria:
 - This unit does not claim complete update_agent_status behavior before source line 3829 is atomized.
 - The preserved `load_state` token is source-lineage only and cannot drive canonical status mutation.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, or implementation files are created.
+- "A canonical status change appends coordination.agent_status_updated, an operation change appends coordination.agent_operation_updated and a changed file claim appends coordination.agent_file_ownership_updated, while an observation that changes nothing appends nothing."
+- "A canonical status update is not implemented as a read-modify-write of a state JSON file under .puppet-master/state."
+- "The opening signature carries agent_id, files_being_edited and current_operation."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -23262,6 +23580,11 @@ acceptance_criteria:
 - Duplicate source spans are recorded as duplicate coverage and do not create separate implementation scope.
 - The covered orchestrator/subagent fact is represented by a fine-grained PlanUnit instead of only the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Crew members are child runs whose shared state is explicit coordination state and not hidden long-term member memory."
+- "When crew mode is first invoked for a scope and a valid default crew exists, PM asks whether to use that default crew, and otherwise asks which models to use."
+- "Member coordination runs through an attributable crew board, while the parent owns final synthesis and user-facing escalation."
+- "Crew confirmation shows each member as its model and provider/runtime surface after the model choice."
+- "When any crew member selects Copilot, the whole crew normalizes to Copilot as a crew-level provider constraint with an explanation."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -25121,6 +25444,8 @@ acceptance_criteria:
 - Implementation module/path tokens remain examples and do not create source files.
 - message_board_file and .puppet-master/state/agent-messages.json are retired lineage examples only (SP-339, DL-270).
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The historical AgentCommunicator path .puppet-master/state/agent-messages.json is identified as a lineage example. Posting a current crew-board message writes no state file there."
+- "To inspect retained crew-board records, an authorized reader can use pm export or the in-app record inspector over the canonical store."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -26854,6 +27179,8 @@ acceptance_criteria:
 - Covered GUI monitoring bullet remains losslessly available for exact-text audit.
 - GUI monitoring remains a consumer projection and does not own backend coordination state.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "If GUI monitoring displays active agents, file locks or conflicts, it displays them as a projection of orchestrator-supplied coordination state."
+- "A coordination monitoring view that shows who is active and which files are in flight takes those facts from active-agent state. A past board exchange alone does not establish that a worker is currently editing a file."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -27328,6 +27655,8 @@ acceptance_criteria:
 - Covered parallel worktree example remains losslessly available for exact-text audit.
 - Example worktrees are illustrative and do not create executable work queues.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The Level 0 parallel worktree example runs rust-engineer, react-specialist and python-pro on isolated worktrees and merges their results back afterwards."
+- "The example subtasks stay illustrative and create no executable queue of work."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -27442,6 +27771,8 @@ acceptance_criteria:
 - Covered file-overlap Rust snippet remains losslessly available for exact-text audit.
 - The snippet remains source evidence and does not create implementation tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The SubagentConflictDetector example detects overlapping active-agent file projections before parallel execution starts."
+- "The file-overlap example does not override the canonical conflict and lock ownership."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -27881,6 +28212,9 @@ acceptance_criteria:
 - Covered orchestrator-flow fenced example remains losslessly available for exact-text audit.
 - Flow example does not create executable queues or work manifests.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The preserved high-level orchestrator flow example keeps cached context detection, dependency graph construction, parallelizable groups, subagent selection, worktree creation, parallel execution, merge, cleanup and level advancement in that order."
+- "The flow example is not an executable work manifest."
+- "Concrete dispatch flow stays with the runtime and orchestrator owners, so the preserved example fixes no live dispatch order."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -28838,6 +29172,9 @@ acceptance_criteria:
 - Covered backend concept bullets remain losslessly available for exact-text audit.
 - Concept bullets remain plan evidence and do not create executable queues.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The backend QA concepts keep PAUSE.md halting as part of phase-aware execution."
+- "The concepts keep the three-tier QA naming and the orchestrator and subagent separation."
+- "The concept bullets do not become executable work queues."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -29233,6 +29570,10 @@ acceptance_criteria:
 - Covered pause gate file-check snippet remains losslessly available for exact-text audit.
 - Pause detection example remains plan evidence and does not create executable runtime work.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Before a new in-scope mutating dispatch, an active Project pause gate without the requested action in allowed_action_ids halts the run and logs the pause reason."
+- "An active gate refuses cmd.orchestrator.resume for a halted run in scope. Removing or expiring the gate leaves that run halted until resume is admitted, after which it continues at its next dispatch point."
+- "A gate with an unknown scope and no expiry applies project-wide with no allowed actions and an invalid-file notice. If its expires_at_utc is readable and already past, the gate is inactive."
+- "Read-only ask or plan work can pass the PAUSE check. An in-scope mutating request listed by canonical action ID passes that check only, and any applicable HITL approval is still evaluated."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -29391,6 +29732,9 @@ acceptance_criteria:
 - Covered enhanced loop pause/progress selection lines remain losslessly available for exact-text audit.
 - Loop example is not an executable work queue.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The enhanced loop checks the pause gate before it reads progress and selects the next task."
+- "Next-task selection prioritizes incomplete work, and the loop terminates when all tasks are complete."
+- "The loop example is not an executable work queue."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -29938,6 +30282,9 @@ acceptance_criteria:
 - Covered media capability gating change-summary line and ContractRef remain losslessly available for exact-text audit.
 - Media capability owner retains SSOT authority.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The Orchestrator calls capabilities.get before it dispatches media.generate."
+- "Execution is gated on the real-time capability state under the media capability owner."
+- "The Orchestrator evidence does not replace the Media Generation and Capabilities ownership."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -30472,6 +30819,11 @@ acceptance_criteria:
 - Covered scheduler model, parallel execution contract, runtime addendum heading, and relevant acceptance bullets remain losslessly available.
 - Scheduler evidence does not create WorkNodes or executable queues.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "On a scheduler wake, queue analysis identifies the scheduler_pass_id for the global ready set before selected attempts are dispatched."
+- "With exactly two ready nodes, two available_slots and no further lane or resource constraint, the pass selects both nodes in canonical score order."
+- "For two eligible nodes whose lane, manual priority, transitive unblock count and ready-since time tie, the lexicographically smaller node_id ranks first."
+- "A candidate with an unresolved blocker ID or an active backoff is excluded from the ready set, even when a dispatch slot is free."
+- "When a blocking condition clears, a direct dependent is reevaluated immediately and can enter the ready set in the same wake cycle."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -30595,6 +30947,9 @@ acceptance_criteria:
 - Covered wakeup/cascade semantics and wake_reason list remain losslessly available for exact-text audit.
 - Wakeup evidence does not create executable queues.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A node_finished wake reevaluates the direct dependents immediately, so newly ready nodes are eligible in the same wake cycle."
+- "A wake carries one of the required wake_reason values, including node_finished, prerequisite_resolved, approval_resolved and watchdog_recheck."
+- "A newly ready node is not deferred to a later sweep when it is eligible in the same wake cycle."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -30723,6 +31078,9 @@ acceptance_criteria:
 - Covered runtime field list and ContractRefs remain losslessly available for exact-text audit.
 - Orchestrator surfaces fields as a consumer and does not redefine storage/runtime contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "An orchestrator runtime projection surfaces the attempt, retry, wake, scheduler, backoff, safe-point, remediation and replan fields that the owner runtime/storage contracts define."
+- "The projection reports attempt_count, retry_count, failure_class and blocked_reason_code from the owner contract, and the orchestrator does not redefine those fields locally."
+- "The wake and scheduler fields wake_reason, scheduler_lane, scheduler_score_breakdown, ready_since_utc, selected_at_utc and backoff_until_utc are surfaced from the same owner contracts."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -30789,6 +31147,9 @@ acceptance_criteria:
 - Covered remediation flow and relevant acceptance bullet remain losslessly available for exact-text audit.
 - Remediation evidence does not create executable remediation tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A remediation child keeps the same canonical context plus its finding set."
+- "A verification_failed or reviewer_findings outcome takes no direct blind retry: it goes to a remediation child, and the parent pauses after the remediation ceiling."
+- "Exceeding the retry ceiling or the remediation ceiling pauses or escalates the flow with the exact recovery options."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -31384,6 +31745,10 @@ acceptance_criteria:
 - S0224 source line 6427 remains residual blank boundary coverage for the next structural disposition batch.
 - Orchestrator must not redefine canonical runtime contracts locally.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A node that cannot be selected because no slot is free carries non_selected_reason = capacity_deferred and is not a blocked outcome."
+- "When missing credentials block a node before any attempt is admitted, the orchestrator reports blocked_reason_code = auth_required. It does not derive a failure_class from that blocked reason."
+- "Each remediation child attempt has its own attempt_id. The orchestrator treats retry_count as display-only."
+- "allowed_action_ids reach the orchestrator in the order the canonical runtime contract defines, and the orchestrator consumes them without redefining them locally."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits

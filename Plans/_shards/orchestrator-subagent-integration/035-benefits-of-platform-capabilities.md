@@ -4,7 +4,7 @@ Source: `Plans/orchestrator-subagent-integration.md`
 
 Source lines: L5859-L5866
 
-Source SHA256: `b2be53b0511babb2b3cd24508d70d221f1a55a2aa30698b95fd6d7719936d264`
+Source SHA256: `8f5d820ba6a3421c518c9547d0b87456cb845fdbeb767d52105e2f7af7b2f8cc`
 
 ---
 

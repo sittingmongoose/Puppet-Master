@@ -2,9 +2,9 @@
 
 Source: `Plans/FileManager.md`
 
-Source lines: L4685-L4944
+Source lines: L4754-L5013
 
-Source SHA256: `0227a8fdd55ae734d38fb530cf21e00428a7dd4f36e95e3b04cb6bca10314d69`
+Source SHA256: `5ce0fa017e3c11d77286f0d32ddaf503c8749b5aa8f3c2fcea9239beea56fd0a`
 
 ---
 

@@ -1,46 +1,46 @@
 # Shard Index: Plans/Architecture_Invariants.md
 
-Generated: 2026-12-02T05:18:58Z
+Generated: 2026-12-04T15:06:49Z
 
-Source SHA256: `a5d839897c85293228558249f07510663e790c4d94742f279ecba93eb4667227`
+Source SHA256: `e80b34bc2d704d99557a729feb5393adf57d8e0e935288ad1cc9a34eee0f0db2`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L13 `fbaa043ac8f71d73bd5b75a069525afa034645aad3f4fe798d4043f7addd59f3`
-- [002 - 0. Scope](002-0.-scope.md) L15-L24 `ca4e1f9051b11af122381d294475b498b1ed8a1b0b64015c50b6213326a569d5`
-- [003 - INV-001 -- Tool correlation integrity (normalized streams + persisted events)](003-inv-001-tool-correlation-integrity-normalized-streams-persisted-.md) L25-L44 `752920890cf71d748f0c39dfc0a7c0f555b764746e981a945630a67e6ca69f02`
-- [004 - INV-002 -- No secrets in persistent storage](004-inv-002-no-secrets-in-persistent-storage.md) L45-L56 `99261779143bab2ec92281cb347bf3e3e416df28d4eea2e917f54e3ede254c63`
-- [005 - INV-003 -- UI SSOT (no bespoke UI behavior)](005-inv-003-ui-ssot-no-bespoke-ui-behavior.md) L58-L67 `98b0909fc68710b8e3c7eaac573003b561ef1722ec73f429a2a5a2300af9f067`
-- [006 - INV-004 -- UI command boundary (no business logic in UI)](006-inv-004-ui-command-boundary-no-business-logic-in-ui.md) L68-L77 `5bb51d0ae1a4037f6e99ec4197e8cb6d4266a6d1f83e18656f30d964ac94db49`
-- [007 - INV-005 -- Deterministic ordering from SSOT lists](007-inv-005-deterministic-ordering-from-ssot-lists.md) L78-L87 `9993d6b01f72a2815f126ab68df000aa9aaf6fee3075b32621a4ee4271d60441`
-- [008 - INV-006 -- Providers are storage-isolated](008-inv-006-providers-are-storage-isolated.md) L88-L92 `fe1a2daa6d43c592aa1fc5df23e106a180f38b732ec8ef6d5e9123faf4519f29`
-- [009 - INV-007 -- No stringly-typed IDs outside SSOT](009-inv-007-no-stringly-typed-ids-outside-ssot.md) L94-L103 `26755c7c2f4290ebea3e323524ca437524ef04f1cd2583bae05c9ff7e8c73a38`
-- [010 - INV-008 -- GitHub operations are API-only](010-inv-008-github-operations-are-api-only.md) L104-L113 `585f84ed11b54e46766e82ffc319e6e893b007282c7ba61e5b536a035acc639e`
-- [011 - INV-009 -- Cursor transport is invisible to consumers](011-inv-009-cursor-transport-is-invisible-to-consumers.md) L114-L123 `ddbfc95af94b660a8c3c2c696370a844a68dd3aaf5fa424f9c4c1f5bee7fced7`
-- [012 - INV-010 -- Platform naming compliance](012-inv-010-platform-naming-compliance.md) L124-L134 `b04d9201e0952b0321515eaac67d0c79f7aa937f3649e4627c7f2585215249d1`
-- [013 - INV-011 -- UI command dispatch only (Rule 1)](013-inv-011-ui-command-dispatch-only-rule-1.md) L135-L146 `89d072e62d0f59a4400d2b6ea2c0cf95ddd663916ac395246d6731e41d0c116c`
-- [014 - INV-012 -- Wiring matrix coverage (Rule 2)](014-inv-012-wiring-matrix-coverage-rule-2.md) L147-L153 `aa66cce1ca459780d271c3b7f92f415b5de39b53234118bb28573ee82e0c0624`
-- [015 - INV-013 -- Pre-dispatch tool validation](015-inv-013-pre-dispatch-tool-validation.md) L154-L163 `b5a19ee850d1288694a593b8dd045f1d883cacc25cc741e7e1b6e6ee6e91e13b`
-- [016 - INV-014 -- Shared mutable state requires RWMutex](016-inv-014-shared-mutable-state-requires-rwmutex.md) L165-L176 `61cadae122b23748ee9bf6ab6069eebc947c74f22aaeb69aae67777131384a15`
-- [017 - INV-015 -- Monetary values are integer microdollars](017-inv-015-monetary-values-are-integer-microdollars.md) L177-L189 `0be4ea1361f209797219ff988eab9752005950e0a5297a158fc3ec5d9e7ce005`
-- [018 - INV-016 -- Token fields are never aggregated at storage layer](018-inv-016-token-fields-are-never-aggregated-at-storage-layer.md) L190-L201 `2fd0da7358d4ca5ae185108fe80966508673b5faaa9b3a05f9c1dbb93c9d1aef`
-- [019 - INV-017 -- Durable atomic replacement and exact-replace recovery](019-inv-017-durable-atomic-replacement-and-exact-replace-recovery.md) L202-L212 `ef49f5b5a4908313559be0b9a3192c0f676519ecb2cc227c3fdf8fab643727bd`
-- [020 - INV-018 -- Seglog frame integrity and deterministic recovery are mandatory](020-inv-018-seglog-frame-integrity-and-deterministic-recovery-are-ma.md) L213-L236 `d56b0e9a51a4aff59090862834aba50175503b550ffb1d1b0d71aca8c476ad04`
-- [021 - Contract-driven code generation (lightweight; DRY)](021-contract-driven-code-generation-lightweight-dry.md) L238-L245 `4731c26d526ad8668d15bdc57bec00918b30cf8703b5aefa6f557d107fab7815`
-- [022 - Validation (gated; autonomous)](022-validation-gated-autonomous.md) L247-L262 `77030d97fc2e5b94d79aab895e80d6fcb13988dc8bb5ca2ae587ffade7d88645`
-- [023 - Debug investigation invariants addendum (2026-03-23)](023-debug-investigation-invariants-addendum-2026-03-23.md) L264-L286 `6b14844dd1d1382ab9e07b6cc4766a8d7d237679517ba1b826eca701f42085b5`
-- [024 - INV-019 -- Runtime identity and blocked-policy continuity](024-inv-019-runtime-identity-and-blocked-policy-continuity.md) L288-L323 `54f38f0a5964895b90ed9731385833373606fc33d6ee18479a47ca9e1ec86ef5`
-- [025 - INV-020 -- Project-driven capability activation](025-inv-020-project-driven-capability-activation.md) L325-L337 `37dac1dc6ab85e2ced2ff97e9f7cb67ddfe9cbdfeda8c33dd98399140ffb7cc1`
-- [026 - INV-021 -- Dependency-driven seam reconciliation order](026-inv-021-dependency-driven-seam-reconciliation-order.md) L339-L349 `46939172ce770dd125017e9484d439ff9c95db1fecf2b700d7a98820d48de985`
-- [027 - INV-022 -- Service-bound native workbench architecture](027-inv-022-service-bound-native-workbench-architecture.md) L351-L374 `240d5b204ada235eb610d4ba3a9b579214528f05e28dd7189190d9e62e2a0842`
-- [028 - INV-023 -- Investigation lifecycle budgets are typed](028-inv-023-investigation-lifecycle-budgets-are-typed.md) L376-L386 `2461db01ed3f1c2ed319dafc17da26f8fcbfef9abf40e69444c5842ad1989283`
-- [029 - INV-024 -- Debug Mode evidence planes stay explicit](029-inv-024-debug-mode-evidence-planes-stay-explicit.md) L388-L403 `398f4299e8471b3dc8038629dfacafbdd711321246e7a09a7226530bc5270b29`
-- [030 - INV-025 -- Provider profile isolation is not shared mutable state](030-inv-025-provider-profile-isolation-is-not-shared-mutable-state.md) L405-L412 `59a33dbfeae35c964ddcf6dbb1751e747424673ff54473aa3a62d84fd50f2bd1`
-- [031 - INV-026 -- Web/provider recovery consumers defer to owner contracts](031-inv-026-web-provider-recovery-consumers-defer-to-owner-contracts.md) L414-L423 `f891a88264479c291d3e2a3c861cb8e0c8fbc4596fd0e6c9423983bd8fe2ebfe`
-- [032 - INV-027 -- Durable-state authority, scope, replay, and recovery remain explicit](032-inv-027-durable-state-authority-scope-replay-and-recovery-remain.md) L425-L437 `014717546a32bc21d2d3782ec474007c3ab71875747dcaca5101873ab333e513`
-- [033 - Owner / Consumer Map](033-owner-consumer-map.md) L439-L443 `134c7ba0aba2735ac71660fe9abd7439c196339e3d7b596ce00ea661f19592bd`
-- [034 - PlanUnits](034-planunits.md) L445-L4534 `8ccf77dfaac35b13d94a6277797636ef5a56e4dea62be5a4c95431dc1cc22b76`
-- [035 - Migration Coverage](035-migration-coverage.md) L4536-L4546 `2497ffeb67f7d4e596e4c5b36888af6457c3fcf389894e6ef579dd40609fdac3`
-- [036 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](036-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L4548-L4621 `a480eceed46d28283cfde25ee161b6ac00c17b1e1be85284917e8590c8049c32`
+- [001 - Preamble](001-preamble.md) L1-L13 `8a4c1016d27375c92c1070e5530cc62fa68f2bee59eccadd2eff5fc6b341febf`
+- [002 - 0. Scope](002-0.-scope.md) L15-L24 `ca04cef64383e1389b2cc3de00bc74a426ba9e0d783e1ec882cbbd1f9e05b5f7`
+- [003 - INV-001 -- Tool correlation integrity (normalized streams + persisted events)](003-inv-001-tool-correlation-integrity-normalized-streams-persisted-.md) L25-L44 `4627851419e8a514b0a89025c90431f822d30e87a0edfbd4cd5e397b4cd5eb06`
+- [004 - INV-002 -- No secrets in persistent storage](004-inv-002-no-secrets-in-persistent-storage.md) L45-L56 `a31cf1f97841e2414f14318ea5773b05e186af07f4e5a32e33b759e82f677af6`
+- [005 - INV-003 -- UI SSOT (no bespoke UI behavior)](005-inv-003-ui-ssot-no-bespoke-ui-behavior.md) L58-L67 `bccd4a4b417b274fc41c4e991908d600b176f97993dc8f74eb78fc7ba69f9fdf`
+- [006 - INV-004 -- UI command boundary (no business logic in UI)](006-inv-004-ui-command-boundary-no-business-logic-in-ui.md) L68-L77 `584864d0864986e44a49ac124c0ed8a60cb68faffb4221e667384bbe4f6433d1`
+- [007 - INV-005 -- Deterministic ordering from SSOT lists](007-inv-005-deterministic-ordering-from-ssot-lists.md) L78-L87 `32dc3cfd9c6f289447efded08ea6441233ef22c9b69a6158e40d5101afeec39b`
+- [008 - INV-006 -- Providers are storage-isolated](008-inv-006-providers-are-storage-isolated.md) L88-L92 `69907639dee539fdf93868b81b5d1a20b70024ec5f7c05e9d6320c24d629cab1`
+- [009 - INV-007 -- No stringly-typed IDs outside SSOT](009-inv-007-no-stringly-typed-ids-outside-ssot.md) L94-L103 `d6e73ed2241fc1042e0ac7622698439ccbd0c35f8b40d29340d91ac83632492c`
+- [010 - INV-008 -- GitHub operations are API-only](010-inv-008-github-operations-are-api-only.md) L104-L113 `23e25710f9b63211636fd5f16288ef07895c153008d68578a0227f45d0880859`
+- [011 - INV-009 -- Cursor transport is invisible to consumers](011-inv-009-cursor-transport-is-invisible-to-consumers.md) L114-L123 `1920edfe52f5cac77e954c7eb412ca69afd2a22d12c8ebf36c50418ecd018dde`
+- [012 - INV-010 -- Platform naming compliance](012-inv-010-platform-naming-compliance.md) L124-L134 `57d73b0c578b98ae5205a2c80e1e00882f9dab58f7894245b0445417cfc2c38a`
+- [013 - INV-011 -- UI command dispatch only (Rule 1)](013-inv-011-ui-command-dispatch-only-rule-1.md) L135-L146 `23ab773800ddfef2423e75aae3a5e268be4801d3e629f5c2428ab622f86ea8b1`
+- [014 - INV-012 -- Wiring matrix coverage (Rule 2)](014-inv-012-wiring-matrix-coverage-rule-2.md) L147-L153 `c3d2382cfa2e1a28389d569c6eddb0e5458ee21ee83d1bede3444213499f3f7d`
+- [015 - INV-013 -- Pre-dispatch tool validation](015-inv-013-pre-dispatch-tool-validation.md) L154-L163 `04e3b2eea9415a13bead65e24fa5a2e15304c0c30767cd89569b5159b8ceb385`
+- [016 - INV-014 -- Shared mutable state requires RWMutex](016-inv-014-shared-mutable-state-requires-rwmutex.md) L165-L176 `87f0cb3698efe76eacdb40d4d8d93268619d352e2686b3d42a0841cafc939581`
+- [017 - INV-015 -- Monetary values are integer microdollars](017-inv-015-monetary-values-are-integer-microdollars.md) L177-L189 `8c604c383db34ec7727c6616b92e83093a2117c4fe26648665c988d8e46da12a`
+- [018 - INV-016 -- Token fields are never aggregated at storage layer](018-inv-016-token-fields-are-never-aggregated-at-storage-layer.md) L190-L201 `234c95355c55e1c9a1bfa5c11541a27b98e604778c6b9ff5ba0e0c06accb42d9`
+- [019 - INV-017 -- Durable atomic replacement and exact-replace recovery](019-inv-017-durable-atomic-replacement-and-exact-replace-recovery.md) L202-L212 `c585374df9cc3c827d508dd0d85df5c40279b9f32b80f478bf56b27a1e82e4fb`
+- [020 - INV-018 -- Seglog frame integrity and deterministic recovery are mandatory](020-inv-018-seglog-frame-integrity-and-deterministic-recovery-are-ma.md) L213-L236 `c8ee0bcab2e4fc00e4e8e70c5bfd079428fc7f2b74dc863dab71a5d512fe6680`
+- [021 - Contract-driven code generation (lightweight; DRY)](021-contract-driven-code-generation-lightweight-dry.md) L238-L245 `3bec79b758b3f5619d9e0657ac92e69964ce8106bb24009c427f12f11cbb6f43`
+- [022 - Validation (gated; autonomous)](022-validation-gated-autonomous.md) L247-L262 `57a5099d327bf6ea43a3ccbf7c7bc328f61d257a57dc34b32406099933f9d2b4`
+- [023 - Debug investigation invariants addendum (2026-03-23)](023-debug-investigation-invariants-addendum-2026-03-23.md) L264-L286 `f6a34e51d43dbd9d048492bd46ff7e847c911801916cc1079e8e6cf37400957f`
+- [024 - INV-019 -- Runtime identity and blocked-policy continuity](024-inv-019-runtime-identity-and-blocked-policy-continuity.md) L288-L323 `62cdf5e89f96cdea8c0ab58b1ad9b3f9f86f807aa9b0bd1d997f061971cb7da4`
+- [025 - INV-020 -- Project-driven capability activation](025-inv-020-project-driven-capability-activation.md) L325-L337 `04d310cce299b76adb93e2b881dd31afa954c413ba25cc7ca013b1041b793682`
+- [026 - INV-021 -- Dependency-driven seam reconciliation order](026-inv-021-dependency-driven-seam-reconciliation-order.md) L339-L349 `1b67d2cf5a16002e018b601d178fa5fb614ef0184c9dd0b01fccafc437837650`
+- [027 - INV-022 -- Service-bound native workbench architecture](027-inv-022-service-bound-native-workbench-architecture.md) L351-L374 `5bddeb52f6bb7858c286593b61e60fb85b6eb4302293e1c28f1fcb03f4d767a9`
+- [028 - INV-023 -- Investigation lifecycle budgets are typed](028-inv-023-investigation-lifecycle-budgets-are-typed.md) L376-L386 `a12193bb1871d3336a17fc2807c4902bd52ab9d805df20c7f956f9e2848a36e0`
+- [029 - INV-024 -- Debug Mode evidence planes stay explicit](029-inv-024-debug-mode-evidence-planes-stay-explicit.md) L388-L403 `636adba38491be79922060cc955395b7127bb6f4b82f3fcad64f1f07c111d4f5`
+- [030 - INV-025 -- Provider profile isolation is not shared mutable state](030-inv-025-provider-profile-isolation-is-not-shared-mutable-state.md) L405-L412 `e7582b296e3039dfc362f5a74f9909ceb0a08bc219d6d59a6a2af488bc3e3065`
+- [031 - INV-026 -- Web/provider recovery consumers defer to owner contracts](031-inv-026-web-provider-recovery-consumers-defer-to-owner-contracts.md) L414-L423 `6f7cca36d1c600934664d0cea8a1a40c59de6cb66f2f1dc0817db2ac8354639d`
+- [032 - INV-027 -- Durable-state authority, scope, replay, and recovery remain explicit](032-inv-027-durable-state-authority-scope-replay-and-recovery-remain.md) L425-L437 `6ae1c4309493e3341be7bfb7e9fb29609cec201fad1dc32b530e6812459f79f2`
+- [033 - Owner / Consumer Map](033-owner-consumer-map.md) L439-L443 `ed46c4b40dc96128539e46d3fbccbe9057cafa2cd3ec17370b346da6d266d163`
+- [034 - PlanUnits](034-planunits.md) L445-L4606 `70fbd3a6084f29065783c1a7c1f7bfddb73d1120b2f3cc0176d60dd108fd37dc`
+- [035 - Migration Coverage](035-migration-coverage.md) L4608-L4618 `67325ae35395f9aaa8f7b69543eed0892ccf860d0a53e1e143f3dae20792e972`
+- [036 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](036-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L4620-L4693 `911f78d862362cde9e0c8bd8a5480e9f01b6aa2e9d042ae7236255aaec6c73c3`

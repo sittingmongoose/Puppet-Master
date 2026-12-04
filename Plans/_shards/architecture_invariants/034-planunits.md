@@ -2,9 +2,9 @@
 
 Source: `Plans/Architecture_Invariants.md`
 
-Source lines: L445-L4534
+Source lines: L445-L4606
 
-Source SHA256: `a5d839897c85293228558249f07510663e790c4d94742f279ecba93eb4667227`
+Source SHA256: `e80b34bc2d704d99557a729feb5393adf57d8e0e935288ad1cc9a34eee0f0db2`
 
 ---
 
@@ -215,6 +215,8 @@ acceptance_criteria:
 - Plans/Architecture_Invariants.md remains the owner for cross-cutting invariants while referenced owner docs retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A scan of a normalized provider stream shows exactly one tool_result for each tool_use_id, and no orphan tool events remain in it."
+- "A bridged-provider normalized event carries a versioned correlation block that names the actor, the thread, the attempt and the lineage references the event belongs to."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -332,6 +334,10 @@ acceptance_criteria:
 - Plans/Architecture_Invariants.md remains the owner for cross-cutting invariants while referenced owner docs retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "For a persisted tool.invoked record from a threaded invocation, the run_id and thread_id match the original captured context. The storage field list also admits an invocation with no thread_id when the source has no thread."
+- "A refusal by policy or by the user that appears in general tool-denial history uses tool.denied and contributes nothing to the executed-call rollup."
+- "A FileSafe block leaves no tool.denied record for the blocked action. An application producer awaiting owner adoption emits no FileSafe EventRecord for it."
+- "For an admitted tool invocation with a completed original source and all append checks satisfied, the persisted stream contains exactly one tool.invoked record for the attempted operation, including an unsuccessful completion."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -600,6 +606,8 @@ acceptance_criteria:
 - Plans/Architecture_Invariants.md remains the owner for cross-cutting invariants while referenced owner docs retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A provider or provider adapter emits its normalized events and tool results and performs no direct write to seglog, redb, Tantivy, sparse n-gram index files or remote-cache state."
+- "Persistence for a provider's normalized event or tool result is held by the PM-owned storage writers, projectors and cache managers, which are the writers of seglog, redb, Tantivy, sparse n-gram index files and remote-cache state."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -971,6 +979,10 @@ acceptance_criteria:
 - Plans/Architecture_Invariants.md remains the owner for cross-cutting invariants while referenced owner docs retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Every tool dispatch passes policy.may_execute_tool() before the tool implementation runs, including a dispatch issued from a child-run at any nesting depth."
+- "A tool reached through a plugin path, a provider surface or a shell bridge also passes policy.may_execute_tool(), and none of those paths reaches a tool implementation first."
+- "A direct call to a tool implementation that skips policy.may_execute_tool() is prohibited, and a search of the tool dispatch surfaces finds no such call site."
+- "When policy.may_execute_tool() denies a dispatch, the tool is not executed, a tool.denied event is emitted, and the caller receives an error."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1029,6 +1041,10 @@ acceptance_criteria:
 - Plans/Architecture_Invariants.md remains the owner for cross-cutting invariants while referenced owner docs retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A mutable data structure shared across threads or async tasks is read and written only under an RwLock, an RWMutex or equivalent protection."
+- "A lock-free approach to a shared mutable structure appears together with a formal justification, and it is an allowed approach only with that justification."
+- "A concurrency run over Permissions_System EXEC paths that mutate permission state reports no silent data race."
+- "Which lock types besides RwLock and RWMutex count as equivalent protection has provenance: gap; gap_note: AI-018 admits equivalent protection but lists no equivalents."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1149,6 +1165,10 @@ acceptance_criteria:
 - Plans/Architecture_Invariants.md remains the owner for cross-cutting invariants while referenced owner docs retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A usage.event record carries input_total, input_non_cached, cache_read, cache_write, output_total, output_visible, reasoning/thoughts, provider_total and context_estimate as separate fields, plus cache_write_1h or cache_write_ttl where exposed."
+- "total_tokens is derived from a usage record without losing bucket detail and without adding subset fields back onto inclusive provider totals, so no bucket is counted twice."
+- "A daily usage total is stored as a canonical redb record, is carried in backups, and is never rebuilt from expired usage.event records."
+- "Legacy names input_tokens, output_tokens, cache_read_input_tokens, cache_creation_input_tokens and reasoning_tokens are treated as compatibility aliases and are not presented as canonical UsageRecord fields."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1615,6 +1635,9 @@ acceptance_criteria:
 - Plans/Architecture_Invariants.md remains the owner for cross-cutting invariants while referenced owner docs retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "After Debug collects evidence automatically, the session shows a corresponding Investigation Context item or Runtime Artifacts state."
+- "For browser evidence fed into an investigation, attachment uses visible Investigation Context with consented attach and revoke controls and owner-routed capture events."
+- "A revoked, blocked, expired or omitted Investigation Context item remains visible for audit and is absent from successful prompt context. Only active items and already scrubbed redacted summaries can enter the prompt."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1720,6 +1743,10 @@ acceptance_criteria:
 - Plans/Architecture_Invariants.md remains the owner for cross-cutting invariants while referenced owner docs retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "After a process restart, a recovered attempt carries the same execution_role, requested_account_id, blocked_sequence and approval posture that its dispatch carried."
+- "A retried or resumed attempt keeps the account-switch lineage and usage switch-history of the run it continues, so its identity is not reminted."
+- "An approval decision on a blocked run leaves the run's blocked_sequence, DAE jail posture and approval posture continuous after the decision."
+- "Which record a recovered attempt reads its identity fields from has provenance: gap; gap_note: AI-030 requires continuity across restart recovery but names no record that holds the fields."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2384,6 +2411,9 @@ acceptance_criteria:
 - Plans/Architecture_Invariants.md remains the owner for cross-cutting invariants while referenced owner docs retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "On opening a Project, the Project-open detection/import step runs before that Project’s capability packs activate."
+- "When a Project signal has multiple plausible interpretations, the user sees the alternatives and can override the choice. The recorded interpretation identifies the selected or default choice."
+- "Project-specific pack selection uses detected Project signals, such as language markers and framework files. A missing resource is disclosed as missing during detection."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2443,6 +2473,10 @@ acceptance_criteria:
 - Plans/Architecture_Invariants.md remains the owner for cross-cutting invariants while referenced owner docs retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "While an index or an external-model sync is warming, an affected feature reports reduced-capability/degraded-mode state instead of full readiness."
+- "A feature whose index or external model/capability report is still synchronizing does not present itself as fully ready."
+- "Diff, review and hosted-repository workflows open inside the shared IDE shell, not as separate ad hoc tools."
+- "What bounds the background indexing and external-model sync subsystems, in items, time or workspace size, has provenance: gap; gap_note: AI-042 calls both bounded but names no limit."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2696,6 +2730,9 @@ acceptance_criteria:
 - Plans/Architecture_Invariants.md remains the owner for cross-cutting invariants while referenced owner docs retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "An editor or file surface asks for explicit revalidation of the coalesced background projection and receives it before it mutates the file."
+- "Git/SCM subprocess work runs off the editor and UI hot path, so no editor or UI hot-path call waits on it."
+- "With git work, indexing or a remote RPC in flight, an editor keystroke completes without waiting on any of them."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2825,6 +2862,10 @@ acceptance_criteria:
 - Plans/Architecture_Invariants.md remains the owner for cross-cutting invariants while referenced owner docs retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The typed resource identity of a workspace file, a scratch/history/generated/remote/session-bound resource and a provider-owned runtime object identity is owned by the shared Rust core."
+- "Resource identity for a buffer is not inferred from its view placement or from a path string alone."
+- "The shared Rust core holds the buffer/text model, the save/recovery/on-disk change transactions, the watcher/invalidation normalization and the persistence schemas, and a platform adapter does not own them."
+- "The field set of the typed resource identity and its scope across workspaces have provenance: gap; gap_note: AI-048 names typed resource identity but no fields or format."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3030,6 +3071,9 @@ acceptance_criteria:
 - Plans/Architecture_Invariants.md remains the owner for cross-cutting invariants while referenced owner docs retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A debug/investigation run stopped by budget exhaustion records a typed budget exhaustion rather than generic failed, failed_cleanup, attention_required, failure or blocked state."
+- "When a stopped investigation recorded the budget_kind? that tripped, a retry, a resume and a cleanup each preserve that exact budget_kind?."
+- "The budget_kind? recorded for a budget-exhaustion stop is one of the values AI-052 lists, such as verification_attempts, elapsed_wall_time or no_new_evidence_loops."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3092,6 +3136,10 @@ acceptance_criteria:
 - Plans/Architecture_Invariants.md remains the owner for cross-cutting invariants while referenced owner docs retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A budget_kind? recorded for a debug investigation is one of target_discovery_attempts, prepare_attempts, instrumentation_passes, invasive_instrumentation_passes, fix_candidates, repro_attempts, verification_attempts, package_or_tool_installs, browser_scenario_branches, no_new_evidence_loops, active_temporary_instrumentation_lanes, cleanup_retries, attention_required_resume_cycles or elapsed_wall_time."
+- "In the MVP, verification attempts for one fix candidate stop at max_verification_attempts_per_fix_candidate = 2."
+- "In an MVP investigation, package or tool installs stop at max_package_or_tool_installs = 2."
+- "When a budget key affects a stop or a retry decision, the named key is persisted or exported with the investigation's state."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3275,6 +3323,10 @@ acceptance_criteria:
 - Plans/Architecture_Invariants.md remains the owner for cross-cutting invariants while referenced owner docs retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Deep Plan creates no sub-task inheritance path, and a task run under Deep Plan has no child authority that Deep Plan added."
+- "A Deep Plan session runs single-threaded, and the read-only rule denies task-file mutation from it while its admitted planning and To-Do records remain."
+- "The execution-posture enum gains no Debug member, and where assistant-chat-design exposes Debug it appears as a chat/workflow overlay beside Ask, Agent, Plan and Deep Plan."
+- "Runtime posture stays with Run_Modes while assistant-chat-design may expose Debug beside Ask, Agent, Plan and Deep Plan, so the two owners stay separate."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3337,6 +3389,10 @@ acceptance_criteria:
 - Plans/Architecture_Invariants.md remains the owner for cross-cutting invariants while referenced owner docs retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A remote debug target keeps /no-local-fallback: no step of its run executes through a local fallback path."
+- "For a debug run, the requested and the effective capability state are both visible, so a difference between them is readable."
+- "Each of the investigation_id, instrumentation_id, storage, /contracts/prompt, permissions and browser evidence seams has a named owner, and none is inferred from a debug label."
+- "The surface that shows requested and effective capability state has provenance: gap; gap_note: AI-056 requires that state to stay visible but names no field or surface."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3396,6 +3452,9 @@ acceptance_criteria:
 - Plans/Architecture_Invariants.md remains the owner for cross-cutting invariants while referenced owner docs retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A browser capture event auto-feeds the chat only when a consented attach affordance is present and the evidence lands in visible Investigation Context state."
+- "Each browser capture event that feeds the chat is owner-routed and does not contradict the no hidden browser-to-chat injection rule."
+- "Revoking an attached browser evidence item leaves that Investigation Context item revoked, audit-visible and not serialized into prompt context."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3453,6 +3512,10 @@ acceptance_criteria:
 - Plans/Architecture_Invariants.md remains the owner for cross-cutting invariants while referenced owner docs retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "During an active investigation, a newly admitted, in-scope non-browser tool result appears as an active, visible Investigation Context item when redaction, trust and truncation policy leave it intact. When trust policy narrows an in-scope non-browser tool result to blocked, it remains audit-visible in Investigation Context and does not serialize into successful prompt context."
+- "Evidence outside the investigation's scope stays referenced or rejected and is not silently injected into Investigation Context."
+- "Export or replay of Debug verification evidence from the v1 heuristic carries heuristic_version = debug_verify.v1. A tuning change to debug_verify keeps or increments its heuristic_version."
+- "On a Project-edition context_item_added event, EventRecord.project_id identifies the investigation's actual Project, and run and thread joins present in the owner record or payload match the original investigation."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3512,6 +3575,9 @@ acceptance_criteria:
 - Plans/Architecture_Invariants.md remains the owner for cross-cutting invariants while referenced owner docs retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Two accounts that run the same CLI under separate --user-data-dir profiles share no auth, cooldown, usage, session history, runtime cache or telemetry state."
+- "A CLI/provider profile mechanism used for account separation is an isolated runtime profile, so a cooldown or usage value read while account A is active belongs to account A alone."
+- "Which stores count as runtime cache and telemetry state for a profile has provenance: gap; gap_note: AI-059 names both kinds of state but no store path or key."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3572,6 +3638,9 @@ acceptance_criteria:
 - Plans/Architecture_Invariants.md remains the owner for cross-cutting invariants while referenced owner docs retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A PM-managed overlay such as instructions, projected PM skills, selected MCP/tool definitions or selected plugins/extensions is shared with a provider only when that provider/runtime contract explicitly allows safe projection and drift handling."
+- "When the provider/runtime contract does not explicitly allow safe projection and drift handling, the PM-managed overlay is not shared into that provider."
+- "Drift between a projected overlay and PM's own copy is handled by the provider/runtime contract that owns safe overlay projection and drift handling."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3813,6 +3882,9 @@ acceptance_criteria:
 - Plans/Architecture_Invariants.md remains the owner for cross-cutting invariants while referenced owner docs retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A HITL approval in a PM flow is raised through the shared approval ladder and the batch permission UX."
+- "Widget_System adds a card widget type only after an owner approved that type, so a type with no owner approval is not offered."
+- "Which owner approves a card widget type and where that approval is recorded have provenance: gap; gap_note: AI-064 says owner-approved but names no owner and no approval record."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

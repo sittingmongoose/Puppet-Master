@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L16172-L16489
+Source lines: L16750-L17071
 
-Source SHA256: `65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84`
+Source SHA256: `2f78594d194bca345fffdfdf11483d6e9a80da3431917e7f0eb427bffd0d93f9`
 
 ---
 
@@ -35,6 +35,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "After rebuilding Project History from its source events, entries still refer to the immutable source records and the approved or final outputs have not been rewritten."
+- "When a Project History projection is stale, History shows the stale state and does not allow compare, export, reopen or send-forward from that projection. A successful rebuild still requires separate currentness and authority checks."
+- "A Project History lookup is scoped to its bound Project without focus or main fallback. Cross-Project History results require explicit coverage and supply no remote action authority."
+- "Only StorageMigrationCoordinator performs shared-runtime schema migration of the History projection family, under the maintenance lease and after verifying the mandatory backup."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

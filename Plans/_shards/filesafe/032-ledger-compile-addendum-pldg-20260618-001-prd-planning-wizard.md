@@ -2,9 +2,9 @@
 
 Source: `Plans/FileSafe.md`
 
-Source lines: L13801-L13914
+Source lines: L14089-L14207
 
-Source SHA256: `cdac4746741be18211fc5d033aa4441f9f66904f2bad7abe094002b7f4cf8758`
+Source SHA256: `d59bef94394be75c9e8a497a236bbe2c0856212a712b636261bb3783a32aeb3f`
 
 ---
 
@@ -30,6 +30,11 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "Planning Wizard can inspect a non-Git Project without initializing Git or changing files, and inspects an SSH Project through its authorized remote adapter. In an authorized Git Project setup, the Wizard records repository context and creates no implementation worktree or execution safe point."
+- "Plan Compile and Executor provisioning each compare live repository and environment facts with the approved snapshot and route stale facts to bounded re-analysis or recompile. If a proposed mutation could mingle with uncommitted changes, PM inventories and preserves them and isolates the mutation with evidence or blocks it."
+- "In a non-Git Project without proven concurrent write isolation, two otherwise admitted mutating tasks perform their mutations serially."
+- "Before semantic processing, the PRD Builder’s stored original matches the uploaded bytes and has its stable source ID, hash, MIME/type metadata and extraction status."
+- "For an authorized testing-tool configuration write and its rollback, provisioning takes a FileSafe or source-control safe point before the write. The change stays within the declared write surface, with the change, receipt, revalidation and rollback documented for that operation."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

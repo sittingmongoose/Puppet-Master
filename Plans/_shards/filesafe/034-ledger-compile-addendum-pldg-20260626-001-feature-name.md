@@ -2,9 +2,9 @@
 
 Source: `Plans/FileSafe.md`
 
-Source lines: L13962-L14072
+Source lines: L14255-L14370
 
-Source SHA256: `cdac4746741be18211fc5d033aa4441f9f66904f2bad7abe094002b7f4cf8758`
+Source SHA256: `d59bef94394be75c9e8a497a236bbe2c0856212a712b636261bb3783a32aeb3f`
 
 ---
 
@@ -37,6 +37,11 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build
   tasks are created by this compile.
+- "A project-file image source is one FileSafe allows, and no FileSafe or artifact permission is bypassed when resolving project images."
+- "Computer use adds no hidden Desktop or Downloads scan, no protected-auth access, no screenshot retention and no FileSafe bypass."
+- "An ambiguous recent-screenshot choice goes to a user-visible selection or rests on clear recency evidence."
+- "A screenshot sent to another provider passes the sensitivity and redaction policy and names the disclosure destination first."
+- "A redaction claim carries the recorded redaction and omission metadata."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate
