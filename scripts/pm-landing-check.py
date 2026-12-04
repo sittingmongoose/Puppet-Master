@@ -2850,6 +2850,13 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     pre_existing: list[dict[str, Any]] = []
     unknown_pre_existing: list[dict[str, Any]] = []
     changed_on_branch = 0
+    snapshot_run_dir = run_dir.rstrip("/")
+    snapshot_run_id = snapshot_run_dir.rsplit("/", 1)[-1] if snapshot_run_dir else ""
+    snapshot_prefixes = tuple(prefix for prefix in {
+        f"{snapshot_run_dir}/" if snapshot_run_dir else "",
+        f"Plans/.plan_migration/{snapshot_run_id}/" if snapshot_run_id else "",
+    } if prefix)
+    plan_migration_touched = [path for path in direct if path.startswith("Plans/.plan_migration/")]
     for item in items:
         name = bucket_of(item)
         in_partial = (item["check"], item["subcheck"]) in partial
@@ -2866,7 +2873,17 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         # Only against a current baseline; against a stale one every failure is judged as before.
         # For complete audit-closure buckets recording `nonstale_count`, compare non-stale counts so
         # resolving a stale hash never excuses a newly introduced non-stale closure error.
-        if item["stale"] or not rule_two:
+        snapshot_backstop = False
+        if plan_migration_touched and snapshot_run_id:
+            if CURRENT_SNAPSHOT_EXACT_RE.match(item["error"]) and item["path"].startswith(snapshot_prefixes):
+                snapshot_backstop = True
+            elif item["error"] == "historical_successor_terminal_current_snapshot_invalid":
+                raw = item.get("_raw") if isinstance(item.get("_raw"), dict) else {}
+                fields = item.get("fields") if isinstance(item.get("fields"), dict) else {}
+                snapshot_backstop = (raw.get("terminal_run_id") or fields.get("terminal_run_id")) == snapshot_run_id
+        if snapshot_backstop:
+            item["stale"] = False
+        if item["stale"] or not rule_two or snapshot_backstop:
             standing = None
             standing_counts = None
         elif closure_split:
@@ -2875,7 +2892,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         else:
             standing = standing_of(run_counts[name], baseline_counts.get(name))
             standing_counts = (baseline_counts.get(name), run_counts[name])
-        covered = (None if standing or item["stale"] or not rule_two
+        covered = (None if standing or item["stale"] or not rule_two or snapshot_backstop
                    else unknown_covered.get((item["check"], item["subcheck"])))
         if covered is not None:
             standing = UNKNOWN_PRE_EXISTING
@@ -2886,6 +2903,8 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         else:
             counted = {}
         hits = names_branch_path(item, tokens, root, units)
+        if snapshot_backstop and not hits:
+            hits = list(plan_migration_touched)
         # What the row is, for the line of a subcheck keyed from its export.
         item["_class"] = ("staleness" if item["stale"] else standing if standing else "blocking" if hits
                           else "new" if fresh else "in a baseline bucket")
