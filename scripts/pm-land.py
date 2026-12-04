@@ -2678,6 +2678,8 @@ class BatchEvidence:
             return False, ("a newly reopened closure row has no matching row in this member's registry: "
                            f"{export_row.get('closure_id')} {export_row.get('finding_key')}")
         leaf = closure_successor_leaf(self.registry_rows(self.head), member_row)
+        if isinstance(leaf, dict) and leaf is not member_row and leaf.get("closure_status") == "reopened":
+            leaf = None
         trace_rows = [member_row] + ([leaf] if isinstance(leaf, dict) and leaf is not member_row else [])
         refs = set()
         export_stale_refs = set()
