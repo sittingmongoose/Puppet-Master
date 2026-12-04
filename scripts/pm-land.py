@@ -2674,30 +2674,141 @@ def git_anchor_resolver(root: Path, commit: str) -> Optional[Any]:
 
 class BatchEvidence:
     def __init__(self, shared: Path, head: str, batch_start: str, own: Collection[str],
-                 exports: Sequence[dict[str, Any]], previous_exports: Sequence[dict[str, Any]]):
+                 exports: Sequence[dict[str, Any]], previous_exports: Sequence[dict[str, Any]],
+                 predecessor: Optional[str] = None):
         self.shared = shared
         self.head = head
         self.batch_start = batch_start
+        self.predecessor = predecessor or batch_start
         self.own = frozenset(own)
         self.exports = list(exports or [])
         self.previous_exports = list(previous_exports or [])
         self._cache: dict[str, Any] = {}
 
-    def export_failures(self, command: str, previous: bool = False) -> Optional[list[dict[str, Any]]]:
-        key = ("export", command, previous)
-        if key in self._cache:
-            return self._cache[key]
+    def export_report(self, command: str, previous: bool = False) -> Optional[dict[str, Any]]:
         matches = []
         for entry in (self.previous_exports if previous else self.exports):
             if export_document_command(entry) == command:
                 matches.append(entry.get("document") or {})
+        if len(matches) != 1:
+            return None
+        report = matches[0].get("report")
+        return report if isinstance(report, dict) else None
+
+    def export_failures(self, command: str, previous: bool = False) -> Optional[list[dict[str, Any]]]:
+        key = ("export", command, previous)
+        if key in self._cache:
+            return self._cache[key]
+        report = self.export_report(command, previous)
         failures = None
-        if len(matches) == 1:
-            report = matches[0].get("report")
-            if isinstance(report, dict) and isinstance(report.get("failures"), list):
-                failures = [row for row in report["failures"] if isinstance(row, dict)]
+        if report is not None and isinstance(report.get("failures"), list):
+            failures = [row for row in report["failures"] if isinstance(row, dict)]
         self._cache[key] = failures
         return failures
+
+    def registry_raw_lines(self, commit: str) -> dict[int, str]:
+        key = ("registry_raw", commit)
+        if key not in self._cache:
+            raw = git_bytes_at(self.shared, commit, CLOSURE_REGISTRY)
+            self._cache[key] = ({} if raw is None else
+                                dict(enumerate(raw.decode("utf-8", errors="replace").split("\n"), 1)))
+        return self._cache[key]
+
+    def reaudit_record(self, commit: str, record_ref: str, closure_id: str, module: Any) -> Optional[dict[str, Any]]:
+        key = ("reaudit_records", commit, record_ref)
+        if key not in self._cache:
+            raw = git_bytes_at(self.shared, commit, record_ref)
+            records: Optional[dict[str, list[Any]]] = None
+            if raw is not None:
+                records = {}
+                for text in raw.decode("utf-8", errors="replace").split("\n"):
+                    if not text.strip():
+                        continue
+                    try:
+                        record = module.strict_json_loads(text)
+                    except Exception:
+                        records = None
+                        break
+                    if not isinstance(record, dict):
+                        records = None
+                        break
+                    records.setdefault(str(record.get("closure_id", "")), []).append(record)
+            self._cache[key] = records
+        records = self._cache[key]
+        found = (records or {}).get(closure_id) or []
+        return found[0] if len(found) == 1 else None
+
+    def supersession_edge_verified(self, successor: dict[str, Any], target: dict[str, Any]) -> bool:
+        module = load_audit_closure_module()
+        if module is None:
+            return False
+        supersedes, reaudit = successor.get("supersedes"), successor.get("reaudit")
+        if not isinstance(supersedes, dict) or not isinstance(reaudit, dict):
+            return False
+        line = supersedes.get("line")
+        if type(line) is not int or line != target.get("_line") or line >= successor.get("_line", 0):
+            return False
+        if target.get("closure_id") != supersedes.get("closure_id") or target.get("finding_key") != successor.get("finding_key"):
+            return False
+        raw_line = self.registry_raw_lines(self.head).get(line)
+        if raw_line is None or module.sha256_text(raw_line) != supersedes.get("row_sha256"):
+            return False
+        reaudit_id = reaudit.get("reaudit_id")
+        if not reaudit_id or successor.get("closed_by_audit_id") != reaudit_id:
+            return False
+        hashes = successor.get("hashes") if isinstance(successor.get("hashes"), dict) else {}
+        if hashes.get("hash_scope") != module.ANCHOR_SCOPE:
+            return False
+        record_ref = reaudit.get("record")
+        if not isinstance(record_ref, str) or not record_ref.startswith("Plans/.audits/"):
+            return False
+        record = self.reaudit_record(self.head, record_ref, str(supersedes.get("closure_id")), module)
+        if record is None:
+            return False
+        try:
+            if module.reaudit_record_sha256(record) != reaudit.get("record_sha256"):
+                return False
+        except Exception:
+            return False
+        verdict, status, old_status = record.get("verdict"), successor.get("closure_status"), target.get("closure_status")
+        if verdict == "supported":
+            return status == old_status
+        if verdict == "resolved_differently":
+            return (status == record.get("status_now") and status not in module.OPEN_STATUSES
+                    and status != old_status and status in module.ALLOWED_STATUSES)
+        if verdict == "not_supported":
+            return status == "reopened"
+        return False
+
+    def verified_successor_leaf(self, row: dict[str, Any]) -> Optional[dict[str, Any]]:
+        rows = self.registry_rows(self.head)
+        current = row
+        seen = {row.get("_line")}
+        while True:
+            claims = [candidate for candidate in rows
+                      if isinstance(candidate.get("supersedes"), dict)
+                      and candidate["supersedes"].get("line") == current.get("_line")
+                      and type(candidate["supersedes"].get("line")) is int]
+            verified = [candidate for candidate in claims if self.supersession_edge_verified(candidate, current)]
+            if len(verified) != 1 or verified[0].get("_line") in seen:
+                break
+            current = verified[0]
+            seen.add(current.get("_line"))
+        return current if current is not row else None
+
+    def aggregate_registry_problem(self, rows: dict[tuple[str, str], dict[str, Any]], previous: bool) -> Optional[str]:
+        commit = self.predecessor if previous else self.head
+        side = "the predecessor's" if previous else "this member's"
+        by_line = {row["_line"]: row for row in self.registry_rows(commit)}
+        for (closure_id, finding_key), row in sorted(rows.items()):
+            line = row.get("line")
+            registry_row = by_line.get(line) if type(line) is int else None
+            if (registry_row is None or registry_row.get("closure_id") != closure_id
+                    or registry_row.get("finding_key") != finding_key
+                    or registry_match(self.registry_rows(commit), row) is not registry_row):
+                return (f"{side} bound closure export puts reopened row {closure_id} {finding_key} at a different "
+                        f"registry line ({line!r}) than the registry committed at {commit[:12]} holds it at")
+        return None
 
     def pnc_stale_pins(self) -> frozenset[str]:
         if "pnc_stale" not in self._cache:
@@ -2815,6 +2926,13 @@ class BatchEvidence:
             result = ("unbound", [])
             self._cache["closure_comparison"] = result
             return result
+        registry_reasons = [why for why in (self.aggregate_registry_problem(old_rows, previous=True),
+                                            self.aggregate_registry_problem(now_rows, previous=False))
+                            if why is not None]
+        if registry_reasons:
+            result = ("invalid", registry_reasons)
+            self._cache["closure_comparison"] = result
+            return result
         reasons = []
         rule_counts = Counter()
         for key in sorted(set(old_rows) - set(now_rows)):
@@ -2852,10 +2970,10 @@ class BatchEvidence:
             return False, ("a newly reopened closure row sits at a different registry line in the bound export "
                            f"({exported_line!r}) than in this member's registry ({member_row.get('_line')!r}): "
                            f"{export_row.get('closure_id')} {export_row.get('finding_key')}")
-        leaf = closure_successor_leaf(self.registry_rows(self.head), member_row)
-        if isinstance(leaf, dict) and leaf is not member_row and leaf.get("closure_status") in OPEN_CLOSURE_STATUSES:
+        leaf = self.verified_successor_leaf(member_row)
+        if isinstance(leaf, dict) and leaf.get("closure_status") in OPEN_CLOSURE_STATUSES:
             leaf = None
-        trace_rows = [member_row] + ([leaf] if isinstance(leaf, dict) and leaf is not member_row else [])
+        trace_rows = [member_row] + ([leaf] if isinstance(leaf, dict) else [])
         refs = set()
         export_stale_refs = set()
         reported_rows = []
@@ -2967,6 +3085,11 @@ def reopened_export_rows(failures: list[dict[str, Any]],
         if type(row_count) is not int or row_count != len(hit["rows"]):
             return None, (f"{label} bound closure export truncated audit_closure_reopened_rows_present "
                           f"({len(hit['rows'])} of {row_count} rows listed)")
+    if not hit["rows"]:
+        return None, f"{label} bound closure export has an audit_closure_reopened_rows_present aggregate with no rows"
+    if hit.get("path") != CLOSURE_REGISTRY or not set(hit) <= {"error", "path", "rows", "row_count"}:
+        return None, (f"{label} bound closure export has an audit_closure_reopened_rows_present aggregate that is not "
+                      f"the registry's ({hit.get('path')!r}, fields {sorted(hit)})")
     rows: dict[tuple[str, str], dict[str, Any]] = {}
     for row in hit["rows"]:
         if not isinstance(row, dict) or not isinstance(row.get("closure_id"), str) or not isinstance(row.get("finding_key"), str):
@@ -2983,30 +3106,6 @@ def registry_match(rows: Sequence[dict[str, Any]], export_row: dict[str, Any]) -
                if row.get("closure_id") == export_row.get("closure_id")
                and row.get("finding_key") == export_row.get("finding_key")]
     return matches[0] if len(matches) == 1 else None
-
-
-def closure_successor_leaf(rows: Sequence[dict[str, Any]], row: dict[str, Any]) -> Optional[dict[str, Any]]:
-    current = row
-    seen = {(row.get("closure_id"), row.get("finding_key"))}
-    while True:
-        candidates = []
-        for candidate in rows:
-            supersedes = candidate.get("supersedes")
-            if not isinstance(supersedes, dict) or supersedes.get("closure_id") != current.get("closure_id"):
-                continue
-            if "line" in supersedes:
-                line = supersedes.get("line")
-                if type(line) is not int or line != current.get("_line"):
-                    continue
-            candidates.append(candidate)
-        if len(candidates) != 1:
-            return current
-        candidate = candidates[0]
-        marker = (candidate.get("closure_id"), candidate.get("finding_key"))
-        if marker in seen:
-            return None
-        seen.add(marker)
-        current = candidate
 
 
 def registry_reference_paths(row: Optional[dict[str, Any]]) -> set[str]:
@@ -3911,7 +4010,7 @@ def judge_batch_member(shared: Path, start: str, code: int, report: Optional[dic
     own = sorted(changed_paths(shared, own_base, head)) if own_base else []
     evidence = None
     if own_base and export_context is not None:
-        evidence = BatchEvidence(shared, head, start, own, export_context[0], export_context[1])
+        evidence = BatchEvidence(shared, head, start, own, export_context[0], export_context[1], own_base)
     excused_lines: list[str] = []
     differences = strict_differences(report, rows, previous["report"], previous["rows"], own, total, drift_standing,
                                      evidence, excused_lines)
