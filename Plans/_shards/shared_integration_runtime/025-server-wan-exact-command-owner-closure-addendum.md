@@ -2,9 +2,9 @@
 
 Source: `Plans/Shared_Integration_Runtime.md`
 
-Source lines: L1320-L1584
+Source lines: L1320-L1587
 
-Source SHA256: `b3304959d054675e4bf654a6cbe5dbe1f96da9052775f550b335244ae9e75c03`
+Source SHA256: `897147abf61fea39156be34336920b27dbe210489573fde0e9036649bf13708d`
 
 ---
 
@@ -192,12 +192,15 @@ owner_doc: Plans/Shared_Integration_Runtime.md
 canonical_text: |-
   ProjectHostBinding and SourceLocationRegistry own the eight exact Project topology operations in the inventory. Home Server, execution Host, execution policy, and Source Location are separate typed bindings; changing one does not silently change routes, move a Project, delete external source payloads, or select another binding. Repointing a Project after its folder was moved outside Puppet Master uses cmd.project.source_location.test then cmd.project.source_location.update with verified stable identity; it moves no content. Moving content uses PSB-005 cmd.project.move.preflight and cmd.project.move.start with verified copy/cutover/rollback; app chat transfer consumes PSB-007. Read-only repository inspection consumes this topology and stays with Source Control, never the topology owner.
 
-  SIR-056 owns the one placement policy consumed by cmd.project.execution_policy.set, cmd.project.execution_host.select and cmd.execution_host.*. ExecutionTopologyRegistry and ProjectHostBinding keep the sole policy/default/allowed-set state; Settings is a reviewed editing surface, not a second store or scheduler. A policy or pin mutation uses expected policy/topology generations and actor precedence; a stale pin/dispatch race refuses or reevaluates before effects. Existing native-handler evidence gates still apply.
+  SIR-056 owns the one placement policy consumed by cmd.project.execution_policy.set, cmd.project.execution_host.select and cmd.execution_host.*. ExecutionTopologyRegistry and ProjectHostBinding keep the sole policy/default/allowed-set state, including the saved allowed-Computer choice at the same policy revision as its actual allowed IDs; Settings is a reviewed editing surface, not a second store or scheduler. A policy or pin mutation uses expected policy/topology generations and actor precedence; a stale pin/dispatch race refuses or reevaluates before effects. Existing native-handler evidence gates still apply.
+
+  cmd.project.execution_policy.set requires project_policy in the active_project_policy save shape, including allowed_computers_policy and the actual allowed IDs. ProjectHostBinding verifies that its project_id matches the exact Project bound by target_refs.project_topology_ref and that expected_owner_generation (the Project policy generation for this command) and expected_topology_generation match the current binding. Apply actor and membership checks and recheck both generations at commit. A missing or unknown choice returns invalid_request, a different Project returns identity_mismatch, and stale generations return stale_generation, each before any policy effect. On successful settlement, requested_state refers to the exact reviewed policy and effective_state refers to its committed revision for the same Project. Readback at that revision returns the saved choice and allowed IDs together.
 gui_related: true
 depends_on: [SIR-004, SIR-015, SIR-025]
 unblocks: []
 acceptance_criteria:
 - All eight commands use ProjectTopology request/result/error/availability/permission contracts and the sole handlers listed above.
+- The policy save settles and reads back both choices with identical starting IDs. A later verified Computer joins only all_my_computers. Missing or unknown choices, a target mismatch and stale policy or topology generations are refused.
 - Add/update/remove/set-primary/test settle exact Project and Source Location identities under current generations.
 - Removing a binding never implies deletion of the external source payload.
 - Every command remains handler_unavailable until its exact native handler has evidence.

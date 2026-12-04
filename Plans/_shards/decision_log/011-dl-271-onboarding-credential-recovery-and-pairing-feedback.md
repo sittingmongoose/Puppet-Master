@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28747-L64309
+Source lines: L28747-L64349
 
-Source SHA256: `2bb4a8bff6c97b88151f873a20a630c4b5750368068e6a3c9d4e055e03e8255a`
+Source SHA256: `3d656d72e5788e9faa54d63110032bbd0bbee205dc8352b3a5ce03f036e82c11`
 
 ---
 
@@ -35571,3 +35571,43 @@ owner_hints: [Plans/Decision_Log.md, Plans/FileSafe.md, Plans/FinalGUISpec.md, P
 ```
 
 ContractRef: ContractName:Plans/FileSafe.md#F2-042, ContractName:Plans/FileSafe.md#F2-105, ContractName:Plans/FinalGUISpec.md#F3-268, ContractName:Plans/Multi-Account.md
+
+### DL-2613 - Versioned Auto Computer Choice (DL-473 follow-up, 2026-12-02)
+
+```yaml
+plan_unit_id: DL-2613
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  On 2026-12-01 at 4:33 PM EST, Jared answered "Recommend all". AC1, AC5, AU2–AU4, AU6–AU12, AU14 and AU15 took A. AU5 and AU13 took B. For AC5 he added that agent activity can trigger the readings, for example when an agent is playing its game build. Activity caused by Puppet Master's own work never counts as a person.
+
+  AC1 approves scaling headroom to the task need and keeping disk in Balanced. SIR-056 uses four times the task need as the v1 starting calibration. AC5 uses privacy-safe OS readings and clears the current session's use immediately on verified screen lock, or after qualifying active signals clear and ten minutes without qualifying input while unlocked. It evaluates other physical-screen sessions independently. AU2 counts running and waiting work against size-aware limits. AU3 keeps four built-in kinds and lets the Computer owner set exceptions and caps. AU4 favors verified warm build resources after the higher ranking rules. AU5 keeps Projects ready by default with a safe, fetch-only scope. AU6 steers using measured pressure and keeps safety guardrails. AU7 ends only Puppet Master's verified strays after the grace period and counts resources until release. AU8 offers a three-way Computer activity choice and retires the third preset for new writes. On upgrade, an existing headless Computer with neither an explicit newer Computer value nor an explicit legacy Everywhere value deliberately adopts AU8's Carry on in place of the old implicit true. Explicit legacy choices still apply when no newer choice exists, with true read as Use it less and false as Carry on. Battery independently counts as Less often under SIR-056. AU9 scales default floors with the Computer and permits a first piece below the automatic memory floor within measured memory safety when the Computer has zero running or reserved Puppet Master work and no charged retained service. That piece can also use AU11's permitted activity, battery and load fallback within SIR-056's hard requirements. AU10 retains intended services with Stop, measured resource charges and paid consent. AU11 admits one piece under soft protections when there's nowhere else safe and authorized. AU12 shares one governor fairly among people and reserves configuration for the owner. AU13 uses paid capacity when free capacity cannot fit or the person chooses it, discloses the choice and notifies after 30 minutes idle. AU14 keeps running work awake on mains, wakes only where authorized, and leaves stopped cloud Computers for the person to start. AU15 shows the one-Computer experience until another Computer is added.
+
+  AC2 uses Fastest CPU to file speed weights 3:2. AC3 saves whole-number Advanced weights from 0 through 10. AC4 keeps the 15-second freshness, 95% CPU and 5% usable memory guardrails, with AU6 pressure and AU11 fallback as specified in SIR-056. AC6 demotes on two attributed timeouts in five minutes, restoring after two distinct verified successes since the most recent qualifying timeout and at least one minute since that timeout. AC7 needs a ten-point gain to move an unstarted portable related follow-up at equal higher ranks. DL-473 keeps the original decisions in their historical context. SIR-056 defines pm.work_placement.scoring_calibration.v1 for new placement and preserves historical placements and receipts.
+
+  On 2026-12-02 at 8:13 AM EST (13:13 UTC), Jared chose option A on cards AD1 (J2), AD2 (J6), AD3 (J9) and AD4 (N8). His 2026-12-01 answer to AU11 recorded in AUTO-CROSSREF.md also settled J7. J2 uses Less often once no higher level can take an immediate fair turn. J6 offers explicit approval of all current and later approved Computers. J7 keeps battery at Less often. J9 notices after five minutes of continuous wait. N8 ranks a still-unknown seat as Build when choosing among multiple eligible Computers, with Light reservation until heavier work is known.
+gui_related: true
+gui_classification_reason: Defines user-visible Computer choices, resource controls, wait notices and explanations.
+depends_on: [DL-473, SIR-056, SSYS-059]
+unblocks: []
+acceptance_criteria:
+- "All sixteen December 1 choices and Jared's own-work exclusion resolve through SIR-056 and SSYS-059."
+- "Jared's five Auto defaults are recorded with their decision sources. Historical placements keep their recorded host and reason."
+validation_surfaces: [Plans/work_placement_policy_fixtures.json, scripts/pm-projects-refresh-contracts.py, scripts/pm-settings-layering-check.py]
+risk_class: placement_policy_and_capacity
+reasoning_tier: high
+context_scope: auto_computer_choice_20261202
+implementation_surfaces: [Plans/Shared_Integration_Runtime.md, Plans/Settings_System.md, Plans/work_placement_policy.schema.json, Plans/settings_inventory.json]
+node_compile_hint: {mode: owner_decision_contract, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+- "share/puppet-master/2026-11-09-settings-feedback/AUTO-CROSSREF.md; SHA-256 f5401f13e33493521202c6ba5c0e88efa0767a2dc19e9e741eb62a3ef02dd81a; Jared 2026-12-01 4:33 PM EST"
+- "share/puppet-master/2026-11-09-settings-feedback/AUTO-CALIBRATION-DRAFT.md; SHA-256 8c945a37bcdedb8b87965e187fc937c484a975c657d931d9ab4edccc3d95c9d5"
+preserved_exact_tokens: [DL-473, "Recommend all", "pm.work_placement.scoring_calibration.v1"]
+negative_constraints:
+- Keep earlier decisions as written and preserve historical placement/attempt identity.
+- Use Jared's recorded decisions for J2, J6, J7, J9 and N8.
+- This decision supplies no native readiness or governance certification.
+```
+
+ContractRef: ContractName:Plans/Decision_Log.md#DL-473, ContractName:Plans/Shared_Integration_Runtime.md#SIR-056, ContractName:Plans/Settings_System.md#SSYS-059

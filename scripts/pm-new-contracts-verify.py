@@ -394,6 +394,138 @@ def offline_schema_registry() -> Registry:
     return registry
 
 
+def validate_project_policy_saves(
+    spec: dict[str, Any], command: dict[str, Any], schema: dict[str, Any], registry: Registry,
+) -> tuple[list[dict[str, Any]], Counter[str]]:
+    from pm_projects_refresh_contracts import allowed_computers_after_confirmation
+
+    validators = {
+        field: validator_for(schema, {"$ref": f"#/$defs/{command[f'{field}_schema_def']}"}, registry)
+        for field in ("request", "result", "error", "permission")
+    }
+
+    def settles_request(field: str, settlement: dict[str, Any], request: dict[str, Any]) -> bool:
+        return (validators[field].is_valid(settlement)
+                and settlement["command_id"] == request["command_id"]
+                and settlement["request_id"] == request["request_id"]
+                and settlement["return_settlement"]["return_context_ref"] == request["return_context_ref"])
+
+    def check_cross_command_control(
+        case: dict[str, Any], field: str, settlement: dict[str, Any], request: dict[str, Any],
+    ) -> None:
+        if "cross_command_patch" not in case:
+            return
+        patch = case["cross_command_patch"]
+        if patch.keys() != {"command_id", "action", "sole_handler_target"}:
+            raise ValueError("the cross-command control must replace only the command identity")
+        control = dotted_patch(settlement, patch, require_existing=True)
+        if not validators[field].is_valid(control) or settles_request(field, control, request):
+            raise ValueError(f"the schema-valid cross-command {field} must be refused")
+        cross_command_controls[field] += 1
+
+    placement = load_json(ROOT / "Plans/work_placement_policy_fixtures.json")
+    placement_cases = {case["case_id"]: case for case in placement["projects_refresh_cases"]}
+    binding = spec["current_binding"]
+    findings: list[dict[str, Any]] = []
+    counts: Counter[str] = Counter()
+    refusals: Counter[str] = Counter()
+    cross_command_controls: Counter[str] = Counter()
+    choices: list[str] = []
+    starting_ids: set[tuple[str, ...]] = set()
+    effective_refs: set[str] = set()
+    for case in spec["cases"]:
+        counts["project_policy_save_cases_checked"] += 1
+        try:
+            request = remove_paths(
+                dotted_patch(command["request"], case.get("request_patch", {})),
+                case.get("request_remove", []),
+            )
+            refusal = None
+            if not validators["request"].is_valid(request) or request["command_id"] != command["command_id"]:
+                refusal = "invalid_request"
+            elif (request["target_refs"]["project_topology_ref"] != binding["project_topology_ref"]
+                  or request["project_policy"]["project_id"] != binding["project_id"]):
+                refusal = "identity_mismatch"
+            elif (request["expected_owner_generation"] != binding["policy_generation"]
+                  or request["expected_topology_generation"] != binding["topology_generation"]):
+                refusal = "stale_generation"
+            else:
+                permission = dotted_patch(command["permission"], case.get("permission_patch", {}), require_existing=True)
+                if (not validators["permission"].is_valid(permission)
+                        or permission["decision"] != "admitted"
+                        or permission["command_id"] != request["command_id"]
+                        or permission["permission_snapshot_ref"] != request["permission_snapshot_ref"]
+                        or permission["required_scopes"] != ["scope:project_topology:execution_policy_set"]):
+                    refusal = "permission_denied"
+
+            if "error_patch" in case:
+                error = dotted_patch(command["error"], case["error_patch"], require_existing=True)
+                if (not settles_request("error", error, request) or error["code"] != refusal
+                        or error["effect_state"] != "known_not_applied"):
+                    raise ValueError("refusal did not settle the exact request without effects")
+                check_cross_command_control(case, "error", error, request)
+                refusals[case["id"]] += 1
+                counts["project_policy_save_refusals_verified"] += 1
+                continue
+
+            if refusal is not None:
+                raise ValueError(f"expected a settled save, got {refusal}")
+            result = dotted_patch(command["result"], case.get("result_patch", {}), require_existing=True)
+            readback = case["readback"]
+            if (not settles_request("result", result, request) or result["outcome"] != "succeeded"
+                    or result["operation_generation"] != result["observed_operation_generation"]
+                    or result["invocation_id"] != request["invocation_id"]
+                    or result["requested_state"] != case["requested_state_ref"]
+                    or result["effective_state"] != readback["state_ref"]
+                    or result["owner_generation"] != readback["policy_generation"]
+                    or result["topology_generation"] != readback["topology_generation"]
+                    or readback["policy_generation"] <= binding["policy_generation"]
+                    or readback["topology_generation"] < binding["topology_generation"]):
+                raise ValueError("settlement did not identify the reviewed request and committed revision")
+            check_cross_command_control(case, "result", result, request)
+
+            placement_case = placement_cases[readback["placement_case_id"]]
+            saved = placement_case["record"]
+            if saved != request["project_policy"]:
+                raise ValueError("the policy read back differs from the exact reviewed value")
+            later_computer = placement_case["later_computer"]
+            if (not later_computer["verified_confirmation_with_current_authority"]
+                    or later_computer["id"] in saved["allowed_computers"]
+                    or allowed_computers_after_confirmation(saved, later_computer)
+                    != case["expected_allowed_after_confirmation"]):
+                raise ValueError("verified later Computer membership differs from the expected result")
+            choices.append(saved["allowed_computers_policy"])
+            starting_ids.add(tuple(saved["allowed_computers"]))
+            effective_refs.add(readback["state_ref"])
+            counts["project_policy_save_readbacks_verified"] += 1
+        except (KeyError, TypeError, ValueError) as exc:
+            findings.append({"code": "project_policy_save_fixture_failed", "case": case.get("id"), "detail": str(exc)})
+
+    if (sorted(choices) != ["all_my_computers", "explicit"] or len(effective_refs) != 2
+            or len(starting_ids) != 1 or len(next(iter(starting_ids))) != 2):
+        findings.append({"code": "project_policy_save_choice_pair_missing"})
+    required_refusals = Counter((
+        "project_policy_permission_denied_refused",
+        "project_policy_missing_value_refused",
+        "project_policy_missing_computers_choice_refused",
+        "project_policy_unknown_computers_choice_refused",
+        "project_policy_generic_computers_choice_refused",
+        "project_policy_wrong_project_refused",
+        "project_policy_stale_policy_generation_refused",
+        "project_policy_stale_topology_generation_refused",
+    ))
+    if refusals != required_refusals:
+        findings.append({
+            "code": "project_policy_save_refusal_coverage",
+            "missing": dict(required_refusals - refusals),
+            "extra": dict(refusals - required_refusals),
+        })
+    if cross_command_controls != {"result": 1, "error": 1}:
+        findings.append({"code": "project_policy_save_cross_command_coverage", "actual": dict(cross_command_controls)})
+    counts["project_policy_cross_command_controls_verified"] = cross_command_controls.total()
+    return findings, counts
+
+
 def validate_expansion_fixture_pack(registry: Registry) -> tuple[list[dict[str, Any]], Counter[str]]:
     """Validate the DRY expansion owner and every owner-local compatibility ref."""
 
@@ -524,6 +656,16 @@ def validate_expansion_fixture_pack(registry: Registry) -> tuple[list[dict[str, 
                     counts["owner_compat_command_records_valid"] += 1
                 else:
                     findings.append({"code": "owner_compat_command_record_invalid", "owner_schema": owner_rel, "command_id": command_id, "definition": definition_name})
+
+        if command_id == "cmd.project.execution_policy.set":
+            try:
+                policy_findings, policy_counts = validate_project_policy_saves(
+                    fixtures["project_policy_save_cases"], case, schema, registry,
+                )
+            except (KeyError, OSError, TypeError, ValueError) as exc:
+                policy_findings, policy_counts = [{"code": "project_policy_save_fixtures_invalid", "detail": str(exc)}], Counter()
+            findings.extend(policy_findings)
+            counts.update(policy_counts)
 
     if len(command_ids) != len(set(command_ids)):
         findings.append({"code": "expansion_duplicate_command_ids"})

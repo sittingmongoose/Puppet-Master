@@ -4,17 +4,17 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 27967,
+    "depends_on_edge_count": 27970,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31205,
-    "node_count": 9646,
+    "edge_count": 31208,
+    "node_count": 9647,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-04T00:21:31Z",
+  "generated_at_utc": "2026-12-04T13:37:16Z",
   "gui_related_units": {
-    "count": 3952,
+    "count": 3953,
     "units": [
       {
         "owner_doc": "Plans/00-plans-index.md",
@@ -12712,6 +12712,17 @@
       },
       {
         "owner_doc": "Plans/Decision_Log.md",
+        "plan_unit_id": "DL-2613",
+        "source_location": {
+          "heading": "DL-2613 - Versioned Auto Computer Choice (DL-473 follow-up, 2026-12-02)",
+          "heading_level": 3,
+          "heading_line": 64311,
+          "line": 64313,
+          "path": "Plans/Decision_Log.md"
+        }
+      },
+      {
+        "owner_doc": "Plans/Decision_Log.md",
         "plan_unit_id": "DL-271",
         "source_location": {
           "heading": "DL-271 — Onboarding credential, recovery and pairing feedback",
@@ -22088,8 +22099,8 @@
         "source_location": {
           "heading": "F3-665 - Quit While Work Runs",
           "heading_level": 3,
-          "heading_line": 49819,
-          "line": 49821,
+          "heading_line": 49820,
+          "line": 49822,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22099,8 +22110,8 @@
         "source_location": {
           "heading": "F3-666 - The Record Inspector",
           "heading_level": 3,
-          "heading_line": 49878,
-          "line": 49880,
+          "heading_line": 49879,
+          "line": 49881,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22110,8 +22121,8 @@
         "source_location": {
           "heading": "F3-667 - Chat Opens From Render Pages And Loads Older",
           "heading_level": 3,
-          "heading_line": 49935,
-          "line": 49937,
+          "heading_line": 49936,
+          "line": 49938,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22121,8 +22132,8 @@
         "source_location": {
           "heading": "F3-668 - Split Projects Library And Project Details",
           "heading_level": 3,
-          "heading_line": 49991,
-          "line": 49993,
+          "heading_line": 49992,
+          "line": 49994,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22132,8 +22143,8 @@
         "source_location": {
           "heading": "F3-669 - One New Project Guided Surface",
           "heading_level": 3,
-          "heading_line": 50057,
-          "line": 50059,
+          "heading_line": 50058,
+          "line": 50060,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22143,8 +22154,8 @@
         "source_location": {
           "heading": "F3-670 - Settings Levels Rows Details And Managers",
           "heading_level": 3,
-          "heading_line": 50139,
-          "line": 50141,
+          "heading_line": 50140,
+          "line": 50142,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22154,8 +22165,8 @@
         "source_location": {
           "heading": "F3-671 - No Project Chat Coverage Conversion And Undo",
           "heading_level": 3,
-          "heading_line": 50222,
-          "line": 50224,
+          "heading_line": 50223,
+          "line": 50225,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22165,8 +22176,8 @@
         "source_location": {
           "heading": "F3-672 - Application Goal Crew Activity And Shared Work",
           "heading_level": 3,
-          "heading_line": 50318,
-          "line": 50320,
+          "heading_line": 50319,
+          "line": 50321,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22176,8 +22187,8 @@
         "source_location": {
           "heading": "F3-673 - Build Grant Review Targets Stop And Undo",
           "heading_level": 3,
-          "heading_line": 50385,
-          "line": 50387,
+          "heading_line": 50386,
+          "line": 50388,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22187,8 +22198,8 @@
         "source_location": {
           "heading": "F3-674 - App Plan Deep Plan Scheduled Tasks And Pause",
           "heading_level": 3,
-          "heading_line": 50449,
-          "line": 50451,
+          "heading_line": 50450,
+          "line": 50452,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22198,8 +22209,8 @@
         "source_location": {
           "heading": "F3-700 - alert.acknowledged event boundary",
           "heading_level": 3,
-          "heading_line": 52210,
-          "line": 52212,
+          "heading_line": 52211,
+          "line": 52213,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22209,8 +22220,8 @@
         "source_location": {
           "heading": "F3-701 - alert.dismissed event boundary",
           "heading_level": 3,
-          "heading_line": 52251,
-          "line": 52253,
+          "heading_line": 52252,
+          "line": 52254,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22220,8 +22231,8 @@
         "source_location": {
           "heading": "F3-702 - alert.rule_muted event boundary",
           "heading_level": 3,
-          "heading_line": 52292,
-          "line": 52294,
+          "heading_line": 52293,
+          "line": 52295,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22231,8 +22242,8 @@
         "source_location": {
           "heading": "F3-703 - alert.snoozed event boundary",
           "heading_level": 3,
-          "heading_line": 52333,
-          "line": 52335,
+          "heading_line": 52334,
+          "line": 52336,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22242,8 +22253,8 @@
         "source_location": {
           "heading": "F3-704 - panel.redocked chat-only current action boundary",
           "heading_level": 3,
-          "heading_line": 52374,
-          "line": 52376,
+          "heading_line": 52375,
+          "line": 52377,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22253,8 +22264,8 @@
         "source_location": {
           "heading": "F3-705 - panel.undocked chat-only current action boundary",
           "heading_level": 3,
-          "heading_line": 52422,
-          "line": 52424,
+          "heading_line": 52423,
+          "line": 52425,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22264,8 +22275,8 @@
         "source_location": {
           "heading": "F3-706 - bundle.note_created Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 52470,
-          "line": 52472,
+          "heading_line": 52471,
+          "line": 52473,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22275,8 +22286,8 @@
         "source_location": {
           "heading": "F3-707 - bundle.note_status_changed Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 52730,
-          "line": 52732,
+          "heading_line": 52731,
+          "line": 52733,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22286,8 +22297,8 @@
         "source_location": {
           "heading": "F3-708 - bundle.annotation_state_changed Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 52991,
-          "line": 52993,
+          "heading_line": 52992,
+          "line": 52994,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22297,8 +22308,8 @@
         "source_location": {
           "heading": "F3-709 - concern.assigned Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 53243,
-          "line": 53245,
+          "heading_line": 53244,
+          "line": 53246,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22308,8 +22319,8 @@
         "source_location": {
           "heading": "F3-710 - concern.evidence_linked Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 53513,
-          "line": 53515,
+          "heading_line": 53514,
+          "line": 53516,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22319,8 +22330,8 @@
         "source_location": {
           "heading": "F3-711 - concern.promoted Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 53774,
-          "line": 53776,
+          "heading_line": 53775,
+          "line": 53777,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22330,8 +22341,8 @@
         "source_location": {
           "heading": "F3-712 - concern.reopened Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 54038,
-          "line": 54040,
+          "heading_line": 54039,
+          "line": 54041,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22341,8 +22352,8 @@
         "source_location": {
           "heading": "F3-713 - concern.resolved Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 54299,
-          "line": 54301,
+          "heading_line": 54300,
+          "line": 54302,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22352,8 +22363,8 @@
         "source_location": {
           "heading": "F3-714 - concern.updated Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 54571,
-          "line": 54573,
+          "heading_line": 54572,
+          "line": 54574,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22363,8 +22374,8 @@
         "source_location": {
           "heading": "F3-716 - Search Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 50519,
-          "line": 50521,
+          "heading_line": 50520,
+          "line": 50522,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22374,8 +22385,8 @@
         "source_location": {
           "heading": "F3-717 - Notifications And Sounds Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 51085,
-          "line": 51087,
+          "heading_line": 51086,
+          "line": 51088,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22385,8 +22396,8 @@
         "source_location": {
           "heading": "F3-718 - Teacher Guided GUI Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 51779,
-          "line": 51781,
+          "heading_line": 51780,
+          "line": 51782,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -34232,8 +34243,8 @@
         "source_location": {
           "heading": "SIR-027 - Installation Ownership Extension Commands",
           "heading_level": 3,
-          "heading_line": 1528,
-          "line": 1530,
+          "heading_line": 1531,
+          "line": 1533,
           "path": "Plans/Shared_Integration_Runtime.md"
         }
       },
@@ -34243,8 +34254,8 @@
         "source_location": {
           "heading": "SIR-028 - Local Action And Compatibility Normalization Boundary",
           "heading_level": 3,
-          "heading_line": 1557,
-          "line": 1559,
+          "heading_line": 1560,
+          "line": 1562,
           "path": "Plans/Shared_Integration_Runtime.md"
         }
       },
@@ -34254,8 +34265,8 @@
         "source_location": {
           "heading": "SIR-029 - Shared Connection Sole Future Handlers",
           "heading_level": 3,
-          "heading_line": 1590,
-          "line": 1592,
+          "heading_line": 1593,
+          "line": 1595,
           "path": "Plans/Shared_Integration_Runtime.md"
         }
       },
@@ -34265,8 +34276,8 @@
         "source_location": {
           "heading": "SIR-030 - Central Sole Future Handler Bindings",
           "heading_level": 3,
-          "heading_line": 1632,
-          "line": 1634,
+          "heading_line": 1635,
+          "line": 1637,
           "path": "Plans/Shared_Integration_Runtime.md"
         }
       },
@@ -34276,8 +34287,8 @@
         "source_location": {
           "heading": "SIR-031 - DRY Expansion Compatibility And Local-Action Materialization",
           "heading_level": 3,
-          "heading_line": 1683,
-          "line": 1685,
+          "heading_line": 1686,
+          "line": 1688,
           "path": "Plans/Shared_Integration_Runtime.md"
         }
       },
@@ -34287,8 +34298,8 @@
         "source_location": {
           "heading": "SIR-032 - Post-Integration Shared Consumer Boundary",
           "heading_level": 3,
-          "heading_line": 1792,
-          "line": 1794,
+          "heading_line": 1795,
+          "line": 1797,
           "path": "Plans/Shared_Integration_Runtime.md"
         }
       },
@@ -34298,8 +34309,8 @@
         "source_location": {
           "heading": "SIR-034 - Backup Shared Primitives And Common External-Effect Envelope",
           "heading_level": 3,
-          "heading_line": 1897,
-          "line": 1899,
+          "heading_line": 1900,
+          "line": 1902,
           "path": "Plans/Shared_Integration_Runtime.md"
         }
       },
@@ -34309,8 +34320,8 @@
         "source_location": {
           "heading": "SIR-035 - ConnectionDraft Lifecycle And ACT-148..153 Reconciliation",
           "heading_level": 3,
-          "heading_line": 1964,
-          "line": 1966,
+          "heading_line": 1967,
+          "line": 1969,
           "path": "Plans/Shared_Integration_Runtime.md"
         }
       },
@@ -34320,8 +34331,8 @@
         "source_location": {
           "heading": "SIR-040 - Staged Native Startup And Selected-Surface Hydration",
           "heading_level": 3,
-          "heading_line": 2224,
-          "line": 2226,
+          "heading_line": 2227,
+          "line": 2229,
           "path": "Plans/Shared_Integration_Runtime.md"
         }
       },
@@ -34331,8 +34342,8 @@
         "source_location": {
           "heading": "SIR-041 - Hot Warm Cold Residency And Bounded Representations",
           "heading_level": 3,
-          "heading_line": 2255,
-          "line": 2257,
+          "heading_line": 2258,
+          "line": 2260,
           "path": "Plans/Shared_Integration_Runtime.md"
         }
       },
@@ -34342,8 +34353,8 @@
         "source_location": {
           "heading": "SIR-056 - Where Work Runs: Auto, Pins And Safe Reassignment",
           "heading_level": 3,
-          "heading_line": 3382,
-          "line": 3384,
+          "heading_line": 3385,
+          "line": 3387,
           "path": "Plans/Shared_Integration_Runtime.md"
         }
       },
@@ -37554,8 +37565,8 @@
         "source_location": {
           "heading": "SSYS-026 - Provider, backup, and connector owner projections",
           "heading_level": 3,
-          "heading_line": 2471,
-          "line": 2473,
+          "heading_line": 2479,
+          "line": 2481,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37565,8 +37576,8 @@
         "source_location": {
           "heading": "SSYS-027 - Assistant Redesign Settings Managers And Ownership Split",
           "heading_level": 3,
-          "heading_line": 2727,
-          "line": 2729,
+          "heading_line": 2735,
+          "line": 2737,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37576,8 +37587,8 @@
         "source_location": {
           "heading": "SSYS-028 - Assistant Redesign Setting Registration And Packet Spelling Reconciliation",
           "heading_level": 3,
-          "heading_line": 2775,
-          "line": 2777,
+          "heading_line": 2783,
+          "line": 2785,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37587,8 +37598,8 @@
         "source_location": {
           "heading": "Working Notebook Settings Addendum (2026-09-05)",
           "heading_level": 2,
-          "heading_line": 2913,
-          "line": 2917,
+          "heading_line": 2921,
+          "line": 2925,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37598,8 +37609,8 @@
         "source_location": {
           "heading": "22. Settings Manager Layout Principles Across All 38 Managers (APR-062, APR-064, APR-065)",
           "heading_level": 3,
-          "heading_line": 3003,
-          "line": 3081,
+          "heading_line": 3011,
+          "line": 3089,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37609,8 +37620,8 @@
         "source_location": {
           "heading": "22. Settings Manager Layout Principles Across All 38 Managers (APR-062, APR-064, APR-065)",
           "heading_level": 3,
-          "heading_line": 3003,
-          "line": 3128,
+          "heading_line": 3011,
+          "line": 3136,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37620,8 +37631,8 @@
         "source_location": {
           "heading": "22. Settings Manager Layout Principles Across All 38 Managers (APR-062, APR-064, APR-065)",
           "heading_level": 3,
-          "heading_line": 3003,
-          "line": 3173,
+          "heading_line": 3011,
+          "line": 3181,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37631,8 +37642,8 @@
         "source_location": {
           "heading": "22. Settings Manager Layout Principles Across All 38 Managers (APR-062, APR-064, APR-065)",
           "heading_level": 3,
-          "heading_line": 3003,
-          "line": 3225,
+          "heading_line": 3011,
+          "line": 3233,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37642,8 +37653,8 @@
         "source_location": {
           "heading": "SSYS-034 - Terminal Capability Remote Setup And Launch Provenance Projection",
           "heading_level": 3,
-          "heading_line": 3305,
-          "line": 3307,
+          "heading_line": 3313,
+          "line": 3315,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37653,8 +37664,8 @@
         "source_location": {
           "heading": "SSYS-034 - Terminal Capability Remote Setup And Launch Provenance Projection",
           "heading_level": 3,
-          "heading_line": 3305,
-          "line": 3392,
+          "heading_line": 3313,
+          "line": 3400,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37664,8 +37675,8 @@
         "source_location": {
           "heading": "SSYS-036 - Settings Transfer To An Uncreated Project Draft",
           "heading_level": 3,
-          "heading_line": 3459,
-          "line": 3461,
+          "heading_line": 3467,
+          "line": 3469,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37675,8 +37686,8 @@
         "source_location": {
           "heading": "SSYS-037 - External Research Limit Values",
           "heading_level": 3,
-          "heading_line": 3537,
-          "line": 3541,
+          "heading_line": 3545,
+          "line": 3549,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37686,8 +37697,8 @@
         "source_location": {
           "heading": "SSYS-038 - Commands Manager Layout And Palette Preferences",
           "heading_level": 3,
-          "heading_line": 3599,
-          "line": 3601,
+          "heading_line": 3607,
+          "line": 3609,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37697,8 +37708,8 @@
         "source_location": {
           "heading": "SSYS-039 - Chat Sound On By Default And Queue As The Busy Send Default",
           "heading_level": 3,
-          "heading_line": 3647,
-          "line": 3649,
+          "heading_line": 3655,
+          "line": 3657,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37708,8 +37719,8 @@
         "source_location": {
           "heading": "10. Guided set-ups, profiles, keys and transfer (2026-09-28)",
           "heading_level": 3,
-          "heading_line": 3903,
-          "line": 3952,
+          "heading_line": 3911,
+          "line": 3960,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37719,8 +37730,8 @@
         "source_location": {
           "heading": "10. Guided set-ups, profiles, keys and transfer (2026-09-28)",
           "heading_level": 3,
-          "heading_line": 3903,
-          "line": 4039,
+          "heading_line": 3911,
+          "line": 4047,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37730,8 +37741,8 @@
         "source_location": {
           "heading": "10. Guided set-ups, profiles, keys and transfer (2026-09-28)",
           "heading_level": 3,
-          "heading_line": 3903,
-          "line": 4097,
+          "heading_line": 3911,
+          "line": 4105,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37741,8 +37752,8 @@
         "source_location": {
           "heading": "SSYS-043 - NieR Theme Family, Adjust Parts, Background And Load Migration",
           "heading_level": 3,
-          "heading_line": 4204,
-          "line": 4206,
+          "heading_line": 4212,
+          "line": 4214,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37752,8 +37763,8 @@
         "source_location": {
           "heading": "SSYS-044 - Settings Controls Hosted Outside Settings",
           "heading_level": 3,
-          "heading_line": 4334,
-          "line": 4336,
+          "heading_line": 4342,
+          "line": 4344,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37763,8 +37774,8 @@
         "source_location": {
           "heading": "SSYS-050 - Panels, Tabs, Editor And Chat Column Rows, And The Rows The Redesign Retires",
           "heading_level": 3,
-          "heading_line": 4632,
-          "line": 4634,
+          "heading_line": 4640,
+          "line": 4642,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37774,8 +37785,8 @@
         "source_location": {
           "heading": "SSYS-051 - Terminal Look Rows On The One Appearance Model",
           "heading_level": 3,
-          "heading_line": 4813,
-          "line": 4815,
+          "heading_line": 4821,
+          "line": 4823,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37785,8 +37796,8 @@
         "source_location": {
           "heading": "SSYS-052 - Editor Look Rows And Shared Customize Entry",
           "heading_level": 3,
-          "heading_line": 5034,
-          "line": 5036,
+          "heading_line": 5042,
+          "line": 5044,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37796,8 +37807,8 @@
         "source_location": {
           "heading": "SSYS-053 - Settings Preserves The Reader And Opens Chapters At The Top",
           "heading_level": 3,
-          "heading_line": 5115,
-          "line": 5117,
+          "heading_line": 5123,
+          "line": 5125,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37807,8 +37818,8 @@
         "source_location": {
           "heading": "SSYS-054 - Wallpaper Setting And Replacement Of Old Glass Backgrounds",
           "heading_level": 3,
-          "heading_line": 5218,
-          "line": 5220,
+          "heading_line": 5226,
+          "line": 5228,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37818,8 +37829,8 @@
         "source_location": {
           "heading": "SSYS-055 - Chat Preferences In The Hosted Surface",
           "heading_level": 3,
-          "heading_line": 5311,
-          "line": 5313,
+          "heading_line": 5319,
+          "line": 5321,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37829,8 +37840,8 @@
         "source_location": {
           "heading": "SSYS-056 - Pip Parts And One Editor",
           "heading_level": 3,
-          "heading_line": 5381,
-          "line": 5383,
+          "heading_line": 5389,
+          "line": 5391,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37840,8 +37851,8 @@
         "source_location": {
           "heading": "SSYS-057 - Status Bar Numbers Or Words",
           "heading_level": 3,
-          "heading_line": 5504,
-          "line": 5506,
+          "heading_line": 5512,
+          "line": 5514,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37851,8 +37862,8 @@
         "source_location": {
           "heading": "SSYS-058 - Storage Health, Free Up Space And Backup Status In Settings",
           "heading_level": 3,
-          "heading_line": 5572,
-          "line": 5574,
+          "heading_line": 5580,
+          "line": 5582,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37873,8 +37884,8 @@
         "source_location": {
           "heading": "SSYS-060 - Single Writers, Following Copies, Join And History",
           "heading_level": 3,
-          "heading_line": 1663,
-          "line": 1665,
+          "heading_line": 1671,
+          "line": 1673,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37884,8 +37895,8 @@
         "source_location": {
           "heading": "SSYS-061 - Manager Home, Reach, Project Switches And Whole Versions",
           "heading_level": 3,
-          "heading_line": 1777,
-          "line": 1779,
+          "heading_line": 1785,
+          "line": 1787,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37895,8 +37906,8 @@
         "source_location": {
           "heading": "SSYS-062 - Detached Layered Copy And Destination Account Readiness",
           "heading_level": 3,
-          "heading_line": 1863,
-          "line": 1865,
+          "heading_line": 1871,
+          "line": 1873,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37906,8 +37917,8 @@
         "source_location": {
           "heading": "SSYS-063 - Changed, Origin Details, Targeted Edits And Undo",
           "heading_level": 3,
-          "heading_line": 1979,
-          "line": 1981,
+          "heading_line": 1987,
+          "line": 1989,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37917,8 +37928,8 @@
         "source_location": {
           "heading": "SSYS-065 - Agent Targets, Limited Devices, Onboarding And Updated Defaults",
           "heading_level": 3,
-          "heading_line": 2172,
-          "line": 2174,
+          "heading_line": 2180,
+          "line": 2182,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37928,8 +37939,8 @@
         "source_location": {
           "heading": "SSYS-076 - Settings Route Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 5634,
-          "line": 5636,
+          "heading_line": 5642,
+          "line": 5644,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37939,8 +37950,8 @@
         "source_location": {
           "heading": "SSYS-077 - One Model Defaults List And Retired Input Handling",
           "heading_level": 3,
-          "heading_line": 5859,
-          "line": 5861,
+          "heading_line": 5867,
+          "line": 5869,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -43496,10 +43507,10 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9646,
+  "plan_unit_count": 9647,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
-      "high": 4950,
+      "high": 4951,
       "low": 13,
       "medium": 45,
       "standard": 4638
@@ -46025,6 +46036,7 @@
       "picker_selection_requested_override": 1,
       "pipeline_mutation_or_progress_misrepresentation": 1,
       "placement_authority_and_duplicate_effects": 2,
+      "placement_policy_and_capacity": 1,
       "plan_card_layout_drift": 3,
       "plan_compile_execution_scope_blur": 1,
       "plan_crew_alignment": 1,
@@ -47773,7 +47785,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9363,
+      "accepted": 9364,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47807,7 +47819,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 924,
+      "decision": 925,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -48148,6 +48160,10 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Project_System.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Prompt_Pipeline.md"
       },
       {
@@ -48177,6 +48193,10 @@
       {
         "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Settings_System.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Shared_Integration_Runtime.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48325,7 +48345,7 @@
       {
         "edition_sha256": "900d3d28035a07d069bc185b7fbb72a87e63c5a767bd60996a37483e96775e85",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "d453de34aa8e83ee89bdd998e8c05c13adddf3e21e093ee7076aef883991b2f4"
+        "recomputed_sha256": "db47312e513f606157b9886a8fdfa52ef8e0d0c88aea2010a23f6e2f926d03e5"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -48333,7 +48353,7 @@
         "pin": "holding_authority_source_sha256"
       },
       {
-        "count": 4902,
+        "count": 4926,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {

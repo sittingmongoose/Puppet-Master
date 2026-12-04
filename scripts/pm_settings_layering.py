@@ -17,11 +17,20 @@ NEW_IDS = frozenset((
     'safety.rules.allow-project-reading', 'safety.rules.incoming-chat-messages',
     'safety.rules.computer-use',
 ))
+RETIRED_PLACEMENT_ID = 'code.execution.in-use-less-often'
+PLACEMENT_ACTIVITY_ID = 'code.execution.computer-in-use'
+
 PLACEMENT_IDS = frozenset((
     'code.execution.auto-preset',
     'code.execution.auto-weights',
     'code.execution.computer-level',
-    'code.execution.in-use-less-often',
+    PLACEMENT_ACTIVITY_ID,
+    'code.execution.computer-work-kind-overrides',
+    'code.execution.computer-resource-floors',
+    'code.execution.paid-computer',
+    'code.execution.wake-for-work',
+    'code.execution.allowed-computers-policy',
+    'code.execution.keep-project-ready',
     'code.execution.work-placement',
     'code.execution.allowed-computers',
     'code.execution.default-computer',
@@ -127,6 +136,10 @@ def snapshot_failures(record, rows):
     return errors
 
 
+def effective_placement_preset(stored):
+    return 'balanced' if stored == 'keep_my_computer_free' else stored
+
+
 def resolve_setting(row, own_values, *, os_reduce_motion=False):
     layering = row['layering']
     levels = layering['may_differ_by']
@@ -135,6 +148,8 @@ def resolve_setting(row, own_values, *, os_reduce_motion=False):
     values = [own_values[level] for level in ('everywhere', 'computer', 'device', 'project')
               if level in levels and own_values.get(level) is not None]
     requested = values[-1] if values else row['default']
+    if row['id'] == 'code.execution.auto-preset':
+        return effective_placement_preset(requested)
     combine = layering['combine']
     if combine == 'computer_ceiling':
         if not values:
@@ -257,6 +272,12 @@ def check(root=ROOT, corpus=None):
                                  managers=len(pack['manager_registry']))
     if len(rows) != len(inventory['settings']) or not rows or not (NEW_IDS | PLACEMENT_IDS) <= rows.keys():
         errors.append('Settings identity census')
+    retired_ids = inventory.get('retired_input_ids', [])
+    activity_read = inventory.get('compatibility_reads', {}).get(RETIRED_PLACEMENT_ID, {})
+    if RETIRED_PLACEMENT_ID not in retired_ids or RETIRED_PLACEMENT_ID in rows:
+        errors.append(RETIRED_PLACEMENT_ID + ': expected retired key absent from active Settings')
+    if activity_read.get('replacement_ids') != [PLACEMENT_ACTIVITY_ID]:
+        errors.append(RETIRED_PLACEMENT_ID + ': missing compatibility read or incorrect activity replacement')
     if len(inventory['categories']) != 12 or len(pack['manager_registry']) != 38:
         errors.append('Settings category/manager census')
     for row in inventory['settings']:
