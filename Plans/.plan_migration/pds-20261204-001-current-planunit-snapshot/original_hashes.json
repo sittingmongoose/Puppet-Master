@@ -116,10 +116,10 @@
       "sha256": "d752fafdde6dce59c503feba0f0638a8e3eeec9db6db099b873251d26764fda0"
     },
     {
-      "bytes": 5083406,
+      "bytes": 5084561,
       "line_count": 58197,
       "path": "Plans/Contracts_V0.md",
-      "sha256": "0d7e0674c5c3e17c2edf7f69caf731a2e6fae33d72748b4a15a436abb0a31ac5"
+      "sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
     },
     {
       "bytes": 228136,
@@ -212,10 +212,10 @@
       "sha256": "5786d4a1464404ff6113afa5c25d67b3bd1a62adc50170c49912c74f2d28be31"
     },
     {
-      "bytes": 180795,
+      "bytes": 180954,
       "line_count": 2755,
       "path": "Plans/GitHub_Integration.md",
-      "sha256": "595d72f7b6ee65077db6cbb6eab65df77da89a41bc9f3d154b1cd18a49317c4a"
+      "sha256": "791fb1072e638ea7c2aa3e86258f5a3ac4a27cc667d8cb63f80f507acd844554"
     },
     {
       "bytes": 17603,
@@ -464,10 +464,10 @@
       "sha256": "3b23dd6e1a1ba842bc347bad06ccac3a5f18180bbd6d1c5a983b0f4e6f0d541d"
     },
     {
-      "bytes": 462425,
-      "line_count": 4458,
+      "bytes": 474995,
+      "line_count": 4512,
       "path": "Plans/Runtime_Artifacts_Panel.md",
-      "sha256": "60f9635b81a06b598bb160ce6e2cfe8539a5fbd5827074951861f3ca9cdad132"
+      "sha256": "b467b362ad1f50deacc0bac6795ea105543d9308317879abb82dfde8631cdfef"
     },
     {
       "bytes": 341853,
@@ -512,10 +512,10 @@
       "sha256": "77195f74237beab7a23ced03043386ec3322ea54f113b924462ce5597e1bd6ce"
     },
     {
-      "bytes": 8783084,
+      "bytes": 8784239,
       "line_count": 79470,
       "path": "Plans/storage-plan.md",
-      "sha256": "8226bff1b717ef6a6869f889e2394e5adfddb731810232fcc3b00bff8c4e6d97"
+      "sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84"
     },
     {
       "bytes": 348738,
@@ -578,9 +578,9 @@
       "sha256": "db49813c612f1804af4975aeeae90119c69b75877adc65541cf04de10814593b"
     }
   ],
-  "generated_at_utc": "2026-12-03T21:26:27Z",
-  "plans_manifest_sha256": "722ebc68391efcfba766f5fb16bb79401ecd40bb9a747c006fe8525ed51f36b2",
-  "run_id": "pds-20261203-007-current-planunit-snapshot",
+  "generated_at_utc": "2026-12-04T01:27:55Z",
+  "plans_manifest_sha256": "e4dfeed49f971df0e1cc1c84b1a1ff6e5e9f233bc0c6bfa3d99c4ac7eef2052f",
+  "run_id": "pds-20261204-001-current-planunit-snapshot",
   "schema_id": "pm.plan_migration.original_hashes.v1",
   "scope": "exact current top-level Plans/*.md"
 }
