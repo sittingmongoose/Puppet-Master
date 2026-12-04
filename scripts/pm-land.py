@@ -2472,6 +2472,20 @@ CLOSURE_STALE_EXPORT_RE = re.compile(
     r"(?P<group>owner_evidence_hashes|closure_evidence_hashes|split_anchor_hashes) "
     r"for (?P<ref>.+) is stale \(stored [0-9a-f]{64}, current [0-9a-f]{64}\)\Z")
 SNAPSHOT_EXACT_RE = re.compile(r"^current_snapshot_.+_exact_mismatch$")
+SNAPSHOT_EXACT_ARTIFACTS = {
+    f"current_snapshot_{name.lower().replace('.', '_')}_exact_mismatch": name
+    for name in ("inventory.json", "original_hashes.json", "span_map.jsonl", "coverage_map.jsonl",
+                 "anchor_aliases.json", "pilot_report.json", "batch_report.jsonl", "final_validation_summary.json",
+                 "COMPLETE.md")
+}
+CLOSURE_SUBCHECKS = frozenset({
+    ("audit-governance", "audit_closure"),
+    ("run-gates", "validate_audit_closure"),
+})
+EXPORT_KEY_HASH_RE = re.compile(r"\b[0-9a-f]{32,}\b")
+EXPORT_KEY_TIME_RE = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?")
+EXPORT_KEY_VALUE_FIELDS = frozenset({"actual", "expected", "actual_count", "expected_count"})
+EXPORT_KEY_VOLATILE_FIELDS = frozenset({"generated_at_utc", "timestamp", "elapsed_seconds", "duration_seconds"})
 HISTORICAL_SNAPSHOT_SUBCHECKS = frozenset({
     ("audit-governance", "plan_migration"),
     ("run-gates", "validate_plan_migration"),
@@ -2494,6 +2508,48 @@ def git_json_at(root: Path, commit: str, path: str) -> Optional[Any]:
         return json.loads(raw)
     except ValueError:
         return None
+
+
+def export_value_tag(value: Any) -> str:
+    if value is None:
+        return "<null>"
+    if isinstance(value, bool):
+        return "<bool>"
+    if isinstance(value, (int, float)):
+        return "<number>"
+    if isinstance(value, str):
+        return "<string>"
+    if isinstance(value, list):
+        return "<list>"
+    if isinstance(value, dict):
+        return "<object>"
+    return "<value>"
+
+
+def export_scrub(value: Any) -> Any:
+    if isinstance(value, str):
+        return EXPORT_KEY_TIME_RE.sub("<time>", EXPORT_KEY_HASH_RE.sub("<hash>", value))
+    if isinstance(value, list):
+        return [export_scrub(item) for item in value]
+    if isinstance(value, dict):
+        out: dict[str, Any] = {}
+        for name in sorted(value):
+            if name in EXPORT_KEY_VOLATILE_FIELDS or name.endswith("_at_utc"):
+                continue
+            out[name] = export_value_tag(value[name]) if name in EXPORT_KEY_VALUE_FIELDS else export_scrub(value[name])
+        return out
+    return value
+
+
+def export_failure_key(check: str, subcheck: str, failure: Any) -> str:
+    raw = failure if isinstance(failure, dict) else {"error": str(failure)}
+    scrubbed = export_scrub(raw)
+    error = str(scrubbed.get("error", "")) if not isinstance(scrubbed.get("error"), (dict, list)) else "<structured>"
+    path = str(scrubbed.get("path", "")) if not isinstance(scrubbed.get("path"), (dict, list)) else ""
+    rest = {name: value for name, value in scrubbed.items() if name not in {"error", "path"}}
+    fingerprint = (hashlib.sha256(json.dumps(rest, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+                                  .encode("utf-8")).hexdigest()[:12] if rest else "-")
+    return f"{check}|{subcheck}|{error}|{path}|{fingerprint}"
 
 
 def evidence_file_path(ref: Any) -> str:
@@ -2681,6 +2737,18 @@ class BatchEvidence:
             self._cache["snapshot_docs"] = bool(self.own & covered)
         return self._cache["snapshot_docs"]
 
+    def closure_aggregate_bound(self, key: str, previous: bool = False) -> bool:
+        parsed = split_batch_key(key)
+        if parsed is None or (parsed[0], parsed[1]) not in CLOSURE_SUBCHECKS:
+            return False
+        if parsed[2] != "audit_closure_reopened_rows_present":
+            return False
+        failures = self.export_failures("validate-audit-closure", previous=previous)
+        if failures is None:
+            return False
+        matches = [row for row in failures if row.get("error") == "audit_closure_reopened_rows_present"]
+        return len(matches) == 1 and export_failure_key(parsed[0], parsed[1], matches[0]) == key
+
     def closure_comparison(self) -> tuple[str, list[str]]:
         if "closure_comparison" in self._cache:
             return self._cache["closure_comparison"]
@@ -2818,8 +2886,7 @@ class BatchEvidence:
             failures = self.export_failures("validate-plan-migration", previous=previous)
             if failures is None:
                 return False
-            matches = [row for row in failures
-                       if row.get("error") == error and row.get("path") == path]
+            matches = [row for row in failures if export_failure_key(check, subcheck, row) == key]
             return len(matches) == 1 and matches[0].get("terminal_run_id") == run
         if SNAPSHOT_EXACT_RE.match(error or ""):
             if check != "plan-migration-validate" or subcheck != "":
@@ -2836,9 +2903,8 @@ class BatchEvidence:
                         and error in row["terminal_failure_errors"]]
             if len(direct) > 1 or len(terminal) > 1 or (len(direct) != 1 and len(terminal) != 1):
                 return False
-            parts = PurePosixPath(path).parts
-            return (bool(path) and not path.startswith("/") and ".." not in parts
-                    and PurePosixPath(path).parent == PurePosixPath(f"Plans/.plan_migration/{run}"))
+            artifact = SNAPSHOT_EXACT_ARTIFACTS.get(error)
+            return artifact is not None and path == f"Plans/.plan_migration/{run}/{artifact}"
         return False
 
 
@@ -3071,6 +3137,9 @@ def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], p
         if batch_evidence is not None:
             closure_keys = {a_key for a_key in set(gone) | set(added)
                             if (split_batch_key(a_key) or (None, None, "", None))[2] == "audit_closure_reopened_rows_present"}
+            closure_keys = ({a_key for a_key in closure_keys & set(added) if batch_evidence.closure_aggregate_bound(a_key)}
+                            | {a_key for a_key in closure_keys & set(gone)
+                               if batch_evidence.closure_aggregate_bound(a_key, previous=True)})
             if closure_keys:
                 closure_state, closure_reasons = batch_evidence.closure_comparison()
                 closure_single = all(old_keys[a_key] <= 1 and now_keys[a_key] <= 1 for a_key in closure_keys)

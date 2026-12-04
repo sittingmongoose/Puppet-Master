@@ -4105,8 +4105,8 @@ class BatchClassRuleTests(BatchFixture):
         error = "historical_successor_terminal_current_snapshot_invalid"
         old_failure = {"error": error, "path": path, "terminal_run_id": terminal_run or run, "terminal_failure_count": 10}
         new_failure = {**old_failure, "terminal_failure_count": 11}
-        old_key = f"audit-governance|plan_migration|{error}|{path}|{'a' * 12}"
-        new_key = f"audit-governance|plan_migration|{error}|{path}|{'b' * 12}"
+        old_key = land.export_failure_key("audit-governance", "plan_migration", old_failure)
+        new_key = land.export_failure_key("audit-governance", "plan_migration", new_failure)
         exact_error = "current_snapshot_inventory_json_exact_mismatch"
         exact_path = f"Plans/.plan_migration/{exact_run or run}/inventory.json"
         exact_key = f"plan-migration-validate||{exact_error}|{exact_path}|-"
@@ -4125,14 +4125,14 @@ class BatchClassRuleTests(BatchFixture):
         path = "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json"
         error = "historical_successor_terminal_current_snapshot_invalid"
         hist_bucket = f"audit-governance|plan_migration|{error}|{path}"
-        old_key = f"{hist_bucket}|{'a' * 12}"
-        new_key = f"{hist_bucket}|{'b' * 12}"
         exact_error = "current_snapshot_pilot_report_json_exact_mismatch"
         exact_path = f"Plans/.plan_migration/{exact_run or run}/pilot_report.json"
         exact_bucket = f"plan-migration-validate||{exact_error}|{exact_path}"
         exact_key = f"{exact_bucket}|-"
         old_failure = {"error": error, "path": path, "terminal_run_id": terminal_run or run, "terminal_failure_count": 10}
         new_failure = {**old_failure, "terminal_failure_count": 11}
+        old_key = land.export_failure_key("audit-governance", "plan_migration", old_failure)
+        new_key = land.export_failure_key("audit-governance", "plan_migration", new_failure)
         prev_exports = {"validate-plan-migration.json": self.export_doc("validate-plan-migration", [old_failure])} if bind_exports else None
         curr_exports = {"validate-plan-migration.json": self.export_doc(
             "validate-plan-migration", [new_failure, {"error": exact_error, "path": exact_path}])} if bind_exports else None
@@ -4444,7 +4444,8 @@ class BatchClassRuleTests(BatchFixture):
         current_docs = {export_name: exports_list[0]["document"]}
         subcheck = "audit-governance/audit_closure"
         bucket = f"audit-governance|audit_closure|audit_closure_reopened_rows_present|{land.CLOSURE_REGISTRY}"
-        key = f"{bucket}|{'b' * 12}"
+        key = land.export_failure_key("audit-governance", "audit_closure",
+                                      exports_list[0]["document"]["report"]["failures"][0])
         m1 = self.member("m1-reopened-after-start", head=predecessor,
                          totals={subcheck: 0}, counts={},
                          subchecks={subcheck: {"reported": 0, "complete": True, "rows": []}},
@@ -4558,7 +4559,7 @@ class BatchClassRuleTests(BatchFixture):
         aggregate = {"error": "audit_closure_reopened_rows_present", "path": land.CLOSURE_REGISTRY, "row_count": 1,
                      "rows": [{"closure_id": "reopened-closure", "finding_key": "reopened", "line": 2}]}
         bucket = f"audit-governance|audit_closure|audit_closure_reopened_rows_present|{land.CLOSURE_REGISTRY}"
-        key = f"{bucket}|{'b' * 12}"
+        key = land.export_failure_key("audit-governance", "audit_closure", aggregate)
         m2 = self.closure_rows_pair("u2028", predecessor, member, [stale], [stale, aggregate],
                                     new_rows=[key], new_counts={bucket: 1})
         code, out, refusal = self.both_routes(m2, predecessor, member)
@@ -4580,6 +4581,68 @@ class BatchClassRuleTests(BatchFixture):
         state, reasons = evidence.closure_comparison()
         self.assertEqual(state, "invalid")
         self.assertIn("different registry line", reasons[0])
+
+    def test_a_historical_snapshot_row_is_excused_only_by_the_export_row_with_its_identity(self):
+        self.commit_marked_checker()
+        self.base = self.commit("checker at the batch-start")
+        self.set_main(self.base)
+        predecessor, member, run = self.prepare_snapshot_commits(True)
+        command = "validate-plan-migration"
+        path = "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json"
+        error = "historical_successor_terminal_current_snapshot_invalid"
+        bucket = f"audit-governance|plan_migration|{error}|{path}"
+        row_failure = {"error": error, "path": path, "terminal_run_id": "other-run", "terminal_failure_count": 3}
+        export_failure = {**row_failure, "terminal_run_id": run}
+        key = land.export_failure_key("audit-governance", "plan_migration", row_failure)
+        self.assertNotEqual(key, land.export_failure_key("audit-governance", "plan_migration", export_failure))
+        m1 = self.member("m1-other-identity", head=predecessor,
+                         totals={"audit-governance/plan_migration": 0}, counts={},
+                         subchecks={"audit-governance/plan_migration": {"reported": 0, "complete": True, "rows": []}},
+                         bound_exports={f"{command}.json": self.export_doc(command, [])})
+        self.holder(start=self.base, rows=[f"fix/a {predecessor} {m1}"])
+        m2 = self.member("m2-other-identity", head=member,
+                         totals={"audit-governance/plan_migration": 1}, counts={bucket: 1},
+                         subchecks={"audit-governance/plan_migration": {
+                             "reported": 1, "complete": True, "rows": [self.row(key)]}},
+                         bound_exports={f"{command}.json": self.export_doc(command, [export_failure])})
+        code, out, refusal = self.both_routes(m2, predecessor, member)
+        self.assertEqual(code, 1, out)
+        self.assertIn("TRIGGER batch_rows_differ", out)
+        self.assertIn(key, out)
+        self.assertNotIn("excused by the snapshot-lag rule", out)
+        self.assertIsNotNone(refusal)
+        self.assertIn(key, refusal)
+
+    def test_two_closure_exports_without_a_reopened_aggregate_excuse_no_reopened_key(self):
+        self.commit_marked_checker()
+        self.base = self.commit("checker at the batch-start")
+        predecessor = self.commit("no-aggregate predecessor")
+        self.set_main(predecessor)
+        self.put("Plans/A.md", "member edit\n")
+        member = self.commit("no-aggregate member")
+        bucket = f"audit-governance|audit_closure|audit_closure_reopened_rows_present|{land.CLOSURE_REGISTRY}"
+        key = f"{bucket}|{'c' * 12}"
+        m2 = self.closure_rows_pair("no-aggregate", predecessor, member, [], [], new_rows=[key],
+                                    new_counts={bucket: 1})
+        code, out, refusal = self.both_routes(m2, predecessor, member)
+        self.assertEqual(code, 1, out)
+        self.assertIn("TRIGGER batch_rows_differ", out)
+        self.assertIn(key, out)
+        self.assertNotIn("excused by the reopened closure-row rule", out)
+        self.assertIsNotNone(refusal)
+        self.assertIn(key, refusal)
+
+    def test_an_exact_mismatch_row_is_excused_only_on_its_kinds_own_artifact(self):
+        predecessor, member, run = self.prepare_snapshot_commits(True)
+        own = set(land.changed_paths(self.shared, predecessor, member))
+        for artifact, excused in (("inventory.json", True), ("pilot_report.json", False),
+                                  ("inventory.json.bak", False)):
+            with self.subTest(artifact=artifact):
+                error = "current_snapshot_inventory_json_exact_mismatch"
+                path = f"Plans/.plan_migration/{run}/{artifact}"
+                exports = [self.export_entry("validate-plan-migration", [{"error": error, "path": path}])]
+                evidence = self.evidence(exports, [], member, predecessor, own)
+                self.assertIs(evidence.snapshot_key_excused(f"plan-migration-validate||{error}|{path}|-"), excused)
 
 
 class PutBackTests(BatchFixture):
