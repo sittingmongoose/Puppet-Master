@@ -1160,8 +1160,12 @@ def percentile(values: list[int], share: float) -> int:
     return ordered[min(len(ordered) - 1, int(share * len(ordered)))] if ordered else 0
 
 
+def unit_items(index: PlanIndex, unit_id: str) -> int:
+    return max(len(index.real_acceptance(unit_id)), 1)
+
+
 def count_worknodes(index: PlanIndex, by: str, limits: dict[str, int], threshold: float,
-                    docs: list[str] | None) -> dict[str, Any]:
+                    docs: list[str] | None, max_items: int) -> dict[str, Any]:
     product = [unit_id for unit_id in sorted(index.units, key=index.order.__getitem__)
                if index.kind(unit_id) == "product" and (not docs or index.units[unit_id]["owner_doc"] in docs)]
     parts: dict[tuple[str, ...], list[str]] = collections.defaultdict(list)
@@ -1175,11 +1179,18 @@ def count_worknodes(index: PlanIndex, by: str, limits: dict[str, int], threshold
     planned, _ = group_scope(index, scope)
     sizes = [len(plan["units"]) for plan in planned]
     chars = [index.text_cost.deduped(plan["units"]) for plan in planned]
-    per_doc: dict[str, int] = collections.Counter(index.units[plan["units"][0]]["owner_doc"] for plan in planned)
+    items = [sum(unit_items(index, unit_id) for unit_id in plan["units"]) for plan in planned]
+    pieces = [max(1, -(-count // max_items)) if max_items else 1 for count in items]
+    per_doc: dict[str, int] = collections.Counter()
+    for plan, piece_count in zip(planned, pieces):
+        per_doc[index.units[plan["units"][0]]["owner_doc"]] += piece_count
     criteria = collections.Counter(index.criteria_state(unit_id) for unit_id in product)
     return {
         "by": by, "limits": limits, "template_threshold": threshold, "product_units": len(product),
-        "criteria_states": dict(criteria), "parts": len(parts), "worknodes": len(planned),
+        "criteria_states": dict(criteria), "parts": len(parts), "groups": len(planned), "max_items": max_items,
+        "worknodes": sum(pieces), "groups_split_by_items": sum(count > 1 for count in pieces),
+        "items_per_group": {"median": percentile(items, 0.5), "p90": percentile(items, 0.9), "max": max(items or [0]),
+                            "total": sum(items)},
         "units_per_worknode": {"median": percentile(sizes, 0.5), "p10": percentile(sizes, 0.1),
                                "p90": percentile(sizes, 0.9), "mean": round(sum(sizes) / max(len(sizes), 1), 1)},
         "worknodes_under_5_units": sum(size < 5 for size in sizes),
@@ -1221,6 +1232,7 @@ def main(argv: list[str] | None = None) -> int:
     count.add_argument("--hard-chars", type=int, default=120000)
     count.add_argument("--threshold", type=float, default=0.9)
     count.add_argument("--doc", action="append", default=None, help="limit to these owner docs (repeatable)")
+    count.add_argument("--max-items", type=int, default=0, help="acceptance items one WorkNode may carry; larger groups split into parts (0: no cap)")
     args = parser.parse_args(argv)
     if args.command == "scout-diff":
         print(json.dumps(scout_diff(args.left, args.right), indent=1))
@@ -1243,7 +1255,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "count":
         limits = {"max_units": args.max_units, "min_units": args.min_units, "max_chars": args.max_chars,
                   "hard_chars": args.hard_chars}
-        print(json.dumps(count_worknodes(index, args.by, limits, args.threshold, args.doc), indent=1))
+        print(json.dumps(count_worknodes(index, args.by, limits, args.threshold, args.doc, args.max_items), indent=1))
         return 0
     if args.command == "brief":
         worknode = json.loads(args.worknode.read_text(encoding="utf-8"))
