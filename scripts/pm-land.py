@@ -2574,11 +2574,11 @@ def git_anchor_resolver(root: Path, commit: str) -> Optional[Any]:
 
 
 class BatchEvidence:
-    def __init__(self, shared: Path, head: str, predecessor: str, own: Collection[str],
+    def __init__(self, shared: Path, head: str, batch_start: str, own: Collection[str],
                  exports: Sequence[dict[str, Any]], previous_exports: Sequence[dict[str, Any]]):
         self.shared = shared
         self.head = head
-        self.predecessor = predecessor
+        self.batch_start = batch_start
         self.own = frozenset(own)
         self.exports = list(exports or [])
         self.previous_exports = list(previous_exports or [])
@@ -2727,8 +2727,8 @@ class BatchEvidence:
         pnc_hits = sorted(ref for ref in refs if ref in self.own and ref in self.pnc_pins())
         if pnc_hits:
             return True, "pnc019"
-        predecessor_row = registry_match(self.registry_rows(self.predecessor), export_row)
-        already = isinstance(predecessor_row, dict) and predecessor_row.get("closure_status") == "reopened"
+        batch_start_row = registry_match(self.registry_rows(self.batch_start), export_row)
+        already = isinstance(batch_start_row, dict) and batch_start_row.get("closure_status") == "reopened"
         if not already:
             return False, ("a newly reopened closure row has no PNC-019 trace to a file this landing touched: "
                            f"{export_row.get('closure_id')} {export_row.get('finding_key')}")
@@ -2739,7 +2739,7 @@ class BatchEvidence:
                 stale_hits = self.registry_staleness_hits(unreported)
         if stale_hits:
             return True, "own-edit staleness"
-        return False, ("an already-reopened closure row is stale on no file this landing touched: "
+        return False, ("a closure row already reopened at the batch-start is stale on no file this landing touched: "
                        f"{export_row.get('closure_id')} {export_row.get('finding_key')}")
 
     def registry_staleness_hits(self, rows: Sequence[dict[str, Any]]) -> list[str]:
@@ -3746,7 +3746,7 @@ def judge_batch_member(shared: Path, start: str, code: int, report: Optional[dic
     own = sorted(changed_paths(shared, own_base, head)) if own_base else []
     evidence = None
     if own_base and export_context is not None:
-        evidence = BatchEvidence(shared, head, own_base, own, export_context[0], export_context[1])
+        evidence = BatchEvidence(shared, head, start, own, export_context[0], export_context[1])
     excused_lines: list[str] = []
     differences = strict_differences(report, rows, previous["report"], previous["rows"], own, total, drift_standing,
                                      evidence, excused_lines)
