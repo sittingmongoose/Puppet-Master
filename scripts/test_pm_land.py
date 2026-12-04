@@ -4659,6 +4659,18 @@ class BatchClassRuleTests(BatchFixture):
         self.assertIn("stale on no file this landing touched", reasons[0])
         self.assertEqual(evidence.closure_excuse_summary(), "")
 
+    def test_an_uppercase_repinned_pnc019_trace_is_not_excused(self):
+        current = land.hashlib.sha256(b"member edit\n").hexdigest()
+        predecessor, member, exports_list, previous_exports = self.closure_fixture(
+            "Plans/Pinned.md", export_detail=False, recorded_hash=current, pnc_pin_hash=current.upper())
+        evidence = self.evidence(exports_list, previous_exports, member, predecessor,
+                                 set(land.changed_paths(self.shared, predecessor, member)))
+        self.assertNotIn("Plans/Pinned.md", evidence.pnc_stale_pins())
+        state, reasons = evidence.closure_comparison()
+        self.assertEqual(state, "invalid")
+        self.assertIn("stale on no file this landing touched", reasons[0])
+        self.assertEqual(evidence.closure_excuse_summary(), "")
+
     def test_a_reopened_row_is_excused_by_its_closing_leafs_own_edit_staleness(self):
         predecessor, member, exports_list, previous_exports = self.closure_fixture("Plans/A.md")
         evidence = self.evidence(exports_list, previous_exports, member, predecessor,
