@@ -11,7 +11,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-FIXTURE_VERSION = "1"
+FIXTURE_VERSION = "2"
 NUMBER_OPS = ("token", "slot", "integer", "uint64", "boolean", "parse", "parse_token",
               "current_json", "current_json_slot", "json_number")
 BACKOFF_SCHEMA = "Plans/event_payload_run_node_backoff_started.schema.json"
@@ -32,7 +32,29 @@ TIME_EDGES = (
     "２０２６-01-01T00:00:00Z", "2026-1-01T00:00:00Z", "20260101T000000Z",
     "2026-01-01T00:00:00.123456789Z", "2026-01-01T00:00:00.12345678Z", "2026-01-01T00:00:00.1234567890Z",
     "2026-01-01t00:00:00Z",
+    "2026-13-32T00:00:00Z", "2026-02-30T24:00:00Z", "2026-01-01T24:60:00Z", "2026-01-01T23:60:61Z",
+    "2026-01-01T23:59:61+24:00", "2026-01-01T00:00:00+24:60", "2016-12-31T23:59:60+00:60",
+    "2026-06-30T23:59:60+00:00", "2026-01-01T00:00:00.1+01:00", "2026-02-29T23:59:60Z",
 )
+LEAP_DAYS = (
+    "1972-06-30", "1972-12-31", "1973-12-31", "1974-12-31", "1975-12-31", "1976-12-31", "1977-12-31", "1978-12-31",
+    "1979-12-31", "1981-06-30", "1982-06-30", "1983-06-30", "1985-06-30", "1987-12-31", "1989-12-31", "1990-12-31",
+    "1992-06-30", "1993-06-30", "1994-06-30", "1995-12-31", "1997-06-30", "1998-12-31", "2005-12-31", "2008-12-31",
+    "2012-06-30", "2015-06-30", "2016-12-31",
+)
+NOT_LEAP_DAYS = ("1980-06-30", "1984-12-31", "2000-12-31", "2017-06-30", "2026-12-31")
+PARSE_PRECEDENCE = (
+    "ff7b", "7b2261223a312c2261223a322c", "5b7b2261223a312c2261223a327d2c",
+    "7b2261223a312c2261223a322c2262223a4e614e7d", "5b225c7564383030222c204e614e5d",
+    "7b2261223a225c7564383030222c2261223a317d", "5b225c7564383030222c", "225c75643833645c756465303022",
+    "7b2261223a312c2261223a32", "5b4e614e2c2030315d", "225c75646330305c756438303022",
+)
+EVENT_TIME_GUIDE = (
+    "Each row: call date_time(value, profile) with the row's profile (event_record -> EventRecord, storage_utc_z -> "
+    "StorageUtcZ, coordination_utc_z -> CoordinationUtcZ, legacy_normalization_output -> LegacyNormalizationOutput). "
+    "expect 'accept' means Ok(v) with v byte-equal to value; any other expect is the refusal's code() string. Rows "
+    "under 'excluded' are not run: the typed signature cannot express them. A test reads every row it is responsible "
+    "for and asserts how many it read.")
 
 
 def sha256_file(path: Path) -> str:
@@ -49,6 +71,9 @@ def sources(root: Path, paths: list[str]) -> dict[str, str]:
 
 
 def write(out: Path, name: str, document: dict[str, Any]) -> str:
+    ids = [case["id"] for case in document["cases"]]
+    if len(ids) != len(set(ids)):
+        raise SystemExit(f"{name}: duplicate case ids")
     target = out / name
     target.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return sha256_file(target)
@@ -74,6 +99,11 @@ def event_time(root: Path) -> dict[str, Any]:
         values.setdefault(sample["value"], f"battery-{position:03d}")
     for position, value in enumerate(TIME_EDGES):
         values.setdefault(value, f"edge-{position:02d}")
+    for day in LEAP_DAYS:
+        values.setdefault(f"{day}T23:59:60Z", f"leap-{day}")
+        values.setdefault(f"{day}T23:58:60Z", f"leap-minute-before-{day}")
+    for day in NOT_LEAP_DAYS:
+        values.setdefault(f"{day}T23:59:60Z", f"not-leap-{day}")
     cases = []
     for value, origin in values.items():
         for profile in PROFILES:
@@ -103,7 +133,7 @@ def event_time(root: Path) -> dict[str, Any]:
                           "date_time_minute", "date_time_second", "date_time_offset_hour",
                           "date_time_offset_minute", "date_time_leap_second", "date_time_utc_z",
                           "date_time_legacy_fraction"],
-        "case_count": len(cases), "cases": cases, "excluded": excluded,
+        "guide": EVENT_TIME_GUIDE, "case_count": len(cases), "cases": cases, "excluded": excluded,
     }
 
 
@@ -165,6 +195,36 @@ def current_tree(raw: str, kinds: dict[tuple, str], expected: Any, path: tuple =
     return walk(loads_exact(raw), path, expected)
 
 
+def neutral_tree(value: Any) -> Any:
+    from pm_event_numbers import JsonNumber
+    if type(value) is JsonNumber:
+        return {"num": value.token, "integer": value.integer}
+    if type(value) is list:
+        return {"arr": [neutral_tree(item) for item in value]}
+    if type(value) is dict:
+        return {"obj": [[key, neutral_tree(item)] for key, item in value.items()]}
+    return neutral(value)
+
+
+EXACT_JSON_GUIDE = {
+    "token": "current_integer_token(raw, bounds); accept returns the exact integer in 'returns'",
+    "slot": "parse_exact of the text {\"nested\":{\"number\":RAW}}, then current_integer(value at nested.number, bounds); "
+            "invalid JSON there refuses json_syntax before current_integer runs",
+    "integer": "parse_exact(value_json), then current_integer(value, bounds)",
+    "uint64": "parse_exact(value_json), then storage_uint64(value); accept returns the u64",
+    "boolean": "parse_exact(value_json), then exact_boolean(value)",
+    "parse": "parse_exact(bytes from raw_hex); accept returns the tree in neutral form",
+    "parse_token": "parse_exact(raw as UTF-8 bytes); the result is a number whose token equals 'output'",
+    "current_json": "current_json(raw as UTF-8 bytes, numeric_kinds); numeric_kinds is a list of [path, kind] where a "
+                    "path mixes object keys (strings) and array indexes (numbers); accept returns the neutral tree",
+    "current_json_slot": "current_json(raw as UTF-8 bytes, no numeric_kinds), then current_integer_value(value at path, bounds)",
+    "json_number": "JsonNumber::new(token, integer); accept returns num and integer, plus exact_int (the exact integer, "
+                   "so -0 gives 0) when integer is true",
+    "bounds": "minimum and maximum, when present, are exact integers written as decimal strings",
+    "rows": "Rows under 'excluded' are not run. Each test reads every row of its ops and asserts how many it read.",
+}
+
+
 def exact_json(root: Path) -> dict[str, Any]:
     corpus = json.loads((root / "Plans/event_number_recipe_corpus.json").read_text(encoding="utf-8"))
     cases, excluded = [], []
@@ -202,6 +262,8 @@ def exact_json(root: Path) -> dict[str, Any]:
                 if "numeric_kinds" in case:
                     row["numeric_kinds"] = case["numeric_kinds"]
             elif op == "json_number":
+                if type(case["token"]) is not str or type(case["integer"]) is not bool:
+                    raise LookupError("typed_api: JsonNumber::new takes a text token and a bool")
                 row["token"] = case["token"]
                 row["integer"] = case["integer"]
         except LookupError as reason:
@@ -223,12 +285,22 @@ def exact_json(root: Path) -> dict[str, Any]:
         if op == "parse_token" and expect == "accept":
             row["output"] = case["output"]
         cases.append(row)
+    from pm_event_numbers import Refusal, loads_exact
+    for position, raw_hex in enumerate(PARSE_PRECEDENCE):
+        row = {"id": f"precedence-{position:02d}", "op": "parse", "raw_hex": raw_hex}
+        try:
+            row["returns"] = neutral_tree(loads_exact(bytes.fromhex(raw_hex)))
+            row["expect"] = "accept"
+        except Refusal as error:
+            row["expect"] = error.reason
+        cases.append(row)
     return {
         "fixture_id": "pm.bootstrap.fixture.exact_json", "fixture_version": FIXTURE_VERSION,
         "plan_head": plan_head(root),
         "sources": sources(root, ["scripts/pm_event_numbers.py", "scripts/pm_event_numbers_corpus.py",
                                   "Plans/event_number_recipe_corpus.json"]),
-        "value_forms": {"str": "JSON string", "bool": "JSON true/false", "null": "JSON null",
+        "guide": EXACT_JSON_GUIDE,
+        "value_forms": {"str": "JSON string", "bool": "JSON true/false", "null": "{\"null\": true} is JSON null",
                         "num": "number token exactly as written, with integer = token has no fraction or exponent",
                         "int": "exact integer as a decimal string (current_json and integer results)",
                         "dec": "non-integer number token exactly as written, with its kind (float unless declared at that path)",
@@ -310,7 +382,14 @@ def backoff_payload(root: Path) -> dict[str, Any]:
                                    "backoff_until_utc"),
         "until-trailing-zero-equal": ({"ts": "2026-11-04T12:00:00.5Z",
                                        "backoff_until_utc": "2026-11-04T12:00:00.500Z"}, None),
+        "until-trailing-zero-equal-reversed": ({"ts": "2026-11-04T12:00:00.500Z",
+                                                "backoff_until_utc": "2026-11-04T12:00:00.5Z"}, None),
+        "until-next-day": ({"ts": "2026-12-31T23:59:59.9Z", "backoff_until_utc": "2027-01-01T00:00:00Z"}, None),
+        "sequence-negative": ({"event_sequence": -1}, "event_sequence"),
     }
+    for failure_class in ("structured_output_invalid", "verification_failed", "reviewer_findings", "auth_expired",
+                          "quota_exceeded", "rate_limited"):
+        authored["failure-class-" + failure_class.replace("_", "-")] = ({"failure_class": failure_class}, None)
     for name, (changes, field) in authored.items():
         raw = raw_with(changes)
         row = {"id": "authored-" + name, "raw": raw, "expect": reference(raw), "origin": "authored_reference"}
@@ -323,7 +402,7 @@ def backoff_payload(root: Path) -> dict[str, Any]:
         "retry-count-bool": (raw_with({"retry_count": True}), "retry_count"),
         "retry-count-string": (raw_with({"retry_count": "1"}), "retry_count"),
         "sequence-minus-zero": (raw_with({}).replace('"event_sequence": 1', '"event_sequence": -0'), "event_sequence"),
-        "duplicate-key": (raw_with({})[:-1] + ', "retry_count": 2}', "retry_count"),
+        "duplicate-key": (raw_with({})[:-1] + ', "retry_count": 2}', None),
         "not-an-object": ("[" + raw_with({}) + "]", None),
         "trailing-bytes": (raw_with({}) + " x", None),
     }
@@ -337,6 +416,9 @@ def backoff_payload(root: Path) -> dict[str, Any]:
             row.pop("defect_field", None)
     return {
         "fixture_id": "pm.bootstrap.fixture.backoff_started_payload", "fixture_version": FIXTURE_VERSION,
+        "guide": "Each row: parse(raw as UTF-8 bytes). expect 'accept' means Ok; 'reject' means Err, and when the row "
+                 "has defect_field the refusal's field() equals it. Rows without defect_field may refuse with any "
+                 "field or none. Each test reads every row it is responsible for and asserts how many it read.",
         "plan_head": plan_head(root),
         "sources": sources(root, [BACKOFF_SCHEMA, "Plans/executor_event_contract_fixtures.json",
                                   "scripts/pm_executor_event_semantics.py", "scripts/pm_event_numbers.py",

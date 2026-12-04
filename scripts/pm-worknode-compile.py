@@ -406,10 +406,17 @@ def max_tier(index: PlanIndex, group: list[str]) -> str:
     return {"medium": "standard"}.get(best, best) if best in TIER_RANK else "standard"
 
 
+def built_acceptance(index: PlanIndex, group: list[str], left: set[str]) -> list[dict[str, Any]]:
+    return [record for unit_id in group for record in index.acceptance[unit_id] if record["acceptance_unit_id"] not in left]
+
+
 def build_request(index: PlanIndex, group: list[str], kind: str, layout: dict[str, Any], is_risky: bool,
-                  chars: int, blockers: list[str], context: dict[str, Any], write_folder: str | None) -> dict[str, Any]:
-    gui = any(index.units[unit_id]["gui_related"] for unit_id in group)
-    acceptance_ids = [record["acceptance_unit_id"] for unit_id in group for record in index.acceptance[unit_id]]
+                  chars: int, blockers: list[str], context: dict[str, Any], write_folder: str | None,
+                  left: set[str]) -> dict[str, Any]:
+    built = built_acceptance(index, group, left)
+    gui = any(record.get("gui_related", False) for record in built) or any(
+        index.units[unit_id]["gui_related"] and not index.acceptance[unit_id] for unit_id in group)
+    acceptance_ids = [record["acceptance_unit_id"] for record in built]
     folders = sorted({layout.get(index.units[unit_id]["owner_doc"], FILL) for unit_id in group}) if not write_folder else [
         write_folder]
     read_set = sorted({index.units[unit_id]["owner_doc"] for unit_id in group + context["depends_outside_ids"] + context[
@@ -576,8 +583,9 @@ def tokens_and_constraints(index: PlanIndex, group: list[str]) -> tuple[list[str
     tokens: list[str] = []
     constraints: list[dict[str, str]] = []
     for unit_id in group:
-        for token in index.units[unit_id].get("preserved_exact_tokens") or []:
-            if token not in tokens:
+        for raw in index.units[unit_id].get("preserved_exact_tokens") or []:
+            token = raw.replace("`", "").strip()
+            if token and token not in tokens:
                 tokens.append(token)
         for text in index.units[unit_id].get("negative_constraints") or []:
             constraints.append({"plan_unit_id": unit_id, "text": text})
@@ -693,7 +701,10 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
         blockers = [index.deferrals[unit_id]["item_id"] for unit_id in group if unit_id in index.deferrals]
         tokens, constraints = tokens_and_constraints(index, group)
         findings = findings_for(index, group)
-        request = build_request(index, group, kind, layout, is_risky, chars, blockers, context, part.get("write_folder"))
+        left = {source for declared in part.get("unit_parts", {}).values()
+                for source in declared.get("left_acceptance_unit_ids", [])}
+        request = build_request(index, group, kind, layout, is_risky, chars, blockers, context, part.get("write_folder"),
+                                left)
         request["ordering"]["depends_on"] = sorted(edges[worknode_id])
         request["ordering"]["required_before_start"] = sorted(edges[worknode_id])
         request["ordering"]["unblocks"] = sorted(unblocks[worknode_id])
@@ -707,9 +718,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
             "status": "blocked" if blockers or findings else "draft",
             "variant": variant,
             "request": request,
-            "acceptance_items": item_skeletons(index, worknode_id, group, {
-                source for declared in part.get("unit_parts", {}).values()
-                for source in declared.get("left_acceptance_unit_ids", [])}),
+            "acceptance_items": item_skeletons(index, worknode_id, group, left),
             "unit_parts": [unit_part(unit_id, part.get("unit_parts", {})) for unit_id in group],
             "assumptions": [],
             "decision_records": decision_refs(index, group, context),
@@ -721,7 +730,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
             "sizing": {
                 "product_units": len(group),
                 "all_units": len(group),
-                "acceptance_units": sum(len(index.acceptance[unit_id]) for unit_id in group),
+                "acceptance_units": len(built_acceptance(index, group, left)),
                 "plan_chars_raw": chars_raw,
                 "plan_chars_deduped": chars,
                 "brief_words": None,
@@ -995,7 +1004,31 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
     return problems
 
 
-def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str) -> str:
+def fixture_guide(folder: Path, worknode: dict[str, Any]) -> list[str]:
+    lines: list[str] = []
+    paths = sorted({fixture["path"] for item in worknode["acceptance_items"] for fixture in item["check"]["fixtures"]})
+    for path in paths:
+        source = folder / path
+        if not source.exists():
+            continue
+        document = json.loads(source.read_text(encoding="utf-8"))
+        lines += [f"### {path}", f"{document.get('case_count', len(document.get('cases', [])))} rows; "
+                  f"{len(document.get('excluded', []))} excluded rows that are never run."]
+        guide = document.get("guide")
+        if isinstance(guide, dict):
+            lines += [f"- `{key}`: {value}" for key, value in guide.items()]
+        elif guide:
+            lines.append(guide)
+        forms = document.get("value_forms")
+        if forms:
+            lines.append("Value forms in 'returns': " + "; ".join(f"`{key}` {value}" for key, value in forms.items()))
+        refusal_order = document.get("refusal_order")
+        if refusal_order:
+            lines.append("Refusal codes, in the order they are checked: " + ", ".join(refusal_order))
+    return lines
+
+
+def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str, folder: Path | None = None) -> str:
     lines = [
         f"# Build {worknode['worknode_id']}: {worknode['title']}",
         "",
@@ -1042,6 +1075,17 @@ def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str) 
     if fixtures:
         lines.append("Copy each fixture byte for byte from the WorkNode's folder into the matching tests/fixtures path "
                      "of the write set, and never edit one: " + ", ".join(fixtures) + ".")
+    if worknode.get("interface"):
+        lines += ["", "## Interface (exact names and signatures; other WorkNodes call them)"]
+        lines += [f"- `{entry}`" for entry in worknode["interface"]]
+    guide = fixture_guide(folder, worknode) if folder else []
+    if guide:
+        lines += ["", "## Fixture guide"] + guide
+    if worknode["exact_tokens"] or worknode["negative_constraints"]:
+        lines += ["", "## Names and codes to use exactly, and what never to do"]
+        if worknode["exact_tokens"]:
+            lines.append("Exact: " + ", ".join(f"`{token}`" for token in worknode["exact_tokens"]))
+        lines += [f"- Never: {item['text']} ({item['plan_unit_id']})" for item in worknode["negative_constraints"]]
     lines += [
         "",
         "## Assumptions",
@@ -1061,7 +1105,7 @@ def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str) 
     if open_findings:
         lines += ["", "## Open points the plan does not settle (stop and report; never guess)"]
         lines += [f"- {finding['plan_unit_id']}: {finding['text']}" for finding in open_findings]
-    lines += ["", context_text]
+    lines += ["", context_text.split("## 5. Exact tokens and negative constraints")[0].rstrip()]
     return "\n".join(lines)
 
 
@@ -1205,7 +1249,7 @@ def main(argv: list[str] | None = None) -> int:
         worknode = json.loads(args.worknode.read_text(encoding="utf-8"))
         context_path = args.worknode.with_name(f"{worknode['worknode_id']}.context.md")
         context_text = context_path.read_text(encoding="utf-8") if context_path.exists() else ""
-        text = render_brief(index, worknode, context_text)
+        text = render_brief(index, worknode, context_text, args.worknode.parent)
         print(text)
         print(f"words: {len(text.split())}", file=sys.stderr)
         return 0
