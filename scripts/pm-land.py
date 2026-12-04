@@ -209,7 +209,7 @@ def declared_refs(text):
 def closure_inputs(text):
     """The registry names decision inputs through whole-file and anchored references."""
     refs = set()
-    for line in text.splitlines():
+    for line in text.split("\n"):
         try:
             row = json.loads(line)
         except ValueError:
