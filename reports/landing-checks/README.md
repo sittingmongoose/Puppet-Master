@@ -1163,6 +1163,13 @@ error kind, or `grown_stale`, its whole-bucket classification) whose `names` are
 member's own range. A row stale only by its detail text is not enough, and a row naming another
 member's file is not this member's to excuse.
 
+A lander with pm-ea-lead's DRIFT-STANDING OK for that branch may pass `--drift-standing` to
+`pm-land.py check`, and the receipt records `drift_standing`. With that flag, and only then, a row,
+bucket, or exactly bucket-sized subcheck-total movement in `event_authority_closure_token_ledger_stale`
+or `event_authority_closure_frozen_pin_stale` may differ between batch members. The holder row records
+the same approval by carrying `drift-standing` as its optional fourth token, and `verify` and
+`batch-check` refuse a row whose marker and receipt disagree.
+
 The one exception is a subcheck that is a permanent sample, and only when all of these hold: the
 producer positively identifies it (`no_export` with the validator's command named, so no complete
 export exists for it anywhere); it is sampled the same way in both reports; and its total is unchanged.
