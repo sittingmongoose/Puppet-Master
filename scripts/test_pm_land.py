@@ -4115,7 +4115,7 @@ class BatchCheckTests(BatchFixture):
                                 "--check-source", self.source_file(), "--lock-dir", self.lock)
 
     def build_archived_pair_with_bound_exports(self, prev_name, curr_name, own_paths, fixture_key,
-                                               solo_name=None):
+                                               solo_name=None, verifiable_edges=True):
         archive = Path("/mnt/Cursor/PuppetMaster-Evidence/scratch/landing-remote")
         prev_dir, curr_dir = archive / prev_name, archive / curr_name
         if not ((prev_dir / "landing-check.json").is_file() and (curr_dir / "landing-check.json").is_file()
@@ -4146,8 +4146,17 @@ class BatchCheckTests(BatchFixture):
                     line = copied.pop("_line", None)
                     if line:
                         registry_rows[line] = copied
+        for row in fixture.get("aggregate_rows") or []:
+            copied = dict(row)
+            registry_rows.setdefault(copied.pop("_line"), copied)
+        raw_lines = {int(line): text for line, text in (fixture.get("raw_registry_lines") or {}).items()}
+        if verifiable_edges:
+            for record_ref, texts in (fixture.get("reaudit_records") or {}).items():
+                self.put(record_ref, "".join(text + "\n" for text in texts))
         width = max(registry_rows, default=0)
-        registry = "".join((json.dumps(registry_rows.get(line), separators=(",", ":")) if line in registry_rows else "") + "\n"
+        registry = "".join((raw_lines[line] if line in raw_lines
+                            else json.dumps(registry_rows.get(line), separators=(",", ":")) if line in registry_rows
+                            else "") + "\n"
                            for line in range(1, width + 1))
         self.put(land.CLOSURE_REGISTRY, registry)
         self.put(land.PNC019_RECEIPT, json.dumps({"source_hashes": fixture["pnc_source_hashes"]}) + "\n")
@@ -4382,6 +4391,21 @@ class BatchCheckTests(BatchFixture):
         self.assertTrue(all("event_authority_closure_token_ledger_stale" in line
                             or "event_authority_closure_frozen_pin_stale" in line for line in triggers), out)
 
+    def test_dec3_c_census_real_pair_without_its_reaudit_records_knocks_out_on_its_successor_traced_rows(self):
+        curr_receipt = self.build_archived_pair_with_bound_exports(
+            "plans-ea-census-a-ab238e76-d782a9a06755-c9b3ef335a77",
+            "plans-c-census-on-2b105e4b-b06a295182fd-cd7ed8ed66ce",
+            None, "c_census", solo_name="plans-c-census-on-2b105e4b-bc7cb1e4a51e-62254f21faac",
+            verifiable_edges=False)
+        code, out = self.run_bound_pair_check(curr_receipt, drift=True)
+        triggers = [line for line in out.splitlines() if line.startswith("TRIGGER ")]
+        self.assertEqual(code, 1, out)
+        self.assertTrue(triggers, out)
+        self.assertTrue(all("a closure row already reopened at the batch-start is stale on no file this landing touched"
+                            in line for line in triggers), triggers)
+        self.assertNotIn("excused by the reopened closure-row rule", out)
+        self.assertNotIn("no trigger", out)
+
     def test_three_differences_print_in_report_order_with_first_deciding(self):
         bucket_a = "run-gates|a-rows|missing_ref|src/a.txt"
         bucket_b = "run-gates|b-buckets|missing_ref|src/b.txt"
@@ -4508,11 +4532,12 @@ class BatchCheckTests(BatchFixture):
 
 
 class BatchClassRuleTests(BatchFixture):
-    def export_doc(self, command, failures):
-        return {"argv": [command], "report": {"failures": failures}, "error": None, "timed_out": False}
+    def export_doc(self, command, failures, **report_fields):
+        return {"argv": [command], "report": {"failures": failures, **report_fields}, "error": None, "timed_out": False}
 
-    def export_entry(self, command, failures):
-        return {"path": f"{command}.json", "sha256": "0" * 64, "document": self.export_doc(command, failures)}
+    def export_entry(self, command, failures, **report_fields):
+        return {"path": f"{command}.json", "sha256": "0" * 64,
+                "document": self.export_doc(command, failures, **report_fields)}
 
     def evidence(self, exports=(), previous_exports=(), head=None, batch_start=None, own=()):
         return land.BatchEvidence(self.shared, head or self.rev("HEAD"), batch_start or self.base, own,
@@ -4759,40 +4784,85 @@ class BatchClassRuleTests(BatchFixture):
         self.assertNotIn("DRIFT-STANDING", out)
         self.assertNotIn("snapshot-lag", out)
 
-    def test_closure_successor_leaf_requires_an_integer_supersedes_line(self):
-        old = {"closure_id": "old-closure", "finding_key": "finding", "_line": 999}
-        leaf = {"closure_id": "leaf-closure", "finding_key": "finding",
-                "supersedes": {"closure_id": "old-closure"}, "_line": 1000}
-        rows = [old, leaf]
-        for line, expected in ((None, leaf), ("999", old), (999, leaf)):
-            with self.subTest(line=line):
-                if line is None:
-                    leaf["supersedes"].pop("line", None)
-                else:
-                    leaf["supersedes"]["line"] = line
-                self.assertIs(land.closure_successor_leaf(rows, old), expected)
-        first = {"closure_id": "first-closure", "finding_key": "finding", "_line": 1}
-        follower = {"closure_id": "follower-closure", "finding_key": "finding",
-                    "supersedes": {"closure_id": "first-closure", "line": True}, "_line": 2}
-        self.assertIs(land.closure_successor_leaf([first, follower], first), first)
+    def test_a_closing_successor_counts_only_through_an_edge_that_verifies_by_the_validators_rules(self):
+        module = land.load_audit_closure_module()
+
+        def broken(name):
+            target = {"closure_id": "old-closure", "finding_key": "finding", "closure_status": "reopened"}
+            leaf = {"closure_id": "leaf-closure", "finding_key": "finding", "closure_status": "repaired"}
+            record = self.verified_edge(target, leaf)
+            if name == "string line":
+                leaf["supersedes"]["line"] = "1"
+            elif name == "boolean line":
+                leaf["supersedes"]["line"] = True
+            elif name == "row digest":
+                leaf["supersedes"]["row_sha256"] = "0" * 64
+            elif name == "claimed closure_id":
+                leaf["supersedes"]["closure_id"] = "another-closure"
+            elif name == "finding identity":
+                leaf["finding_key"] = "another-finding"
+            elif name == "closed_by_audit_id":
+                leaf["closed_by_audit_id"] = "another-reaudit"
+            elif name == "hash scope":
+                leaf["hashes"]["hash_scope"] = "legacy"
+            elif name == "record digest":
+                leaf["reaudit"]["record_sha256"] = "0" * 64
+            elif name == "record outside Plans/.audits":
+                leaf["reaudit"]["record"] = "src/records.jsonl"
+            elif name == "missing record":
+                self.put(self.REAUDIT_RECORDS, json.dumps({**record, "closure_id": "other"}) + "\n")
+            elif name == "verdict":
+                record["verdict"] = "superseded_by_later_closure"
+                leaf["reaudit"]["record_sha256"] = module.reaudit_record_sha256(record)
+                self.put(self.REAUDIT_RECORDS, json.dumps(record) + "\n")
+            elif name == "status":
+                leaf["closure_status"] = "verified"
+            self.write_registry([target, leaf])
+            head = self.commit(f"edge {name}")
+            evidence = self.evidence([], [], head, head)
+            return evidence.verified_successor_leaf(evidence.registry_rows(head)[0])
+
+        self.assertEqual((broken("none") or {}).get("closure_id"), "leaf-closure")
+        for name in ("string line", "boolean line", "row digest", "claimed closure_id", "finding identity",
+                     "closed_by_audit_id", "hash scope", "record digest", "record outside Plans/.audits",
+                     "missing record", "verdict", "status"):
+            with self.subTest(name=name):
+                self.assertIsNone(broken(name))
 
     def write_registry(self, rows):
         self.put(land.CLOSURE_REGISTRY, "".join(json.dumps(row, separators=(",", ":")) + "\n" for row in rows))
 
+    REAUDIT_RECORDS = "Plans/.audits/fixture-reaudit-records.jsonl"
+
+    def verified_edge(self, target, successor, *, line=1, verdict="resolved_differently", status_now="repaired"):
+        module = land.load_audit_closure_module()
+        record = {"closure_id": target["closure_id"], "verdict": verdict, "status_now": status_now}
+        successor["supersedes"] = {"closure_id": target["closure_id"], "line": line,
+                                   "row_sha256": module.sha256_text(json.dumps(target, separators=(",", ":")))}
+        successor["reaudit"] = {"reaudit_id": "fixture-reaudit", "record": self.REAUDIT_RECORDS,
+                                "record_sha256": module.reaudit_record_sha256(record)}
+        successor["closed_by_audit_id"] = "fixture-reaudit"
+        successor.setdefault("hashes", {})["hash_scope"] = module.ANCHOR_SCOPE
+        self.put(self.REAUDIT_RECORDS, json.dumps(record) + "\n")
+        return record
+
     def closure_fixture(self, leaf_ref, export_detail=True, predecessor_reopened=True, *,
                         predecessor_text=None, member_text="member edit\n", recorded_hash=None,
-                        row_count=None, gone_from_member=False, pnc_pin_hash=None):
+                        row_count=None, gone_from_member=False, pnc_pin_hash=None, edges=None,
+                        leaf_finding_key="finding", row_ref=None):
         target_path = leaf_ref.split("#", 1)[0]
         if predecessor_text is not None:
             self.put(target_path, predecessor_text)
         stored = recorded_hash if recorded_hash is not None else "0" * 64
-        self.write_registry([
-            {"closure_id": "old-closure", "finding_key": "finding",
-             "closure_status": "reopened" if predecessor_reopened else "repaired",
-             "hashes": {"owner_evidence_hashes": {leaf_ref: stored}}},
-            {"closure_id": "leaf-closure", "finding_key": "finding", "closure_status": "repaired",
-             "supersedes": {"closure_id": "old-closure", "line": 1},
-             "hashes": {"owner_evidence_hashes": {leaf_ref: stored}}}])
+        target = {"closure_id": "old-closure", "finding_key": "finding",
+                  "closure_status": "reopened" if predecessor_reopened else "repaired",
+                  "hashes": {"owner_evidence_hashes": {row_ref or leaf_ref: stored}}}
+        leaf = {"closure_id": "leaf-closure", "finding_key": leaf_finding_key, "closure_status": "repaired",
+                "supersedes": {"closure_id": "old-closure", "line": 1},
+                "hashes": {"owner_evidence_hashes": {leaf_ref: stored}}}
+        if edges is not False:
+            self.verified_edge(target, leaf)
+        self.write_registry([target, leaf])
         self.put(land.PNC019_RECEIPT, json.dumps(
             {"source_hashes": {"Plans/Pinned.md": pnc_pin_hash if pnc_pin_hash is not None else "1" * 64}}) + "\n")
         predecessor = self.commit("closure predecessor")
@@ -4807,11 +4877,12 @@ class BatchClassRuleTests(BatchFixture):
         member = self.commit("closure member")
         rows = [{"closure_id": "old-closure", "finding_key": "finding", "line": 1}]
         if gone_from_member:
-            previous_failures = [{"error": "audit_closure_reopened_rows_present", "rows": rows, "row_count": 1}]
+            previous_failures = [{"error": "audit_closure_reopened_rows_present", "path": land.CLOSURE_REGISTRY,
+                                  "rows": rows, "row_count": 1}]
             failures = []
         else:
             previous_failures = []
-            item = {"error": "audit_closure_reopened_rows_present", "rows": rows,
+            item = {"error": "audit_closure_reopened_rows_present", "path": land.CLOSURE_REGISTRY, "rows": rows,
                     "row_count": len(rows) if row_count is None else row_count}
             failures = [item]
             if export_detail:
@@ -5056,6 +5127,112 @@ class BatchClassRuleTests(BatchFixture):
         state, reasons = evidence.closure_comparison()
         self.assertEqual(state, "invalid")
         self.assertIn("different registry line", reasons[0])
+
+    def test_a_closing_successor_whose_edge_does_not_verify_gives_no_own_edit_staleness(self):
+        predecessor, member, exports_list, previous_exports = self.closure_fixture(
+            "Plans/A.md", row_ref="src/untouched.txt")
+        control = self.evidence(exports_list, previous_exports, member, predecessor,
+                                set(land.changed_paths(self.shared, predecessor, member)))
+        self.assertEqual(control.closure_comparison(), ("excused", []))
+        self.git(self.shared, "reset", "-q", "--hard", self.base)
+        predecessor, member, exports_list, previous_exports = self.closure_fixture(
+            "Plans/A.md", edges=False, row_ref="src/untouched.txt")
+        evidence = self.evidence(exports_list, previous_exports, member, predecessor,
+                                 set(land.changed_paths(self.shared, predecessor, member)))
+        state, reasons = evidence.closure_comparison()
+        self.assertEqual(state, "invalid")
+        self.assertIn("stale on no file this landing touched", reasons[0])
+
+    def test_a_foreign_claimed_successor_gives_no_own_edit_staleness(self):
+        for edges in (False, True):
+            with self.subTest(edges=edges):
+                self.git(self.shared, "reset", "-q", "--hard", self.base)
+                predecessor, member, exports_list, previous_exports = self.closure_fixture(
+                    "Plans/A.md", edges=edges, leaf_finding_key="another-finding", row_ref="src/untouched.txt")
+                evidence = self.evidence(exports_list, previous_exports, member, predecessor,
+                                         set(land.changed_paths(self.shared, predecessor, member)))
+                state, reasons = evidence.closure_comparison()
+                self.assertEqual(state, "invalid")
+                self.assertIn("stale on no file this landing touched", reasons[0])
+                self.assertEqual(evidence.closure_excuse_summary(), "")
+
+    def retained_closure_pair(self, name, member_registry_line, member_export_line):
+        self.commit_marked_checker()
+        self.base = self.commit("checker at the batch-start")
+        self.set_main(self.base)
+        row = {"closure_id": "kept-closure", "finding_key": "kept-finding", "closure_status": "reopened"}
+        filler = {"closure_id": "filler-closure", "finding_key": "filler-finding", "closure_status": "repaired"}
+        self.write_registry([row])
+        predecessor = self.commit("retained predecessor")
+        self.set_main(predecessor)
+        self.write_registry([filler] * (member_registry_line - 1) + [row] if member_registry_line > 1 else [row])
+        self.put("src/unrelated.txt", "member edit\n")
+        member = self.commit("retained member")
+        command = "validate-audit-closure"
+        old_failure = {"error": "audit_closure_reopened_rows_present", "path": land.CLOSURE_REGISTRY,
+                       "rows": [{"closure_id": "kept-closure", "finding_key": "kept-finding", "line": 1}],
+                       "row_count": 1}
+        new_failure = {**old_failure, "rows": [{"closure_id": "kept-closure", "finding_key": "kept-finding",
+                                                "line": member_export_line}]}
+        old_key = land.export_failure_key("audit-governance", "audit_closure", old_failure)
+        new_key = land.export_failure_key("audit-governance", "audit_closure", new_failure)
+        self.assertNotEqual(old_key, new_key)
+        bucket = f"audit-governance|audit_closure|audit_closure_reopened_rows_present|{land.CLOSURE_REGISTRY}"
+        m2 = self.closure_rows_pair(name, predecessor, member, [old_failure], [new_failure],
+                                    old_rows=[old_key], new_rows=[new_key],
+                                    old_counts={bucket: 1}, new_counts={bucket: 1})
+        return self.both_routes(m2, predecessor, member), old_key, new_key
+
+    def test_a_reopened_aggregate_on_another_path_with_extra_fields_or_no_rows_knocks_out(self):
+        self.commit_marked_checker()
+        self.base = self.commit("checker at the batch-start")
+        self.set_main(self.base)
+        self.write_registry([{"closure_id": "kept-closure", "finding_key": "kept-finding", "closure_status": "reopened"}])
+        predecessor = self.commit("shape predecessor")
+        self.set_main(predecessor)
+        self.put("Plans/A.md", "member edit\n")
+        member = self.commit("shape member")
+        row = {"closure_id": "kept-closure", "finding_key": "kept-finding", "line": 1}
+        old_failure = {"error": "audit_closure_reopened_rows_present", "path": land.CLOSURE_REGISTRY,
+                       "rows": [row], "row_count": 1}
+        bucket = f"audit-governance|audit_closure|audit_closure_reopened_rows_present|{land.CLOSURE_REGISTRY}"
+        cases = {
+            "another path": ([old_failure], {**old_failure, "path": "Plans/OTHER.jsonl"}, "not the registry's"),
+            "extra field": ([old_failure], {**old_failure, "extra": "tamper"}, "not the registry's"),
+            "no rows": ([], {**old_failure, "rows": [], "row_count": 0}, "with no rows"),
+        }
+        for name, (previous_failures, new_failure, reason) in cases.items():
+            with self.subTest(name=name):
+                old_keys = [land.export_failure_key("audit-governance", "audit_closure", failure)
+                            for failure in previous_failures]
+                new_key = land.export_failure_key("audit-governance", "audit_closure", new_failure)
+                new_bucket = f"audit-governance|audit_closure|audit_closure_reopened_rows_present|{new_failure['path']}"
+                m2 = self.closure_rows_pair(f"shape-{name.replace(' ', '-')}", predecessor, member, previous_failures,
+                                            [new_failure], old_rows=old_keys, new_rows=[new_key],
+                                            old_counts={bucket: len(old_keys)} if old_keys else {},
+                                            new_counts={new_bucket: 1})
+                code, out, refusal = self.both_routes(m2, predecessor, member)
+                self.assertEqual(code, 1, out)
+                self.assertIn("TRIGGER batch_rows_differ", out)
+                self.assertNotIn(f"excused by the reopened closure-row rule: {new_key}", out)
+                self.assertIsNotNone(refusal)
+
+    def test_a_retained_reopened_row_that_moved_with_the_registry_stays(self):
+        (code, out, refusal), old_key, new_key = self.retained_closure_pair("line-move", 3, 3)
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("TRIGGER ", out)
+        self.assertIn(f"excused by the reopened closure-row rule: {new_key}", out)
+        self.assertIn(f"excused by the reopened closure-row rule: {old_key}", out)
+        self.assertIsNone(refusal)
+
+    def test_a_retained_reopened_row_whose_exported_line_disagrees_with_the_registry_knocks_out(self):
+        (code, out, refusal), _old_key, new_key = self.retained_closure_pair("line-lie", 1, 3)
+        self.assertEqual(code, 1, out)
+        self.assertIn("TRIGGER batch_rows_differ", out)
+        self.assertIn("different registry line (3)", out)
+        self.assertNotIn("excused by the reopened closure-row rule", out)
+        self.assertIsNotNone(refusal)
+        self.assertIn("different registry line (3)", refusal)
 
     def test_a_historical_snapshot_row_is_excused_only_by_the_export_row_with_its_identity(self):
         self.commit_marked_checker()
