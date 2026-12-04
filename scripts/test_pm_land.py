@@ -4021,6 +4021,7 @@ class BatchCheckTests(BatchFixture):
         self.put(land.CURRENT_RUN_POINTER, json.dumps({"run_id": run}) + "\n")
         self.put(f"Plans/.plan_migration/{run}/inventory.json",
                  json.dumps({"docs": [{"path": path} for path in fixture["inventory_docs"]]}) + "\n")
+        self.base = self.commit("archived batch-start state")
         predecessor = self.commit("archived predecessor state")
         self.set_main(predecessor)
         for rel in paths:
@@ -4375,8 +4376,8 @@ class BatchClassRuleTests(BatchFixture):
     def export_entry(self, command, failures):
         return {"path": f"{command}.json", "sha256": "0" * 64, "document": self.export_doc(command, failures)}
 
-    def evidence(self, exports=(), previous_exports=(), head=None, predecessor=None, own=()):
-        return land.BatchEvidence(self.shared, head or self.rev("HEAD"), predecessor or self.base, own,
+    def evidence(self, exports=(), previous_exports=(), head=None, batch_start=None, own=()):
+        return land.BatchEvidence(self.shared, head or self.rev("HEAD"), batch_start or self.base, own,
                                   list(exports), list(previous_exports))
 
     def prepare_snapshot_commits(self, touched=True):
@@ -4647,6 +4648,30 @@ class BatchClassRuleTests(BatchFixture):
         state, reasons = evidence.closure_comparison()
         self.assertEqual(state, "invalid")
         self.assertIn("no PNC-019 trace", reasons[0])
+
+    def test_a_row_reopened_after_the_batch_start_knocks_out_without_a_pnc019_trace(self):
+        predecessor, member, exports_list, previous_exports = self.closure_fixture("Plans/A.md")
+        command = "validate-audit-closure"
+        export_name = f"{command}.json"
+        previous_docs = {export_name: previous_exports[0]["document"]}
+        current_docs = {export_name: exports_list[0]["document"]}
+        subcheck = "audit-governance/audit_closure"
+        bucket = f"audit-governance|audit_closure|audit_closure_reopened_rows_present|{land.CLOSURE_REGISTRY}"
+        key = f"{bucket}|{'b' * 12}"
+        m1 = self.member("m1-reopened-after-start", head=predecessor,
+                         totals={subcheck: 0}, counts={},
+                         subchecks={subcheck: {"reported": 0, "complete": True, "rows": []}},
+                         bound_exports=previous_docs)
+        self.holder(start=self.base, rows=[f"fix/a {predecessor} {m1}"])
+        m2 = self.member("m2-reopened-after-start", head=member,
+                         totals={subcheck: 1}, counts={bucket: 1},
+                         subchecks={subcheck: {"reported": 1, "complete": True, "rows": [self.row(key)]}},
+                         bound_exports=current_docs)
+        code, out = self.batch_check("--receipt", m2, "--repo", self.shared,
+                                     "--check-source", self.source_file(), "--lock-dir", self.lock)
+        self.assertEqual(code, 1, out)
+        self.assertIn("TRIGGER batch_rows_differ", out)
+        self.assertIn("no PNC-019 trace", out)
 
     def test_a_gone_reopened_row_knocks_out_and_names_the_row(self):
         predecessor, member, exports_list, previous_exports = self.closure_fixture(
