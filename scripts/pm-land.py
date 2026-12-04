@@ -2666,12 +2666,20 @@ class BatchEvidence:
         self._cache[key] = failures
         return failures
 
-    def pnc_pins(self) -> frozenset[str]:
-        if "pnc" not in self._cache:
+    def pnc_stale_pins(self) -> frozenset[str]:
+        if "pnc_stale" not in self._cache:
             doc = git_json_at(self.shared, self.head, PNC019_RECEIPT)
             hashes = doc.get("source_hashes") if isinstance(doc, dict) else None
-            self._cache["pnc"] = frozenset(hashes) if isinstance(hashes, dict) else frozenset()
-        return self._cache["pnc"]
+            stale = set()
+            if isinstance(hashes, dict):
+                for path, recorded in hashes.items():
+                    if not isinstance(path, str) or not isinstance(recorded, str):
+                        continue
+                    blob = git_bytes_at(self.shared, self.head, path)
+                    if blob is not None and hashlib.sha256(blob).hexdigest() != recorded:
+                        stale.add(path)
+            self._cache["pnc_stale"] = frozenset(stale)
+        return self._cache["pnc_stale"]
 
     def registry_rows(self, commit: str) -> list[dict[str, Any]]:
         key = ("registry", commit)
@@ -2790,7 +2798,7 @@ class BatchEvidence:
             refs.update(registry_reference_paths(row))
             export_stale_refs.update(export_stale_by_line.get(int(row.get("_line") or 0), set()))
         refs.update(export_stale_refs)
-        pnc_hits = sorted(ref for ref in refs if ref in self.own and ref in self.pnc_pins())
+        pnc_hits = sorted(ref for ref in refs if ref in self.own and ref in self.pnc_stale_pins())
         if pnc_hits:
             return True, "pnc019"
         batch_start_row = registry_match(self.registry_rows(self.batch_start), export_row)
