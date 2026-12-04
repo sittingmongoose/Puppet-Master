@@ -1133,11 +1133,11 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("Naming a path this branch touches: 1", out)
         self.assertIn("the baseline does not excuse", out)
 
-    def commit_pointer(self, run="run-017", refreshed=0):
+    def commit_pointer(self, run="run-017", refreshed=0, run_path=None):
         rel = "Plans/.plan_migration/current_run.json"
         path = self.repo / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"run_id": run, "run_path": f"Plans/.plan_migration/{run}",
+        path.write_text(json.dumps({"run_id": run, "run_path": run_path or f"Plans/.plan_migration/{run}",
                                     "refreshed": refreshed}) + "\n", encoding="utf-8")
         self.git("add", rel)
         self.git("commit", "-qm", f"point at {run}")
@@ -1214,6 +1214,44 @@ class EndToEnd(unittest.TestCase):
     EXACT_LAG = {"path": "Plans/.plan_migration/run-017/inventory.json",
                  "error": "current_snapshot_inventory_json_exact_mismatch",
                  "expected_sha256": "a" * 64, "actual_sha256": "b" * 64}
+
+    POINTER_INVALID = {"path": "Plans/.plan_migration/current_run.json",
+                       "error": "current_snapshot_current_run_pointer_invalid", "field": "run_path",
+                       "expected": "Plans/.plan_migration/run-017", "actual": "Plans/.plan_migration/run-018"}
+
+    def carried_rows_under_an_inconsistent_pointer(self, gates_rows, migration_rows):
+        self.start_at_pointer()
+        self.stub_checks(gates_rows, migration_rows)
+        self.record()
+        self.touch_path(self.module.DEFAULT_BASELINE)
+        self.commit_pointer(refreshed=1, run_path="Plans/.plan_migration/run-018")
+        self.stub_checks(gates_rows, [*migration_rows, self.POINTER_INVALID])
+        return self.compare()
+
+    def test_a_carried_historical_successor_under_an_inconsistent_committed_pointer_exits_two(self):
+        code, out = self.carried_rows_under_an_inconsistent_pointer([self.HISTORICAL_LAG], [])
+        self.assertEqual(code, 2, out)
+        self.assertIn("historical_successor_terminal_current_snapshot_invalid", out)
+        self.assertIn("names run_id run-017 but run_path 'Plans/.plan_migration/run-018'", out)
+
+    def test_a_carried_exact_mismatch_under_an_inconsistent_committed_pointer_exits_two(self):
+        code, out = self.carried_rows_under_an_inconsistent_pointer([], [self.EXACT_LAG])
+        self.assertEqual(code, 2, out)
+        self.assertIn("current_snapshot_inventory_json_exact_mismatch", out)
+        self.assertIn("names run_id run-017 but run_path 'Plans/.plan_migration/run-018'", out)
+
+    def test_an_inconsistent_committed_pointer_alone_stops_a_follow_up_but_not_a_plan_edit(self):
+        code, out = self.carried_rows_under_an_inconsistent_pointer([], [])
+        self.assertEqual(code, 2, out)
+        self.assertIn("names run_id run-017 but run_path 'Plans/.plan_migration/run-018'", out)
+        self.base = self.git("rev-parse", "HEAD").strip()
+        self.stub_checks([], [self.POINTER_INVALID])
+        self.record()
+        self.touch_path("Plans/Touched.md")
+        self.stub_checks([], [self.POINTER_INVALID])
+        code, out = self.compare()
+        self.assertNotEqual(code, 2, out)
+        self.assertNotIn("names run_id run-017 but run_path", out)
 
     def test_a_baseline_only_follow_up_with_a_surviving_carried_historical_successor_exits_two(self):
         self.start_at_pointer()

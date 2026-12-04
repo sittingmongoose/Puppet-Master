@@ -2828,7 +2828,10 @@ class BatchEvidence:
         if "current_run" not in self._cache:
             doc = git_json_at(self.shared, self.head, CURRENT_RUN_POINTER)
             run = doc.get("run_id") if isinstance(doc, dict) else None
-            self._cache["current_run"] = run if isinstance(run, str) and run else None
+            usable = isinstance(run, str) and bool(run) and "/" not in run and run not in {".", ".."}
+            run_path = doc.get("run_path") if isinstance(doc, dict) else None
+            consistent = usable and isinstance(run_path, str) and run_path.rstrip("/") == f"Plans/.plan_migration/{run}"
+            self._cache["current_run"] = run if consistent else None
         return self._cache["current_run"]
 
     def touches_snapshot_doc(self) -> bool:
