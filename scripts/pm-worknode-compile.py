@@ -1357,6 +1357,46 @@ def draw_sample(index: PlanIndex, size: int, seed: int, map_path: Path | None, b
     return sample, scope
 
 
+def lookup_text(index: PlanIndex, ids: list[str], pattern: str | None, doc: str | None, limit: int) -> str:
+    out: list[str] = []
+    by_acceptance = {record["acceptance_unit_id"]: record for records in index.acceptance.values() for record in records}
+    for wanted in ids:
+        if wanted in by_acceptance:
+            record = by_acceptance[wanted]
+            out.append(f"{wanted} (of {record['plan_unit_id']}): {record['criterion']}")
+            continue
+        if wanted not in index.units:
+            out.append(f"{wanted}: unknown id")
+            continue
+        unit = index.units[wanted]
+        out.append(f"### {wanted} ({unit['owner_doc']}, {unit['unit_type']}, status {unit['status']}, kind "
+                   f"{index.kind(wanted)}, criteria {index.criteria_state(wanted)})")
+        out.append(index.text(wanted).strip())
+        out.append("Acceptance units:")
+        out.extend(f"- {record['acceptance_unit_id']}{' (boilerplate)' if is_boilerplate(record['criterion']) else ''}: "
+                   f"{record['criterion']}" for record in index.acceptance[wanted])
+        if wanted in index.deferrals:
+            out.append(f"Deferral item: {index.deferrals[wanted]['item_id']}")
+        out.append(f"depends_on: {', '.join(unit['depends_on']) or 'none'}")
+        out.append(f"named in its text: {', '.join(sorted(index.mentions[wanted] - set(unit['depends_on']))) or 'none'}")
+        out.append("")
+    if pattern:
+        expression = re.compile(pattern)
+        found = 0
+        for unit_id in sorted(index.units, key=index.order.__getitem__):
+            if doc and Path(index.units[unit_id]["owner_doc"]).name != Path(doc).name:
+                continue
+            for line in index.text(unit_id).splitlines():
+                if expression.search(line):
+                    out.append(f"{unit_id} ({index.units[unit_id]['owner_doc']}, {index.kind(unit_id)}): {line.strip()[:240]}")
+                    found += 1
+                    break
+            if found >= limit:
+                out.append(f"stopped at {limit} units; narrow the pattern or pass --doc")
+                break
+    return "\n".join(out)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Compile WorkNode skeletons from the plan index, check them, and render builder briefs.")
     parser.add_argument("--root", type=Path, default=ROOT, help="repository root holding Plans/")
@@ -1393,6 +1433,11 @@ def main(argv: list[str] | None = None) -> int:
     sample.add_argument("--max-items", type=int, default=8)
     sample.add_argument("--threshold", type=float, default=0.9)
     sample.add_argument("--out", type=Path, required=True)
+    lookup = commands.add_parser("lookup", help="print plan units or acceptance units by id, or units whose text matches a pattern")
+    lookup.add_argument("ids", nargs="*")
+    lookup.add_argument("--search", default=None, help="regular expression over each unit's text")
+    lookup.add_argument("--doc", default=None, help="limit the search to one owner doc")
+    lookup.add_argument("--limit", type=int, default=40)
     args = parser.parse_args(argv)
     if args.command == "scout-diff":
         print(json.dumps(scout_diff(args.left, args.right), indent=1))
@@ -1416,6 +1461,9 @@ def main(argv: list[str] | None = None) -> int:
         limits = {"max_units": args.max_units, "min_units": args.min_units, "max_chars": args.max_chars,
                   "hard_chars": args.hard_chars, "max_items": args.max_items}
         print(json.dumps(count_worknodes(index, args.by, limits, args.threshold, args.doc), indent=1))
+        return 0
+    if args.command == "lookup":
+        print(lookup_text(index, args.ids, args.search, args.doc, args.limit))
         return 0
     if args.command == "sample":
         limits = {"max_units": 30, "min_units": 5, "max_chars": 60000, "hard_chars": 120000, "max_items": args.max_items}
