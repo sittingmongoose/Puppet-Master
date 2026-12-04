@@ -1235,6 +1235,35 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("current_snapshot_inventory_json_exact_mismatch", out)
 
+    def test_an_exact_mismatch_for_a_non_current_run_on_its_touched_artifact_exits_one(self):
+        self.stub_checks([], [])
+        self.record()
+        rel = "Plans/.plan_migration/run-016/inventory.json"
+        self.touch_path(rel)
+        row = {"path": rel, "error": "current_snapshot_inventory_json_exact_mismatch",
+               "expected_sha256": "a" * 64, "actual_sha256": "b" * 64}
+        self.stub_checks([], [row])
+        code, out = self.compare()
+        self.assertEqual(code, 1, out)
+        self.assertIn("current_snapshot_inventory_json_exact_mismatch", out)
+
+    def test_a_historical_successor_for_a_non_current_run_on_its_touched_dir_exits_one(self):
+        self.stub_checks([], [])
+        self.record()
+        self.touch_path("Plans/.plan_migration/run-016/inventory.json")
+        row = {
+            "path": "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json",
+            "error": "historical_successor_terminal_current_snapshot_invalid",
+            "historical_run_id": "pds-20260611-002-atomize-planunits",
+            "terminal_run_id": "run-016",
+            "terminal_failure_count": 1,
+            "terminal_failure_errors": ["current_snapshot_inventory_json_exact_mismatch"],
+        }
+        self.stub_checks([row], [])
+        code, out = self.compare()
+        self.assertEqual(code, 1, out)
+        self.assertIn("historical_successor_terminal_current_snapshot_invalid", out)
+
     def test_staleness_on_a_branch_file_exits_one_and_is_counted_by_kind(self):
         self.stub_checks([dict(STALE_HASH, path="Plans/Touched.md")], [self.SPAN])
         self.record()

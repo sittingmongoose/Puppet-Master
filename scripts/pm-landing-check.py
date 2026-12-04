@@ -560,6 +560,29 @@ def current_run_dir(root: Path) -> str:
     return run_path
 
 
+def snapshot_run_id_from(run_dir: str) -> str:
+    cleaned = run_dir.rstrip("/")
+    return cleaned.rsplit("/", 1)[-1] if cleaned else ""
+
+
+def snapshot_run_prefixes_from(run_dir: str) -> tuple[str, ...]:
+    cleaned = run_dir.rstrip("/")
+    run_id = snapshot_run_id_from(cleaned)
+    return tuple(prefix for prefix in {
+        f"{cleaned}/" if cleaned else "",
+        f"Plans/.plan_migration/{run_id}/" if run_id else "",
+    } if prefix)
+
+
+def resolved_snapshot_run_dir(root: Path, run_dir: str | None) -> str:
+    if run_dir is not None:
+        return run_dir
+    try:
+        return current_run_dir(root)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return ""
+
+
 def target_environment(base_env: dict[str, str] | None = None) -> dict[str, str]:
     # Historical target verifiers still read the retired cache controls. A cached report can
     # describe an entirely different set of inputs.
@@ -803,7 +826,8 @@ def type_tag(value: Any) -> str:
     return "<value>"
 
 
-def normalize(check: str, subcheck: str, failure: Any, root: Path, context: "RenameContext | None" = None) -> dict[str, Any]:
+def normalize(check: str, subcheck: str, failure: Any, root: Path, context: "RenameContext | None" = None,
+              snapshot_run_dir: str | None = None) -> dict[str, Any]:
     """Turn one raw failure into {key, check, subcheck, error, path, fields, stale}."""
     if not isinstance(failure, dict):
         raw: dict[str, Any] = {"error": str(failure)}
@@ -816,8 +840,10 @@ def normalize(check: str, subcheck: str, failure: Any, root: Path, context: "Ren
     fingerprint = hashlib.sha256(canonical(rest).encode("utf-8")).hexdigest()[:12] if rest else "-"
     stale = is_staleness(error, scrubbed, raw)
     if (stale and CURRENT_SNAPSHOT_EXACT_RE.match(error) and context is not None
-            and path in context.touched and path.startswith("Plans/.plan_migration/")):
-        stale = False
+            and path in context.touched):
+        prefixes = snapshot_run_prefixes_from(resolved_snapshot_run_dir(root, snapshot_run_dir))
+        if prefixes and path.startswith(prefixes):
+            stale = False
     return {
         "key": f"{check}|{subcheck}|{error}|{path}|{fingerprint}",
         "check": check,
@@ -1403,7 +1429,8 @@ def grown_buckets(seen: dict[str, int], baseline: dict[str, int],
 
 
 def extract(check: str, report: dict[str, Any], root: Path,
-            context: RenameContext | None = None) -> tuple[list[dict[str, Any]], dict[str, dict[str, int]]]:
+            context: RenameContext | None = None,
+            snapshot_run_dir: str | None = None) -> tuple[list[dict[str, Any]], dict[str, dict[str, int]]]:
     """Return (normalized failures, {subcheck: {"reported": n, "sampled": m}}).
 
     `reported` is the check's own count of failures for that subcheck; `sampled` is how many it
@@ -1415,17 +1442,17 @@ def extract(check: str, report: dict[str, Any], root: Path,
     if check == "plan-migration-validate":
         failures = report.get("failures") or []
         counts[""] = {"reported": len(failures), "sampled": len(failures)}
-        items.extend(normalize(check, "", failure, root, context) for failure in failures)
+        items.extend(normalize(check, "", failure, root, context, snapshot_run_dir) for failure in failures)
         return items, counts
 
     for block in report.get("failures") or []:
         if not isinstance(block, dict):
-            items.append(normalize(check, "", block, root, context))
+            items.append(normalize(check, "", block, root, context, snapshot_run_dir))
             continue
         subcheck = str(block.get("check", ""))
         sampled = block.get("failures") or []
         counts[subcheck] = {"reported": reported_count(report, subcheck, len(sampled)), "sampled": len(sampled)}
-        items.extend(normalize(check, subcheck, failure, root, context) for failure in sampled)
+        items.extend(normalize(check, subcheck, failure, root, context, snapshot_run_dir) for failure in sampled)
     return items, counts
 
 
@@ -1545,6 +1572,7 @@ def names_branch_path(
     tokens: list[tuple[str, str]],
     root: Path,
     units: dict[str, str] | None = None,
+    snapshot_run_id: str | None = None,
 ) -> list[str]:
     """Which of the branch's paths this failure names. Wide on purpose: reporting a failure that
     only mentions a branch path is safe, missing one is not. Reads the unscrubbed failure, so a
@@ -1567,10 +1595,13 @@ def names_branch_path(
     if item["error"] == "historical_successor_terminal_current_snapshot_invalid" and isinstance(item.get("_raw"), dict):
         terminal_run = item["_raw"].get("terminal_run_id")
         if isinstance(terminal_run, str) and terminal_run:
-            run_prefix = f"Plans/.plan_migration/{terminal_run}/"
-            for path, _stem in tokens:
-                if path.startswith(run_prefix) and path not in hits:
-                    hits.append(path)
+            current = (snapshot_run_id if snapshot_run_id is not None
+                       else snapshot_run_id_from(resolved_snapshot_run_dir(root, None)))
+            if current and terminal_run == current:
+                run_prefix = f"Plans/.plan_migration/{terminal_run}/"
+                for path, _stem in tokens:
+                    if path.startswith(run_prefix) and path not in hits:
+                        hits.append(path)
     return hits
 
 
@@ -1880,6 +1911,7 @@ def write_row_report(
     fingerprints: dict[str, set[str] | None],
     validate_inputs: Callable[[], None] | None = None,
     nonstale_fingerprints: dict[str, set[str] | None] | None = None,
+    snapshot_run_id: str | None = None,
 ) -> None:
     """--row-report: every row each subcheck gave in this run, for telling what one run added since another.
 
@@ -1904,7 +1936,7 @@ def write_row_report(
         if item["stale"]:
             seen = (canonical(item["_raw"]), item["path"])
             if seen not in named:
-                named[seen] = names_branch_path(item, tokens, root, units)
+                named[seen] = names_branch_path(item, tokens, root, units, snapshot_run_id)
             names = named[seen]
         bucket = bucket_of(item)
         mine = (item["check"], item["subcheck"]) not in excluded
@@ -2224,6 +2256,7 @@ def key_from_exports(
     *,
     export_commands: frozenset[str] | None = None,
     no_export_commands: dict[str, str] | None = None,
+    snapshot_run_dir: str | None = None,
 ) -> tuple[dict[tuple[str, str], list[dict[str, Any]]], list[dict[str, Any]]]:
     """The exports brief: key each subcheck that prints only a sample from its complete export.
 
@@ -2313,7 +2346,7 @@ def key_from_exports(
                                  f"{row['reported']}")
             else:
                 key = (row["check"], row["subcheck"])
-                rows_now = [normalize(row["check"], row["subcheck"], failure, root, context) for failure in failures]
+                rows_now = [normalize(row["check"], row["subcheck"], failure, root, context, snapshot_run_dir) for failure in failures]
                 printed = Counter(item["key"] for item in items if (item["check"], item["subcheck"]) == key)
                 printed.subtract(Counter(item["key"] for item in rows_now))
                 unmatched = sum(count for count in printed.values() if count > 0)
@@ -2684,7 +2717,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     def consume(check: str, report: dict[str, Any]) -> None:
         nonlocal after
         statuses[check] = str(report.get("status", "unknown"))
-        check_items, check_counts = extract(check, report, root, rename_context)
+        check_items, check_counts = extract(check, report, root, rename_context, run_dir)
         items.extend(check_items)
         counts[check] = check_counts
         listed[check] = listed_totals(check, report)
@@ -2753,7 +2786,8 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     exported, export_rows = key_from_exports(
         root, counts, None if args.record_baseline else (baseline.get("checks") or {}), did_not_finish, argv_map,
         args.subcheck_timeout_seconds, keep_dir, items, context=rename_context, env=child_env,
-        slot_pool=export_pool, export_commands=export_commands, no_export_commands=no_export_commands)
+        slot_pool=export_pool, export_commands=export_commands, no_export_commands=no_export_commands,
+        snapshot_run_dir=run_dir)
     require_same_readiness_audit_inputs(audit_inputs, readiness_audit_inputs(root),
                                       "changed during the exports")
     def require_final_edition() -> None:
@@ -2850,12 +2884,8 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     pre_existing: list[dict[str, Any]] = []
     unknown_pre_existing: list[dict[str, Any]] = []
     changed_on_branch = 0
-    snapshot_run_dir = run_dir.rstrip("/")
-    snapshot_run_id = snapshot_run_dir.rsplit("/", 1)[-1] if snapshot_run_dir else ""
-    snapshot_prefixes = tuple(prefix for prefix in {
-        f"{snapshot_run_dir}/" if snapshot_run_dir else "",
-        f"Plans/.plan_migration/{snapshot_run_id}/" if snapshot_run_id else "",
-    } if prefix)
+    snapshot_run_id = snapshot_run_id_from(run_dir)
+    snapshot_prefixes = snapshot_run_prefixes_from(run_dir)
     plan_migration_touched = [path for path in direct if path.startswith("Plans/.plan_migration/")]
     for item in items:
         name = bucket_of(item)
@@ -2902,7 +2932,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
             counted = {"standing": standing, "baseline_count": standing_counts[0], "count": standing_counts[1]}
         else:
             counted = {}
-        hits = names_branch_path(item, tokens, root, units)
+        hits = names_branch_path(item, tokens, root, units, snapshot_run_id)
         if snapshot_backstop and not hits:
             hits = list(plan_migration_touched)
         # What the row is, for the line of a subcheck keyed from its export.
@@ -2959,7 +2989,8 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     inventory_message = pm7_inventory_stale(touched, root)
     if args.row_report:
         write_row_report(Path(args.row_report).resolve(), root, args.base, touched, all_items, counts, listed,
-                         did_not_finish, partial, paired, known, require_final_edition, known_nonstale)
+                         did_not_finish, partial, paired, known, require_final_edition, known_nonstale,
+                         snapshot_run_id=snapshot_run_id)
     else:
         require_final_edition()
 
