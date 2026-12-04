@@ -2886,7 +2886,8 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     changed_on_branch = 0
     snapshot_run_id = snapshot_run_id_from(run_dir)
     snapshot_prefixes = snapshot_run_prefixes_from(run_dir)
-    plan_migration_touched = [path for path in direct if path.startswith("Plans/.plan_migration/")]
+    plan_migration_touched = [path for path in direct
+                              if path.startswith("Plans/.plan_migration/") or path == DEFAULT_BASELINE]
     for item in items:
         name = bucket_of(item)
         in_partial = (item["check"], item["subcheck"]) in partial
