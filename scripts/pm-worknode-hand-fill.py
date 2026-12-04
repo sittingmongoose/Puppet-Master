@@ -132,8 +132,9 @@ def event_time(w):
                          empty, fx)),
         dict(original[2],
              action="Call date_time with EventRecord on every event_record row whose expect is a refusal code: "
-                    "missing zone, space separator, trailing LF, February 30, hour 24, minute 60, second 61, offset "
-                    "+24:00 and +23:60, false leap seconds such as 2026-06-30T23:59:60Z and 23:58:60 or the minute "
+                    "missing zone, space separator, trailing LF, non-digit fraction bytes, February 30, hour 24, "
+                    "minute 60, second 61, offset +24:00 and +23:60, false leap seconds such as "
+                    "2026-06-30T23:59:60Z and 23:58:60 or the minute "
                     "before on an insertion day, and the rows that break two rules at once (for example "
                     "2026-13-32T00:00:00Z and 2026-01-01T23:59:61+24:00).",
              result="Each is refused with exactly the code its row expects. When several rules break, the first in "
@@ -281,21 +282,22 @@ def exact_json(w):
     w["interface"] = [
         "pub enum JsonValue { Null, Bool(bool), Number(JsonNumber), String(String), Array(Vec<JsonValue>), "
         "Object(Vec<(String, JsonValue)>) } with object members in input order",
-        "pub struct JsonNumber; impl JsonNumber { pub fn new(token: &str, integer: bool) -> Result<JsonNumber, "
-        "NumberRefusal>; pub fn token(&self) -> &str; pub fn is_integer(&self) -> bool; pub fn exact_integer(&self) "
-        "-> Option<ExactInteger> }",
+        "pub struct JsonNumber deriving Clone, Debug, PartialEq, Eq; impl JsonNumber { pub fn new(token: &str, "
+        "integer: bool) -> Result<JsonNumber, NumberRefusal>; pub fn token(&self) -> &str; pub fn is_integer(&self) "
+        "-> bool; pub fn exact_integer(&self) -> Option<ExactInteger> }",
         "pub struct ExactInteger of any size, deriving Clone, Debug, PartialEq, Eq, with Ord in numeric order; impl "
         "ExactInteger { pub fn from_decimal(text: &str) -> Option<ExactInteger>; pub fn to_decimal_string(&self) -> "
         "String; pub fn to_u64(&self) -> Option<u64> }. from_decimal accepts exactly 0 or -?[1-9][0-9]* and returns "
         "None for anything else (+1, 01, -0, empty, spaces); to_decimal_string gives that same canonical form; to_u64 "
         "returns None below 0 or above 18446744073709551615",
-        "pub struct Bounds { pub minimum: Option<ExactInteger>, pub maximum: Option<ExactInteger> } with "
-        "Bounds::none()",
+        "pub struct Bounds deriving Clone, Debug, PartialEq, Eq { pub minimum: Option<ExactInteger>, pub maximum: "
+        "Option<ExactInteger> } with Bounds::none()",
         "pub enum CurrentValue { Null, Bool(bool), Integer(ExactInteger), Decimal { token: String, kind: String }, "
         "String(String), Array(Vec<CurrentValue>), Object(Vec<(String, CurrentValue)>) }",
-        "pub enum PathStep { Key(String), Index(usize) }",
-        "pub enum NumberRefusal { JsonSyntax, JsonUtf8, JsonNonfinite, DuplicateKey, UnicodeScalar, JsonNumberToken, "
-        "IntegerToken, IntegerType, IntegerRange, BooleanType }; impl NumberRefusal { pub fn code(&self) -> "
+        "pub enum PathStep deriving Clone, Debug, PartialEq, Eq, Hash { Key(String), Index(usize) }",
+        "pub enum NumberRefusal deriving Clone, Copy, Debug, PartialEq, Eq { JsonSyntax, JsonUtf8, JsonNonfinite, "
+        "DuplicateKey, UnicodeScalar, JsonNumberToken, IntegerToken, IntegerType, IntegerRange, BooleanType }; "
+        "impl NumberRefusal { pub fn code(&self) -> "
         "&'static str } returning json_syntax, json_utf8, json_nonfinite, duplicate_key, unicode_scalar, "
         "json_number_token, integer_token, integer_type, integer_range, boolean_type",
         "pub fn parse_exact(raw: &[u8]) -> Result<JsonValue, NumberRefusal>",
@@ -307,6 +309,8 @@ def exact_json(w):
         "pub fn current_json(raw: &[u8], numeric_kinds: &[(Vec<PathStep>, String)]) -> Result<CurrentValue, "
         "NumberRefusal>; a repeated numeric_kinds path resolves to its last entry, and valid non-integer number "
         "tokens are preserved lexically with no exponent-magnitude ceiling",
+        "tests never compare or drop deep JsonValue or CurrentValue trees through a derived recursive implementation; "
+        "deep trees are checked and dismantled iteratively",
     ]
     original = w["acceptance_items"]
     w["acceptance_items"] = [
@@ -329,12 +333,14 @@ def exact_json(w):
                          f"{n01} rows.", empty, fx)),
         dict(original[1],
              action="Run every uint64, current_json and exact_integer row and every row with bounds, including a "
-                    "4,400-digit integer, 18446744073709551615 and 18446744073709551616, plus direct "
+                    "4,400-digit integer, 18446744073709551615 and 18446744073709551616, equal and out-of-range "
+                    "bounds around +10^40 and -10^40, 9 and 11 against maximum 10, plus direct "
                     "ExactInteger::from_decimal and to_u64 rows.",
              result="Integers keep their exact value with no global ceiling; storage_uint64 admits 0 through "
                     "18446744073709551615 and refuses -1 and 18446744073709551616 with integer_range; bounds are "
-                    "compared exactly. ExactInteger::from_decimal returns None for +1, 01, -0, empty and \" 1\"; "
-                    "to_u64 returns None at -1 and 18446744073709551616 and Some at 0 and 18446744073709551615.",
+                    "compared exactly, including different digit lengths. ExactInteger::from_decimal returns None "
+                    "for +1, 01, -0, empty and \" 1\"; to_u64 returns None at -1 and 18446744073709551616 and Some "
+                    "at 0 and 18446744073709551615.",
              second_look="9007199254740993 (2^53+1) is accepted at a slot whose maximum, or minimum, is "
                          "9007199254740993 and refused against maximum 9007199254740992; current_json keeps 1.5, "
                          "1e0, 1.0 and -0.0 as written, with kind float or the kind declared at that path. The "
@@ -462,11 +468,12 @@ def backoff(w):
         "VerificationFailed, ReviewerFindings, AuthExpired, StorageIo, QuotaExceeded, RateLimited, GraphIntegrity } "
         "deriving Clone, Copy, Debug, PartialEq, Eq; impl FailureClass { pub fn as_str(&self) -> &'static str; pub "
         "fn from_wire(text: &str) -> Option<FailureClass> } using the schema's snake_case spellings",
-        "events::run_node_backoff_started: pub struct RunNodeBackoffStarted { pub project_id: String, pub "
-        "event_sequence: ExactInteger, pub ts: String, pub run_id: String, pub node_id: String, pub attempt_id: "
-        "String, pub replan_generation: ExactInteger, pub failure_class: FailureClass, pub backoff_until_utc: "
-        "String, pub retry_count: ExactInteger }",
-        "events::run_node_backoff_started: pub struct PayloadRefusal; impl PayloadRefusal { pub fn field(&self) -> "
+        "events::run_node_backoff_started: pub struct RunNodeBackoffStarted deriving Clone, Debug, PartialEq, Eq { "
+        "pub project_id: String, pub event_sequence: ExactInteger, pub ts: String, pub run_id: String, pub node_id: "
+        "String, pub attempt_id: String, pub replan_generation: ExactInteger, pub failure_class: FailureClass, pub "
+        "backoff_until_utc: String, pub retry_count: ExactInteger }",
+        "events::run_node_backoff_started: pub struct PayloadRefusal deriving Clone, Debug, PartialEq, Eq; impl "
+        "PayloadRefusal { pub fn field(&self) -> "
         "Option<&str> } naming the payload field at fault (an unknown field's own name), or None when the bytes "
         "are not one JSON object (any parse_exact refusal, or a value that is not an object)",
         "events::run_node_backoff_started: pub fn parse(raw: &[u8]) -> Result<RunNodeBackoffStarted, PayloadRefusal>; "
@@ -522,12 +529,14 @@ def backoff(w):
          "action": "Parse the timestamp rows: ts with a trailing LF, an offset, a lowercase z or t, February 30 or a "
                    "leap second; backoff_until_utc with an offset, lowercase z, trailing LF, impossible day, "
                    "lowercase t, leap second, earlier than ts, later by a 22nd fraction digit, equal with different "
-                   "trailing zeros, or on the next day.",
+                   "trailing zeros, leading fractional zero before a non-zero digit in either order, or on the "
+                   "next day.",
          "result": "ts and backoff_until_utc must pass event_time::date_time under StorageUtcZ, have no second "
                    "60, and use an uppercase T before comparison; backoff_until_utc is not before ts (until >= ts). A lowercase t in either field is refused.",
          "second_look": "The comparison is exact: date and time fields, then the fraction as a decimal with trailing "
                         "zeros ignored. .1000000000000000000001Z then .1000000000000000000002Z is accepted, the "
-                        "reverse is refused, and .5Z equals .500Z in both orders.",
+                        "reverse is refused, .5Z equals .500Z in both orders, .05Z after .5Z is refused, and .5Z "
+                        "after .05Z is accepted.",
          "still_works": "The closed-payload rows keep passing.",
          "check": check("backoff_started_timestamps", target,
                         source, [f"the {len(i03)} rows: " + ", ".join(i03)],
@@ -649,6 +658,8 @@ def main():
              "model": "swe-2-1-medium", "account": "devin", "round": 6, "verdict": None},
             {"stage": "nodeseed_candidate_drafting", "run_id": "WN-H-fix-astra-4",
              "model": "swe-2-1-medium", "account": "devin", "round": 7, "verdict": None},
+            {"stage": "nodeseed_candidate_drafting", "run_id": "WN-H-fix-astra-5",
+             "model": "swe-2-1-medium", "account": "devin", "round": 8, "verdict": None},
         ]
         (HAND / f"{name}.json").write_text(json.dumps(w, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         shutil.copyfile(SKELETON / f"{name}.context.md", HAND / f"{name}.context.md")

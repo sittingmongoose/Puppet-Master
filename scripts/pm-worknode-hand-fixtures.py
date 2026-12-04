@@ -32,7 +32,8 @@ TIME_EDGES = (
     "2026-01-01T24:00:00Z", "2026-01-01T23:60:00Z", "2026-01-01T23:59:61Z", "2026-01-01T00:00:00+24:00",
     "2026-01-01T00:00:00+23:60", "2026-01-01T00:00:00-00:00", "2026-01-01T00:00:00+0000",
     "0000-01-01T00:00:60Z", "0000-01-01T00:00:60+00:01", "2026-01-01T00:00:00-24:00",
-    "2026-01-01T00:00:00-00:60",
+    "2026-01-01T00:00:00-00:60", "2026-01-01T00:00:00.1aZ", "2026-01-01T00:00:00.1١Z",
+    "2026-01-01T00:00:00.12345678aZ",
     "２０２６-01-01T00:00:00Z", "2026-1-01T00:00:00Z", "20260101T000000Z",
     "2026-01-01T00:00:00.123456789Z", "2026-01-01T00:00:00.12345678Z", "2026-01-01T00:00:00.1234567890Z",
     "2026-01-01t00:00:00Z",
@@ -158,7 +159,7 @@ def finish_generated_inputs(rows: list[dict[str, Any]], base_cases: dict[str, st
 
 
 def prepare_repinned_copy(root: Path) -> Path:
-    scratch = Path("/tmp/wn-hand-fix4")
+    scratch = Path("/tmp/wn-hand-fix5")
     if scratch.exists():
         shutil.rmtree(scratch)
     scratch.mkdir(parents=True)
@@ -624,6 +625,18 @@ def exact_json(root: Path) -> dict[str, Any]:
     add_token("token-negative-maximum-equal", "-2", negative_bounds, "accept")
     add_token("token-negative-below-minimum", "-11", negative_bounds, "integer_range")
     add_token("token-negative-above-maximum", "-1", negative_bounds, "integer_range")
+    positive_large = str(10**40)
+    negative_large = str(-(10**40))
+    add_token("token-positive-1e40-equal-bounds", positive_large,
+              {"minimum": positive_large, "maximum": positive_large}, "accept")
+    add_token("token-positive-1e40-above-maximum", str(10**40 + 1), {"maximum": positive_large}, "integer_range")
+    add_token("token-positive-1e40-below-minimum", str(10**40 - 1), {"minimum": positive_large}, "integer_range")
+    add_token("token-negative-1e40-equal-bounds", negative_large,
+              {"minimum": negative_large, "maximum": negative_large}, "accept")
+    add_token("token-negative-1e40-above-maximum", str(-(10**40) + 1), {"maximum": negative_large}, "integer_range")
+    add_token("token-negative-1e40-below-minimum", str(-(10**40) - 1), {"minimum": negative_large}, "integer_range")
+    add_token("token-positive-shorter-than-maximum", "9", {"maximum": "10"}, "accept")
+    add_token("token-positive-longer-than-maximum", "11", {"maximum": "10"}, "integer_range")
     add_token("token-empty", "", {}, "integer_token")
     for name, raw in (("plus-one", "+1"), ("leading-zero", "01"), ("negative-zero", "-0"), ("empty", ""),
                       ("leading-space", " 1")):
@@ -768,6 +781,11 @@ def backoff_payload(root: Path) -> dict[str, Any]:
         "until-trailing-zero-equal": ({"ts": "2026-11-04T12:00:00.5Z",
                                        "backoff_until_utc": "2026-11-04T12:00:00.500Z"}, None),
         "until-trailing-zero-equal-reversed": ({"ts": "2026-11-04T12:00:00.500Z",
+                                                "backoff_until_utc": "2026-11-04T12:00:00.5Z"}, None),
+        "until-leading-zero-fraction-earlier": ({"ts": "2026-11-04T12:00:00.5Z",
+                                                  "backoff_until_utc": "2026-11-04T12:00:00.05Z"},
+                                                 "backoff_until_utc"),
+        "until-leading-zero-fraction-later": ({"ts": "2026-11-04T12:00:00.05Z",
                                                 "backoff_until_utc": "2026-11-04T12:00:00.5Z"}, None),
         "until-next-day": ({"ts": "2026-12-31T23:59:59.9Z", "backoff_until_utc": "2027-01-01T00:00:00Z"}, None),
         "distinct-readback": ({"project_id": "project-distinct", "run_id": "run-distinct", "node_id": "node-distinct",
