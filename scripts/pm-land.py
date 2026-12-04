@@ -3123,20 +3123,25 @@ class BatchEvidence:
         if SNAPSHOT_EXACT_RE.match(error or ""):
             if check != "plan-migration-validate" or subcheck != "":
                 return False
+            artifact = SNAPSHOT_EXACT_ARTIFACTS.get(error)
+            if artifact is None or path != f"Plans/.plan_migration/{run}/{artifact}":
+                return False
             failures = self.export_failures("validate-plan-migration", previous=previous)
             if failures is None:
                 return False
-            direct = [row for row in failures
-                      if row.get("error") == error and row.get("path") == path]
-            terminal = [row for row in failures
-                        if row.get("error") == "historical_successor_terminal_current_snapshot_invalid"
-                        and row.get("terminal_run_id") == run
-                        and isinstance(row.get("terminal_failure_errors"), list)
-                        and error in row["terminal_failure_errors"]]
-            if len(direct) > 1 or len(terminal) > 1 or (len(direct) != 1 and len(terminal) != 1):
+            direct = [row for row in failures if row.get("error") == error]
+            terminal = sum(row["terminal_failure_errors"].count(error) for row in failures
+                           if row.get("error") == "historical_successor_terminal_current_snapshot_invalid"
+                           and row.get("terminal_run_id") == run
+                           and isinstance(row.get("terminal_failure_errors"), list))
+            if len(direct) > 1 or terminal > 1:
                 return False
-            artifact = SNAPSHOT_EXACT_ARTIFACTS.get(error)
-            return artifact is not None and path == f"Plans/.plan_migration/{run}/{artifact}"
+            by_direct = len(direct) == 1 and export_failure_key(check, subcheck, direct[0]) == key
+            by_terminal = terminal == 1 and key.rpartition("|")[2] == "-"
+            if not (by_direct or by_terminal):
+                return False
+            claimed = self._cache.setdefault(("snapshot_exact_claimed", previous), {})
+            return claimed.setdefault((error, path), key) == key
         return False
 
 

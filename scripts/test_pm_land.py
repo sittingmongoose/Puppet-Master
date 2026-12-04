@@ -5382,6 +5382,106 @@ class BatchClassRuleTests(BatchFixture):
                 self.assertIs(evidence.snapshot_key_excused(f"plan-migration-validate||{error}|{path}|-"), excused)
 
 
+    def test_an_exact_mismatch_counts_occurrences_of_its_kind_in_each_form(self):
+        predecessor, member, run = self.prepare_snapshot_commits(True)
+        own = set(land.changed_paths(self.shared, predecessor, member))
+        error = "current_snapshot_inventory_json_exact_mismatch"
+        path = f"Plans/.plan_migration/{run}/inventory.json"
+        key = f"plan-migration-validate||{error}|{path}|-"
+        hist_path = "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json"
+
+        def historical(*kinds, terminal_run=None):
+            return {"error": "historical_successor_terminal_current_snapshot_invalid", "path": hist_path,
+                    "terminal_run_id": terminal_run or run, "terminal_failure_errors": list(kinds)}
+
+        direct = {"error": error, "path": path}
+        cases = (
+            ("one terminal occurrence", [historical(error)], True),
+            ("one direct row", [direct], True),
+            ("one in each form", [direct, historical(error)], True),
+            ("the kind twice in one terminal list", [historical(error, error)], False),
+            ("the kind in two terminal lists", [historical(error), historical(error)], False),
+            ("two direct rows of the kind", [direct, {"error": error, "path": path + ".copy"}], False),
+            ("one direct and the kind twice in terminal lists", [direct, historical(error, error)], False),
+            ("another run's terminal list", [historical(error, terminal_run="other-run")], False),
+        )
+        for name, failures, excused in cases:
+            with self.subTest(name=name):
+                exports = [self.export_entry("validate-plan-migration", failures)]
+                evidence = self.evidence(exports, [], member, predecessor, own)
+                self.assertIs(evidence.snapshot_key_excused(key), excused)
+
+    def test_an_exact_mismatch_key_needs_its_export_rows_fingerprint_and_one_row_excuses_one_key(self):
+        predecessor, member, run = self.prepare_snapshot_commits(True)
+        own = set(land.changed_paths(self.shared, predecessor, member))
+        error = "current_snapshot_inventory_json_exact_mismatch"
+        path = f"Plans/.plan_migration/{run}/inventory.json"
+        dash = f"plan-migration-validate||{error}|{path}|-"
+        other = f"plan-migration-validate||{error}|{path}|deadbeef1234"
+        hist = {"error": "historical_successor_terminal_current_snapshot_invalid",
+                "path": "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json",
+                "terminal_run_id": run, "terminal_failure_errors": [error]}
+        detailed = {"error": error, "path": path, "expected_sha256": "a" * 64}
+        detailed_key = land.export_failure_key("plan-migration-validate", "", detailed)
+        evidence = self.evidence([self.export_entry("validate-plan-migration", [hist])], [], member, predecessor, own)
+        self.assertFalse(evidence.snapshot_key_excused(other))
+        self.assertTrue(evidence.snapshot_key_excused(dash))
+        evidence = self.evidence([self.export_entry("validate-plan-migration", [{"error": error, "path": path}])], [],
+                                 member, predecessor, own)
+        self.assertFalse(evidence.snapshot_key_excused(other))
+        self.assertTrue(evidence.snapshot_key_excused(dash))
+        evidence = self.evidence([self.export_entry("validate-plan-migration", [detailed])], [],
+                                 member, predecessor, own)
+        self.assertFalse(evidence.snapshot_key_excused(dash))
+        self.assertTrue(evidence.snapshot_key_excused(detailed_key))
+        evidence = self.evidence([self.export_entry("validate-plan-migration", [detailed, hist])], [],
+                                 member, predecessor, own)
+        self.assertTrue(evidence.snapshot_key_excused(dash))
+        self.assertTrue(evidence.snapshot_key_excused(dash))
+        self.assertFalse(evidence.snapshot_key_excused(detailed_key))
+
+    def test_two_exact_mismatch_keys_on_one_export_row_knock_out_on_both_routes(self):
+        self.commit_marked_checker()
+        self.base = self.commit("checker at the batch-start")
+        self.set_main(self.base)
+        predecessor, member, run = self.prepare_snapshot_commits(True)
+        error = "current_snapshot_inventory_json_exact_mismatch"
+        path = f"Plans/.plan_migration/{run}/inventory.json"
+        dash = f"plan-migration-validate||{error}|{path}|-"
+        other = f"plan-migration-validate||{error}|{path}|deadbeef1234"
+        bucket = f"plan-migration-validate||{error}|{path}"
+        command = "validate-plan-migration"
+        cases = (
+            ("one carried, one added through the terminal list", [dash], [dash, other],
+             [{"error": "historical_successor_terminal_current_snapshot_invalid",
+               "path": "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json",
+               "terminal_run_id": run, "terminal_failure_errors": [error]}]),
+            ("two added on one direct row", [], [dash, other], [{"error": error, "path": path}]),
+        )
+        for name, old_rows, new_rows, failures in cases:
+            with self.subTest(name=name):
+                slug = name.replace(" ", "-").replace(",", "")
+                m1 = self.member(f"m1-{slug}", head=predecessor,
+                                 totals={"plan-migration-validate/": len(old_rows)},
+                                 counts={bucket: len(old_rows)} if old_rows else {},
+                                 subchecks={"plan-migration-validate/": {
+                                     "reported": len(old_rows), "complete": True,
+                                     "rows": [self.row(key) for key in old_rows]}},
+                                 bound_exports={f"{command}.json": self.export_doc(command, failures)})
+                self.holder(start=self.base, rows=[f"fix/a {predecessor} {m1}"])
+                m2 = self.member(f"m2-{slug}", head=member,
+                                 totals={"plan-migration-validate/": len(new_rows)}, counts={bucket: len(new_rows)},
+                                 subchecks={"plan-migration-validate/": {
+                                     "reported": len(new_rows), "complete": True,
+                                     "rows": [self.row(key) for key in new_rows]}},
+                                 bound_exports={f"{command}.json": self.export_doc(command, failures)})
+                code, out, refusal = self.both_routes(m2, predecessor, member)
+                self.assertEqual(code, 1, out)
+                self.assertIn("TRIGGER batch_rows_differ", out)
+                self.assertIn(other, out)
+                self.assertIsNotNone(refusal)
+
+
 class PutBackTests(BatchFixture):
     def test_a_path_in_the_members_own_range_that_the_batch_diff_lacks_closes_it(self):
         self.put("scripts/pm-landing-check.py", " ".join(land.BATCH_CHECK_MARKS) + "\n")
