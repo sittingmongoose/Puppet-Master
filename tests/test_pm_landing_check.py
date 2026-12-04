@@ -1203,6 +1203,50 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(code, 2, out)
         self.assertIn("current_snapshot_inventory_json_exact_mismatch", out)
 
+    HISTORICAL_LAG = {
+        "path": "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json",
+        "error": "historical_successor_terminal_current_snapshot_invalid",
+        "historical_run_id": "pds-20260611-002-atomize-planunits",
+        "terminal_run_id": "run-017",
+        "terminal_failure_count": 1,
+        "terminal_failure_errors": ["current_snapshot_inventory_json_exact_mismatch"],
+    }
+    EXACT_LAG = {"path": "Plans/.plan_migration/run-017/inventory.json",
+                 "error": "current_snapshot_inventory_json_exact_mismatch",
+                 "expected_sha256": "a" * 64, "actual_sha256": "b" * 64}
+
+    def test_a_baseline_only_follow_up_with_a_surviving_carried_historical_successor_exits_two(self):
+        self.start_at_pointer()
+        self.stub_checks([self.HISTORICAL_LAG], [])
+        self.record()
+        self.touch_path(self.module.DEFAULT_BASELINE)
+        self.stub_checks([self.HISTORICAL_LAG], [])
+        code, out = self.compare()
+        self.assertEqual(code, 2, out)
+        self.assertIn("historical_successor_terminal_current_snapshot_invalid", out)
+
+    def test_a_baseline_only_follow_up_with_both_lag_rows_new_since_the_baseline_exits_two(self):
+        self.start_at_pointer()
+        self.stub_checks([], [])
+        self.record()
+        self.touch_path(self.module.DEFAULT_BASELINE)
+        self.stub_checks([self.HISTORICAL_LAG], [self.EXACT_LAG])
+        code, out = self.compare()
+        self.assertEqual(code, 2, out)
+        self.assertIn("historical_successor_terminal_current_snapshot_invalid", out)
+        self.assertIn("current_snapshot_inventory_json_exact_mismatch", out)
+
+    def test_a_snapshot_follow_up_with_a_surviving_carried_historical_successor_exits_two(self):
+        self.start_at_pointer()
+        self.stub_checks([self.HISTORICAL_LAG], [])
+        self.record()
+        self.touch_path(self.module.DEFAULT_BASELINE)
+        self.commit_pointer(refreshed=1)
+        self.stub_checks([self.HISTORICAL_LAG], [])
+        code, out = self.compare()
+        self.assertEqual(code, 2, out)
+        self.assertIn("historical_successor_terminal_current_snapshot_invalid", out)
+
     def test_a_current_snapshot_exact_mismatch_on_a_branch_snapshot_file_exits_two(self):
         self.start_at_pointer()
         self.stub_checks([], [])

@@ -4353,6 +4353,11 @@ def require_batch_close(shared: Path, pinned: str, head: str,
         # landings by a baseline the close never wrote (R8-N2).
         raise Refusal(f"a batch's closing follow-up must include {BASELINE_FILE}, the baseline its landings are judged "
                       "against; this commit changes only the snapshot")
+    batch_plans = sorted(name for name in changed_paths(shared, start, pinned) if name.startswith("Plans/"))
+    if batch_plans and CURRENT_RUN_POINTER not in changed:
+        raise Refusal(f"a batch that changed Plans/ closes with snapshot-current: its landings changed "
+                      + ", ".join(batch_plans[:10]) + f", and this follow-up does not change {CURRENT_RUN_POINTER}. "
+                      "Run snapshot-current at the batch's final main, then record the baseline and check again")
     return start
 
 
