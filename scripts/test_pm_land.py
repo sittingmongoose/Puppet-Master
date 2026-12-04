@@ -3140,6 +3140,14 @@ class BatchFixture(unittest.TestCase):
         return {"key": key, "stale": stale, "kind_stale": kind_stale, "grown_stale": grown_stale,
                 "names": list(names)}
 
+    def triggers_in_report_order(self, out):
+        lines = out.splitlines()
+        triggers = [line for line in lines if line.startswith("TRIGGER ")]
+        if triggers:
+            self.assertEqual(lines[-2], triggers[-1], lines[-3:])
+            self.assertTrue(lines[-1].startswith("this landing is judged alone"), lines[-1])
+        return triggers[-1:] + triggers[:-1]
+
     def batch_check(self, *argv):
         out, err = io.StringIO(), io.StringIO()
         with redirect_stdout(out), redirect_stderr(err):
@@ -3682,6 +3690,46 @@ class BatchCheckTests(BatchFixture):
         self.assertEqual(code, 1, out)
         self.assertIn("TRIGGER batch_buckets_differ", out)
         self.assertIn(bucket, out)
+
+    def test_a_drift_standing_key_counted_twice_prints_twice_before_the_verdict(self):
+        subcheck = "audit-governance/implementation_readiness"
+        bucket = "audit-governance|implementation_readiness|event_authority_closure_token_ledger_stale|"
+        key = f"{bucket}|28798c5094b8"
+        m1 = self.member("m1-drift-twice", head=self.member1, totals={subcheck: 2}, counts={bucket: 2},
+                         subchecks={subcheck: {"reported": 2, "complete": True, "rows": [self.row(key), self.row(key)]}})
+        self.holder(start=self.base, rows=[f"fix/a {self.member1} {m1}"])
+        current_rows = self.rows_file("m2-drift-twice.rows.json", {
+            subcheck: {"reported": 0, "complete": True, "rows": []}})
+        current = self.report("m2-drift-twice.json", totals={subcheck: 0}, counts={}, gone_ids=[bucket])
+        code, out = self.check(current, rows=current_rows,
+                               receipt=self.drift_flagged_receipt(current, current_rows))
+        self.assertEqual(code, 0, out)
+        lines = out.splitlines()
+        self.assertEqual(lines.count(f"excused by the DRIFT-STANDING rule: {key}"), 2, out)
+        self.assertTrue(lines[-1].startswith("no trigger: "), lines[-1])
+        self.assertEqual(lines[-2], f"excused by the DRIFT-STANDING rule: {key}", lines[-3:])
+
+    def test_a_refused_drift_key_counted_twice_prints_the_counts_then_the_first_difference_last(self):
+        subcheck = "audit-governance/implementation_readiness"
+        bucket = "audit-governance|implementation_readiness|event_authority_closure_token_ledger_stale|"
+        key = f"{bucket}|28798c5094b8"
+        third = "audit-governance|implementation_readiness|audit_closure_validator_error|"
+        m1 = self.member("m1-drift-third", head=self.member1, totals={subcheck: 3}, counts={bucket: 2, third: 1},
+                         subchecks={subcheck: {"reported": 3, "complete": True,
+                                               "rows": [self.row(key), self.row(key), self.row(f"{third}|aaaaaaaaaaaa")]}})
+        self.holder(start=self.base, rows=[f"fix/a {self.member1} {m1}"])
+        current_rows = self.rows_file("m2-drift-third.rows.json", {
+            subcheck: {"reported": 0, "complete": True, "rows": []}})
+        current = self.report("m2-drift-third.json", totals={subcheck: 0}, counts={}, gone_ids=[bucket, third])
+        code, out = self.check(current, rows=current_rows,
+                               receipt=self.drift_flagged_receipt(current, current_rows))
+        self.assertEqual(code, 1, out)
+        lines = out.splitlines()
+        self.assertEqual(lines.count(f"excused by the DRIFT-STANDING rule: {key}"), 2, out)
+        self.assertEqual(lines[-3], "excused rows: 2 DRIFT-STANDING", lines[-4:])
+        self.assertTrue(lines[-2].startswith("TRIGGER batch_rows_differ: "), lines[-2])
+        self.assertIn(third, lines[-2])
+        self.assertTrue(lines[-1].startswith("this landing is judged alone"), lines[-1])
 
     def verify_route(self, receipt, pinned=None, head=None):
         record = json.loads(Path(receipt).read_text(encoding="utf-8"))
@@ -4250,7 +4298,7 @@ class BatchCheckTests(BatchFixture):
             own_paths, fallback_prev, fallback_curr,
         )
         self.assertEqual(code, 1, out)
-        trigger_lines = [line for line in out.splitlines() if line.startswith("TRIGGER ")]
+        trigger_lines = self.triggers_in_report_order(out)
         self.assertEqual(len(trigger_lines), 8, out)
         self.assertIn("8 differences; the first decides", out)
         self.assertIn(f"{token_b}|28798c5094b8", trigger_lines[0])
@@ -4360,7 +4408,7 @@ class BatchCheckTests(BatchFixture):
             None, fallback_prev, fallback_curr,
         )
         self.assertEqual(code, 1, out)
-        trigger_lines = [line for line in out.splitlines() if line.startswith("TRIGGER ")]
+        trigger_lines = self.triggers_in_report_order(out)
         self.assertEqual(len(trigger_lines), 13, out)
         self.assertIn("13 differences; the first decides", out)
         self.assertIn("audit_closure_reopened_rows_present", trigger_lines[0])
@@ -4432,14 +4480,18 @@ class BatchCheckTests(BatchFixture):
         code, out = self.check(current, rows=rows)
         self.assertEqual(code, 1, out)
         lines = out.splitlines()
-        first_idx = next(i for i, line in enumerate(lines) if line.startswith("TRIGGER "))
-        self.assertTrue(lines[first_idx].startswith("TRIGGER batch_rows_differ: "), lines[first_idx])
-        self.assertIn(f"{bucket_a}|333333333333", lines[first_idx])
-        self.assertEqual(lines[first_idx + 1], "3 differences; the first decides")
-        self.assertTrue(lines[first_idx + 2].startswith("TRIGGER batch_buckets_differ: "), lines[first_idx + 2])
-        self.assertIn(bucket_b, lines[first_idx + 2])
-        self.assertTrue(lines[first_idx + 3].startswith("TRIGGER batch_totals_differ: "), lines[first_idx + 3])
-        self.assertIn("run-gates/c-permanent", lines[first_idx + 3])
+        triggers = self.triggers_in_report_order(out)
+        self.assertEqual(len(triggers), 3, lines)
+        self.assertTrue(triggers[0].startswith("TRIGGER batch_rows_differ: "), triggers[0])
+        self.assertIn(f"{bucket_a}|333333333333", triggers[0])
+        header = lines.index("3 differences; the first decides")
+        self.assertEqual(lines[header + 1], triggers[1])
+        self.assertTrue(triggers[1].startswith("TRIGGER batch_buckets_differ: "), triggers[1])
+        self.assertIn(bucket_b, triggers[1])
+        self.assertEqual(lines[header + 2], triggers[2])
+        self.assertTrue(triggers[2].startswith("TRIGGER batch_totals_differ: "), triggers[2])
+        self.assertIn("run-gates/c-permanent", triggers[2])
+        self.assertEqual(lines[header + 3], "excused rows: none")
         prev_doc = land.batch_report(Path(json.loads(Path(m1).read_text(encoding="utf-8"))["report"]).read_text(encoding="utf-8"))
         curr_doc = land.batch_report(current.read_text(encoding="utf-8"))
         prev_rows = json.loads(Path(json.loads(Path(m1).read_text(encoding="utf-8"))["row_report"]).read_text(encoding="utf-8"))
@@ -4463,7 +4515,7 @@ class BatchCheckTests(BatchFixture):
                               counts={bucket: 2})
         code, out = self.check(current)
         self.assertEqual(code, 1, out)
-        trigger_lines = [line for line in out.splitlines() if line.startswith("TRIGGER ")]
+        trigger_lines = self.triggers_in_report_order(out)
         self.assertEqual(len(trigger_lines), 1, out)
         self.assertTrue(trigger_lines[0].startswith("TRIGGER batch_mapping_unreadable: "))
         self.assertNotIn("differences; the first decides", out)
@@ -4475,7 +4527,7 @@ class BatchCheckTests(BatchFixture):
         unread = self.report("m2-unread.json", totals={"run-gates/z-extra": 2}, counts={bucket: 2}, gone_ids=None)
         code, out = self.check(unread)
         self.assertEqual(code, 1, out)
-        trigger_lines = [line for line in out.splitlines() if line.startswith("TRIGGER ")]
+        trigger_lines = self.triggers_in_report_order(out)
         self.assertEqual(len(trigger_lines), 1, out)
         self.assertTrue(trigger_lines[0].startswith("TRIGGER batch_counts_unknown: "))
         self.assertNotIn("differences; the first decides", out)
@@ -4502,7 +4554,7 @@ class BatchCheckTests(BatchFixture):
         })
         code, out = self.check(current, rows=rows)
         self.assertEqual(code, 1, out)
-        trigger_lines = [line for line in out.splitlines() if line.startswith("TRIGGER ")]
+        trigger_lines = self.triggers_in_report_order(out)
         self.assertEqual(len(trigger_lines), 2, out)
         self.assertIn("2 differences; the first decides", out)
         self.assertTrue(trigger_lines[0].startswith("TRIGGER batch_counts_unknown: "))
@@ -4522,7 +4574,7 @@ class BatchCheckTests(BatchFixture):
         })
         code, out = self.check(current, rows=rows)
         self.assertEqual(code, 1, out)
-        trigger_lines = [line for line in out.splitlines() if line.startswith("TRIGGER ")]
+        trigger_lines = self.triggers_in_report_order(out)
         self.assertEqual(len(trigger_lines), 50, out)
         self.assertIn("53 differences; the first decides", out)
         self.assertIn(f"{bucket}|{0:012x}", trigger_lines[0])
@@ -4758,6 +4810,35 @@ class BatchClassRuleTests(BatchFixture):
         self.assertIn(f"excused by the snapshot-lag rule: {old_key}", out)
         self.assertIn(f"excused by the snapshot-lag rule: {exact_key}", out)
 
+    def test_own_file_staleness_prints_one_line_per_bucket_with_its_count_and_the_files_it_names(self):
+        self.put("src/a.txt", "one\n")
+        predecessor = self.commit("bucket member 1")
+        self.set_main(predecessor)
+        self.put("src/own.txt", "two\n")
+        self.put("src/own2.txt", "two\n")
+        member = self.commit("bucket member 2")
+        bucket = "run-gates|lint-x|stale_hash|src/own.txt"
+        other = "run-gates|lint-x|stale_hash|src/own2.txt"
+        rows = [self.row(f"{bucket}|111111111111", stale=True, kind_stale=True, names=["src/own.txt"]),
+                self.row(f"{bucket}|222222222222", stale=True, kind_stale=True, names=["src/own.txt", "src/own2.txt"]),
+                self.row(f"{other}|333333333333", stale=True, kind_stale=True, names=["src/own2.txt"])]
+        m1 = self.member("m1-buckets", head=predecessor, totals={"run-gates/lint-x": 0}, counts={},
+                         subchecks={"run-gates/lint-x": {"reported": 0, "complete": True, "rows": []}})
+        self.holder(start=self.base, rows=[f"fix/a {predecessor} {m1}"])
+        m2 = self.member("m2-buckets", head=member, totals={"run-gates/lint-x": 3}, counts={bucket: 2, other: 1},
+                         subchecks={"run-gates/lint-x": {"reported": 3, "complete": True, "rows": rows}})
+        code, out = self.batch_check("--receipt", m2, "--repo", self.shared,
+                                     "--check-source", self.source_file(), "--lock-dir", self.lock)
+        self.assertEqual(code, 0, out)
+        excused = [line for line in out.splitlines() if line.startswith("excused by the ")]
+        self.assertEqual(excused, [
+            f"excused by the own-file staleness rule: run-gates/lint-x bucket {bucket}: 2 rows naming src/own.txt, "
+            "src/own2.txt",
+            f"excused by the own-file staleness rule: run-gates/lint-x bucket {other}: 1 row naming src/own2.txt",
+        ], out)
+        self.assertNotIn("111111111111", out)
+        self.assertTrue(out.splitlines()[-1].startswith("no trigger: "), out)
+
     def test_ordinary_batch_with_no_new_classes_prints_its_own_file_staleness_as_excused(self):
         self.put("src/a.txt", "one\n")
         predecessor = self.commit("plain member 1")
@@ -4778,7 +4859,8 @@ class BatchClassRuleTests(BatchFixture):
                                      "--check-source", self.source_file(), "--lock-dir", self.lock)
         self.assertEqual(code, 0, out)
         self.assertIn("no trigger", out)
-        self.assertIn(f"excused by the own-file staleness rule: {key}", out)
+        self.assertIn(f"excused by the own-file staleness rule: run-gates/lint-x bucket {bucket}: 1 row naming src/own.txt",
+                      out)
         self.assertEqual(len([line for line in out.splitlines() if line.startswith("excused by the ")]), 1, out)
         self.assertIn("excused by the own-file staleness rule, so this landing may stay.", out)
         self.assertNotIn("DRIFT-STANDING", out)
@@ -6188,33 +6270,29 @@ class BatchVerifyTests(unittest.TestCase):
             self.assertEqual(self.verify(), 0)
         self.assertIn(f"PUBLISH_LEASE={member1}", output.getvalue())
 
-    def test_verify_batch_start_prints_all_differences_and_caps_at_fifty(self):
+    def test_verify_batch_start_refusal_carries_the_counts_and_the_first_difference_last(self):
         member1, head = self.history()
         self.holder(self.base, [self.row("fix/a", member1)])
         self.receipt(head, totals={"run-gates/a": 1, "run-gates/b": 1, "run-gates/c": 1})
         with self.assertRaises(land.Refusal) as caught:
             self.verify()
         lines = str(caught.exception).splitlines()
-        self.assertTrue(lines[0].startswith("this landing cannot stay in the batch: run-gates/a is in this landing's report"),
+        self.assertEqual(lines[:2], ["3 differences; the first decides", "excused rows: none"], lines)
+        self.assertTrue(lines[2].startswith("this landing cannot stay in the batch: run-gates/a is in this landing's report"),
                         lines)
-        self.assertEqual(lines[1], "3 differences; the first decides", lines)
-        self.assertTrue(lines[2].startswith("TRIGGER batch_status_differs: run-gates/b is in this landing's report"), lines)
-        self.assertTrue(lines[3].startswith("TRIGGER batch_status_differs: run-gates/c is in this landing's report"), lines)
-        self.assertIn("Close the batch with its follow-up", lines[4])
+        self.assertIn("Close the batch with its follow-up", lines[2])
+        self.assertEqual(len(lines), 3, lines)
+        self.assertNotIn("TRIGGER ", str(caught.exception))
 
         totals_51 = {f"run-gates/s{index:02d}": 1 for index in range(51)}
         self.receipt(head, totals=totals_51)
         with self.assertRaises(land.Refusal) as caught_cap:
             self.verify()
         cap_lines = str(caught_cap.exception).splitlines()
-        self.assertIn("run-gates/s00 is in this landing's report", cap_lines[0])
-        self.assertEqual(cap_lines[1], "51 differences; the first decides", cap_lines)
-        trigger_lines = [line for line in cap_lines if line.startswith("TRIGGER ")]
-        self.assertEqual(len(trigger_lines), 49, cap_lines)
-        self.assertIn("run-gates/s49 is in this landing's report", trigger_lines[-1])
-        self.assertNotIn("run-gates/s50", str(caught_cap.exception))
-        self.assertIn("1 more difference", cap_lines)
-        self.assertNotIn("1 more differences", str(caught_cap.exception))
+        self.assertEqual(cap_lines[:2], ["51 differences; the first decides", "excused rows: none"], cap_lines)
+        self.assertIn("run-gates/s00 is in this landing's report", cap_lines[-1])
+        self.assertEqual(len(cap_lines), 3, cap_lines)
+        self.assertNotIn("run-gates/s01", str(caught_cap.exception))
 
     def test_main_moving_during_the_witness_is_refused(self):
         member1, head = self.history()
@@ -6366,7 +6444,13 @@ class BatchVerifyTests(unittest.TestCase):
         output = io.StringIO()
         with redirect_stdout(output):
             self.assertEqual(self.verify(), 0)
-        self.assertIn(f"excused by the snapshot-lag rule: {exact_key}", output.getvalue())
+        self.assertEqual(output.getvalue().count(f"excused by the snapshot-lag rule: {exact_key}"), 1, output.getvalue())
+        self.assertEqual(output.getvalue().count("no trigger: "), 1, output.getvalue())
+        printed = output.getvalue().splitlines()
+        self.assertTrue(printed[printed.index(f"excused by the snapshot-lag rule: {exact_key}") + 1]
+                        .startswith("no trigger: "), printed)
+        self.assertTrue(printed[-2].startswith("Verified "), printed)
+        self.assertTrue(printed[-1].startswith("PUBLISH_LEASE="), printed)
 
         third_bucket = "plan-migration-validate||missing_ref|src/other.txt"
         third_key = f"{third_bucket}|{'d' * 12}"
@@ -6380,8 +6464,9 @@ class BatchVerifyTests(unittest.TestCase):
                      }}))
         with self.assertRaises(land.Refusal) as caught:
             self.verify()
-        self.assertIn(third_key, str(caught.exception))
-        self.assertIn(f"excused by the snapshot-lag rule: {exact_key}", str(caught.exception))
+        self.assertIn(third_key, str(caught.exception).splitlines()[-1])
+        self.assertNotIn(f"excused by the snapshot-lag rule: {exact_key}", str(caught.exception))
+        self.assertIn("excused rows: 1 snapshot-lag", str(caught.exception))
 
     def test_after_verify_a_moved_main_fails_the_printed_lease(self):
         member1, head = self.history()

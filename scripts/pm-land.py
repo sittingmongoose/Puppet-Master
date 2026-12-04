@@ -3222,6 +3222,18 @@ def report_buckets(report: dict[str, Any]) -> dict[str, int]:
 DIFFERENCE_PRINT_CAP = 50
 
 
+def excused_count_line(counts: Counter) -> str:
+    parts = []
+    if counts.get("own-file staleness"):
+        buckets = counts.get("own-file staleness buckets", 0)
+        parts.append(f"{counts['own-file staleness']} own-file staleness in {buckets} "
+                     f"bucket{'s' if buckets != 1 else ''}")
+    for rule in EXCUSE_RULES[1:]:
+        if counts.get(rule):
+            parts.append(f"{counts[rule]} {rule}")
+    return "excused rows: " + (", ".join(parts) if parts else "none")
+
+
 def extra_difference_lines(differences: Sequence[tuple[str, str]]) -> list[str]:
     if len(differences) <= 1:
         return []
@@ -3256,8 +3268,11 @@ def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], p
                        previous_rows: Optional[dict[str, Any]], own: Collection[str],
                        total: int, drift_standing: bool = False,
                        batch_evidence: Optional[BatchEvidence] = None,
-                       excused_lines: Optional[list[str]] = None) -> list[tuple[str, str]]:
+                       excused_lines: Optional[list[str]] = None,
+                       excused_counts: Optional[Counter] = None) -> list[tuple[str, str]]:
     where = member_place(total - 2, total)
+    if excused_counts is None:
+        excused_counts = Counter()
     now_totals, old_totals = report.get("totals") or {}, previous.get("totals") or {}
     if report.get("ids_unread") or previous.get("ids_unread"):
         return [("batch_counts_unknown", "the gone ids, subcheck totals or bucket counts of one of the two reports do "
@@ -3364,9 +3379,10 @@ def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], p
                 if closure_state == "excused" and closure_single:
                     excused_gone.update(closure_keys & set(gone))
                     excused_added.update(closure_keys & set(added))
-                    if excused_lines is not None:
-                        summary = batch_evidence.closure_excuse_summary()
-                        for a_key in sorted(closure_keys & (set(gone) | set(added))):
+                    summary = batch_evidence.closure_excuse_summary()
+                    for a_key in sorted(closure_keys & (set(gone) | set(added))):
+                        excused_counts["reopened closure-row"] += 1
+                        if excused_lines is not None:
                             excused_lines.append(f"excused by the reopened closure-row rule{summary}: {a_key}")
                 elif closure_state == "invalid":
                     reported_gone.update(closure_keys & set(gone))
@@ -3378,41 +3394,47 @@ def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], p
             for a_key in sorted(added):
                 if now_keys[a_key] <= 1 and batch_evidence.snapshot_key_excused(a_key):
                     excused_added.add(a_key)
+                    excused_counts["snapshot-lag"] += 1
                     if excused_lines is not None:
                         excused_lines.append(f"excused by the snapshot-lag rule: {a_key}")
             for a_key in sorted(gone):
                 if old_keys[a_key] <= 1 and batch_evidence.snapshot_key_excused(a_key, previous=True):
                     excused_gone.add(a_key)
+                    excused_counts["snapshot-lag"] += 1
                     if excused_lines is not None:
                         excused_lines.append(f"excused by the snapshot-lag rule: {a_key}")
-        for a_row in sorted(gone):
-            if a_row in excused_gone or a_row in reported_gone:
-                continue
-            if excused_key_rows(old_rows.get(a_row), own_set):
-                if excused_lines is not None:
-                    excused_lines.append(f"excused by the own-file staleness rule: {a_row}")
-                continue
-            if drift_standing and drift_standing_key(a_row):
-                if excused_lines is not None:
-                    excused_lines.append(f"excused by the DRIFT-STANDING rule: {a_row}")
-                continue
-            differences.append(("batch_rows_differ",
-                                f"a row {where} has is gone here, and it is not governance staleness on a "
-                                f"file this landing touched: {a_row}"))
-        for a_row in sorted(added):
-            if a_row in excused_added or a_row in reported_added:
-                continue
-            if excused_key_rows(now_rows.get(a_row), own_set):
-                if excused_lines is not None:
-                    excused_lines.append(f"excused by the own-file staleness rule: {a_row}")
-                continue
-            if drift_standing and drift_standing_key(a_row):
-                if excused_lines is not None:
-                    excused_lines.append(f"excused by the DRIFT-STANDING rule: {a_row}")
-                continue
-            differences.append(("batch_rows_differ",
-                                f"a new row is not governance staleness on a file this landing touched: "
-                                f"{a_row}"))
+        own_file_buckets: dict[str, tuple[int, set[str]]] = {}
+        for changed, side_rows, excused_side, reported_side, gone_side in (
+                (gone, old_rows, excused_gone, reported_gone, True), (added, now_rows, excused_added, reported_added, False)):
+            for a_row in sorted(changed):
+                if a_row in excused_side or a_row in reported_side:
+                    continue
+                occurrences = changed[a_row]
+                if excused_key_rows(side_rows.get(a_row), own_set):
+                    count, names = own_file_buckets.get(bucket_of_key(a_row), (0, set()))
+                    named = {named_path for row in side_rows.get(a_row) or [] for named_path in row.get("names") or []
+                             if isinstance(named_path, str)}
+                    own_file_buckets[bucket_of_key(a_row)] = (count + occurrences, names | named)
+                    excused_counts["own-file staleness"] += occurrences
+                    continue
+                if drift_standing and drift_standing_key(a_row):
+                    excused_counts["DRIFT-STANDING"] += occurrences
+                    if excused_lines is not None:
+                        excused_lines.extend([f"excused by the DRIFT-STANDING rule: {a_row}"] * occurrences)
+                    continue
+                if gone_side:
+                    differences.append(("batch_rows_differ",
+                                        f"a row {where} has is gone here, and it is not governance staleness on a "
+                                        f"file this landing touched: {a_row}"))
+                else:
+                    differences.append(("batch_rows_differ",
+                                        f"a new row is not governance staleness on a file this landing touched: "
+                                        f"{a_row}"))
+        excused_counts["own-file staleness buckets"] += len(own_file_buckets)
+        if excused_lines is not None:
+            for bucket, (count, names) in sorted(own_file_buckets.items()):
+                excused_lines.append(f"excused by the own-file staleness rule: {name} bucket {bucket}: {count} "
+                                     f"row{'s' if count != 1 else ''} naming {', '.join(sorted(names))}")
         now_total_only = (check, subcheck) in (report.get("partial") or set())
         old_total_only = (check, subcheck) in (previous.get("partial") or set())
         seen_buckets = set(buckets_by_subcheck.get(name, ()))
@@ -4085,8 +4107,9 @@ def judge_batch_member(shared: Path, start: str, code: int, report: Optional[dic
     if own_base and export_context is not None:
         evidence = BatchEvidence(shared, head, start, own, export_context[0], export_context[1], own_base)
     excused_lines: list[str] = []
+    excused_counts: Counter = Counter()
     differences = strict_differences(report, rows, previous["report"], previous["rows"], own, total, drift_standing,
-                                     evidence, excused_lines)
+                                     evidence, excused_lines, excused_counts)
     lines.extend(excused_lines)
     if not differences and own_base:
         reverted = sorted(changed_paths(shared, own_base, head) - changed_paths(shared, start, head))
@@ -4095,8 +4118,9 @@ def judge_batch_member(shared: Path, start: str, code: int, report: Optional[dic
                                                    "the check, measuring from batch-start, does not read it as touched: "
                             + ", ".join(reverted[:10]))]
     if differences:
-        lines.append(f"TRIGGER {differences[0][0]}: {differences[0][1]}.")
         lines.extend(extra_difference_lines(differences))
+        lines.append(excused_count_line(excused_counts))
+        lines.append(f"TRIGGER {differences[0][0]}: {differences[0][1]}.")
         lines.append("this landing is judged alone: close the batch with its follow-up at the current main, then rebase on "
                      "the new origin/main, rerun the check alone and judge it as usual.")
         return 1, lines, differences
@@ -4564,7 +4588,7 @@ def require_record_bytes(path: Path, raw: bytes, record: dict[str, Any], batch: 
 
 def require_batch_judgment(shared: Path, start: str, head: str, predecessor: str,
                            record: dict[str, Any], rows: Sequence[dict[str, str]], total: int,
-                           *, receipt_folder: Path) -> None:
+                           *, receipt_folder: Path, emit: bool = True) -> None:
     """The strict rule, judged here and now under the lock: an earlier `batch-check` result is never enough.
 
     Review ASTRA A2-4: `batch-check` runs before the lock, and a landing can hand over between it and the push, so a
@@ -4614,24 +4638,18 @@ def require_batch_judgment(shared: Path, start: str, head: str, predecessor: str
     _code, lines, differences = judge_batch_member(shared, start, record["exit_code"], report, rows_doc, rows_unread,
                                                    earlier, earlier_unread, predecessor if rows else None, head, None,
                                                    total, record.get("drift_standing") is True, export_context)
-    excused_out = [line for line in lines if line.startswith("excused by the ")]
     if differences:
-        extra = extra_difference_lines(differences)
-        if extra or excused_out:
-            raise Refusal("\n".join([
-                f"this landing cannot stay in the batch: {differences[0][1]}.",
-                *extra,
-                *excused_out,
-                "Close the batch with its follow-up at the current main, then rebase on the new origin/main, rerun "
-                "the check alone and judge it as usual",
-            ]))
-        raise Refusal(f"this landing cannot stay in the batch: {differences[0][1]}. Close the batch with its follow-up at "
-                      "the current main, then rebase on the new origin/main, rerun the check alone and judge it as "
-                      "usual")
-    for line in excused_out:
-        say(line)
-    if lines:
-        say(lines[-1])
+        summary = [f"{len(differences)} differences; the first decides"] if len(differences) > 1 else []
+        summary.extend([line for line in lines if line.startswith("excused rows: ")][-1:])
+        raise Refusal("\n".join([
+            *summary,
+            f"this landing cannot stay in the batch: {differences[0][1]}. Close the batch with its follow-up at the "
+            "current main, then rebase on the new origin/main, rerun the check alone and judge it as usual",
+        ]))
+    if emit:
+        for line in lines:
+            if line.startswith(("excused by the ", "no trigger", "judge first: ")):
+                say(line)
 
 
 def read_landing_receipt(path):
@@ -4688,7 +4706,8 @@ def require_single_landing(pinned: str, holder: Optional[dict[str, Any]] = None)
     return start
 
 
-def require_verified_batch_member(shared, start, pinned, head, record, holder=None, *, receipt_folder: Path):
+def require_verified_batch_member(shared, start, pinned, head, record, holder=None, *, receipt_folder: Path,
+                                  emit: bool = True):
     rows = require_open_batch(shared, start, pinned, holder)
     if record["exit_code"] not in (0, 1):
         raise Refusal(f"the receipt records landing checker exit {record['exit_code']}: a batch member may only "
@@ -4703,7 +4722,7 @@ def require_verified_batch_member(shared, start, pinned, head, record, holder=No
     # enough, because the handoff can change which member this receipt is (review ASTRA A2-4). It reads the
     # rows validated just above, never `holder.txt` again (review R7-B1).
     require_batch_judgment(shared, start, head, pinned, record, rows, len(rows) + 1,
-                           receipt_folder=receipt_folder)
+                           receipt_folder=receipt_folder, emit=emit)
 
 
 def verify_concepts_publication(root, lease, head, receipt):
@@ -4777,7 +4796,8 @@ def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=F
         if checked_base != checked_batch:
             raise Refusal(f"a batch member's receipt base is {checked_base}, but --batch-start is {checked_batch}. Inside "
                           "a batch, check with --base <full batch-start> so the receipt is judged against the batch.")
-        require_verified_batch_member(SHARED, checked_batch, pinned, head, record, entry, receipt_folder=folder)
+        require_verified_batch_member(SHARED, checked_batch, pinned, head, record, entry, receipt_folder=folder,
+                                      emit=False)
     if git(SHARED, "symbolic-ref", "--quiet", "HEAD", check=False).stdout.strip() != MAIN_REF:
         raise Refusal("shared checkout must be on main")
     shared_head = revision(SHARED, "HEAD^{commit}")
