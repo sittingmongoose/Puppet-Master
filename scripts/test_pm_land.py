@@ -3481,6 +3481,306 @@ class BatchCheckTests(BatchFixture):
         self.assertEqual(code, 0, out)
         self.assertIn("no trigger", out)
 
+    def copy_archived_pair(self, prev_name, curr_name, own_paths, fallback_prev, fallback_curr):
+        archive = Path("/mnt/Cursor/PuppetMaster-Evidence/scratch/landing-remote")
+        prev_dir, curr_dir = archive / prev_name, archive / curr_name
+        if (prev_dir / "landing-check.json").is_file() and (curr_dir / "landing-check.json").is_file():
+            prev_rep = json.loads((prev_dir / "landing-check.json").read_text(encoding="utf-8"))
+            curr_rep = json.loads((curr_dir / "landing-check.json").read_text(encoding="utf-8"))
+            prev_rows = json.loads((prev_dir / "rows.json").read_text(encoding="utf-8"))
+            curr_rows = json.loads((curr_dir / "rows.json").read_text(encoding="utf-8"))
+            paths = list(own_paths) if own_paths is not None else list(curr_rep.get("branch_paths") or [])
+        else:
+            prev_rep, prev_rows = fallback_prev
+            curr_rep, curr_rows = fallback_curr
+            paths = list(own_paths or ())
+        self.git(self.shared, "reset", "--hard", self.member1)
+        for rel in paths:
+            if rel != "scripts/pm-landing-check.py":
+                self.put(rel, "changed\n")
+        head = self.commit("archived member 2")
+        prev_rep["commit"], prev_rep["base"] = self.member1, self.base
+        curr_rep["commit"], curr_rep["base"] = head, self.base
+        prev_rows["base"], curr_rows["base"] = self.base, self.base
+        prev_report_path = self.report_file(f"{prev_name}.json", json.dumps(prev_rep))
+        prev_rows_path = self.report_file(f"{prev_name}.rows.json", json.dumps(prev_rows))
+        prev_receipt = self.receipt(f"{prev_name}.record.json", prev_report_path, prev_rows_path,
+                                    self.member1, self.base, code=1)
+        self.holder(start=self.base, rows=[f"fix/a {self.member1} {prev_receipt}"])
+        curr_report_path = self.report_file(f"{curr_name}.json", json.dumps(curr_rep))
+        curr_rows_path = self.report_file(f"{curr_name}.rows.json", json.dumps(curr_rows))
+        curr_receipt = self.receipt(f"{curr_name}.record.json", curr_report_path, curr_rows_path,
+                                    head, self.base, code=1)
+        return self.batch_check("--receipt", curr_receipt, "--repo", self.shared,
+                                "--check-source", self.source_file(), "--lock-dir", self.lock)
+
+    def test_dec3_wizard_gaps_real_pair_lists_token_ledger_and_historical_successor(self):
+        own_paths = (
+            "Plans/PRD_Builder.md",
+            "Plans/Planning_Ledger_System.md",
+            "Plans/Planning_Wizard.md",
+            "Plans/_shards/prd_planning_runtime_contracts/00-index.md",
+            "Plans/_shards/prd_planning_runtime_contracts/001-lines-1-200.md",
+            "Plans/_shards/prd_planning_runtime_contracts/002-lines-201-238.md",
+            "Plans/_shards/prd_planning_runtime_contracts/manifest.json",
+            "Plans/interview-subagent-integration.md",
+            "Plans/plans_to_code_handoff.schema.json",
+            "Plans/prd_planning_runtime_contracts.json",
+        )
+        token_b = "audit-governance|implementation_readiness|event_authority_closure_token_ledger_stale|"
+        hist_b = ("audit-governance|plan_migration|historical_successor_terminal_current_snapshot_invalid|"
+                  "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json")
+        rg_token_b = "run-gates|validate_implementation_readiness|event_authority_closure_token_ledger_stale|"
+        rg_hist_b = ("run-gates|validate_plan_migration|historical_successor_terminal_current_snapshot_invalid|"
+                     "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json")
+        totals = {
+            "audit-governance/implementation_readiness": 1,
+            "audit-governance/plan_migration": 1,
+            "run-gates/validate_implementation_readiness": 1,
+            "run-gates/validate_plan_migration": 1,
+        }
+        counts = {token_b: 1, hist_b: 1, rg_token_b: 1, rg_hist_b: 1}
+        fallback_prev = (
+            json.loads(json_report(totals=totals, counts=counts)),
+            {"schema_id": land.ROW_REPORT_SCHEMA, "base": self.base, "subchecks": {
+                "audit-governance/implementation_readiness": {"reported": 1, "complete": True,
+                                                              "rows": [self.row(f"{token_b}|28798c5094b8")]},
+                "audit-governance/plan_migration": {"reported": 1, "complete": True,
+                                                    "rows": [self.row(f"{hist_b}|01944e033f73")]},
+                "run-gates/validate_implementation_readiness": {"reported": 1, "complete": True,
+                                                                "rows": [self.row(f"{rg_token_b}|28798c5094b8")]},
+                "run-gates/validate_plan_migration": {"reported": 1, "complete": True,
+                                                      "rows": [self.row(f"{rg_hist_b}|01944e033f73")]},
+            }},
+        )
+        fallback_curr = (
+            json.loads(json_report(totals=totals, counts=counts)),
+            {"schema_id": land.ROW_REPORT_SCHEMA, "base": self.base, "subchecks": {
+                "audit-governance/implementation_readiness": {"reported": 1, "complete": True,
+                                                              "rows": [self.row(f"{token_b}|8a3a81287514")]},
+                "audit-governance/plan_migration": {"reported": 1, "complete": True,
+                                                    "rows": [self.row(f"{hist_b}|1c53dcb22927")]},
+                "run-gates/validate_implementation_readiness": {"reported": 1, "complete": True,
+                                                                "rows": [self.row(f"{rg_token_b}|8a3a81287514")]},
+                "run-gates/validate_plan_migration": {"reported": 1, "complete": True,
+                                                      "rows": [self.row(f"{rg_hist_b}|1c53dcb22927")]},
+            }},
+        )
+        code, out = self.copy_archived_pair(
+            "plans-c-census-on-2b105e4b-bc7cb1e4a51e-62254f21faac",
+            "plans-wizard-gaps-464c1f9a-24d5730986b7-f2b9239942aa",
+            own_paths, fallback_prev, fallback_curr,
+        )
+        self.assertEqual(code, 1, out)
+        trigger_lines = [line for line in out.splitlines() if line.startswith("TRIGGER ")]
+        self.assertEqual(len(trigger_lines), 8, out)
+        self.assertIn("8 differences; the first decides", out)
+        self.assertIn(f"{token_b}|28798c5094b8", trigger_lines[0])
+        self.assertIn("event_authority_closure_token_ledger_stale", out)
+        self.assertIn("historical_successor_terminal_current_snapshot_invalid", out)
+        self.assertIn(f"{hist_b}|01944e033f73", trigger_lines[2])
+        self.assertIn(f"{rg_hist_b}|1c53dcb22927", trigger_lines[7])
+
+    def test_dec3_c_census_real_pair_lists_all_thirteen_differences(self):
+        closure_b = ("audit-governance|audit_closure|audit_closure_reopened_rows_present|"
+                     "Plans/.audits/_semantic_closure_registry.jsonl")
+        token_b = "audit-governance|implementation_readiness|event_authority_closure_token_ledger_stale|"
+        hist_b = ("audit-governance|plan_migration|historical_successor_terminal_current_snapshot_invalid|"
+                  "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json")
+        pilot_b = ("plan-migration-validate||current_snapshot_pilot_report_json_exact_mismatch|"
+                   "Plans/.plan_migration/pds-20261203-004-current-planunit-snapshot/pilot_report.json")
+        rg_closure_b = ("run-gates|validate_audit_closure|audit_closure_reopened_rows_present|"
+                        "Plans/.audits/_semantic_closure_registry.jsonl")
+        rg_token_b = "run-gates|validate_implementation_readiness|event_authority_closure_token_ledger_stale|"
+        rg_hist_b = ("run-gates|validate_plan_migration|historical_successor_terminal_current_snapshot_invalid|"
+                     "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json")
+        prev_totals = {
+            "audit-governance/audit_closure": 1,
+            "audit-governance/implementation_readiness": 1,
+            "audit-governance/plan_migration": 1,
+            "plan-migration-validate/-": 0,
+            "run-gates/validate_audit_closure": 1,
+            "run-gates/validate_implementation_readiness": 1,
+            "run-gates/validate_plan_migration": 1,
+        }
+        curr_totals = dict(prev_totals, **{"plan-migration-validate/-": 1})
+        prev_counts = {closure_b: 1, token_b: 1, hist_b: 1, rg_closure_b: 1, rg_token_b: 1, rg_hist_b: 1}
+        curr_counts = dict(prev_counts, **{pilot_b: 1})
+        fallback_prev = (
+            json.loads(json_report(totals=prev_totals, counts=prev_counts)),
+            {"schema_id": land.ROW_REPORT_SCHEMA, "base": self.base, "subchecks": {
+                "audit-governance/audit_closure": {"reported": 1, "complete": True,
+                                                   "rows": [self.row(f"{closure_b}|23f92541a247")]},
+                "audit-governance/implementation_readiness": {"reported": 1, "complete": True,
+                                                              "rows": [self.row(f"{token_b}|549a460308e9")]},
+                "audit-governance/plan_migration": {"reported": 1, "complete": True,
+                                                    "rows": [self.row(f"{hist_b}|b722ba91384c")]},
+                "plan-migration-validate/-": {"reported": 0, "complete": True, "rows": []},
+                "run-gates/validate_audit_closure": {"reported": 1, "complete": True,
+                                                     "rows": [self.row(f"{rg_closure_b}|23f92541a247")]},
+                "run-gates/validate_implementation_readiness": {"reported": 1, "complete": True,
+                                                                "rows": [self.row(f"{rg_token_b}|549a460308e9")]},
+                "run-gates/validate_plan_migration": {"reported": 1, "complete": True,
+                                                      "rows": [self.row(f"{rg_hist_b}|b722ba91384c")]},
+            }},
+        )
+        fallback_curr = (
+            json.loads(json_report(totals=curr_totals, counts=curr_counts)),
+            {"schema_id": land.ROW_REPORT_SCHEMA, "base": self.base, "subchecks": {
+                "audit-governance/audit_closure": {"reported": 1, "complete": True,
+                                                   "rows": [self.row(f"{closure_b}|d1acfbcf3cd8")]},
+                "audit-governance/implementation_readiness": {"reported": 1, "complete": True,
+                                                              "rows": [self.row(f"{token_b}|28798c5094b8")]},
+                "audit-governance/plan_migration": {"reported": 1, "complete": True,
+                                                    "rows": [self.row(f"{hist_b}|385c07926be3")]},
+                "plan-migration-validate/-": {"reported": 1, "complete": True,
+                                              "rows": [self.row(f"{pilot_b}|-")]},
+                "run-gates/validate_audit_closure": {"reported": 1, "complete": True,
+                                                     "rows": [self.row(f"{rg_closure_b}|d1acfbcf3cd8")]},
+                "run-gates/validate_implementation_readiness": {"reported": 1, "complete": True,
+                                                                "rows": [self.row(f"{rg_token_b}|28798c5094b8")]},
+                "run-gates/validate_plan_migration": {"reported": 1, "complete": True,
+                                                      "rows": [self.row(f"{rg_hist_b}|385c07926be3")]},
+            }},
+        )
+        code, out = self.copy_archived_pair(
+            "plans-ea-census-a-ab238e76-d782a9a06755-c9b3ef335a77",
+            "plans-c-census-on-2b105e4b-b06a295182fd-cd7ed8ed66ce",
+            None, fallback_prev, fallback_curr,
+        )
+        self.assertEqual(code, 1, out)
+        trigger_lines = [line for line in out.splitlines() if line.startswith("TRIGGER ")]
+        self.assertEqual(len(trigger_lines), 13, out)
+        self.assertIn("13 differences; the first decides", out)
+        self.assertIn("audit_closure_reopened_rows_present", trigger_lines[0])
+        self.assertIn("event_authority_closure_token_ledger_stale", out)
+        self.assertIn("historical_successor_terminal_current_snapshot_invalid", out)
+        self.assertIn("current_snapshot_pilot_report_json_exact_mismatch", out)
+
+    def test_three_differences_print_in_report_order_with_first_deciding(self):
+        bucket_a = "run-gates|a-rows|missing_ref|src/a.txt"
+        bucket_b = "run-gates|b-buckets|missing_ref|src/b.txt"
+        old_totals = {"run-gates/a-rows": 1, "run-gates/b-buckets": 1, "run-gates/c-permanent": 4}
+        new_totals = {"run-gates/a-rows": 2, "run-gates/b-buckets": 1, "run-gates/c-permanent": 5}
+        exp = [export_row("run-gates", "c-permanent", "no_export")]
+        subchecks_old = {
+            "run-gates/a-rows": {"reported": 1, "complete": True, "rows": [self.row(f"{bucket_a}|111111111111")]},
+            "run-gates/b-buckets": {"reported": 1, "complete": True, "rows": [self.row(f"{bucket_b}|222222222222")]},
+            "run-gates/c-permanent": {"reported": 4, "complete": False, "rows": []},
+        }
+        subchecks_new = {
+            "run-gates/a-rows": {"reported": 2, "complete": True,
+                                 "rows": [self.row(f"{bucket_a}|111111111111"), self.row(f"{bucket_a}|333333333333")]},
+            "run-gates/b-buckets": {"reported": 1, "complete": True, "rows": [self.row(f"{bucket_b}|222222222222")]},
+            "run-gates/c-permanent": {"reported": 5, "complete": False, "rows": []},
+        }
+        m1 = self.member("m1-three", head=self.member1, totals=old_totals, counts={bucket_a: 1, bucket_b: 1},
+                         partial=["c-permanent"], exports=exp, subchecks=subchecks_old)
+        self.holder(start=self.base, rows=[f"fix/a {self.member1} {m1}"])
+        current = self.report("m2-three.json", totals=new_totals, counts={bucket_a: 2, bucket_b: 2},
+                              partial=["c-permanent"], exports=exp)
+        rows = self.rows_file("m2-three.rows.json", subchecks_new)
+        code, out = self.check(current, rows=rows)
+        self.assertEqual(code, 1, out)
+        lines = out.splitlines()
+        first_idx = next(i for i, line in enumerate(lines) if line.startswith("TRIGGER "))
+        self.assertTrue(lines[first_idx].startswith("TRIGGER batch_rows_differ: "), lines[first_idx])
+        self.assertIn(f"{bucket_a}|333333333333", lines[first_idx])
+        self.assertEqual(lines[first_idx + 1], "3 differences; the first decides")
+        self.assertTrue(lines[first_idx + 2].startswith("TRIGGER batch_buckets_differ: "), lines[first_idx + 2])
+        self.assertIn(bucket_b, lines[first_idx + 2])
+        self.assertTrue(lines[first_idx + 3].startswith("TRIGGER batch_totals_differ: "), lines[first_idx + 3])
+        self.assertIn("run-gates/c-permanent", lines[first_idx + 3])
+        prev_doc = land.batch_report(Path(json.loads(Path(m1).read_text(encoding="utf-8"))["report"]).read_text(encoding="utf-8"))
+        curr_doc = land.batch_report(current.read_text(encoding="utf-8"))
+        prev_rows = json.loads(Path(json.loads(Path(m1).read_text(encoding="utf-8"))["row_report"]).read_text(encoding="utf-8"))
+        curr_rows = json.loads(rows.read_text(encoding="utf-8"))
+        self.assertEqual(land.strict_difference(curr_doc, curr_rows, prev_doc, prev_rows, ("src/own.txt",), 2)[0],
+                         "batch_rows_differ")
+        self.assertEqual([item[0] for item in land.strict_differences(curr_doc, curr_rows, prev_doc, prev_rows, ("src/own.txt",), 2)],
+                         ["batch_rows_differ", "batch_buckets_differ", "batch_totals_differ"])
+
+    def test_guard_differences_stop_whole_comparison_and_print_alone(self):
+        bucket = "run-gates|z-extra|missing_ref|src/z.txt"
+        totals = {"run-gates/validate_audit_closure": 1, "audit-governance/validate_audit_closure": 1,
+                  "run-gates/z-extra": 1}
+        m1 = self.member("m1-guard", head=self.member1, totals=totals, counts={bucket: 1},
+                         pairs=[("validate_audit_closure", "validate_audit_closure")])
+        self.holder(start=self.base, rows=[f"fix/a {self.member1} {m1}"])
+        current = self.report("m2-guard.json",
+                              totals={"run-gates/validate_audit_closure": 1,
+                                      "audit-governance/validate_audit_closure": 1,
+                                      "run-gates/z-extra": 2},
+                              counts={bucket: 2})
+        code, out = self.check(current)
+        self.assertEqual(code, 1, out)
+        trigger_lines = [line for line in out.splitlines() if line.startswith("TRIGGER ")]
+        self.assertEqual(len(trigger_lines), 1, out)
+        self.assertTrue(trigger_lines[0].startswith("TRIGGER batch_mapping_unreadable: "))
+        self.assertNotIn("differences; the first decides", out)
+        self.assertNotIn("z-extra", trigger_lines[0])
+        prev_doc = land.batch_report(Path(json.loads(Path(m1).read_text(encoding="utf-8"))["report"]).read_text(encoding="utf-8"))
+        curr_doc = land.batch_report(current.read_text(encoding="utf-8"))
+        self.assertEqual(len(land.strict_differences(curr_doc, None, prev_doc, None, (), 2)), 1)
+
+        unread = self.report("m2-unread.json", totals={"run-gates/z-extra": 2}, counts={bucket: 2}, gone_ids=None)
+        code, out = self.check(unread)
+        self.assertEqual(code, 1, out)
+        trigger_lines = [line for line in out.splitlines() if line.startswith("TRIGGER ")]
+        self.assertEqual(len(trigger_lines), 1, out)
+        self.assertTrue(trigger_lines[0].startswith("TRIGGER batch_counts_unknown: "))
+        self.assertNotIn("differences; the first decides", out)
+
+    def test_per_subcheck_stop_ends_that_subcheck_and_continues_to_later_subchecks(self):
+        bucket_a = "run-gates|a-corrupt|missing_ref|src/a.txt"
+        bucket_b = "run-gates|b-later|missing_ref|src/b.txt"
+        m1 = self.member(
+            "m1-stop", head=self.member1,
+            totals={"run-gates/a-corrupt": 1, "run-gates/b-later": 1},
+            counts={bucket_a: 1, bucket_b: 1},
+            subchecks={
+                "run-gates/a-corrupt": {"reported": 1, "complete": True, "rows": [self.row(f"{bucket_a}|111111111111")]},
+                "run-gates/b-later": {"reported": 1, "complete": True, "rows": [self.row(f"{bucket_b}|222222222222")]},
+            },
+        )
+        self.holder(start=self.base, rows=[f"fix/a {self.member1} {m1}"])
+        current = self.report("m2-stop.json", totals={"run-gates/a-corrupt": 2, "run-gates/b-later": 2},
+                              counts={bucket_a: 2, bucket_b: 2})
+        rows = self.rows_file("m2-stop.rows.json", {
+            "run-gates/a-corrupt": {"reported": 2, "complete": True, "rows": [self.row(f"{bucket_a}|111111111111")]},
+            "run-gates/b-later": {"reported": 2, "complete": True,
+                                  "rows": [self.row(f"{bucket_b}|222222222222"), self.row(f"{bucket_b}|333333333333")]},
+        })
+        code, out = self.check(current, rows=rows)
+        self.assertEqual(code, 1, out)
+        trigger_lines = [line for line in out.splitlines() if line.startswith("TRIGGER ")]
+        self.assertEqual(len(trigger_lines), 2, out)
+        self.assertIn("2 differences; the first decides", out)
+        self.assertTrue(trigger_lines[0].startswith("TRIGGER batch_counts_unknown: "))
+        self.assertIn("run-gates/a-corrupt's row report does not add up", trigger_lines[0])
+        self.assertTrue(trigger_lines[1].startswith("TRIGGER batch_rows_differ: "))
+        self.assertIn(f"{bucket_b}|333333333333", trigger_lines[1])
+
+    def test_more_than_fifty_differences_caps_output_and_prints_remaining_count(self):
+        bucket = "run-gates|lint-x|missing_ref|src/x.txt"
+        m1 = self.member("m1-cap", head=self.member1, totals={"run-gates/lint-x": 0}, counts={},
+                         subchecks={"run-gates/lint-x": {"reported": 0, "complete": True, "rows": []}})
+        self.holder(start=self.base, rows=[f"fix/a {self.member1} {m1}"])
+        added_rows = [self.row(f"{bucket}|{index:012x}") for index in range(53)]
+        current = self.report("m2-cap.json", totals={"run-gates/lint-x": 53}, counts={bucket: 53})
+        rows = self.rows_file("m2-cap.rows.json", {
+            "run-gates/lint-x": {"reported": 53, "complete": True, "rows": added_rows},
+        })
+        code, out = self.check(current, rows=rows)
+        self.assertEqual(code, 1, out)
+        trigger_lines = [line for line in out.splitlines() if line.startswith("TRIGGER ")]
+        self.assertEqual(len(trigger_lines), 50, out)
+        self.assertIn("53 differences; the first decides", out)
+        self.assertIn(f"{bucket}|{0:012x}", trigger_lines[0])
+        self.assertIn(f"{bucket}|{49:012x}", trigger_lines[49])
+        self.assertNotIn(f"{bucket}|{50:012x}", out)
+        self.assertIn("3 more differences", out)
+
 
 class PutBackTests(BatchFixture):
     def test_a_path_in_the_members_own_range_that_the_batch_diff_lacks_closes_it(self):
@@ -4131,6 +4431,34 @@ class BatchVerifyTests(unittest.TestCase):
         with redirect_stdout(output):
             self.assertEqual(self.verify(), 0)
         self.assertIn(f"PUBLISH_LEASE={member1}", output.getvalue())
+
+    def test_verify_batch_start_prints_all_differences_and_caps_at_fifty(self):
+        member1, head = self.history()
+        self.holder(self.base, [self.row("fix/a", member1)])
+        self.receipt(head, totals={"run-gates/a": 1, "run-gates/b": 1, "run-gates/c": 1})
+        with self.assertRaises(land.Refusal) as caught:
+            self.verify()
+        lines = str(caught.exception).splitlines()
+        self.assertTrue(lines[0].startswith("this landing cannot stay in the batch: run-gates/a is in this landing's report"),
+                        lines)
+        self.assertEqual(lines[1], "3 differences; the first decides", lines)
+        self.assertTrue(lines[2].startswith("TRIGGER batch_status_differs: run-gates/b is in this landing's report"), lines)
+        self.assertTrue(lines[3].startswith("TRIGGER batch_status_differs: run-gates/c is in this landing's report"), lines)
+        self.assertIn("Close the batch with its follow-up", lines[4])
+
+        totals_51 = {f"run-gates/s{index:02d}": 1 for index in range(51)}
+        self.receipt(head, totals=totals_51)
+        with self.assertRaises(land.Refusal) as caught_cap:
+            self.verify()
+        cap_lines = str(caught_cap.exception).splitlines()
+        self.assertIn("run-gates/s00 is in this landing's report", cap_lines[0])
+        self.assertEqual(cap_lines[1], "51 differences; the first decides", cap_lines)
+        trigger_lines = [line for line in cap_lines if line.startswith("TRIGGER ")]
+        self.assertEqual(len(trigger_lines), 49, cap_lines)
+        self.assertIn("run-gates/s49 is in this landing's report", trigger_lines[-1])
+        self.assertNotIn("run-gates/s50", str(caught_cap.exception))
+        self.assertIn("1 more difference", cap_lines)
+        self.assertNotIn("1 more differences", str(caught_cap.exception))
 
     def test_main_moving_during_the_witness_is_refused(self):
         member1, head = self.history()

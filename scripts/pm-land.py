@@ -2334,7 +2334,28 @@ def own_staleness(row: Optional[dict[str, Any]], own: Collection[str]) -> bool:
     if not (row.get("kind_stale") or row.get("grown_stale")):
         return False
     names = row.get("names") or []
-    return bool(names) and set(names) <= set(own)
+    own_set = own if isinstance(own, (set, frozenset)) else set(own)
+    return bool(names) and set(names) <= own_set
+
+
+def rows_by_key(entry: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for row in entry.get("rows") or []:
+        if isinstance(row, dict) and isinstance(row.get("key"), str):
+            grouped.setdefault(row["key"], []).append(row)
+    return grouped
+
+
+def excused_key_rows(rows: Optional[list[dict[str, Any]]], own: Collection[str]) -> bool:
+    return bool(rows) and all(own_staleness(row, own) for row in rows)
+
+
+def bucket_totals(keys: Counter) -> dict[str, int]:
+    totals: dict[str, int] = {}
+    for key, count in keys.items():
+        bucket = bucket_of_key(key)
+        totals[bucket] = totals.get(bucket, 0) + count
+    return totals
 
 
 def bucket_of_key(key: str) -> str:
@@ -2363,6 +2384,21 @@ def report_buckets(report: dict[str, Any]) -> dict[str, int]:
     return counts
 
 
+DIFFERENCE_PRINT_CAP = 50
+
+
+def extra_difference_lines(differences: Sequence[tuple[str, str]]) -> list[str]:
+    if len(differences) <= 1:
+        return []
+    lines = [f"{len(differences)} differences; the first decides"]
+    for code, message in differences[1:DIFFERENCE_PRINT_CAP]:
+        lines.append(f"TRIGGER {code}: {message}.")
+    hidden = len(differences) - DIFFERENCE_PRINT_CAP
+    if hidden > 0:
+        lines.append(f"{hidden} more difference{'s' if hidden != 1 else ''}")
+    return lines
+
+
 def strict_difference(report: dict[str, Any], rows: Optional[dict[str, Any]], previous: dict[str, Any],
                       previous_rows: Optional[dict[str, Any]], own: Collection[str],
                       total: int) -> Optional[tuple[str, str]]:
@@ -2375,80 +2411,120 @@ def strict_difference(report: dict[str, Any], rows: Optional[dict[str, Any]], pr
     producer positively identified a validator without a complete export, it is sampled the same way in both reports,
     and its total is unchanged. Anything else judges this landing alone.
     """
+    differences = strict_differences(report, rows, previous, previous_rows, own, total)
+    return differences[0] if differences else None
+
+
+def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], previous: dict[str, Any],
+                       previous_rows: Optional[dict[str, Any]], own: Collection[str],
+                       total: int) -> list[tuple[str, str]]:
     where = member_place(total - 2, total)
     now_totals, old_totals = report.get("totals") or {}, previous.get("totals") or {}
     if report.get("ids_unread") or previous.get("ids_unread"):
-        return ("batch_counts_unknown", "the gone ids, subcheck totals or bucket counts of one of the two reports do "
-                                        "not add up, so what moved cannot be told")
+        return [("batch_counts_unknown", "the gone ids, subcheck totals or bucket counts of one of the two reports do "
+                                         "not add up, so what moved cannot be told")]
     if (report.get("pairs") or {}) != (previous.get("pairs") or {}):
-        return ("batch_mapping_unreadable", "the two reports pair different validators, so which rows are compared "
-                                            "is not known")
+        return [("batch_mapping_unreadable", "the two reports pair different validators, so which rows are compared "
+                                             "is not known")]
+    differences: list[tuple[str, str]] = []
+    own_set = frozenset(own)
     now_buckets, old_buckets = report_buckets(report), report_buckets(previous)
+    buckets_by_subcheck: dict[str, set[str]] = {}
+    for bucket in now_buckets:
+        buckets_by_subcheck.setdefault(subcheck_of(bucket), set()).add(bucket)
+    for bucket in old_buckets:
+        buckets_by_subcheck.setdefault(subcheck_of(bucket), set()).add(bucket)
     for name in sorted(set(now_totals) | set(old_totals)):
         check, _, subcheck = name.partition("/")
         if name not in now_totals:
-            return ("batch_status_differs", f"{name} is in {where} and not in this landing's report")
+            differences.append(("batch_status_differs", f"{name} is in {where} and not in this landing's report"))
+            continue
         if name not in old_totals:
-            return ("batch_status_differs", f"{name} is in this landing's report and not in {where}")
+            differences.append(("batch_status_differs", f"{name} is in this landing's report and not in {where}"))
+            continue
         if now_totals[name] is None or old_totals[name] is None:
             side = "this landing's report" if now_totals[name] is None else where
-            return ("batch_counts_unknown", f"{name} timed out in {side}, so its count is not known")
+            differences.append(("batch_counts_unknown", f"{name} timed out in {side}, so its count is not known"))
+            continue
         if (check, subcheck) in (report.get("pairs") or {}):
             # A run-gates copy judged by its complete audit-governance twin is compared under the twin's name.
             continue
         # An export that failed leaves what the check could key unknown, whatever the row report says (R4-B1).
+        export_failed = False
         for side, doc in (("this landing's report", report), (where, previous)):
             if (check, subcheck) in (doc.get("export_failed") or set()):
-                return ("batch_counts_unknown", f"{name}'s export did not complete in {side}, or what it runs could "
-                                                "not be read, so its counts are not known")
+                differences.append(("batch_counts_unknown",
+                                    f"{name}'s export did not complete in {side}, or what it runs could "
+                                    "not be read, so its counts are not known"))
+                export_failed = True
+                break
+        if export_failed:
+            continue
         entry_now, entry_old = row_entry(rows, name), row_entry(previous_rows, name)
         if entry_now is None or entry_old is None:
             side = "this landing's report" if entry_now is None else where
-            return ("batch_status_differs", f"{name} has no row report entry in {side}, so its rows cannot be read")
+            differences.append(("batch_status_differs",
+                                f"{name} has no row report entry in {side}, so its rows cannot be read"))
+            continue
         complete_now, complete_old = bool(entry_now.get("complete")), bool(entry_old.get("complete"))
         if complete_now != complete_old:
             full, sampled = (("this landing's report", where) if complete_now
                              else (where, "this landing's report"))
-            return ("batch_status_differs", f"{name} printed every row in {full} and only a sample in {sampled}, so "
-                                            "its rows are not the same set")
+            differences.append(("batch_status_differs",
+                                f"{name} printed every row in {full} and only a sample in {sampled}, so "
+                                "its rows are not the same set"))
+            continue
         if not complete_now:
+            not_permanent = False
             for side, doc in (("this landing's report", report), (where, previous)):
                 if (check, subcheck) not in (doc.get("permanent") or set()):
-                    return ("batch_counts_unknown",
-                            f"{name} is compared by its total only in {side}, and no producer named a validator that "
-                            "writes no complete export, so its counts are not known")
+                    differences.append(("batch_counts_unknown",
+                                        f"{name} is compared by its total only in {side}, and no producer named a validator that "
+                                        "writes no complete export, so its counts are not known"))
+                    not_permanent = True
+                    break
+            if not_permanent:
+                continue
             now_sample = (report.get("samples") or {}).get((check, subcheck))
             old_sample = (previous.get("samples") or {}).get((check, subcheck))
             if now_sample != old_sample:
-                return ("batch_status_differs", f"{name} was sampled differently in {where} ({old_sample}) and this "
-                                                f"landing's report ({now_sample}), so its total is not the same "
-                                                "comparison")
+                differences.append(("batch_status_differs",
+                                    f"{name} was sampled differently in {where} ({old_sample}) and this "
+                                    f"landing's report ({now_sample}), so its total is not the same "
+                                    "comparison"))
+                continue
             if now_totals[name] != old_totals[name]:
-                return ("batch_totals_differ", f"{name}'s total changed from {old_totals[name]} to {now_totals[name]} "
-                                               f"between {where} and this landing's report, and it is compared by its "
-                                               "total only")
+                differences.append(("batch_totals_differ",
+                                    f"{name}'s total changed from {old_totals[name]} to {now_totals[name]} "
+                                    f"between {where} and this landing's report, and it is compared by its "
+                                    "total only"))
             continue
         now_keys, old_keys = row_keys(entry_now), row_keys(entry_old)
         if sum(now_keys.values()) != now_totals[name] or sum(old_keys.values()) != old_totals[name]:
             # `write_row_report` writes `complete: true` only with one row per counted failure, so a row report that
             # does not add up is corrupt: its rows are not known, never a comparison (review R7-N2).
-            return ("batch_counts_unknown",
-                    f"{name}'s row report does not add up to its total in this landing's report "
-                    f"({sum(now_keys.values())} rows of {now_totals[name]}) or in {where} "
-                    f"({sum(old_keys.values())} rows of {old_totals[name]}), so its rows are not known")
+            differences.append(("batch_counts_unknown",
+                                f"{name}'s row report does not add up to its total in this landing's report "
+                                f"({sum(now_keys.values())} rows of {now_totals[name]}) or in {where} "
+                                f"({sum(old_keys.values())} rows of {old_totals[name]}), so its rows are not known"))
+            continue
         gone, added = old_keys - now_keys, now_keys - old_keys
+        old_rows, now_rows = rows_by_key(entry_old), rows_by_key(entry_now)
         for a_row in sorted(gone):
-            if not excused_row(entry_old, a_row, own):
-                return ("batch_rows_differ", f"a row {where} has is gone here, and it is not governance staleness on a "
-                                             f"file this landing touched: {a_row}")
+            if not excused_key_rows(old_rows.get(a_row), own_set):
+                differences.append(("batch_rows_differ",
+                                    f"a row {where} has is gone here, and it is not governance staleness on a "
+                                    f"file this landing touched: {a_row}"))
         for a_row in sorted(added):
-            if not excused_row(entry_now, a_row, own):
-                return ("batch_rows_differ", f"a new row is not governance staleness on a file this landing touched: "
-                                             f"{a_row}")
+            if not excused_key_rows(now_rows.get(a_row), own_set):
+                differences.append(("batch_rows_differ",
+                                    f"a new row is not governance staleness on a file this landing touched: "
+                                    f"{a_row}"))
         expected = old_totals[name] + sum(added.values()) - sum(gone.values())
         if now_totals[name] != expected:
-            return ("batch_totals_differ", f"{name}'s total is {now_totals[name]} but the rows {where} and this report "
-                                           f"show {expected}")
+            differences.append(("batch_totals_differ",
+                                f"{name}'s total is {now_totals[name]} but the rows {where} and this report "
+                                f"show {expected}"))
         # A subcheck the batch-start baseline sampled is compared by its total only, so `pm-landing-check.py` counts
         # no buckets for it while this run's row report can still print every row: the keys above are the comparison
         # there, never the absent counts (round-6 case; review ASTRA A2-2). It must be the same status in both
@@ -2457,25 +2533,26 @@ def strict_difference(report: dict[str, Any], rows: Optional[dict[str, Any]], pr
         old_total_only = (check, subcheck) in (previous.get("partial") or set())
         if now_total_only != old_total_only:
             side = "this landing's report" if now_total_only else where
-            return ("batch_status_differs", f"{name} is compared by its total only in {side} and by every row in the "
-                                            "other, so its known status is not the same")
+            differences.append(("batch_status_differs",
+                                f"{name} is compared by its total only in {side} and by every row in the "
+                                "other, so its known status is not the same"))
+            continue
         if now_total_only:
             continue
         # Every bucket count must be the previous report's, moved only by the rows this rule just excused: a count
         # that changed for another reason is a difference the row keys alone would hide (review ASTRA A2-2).
-        seen_buckets = {b for b in now_buckets if subcheck_of(b) == name}
-        seen_buckets |= {b for b in old_buckets if subcheck_of(b) == name}
+        seen_buckets = set(buckets_by_subcheck.get(name, ()))
         seen_buckets |= {bucket_of_key(a_row) for a_row in set(now_keys) | set(old_keys)}
+        went_by_bucket = bucket_totals(gone)
+        came_by_bucket = bucket_totals(added)
         for bucket in sorted(seen_buckets):
-            went = sum(count for a_row, count in gone.items() if bucket_of_key(a_row) == bucket)
-            came = sum(count for a_row, count in added.items() if bucket_of_key(a_row) == bucket)
-            expected = old_buckets.get(bucket, 0) + came - went
+            expected = old_buckets.get(bucket, 0) + came_by_bucket.get(bucket, 0) - went_by_bucket.get(bucket, 0)
             if now_buckets.get(bucket, 0) != expected:
-                return ("batch_buckets_differ",
-                        f"bucket {bucket} is counted as {now_buckets.get(bucket, 0)} here and "
-                        f"{old_buckets.get(bucket, 0)} in {where}, and the rows added or gone do not account for the "
-                        "difference")
-    return None
+                differences.append(("batch_buckets_differ",
+                                    f"bucket {bucket} is counted as {now_buckets.get(bucket, 0)} here and "
+                                    f"{old_buckets.get(bucket, 0)} in {where}, and the rows added or gone do not account for the "
+                                    "difference"))
+    return differences
 
 
 HOLDER_LINE = re.compile(r"^\s*([A-Za-z][A-Za-z0-9_-]*)\s*:\s*(.*?)\s*$")
@@ -3012,7 +3089,7 @@ def judge_batch_member(shared: Path, start: str, code: int, report: Optional[dic
                        rows: Optional[dict[str, Any]], rows_unread: Sequence[str],
                        earlier: Sequence[dict[str, Any]], earlier_unread: Sequence[str],
                        own_base: Optional[str], head: str,
-                       check_source: Optional[str], total: int) -> tuple[int, list[str], Optional[tuple[str, str]]]:
+                       check_source: Optional[str], total: int) -> tuple[int, list[str], list[tuple[str, str]]]:
     """One member's report against its predecessor's bound receipt: (exit code, lines, the difference or None).
 
     `earlier` is the predecessor's member, read from the holder's last row: the strict rule compares a member with
@@ -3040,22 +3117,22 @@ def judge_batch_member(shared: Path, start: str, code: int, report: Optional[dic
                          "rebase on the new origin/main and run its check alone.")
         else:
             lines.append("land it alone: no batch opens on a landing check that does not print those lines.")
-        return 1, lines, ("batch_check_too_old", "the landing check at this commit does not print the lines a batch "
-                                                 "compares")
+        return 1, lines, [("batch_check_too_old", "the landing check at this commit does not print the lines a batch "
+                                                  "compares")]
     if report is None:
         lines.append("no batch: the receipt's report is not the JSON `pm-landing-check.py --json` writes, so the "
                      "comparison lines a batch reads are not there. Land it alone (the batch stays closed).")
-        return 1, lines, ("batch_report_unreadable", "the receipt's report is not the JSON the landing check writes")
+        return 1, lines, [("batch_report_unreadable", "the receipt's report is not the JSON the landing check writes")]
     lines.append("comparison lines this report printed:")
     lines.extend(batch_check_lines(report))
     if report["crashed"] or (code == 1 and report["infrastructure"] is None):
         lines.append("the landing check did not finish judging (" + ("a traceback" if report["crashed"] else "no Infrastructure line")
                      + " in its report), so nothing excuses it: close the batch, fix the cause, and run the check alone.")
-        return 1, lines, ("batch_report_unreadable", "the landing check did not finish judging")
+        return 1, lines, [("batch_report_unreadable", "the landing check did not finish judging")]
     if code not in (0, 1):
         lines.append(f"the landing check exited {code}: that alone decides this landing, and a member may only stay on exit 0 "
                      "or 1. Close the batch and treat the landing by the report.")
-        return 1, lines, ("batch_exit", f"the landing check exited {code}")
+        return 1, lines, [("batch_exit", f"the landing check exited {code}")]
     owed = []
     if code == 1 and report["infrastructure"]:
         owed.append(f"{report['infrastructure']} subcheck(s) did not finish (timed out or were killed). "
@@ -3076,41 +3153,42 @@ def judge_batch_member(shared: Path, start: str, code: int, report: Optional[dic
         lines.append(f"TRIGGER {difference[0]}: {difference[1]}.")
         lines.append("this landing is judged alone: close the batch with its follow-up at the current main, then rebase on "
                      "the new origin/main, rerun the check alone and judge it as usual.")
-        return 1, lines, difference
+        return 1, lines, [difference]
     if report["totals"] is None or report["bucket_counts"] is None:
         lines.append("no batch: this report does not print the subcheck totals and bucket counts a comparison reads, "
                      "so no later member could compare with it. Land it alone (the batch stays closed).")
-        return 1, lines, ("batch_check_too_old", "this report does not print the subcheck totals and bucket counts a "
-                                                 "comparison reads")
+        return 1, lines, [("batch_check_too_old", "this report does not print the subcheck totals and bucket counts a "
+                                                  "comparison reads")]
     if not later:
         if report["ids_unread"]:
             lines.append("no batch: this report's gone ids do not add up, so no later member could compare with it. "
                          "Land it alone (the batch stays closed).")
-            return 1, lines, ("batch_check_too_old", "this report's gone ids do not add up")
+            return 1, lines, [("batch_check_too_old", "this report's gone ids do not add up")]
         lines.append("no trigger applies: this is the first member of the batch, with no earlier report to compare with. "
                      "It may stay.")
         for what in owed:
             lines.append(f"judge first: {what}; then it may stay.")
-        return (1 if owed else 0), lines, None
+        return (1 if owed else 0), lines, []
     previous = earlier[-1]
     own = sorted(changed_paths(shared, own_base, head)) if own_base else []
-    difference = strict_difference(report, rows, previous["report"], previous["rows"], own, total)
-    if not difference and own_base:
+    differences = strict_differences(report, rows, previous["report"], previous["rows"], own, total)
+    if not differences and own_base:
         reverted = sorted(changed_paths(shared, own_base, head) - changed_paths(shared, start, head))
         if reverted:
-            difference = ("batch_reverted_path", "this landing put back what an earlier member of the batch changed, so "
-                                                 "the check, measuring from batch-start, does not read it as touched: "
-                          + ", ".join(reverted[:10]))
-    if difference:
-        lines.append(f"TRIGGER {difference[0]}: {difference[1]}.")
+            differences = [("batch_reverted_path", "this landing put back what an earlier member of the batch changed, so "
+                                                   "the check, measuring from batch-start, does not read it as touched: "
+                            + ", ".join(reverted[:10]))]
+    if differences:
+        lines.append(f"TRIGGER {differences[0][0]}: {differences[0][1]}.")
+        lines.extend(extra_difference_lines(differences))
         lines.append("this landing is judged alone: close the batch with its follow-up at the current main, then rebase on "
                      "the new origin/main, rerun the check alone and judge it as usual.")
-        return 1, lines, difference
+        return 1, lines, differences
     lines.append("no trigger: this report is the previous member's, apart from this landing's own governance staleness "
                  "printed in full, so this landing may stay.")
     for what in owed:
         lines.append(f"judge first: {what}; then it may stay.")
-    return (1 if owed else 0), lines, None
+    return (1 if owed else 0), lines, []
 
 
 def batch_receipt(path: Path) -> dict[str, Any]:
@@ -3545,11 +3623,19 @@ def require_batch_judgment(shared: Path, start: str, head: str, predecessor: str
     elif rows_doc.get("base") != start:
         rows_unread.append(f"this member's, which was written against {rows_doc.get('base') or 'no base'}")
         rows_doc = None
-    _code, lines, difference = judge_batch_member(shared, start, record["exit_code"], report, rows_doc, rows_unread,
-                                                 earlier, earlier_unread, predecessor if rows else None, head, None,
-                                                 total)
-    if difference:
-        raise Refusal(f"this landing cannot stay in the batch: {difference[1]}. Close the batch with its follow-up at "
+    _code, lines, differences = judge_batch_member(shared, start, record["exit_code"], report, rows_doc, rows_unread,
+                                                   earlier, earlier_unread, predecessor if rows else None, head, None,
+                                                   total)
+    if differences:
+        extra = extra_difference_lines(differences)
+        if extra:
+            raise Refusal("\n".join([
+                f"this landing cannot stay in the batch: {differences[0][1]}.",
+                *extra,
+                "Close the batch with its follow-up at the current main, then rebase on the new origin/main, rerun "
+                "the check alone and judge it as usual",
+            ]))
+        raise Refusal(f"this landing cannot stay in the batch: {differences[0][1]}. Close the batch with its follow-up at "
                       "the current main, then rebase on the new origin/main, rerun the check alone and judge it as "
                       "usual")
     if lines:
