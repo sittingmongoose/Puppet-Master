@@ -3025,7 +3025,7 @@ class BatchFixture(unittest.TestCase):
         path.write_text(marks + "\n", encoding="utf-8")
         return path
 
-    def receipt(self, name, report, rows, head, base, code=0, exports=None):
+    def receipt(self, name, report, rows, head, base, code=0, export_docs=None):
         """The record.json `check` prints: commit, base, report, row report, their digests and the checker exit."""
         path = self.reports / name
         record = {"schema": 2, "host": "nas1", "head": head, "base": base, "exit_code": code,
@@ -3033,9 +3033,9 @@ class BatchFixture(unittest.TestCase):
                   "row_report": str(rows), "row_report_sha256": land.file_hash(rows),
                   "argv": ["python3", "-B", "scripts/pm-landing-check.py", "--base", base, "--json",
                            "--row-report", str(rows)]}
-        if exports is not None:
+        if export_docs is not None:
             entries = []
-            for export_name, document in sorted(exports.items()):
+            for export_name, document in sorted(export_docs.items()):
                 export_path = self.reports / f"{name}.{export_name}"
                 export_path.write_text(json.dumps(document), encoding="utf-8")
                 entries.append({"path": str(export_path), "sha256": land.file_hash(export_path)})
@@ -3053,13 +3053,13 @@ class BatchFixture(unittest.TestCase):
                                "row_report": None, "row_report_sha256": None})
         return path
 
-    def member(self, name, *, head, base=None, code=0, totals=None, counts=None, subchecks=None, exports=None, **report):
+    def member(self, name, *, head, base=None, code=0, totals=None, counts=None, subchecks=None, bound_exports=None, **report):
         """One member's receipt, its bound JSON report and row report, as `check --base <batch-start>` writes them."""
         base = base or self.base
         report_path = self.report_file(f"{name}.json", json_report(
             totals=totals, counts=counts, commit=head, base=base, **report))
         rows_path = self.rows_for(report_path, subchecks, name=f"{name}.rows.json", base=base)
-        return self.receipt(f"{name}.record.json", report_path, rows_path, head, base, code, exports)
+        return self.receipt(f"{name}.record.json", report_path, rows_path, head, base, code, bound_exports)
 
     def row_line(self, branch, sha, name=None):
         """A `batch-landing` row with a receipt path, for tests that only read the holder."""
@@ -3993,7 +3993,7 @@ class BatchCheckTests(BatchFixture):
         prev_report_path = self.report_file(f"{prev_name}.json", json.dumps(prev_rep))
         prev_rows_path = self.report_file(f"{prev_name}.rows.json", json.dumps(prev_rows))
         prev_receipt = self.receipt(f"{prev_name}.record.json", prev_report_path, prev_rows_path,
-                                    predecessor, self.base, code=1, exports=exports_prev)
+                                    predecessor, self.base, code=1, export_docs=exports_prev)
         if drift:
             record = json.loads(prev_receipt.read_text(encoding="utf-8"))
             record["drift_standing"] = True
@@ -4003,7 +4003,7 @@ class BatchCheckTests(BatchFixture):
         curr_report_path = self.report_file(f"{curr_name}.json", json.dumps(curr_rep))
         curr_rows_path = self.report_file(f"{curr_name}.rows.json", json.dumps(curr_rows))
         curr_receipt = self.receipt(f"{curr_name}.record.json", curr_report_path, curr_rows_path,
-                                    head, self.base, code=1, exports=exports_curr)
+                                    head, self.base, code=1, export_docs=exports_curr)
         if drift:
             record = json.loads(curr_receipt.read_text(encoding="utf-8"))
             record["drift_standing"] = True
