@@ -4,7 +4,7 @@ Source: `Plans/agent-rules-context.md`
 
 Source lines: L7-L14
 
-Source SHA256: `ab8c09fa7c4316d6bc74c428770bc29ee668417eae40ff11d452238f5ad5b3d0`
+Source SHA256: `d9cfcf4c7165c0e47e4c7849b9879bd359b99be8fd7f5cb771b5b5874f004ea1`
 
 ---
 

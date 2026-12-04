@@ -2285,7 +2285,7 @@ acceptance_criteria:
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 - "When one node waits for approval and another is runnable, the waiting node stays blocked and the run remains active."
-- "When approval resolves the current prerequisite on the blocked node, node.prerequisite_resolved wakes scheduling in the same cycle."
+- "When approval resolves the current prerequisite on the blocked node, scheduling wakes in the same cycle. node.prerequisite_resolved is appended for it only after that family's individual event admission; until then scheduling still wakes in that cycle without appending it."
 - "If this approval episode requires safe-point restoration, Start fresh attempt cannot substitute for it. A missing required anchor leaves the episode in recovery_unavailable with restore disabled."
 - "When graph policy permits skipping and the user selects skip_node from the current episode’s allowed_action_ids, an admitted dispatch records a skip without reporting success for the node."
 - "When no valid safe point exists, safe-point restoration is not required, and the episode's policy advertises and admits Start fresh attempt on a verified alternative baseline, the user can select Start fresh attempt."

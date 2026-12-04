@@ -4,7 +4,7 @@ Source: `Plans/human-in-the-loop.md`
 
 Source lines: L421-L2581
 
-Source SHA256: `8322ba428a0878e0bac3c2894125cfe6903ec9edce2d42cb3b32dbe1703baae6`
+Source SHA256: `43553c7c9a8721ca4867aad0ef2176edf75b928b07eed2fdcd435256d10bd2be`
 
 ---
 
@@ -1875,7 +1875,7 @@ acceptance_criteria:
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 - "When one node waits for approval and another is runnable, the waiting node stays blocked and the run remains active."
-- "When approval resolves the current prerequisite on the blocked node, node.prerequisite_resolved wakes scheduling in the same cycle."
+- "When approval resolves the current prerequisite on the blocked node, scheduling wakes in the same cycle. node.prerequisite_resolved is appended for it only after that family's individual event admission; until then scheduling still wakes in that cycle without appending it."
 - "If this approval episode requires safe-point restoration, Start fresh attempt cannot substitute for it. A missing required anchor leaves the episode in recovery_unavailable with restore disabled."
 - "When graph policy permits skipping and the user selects skip_node from the current episode’s allowed_action_ids, an admitted dispatch records a skip without reporting success for the node."
 - "When no valid safe point exists, safe-point restoration is not required, and the episode's policy advertises and admits Start fresh attempt on a verified alternative baseline, the user can select Start fresh attempt."

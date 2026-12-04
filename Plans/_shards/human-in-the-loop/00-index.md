@@ -1,32 +1,32 @@
 # Shard Index: Plans/human-in-the-loop.md
 
-Generated: 2026-12-04T16:07:11Z
+Generated: 2026-12-04T16:59:04Z
 
-Source SHA256: `8322ba428a0878e0bac3c2894125cfe6903ec9edce2d42cb3b32dbe1703baae6`
+Source SHA256: `43553c7c9a8721ca4867aad0ef2176edf75b928b07eed2fdcd435256d10bd2be`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L1 `e827013f4fc355ad7bff41fe21d49817ac1ea47589db5f78f3fe7a0142e57d7e`
-- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L17 `2794bfe0dd05e5cb75bde156f14bc2761abe5832922808b83dfdff1aeeba90c0`
-- [003 - Plan Document Status](003-plan-document-status.md) L20-L26 `7732d7e959718899456b832238e047512198e7690a05f0507b20f7a2eb77be74`
-- [004 - Rewrite alignment (2026-02-21)](004-rewrite-alignment-2026-02-21.md) L28-L125 `53425f33db5bb5c8470f9c685ef1aa1ab05d4ab30d56eb6fff3d5493b4063ed0`
-- [005 - Executive Summary](005-executive-summary.md) L127-L134 `7904b8502365901208c95c0cf19f25f39079213a60e7805c5222b916c40e5ef6`
-- [006 - Relationship to Other Plans](006-relationship-to-other-plans.md) L136-L143 `bc366892db26b8c8b46a9da9f6182b6da8901f8eb5cb803448ff6e5d5de46bcf`
-- [007 - Derived Grouping Boundaries (DRY)](007-derived-grouping-boundaries-dry.md) L145-L155 `82097e79d5e20109ff57735d41ba417985d4433c757e529485d436dbbedc3288`
-- [008 - Package and Seam Completion Gates](008-package-and-seam-completion-gates.md) L157-L167 `420f56519e3f1eca33116b3adb09ebe1be082907c9741d718d9323bd9092384d`
-- [009 - Settings Model](009-settings-model.md) L168-L254 `551a2855fbcb792c5fd720daf0f25ece05725778b0a3fad98721796303d95225`
-- [010 - DRY Summary](010-dry-summary.md) L256-L260 `bd436eb3d5959b3c32128a50f34545152b6474b637286b937ddf1c22db63e82d`
-- [011 - Implementation Hooks (Planning Only)](011-implementation-hooks-planning-only.md) L262-L294 `1e8c3d9d2d277438db714d17a0eadb58a9c6d77e6de47cd81c901fc1794bf113`
-- [012 - HITL Retry and Safe-Point Clarification Addendum (2026-03-08)](012-hitl-retry-and-safe-point-clarification-addendum-2026-03-08.md) L296-L343 `5a497a9337b87afe325c1b354d8b0055c350e81fc9346d7e34313488bb3d4bb0`
-- [013 - Canonical HITL Recovery Action Alignment Addendum (2026-03-09)](013-canonical-hitl-recovery-action-alignment-addendum-2026-03-09.md) L344-L399 `1c5a62f4d62f0bc0cb8922b0a44b096add4e70f72f57f21c61891a574e684420`
-- [014 - Shared approval-ladder alignment (2026-04-04)](014-shared-approval-ladder-alignment-2026-04-04.md) L401-L413 `25b4bc858d65bae5e2f1c766753d888831990a9d614bcadff6e7476b0ecd5c1a`
-- [015 - Owner / Consumer Map](015-owner-consumer-map.md) L415-L419 `98e1e4922d9bfe9d97e532a28fa872f331e872d958c26e6096232b1f70c1909b`
-- [016 - PlanUnits](016-planunits.md) L421-L2581 `4ac765295fa9d469f4c4b6b453569ff072958ef390ef1a5a33bd021b036f1d83`
-- [017 - Migration Coverage](017-migration-coverage.md) L2583-L2593 `36b6407eccc9bf43dbdb5e0de1160cd94905eb16c7704f11e5e18bc1ea77e814`
-- [018 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](018-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L2595-L2641 `4142ca463982cb012d269af53def0d611670ac710988724baa8bab3bcdda1e31`
-- [019 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](019-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L2644-L2769 `85211d96027adfa234b4e9e5cfebacda7475f18607c9197a5510e44cc50b830d`
-- [020 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](020-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L2771-L2807 `aa5b55c439e17991c42e3572511d29055241e0fce8889931f0dd69eeed12c01b`
-- [021 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](021-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L2808-L2999 `0dce5075c5fe6915387015b04981d368938f16353947f2d746b5583f956172cc`
-- [022 - DG-OWN-C original source and boundary contracts (2026-11-05)](022-dg-own-c-original-source-and-boundary-contracts-2026-11-05.md) L3001-L3054 `3023448d33579e4956381313433dd686cc1869b5bd0cf3caf33e4eb1297629b8`
+- [001 - Preamble](001-preamble.md) L1-L1 `1627a7d9e96c961a86a500891cc03df64f519a7b4b2cd411a92e7646b354cf12`
+- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L17 `7b9e04c68b8b52f0e36a061c09918eab9d4f7739747dccfd20d9129386486040`
+- [003 - Plan Document Status](003-plan-document-status.md) L20-L26 `4f4a86b24c0d74c1e899b8b26d44e2a544de8a2b0cb03366b3d280ed6fac8329`
+- [004 - Rewrite alignment (2026-02-21)](004-rewrite-alignment-2026-02-21.md) L28-L125 `1b90bd221cf69f225edfb74b22cf43a59cdb8780389afdc3e570087b090811d2`
+- [005 - Executive Summary](005-executive-summary.md) L127-L134 `8c371f30c6d74baf94b7e73a29e0a554222595c434494c4a7bd921027680ce01`
+- [006 - Relationship to Other Plans](006-relationship-to-other-plans.md) L136-L143 `721a62ee08f90921db0124476685aed1a2a0b4b7375cfaa1c4f53e268edafa29`
+- [007 - Derived Grouping Boundaries (DRY)](007-derived-grouping-boundaries-dry.md) L145-L155 `fbe456017d6a0ced026fd9179bfb671fedb8418017db73642134a5d59656c620`
+- [008 - Package and Seam Completion Gates](008-package-and-seam-completion-gates.md) L157-L167 `cdc890a7adf84d0c2ed249ad9edf4b3ee6525737efecf6fdb9d5d09d1918e3fd`
+- [009 - Settings Model](009-settings-model.md) L168-L254 `e9c43d9ce7293d06312b71144d2f8a5d2c09570c7ddf1c4bd05b5f513f483f07`
+- [010 - DRY Summary](010-dry-summary.md) L256-L260 `83ba764fa8a8624078a06bf47d73256ee1e62a8aa72aa05d82e13031579b6c85`
+- [011 - Implementation Hooks (Planning Only)](011-implementation-hooks-planning-only.md) L262-L294 `c77bcfe901a42d1a3c301c6bfc81dfa9f36085d02f60edca1e6ffe24512a6e84`
+- [012 - HITL Retry and Safe-Point Clarification Addendum (2026-03-08)](012-hitl-retry-and-safe-point-clarification-addendum-2026-03-08.md) L296-L343 `54bc9db67ba6cb6556c0c24187807ca6858f304d3434cc4cee068812222595af`
+- [013 - Canonical HITL Recovery Action Alignment Addendum (2026-03-09)](013-canonical-hitl-recovery-action-alignment-addendum-2026-03-09.md) L344-L399 `7fa99bfe80af9b5cef9b31dc2829af04da9bb781bf33884ca8dcbf4a79830ccd`
+- [014 - Shared approval-ladder alignment (2026-04-04)](014-shared-approval-ladder-alignment-2026-04-04.md) L401-L413 `f45b736121d2b68d2539648a0acd8007f3eeda1fbc39143f2475d43215bab6b7`
+- [015 - Owner / Consumer Map](015-owner-consumer-map.md) L415-L419 `a30e257ed392caf13a73f8efb67f88079d066c66ac02edfd344ff3dec00ea4f4`
+- [016 - PlanUnits](016-planunits.md) L421-L2581 `6c6fdafb511c5749f610e6dc39b59188b57b0bc26a29feb8488ba42496de49d4`
+- [017 - Migration Coverage](017-migration-coverage.md) L2583-L2593 `d5da8cc1a528243fc5ba259a404d575a3db7e65554876cc03ae9cd1f38c8c156`
+- [018 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](018-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L2595-L2641 `270d935111d2d0d24a1ecad84d16cb74667ecfc3d8ccac329179045b8efe504e`
+- [019 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](019-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L2644-L2769 `ae45061012c599508c40cad16d1d33098511c29e73600455cf53dffb43ba4c5b`
+- [020 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](020-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L2771-L2807 `b3d2dc1a2216afdc76a190d5783fac6869c09899b81adb16561edd2c86708beb`
+- [021 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](021-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L2808-L2999 `6c95778f0d745eefe53f776d08e1f3e10a5fa4afe84f978588686e5c27545df2`
+- [022 - DG-OWN-C original source and boundary contracts (2026-11-05)](022-dg-own-c-original-source-and-boundary-contracts-2026-11-05.md) L3001-L3054 `fa98de663f48617cfc6ef029ba0d21ec2c01d32b847a71227de8e034737d4c70`

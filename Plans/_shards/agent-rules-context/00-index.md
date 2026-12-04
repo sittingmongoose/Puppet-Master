@@ -1,34 +1,34 @@
 # Shard Index: Plans/agent-rules-context.md
 
-Generated: 2026-12-04T16:07:11Z
+Generated: 2026-12-04T16:59:04Z
 
-Source SHA256: `ab8c09fa7c4316d6bc74c428770bc29ee668417eae40ff11d452238f5ad5b3d0`
+Source SHA256: `d9cfcf4c7165c0e47e4c7849b9879bd359b99be8fd7f5cb771b5b5874f004ea1`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L4 `61c90668287dcc05cf6ebf813074d87c9082641b9a17df42d93e4e0f0adfedd9`
-- [002 - Plan Document Status](002-plan-document-status.md) L7-L14 `8e4cf7e2fd7ce9a9108a20a2c58304840e78bca810868f0d3974694b4bc20898`
-- [003 - Rewrite alignment (2026-02-21)](003-rewrite-alignment-2026-02-21.md) L16-L26 `7f1676c3e5ac38bce2b1bbd6b4f57612d1a9e3dc50ad3b6b7a8bbac3b4e9420e`
-- [004 - Executive Summary](004-executive-summary.md) L28-L37 `0cc6633380e29e01fb37a51dae8283061aad6475a817ccf7716cc1661fa84850`
-- [005 - Relationship to Other Plans](005-relationship-to-other-plans.md) L39-L51 `ee0943551f9b7a0dab912d67371f87624e65210180027645ff4310d347d490f3`
-- [006 - Rule Scope Model](006-rule-scope-model.md) L52-L73 `079dc6c70d0e4fda1ceb9741833eb51f0407b10ff7d625eacd378c1d6e0ef2f4`
-- [007 - Feeding Rules Into Every Agent](007-feeding-rules-into-every-agent.md) L75-L93 `c47b7a0fc753aef70455e47b2c636cf2d8db63571f38e2e07121e50e71aa9ff4`
-- [008 - Configuration and GUI (Planning Only)](008-configuration-and-gui-planning-only.md) L95-L110 `0e4bb0a2fc2cb61edf851ec0bc8f02258b0de65531b17d399b3451bb43115738`
-- [009 - Summary Table](009-summary-table.md) L112-L117 `7c4fd7362b29cfe2314e4be8625645ecb294dac4a132c426eb8c184aa61f231e`
-- [010 - Implementation Hooks (Planning Only)](010-implementation-hooks-planning-only.md) L119-L127 `8df4272ae657972e363768cda867a5f45017104ca6b1955c6cc9e68dd5708dbe`
-- [011 - Instruction Bundle Integration (Application + Project + Scoped `AGENTS.md`)](011-instruction-bundle-integration-application-project-scoped-agents.md) L129-L149 `b691566144bc49d7ede9c3ba418a687a7f7861b93f3f194d4cd9e5c6f016ac73`
-- [012 - Feature Spec (Verbatim)](012-feature-spec-verbatim.md) L150-L214 `0f61a77ebbad52d3e3e8819b63aade42542a4d7bb900c9e99be79fb0fef3f968`
-- [013 - Visibility examples (coordinating run → work package → node → attempt)](013-visibility-examples-coordinating-run-work-package-node-attempt.md) L215-L236 `cf3762f07b61cff7fa8090e902015944c0116bd05b79fef01ed5a982d44fed5b`
-- [014 - Workspace & Storage (User-Project Facing Product Behavior)](014-workspace-storage-user-project-facing-product-behavior.md) L237-L246 `2d22b6653a32be552954c94b079d023b9a24292053b25ce8e1e79007b3f7bb5c`
-- [015 - GUI Requirements (Product)](015-gui-requirements-product.md) L247-L259 `e366ec0bd0a4ae8503606a95708f80fae711c519b32513c281dca71ca5a064b3`
-- [016 - AGENTS.md Light Enforcement (Product)](016-agents.md-light-enforcement-product.md) L260-L281 `0f451284a99350f52ac97e2d33e82f1077d7a29dfb7ff99d0557a46f7767266d`
-- [017 - Acceptance Criteria (Testable)](017-acceptance-criteria-testable.md) L282-L295 `52727994ad756f566cbeadfaac0a4d757f41827b8850594c4945270e9160b048`
-- [018 - Route Context and Attention Destination Rules](018-route-context-and-attention-destination-rules.md) L296-L302 `35f6d1774336756035603df0a72a1976366a2ebfabb5c7c76a43e26049df3e70`
-- [019 - Owner / Consumer Map](019-owner-consumer-map.md) L304-L308 `40722ef8d321dec6e1c390bc9da48f676abbcec43e2e8b846ffca7488afe2037`
-- [020 - PlanUnits](020-planunits.md) L310-L2413 `b37c539feccbfb38499525df6cffb5cd6b839b9d3ca3d2da4988316e8142c644`
-- [021 - Migration Coverage](021-migration-coverage.md) L2416-L2426 `b449d7cc490c1b4a0be2ff68f20f5403e560c423aa5bcf46548530763033fbd3`
-- [022 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](022-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L2428-L2492 `51d6a0847eec164448b910f19fb9bf21ba91d9ff1406205e458291d7ae683b42`
-- [023 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](023-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L2494-L2502 `c99dcc7fc11f57f6e9969a9ce9302d91af0e043d2e7f9ba38714f7d2b6c3ecc2`
-- [024 - Working Notebook Integration Addendum (2026-09-05)](024-working-notebook-integration-addendum-2026-09-05.md) L2504-L2539 `63580dd7333417f4111cae67af0ab3935967133523c306f9877cfa83e793fc59`
+- [001 - Preamble](001-preamble.md) L1-L4 `a562dd6e3f04dd5f86cd412455f0c6ddfe165e7a29aa49cbe8e24a64ebfb201a`
+- [002 - Plan Document Status](002-plan-document-status.md) L7-L14 `c94c4c928682e9e71ad9703efe068a45150ccad1d137d73fc9c3d39dc77a9a63`
+- [003 - Rewrite alignment (2026-02-21)](003-rewrite-alignment-2026-02-21.md) L16-L26 `bed898d2bc3407e26fec9c89d25784db4056abd6a18a2021620193307ba5b325`
+- [004 - Executive Summary](004-executive-summary.md) L28-L37 `94ea15ae4fe978acdcd50ea660cb10dd82f45d2b907e6fd706628c2ffbc3ab93`
+- [005 - Relationship to Other Plans](005-relationship-to-other-plans.md) L39-L51 `c276c86b45cbecc745d11fac11ef6fa95455b85cf4d96aaa5f47b2541137ebef`
+- [006 - Rule Scope Model](006-rule-scope-model.md) L52-L73 `bf5ba26ea36bcce6e9524cd4bd3c41694231c33d5518c29062e475443b611654`
+- [007 - Feeding Rules Into Every Agent](007-feeding-rules-into-every-agent.md) L75-L93 `c3a1ab6568f7f71d2417f12c4f3ef21efa0c5915809534cf94b1fc48aa2a947a`
+- [008 - Configuration and GUI (Planning Only)](008-configuration-and-gui-planning-only.md) L95-L110 `a7e688dc4ed071f8b0be675a0d3545b1a68388acff9f4c384d276d4793a28730`
+- [009 - Summary Table](009-summary-table.md) L112-L117 `4e82a98cda244362275beb9358771a86f53a4c59f3cf5d0888e5247ac49cc32f`
+- [010 - Implementation Hooks (Planning Only)](010-implementation-hooks-planning-only.md) L119-L127 `20b5fed0653b8e2825c0645cfa8b834fc7a18d3c972bef8e5d6410b15e913033`
+- [011 - Instruction Bundle Integration (Application + Project + Scoped `AGENTS.md`)](011-instruction-bundle-integration-application-project-scoped-agents.md) L129-L149 `00a2a39332da19ede84789a8520fb41d2d92284eaa6b5c3a542ce00775592d4c`
+- [012 - Feature Spec (Verbatim)](012-feature-spec-verbatim.md) L150-L214 `a6fd66b3df75001ceb27b99fd204ad890fcb37423a1171349de0909002ee4c58`
+- [013 - Visibility examples (coordinating run → work package → node → attempt)](013-visibility-examples-coordinating-run-work-package-node-attempt.md) L215-L236 `849bb3d4749f8c4ca44241042d5491b53d8ef37fa1e70bbd6dc6ed3ab08b23a6`
+- [014 - Workspace & Storage (User-Project Facing Product Behavior)](014-workspace-storage-user-project-facing-product-behavior.md) L237-L246 `7d4b22f3d94a5c6138d8263c83fc30a173459fd066f6181c004f4a16458cd5ca`
+- [015 - GUI Requirements (Product)](015-gui-requirements-product.md) L247-L259 `4983effe17c2bd853fd4fe4f1ee5684bff0140852e4cdc68c7ea7ac1a6d60f98`
+- [016 - AGENTS.md Light Enforcement (Product)](016-agents.md-light-enforcement-product.md) L260-L281 `ad00778b65e165b8c2d3110e1fd5b3658b9490d21a85e3dec44e0fe9628c26cd`
+- [017 - Acceptance Criteria (Testable)](017-acceptance-criteria-testable.md) L282-L295 `ce3635c596fbda0c3c2c642def2a36884b8ff24b5a0ce18d9b447365c1276574`
+- [018 - Route Context and Attention Destination Rules](018-route-context-and-attention-destination-rules.md) L296-L302 `05009439876bb7474c16b317320d57459d0bb32104b51eb073a069f0d7b2e7ed`
+- [019 - Owner / Consumer Map](019-owner-consumer-map.md) L304-L308 `c306c56fd9d205e95de0f40c84317401a72a67adf20d7e8bc1efb23246cc0912`
+- [020 - PlanUnits](020-planunits.md) L310-L2412 `77593ea51cc1dba2ad743d0f1fe4603cb6786d4c121207c6eb326273a5e408b1`
+- [021 - Migration Coverage](021-migration-coverage.md) L2415-L2425 `e8ad51a80603cac5a2034799beacac3dcdb8a2bed8b9db648be168c423f12a76`
+- [022 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](022-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L2427-L2491 `b15dea13d795cd20718e6c91d35cce43baf2b015e266cfe93cec834059a28ca9`
+- [023 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](023-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L2493-L2501 `2cb3dc4baf9c5cf88d14f65e5a37c842300d11cbb762382f09466ce87d88e24f`
+- [024 - Working Notebook Integration Addendum (2026-09-05)](024-working-notebook-integration-addendum-2026-09-05.md) L2503-L2538 `e44c282ab67538f7c9ef4c6baf1c7b5cce29cafda19eee620183697fb3e1eeed`

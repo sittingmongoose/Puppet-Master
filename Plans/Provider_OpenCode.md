@@ -2735,7 +2735,7 @@ acceptance_criteria:
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
   - "A user cancel cancels the active transport and marks completion_reason cancelled, and the tokens already received are kept."
   - "A timeout and a user cancel produce different runtime outcomes, so a cancelled run is not reported as a timeout."
-  - "A user cancel emits provider.request_cancelled, and the cancellation is a first-class provider control distinct from ordinary request failure."
+  - "A user cancel is a provider control distinct from ordinary request failure, so a cancelled request is not reported as failed. provider.request_cancelled is appended for it only after that family's individual event admission; until then the cancel still marks completion_reason cancelled without appending it."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2799,7 +2799,7 @@ acceptance_criteria:
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
   - "With no explicit parallel setting, dispatch on one provider account runs sequentially, so a second request on that same account waits for the first to finish."
   - "Two provider accounts keep independent queues and concurrency limits, so a saturated account does not hold the other account's requests."
-  - "A request that waits in the queue emits provider.request_queued with its queue_position and queue_depth."
+  - "provider.request_queued, with its queue_position and queue_depth, is appended for a request that waits in the queue only after that family's individual event admission; until then the request still waits in its account queue without appending it."
   - "A request that waits past queue_timeout_ms expires out of the queue instead of dispatching."
   - "With one provider account saturated, two unexpired queued requests start in arrival order as capacity frees."
 validation_surfaces:

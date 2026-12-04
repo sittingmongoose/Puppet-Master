@@ -271,7 +271,7 @@
         "Plans/orchestrator-subagent-integration.md",
         "future application rules pipeline"
       ],
-      "line_count": 2539,
+      "line_count": 2538,
       "path": "Plans/agent-rules-context.md",
       "plan_unit_count": 37,
       "plan_unit_ids": [
@@ -356,7 +356,7 @@
         "two_durable_rule_scopes",
         "visibility_rules"
       ],
-      "sha256": "ab8c09fa7c4316d6bc74c428770bc29ee668417eae40ff11d452238f5ad5b3d0",
+      "sha256": "d9cfcf4c7165c0e47e4c7849b9879bd359b99be8fd7f5cb771b5b5874f004ea1",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 37
@@ -12720,7 +12720,7 @@
         "implementation_readiness",
         "migration_lineage"
       ],
-      "sha256": "8322ba428a0878e0bac3c2894125cfe6903ec9edce2d42cb3b32dbe1703baae6",
+      "sha256": "43553c7c9a8721ca4867aad0ef2176edf75b928b07eed2fdcd435256d10bd2be",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 40
@@ -18483,7 +18483,7 @@
         "vision_prompt_injection_or_guessing",
         "widget_owner_boundary_drift"
       ],
-      "sha256": "92fc312bed0b21c1ef29c28ab07bc387dd0356cb1f746a7183b6ab8c34c83eef",
+      "sha256": "9c01ea19168e8ad25b2ff7cfc2721e8864f9efb8d89166ac81a6425151e45764",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 92,
@@ -18672,7 +18672,7 @@
         "provider_identity_correlation_drift",
         "residual_bridge_overreach"
       ],
-      "sha256": "224e21efbe0cf9b853d324265d4effff0745f47672c925796e88b74a678d87b1",
+      "sha256": "4f35d2650bc8677304739fa163a4e686e1b147e00c820ac1e92c959a5cf4059a",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 50,
@@ -25351,7 +25351,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-04T21:52:45Z",
+  "generated_at_utc": "2026-12-04T21:56:12Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

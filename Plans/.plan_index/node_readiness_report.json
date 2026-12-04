@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-04T21:55:09Z",
+  "generated_at_utc": "2026-12-04T21:58:38Z",
   "gui_related_units": {
     "count": 3955,
     "units": [
@@ -4851,8 +4851,8 @@
         "source_location": {
           "heading": "ARC-011 - Instructions Editor Reconciliation",
           "heading_level": 3,
-          "heading_line": 955,
-          "line": 957,
+          "heading_line": 954,
+          "line": 956,
           "path": "Plans/agent-rules-context.md"
         }
       },
@@ -4862,8 +4862,8 @@
         "source_location": {
           "heading": "ARC-014 - Rules Settings GUI Hook",
           "heading_level": 3,
-          "heading_line": 1144,
-          "line": 1146,
+          "heading_line": 1143,
+          "line": 1145,
           "path": "Plans/agent-rules-context.md"
         }
       },
@@ -4873,8 +4873,8 @@
         "source_location": {
           "heading": "ARC-016 - Feature Spec Runtime Purpose",
           "heading_level": 3,
-          "heading_line": 1272,
-          "line": 1274,
+          "heading_line": 1271,
+          "line": 1273,
           "path": "Plans/agent-rules-context.md"
         }
       },
@@ -4884,8 +4884,8 @@
         "source_location": {
           "heading": "ARC-027 - Context Injection GUI",
           "heading_level": 3,
-          "heading_line": 1893,
-          "line": 1895,
+          "heading_line": 1892,
+          "line": 1894,
           "path": "Plans/agent-rules-context.md"
         }
       },
@@ -4895,8 +4895,8 @@
         "source_location": {
           "heading": "ARC-030 - Truncation Recording",
           "heading_level": 3,
-          "heading_line": 2089,
-          "line": 2091,
+          "heading_line": 2088,
+          "line": 2090,
           "path": "Plans/agent-rules-context.md"
         }
       },
@@ -4906,8 +4906,8 @@
         "source_location": {
           "heading": "ARC-032 - GUI Acceptance",
           "heading_level": 3,
-          "heading_line": 2196,
-          "line": 2198,
+          "heading_line": 2195,
+          "line": 2197,
           "path": "Plans/agent-rules-context.md"
         }
       },
@@ -4917,8 +4917,8 @@
         "source_location": {
           "heading": "ARC-034 - Route-Aware Context",
           "heading_level": 3,
-          "heading_line": 2297,
-          "line": 2299,
+          "heading_line": 2296,
+          "line": 2298,
           "path": "Plans/agent-rules-context.md"
         }
       },
@@ -48419,7 +48419,7 @@
       {
         "edition_sha256": "900d3d28035a07d069bc185b7fbb72a87e63c5a767bd60996a37483e96775e85",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "a3bc982f706e64a119a2dcf7fe833da2b0599e9e4fc22f252990d56091cd1366"
+        "recomputed_sha256": "ad49a95aaf764b45f8c44a42b468bb1b37ca4991939ff7837c4f67a487440d71"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

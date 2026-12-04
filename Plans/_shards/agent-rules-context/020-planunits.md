@@ -2,9 +2,9 @@
 
 Source: `Plans/agent-rules-context.md`
 
-Source lines: L310-L2413
+Source lines: L310-L2412
 
-Source SHA256: `ab8c09fa7c4316d6bc74c428770bc29ee668417eae40ff11d452238f5ad5b3d0`
+Source SHA256: `d9cfcf4c7165c0e47e4c7849b9879bd359b99be8fd7f5cb771b5b5874f004ea1`
 
 ---
 
@@ -186,7 +186,6 @@ acceptance_criteria:
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 - "For the same invocation, the provider, tool policy and agent loop consume the output of the same rules pipeline."
-- "For a run with readable application and Project rules, run.started records rules_application_sha256 and rules_project_sha256."
 - "Repeating successful rules assembly with the same request, work Computer, scope, settings, scoped instruction files and original source revisions yields the same injected rules block."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits

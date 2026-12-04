@@ -1452,7 +1452,7 @@ acceptance_criteria:
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
   - "After compaction, the system prompt, persona instructions and active tool schemas are still in the prompt, and no summary pass replaced them with an empty or weakened version."
   - "User-pinned context and compaction_immune blocks sit in the truncatable tier: they stay intact while the total immune content is within max_compaction_immune_pct, and trimming reaches them only after lower-priority truncatable content."
-  - "When the total immune set exceeds max_compaction_immune_pct default 30, only the truncatable set is trimmed until the total is within cap; when the untouchable set alone exceeds the cap it stays intact and diag.compaction_immune_overflow is emitted while execution continues."
+  - "When the total immune set exceeds max_compaction_immune_pct default 30, only the truncatable set is trimmed until the total is within cap; when the untouchable set alone exceeds the cap it stays intact and execution continues. diag.compaction_immune_overflow is appended for that overflow only after that family's individual event admission; until then execution continues without appending it."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1506,7 +1506,7 @@ acceptance_criteria:
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
   - "When the immune set is over cap, only truncatable content is trimmed, so untouchable content keeps its place in the prompt."
-  - "Untouchable overflow emits diag.compaction_immune_overflow and execution continues past it, so the run does not stop on that overflow."
+  - "Untouchable overflow does not stop the run: execution continues past it. diag.compaction_immune_overflow is appended for it only after that family's individual event admission; until then execution continues without appending it."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"

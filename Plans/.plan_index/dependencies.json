@@ -165838,7 +165838,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-04T21:52:45Z",
+  "generated_at_utc": "2026-12-04T21:56:12Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -178906,8 +178906,8 @@
       "source_location": {
         "heading": "ARC-004 - Two Durable Rule Scopes",
         "heading_level": 3,
-        "heading_line": 526,
-        "line": 528,
+        "heading_line": 525,
+        "line": 527,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -178923,8 +178923,8 @@
       "source_location": {
         "heading": "ARC-005 - Cross-Doc Rules Ownership",
         "heading_level": 3,
-        "heading_line": 595,
-        "line": 597,
+        "heading_line": 594,
+        "line": 596,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -178940,8 +178940,8 @@
       "source_location": {
         "heading": "ARC-006 - Application Rules Storage",
         "heading_level": 3,
-        "heading_line": 654,
-        "line": 656,
+        "heading_line": 653,
+        "line": 655,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -178957,8 +178957,8 @@
       "source_location": {
         "heading": "ARC-007 - Project Rules Storage",
         "heading_level": 3,
-        "heading_line": 712,
-        "line": 714,
+        "heading_line": 711,
+        "line": 713,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -178974,8 +178974,8 @@
       "source_location": {
         "heading": "ARC-008 - Rule Precedence Boundary",
         "heading_level": 3,
-        "heading_line": 762,
-        "line": 764,
+        "heading_line": 761,
+        "line": 763,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -178991,8 +178991,8 @@
       "source_location": {
         "heading": "ARC-009 - Single Rules Pipeline API",
         "heading_level": 3,
-        "heading_line": 828,
-        "line": 830,
+        "heading_line": 827,
+        "line": 829,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179008,8 +179008,8 @@
       "source_location": {
         "heading": "ARC-010 - Deterministic Prepend Injection",
         "heading_level": 3,
-        "heading_line": 904,
-        "line": 906,
+        "heading_line": 903,
+        "line": 905,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179025,8 +179025,8 @@
       "source_location": {
         "heading": "ARC-011 - Instructions Editor Reconciliation",
         "heading_level": 3,
-        "heading_line": 955,
-        "line": 957,
+        "heading_line": 954,
+        "line": 956,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179042,8 +179042,8 @@
       "source_location": {
         "heading": "ARC-012 - Rule Layer Summary Table",
         "heading_level": 3,
-        "heading_line": 1023,
-        "line": 1025,
+        "heading_line": 1022,
+        "line": 1024,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179059,8 +179059,8 @@
       "source_location": {
         "heading": "ARC-013 - Non-GUI Implementation Hooks",
         "heading_level": 3,
-        "heading_line": 1078,
-        "line": 1080,
+        "heading_line": 1077,
+        "line": 1079,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179076,8 +179076,8 @@
       "source_location": {
         "heading": "ARC-014 - Rules Settings GUI Hook",
         "heading_level": 3,
-        "heading_line": 1144,
-        "line": 1146,
+        "heading_line": 1143,
+        "line": 1145,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179093,8 +179093,8 @@
       "source_location": {
         "heading": "ARC-015 - Instruction Bundle Assembly",
         "heading_level": 3,
-        "heading_line": 1195,
-        "line": 1197,
+        "heading_line": 1194,
+        "line": 1196,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179110,8 +179110,8 @@
       "source_location": {
         "heading": "ARC-016 - Feature Spec Runtime Purpose",
         "heading_level": 3,
-        "heading_line": 1272,
-        "line": 1274,
+        "heading_line": 1271,
+        "line": 1273,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179127,8 +179127,8 @@
       "source_location": {
         "heading": "ARC-017 - Context Goals And Defaults",
         "heading_level": 3,
-        "heading_line": 1326,
-        "line": 1328,
+        "heading_line": 1325,
+        "line": 1327,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179144,8 +179144,8 @@
       "source_location": {
         "heading": "ARC-018 - Durable Instruction Files",
         "heading_level": 3,
-        "heading_line": 1380,
-        "line": 1382,
+        "heading_line": 1379,
+        "line": 1381,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179161,8 +179161,8 @@
       "source_location": {
         "heading": "ARC-019 - Attempt Journal Contract",
         "heading_level": 3,
-        "heading_line": 1432,
-        "line": 1434,
+        "heading_line": 1431,
+        "line": 1433,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179178,8 +179178,8 @@
       "source_location": {
         "heading": "ARC-020 - Parent Summary Contract",
         "heading_level": 3,
-        "heading_line": 1486,
-        "line": 1488,
+        "heading_line": 1485,
+        "line": 1487,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179195,8 +179195,8 @@
       "source_location": {
         "heading": "ARC-021 - Promotion Contract",
         "heading_level": 3,
-        "heading_line": 1534,
-        "line": 1536,
+        "heading_line": 1533,
+        "line": 1535,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179212,8 +179212,8 @@
       "source_location": {
         "heading": "ARC-022 - Deterministic Bundle Cone",
         "heading_level": 3,
-        "heading_line": 1586,
-        "line": 1588,
+        "heading_line": 1585,
+        "line": 1587,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179229,8 +179229,8 @@
       "source_location": {
         "heading": "ARC-023 - Visibility Rules",
         "heading_level": 3,
-        "heading_line": 1661,
-        "line": 1663,
+        "heading_line": 1660,
+        "line": 1662,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179246,8 +179246,8 @@
       "source_location": {
         "heading": "ARC-024 - Coordinating Visibility Examples",
         "heading_level": 3,
-        "heading_line": 1720,
-        "line": 1722,
+        "heading_line": 1719,
+        "line": 1721,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179263,8 +179263,8 @@
       "source_location": {
         "heading": "ARC-025 - Node And Attempt Visibility Examples",
         "heading_level": 3,
-        "heading_line": 1777,
-        "line": 1779,
+        "heading_line": 1776,
+        "line": 1778,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179280,8 +179280,8 @@
       "source_location": {
         "heading": "ARC-026 - Sidecar Workspace Storage",
         "heading_level": 3,
-        "heading_line": 1838,
-        "line": 1840,
+        "heading_line": 1837,
+        "line": 1839,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179297,8 +179297,8 @@
       "source_location": {
         "heading": "ARC-027 - Context Injection GUI",
         "heading_level": 3,
-        "heading_line": 1893,
-        "line": 1895,
+        "heading_line": 1892,
+        "line": 1894,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179314,8 +179314,8 @@
       "source_location": {
         "heading": "ARC-028 - AGENTS.md Authoring Lint",
         "heading_level": 3,
-        "heading_line": 1962,
-        "line": 1964,
+        "heading_line": 1961,
+        "line": 1963,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179331,8 +179331,8 @@
       "source_location": {
         "heading": "ARC-029 - Runtime Instruction Budget",
         "heading_level": 3,
-        "heading_line": 2020,
-        "line": 2022,
+        "heading_line": 2019,
+        "line": 2021,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179348,8 +179348,8 @@
       "source_location": {
         "heading": "ARC-030 - Truncation Recording",
         "heading_level": 3,
-        "heading_line": 2089,
-        "line": 2091,
+        "heading_line": 2088,
+        "line": 2090,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179365,8 +179365,8 @@
       "source_location": {
         "heading": "ARC-031 - Context Assembly Acceptance",
         "heading_level": 3,
-        "heading_line": 2137,
-        "line": 2139,
+        "heading_line": 2136,
+        "line": 2138,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179382,8 +179382,8 @@
       "source_location": {
         "heading": "ARC-032 - GUI Acceptance",
         "heading_level": 3,
-        "heading_line": 2196,
-        "line": 2198,
+        "heading_line": 2195,
+        "line": 2197,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179399,8 +179399,8 @@
       "source_location": {
         "heading": "ARC-033 - Lint Acceptance",
         "heading_level": 3,
-        "heading_line": 2249,
-        "line": 2251,
+        "heading_line": 2248,
+        "line": 2250,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179416,8 +179416,8 @@
       "source_location": {
         "heading": "ARC-034 - Route-Aware Context",
         "heading_level": 3,
-        "heading_line": 2297,
-        "line": 2299,
+        "heading_line": 2296,
+        "line": 2298,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179433,8 +179433,8 @@
       "source_location": {
         "heading": "ARC-035 - Owner Consumer Boundary",
         "heading_level": 3,
-        "heading_line": 2361,
-        "line": 2363,
+        "heading_line": 2360,
+        "line": 2362,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179450,8 +179450,8 @@
       "source_location": {
         "heading": "ARC-036 - Application-Level Default DRY Guard",
         "heading_level": 3,
-        "heading_line": 2432,
-        "line": 2434,
+        "heading_line": 2431,
+        "line": 2433,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
@@ -179467,8 +179467,8 @@
       "source_location": {
         "heading": "Working Notebook Integration Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 2504,
-        "line": 2508,
+        "heading_line": 2503,
+        "line": 2507,
         "path": "Plans/agent-rules-context.md"
       },
       "status": "accepted",
