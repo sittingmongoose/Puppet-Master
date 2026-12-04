@@ -1133,6 +1133,30 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("Naming a path this branch touches: 1", out)
         self.assertIn("the baseline does not excuse", out)
 
+    def commit_pointer(self, run="run-017", refreshed=0):
+        rel = "Plans/.plan_migration/current_run.json"
+        path = self.repo / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"run_id": run, "run_path": f"Plans/.plan_migration/{run}",
+                                    "refreshed": refreshed}) + "\n", encoding="utf-8")
+        self.git("add", rel)
+        self.git("commit", "-qm", f"point at {run}")
+
+    def test_a_baseline_only_follow_up_with_a_surviving_current_run_exact_mismatch_exits_two(self):
+        self.commit_pointer()
+        self.base = self.git("rev-parse", "HEAD").strip()
+        row = {"path": "Plans/.plan_migration/run-017/inventory.json",
+               "error": "current_snapshot_inventory_json_exact_mismatch",
+               "expected_sha256": "a" * 64, "actual_sha256": "b" * 64}
+        self.stub_checks([], [row])
+        self.record()
+        self.touch_path(self.module.DEFAULT_BASELINE)
+        self.assertEqual(self.git("diff", "--name-only", f"{self.base}..HEAD").split(), [self.module.DEFAULT_BASELINE])
+        self.stub_checks([], [row])
+        code, out = self.compare()
+        self.assertEqual(code, 2, out)
+        self.assertIn("current_snapshot_inventory_json_exact_mismatch", out)
+
     def test_a_current_snapshot_exact_mismatch_on_a_branch_snapshot_file_exits_two(self):
         self.stub_checks([], [])
         self.record()
