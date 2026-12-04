@@ -1433,8 +1433,60 @@ def bound_export_reports(folder):
     return bound
 
 
-def receipt_exports(record: dict[str, Any], label: str = "receipt",
-                    expected_dir: Optional[Path] = None) -> list[dict[str, Any]]:
+EXPORT_SUBDIRS = ("subchecks", "exports")
+
+
+def contained_export_bytes(path: str, receipt_folder: Path, label: str) -> bytes:
+    folder = Path(receipt_folder)
+    expected_dir = folder.joinpath(*EXPORT_SUBDIRS)
+    export_path = Path(path)
+    if export_path.parent != expected_dir or export_path.suffix != ".json" or export_path.name in ("", ".", ".."):
+        raise Refusal(f"the {label}'s bound export {path} is outside {expected_dir}")
+    nofollow = getattr(os, "O_NOFOLLOW", 0)
+    directory = getattr(os, "O_DIRECTORY", 0)
+    opened: list[int] = []
+    try:
+        try:
+            opened.append(os.open(folder, os.O_RDONLY | directory))
+        except OSError as exc:
+            raise Refusal(f"cannot open the {label}'s receipt folder {folder}: {exc}") from exc
+        current = folder
+        for part in (*EXPORT_SUBDIRS, export_path.name):
+            current = current / part
+            try:
+                info = os.stat(part, dir_fd=opened[-1], follow_symlinks=False)
+            except OSError as exc:
+                raise Refusal(f"cannot read the {label}'s bound export {path}: {exc}") from exc
+            if stat.S_ISLNK(info.st_mode):
+                raise Refusal(f"the {label}'s bound export {path} is reached through a symlink at {current}")
+            last = part == export_path.name and current == export_path
+            try:
+                opened.append(os.open(part, os.O_RDONLY | nofollow | (0 if last else directory), dir_fd=opened[-1]))
+            except OSError as exc:
+                raise Refusal(f"cannot read the {label}'s bound export {path} without following a link: {exc}") from exc
+        if not stat.S_ISREG(os.fstat(opened[-1]).st_mode):
+            raise Refusal(f"the {label}'s bound export {path} is not a regular file")
+        try:
+            resolved = export_path.resolve(strict=True)
+            resolved_folder = folder.resolve(strict=True)
+        except OSError as exc:
+            raise Refusal(f"cannot resolve the {label}'s bound export {path}: {exc}") from exc
+        if resolved_folder not in resolved.parents:
+            raise Refusal(f"the {label}'s bound export {path} resolves to {resolved}, outside its receipt folder "
+                          f"{resolved_folder}")
+        chunks = []
+        while True:
+            chunk = os.read(opened[-1], 1 << 20)
+            if not chunk:
+                break
+            chunks.append(chunk)
+        return b"".join(chunks)
+    finally:
+        for descriptor in reversed(opened):
+            os.close(descriptor)
+
+
+def receipt_exports(record: dict[str, Any], label: str, receipt_folder: Path) -> list[dict[str, Any]]:
     entries = record.get("export_reports")
     if entries is None:
         return []
@@ -1449,15 +1501,7 @@ def receipt_exports(record: dict[str, Any], label: str = "receipt",
         if path in seen:
             raise Refusal(f"the {label} binds export {path} twice")
         seen.add(path)
-        export_path = Path(path)
-        if expected_dir is not None and (export_path.parent != expected_dir or export_path.suffix != ".json"):
-            raise Refusal(f"the {label}'s bound export {path} is outside {expected_dir}")
-        if export_path.is_symlink():
-            raise Refusal(f"the {label}'s bound export {path} is a symlink")
-        try:
-            raw = export_path.read_bytes()
-        except OSError as exc:
-            raise Refusal(f"cannot read the {label}'s bound export {path}: {exc}") from exc
+        raw = contained_export_bytes(path, receipt_folder, label)
         if hashlib.sha256(raw).hexdigest() != entry["sha256"]:
             raise Refusal(f"the {label}'s bound export {path} no longer matches the SHA-256 its receipt records")
         try:
@@ -1487,7 +1531,7 @@ def verify_record(folder, record, host, ref, head, tree, base):
         raise Refusal("receipt has no ignored input inventory")
     if "drift_standing" in record and type(record.get("drift_standing")) is not bool:
         raise Refusal("receipt drift_standing is not a boolean")
-    receipt_exports(record, expected_dir=folder / "subchecks" / "exports")
+    receipt_exports(record, "receipt", folder)
     kind = record.get("kind")
     if kind not in (None, CONCEPTS_ONLY):
         raise Refusal(f"unknown landing receipt kind: {kind!r}")
@@ -4074,8 +4118,7 @@ def earlier_member(row: dict[str, str], start: str) -> tuple[Optional[dict[str, 
                                                else "records no row report")
     if rows.get("base") != start:
         return None, f"{who}: its row report was written against {rows.get('base')!r}, not the batch-start {start}"
-    exports = receipt_exports(record, f"{who}'s receipt",
-                              expected_dir=path.absolute().parent / "subchecks" / "exports")
+    exports = receipt_exports(record, f"{who}'s receipt", path.absolute().parent)
     return {"row": row, "report": report, "rows": rows, "exports": exports}, None
 
 
@@ -4191,8 +4234,7 @@ def batch_check(shared: Path, lock_dir: Path, receipt_path: Path, check_source: 
             source_text = check_source.read_text(encoding="utf-8", errors="replace")
         except OSError as exc:
             raise Refusal(f"cannot read --check-source {check_source}: {exc}") from exc
-    export_context = (receipt_exports(record, "receipt",
-                                      expected_dir=receipt_path.absolute().parent / "subchecks" / "exports"),
+    export_context = (receipt_exports(record, "receipt", receipt_path.absolute().parent),
                       earlier[-1].get("exports", []) if earlier else [])
     code_out, lines, _difference = judge_batch_member(shared, start, code, report, rows, rows_unread, earlier,
                                                       earlier_unread, own_base, resolved_head, source_text,
@@ -4349,11 +4391,9 @@ def require_record_bytes(path: Path, raw: bytes, record: dict[str, Any], batch: 
         name = entry.get("path") if isinstance(entry, dict) else None
         if not isinstance(name, str):
             raise Refusal("the receipt has a malformed export binding")
-        if Path(name).is_symlink():
-            raise Refusal(f"the export {name} became a symlink during verification")
         try:
-            current = Path(name).read_bytes()
-        except OSError as exc:
+            current = contained_export_bytes(name, path.parent, "receipt")
+        except Refusal as exc:
             raise Refusal(f"the export {name} changed during verification: {exc}") from exc
         recorded = entry.get("sha256")
         if not isinstance(recorded, str) or hashlib.sha256(current).hexdigest() != recorded:
@@ -4405,8 +4445,7 @@ def require_batch_judgment(shared: Path, start: str, head: str, predecessor: str
     elif rows_doc.get("base") != start:
         rows_unread.append(f"this member's, which was written against {rows_doc.get('base') or 'no base'}")
         rows_doc = None
-    export_context = (receipt_exports(record, "receipt",
-                                      expected_dir=receipt_folder / "subchecks" / "exports"),
+    export_context = (receipt_exports(record, "receipt", receipt_folder),
                       earlier[-1].get("exports", []) if earlier else [])
     _code, lines, differences = judge_batch_member(shared, start, record["exit_code"], report, rows_doc, rows_unread,
                                                    earlier, earlier_unread, predecessor if rows else None, head, None,
