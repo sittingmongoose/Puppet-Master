@@ -1162,11 +1162,10 @@ must agree in all of these:
 4. every subcheck's known or sampled status: a subcheck printed in full in one report and only
    sampled in the other is a difference, and so is a subcheck one report does not have at all.
 
-The allowed differences are printed in full in this member's report, each with the rule that
-excuses it: `batch-check` and `verify --batch-start` print one line `excused by the <rule> rule: <row
-key>` for every excused row of a complete subcheck, for each of the four rules below (`own-file
-staleness`, `DRIFT-STANDING`, `reopened closure-row`, `snapshot-lag`), and the closing `no trigger`
-line names every rule it used, or none when the two reports agree outright. One is governance
+The allowed differences are printed in full in this member's report, and `batch-check` and
+`verify --batch-start` print each with the rule that excuses it (`own-file staleness`,
+`DRIFT-STANDING`, `reopened closure-row`, `snapshot-lag`; what they print is under "What the
+judgment prints" below). One is governance
 staleness in buckets that name a file this member's own branch touched (the `own-file staleness`
 rule): the rows added, changed or gone between the two reports must all be stale rows (`stale`
 with `kind_stale`, the landing check's classification by error kind, or `grown_stale`, its
@@ -1189,7 +1188,9 @@ Boolean (a receipt without it reads as false, as older receipts do). `batch-chec
 predecessor's, and refuse with exit 3 and "repair the holder, then rerun" a row whose marker and
 receipt disagree or whose receipt holds a `drift_standing` that is not a Boolean; an older row's
 receipt that cannot be read, or that names another commit than its row, is a difference and the
-landing is judged alone. The tool records the approval; it does not check who gave it or when the
+landing is judged alone. They read every row's marker before either judgment runs, so the same
+refusal holds when this member or a row is a Concepts-only landing, and `check --concepts-only
+--drift-standing` records `drift_standing: true` in the light receipt as the full check does. The tool records the approval; it does not check who gave it or when the
 round ends.
 
 `pm-land.py check` also binds every complete keyed subcheck export (`subchecks/exports/*.json`) by
@@ -1210,16 +1211,34 @@ only for a changed row key of the closure validator (`audit-governance/audit_clo
 `run-gates/validate_audit_closure`) that is exactly the normalized key of the one
 `audit_closure_reopened_rows_present` aggregate in that side's bound `validate-audit-closure`
 export: this member's export for an added key, the predecessor's for a gone one. Two exports without
-a reopened aggregate excuse nothing. The reopened rows compared are the rows of those two
-aggregates, and the excuse holds only when every reopened row added since the predecessor's bound
-export either traces to a PNC-019 `source_hashes` pin on a file
+a reopened aggregate excuse nothing. Before anything is compared, each side's aggregate must be the
+registry's: exactly one such aggregate, with `path` `Plans/.audits/_semantic_closure_registry.jsonl`,
+no fields but `error`, `path`, `rows` and `row_count`, a `row_count` (when present) equal to the rows
+listed, at least one row, no `(closure_id, finding_key)` twice, and every row, kept, gone or new, at
+the `line` where the registry committed at that side's commit (the member commit for this member's
+export, the predecessor's commit for the predecessor's) holds the one row with that identity. An
+aggregate that fails any of these excuses nothing and its reason is printed as a difference. The
+reopened rows compared are the rows of those two aggregates: a row the predecessor's aggregate lists
+that this member's does not is a difference, and the excuse holds only when every reopened row added
+since the predecessor's bound export either traces to a PNC-019 `source_hashes` pin on a file
 this member changed whose recorded hash in
 `Plans/.implementation_readiness/pnc019_certification_receipt.json` at the member commit differs
 from that file's blob at the member commit (the member changed a pinned file without re-pinning
 it), or was already `closure_status: reopened` in the registry at the batch-start
-and is stale, itself or its closing successor leaf, on a path this member changed. When a closing
-successor pins a line, that pin counts only as an exact integer match to the row it supersedes. The
-registry is read at the member commit with LF-only line numbers, as `pm-plans-verify.py` and
+and is stale, itself or its closing successor leaf, on a path this member changed. A closing
+successor counts only through supersession edges that verify, in the registry committed at the
+member commit, by the rules `pm-audit-closure.py` applies to a `supersedes` link: the successor
+comes after the row it supersedes; `supersedes.line` is that row's line as an exact integer and
+`supersedes.closure_id` its `closure_id`; both rows share the `finding_key`; `supersedes.row_sha256`
+is the SHA-256 of that row's raw LF-delimited line; `closed_by_audit_id` is `reaudit.reaudit_id`;
+`hashes.hash_scope` is the validator's anchored scope; `reaudit.record` is a file under
+`Plans/.audits/` at the member commit holding exactly one record for that `closure_id`, whose digest
+is `reaudit.record_sha256`; and the record's verdict fits the new status (`supported` keeps the old
+status, `resolved_differently` moves to the record's `status_now`, a status the validator allows,
+not open and not the old one, and `not_supported` reopens; any other verdict does not verify). The
+chain follows a row only while it has exactly one verified successor, and an open leaf counts as no
+successor. The digests and status sets come from the `pm-audit-closure.py` beside `pm-land.py`,
+loaded without running its command line; without it no edge verifies. The registry is read at the member commit with LF-only line numbers, as `pm-plans-verify.py` and
 `pm-audit-closure.py` read it, so a U+2028 or other separator inside a JSON string never splits a
 record. An exported reopened row whose `line` is not its registry row's line is not excused, and a
 stale-evidence failure in this member's export counts for a traced row only when its registry line
@@ -1228,31 +1247,39 @@ is that row's line and the group and reference it names are pinned in that row's
 Snapshot-lag rows (`historical_successor_terminal_current_snapshot_invalid` and
 `plan-migration-validate`'s `current_snapshot_<artifact>_exact_mismatch`) may be excused only when
 the row names the current run at the member commit (`run_id` in
-`Plans/.plan_migration/current_run.json` there) and the member changed a `Plans/` path listed in that
+`Plans/.plan_migration/current_run.json` there, whose `run_path` must be
+`Plans/.plan_migration/<run_id>`; a pointer whose `run_path` disagrees, or that names no usable
+`run_id`, names no current run, and nothing is excused) and the member changed a `Plans/` path listed in that
 run's `inventory.json`, and never when the member changed `current_run.json` itself (the
 `snapshot-lag` rule). Both kinds read the bound `validate-plan-migration` export (the predecessor's
 bound export for a row gone since the predecessor): the historical-successor row must appear there
 exactly once as the same failure, its normalized key (`terminal_run_id` and every other field
 included) equal to the row's key, with the current run as its terminal run; an exact-mismatch row
-must name its own kind's artifact in the current run's directory
-(`current_snapshot_inventory_json_exact_mismatch` names `Plans/.plan_migration/<run>/inventory.json`,
-and likewise for the nine artifacts `pm-plan-migration.py` compares exactly) and must appear there
-at most once as
-that failure and at most once as a kind in a historical-successor row's
-`terminal_failure_errors` for that terminal run, and at least once in one of those two forms
-(once in each form also counts), the bound export being the historical run's
-validation, in which the current run's exact failures are listed by kind; a receipt without that
-bound export gets no snapshot-lag excuse for either kind. They are safe to excuse inside a batch
+must name its own kind's artifact in the directory derived from the current run's `run_id`
+(`current_snapshot_inventory_json_exact_mismatch` names `Plans/.plan_migration/<run_id>/inventory.json`,
+and likewise for the nine artifacts `pm-plan-migration.py` compares exactly). Its kind is counted in
+the bound export in both forms: the direct failures of that kind, and its occurrences across every
+`terminal_failure_errors` list of a historical-successor row whose terminal run is the current run
+(the bound export being the historical run's validation, in which the current run's exact failures
+are listed by kind). More than one occurrence in either form excuses nothing. A direct failure excuses
+only the row key whose fingerprint is that failure's, its normalized key equal to the row key; an
+occurrence in a terminal list carries no fields, so it excuses only a key whose fingerprint is `-`.
+Once in each form counts as one export failure, and one export failure of a kind at a path excuses at
+most one row key on each side. A receipt without that bound export gets no snapshot-lag excuse for
+either kind. They are safe to excuse inside a batch
 because the batch closes with `snapshot-current` (`verify --batch-close` refuses a close of a batch
 that changed `Plans/` unless it changes `current_run.json`): on any landing that touches a
 `Plans/.plan_migration/` path or `reports/landing-checks/baseline.json`, which is every follow-up's
 shape, a baseline-only one included, a `current_snapshot_<artifact>_exact_mismatch` row naming a file
 under the current run's directory, or a `historical_successor_terminal_current_snapshot_invalid` row
-whose `terminal_run_id` is the current run (both read from `Plans/.plan_migration/current_run.json`
-at the checked commit with `git show`, never from the working tree and never from `--run-dir`, which
+whose `terminal_run_id` is the current run (the run read from `run_id` in
+`Plans/.plan_migration/current_run.json` at the checked commit with `git show`, its directory
+`Plans/.plan_migration/<run_id>`, never from the working tree and never from `--run-dir`, which
 names only the run the validator checks), is neither governance staleness nor pre-existing, whichever snapshot artifact the branch rewrote and
 whatever the baseline it carries says, so that landing's own check exits 2 while any such row
-survives.
+survives. On such a landing a committed pointer that is not a JSON object, names no usable `run_id`,
+or names a `run_path` other than `Plans/.plan_migration/<run_id>` also exits 2, with a message to
+rewrite the pointer with `snapshot-current`, because the backstop cannot tell which run is current.
 
 The one exception is a subcheck that is a permanent sample, and only when all of these hold: the
 producer positively identifies it (`no_export` with the validator's command named, so no complete
@@ -1264,7 +1291,7 @@ it, so its counts are unknown.
 **Anything else means this landing is judged alone:** a rise, a fall, a gone or new row, a changed
 key, a count not fully known (a timeout, an export that failed or could not be read, or a sample that
 is not the permanent one above), a status change, or a mapping the tool cannot read (two reports that
-pair different validators). `batch-check` names the first difference and exits 1; under the batch rule
+pair different validators). `batch-check` names the first difference last and exits 1; under the batch rule
 you close the batch with its follow-up at the current `main`, rebase the landing on the new
 `origin/main`, rerun its check alone and judge it as usual. A false pass is the danger here: a false
 stop only means one landing goes alone.
@@ -1272,6 +1299,33 @@ stop only means one landing goes alone.
 One further check is not a comparison of reports: a path in this member's own range that the batch's
 diff lacks is a put-back of what an earlier member changed, so the check, measuring from `batch-start`,
 does not read it as touched, and the landing is judged alone.
+
+#### What the judgment prints
+
+`batch-check` and `verify --batch-start` print one line `excused by the <rule> rule: <row key>` for
+every excused occurrence of the `DRIFT-STANDING`, `reopened closure-row` and `snapshot-lag` rules,
+so a key counted twice prints twice; a reopened closure-row line carries the counts of each trace in
+parentheses, as in `excused by the reopened closure-row rule (5 PNC-019, 7 own-edit staleness):
+<row key>`. The `own-file staleness` rule prints one line per bucket, `excused by the own-file
+staleness rule: <subcheck> bucket <bucket>: <count> rows naming <the member's files it names,
+comma-separated>`; the rows themselves are in the member's bound report.
+
+On a pass, the verdict `no trigger: ...` follows the excused lines and names every rule it used, or
+none when the two reports agree outright; only the `judge first: ...` lines a landing still owes
+print after it. On a difference, `batch-check` prints after the excused lines `<n> differences; the
+first decides` and the others (at most 49 more `TRIGGER` lines, then `<k> more differences`), then
+the counts line `excused rows: <n> own-file staleness in <b> buckets, <n> DRIFT-STANDING, <n>
+reopened closure-row, <n> snapshot-lag` (only the rules used; `excused rows: none` when none), then
+the first difference `TRIGGER <code>: <reason>.` and the verdict `this landing is judged alone: ...`
+as its last two lines.
+
+`verify --batch-start` judges twice, once before the witness and again against the predecessor it
+pins just before the lease, and prints only from the second: its excused lines, `no trigger` line and
+owed `judge first:` lines print once, followed by `Verified ...` and `PUBLISH_LEASE=...`. Its refusal
+carries the counts and the first difference only: `<n> differences; the first decides` when there is
+more than one, the `excused rows:` line, and last `this landing cannot stay in the batch: <the first
+difference>`, with the instruction to close the batch; it never lists excused rows or the other
+differences.
 
 One known, safe stop: a run-gates copy the check pairs with a complete audit-governance twin is
 judged by the twin and left out of its own bucket counts. That pairing starts at the run-gates print
