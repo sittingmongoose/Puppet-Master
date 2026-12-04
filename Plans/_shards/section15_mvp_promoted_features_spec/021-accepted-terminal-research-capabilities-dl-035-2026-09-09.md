@@ -2,9 +2,9 @@
 
 Source: `Plans/Section15_MVP_Promoted_Features_Spec.md`
 
-Source lines: L11417-L12078
+Source lines: L11421-L12082
 
-Source SHA256: `576a37fd430f639a7ef6fd433b651815474bb152d4091453a3fb19c2604ce837`
+Source SHA256: `5f6f8cf2ee00e19b50d8b1db8e0e91dafd94721e2a9cb1e4c2e4cc33d3d64e5a`
 
 ---
 

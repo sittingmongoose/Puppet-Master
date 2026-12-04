@@ -2,9 +2,9 @@
 
 Source: `Plans/agent-rules-context.md`
 
-Source lines: L310-L2392
+Source lines: L310-L2413
 
-Source SHA256: `57e13706bdbbb9612e09853e8c64b983168d5dcd90798e08e5c21572ef78cde2`
+Source SHA256: `ab8c09fa7c4316d6bc74c428770bc29ee668417eae40ff11d452238f5ad5b3d0`
 
 ---
 
@@ -252,6 +252,11 @@ acceptance_criteria:
 - Plans/agent-rules-context.md remains the owner for application/project rules context while referenced owners retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Every Puppet Master invocation uses the DRY single rules pipeline."
+- "Application rules consume the Everywhere source plus the work Computer's applicable application context even when project_path=None."
+- "Project-level rules are included only for the exact bound Project, so no other Project's rules reach the run."
+- "Computer context is not a Project identity and not a new node or attempt rule hierarchy."
+- "If the Everywhere application rules source or work Computer’s applicable context cannot be opened, read or decoded as UTF-8, rules assembly returns application_rules_unreadable and no usable partial application block."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -552,6 +557,12 @@ acceptance_criteria:
 - Plans/agent-rules-context.md remains the owner for application/project rules context while referenced owners retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Orchestrator, Interview and Assistant use the same get_agent_rules_context request API for prompt assembly, with no separate prompt-builder copy of Context7 or DRY."
+- "For a successful Project-bound request with both rule sources present, formatted_block_ref identifies the assembled Application and Project rules block."
+- "On any rules assembly error, formatted_block_ref is null, byte_count is zero and the caller refuses dispatch with the first error code."
+- "Conversion re-resolves the context used for future dispatches and excludes unrelated runs' journals from it."
+- "For a successful app request with project_path=None and applicable Application rules, the block retains the Application rules and omits Project rules."
+- "Orchestrator, Interview and Assistant put the resolved max_bytes, warn_threshold_bytes and strict_mode in the shared AgentRulesContextRequest used for prompt assembly."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -793,6 +804,10 @@ acceptance_criteria:
 - Plans/agent-rules-context.md remains the owner for application/project rules context while referenced owners retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The shared rules pipeline loads application rules and the work Computer's applicable application context, and loads project rules only when project_path is set."
+- "When errors[] is empty, the shared pipeline returns a typed result whose formatted_block_ref identifies the assembled rules block."
+- "Orchestrator, Interview and Assistant prompt builders each refuse their dispatch with the first error code when errors[] is not empty."
+- "If a bound Project's rules file exists but cannot be read or decoded as UTF-8, the shared pipeline returns project_rules_unreadable and no formatted block for dispatch."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1734,6 +1749,12 @@ acceptance_criteria:
 - Plans/agent-rules-context.md remains the owner for application/project rules context while referenced owners retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Before a run, the pipeline computes total instruction bytes and estimated tokens. For an otherwise valid assembly whose bytes exceed the request's warn_threshold_bytes and stay within max_bytes, it returns a usable block with budget_threshold_exceeded."
+- "When deterministic truncation leaves the block above request max_bytes and strict_mode is true, the pipeline returns budget_exceeded_strict with formatted_block_ref null and byte_count zero. The caller refuses dispatch."
+- "Truncation never cuts Work Bundle acceptance criteria, and it truncates examples or illustrative sections first under a deterministic truncation policy."
+- "For an otherwise valid assembly, if deterministic truncation leaves the block above max_bytes with strict_mode false, the result remains usable and includes budget_threshold_exceeded. When truncation removed content, the result also records truncated."
+- "When settings and the resolved request values differ at assembly time, the pipeline makes the budget decision using max_bytes, warn_threshold_bytes and strict_mode from the request."
+- "If the caller's active budget policy provides no lower warning threshold and no strict-mode choice, it passes warn_threshold_bytes equal to max_bytes and strict_mode false."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

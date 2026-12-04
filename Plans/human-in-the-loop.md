@@ -2166,6 +2166,10 @@ acceptance_criteria:
 - This behavior is addressable through HITL-030 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The graph, Orchestrator and chat use the same names and meanings for approve, decline, retry_now, resume_after_prerequisite, skip_node, abort_run, replan, restore_safe_point_then_retry and start_fresh_attempt."
+- "In a blocked episode whose classification is replan_required, `replan` replaces retry, and `skip_node` is enabled only where the graph integrity rule permits it."
+- "A surface may hide a recovery action for layout but must not rename or reinterpret it, and may put approve/decline first only where the order is otherwise equivalent."
+- "When a recovery case has no valid safe point or policy forbids restore, Start fresh attempt is the explicit alternative and uses start_fresh_attempt where offered."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

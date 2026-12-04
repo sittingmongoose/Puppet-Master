@@ -2,9 +2,9 @@
 
 Source: `Plans/agent-rules-context.md`
 
-Source lines: L2483-L2518
+Source lines: L2504-L2539
 
-Source SHA256: `57e13706bdbbb9612e09853e8c64b983168d5dcd90798e08e5c21572ef78cde2`
+Source SHA256: `ab8c09fa7c4316d6bc74c428770bc29ee668417eae40ff11d452238f5ad5b3d0`
 
 ---
 

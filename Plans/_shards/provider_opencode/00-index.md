@@ -1,38 +1,38 @@
 # Shard Index: Plans/Provider_OpenCode.md
 
-Generated: 2026-12-04T15:21:27Z
+Generated: 2026-12-04T16:07:11Z
 
-Source SHA256: `3eb6c876c331c03d3f3440aed1ec35bb2e0ff389b2ed9077cc46d3d31801e401`
+Source SHA256: `224e21efbe0cf9b853d324265d4effff0745f47672c925796e88b74a678d87b1`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L4 `682c02b43e8135b57cb7e884bfa75bb3f92129838ed416a73bd7ece0878ef48d`
-- [002 - Change Summary](002-change-summary.md) L6-L12 `2ea62f6effb32b0976e2b17e808c74a106782c1b74d2526f6eec39093fdddb40`
-- [003 - 1. Purpose](003-1.-purpose.md) L14-L31 `1ce0aab9ecbfb20321161393f9a7b638df5df7f35d5f53f863873f13ca2d73da`
-- [004 - 2. Non-goals](004-2.-non-goals.md) L33-L45 `beb7d7954f1c9f1ff45fc32ea8292d8d9df23f9944ccf7c7cc5d4dc8d3903ec6`
-- [005 - 3. SSOT References (DRY)](005-3.-ssot-references-dry.md) L46-L62 `5b4c0fa5585311b83a89229e4305337d7143b2f5cc8e89c5595d4b0c7f524def`
-- [006 - Canonical data-shape reconciliation](006-canonical-data-shape-reconciliation.md) L64-L96 `09cd63f685e27c5fd8fef04153642d7bc9f639fe9e6bdc9ef36ee4ee8a19164a`
-- [007 - 4. Architecture Overview](007-4.-architecture-overview.md) L99-L129 `2c5809971b733ff598b262b23b043d94a934f7ac27754db7cf1077601f4860c1`
-- [008 - 5. Connection Contract](008-5.-connection-contract.md) L131-L219 `ecdb281f473f3d0933f2b9692861d60f4cd98e78f0b389e546afad244996f616`
-- [009 - 6. Provider Facade Mapping](009-6.-provider-facade-mapping.md) L221-L341 `be89d3a9d33ecde09d4c5551cb270d906d05499ce2c9f5b9b6635c3fe1b4ba26`
-- [010 - 7. Model Discovery](010-7.-model-discovery.md) L342-L346 `570c88ad84e771a20e8c4a58f6492649a9fe5a95b7193a03fefc6b6a0fd508ef`
-- [011 - Known-37 platform-capability projection contract - 2026-07-18](011-known-37-platform-capability-projection-contract-2026-07-18.md) L349-L355 `37d255073ad8358b646148905a84803696faa4d2dbf982902e081136d5a20f36`
-- [012 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](012-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L357-L434 `ca670de2c3823a9247a08d8ba2e0ad8e457f6faf9222aa8f55b94fd123388b8c`
-- [013 - 8. Capability flags](013-8.-capability-flags.md) L436-L449 `c8ae65f2bd16502f6ce899dfa8b07348ba924b2168730cf28adf6e5927895b85`
-- [014 - 9. Failure States and Recovery](014-9.-failure-states-and-recovery.md) L451-L478 `a03c5c27124f1f08eb7f468d842059d64519e9ca465a43708b2219f6d2e97e38`
-- [015 - 10. GUI Configuration](015-10.-gui-configuration.md) L480-L521 `8a838093da83f90505d4d302ba41de36eeba3f25bd1070776044fb150e8133b1`
-- [016 - 11. Legacy platform_specs lineage and current metadata ownership](016-11.-legacy-platform_specs-lineage-and-current-metadata-ownership.md) L523-L535 `f598785836efdaeb8288306fb300c4b3b21c5e524de86848ec1386a869964901`
-- [017 - 12. Process Isolation](017-12.-process-isolation.md) L537-L545 `7948300839f41f6897861785ec27f735771416a66bcd437a6e174b0a4ded55c8`
-- [018 - 13. Invocation Shape (Normative)](018-13.-invocation-shape-normative.md) L547-L644 `360857f0b74906c1fb8afcd51597b3043f8356e2b412e187ff751bb8235cb42f`
-- [019 - 14. Persistence Mapping (seglog)](019-14.-persistence-mapping-seglog.md) L646-L661 `9dcc14afa65e1027a4a10fa078c1bf89ae52e7646ccb28c02fc1e29169978a2e`
-- [020 - 15. Acceptance Criteria (Testable)](020-15.-acceptance-criteria-testable.md) L663-L675 `825d048b5ce479082748c9a73220a7c14873bb3df5bb7f63b20333885e95c0ba`
-- [021 - 16. References](021-16.-references.md) L677-L689 `235a88bde80386237ee282be67e4e9498da12192ee4dd55e5b9e2d174fa67e87`
-- [022 - OpenCode Runtime Retry / Blocked-State / Packet Canonical Alignment (2026-03-09)](022-opencode-runtime-retry-blocked-state-packet-canonical-alignment-.md) L691-L753 `8b73275a08abc543c523133f6a0a357fd9c714e2d62281f04cab450792df6a0a`
-- [023 - Owner / Consumer Map](023-owner-consumer-map.md) L755-L759 `ac2a234b7aa94deadc2ced64deb9718bd4481d4d280208851f8791c318d0bd6b`
-- [024 - PlanUnits](024-planunits.md) L761-L3529 `ad7d64ad37317ab8ba0f7e115583ebc9c380a86a2c464f2dee4e495e52907d65`
-- [025 - Migration Coverage](025-migration-coverage.md) L3531-L3541 `9c61a1222e85a22d6a8b1d193f4339c45bb4b7bac23e3d3bd32046ff470ce0e4`
-- [026 - Ledger Compile Addendum - pldg-20260614-002](026-ledger-compile-addendum-pldg-20260614-002.md) L3543-L3582 `22dd8ac3282302ae2df4498ceac715e69fb9b84c9e6f8195903f2addec73039e`
-- [027 - Ledger Compile Addendum - pldg-20260626-001-feature-name](027-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L3585-L3691 `2439f95a7cacba836ff9151d773a2eb5e7f47d503c32cd55110cdf5bab038f08`
-- [028 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](028-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L3693-L3832 `7ad6a55a4790904d02ef410aa55a9546a1e4142f8bf1b2924052846c2d4c6213`
+- [001 - Preamble](001-preamble.md) L1-L4 `f50a309302f9fd061f32ff12b7b361377f765e8e16f0cb26aab90c0ebd33c2a2`
+- [002 - Change Summary](002-change-summary.md) L6-L12 `3013baeb8788400aace43d0e7ef709a70fbb18a7ce9b2574083a0f3c2d1bb794`
+- [003 - 1. Purpose](003-1.-purpose.md) L14-L31 `ebcfb91c90cb4447355c2e8bda579963a05109dba460d298494f3abd47befcdc`
+- [004 - 2. Non-goals](004-2.-non-goals.md) L33-L45 `69d478b27377071777e83004c6e68f2dd44c9f2aeaaadcef9d68c31e72b071c0`
+- [005 - 3. SSOT References (DRY)](005-3.-ssot-references-dry.md) L46-L62 `ff36825accda02c4e2545ea4d8f4b0acb6d36b309c2b4dccea3e17f77d56de00`
+- [006 - Canonical data-shape reconciliation](006-canonical-data-shape-reconciliation.md) L64-L96 `18c2a968310d6b6db80d1190fec8c5db6738f43d837b57f4ddd117193bcfd70d`
+- [007 - 4. Architecture Overview](007-4.-architecture-overview.md) L99-L129 `961bc3e3b6a33fa18b645c7d9445aae1511c5bf53db6f8200a13f78c78f1fdc9`
+- [008 - 5. Connection Contract](008-5.-connection-contract.md) L131-L219 `f272bf4302d07accec58381878447e851fc60de8b56b94b70283dc480f0c0ded`
+- [009 - 6. Provider Facade Mapping](009-6.-provider-facade-mapping.md) L221-L341 `dea8bf8c8703cff6067add8818dec29f8b45028f21b973304b840d4cbd569c0b`
+- [010 - 7. Model Discovery](010-7.-model-discovery.md) L342-L346 `a2ec2be496719ade2fce5db84542c182b7b403624c45589a081dd2c559fc4e28`
+- [011 - Known-37 platform-capability projection contract - 2026-07-18](011-known-37-platform-capability-projection-contract-2026-07-18.md) L349-L355 `ac945999228ca404216ec2b04ac02b03e2b11752f9d6fcfdb40f5bb177b71de0`
+- [012 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](012-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L357-L434 `54d0a268d53b294d37a4e6803d3840e22de64e0cd37b8f85d8d00721825c42bb`
+- [013 - 8. Capability flags](013-8.-capability-flags.md) L436-L449 `4edd3ee9d31bf3a6157249a8de1fae705e2cdd125c13944be1f5129926831b89`
+- [014 - 9. Failure States and Recovery](014-9.-failure-states-and-recovery.md) L451-L478 `b8db4d45f670bc02291ff23031abca32863317f302ee8759cb9a0a3f50cbabb0`
+- [015 - 10. GUI Configuration](015-10.-gui-configuration.md) L480-L521 `9b15e9ad27f213e71986fd77b8297a623c2febd856add55f171255e757a66f46`
+- [016 - 11. Legacy platform_specs lineage and current metadata ownership](016-11.-legacy-platform_specs-lineage-and-current-metadata-ownership.md) L523-L535 `7a51bf6afac11554c1309f92609ea53ed695a70b6e91f0a6cec139b545ded9cd`
+- [017 - 12. Process Isolation](017-12.-process-isolation.md) L537-L545 `df98cd8b663c8fec3e79709d09b223d16f99de8ed05ea58a96e3d3afb5e9822d`
+- [018 - 13. Invocation Shape (Normative)](018-13.-invocation-shape-normative.md) L547-L644 `f60f36aaaf15fffbc2389bb6c2fc46fa029cf90ac1ae01cd5a8484c2f749d7c5`
+- [019 - 14. Persistence Mapping (seglog)](019-14.-persistence-mapping-seglog.md) L646-L661 `7ee0a1dbfd672f08138ff16ee539a221aa9baabe212ff561f05be303824dfa06`
+- [020 - 15. Acceptance Criteria (Testable)](020-15.-acceptance-criteria-testable.md) L663-L675 `ec946f97085df6bad30f7246b6c7bbc0c49245c8217e5a056a992a10c0cf8500`
+- [021 - 16. References](021-16.-references.md) L677-L689 `cc54d50c48bf2329975edb01dcc5bd7da29c80f5ec68159cf5d63441c16ddbaa`
+- [022 - OpenCode Runtime Retry / Blocked-State / Packet Canonical Alignment (2026-03-09)](022-opencode-runtime-retry-blocked-state-packet-canonical-alignment-.md) L691-L753 `dd1ad4939822b78014b517f77b92d1d4be275782ef7c9ba2c2529c7c47516726`
+- [023 - Owner / Consumer Map](023-owner-consumer-map.md) L755-L759 `a80691c70582213c9abf3ccecd4da9ec62a480d56b17fa9a84562d1a13167ac6`
+- [024 - PlanUnits](024-planunits.md) L761-L3533 `e9f777982d24639516295f745ca9ca217584e2e4e9de1bc5830e8590652c8aa8`
+- [025 - Migration Coverage](025-migration-coverage.md) L3535-L3545 `a0ab56d198b5457317518f7c238745b75241011a356175edc61f316d7cc3f735`
+- [026 - Ledger Compile Addendum - pldg-20260614-002](026-ledger-compile-addendum-pldg-20260614-002.md) L3547-L3586 `e77380c487fc07bbb183acbd3b70517284290615aec6768ac63024de0efc2d24`
+- [027 - Ledger Compile Addendum - pldg-20260626-001-feature-name](027-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L3589-L3695 `d0e3710f397475b6a718d9ebd65b3fa01fb48ab093527f1090817969d7eaa5d0`
+- [028 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](028-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L3697-L3836 `e218045b179c38aca44c6172b2cb7adda8e16b78b653cfc6688b5fe2deec0c3c`

@@ -1701,6 +1701,9 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "One resolution of a run emits a single record holding the requested and effective platform, model, variant, auth mode and account, execution_role, selection_reason, resolver_matrix_entry, worker_policy_display and skipped_persona_controls, so one read shows which model was requested, which one ran and why."
+- "Permission ceiling and mutation policy are among the resolver's inputs, and the record it emits carries requested and effective auth mode as two separate values."
+- "A control the active provider cannot honor is recorded in skipped_persona_controls with its reason and provider, not shown as applied."
 interface_binding:
   provenance: gap
   gap_note: >-
@@ -2967,6 +2970,11 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Before cost or budget enforcement reads the normalized token buckets, provider-sensitive counting uses token_counting_adapter_id, token_counting_basis and counting_semantics. Cache or reasoning counts declared subsets are not added again to the inclusive totals."
+- "A legacy input_tokens, output_tokens, cache_read_input_tokens, cache_creation_input_tokens or reasoning_tokens value is read as a compatibility alias only and never as a model-row canonical usage field."
+- "A historical closed usage_event v1 payload contains neither token_counting_adapter_id nor token_counting_basis."
+- "The successor specification for pm.event_payload.usage_event.v2 calls for two string fields, token_counting_adapter_id and token_counting_basis. Historical v1 records retain their original fields, values and digests."
+- "The unregistered pm.event_payload.usage_event.v2 successor cannot serve as an active usage event edition. The current v1 payload remains closed to its existing fields."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3994,6 +4002,11 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A new typed exact model name is saved only after one small call tests it, and a refused or unreachable name is never saved."
+- "Acceptance of a model name infers no capability from that acceptance."
+- "A custom variant carries a unique validated name, a canonical model ID and an optional description capped at 200 characters."
+- "An existing imported or unavailable preset stays readable with a warning and a disclosed runtime fallback, and that warning alone does not permit a new unvalidated model save."
+- "The shared model/depth picker saves its selected route-supported depth as effort in the custom variant. Reading an older variant without effort supplies no explicit depth request."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

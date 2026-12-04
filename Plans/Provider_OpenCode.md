@@ -1622,6 +1622,10 @@ acceptance_criteria:
   - "Auth State Failover Mapping remains addressable as a fine-grained Provider OpenCode PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "In the OpenCode server realm, a health preflight with HTTP 200 and healthy true maps to LoggedIn, while HTTP 401 maps to LoggedOut. A refused connection, timeout or healthy false maps to AuthFailed."
+  - "During a run, an upstream ProviderAuthError inside OpenCode maps to AuthExpired in the provider realm."
+  - "An upstream rate-limit or outage produces diagnostics or a done stop reason, or both, without adding an auth state for that failure."
+  - "When an OpenCode account selection is recorded with a provider condition as evidence, the requested/effective runtime snapshot carries the normalized account-selection reason from Multi-Account §5 instead of the raw provider condition."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"

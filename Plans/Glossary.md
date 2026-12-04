@@ -1023,6 +1023,9 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad G-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Project status terms define activity_state, attention_state, a blocked-owner taxonomy, an escalation ladder and resurfacing/aging rules for project blockers."
+- "Orchestrator, a project inspector and a help surface show the same project state and blocker names rather than a different vocabulary per surface."
+- "For an open Project with nothing running and nothing waiting on anyone, the shared activity vocabulary reports ready. Its separate attention state expresses urgency."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1255,6 +1258,9 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad G-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "After a GitHub credential is used, seglog, redb, Tantivy and logs hold no raw token or device code. A persisted credential_ref points to the entry that authorizes the account."
+- "Replacing a connection’s container preserves the refreshable state of its owning Server or Environment profile. Two refresh writes for that same profile are serialized."
+- "An ordinary whole-server backup omits secret bytes. A separately authorized portable-secret backup can carry a selected portable secret in the separate encrypted and authenticated envelope."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

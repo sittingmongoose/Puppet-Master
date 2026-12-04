@@ -2,9 +2,9 @@
 
 Source: `Plans/Project_Output_Artifacts.md`
 
-Source lines: L851-L3178
+Source lines: L851-L3181
 
-Source SHA256: `2fd61b608f79683bbf76561f2acf67ae97f1a1d02b9c64e78dca196a50eb2ba4`
+Source SHA256: `35d2828b5b9ed09b59c059439b39832e26e934d717bdd535671a2a15bbe31874`
 
 ---
 
@@ -1162,6 +1162,9 @@ acceptance_criteria:
   - "Seglog Artifact Event Persistence Fields remains addressable as a fine-grained Project Output Artifacts PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "After a cached Project Plan Package artifact is removed, replay for its logical_path rebuilds the file. The SHA256 digest of the resulting bytes equals the recorded content_hash for that path."
+  - "A persisted Project Plan Package artifact payload supplies artifact_id, artifact_type, workspace-root-relative logical_path, content_bytes, content_hash, session_id and agent_id. It has no schema_version or ts of its own, and its EventRecord envelope supplies payload_schema_id, occurred_at_utc and persisted_at_utc."
+  - "On the governed inline/reference route, a complete payload body over the inline limit is recovered through its payload reference. The reconstructed artifact bytes are binary, and an inline base64 encoding is inadmissible."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"

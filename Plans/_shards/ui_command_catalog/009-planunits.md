@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L1305-L7330
+Source lines: L1305-L7343
 
-Source SHA256: `719eea7e9ac698dc1e37c508466593cc8059d75dd4157573b3e0a1ea7bef2c10`
+Source SHA256: `7d367ebea0998317236a8b34c63774f7b70a14970c21128679a505577146f34a`
 
 ---
 
@@ -1781,6 +1781,10 @@ acceptance_criteria:
 - UCC-031 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "cmd.github.disconnect deletes the GitHub token from credential storage and emits auth.github.disconnected only after the delete succeeds."
+- "When the credential store is unavailable and the delete fails with credential_unavailable, the token and connected state stay unchanged; the caller-visible result has provenance: gap; gap_note: the closed command id enum omits this command and no governed result carrier is defined."
+- "Reached while not connected, cmd.github.disconnect is refused with a not-connected error, changing no token and emitting no event."
+- "Settings shows Connect when no GitHub token is stored and Disconnect only when one is."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3162,6 +3166,10 @@ acceptance_criteria:
 - UCC-054 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Project-scope git worktree commands own repository-level inventory, selection, open/focus, compare, create, remove, prune, assistant cleanup, reuse, recover, lineage focus, release, lock, unlock and switch aliases."
+- "The project-scope worktree commands complement the assistant thread-scoped worktree wrappers rather than replacing them."
+- "A cmd.git.worktree.request_prune call produces a prune request and mutates nothing, and cmd.git.worktree.prune executes only an approved prune request, so a direct prune without an approved request is invalid."
+- "Settings Clean up now invokes cmd.git.worktree.cleanup_assistant. It rechecks enabled rules and W.7 protections and reports removed, kept and unlinked counts."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3233,6 +3241,11 @@ acceptance_criteria:
 - UCC-055 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Manual prune, remove or reuse of a worktree is forbidden while the worktree is active or blocked_preserved unless an override policy allows it and records the override."
+- "show-unsafe-actions does not make an unsafe action executable while the active run, blocked, safe-point or lineage gates fail."
+- "In Regular mode without prior removal approval, selecting a clean live worktree that passes the lineage, safe-point, blocked-state and cleanup gates leaves it in place until cmd.git.worktree.remove is confirmed."
+- "Manual removal of an otherwise eligible dirty worktree requires a dirty-path preview and explicit acceptance of loss for that exact folder. The assistant cleanup sweep skips a dirty folder."
+- "After a removal confirmation, a changed target or a detached HEAD with no verified surviving durable ref leaves the worktree folder in place."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

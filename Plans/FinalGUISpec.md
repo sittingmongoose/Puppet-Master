@@ -14818,6 +14818,10 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F3-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "Each provider-native target projection carries control_mode with pm_controlled or manual_override, independently of drift_state with in_sync, pm_outdated, provider_modified, projection_failed or unknown."
+- "A direct edit to a pm_controlled projection target becomes available only after that target alone is switched to Manual Override."
+- "A target whose projection failed shows repair or retry actions and does not present itself as current."
+- "The label the GUI shows for the manual override state is Manual Override."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -23563,6 +23567,10 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F3-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "The sticky plan panel is the authoritative tracker, and an inline chat update is milestone-style rather than a competing tracker."
+- "The sticky plan panel supports showing an entry as pending, in_progress, completed, blocked or skipped."
+- "Plan state changes stay visible and restorable through one Plan card control that reads Build, Building…, Completed or Canceled. No card state or label uses Superseded."
+- "An entry in the sticky plan panel keeps its identity across single-agent, subagent and crew execution."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -25652,6 +25660,10 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F3-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "A terminal operation card whose command session is live offers Open in Terminal (and omits it once the session has ended), a search card opens or focuses its results view, and an edit diff card opens the file with the diff visible."
+- "For an operation in the card-level running state, the visible card badge reports running while the owner runtime retains its own lifecycle state."
+- "Two successive commands rendered as operation cards keep separate cards in narrative order. Each inline mini-terminal remains a bounded preview, with a card header, status badge, body and action row."
+- "Terminal command-card badges use starting, running, exited, failed, terminated, disconnected, restoring and attention_required. Search and diff/web cards use pending, running, completed, failed, cancelled and blocked."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"

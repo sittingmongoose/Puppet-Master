@@ -2,9 +2,9 @@
 
 Source: `Plans/Provider_OpenCode.md`
 
-Source lines: L3531-L3541
+Source lines: L3535-L3545
 
-Source SHA256: `3eb6c876c331c03d3f3440aed1ec35bb2e0ff389b2ed9077cc46d3d31801e401`
+Source SHA256: `224e21efbe0cf9b853d324265d4effff0745f47672c925796e88b74a678d87b1`
 
 ---
 

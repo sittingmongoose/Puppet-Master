@@ -2,9 +2,9 @@
 
 Source: `Plans/Plugins_System.md`
 
-Source lines: L658-L4173
+Source lines: L658-L4186
 
-Source SHA256: `1f0dc3493790a22620ef5f73390dabe9fa2f0509aebdb3f04cf137209eed1d03`
+Source SHA256: `3a996f46a09d966ea9cd9b2338cb7d17b5e9e2e4a79e4ea5b421f4de36664ae9`
 
 ---
 
@@ -1191,6 +1191,10 @@ acceptance_criteria:
 - "PLUG-023 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "permission.ask fires when the permission engine resolves an invocation to ask, before the ask is presented to the user."
+- "The handler can Continue to present the ask UI, Allow, or Deny(reason)."
+- "A plugin permission override persists a typed override receipt with a redacted projection."
+- "plugin.permission.override is an admitted event family at scope application_or_project whose producer requires_owner_adoption, so an override still persists its typed override receipt with a redacted projection and publishes no plugin.permission.override EventRecord until that adoption lands."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1560,6 +1564,11 @@ acceptance_criteria:
 - "PLUG-030 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "An approved native plugin can register its noncolliding my-custom-tool through PluginContext.register_tool by supplying a ToolDefinition with that name, a description, an input_schema that is valid JSON Schema and an execute handler returning ToolResult."
+- "Passing an empty name with an otherwise valid definition returns tool_name_invalid and leaves the tool unregistered."
+- "With a valid unused name and an input_schema that is not valid JSON Schema, register_tool returns schema_invalid and registers no tool."
+- "With config.plugins.allow_tool_override at its default, registering an otherwise valid tool with a built-in name keeps the built-in at that name and exposes the plugin tool under the registry’s namespaced alias. With the override explicitly enabled, a later-registered plugin tool can override the built-in."
+- "An otherwise valid and noncolliding plugin tool named example.tool registers under its own name. A name longer than 256 characters returns tool_name_invalid and registers nothing."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2157,6 +2166,10 @@ acceptance_criteria:
 - "PLUG-041 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Plugin activity uses the plugin owner’s typed request, result, error and receipt records, with redacted projections."
+- "The registry includes plugin.hook.blocked, plugin.hook.error, plugin.hook.invoked, plugin.load_failed, plugin.loaded, plugin.permission.override, plugin.tool.collision and plugin.tool.registered at family revision 1.0.0 with application_or_project scope."
+- "For each of those eight families, registration alone permits no native producer append. The producer must adopt the applicable contract before publishing its EventRecord."
+- "When an adopted plugin producer appends under its registered edition, the event uses the Contracts_V0 EventRecord envelope and follows its closed payload, scope, redaction, retention and consumer contracts."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

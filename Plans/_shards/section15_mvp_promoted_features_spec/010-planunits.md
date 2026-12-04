@@ -2,9 +2,9 @@
 
 Source: `Plans/Section15_MVP_Promoted_Features_Spec.md`
 
-Source lines: L1056-L9120
+Source lines: L1056-L9124
 
-Source SHA256: `576a37fd430f639a7ef6fd433b651815474bb152d4091453a3fb19c2604ce837`
+Source SHA256: `5f6f8cf2ee00e19b50d8b1db8e0e91dafd94721e2a9cb1e4c2e4cc33d3d64e5a`
 
 ---
 
@@ -3429,6 +3429,10 @@ acceptance_criteria:
 - SMPFS-055 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Catalog install, update and remove for commands, skills, plugins/hooks and MCP configs each follow the item's lifecycle state."
+- "Updating or removing an item that is active or referenced tells the user which outcome applies instead of removing it invisibly."
+- "An update of an active item is explicit about whether immediate effect, deferred-until-next-load or blocked applies; that mapping has provenance: gap; gap_note: SMPFS-055 lists those outcome tokens and states no mapping."
+- "A Catalog request with item_type theme is refused, and the Catalog neither installs, updates nor removes a theme."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

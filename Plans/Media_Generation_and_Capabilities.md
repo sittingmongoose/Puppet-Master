@@ -2891,6 +2891,10 @@ acceptance_criteria:
 - This behavior is addressable through MGAC-030 instead of broad MGAC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When media.generate fails before selecting a route in a request with no input references, the response reports success false, empty artifacts, null usage and an error with both code and message."
+- "An ordinary request pinned to an unverified Cursor image route produces no artifact on that route, even with valid credentials for another provider. If an authorized switch does produce an image, requested/effective routing identifies the actual provider."
+- "For an otherwise valid ordinary media.generate request pinned to Cursor video, with the active route marked unsupported and no authorized switch, the failure reports BACKEND_UNSUPPORTED in error.code."
+- "A media.generate failure response includes engine and input_settlement. If no effective route was selected, engine is null, and if the input list is empty, input_settlement is null."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

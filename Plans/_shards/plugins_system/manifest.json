@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-04T15:21:27Z",
+  "generated_at_utc": "2026-12-04T16:07:11Z",
   "index_path": "Plans/_shards/plugins_system/00-index.md",
-  "index_sha256": "5a5a6f3e1349528be6cc20fde10fa6c7fb90a8e360091156c1c35958fb9befab",
+  "index_sha256": "609c944e94c05ec22f1202715d5995914dad5efba901febff7c6b08416efd092",
   "manifest_path": "Plans/_shards/plugins_system/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/plugins_system/001-preamble.md",
-      "sha256": "a617790a4f0fde6d88349297541dbc9efdd1abed2ddb5943f384073ad22f56fa",
+      "sha256": "ae3fa357a0359df670f650e18cb5cc76f5333fc4ec2d20628be92adfb25b6cda",
       "shard_id": "001",
       "source_line_end": 4,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "0. Scope and SSOT status",
       "path": "Plans/_shards/plugins_system/002-0.-scope-and-ssot-status.md",
-      "sha256": "1ea6bf4be1755195155000a553f459a37a1ab0b372219e472d1ea165739913f9",
+      "sha256": "211bfd96dddf364c625faad9b915f66af9195879e56ce81dfc4ee549ec9a4fea",
       "shard_id": "002",
       "source_line_end": 36,
       "source_line_start": 6,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Definitions",
       "path": "Plans/_shards/plugins_system/003-1.-definitions.md",
-      "sha256": "00373ffcbd23d58cc93cb5c6ecdd849f2123149a01184e2a5ad098a4cacfeec1",
+      "sha256": "b78625af9d5ace03edb8c37190406ca557615ee1c624c4101319c085e253f58b",
       "shard_id": "003",
       "source_line_end": 52,
       "source_line_start": 38,
@@ -35,7 +35,7 @@
     {
       "heading": "2. Discovery and storage",
       "path": "Plans/_shards/plugins_system/004-2.-discovery-and-storage.md",
-      "sha256": "607f34618100ed5b00597c80567e7bf3cdb77542bdcbf4dbd495fb8c6de1d9fc",
+      "sha256": "9c4619caf32577f4a015767a2665d91a509cd3f931ba48b7bf3b5c38c101c8b4",
       "shard_id": "004",
       "source_line_end": 107,
       "source_line_start": 54,
@@ -44,7 +44,7 @@
     {
       "heading": "3. Load order and execution model",
       "path": "Plans/_shards/plugins_system/005-3.-load-order-and-execution-model.md",
-      "sha256": "ee75541a9c27c92ade59cef0d748535d909dc667fbbdbd613b621e3b580f0b34",
+      "sha256": "182129f865f08ea160a8e208b3206efbcaee3aef2543b5fea7d6ef314a7b0b98",
       "shard_id": "005",
       "source_line_end": 171,
       "source_line_start": 109,
@@ -53,7 +53,7 @@
     {
       "heading": "4. Hook events",
       "path": "Plans/_shards/plugins_system/006-4.-hook-events.md",
-      "sha256": "8c381672d27e3cc902e41f6f59c437981b896f39745c78700c45905a4c6a4df3",
+      "sha256": "66a575f1f9c232c2d07949019bca5a716b78ecbafbb5f9eba08b422fe0e50d26",
       "shard_id": "006",
       "source_line_end": 331,
       "source_line_start": 173,
@@ -62,7 +62,7 @@
     {
       "heading": "5. Hook return semantics",
       "path": "Plans/_shards/plugins_system/007-5.-hook-return-semantics.md",
-      "sha256": "7828161e30ce6f51e28c3f252518d7498dfbe050b75a1a36bb5b0cba1bf3d02f",
+      "sha256": "71d0d73d8cf79fcf665a30dc348e27642b5d7f8679b63f87296781ac3e8bf7f4",
       "shard_id": "007",
       "source_line_end": 353,
       "source_line_start": 333,
@@ -71,7 +71,7 @@
     {
       "heading": "6. Custom tool registration",
       "path": "Plans/_shards/plugins_system/008-6.-custom-tool-registration.md",
-      "sha256": "61ad3f6e4c5332a7481abbf93bf3b4ac0d495479f4bff7f623bbb094f36c6b92",
+      "sha256": "6f8c64315c230491e3df14d25759932c5ff71c8d3982cbc17be9e17658ccd870",
       "shard_id": "008",
       "source_line_end": 398,
       "source_line_start": 355,
@@ -80,7 +80,7 @@
     {
       "heading": "7. Plugin configuration",
       "path": "Plans/_shards/plugins_system/009-7.-plugin-configuration.md",
-      "sha256": "7dd96ae0efc030f29b09b54c4212668b770142b2387b7afd30e6a4b84cb5cc65",
+      "sha256": "cec37c046e482c2261456850f30763daa0db4e024cf9e111c20babc53a9bd870",
       "shard_id": "009",
       "source_line_end": 454,
       "source_line_start": 400,
@@ -89,7 +89,7 @@
     {
       "heading": "8. Structured plugin logging",
       "path": "Plans/_shards/plugins_system/010-8.-structured-plugin-logging.md",
-      "sha256": "48fc5bed3d23ca07c87f63927ec839efdac69b38fc098a35b5dc68e702a14758",
+      "sha256": "ccd934a43ef1976550234fefb42183bf71eacdc7c882664b47dbad098395a9c6",
       "shard_id": "010",
       "source_line_end": 483,
       "source_line_start": 456,
@@ -98,7 +98,7 @@
     {
       "heading": "9. GUI requirements",
       "path": "Plans/_shards/plugins_system/011-9.-gui-requirements.md",
-      "sha256": "ba8f2f1ef89a3fe54502974140b151bc42899bafea2ec0c374408067e661f9b6",
+      "sha256": "6d434ef94e05a5c7002d1576fa7b94126b925752aab0a75967e657c9fb619343",
       "shard_id": "011",
       "source_line_end": 529,
       "source_line_start": 485,
@@ -107,7 +107,7 @@
     {
       "heading": "10. OpenCode baseline and Puppet Master deltas",
       "path": "Plans/_shards/plugins_system/012-10.-opencode-baseline-and-puppet-master-deltas.md",
-      "sha256": "f6211c52d4e2735d66442b6713e73f3a69f9451380bcb068e77d8198b85f1fbf",
+      "sha256": "13b7c93782583fa1dc842b6ad5c7a3ca34d281c7b7373740b377166bfed818a2",
       "shard_id": "012",
       "source_line_end": 553,
       "source_line_start": 531,
@@ -116,7 +116,7 @@
     {
       "heading": "11. Acceptance criteria",
       "path": "Plans/_shards/plugins_system/013-11.-acceptance-criteria.md",
-      "sha256": "4919edd4a2ed452aa27cc0448e83d45d948662e5148325dd038c2d9cf4130a04",
+      "sha256": "7211f52e5f2d6e6f759ccd5a8cc98fe7d30bc7d48a9e8e7ee4e44964182c399c",
       "shard_id": "013",
       "source_line_end": 597,
       "source_line_start": 555,
@@ -125,7 +125,7 @@
     {
       "heading": "Hook/Block Integration Addendum (2026-03-08)",
       "path": "Plans/_shards/plugins_system/014-hook-block-integration-addendum-2026-03-08.md",
-      "sha256": "7cfa065d3ebab569fc17edf8bb9ffdfb2558b475fdd604ce6f1cf559a7e64509",
+      "sha256": "276adbf203226fcfe000664b6ae29c878e73177fc788c5b33e43042fdde641f8",
       "shard_id": "014",
       "source_line_end": 610,
       "source_line_start": 599,
@@ -134,7 +134,7 @@
     {
       "heading": "Plugin Block Runtime Canonical Alignment (2026-03-09)",
       "path": "Plans/_shards/plugins_system/015-plugin-block-runtime-canonical-alignment-2026-03-09.md",
-      "sha256": "b05e9ad7d11476cd59bb4d2e1c7a3a44e9a31b892aa6bdfe803dd237cb1926ff",
+      "sha256": "61818bbb91f0b5a2e02568acfae80799a56ae2e1720cb871e73e61e38093bb9d",
       "shard_id": "015",
       "source_line_end": 618,
       "source_line_start": 611,
@@ -143,7 +143,7 @@
     {
       "heading": "Plugin Block Runtime Taxonomy Consolidation Addendum (2026-03-09)",
       "path": "Plans/_shards/plugins_system/016-plugin-block-runtime-taxonomy-consolidation-addendum-2026-03-09.md",
-      "sha256": "fc92ae85cce0eb8dffc2a64685c97097c503751db4820540b40654c3b42a0ab5",
+      "sha256": "c930fca936682be6931944884935c7a428d3e8b418f23c772d27ef894ea9f45e",
       "shard_id": "016",
       "source_line_end": 626,
       "source_line_start": 619,
@@ -152,7 +152,7 @@
     {
       "heading": "Plugin Hook Blocked Specification Addendum",
       "path": "Plans/_shards/plugins_system/017-plugin-hook-blocked-specification-addendum.md",
-      "sha256": "b54600feacfe80856141c55dc714b6ceab51e2a273a6ad92bacb2892890fced0",
+      "sha256": "b8e8cbc1f3268ebed18fb1a3cc7647f0bd6b23309313ffd0326298a547c7638d",
       "shard_id": "017",
       "source_line_end": 650,
       "source_line_start": 628,
@@ -161,7 +161,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/plugins_system/018-owner-consumer-map.md",
-      "sha256": "e778811ed126ec97adae0856e606e77a3a6c28df3fc134576fed1f06d97c2de5",
+      "sha256": "d00fa30be5fb979d845578498f846329f55ca7b0044ab850363a4d096767d5f8",
       "shard_id": "018",
       "source_line_end": 656,
       "source_line_start": 652,
@@ -170,79 +170,79 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/plugins_system/019-planunits.md",
-      "sha256": "771d0f7127a31e3c0abc5d69464febd42cccf3e8da2dd0ae85d93a85c9d9daca",
+      "sha256": "c456284c50766494efc36187340c1d876e7b4f4a8f71d33ca76d6048a63e3707",
       "shard_id": "019",
-      "source_line_end": 4173,
+      "source_line_end": 4186,
       "source_line_start": 658,
       "split_rule": "heading-##"
     },
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/plugins_system/020-migration-coverage.md",
-      "sha256": "c2100292208e59392b77f771e70103d0f44d9f92cad05f23c803cfdb0c847e95",
+      "sha256": "cdf04445a25248ad793cd08f5e303bafe2bfbd4f548a4d6f15c4a0e633b230ac",
       "shard_id": "020",
-      "source_line_end": 4188,
-      "source_line_start": 4175,
+      "source_line_end": 4201,
+      "source_line_start": 4188,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260703-001-feature-intake",
       "path": "Plans/_shards/plugins_system/021-ledger-compile-addendum-pldg-20260703-001-feature-intake.md",
-      "sha256": "1e237c7f21ab6bedf3f6364909ff80489fa7fb232131e6e91e67ee3adda559ce",
+      "sha256": "5a6238015879bd4388701d2c12005f7b2b3ce70b34d466f7fb41f505411b5c63",
       "shard_id": "021",
-      "source_line_end": 4269,
-      "source_line_start": 4190,
+      "source_line_end": 4282,
+      "source_line_start": 4203,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Residual Plugin Contract Cleanup Addendum - 2026-07-07",
       "path": "Plans/_shards/plugins_system/022-fable-residual-plugin-contract-cleanup-addendum-2026-07-07.md",
-      "sha256": "127846d2c2923652587c2ba746f6effdec4cd6179262634b1be358dc6c23e432",
+      "sha256": "5109f308df0fb68ffdb99488cfc073f6bc538805426aa116ce7868a16b4a72d9",
       "shard_id": "022",
-      "source_line_end": 4337,
-      "source_line_start": 4271,
+      "source_line_end": 4350,
+      "source_line_start": 4284,
       "split_rule": "heading-##"
     },
     {
       "heading": "PM-Internal Interchange, Target Adapter, And PM-Native Package Contract Addendum - 2026-08-31",
       "path": "Plans/_shards/plugins_system/023-pm-internal-interchange-target-adapter-and-pm-native-package-con.md",
-      "sha256": "7f3e17d22b88219a3a14261dd5c691b56b75d189748a6c98a7d22783fc77023c",
+      "sha256": "2deeabccbf302d1a290aec15f2b1d67934fcdda14a6185dc883a9ba0f0a5cce8",
       "shard_id": "023",
-      "source_line_end": 4542,
-      "source_line_start": 4339,
+      "source_line_end": 4555,
+      "source_line_start": 4352,
       "split_rule": "heading-##"
     },
     {
       "heading": "Typed Lifecycle Command Closure Addendum",
       "path": "Plans/_shards/plugins_system/024-typed-lifecycle-command-closure-addendum.md",
-      "sha256": "dc004efa17169c6f8fc10258764520d1ce1777fbcbf37433c4808ca4e48f44dc",
+      "sha256": "cef049c882d9d80ec5bdf13f6f24b290f9a4a8b91e8c260b9a8ae0c9bc57a96b",
       "shard_id": "024",
-      "source_line_end": 4620,
-      "source_line_start": 4544,
+      "source_line_end": 4633,
+      "source_line_start": 4557,
       "split_rule": "heading-##"
     },
     {
       "heading": "Owner Static Contract Gap Closure Addendum - 2026-09-01",
       "path": "Plans/_shards/plugins_system/025-owner-static-contract-gap-closure-addendum-2026-09-01.md",
-      "sha256": "d75a7e7e8589142ed1a876596b44c90011ddd07d8fca7ec95980a0edc34bc620",
+      "sha256": "f47faea0196b940a446dab3abd3cc1c64c95b3a6db5ff23a559759aa2b83a02c",
       "shard_id": "025",
-      "source_line_end": 4680,
-      "source_line_start": 4622,
+      "source_line_end": 4693,
+      "source_line_start": 4635,
       "split_rule": "heading-##"
     },
     {
       "heading": "Retained Packet Candidate Inventory (Non-Canonical And Non-Emitting)",
       "path": "Plans/_shards/plugins_system/026-retained-packet-candidate-inventory-non-canonical-and-non-emitti.md",
-      "sha256": "d8454ca871622f75869acdf3b49f1f712a66f7f26295b678255c1c4e8e323e90",
+      "sha256": "516c92b2161add351e25776f54f50f4cb47cdf79d4df0aecd4b35a323673b0a0",
       "shard_id": "026",
-      "source_line_end": 5065,
-      "source_line_start": 4682,
+      "source_line_end": 5078,
+      "source_line_start": 4695,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 5065,
+    "line_count": 5078,
     "path": "Plans/Plugins_System.md",
-    "sha256": "1f0dc3493790a22620ef5f73390dabe9fa2f0509aebdb3f04cf137209eed1d03"
+    "sha256": "3a996f46a09d966ea9cd9b2338cb7d17b5e9e2e4a79e4ea5b421f4de36664ae9"
   }
 }

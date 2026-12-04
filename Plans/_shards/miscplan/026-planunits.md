@@ -2,9 +2,9 @@
 
 Source: `Plans/MiscPlan.md`
 
-Source lines: L1383-L6406
+Source lines: L1383-L6413
 
-Source SHA256: `7a13b3d3cdc5f15cca09de2482533e20269983767f2caa95fd0b76ca73a58c70`
+Source SHA256: `9921cf840e986a62d057ffb25465956ed9eabb81fdb08d4187ed5f874961811d`
 
 ---
 
@@ -344,6 +344,13 @@ acceptance_criteria:
 - This behavior is addressable through this fine-grained MiscPlan PlanUnit instead of broad M-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Completion alone leaves an assistant-owned worktree on disk with its thread binding intact."
+- "When a bound chat is deleted with After a chat is deleted turned off, the existing delete confirmation offers keep and remove. Choosing Keep unbinds the workspace, leaves its folder on disk and preserves the branch and commits."
+- "Doctor orphan cleanup can force-remove only a worktree that has neither a matching binding nor an owner_thread_id."
+- "For a removable assistant worktree, Remove in the chat header asks for confirmation if the worktree is dirty, and Remove in the Source Control row asks if it is dirty or thread-bound. A dirty target on the normal worktree-remove command shows the affected paths before removal."
+- "All four assistant worktree cleanup rules start off. Clean up now applies the enabled rules, skips any worktree with uncommitted edits, running work or an open terminal, and preserves the branches and commits of removed worktrees."
+- "Reading the legacy assistant-worktree cleanup preference maps ask and keep to false and remove to true, using the current Boolean preference."
+- "The enabled settled-or-archived cleanup rule skips a worktree if it cannot verify current archive evidence or that the worktree HEAD is an ancestor of the resolved default-branch tip."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

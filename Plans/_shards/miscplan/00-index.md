@@ -1,42 +1,42 @@
 # Shard Index: Plans/MiscPlan.md
 
-Generated: 2026-12-04T15:21:27Z
+Generated: 2026-12-04T16:07:11Z
 
-Source SHA256: `7a13b3d3cdc5f15cca09de2482533e20269983767f2caa95fd0b76ca73a58c70`
+Source SHA256: `9921cf840e986a62d057ffb25465956ed9eabb81fdb08d4187ed5f874961811d`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L4 `4134cb47f3012d49a3d0826f0b9b91a01c151c031198eb4649334612ddacb007`
-- [002 - Plan Document Status](002-plan-document-status.md) L7-L16 `a4d1fa5e02d9b7aa963c45642c60d3ddf5b9000ce6bbe50ad08e71917394eb61`
-- [003 - Rewrite alignment (2026-02-21)](003-rewrite-alignment-2026-02-21.md) L18-L39 `2f1eed5058c899975c15c85104b6071971525e1dee8fdbb6ea963fa012399a54`
-- [004 - Table of Contents](004-table-of-contents.md) L41-L55 `d25d3e08b65c30a5390a62df944d476e5a55ae8dc7d439cf0cb3f172e8b561d5`
-- [005 - 1. Executive Summary](005-1.-executive-summary.md) L57-L75 `e3908beed6591475484cbea924619d6ff706fdebe9d8403642bc6d5eb8c2d4e5`
-- [006 - 2. Problem Statement](006-2.-problem-statement.md) L77-L89 `e5fb8ccde1109608635bcf143c22dae7aa3742cf9cdf330106a3da56d30fc4cc`
-- [007 - 3. Cleanup Policy](007-3.-cleanup-policy.md) L91-L200 `28c2a496b4aa8e28364da89f0cc4285e247d95178e97124de431e575a35cdd1e`
-- [008 - 4. Runner Contract Implementation](008-4.-runner-contract-implementation.md) L202-L355 `f12890f8fe7a447b09b2c3aa0effb16168bd03b8730266bd77fcd3affd0692e2`
-- [009 - 5. Agent Output Directory](009-5.-agent-output-directory.md) L357-L381 `86236189f630366ae54b8e7ad505c27f2543d3e89279b62db5a7937597e669ee`
-- [010 - 6. Evidence Retention & Pruning](010-6.-evidence-retention-pruning.md) L383-L409 `ae2dc6b3154a72df145f072df6535f7c4088f1390a77fc552466eed83f6dbd8e`
-- [011 - 7. Cleanup UX & Config](011-7.-cleanup-ux-config.md) L411-L868 `376c14fcb4009b81e9b9a8605cbd4e0b3c5989971675e003bad26ced6d85019d`
-- [012 - 8. Implementation Checklist](012-8.-implementation-checklist.md) L870-L974 `ed1c1a6b6bca0c4f0074d5bf9dcdabfc63e0c60bf9e439f4f7e870eafa999ea3`
-- [013 - 9. Risks & Notes](013-9.-risks-notes.md) L976-L985 `0abd2a572631776c5d4e7ec59989b131c45dbb363a4b6c7155554985ce7b377f`
-- [014 - 9.1 Gaps and Potential Issues](014-9.1-gaps-and-potential-issues.md) L987-L1142 `47b18c84499c33a3f25981a5f196864fe98496974e65eca8a6adbfd77dae2b03`
-- [015 - 10. Cross-Plan Dependencies and Impacts](015-10.-cross-plan-dependencies-and-impacts.md) L1144-L1215 `41c980e1d653b5a72689d6d90eaaab03cdfb18099aeb7a2d1d4994b5651b6011`
-- [016 - 10.5 Crews and Subagent Communication Enhancements for Cleanup Operations](016-10.5-crews-and-subagent-communication-enhancements-for-cleanup-o.md) L1217-L1229 `92586c7795a4ac7301fb5144970f4a0771300e461d2a0962be01b5ffe1848e68`
-- [017 - 10.6 Lifecycle and Quality Enhancements for Cleanup Operations](017-10.6-lifecycle-and-quality-enhancements-for-cleanup-operations.md) L1230-L1242 `40ae6ecca96162df85feaac08d2e6853300237be91b4b8bbeef21f2d9a4acba9`
-- [018 - 11. References](018-11.-references.md) L1243-L1254 `a3fa0e810845f71401704875ce5fbccf5e2c344f4961406af4b0d1cdf60e59ec`
-- [019 - Implementation status (Tray and Start-on-Boot, Phase 4)](019-implementation-status-tray-and-start-on-boot-phase-4.md) L1256-L1265 `a125a0d91d7903399c83584a117d3863ad06cad0cf0d39fdbda09bbcace83988`
-- [020 - 11. References](020-11.-references.md) L1267-L1278 `7b10679fb4b7cc3cff7346e7426de98cf57820eff653ace4b0901907e4a28432`
-- [021 - Implementation status (Tray and Start-on-Boot, Phase 4)](021-implementation-status-tray-and-start-on-boot-phase-4.md) L1280-L1286 `2b205a423b4350822a56f60e67b8d066f08aba60e057ac576d61c982d615ef3a`
-- [022 - Runner Preparation/Cleanup and Safe-Point Canonical Alignment (2026-03-08)](022-runner-preparation-cleanup-and-safe-point-canonical-alignment-20.md) L1288-L1309 `fe6e822c78583e6cb7654c5315745275589eae146d62ddd2f28e3f53329faaf4`
-- [023 - Runtime Cleanup / Recovery Preservation Addendum (2026-03-09)](023-runtime-cleanup-recovery-preservation-addendum-2026-03-09.md) L1310-L1318 `731939bbe87bab970642988b787f7e2c0656ca7266f321e8134c25e50016b072`
-- [024 - Debug investigation instrumentation cleanup addendum (2026-03-23)](024-debug-investigation-instrumentation-cleanup-addendum-2026-03-23.md) L1320-L1375 `7c106b49e152e5205016098f9c0f6f6f859e5f983c5e178b0dbf888c4e142d84`
-- [025 - Owner / Consumer Map](025-owner-consumer-map.md) L1377-L1381 `98c8c0608b6a83065fa3dcd27012e4d42880ea81b2430f2e2685f9ea65db127b`
-- [026 - PlanUnits](026-planunits.md) L1383-L6406 `923bafd6bb6fd8af93015093781b1841948bbd803fdeee4bd9e339f101bdd7a2`
-- [027 - Migration Coverage](027-migration-coverage.md) L6408-L6424 `443ca1f9c94173cdcc3bafca0ce9776bd53ebb3392e636b49d5bf9e7ad1bee85`
-- [028 - Ledger Compile Addendum - pldg-20260614-001](028-ledger-compile-addendum-pldg-20260614-001.md) L6426-L6461 `069fa428d597dcd04633804071a6a386c68943e81fce948224dea476ea12c61c`
-- [029 - Ledger Compile Addendum - pldg-20260614-002](029-ledger-compile-addendum-pldg-20260614-002.md) L6463-L6528 `515ea1dd4f66c0a824c0399edf34b24937493720feee13d9bc1e85a52d614044`
-- [030 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](030-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L6530-L6543 `77e56414c9b4cc74022957ede03ae8a8f694dbd973b6c35fba2ee68d3dfdc13c`
-- [031 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](031-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L6544-L6550 `11d00a7cb38768f7de6db7999fa9dc36f751a9599d43ed65e14af3408fcdeb0d`
-- [032 - Remaining Runtime Cleanup Ownership Addendum (2026-08-14)](032-remaining-runtime-cleanup-ownership-addendum-2026-08-14.md) L6552-L6589 `6f005618050a73d8a6f560013d541f1d4d7e9d14d894c88193a700d48047bd5c`
+- [001 - Preamble](001-preamble.md) L1-L4 `4bb409feba204d534e0e8e53105b0c402e6cc52e261e58339c6dfe8a33263f5a`
+- [002 - Plan Document Status](002-plan-document-status.md) L7-L16 `5f0b5890eff4dad25837043207b9456a13f368a1ab4ce9919005e092aa46ef80`
+- [003 - Rewrite alignment (2026-02-21)](003-rewrite-alignment-2026-02-21.md) L18-L39 `8123aefd62b442effd68bdca99b3aa910337eb3bc0fa058d0535ed596e7812b2`
+- [004 - Table of Contents](004-table-of-contents.md) L41-L55 `ad9e31a1a611a7b73015e285d0d4ac3f9e86795aaea8112b048a30a5c642e9d8`
+- [005 - 1. Executive Summary](005-1.-executive-summary.md) L57-L75 `97d8f5edb9675a7431e2d26d5aced4180a6971980072d3f2f3486a48151f93ca`
+- [006 - 2. Problem Statement](006-2.-problem-statement.md) L77-L89 `91c63e39b8f226ac9f9c8fadbb2f504f723e6148325ac6ffddf41daa5c8aaefa`
+- [007 - 3. Cleanup Policy](007-3.-cleanup-policy.md) L91-L200 `f7cbcc9e8555ae73fb6af98e6372fd929f3da2a31831898317b11b91a1391985`
+- [008 - 4. Runner Contract Implementation](008-4.-runner-contract-implementation.md) L202-L355 `b8bdfd036702c538e4dd6dd607ec1cf7ca797c8884efd11fa9dfe1504a7d25d7`
+- [009 - 5. Agent Output Directory](009-5.-agent-output-directory.md) L357-L381 `5526691173f7fc63bbf7c9f401d53c00a2c90c490b78ab800a35a1616cf06679`
+- [010 - 6. Evidence Retention & Pruning](010-6.-evidence-retention-pruning.md) L383-L409 `61e5780f234d6d2f5cd8e38ae90c79e78bc44ac878258104cbd9e34ac15b0f4c`
+- [011 - 7. Cleanup UX & Config](011-7.-cleanup-ux-config.md) L411-L868 `4b811527f7637db0f9455fcc43b2edc376231b0ca1602bca503f5dead4064b88`
+- [012 - 8. Implementation Checklist](012-8.-implementation-checklist.md) L870-L974 `b4acc4cbbcc958064adbd56055b65e7b35fc2f8bef2af4d031f0399dc6cc1353`
+- [013 - 9. Risks & Notes](013-9.-risks-notes.md) L976-L985 `19caf97295e6cfc529a7af26548151ccae652933b3406af0e9d133deba1d036f`
+- [014 - 9.1 Gaps and Potential Issues](014-9.1-gaps-and-potential-issues.md) L987-L1142 `ff9ed3093a1143c82dc534c690fafe0948a38be62979f94702a59df3c21818af`
+- [015 - 10. Cross-Plan Dependencies and Impacts](015-10.-cross-plan-dependencies-and-impacts.md) L1144-L1215 `2a1205e53185ee40c9f4b2ebf7f95b19a3c40ce7eed4181ccb651ff2d978b5a6`
+- [016 - 10.5 Crews and Subagent Communication Enhancements for Cleanup Operations](016-10.5-crews-and-subagent-communication-enhancements-for-cleanup-o.md) L1217-L1229 `b5e445bfba976fdfdea1d58eedb4ec844fe4318872667373cb93fc163105cdc5`
+- [017 - 10.6 Lifecycle and Quality Enhancements for Cleanup Operations](017-10.6-lifecycle-and-quality-enhancements-for-cleanup-operations.md) L1230-L1242 `e32f7e9f0a868bee2e35648ab75999a3306a2df628075f84ef6bb67705705a48`
+- [018 - 11. References](018-11.-references.md) L1243-L1254 `5ce1b0ba5568133093ca7c12a5d594514b40d4a314a9e470c2097c580459a201`
+- [019 - Implementation status (Tray and Start-on-Boot, Phase 4)](019-implementation-status-tray-and-start-on-boot-phase-4.md) L1256-L1265 `46ba9c3e863f94d96570ea95eecc4e104c805cc7d1b1e2602a19e8964e476f3b`
+- [020 - 11. References](020-11.-references.md) L1267-L1278 `f517ccfd4aed63997cdabcb5990f6764c37eedde3e13febe7262b7328e20594c`
+- [021 - Implementation status (Tray and Start-on-Boot, Phase 4)](021-implementation-status-tray-and-start-on-boot-phase-4.md) L1280-L1286 `8b1e10035199d2534a4afe4abebbb3df7cf48a2e56f33510b34ef09e5ca209ac`
+- [022 - Runner Preparation/Cleanup and Safe-Point Canonical Alignment (2026-03-08)](022-runner-preparation-cleanup-and-safe-point-canonical-alignment-20.md) L1288-L1309 `9bd790fe209102d71d7a80e180181296c762b970461fc6e03e575f84eab5f5fb`
+- [023 - Runtime Cleanup / Recovery Preservation Addendum (2026-03-09)](023-runtime-cleanup-recovery-preservation-addendum-2026-03-09.md) L1310-L1318 `0bed3d9f521247919274aaee8e3ff87efb651b60e10055c3c4a999e2ec56041a`
+- [024 - Debug investigation instrumentation cleanup addendum (2026-03-23)](024-debug-investigation-instrumentation-cleanup-addendum-2026-03-23.md) L1320-L1375 `611ce5c8e0d427eec655a65c4c72f9e1b9ec8b7b9e3ef06015ed4b5280b54028`
+- [025 - Owner / Consumer Map](025-owner-consumer-map.md) L1377-L1381 `1b9d741f31368f3f0bacb3f1036233d7f07791269d6171e1357605d5667ff7e9`
+- [026 - PlanUnits](026-planunits.md) L1383-L6413 `20e33a7b674eecf98608871220c9df19a764778f2a9545386129029dd0a9c2eb`
+- [027 - Migration Coverage](027-migration-coverage.md) L6415-L6431 `42d21dacdb5fbc0650fced138e764514fdbcc2d740c4c04cb64622c8183e66bb`
+- [028 - Ledger Compile Addendum - pldg-20260614-001](028-ledger-compile-addendum-pldg-20260614-001.md) L6433-L6468 `f4e92574929ab5292462790f93e2e73ac6503b040ff73dfa651c793dd5215266`
+- [029 - Ledger Compile Addendum - pldg-20260614-002](029-ledger-compile-addendum-pldg-20260614-002.md) L6470-L6535 `b7dfb838493490f0ec12033e2d31bc77180aa78adc0c192510d61e40760f2dc3`
+- [030 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](030-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L6537-L6550 `c3ccffd4fce8c18f0ce5be8fde7d7485d7e6ae075b409963544784e08fd0973d`
+- [031 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](031-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L6551-L6557 `a690eab1ae30c9fb8c505a9c69b54b5a34ad6f22cb2790b696ee7b9d204a9669`
+- [032 - Remaining Runtime Cleanup Ownership Addendum (2026-08-14)](032-remaining-runtime-cleanup-ownership-addendum-2026-08-14.md) L6559-L6596 `c8f09ce23f52335c06eb726e0edc3276e0ef99f694487555d21fe6c01b63f735`

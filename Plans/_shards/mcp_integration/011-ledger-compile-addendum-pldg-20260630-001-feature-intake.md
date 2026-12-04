@@ -2,9 +2,9 @@
 
 Source: `Plans/MCP_Integration.md`
 
-Source lines: L283-L2070
+Source lines: L283-L2073
 
-Source SHA256: `bb9860f8e630e1d8b351e1fd28ce4a35645e371e10d3068ee233b619ccc0b36a`
+Source SHA256: `0c5026ab7e71785b2b01d9334608a045cd94e556806fd56aafc6770cbdf4511c`
 
 ---
 
@@ -194,6 +194,9 @@ acceptance_criteria:
 - This behavior is addressable through MI-005 instead of broad MI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Requested and effective MCP availability are reported separately, so a server shows both a requested state and an effective state."
+- "The requested states are authenticated, expired and not_authenticated, and none of them is reported as an effective state."
+- "Effective MCP availability uses working, not_configured, needs_auth, untrusted_folder, unhealthy, unsupported and external_not_managed. Component lifecycle values do not replace those availability values."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

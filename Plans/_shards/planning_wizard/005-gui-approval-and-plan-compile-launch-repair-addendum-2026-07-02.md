@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L99-L1185
+Source lines: L99-L1190
 
-Source SHA256: `1b007b2b800d7cb207756ce5c5eeec73534eb746308d15df93d49f90f0d3032a`
+Source SHA256: `b32f79169241f488ff5524c2cebdc53e529c9cd644a7f2e0b51b298392c05556`
 
 ---
 
@@ -931,6 +931,11 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "Before Approve And Build, the active first-party Plans and the ApprovedPlanPack hold no unresolved stub, placeholder, empty required section, fake acceptance criterion, mock production behaviour or deferred implementation detail, apart from a user_approved_incomplete_item."
+- "The only permitted incomplete item is a user_approved_incomplete_item naming the exact artifact and span, the reason, the risk, the approver, the downstream disposition, the expiration or reopen condition and the evidence."
+- "A broad permission to leave incomplete items in place is not valid."
+- "Only product policy with no safe inference, material risk acceptance, a destructive or irreversible operation, credentials or permissions, legal or compliance authority, or an irreconcilable user preference conflict may block for a user decision."
+- "A user-approved deferral of placeholder-only acceptance criteria is valid only for a named non-risky requirement under PWIZ-112. A WorkNodeRequest drafted from that unit stays blocked until its real criteria are written and checked."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

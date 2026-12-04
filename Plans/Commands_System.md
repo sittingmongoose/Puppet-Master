@@ -11282,6 +11282,10 @@ acceptance_criteria:
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
+- "A Pause all automations request for one project resolves to cmd.runtime.automation_pause.set through handlers::scheduling::automation_pause_set, which remains the only pause command route for that switch."
+- "CS-1565 grants no emission of runtime.automation_pause_changed. SQR-1565 is the registered family’s sole semantic owner."
+- "A change to the project pause rule is owned by SQR-018 and the app variant by SQR-020, while CS-1565 records only the command route and SQR-1565 records the runtime.automation_pause_changed semantics."
+- "The exact runtime.automation_pause_changed@1.0.0 family is registered for Application and Project. A same-value set emits no event in either scope."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - reports/event-authority-20261105/W3H-oracle-plan.json
