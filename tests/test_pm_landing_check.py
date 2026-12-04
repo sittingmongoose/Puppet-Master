@@ -1142,6 +1142,52 @@ class EndToEnd(unittest.TestCase):
         self.git("add", rel)
         self.git("commit", "-qm", f"point at {run}")
 
+    def start_at_pointer(self, run="run-017"):
+        self.commit_pointer(run)
+        self.base = self.git("rev-parse", "HEAD").strip()
+
+    def test_a_working_tree_pointer_edit_does_not_move_the_snapshot_backstop(self):
+        real_current_run_dir = self.module.current_run_dir
+        self.start_at_pointer()
+        rel = "Plans/.plan_migration/run-017/inventory.json"
+        row = {"path": rel, "error": "current_snapshot_inventory_json_exact_mismatch",
+               "expected_sha256": "a" * 64, "actual_sha256": "b" * 64}
+        self.stub_checks([], [row])
+        self.module.current_run_dir = real_current_run_dir
+        self.record()
+        self.touch_path(rel)
+        self.stub_checks([], [row])
+        self.module.current_run_dir = real_current_run_dir
+        code, out = self.compare()
+        self.assertEqual(code, 2, out)
+        pointer = self.repo / "Plans/.plan_migration/current_run.json"
+        pointer.write_text(json.dumps({"run_id": "run-018", "run_path": "Plans/.plan_migration/run-018"}) + "\n",
+                           encoding="utf-8")
+        self.assertEqual(self.module.current_run_dir(self.repo), "Plans/.plan_migration/run-018")
+        code, out = self.compare()
+        self.assertEqual(code, 2, out)
+        self.assertIn("current_snapshot_inventory_json_exact_mismatch", out)
+
+    def test_a_run_dir_override_does_not_move_the_snapshot_backstop(self):
+        self.start_at_pointer()
+        row = {
+            "path": "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json",
+            "error": "historical_successor_terminal_current_snapshot_invalid",
+            "historical_run_id": "pds-20260611-002-atomize-planunits",
+            "terminal_run_id": "run-017",
+            "terminal_failure_count": 1,
+            "terminal_failure_errors": ["current_snapshot_inventory_json_exact_mismatch"],
+        }
+        self.stub_checks([row], [])
+        self.record()
+        self.touch_path("Plans/.plan_migration/run-017/inventory.json")
+        self.stub_checks([row], [])
+        code, out = self.compare()
+        self.assertEqual(code, 2, out)
+        code, out = self.compare("--run-dir", "Plans/.plan_migration/run-002")
+        self.assertEqual(code, 2, out)
+        self.assertIn("historical_successor_terminal_current_snapshot_invalid", out)
+
     def test_a_baseline_only_follow_up_with_a_surviving_current_run_exact_mismatch_exits_two(self):
         self.commit_pointer()
         self.base = self.git("rev-parse", "HEAD").strip()
@@ -1158,6 +1204,7 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("current_snapshot_inventory_json_exact_mismatch", out)
 
     def test_a_current_snapshot_exact_mismatch_on_a_branch_snapshot_file_exits_two(self):
+        self.start_at_pointer()
         self.stub_checks([], [])
         self.record()
         rel = "Plans/.plan_migration/run-017/inventory.json"
@@ -1170,10 +1217,11 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("current_snapshot_inventory_json_exact_mismatch", out)
 
     def test_a_historical_successor_invalid_for_a_branch_snapshot_run_exits_two(self):
+        self.start_at_pointer()
         self.stub_checks([], [])
         self.record()
         self.touch_path("Plans/.plan_migration/run-017/inventory.json")
-        self.touch_path("Plans/.plan_migration/current_run.json")
+        self.commit_pointer(refreshed=1)
         row = {
             "path": "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json",
             "error": "historical_successor_terminal_current_snapshot_invalid",
@@ -1188,6 +1236,7 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("historical_successor_terminal_current_snapshot_invalid", out)
 
     def test_a_historical_successor_invalid_for_an_untouched_run_still_exits_one(self):
+        self.start_at_pointer()
         self.stub_checks([], [])
         self.record()
         self.touch_path("Plans/Touched.md")
@@ -1205,6 +1254,7 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("historical_successor_terminal_current_snapshot_invalid", out)
 
     def test_a_surviving_exact_mismatch_in_a_refreshed_baseline_exits_two(self):
+        self.start_at_pointer()
         rel = "Plans/.plan_migration/run-017/inventory.json"
         row = {"path": rel, "error": "current_snapshot_inventory_json_exact_mismatch",
                "expected_sha256": "a" * 64, "actual_sha256": "b" * 64}
@@ -1217,6 +1267,7 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("current_snapshot_inventory_json_exact_mismatch", out)
 
     def test_a_surviving_historical_successor_in_a_refreshed_baseline_exits_two(self):
+        self.start_at_pointer()
         row = {
             "path": "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json",
             "error": "historical_successor_terminal_current_snapshot_invalid",
@@ -1228,17 +1279,18 @@ class EndToEnd(unittest.TestCase):
         self.stub_checks([row], [])
         self.record()
         self.touch_path("Plans/.plan_migration/run-017/inventory.json")
-        self.touch_path("Plans/.plan_migration/current_run.json")
+        self.commit_pointer(refreshed=1)
         self.stub_checks([row], [])
         code, out = self.compare()
         self.assertEqual(code, 2, out)
         self.assertIn("historical_successor_terminal_current_snapshot_invalid", out)
 
     def test_an_exact_mismatch_on_an_artifact_the_follow_up_did_not_rewrite_exits_two(self):
+        self.start_at_pointer()
         self.stub_checks([], [])
         self.record()
         self.touch_path("Plans/.plan_migration/run-017/other.json")
-        self.touch_path("Plans/.plan_migration/current_run.json")
+        self.commit_pointer(refreshed=1)
         row = {"path": "Plans/.plan_migration/run-017/inventory.json",
                "error": "current_snapshot_inventory_json_exact_mismatch",
                "expected_sha256": "a" * 64, "actual_sha256": "b" * 64}
@@ -1248,6 +1300,7 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("current_snapshot_inventory_json_exact_mismatch", out)
 
     def test_an_exact_mismatch_without_any_plan_migration_touch_still_exits_one(self):
+        self.start_at_pointer()
         self.stub_checks([], [])
         self.record()
         self.touch_path("Plans/Touched.md")
@@ -1260,6 +1313,7 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("current_snapshot_inventory_json_exact_mismatch", out)
 
     def test_an_exact_mismatch_for_a_non_current_run_on_its_touched_artifact_exits_one(self):
+        self.start_at_pointer()
         self.stub_checks([], [])
         self.record()
         rel = "Plans/.plan_migration/run-016/inventory.json"
@@ -1272,6 +1326,7 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("current_snapshot_inventory_json_exact_mismatch", out)
 
     def test_a_historical_successor_for_a_non_current_run_on_its_touched_dir_exits_one(self):
+        self.start_at_pointer()
         self.stub_checks([], [])
         self.record()
         self.touch_path("Plans/.plan_migration/run-016/inventory.json")
