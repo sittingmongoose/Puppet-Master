@@ -3964,7 +3964,9 @@ def earlier_member(row: dict[str, str], start: str) -> tuple[Optional[dict[str, 
                                                else "records no row report")
     if rows.get("base") != start:
         return None, f"{who}: its row report was written against {rows.get('base')!r}, not the batch-start {start}"
-    return {"row": row, "report": report, "rows": rows, "exports": receipt_exports(record, f"{who}'s receipt")}, None
+    exports = receipt_exports(record, f"{who}'s receipt",
+                              expected_dir=path.absolute().parent / "subchecks" / "exports")
+    return {"row": row, "report": report, "rows": rows, "exports": exports}, None
 
 
 def require_concepts_batch(shared, start, head, predecessor, record, rows):
@@ -4079,7 +4081,9 @@ def batch_check(shared: Path, lock_dir: Path, receipt_path: Path, check_source: 
             source_text = check_source.read_text(encoding="utf-8", errors="replace")
         except OSError as exc:
             raise Refusal(f"cannot read --check-source {check_source}: {exc}") from exc
-    export_context = (receipt_exports(record, "receipt"), earlier[-1].get("exports", []) if earlier else [])
+    export_context = (receipt_exports(record, "receipt",
+                                      expected_dir=receipt_path.absolute().parent / "subchecks" / "exports"),
+                      earlier[-1].get("exports", []) if earlier else [])
     code_out, lines, _difference = judge_batch_member(shared, start, code, report, rows, rows_unread, earlier,
                                                       earlier_unread, own_base, resolved_head, source_text,
                                                       len(earlier_rows) + 1,
@@ -4248,7 +4252,8 @@ def require_record_bytes(path: Path, raw: bytes, record: dict[str, Any], batch: 
 
 
 def require_batch_judgment(shared: Path, start: str, head: str, predecessor: str,
-                           record: dict[str, Any], rows: Sequence[dict[str, str]], total: int) -> None:
+                           record: dict[str, Any], rows: Sequence[dict[str, str]], total: int,
+                           *, receipt_folder: Path) -> None:
     """The strict rule, judged here and now under the lock: an earlier `batch-check` result is never enough.
 
     Review ASTRA A2-4: `batch-check` runs before the lock, and a landing can hand over between it and the push, so a
@@ -4290,7 +4295,9 @@ def require_batch_judgment(shared: Path, start: str, head: str, predecessor: str
     elif rows_doc.get("base") != start:
         rows_unread.append(f"this member's, which was written against {rows_doc.get('base') or 'no base'}")
         rows_doc = None
-    export_context = (receipt_exports(record, "receipt"), earlier[-1].get("exports", []) if earlier else [])
+    export_context = (receipt_exports(record, "receipt",
+                                      expected_dir=receipt_folder / "subchecks" / "exports"),
+                      earlier[-1].get("exports", []) if earlier else [])
     _code, lines, differences = judge_batch_member(shared, start, record["exit_code"], report, rows_doc, rows_unread,
                                                    earlier, earlier_unread, predecessor if rows else None, head, None,
                                                    total, record.get("drift_standing") is True, export_context)
@@ -4368,7 +4375,7 @@ def require_single_landing(pinned: str, holder: Optional[dict[str, Any]] = None)
     return start
 
 
-def require_verified_batch_member(shared, start, pinned, head, record, holder=None):
+def require_verified_batch_member(shared, start, pinned, head, record, holder=None, *, receipt_folder: Path):
     rows = require_open_batch(shared, start, pinned, holder)
     if record["exit_code"] not in (0, 1):
         raise Refusal(f"the receipt records landing checker exit {record['exit_code']}: a batch member may only "
@@ -4382,7 +4389,8 @@ def require_verified_batch_member(shared, start, pinned, head, record, holder=No
     # The strict rule, judged under the lock against the pinned predecessor: an earlier batch-check is never
     # enough, because the handoff can change which member this receipt is (review ASTRA A2-4). It reads the
     # rows validated just above, never `holder.txt` again (review R7-B1).
-    require_batch_judgment(shared, start, head, pinned, record, rows, len(rows) + 1)
+    require_batch_judgment(shared, start, head, pinned, record, rows, len(rows) + 1,
+                           receipt_folder=receipt_folder)
 
 
 def verify_concepts_publication(root, lease, head, receipt):
@@ -4414,7 +4422,7 @@ def verify_concepts_publication(root, lease, head, receipt):
     # Even if a push target already has head, judge the same predecessor and batch rows as the first push.
     start = require_single_landing(lease) if base == lease else base
     if start is not None:
-        require_verified_batch_member(root, start, lease, head, record)
+        require_verified_batch_member(root, start, lease, head, record, receipt_folder=folder)
 
 
 def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=False):
@@ -4456,7 +4464,7 @@ def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=F
         if checked_base != checked_batch:
             raise Refusal(f"a batch member's receipt base is {checked_base}, but --batch-start is {checked_batch}. Inside "
                           "a batch, check with --base <full batch-start> so the receipt is judged against the batch.")
-        require_verified_batch_member(SHARED, checked_batch, pinned, head, record, entry)
+        require_verified_batch_member(SHARED, checked_batch, pinned, head, record, entry, receipt_folder=folder)
     if git(SHARED, "symbolic-ref", "--quiet", "HEAD", check=False).stdout.strip() != MAIN_REF:
         raise Refusal("shared checkout must be on main")
     shared_head = revision(SHARED, "HEAD^{commit}")
@@ -4489,7 +4497,7 @@ def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=F
     if batch_start is not None or batch_close:
         require_lease_hold(LOCK_DIR, holder, entry_hold, f"{route} before the lease is issued")
     if batch_start is not None:
-        require_verified_batch_member(SHARED, checked_base, pinned, head, record, holder)
+        require_verified_batch_member(SHARED, checked_base, pinned, head, record, holder, receipt_folder=folder)
         against = f"batch-start {checked_base} on {host}"
     elif batch_close:
         closing = require_batch_close(SHARED, pinned, head, holder)
