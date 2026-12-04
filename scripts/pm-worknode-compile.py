@@ -1042,7 +1042,7 @@ def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str, 
         "",
         f"## Objective\n{worknode['request']['objective']}",
         "",
-        "## Acceptance items (write each check first; show it failing on the base for the stated reason)",
+        "## Acceptance items (write each check first as a test function named exactly as its check id; show it failing on the base for the stated reason)",
     ]
     for item in worknode["acceptance_items"]:
         check = item["check"]

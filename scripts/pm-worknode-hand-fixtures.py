@@ -216,8 +216,11 @@ EXACT_JSON_GUIDE = {
     "parse": "parse_exact(bytes from raw_hex); accept returns the tree in neutral form",
     "parse_token": "parse_exact(raw as UTF-8 bytes); the result is a number whose token equals 'output'",
     "current_json": "current_json(raw as UTF-8 bytes, numeric_kinds); numeric_kinds is a list of [path, kind] where a "
-                    "path mixes object keys (strings) and array indexes (numbers); accept returns the neutral tree",
-    "current_json_slot": "current_json(raw as UTF-8 bytes, no numeric_kinds), then current_integer_value(value at path, bounds)",
+                    "path mixes object keys (strings) and array indexes (numbers); every integer token anywhere in the "
+                    "text must pass the current integer token rule, so -0 anywhere refuses integer_token; accept "
+                    "returns the neutral tree",
+    "current_json_slot": "current_json(raw as UTF-8 bytes, no numeric_kinds), then current_integer_value(value at path, "
+                         "bounds); a decimal, string, boolean, null, array or object at the path refuses integer_type",
     "json_number": "JsonNumber::new(token, integer); accept returns num and integer, plus exact_int (the exact integer, "
                    "so -0 gives 0) when integer is true",
     "bounds": "minimum and maximum, when present, are exact integers written as decimal strings",
@@ -356,6 +359,8 @@ def backoff_payload(root: Path) -> dict[str, Any]:
         "schema-version-number": ({"schema_version": 1}, "schema_version"),
         "empty-project-id": ({"project_id": ""}, "project_id"),
         "empty-node-id": ({"node_id": ""}, "node_id"),
+        "empty-run-id": ({"run_id": ""}, "run_id"),
+        "empty-attempt-id": ({"attempt_id": ""}, "attempt_id"),
         "attempt-id-number": ({"attempt_id": 7}, "attempt_id"),
         "retry-count-negative": ({"retry_count": -1}, "retry_count"),
         "retry-count-zero": ({"retry_count": 0}, None),
@@ -416,9 +421,9 @@ def backoff_payload(root: Path) -> dict[str, Any]:
             row.pop("defect_field", None)
     return {
         "fixture_id": "pm.bootstrap.fixture.backoff_started_payload", "fixture_version": FIXTURE_VERSION,
-        "guide": "Each row: parse(raw as UTF-8 bytes). expect 'accept' means Ok; 'reject' means Err, and when the row "
-                 "has defect_field the refusal's field() equals it. Rows without defect_field may refuse with any "
-                 "field or none. Each test reads every row it is responsible for and asserts how many it read.",
+        "guide": "Each row: parse(raw as UTF-8 bytes). expect 'accept' means Ok; 'reject' means Err whose field() "
+                 "equals the row's defect_field, or is None when the row has no defect_field. Each test reads every "
+                 "row it is responsible for and asserts how many it read.",
         "plan_head": plan_head(root),
         "sources": sources(root, [BACKOFF_SCHEMA, "Plans/executor_event_contract_fixtures.json",
                                   "scripts/pm_executor_event_semantics.py", "scripts/pm_event_numbers.py",
