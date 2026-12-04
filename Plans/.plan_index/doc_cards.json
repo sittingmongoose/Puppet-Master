@@ -4785,10 +4785,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 31,
-        "True": 79
+        "False": 32,
+        "True": 80
       },
-      "heading_count": 201,
+      "heading_count": 204,
       "implementation_surfaces": [
         "Plans/00-plans-index.md",
         "Plans/Containers_Registry_and_Unraid.md",
@@ -4819,9 +4819,9 @@
         "future RuntimeHostFamilyProfile and Kubernetes capability probes",
         "future RuntimeHostFamilyProfile capability and governor consumers"
       ],
-      "line_count": 10166,
+      "line_count": 10414,
       "path": "Plans/Containers_Registry_and_Unraid.md",
-      "plan_unit_count": 110,
+      "plan_unit_count": 112,
       "plan_unit_ids": [
         "CRAU-002",
         "CRAU-003",
@@ -4932,10 +4932,13 @@
         "CRAU-1551",
         "CRAU-1552",
         "CRAU-1553",
-        "CRAU-1554"
+        "CRAU-1554",
+        "CRAU-117",
+        "CRAU-118"
       ],
       "reasoning_tiers": [
         "high",
+        "medium",
         "standard"
       ],
       "risk_classes": [
@@ -5015,6 +5018,8 @@
         "route_identity_drift",
         "route_target_or_cross_surface_state_drift",
         "runtime_action_drift",
+        "runtime_engine_detection_and_mount_preflight_drift",
+        "runtime_engine_disclosure_and_ux_drift",
         "runtime_family_matrix_drift",
         "runtime_session_misleading_state",
         "scenario_schema_drift",
@@ -5041,10 +5046,10 @@
         "unsafe_url_guess",
         "xml_shape_drift"
       ],
-      "sha256": "d752fafdde6dce59c503feba0f0638a8e3eeec9db6db099b873251d26764fda0",
+      "sha256": "d1a3009b0cb10d814548d58084208060b0f0a274df998b50944d2fa1b9b41e71",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 110
+        "accepted": 112
       },
       "title": "Containers, Registry, and Unraid Integration",
       "unit_type_counts": {
@@ -5053,11 +5058,12 @@
         "compatibility_disposition": 2,
         "constraint": 30,
         "interface_contract": 4,
-        "requirement": 70,
+        "requirement": 72,
         "validation": 1
       },
       "validation_surfaces": [
         "Plans/wsl_execution_contracts.schema.json plus Plans/wsl_execution_contract_fixtures.json WSL acquisition, probe, and ownership checks (static)",
+        "future Docker Manager and Docker/Hosts engine-disclosure, known-limits copy, and blocked-probe presentation fixtures (Windows, macOS, Linux; Docker Desktop and plain Docker Engine)",
         "future Docker Manager runtime-family preflight fixtures",
         "future Docker Manager tab-fit and expander consumption fixtures",
         "future Docker/Hosts compose subview routing fixtures",
@@ -5065,6 +5071,7 @@
         "future Docker/Hosts routing and Docker Manager command namespace fixtures",
         "future Host/Environment-bound capability snapshot fixtures",
         "future Kubernetes namespace-scope and permission-negative fixtures",
+        "future RuntimeHostFamilyProfile Docker/Compose engine-detection and bind-mount preflight fixtures (Windows, macOS, Linux; Docker Desktop including Windows containers, HyperKit on Intel Macs, and legacy QEMU on Apple silicon Macs before Docker Desktop 4.44.0, plus plain Docker Engine; restart/switch/non-mutating refresh invalidation; read-only Doctor projection; blocked/degraded probe negatives)",
         "future RuntimeHostFamilyProfile schema fixtures",
         "future compose scenario schema and staleness-fingerprint fixtures",
         "future compose subview identity-disclosure and editor-handoff fixtures",
@@ -5080,6 +5087,7 @@
         "python3 scripts/pm-command-payload-defs-check.py",
         "python3 scripts/pm-plan-index.py validate",
         "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits",
+        "python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json",
         "reports/event-authority-20261105/W3H-oracle-plan.json",
         "scripts/pm-plan-index.py",
         "scripts/pm-projects-refresh-contracts.py"
@@ -7062,9 +7070,9 @@
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
         "False": 772,
-        "True": 246
+        "True": 247
       },
-      "heading_count": 1258,
+      "heading_count": 1259,
       "implementation_surfaces": [
         ".claude/CLAUDE.md",
         ".gitignore",
@@ -7218,9 +7226,9 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64349,
+      "line_count": 64428,
       "path": "Plans/Decision_Log.md",
-      "plan_unit_count": 1018,
+      "plan_unit_count": 1019,
       "plan_unit_ids": [
         "DL-400",
         "DL-401",
@@ -8239,7 +8247,8 @@
         "DL-2610",
         "DL-2611",
         "DL-2612",
-        "DL-2613"
+        "DL-2613",
+        "DL-2614"
       ],
       "reasoning_tiers": [
         "high",
@@ -8401,6 +8410,7 @@
         "review_preset_gap",
         "run_limit_precedence",
         "runtime_artifact_retention_assignment_drift",
+        "runtime_engine_detection_and_mount_preflight_drift",
         "runtime_identity_actor_conflation",
         "safepoint_summary_retention_anchor_drift",
         "seal_claim_overreach_or_unrun_repository_gates",
@@ -8450,15 +8460,15 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "3d656d72e5788e9faa54d63110032bbd0bbee205dc8352b3a5ce03f036e82c11",
+      "sha256": "826c0941eda11f2892e549c60af9174c5a26906dbf03e768c0030b0d94bafb9b",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 1018
+        "accepted": 1019
       },
       "title": "Decision Log",
       "unit_type_counts": {
         "compatibility_disposition": 1,
-        "decision": 902,
+        "decision": 903,
         "decision_record": 24,
         "requirement": 91
       },
@@ -25340,7 +25350,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-04T13:34:43Z",
+  "generated_at_utc": "2026-12-04T16:14:00Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
@@ -25348,13 +25358,13 @@
     "docs_with_plan_units": 96,
     "docs_without_plan_units": 0,
     "gui_related_counts": {
-      "False": 5694,
-      "True": 3953
+      "False": 5695,
+      "True": 3955
     },
-    "plan_unit_count": 9647,
+    "plan_unit_count": 9650,
     "source_preserving_unit_count": 0,
     "status_counts": {
-      "accepted": 9364,
+      "accepted": 9367,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -25388,7 +25398,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 925,
+      "decision": 926,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -25427,7 +25437,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6128,
+      "requirement": 6130,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,

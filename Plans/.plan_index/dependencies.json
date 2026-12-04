@@ -9489,6 +9489,7 @@
     "UIW-042",
     "ACD-642",
     "DL-475",
+    "CRAU-117",
     "EP-3101",
     "DL-2602",
     "ATS-047",
@@ -9503,6 +9504,7 @@
     "ACD-507",
     "F3-595",
     "DR-056",
+    "CRAU-118",
     "GRS-3100",
     "DL-2603",
     "DL-2604",
@@ -9516,6 +9518,7 @@
     "DR-054",
     "F3-628",
     "F3-643",
+    "DL-2614",
     "GRS-3101",
     "ACD-127",
     "ACD-130",
@@ -25602,6 +25605,106 @@
       "edge_type": "depends_on",
       "from": "CRAU-116",
       "to": "UCC-230"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CRAU-117",
+      "to": "CRAU-017"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CRAU-117",
+      "to": "CRAU-039"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CRAU-117",
+      "to": "CRAU-091"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CRAU-117",
+      "to": "CRAU-095"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CRAU-117",
+      "to": "CRAU-099"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CRAU-117",
+      "to": "CRAU-100"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CRAU-117",
+      "to": "CRAU-101"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CRAU-117",
+      "to": "CRAU-102"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CRAU-117",
+      "to": "CRAU-103"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CRAU-117",
+      "to": "CRAU-116"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CRAU-117",
+      "to": "CV-303"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CRAU-117",
+      "to": "N2-151"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CRAU-118",
+      "to": "CRAU-008"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CRAU-118",
+      "to": "CRAU-091"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CRAU-118",
+      "to": "CRAU-092"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CRAU-118",
+      "to": "CRAU-098"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CRAU-118",
+      "to": "CRAU-099"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CRAU-118",
+      "to": "CRAU-117"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CRAU-118",
+      "to": "CV-303"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CRAU-118",
+      "to": "F3-095"
     },
     {
       "edge_type": "depends_on",
@@ -54572,6 +54675,21 @@
       "edge_type": "depends_on",
       "from": "DL-2613",
       "to": "SSYS-059"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2614",
+      "to": "CRAU-091"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2614",
+      "to": "CRAU-117"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2614",
+      "to": "CRAU-118"
     },
     {
       "edge_type": "depends_on",
@@ -154745,6 +154863,11 @@
     },
     {
       "edge_type": "unblocks",
+      "from": "CRAU-117",
+      "to": "CRAU-118"
+    },
+    {
+      "edge_type": "unblocks",
       "from": "CS-002",
       "to": "CS-003"
     },
@@ -165694,7 +165817,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-04T13:34:43Z",
+  "generated_at_utc": "2026-12-04T16:14:00Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -188373,6 +188496,40 @@
       },
       "status": "accepted",
       "unit_type": "command_contract"
+    },
+    {
+      "context_scope": "docker_desktop_engine_detection_and_mount_preflight",
+      "gui_related": false,
+      "owner_doc": "Plans/Containers_Registry_and_Unraid.md",
+      "plan_unit_id": "CRAU-117",
+      "reasoning_tier": "high",
+      "risk_class": "runtime_engine_detection_and_mount_preflight_drift",
+      "source_location": {
+        "heading": "CRAU-117 - Docker/Compose Row: Docker Desktop Engine Detection And Bind-Mount Preflight",
+        "heading_level": 3,
+        "heading_line": 10173,
+        "line": 10175,
+        "path": "Plans/Containers_Registry_and_Unraid.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "docker_manager_engine_disclosure_and_guidance",
+      "gui_related": true,
+      "owner_doc": "Plans/Containers_Registry_and_Unraid.md",
+      "plan_unit_id": "CRAU-118",
+      "reasoning_tier": "medium",
+      "risk_class": "runtime_engine_disclosure_and_ux_drift",
+      "source_location": {
+        "heading": "CRAU-118 - Docker Manager Engine Disclosure, Known-Limits Guidance, And No Auto-Switch",
+        "heading_level": 3,
+        "heading_line": 10313,
+        "line": 10315,
+        "path": "Plans/Containers_Registry_and_Unraid.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
     },
     {
       "context_scope": "event_authority_w3h_phase1",
@@ -219513,6 +219670,23 @@
         "heading_level": 3,
         "heading_line": 64311,
         "line": 64313,
+        "path": "Plans/Decision_Log.md"
+      },
+      "status": "accepted",
+      "unit_type": "decision"
+    },
+    {
+      "context_scope": "docker_desktop_engine_detection_decision",
+      "gui_related": true,
+      "owner_doc": "Plans/Decision_Log.md",
+      "plan_unit_id": "DL-2614",
+      "reasoning_tier": "medium",
+      "risk_class": "runtime_engine_detection_and_mount_preflight_drift",
+      "source_location": {
+        "heading": "DL-2614 - Docker Desktop engine detection and bind-mount preflight under the Docker/Compose row",
+        "heading_level": 3,
+        "heading_line": 64350,
+        "line": 64352,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -329702,12 +329876,12 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 27970,
+    "depends_on_edge_count": 27993,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31208,
-    "node_count": 9647,
+    "edge_count": 31232,
+    "node_count": 9650,
     "true_cycle_component_count": 0,
-    "unblocks_edge_count": 3238,
+    "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
   "unresolved_references": []

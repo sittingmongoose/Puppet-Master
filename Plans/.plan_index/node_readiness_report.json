@@ -4,17 +4,17 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 27970,
+    "depends_on_edge_count": 27993,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31208,
-    "node_count": 9647,
+    "edge_count": 31232,
+    "node_count": 9650,
     "true_cycle_component_count": 0,
-    "unblocks_edge_count": 3238,
+    "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-04T13:37:16Z",
+  "generated_at_utc": "2026-12-04T16:16:27Z",
   "gui_related_units": {
-    "count": 3953,
+    "count": 3955,
     "units": [
       {
         "owner_doc": "Plans/00-plans-index.md",
@@ -7596,6 +7596,17 @@
         }
       },
       {
+        "owner_doc": "Plans/Containers_Registry_and_Unraid.md",
+        "plan_unit_id": "CRAU-118",
+        "source_location": {
+          "heading": "CRAU-118 - Docker Manager Engine Disclosure, Known-Limits Guidance, And No Auto-Switch",
+          "heading_level": 3,
+          "heading_line": 10313,
+          "line": 10315,
+          "path": "Plans/Containers_Registry_and_Unraid.md"
+        }
+      },
+      {
         "owner_doc": "Plans/Commands_System.md",
         "plan_unit_id": "CS-003",
         "source_location": {
@@ -12718,6 +12729,17 @@
           "heading_level": 3,
           "heading_line": 64311,
           "line": 64313,
+          "path": "Plans/Decision_Log.md"
+        }
+      },
+      {
+        "owner_doc": "Plans/Decision_Log.md",
+        "plan_unit_id": "DL-2614",
+        "source_location": {
+          "heading": "DL-2614 - Docker Desktop engine detection and bind-mount preflight under the Docker/Compose row",
+          "heading_level": 3,
+          "heading_line": 64350,
+          "line": 64352,
           "path": "Plans/Decision_Log.md"
         }
       },
@@ -43507,12 +43529,12 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9647,
+  "plan_unit_count": 9650,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
-      "high": 4951,
+      "high": 4952,
       "low": 13,
-      "medium": 45,
+      "medium": 47,
       "standard": 4638
     },
     "risk_class_counts": {
@@ -46739,6 +46761,8 @@
       "runtime_contract_owner_gap": 1,
       "runtime_disclosure": 2,
       "runtime_dispatch_packet_underkeying": 1,
+      "runtime_engine_detection_and_mount_preflight_drift": 2,
+      "runtime_engine_disclosure_and_ux_drift": 1,
       "runtime_enum_counter_family_alignment": 1,
       "runtime_enum_drift": 1,
       "runtime_evidence_projection_boundary_drift": 1,
@@ -47785,7 +47809,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9364,
+      "accepted": 9367,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47819,7 +47843,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 925,
+      "decision": 926,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -47858,7 +47882,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6128,
+      "requirement": 6130,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,

@@ -64347,3 +64347,82 @@ negative_constraints:
 ```
 
 ContractRef: ContractName:Plans/Decision_Log.md#DL-473, ContractName:Plans/Shared_Integration_Runtime.md#SIR-056, ContractName:Plans/Settings_System.md#SSYS-059
+### DL-2614 - Docker Desktop engine detection and bind-mount preflight under the Docker/Compose row
+
+```yaml
+plan_unit_id: DL-2614
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  On 2026-12-02, Jared directed adding Docker Desktop virtual-machine engine detection and bind-mount preflight to Puppet Master's containers plan as a small extension of the existing Docker/Compose row in CRAU-091 rather than a new subsystem (DL-2614).
+
+  The decision in plain words: Puppet Master detects which engine a local Docker context is actually running — distinguishing Docker Desktop from plain Docker Engine (or unknown when live metadata does not prove it). On Docker Desktop hosts, discovery records Docker VMM, WSL 2, Hyper-V, Windows containers (when targeting the Windows-container daemon where no Linux VM backend applies), or unknown on Windows; Docker VMM, Apple Virtualization, legacy HyperKit (on Intel-based Macs), legacy QEMU (on Apple silicon Macs before Docker Desktop 4.44.0), or unknown on macOS; and Docker VMM, another detected Docker Desktop VM backend such as QEMU, or unknown on Linux. Plain Docker Engine is a separate distribution whose effective engine is plain Linux engine when native Linux Docker Engine runs directly on a Linux host or inside an attached WSL 2 distribution without Docker Desktop, Windows containers for a non-Desktop native Windows daemon, or unknown if unproved. Discovery carries this as requested-vs-effective runtime state with unknown as a real first-class value: Docker Desktop restarts, engine/context switches, project-root changes, and non-mutating host refresh (cmd.docker.host.refresh under CRAU-116) re-detect the engine and mark prior bind-mount proof stale without mutating files, while authorized Containers preflight renews active mount and sync proof (CRAU-117). Authorized Containers preflight records where the project lives (Windows host drive vs inside WSL on Windows; local host vs network/other on macOS and Linux) and probes that a bind mount of the active project folder actually works and stays in sync on the effective engine, surfacing failures as a visible blocked or degraded preflight state with a plain next step and never silently falling back; Doctor checks under N2-151 stay strictly read_only and project the Containers-owned discovery and latest preflight proof without writing probe files (CRAU-117). Docker Manager and the Docker/Hosts Runtime Matrix disclose the effective engine and its known limits in plain words, tailor blocked-probe next steps to the observed engine and project location, may suggest an optional layout change or (where supported on the host platform, architecture, and installed Docker Desktop version) engine change, render Explain this state (F3-095) alongside owner-admitted allowed_action_ids[] recovery controls (CV-303), never quote vendor speed numbers, and never switch Docker Desktop's engine or move project files for the user (CRAU-118).
+
+  Why: Docker's virtual machine layer, Docker VMM, reached general availability in Docker Desktop 4.101 on macOS, Windows (x86), and Linux alongside existing engines (WSL 2, Hyper-V, and Windows containers daemon mode on Windows; Apple Virtualization on macOS, where Docker removed the legacy Apple silicon QEMU VMM backend in Docker Desktop 4.44.0 and older Intel-based Mac installs could run legacy HyperKit; QEMU on Linux). Existing installs retain their prior engine while Docker rolls VMM out gradually as the default for new installs, meaning Puppet Master users across Windows, macOS, and Linux will run on different engines without having actively chosen one or ever opened Docker Desktop settings. Treating Docker/Compose in CRAU-091 as one opaque local path hid real operational differences:
+  - File sharing: Docker's vendor benchmark reports a first-time large-codebase search up to 19.5x faster on Docker VMM than on WSL 2 when project files sit on the Windows host drive (where many Windows users keep repositories), while publishing no comparable figure for Docker's recommended WSL 2 layout (code inside the WSL filesystem) and Docker VMM on Windows cannot bind-mount projects stored inside a WSL distribution. Because that 19.5x figure is a vendor best case for one layout rather than a universal guarantee, Puppet Master treats it strictly as background rationale and never cites vendor speed numbers in product requirements or UI copy.
+  - Known operational limits: users have reported folder-sharing and volume/bind-mount failures under Docker VMM as well as wide container network throughput differences between engines (user reports cite roughly 100-200 Mbps on WSL 2 vs roughly 600 Mbps on VMM in one comparison, and WSL 2 egress near 14-20 MB/s in another). Probing the actual project bind mount on the active engine and stating trade-offs plainly protects users on every OS and Docker distribution without making unverified speed promises.
+
+  External sources (decision rationale only; excluded from requirement text):
+  - https://www.docker.com/blog/announcing-docker-vmm-ga/
+  - https://docs.docker.com/desktop/features/vmm/
+  - https://docs.docker.com/desktop/features/vmm/#hyperkit-legacy-for-intel-based-macs
+  - https://docs.docker.com/desktop/features/vmm/#file-sharing
+  - https://docs.docker.com/desktop/setup/install/windows-install/#windows-containers
+  - https://docs.docker.com/desktop/release-notes/#4440
+  - https://www.docker.com/blog/docker-vmm-public-beta/
+  - https://news.sulat.com/2026/12/02/docker-vmm/
+  - https://daily.dev/posts/docker-vmm-ga-faster-docker-desktop-less-memory--tfygucpmw
+  - https://www.infoq.com/news/2026/08/docker-vmm-layer/
+  - https://github.com/docker/desktop-feedback/issues/288
+  - https://github.com/docker/for-win/issues/12401
+
+  Scope boundary: extension of CRAU-091's Docker/Compose row through CRAU-117 and CRAU-118 in Plans/Containers_Registry_and_Unraid.md. Adds no new subsystem, Activity Bar slot, permanent Docker Manager tab, command ID, Settings inventory row, registered EventRecord family, second canonical local-runtime reason-code base enum, parallel doctor ID, WorkNode, native execution proof, or governance reseal.
+
+  Affected units: CRAU-091 (extended, body unedited), CRAU-117, and CRAU-118 in Plans/Containers_Registry_and_Unraid.md.
+gui_related: true
+gui_classification_reason: Covers both backend engine discovery/bind-mount preflight (CRAU-117) and user-visible Docker Manager / Docker/Hosts disclosure and plain trade-off guidance (CRAU-118).
+split_recommended: false
+depends_on:
+  - CRAU-091
+  - CRAU-117
+  - CRAU-118
+unblocks: []
+acceptance_criteria:
+  - CRAU-117 extends CRAU-091's Docker/Compose row with local Docker Desktop vs plain Docker Engine detection, OS-specific effective engine values plus unknown, restart/switch re-detection, project-location classification, and non-destructive bind-mount/sync preflight with visible blocked/degraded states and no silent fallback.
+  - CRAU-118 specifies Docker Manager and Docker/Hosts disclosure of the effective engine, known limits, optional layout/engine suggestions, and plain blocked-probe next steps across Windows, macOS, and Linux, prohibiting vendor speed claims, automatic engine switching, and automatic project relocation.
+  - External URLs and vendor benchmark/throughput figures remain in this decision rationale and do not appear in requirement prose or UI copy claims.
+  - No earlier Decision_Log entry or existing CRAU PlanUnit body is rewritten.
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+risk_class: runtime_engine_detection_and_mount_preflight_drift
+reasoning_tier: medium
+context_scope: docker_desktop_engine_detection_decision
+implementation_surfaces:
+  - Plans/Decision_Log.md
+  - Plans/Containers_Registry_and_Unraid.md
+node_compile_hint:
+  mode: owner_decision_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "/mnt/Cursor/share/puppet-master/2026-11-04-program/streams/TOOLS/W-plans-docker-desktop-engine-20261202.md (SHA-256 c6dc174c64198d41af9e4514d95ca22bce1b3028b5a2df3328a3459ed7c05d2f)"
+  - "Jared ask (2026-12-02, tools-lead thread): add Docker Desktop engine detection (Docker VMM vs WSL 2 / Hyper-V / Apple Virtualization) to Plans/Containers_Registry_and_Unraid.md"
+preserved_exact_tokens:
+  - DL-2614
+  - CRAU-091
+  - CRAU-117
+  - CRAU-118
+  - Docker VMM
+  - Docker Desktop
+negative_constraints:
+  - "Do not place vendor benchmark numbers or external source URLs inside CRAU-117 or CRAU-118 requirement text."
+  - "Do not expand this extension into a new subsystem, new Activity Bar slot, new command ID, new Settings row, or new EventRecord family."
+  - "Do not rewrite any earlier Decision_Log entry or reseal governance artifacts."
+owner_hints:
+  - Plans/Decision_Log.md
+  - Plans/Containers_Registry_and_Unraid.md
+```
+
+ContractRef: ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-091, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-117, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-118
