@@ -2687,7 +2687,7 @@ class BatchEvidence:
             raw = git_bytes_at(self.shared, commit, CLOSURE_REGISTRY)
             rows = []
             if raw is not None:
-                for line, text in enumerate(raw.decode("utf-8", errors="replace").splitlines(), 1):
+                for line, text in enumerate(raw.decode("utf-8", errors="replace").split("\n"), 1):
                     if not text.strip():
                         continue
                     try:
@@ -2700,18 +2700,30 @@ class BatchEvidence:
             self._cache[key] = rows
         return self._cache[key]
 
-    def closure_stale_refs(self) -> dict[int, set[str]]:
+    def closure_stale_refs(self) -> dict[int, set[tuple[str, str]]]:
         if "stale_refs" not in self._cache:
-            refs: dict[int, set[str]] = {}
+            refs: dict[int, set[tuple[str, str]]] = {}
             for failure in self.export_failures("validate-audit-closure") or []:
                 detail = failure.get("detail")
                 if failure.get("error") != "audit_closure_validator_error" or not isinstance(detail, str):
                     continue
                 match = CLOSURE_STALE_EXPORT_RE.match(detail)
                 if match:
-                    refs.setdefault(int(match.group("line")), set()).add(evidence_file_path(match.group("ref")))
+                    refs.setdefault(int(match.group("line")), set()).add((match.group("group"), match.group("ref")))
             self._cache["stale_refs"] = refs
         return self._cache["stale_refs"]
+
+    def row_stale_refs(self, row: dict[str, Any]) -> set[str]:
+        line = row.get("_line")
+        if type(line) is not int:
+            return set()
+        hashes = row.get("hashes") if isinstance(row.get("hashes"), dict) else {}
+        borrowed = set()
+        for group, ref in self.closure_stale_refs().get(line, set()):
+            pinned = hashes.get(group)
+            if isinstance(pinned, dict) and ref in pinned:
+                borrowed.add(evidence_file_path(ref))
+        return borrowed
 
     def current_run_id(self) -> Optional[str]:
         if "current_run" not in self._cache:
@@ -2787,16 +2799,24 @@ class BatchEvidence:
         if member_row is None:
             return False, ("a newly reopened closure row has no matching row in this member's registry: "
                            f"{export_row.get('closure_id')} {export_row.get('finding_key')}")
+        exported_line = export_row.get("line")
+        if type(exported_line) is not int or exported_line != member_row.get("_line"):
+            return False, ("a newly reopened closure row sits at a different registry line in the bound export "
+                           f"({exported_line!r}) than in this member's registry ({member_row.get('_line')!r}): "
+                           f"{export_row.get('closure_id')} {export_row.get('finding_key')}")
         leaf = closure_successor_leaf(self.registry_rows(self.head), member_row)
         if isinstance(leaf, dict) and leaf is not member_row and leaf.get("closure_status") in OPEN_CLOSURE_STATUSES:
             leaf = None
         trace_rows = [member_row] + ([leaf] if isinstance(leaf, dict) and leaf is not member_row else [])
         refs = set()
-        export_stale_by_line = self.closure_stale_refs()
         export_stale_refs = set()
+        reported_rows = []
         for row in trace_rows:
             refs.update(registry_reference_paths(row))
-            export_stale_refs.update(export_stale_by_line.get(int(row.get("_line") or 0), set()))
+            borrowed = self.row_stale_refs(row)
+            export_stale_refs.update(borrowed)
+            if borrowed:
+                reported_rows.append(row)
         refs.update(export_stale_refs)
         pnc_hits = sorted(ref for ref in refs if ref in self.own and ref in self.pnc_stale_pins())
         if pnc_hits:
@@ -2808,7 +2828,7 @@ class BatchEvidence:
                            f"{export_row.get('closure_id')} {export_row.get('finding_key')}")
         stale_hits = sorted(ref for ref in export_stale_refs if ref in self.own)
         if not stale_hits:
-            unreported = [row for row in trace_rows if not export_stale_by_line.get(int(row.get("_line") or 0))]
+            unreported = [row for row in trace_rows if not any(row is seen for seen in reported_rows)]
             if unreported:
                 stale_hits = self.registry_staleness_hits(unreported)
         if stale_hits:
