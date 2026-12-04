@@ -847,6 +847,14 @@ Anyone who writes a checker input in the shared checkout, including readiness re
    change, including deletions, any skip-worktree or assume-unchanged flag, and visible
    untracked checker inputs anywhere in the checkout. It names the affected paths.
    If the base or the branch moved, repeat the rebase, push and check.
+   Each full batch receipt also binds every complete keyed subcheck export by path and SHA-256,
+   and batch verification reads exports only through those bindings. A later member may keep a
+   reopened closure row only when it traces to a PNC-019 pin the member changed, or when the row was
+   already reopened at its predecessor and its row or closing successor leaf is stale on a path the
+   member changed. It may likewise keep current-snapshot rows only when they name the current run at
+   the member commit and the member changed a snapshot-covered Plans path; the batch-closing
+   snapshot-current follow-up is the backstop, because a surviving row fails that follow-up's own
+   landing check.
 5. With the lock held, fast-forward only after `verify` passes immediately beforehand.
    Run `git merge --ff-only --no-overwrite-ignore "$PM_LAND_COMMIT"`.
    Confirm that shared HEAD and its tree match the receipt. If Git refuses because an ignored
