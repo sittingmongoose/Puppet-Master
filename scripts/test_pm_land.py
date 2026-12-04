@@ -4273,6 +4273,8 @@ class BatchCheckTests(BatchFixture):
         self.assertIn("no trigger", out)
         self.assertIn("excused by the snapshot-lag rule", out)
         self.assertIn("excused by the DRIFT-STANDING rule", out)
+        self.assertIn("excused by the own-file staleness, DRIFT-STANDING and snapshot-lag rules, so this landing may "
+                      "stay.", out)
         code, out = self.run_bound_pair_check(curr_receipt, drift=False)
         triggers = [line for line in out.splitlines() if line.startswith("TRIGGER ")]
         self.assertEqual(code, 1, out)
@@ -4369,6 +4371,8 @@ class BatchCheckTests(BatchFixture):
         self.assertIn("excused by the reopened closure-row rule (5 PNC-019, 7 own-edit staleness)", out)
         self.assertIn("excused by the snapshot-lag rule", out)
         self.assertIn("excused by the DRIFT-STANDING rule", out)
+        self.assertIn("excused by the own-file staleness, DRIFT-STANDING, reopened closure-row and snapshot-lag rules, "
+                      "so this landing may stay.", out)
         code, out = self.run_bound_pair_check(curr_receipt, drift=False)
         triggers = [line for line in out.splitlines() if line.startswith("TRIGGER ")]
         self.assertEqual(code, 1, out)
@@ -4713,7 +4717,7 @@ class BatchClassRuleTests(BatchFixture):
         self.assertIn(f"excused by the snapshot-lag rule: {old_key}", out)
         self.assertIn(f"excused by the snapshot-lag rule: {exact_key}", out)
 
-    def test_ordinary_batch_with_no_new_classes_prints_no_excused_lines(self):
+    def test_ordinary_batch_with_no_new_classes_prints_its_own_file_staleness_as_excused(self):
         self.put("src/a.txt", "one\n")
         predecessor = self.commit("plain member 1")
         self.set_main(predecessor)
@@ -4733,8 +4737,11 @@ class BatchClassRuleTests(BatchFixture):
                                      "--check-source", self.source_file(), "--lock-dir", self.lock)
         self.assertEqual(code, 0, out)
         self.assertIn("no trigger", out)
-        self.assertNotIn("excused by the ", out)
-        self.assertNotIn("excused as ", out)
+        self.assertIn(f"excused by the own-file staleness rule: {key}", out)
+        self.assertEqual(len([line for line in out.splitlines() if line.startswith("excused by the ")]), 1, out)
+        self.assertIn("excused by the own-file staleness rule, so this landing may stay.", out)
+        self.assertNotIn("DRIFT-STANDING", out)
+        self.assertNotIn("snapshot-lag", out)
 
     def test_closure_successor_leaf_requires_an_integer_supersedes_line(self):
         old = {"closure_id": "old-closure", "finding_key": "finding", "_line": 999}

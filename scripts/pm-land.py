@@ -3280,6 +3280,8 @@ def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], p
             if a_row in excused_gone or a_row in reported_gone:
                 continue
             if excused_key_rows(old_rows.get(a_row), own_set):
+                if excused_lines is not None:
+                    excused_lines.append(f"excused by the own-file staleness rule: {a_row}")
                 continue
             if drift_standing and drift_standing_key(a_row):
                 if excused_lines is not None:
@@ -3292,6 +3294,8 @@ def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], p
             if a_row in excused_added or a_row in reported_added:
                 continue
             if excused_key_rows(now_rows.get(a_row), own_set):
+                if excused_lines is not None:
+                    excused_lines.append(f"excused by the own-file staleness rule: {a_row}")
                 continue
             if drift_standing and drift_standing_key(a_row):
                 if excused_lines is not None:
@@ -3867,6 +3871,19 @@ def batch_check_lines(report: dict[str, Any]) -> list[str]:
     return lines
 
 
+EXCUSE_RULES = ("own-file staleness", "DRIFT-STANDING", "reopened closure-row", "snapshot-lag")
+
+
+def no_trigger_line(excused_lines: Sequence[str]) -> str:
+    used = [rule for rule in EXCUSE_RULES
+            if any(line.startswith(f"excused by the {rule} rule") for line in excused_lines)]
+    if not used:
+        return "no trigger: this report is the previous member's, so this landing may stay."
+    names = used[0] if len(used) == 1 else ", ".join(used[:-1]) + " and " + used[-1]
+    return (f"no trigger: this report is the previous member's apart from the rows printed above as excused by the "
+            f"{names} rule{'s' if len(used) > 1 else ''}, so this landing may stay.")
+
+
 def judge_batch_member(shared: Path, start: str, code: int, report: Optional[dict[str, Any]],
                        rows: Optional[dict[str, Any]], rows_unread: Sequence[str],
                        earlier: Sequence[dict[str, Any]], earlier_unread: Sequence[str],
@@ -3974,8 +3991,7 @@ def judge_batch_member(shared: Path, start: str, code: int, report: Optional[dic
         lines.append("this landing is judged alone: close the batch with its follow-up at the current main, then rebase on "
                      "the new origin/main, rerun the check alone and judge it as usual.")
         return 1, lines, differences
-    lines.append("no trigger: this report is the previous member's, apart from this landing's own governance staleness "
-                 "printed in full, so this landing may stay.")
+    lines.append(no_trigger_line(excused_lines))
     for what in owed:
         lines.append(f"judge first: {what}; then it may stay.")
     return (1 if owed else 0), lines, []
@@ -4783,7 +4799,9 @@ def main(argv=None):
         check.add_argument("--compare-full", action="store_true",
                            help="also run the full landing check and use its exit for the landing")
         check.add_argument("--drift-standing", action="store_true",
-                           help="record pm-ea-lead's DRIFT-STANDING approval for this branch in the receipt")
+                           help="record stream E's DRIFT-STANDING OK for this branch (pm-ea-lead or DG5, "
+                                "codex-ea-c12-dg5, for a named round that ends in P's re-install) in the receipt; "
+                                "the holder row carries the same approval as its fourth token, drift-standing")
         verify = commands.add_parser("verify", help="read-only verification under the hand lander's lock")
         mode = verify.add_mutually_exclusive_group(required=True)
         mode.add_argument("--receipt", type=Path)
