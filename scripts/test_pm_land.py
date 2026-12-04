@@ -2749,8 +2749,10 @@ class BatchFixture(unittest.TestCase):
                            "--row-report", str(rows)]}
         if export_docs is not None:
             entries = []
+            export_dir = path.parent / "subchecks" / "exports"
+            export_dir.mkdir(parents=True, exist_ok=True)
             for export_name, document in sorted(export_docs.items()):
-                export_path = self.reports / f"{name}.{export_name}"
+                export_path = export_dir / f"{name}.{export_name}"
                 export_path.write_text(json.dumps(document), encoding="utf-8")
                 entries.append({"path": str(export_path), "sha256": land.file_hash(export_path)})
             record["export_reports"] = entries
@@ -4116,7 +4118,8 @@ class BatchClassRuleTests(BatchFixture):
 
     def run_snapshot_batch_check(self, name, *, touched=True, bind_exports=True, terminal_run=None, exact_run=None,
                                  extra_new_rows=(), duplicate_hist=False, extra_bucket_count=0,
-                                 tamper_member_export=False, tamper_predecessor_export=False):
+                                 tamper_member_export=False, tamper_predecessor_export=False,
+                                 escape_predecessor_export=False):
         predecessor, member, run = self.prepare_snapshot_commits(touched)
         path = "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json"
         error = "historical_successor_terminal_current_snapshot_invalid"
@@ -4144,6 +4147,12 @@ class BatchClassRuleTests(BatchFixture):
         if tamper_predecessor_export:
             rec = json.loads(Path(m1).read_text(encoding="utf-8"))
             Path(rec["export_reports"][0]["path"]).write_text("{\"tampered\":true}\n", encoding="utf-8")
+        if escape_predecessor_export:
+            rec = json.loads(Path(m1).read_text(encoding="utf-8"))
+            outside = self.root / f"{name}-outside-export.json"
+            outside.write_text(Path(rec["export_reports"][0]["path"]).read_text(encoding="utf-8"), encoding="utf-8")
+            rec["export_reports"] = [{"path": str(outside), "sha256": land.file_hash(outside)}]
+            land.write_json(Path(m1), rec)
         self.holder(start=self.base, rows=[f"fix/a {predecessor} {m1}"])
         pm_rows = [self.row(new_key)] + ([self.row(new_key)] if duplicate_hist else []) + [self.row(k) for k in extra_new_rows]
         pm_counts = {hist_bucket: (2 if duplicate_hist else 1) + extra_bucket_count, exact_bucket: 1}
@@ -4200,6 +4209,11 @@ class BatchClassRuleTests(BatchFixture):
         (code_p, _out_p), *_ = self.run_snapshot_batch_check("snap-tamper-p", tamper_predecessor_export=True)
         self.assertEqual(code_p, 3)
         self.assertIn("no longer matches the SHA-256", self.stderr)
+
+    def test_a_predecessor_export_outside_its_folder_is_refused_by_batch_check(self):
+        (code, _out), *_ = self.run_snapshot_batch_check("snap-outside-p", escape_predecessor_export=True)
+        self.assertEqual(code, 3)
+        self.assertIn("outside", self.stderr)
 
     def test_a_total_or_bucket_moving_by_more_than_excused_rows_knocks_out(self):
         (code_dup, out_dup), _old_key, new_key, _exact_key = self.run_snapshot_batch_check(
@@ -4760,6 +4774,21 @@ class BatchVerifyTests(unittest.TestCase):
         with self.assertRaisesRegex(land.Refusal, "disagree about drift-standing.*repair the holder, then rerun"):
             self.verify()
 
+    def test_verify_batch_start_refuses_a_predecessor_export_outside_its_folder(self):
+        member1, head = self.history()
+        row = self.row("fix/a", member1)
+        record_path = self.folder / "earlier.record.json"
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+        outside = self.runs / "outside-predecessor-export.json"
+        outside.write_text(json.dumps({"argv": ["validate-plan-migration"], "report": {"failures": []},
+                                       "error": None, "timed_out": False}), encoding="utf-8")
+        record["export_reports"] = [{"path": str(outside), "sha256": land.file_hash(outside)}]
+        land.write_json(record_path, record)
+        self.holder(self.base, [row])
+        self.receipt(head)
+        with self.assertRaisesRegex(land.Refusal, "outside"):
+            self.verify()
+
     def test_a_before_the_lock_admission_is_judged_again_under_the_lock(self):
         """A2-4: the same receipt that cleared as the first member is refused once the predecessor's report is the
         one it must match. `verify` never reuses an earlier `batch-check` result."""
@@ -5044,7 +5073,8 @@ class BatchVerifyTests(unittest.TestCase):
         self.receipt(head, base=member1)
         record = json.loads(self.path.read_text(encoding="utf-8"))
         with self.assertRaisesRegex(land.Refusal, "lists no `batch-landing`"):
-            land.require_batch_judgment(self.shared, self.base, head, member1, record, [], 2)
+            land.require_batch_judgment(self.shared, self.base, head, member1, record, [], 2,
+                                        receipt_folder=self.folder)
 
     def test_a_holder_cleared_before_the_judgment_cannot_demote_a_member(self):
         """R7-B1's end-to-end shape: the holder loses its rows after the last validated read, and the judgment must
@@ -5537,7 +5567,8 @@ class ConceptsLandingTests(unittest.TestCase):
         self.topic("Concepts/first.html")
         prior_head = self.head
         prior = self.concept_receipt()
-        land.require_batch_judgment(self.shared, self.base, prior_head, self.base, prior, [], 1)
+        land.require_batch_judgment(self.shared, self.base, prior_head, self.base, prior, [], 1,
+                                    receipt_folder=self.folder)
         prior_path = self.path
         self.git(self.shared, "merge", "--ff-only", self.branch)
         self.put(self.shared, "Concepts/second.html", "second\n")
@@ -5555,11 +5586,13 @@ class ConceptsLandingTests(unittest.TestCase):
             current = land.run_concepts_check(second, self.shared, head, prior_head, 0, 1)
         current.update(kind="concepts-only", concepts_base=prior_head, shard_exit_code=0)
         rows = [{"sha": prior_head, "receipt": str(prior_path)}]
-        land.require_batch_judgment(self.shared, self.base, head, prior_head, current, rows, 2)
+        land.require_batch_judgment(self.shared, self.base, head, prior_head, current, rows, 2,
+                                    receipt_folder=second)
         prior.pop("kind")
         land.write_json(prior_path, prior)
         with self.assertRaisesRegex(land.Refusal, "use --compare-full"):
-            land.require_batch_judgment(self.shared, self.base, head, prior_head, current, rows, 2)
+            land.require_batch_judgment(self.shared, self.base, head, prior_head, current, rows, 2,
+                                        receipt_folder=second)
 
 
 def age_holder(held, minutes=100):
