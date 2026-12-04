@@ -4259,6 +4259,23 @@ class BatchClassRuleTests(BatchFixture):
         self.assertNotIn("excused by the ", out)
         self.assertNotIn("excused as ", out)
 
+    def test_closure_successor_leaf_requires_an_integer_supersedes_line(self):
+        old = {"closure_id": "old-closure", "finding_key": "finding", "_line": 999}
+        leaf = {"closure_id": "leaf-closure", "finding_key": "finding",
+                "supersedes": {"closure_id": "old-closure"}, "_line": 1000}
+        rows = [old, leaf]
+        for line, expected in ((None, leaf), ("999", old), (999, leaf)):
+            with self.subTest(line=line):
+                if line is None:
+                    leaf["supersedes"].pop("line", None)
+                else:
+                    leaf["supersedes"]["line"] = line
+                self.assertIs(land.closure_successor_leaf(rows, old), expected)
+        first = {"closure_id": "first-closure", "finding_key": "finding", "_line": 1}
+        follower = {"closure_id": "follower-closure", "finding_key": "finding",
+                    "supersedes": {"closure_id": "first-closure", "line": True}, "_line": 2}
+        self.assertIs(land.closure_successor_leaf([first, follower], first), first)
+
     def write_registry(self, rows):
         self.put(land.CLOSURE_REGISTRY, "".join(json.dumps(row, separators=(",", ":")) + "\n" for row in rows))
 
