@@ -1378,7 +1378,7 @@ def remote_check(folder, host, ref, head, tree, base, main=None, rows=False, *,
     record = {"schema": 2, "host": host, "machine": socket.gethostname(), "topic": ref,
               "head": head, "tree": tree, "base": base, "worktree": str(root),
               "full": True, "clean": True, "drift_standing": bool(drift_standing),
-              "job": job_name(folder), **result, **mode_fields,
+              "job": job_name(folder), **result, **mode_fields, "export_reports": bound_export_reports(folder),
               "started_utc": started, "ended_utc": ended,
               "cleanup_receipt": str(cleanup_receipt(folder)),
               "row_report": str(row_report) if row_report else None, "row_report_sha256": row_digest,
@@ -1398,6 +1398,44 @@ def remote_check(folder, host, ref, head, tree, base, main=None, rows=False, *,
     write_json(proc_file(root), proc_meta)
 
 
+def bound_export_reports(folder):
+    exports = Path(folder) / "subchecks" / "exports"
+    if not exports.is_dir():
+        return []
+    return [{"path": str(path), "sha256": file_hash(path)} for path in sorted(exports.glob("*.json"))]
+
+
+def receipt_exports(record: dict[str, Any], label: str = "receipt") -> list[dict[str, Any]]:
+    entries = record.get("export_reports")
+    if entries is None:
+        return []
+    if not isinstance(entries, list):
+        raise Refusal(f"the {label} export bindings are not a list")
+    bound = []
+    seen = set()
+    for entry in entries:
+        if not isinstance(entry, dict) or not isinstance(entry.get("path"), str) or not isinstance(entry.get("sha256"), str):
+            raise Refusal(f"the {label} has a malformed export binding")
+        path = entry["path"]
+        if path in seen:
+            raise Refusal(f"the {label} binds export {path} twice")
+        seen.add(path)
+        try:
+            raw = Path(path).read_bytes()
+        except OSError as exc:
+            raise Refusal(f"cannot read the {label}'s bound export {path}: {exc}") from exc
+        if hashlib.sha256(raw).hexdigest() != entry["sha256"]:
+            raise Refusal(f"the {label}'s bound export {path} no longer matches the SHA-256 its receipt records")
+        try:
+            document = json.loads(raw)
+        except ValueError as exc:
+            raise Refusal(f"the {label}'s bound export {path} is not JSON: {exc}") from exc
+        if not isinstance(document, dict):
+            raise Refusal(f"the {label}'s bound export {path} is not a JSON object")
+        bound.append({"path": path, "sha256": entry["sha256"], "document": document})
+    return bound
+
+
 def verify_record(folder, record, host, ref, head, tree, base):
     if not isinstance(record, dict):
         raise Refusal("receipt is not a JSON object")
@@ -1415,6 +1453,7 @@ def verify_record(folder, record, host, ref, head, tree, base):
         raise Refusal("receipt has no ignored input inventory")
     if "drift_standing" in record and type(record.get("drift_standing")) is not bool:
         raise Refusal("receipt drift_standing is not a boolean")
+    receipt_exports(record)
     kind = record.get("kind")
     if kind not in (None, CONCEPTS_ONLY):
         raise Refusal(f"unknown landing receipt kind: {kind!r}")
@@ -2393,6 +2432,297 @@ def excused_batch_row(entry: dict[str, Any], key: str, own: Collection[str], dri
     return excused_row(entry, key, own) or (drift_standing and drift_standing_key(key))
 
 
+CLOSURE_REGISTRY = "Plans/.audits/_semantic_closure_registry.jsonl"
+PNC019_RECEIPT = "Plans/.implementation_readiness/pnc019_certification_receipt.json"
+CURRENT_RUN_POINTER = "Plans/.plan_migration/current_run.json"
+CLOSURE_STALE_EXPORT_RE = re.compile(
+    r"^Plans/\.audits/_semantic_closure_registry\.jsonl:(?P<line>\d+): "
+    r"(?P<group>owner_evidence_hashes|closure_evidence_hashes) for (?P<ref>.+) is stale")
+SNAPSHOT_EXACT_RE = re.compile(r"^current_snapshot_.+_exact_mismatch$")
+
+
+def git_bytes_at(root: Path, commit: str, path: str) -> Optional[bytes]:
+    result = subprocess.run(["git", "--no-optional-locks", "-C", str(root), "show", f"{commit}:{path}"],
+                            capture_output=True, check=False)
+    return result.stdout if result.returncode == 0 else None
+
+
+def git_json_at(root: Path, commit: str, path: str) -> Optional[Any]:
+    raw = git_bytes_at(root, commit, path)
+    if raw is None:
+        return None
+    try:
+        return json.loads(raw)
+    except ValueError:
+        return None
+
+
+def evidence_file_path(ref: Any) -> str:
+    return str(ref).split("#", 1)[0] if isinstance(ref, str) else ""
+
+
+def split_batch_key(key: str) -> Optional[tuple[str, str, str, str]]:
+    bucket, sep, _fingerprint = key.rpartition("|")
+    if not sep:
+        return None
+    parts = bucket.split("|", 3)
+    return tuple(parts) if len(parts) == 4 else None
+
+
+def export_document_command(entry: dict[str, Any]) -> str:
+    document = entry.get("document") or {}
+    argv = document.get("argv")
+    if isinstance(argv, list) and argv and isinstance(argv[0], str):
+        return argv[0]
+    return Path(entry.get("path") or "").stem
+
+
+class BatchEvidence:
+    def __init__(self, shared: Path, head: str, predecessor: str, own: Collection[str],
+                 exports: Sequence[dict[str, Any]], previous_exports: Sequence[dict[str, Any]]):
+        self.shared = shared
+        self.head = head
+        self.predecessor = predecessor
+        self.own = frozenset(own)
+        self.exports = list(exports or [])
+        self.previous_exports = list(previous_exports or [])
+        self._cache: dict[str, Any] = {}
+
+    def export_failures(self, command: str, previous: bool = False) -> Optional[list[dict[str, Any]]]:
+        key = ("export", command, previous)
+        if key in self._cache:
+            return self._cache[key]
+        matches = []
+        for entry in (self.previous_exports if previous else self.exports):
+            if export_document_command(entry) == command:
+                matches.append(entry.get("document") or {})
+        failures = None
+        if len(matches) == 1:
+            report = matches[0].get("report")
+            if isinstance(report, dict) and isinstance(report.get("failures"), list):
+                failures = [row for row in report["failures"] if isinstance(row, dict)]
+        self._cache[key] = failures
+        return failures
+
+    def pnc_pins(self) -> frozenset[str]:
+        if "pnc" not in self._cache:
+            doc = git_json_at(self.shared, self.head, PNC019_RECEIPT)
+            hashes = doc.get("source_hashes") if isinstance(doc, dict) else None
+            self._cache["pnc"] = frozenset(hashes) if isinstance(hashes, dict) else frozenset()
+        return self._cache["pnc"]
+
+    def registry_rows(self, commit: str) -> list[dict[str, Any]]:
+        key = ("registry", commit)
+        if key not in self._cache:
+            raw = git_bytes_at(self.shared, commit, CLOSURE_REGISTRY)
+            rows = []
+            if raw is not None:
+                for line, text in enumerate(raw.decode("utf-8", errors="replace").splitlines(), 1):
+                    if not text.strip():
+                        continue
+                    try:
+                        row = json.loads(text)
+                    except ValueError:
+                        continue
+                    if isinstance(row, dict):
+                        row["_line"] = line
+                        rows.append(row)
+            self._cache[key] = rows
+        return self._cache[key]
+
+    def closure_stale_refs(self) -> dict[int, set[str]]:
+        if "stale_refs" not in self._cache:
+            refs: dict[int, set[str]] = {}
+            for failure in self.export_failures("validate-audit-closure") or []:
+                detail = failure.get("detail")
+                if failure.get("error") != "audit_closure_validator_error" or not isinstance(detail, str):
+                    continue
+                match = CLOSURE_STALE_EXPORT_RE.match(detail)
+                if match:
+                    refs.setdefault(int(match.group("line")), set()).add(evidence_file_path(match.group("ref")))
+            self._cache["stale_refs"] = refs
+        return self._cache["stale_refs"]
+
+    def current_run_id(self) -> Optional[str]:
+        if "current_run" not in self._cache:
+            doc = git_json_at(self.shared, self.head, CURRENT_RUN_POINTER)
+            run = doc.get("run_id") if isinstance(doc, dict) else None
+            self._cache["current_run"] = run if isinstance(run, str) and run else None
+        return self._cache["current_run"]
+
+    def touches_snapshot_doc(self) -> bool:
+        if "snapshot_docs" not in self._cache:
+            covered = set()
+            run = self.current_run_id()
+            if run:
+                inventory = git_json_at(self.shared, self.head,
+                                        f"Plans/.plan_migration/{run}/inventory.json")
+                docs = inventory.get("docs") if isinstance(inventory, dict) else None
+                if isinstance(docs, list):
+                    covered = {row.get("path") for row in docs if isinstance(row, dict) and isinstance(row.get("path"), str)}
+            self._cache["snapshot_docs"] = bool(self.own & covered)
+        return self._cache["snapshot_docs"]
+
+    def closure_comparison(self) -> tuple[str, list[str]]:
+        if "closure_comparison" in self._cache:
+            return self._cache["closure_comparison"]
+        now_failures = self.export_failures("validate-audit-closure")
+        old_failures = self.export_failures("validate-audit-closure", previous=True)
+        if now_failures is None or old_failures is None:
+            result = ("unbound", [])
+            self._cache["closure_comparison"] = result
+            return result
+        now_rows = reopened_export_rows(now_failures)
+        old_rows = reopened_export_rows(old_failures)
+        if now_rows is None or old_rows is None:
+            result = ("unbound", [])
+            self._cache["closure_comparison"] = result
+            return result
+        reasons = []
+        for key in sorted(set(old_rows) - set(now_rows)):
+            row = old_rows[key]
+            reasons.append("a reopened closure row present in the predecessor's bound export is gone from this member's "
+                           f"bound export: {row.get('closure_id')} {row.get('finding_key')}")
+        for key in sorted(set(now_rows) - set(old_rows)):
+            row = now_rows[key]
+            ok, why = self.reopened_row_excused(row)
+            if not ok:
+                reasons.append(why)
+        result = ("invalid" if reasons else "excused", reasons)
+        self._cache["closure_comparison"] = result
+        return result
+
+    def reopened_row_excused(self, export_row: dict[str, Any]) -> tuple[bool, str]:
+        member_row = registry_match(self.registry_rows(self.head), export_row)
+        if member_row is None:
+            return False, ("a newly reopened closure row has no matching row in this member's registry: "
+                           f"{export_row.get('closure_id')} {export_row.get('finding_key')}")
+        leaf = closure_successor_leaf(self.registry_rows(self.head), member_row)
+        trace_rows = [member_row] + ([leaf] if isinstance(leaf, dict) and leaf is not member_row else [])
+        refs = set()
+        lines = []
+        for row in trace_rows:
+            refs.update(registry_reference_paths(row))
+            lines.append(int(row.get("_line") or 0))
+        for line in lines:
+            refs.update(self.closure_stale_refs().get(line, set()))
+        pnc_hits = sorted(ref for ref in refs if ref in self.own and ref in self.pnc_pins())
+        if pnc_hits:
+            return True, "pnc019"
+        predecessor_row = registry_match(self.registry_rows(self.predecessor), export_row)
+        already = isinstance(predecessor_row, dict) and predecessor_row.get("closure_status") == "reopened"
+        if not already:
+            return False, ("a newly reopened closure row has no PNC-019 trace to a file this landing touched: "
+                           f"{export_row.get('closure_id')} {export_row.get('finding_key')}")
+        stale_hits = sorted(ref for ref in refs if ref in self.own)
+        if not stale_hits:
+            stale_hits = self.registry_staleness_hits(trace_rows)
+        if stale_hits:
+            return True, "own-edit staleness"
+        return False, ("an already-reopened closure row is stale on no file this landing touched: "
+                       f"{export_row.get('closure_id')} {export_row.get('finding_key')}")
+
+    def registry_staleness_hits(self, rows: Sequence[dict[str, Any]]) -> list[str]:
+        hits = set()
+        for row in rows:
+            hashes = row.get("hashes") if isinstance(row.get("hashes"), dict) else {}
+            for group in ("owner_evidence_hashes", "closure_evidence_hashes"):
+                values = hashes.get(group)
+                if not isinstance(values, dict):
+                    continue
+                for ref, recorded in values.items():
+                    path = evidence_file_path(ref)
+                    if path not in self.own or not isinstance(recorded, str):
+                        continue
+                    blob = git_bytes_at(self.shared, self.head, path)
+                    if blob is not None and hashlib.sha256(blob).hexdigest() != recorded:
+                        hits.add(path)
+        return sorted(hits)
+
+    def snapshot_key_excused(self, key: str, previous: bool = False) -> bool:
+        parsed = split_batch_key(key)
+        if parsed is None or not self.touches_snapshot_doc():
+            return False
+        _check, _subcheck, error, path = parsed
+        run = self.current_run_id()
+        if not run:
+            return False
+        if error == "historical_successor_terminal_current_snapshot_invalid":
+            failures = self.export_failures("validate-plan-migration", previous=previous)
+            if failures is None:
+                return False
+            matches = [row for row in failures
+                       if row.get("error") == error and row.get("path") == path]
+            return len(matches) == 1 and matches[0].get("terminal_run_id") == run
+        if SNAPSHOT_EXACT_RE.match(error or ""):
+            return path.startswith(f"Plans/.plan_migration/{run}/")
+        return False
+
+
+def reopened_export_rows(failures: list[dict[str, Any]]) -> Optional[dict[tuple[str, str], dict[str, Any]]]:
+    hits = [row for row in failures if row.get("error") == "audit_closure_reopened_rows_present"]
+    if not hits:
+        return {}
+    if len(hits) != 1 or not isinstance(hits[0].get("rows"), list):
+        return None
+    rows: dict[tuple[str, str], dict[str, Any]] = {}
+    for row in hits[0]["rows"]:
+        if not isinstance(row, dict) or not isinstance(row.get("closure_id"), str) or not isinstance(row.get("finding_key"), str):
+            return None
+        key = (row["closure_id"], row["finding_key"])
+        if key in rows:
+            return None
+        rows[key] = row
+    return rows
+
+
+def registry_match(rows: Sequence[dict[str, Any]], export_row: dict[str, Any]) -> Optional[dict[str, Any]]:
+    for row in rows:
+        if row.get("closure_id") == export_row.get("closure_id") and row.get("finding_key") == export_row.get("finding_key"):
+            return row
+    return None
+
+
+def closure_successor_leaf(rows: Sequence[dict[str, Any]], row: dict[str, Any]) -> Optional[dict[str, Any]]:
+    current = row
+    seen = {(row.get("closure_id"), row.get("finding_key"))}
+    while True:
+        candidates = []
+        for candidate in rows:
+            supersedes = candidate.get("supersedes")
+            if not isinstance(supersedes, dict) or supersedes.get("closure_id") != current.get("closure_id"):
+                continue
+            line = supersedes.get("line")
+            if isinstance(line, int) and line != current.get("_line"):
+                continue
+            candidates.append(candidate)
+        if len(candidates) != 1:
+            return current
+        candidate = candidates[0]
+        marker = (candidate.get("closure_id"), candidate.get("finding_key"))
+        if marker in seen:
+            return None
+        seen.add(marker)
+        current = candidate
+
+
+def registry_reference_paths(row: Optional[dict[str, Any]]) -> set[str]:
+    if not isinstance(row, dict):
+        return set()
+    refs = set()
+    for field in ("owner_docs", "closure_evidence"):
+        values = row.get(field)
+        if isinstance(values, list):
+            refs.update(evidence_file_path(value) for value in values)
+    hashes = row.get("hashes") if isinstance(row.get("hashes"), dict) else {}
+    for group in ("owner_evidence_hashes", "closure_evidence_hashes"):
+        values = hashes.get(group)
+        if isinstance(values, dict):
+            refs.update(evidence_file_path(value) for value in values)
+    refs.discard("")
+    return refs
+
+
 def report_buckets(report: dict[str, Any]) -> dict[str, int]:
     """Every bucket this report counted or held gone, minus the run-gates copies a complete twin judged.
 
@@ -2431,7 +2761,8 @@ def extra_difference_lines(differences: Sequence[tuple[str, str]]) -> list[str]:
 
 def strict_difference(report: dict[str, Any], rows: Optional[dict[str, Any]], previous: dict[str, Any],
                       previous_rows: Optional[dict[str, Any]], own: Collection[str],
-                      total: int, drift_standing: bool = False) -> Optional[tuple[str, str]]:
+                      total: int, drift_standing: bool = False,
+                      batch_evidence: Optional[BatchEvidence] = None) -> Optional[tuple[str, str]]:
     """Why this member's report is not the previous member's: the first difference, or None when it is.
 
     For member N of `total`, N >= 2: the two JSON reports must agree in every subcheck total, every bucket count,
@@ -2441,13 +2772,15 @@ def strict_difference(report: dict[str, Any], rows: Optional[dict[str, Any]], pr
     producer positively identified a validator without a complete export, it is sampled the same way in both reports,
     and its total is unchanged. Anything else judges this landing alone.
     """
-    differences = strict_differences(report, rows, previous, previous_rows, own, total, drift_standing)
+    differences = strict_differences(report, rows, previous, previous_rows, own, total, drift_standing,
+                                   batch_evidence)
     return differences[0] if differences else None
 
 
 def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], previous: dict[str, Any],
                        previous_rows: Optional[dict[str, Any]], own: Collection[str],
-                       total: int, drift_standing: bool = False) -> list[tuple[str, str]]:
+                       total: int, drift_standing: bool = False,
+                       batch_evidence: Optional[BatchEvidence] = None) -> list[tuple[str, str]]:
     where = member_place(total - 2, total)
     now_totals, old_totals = report.get("totals") or {}, previous.get("totals") or {}
     if report.get("ids_unread") or previous.get("ids_unread"):
@@ -2540,13 +2873,33 @@ def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], p
             continue
         gone, added = old_keys - now_keys, now_keys - old_keys
         old_rows, now_rows = rows_by_key(entry_old), rows_by_key(entry_now)
+        excused_gone, excused_added = set(), set()
+        if batch_evidence is not None:
+            closure_keys = {a_key for a_key in set(gone) | set(added)
+                            if (split_batch_key(a_key) or (None, None, "", None))[2] == "audit_closure_reopened_rows_present"}
+            if closure_keys:
+                closure_state, closure_reasons = batch_evidence.closure_comparison()
+                if closure_state == "excused":
+                    excused_gone.update(closure_keys & set(gone))
+                    excused_added.update(closure_keys & set(added))
+                elif closure_state == "invalid":
+                    excused_gone.update(closure_keys & set(gone))
+                    excused_added.update(closure_keys & set(added))
+                    for reason in closure_reasons:
+                        differences.append(("batch_rows_differ", reason))
+            for a_key in added:
+                if batch_evidence.snapshot_key_excused(a_key):
+                    excused_added.add(a_key)
+            for a_key in gone:
+                if batch_evidence.snapshot_key_excused(a_key, previous=True):
+                    excused_gone.add(a_key)
         for a_row in sorted(gone):
-            if not excused_batch_row(entry_old, a_row, own_set, drift_standing):
+            if a_row not in excused_gone and not excused_batch_row(entry_old, a_row, own_set, drift_standing):
                 differences.append(("batch_rows_differ",
                                     f"a row {where} has is gone here, and it is not governance staleness on a "
                                     f"file this landing touched: {a_row}"))
         for a_row in sorted(added):
-            if not excused_batch_row(entry_now, a_row, own_set, drift_standing):
+            if a_row not in excused_added and not excused_batch_row(entry_now, a_row, own_set, drift_standing):
                 differences.append(("batch_rows_differ",
                                     f"a new row is not governance staleness on a file this landing touched: "
                                     f"{a_row}"))
@@ -3130,7 +3483,8 @@ def judge_batch_member(shared: Path, start: str, code: int, report: Optional[dic
                        earlier: Sequence[dict[str, Any]], earlier_unread: Sequence[str],
                        own_base: Optional[str], head: str,
                        check_source: Optional[str], total: int,
-                       drift_standing: bool = False) -> tuple[int, list[str], list[tuple[str, str]]]:
+                       drift_standing: bool = False,
+                       export_context: Optional[tuple[Sequence[dict[str, Any]], Sequence[dict[str, Any]]]] = None) -> tuple[int, list[str], list[tuple[str, str]]]:
     """One member's report against its predecessor's bound receipt: (exit code, lines, the difference or None).
 
     `earlier` is the predecessor's member, read from the holder's last row: the strict rule compares a member with
@@ -3212,7 +3566,11 @@ def judge_batch_member(shared: Path, start: str, code: int, report: Optional[dic
         return (1 if owed else 0), lines, []
     previous = earlier[-1]
     own = sorted(changed_paths(shared, own_base, head)) if own_base else []
-    differences = strict_differences(report, rows, previous["report"], previous["rows"], own, total, drift_standing)
+    evidence = None
+    if own_base and export_context is not None:
+        evidence = BatchEvidence(shared, head, own_base, own, export_context[0], export_context[1])
+    differences = strict_differences(report, rows, previous["report"], previous["rows"], own, total, drift_standing,
+                                     evidence)
     if not differences and own_base:
         reverted = sorted(changed_paths(shared, own_base, head) - changed_paths(shared, start, head))
         if reverted:
@@ -3360,7 +3718,7 @@ def earlier_member(row: dict[str, str], start: str) -> tuple[Optional[dict[str, 
                                                else "records no row report")
     if rows.get("base") != start:
         return None, f"{who}: its row report was written against {rows.get('base')!r}, not the batch-start {start}"
-    return {"row": row, "report": report, "rows": rows}, None
+    return {"row": row, "report": report, "rows": rows, "exports": receipt_exports(record, f"{who}'s receipt")}, None
 
 
 def require_concepts_batch(shared, start, head, predecessor, record, rows):
@@ -3475,10 +3833,11 @@ def batch_check(shared: Path, lock_dir: Path, receipt_path: Path, check_source: 
             source_text = check_source.read_text(encoding="utf-8", errors="replace")
         except OSError as exc:
             raise Refusal(f"cannot read --check-source {check_source}: {exc}") from exc
+    export_context = (receipt_exports(record, "receipt"), earlier[-1].get("exports", []) if earlier else [])
     code_out, lines, _difference = judge_batch_member(shared, start, code, report, rows, rows_unread, earlier,
                                                       earlier_unread, own_base, resolved_head, source_text,
                                                       len(earlier_rows) + 1,
-                                                      record.get("drift_standing") is True)
+                                                      record.get("drift_standing") is True, export_context)
     for line in lines:
         say(line)
     return code_out
@@ -3626,6 +3985,18 @@ def require_record_bytes(path: Path, raw: bytes, record: dict[str, Any], batch: 
         if not isinstance(recorded, str) or hashlib.sha256(current).hexdigest() != recorded:
             raise Refusal(f"the {label} {name} no longer matches the SHA-256 its receipt records: it changed during "
                           "verification")
+    for entry in record.get("export_reports") or []:
+        name = entry.get("path") if isinstance(entry, dict) else None
+        if not isinstance(name, str):
+            raise Refusal("the receipt has a malformed export binding")
+        try:
+            current = Path(name).read_bytes()
+        except OSError as exc:
+            raise Refusal(f"the export {name} changed during verification: {exc}") from exc
+        recorded = entry.get("sha256")
+        if not isinstance(recorded, str) or hashlib.sha256(current).hexdigest() != recorded:
+            raise Refusal(f"the export {name} no longer matches the SHA-256 its receipt records: it changed during "
+                          "verification")
 
 
 def require_batch_judgment(shared: Path, start: str, head: str, predecessor: str,
@@ -3671,9 +4042,10 @@ def require_batch_judgment(shared: Path, start: str, head: str, predecessor: str
     elif rows_doc.get("base") != start:
         rows_unread.append(f"this member's, which was written against {rows_doc.get('base') or 'no base'}")
         rows_doc = None
+    export_context = (receipt_exports(record, "receipt"), earlier[-1].get("exports", []) if earlier else [])
     _code, lines, differences = judge_batch_member(shared, start, record["exit_code"], report, rows_doc, rows_unread,
                                                    earlier, earlier_unread, predecessor if rows else None, head, None,
-                                                   total, record.get("drift_standing") is True)
+                                                   total, record.get("drift_standing") is True, export_context)
     if differences:
         extra = extra_difference_lines(differences)
         if extra:
