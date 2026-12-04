@@ -7226,7 +7226,7 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64490,
+      "line_count": 64492,
       "path": "Plans/Decision_Log.md",
       "plan_unit_count": 1020,
       "plan_unit_ids": [
@@ -8461,7 +8461,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "a308ea8bb61bdaeab311b097ce111bc0f24856f1c99d828d7c44402479105c95",
+      "sha256": "39c1b719abfc130c22e4409e9a4016408d7323273955563de923600d9d6f2042",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1020
@@ -9327,7 +9327,7 @@
         "unverified_execution_completion",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "7ac246b3a691f7c9ea18b45fc2cfb5e57409cf3112e2f60345be7d2a40ded59c",
+      "sha256": "156364082cfb812fc8684a3ec016c0f4e7122ec96651d2dd08652de8c3e6b25c",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 156,
@@ -14908,7 +14908,7 @@
         "web_tool_search_site_reader",
         "worktree_config_cleanup_boundary"
       ],
-      "sha256": "cbf4092b81d7d9c13273ebef8ab55bd6b76e94befaee748d3c90a3ab26e60249",
+      "sha256": "caf05fb9dab1e1bc4ebae4a9bf8854defd5f4402ccc8314baeb2d56627a43b2f",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 163
@@ -22717,7 +22717,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "31ba25ced938c8740d33826326a26b79f098f7ed6598decc89821e6bdbc6078a",
+      "sha256": "e83aa509626365d68cc4037288fbe0fc9c0eb549ef21f97526743161388c835b",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 783,
@@ -25351,7 +25351,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-04T19:54:56Z",
+  "generated_at_utc": "2026-12-04T19:58:24Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

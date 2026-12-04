@@ -9329,7 +9329,7 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
-- "A note creation records bundle.note_created and a note status change records bundle.note_status_changed with the annotation_ids."
+- "A note creation records bundle.note_created and a note status change records bundle.note_status_changed, each with its annotation_id."
 - "A revision lifecycle records bundle.revision_started, bundle.revision_completed or bundle.revision_interrupted."
 - "A selection-to-chat handoff records bundle.selection_sent_to_chat, and a blocked forward records bundle.selection_forward_blocked with a visible reason."
 - "Each audit event carries durable ids, provenance and the requested and effective capability."

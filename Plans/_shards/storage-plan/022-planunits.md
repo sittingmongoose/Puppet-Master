@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L2837-L16278
 
-Source SHA256: `31ba25ced938c8740d33826326a26b79f098f7ed6598decc89821e6bdbc6078a`
+Source SHA256: `e83aa509626365d68cc4037288fbe0fc9c0eb549ef21f97526743161388c835b`
 
 ---
 
@@ -6503,7 +6503,7 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
-- "A note creation records bundle.note_created and a note status change records bundle.note_status_changed with the annotation_ids."
+- "A note creation records bundle.note_created and a note status change records bundle.note_status_changed, each with its annotation_id."
 - "A revision lifecycle records bundle.revision_started, bundle.revision_completed or bundle.revision_interrupted."
 - "A selection-to-chat handoff records bundle.selection_sent_to_chat, and a blocked forward records bundle.selection_forward_blocked with a visible reason."
 - "Each audit event carries durable ids, provenance and the requested and effective capability."

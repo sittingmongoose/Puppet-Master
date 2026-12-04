@@ -4,7 +4,7 @@ Source: `Plans/Executor_Protocol.md`
 
 Source lines: L1008-L6161
 
-Source SHA256: `7ac246b3a691f7c9ea18b45fc2cfb5e57409cf3112e2f60345be7d2a40ded59c`
+Source SHA256: `156364082cfb812fc8684a3ec016c0f4e7122ec96651d2dd08652de8c3e6b25c`
 
 ---
 
@@ -1499,7 +1499,7 @@ acceptance_criteria:
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 - "When a prerequisite node resolves, its direct dependents are reevaluated immediately and can enter the ready set of the same scheduler wake cycle."
-- "The node.prerequisite_resolved event carries source_node_id, resolved_prerequisite_id, target_node_ids[] and its resolution, and its target nodes are reevaluated in the same scheduler wake cycle that receives it."
+- "node.prerequisite_resolved, carrying the source, resolved prerequisite, targets and resolution, is appended only after that family's individual event admission; until then a resolved prerequisite still reevaluates its direct dependents in the same wake cycle without appending it."
 - "When all prerequisites of a dependent are now resolved, its blocked projection clears and it moves from blocked to pending or ready-eligible in the same scheduler wake; a dependent still owing another prerequisite stays blocked."
 - "A blocked or waiting node unrelated to the resolution does not stall runnable work elsewhere in the graph."
 validation_surfaces:

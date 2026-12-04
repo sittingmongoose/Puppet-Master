@@ -4,7 +4,7 @@ Source: `Plans/newtools.md`
 
 Source lines: L1309-L8737
 
-Source SHA256: `cbf4092b81d7d9c13273ebef8ab55bd6b76e94befaee748d3c90a3ab26e60249`
+Source SHA256: `caf05fb9dab1e1bc4ebae4a9bf8854defd5f4402ccc8314baeb2d56627a43b2f`
 
 ---
 
@@ -6554,7 +6554,7 @@ acceptance_criteria:
 - "push_policy = after_build dispatches cmd.orchestrator.push_image only after a successful local build result exists."
 - "The image push is dispatched as its own remote side-effect step after the local build."
 - "A permission-guard or confirmation block resolves the step to a *.blocked outcome rather than a *.failed outcome."
-- "A denied after-build push emits docker.publish.blocked with blocked_step push_image and preserves the local build result."
+- "A denied after-build push resolves to a blocked outcome with blocked_step push_image, not a failed one, and preserves the local build result."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7083,7 +7083,7 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- "A Docker-assisted auth flow resolves requested_auth_mode, launches the selected browser or device login or PAT path, and uses the capabilities validated by that flow's docker.auth.capability_validated outcome for namespace and repository management."
+- "A Docker-assisted auth flow resolves requested_auth_mode, launches the selected browser or device login or PAT path, and uses the effective_capabilities that flow validated for namespace and repository management."
 - "The DockerHub auth flow allows browser/device login and PAT-based auth, and it presents PAT as the recommended explicit path."
 - "A missing repository is created as its own effect under PS-146/147 authority, showing its namespace, repository name and privacy, private by default."
 - "In Regular mode the mandatory confirmation dialog appears when exact-effect approval is absent, while an admitted YOLO/autonomy mode or an exact build grant goes through the same writer with typed authority."

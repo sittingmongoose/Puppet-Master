@@ -64456,6 +64456,7 @@ unblocks: []
 acceptance_criteria:
 - Each of the 1,457 requirements keeps its existing acceptance criteria in order, and the reviewed criteria follow them.
 - No other field of those requirements changes when the criteria are added.
+- A criterion names an event type that DL-039 keeps unadmitted only as appended after that family's individual event admission.
 - F2-107 keeps only its placeholder criteria and stays on the open findings list.
 - A requirement whose owner text changed after review gains criteria only after they were rechecked against the current text.
 validation_surfaces:
@@ -64477,7 +64478,8 @@ source_lineage:
 - "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/card-ts-k4-fixer2.json, SHA-256 5737d239947cbc539e71e49175e360ebe1bae28b86ceae84f5cd99c06ce1b14b"
 - "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/card-ts-k4-fixer3.json, SHA-256 f84c2f6756102a08b92902065b2bbab24ee8e23a6d63f3fb82f84be070f9e338"
 - "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/k4-lists/README.md, SHA-256 8ca21cdb094cf06c8a959106df92f1ffa4cc713872e26da767032c8fc8f354c3"
-- "/mnt/Cursor/PuppetMaster-Evidence/scratch/ts-k4-criteria-20261129/landing-20261204/merge-set-final-1457.json, SHA-256 7a1a19d51fc79d2b45fff8295ea393eaff1171da47d29506ffe338ae95e41136"
+- "/mnt/Cursor/PuppetMaster-Evidence/scratch/ts-k4-criteria-20261129/landing-20261204/merge-set-final-v2-1457.json, SHA-256 8c59dde5393c8bc6074cba56d73932b83771bff294dafbf587e9a29a276b4aa3"
+- "/mnt/Cursor/PuppetMaster-Evidence/event-authority-20261104/drafts/PNC019/c12-dg5/WINDOW-E-CHECK-K4-AB-20261204/ECHECK.md, SHA-256 4ad95d4dec70010c49ee42193f8434d12eb8583b9dcb2bbe24600091bfa21d7c"
 - "/mnt/Cursor/PuppetMaster-Evidence/scratch/ts-k4-criteria-20261129/driftcheck/reviews/recheck-d1.md, SHA-256 b83d83a9d3e321028946fa7ca4d4ef8c8f8e01a8d6bc85d6368cf27c771baffa"
 - "/mnt/Cursor/PuppetMaster-Evidence/scratch/ts-k4-criteria-20261129/driftcheck/reviews/recheck-d2.md, SHA-256 4f967f9744693d0d85b814ea5072407c9ad04aa05a53faf54ae303ef55db33db"
 - "/mnt/Cursor/PuppetMaster-Evidence/scratch/ts-k4-criteria-20261129/driftcheck/confirm/neon-confirm.md, SHA-256 9172092d18a795d102ed859913102eaa2ffc1ed95871fc70073a46d8b96ca68d"
