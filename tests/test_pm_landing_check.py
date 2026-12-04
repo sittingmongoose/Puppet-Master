@@ -1145,6 +1145,41 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(code, 2, out)
         self.assertIn("current_snapshot_inventory_json_exact_mismatch", out)
 
+    def test_a_historical_successor_invalid_for_a_branch_snapshot_run_exits_two(self):
+        self.stub_checks([], [])
+        self.record()
+        self.touch_path("Plans/.plan_migration/run-017/inventory.json")
+        self.touch_path("Plans/.plan_migration/current_run.json")
+        row = {
+            "path": "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json",
+            "error": "historical_successor_terminal_current_snapshot_invalid",
+            "historical_run_id": "pds-20260611-002-atomize-planunits",
+            "terminal_run_id": "run-017",
+            "terminal_failure_count": 1,
+            "terminal_failure_errors": ["current_snapshot_inventory_json_exact_mismatch"],
+        }
+        self.stub_checks([row], [])
+        code, out = self.compare()
+        self.assertEqual(code, 2, out)
+        self.assertIn("historical_successor_terminal_current_snapshot_invalid", out)
+
+    def test_a_historical_successor_invalid_for_an_untouched_run_still_exits_one(self):
+        self.stub_checks([], [])
+        self.record()
+        self.touch_path("Plans/Touched.md")
+        row = {
+            "path": "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json",
+            "error": "historical_successor_terminal_current_snapshot_invalid",
+            "historical_run_id": "pds-20260611-002-atomize-planunits",
+            "terminal_run_id": "run-017",
+            "terminal_failure_count": 1,
+            "terminal_failure_errors": ["current_snapshot_inventory_json_exact_mismatch"],
+        }
+        self.stub_checks([row], [])
+        code, out = self.compare()
+        self.assertEqual(code, 1, out)
+        self.assertIn("historical_successor_terminal_current_snapshot_invalid", out)
+
     def test_staleness_on_a_branch_file_exits_one_and_is_counted_by_kind(self):
         self.stub_checks([dict(STALE_HASH, path="Plans/Touched.md")], [self.SPAN])
         self.record()
