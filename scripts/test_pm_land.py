@@ -755,6 +755,11 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": commit,
         export = fresh_run / "subchecks" / "exports" / "validate-audit-closure.json"
         self.assertEqual(record["export_reports"], [{"path": str(export), "sha256": land.file_hash(export)}])
         land.verify_record(fresh_run, record, "nas1", self.ref, self.head, self.tree, self.base)
+        outside = self.runs / "outside-export.json"
+        outside.write_text(export.read_text(encoding="utf-8"), encoding="utf-8")
+        swapped = dict(record, export_reports=[{"path": str(outside), "sha256": land.file_hash(outside)}])
+        with self.assertRaisesRegex(land.Refusal, "outside"):
+            land.verify_record(fresh_run, swapped, "nas1", self.ref, self.head, self.tree, self.base)
         export.write_text(json.dumps({"argv": ["validate-audit-closure"], "report": {"failures": [{}]}}))
         with self.assertRaisesRegex(land.Refusal, "export"):
             land.verify_record(fresh_run, record, "nas1", self.ref, self.head, self.tree, self.base)
@@ -3942,8 +3947,7 @@ class BatchCheckTests(BatchFixture):
         self.assertEqual(code, 0, out)
         self.assertIn("no trigger", out)
 
-    def copy_archived_pair(self, prev_name, curr_name, own_paths, fallback_prev, fallback_curr,
-                           bind_exports=False, fixture_key=None, drift=False):
+    def copy_archived_pair(self, prev_name, curr_name, own_paths, fallback_prev, fallback_curr):
         archive = Path("/mnt/Cursor/PuppetMaster-Evidence/scratch/landing-remote")
         prev_dir, curr_dir = archive / prev_name, archive / curr_name
         if (prev_dir / "landing-check.json").is_file() and (curr_dir / "landing-check.json").is_file():
@@ -3957,34 +3961,68 @@ class BatchCheckTests(BatchFixture):
             curr_rep, curr_rows = fallback_curr
             paths = list(own_paths or ())
         self.git(self.shared, "reset", "--hard", self.member1)
-        exports_prev = exports_curr = None
-        predecessor = self.member1
-        if bind_exports and (prev_dir / "subchecks/exports").is_dir():
-            wanted = ("validate-audit-closure.json", "validate-plan-migration.json")
-            def load_exports(folder):
-                return {name: json.loads((folder / "subchecks/exports" / name).read_text(encoding="utf-8"))
-                        for name in wanted if (folder / "subchecks/exports" / name).is_file()}
-            exports_prev, exports_curr = load_exports(prev_dir), load_exports(curr_dir)
-            if fixture_key:
-                fixture = json.loads((Path(__file__).parent / "fixtures/pm-land-batch-classes.json").read_text(encoding="utf-8"))[fixture_key]
-                registry_rows = {}
-                for piece in fixture["added"]:
-                    for row in [piece.get("predecessor_row"), *(piece.get("member_chain") or [])]:
-                        if row:
-                            line = row.pop("_line", None)
-                            if line:
-                                registry_rows[line] = row
-                width = max(registry_rows, default=0)
-                registry = "".join((json.dumps(registry_rows.get(line), separators=(",", ":")) if line in registry_rows else "") + "\n"
-                                   for line in range(1, width + 1))
-                self.put(land.CLOSURE_REGISTRY, registry)
-                self.put(land.PNC019_RECEIPT, json.dumps({"source_hashes": fixture["pnc_source_hashes"]}) + "\n")
-                run = fixture["current_run"]
-                self.put(land.CURRENT_RUN_POINTER, json.dumps({"run_id": run}) + "\n")
-                self.put(f"Plans/.plan_migration/{run}/inventory.json",
-                         json.dumps({"docs": [{"path": path} for path in fixture["inventory_docs"]]}) + "\n")
-                predecessor = self.commit("archived predecessor state")
-                self.set_main(predecessor)
+        for rel in paths:
+            if rel != "scripts/pm-landing-check.py":
+                self.put(rel, "changed\n")
+        head = self.commit("archived member 2")
+        prev_rep["commit"], prev_rep["base"] = self.member1, self.base
+        curr_rep["commit"], curr_rep["base"] = head, self.base
+        prev_rows["base"], curr_rows["base"] = self.base, self.base
+        prev_report_path = self.report_file(f"{prev_name}.json", json.dumps(prev_rep))
+        prev_rows_path = self.report_file(f"{prev_name}.rows.json", json.dumps(prev_rows))
+        prev_receipt = self.receipt(f"{prev_name}.record.json", prev_report_path, prev_rows_path,
+                                    self.member1, self.base, code=1)
+        self.holder(start=self.base, rows=[f"fix/a {self.member1} {prev_receipt}"])
+        curr_report_path = self.report_file(f"{curr_name}.json", json.dumps(curr_rep))
+        curr_rows_path = self.report_file(f"{curr_name}.rows.json", json.dumps(curr_rows))
+        curr_receipt = self.receipt(f"{curr_name}.record.json", curr_report_path, curr_rows_path,
+                                    head, self.base, code=1)
+        return self.batch_check("--receipt", curr_receipt, "--repo", self.shared,
+                                "--check-source", self.source_file(), "--lock-dir", self.lock)
+
+    def build_archived_pair_with_bound_exports(self, prev_name, curr_name, own_paths, fixture_key,
+                                               solo_name=None):
+        archive = Path("/mnt/Cursor/PuppetMaster-Evidence/scratch/landing-remote")
+        prev_dir, curr_dir = archive / prev_name, archive / curr_name
+        if not ((prev_dir / "landing-check.json").is_file() and (curr_dir / "landing-check.json").is_file()
+                and (prev_dir / "subchecks/exports").is_dir() and (curr_dir / "subchecks/exports").is_dir()):
+            self.skipTest("archived landing-remote pair is not mounted")
+        prev_rep = json.loads((prev_dir / "landing-check.json").read_text(encoding="utf-8"))
+        curr_rep = json.loads((curr_dir / "landing-check.json").read_text(encoding="utf-8"))
+        prev_rows = json.loads((prev_dir / "rows.json").read_text(encoding="utf-8"))
+        curr_rows = json.loads((curr_dir / "rows.json").read_text(encoding="utf-8"))
+        if own_paths is not None:
+            paths = list(own_paths)
+        elif solo_name and (archive / solo_name / "landing-check.json").is_file():
+            paths = list(json.loads((archive / solo_name / "landing-check.json").read_text(encoding="utf-8")).get("branch_paths") or [])
+        else:
+            paths = list(curr_rep.get("branch_paths") or [])
+        wanted = ("validate-audit-closure.json", "validate-plan-migration.json")
+        exports_prev = {name: json.loads((prev_dir / "subchecks/exports" / name).read_text(encoding="utf-8"))
+                        for name in wanted if (prev_dir / "subchecks/exports" / name).is_file()}
+        exports_curr = {name: json.loads((curr_dir / "subchecks/exports" / name).read_text(encoding="utf-8"))
+                        for name in wanted if (curr_dir / "subchecks/exports" / name).is_file()}
+        fixture = json.loads((Path(__file__).parent / "fixtures/pm-land-batch-classes.json").read_text(encoding="utf-8"))[fixture_key]
+        self.git(self.shared, "reset", "--hard", self.member1)
+        registry_rows = {}
+        for piece in fixture["added"]:
+            for row in [piece.get("predecessor_row"), *(piece.get("member_chain") or [])]:
+                if row:
+                    copied = dict(row)
+                    line = copied.pop("_line", None)
+                    if line:
+                        registry_rows[line] = copied
+        width = max(registry_rows, default=0)
+        registry = "".join((json.dumps(registry_rows.get(line), separators=(",", ":")) if line in registry_rows else "") + "\n"
+                           for line in range(1, width + 1))
+        self.put(land.CLOSURE_REGISTRY, registry)
+        self.put(land.PNC019_RECEIPT, json.dumps({"source_hashes": fixture["pnc_source_hashes"]}) + "\n")
+        run = fixture["current_run"]
+        self.put(land.CURRENT_RUN_POINTER, json.dumps({"run_id": run}) + "\n")
+        self.put(f"Plans/.plan_migration/{run}/inventory.json",
+                 json.dumps({"docs": [{"path": path} for path in fixture["inventory_docs"]]}) + "\n")
+        predecessor = self.commit("archived predecessor state")
+        self.set_main(predecessor)
         for rel in paths:
             if rel != "scripts/pm-landing-check.py":
                 self.put(rel, "changed\n")
@@ -3992,24 +4030,21 @@ class BatchCheckTests(BatchFixture):
         prev_rep["commit"], prev_rep["base"] = predecessor, self.base
         curr_rep["commit"], curr_rep["base"] = head, self.base
         prev_rows["base"], curr_rows["base"] = self.base, self.base
-        prev_report_path = self.report_file(f"{prev_name}.json", json.dumps(prev_rep))
-        prev_rows_path = self.report_file(f"{prev_name}.rows.json", json.dumps(prev_rows))
-        prev_receipt = self.receipt(f"{prev_name}.record.json", prev_report_path, prev_rows_path,
+        prev_report_path = self.report_file(f"{prev_name}.bound.json", json.dumps(prev_rep))
+        prev_rows_path = self.report_file(f"{prev_name}.bound.rows.json", json.dumps(prev_rows))
+        prev_receipt = self.receipt(f"{prev_name}.bound.record.json", prev_report_path, prev_rows_path,
                                     predecessor, self.base, code=1, export_docs=exports_prev)
-        if drift:
-            record = json.loads(prev_receipt.read_text(encoding="utf-8"))
-            record["drift_standing"] = True
-            land.write_json(prev_receipt, record)
-        row = f"fix/a {predecessor} {prev_receipt}" + (" drift-standing" if drift else "")
-        self.holder(start=self.base, rows=[row])
-        curr_report_path = self.report_file(f"{curr_name}.json", json.dumps(curr_rep))
-        curr_rows_path = self.report_file(f"{curr_name}.rows.json", json.dumps(curr_rows))
-        curr_receipt = self.receipt(f"{curr_name}.record.json", curr_report_path, curr_rows_path,
+        self.holder(start=self.base, rows=[f"fix/a {predecessor} {prev_receipt}"])
+        curr_report_path = self.report_file(f"{curr_name}.bound.json", json.dumps(curr_rep))
+        curr_rows_path = self.report_file(f"{curr_name}.bound.rows.json", json.dumps(curr_rows))
+        curr_receipt = self.receipt(f"{curr_name}.bound.record.json", curr_report_path, curr_rows_path,
                                     head, self.base, code=1, export_docs=exports_curr)
-        if drift:
-            record = json.loads(curr_receipt.read_text(encoding="utf-8"))
-            record["drift_standing"] = True
-            land.write_json(curr_receipt, record)
+        return curr_receipt
+
+    def run_bound_pair_check(self, curr_receipt, drift=False):
+        record = json.loads(Path(curr_receipt).read_text(encoding="utf-8"))
+        record["drift_standing"] = bool(drift)
+        land.write_json(Path(curr_receipt), record)
         return self.batch_check("--receipt", curr_receipt, "--repo", self.shared,
                                 "--check-source", self.source_file(), "--lock-dir", self.lock)
 
@@ -4079,22 +4114,37 @@ class BatchCheckTests(BatchFixture):
         self.assertIn("historical_successor_terminal_current_snapshot_invalid", out)
         self.assertIn(f"{hist_b}|01944e033f73", trigger_lines[2])
         self.assertIn(f"{rg_hist_b}|1c53dcb22927", trigger_lines[7])
-        code, out = self.copy_archived_pair(
+
+    def test_dec3_wizard_gaps_real_pair_stays_with_bound_exports_and_drift_flag(self):
+        own_paths = (
+            "Plans/PRD_Builder.md",
+            "Plans/Planning_Ledger_System.md",
+            "Plans/Planning_Wizard.md",
+            "Plans/_shards/prd_planning_runtime_contracts/00-index.md",
+            "Plans/_shards/prd_planning_runtime_contracts/001-lines-1-200.md",
+            "Plans/_shards/prd_planning_runtime_contracts/002-lines-201-238.md",
+            "Plans/_shards/prd_planning_runtime_contracts/manifest.json",
+            "Plans/interview-subagent-integration.md",
+            "Plans/plans_to_code_handoff.schema.json",
+            "Plans/prd_planning_runtime_contracts.json",
+        )
+        curr_receipt = self.build_archived_pair_with_bound_exports(
             "plans-c-census-on-2b105e4b-bc7cb1e4a51e-62254f21faac",
             "plans-wizard-gaps-464c1f9a-24d5730986b7-f2b9239942aa",
-            own_paths, fallback_prev, fallback_curr, bind_exports=True, fixture_key="wizard_gaps", drift=True)
+            own_paths, "wizard_gaps")
+        code, out = self.run_bound_pair_check(curr_receipt, drift=True)
         self.assertEqual(code, 1, out)
-        self.assertNotIn("TRIGGER batch_", out)
+        self.assertNotIn("TRIGGER ", out)
         self.assertIn("no trigger", out)
         self.assertIn("excused by the snapshot-lag rule", out)
-        code, out = self.copy_archived_pair(
-            "plans-c-census-on-2b105e4b-bc7cb1e4a51e-62254f21faac",
-            "plans-wizard-gaps-464c1f9a-24d5730986b7-f2b9239942aa",
-            own_paths, fallback_prev, fallback_curr, bind_exports=True, fixture_key="wizard_gaps")
-        triggers = [line for line in out.splitlines() if line.startswith("TRIGGER batch_rows_differ")]
+        self.assertIn("excused by the DRIFT-STANDING rule", out)
+        code, out = self.run_bound_pair_check(curr_receipt, drift=False)
+        triggers = [line for line in out.splitlines() if line.startswith("TRIGGER ")]
         self.assertEqual(code, 1, out)
         self.assertTrue(triggers, out)
-        self.assertTrue(all("event_authority_closure_token_ledger_stale" in line for line in triggers), out)
+        self.assertIn("excused by the snapshot-lag rule", out)
+        self.assertTrue(all("event_authority_closure_token_ledger_stale" in line
+                            or "event_authority_closure_frozen_pin_stale" in line for line in triggers), out)
 
     def test_dec3_c_census_real_pair_lists_all_thirteen_differences(self):
         closure_b = ("audit-governance|audit_closure|audit_closure_reopened_rows_present|"
@@ -4171,22 +4221,25 @@ class BatchCheckTests(BatchFixture):
         self.assertIn("event_authority_closure_token_ledger_stale", out)
         self.assertIn("historical_successor_terminal_current_snapshot_invalid", out)
         self.assertIn("current_snapshot_pilot_report_json_exact_mismatch", out)
-        code, out = self.copy_archived_pair(
+
+    def test_dec3_c_census_real_pair_stays_with_bound_exports_and_drift_flag(self):
+        curr_receipt = self.build_archived_pair_with_bound_exports(
             "plans-ea-census-a-ab238e76-d782a9a06755-c9b3ef335a77",
             "plans-c-census-on-2b105e4b-b06a295182fd-cd7ed8ed66ce",
-            None, fallback_prev, fallback_curr, bind_exports=True, fixture_key="c_census", drift=True)
+            None, "c_census", solo_name="plans-c-census-on-2b105e4b-bc7cb1e4a51e-62254f21faac")
+        code, out = self.run_bound_pair_check(curr_receipt, drift=True)
         self.assertEqual(code, 1, out)
-        self.assertNotIn("TRIGGER batch_", out)
+        self.assertNotIn("TRIGGER ", out)
         self.assertIn("no trigger", out)
-        self.assertIn("excused by the reopened closure-row rule", out)
+        self.assertIn("excused by the reopened closure-row rule (5 PNC-019, 7 own-edit staleness)", out)
         self.assertIn("excused by the snapshot-lag rule", out)
-        code, out = self.copy_archived_pair(
-            "plans-ea-census-a-ab238e76-d782a9a06755-c9b3ef335a77",
-            "plans-c-census-on-2b105e4b-b06a295182fd-cd7ed8ed66ce",
-            None, fallback_prev, fallback_curr, bind_exports=True, fixture_key="c_census")
-        triggers = [line for line in out.splitlines() if line.startswith("TRIGGER batch_rows_differ")]
+        self.assertIn("excused by the DRIFT-STANDING rule", out)
+        code, out = self.run_bound_pair_check(curr_receipt, drift=False)
+        triggers = [line for line in out.splitlines() if line.startswith("TRIGGER ")]
         self.assertEqual(code, 1, out)
         self.assertTrue(triggers, out)
+        self.assertIn("excused by the reopened closure-row rule (5 PNC-019, 7 own-edit staleness)", out)
+        self.assertIn("excused by the snapshot-lag rule", out)
         self.assertTrue(all("event_authority_closure_token_ledger_stale" in line
                             or "event_authority_closure_frozen_pin_stale" in line for line in triggers), out)
 
@@ -4316,9 +4369,11 @@ class BatchCheckTests(BatchFixture):
 
 
 class BatchClassRuleTests(BatchFixture):
+    def export_doc(self, command, failures):
+        return {"argv": [command], "report": {"failures": failures}, "error": None, "timed_out": False}
+
     def export_entry(self, command, failures):
-        return {"path": f"{command}.json", "sha256": "0" * 64,
-                "document": {"argv": [command], "report": {"failures": failures}, "error": None, "timed_out": False}}
+        return {"path": f"{command}.json", "sha256": "0" * 64, "document": self.export_doc(command, failures)}
 
     def evidence(self, exports=(), previous_exports=(), head=None, predecessor=None, own=()):
         return land.BatchEvidence(self.shared, head or self.rev("HEAD"), predecessor or self.base, own,
@@ -4334,71 +4389,171 @@ class BatchClassRuleTests(BatchFixture):
         member = self.commit("snapshot member")
         return predecessor, member, run
 
-    def snapshot_case(self, touched=True, exports=True):
+    def snapshot_case(self, touched=True, exports=True, terminal_run=None, exact_run=None):
         predecessor, member, run = self.prepare_snapshot_commits(touched)
         path = "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json"
         error = "historical_successor_terminal_current_snapshot_invalid"
-        old_failure = {"error": error, "path": path, "terminal_run_id": run, "terminal_failure_count": 10}
+        old_failure = {"error": error, "path": path, "terminal_run_id": terminal_run or run, "terminal_failure_count": 10}
         new_failure = {**old_failure, "terminal_failure_count": 11}
         old_key = f"audit-governance|plan_migration|{error}|{path}|{'a' * 12}"
         new_key = f"audit-governance|plan_migration|{error}|{path}|{'b' * 12}"
         exact_error = "current_snapshot_inventory_json_exact_mismatch"
-        exact_path = f"Plans/.plan_migration/{run}/inventory.json"
-        exact_key = f"plan-migration-validate|-|{exact_error}|{exact_path}|{'c' * 12}"
+        exact_path = f"Plans/.plan_migration/{exact_run or run}/inventory.json"
+        exact_key = f"plan-migration-validate||{exact_error}|{exact_path}|-"
         exports_list = [self.export_entry("validate-plan-migration", [new_failure])] if exports else []
         previous_exports = [self.export_entry("validate-plan-migration", [old_failure])] if exports else []
         evidence = self.evidence(exports_list, previous_exports, member, predecessor,
                                  set(land.changed_paths(self.shared, predecessor, member)))
         return evidence, old_key, new_key, exact_key
 
+    def run_snapshot_batch_check(self, name, *, touched=True, bind_exports=True, terminal_run=None, exact_run=None,
+                                 extra_new_rows=(), duplicate_hist=False, extra_bucket_count=0,
+                                 tamper_member_export=False, tamper_predecessor_export=False):
+        predecessor, member, run = self.prepare_snapshot_commits(touched)
+        path = "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json"
+        error = "historical_successor_terminal_current_snapshot_invalid"
+        hist_bucket = f"audit-governance|plan_migration|{error}|{path}"
+        old_key = f"{hist_bucket}|{'a' * 12}"
+        new_key = f"{hist_bucket}|{'b' * 12}"
+        exact_error = "current_snapshot_pilot_report_json_exact_mismatch"
+        exact_path = f"Plans/.plan_migration/{exact_run or run}/pilot_report.json"
+        exact_bucket = f"plan-migration-validate||{exact_error}|{exact_path}"
+        exact_key = f"{exact_bucket}|-"
+        old_failure = {"error": error, "path": path, "terminal_run_id": terminal_run or run, "terminal_failure_count": 10}
+        new_failure = {**old_failure, "terminal_failure_count": 11}
+        prev_exports = {"validate-plan-migration.json": self.export_doc("validate-plan-migration", [old_failure])} if bind_exports else None
+        curr_exports = {"validate-plan-migration.json": self.export_doc("validate-plan-migration", [new_failure])} if bind_exports else None
+        m1 = self.member(
+            f"m1-{name}", head=predecessor,
+            totals={"audit-governance/plan_migration": 1, "plan-migration-validate/-": 0},
+            counts={hist_bucket: 1},
+            subchecks={
+                "audit-governance/plan_migration": {"reported": 1, "complete": True, "rows": [self.row(old_key)]},
+                "plan-migration-validate/-": {"reported": 0, "complete": True, "rows": []},
+            },
+            bound_exports=prev_exports,
+        )
+        if tamper_predecessor_export:
+            rec = json.loads(Path(m1).read_text(encoding="utf-8"))
+            Path(rec["export_reports"][0]["path"]).write_text("{\"tampered\":true}\n", encoding="utf-8")
+        self.holder(start=self.base, rows=[f"fix/a {predecessor} {m1}"])
+        pm_rows = [self.row(new_key)] + ([self.row(new_key)] if duplicate_hist else []) + [self.row(k) for k in extra_new_rows]
+        pm_counts = {hist_bucket: (2 if duplicate_hist else 1) + extra_bucket_count, exact_bucket: 1}
+        for k in extra_new_rows:
+            b = land.bucket_of_key(k)
+            pm_counts[b] = pm_counts.get(b, 0) + 1
+        m2 = self.member(
+            f"m2-{name}", head=member,
+            totals={"audit-governance/plan_migration": len(pm_rows), "plan-migration-validate/-": 1},
+            counts=pm_counts,
+            subchecks={
+                "audit-governance/plan_migration": {"reported": len(pm_rows), "complete": True, "rows": pm_rows},
+                "plan-migration-validate/-": {"reported": 1, "complete": True, "rows": [self.row(exact_key)]},
+            },
+            bound_exports=curr_exports,
+        )
+        if tamper_member_export:
+            rec = json.loads(Path(m2).read_text(encoding="utf-8"))
+            Path(rec["export_reports"][0]["path"]).write_text("{\"tampered\":true}\n", encoding="utf-8")
+        return self.batch_check("--receipt", m2, "--repo", self.shared,
+                                "--check-source", self.source_file(), "--lock-dir", self.lock), old_key, new_key, exact_key
+
     def test_snapshot_lag_rows_are_excused_when_the_member_touched_a_covered_plan(self):
-        evidence, old_key, new_key, exact_key = self.snapshot_case()
-        self.assertTrue(evidence.snapshot_key_excused(new_key))
-        self.assertTrue(evidence.snapshot_key_excused(old_key, previous=True))
-        self.assertTrue(evidence.snapshot_key_excused(exact_key))
+        (code, out), old_key, new_key, exact_key = self.run_snapshot_batch_check("snap-ok")
+        self.assertEqual(code, 0, out)
+        self.assertIn("no trigger", out)
+        self.assertIn(f"excused by the snapshot-lag rule: {new_key}", out)
+        self.assertIn(f"excused by the snapshot-lag rule: {old_key}", out)
+        self.assertIn(f"excused by the snapshot-lag rule: {exact_key}", out)
 
-    def test_snapshot_lag_rows_are_not_excused_without_a_covered_plan_or_a_bound_export(self):
-        evidence, old_key, new_key, exact_key = self.snapshot_case(touched=False)
-        self.assertFalse(evidence.snapshot_key_excused(new_key))
-        self.assertFalse(evidence.snapshot_key_excused(old_key, previous=True))
-        self.assertFalse(evidence.snapshot_key_excused(exact_key))
-        unbound, old_key, new_key, exact_key = self.snapshot_case(exports=False)
-        self.assertFalse(unbound.snapshot_key_excused(new_key))
-        self.assertFalse(unbound.snapshot_key_excused(old_key, previous=True))
+    def test_snapshot_lag_rows_knock_out_when_member_changed_no_plans_path(self):
+        (code, out), _old_key, new_key, exact_key = self.run_snapshot_batch_check("snap-no-plans", touched=False)
+        self.assertEqual(code, 1, out)
+        self.assertIn("TRIGGER batch_rows_differ", out)
+        self.assertIn(new_key, out)
+        self.assertIn(exact_key, out)
 
-    def test_a_third_row_still_knocks_out_with_snapshot_rows_excused(self):
-        evidence, old_key, new_key, _exact_key = self.snapshot_case()
-        third_bucket = "audit-governance|plan_migration|missing_ref|src/other.txt"
-        third_key = f"{third_bucket}|{'d' * 12}"
-        hist_bucket = old_key.rpartition("|")[0]
-        old_report = land.batch_report(json_report(totals={"audit-governance/plan_migration": 1},
-                                                   counts={hist_bucket: 1}))
-        new_report = land.batch_report(json_report(totals={"audit-governance/plan_migration": 3},
-                                                   counts={hist_bucket: 1, third_bucket: 1}))
-        old_rows = {"schema_id": land.ROW_REPORT_SCHEMA, "base": self.base, "subchecks": {
-            "audit-governance/plan_migration": {"reported": 1, "complete": True, "rows": [self.row(old_key)]}}}
-        new_rows = {"schema_id": land.ROW_REPORT_SCHEMA, "base": self.base, "subchecks": {
-            "audit-governance/plan_migration": {"reported": 3, "complete": True,
-                                                "rows": [self.row(new_key), self.row(new_key), self.row(third_key)]}}}
-        excused = []
-        differences = land.strict_differences(new_report, new_rows, old_report, old_rows, [], 2,
-                                              batch_evidence=evidence, excused_lines=excused)
-        self.assertIn("batch_rows_differ", [code for code, _message in differences])
-        self.assertIn("batch_buckets_differ", [code for code, _message in differences])
-        self.assertTrue(any("snapshot-lag" in line for line in excused))
-        self.assertTrue(any(third_key in message for _code, message in differences))
+    def test_snapshot_lag_rows_knock_out_for_a_different_run_than_current_run_json(self):
+        (code, out), _old_key, new_key, exact_key = self.run_snapshot_batch_check(
+            "snap-wrong-run", terminal_run="run-other", exact_run="run-other")
+        self.assertEqual(code, 1, out)
+        self.assertIn("TRIGGER batch_rows_differ", out)
+        self.assertIn(new_key, out)
+        self.assertIn(exact_key, out)
+
+    def test_unbound_export_gives_no_snapshot_or_closure_excuse_and_tampered_export_refuses(self):
+        (code, out), _old_key, new_key, _exact_key = self.run_snapshot_batch_check("snap-unbound", bind_exports=False)
+        self.assertEqual(code, 1, out)
+        self.assertIn("TRIGGER batch_rows_differ", out)
+        self.assertIn(new_key, out)
+        (code_m, _out_m), *_ = self.run_snapshot_batch_check("snap-tamper-m", tamper_member_export=True)
+        self.assertEqual(code_m, 3)
+        self.assertIn("no longer matches the SHA-256", self.stderr)
+        (code_p, _out_p), *_ = self.run_snapshot_batch_check("snap-tamper-p", tamper_predecessor_export=True)
+        self.assertEqual(code_p, 3)
+        self.assertIn("no longer matches the SHA-256", self.stderr)
+
+    def test_a_total_or_bucket_moving_by_more_than_excused_rows_knocks_out(self):
+        (code_dup, out_dup), _old_key, new_key, _exact_key = self.run_snapshot_batch_check(
+            "snap-dup-total", duplicate_hist=True)
+        self.assertEqual(code_dup, 1, out_dup)
+        self.assertIn("TRIGGER batch_rows_differ", out_dup)
+        self.assertIn(new_key, out_dup)
+        (code_b, out_b), *_ = self.run_snapshot_batch_check("snap-extra-bucket", extra_bucket_count=1)
+        self.assertEqual(code_b, 1, out_b)
+        self.assertIn("TRIGGER batch_buckets_differ", out_b)
+
+    def test_a_third_row_still_knocks_out_and_prints_alongside_excused_differences(self):
+        third_key = f"audit-governance|plan_migration|missing_ref|src/other.txt|{'d' * 12}"
+        (code, out), old_key, new_key, exact_key = self.run_snapshot_batch_check(
+            "snap-third", extra_new_rows=(third_key,))
+        self.assertEqual(code, 1, out)
+        self.assertIn("TRIGGER batch_rows_differ", out)
+        self.assertIn(third_key, out)
+        self.assertIn(f"excused by the snapshot-lag rule: {new_key}", out)
+        self.assertIn(f"excused by the snapshot-lag rule: {old_key}", out)
+        self.assertIn(f"excused by the snapshot-lag rule: {exact_key}", out)
+
+    def test_ordinary_batch_with_no_new_classes_prints_no_excused_lines(self):
+        self.put("src/a.txt", "one\n")
+        predecessor = self.commit("plain member 1")
+        self.set_main(predecessor)
+        self.put("src/own.txt", "two\n")
+        member = self.commit("plain member 2")
+        bucket = "run-gates|lint-x|stale_hash|src/own.txt"
+        key = f"{bucket}|111111111111"
+        m1 = self.member("m1-plain", head=predecessor, totals={"run-gates/lint-x": 0}, counts={},
+                         subchecks={"run-gates/lint-x": {"reported": 0, "complete": True, "rows": []}})
+        self.holder(start=self.base, rows=[f"fix/a {predecessor} {m1}"])
+        m2 = self.member("m2-plain", head=member, totals={"run-gates/lint-x": 1}, counts={bucket: 1},
+                         subchecks={"run-gates/lint-x": {
+                             "reported": 1, "complete": True,
+                             "rows": [self.row(key, stale=True, kind_stale=True, names=["src/own.txt"])],
+                         }})
+        code, out = self.batch_check("--receipt", m2, "--repo", self.shared,
+                                     "--check-source", self.source_file(), "--lock-dir", self.lock)
+        self.assertEqual(code, 0, out)
+        self.assertIn("no trigger", out)
+        self.assertNotIn("excused by the ", out)
+        self.assertNotIn("excused as ", out)
 
     def write_registry(self, rows):
         self.put(land.CLOSURE_REGISTRY, "".join(json.dumps(row, separators=(",", ":")) + "\n" for row in rows))
 
-    def closure_fixture(self, leaf_ref, export_detail=True, predecessor_reopened=True):
+    def closure_fixture(self, leaf_ref, export_detail=True, predecessor_reopened=True, *,
+                        predecessor_text=None, member_text="member edit\n", recorded_hash=None,
+                        row_count=None, gone_from_member=False):
+        target_path = leaf_ref.split("#", 1)[0]
+        if predecessor_text is not None:
+            self.put(target_path, predecessor_text)
+        stored = recorded_hash if recorded_hash is not None else "0" * 64
         self.write_registry([
             {"closure_id": "old-closure", "finding_key": "finding",
              "closure_status": "reopened" if predecessor_reopened else "repaired",
-             "hashes": {"owner_evidence_hashes": {leaf_ref: "0" * 64}}},
+             "hashes": {"owner_evidence_hashes": {leaf_ref: stored}}},
             {"closure_id": "leaf-closure", "finding_key": "finding", "closure_status": "repaired",
              "supersedes": {"closure_id": "old-closure", "line": 1},
-             "hashes": {"owner_evidence_hashes": {leaf_ref: "0" * 64}}}])
+             "hashes": {"owner_evidence_hashes": {leaf_ref: stored}}}])
         self.put(land.PNC019_RECEIPT, json.dumps({"source_hashes": {"Plans/Pinned.md": "1" * 64}}) + "\n")
         predecessor = self.commit("closure predecessor")
         self.set_main(predecessor)
@@ -4408,15 +4563,23 @@ class BatchClassRuleTests(BatchFixture):
             lines = (self.shared / land.CLOSURE_REGISTRY).read_text(encoding="utf-8").splitlines()
             lines[0] = json.dumps(rows, separators=(",", ":"))
             self.put(land.CLOSURE_REGISTRY, "\n".join(lines) + "\n")
-        self.put(leaf_ref.split("#", 1)[0], "member edit\n")
+        self.put(target_path, member_text)
         member = self.commit("closure member")
         rows = [{"closure_id": "old-closure", "finding_key": "finding", "line": 1}]
-        failures = [{"error": "audit_closure_reopened_rows_present", "rows": rows}]
-        if export_detail:
-            failures.append({"error": "audit_closure_validator_error",
-                             "detail": f"{land.CLOSURE_REGISTRY}:2: owner_evidence_hashes for {leaf_ref} is stale"})
+        if gone_from_member:
+            previous_failures = [{"error": "audit_closure_reopened_rows_present", "rows": rows, "row_count": 1}]
+            failures = []
+        else:
+            previous_failures = []
+            item = {"error": "audit_closure_reopened_rows_present", "rows": rows,
+                    "row_count": len(rows) if row_count is None else row_count}
+            failures = [item]
+            if export_detail:
+                failures.append({"error": "audit_closure_validator_error",
+                                 "detail": (f"{land.CLOSURE_REGISTRY}:2: owner_evidence_hashes for {leaf_ref} "
+                                            f"is stale (stored {'0' * 64}, current {'f' * 64})")})
         exports_list = [self.export_entry("validate-audit-closure", failures)]
-        previous_exports = [self.export_entry("validate-audit-closure", [])]
+        previous_exports = [self.export_entry("validate-audit-closure", previous_failures)]
         return predecessor, member, exports_list, previous_exports
 
     def test_a_reopened_row_is_excused_by_a_pnc019_trace_on_a_member_only_path(self):
@@ -4425,6 +4588,7 @@ class BatchClassRuleTests(BatchFixture):
                                  set(land.changed_paths(self.shared, predecessor, member)))
         state, reasons = evidence.closure_comparison()
         self.assertEqual((state, reasons), ("excused", []))
+        self.assertEqual(evidence.closure_excuse_summary(), " (1 PNC-019)")
 
     def test_a_reopened_row_is_excused_by_its_closing_leafs_own_edit_staleness(self):
         predecessor, member, exports_list, previous_exports = self.closure_fixture("Plans/A.md")
@@ -4432,10 +4596,45 @@ class BatchClassRuleTests(BatchFixture):
                                  set(land.changed_paths(self.shared, predecessor, member)))
         state, reasons = evidence.closure_comparison()
         self.assertEqual((state, reasons), ("excused", []))
+        self.assertEqual(evidence.closure_excuse_summary(), " (1 own-edit staleness)")
+
+    def test_a_reopened_row_is_excused_by_fallback_anchor_staleness_when_anchor_changed(self):
+        predecessor_text = json.dumps({"evidence": "old fact", "other": "keep"}) + "\n"
+        member_text = json.dumps({"evidence": "new fact", "other": "keep"}) + "\n"
+        stored = land.hashlib.sha256(b'"old fact"').hexdigest()
+        predecessor, member, exports_list, previous_exports = self.closure_fixture(
+            "Plans/A.json#json=/evidence", export_detail=False,
+            predecessor_text=predecessor_text, member_text=member_text, recorded_hash=stored)
+        evidence = self.evidence(exports_list, previous_exports, member, predecessor,
+                                 set(land.changed_paths(self.shared, predecessor, member)))
+        state, reasons = evidence.closure_comparison()
+        self.assertEqual((state, reasons), ("excused", []))
+
+    def test_an_unchanged_anchor_on_a_changed_file_is_not_excused_as_fallback_staleness(self):
+        predecessor_text = json.dumps({"evidence": "same fact", "other": "old"}) + "\n"
+        member_text = json.dumps({"evidence": "same fact", "other": "new"}) + "\n"
+        stored = land.hashlib.sha256(b'"same fact"').hexdigest()
+        predecessor, member, exports_list, previous_exports = self.closure_fixture(
+            "Plans/A.json#json=/evidence", export_detail=False,
+            predecessor_text=predecessor_text, member_text=member_text, recorded_hash=stored)
+        evidence = self.evidence(exports_list, previous_exports, member, predecessor,
+                                 set(land.changed_paths(self.shared, predecessor, member)))
+        state, reasons = evidence.closure_comparison()
+        self.assertEqual(state, "invalid")
+        self.assertIn("stale on no file this landing touched", reasons[0])
 
     def test_an_already_reopened_row_stale_on_no_member_path_is_not_excused(self):
         predecessor, member, exports_list, previous_exports = self.closure_fixture("src/x.txt", export_detail=False)
         evidence = self.evidence(exports_list, previous_exports, member, predecessor, set())
+        state, reasons = evidence.closure_comparison()
+        self.assertEqual(state, "invalid")
+        self.assertIn("stale on no file this landing touched", reasons[0])
+
+    def test_an_anchor_hash_alone_is_not_blob_staleness_fallback_evidence(self):
+        predecessor, member, exports_list, previous_exports = self.closure_fixture(
+            "Plans/A.md#section=Evidence", export_detail=False)
+        evidence = self.evidence(exports_list, previous_exports, member, predecessor,
+                                 set(land.changed_paths(self.shared, predecessor, member)))
         state, reasons = evidence.closure_comparison()
         self.assertEqual(state, "invalid")
         self.assertIn("stale on no file this landing touched", reasons[0])
@@ -4449,10 +4648,46 @@ class BatchClassRuleTests(BatchFixture):
         self.assertEqual(state, "invalid")
         self.assertIn("no PNC-019 trace", reasons[0])
 
+    def test_a_gone_reopened_row_knocks_out_and_names_the_row(self):
+        predecessor, member, exports_list, previous_exports = self.closure_fixture(
+            "Plans/A.md", export_detail=False, gone_from_member=True)
+        evidence = self.evidence(exports_list, previous_exports, member, predecessor,
+                                 set(land.changed_paths(self.shared, predecessor, member)))
+        state, reasons = evidence.closure_comparison()
+        self.assertEqual(state, "invalid")
+        self.assertIn("gone from this member's bound export", reasons[0])
+        self.assertIn("old-closure", reasons[0])
+
+    def test_a_truncated_reopened_row_export_knocks_out(self):
+        predecessor, member, exports_list, previous_exports = self.closure_fixture(
+            "Plans/Pinned.md", export_detail=False, row_count=51)
+        evidence = self.evidence(exports_list, previous_exports, member, predecessor,
+                                 set(land.changed_paths(self.shared, predecessor, member)))
+        state, reasons = evidence.closure_comparison()
+        self.assertEqual(state, "invalid")
+        self.assertIn("truncated", reasons[0])
+
     def test_an_unbound_closure_export_gives_no_reopened_row_excuse(self):
         predecessor, member, _exports, _previous = self.closure_fixture("Plans/Pinned.md", export_detail=False)
         evidence = self.evidence([], [], member, predecessor, set(land.changed_paths(self.shared, predecessor, member)))
         self.assertEqual(evidence.closure_comparison(), ("unbound", []))
+        bucket = f"audit-governance|audit_closure|audit_closure_reopened_rows_present|{land.CLOSURE_REGISTRY}"
+        old_key = f"{bucket}|{'a' * 12}"
+        new_key = f"{bucket}|{'b' * 12}"
+        m1 = self.member("m1-unbound-closure", head=predecessor,
+                         totals={"audit-governance/audit_closure": 1}, counts={bucket: 1},
+                         subchecks={"audit-governance/audit_closure": {
+                             "reported": 1, "complete": True, "rows": [self.row(old_key)]}})
+        self.holder(start=self.base, rows=[f"fix/a {predecessor} {m1}"])
+        m2 = self.member("m2-unbound-closure", head=member,
+                         totals={"audit-governance/audit_closure": 1}, counts={bucket: 1},
+                         subchecks={"audit-governance/audit_closure": {
+                             "reported": 1, "complete": True, "rows": [self.row(new_key)]}})
+        code, out = self.batch_check("--receipt", m2, "--repo", self.shared,
+                                     "--check-source", self.source_file(), "--lock-dir", self.lock)
+        self.assertEqual(code, 1, out)
+        self.assertIn("TRIGGER batch_rows_differ", out)
+        self.assertIn(new_key, out)
 
 
 class PutBackTests(BatchFixture):
@@ -5212,6 +5447,88 @@ class BatchVerifyTests(unittest.TestCase):
               patch.object(land, "publication_preflight", side_effect=damage)):
             with self.assertRaisesRegex(land.Refusal, "report .* no longer matches"):
                 land.verify_receipt(self.path, None, None, self.base)
+
+    def test_a_bound_export_changed_during_the_preflight_is_refused(self):
+        member1, head = self.history()
+        self.holder(self.base, [self.row("fix/a", member1)])
+        record = self.receipt(head)
+        exports = self.folder / "subchecks" / "exports"
+        exports.mkdir(parents=True, exist_ok=True)
+        export = exports / "validate-audit-closure.json"
+        export.write_text(json.dumps({"argv": ["validate-audit-closure"], "report": {"failures": []},
+                                      "error": None, "timed_out": False}), encoding="utf-8")
+        record["export_reports"] = [{"path": str(export), "sha256": land.file_hash(export)}]
+        land.write_json(self.path, record)
+        land.receipt_witness(self.folder).write_text(land.file_hash(self.path) + "\n", encoding="ascii")
+        real = land.publication_preflight
+
+        def damage(*args, **kwargs):
+            export.write_text(export.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+            return real(*args, **kwargs)
+
+        with (patch.object(land, "LOCK_DIR", self.lock),
+              patch.object(land, "ssh", return_value=subprocess.CompletedProcess([], 0, "", "")),
+              patch.object(land, "publication_preflight", side_effect=damage)):
+            with self.assertRaisesRegex(land.Refusal, "export .* no longer matches"):
+                land.verify_receipt(self.path, None, None, self.base)
+
+    def test_verify_batch_start_prints_excused_snapshot_lag_and_blocks_third_kind(self):
+        run = "run-verify"
+        self.put(self.shared, land.CURRENT_RUN_POINTER, json.dumps({"run_id": run}) + "\n")
+        self.put(self.shared, f"Plans/.plan_migration/{run}/inventory.json",
+                 json.dumps({"docs": [{"path": "Plans/A.md"}]}) + "\n")
+        self.git(self.shared, "add", "-A")
+        self.git(self.shared, "commit", "-qm", "member 1 snapshot")
+        member1 = land.revision(self.shared, "HEAD")
+        self.git(self.shared, "push", "-f", "origin", f"{member1}:{land.MAIN_REF}")
+        self.put(self.shared, "Plans/A.md", "member 2 edit\n")
+        self.git(self.shared, "add", "-A")
+        self.git(self.shared, "commit", "-qm", "member 2 plan edit")
+        head = land.revision(self.shared, "HEAD")
+        self.git(self.shared, "branch", "-f", self.branch, head)
+        self.git(self.shared, "push", "-f", "origin", f"{head}:{self.ref}")
+        self.git(self.shared, "reset", "--keep", member1)
+        self.git(self.shared, "fetch", "origin")
+
+        exact_path = f"Plans/.plan_migration/{run}/pilot_report.json"
+        exact_bucket = f"plan-migration-validate||current_snapshot_pilot_report_json_exact_mismatch|{exact_path}"
+        exact_key = f"{exact_bucket}|-"
+        earlier = self.earlier_receipt(member1)
+        earlier_rep = self.folder / "earlier.landing-check.json"
+        land.write_json(earlier_rep, {"schema_id": "pm.landing_check.report.v1", "commit": member1, "base": self.base,
+                                      "subcheck_totals": {"plan-migration-validate/-": 0}, "bucket_counts": {},
+                                      "resolved_buckets": []})
+        earlier_rows = self.folder / "earlier.rows.json"
+        land.write_json(earlier_rows, {"schema_id": land.ROW_REPORT_SCHEMA, "base": self.base,
+                                       "subchecks": {"plan-migration-validate/-": {"reported": 0, "complete": True, "rows": []}}})
+        land.write_json(earlier, {"schema": 2, "host": "nas1", "head": member1, "base": self.base, "exit_code": 0,
+                                  "report": str(earlier_rep), "report_sha256": land.file_hash(earlier_rep),
+                                  "row_report": str(earlier_rows), "row_report_sha256": land.file_hash(earlier_rows)})
+        self.holder(self.base, [f"fix/a {member1} {earlier}"])
+        self.receipt(head, totals={"plan-migration-validate/-": 1}, counts={exact_bucket: 1},
+                     subchecks={"plan-migration-validate/-": {
+                         "reported": 1, "complete": True,
+                         "rows": [{"key": exact_key, "stale": False, "kind_stale": False, "grown_stale": False, "names": []}],
+                     }})
+        output = io.StringIO()
+        with redirect_stdout(output):
+            self.assertEqual(self.verify(), 0)
+        self.assertIn(f"excused by the snapshot-lag rule: {exact_key}", output.getvalue())
+
+        third_bucket = "plan-migration-validate||missing_ref|src/other.txt"
+        third_key = f"{third_bucket}|{'d' * 12}"
+        self.receipt(head, totals={"plan-migration-validate/-": 2}, counts={exact_bucket: 1, third_bucket: 1},
+                     subchecks={"plan-migration-validate/-": {
+                         "reported": 2, "complete": True,
+                         "rows": [
+                             {"key": exact_key, "stale": False, "kind_stale": False, "grown_stale": False, "names": []},
+                             {"key": third_key, "stale": False, "kind_stale": False, "grown_stale": False, "names": []},
+                         ],
+                     }})
+        with self.assertRaises(land.Refusal) as caught:
+            self.verify()
+        self.assertIn(third_key, str(caught.exception))
+        self.assertIn(f"excused by the snapshot-lag rule: {exact_key}", str(caught.exception))
 
     def test_after_verify_a_moved_main_fails_the_printed_lease(self):
         member1, head = self.history()
