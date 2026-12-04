@@ -740,6 +740,8 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": commit,
             exports.mkdir(parents=True, exist_ok=True)
             (exports / "validate-audit-closure.json").write_text(json.dumps({
                 "argv": ["validate-audit-closure"], "report": {"failures": []}, "timed_out": False, "error": None}))
+            (exports / "validate-evidence.json").write_text(json.dumps({
+                "argv": ["validate-evidence"], "timed_out": True, "error": "subprocess_timeout", "report": None}))
             land.write_json(stdout, {"schema_id": "pm.landing_check.report.v1", "commit": self.head,
                                      "base": self.base, "blocking": 0, "subcheck_timeout_seconds": 1800,
                                      "exports": {"subchecks": [{"command": "validate-audit-closure", "keyed": True}]}})
@@ -4085,6 +4087,14 @@ class BatchCheckTests(BatchFixture):
         self.assertNotIn("TRIGGER batch_", out)
         self.assertIn("no trigger", out)
         self.assertIn("excused by the snapshot-lag rule", out)
+        code, out = self.copy_archived_pair(
+            "plans-c-census-on-2b105e4b-bc7cb1e4a51e-62254f21faac",
+            "plans-wizard-gaps-464c1f9a-24d5730986b7-f2b9239942aa",
+            own_paths, fallback_prev, fallback_curr, bind_exports=True, fixture_key="wizard_gaps")
+        triggers = [line for line in out.splitlines() if line.startswith("TRIGGER batch_rows_differ")]
+        self.assertEqual(code, 1, out)
+        self.assertTrue(triggers, out)
+        self.assertTrue(all("event_authority_closure_token_ledger_stale" in line for line in triggers), out)
 
     def test_dec3_c_census_real_pair_lists_all_thirteen_differences(self):
         closure_b = ("audit-governance|audit_closure|audit_closure_reopened_rows_present|"
@@ -4170,6 +4180,15 @@ class BatchCheckTests(BatchFixture):
         self.assertIn("no trigger", out)
         self.assertIn("excused by the reopened closure-row rule", out)
         self.assertIn("excused by the snapshot-lag rule", out)
+        code, out = self.copy_archived_pair(
+            "plans-ea-census-a-ab238e76-d782a9a06755-c9b3ef335a77",
+            "plans-c-census-on-2b105e4b-b06a295182fd-cd7ed8ed66ce",
+            None, fallback_prev, fallback_curr, bind_exports=True, fixture_key="c_census")
+        triggers = [line for line in out.splitlines() if line.startswith("TRIGGER batch_rows_differ")]
+        self.assertEqual(code, 1, out)
+        self.assertTrue(triggers, out)
+        self.assertTrue(all("event_authority_closure_token_ledger_stale" in line
+                            or "event_authority_closure_frozen_pin_stale" in line for line in triggers), out)
 
     def test_three_differences_print_in_report_order_with_first_deciding(self):
         bucket_a = "run-gates|a-rows|missing_ref|src/a.txt"
@@ -4346,6 +4365,28 @@ class BatchClassRuleTests(BatchFixture):
         unbound, old_key, new_key, exact_key = self.snapshot_case(exports=False)
         self.assertFalse(unbound.snapshot_key_excused(new_key))
         self.assertFalse(unbound.snapshot_key_excused(old_key, previous=True))
+
+    def test_a_third_row_still_knocks_out_with_snapshot_rows_excused(self):
+        evidence, old_key, new_key, _exact_key = self.snapshot_case()
+        third_bucket = "audit-governance|plan_migration|missing_ref|src/other.txt"
+        third_key = f"{third_bucket}|{'d' * 12}"
+        hist_bucket = old_key.rpartition("|")[0]
+        old_report = land.batch_report(json_report(totals={"audit-governance/plan_migration": 1},
+                                                   counts={hist_bucket: 1}))
+        new_report = land.batch_report(json_report(totals={"audit-governance/plan_migration": 3},
+                                                   counts={hist_bucket: 1, third_bucket: 1}))
+        old_rows = {"schema_id": land.ROW_REPORT_SCHEMA, "base": self.base, "subchecks": {
+            "audit-governance/plan_migration": {"reported": 1, "complete": True, "rows": [self.row(old_key)]}}}
+        new_rows = {"schema_id": land.ROW_REPORT_SCHEMA, "base": self.base, "subchecks": {
+            "audit-governance/plan_migration": {"reported": 3, "complete": True,
+                                                "rows": [self.row(new_key), self.row(new_key), self.row(third_key)]}}}
+        excused = []
+        differences = land.strict_differences(new_report, new_rows, old_report, old_rows, [], 2,
+                                              batch_evidence=evidence, excused_lines=excused)
+        self.assertIn("batch_rows_differ", [code for code, _message in differences])
+        self.assertIn("batch_buckets_differ", [code for code, _message in differences])
+        self.assertTrue(any("snapshot-lag" in line for line in excused))
+        self.assertTrue(any(third_key in message for _code, message in differences))
 
     def write_registry(self, rows):
         self.put(land.CLOSURE_REGISTRY, "".join(json.dumps(row, separators=(",", ":")) + "\n" for row in rows))
