@@ -689,6 +689,7 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": commit,
         self.assertEqual((record["exit_code"], record["head"], record["tree"]), (2, self.head, self.tree))
         self.assertEqual(record["ignored_inputs"], self.manifest)
         self.assertEqual(record["cleanup_receipt"], str(fresh_run / "cleanup-receipt.json"))
+        self.assertIs(record["drift_standing"], False)
         self.assertEqual(land.receipt_witness(fresh_run).read_text().strip(), land.file_hash(path))
 
     def test_a_batch_members_remote_check_asks_for_the_row_report_and_binds_it(self):
@@ -722,6 +723,32 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": commit,
         (fresh_run / "rows.json").write_text("{}", encoding="utf-8")
         with self.assertRaisesRegex(land.Refusal, "row report path or SHA-256 changed"):
             land.verify_record(fresh_run, record, "nas1", self.ref, self.head, self.tree, self.base)
+
+    def test_a_drift_standing_remote_check_records_the_flag_in_its_receipt(self):
+        self.cleanup()
+        fresh_run = self.runs / "fresh-drift"
+        fresh_run.mkdir()
+
+        def fake_capture(args, cwd, stdout, stderr):
+            if args == land.SHARD:
+                stdout.write_text("{}")
+                return 0, 1
+            land.write_json(stdout, {"schema_id": "pm.landing_check.report.v1", "commit": self.head,
+                                     "base": self.base, "blocking": 0, "subcheck_timeout_seconds": 1800})
+            return 0, 2
+
+        with patch.object(land, "capture", side_effect=fake_capture), \
+                patch.object(land, "enable_child_subreaper", return_value=False):
+            land.remote_check(fresh_run, "nas1", self.ref, self.head, self.tree, self.base,
+                              drift_standing=True)
+        path = fresh_run / "record.json"
+        record = land.read_json(path)
+        self.assertIs(record["drift_standing"], True)
+        land.verify_record(fresh_run, record, "nas1", self.ref, self.head, self.tree, self.base)
+        record["drift_standing"] = False
+        land.write_json(path, record)
+        with self.assertRaisesRegex(land.Refusal, "receipt SHA-256 changed|witness disagrees"):
+            land.remote_verify(fresh_run, land.receipt_witness(fresh_run).read_text().strip())
 
     def test_transport_failure_preserves_evidence_and_avoids_cleanup(self):
         output = io.StringIO()
@@ -3479,6 +3506,105 @@ class BatchCheckTests(BatchFixture):
         self.assertEqual(code, 1, out)
         self.assertIn("a new row is not governance staleness", out)
 
+    def drift_flagged_receipt(self, report, rows):
+        receipt = self.current(report, rows)
+        record = json.loads(Path(receipt).read_text(encoding="utf-8"))
+        record["drift_standing"] = True
+        land.write_json(Path(receipt), record)
+        return receipt
+
+    def drift_gone_case(self, name, error, extra_error=None):
+        subcheck = "audit-governance/implementation_readiness"
+        bucket = f"audit-governance|implementation_readiness|{error}|"
+        key = f"{bucket}|28798c5094b8"
+        rows = [self.row(key)]
+        counts = {bucket: 1}
+        gone = [bucket]
+        if extra_error:
+            extra_bucket = f"audit-governance|implementation_readiness|{extra_error}|"
+            rows.append(self.row(f"{extra_bucket}|aaaaaaaaaaaa"))
+            counts[extra_bucket] = 1
+            gone.append(extra_bucket)
+        m1 = self.member(f"m1-{name}", head=self.member1, totals={subcheck: len(rows)}, counts=counts,
+                         subchecks={subcheck: {"reported": len(rows), "complete": True, "rows": rows}})
+        self.holder(start=self.base, rows=[f"fix/a {self.member1} {m1}"])
+        current_rows = self.rows_file(f"m2-{name}.rows.json", {
+            subcheck: {"reported": 0, "complete": True, "rows": []}})
+        current = self.report(f"m2-{name}.json", totals={subcheck: 0}, counts={}, gone_ids=gone)
+        return current, current_rows, key
+
+    def test_a_gone_drift_standing_row_bucket_and_total_pass_with_the_receipt_flag(self):
+        for error in ("event_authority_closure_token_ledger_stale",
+                      "event_authority_closure_frozen_pin_stale"):
+            with self.subTest(error=error):
+                current, rows, _key = self.drift_gone_case(error.split("closure_")[-1], error)
+                code, out = self.check(current, rows=rows,
+                                       receipt=self.drift_flagged_receipt(current, rows))
+                self.assertEqual(code, 0, out)
+                self.assertIn("no trigger", out)
+
+    def test_the_same_drift_standing_difference_is_a_knockout_without_the_receipt_flag(self):
+        current, rows, key = self.drift_gone_case("unflagged", "event_authority_closure_token_ledger_stale")
+        code, out = self.check(current, rows=rows)
+        self.assertEqual(code, 1, out)
+        self.assertIn("TRIGGER batch_rows_differ", out)
+        self.assertIn(key, out)
+
+    def test_a_third_error_kind_still_knocks_out_with_the_receipt_flag(self):
+        current, rows, _key = self.drift_gone_case(
+            "third-kind", "event_authority_closure_token_ledger_stale", "audit_closure_validator_error")
+        code, out = self.check(current, rows=rows,
+                               receipt=self.drift_flagged_receipt(current, rows))
+        self.assertEqual(code, 1, out)
+        self.assertIn("TRIGGER batch_rows_differ", out)
+        self.assertIn("audit_closure_validator_error", out)
+
+    def test_a_total_beyond_the_excused_buckets_net_change_knocks_out_with_the_receipt_flag(self):
+        subcheck = "audit-governance/implementation_readiness"
+        error = "event_authority_closure_token_ledger_stale"
+        bucket = f"audit-governance|implementation_readiness|{error}|"
+        key = f"{bucket}|28798c5094b8"
+        m1 = self.member("m1-drift-total", head=self.member1, totals={subcheck: 0}, counts={},
+                         subchecks={subcheck: {"reported": 0, "complete": True, "rows": []}})
+        self.holder(start=self.base, rows=[f"fix/a {self.member1} {m1}"])
+        current_rows = self.rows_file("m2-drift-total.rows.json", {
+            subcheck: {"reported": 3, "complete": True, "rows": [self.row(key), self.row(key), self.row(key)]}})
+        current = self.report("m2-drift-total.json", totals={subcheck: 3}, counts={bucket: 2})
+        code, out = self.check(current, rows=current_rows,
+                               receipt=self.drift_flagged_receipt(current, current_rows))
+        self.assertEqual(code, 1, out)
+        self.assertIn("TRIGGER batch_totals_differ", out)
+        self.assertIn(subcheck, out)
+
+    def test_a_holder_row_marker_that_disagrees_with_its_receipt_is_refused(self):
+        current = self.report("m2.json", totals=self.totals, counts=self.counts)
+        rows = self.rows_for(current)
+        for receipt_flag, marker in ((False, True), (True, False)):
+            with self.subTest(receipt_flag=receipt_flag, marker=marker):
+                if receipt_flag:
+                    record = json.loads(Path(self.m1).read_text(encoding="utf-8"))
+                    record["drift_standing"] = True
+                    land.write_json(Path(self.m1), record)
+                row = f"fix/a {self.member1} {self.m1}" + (" drift-standing" if marker else "")
+                self.holder(start=self.base, rows=[row])
+                code, _out = self.check(current, rows=rows)
+                self.assertEqual(code, 3)
+                self.assertIn("drift-standing", self.stderr)
+                self.assertIn(row, self.stderr)
+                self.assertIn("repair the holder, then rerun", self.stderr)
+                record = json.loads(Path(self.m1).read_text(encoding="utf-8"))
+                record.pop("drift_standing", None)
+                land.write_json(Path(self.m1), record)
+
+    def test_an_unknown_fourth_batch_row_token_is_refused(self):
+        current = self.report("m2.json", totals=self.totals, counts=self.counts)
+        row = f"fix/a {self.member1} {self.m1} sometimes"
+        self.holder(start=self.base, rows=[row])
+        code, _out = self.check(current)
+        self.assertEqual(code, 3)
+        self.assertIn("cannot read", self.stderr)
+        self.assertIn(row, self.stderr)
+
     def test_a_member_whose_receipt_records_no_row_report_cannot_batch(self):
         current = self.report("m2.json", totals={"run-gates/lint-x": 2}, counts=self.counts)
         receipt = self.receipt_without_rows("no-rows.record.json", current, self.head, self.base)
@@ -4404,6 +4530,13 @@ class BatchVerifyTests(unittest.TestCase):
         self.holder(self.base, [self.row("fix/a", member1), "fix/b nope"])
         self.receipt(head)
         with self.assertRaisesRegex(land.Refusal, "cannot read"):
+            self.verify()
+
+    def test_verify_refuses_a_holder_row_marker_that_disagrees_with_its_receipt(self):
+        member1, head = self.history()
+        self.holder(self.base, [self.row("fix/a", member1) + " drift-standing"])
+        self.receipt(head)
+        with self.assertRaisesRegex(land.Refusal, "disagree about drift-standing.*repair the holder, then rerun"):
             self.verify()
 
     def test_a_before_the_lock_admission_is_judged_again_under_the_lock(self):
