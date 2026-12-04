@@ -1413,15 +1413,28 @@ def bound_export_reports(folder):
                 if isinstance(row, dict) and row.get("keyed") is True and isinstance(row.get("command"), str)}
     bound = []
     for path in sorted(exports.glob("*.json")):
+        if path.is_symlink():
+            continue
         stem = path.stem
-        matched = any(stem == command or (stem.startswith(command + "-") and len(stem) == len(command) + 9)
-                      for command in commands)
-        if matched:
-            bound.append({"path": str(path), "sha256": file_hash(path)})
+        matched = any(
+            stem == command or (stem.startswith(command + "-") and re.fullmatch(r"[0-9a-f]{8}", stem[len(command) + 1:]))
+            for command in commands
+        )
+        if not matched:
+            continue
+        try:
+            doc = json.loads(path.read_bytes())
+        except (OSError, ValueError):
+            continue
+        if (not isinstance(doc, dict) or doc.get("timed_out") is True or doc.get("error") is not None
+                or not isinstance((doc.get("report") or {}).get("failures"), list)):
+            continue
+        bound.append({"path": str(path), "sha256": file_hash(path)})
     return bound
 
 
-def receipt_exports(record: dict[str, Any], label: str = "receipt") -> list[dict[str, Any]]:
+def receipt_exports(record: dict[str, Any], label: str = "receipt",
+                    expected_dir: Optional[Path] = None) -> list[dict[str, Any]]:
     entries = record.get("export_reports")
     if entries is None:
         return []
@@ -1436,8 +1449,13 @@ def receipt_exports(record: dict[str, Any], label: str = "receipt") -> list[dict
         if path in seen:
             raise Refusal(f"the {label} binds export {path} twice")
         seen.add(path)
+        export_path = Path(path)
+        if expected_dir is not None and (export_path.parent != expected_dir or export_path.suffix != ".json"):
+            raise Refusal(f"the {label}'s bound export {path} is outside {expected_dir}")
+        if export_path.is_symlink():
+            raise Refusal(f"the {label}'s bound export {path} is a symlink")
         try:
-            raw = Path(path).read_bytes()
+            raw = export_path.read_bytes()
         except OSError as exc:
             raise Refusal(f"cannot read the {label}'s bound export {path}: {exc}") from exc
         if hashlib.sha256(raw).hexdigest() != entry["sha256"]:
@@ -1469,7 +1487,7 @@ def verify_record(folder, record, host, ref, head, tree, base):
         raise Refusal("receipt has no ignored input inventory")
     if "drift_standing" in record and type(record.get("drift_standing")) is not bool:
         raise Refusal("receipt drift_standing is not a boolean")
-    receipt_exports(record)
+    receipt_exports(record, expected_dir=folder / "subchecks" / "exports")
     kind = record.get("kind")
     if kind not in (None, CONCEPTS_ONLY):
         raise Refusal(f"unknown landing receipt kind: {kind!r}")
@@ -2517,8 +2535,15 @@ PNC019_RECEIPT = "Plans/.implementation_readiness/pnc019_certification_receipt.j
 CURRENT_RUN_POINTER = "Plans/.plan_migration/current_run.json"
 CLOSURE_STALE_EXPORT_RE = re.compile(
     r"^Plans/\.audits/_semantic_closure_registry\.jsonl:(?P<line>\d+): "
-    r"(?P<group>owner_evidence_hashes|closure_evidence_hashes) for (?P<ref>.+) is stale")
+    r"(?P<group>owner_evidence_hashes|closure_evidence_hashes|split_anchor_hashes) "
+    r"for (?P<ref>.+) is stale \(stored [0-9a-f]{64}, current [0-9a-f]{64}\)\Z")
 SNAPSHOT_EXACT_RE = re.compile(r"^current_snapshot_.+_exact_mismatch$")
+HISTORICAL_SNAPSHOT_SUBCHECKS = frozenset({
+    ("audit-governance", "plan_migration"),
+    ("run-gates", "validate_plan_migration"),
+})
+OPEN_CLOSURE_STATUSES = frozenset({"reopened", "blocked_requires_user_decision"})
+_AUDIT_CLOSURE_MODULE: Any = False
 
 
 def git_bytes_at(root: Path, commit: str, path: str) -> Optional[bytes]:
@@ -2555,6 +2580,63 @@ def export_document_command(entry: dict[str, Any]) -> str:
     if isinstance(argv, list) and argv and isinstance(argv[0], str):
         return argv[0]
     return Path(entry.get("path") or "").stem
+
+
+def load_audit_closure_module() -> Optional[Any]:
+    global _AUDIT_CLOSURE_MODULE
+    if _AUDIT_CLOSURE_MODULE is not False:
+        return _AUDIT_CLOSURE_MODULE
+    path = Path(__file__).with_name("pm-audit-closure.py")
+    if not path.is_file():
+        _AUDIT_CLOSURE_MODULE = None
+        return None
+    spec = importlib.util.spec_from_file_location("pm_audit_closure_for_land", path)
+    if spec is None or spec.loader is None:
+        _AUDIT_CLOSURE_MODULE = None
+        return None
+    module = importlib.util.module_from_spec(spec)
+    saved_path, saved_bytecode = list(sys.path), sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    try:
+        spec.loader.exec_module(module)
+    except Exception:
+        _AUDIT_CLOSURE_MODULE = None
+        return None
+    finally:
+        sys.path[:] = saved_path
+        sys.dont_write_bytecode = saved_bytecode
+    _AUDIT_CLOSURE_MODULE = module
+    return module
+
+
+def git_anchor_resolver(root: Path, commit: str) -> Optional[Any]:
+    module = load_audit_closure_module()
+    if module is None:
+        return None
+
+    class GitAnchorResolver(module.AnchorResolver):
+        def __init__(self) -> None:
+            super().__init__(root)
+
+        def path(self, rel_path: str) -> Path:
+            raise module.AnchorError(f"{rel_path}: working-tree access is disabled")
+
+        def read_bytes(self, rel_path: str) -> bytes:
+            data = git_bytes_at(root, commit, rel_path)
+            if data is None:
+                raise module.AnchorError(f"{rel_path}: not present at {commit}")
+            return data
+
+        def is_dir(self, rel_path: str) -> bool:
+            result = subprocess.run(["git", "--no-optional-locks", "-C", str(root), "cat-file", "-e",
+                                     f"{commit}:{rel_path}"], capture_output=True, check=False)
+            if result.returncode != 0:
+                return False
+            kind = subprocess.run(["git", "--no-optional-locks", "-C", str(root), "cat-file", "-t",
+                                   f"{commit}:{rel_path}"], capture_output=True, text=True, check=False)
+            return kind.stdout.strip() == "tree"
+
+    return GitAnchorResolver()
 
 
 class BatchEvidence:
@@ -2639,7 +2721,9 @@ class BatchEvidence:
                                         f"Plans/.plan_migration/{run}/inventory.json")
                 docs = inventory.get("docs") if isinstance(inventory, dict) else None
                 if isinstance(docs, list):
-                    covered = {row.get("path") for row in docs if isinstance(row, dict) and isinstance(row.get("path"), str)}
+                    covered = {row.get("path") for row in docs
+                               if isinstance(row, dict) and isinstance(row.get("path"), str)
+                               and row["path"].startswith("Plans/")}
             self._cache["snapshot_docs"] = bool(self.own & covered)
         return self._cache["snapshot_docs"]
 
@@ -2652,13 +2736,19 @@ class BatchEvidence:
             result = ("unbound", [])
             self._cache["closure_comparison"] = result
             return result
-        now_rows = reopened_export_rows(now_failures)
-        old_rows = reopened_export_rows(old_failures)
+        now_rows, now_err = reopened_export_rows(now_failures, "this member's")
+        old_rows, old_err = reopened_export_rows(old_failures, "the predecessor's")
+        if now_err is not None or old_err is not None:
+            reasons = [err for err in (old_err, now_err) if err is not None]
+            result = ("invalid", reasons)
+            self._cache["closure_comparison"] = result
+            return result
         if now_rows is None or old_rows is None:
             result = ("unbound", [])
             self._cache["closure_comparison"] = result
             return result
         reasons = []
+        rule_counts = Counter()
         for key in sorted(set(old_rows) - set(now_rows)):
             row = old_rows[key]
             reasons.append("a reopened closure row present in the predecessor's bound export is gone from this member's "
@@ -2666,11 +2756,23 @@ class BatchEvidence:
         for key in sorted(set(now_rows) - set(old_rows)):
             row = now_rows[key]
             ok, why = self.reopened_row_excused(row)
-            if not ok:
+            if ok:
+                rule_counts[why] += 1
+            else:
                 reasons.append(why)
+        self._cache["closure_rule_counts"] = dict(rule_counts)
         result = ("invalid" if reasons else "excused", reasons)
         self._cache["closure_comparison"] = result
         return result
+
+    def closure_excuse_summary(self) -> str:
+        counts = self._cache.get("closure_rule_counts") or {}
+        parts = []
+        if counts.get("pnc019"):
+            parts.append(f"{counts['pnc019']} PNC-019")
+        if counts.get("own-edit staleness"):
+            parts.append(f"{counts['own-edit staleness']} own-edit staleness")
+        return f" ({', '.join(parts)})" if parts else ""
 
     def reopened_row_excused(self, export_row: dict[str, Any]) -> tuple[bool, str]:
         member_row = registry_match(self.registry_rows(self.head), export_row)
@@ -2678,17 +2780,15 @@ class BatchEvidence:
             return False, ("a newly reopened closure row has no matching row in this member's registry: "
                            f"{export_row.get('closure_id')} {export_row.get('finding_key')}")
         leaf = closure_successor_leaf(self.registry_rows(self.head), member_row)
-        if isinstance(leaf, dict) and leaf is not member_row and leaf.get("closure_status") == "reopened":
+        if isinstance(leaf, dict) and leaf is not member_row and leaf.get("closure_status") in OPEN_CLOSURE_STATUSES:
             leaf = None
         trace_rows = [member_row] + ([leaf] if isinstance(leaf, dict) and leaf is not member_row else [])
         refs = set()
+        export_stale_by_line = self.closure_stale_refs()
         export_stale_refs = set()
-        lines = []
         for row in trace_rows:
             refs.update(registry_reference_paths(row))
-            lines.append(int(row.get("_line") or 0))
-        for line in lines:
-            export_stale_refs.update(self.closure_stale_refs().get(line, set()))
+            export_stale_refs.update(export_stale_by_line.get(int(row.get("_line") or 0), set()))
         refs.update(export_stale_refs)
         pnc_hits = sorted(ref for ref in refs if ref in self.own and ref in self.pnc_pins())
         if pnc_hits:
@@ -2700,7 +2800,9 @@ class BatchEvidence:
                            f"{export_row.get('closure_id')} {export_row.get('finding_key')}")
         stale_hits = sorted(ref for ref in export_stale_refs if ref in self.own)
         if not stale_hits:
-            stale_hits = self.registry_staleness_hits(trace_rows)
+            unreported = [row for row in trace_rows if not export_stale_by_line.get(int(row.get("_line") or 0))]
+            if unreported:
+                stale_hits = self.registry_staleness_hits(unreported)
         if stale_hits:
             return True, "own-edit staleness"
         return False, ("an already-reopened closure row is stale on no file this landing touched: "
@@ -2708,6 +2810,8 @@ class BatchEvidence:
 
     def registry_staleness_hits(self, rows: Sequence[dict[str, Any]]) -> list[str]:
         hits = set()
+        resolver = None
+        resolver_ready = False
         for row in rows:
             hashes = row.get("hashes") if isinstance(row.get("hashes"), dict) else {}
             for group in ("owner_evidence_hashes", "closure_evidence_hashes"):
@@ -2715,23 +2819,40 @@ class BatchEvidence:
                 if not isinstance(values, dict):
                     continue
                 for ref, recorded in values.items():
-                    path = evidence_file_path(ref)
-                    if path not in self.own or not isinstance(recorded, str):
+                    if not isinstance(ref, str) or not isinstance(recorded, str):
                         continue
-                    blob = git_bytes_at(self.shared, self.head, path)
-                    if blob is not None and hashlib.sha256(blob).hexdigest() != recorded:
+                    path = evidence_file_path(ref)
+                    if path not in self.own:
+                        continue
+                    if "#" not in ref:
+                        blob = git_bytes_at(self.shared, self.head, path)
+                        if blob is not None and hashlib.sha256(blob).hexdigest() != recorded:
+                            hits.add(path)
+                        continue
+                    if not resolver_ready:
+                        resolver = git_anchor_resolver(self.shared, self.head)
+                        resolver_ready = True
+                    if resolver is None:
+                        continue
+                    try:
+                        current = resolver.sha256(ref)
+                    except Exception:
+                        continue
+                    if current != recorded:
                         hits.add(path)
         return sorted(hits)
 
     def snapshot_key_excused(self, key: str, previous: bool = False) -> bool:
         parsed = split_batch_key(key)
-        if parsed is None or not self.touches_snapshot_doc():
+        if parsed is None or CURRENT_RUN_POINTER in self.own or not self.touches_snapshot_doc():
             return False
-        _check, _subcheck, error, path = parsed
+        check, subcheck, error, path = parsed
         run = self.current_run_id()
         if not run:
             return False
         if error == "historical_successor_terminal_current_snapshot_invalid":
+            if (check, subcheck) not in HISTORICAL_SNAPSHOT_SUBCHECKS:
+                return False
             failures = self.export_failures("validate-plan-migration", previous=previous)
             if failures is None:
                 return False
@@ -2739,32 +2860,43 @@ class BatchEvidence:
                        if row.get("error") == error and row.get("path") == path]
             return len(matches) == 1 and matches[0].get("terminal_run_id") == run
         if SNAPSHOT_EXACT_RE.match(error or ""):
-            return path.startswith(f"Plans/.plan_migration/{run}/")
+            if check != "plan-migration-validate" or subcheck != "":
+                return False
+            parts = PurePosixPath(path).parts
+            return (bool(path) and not path.startswith("/") and ".." not in parts
+                    and PurePosixPath(path).parent == PurePosixPath(f"Plans/.plan_migration/{run}"))
         return False
 
 
-def reopened_export_rows(failures: list[dict[str, Any]]) -> Optional[dict[tuple[str, str], dict[str, Any]]]:
+def reopened_export_rows(failures: list[dict[str, Any]],
+                         label: str = "bound") -> tuple[Optional[dict[tuple[str, str], dict[str, Any]]], Optional[str]]:
     hits = [row for row in failures if row.get("error") == "audit_closure_reopened_rows_present"]
     if not hits:
-        return {}
+        return {}, None
     if len(hits) != 1 or not isinstance(hits[0].get("rows"), list):
-        return None
+        return None, None
+    hit = hits[0]
+    if "row_count" in hit:
+        row_count = hit.get("row_count")
+        if type(row_count) is not int or row_count != len(hit["rows"]):
+            return None, (f"{label} bound closure export truncated audit_closure_reopened_rows_present "
+                          f"({len(hit['rows'])} of {row_count} rows listed)")
     rows: dict[tuple[str, str], dict[str, Any]] = {}
-    for row in hits[0]["rows"]:
+    for row in hit["rows"]:
         if not isinstance(row, dict) or not isinstance(row.get("closure_id"), str) or not isinstance(row.get("finding_key"), str):
-            return None
+            return None, None
         key = (row["closure_id"], row["finding_key"])
         if key in rows:
-            return None
+            return None, None
         rows[key] = row
-    return rows
+    return rows, None
 
 
 def registry_match(rows: Sequence[dict[str, Any]], export_row: dict[str, Any]) -> Optional[dict[str, Any]]:
-    for row in rows:
-        if row.get("closure_id") == export_row.get("closure_id") and row.get("finding_key") == export_row.get("finding_key"):
-            return row
-    return None
+    matches = [row for row in rows
+               if row.get("closure_id") == export_row.get("closure_id")
+               and row.get("finding_key") == export_row.get("finding_key")]
+    return matches[0] if len(matches) == 1 else None
 
 
 def closure_successor_leaf(rows: Sequence[dict[str, Any]], row: dict[str, Any]) -> Optional[dict[str, Any]]:
@@ -2875,6 +3007,7 @@ def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], p
         return [("batch_mapping_unreadable", "the two reports pair different validators, so which rows are compared "
                                              "is not known")]
     differences: list[tuple[str, str]] = []
+    closure_reasons_emitted = False
     own_set = frozenset(own)
     now_buckets, old_buckets = report_buckets(report), report_buckets(previous)
     buckets_by_subcheck: dict[str, set[str]] = {}
@@ -2959,50 +3092,61 @@ def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], p
         gone, added = old_keys - now_keys, now_keys - old_keys
         old_rows, now_rows = rows_by_key(entry_old), rows_by_key(entry_now)
         excused_gone, excused_added = set(), set()
+        reported_gone, reported_added = set(), set()
         if batch_evidence is not None:
             closure_keys = {a_key for a_key in set(gone) | set(added)
                             if (split_batch_key(a_key) or (None, None, "", None))[2] == "audit_closure_reopened_rows_present"}
             if closure_keys:
                 closure_state, closure_reasons = batch_evidence.closure_comparison()
-                if closure_state == "excused":
+                closure_single = all(old_keys[a_key] <= 1 and now_keys[a_key] <= 1 for a_key in closure_keys)
+                if closure_state == "excused" and closure_single:
                     excused_gone.update(closure_keys & set(gone))
                     excused_added.update(closure_keys & set(added))
                     if excused_lines is not None:
+                        summary = batch_evidence.closure_excuse_summary()
                         for a_key in sorted(closure_keys & (set(gone) | set(added))):
-                            excused_lines.append(f"excused by the reopened closure-row rule: {a_key}")
+                            excused_lines.append(f"excused by the reopened closure-row rule{summary}: {a_key}")
                 elif closure_state == "invalid":
-                    excused_gone.update(closure_keys & set(gone))
-                    excused_added.update(closure_keys & set(added))
-                    for reason in closure_reasons:
-                        differences.append(("batch_rows_differ", reason))
-            for a_key in added:
-                if batch_evidence.snapshot_key_excused(a_key):
+                    reported_gone.update(closure_keys & set(gone))
+                    reported_added.update(closure_keys & set(added))
+                    if not closure_reasons_emitted:
+                        for reason in closure_reasons:
+                            differences.append(("batch_rows_differ", reason))
+                        closure_reasons_emitted = True
+            for a_key in sorted(added):
+                if now_keys[a_key] <= 1 and batch_evidence.snapshot_key_excused(a_key):
                     excused_added.add(a_key)
                     if excused_lines is not None:
                         excused_lines.append(f"excused by the snapshot-lag rule: {a_key}")
-            for a_key in gone:
-                if batch_evidence.snapshot_key_excused(a_key, previous=True):
+            for a_key in sorted(gone):
+                if old_keys[a_key] <= 1 and batch_evidence.snapshot_key_excused(a_key, previous=True):
                     excused_gone.add(a_key)
                     if excused_lines is not None:
                         excused_lines.append(f"excused by the snapshot-lag rule: {a_key}")
         for a_row in sorted(gone):
-            if a_row not in excused_gone:
-                if excused_batch_row(old_rows.get(a_row), a_row, own_set, drift_standing):
-                    if excused_lines is not None:
-                        excused_lines.append(f"excused as this member's own governance staleness: {a_row}")
-                else:
-                    differences.append(("batch_rows_differ",
-                                        f"a row {where} has is gone here, and it is not governance staleness on a "
-                                        f"file this landing touched: {a_row}"))
+            if a_row in excused_gone or a_row in reported_gone:
+                continue
+            if excused_key_rows(old_rows.get(a_row), own_set):
+                continue
+            if drift_standing and drift_standing_key(a_row):
+                if excused_lines is not None:
+                    excused_lines.append(f"excused by the DRIFT-STANDING rule: {a_row}")
+                continue
+            differences.append(("batch_rows_differ",
+                                f"a row {where} has is gone here, and it is not governance staleness on a "
+                                f"file this landing touched: {a_row}"))
         for a_row in sorted(added):
-            if a_row not in excused_added:
-                if excused_batch_row(now_rows.get(a_row), a_row, own_set, drift_standing):
-                    if excused_lines is not None:
-                        excused_lines.append(f"excused as this member's own governance staleness: {a_row}")
-                else:
-                    differences.append(("batch_rows_differ",
-                                        f"a new row is not governance staleness on a file this landing touched: "
-                                        f"{a_row}"))
+            if a_row in excused_added or a_row in reported_added:
+                continue
+            if excused_key_rows(now_rows.get(a_row), own_set):
+                continue
+            if drift_standing and drift_standing_key(a_row):
+                if excused_lines is not None:
+                    excused_lines.append(f"excused by the DRIFT-STANDING rule: {a_row}")
+                continue
+            differences.append(("batch_rows_differ",
+                                f"a new row is not governance staleness on a file this landing touched: "
+                                f"{a_row}"))
         now_total_only = (check, subcheck) in (report.get("partial") or set())
         old_total_only = (check, subcheck) in (previous.get("partial") or set())
         seen_buckets = set(buckets_by_subcheck.get(name, ()))
@@ -4091,6 +4235,8 @@ def require_record_bytes(path: Path, raw: bytes, record: dict[str, Any], batch: 
         name = entry.get("path") if isinstance(entry, dict) else None
         if not isinstance(name, str):
             raise Refusal("the receipt has a malformed export binding")
+        if Path(name).is_symlink():
+            raise Refusal(f"the export {name} became a symlink during verification")
         try:
             current = Path(name).read_bytes()
         except OSError as exc:
@@ -4148,18 +4294,22 @@ def require_batch_judgment(shared: Path, start: str, head: str, predecessor: str
     _code, lines, differences = judge_batch_member(shared, start, record["exit_code"], report, rows_doc, rows_unread,
                                                    earlier, earlier_unread, predecessor if rows else None, head, None,
                                                    total, record.get("drift_standing") is True, export_context)
+    excused_out = [line for line in lines if line.startswith("excused by the ")]
     if differences:
         extra = extra_difference_lines(differences)
-        if extra:
+        if extra or excused_out:
             raise Refusal("\n".join([
                 f"this landing cannot stay in the batch: {differences[0][1]}.",
                 *extra,
+                *excused_out,
                 "Close the batch with its follow-up at the current main, then rebase on the new origin/main, rerun "
                 "the check alone and judge it as usual",
             ]))
         raise Refusal(f"this landing cannot stay in the batch: {differences[0][1]}. Close the batch with its follow-up at "
                       "the current main, then rebase on the new origin/main, rerun the check alone and judge it as "
                       "usual")
+    for line in excused_out:
+        say(line)
     if lines:
         say(lines[-1])
 
