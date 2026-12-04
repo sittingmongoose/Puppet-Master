@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/106",
-       "line_start": 7368,
-       "line_end": 7408,
+       "line_start": 7412,
+       "line_end": 7452,
        "quote": "\"event_type\": \"external_research.finding_classified\"",
-       "quote_line": 7371,
-       "file_sha256": "d1ede4a0be08f21956b91b58407f8f1f31a787fdf0031089b182a57683f80cfc",
+       "quote_line": 7415,
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
        "quote_check": "exact"
       }
      ]
@@ -44,12 +44,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1508",
-       "line_start": 786,
-       "line_end": 786,
+       "line_start": 788,
+       "line_end": 788,
        "quote": "plan_unit_id: ERS-1508",
        "quote_check": "exact",
-       "quote_scope": "unit ERS-1508, Plans/External_Research.md:783-840",
-       "file_sha256": "923f63287a03e5e8039947aedc61ab936a973774310e7e36fcae6d646efb4b70"
+       "quote_scope": "unit ERS-1508, Plans/External_Research.md:785-842",
+       "file_sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7"
       }
      ],
      "carried_from": {
@@ -67,12 +67,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1508",
-       "line_start": 829,
-       "line_end": 829,
+       "line_start": 831,
+       "line_end": 831,
        "quote": "**Producer and original source.** ExternalResearch finding classification/adjudication owner. Reuse ERS-004/013, research_finding_record and genuine delivered assertion/citation/union-owner ",
        "quote_check": "exact",
-       "quote_scope": "unit ERS-1508, Plans/External_Research.md:783-840",
-       "file_sha256": "923f63287a03e5e8039947aedc61ab936a973774310e7e36fcae6d646efb4b70"
+       "quote_scope": "unit ERS-1508, Plans/External_Research.md:785-842",
+       "file_sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7"
       }
      ],
      "carried_from": {
@@ -90,12 +90,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1508",
-       "line_start": 831,
-       "line_end": 831,
+       "line_start": 833,
+       "line_end": 833,
        "quote": "**Payload and scope.** CV-1508 selects `Plans/event_authority_w3g/payloads/external_research_finding_classified.schema.json` at each named closed selector in `Plans/event_authority_w3g/contr",
        "quote_check": "exact",
-       "quote_scope": "unit ERS-1508, Plans/External_Research.md:783-840",
-       "file_sha256": "923f63287a03e5e8039947aedc61ab936a973774310e7e36fcae6d646efb4b70"
+       "quote_scope": "unit ERS-1508, Plans/External_Research.md:785-842",
+       "file_sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7"
       }
      ],
      "carried_from": {
@@ -113,12 +113,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1508",
-       "line_start": 831,
-       "line_end": 831,
+       "line_start": 833,
+       "line_end": 833,
        "quote": "**Payload and scope.** CV-1508 selects `Plans/event_authority_w3g/payloads/external_research_finding_classified.schema.json` at each named closed selector in `Plans/event_authority_w3g/contr",
        "quote_check": "exact",
-       "quote_scope": "unit ERS-1508, Plans/External_Research.md:783-840",
-       "file_sha256": "923f63287a03e5e8039947aedc61ab936a973774310e7e36fcae6d646efb4b70"
+       "quote_scope": "unit ERS-1508, Plans/External_Research.md:785-842",
+       "file_sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7"
       }
      ],
      "carried_from": {
@@ -136,12 +136,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1508",
-       "line_start": 833,
-       "line_end": 833,
+       "line_start": 835,
+       "line_end": 835,
        "quote": "**Replay, consumer and checkpoints.** SP-1508 adopts SP-286/CV-339 strict stored-v2 first-receipt custody and `storage.first_append_receipt.resolve_full_value.v1`, preserving the original el",
        "quote_check": "exact",
-       "quote_scope": "unit ERS-1508, Plans/External_Research.md:783-840",
-       "file_sha256": "923f63287a03e5e8039947aedc61ab936a973774310e7e36fcae6d646efb4b70"
+       "quote_scope": "unit ERS-1508, Plans/External_Research.md:785-842",
+       "file_sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7"
       }
      ],
      "carried_from": {
@@ -159,12 +159,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1508",
-       "line_start": 835,
-       "line_end": 835,
+       "line_start": 837,
+       "line_end": 837,
        "quote": "SP-1508 binds retention as `RP-AUTHORITY-INDEFINITE@1.0.0` in its Project scope, assign",
        "quote_check": "exact",
-       "quote_scope": "unit ERS-1508, Plans/External_Research.md:783-840",
-       "file_sha256": "923f63287a03e5e8039947aedc61ab936a973774310e7e36fcae6d646efb4b70"
+       "quote_scope": "unit ERS-1508, Plans/External_Research.md:785-842",
+       "file_sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7"
       }
      ],
      "carried_from": {
@@ -182,12 +182,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1508",
-       "line_start": 835,
-       "line_end": 835,
+       "line_start": 837,
+       "line_end": 837,
        "quote": "**Custody, retention and withdrawal.** Original custody means the genuine original owner-issued record/result and transaction, not an event-shaped caller object, digest alone, current cache ",
        "quote_check": "exact",
-       "quote_scope": "unit ERS-1508, Plans/External_Research.md:783-840",
-       "file_sha256": "923f63287a03e5e8039947aedc61ab936a973774310e7e36fcae6d646efb4b70"
+       "quote_scope": "unit ERS-1508, Plans/External_Research.md:785-842",
+       "file_sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7"
       }
      ],
      "carried_from": {
@@ -205,12 +205,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1508",
-       "line_start": 791,
-       "line_end": 791,
+       "line_start": 793,
+       "line_end": 793,
        "quote": "Record one original finding classification and credit decision. correction/capability/product_choice/unsupported_or_covered",
        "quote_check": "exact",
-       "quote_scope": "unit ERS-1508, Plans/External_Research.md:783-840",
-       "file_sha256": "923f63287a03e5e8039947aedc61ab936a973774310e7e36fcae6d646efb4b70"
+       "quote_scope": "unit ERS-1508, Plans/External_Research.md:785-842",
+       "file_sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7"
       }
      ],
      "carried_from": {
@@ -228,12 +228,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1508",
-       "line_start": 833,
-       "line_end": 833,
+       "line_start": 835,
+       "line_end": 835,
        "quote": "reader.external_research.finding_classified.history.v1@1.0.0` is the sole newly authored family history reader for External Research status/packet history under the research and chat owners.",
        "quote_check": "exact",
-       "quote_scope": "unit ERS-1508, Plans/External_Research.md:783-840",
-       "file_sha256": "923f63287a03e5e8039947aedc61ab936a973774310e7e36fcae6d646efb4b70"
+       "quote_scope": "unit ERS-1508, Plans/External_Research.md:785-842",
+       "file_sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7"
       }
      ],
      "carried_from": {
@@ -251,12 +251,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1508",
-       "line_start": 835,
-       "line_end": 835,
+       "line_start": 837,
+       "line_end": 837,
        "quote": "Withdrawal first fences this exact producer/schema selector at append admission, drains or preserves original pending operations without undoing committed native effects, and records the cut",
        "quote_check": "exact",
-       "quote_scope": "unit ERS-1508, Plans/External_Research.md:783-840",
-       "file_sha256": "923f63287a03e5e8039947aedc61ab936a973774310e7e36fcae6d646efb4b70"
+       "quote_scope": "unit ERS-1508, Plans/External_Research.md:785-842",
+       "file_sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7"
       }
      ],
      "carried_from": {
@@ -274,12 +274,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1508",
-       "line_start": 837,
-       "line_end": 837,
+       "line_start": 839,
+       "line_end": 839,
        "quote": "**Criterion 12.** `ATS-1261` and the `external_research.finding_classified` entry in `Plans/event_authority_w3g/oracle_plan.json` name each planned positive and single-defect negative. Execu",
        "quote_check": "exact",
-       "quote_scope": "unit ERS-1508, Plans/External_Research.md:783-840",
-       "file_sha256": "923f63287a03e5e8039947aedc61ab936a973774310e7e36fcae6d646efb4b70"
+       "quote_scope": "unit ERS-1508, Plans/External_Research.md:785-842",
+       "file_sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7"
       }
      ],
      "carried_from": {

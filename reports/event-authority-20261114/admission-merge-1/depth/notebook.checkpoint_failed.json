@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/155",
-       "line_start": 10971,
-       "line_end": 11055,
+       "line_start": 11015,
+       "line_end": 11099,
        "quote": "\"event_type\": \"notebook.checkpoint_failed\"",
-       "quote_line": 10974,
-       "file_sha256": "5682b76faeccd8461be533bd6e2c57c2135716bfd6eefe077bcfc48e67467801",
+       "quote_line": 11018,
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
        "quote_check": "exact"
       }
      ]
@@ -44,12 +44,12 @@
       {
        "path": "Plans/Working_Notebook.md",
        "unit": "WN-1515",
-       "line_start": 969,
-       "line_end": 969,
+       "line_start": 973,
+       "line_end": 973,
        "quote": "plan_unit_id: WN-1515",
        "quote_check": "exact",
-       "quote_scope": "unit WN-1515, Plans/Working_Notebook.md:966-1023",
-       "file_sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+       "quote_scope": "unit WN-1515, Plans/Working_Notebook.md:970-1027",
+       "file_sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
       }
      ],
      "carried_from": {
@@ -67,12 +67,12 @@
       {
        "path": "Plans/Working_Notebook.md",
        "unit": "WN-1515",
-       "line_start": 1012,
-       "line_end": 1012,
+       "line_start": 1016,
+       "line_end": 1016,
        "quote": "**Producer and original source.** WorkingNotebook checkpoint owner on an originally recorded typed capture/commit failure. Reuse WN-016/020/021 and exact failed notebook_checkpoint_record or",
        "quote_check": "exact",
-       "quote_scope": "unit WN-1515, Plans/Working_Notebook.md:966-1023",
-       "file_sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+       "quote_scope": "unit WN-1515, Plans/Working_Notebook.md:970-1027",
+       "file_sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
       }
      ],
      "carried_from": {
@@ -90,12 +90,12 @@
       {
        "path": "Plans/Working_Notebook.md",
        "unit": "WN-1515",
-       "line_start": 1014,
-       "line_end": 1014,
+       "line_start": 1018,
+       "line_end": 1018,
        "quote": "**Payload and scope.** CV-1515 selects `Plans/event_authority_w3g/payloads/notebook_checkpoint_failed.schema.json` at each named closed selector in `Plans/event_authority_w3g/contracts.json`",
        "quote_check": "exact",
-       "quote_scope": "unit WN-1515, Plans/Working_Notebook.md:966-1023",
-       "file_sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+       "quote_scope": "unit WN-1515, Plans/Working_Notebook.md:970-1027",
+       "file_sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
       }
      ],
      "carried_from": {
@@ -113,12 +113,12 @@
       {
        "path": "Plans/Working_Notebook.md",
        "unit": "WN-1515",
-       "line_start": 1014,
-       "line_end": 1014,
+       "line_start": 1018,
+       "line_end": 1018,
        "quote": "**Payload and scope.** CV-1515 selects `Plans/event_authority_w3g/payloads/notebook_checkpoint_failed.schema.json` at each named closed selector in `Plans/event_authority_w3g/contracts.json`",
        "quote_check": "exact",
-       "quote_scope": "unit WN-1515, Plans/Working_Notebook.md:966-1023",
-       "file_sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+       "quote_scope": "unit WN-1515, Plans/Working_Notebook.md:970-1027",
+       "file_sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
       }
      ],
      "carried_from": {
@@ -136,12 +136,12 @@
       {
        "path": "Plans/Working_Notebook.md",
        "unit": "WN-1515",
-       "line_start": 1016,
-       "line_end": 1016,
+       "line_start": 1020,
+       "line_end": 1020,
        "quote": "**Replay, consumer and checkpoints.** SP-1515 adopts SP-286/CV-339 strict stored-v2 first-receipt custody and `storage.first_append_receipt.resolve_full_value.v1`, preserving the original el",
        "quote_check": "exact",
-       "quote_scope": "unit WN-1515, Plans/Working_Notebook.md:966-1023",
-       "file_sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+       "quote_scope": "unit WN-1515, Plans/Working_Notebook.md:970-1027",
+       "file_sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
       }
      ],
      "carried_from": {
@@ -159,12 +159,12 @@
       {
        "path": "Plans/Working_Notebook.md",
        "unit": "WN-1515",
-       "line_start": 1018,
-       "line_end": 1018,
+       "line_start": 1022,
+       "line_end": 1022,
        "quote": "SP-1515 binds retention as `RP-OPERATIONAL-2555D@1.0.0` for its Project records, assign",
        "quote_check": "exact",
-       "quote_scope": "unit WN-1515, Plans/Working_Notebook.md:966-1023",
-       "file_sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+       "quote_scope": "unit WN-1515, Plans/Working_Notebook.md:970-1027",
+       "file_sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
       }
      ],
      "carried_from": {
@@ -182,12 +182,12 @@
       {
        "path": "Plans/Working_Notebook.md",
        "unit": "WN-1515",
-       "line_start": 1018,
-       "line_end": 1018,
+       "line_start": 1022,
+       "line_end": 1022,
        "quote": "**Custody, retention and withdrawal.** Original custody means the genuine original owner-issued record/result and transaction, not an event-shaped caller object, digest alone, current cache ",
        "quote_check": "exact",
-       "quote_scope": "unit WN-1515, Plans/Working_Notebook.md:966-1023",
-       "file_sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+       "quote_scope": "unit WN-1515, Plans/Working_Notebook.md:970-1027",
+       "file_sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
       }
      ],
      "carried_from": {
@@ -205,12 +205,12 @@
       {
        "path": "Plans/Working_Notebook.md",
        "unit": "WN-1515",
-       "line_start": 974,
-       "line_end": 974,
+       "line_start": 978,
+       "line_end": 978,
        "quote": "A preparing checkpoint becomes failed only on its actual typed reason. Required failure",
        "quote_check": "exact",
-       "quote_scope": "unit WN-1515, Plans/Working_Notebook.md:966-1023",
-       "file_sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+       "quote_scope": "unit WN-1515, Plans/Working_Notebook.md:970-1027",
+       "file_sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
       }
      ],
      "carried_from": {
@@ -228,12 +228,12 @@
       {
        "path": "Plans/Working_Notebook.md",
        "unit": "WN-1515",
-       "line_start": 1016,
-       "line_end": 1016,
+       "line_start": 1020,
+       "line_end": 1020,
        "quote": "reader.notebook.checkpoint_failed.history.v1@1.0.0` is the sole newly authored family history reader for Notebook/Context Details history; continuation still requires its native admission. I",
        "quote_check": "exact",
-       "quote_scope": "unit WN-1515, Plans/Working_Notebook.md:966-1023",
-       "file_sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+       "quote_scope": "unit WN-1515, Plans/Working_Notebook.md:970-1027",
+       "file_sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
       }
      ],
      "carried_from": {
@@ -251,12 +251,12 @@
       {
        "path": "Plans/Working_Notebook.md",
        "unit": "WN-1515",
-       "line_start": 1018,
-       "line_end": 1018,
+       "line_start": 1022,
+       "line_end": 1022,
        "quote": "Withdrawal first fences this exact producer/schema selector at append admission, drains or preserves original pending operations without undoing committed native effects, and records the cut",
        "quote_check": "exact",
-       "quote_scope": "unit WN-1515, Plans/Working_Notebook.md:966-1023",
-       "file_sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+       "quote_scope": "unit WN-1515, Plans/Working_Notebook.md:970-1027",
+       "file_sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
       }
      ],
      "carried_from": {
@@ -274,12 +274,12 @@
       {
        "path": "Plans/Working_Notebook.md",
        "unit": "WN-1515",
-       "line_start": 1020,
-       "line_end": 1020,
+       "line_start": 1024,
+       "line_end": 1024,
        "quote": "**Criterion 12.** `ATS-1263` and the `notebook.checkpoint_failed` entry in `Plans/event_authority_w3g/oracle_plan.json` name each planned positive and single-defect negative. Executable fixt",
        "quote_check": "exact",
-       "quote_scope": "unit WN-1515, Plans/Working_Notebook.md:966-1023",
-       "file_sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+       "quote_scope": "unit WN-1515, Plans/Working_Notebook.md:970-1027",
+       "file_sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
       }
      ],
      "carried_from": {

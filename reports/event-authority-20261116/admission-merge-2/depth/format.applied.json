@@ -59,7 +59,7 @@
        "line_start": 1109,
        "line_end": 1109,
        "quote": "format.applied 1.0.0 — newly authored owner contract under DL-045.",
-       "file_sha256": "6a6097c9805cd393e2e5a094aa4c3916d62d0ff6e736972ce8250564f00f5d37",
+       "file_sha256": "e31767b5f2c22b0359382a4389b3095f8f6f9a51a226c6cddf438b3299e3540a",
        "quote_check": "exact",
        "quote_scope": "unit FS-075, Plans/Formatters_System.md:1109-1162",
        "source_citation": {
@@ -90,7 +90,7 @@
        "line_start": 1121,
        "line_end": 1121,
        "quote": "Adopt SP-286 first-AppendReceipt custody and CV-339 full-value v2 successor by name, including SP-336/SP-347 current group-commit rules. Validate admission before append; absent membership, unresolved",
-       "file_sha256": "6a6097c9805cd393e2e5a094aa4c3916d62d0ff6e736972ce8250564f00f5d37",
+       "file_sha256": "e31767b5f2c22b0359382a4389b3095f8f6f9a51a226c6cddf438b3299e3540a",
        "quote_check": "exact",
        "quote_scope": "unit FS-075, Plans/Formatters_System.md:1109-1162",
        "source_citation": {
@@ -139,7 +139,7 @@
        "line_start": 1123,
        "line_end": 1123,
        "quote": "Exact envelope joins for format.applied: actor_ref is the non-empty non-secret actor reference retained by the original HTE write/edit operation from its accepted owner request, never the retrying Cli",
-       "file_sha256": "6a6097c9805cd393e2e5a094aa4c3916d62d0ff6e736972ce8250564f00f5d37",
+       "file_sha256": "e31767b5f2c22b0359382a4389b3095f8f6f9a51a226c6cddf438b3299e3540a",
        "quote_check": "exact",
        "quote_scope": "unit FS-075, Plans/Formatters_System.md:1109-1162",
        "source_citation": {
@@ -170,7 +170,7 @@
        "line_start": 1123,
        "line_end": 1123,
        "quote": "Exact envelope joins for format.applied: actor_ref is the non-empty non-secret actor reference retained by the original HTE write/edit operation from its accepted owner request, never the retrying Cli",
-       "file_sha256": "6a6097c9805cd393e2e5a094aa4c3916d62d0ff6e736972ce8250564f00f5d37",
+       "file_sha256": "e31767b5f2c22b0359382a4389b3095f8f6f9a51a226c6cddf438b3299e3540a",
        "quote_check": "exact",
        "quote_scope": "unit FS-075, Plans/Formatters_System.md:1109-1162",
        "source_citation": {
@@ -188,7 +188,7 @@
        "line_start": 1122,
        "line_end": 1122,
        "quote": "Identity digest is SHA-256 of UTF-8 compact JSON array [\"format.applied\", \"1.0.0\", storage_instance_id, payload.project_id, payload.operation_id], with ensure_ascii=false, no whitespace and array orde",
-       "file_sha256": "6a6097c9805cd393e2e5a094aa4c3916d62d0ff6e736972ce8250564f00f5d37",
+       "file_sha256": "e31767b5f2c22b0359382a4389b3095f8f6f9a51a226c6cddf438b3299e3540a",
        "quote_check": "exact",
        "quote_scope": "unit FS-075, Plans/Formatters_System.md:1109-1162",
        "source_citation": {
@@ -219,7 +219,7 @@
        "line_start": 1122,
        "line_end": 1122,
        "quote": "Identity digest is SHA-256 of UTF-8 compact JSON array [\"format.applied\", \"1.0.0\", storage_instance_id, payload.project_id, payload.operation_id], with ensure_ascii=false, no whitespace and array orde",
-       "file_sha256": "6a6097c9805cd393e2e5a094aa4c3916d62d0ff6e736972ce8250564f00f5d37",
+       "file_sha256": "e31767b5f2c22b0359382a4389b3095f8f6f9a51a226c6cddf438b3299e3540a",
        "quote_check": "exact",
        "quote_scope": "unit FS-075, Plans/Formatters_System.md:1109-1162",
        "source_citation": {
@@ -237,7 +237,7 @@
        "line_start": 1131,
        "line_end": 1131,
        "quote": "format.applied append and current retry reject replay_policy=projector_replay_only as replay_only_not_appendable",
-       "file_sha256": "6a6097c9805cd393e2e5a094aa4c3916d62d0ff6e736972ce8250564f00f5d37",
+       "file_sha256": "e31767b5f2c22b0359382a4389b3095f8f6f9a51a226c6cddf438b3299e3540a",
        "quote_check": "exact",
        "quote_scope": "unit FS-075, Plans/Formatters_System.md:1109-1162",
        "source_citation": {
@@ -265,12 +265,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-600",
-       "line_start": 53240,
-       "line_end": 53240,
+       "line_start": 53377,
+       "line_end": 53377,
        "quote": "  Current selected assignment (2026-11-19): format.applied@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2314. Its event history selects RP-TELEMETRY-90D@1.0.0; Plans/storage-plan.md#SP-600 owns the event policy's existing anchors, counts, holds and deletion rules. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
        "quote_check": "exact",
-       "quote_scope": "unit SP-600, Plans/storage-plan.md:53201-53268",
-       "file_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+       "quote_scope": "unit SP-600, Plans/storage-plan.md:53338-53405",
+       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-600",
@@ -311,7 +311,7 @@
        "line_start": 1125,
        "line_end": 1125,
        "quote": "Profile rationale for format.applied: HTE formatter output and formatted body remain behind the two authorized evidence refs; redaction_profile=secret_refs_only is an existing EventRecord value and do",
-       "file_sha256": "6a6097c9805cd393e2e5a094aa4c3916d62d0ff6e736972ce8250564f00f5d37",
+       "file_sha256": "e31767b5f2c22b0359382a4389b3095f8f6f9a51a226c6cddf438b3299e3540a",
        "quote_check": "exact",
        "quote_scope": "unit FS-075, Plans/Formatters_System.md:1109-1162",
        "source_citation": {
@@ -329,7 +329,7 @@
        "line_start": 1126,
        "line_end": 1126,
        "quote": "Custody remains with HTE formatter completion adapter and Storage's original seglog/payload owners. Store only bounded metadata and opaque authorized source refs; no transcript, diff body, secrets, pr",
-       "file_sha256": "6a6097c9805cd393e2e5a094aa4c3916d62d0ff6e736972ce8250564f00f5d37",
+       "file_sha256": "e31767b5f2c22b0359382a4389b3095f8f6f9a51a226c6cddf438b3299e3540a",
        "quote_check": "exact",
        "quote_scope": "unit FS-075, Plans/Formatters_System.md:1109-1162",
        "source_citation": {
@@ -360,7 +360,7 @@
        "line_start": 1119,
        "line_end": 1119,
        "quote": "Producer: HTE formatter completion adapter. After a successful HTE write/edit formatter changes the tool output beyond whitespace, capture the tool-output and formatted-output evidence refs before pub",
-       "file_sha256": "6a6097c9805cd393e2e5a094aa4c3916d62d0ff6e736972ce8250564f00f5d37",
+       "file_sha256": "e31767b5f2c22b0359382a4389b3095f8f6f9a51a226c6cddf438b3299e3540a",
        "quote_check": "exact",
        "quote_scope": "unit FS-075, Plans/Formatters_System.md:1109-1162",
        "source_citation": {
@@ -391,7 +391,7 @@
        "line_start": 1124,
        "line_end": 1124,
        "quote": "Operating consumer reader.evidence.format_applied@1.0.0 uses reader.storage.event_record_index@1.0.0 and projector.storage.event_record_index@1.0.0, explicitly adopting SP-278. It reads this exact eve",
-       "file_sha256": "6a6097c9805cd393e2e5a094aa4c3916d62d0ff6e736972ce8250564f00f5d37",
+       "file_sha256": "e31767b5f2c22b0359382a4389b3095f8f6f9a51a226c6cddf438b3299e3540a",
        "quote_check": "exact",
        "quote_scope": "unit FS-075, Plans/Formatters_System.md:1109-1162",
        "source_citation": {
@@ -409,7 +409,7 @@
        "line_start": 1132,
        "line_end": 1132,
        "quote": "Checkpoint identity for format.applied: before atomic rebuild publication, validate the nine-field durable token",
-       "file_sha256": "6a6097c9805cd393e2e5a094aa4c3916d62d0ff6e736972ce8250564f00f5d37",
+       "file_sha256": "e31767b5f2c22b0359382a4389b3095f8f6f9a51a226c6cddf438b3299e3540a",
        "quote_check": "exact",
        "quote_scope": "unit FS-075, Plans/Formatters_System.md:1109-1162",
        "source_citation": {
@@ -458,7 +458,7 @@
        "line_start": 1128,
        "line_end": 1128,
        "quote": "Compatibility: only this exact 1.0.0 schema is a current writer candidate. Historical names/bytes remain unchanged; unknown future revisions halt the consumer before advance, never normalize by guesse",
-       "file_sha256": "6a6097c9805cd393e2e5a094aa4c3916d62d0ff6e736972ce8250564f00f5d37",
+       "file_sha256": "e31767b5f2c22b0359382a4389b3095f8f6f9a51a226c6cddf438b3299e3540a",
        "quote_check": "exact",
        "quote_scope": "unit FS-075, Plans/Formatters_System.md:1109-1162",
        "source_citation": {
@@ -489,7 +489,7 @@
        "line_start": 1129,
        "line_end": 1129,
        "quote": "Exact-family oracle matrix for format.applied: Plans/small_owner_event_fixtures.json owns its full EventRecord, independent original owner operation/result, original eleven-field receipt and four-fiel",
-       "file_sha256": "6a6097c9805cd393e2e5a094aa4c3916d62d0ff6e736972ce8250564f00f5d37",
+       "file_sha256": "e31767b5f2c22b0359382a4389b3095f8f6f9a51a226c6cddf438b3299e3540a",
        "quote_check": "exact",
        "quote_scope": "unit FS-075, Plans/Formatters_System.md:1109-1162",
        "source_citation": {
@@ -525,7 +525,7 @@
        "line_start": 1131,
        "line_end": 1131,
        "quote": "format.applied append and current retry reject replay_policy=projector_replay_only as replay_only_not_appendable",
-       "file_sha256": "6a6097c9805cd393e2e5a094aa4c3916d62d0ff6e736972ce8250564f00f5d37",
+       "file_sha256": "e31767b5f2c22b0359382a4389b3095f8f6f9a51a226c6cddf438b3299e3540a",
        "quote_check": "exact",
        "quote_scope": "unit FS-075, Plans/Formatters_System.md:1109-1162",
        "source_citation": {
@@ -543,7 +543,7 @@
        "line_start": 1132,
        "line_end": 1132,
        "quote": "Checkpoint identity for format.applied: before atomic rebuild publication, validate the nine-field durable token",
-       "file_sha256": "6a6097c9805cd393e2e5a094aa4c3916d62d0ff6e736972ce8250564f00f5d37",
+       "file_sha256": "e31767b5f2c22b0359382a4389b3095f8f6f9a51a226c6cddf438b3299e3540a",
        "quote_check": "exact",
        "quote_scope": "unit FS-075, Plans/Formatters_System.md:1109-1162",
        "source_citation": {

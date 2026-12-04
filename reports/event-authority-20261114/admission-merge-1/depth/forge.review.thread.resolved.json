@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/137",
-       "line_start": 9719,
-       "line_end": 9799,
+       "line_start": 9763,
+       "line_end": 9843,
        "quote": "\"event_type\": \"forge.review.thread.resolved\"",
-       "quote_line": 9722,
-       "file_sha256": "3b8eb33d16dac42b22e78dea9470c007fbba1971c3f92ee91676ff2f54ea9369",
+       "quote_line": 9766,
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
        "quote_check": "exact"
       }
      ]
@@ -44,12 +44,12 @@
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1227",
-       "line_start": 5163,
-       "line_end": 5163,
+       "line_start": 5259,
+       "line_end": 5259,
        "quote": "canonical_text: 'Newly authored owner contract for forge.review.thread.resolved@1.0.0 under deck-2 9.a A (DL-450),",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5156-5318",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5252-5417",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       }
      ],
      "carried_from": {
@@ -67,12 +67,12 @@
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1227",
-       "line_start": 5185,
-       "line_end": 5185,
+       "line_start": 5284,
+       "line_end": 5284,
        "quote": "Producer and order: ForgeReviewThreadLifecycle.commit_resolved@1.0.0 accepts only the actual native owner result/observation,",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5156-5318",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5252-5417",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       }
      ],
      "carried_from": {
@@ -90,12 +90,12 @@
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1227",
-       "line_start": 5195,
-       "line_end": 5195,
+       "line_start": 5294,
+       "line_end": 5294,
        "quote": "Closed payload: Plans/event_payloads/forge/forge_review_thread_resolved.schema.json# selects pm.event_payload.forge_review_thread_resolved.v1@1.0.0;",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5156-5318",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5252-5417",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       }
      ],
      "carried_from": {
@@ -113,12 +113,12 @@
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1227",
-       "line_start": 5204,
-       "line_end": 5204,
+       "line_start": 5303,
+       "line_end": 5303,
        "quote": "Scope/identity: adopt Contracts_V0.md#EventRecord, CV-317 and CV-366. Scope policy application_or_project means",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5156-5318",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5252-5417",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       }
      ],
      "carried_from": {
@@ -136,12 +136,12 @@
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1227",
-       "line_start": 5212,
-       "line_end": 5212,
+       "line_start": 5311,
+       "line_end": 5311,
        "quote": "Replay/idempotency: replay_policy=dedupe_by_idempotency_key for future current writes; projector_replay_only is",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5156-5318",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5252-5417",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       }
      ],
      "carried_from": {
@@ -159,22 +159,22 @@
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1227",
-       "line_start": 5221,
-       "line_end": 5221,
+       "line_start": 5320,
+       "line_end": 5320,
        "quote": "Retention (DL-453, E-CARDS-3 item 1.a, applied as the landed Storage third-sitting assignment states):",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5156-5318",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5252-5417",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       },
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1227",
-       "line_start": 5312,
-       "line_end": 5312,
+       "line_start": 5411,
+       "line_end": 5411,
        "quote": "- RP-AUTHORITY-INDEFINITE@1.0.0",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5156-5318",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5252-5417",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       }
      ],
      "carried_from": {
@@ -192,12 +192,12 @@
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1227",
-       "line_start": 5232,
-       "line_end": 5232,
+       "line_start": 5331,
+       "line_end": 5331,
        "quote": "Custody/redaction: forge_review_thread_resolved_source is canonical non-rebuildable identity/source-lineage, coherently",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5156-5318",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5252-5417",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       }
      ],
      "carried_from": {
@@ -215,12 +215,12 @@
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1227",
-       "line_start": 5177,
-       "line_end": 5177,
+       "line_start": 5276,
+       "line_end": 5276,
        "quote": "Semantics and transitions: The exact unresolved discussion actually becomes resolved with its authorized resolution",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5156-5318",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5252-5417",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       }
      ],
      "carried_from": {
@@ -238,32 +238,32 @@
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1227",
-       "line_start": 5242,
-       "line_end": 5242,
+       "line_start": 5341,
+       "line_end": 5341,
        "quote": "Consumer/checkpoint: newly bind Source Control review-thread resolution reader as consumer.forge.review.thread.resolved.history@1.0.0,",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5156-5318",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5252-5417",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1227",
-       "line_start": 51350,
-       "line_end": 51350,
+       "line_start": 63729,
+       "line_end": 63729,
        "quote": "Generation invariants for forge.review.thread.resolved: correct ID recipes, actual seed-issuance",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1227, Plans/storage-plan.md:51227-51417",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-1227, Plans/storage-plan.md:63606-63796",
+       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1227",
-       "line_start": 51295,
-       "line_end": 51295,
+       "line_start": 63674,
+       "line_end": 63674,
        "quote": "The forge.review.thread.resolved count-equality oracle uses a completely covered prefix with one exact",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1227, Plans/storage-plan.md:51227-51417",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-1227, Plans/storage-plan.md:63606-63796",
+       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84"
       }
      ],
      "carried_from": {
@@ -281,12 +281,12 @@
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1227",
-       "line_start": 5249,
-       "line_end": 5249,
+       "line_start": 5348,
+       "line_end": 5348,
        "quote": "Compatibility/withdrawal: this new payload has no silently admitted older edition. Registry-selected retained",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5156-5318",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5252-5417",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       }
      ],
      "carried_from": {
@@ -304,12 +304,12 @@
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1227",
-       "line_start": 5259,
-       "line_end": 5259,
+       "line_start": 5358,
+       "line_end": 5358,
        "quote": "Oracle obligation (criterion 12): ATS-1200 and reports/event-authority-20261105/W3A-oracle-plan.json carry this",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5156-5318",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1227, Plans/Forge_Integrations.md:5252-5417",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       }
      ],
      "carried_from": {

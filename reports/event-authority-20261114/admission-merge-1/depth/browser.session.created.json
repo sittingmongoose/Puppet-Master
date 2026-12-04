@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/49",
-       "line_start": 3501,
-       "line_end": 3586,
+       "line_start": 3545,
+       "line_end": 3630,
        "quote": "\"event_type\": \"browser.session.created\"",
-       "quote_line": 3504,
-       "file_sha256": "6aa03e14b5e59300e749408b5f41fe550444ffdcc53939a9caeb95bf2f7b3c0a",
+       "quote_line": 3548,
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
        "quote_check": "exact"
       }
      ]
@@ -44,22 +44,22 @@
       {
        "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
        "unit": "SMPFS-244",
-       "line_start": 16125,
-       "line_end": 16125,
+       "line_start": 18650,
+       "line_end": 18650,
        "quote": "canonical_text: 'Newly authored owner contract under DL-045 for exactly browser.session.created@1.0.0, prepared",
        "quote_check": "exact",
-       "quote_scope": "unit SMPFS-244, Plans/Section15_MVP_Promoted_Features_Spec.md:16118-16227",
-       "file_sha256": "c8c272c2affb4b2766d863f72a2baaee6f6d7e32feee1df180961a0819fc331e"
+       "quote_scope": "unit SMPFS-244, Plans/Section15_MVP_Promoted_Features_Spec.md:18643-18754",
+       "file_sha256": "d9213b5a959fe132fa11698e5963aaa9fb570d3ef9d0634330f142dc70d7b762"
       },
       {
        "path": "Plans/Automated_Testing_System.md",
        "unit": "ATS-380",
-       "line_start": 10896,
-       "line_end": 10896,
+       "line_start": 11659,
+       "line_end": 11659,
        "quote": "  Check 11 is at individual predicate granularity, including each checkpoint key/source/identity/digest join.",
        "quote_check": "exact",
-       "quote_scope": "unit ATS-380, Plans/Automated_Testing_System.md:10873-10959",
-       "file_sha256": "a14faaeeff125d0ccc2775d3f1bcc4372b8ff689a01b632bcd508e52a2e5d14e"
+       "quote_scope": "unit ATS-380, Plans/Automated_Testing_System.md:11636-11722",
+       "file_sha256": "9e42d64bd2129fb5836881dc825b064e485baa1901881aab96d019a454c3cbc0"
       }
      ],
      "carried_from": {
@@ -77,22 +77,22 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-780",
-       "line_start": 37187,
-       "line_end": 37187,
+       "line_start": 42705,
+       "line_end": 42705,
        "quote": "admission, order is authenticated owner acceptance/reservation, canonical owner body commit and durable event",
        "quote_check": "exact",
-       "quote_scope": "unit CV-780, Plans/Contracts_V0.md:37158-37272",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f"
+       "quote_scope": "unit CV-780, Plans/Contracts_V0.md:42675-42790",
+       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-780",
-       "line_start": 37203,
-       "line_end": 37203,
+       "line_start": 42721,
+       "line_end": 42721,
        "quote": "  Before retry returns or recovers an original, authenticate its exact EventRecord from Storage and validate",
        "quote_check": "exact",
-       "quote_scope": "unit CV-780, Plans/Contracts_V0.md:37158-37272",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f"
+       "quote_scope": "unit CV-780, Plans/Contracts_V0.md:42675-42790",
+       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
       }
      ],
      "carried_from": {
@@ -110,22 +110,22 @@
       {
        "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
        "unit": "SMPFS-244",
-       "line_start": 16147,
-       "line_end": 16147,
+       "line_start": 18674,
+       "line_end": 18674,
        "quote": "both schema_version=1.0.0. The selected root is closed; identifiers require exact full-match in addition to length",
        "quote_check": "exact",
-       "quote_scope": "unit SMPFS-244, Plans/Section15_MVP_Promoted_Features_Spec.md:16118-16227",
-       "file_sha256": "c8c272c2affb4b2766d863f72a2baaee6f6d7e32feee1df180961a0819fc331e"
+       "quote_scope": "unit SMPFS-244, Plans/Section15_MVP_Promoted_Features_Spec.md:18643-18754",
+       "file_sha256": "d9213b5a959fe132fa11698e5963aaa9fb570d3ef9d0634330f142dc70d7b762"
       },
       {
        "path": "Plans/Automated_Testing_System.md",
        "unit": "ATS-380",
-       "line_start": 10896,
-       "line_end": 10896,
+       "line_start": 11659,
+       "line_end": 11659,
        "quote": "  Check 11 is at individual predicate granularity, including each checkpoint key/source/identity/digest join.",
        "quote_check": "exact",
-       "quote_scope": "unit ATS-380, Plans/Automated_Testing_System.md:10873-10959",
-       "file_sha256": "a14faaeeff125d0ccc2775d3f1bcc4372b8ff689a01b632bcd508e52a2e5d14e"
+       "quote_scope": "unit ATS-380, Plans/Automated_Testing_System.md:11636-11722",
+       "file_sha256": "9e42d64bd2129fb5836881dc825b064e485baa1901881aab96d019a454c3cbc0"
       }
      ],
      "carried_from": {
@@ -143,22 +143,22 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-780",
-       "line_start": 37173,
-       "line_end": 37173,
-       "quote": "Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID. Application idempotency is",
+       "line_start": 42690,
+       "line_end": 42690,
+       "quote": "Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID, and that exact string is",
        "quote_check": "exact",
-       "quote_scope": "unit CV-780, Plans/Contracts_V0.md:37158-37272",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f"
+       "quote_scope": "unit CV-780, Plans/Contracts_V0.md:42675-42790",
+       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-780",
-       "line_start": 37203,
-       "line_end": 37203,
+       "line_start": 42721,
+       "line_end": 42721,
        "quote": "  Before retry returns or recovers an original, authenticate its exact EventRecord from Storage and validate",
        "quote_check": "exact",
-       "quote_scope": "unit CV-780, Plans/Contracts_V0.md:37158-37272",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f"
+       "quote_scope": "unit CV-780, Plans/Contracts_V0.md:42675-42790",
+       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
       }
      ],
      "carried_from": {
@@ -176,12 +176,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-780",
-       "line_start": 37227,
-       "line_end": 37227,
+       "line_start": 42745,
+       "line_end": 42745,
        "quote": "SP-1101 RetainedDispatcher from Storage''s sealed write custody (static stand-in",
        "quote_check": "exact",
-       "quote_scope": "unit CV-780, Plans/Contracts_V0.md:37158-37272",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f"
+       "quote_scope": "unit CV-780, Plans/Contracts_V0.md:42675-42790",
+       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
       },
       {
        "path": "scripts/pm_card2_events.py",
@@ -191,7 +191,7 @@
        "quote": "row('recipe', 'recipe_custody', 'original_unavailable', '/storage/event',",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "ce3c2fff7d4b998615b28a7cebf608351a638174102a0b0a2f714e4259fb9b5b"
+       "file_sha256": "68d36ba9aa8b880a48a746b377be6e21fc20773334f19437e6e74cdfd773b2fd"
       },
       {
        "path": "scripts/pm_card2_events.py",
@@ -201,7 +201,7 @@
        "quote": "def dispatch(c, recipes=None, **resolve):",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "ce3c2fff7d4b998615b28a7cebf608351a638174102a0b0a2f714e4259fb9b5b"
+       "file_sha256": "68d36ba9aa8b880a48a746b377be6e21fc20773334f19437e6e74cdfd773b2fd"
       }
      ],
      "carried_from": {
@@ -219,22 +219,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-760",
-       "line_start": 41823,
-       "line_end": 41823,
+       "line_start": 52162,
+       "line_end": 52162,
        "quote": "  Exact retention_policy_ref is RP-AUTHORITY-INDEFINITE@1.0.0, by the per-name G03/G10 assignment landed as",
        "quote_check": "exact",
-       "quote_scope": "unit SP-760, Plans/storage-plan.md:41806-41927",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-760, Plans/storage-plan.md:52145-52266",
+       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-760",
-       "line_start": 41824,
-       "line_end": 41824,
+       "line_start": 52163,
+       "line_end": 52163,
        "quote": "  Plans/Decision_Log.md#DL-401 in Case L-3, Card 1 retention assignments (G10 for this exact browser.session name);",
        "quote_check": "exact",
-       "quote_scope": "unit SP-760, Plans/storage-plan.md:41806-41927",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-760, Plans/storage-plan.md:52145-52266",
+       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84"
       }
      ],
      "carried_from": {
@@ -252,12 +252,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-760",
-       "line_start": 41880,
-       "line_end": 41880,
+       "line_start": 52219,
+       "line_end": 52219,
        "quote": "when exactly representable). SP-278 binding values stay uint-only. Retained originals, sweep 2026-11-11 (SP-1101",
        "quote_check": "exact",
-       "quote_scope": "unit SP-760, Plans/storage-plan.md:41806-41927",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-760, Plans/storage-plan.md:52145-52266",
+       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84"
       },
       {
        "path": "scripts/pm_card2_events.py",
@@ -267,7 +267,7 @@
        "quote": "row('recipe', 'recipe_installed', 'recipe_unsupported', '/storage/event',",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "ce3c2fff7d4b998615b28a7cebf608351a638174102a0b0a2f714e4259fb9b5b"
+       "file_sha256": "68d36ba9aa8b880a48a746b377be6e21fc20773334f19437e6e74cdfd773b2fd"
       }
      ],
      "carried_from": {
@@ -285,22 +285,22 @@
       {
        "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
        "unit": "SMPFS-244",
-       "line_start": 16131,
-       "line_end": 16131,
+       "line_start": 18656,
+       "line_end": 18656,
        "quote": "then records its creation. revision_before=0, revision_after=1; previous class, takeover and lifecycle plus before_record_ref",
        "quote_check": "exact",
-       "quote_scope": "unit SMPFS-244, Plans/Section15_MVP_Promoted_Features_Spec.md:16118-16227",
-       "file_sha256": "c8c272c2affb4b2766d863f72a2baaee6f6d7e32feee1df180961a0819fc331e"
+       "quote_scope": "unit SMPFS-244, Plans/Section15_MVP_Promoted_Features_Spec.md:18643-18754",
+       "file_sha256": "d9213b5a959fe132fa11698e5963aaa9fb570d3ef9d0634330f142dc70d7b762"
       },
       {
        "path": "Plans/Automated_Testing_System.md",
        "unit": "ATS-380",
-       "line_start": 10896,
-       "line_end": 10896,
+       "line_start": 11659,
+       "line_end": 11659,
        "quote": "  Check 11 is at individual predicate granularity, including each checkpoint key/source/identity/digest join.",
        "quote_check": "exact",
-       "quote_scope": "unit ATS-380, Plans/Automated_Testing_System.md:10873-10959",
-       "file_sha256": "a14faaeeff125d0ccc2775d3f1bcc4372b8ff689a01b632bcd508e52a2e5d14e"
+       "quote_scope": "unit ATS-380, Plans/Automated_Testing_System.md:11636-11722",
+       "file_sha256": "9e42d64bd2129fb5836881dc825b064e485baa1901881aab96d019a454c3cbc0"
       }
      ],
      "carried_from": {
@@ -318,22 +318,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-760",
-       "line_start": 41854,
-       "line_end": 41854,
+       "line_start": 52193,
+       "line_end": 52193,
        "quote": "not this reader''s. Family checkpoint disposition is none_required: the family creates no projector, durable history",
        "quote_check": "exact",
-       "quote_scope": "unit SP-760, Plans/storage-plan.md:41806-41927",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-760, Plans/storage-plan.md:52145-52266",
+       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-760",
-       "line_start": 41865,
-       "line_end": 41865,
+       "line_start": 52204,
+       "line_end": 52204,
        "quote": "  Recompute checkpoint commitments from genuine Storage source bytes and records, never from two matching",
        "quote_check": "exact",
-       "quote_scope": "unit SP-760, Plans/storage-plan.md:41806-41927",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-760, Plans/storage-plan.md:52145-52266",
+       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84"
       }
      ],
      "carried_from": {
@@ -351,12 +351,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-780",
-       "line_start": 37221,
-       "line_end": 37221,
+       "line_start": 42739,
+       "line_end": 42739,
        "quote": "key recipes are unchanged. Timestamps and retained originals, sweep 2026-11-11 (CV-1101 beside CV-253 and CV-317;",
        "quote_check": "exact",
-       "quote_scope": "unit CV-780, Plans/Contracts_V0.md:37158-37272",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f"
+       "quote_scope": "unit CV-780, Plans/Contracts_V0.md:42675-42790",
+       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
       },
       {
        "path": "scripts/pm_card2_events.py",
@@ -366,7 +366,7 @@
        "quote": "view_rule('timestamps', 'storage_utc_z_' + key, 'storage_utc_z', '/' + key,",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "ce3c2fff7d4b998615b28a7cebf608351a638174102a0b0a2f714e4259fb9b5b"
+       "file_sha256": "68d36ba9aa8b880a48a746b377be6e21fc20773334f19437e6e74cdfd773b2fd"
       },
       {
        "path": "scripts/pm_card2_events.py",
@@ -376,7 +376,7 @@
        "quote": "TIMESTAMP_PROFILES = {",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "ce3c2fff7d4b998615b28a7cebf608351a638174102a0b0a2f714e4259fb9b5b"
+       "file_sha256": "68d36ba9aa8b880a48a746b377be6e21fc20773334f19437e6e74cdfd773b2fd"
       }
      ],
      "carried_from": {
@@ -394,12 +394,12 @@
       {
        "path": "Plans/Automated_Testing_System.md",
        "unit": "ATS-380",
-       "line_start": 10908,
-       "line_end": 10908,
+       "line_start": 11671,
+       "line_end": 11671,
        "quote": "Since sweep part 2B (2026-11-11) every timestamp field is checked by the shared CV-1101 date_time predicate with",
        "quote_check": "exact",
-       "quote_scope": "unit ATS-380, Plans/Automated_Testing_System.md:10873-10959",
-       "file_sha256": "a14faaeeff125d0ccc2775d3f1bcc4372b8ff689a01b632bcd508e52a2e5d14e"
+       "quote_scope": "unit ATS-380, Plans/Automated_Testing_System.md:11636-11722",
+       "file_sha256": "9e42d64bd2129fb5836881dc825b064e485baa1901881aab96d019a454c3cbc0"
       },
       {
        "path": "scripts/pm_card2_events.py",
@@ -409,7 +409,7 @@
        "quote": "TIMESTAMP_PROFILES = {",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "ce3c2fff7d4b998615b28a7cebf608351a638174102a0b0a2f714e4259fb9b5b"
+       "file_sha256": "68d36ba9aa8b880a48a746b377be6e21fc20773334f19437e6e74cdfd773b2fd"
       }
      ],
      "carried_from": {

@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/61",
-       "line_start": 4257,
-       "line_end": 4342,
+       "line_start": 4301,
+       "line_end": 4386,
        "quote": "\"event_type\": \"memory.gist_state_changed\"",
-       "quote_line": 4260,
-       "file_sha256": "70be7f4471dd56426b2af2135bc742e20a17963c628c9f6bc02a15fc26b0e2ca",
+       "quote_line": 4304,
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
        "quote_check": "exact"
       }
      ]
@@ -44,22 +44,22 @@
       {
        "path": "Plans/assistant-memory-subsystem.md",
        "unit": "AMS-130",
-       "line_start": 4783,
-       "line_end": 4783,
+       "line_start": 4797,
+       "line_end": 4797,
        "quote": "canonical_text: 'Newly authored owner contract under DL-045 for exactly memory.gist_state_changed@1.0.0, prepared",
        "quote_check": "exact",
-       "quote_scope": "unit AMS-130, Plans/assistant-memory-subsystem.md:4776-4937",
-       "file_sha256": "6fb2d744ee0ee1ba56c1bc0bbc38d8996e8bc0af660efe7d4bbdd21ac67e9911"
+       "quote_scope": "unit AMS-130, Plans/assistant-memory-subsystem.md:4790-4951",
+       "file_sha256": "fa4a357b9123028341d11f53dec186ea8b0e800f10752e1820e5201ab7ad0289"
       },
       {
        "path": "Plans/Automated_Testing_System.md",
        "unit": "ATS-380",
-       "line_start": 10896,
-       "line_end": 10896,
+       "line_start": 11659,
+       "line_end": 11659,
        "quote": "  Check 11 is at individual predicate granularity, including each checkpoint key/source/identity/digest join.",
        "quote_check": "exact",
-       "quote_scope": "unit ATS-380, Plans/Automated_Testing_System.md:10873-10959",
-       "file_sha256": "a14faaeeff125d0ccc2775d3f1bcc4372b8ff689a01b632bcd508e52a2e5d14e"
+       "quote_scope": "unit ATS-380, Plans/Automated_Testing_System.md:11636-11722",
+       "file_sha256": "9e42d64bd2129fb5836881dc825b064e485baa1901881aab96d019a454c3cbc0"
       }
      ],
      "carried_from": {
@@ -77,42 +77,42 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-785",
-       "line_start": 37762,
-       "line_end": 37762,
+       "line_start": 43285,
+       "line_end": 43285,
        "quote": "admission, order is authenticated owner acceptance/reservation, canonical owner body commit and durable event",
        "quote_check": "exact",
-       "quote_scope": "unit CV-785, Plans/Contracts_V0.md:37733-37848",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f"
+       "quote_scope": "unit CV-785, Plans/Contracts_V0.md:43255-43371",
+       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-785",
-       "line_start": 37778,
-       "line_end": 37778,
+       "line_start": 43301,
+       "line_end": 43301,
        "quote": "  Before retry returns or recovers an original, authenticate its exact EventRecord from Storage and validate",
        "quote_check": "exact",
-       "quote_scope": "unit CV-785, Plans/Contracts_V0.md:37733-37848",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f"
+       "quote_scope": "unit CV-785, Plans/Contracts_V0.md:43255-43371",
+       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
       },
       {
        "path": "Plans/assistant-memory-subsystem.md",
        "unit": "AMS-130",
-       "line_start": 4871,
-       "line_end": 4871,
+       "line_start": 4885,
+       "line_end": 4885,
        "quote": "  validate every resolved record against all required MemoryGist fields in section 3.1, including kind, claims,",
        "quote_check": "exact",
-       "quote_scope": "unit AMS-130, Plans/assistant-memory-subsystem.md:4776-4937",
-       "file_sha256": "6fb2d744ee0ee1ba56c1bc0bbc38d8996e8bc0af660efe7d4bbdd21ac67e9911"
+       "quote_scope": "unit AMS-130, Plans/assistant-memory-subsystem.md:4790-4951",
+       "file_sha256": "fa4a357b9123028341d11f53dec186ea8b0e800f10752e1820e5201ab7ad0289"
       },
       {
        "path": "Plans/assistant-memory-subsystem.md",
        "unit": "AMS-130",
-       "line_start": 4876,
-       "line_end": 4876,
+       "line_start": 4890,
+       "line_end": 4890,
        "quote": "  Each before and after claim includes claim_id, text, created_at and all three AMS-044 support facts:",
        "quote_check": "exact",
-       "quote_scope": "unit AMS-130, Plans/assistant-memory-subsystem.md:4776-4937",
-       "file_sha256": "6fb2d744ee0ee1ba56c1bc0bbc38d8996e8bc0af660efe7d4bbdd21ac67e9911"
+       "quote_scope": "unit AMS-130, Plans/assistant-memory-subsystem.md:4790-4951",
+       "file_sha256": "fa4a357b9123028341d11f53dec186ea8b0e800f10752e1820e5201ab7ad0289"
       },
       {
        "path": "Plans/assistant-memory-subsystem.md",
@@ -122,7 +122,7 @@
        "quote": "Verification therefore records per-claim support: each `claim` gains `evidence_support`",
        "quote_check": "exact",
        "quote_scope": "unit AMS-044, Plans/assistant-memory-subsystem.md:2821-2864",
-       "file_sha256": "6fb2d744ee0ee1ba56c1bc0bbc38d8996e8bc0af660efe7d4bbdd21ac67e9911"
+       "file_sha256": "fa4a357b9123028341d11f53dec186ea8b0e800f10752e1820e5201ab7ad0289"
       }
      ],
      "carried_from": {
@@ -140,12 +140,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-785",
-       "line_start": 37789,
-       "line_end": 37789,
+       "line_start": 43312,
+       "line_end": 43312,
        "quote": "Numbers, sweep 2026-11-10 (CV-1100 beside the unchanged CV-317 and CV-366 recipes): memory.gist_state_changed",
        "quote_check": "exact",
-       "quote_scope": "unit CV-785, Plans/Contracts_V0.md:37733-37848",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f"
+       "quote_scope": "unit CV-785, Plans/Contracts_V0.md:43255-43371",
+       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
       },
       {
        "path": "scripts/pm_card2_events.py",
@@ -155,7 +155,7 @@
        "quote": "view_rule('schema', 'producer_route', 'producer_route', '', 'the CV-317 producer projection qualifies under CV-1100 (producer_semantic_bytes)',",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "ce3c2fff7d4b998615b28a7cebf608351a638174102a0b0a2f714e4259fb9b5b"
+       "file_sha256": "68d36ba9aa8b880a48a746b377be6e21fc20773334f19437e6e74cdfd773b2fd"
       }
      ],
      "carried_from": {
@@ -173,22 +173,22 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-785",
-       "line_start": 37748,
-       "line_end": 37748,
-       "quote": "Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID. Application idempotency is",
+       "line_start": 43270,
+       "line_end": 43270,
+       "quote": "Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID, and that exact string is",
        "quote_check": "exact",
-       "quote_scope": "unit CV-785, Plans/Contracts_V0.md:37733-37848",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f"
+       "quote_scope": "unit CV-785, Plans/Contracts_V0.md:43255-43371",
+       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-785",
-       "line_start": 37778,
-       "line_end": 37778,
+       "line_start": 43301,
+       "line_end": 43301,
        "quote": "  Before retry returns or recovers an original, authenticate its exact EventRecord from Storage and validate",
        "quote_check": "exact",
-       "quote_scope": "unit CV-785, Plans/Contracts_V0.md:37733-37848",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f"
+       "quote_scope": "unit CV-785, Plans/Contracts_V0.md:43255-43371",
+       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
       }
      ],
      "carried_from": {
@@ -206,12 +206,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-785",
-       "line_start": 37802,
-       "line_end": 37802,
+       "line_start": 43325,
+       "line_end": 43325,
        "quote": "SP-1101 RetainedDispatcher from Storage''s sealed write custody (static stand-in",
        "quote_check": "exact",
-       "quote_scope": "unit CV-785, Plans/Contracts_V0.md:37733-37848",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f"
+       "quote_scope": "unit CV-785, Plans/Contracts_V0.md:43255-43371",
+       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
       },
       {
        "path": "scripts/pm_card2_events.py",
@@ -221,7 +221,7 @@
        "quote": "row('recipe', 'recipe_custody', 'original_unavailable', '/storage/event',",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "ce3c2fff7d4b998615b28a7cebf608351a638174102a0b0a2f714e4259fb9b5b"
+       "file_sha256": "68d36ba9aa8b880a48a746b377be6e21fc20773334f19437e6e74cdfd773b2fd"
       },
       {
        "path": "scripts/pm_card2_events.py",
@@ -231,7 +231,7 @@
        "quote": "def dispatch(c, recipes=None, **resolve):",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "ce3c2fff7d4b998615b28a7cebf608351a638174102a0b0a2f714e4259fb9b5b"
+       "file_sha256": "68d36ba9aa8b880a48a746b377be6e21fc20773334f19437e6e74cdfd773b2fd"
       }
      ],
      "carried_from": {
@@ -249,22 +249,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-765",
-       "line_start": 42441,
-       "line_end": 42441,
+       "line_start": 52790,
+       "line_end": 52790,
        "quote": "  Exact retention_policy_ref is RP-AUTHORITY-INDEFINITE@1.0.0, by the per-name G03/G10 assignment landed as",
        "quote_check": "exact",
-       "quote_scope": "unit SP-765, Plans/storage-plan.md:42417-42547",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-765, Plans/storage-plan.md:52764-52896",
+       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-765",
-       "line_start": 42442,
-       "line_end": 42442,
+       "line_start": 52791,
+       "line_end": 52791,
        "quote": "  Plans/Decision_Log.md#DL-401 in Case L-3, Card 1 retention assignments (G03 exactly memory.gist_state_changed);",
        "quote_check": "exact",
-       "quote_scope": "unit SP-765, Plans/storage-plan.md:42417-42547",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-765, Plans/storage-plan.md:52764-52896",
+       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84"
       }
      ],
      "carried_from": {
@@ -282,12 +282,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-765",
-       "line_start": 42499,
-       "line_end": 42499,
+       "line_start": 52848,
+       "line_end": 52848,
        "quote": "least 1. SP-278 binding values stay uint-only. Retained originals, sweep 2026-11-11 (SP-1101 beside SP-236,",
        "quote_check": "exact",
-       "quote_scope": "unit SP-765, Plans/storage-plan.md:42417-42547",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-765, Plans/storage-plan.md:52764-52896",
+       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84"
       },
       {
        "path": "scripts/pm_card2_events.py",
@@ -297,7 +297,7 @@
        "quote": "row('recipe', 'recipe_installed', 'recipe_unsupported', '/storage/event',",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "ce3c2fff7d4b998615b28a7cebf608351a638174102a0b0a2f714e4259fb9b5b"
+       "file_sha256": "68d36ba9aa8b880a48a746b377be6e21fc20773334f19437e6e74cdfd773b2fd"
       }
      ],
      "carried_from": {
@@ -315,42 +315,42 @@
       {
        "path": "Plans/assistant-memory-subsystem.md",
        "unit": "AMS-130",
-       "line_start": 4828,
-       "line_end": 4828,
+       "line_start": 4842,
+       "line_end": 4842,
        "quote": "  revision_after=revision_before+1 over u64. The source",
        "quote_check": "exact",
-       "quote_scope": "unit AMS-130, Plans/assistant-memory-subsystem.md:4776-4937",
-       "file_sha256": "6fb2d744ee0ee1ba56c1bc0bbc38d8996e8bc0af660efe7d4bbdd21ac67e9911"
+       "quote_scope": "unit AMS-130, Plans/assistant-memory-subsystem.md:4790-4951",
+       "file_sha256": "fa4a357b9123028341d11f53dec186ea8b0e800f10752e1820e5201ab7ad0289"
       },
       {
        "path": "Plans/assistant-memory-subsystem.md",
        "unit": "AMS-130",
-       "line_start": 4870,
-       "line_end": 4870,
+       "line_start": 4884,
+       "line_end": 4884,
        "quote": "  DL-407 coverage requires complete immutable MemoryGist before/after facts. Before computing any delta,",
        "quote_check": "exact",
-       "quote_scope": "unit AMS-130, Plans/assistant-memory-subsystem.md:4776-4937",
-       "file_sha256": "6fb2d744ee0ee1ba56c1bc0bbc38d8996e8bc0af660efe7d4bbdd21ac67e9911"
+       "quote_scope": "unit AMS-130, Plans/assistant-memory-subsystem.md:4790-4951",
+       "file_sha256": "fa4a357b9123028341d11f53dec186ea8b0e800f10752e1820e5201ab7ad0289"
       },
       {
        "path": "Plans/assistant-memory-subsystem.md",
        "unit": "AMS-130",
-       "line_start": 4871,
-       "line_end": 4871,
+       "line_start": 4885,
+       "line_end": 4885,
        "quote": "  validate every resolved record against all required MemoryGist fields in section 3.1, including kind, claims,",
        "quote_check": "exact",
-       "quote_scope": "unit AMS-130, Plans/assistant-memory-subsystem.md:4776-4937",
-       "file_sha256": "6fb2d744ee0ee1ba56c1bc0bbc38d8996e8bc0af660efe7d4bbdd21ac67e9911"
+       "quote_scope": "unit AMS-130, Plans/assistant-memory-subsystem.md:4790-4951",
+       "file_sha256": "fa4a357b9123028341d11f53dec186ea8b0e800f10752e1820e5201ab7ad0289"
       },
       {
        "path": "Plans/assistant-memory-subsystem.md",
        "unit": "AMS-130",
-       "line_start": 4876,
-       "line_end": 4876,
+       "line_start": 4890,
+       "line_end": 4890,
        "quote": "  Each before and after claim includes claim_id, text, created_at and all three AMS-044 support facts:",
        "quote_check": "exact",
-       "quote_scope": "unit AMS-130, Plans/assistant-memory-subsystem.md:4776-4937",
-       "file_sha256": "6fb2d744ee0ee1ba56c1bc0bbc38d8996e8bc0af660efe7d4bbdd21ac67e9911"
+       "quote_scope": "unit AMS-130, Plans/assistant-memory-subsystem.md:4790-4951",
+       "file_sha256": "fa4a357b9123028341d11f53dec186ea8b0e800f10752e1820e5201ab7ad0289"
       },
       {
        "path": "Plans/assistant-memory-subsystem.md",
@@ -360,7 +360,7 @@
        "quote": "Verification therefore records per-claim support: each `claim` gains `evidence_support`",
        "quote_check": "exact",
        "quote_scope": "unit AMS-044, Plans/assistant-memory-subsystem.md:2821-2864",
-       "file_sha256": "6fb2d744ee0ee1ba56c1bc0bbc38d8996e8bc0af660efe7d4bbdd21ac67e9911"
+       "file_sha256": "fa4a357b9123028341d11f53dec186ea8b0e800f10752e1820e5201ab7ad0289"
       }
      ],
      "carried_from": {
@@ -378,22 +378,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-765",
-       "line_start": 42472,
-       "line_end": 42472,
+       "line_start": 52821,
+       "line_end": 52821,
        "quote": "transaction remains SP-278''s, not this reader''s. Family checkpoint disposition is none_required: the family",
        "quote_check": "exact",
-       "quote_scope": "unit SP-765, Plans/storage-plan.md:42417-42547",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-765, Plans/storage-plan.md:52764-52896",
+       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-765",
-       "line_start": 42484,
-       "line_end": 42484,
+       "line_start": 52833,
+       "line_end": 52833,
        "quote": "  Recompute checkpoint commitments from genuine Storage source bytes and records, never from two matching",
        "quote_check": "exact",
-       "quote_scope": "unit SP-765, Plans/storage-plan.md:42417-42547",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-765, Plans/storage-plan.md:52764-52896",
+       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84"
       }
      ],
      "carried_from": {
@@ -411,12 +411,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-785",
-       "line_start": 37796,
-       "line_end": 37796,
+       "line_start": 43319,
+       "line_end": 43319,
        "quote": "key recipes are unchanged. Timestamps and retained originals, sweep 2026-11-11 (CV-1101 beside CV-253 and CV-317;",
        "quote_check": "exact",
-       "quote_scope": "unit CV-785, Plans/Contracts_V0.md:37733-37848",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f"
+       "quote_scope": "unit CV-785, Plans/Contracts_V0.md:43255-43371",
+       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
       },
       {
        "path": "scripts/pm_card2_events.py",
@@ -426,7 +426,7 @@
        "quote": "view_rule('timestamps', 'storage_utc_z_' + key, 'storage_utc_z', '/' + key,",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "ce3c2fff7d4b998615b28a7cebf608351a638174102a0b0a2f714e4259fb9b5b"
+       "file_sha256": "68d36ba9aa8b880a48a746b377be6e21fc20773334f19437e6e74cdfd773b2fd"
       },
       {
        "path": "scripts/pm_card2_events.py",
@@ -436,7 +436,7 @@
        "quote": "TIMESTAMP_PROFILES = {",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "ce3c2fff7d4b998615b28a7cebf608351a638174102a0b0a2f714e4259fb9b5b"
+       "file_sha256": "68d36ba9aa8b880a48a746b377be6e21fc20773334f19437e6e74cdfd773b2fd"
       }
      ],
      "carried_from": {
@@ -454,12 +454,12 @@
       {
        "path": "Plans/Automated_Testing_System.md",
        "unit": "ATS-380",
-       "line_start": 10908,
-       "line_end": 10908,
+       "line_start": 11671,
+       "line_end": 11671,
        "quote": "Since sweep part 2B (2026-11-11) every timestamp field is checked by the shared CV-1101 date_time predicate with",
        "quote_check": "exact",
-       "quote_scope": "unit ATS-380, Plans/Automated_Testing_System.md:10873-10959",
-       "file_sha256": "a14faaeeff125d0ccc2775d3f1bcc4372b8ff689a01b632bcd508e52a2e5d14e"
+       "quote_scope": "unit ATS-380, Plans/Automated_Testing_System.md:11636-11722",
+       "file_sha256": "9e42d64bd2129fb5836881dc825b064e485baa1901881aab96d019a454c3cbc0"
       },
       {
        "path": "scripts/pm_card2_events.py",
@@ -469,7 +469,7 @@
        "quote": "TIMESTAMP_PROFILES = {",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "ce3c2fff7d4b998615b28a7cebf608351a638174102a0b0a2f714e4259fb9b5b"
+       "file_sha256": "68d36ba9aa8b880a48a746b377be6e21fc20773334f19437e6e74cdfd773b2fd"
       }
      ],
      "carried_from": {

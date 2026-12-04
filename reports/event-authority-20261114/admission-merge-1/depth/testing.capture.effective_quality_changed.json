@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/196",
-       "line_start": 13617,
-       "line_end": 13698,
+       "line_start": 13661,
+       "line_end": 13742,
        "quote": "\"event_type\": \"testing.capture.effective_quality_changed\"",
-       "quote_line": 13620,
-       "file_sha256": "e5d10929b8c0cbdf6c7bcc48954bf86a986c37041304a6ce9ee0c71bff4efde7",
+       "quote_line": 13664,
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
        "quote_check": "exact"
       }
      ]
@@ -44,12 +44,12 @@
       {
        "path": "Plans/Test_Capture_and_Motion_Evidence.md",
        "unit": "TCME-1305",
-       "line_start": 1534,
-       "line_end": 1534,
+       "line_start": 1538,
+       "line_end": 1538,
        "quote": "canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.effective_quality_changed@1.0.0`, prepared",
-       "file_sha256": "bcff977a43eeae404701f93a8816db5d94d1734ae0cc653210b99012476d223a",
+       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
        "quote_check": "exact",
-       "quote_scope": "unit TCME-1305, Plans/Test_Capture_and_Motion_Evidence.md:1527-1725"
+       "quote_scope": "unit TCME-1305, Plans/Test_Capture_and_Motion_Evidence.md:1531-1731"
       }
      ],
      "carried_from": {
@@ -67,22 +67,22 @@
       {
        "path": "Plans/Test_Capture_and_Motion_Evidence.md",
        "unit": "TCME-1305",
-       "line_start": 1569,
-       "line_end": 1569,
+       "line_start": 1575,
+       "line_end": 1575,
        "quote": "Producer ordering: validate admission, physical schema, scope, permission, resource, currentness and authoritative",
-       "file_sha256": "bcff977a43eeae404701f93a8816db5d94d1734ae0cc653210b99012476d223a",
+       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
        "quote_check": "exact",
-       "quote_scope": "unit TCME-1305, Plans/Test_Capture_and_Motion_Evidence.md:1527-1725"
+       "quote_scope": "unit TCME-1305, Plans/Test_Capture_and_Motion_Evidence.md:1531-1731"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1305",
-       "line_start": 55796,
-       "line_end": 55796,
+       "line_start": 68175,
+       "line_end": 68175,
        "quote": "Original producer preimage custody: intent is the immutable pre-effect request described by TCME-1305, not",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
+       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1305, Plans/storage-plan.md:55709-55866"
+       "quote_scope": "unit SP-1305, Plans/storage-plan.md:68088-68245"
       }
      ],
      "carried_from": {
@@ -100,12 +100,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1305",
-       "line_start": 43151,
-       "line_end": 43151,
+       "line_start": 49044,
+       "line_end": 49044,
        "quote": "Pre-effect request schema: project request Plans/w3c_test_capture_event_contracts.schema.json#/$defs/testing_capture_effective_quality_changed_request",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f",
+       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99",
        "quote_check": "exact",
-       "quote_scope": "unit CV-1305, Plans/Contracts_V0.md:43111-43205"
+       "quote_scope": "unit CV-1305, Plans/Contracts_V0.md:49004-49098"
       }
      ],
      "carried_from": {
@@ -123,12 +123,12 @@
       {
        "path": "Plans/Test_Capture_and_Motion_Evidence.md",
        "unit": "TCME-1305",
-       "line_start": 1595,
-       "line_end": 1595,
+       "line_start": 1601,
+       "line_end": 1601,
        "quote": "Identity and replay: adopt Contracts_V0.md#EventRecord, CV-317, CV-339 and CV-366 by name. Capture one owner_operation_id",
-       "file_sha256": "bcff977a43eeae404701f93a8816db5d94d1734ae0cc653210b99012476d223a",
+       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
        "quote_check": "exact",
-       "quote_scope": "unit TCME-1305, Plans/Test_Capture_and_Motion_Evidence.md:1527-1725"
+       "quote_scope": "unit TCME-1305, Plans/Test_Capture_and_Motion_Evidence.md:1531-1731"
       }
      ],
      "carried_from": {
@@ -146,12 +146,12 @@
       {
        "path": "Plans/Test_Capture_and_Motion_Evidence.md",
        "unit": "TCME-1305",
-       "line_start": 1663,
-       "line_end": 1663,
+       "line_start": 1669,
+       "line_end": 1669,
        "quote": "Phase-aware recovery: compare a retry with the complete original request and pre-effect inputs first, excluding",
-       "file_sha256": "bcff977a43eeae404701f93a8816db5d94d1734ae0cc653210b99012476d223a",
+       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
        "quote_check": "exact",
-       "quote_scope": "unit TCME-1305, Plans/Test_Capture_and_Motion_Evidence.md:1527-1725"
+       "quote_scope": "unit TCME-1305, Plans/Test_Capture_and_Motion_Evidence.md:1531-1731"
       }
      ],
      "carried_from": {
@@ -169,12 +169,12 @@
       {
        "path": "Plans/Test_Capture_and_Motion_Evidence.md",
        "unit": "TCME-1305",
-       "line_start": 1611,
-       "line_end": 1611,
+       "line_start": 1617,
+       "line_end": 1617,
        "quote": "Retention: history kept 90 days / 7,776,000 seconds from the first successful save that survives a restart",
-       "file_sha256": "bcff977a43eeae404701f93a8816db5d94d1734ae0cc653210b99012476d223a",
+       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
        "quote_check": "exact",
-       "quote_scope": "unit TCME-1305, Plans/Test_Capture_and_Motion_Evidence.md:1527-1725"
+       "quote_scope": "unit TCME-1305, Plans/Test_Capture_and_Motion_Evidence.md:1531-1731"
       }
      ],
      "carried_from": {
@@ -192,12 +192,12 @@
       {
        "path": "Plans/Test_Capture_and_Motion_Evidence.md",
        "unit": "TCME-1305",
-       "line_start": 1623,
-       "line_end": 1623,
+       "line_start": 1629,
+       "line_end": 1629,
        "quote": "Custody: exact media bytes stay immutable under SP-343 and SP-337; metadata contains only bounded safe refs/IDs,",
-       "file_sha256": "bcff977a43eeae404701f93a8816db5d94d1734ae0cc653210b99012476d223a",
+       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
        "quote_check": "exact",
-       "quote_scope": "unit TCME-1305, Plans/Test_Capture_and_Motion_Evidence.md:1527-1725"
+       "quote_scope": "unit TCME-1305, Plans/Test_Capture_and_Motion_Evidence.md:1531-1731"
       }
      ],
      "carried_from": {
@@ -215,22 +215,22 @@
       {
        "path": "Plans/Test_Capture_and_Motion_Evidence.md",
        "unit": "TCME-1305",
-       "line_start": 1564,
-       "line_end": 1564,
+       "line_start": 1570,
+       "line_end": 1570,
        "quote": "Family-specific predicates: (1) effective_quality_changed is true and at least one effective cadence/dimension/codec/engine",
-       "file_sha256": "bcff977a43eeae404701f93a8816db5d94d1734ae0cc653210b99012476d223a",
+       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
        "quote_check": "exact",
-       "quote_scope": "unit TCME-1305, Plans/Test_Capture_and_Motion_Evidence.md:1527-1725"
+       "quote_scope": "unit TCME-1305, Plans/Test_Capture_and_Motion_Evidence.md:1531-1731"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1305",
-       "line_start": 55796,
-       "line_end": 55796,
+       "line_start": 68175,
+       "line_end": 68175,
        "quote": "Original producer preimage custody: intent is the immutable pre-effect request described by TCME-1305, not",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
+       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1305, Plans/storage-plan.md:55709-55866"
+       "quote_scope": "unit SP-1305, Plans/storage-plan.md:68088-68245"
       }
      ],
      "carried_from": {
@@ -248,22 +248,22 @@
       {
        "path": "Plans/Test_Capture_and_Motion_Evidence.md",
        "unit": "TCME-1305",
-       "line_start": 1676,
-       "line_end": 1676,
+       "line_start": 1682,
+       "line_end": 1682,
        "quote": "Empty-history checkpoint: use only the explicit {mode: empty} projection and paired null last-event cursors",
-       "file_sha256": "bcff977a43eeae404701f93a8816db5d94d1734ae0cc653210b99012476d223a",
+       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
        "quote_check": "exact",
-       "quote_scope": "unit TCME-1305, Plans/Test_Capture_and_Motion_Evidence.md:1527-1725"
+       "quote_scope": "unit TCME-1305, Plans/Test_Capture_and_Motion_Evidence.md:1531-1731"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1305",
-       "line_start": 55746,
-       "line_end": 55746,
+       "line_start": 68125,
+       "line_end": 68125,
        "quote": "with predecessor CAS only after all source proof is complete. Empty filtered history uses exactly projection={mode:",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
+       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1305, Plans/storage-plan.md:55709-55866"
+       "quote_scope": "unit SP-1305, Plans/storage-plan.md:68088-68245"
       }
      ],
      "carried_from": {
@@ -281,12 +281,12 @@
       {
        "path": "Plans/Test_Capture_and_Motion_Evidence.md",
        "unit": "TCME-1305",
-       "line_start": 1642,
-       "line_end": 1642,
+       "line_start": 1648,
+       "line_end": 1648,
        "quote": "Compatibility and withdrawal: current proposed schema/reader version is 1.0.0 and no historical capture event",
-       "file_sha256": "bcff977a43eeae404701f93a8816db5d94d1734ae0cc653210b99012476d223a",
+       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
        "quote_check": "exact",
-       "quote_scope": "unit TCME-1305, Plans/Test_Capture_and_Motion_Evidence.md:1527-1725"
+       "quote_scope": "unit TCME-1305, Plans/Test_Capture_and_Motion_Evidence.md:1531-1731"
       }
      ],
      "carried_from": {
@@ -304,12 +304,12 @@
       {
        "path": "Plans/Automated_Testing_System.md",
        "unit": "ATS-1221",
-       "line_start": 13199,
-       "line_end": 13199,
+       "line_start": 14421,
+       "line_end": 14421,
        "quote": "Phase 2 (2026-11-13, executable synthetic oracles). scripts/pm_w3c_event_oracles.py is the complete",
-       "file_sha256": "a14faaeeff125d0ccc2775d3f1bcc4372b8ff689a01b632bcd508e52a2e5d14e",
+       "file_sha256": "9e42d64bd2129fb5836881dc825b064e485baa1901881aab96d019a454c3cbc0",
        "quote_check": "exact",
-       "quote_scope": "unit ATS-1221, Plans/Automated_Testing_System.md:13150-13261"
+       "quote_scope": "unit ATS-1221, Plans/Automated_Testing_System.md:14372-14483"
       }
      ],
      "carried_from": {

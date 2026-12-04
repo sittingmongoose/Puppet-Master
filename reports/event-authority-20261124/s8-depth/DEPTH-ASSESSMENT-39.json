@@ -418,33 +418,29 @@
      "evidence": [
       {
        "path": "Plans/storage-plan.md",
-       "line_start": 31659,
-       "line_end": 31659,
-       "quote": "producer_semantic_digest",
-       "excerpt_sha256": "fd37890467198baf231e0cbdd064f06a8744bc255978d7ae2750dc08e6482456",
+       "unit": "SP-429",
+       "line_start": 56370,
+       "line_end": 56370,
+       "quote": "**Identity and frozen input.** Let D be lowercase SHA-256 of RFC 8785 JCS of `[\"pm.goal.blocked.lifecycle.v1\", \"project\", storage_instance_id, project_id, thread_id, goal_id, str(before_revision), continuation_id, owning_run_id, next_attempt_ref]`, with the original null next_attempt_ref retained as null. Event ID is `goal.blocked.v1:{D}`, idempotency key `goal.blocked.lifecycle.v1:{D}`. Each string is exact; no Unicode/whitespace normalization or final LF. The original continuation tuple, operation ID and body-mutation intent digest are frozen; a change is a new admitted operation, never an equal retry. CV-339's producer_semantic_digest covers exactly its enumerated caller fields and excludes sequence_id/observed_at_utc/persisted_at_utc. Normal append and retry reject projector_replay_only before dedupe. For equal selected identity/body, synchronously caught-up custody resolves the exact original event and SP-286 first receipt; differing body conflicts; unavailable proof appends nothing. No retry repeats a body mutation, provider call, notification, Usage charge or dispatch. This recipe supersedes the old v2 recipe only for this v3 Project successor, never an app key.",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "reanchor": {
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
        "quote_check": "exact_at_head",
-       "quote_scope": "unit SP-310, Plans/storage-plan.md:31629-31795",
+       "excerpt_sha256": "a6f78aca1b7793cea97a4d4ec15f60d861ee4f04ef7381933df7a3faa6ca3ea1",
        "excerpt_digest_convention": "whole_line",
+       "quote_scope": "unit SP-429, Plans/storage-plan.md:56321-56379",
        "source_citation": {
         "path": "Plans/storage-plan.md",
-        "line_start": 31288,
-        "line_end": 31288,
+        "line_start": 31659,
+        "line_end": 31659,
         "quote": "producer_semantic_digest",
-        "excerpt_sha256": "674034dd386336032c0f8822fa258a1a135d775bb5015cd7575c89c301430bd9",
-        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+        "excerpt_sha256": "fd37890467198baf231e0cbdd064f06a8744bc255978d7ae2750dc08e6482456"
        },
-       "unit": "SP-310",
        "locator_maintenance": {
         "authority": "MERGE2-FIX2 / R1 Astra real-input lineage evidence",
         "reason": "Bind the existing claim to its exact named owner or preserved original section, without a sibling fallback or verdict change."
-       },
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 31643,
-        "graded_line_end": 31643
        }
       }
      ],
@@ -462,33 +458,29 @@
      "evidence": [
       {
        "path": "Plans/storage-plan.md",
-       "line_start": 31058,
-       "line_end": 31058,
-       "quote": "RP-AUTHORITY-INDEFINITE",
-       "excerpt_sha256": "e7351981e6845a22e7fe6ae338e52a1fa3c16a2d8b28752f60b5b01fa1469422",
+       "unit": "SP-429",
+       "line_start": 56372,
+       "line_end": 56372,
+       "quote": "**Custody and publication.** Adopt SP-286 by name for first receipt, immutable complete producer input and independent original full-value commitment. GRS-203's body-before-event order and fenced unknown results are mandatory. The same exact body/control reservation key and ordinary revision/currentness are used across host owners; no second Goal state machine or event-built body exists. SP-287 owns canonical body/history/origin/control and body receipt; Storage owns original EventRecord/first receipt. Coherent backup/identity-preserving restore preserves their joins and original terminal meaning, not guessed current state. Original event/dedupe/receipt authority remains RP-AUTHORITY-INDEFINITE@1.0.0; body and source content retain DL-047 bound-thread lifetime and referenced evidence retains its actual owner clock. Refs create no hold. Current read permission, tombstones, legal holds and reject-unhandled-secrets remain mandatory. A missing original receipt/source is unavailable, not reconstructed from a projection. Inline payloads are capped at 16 KiB by SP-337; oversized body values use its BLAKE3/byte-size/media-type payload-reference ownership, never raw embedded objective/output. This prepared event is bounded metadata; a missing exact payload-reference resolution contract refuses that edition rather than inventing an encoding.",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "reanchor": {
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
        "quote_check": "exact_at_head",
-       "quote_scope": "unit SP-305, Plans/storage-plan.md:30915-31079",
+       "excerpt_sha256": "5ca641b748b37130a81a53d144e5ff135d543e34cd0d60de4acf46a94bd98aeb",
        "excerpt_digest_convention": "whole_line",
+       "quote_scope": "unit SP-429, Plans/storage-plan.md:56321-56379",
        "source_citation": {
         "path": "Plans/storage-plan.md",
-        "line_start": 30687,
-        "line_end": 30687,
+        "line_start": 31058,
+        "line_end": 31058,
         "quote": "RP-AUTHORITY-INDEFINITE",
-        "excerpt_sha256": "a009bffbf68539df571c200041e114c8efc887e799e677590bb2a7bff3b66227",
-        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+        "excerpt_sha256": "e7351981e6845a22e7fe6ae338e52a1fa3c16a2d8b28752f60b5b01fa1469422"
        },
-       "unit": "SP-305",
        "locator_maintenance": {
         "authority": "MERGE2-FIX2 / R1 Astra real-input lineage evidence",
         "reason": "Bind the existing claim to its exact named owner or preserved original section, without a sibling fallback or verdict change."
-       },
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 31042,
-        "graded_line_end": 31042
        }
       }
      ],
@@ -506,33 +498,29 @@
      "evidence": [
       {
        "path": "Plans/storage-plan.md",
-       "line_start": 25478,
-       "line_end": 25478,
-       "quote": "reject-unhandled-secrets",
-       "excerpt_sha256": "e78e054986bb33bf378bfa76d47deabf3efdf3784a56f99438dc6d5d1d5d09e8",
+       "unit": "SP-429",
+       "line_start": 56372,
+       "line_end": 56372,
+       "quote": "**Custody and publication.** Adopt SP-286 by name for first receipt, immutable complete producer input and independent original full-value commitment. GRS-203's body-before-event order and fenced unknown results are mandatory. The same exact body/control reservation key and ordinary revision/currentness are used across host owners; no second Goal state machine or event-built body exists. SP-287 owns canonical body/history/origin/control and body receipt; Storage owns original EventRecord/first receipt. Coherent backup/identity-preserving restore preserves their joins and original terminal meaning, not guessed current state. Original event/dedupe/receipt authority remains RP-AUTHORITY-INDEFINITE@1.0.0; body and source content retain DL-047 bound-thread lifetime and referenced evidence retains its actual owner clock. Refs create no hold. Current read permission, tombstones, legal holds and reject-unhandled-secrets remain mandatory. A missing original receipt/source is unavailable, not reconstructed from a projection. Inline payloads are capped at 16 KiB by SP-337; oversized body values use its BLAKE3/byte-size/media-type payload-reference ownership, never raw embedded objective/output. This prepared event is bounded metadata; a missing exact payload-reference resolution contract refuses that edition rather than inventing an encoding.",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "reanchor": {
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
        "quote_check": "exact_at_head",
-       "quote_scope": "unit SP-271, Plans/storage-plan.md:25368-25472",
+       "excerpt_sha256": "5ca641b748b37130a81a53d144e5ff135d543e34cd0d60de4acf46a94bd98aeb",
        "excerpt_digest_convention": "whole_line",
+       "quote_scope": "unit SP-429, Plans/storage-plan.md:56321-56379",
        "source_citation": {
         "path": "Plans/storage-plan.md",
-        "line_start": 25109,
-        "line_end": 25109,
+        "line_start": 25478,
+        "line_end": 25478,
         "quote": "reject-unhandled-secrets",
-        "excerpt_sha256": "6b09c2097761a7e87b182e03b95d294883a269cf3dfe070abdafdc64a8a30cea",
-        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+        "excerpt_sha256": "e78e054986bb33bf378bfa76d47deabf3efdf3784a56f99438dc6d5d1d5d09e8"
        },
-       "unit": "SP-271",
        "locator_maintenance": {
         "authority": "MERGE2-FIX2 / R1 Astra real-input lineage evidence",
         "reason": "Bind the existing claim to its exact named owner or preserved original section, without a sibling fallback or verdict change."
-       },
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 25462,
-        "graded_line_end": 25462
        }
       }
      ],
@@ -638,33 +626,29 @@
      "evidence": [
       {
        "path": "Plans/storage-plan.md",
-       "line_start": 31665,
-       "line_end": 31665,
-       "quote": "withdrawal",
-       "excerpt_sha256": "88601db51850d209028e541b7c452517f389ca0482e0e6fe9ba28a751be231a1",
+       "unit": "SP-429",
+       "line_start": 56378,
+       "line_end": 56378,
+       "quote": "**Withdrawal.** A writer cutoff prevents new reservations/append before dedupe, preserving genuinely accepted original pending effects for the exact source/result resolver. It grants no retry under a new identity or event rollback. Reader withdrawal stops this exact binding; source, first receipts, old schemas, original meaning and retention remain. Rebuild may rebuild only the generic disposable index under a new admitted generation and full SP-278 fences; it cannot recreate canonical body, evidence, first receipts or a family projector. App and other payload versions never become fallbacks.",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "reanchor": {
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
        "quote_check": "exact_at_head",
-       "quote_scope": "unit SP-310, Plans/storage-plan.md:31629-31795",
+       "excerpt_sha256": "b6e3fb4a8134a86504bd5c3a92e5ad32de932b616699b4eb171667a9792bb257",
        "excerpt_digest_convention": "whole_line",
+       "quote_scope": "unit SP-429, Plans/storage-plan.md:56321-56379",
        "source_citation": {
         "path": "Plans/storage-plan.md",
-        "line_start": 31294,
-        "line_end": 31294,
+        "line_start": 31665,
+        "line_end": 31665,
         "quote": "withdrawal",
-        "excerpt_sha256": "ba2df9d5cba876e7865ed21669b986c1e109c4dea8ef2aa4d19b4b1ffae74022",
-        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+        "excerpt_sha256": "88601db51850d209028e541b7c452517f389ca0482e0e6fe9ba28a751be231a1"
        },
-       "unit": "SP-310",
        "locator_maintenance": {
         "authority": "MERGE2-FIX2 / R1 Astra real-input lineage evidence",
         "reason": "Bind the existing claim to its exact named owner or preserved original section, without a sibling fallback or verdict change."
-       },
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 31649,
-        "graded_line_end": 31649
        }
       }
      ],
@@ -1460,33 +1444,29 @@
      "evidence": [
       {
        "path": "Plans/storage-plan.md",
-       "line_start": 31659,
-       "line_end": 31659,
-       "quote": "producer_semantic_digest",
-       "excerpt_sha256": "fd37890467198baf231e0cbdd064f06a8744bc255978d7ae2750dc08e6482456",
+       "unit": "SP-430",
+       "line_start": 56429,
+       "line_end": 56429,
+       "quote": "**Identity and frozen input.** Let D be lowercase SHA-256 of RFC 8785 JCS of `[\"pm.goal.completed.lifecycle.v1\", \"project\", storage_instance_id, project_id, thread_id, goal_id, str(before_revision), continuation_id, owning_run_id, next_attempt_ref]`, with the original null next_attempt_ref retained as null. Event ID is `goal.completed.v1:{D}`, idempotency key `goal.completed.lifecycle.v1:{D}`. Each string is exact; no Unicode/whitespace normalization or final LF. The original continuation tuple, operation ID and body-mutation intent digest are frozen; a change is a new admitted operation, never an equal retry. CV-339's producer_semantic_digest covers exactly its enumerated caller fields and excludes sequence_id/observed_at_utc/persisted_at_utc. Normal append and retry reject projector_replay_only before dedupe. For equal selected identity/body, synchronously caught-up custody resolves the exact original event and SP-286 first receipt; differing body conflicts; unavailable proof appends nothing. No retry repeats a body mutation, provider call, notification, Usage charge or dispatch. This recipe supersedes the old v2 recipe only for this v3 Project successor, never an app key.",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "reanchor": {
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
        "quote_check": "exact_at_head",
-       "quote_scope": "unit SP-310, Plans/storage-plan.md:31629-31795",
+       "excerpt_sha256": "7418af519b2d1f1f7de94fadb31f90b645ce3f826eb5cd37b1c8db8f29b2f163",
        "excerpt_digest_convention": "whole_line",
+       "quote_scope": "unit SP-430, Plans/storage-plan.md:56380-56438",
        "source_citation": {
         "path": "Plans/storage-plan.md",
-        "line_start": 31288,
-        "line_end": 31288,
+        "line_start": 31659,
+        "line_end": 31659,
         "quote": "producer_semantic_digest",
-        "excerpt_sha256": "674034dd386336032c0f8822fa258a1a135d775bb5015cd7575c89c301430bd9",
-        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+        "excerpt_sha256": "fd37890467198baf231e0cbdd064f06a8744bc255978d7ae2750dc08e6482456"
        },
-       "unit": "SP-310",
        "locator_maintenance": {
         "authority": "MERGE2-FIX2 / R1 Astra real-input lineage evidence",
         "reason": "Bind the existing claim to its exact named owner or preserved original section, without a sibling fallback or verdict change."
-       },
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 31643,
-        "graded_line_end": 31643
        }
       }
      ],
@@ -1504,33 +1484,29 @@
      "evidence": [
       {
        "path": "Plans/storage-plan.md",
-       "line_start": 31058,
-       "line_end": 31058,
-       "quote": "RP-AUTHORITY-INDEFINITE",
-       "excerpt_sha256": "e7351981e6845a22e7fe6ae338e52a1fa3c16a2d8b28752f60b5b01fa1469422",
+       "unit": "SP-430",
+       "line_start": 56431,
+       "line_end": 56431,
+       "quote": "**Custody and publication.** Adopt SP-286 by name for first receipt, immutable complete producer input and independent original full-value commitment. GRS-204's body-before-event order and fenced unknown results are mandatory. The same exact body/control reservation key and ordinary revision/currentness are used across host owners; no second Goal state machine or event-built body exists. SP-287 owns canonical body/history/origin/control and body receipt; Storage owns original EventRecord/first receipt. Coherent backup/identity-preserving restore preserves their joins and original terminal meaning, not guessed current state. Original event/dedupe/receipt authority remains RP-AUTHORITY-INDEFINITE@1.0.0; body and source content retain DL-047 bound-thread lifetime and referenced evidence retains its actual owner clock. Refs create no hold. Current read permission, tombstones, legal holds and reject-unhandled-secrets remain mandatory. A missing original receipt/source is unavailable, not reconstructed from a projection. Inline payloads are capped at 16 KiB by SP-337; oversized body values use its BLAKE3/byte-size/media-type payload-reference ownership, never raw embedded objective/output. This prepared event is bounded metadata; a missing exact payload-reference resolution contract refuses that edition rather than inventing an encoding.",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "reanchor": {
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
        "quote_check": "exact_at_head",
-       "quote_scope": "unit SP-305, Plans/storage-plan.md:30915-31079",
+       "excerpt_sha256": "16b6ed19f5a992a754c7c37cf15f0d3b9ea6be415dcc8e98716beacd9ae9b5b8",
        "excerpt_digest_convention": "whole_line",
+       "quote_scope": "unit SP-430, Plans/storage-plan.md:56380-56438",
        "source_citation": {
         "path": "Plans/storage-plan.md",
-        "line_start": 30687,
-        "line_end": 30687,
+        "line_start": 31058,
+        "line_end": 31058,
         "quote": "RP-AUTHORITY-INDEFINITE",
-        "excerpt_sha256": "a009bffbf68539df571c200041e114c8efc887e799e677590bb2a7bff3b66227",
-        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+        "excerpt_sha256": "e7351981e6845a22e7fe6ae338e52a1fa3c16a2d8b28752f60b5b01fa1469422"
        },
-       "unit": "SP-305",
        "locator_maintenance": {
         "authority": "MERGE2-FIX2 / R1 Astra real-input lineage evidence",
         "reason": "Bind the existing claim to its exact named owner or preserved original section, without a sibling fallback or verdict change."
-       },
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 31042,
-        "graded_line_end": 31042
        }
       }
      ],
@@ -1548,33 +1524,29 @@
      "evidence": [
       {
        "path": "Plans/storage-plan.md",
-       "line_start": 25478,
-       "line_end": 25478,
-       "quote": "reject-unhandled-secrets",
-       "excerpt_sha256": "e78e054986bb33bf378bfa76d47deabf3efdf3784a56f99438dc6d5d1d5d09e8",
+       "unit": "SP-430",
+       "line_start": 56431,
+       "line_end": 56431,
+       "quote": "**Custody and publication.** Adopt SP-286 by name for first receipt, immutable complete producer input and independent original full-value commitment. GRS-204's body-before-event order and fenced unknown results are mandatory. The same exact body/control reservation key and ordinary revision/currentness are used across host owners; no second Goal state machine or event-built body exists. SP-287 owns canonical body/history/origin/control and body receipt; Storage owns original EventRecord/first receipt. Coherent backup/identity-preserving restore preserves their joins and original terminal meaning, not guessed current state. Original event/dedupe/receipt authority remains RP-AUTHORITY-INDEFINITE@1.0.0; body and source content retain DL-047 bound-thread lifetime and referenced evidence retains its actual owner clock. Refs create no hold. Current read permission, tombstones, legal holds and reject-unhandled-secrets remain mandatory. A missing original receipt/source is unavailable, not reconstructed from a projection. Inline payloads are capped at 16 KiB by SP-337; oversized body values use its BLAKE3/byte-size/media-type payload-reference ownership, never raw embedded objective/output. This prepared event is bounded metadata; a missing exact payload-reference resolution contract refuses that edition rather than inventing an encoding.",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "reanchor": {
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
        "quote_check": "exact_at_head",
-       "quote_scope": "unit SP-271, Plans/storage-plan.md:25368-25472",
+       "excerpt_sha256": "16b6ed19f5a992a754c7c37cf15f0d3b9ea6be415dcc8e98716beacd9ae9b5b8",
        "excerpt_digest_convention": "whole_line",
+       "quote_scope": "unit SP-430, Plans/storage-plan.md:56380-56438",
        "source_citation": {
         "path": "Plans/storage-plan.md",
-        "line_start": 25109,
-        "line_end": 25109,
+        "line_start": 25478,
+        "line_end": 25478,
         "quote": "reject-unhandled-secrets",
-        "excerpt_sha256": "6b09c2097761a7e87b182e03b95d294883a269cf3dfe070abdafdc64a8a30cea",
-        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+        "excerpt_sha256": "e78e054986bb33bf378bfa76d47deabf3efdf3784a56f99438dc6d5d1d5d09e8"
        },
-       "unit": "SP-271",
        "locator_maintenance": {
         "authority": "MERGE2-FIX2 / R1 Astra real-input lineage evidence",
         "reason": "Bind the existing claim to its exact named owner or preserved original section, without a sibling fallback or verdict change."
-       },
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 25462,
-        "graded_line_end": 25462
        }
       }
      ],
@@ -1680,33 +1652,29 @@
      "evidence": [
       {
        "path": "Plans/storage-plan.md",
-       "line_start": 31665,
-       "line_end": 31665,
-       "quote": "withdrawal",
-       "excerpt_sha256": "88601db51850d209028e541b7c452517f389ca0482e0e6fe9ba28a751be231a1",
+       "unit": "SP-430",
+       "line_start": 56437,
+       "line_end": 56437,
+       "quote": "**Withdrawal.** A writer cutoff prevents new reservations/append before dedupe, preserving genuinely accepted original pending effects for the exact source/result resolver. It grants no retry under a new identity or event rollback. Reader withdrawal stops this exact binding; source, first receipts, old schemas, original meaning and retention remain. Rebuild may rebuild only the generic disposable index under a new admitted generation and full SP-278 fences; it cannot recreate canonical body, evidence, first receipts or a family projector. App and other payload versions never become fallbacks.",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "reanchor": {
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
        "quote_check": "exact_at_head",
-       "quote_scope": "unit SP-310, Plans/storage-plan.md:31629-31795",
+       "excerpt_sha256": "b6e3fb4a8134a86504bd5c3a92e5ad32de932b616699b4eb171667a9792bb257",
        "excerpt_digest_convention": "whole_line",
+       "quote_scope": "unit SP-430, Plans/storage-plan.md:56380-56438",
        "source_citation": {
         "path": "Plans/storage-plan.md",
-        "line_start": 31294,
-        "line_end": 31294,
+        "line_start": 31665,
+        "line_end": 31665,
         "quote": "withdrawal",
-        "excerpt_sha256": "ba2df9d5cba876e7865ed21669b986c1e109c4dea8ef2aa4d19b4b1ffae74022",
-        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+        "excerpt_sha256": "88601db51850d209028e541b7c452517f389ca0482e0e6fe9ba28a751be231a1"
        },
-       "unit": "SP-310",
        "locator_maintenance": {
         "authority": "MERGE2-FIX2 / R1 Astra real-input lineage evidence",
         "reason": "Bind the existing claim to its exact named owner or preserved original section, without a sibling fallback or verdict change."
-       },
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 31649,
-        "graded_line_end": 31649
        }
       }
      ],
@@ -2713,6 +2681,60 @@
         "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
         "graded_line_start": 27874,
         "graded_line_end": 27874
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-427",
+       "line_start": 32307,
+       "line_end": 32307,
+       "quote": "  Newly authored owner contract under DL-045, written for DL-080 (2026-11-04), for exactly goal_run.blocked v3, Project edition. Append: EP-200's block writer appends the frozen EventRecord pm.event.v0 2.0.0 with payload pm.goal_runtime_event.goal_run_blocked.schema.v3 through the ordinary Storage append path; SP-286 first-AppendReceipt custody is adopted by name and its retained original receipt resolution answers a lost acknowledgement. Identity: D = SHA256(JCS([\"pm.goal_run.blocked.v1\", \"project\", storage_instance_id, project_id, goal_id, goal_run_id, decimal(expected_goal_run_revision), operation_id])); event ID goal_run.blocked.v1:{D}; event idempotency key and inner idempotency_key goal_run.blocked.writer.v1:{D}. Custody: the canonical seglog record and its SP-286 custody row are the originals; project event backup and restore keep them coherent; reads apply current Project access, deletion and hold checks. Retention stays the registry assignment RP-AUTHORITY-INDEFINITE@1.0.0. Withdrawal: writer cutoff at the writer's final predicate, per-reader withdrawal without deletion, and rebuild fences by new generation only. Prepared without admission.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "b590b41fe0655a325b9af40bfc6375ea27d1c44f2f84b84ebb6f94e76a974721",
+       "excerpt_digest_convention": "whole_line",
+       "quote_scope": "unit SP-427, Plans/storage-plan.md:32299-32368",
+       "source_citation": {
+        "path": "Plans/storage-plan.md",
+        "line_start": 27890,
+        "line_end": 27890,
+        "quote": "SP-286 first-AppendReceipt custody",
+        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+        "excerpt_sha256": "e86b44397d44e41d9aa0a8f8f8050d12f8509f3df1fc5c10c9ab8400712cb57b"
+       },
+       "locator_maintenance": {
+        "authority": "MERGE2-FIX2 / R1 Astra real-input lineage evidence",
+        "reason": "Bind the existing claim to its exact named owner or preserved original section, without a sibling fallback or verdict change."
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-427",
+       "line_start": 32318,
+       "line_end": 32322,
+       "quote": "acceptance_criteria:\n- Only EP-200's block writer appends; the first receipt is retained under SP-286 and returned on lost acknowledgement.\n- Event ID and both idempotency keys equal the recipe over the admitted operation; a retry of the same operation yields the same values.\n- Same key and digest return the original receipt; same key and different digest is idempotency_conflict; unavailable proof appends nothing.\n- Withdrawal deletes nothing, rolls nothing back and switches no reader; reinstallation rebuilds a new projection generation.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "a2d466af3e9807842d46fc02ac0f591fea3fcff592b62e91e3552f0f7732d20f",
+       "excerpt_digest_convention": "whole_line",
+       "quote_scope": "unit SP-427, Plans/storage-plan.md:32299-32368",
+       "source_citation": {
+        "path": "Plans/storage-plan.md",
+        "line_start": 27890,
+        "line_end": 27890,
+        "quote": "SP-286 first-AppendReceipt custody",
+        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+        "excerpt_sha256": "e86b44397d44e41d9aa0a8f8f8050d12f8509f3df1fc5c10c9ab8400712cb57b"
+       },
+       "locator_maintenance": {
+        "authority": "MERGE2-FIX2 / R1 Astra real-input lineage evidence",
+        "reason": "Bind the existing claim to its exact named owner or preserved original section, without a sibling fallback or verdict change."
        }
       }
      ],
@@ -32501,19 +32523,28 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-271",
-       "line_start": 25117,
-       "line_end": 25117,
-       "quote": "secret",
-       "excerpt_sha256": "aae2af1a205cd75182155bef8bc235cbecbf4e50879e4f26e8efc5f516cb349c",
+       "line_start": 25478,
+       "line_end": 25478,
+       "quote": "**Failure, retention and recovery.** Same exact source/identity/digest is the same historical observation, not current append success. Conflicting bytes, ambiguous identity, missing original proof, unsupported future schema, wrong scope, stale publication or unresolved source return unavailable/invalid diagnostic disposition without successful interpretation. Current writer rejection is unconditional even if historical bytes with the same idempotency key exist. Canonical seglog and any referenced historical canonical receipts remain subject to their existing backup/custody rules; loss is not repaired from an index or guessed child state. `RP-AUTHORITY-INDEFINITE@1.0.0` keeps source authority; `RP-EVENT-INDEX-SOURCE@1.0.0` couples the existing lookup row to that source. Adapter holds no independent retained material and owns no new clock. Existing project deletion, legal holds, retained-source access and tombstone rules still govern access. Exact committed deleted/expired translations return unavailable, never fabricated history. Raw secrets are not exposed: use existing reject-unhandled-secrets with no new redaction transform. Reader failure is read-only refusal, not an instruction to write quarantine from this adapter.",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
-       "quote_check": "exact_at_head",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 25101,
-        "graded_line_end": 25101
-       }
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "e78e054986bb33bf378bfa76d47deabf3efdf3784a56f99438dc6d5d1d5d09e8"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-271",
+       "line_start": 25391,
+       "line_end": 25393,
+       "quote": "canonical_text: Storage defines an exact read-only historical goal.child_status_changed adapter over the\n  existing current EventRecord index and verified retained source. It owns no projection, durable state,\n  checkpoint, append or recovery write. The generic index checkpoint and source publication proof remain",
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "reanchor": {
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "2bc03cf240ffbae638db7b8c441c73c600022f48d33d530be046803b9ddcf586"
       }
      ],
      "prior": {
@@ -33348,19 +33379,28 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-277",
-       "line_start": 25358,
-       "line_end": 25358,
-       "quote": "secret",
-       "excerpt_sha256": "9f58eb9ab68d4d00f988312bd5c0983bda9b09774398fc9fbf8b9736729f601f",
+       "line_start": 25615,
+       "line_end": 25619,
+       "quote": "  Existing deletion/tombstone/access and hold rules apply to source and original refs. Indefinite audit\n  custody does not unhide deleted Goal/thread content or grant dereference permission. A committed unavailable/deleted\n  source translation returns truthful unavailable; no missing record is reconstructed. Reject unhandled\n  secrets under the existing family rule and use no new redaction transform; do not expose secret-bearing\n  original bytes as a successful view. Unsupported adapter/envelope/payload/index schema or explicit withdrawal",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
-       "quote_check": "exact_at_head",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 25342,
-        "graded_line_end": 25342
-       }
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "3b5b7e6d77b798431bc54f4441677ebc405fec58875af4e7bbd08f84032bd443"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-277",
+       "line_start": 25669,
+       "line_end": 25669,
+       "quote": "**Original admission proof, operating consumer and oracle fixture (newly authored owner contract under DL-045, 2026-11-04).** For `goal.degraded` (`Plans/event_family_registry.json#/families/11`, payload `pm.goal_runtime_event.goal_degraded.schema.v2`), this reader adopts SP-420 by name: original lawful admission of a record is proved only by SP-420's pair for that exact record. SP-420's search found no owner unit that names a writer for this payload version, and GRS-061 with CV-335 refuses current writers, so member 2 resolves for no `goal.degraded` record. This reader's own rule already makes unresolved historical admission custody return `unavailable`. So every `goal.degraded` lookup returns `unavailable` until member 2 is shown, and `original_admission` is never an unresolved obligation of this reader. No lookup of this family returns `verified_historical` under current canon. **Closed answer.** The ephemeral answer has exactly eight required fields: `kind`, `reader_binding`, `selector`, `original_event`, `original_validation`, `unresolved_obligations`, `read_token`, `action_authority`. `selector` is exactly the request `{project_id, goal_id, event_id, sequence_id}`. `reader_binding` is the constant `storage.goal_degraded_history_read.v1@1.0.0`. `kind` is `verified_historical | unresolved_historical_validation | unavailable`, with `original_validation` respectively `verified | unresolved | unavailable`, and `action_authority` is always `none`. The first two kinds carry the complete unchanged original EventRecord and the full SP-278 read token; `unavailable` carries null for both and an empty obligation array. `verified_historical` has an empty obligation array. `unresolved_historical_validation` has a nonempty unique array drawn only from `original_producer_authority`, `original_revision_cas`, `original_predecessor_state`, `original_tier_predicate`, `original_exception_evidence`, `original_approval_evidence`, `original_runtime_identity`, `original_idempotency`, `original_referenced_record`, `original_row_predicate`, each naming one unproved D-R06 predicate of this row; it is allowed only when the current generic source read and permission authorize the complete raw observation. No answer adds dynamic source text, a partial or redacted original or a lifecycle claim. **Operating consumer.** The operating consumers are SP-339's `pm inspect` and the record inspector F3-666 opened through `cmd.storage.open_value`. When the record they open is a `goal.degraded` EventRecord, they call `storage.goal_degraded_history_read.v1@1.0.0` with that record's own `{project_id, goal_id, event_id, sequence_id}` and take its historical interpretation and validation disposition only from this reader's answer; they add no other family-specific interpretation, and neither turns an answer into a control, Goal state, To-Do or action. `pm tail` and `pm export` list and export the stored record under SP-339 without calling this reader. **Oracles.** The closed answer is `Plans/goal_history_reader_outputs.schema.json#/$defs/goal_degraded_history_answer`; `Plans/goal_degraded_history_contract_fixtures.json` holds its positive and negative cases, checked by `python3 scripts/pm_goal_history_reader_fixtures.py`.",
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "reanchor": {
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "1f6da68200e19f941971493c15227746d4eeb7794b48e491526e182eef311da0"
       }
      ],
      "prior": {
@@ -33506,19 +33546,28 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-277",
-       "line_start": 24957,
-       "line_end": 24957,
-       "quote": "withdrawal",
-       "excerpt_sha256": "a95e3c0bc65e29290230e337d189beddfc36604e918c8aac4f318ee7bf1c36ed",
+       "line_start": 25619,
+       "line_end": 25621,
+       "quote": "  original bytes as a successful view. Unsupported adapter/envelope/payload/index schema or explicit withdrawal\n  stops this exact family interpretation, preserves original custody under its owners and admits no fallback\n  current producer, projection, alias or event. These definitions provide contract depth, not native reader,",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
-       "quote_check": "exact_at_head",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 24941,
-        "graded_line_end": 24941
-       }
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "fbc773b2fa292dc55c337acb1fb150d8174edaa10381aa6de88ca6a458f31550"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-277",
+       "line_start": 25669,
+       "line_end": 25669,
+       "quote": "**Original admission proof, operating consumer and oracle fixture (newly authored owner contract under DL-045, 2026-11-04).** For `goal.degraded` (`Plans/event_family_registry.json#/families/11`, payload `pm.goal_runtime_event.goal_degraded.schema.v2`), this reader adopts SP-420 by name: original lawful admission of a record is proved only by SP-420's pair for that exact record. SP-420's search found no owner unit that names a writer for this payload version, and GRS-061 with CV-335 refuses current writers, so member 2 resolves for no `goal.degraded` record. This reader's own rule already makes unresolved historical admission custody return `unavailable`. So every `goal.degraded` lookup returns `unavailable` until member 2 is shown, and `original_admission` is never an unresolved obligation of this reader. No lookup of this family returns `verified_historical` under current canon. **Closed answer.** The ephemeral answer has exactly eight required fields: `kind`, `reader_binding`, `selector`, `original_event`, `original_validation`, `unresolved_obligations`, `read_token`, `action_authority`. `selector` is exactly the request `{project_id, goal_id, event_id, sequence_id}`. `reader_binding` is the constant `storage.goal_degraded_history_read.v1@1.0.0`. `kind` is `verified_historical | unresolved_historical_validation | unavailable`, with `original_validation` respectively `verified | unresolved | unavailable`, and `action_authority` is always `none`. The first two kinds carry the complete unchanged original EventRecord and the full SP-278 read token; `unavailable` carries null for both and an empty obligation array. `verified_historical` has an empty obligation array. `unresolved_historical_validation` has a nonempty unique array drawn only from `original_producer_authority`, `original_revision_cas`, `original_predecessor_state`, `original_tier_predicate`, `original_exception_evidence`, `original_approval_evidence`, `original_runtime_identity`, `original_idempotency`, `original_referenced_record`, `original_row_predicate`, each naming one unproved D-R06 predicate of this row; it is allowed only when the current generic source read and permission authorize the complete raw observation. No answer adds dynamic source text, a partial or redacted original or a lifecycle claim. **Operating consumer.** The operating consumers are SP-339's `pm inspect` and the record inspector F3-666 opened through `cmd.storage.open_value`. When the record they open is a `goal.degraded` EventRecord, they call `storage.goal_degraded_history_read.v1@1.0.0` with that record's own `{project_id, goal_id, event_id, sequence_id}` and take its historical interpretation and validation disposition only from this reader's answer; they add no other family-specific interpretation, and neither turns an answer into a control, Goal state, To-Do or action. `pm tail` and `pm export` list and export the stored record under SP-339 without calling this reader. **Oracles.** The closed answer is `Plans/goal_history_reader_outputs.schema.json#/$defs/goal_degraded_history_answer`; `Plans/goal_degraded_history_contract_fixtures.json` holds its positive and negative cases, checked by `python3 scripts/pm_goal_history_reader_fixtures.py`.",
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "reanchor": {
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "1f6da68200e19f941971493c15227746d4eeb7794b48e491526e182eef311da0"
       }
      ],
      "prior": {
@@ -34208,6 +34257,32 @@
         "graded_line_start": 29552,
         "graded_line_end": 29552
        }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-300",
+       "line_start": 30211,
+       "line_end": 30211,
+       "quote": "**Original admission proof, operating consumer and oracle fixture (newly authored owner contract under DL-045, 2026-11-04).** For `goal.progressed` (`Plans/event_family_registry.json#/families/13`, payload `pm.goal_runtime_event.goal_progressed.schema.v2`), this reader adopts SP-420 by name: original lawful admission of a record is proved only by SP-420's pair for that exact record. SP-420's search found no owner unit that names a writer for this payload version, and GRS-069 with CV-343 refuses current writers, so member 2 resolves for no `goal.progressed` record. This reader's own rule reports a missing admission fact as an unresolved obligation. So every `goal.progressed` lookup whose current generic source read and permission authorize the complete raw observation returns `unresolved_historical_validation` with `original_admission` among its obligations, and every other lookup returns `unavailable`. No lookup of this family returns `verified_historical` under current canon. **Operating consumer.** The operating consumers are SP-339's `pm inspect` and the record inspector F3-666 opened through `cmd.storage.open_value`. When the record they open is a `goal.progressed` EventRecord, they call `storage.goal_progressed_history_read.v1@1.0.0` with that record's own `{project_id, goal_id, event_id, sequence_id}` and take its historical interpretation and validation disposition only from this reader's answer; they add no other family-specific interpretation, and neither turns an answer into a control, Goal state, To-Do or action. `pm tail` and `pm export` list and export the stored record under SP-339 without calling this reader. **Oracles.** The closed answer is `Plans/goal_history_reader_outputs.schema.json#/$defs/goal_progressed_history_answer`; `Plans/goal_progressed_history_contract_fixtures.json` holds its positive and negative cases, checked by `python3 scripts/pm_goal_history_reader_fixtures.py`.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "d5ce447d5e0f10f80b9efe5eb24b0d2f1b63542653edb0974992a6621b7ff97b"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-300",
+       "line_start": 30203,
+       "line_end": 30205,
+       "quote": "The ephemeral output has exactly eight required fields: `kind`, `reader_binding`, `selector`, `original_event`, `original_validation`, `unresolved_obligations`, `read_token`, `action_authority`. `selector` is exactly the four-field request. `reader_binding` is this PlanUnit's exact constant. `kind` is `verified_historical | unresolved_historical_validation | unavailable`; `original_validation` is respectively `verified | unresolved | unavailable`, and `action_authority` is always `none`. The first two kinds carry the complete unchanged original EventRecord and exact full SP-278 read token; unavailable carries null for both. A verified result has an empty obligation array. An unresolved result has a nonempty unique array of fixed identifiers from `original_admission`, `original_producer_authority`, `original_revision_cas`, `original_predecessor_state`, `original_runtime_identity`, `original_idempotency`, `original_referenced_record`, `original_decision`, `original_row_predicate`; each identifies an independently unproved obligation in this exact row, without adding dynamic source text. Unavailable has an empty obligation array and discloses no source value. The complete actual original checks determine the kind; absence of a diagnostic never proves a predicate. Denied access, invalid source/envelope/payload or changed current source/token cannot become unresolved-with-content. Missing historical semantic/admission evidence may be reported unresolved only when the current generic source read and permission independently authorize the complete raw historical observation. No unresolved output claims original lawful transition, completion or present action authority. Current permission must authorize every disclosed original value and ref; no partial/drop/redact transform may be presented as the original full value. Existing reject-unhandled-secrets remains mandatory. This output is internal and ephemeral, not a new persisted event, receipt, schema family or public command.\n\nAt each original reader entry before the first decoder/resolver/validator/copy/output helper, independently capture the selector, actual Storage/root/node/dataset/whole source-token/maintenance fence, original applicable-contract/source/receipt facts and current access/deletion/hold authority. Independently derive the complete permitted original record and validation/provenance output before its builders. After all helpers—including receipt/predecessor validation and the final currentness/permission helper—compare the entire candidate, immutable selector, actual original admission/source facts and complete current owner/token fence in a final pure predicate. No replaceable helper may run between that predicate and ephemeral disclosure. Drift discards the answer; an old coherent snapshot cannot claim a new boundary. Original source invalidity cannot be certified merely because its bytes did not change. Every independently callable source resolver, frame decoder, original-admission/row validator or output helper is itself an original entry boundary: it captures its actual invoking owner scope and required source/access inputs before replaceable helpers, independently derives its entire permitted typed result, and makes its own complete pure source/output/fence comparison after all helpers before returning. A caller-supplied witness or a later composite guard does not discharge that helper boundary. The outer reader still performs the complete final boundary after those helper returns; no helper may run between that predicate and disclosure.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "8b05427209513107cdd06ff3d423ce330a42e7cdb788ba0e17909cc841aced4c"
       }
      ],
      "prior": {
@@ -34353,19 +34428,15 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-300",
-       "line_start": 29590,
-       "line_end": 29590,
-       "quote": "Withdrawal",
-       "excerpt_sha256": "ec5f2d7c48fe1357fb0c8c8542a94ada93f236ae61319b2bd1135a2bfb1d6793",
+       "line_start": 30208,
+       "line_end": 30210,
+       "quote": "This exact family owner explicitly assigns no durable effect: no state projector, acknowledgment token, replay cursor, idempotency ledger, command, notification, provider/tool call, Usage charge, hold/recovery action or canonical receipt mutation. Family checkpoint is individually `none_required`; SP-278's actual generic checkpoint is still required. Current lookup does not reacquire lawfully disposed old control files just to reconstruct authority; if preserved original admission cannot suffice under its owner, disclose unavailable/unresolved. Existing event/source/ref retention and recovery owners remain unchanged; refs do not create new content holds. Withdrawal stops this reader, retains old custody and does not install a producer or silently select another version.\n\nThis binding selects the unchanged authoritative whole v2 payload and original supported EventRecord envelope only. Existing separately owned legacy v1 reader/upgrader routes remain unchanged; this contract adds no legacy conversion, v1 output or current-write route. The original generic source envelope/version admission remains independently mandatory. The original retained frame and referenced records keep their existing separate clocks; RP-AUTHORITY-INDEFINITE@1.0.0 and RP-EVENT-INDEX-SOURCE@1.0.0 remain the exact source/index assignments. Original source translation must have authentic committed identity-preserving authority, with immutable target birth and later current suffix checked separately. No old original control file is reacquired merely to recreate disposed admission evidence, and no reference creates a new content hold. An old coherent snapshot may finish only under its actual still-valid owner lease/fence and may never claim a newer boundary. No fixture, schema result or hypothetical historical positive establishes native reader availability.",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
-       "quote_check": "exact_at_head",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 29574,
-        "graded_line_end": 29574
-       }
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "05164670497920d73e7e73e19bda01b134687e2e3381475a824d5cdffa1ae40f"
       }
      ],
      "prior": {
@@ -34944,6 +35015,32 @@
         "graded_line_start": 30131,
         "graded_line_end": 30131
        }
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-344",
+       "line_start": 31579,
+       "line_end": 31582,
+       "quote": "canonical_text: The exact registered goal.replanned whole v2 root remains unchanged authoritative historical validation.\n  GRS-070 independently prohibits every current writer; reject before dedupe, CAS, outbox or append. SP-301 supplies\n  only the original historical observation with complete current generic source authority and truthful original\n  validation. No alias, event admission, new lifecycle or durable effect follows.",
+       "file_sha256": "689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "abdbaee8e4029a03c68f76a75f6016f6db6c6bcac094211a98f351d216a8c9a3"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-301",
+       "line_start": 30309,
+       "line_end": 30311,
+       "quote": "Read the complete original source frame at its full segment-generation/name/byte-offset/sequence tuple; verify bounds, CRC, durable watermark, event/project/Goal/sequence/type identities, exact outer EventRecord, authoritative whole original v2 payload root and all common/row field joins. Preserve actor/runtime/account identity and optional parent/causation/idempotency members as historical source data only. Apply original producer/payload/semantic/idempotency digest rules and the schema header's original n -> n+1/current-CAS predicate; do not apply current state aliases. Generic source coverage/translation requires actual committed authority and preserved original identity; a later suffix joins current frontier separately. This reader never reconstructs source or runs generic rebuild/recovery.\n\nOriginal lawful historical admission is independently mandatory: actual applicable-contract source-generation/compatibility evidence or authenticated identity-preserving restoration and original recovery custody. A timestamp, current schema validity, old-looking bytes, valid hash or absence of a current writer cannot establish historical admission. Preserve the exact row's original predecessor, decision, receipt and referenced-record predicates. Where those independently required original facts cannot be proved, return `unresolved_historical_validation` with non-content-bearing missing-obligation identifiers, no assertion that the old transition was lawful, and no current action authority. A `verified_historical` result requires all of them. A missing/corrupt/withdrawn source/access/token returns `unavailable`; this read does not write quarantine. No historical positive instance is claimed.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "7f72c7e0dd00ecaaea4e39a92077f59cdddfcac1592bbebf7d0f2482d11c8f26"
       }
      ],
      "prior": {
@@ -35055,6 +35152,32 @@
         "graded_line_start": 29552,
         "graded_line_end": 29552
        }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-301",
+       "line_start": 30321,
+       "line_end": 30321,
+       "quote": "**Original admission proof, operating consumer and oracle fixture (newly authored owner contract under DL-045, 2026-11-04).** For `goal.replanned` (`Plans/event_family_registry.json#/families/15`, payload `pm.goal_runtime_event.goal_replanned.schema.v2`), this reader adopts SP-420 by name: original lawful admission of a record is proved only by SP-420's pair for that exact record. SP-420's search found no owner unit that names a writer for this payload version, and GRS-070 with CV-344 refuses current writers, so member 2 resolves for no `goal.replanned` record. This reader's own rule reports a missing admission fact as an unresolved obligation. So every `goal.replanned` lookup whose current generic source read and permission authorize the complete raw observation returns `unresolved_historical_validation` with `original_admission` among its obligations, and every other lookup returns `unavailable`. No lookup of this family returns `verified_historical` under current canon. The production wiring row `catalog.runtime_replan` still lists `goal.replanned` as an expected event of `cmd.runtime.replan`; GRS-070 refuses that emission, the row is not writer admission, and a record appended through it would have no member 2. **Operating consumer.** The operating consumers are SP-339's `pm inspect` and the record inspector F3-666 opened through `cmd.storage.open_value`. When the record they open is a `goal.replanned` EventRecord, they call `storage.goal_replanned_history_read.v1@1.0.0` with that record's own `{project_id, goal_id, event_id, sequence_id}` and take its historical interpretation and validation disposition only from this reader's answer; they add no other family-specific interpretation, and neither turns an answer into a control, Goal state, To-Do or action. `pm tail` and `pm export` list and export the stored record under SP-339 without calling this reader. **Oracles.** The closed answer is `Plans/goal_history_reader_outputs.schema.json#/$defs/goal_replanned_history_answer`; `Plans/goal_replanned_history_contract_fixtures.json` holds its positive and negative cases, checked by `python3 scripts/pm_goal_history_reader_fixtures.py`.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "e208c6a2ee0959094c4d36febee85a35352060061331ab5a8f2ad5459a4ed380"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-301",
+       "line_start": 30313,
+       "line_end": 30315,
+       "quote": "The ephemeral output has exactly eight required fields: `kind`, `reader_binding`, `selector`, `original_event`, `original_validation`, `unresolved_obligations`, `read_token`, `action_authority`. `selector` is exactly the four-field request. `reader_binding` is this PlanUnit's exact constant. `kind` is `verified_historical | unresolved_historical_validation | unavailable`; `original_validation` is respectively `verified | unresolved | unavailable`, and `action_authority` is always `none`. The first two kinds carry the complete unchanged original EventRecord and exact full SP-278 read token; unavailable carries null for both. A verified result has an empty obligation array. An unresolved result has a nonempty unique array of fixed identifiers from `original_admission`, `original_producer_authority`, `original_revision_cas`, `original_predecessor_state`, `original_runtime_identity`, `original_idempotency`, `original_referenced_record`, `original_decision`, `original_row_predicate`; each identifies an independently unproved obligation in this exact row, without adding dynamic source text. Unavailable has an empty obligation array and discloses no source value. The complete actual original checks determine the kind; absence of a diagnostic never proves a predicate. Denied access, invalid source/envelope/payload or changed current source/token cannot become unresolved-with-content. Missing historical semantic/admission evidence may be reported unresolved only when the current generic source read and permission independently authorize the complete raw historical observation. No unresolved output claims original lawful transition, completion or present action authority. Current permission must authorize every disclosed original value and ref; no partial/drop/redact transform may be presented as the original full value. Existing reject-unhandled-secrets remains mandatory. This output is internal and ephemeral, not a new persisted event, receipt, schema family or public command.\n\nAt each original reader entry before the first decoder/resolver/validator/copy/output helper, independently capture the selector, actual Storage/root/node/dataset/whole source-token/maintenance fence, original applicable-contract/source/receipt facts and current access/deletion/hold authority. Independently derive the complete permitted original record and validation/provenance output before its builders. After all helpers—including receipt/predecessor validation and the final currentness/permission helper—compare the entire candidate, immutable selector, actual original admission/source facts and complete current owner/token fence in a final pure predicate. No replaceable helper may run between that predicate and ephemeral disclosure. Drift discards the answer; an old coherent snapshot cannot claim a new boundary. Original source invalidity cannot be certified merely because its bytes did not change. Every independently callable source resolver, frame decoder, original-admission/row validator or output helper is itself an original entry boundary: it captures its actual invoking owner scope and required source/access inputs before replaceable helpers, independently derives its entire permitted typed result, and makes its own complete pure source/output/fence comparison after all helpers before returning. A caller-supplied witness or a later composite guard does not discharge that helper boundary. The outer reader still performs the complete final boundary after those helper returns; no helper may run between that predicate and disclosure.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "8b05427209513107cdd06ff3d423ce330a42e7cdb788ba0e17909cc841aced4c"
       }
      ],
      "prior": {
@@ -35200,19 +35323,15 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-301",
-       "line_start": 29590,
-       "line_end": 29590,
-       "quote": "Withdrawal",
-       "excerpt_sha256": "ec5f2d7c48fe1357fb0c8c8542a94ada93f236ae61319b2bd1135a2bfb1d6793",
+       "line_start": 30318,
+       "line_end": 30320,
+       "quote": "This exact family owner explicitly assigns no durable effect: no state projector, acknowledgment token, replay cursor, idempotency ledger, command, notification, provider/tool call, Usage charge, hold/recovery action or canonical receipt mutation. Family checkpoint is individually `none_required`; SP-278's actual generic checkpoint is still required. Current lookup does not reacquire lawfully disposed old control files just to reconstruct authority; if preserved original admission cannot suffice under its owner, disclose unavailable/unresolved. Existing event/source/ref retention and recovery owners remain unchanged; refs do not create new content holds. Withdrawal stops this reader, retains old custody and does not install a producer or silently select another version.\n\nThis binding selects the unchanged authoritative whole v2 payload and original supported EventRecord envelope only. Existing separately owned legacy v1 reader/upgrader routes remain unchanged; this contract adds no legacy conversion, v1 output or current-write route. The original generic source envelope/version admission remains independently mandatory. The original retained frame and referenced records keep their existing separate clocks; RP-AUTHORITY-INDEFINITE@1.0.0 and RP-EVENT-INDEX-SOURCE@1.0.0 remain the exact source/index assignments. Original source translation must have authentic committed identity-preserving authority, with immutable target birth and later current suffix checked separately. No old original control file is reacquired merely to recreate disposed admission evidence, and no reference creates a new content hold. An old coherent snapshot may finish only under its actual still-valid owner lease/fence and may never claim a newer boundary. No fixture, schema result or hypothetical historical positive establishes native reader availability.",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
-       "quote_check": "exact_at_head",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 29574,
-        "graded_line_end": 29574
-       }
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "05164670497920d73e7e73e19bda01b134687e2e3381475a824d5cdffa1ae40f"
       }
      ],
      "prior": {
@@ -35904,19 +36023,28 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-280",
-       "line_start": 25422,
-       "line_end": 25422,
-       "quote": "secret",
-       "excerpt_sha256": "0467ccf7b9d53b5b2c764b06b0484fa64d8192232b58236dc1e58cfe0274de3a",
+       "line_start": 25804,
+       "line_end": 25808,
+       "quote": "  Existing deletion/tombstone/access and hold rules apply to source and original refs. Indefinite audit\n  custody does not unhide deleted Goal/thread content or grant dereference permission. A committed unavailable/deleted\n  source translation returns truthful unavailable; no missing record is reconstructed. Reject unhandled\n  secrets under the existing family rule and use no new redaction transform; do not expose secret-bearing\n  original bytes as a successful view. Unsupported adapter/envelope/payload/index schema or explicit withdrawal",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
-       "quote_check": "exact_at_head",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 25406,
-        "graded_line_end": 25406
-       }
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "3b5b7e6d77b798431bc54f4441677ebc405fec58875af4e7bbd08f84032bd443"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-280",
+       "line_start": 25854,
+       "line_end": 25854,
+       "quote": "**Original admission proof, operating consumer and oracle fixture (newly authored owner contract under DL-045, 2026-11-04).** For `goal.scheduled` (`Plans/event_family_registry.json#/families/16`, payload `pm.goal_runtime_event.goal_scheduled.schema.v2`), this reader adopts SP-420 by name: original lawful admission of a record is proved only by SP-420's pair for that exact record. SP-420's search found no owner unit that names a writer for this payload version, and GRS-062 with CV-336 refuses current writers, so member 2 resolves for no `goal.scheduled` record. This reader's own rule already makes unresolved historical admission custody return `unavailable`. So every `goal.scheduled` lookup returns `unavailable` until member 2 is shown, and `original_admission` is never an unresolved obligation of this reader. No lookup of this family returns `verified_historical` under current canon. **Closed answer.** The ephemeral answer has exactly eight required fields: `kind`, `reader_binding`, `selector`, `original_event`, `original_validation`, `unresolved_obligations`, `read_token`, `action_authority`. `selector` is exactly the request `{project_id, goal_id, event_id, sequence_id}`. `reader_binding` is the constant `storage.goal_scheduled_history_read.v1@1.0.0`. `kind` is `verified_historical | unresolved_historical_validation | unavailable`, with `original_validation` respectively `verified | unresolved | unavailable`, and `action_authority` is always `none`. The first two kinds carry the complete unchanged original EventRecord and the full SP-278 read token; `unavailable` carries null for both and an empty obligation array. `verified_historical` has an empty obligation array. `unresolved_historical_validation` has a nonempty unique array drawn only from `original_producer_authority`, `original_revision_cas`, `original_predecessor_state`, `original_queue_admission`, `original_budget_snapshot`, `original_permission_evidence`, `original_recovery_truth`, `original_runtime_identity`, `original_idempotency`, `original_referenced_record`, `original_row_predicate`, each naming one unproved D-R11 predicate of this row; it is allowed only when the current generic source read and permission authorize the complete raw observation. No answer adds dynamic source text, a partial or redacted original or a lifecycle claim. **Operating consumer.** The operating consumers are SP-339's `pm inspect` and the record inspector F3-666 opened through `cmd.storage.open_value`. When the record they open is a `goal.scheduled` EventRecord, they call `storage.goal_scheduled_history_read.v1@1.0.0` with that record's own `{project_id, goal_id, event_id, sequence_id}` and take its historical interpretation and validation disposition only from this reader's answer; they add no other family-specific interpretation, and neither turns an answer into a control, Goal state, To-Do or action. `pm tail` and `pm export` list and export the stored record under SP-339 without calling this reader. **Oracles.** The closed answer is `Plans/goal_history_reader_outputs.schema.json#/$defs/goal_scheduled_history_answer`; `Plans/goal_scheduled_history_contract_fixtures.json` holds its positive and negative cases, checked by `python3 scripts/pm_goal_history_reader_fixtures.py`.",
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "reanchor": {
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "25bd1869a06579453754187391db72f54d7d03cde204494127a41c8e1487bb1e"
       }
      ],
      "prior": {
@@ -36062,19 +36190,28 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-280",
-       "line_start": 25619,
-       "line_end": 25619,
-       "quote": "withdrawal",
-       "excerpt_sha256": "7aee64a59ece13311211a930b98bd766bd1739bc8b57b66614fe6162b06c56da",
+       "line_start": 25808,
+       "line_end": 25810,
+       "quote": "  original bytes as a successful view. Unsupported adapter/envelope/payload/index schema or explicit withdrawal\n  stops this exact family interpretation, preserves original custody under its owners and admits no fallback\n  current producer, projection, alias or event. These definitions provide contract depth, not native reader,",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
-       "quote_check": "exact_at_head",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 25603,
-        "graded_line_end": 25603
-       }
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "fbc773b2fa292dc55c337acb1fb150d8174edaa10381aa6de88ca6a458f31550"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-280",
+       "line_start": 25854,
+       "line_end": 25854,
+       "quote": "**Original admission proof, operating consumer and oracle fixture (newly authored owner contract under DL-045, 2026-11-04).** For `goal.scheduled` (`Plans/event_family_registry.json#/families/16`, payload `pm.goal_runtime_event.goal_scheduled.schema.v2`), this reader adopts SP-420 by name: original lawful admission of a record is proved only by SP-420's pair for that exact record. SP-420's search found no owner unit that names a writer for this payload version, and GRS-062 with CV-336 refuses current writers, so member 2 resolves for no `goal.scheduled` record. This reader's own rule already makes unresolved historical admission custody return `unavailable`. So every `goal.scheduled` lookup returns `unavailable` until member 2 is shown, and `original_admission` is never an unresolved obligation of this reader. No lookup of this family returns `verified_historical` under current canon. **Closed answer.** The ephemeral answer has exactly eight required fields: `kind`, `reader_binding`, `selector`, `original_event`, `original_validation`, `unresolved_obligations`, `read_token`, `action_authority`. `selector` is exactly the request `{project_id, goal_id, event_id, sequence_id}`. `reader_binding` is the constant `storage.goal_scheduled_history_read.v1@1.0.0`. `kind` is `verified_historical | unresolved_historical_validation | unavailable`, with `original_validation` respectively `verified | unresolved | unavailable`, and `action_authority` is always `none`. The first two kinds carry the complete unchanged original EventRecord and the full SP-278 read token; `unavailable` carries null for both and an empty obligation array. `verified_historical` has an empty obligation array. `unresolved_historical_validation` has a nonempty unique array drawn only from `original_producer_authority`, `original_revision_cas`, `original_predecessor_state`, `original_queue_admission`, `original_budget_snapshot`, `original_permission_evidence`, `original_recovery_truth`, `original_runtime_identity`, `original_idempotency`, `original_referenced_record`, `original_row_predicate`, each naming one unproved D-R11 predicate of this row; it is allowed only when the current generic source read and permission authorize the complete raw observation. No answer adds dynamic source text, a partial or redacted original or a lifecycle claim. **Operating consumer.** The operating consumers are SP-339's `pm inspect` and the record inspector F3-666 opened through `cmd.storage.open_value`. When the record they open is a `goal.scheduled` EventRecord, they call `storage.goal_scheduled_history_read.v1@1.0.0` with that record's own `{project_id, goal_id, event_id, sequence_id}` and take its historical interpretation and validation disposition only from this reader's answer; they add no other family-specific interpretation, and neither turns an answer into a control, Goal state, To-Do or action. `pm tail` and `pm export` list and export the stored record under SP-339 without calling this reader. **Oracles.** The closed answer is `Plans/goal_history_reader_outputs.schema.json#/$defs/goal_scheduled_history_answer`; `Plans/goal_scheduled_history_contract_fixtures.json` holds its positive and negative cases, checked by `python3 scripts/pm_goal_history_reader_fixtures.py`.",
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "reanchor": {
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "25bd1869a06579453754187391db72f54d7d03cde204494127a41c8e1487bb1e"
       }
      ],
      "prior": {
@@ -36653,6 +36790,32 @@
         "graded_line_start": 30131,
         "graded_line_end": 30131
        }
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-345",
+       "line_start": 31657,
+       "line_end": 31660,
+       "quote": "canonical_text: The exact registered goal.stopped whole v2 root remains unchanged authoritative historical validation.\n  GRS-071 independently prohibits every current writer; reject before dedupe, CAS, outbox or append. SP-302 supplies\n  only the original historical observation with complete current generic source authority and truthful original\n  validation. No alias, event admission, new lifecycle or durable effect follows.",
+       "file_sha256": "689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "0c0e74568acedb822cff3ebb92e70a5cb2925c8e85c29c1db487f12e5bd99d95"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-302",
+       "line_start": 30419,
+       "line_end": 30421,
+       "quote": "Read the complete original source frame at its full segment-generation/name/byte-offset/sequence tuple; verify bounds, CRC, durable watermark, event/project/Goal/sequence/type identities, exact outer EventRecord, authoritative whole original v2 payload root and all common/row field joins. Preserve actor/runtime/account identity and optional parent/causation/idempotency members as historical source data only. Apply original producer/payload/semantic/idempotency digest rules and the schema header's original n -> n+1/current-CAS predicate; do not apply current state aliases. Generic source coverage/translation requires actual committed authority and preserved original identity; a later suffix joins current frontier separately. This reader never reconstructs source or runs generic rebuild/recovery.\n\nOriginal lawful historical admission is independently mandatory: actual applicable-contract source-generation/compatibility evidence or authenticated identity-preserving restoration and original recovery custody. A timestamp, current schema validity, old-looking bytes, valid hash or absence of a current writer cannot establish historical admission. Preserve the exact row's original predecessor, decision, receipt and referenced-record predicates. Where those independently required original facts cannot be proved, return `unresolved_historical_validation` with non-content-bearing missing-obligation identifiers, no assertion that the old transition was lawful, and no current action authority. A `verified_historical` result requires all of them. A missing/corrupt/withdrawn source/access/token returns `unavailable`; this read does not write quarantine. No historical positive instance is claimed.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "7f72c7e0dd00ecaaea4e39a92077f59cdddfcac1592bbebf7d0f2482d11c8f26"
       }
      ],
      "prior": {
@@ -36764,6 +36927,32 @@
         "graded_line_start": 30188,
         "graded_line_end": 30188
        }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-302",
+       "line_start": 30431,
+       "line_end": 30431,
+       "quote": "**Original admission proof, operating consumer and oracle fixture (newly authored owner contract under DL-045, 2026-11-04).** For `goal.stopped` (`Plans/event_family_registry.json#/families/17`, payload `pm.goal_runtime_event.goal_stopped.schema.v2`), this reader adopts SP-420 by name: original lawful admission of a record is proved only by SP-420's pair for that exact record. SP-420's search found no owner unit that names a writer for this payload version, and GRS-071 with CV-345 refuses current writers, so member 2 resolves for no `goal.stopped` record. This reader's own rule reports a missing admission fact as an unresolved obligation. So every `goal.stopped` lookup whose current generic source read and permission authorize the complete raw observation returns `unresolved_historical_validation` with `original_admission` among its obligations, and every other lookup returns `unavailable`. No lookup of this family returns `verified_historical` under current canon. **Operating consumer.** The operating consumers are SP-339's `pm inspect` and the record inspector F3-666 opened through `cmd.storage.open_value`. When the record they open is a `goal.stopped` EventRecord, they call `storage.goal_stopped_history_read.v1@1.0.0` with that record's own `{project_id, goal_id, event_id, sequence_id}` and take its historical interpretation and validation disposition only from this reader's answer; they add no other family-specific interpretation, and neither turns an answer into a control, Goal state, To-Do or action. `pm tail` and `pm export` list and export the stored record under SP-339 without calling this reader. **Oracles.** The closed answer is `Plans/goal_history_reader_outputs.schema.json#/$defs/goal_stopped_history_answer`; `Plans/goal_stopped_history_contract_fixtures.json` holds its positive and negative cases, checked by `python3 scripts/pm_goal_history_reader_fixtures.py`.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "4b6cf90141bf4ef8b4016d7cbaac5bba8beb4c75313fe3d186ccb67e8a253f7f"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-302",
+       "line_start": 30423,
+       "line_end": 30425,
+       "quote": "The ephemeral output has exactly eight required fields: `kind`, `reader_binding`, `selector`, `original_event`, `original_validation`, `unresolved_obligations`, `read_token`, `action_authority`. `selector` is exactly the four-field request. `reader_binding` is this PlanUnit's exact constant. `kind` is `verified_historical | unresolved_historical_validation | unavailable`; `original_validation` is respectively `verified | unresolved | unavailable`, and `action_authority` is always `none`. The first two kinds carry the complete unchanged original EventRecord and exact full SP-278 read token; unavailable carries null for both. A verified result has an empty obligation array. An unresolved result has a nonempty unique array of fixed identifiers from `original_admission`, `original_producer_authority`, `original_revision_cas`, `original_predecessor_state`, `original_runtime_identity`, `original_idempotency`, `original_referenced_record`, `original_decision`, `original_row_predicate`; each identifies an independently unproved obligation in this exact row, without adding dynamic source text. Unavailable has an empty obligation array and discloses no source value. The complete actual original checks determine the kind; absence of a diagnostic never proves a predicate. Denied access, invalid source/envelope/payload or changed current source/token cannot become unresolved-with-content. Missing historical semantic/admission evidence may be reported unresolved only when the current generic source read and permission independently authorize the complete raw historical observation. No unresolved output claims original lawful transition, completion or present action authority. Current permission must authorize every disclosed original value and ref; no partial/drop/redact transform may be presented as the original full value. Existing reject-unhandled-secrets remains mandatory. This output is internal and ephemeral, not a new persisted event, receipt, schema family or public command.\n\nAt each original reader entry before the first decoder/resolver/validator/copy/output helper, independently capture the selector, actual Storage/root/node/dataset/whole source-token/maintenance fence, original applicable-contract/source/receipt facts and current access/deletion/hold authority. Independently derive the complete permitted original record and validation/provenance output before its builders. After all helpers—including receipt/predecessor validation and the final currentness/permission helper—compare the entire candidate, immutable selector, actual original admission/source facts and complete current owner/token fence in a final pure predicate. No replaceable helper may run between that predicate and ephemeral disclosure. Drift discards the answer; an old coherent snapshot cannot claim a new boundary. Original source invalidity cannot be certified merely because its bytes did not change. Every independently callable source resolver, frame decoder, original-admission/row validator or output helper is itself an original entry boundary: it captures its actual invoking owner scope and required source/access inputs before replaceable helpers, independently derives its entire permitted typed result, and makes its own complete pure source/output/fence comparison after all helpers before returning. A caller-supplied witness or a later composite guard does not discharge that helper boundary. The outer reader still performs the complete final boundary after those helper returns; no helper may run between that predicate and disclosure.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "8b05427209513107cdd06ff3d423ce330a42e7cdb788ba0e17909cc841aced4c"
       }
      ],
      "prior": {
@@ -36922,6 +37111,32 @@
         "graded_line_start": 30192,
         "graded_line_end": 30192
        }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-302",
+       "line_start": 30429,
+       "line_end": 30431,
+       "quote": "This binding selects the unchanged authoritative whole v2 payload and original supported EventRecord envelope only. Existing separately owned legacy v1 reader/upgrader routes remain unchanged; this contract adds no legacy conversion, v1 output or current-write route. The original generic source envelope/version admission remains independently mandatory. The original retained frame and referenced records keep their existing separate clocks; RP-AUTHORITY-INDEFINITE@1.0.0 and RP-EVENT-INDEX-SOURCE@1.0.0 remain the exact source/index assignments. Original source translation must have authentic committed identity-preserving authority, with immutable target birth and later current suffix checked separately. No old original control file is reacquired merely to recreate disposed admission evidence, and no reference creates a new content hold. An old coherent snapshot may finish only under its actual still-valid owner lease/fence and may never claim a newer boundary. No fixture, schema result or hypothetical historical positive establishes native reader availability.\n\n**Original admission proof, operating consumer and oracle fixture (newly authored owner contract under DL-045, 2026-11-04).** For `goal.stopped` (`Plans/event_family_registry.json#/families/17`, payload `pm.goal_runtime_event.goal_stopped.schema.v2`), this reader adopts SP-420 by name: original lawful admission of a record is proved only by SP-420's pair for that exact record. SP-420's search found no owner unit that names a writer for this payload version, and GRS-071 with CV-345 refuses current writers, so member 2 resolves for no `goal.stopped` record. This reader's own rule reports a missing admission fact as an unresolved obligation. So every `goal.stopped` lookup whose current generic source read and permission authorize the complete raw observation returns `unresolved_historical_validation` with `original_admission` among its obligations, and every other lookup returns `unavailable`. No lookup of this family returns `verified_historical` under current canon. **Operating consumer.** The operating consumers are SP-339's `pm inspect` and the record inspector F3-666 opened through `cmd.storage.open_value`. When the record they open is a `goal.stopped` EventRecord, they call `storage.goal_stopped_history_read.v1@1.0.0` with that record's own `{project_id, goal_id, event_id, sequence_id}` and take its historical interpretation and validation disposition only from this reader's answer; they add no other family-specific interpretation, and neither turns an answer into a control, Goal state, To-Do or action. `pm tail` and `pm export` list and export the stored record under SP-339 without calling this reader. **Oracles.** The closed answer is `Plans/goal_history_reader_outputs.schema.json#/$defs/goal_stopped_history_answer`; `Plans/goal_stopped_history_contract_fixtures.json` holds its positive and negative cases, checked by `python3 scripts/pm_goal_history_reader_fixtures.py`.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "08d230b6bc88d17bd04f460a127d0e1e2118e8cdf7e345d4d0ead522992d267b"
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-345",
+       "line_start": 31657,
+       "line_end": 31660,
+       "quote": "canonical_text: The exact registered goal.stopped whole v2 root remains unchanged authoritative historical validation.\n  GRS-071 independently prohibits every current writer; reject before dedupe, CAS, outbox or append. SP-302 supplies\n  only the original historical observation with complete current generic source authority and truthful original\n  validation. No alias, event admission, new lifecycle or durable effect follows.",
+       "file_sha256": "689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "0c0e74568acedb822cff3ebb92e70a5cb2925c8e85c29c1db487f12e5bd99d95"
       }
      ],
      "prior": {
@@ -37551,6 +37766,32 @@
         "graded_line_start": 30131,
         "graded_line_end": 30131
        }
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-346",
+       "line_start": 31735,
+       "line_end": 31738,
+       "quote": "canonical_text: The exact registered goal.verification_decided whole v2 root remains unchanged authoritative historical\n  validation. GRS-072 independently prohibits every current writer; reject before dedupe, CAS, outbox or append.\n  SP-303 supplies only the original historical observation with complete current generic source authority and truthful\n  original validation. No alias, event admission, new lifecycle or durable effect follows.",
+       "file_sha256": "689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "fff0446f36cd1cba08b7cad0b072cef3cdb6c432adc20bd7da46b3d77e289b33"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-303",
+       "line_start": 30529,
+       "line_end": 30531,
+       "quote": "Read the complete original source frame at its full segment-generation/name/byte-offset/sequence tuple; verify bounds, CRC, durable watermark, event/project/Goal/sequence/type identities, exact outer EventRecord, authoritative whole original v2 payload root and all common/row field joins. Preserve actor/runtime/account identity and optional parent/causation/idempotency members as historical source data only. Apply original producer/payload/semantic/idempotency digest rules and the schema header's original n -> n+1/current-CAS predicate; do not apply current state aliases. Generic source coverage/translation requires actual committed authority and preserved original identity; a later suffix joins current frontier separately. This reader never reconstructs source or runs generic rebuild/recovery.\n\nOriginal lawful historical admission is independently mandatory: actual applicable-contract source-generation/compatibility evidence or authenticated identity-preserving restoration and original recovery custody. A timestamp, current schema validity, old-looking bytes, valid hash or absence of a current writer cannot establish historical admission. Preserve the exact row's original predecessor, decision, receipt and referenced-record predicates. Where those independently required original facts cannot be proved, return `unresolved_historical_validation` with non-content-bearing missing-obligation identifiers, no assertion that the old transition was lawful, and no current action authority. A `verified_historical` result requires all of them. A missing/corrupt/withdrawn source/access/token returns `unavailable`; this read does not write quarantine. No historical positive instance is claimed.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "7f72c7e0dd00ecaaea4e39a92077f59cdddfcac1592bbebf7d0f2482d11c8f26"
       }
      ],
      "prior": {
@@ -37662,6 +37903,32 @@
         "graded_line_start": 30188,
         "graded_line_end": 30188
        }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-303",
+       "line_start": 30541,
+       "line_end": 30541,
+       "quote": "**Original admission proof, operating consumer and oracle fixture (newly authored owner contract under DL-045, 2026-11-04).** For `goal.verification_decided` (`Plans/event_family_registry.json#/families/20`, payload `pm.goal_runtime_event.goal_verification_decided.schema.v2`), this reader adopts SP-420 by name: original lawful admission of a record is proved only by SP-420's pair for that exact record. SP-420's search found no owner unit that names a writer for this payload version, and GRS-072 with CV-346 refuses current writers, so member 2 resolves for no `goal.verification_decided` record. This reader's own rule reports a missing admission fact as an unresolved obligation. So every `goal.verification_decided` lookup whose current generic source read and permission authorize the complete raw observation returns `unresolved_historical_validation` with `original_admission` among its obligations, and every other lookup returns `unavailable`. No lookup of this family returns `verified_historical` under current canon. **Operating consumer.** The operating consumers are SP-339's `pm inspect` and the record inspector F3-666 opened through `cmd.storage.open_value`. When the record they open is a `goal.verification_decided` EventRecord, they call `storage.goal_verification_decided_history_read.v1@1.0.0` with that record's own `{project_id, goal_id, event_id, sequence_id}` and take its historical interpretation and validation disposition only from this reader's answer; they add no other family-specific interpretation, and neither turns an answer into a control, Goal state, To-Do or action. `pm tail` and `pm export` list and export the stored record under SP-339 without calling this reader. **Oracles.** The closed answer is `Plans/goal_history_reader_outputs.schema.json#/$defs/goal_verification_decided_history_answer`; `Plans/goal_verification_decided_history_contract_fixtures.json` holds its positive and negative cases, checked by `python3 scripts/pm_goal_history_reader_fixtures.py`.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "f59947f4a70eac99dc519ecb18587a5d3fbb1225764046ac19a5bba6a6618da5"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-303",
+       "line_start": 30533,
+       "line_end": 30535,
+       "quote": "The ephemeral output has exactly eight required fields: `kind`, `reader_binding`, `selector`, `original_event`, `original_validation`, `unresolved_obligations`, `read_token`, `action_authority`. `selector` is exactly the four-field request. `reader_binding` is this PlanUnit's exact constant. `kind` is `verified_historical | unresolved_historical_validation | unavailable`; `original_validation` is respectively `verified | unresolved | unavailable`, and `action_authority` is always `none`. The first two kinds carry the complete unchanged original EventRecord and exact full SP-278 read token; unavailable carries null for both. A verified result has an empty obligation array. An unresolved result has a nonempty unique array of fixed identifiers from `original_admission`, `original_producer_authority`, `original_revision_cas`, `original_predecessor_state`, `original_runtime_identity`, `original_idempotency`, `original_referenced_record`, `original_decision`, `original_row_predicate`; each identifies an independently unproved obligation in this exact row, without adding dynamic source text. Unavailable has an empty obligation array and discloses no source value. The complete actual original checks determine the kind; absence of a diagnostic never proves a predicate. Denied access, invalid source/envelope/payload or changed current source/token cannot become unresolved-with-content. Missing historical semantic/admission evidence may be reported unresolved only when the current generic source read and permission independently authorize the complete raw historical observation. No unresolved output claims original lawful transition, completion or present action authority. Current permission must authorize every disclosed original value and ref; no partial/drop/redact transform may be presented as the original full value. Existing reject-unhandled-secrets remains mandatory. This output is internal and ephemeral, not a new persisted event, receipt, schema family or public command.\n\nAt each original reader entry before the first decoder/resolver/validator/copy/output helper, independently capture the selector, actual Storage/root/node/dataset/whole source-token/maintenance fence, original applicable-contract/source/receipt facts and current access/deletion/hold authority. Independently derive the complete permitted original record and validation/provenance output before its builders. After all helpers—including receipt/predecessor validation and the final currentness/permission helper—compare the entire candidate, immutable selector, actual original admission/source facts and complete current owner/token fence in a final pure predicate. No replaceable helper may run between that predicate and ephemeral disclosure. Drift discards the answer; an old coherent snapshot cannot claim a new boundary. Original source invalidity cannot be certified merely because its bytes did not change. Every independently callable source resolver, frame decoder, original-admission/row validator or output helper is itself an original entry boundary: it captures its actual invoking owner scope and required source/access inputs before replaceable helpers, independently derives its entire permitted typed result, and makes its own complete pure source/output/fence comparison after all helpers before returning. A caller-supplied witness or a later composite guard does not discharge that helper boundary. The outer reader still performs the complete final boundary after those helper returns; no helper may run between that predicate and disclosure.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "8b05427209513107cdd06ff3d423ce330a42e7cdb788ba0e17909cc841aced4c"
       }
      ],
      "prior": {
@@ -37820,6 +38087,32 @@
         "graded_line_start": 30192,
         "graded_line_end": 30192
        }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-303",
+       "line_start": 30539,
+       "line_end": 30541,
+       "quote": "This binding selects the unchanged authoritative whole v2 payload and original supported EventRecord envelope only. Existing separately owned legacy v1 reader/upgrader routes remain unchanged; this contract adds no legacy conversion, v1 output or current-write route. The original generic source envelope/version admission remains independently mandatory. The original retained frame and referenced records keep their existing separate clocks; RP-AUTHORITY-INDEFINITE@1.0.0 and RP-EVENT-INDEX-SOURCE@1.0.0 remain the exact source/index assignments. Original source translation must have authentic committed identity-preserving authority, with immutable target birth and later current suffix checked separately. No old original control file is reacquired merely to recreate disposed admission evidence, and no reference creates a new content hold. An old coherent snapshot may finish only under its actual still-valid owner lease/fence and may never claim a newer boundary. No fixture, schema result or hypothetical historical positive establishes native reader availability.\n\n**Original admission proof, operating consumer and oracle fixture (newly authored owner contract under DL-045, 2026-11-04).** For `goal.verification_decided` (`Plans/event_family_registry.json#/families/20`, payload `pm.goal_runtime_event.goal_verification_decided.schema.v2`), this reader adopts SP-420 by name: original lawful admission of a record is proved only by SP-420's pair for that exact record. SP-420's search found no owner unit that names a writer for this payload version, and GRS-072 with CV-346 refuses current writers, so member 2 resolves for no `goal.verification_decided` record. This reader's own rule reports a missing admission fact as an unresolved obligation. So every `goal.verification_decided` lookup whose current generic source read and permission authorize the complete raw observation returns `unresolved_historical_validation` with `original_admission` among its obligations, and every other lookup returns `unavailable`. No lookup of this family returns `verified_historical` under current canon. **Operating consumer.** The operating consumers are SP-339's `pm inspect` and the record inspector F3-666 opened through `cmd.storage.open_value`. When the record they open is a `goal.verification_decided` EventRecord, they call `storage.goal_verification_decided_history_read.v1@1.0.0` with that record's own `{project_id, goal_id, event_id, sequence_id}` and take its historical interpretation and validation disposition only from this reader's answer; they add no other family-specific interpretation, and neither turns an answer into a control, Goal state, To-Do or action. `pm tail` and `pm export` list and export the stored record under SP-339 without calling this reader. **Oracles.** The closed answer is `Plans/goal_history_reader_outputs.schema.json#/$defs/goal_verification_decided_history_answer`; `Plans/goal_verification_decided_history_contract_fixtures.json` holds its positive and negative cases, checked by `python3 scripts/pm_goal_history_reader_fixtures.py`.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "c40b2ba71cbd59d82f4d5476b114efd3b667f4ec78e12de87e754ae808fc3ec4"
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-346",
+       "line_start": 31735,
+       "line_end": 31738,
+       "quote": "canonical_text: The exact registered goal.verification_decided whole v2 root remains unchanged authoritative historical\n  validation. GRS-072 independently prohibits every current writer; reject before dedupe, CAS, outbox or append.\n  SP-303 supplies only the original historical observation with complete current generic source authority and truthful\n  original validation. No alias, event admission, new lifecycle or durable effect follows.",
+       "file_sha256": "689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "fff0446f36cd1cba08b7cad0b072cef3cdb6c432adc20bd7da46b3d77e289b33"
       }
      ],
      "prior": {
@@ -38091,6 +38384,19 @@
         "graded_line_start": 8519,
         "graded_line_end": 8519
        }
+      },
+      {
+       "path": "Plans/Goal_Runtime_System.md",
+       "unit": "GRS-205",
+       "line_start": 9298,
+       "line_end": 9298,
+       "quote": "**Newly authored exact-family owner contract under DL-045, applying DL-079 and Card 3 A.** `goal.evidence_captured` is historical-only in both application and Project scope. No host, worker, Workflow callback, command, timer, recovery, retry, migration or future app adopter may write it. Refuse before dedupe/CAS/outbox/append, including equal old keys, a valid old schema and projector_replay_only. This is the explicit current-writer cutoff. A retained lawful original may be read; a new forbidden append never acquires authority by surviving in seglog.",
+       "file_sha256": "459390e9235103074acbe528858e3ebb3aed895608f13756678ceb34bfb71f47",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "3ba294f42b0039ee348b626e115e0e84cf71db2d92afcf94cb415e213af30154"
       }
      ],
      "prior": {
@@ -38228,19 +38534,15 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-431",
-       "line_start": 35474,
-       "line_end": 35474,
-       "quote": "RP-AUTHORITY-INDEFINITE",
-       "excerpt_sha256": "a009bffbf68539df571c200041e114c8efc887e799e677590bb2a7bff3b66227",
+       "line_start": 56495,
+       "line_end": 56495,
+       "quote": "**Consumer, replay and custody.** SP-339 pm inspect / F3-666 call this exact binding for its original event and consume only its historical interpretation. Repeated reads recompute the same observation under current source/fence, never append or replay an action. This family's checkpoint is individually none_required: no durable state projector, cursor, idempotency ledger, acknowledgment, receipt or any owned write. SP-278's generic checkpoint remains mandatory. Canonical source/first receipts retain RP-AUTHORITY-INDEFINITE@1.0.0; lookup/index retains RP-EVENT-INDEX-SOURCE@1.0.0. Referenced evidence/output/receipt retention, thread deletion, permissions, holds, backup and identity-preserving restore follow their existing separate owners. A ref creates no hold or right to reacquire disposed source/control bytes; canonical receipts are not rebuildable from index/events. Reject unhandled secrets rather than partially redacting an original. This reader performs no quarantine/recovery write or payload resurrection. Bodies above the current 16 KiB ingest cap follow SP-337 under their source owner; no new over-limit inline positive or payload-reference codec is claimed here.",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
-       "quote_check": "exact_at_head",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 35458,
-        "graded_line_end": 35458
-       }
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "2903add84cb90fb6135786d512e6897dd084279584d9923dae7f5bb724547d8d"
       }
      ],
      "prior": {
@@ -38361,6 +38663,32 @@
         "graded_line_start": 35873,
         "graded_line_end": 35873
        }
+      },
+      {
+       "path": "Plans/Goal_Runtime_System.md",
+       "unit": "GRS-205",
+       "line_start": 9298,
+       "line_end": 9304,
+       "quote": "**Newly authored exact-family owner contract under DL-045, applying DL-079 and Card 3 A.** `goal.evidence_captured` is historical-only in both application and Project scope. No host, worker, Workflow callback, command, timer, recovery, retry, migration or future app adopter may write it. Refuse before dedupe/CAS/outbox/append, including equal old keys, a valid old schema and projector_replay_only. This is the explicit current-writer cutoff. A retained lawful original may be read; a new forbidden append never acquires authority by surviving in seglog.\n\nGoal evidence collection moved to the actual Workflow/run evidence owner; GoalRecordV2 carries no evidence ledger. Preserve original evidence_kind/source_spans/content_hash/currentness/redaction and optional snapshot/retention refs. Non-validator spans, artifact snapshots, outer/inner redaction equality, provenance/hash/span bounds, original source/permission and nonterminal-state preservation are required. Unknown currentness cannot satisfy verification or completion.\n\nThe unchanged whole Project v2 resource `pm.goal_runtime_event.goal_evidence_captured.schema.v2` at `Plans/event_payloads/goal_runtime/goal_evidence_captured.schema.json#` and original v1 compatibility route retain their exact historical bytes/semantics. Current four-state Goal/currentness and Workflow facts never fill historical gaps or resurrect old Goal structure. SP-431 owns the sole exact historical reader `storage.goal_evidence_captured_history_read.v1@1.0.0`, explicitly adopted by SP-339 pm inspect and F3-666 only for that EventRecord's original interpretation. Neither pm tail nor pm export invokes it; their generic raw read remains SP-339. No current Goal state, To-Do, notification, continuation, tool action, certification or replacement event is derived. Withdrawing this reader disables interpretation and preserves original custody. CV-424 qualifies every old current-write roster/matrix claim for this exact family. ATS-211 covers conditional original-lawful and refusal oracles; no historical instance or native reader is asserted.\n\n**Approved checkpoint follow-up.** Withdraw only `goal.evidence_captured`'s unused application edition at the next registry checkpoint under Card 3 A; keep old Project records, v2 schema and retention unchanged. This branch records the approved instruction and edits neither registry nor app schema/source edition. It does not choose permanent frozen registration or future app writers.",
+       "file_sha256": "459390e9235103074acbe528858e3ebb3aed895608f13756678ceb34bfb71f47",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "62f064b166a89e40aa622924ecc3069777fe6e15453c4c5d7faebc2563e5dbb6"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-431",
+       "line_start": 56496,
+       "line_end": 56496,
+       "quote": "**Withdrawal.** Current writers in both scopes are already cut off by GRS-205, before dedupe including equal-key retries. Reader withdrawal or unsupported schema stops this binding and preserves source/schema/retention; it grants no sibling fallback, app adoption or transformed current event. Generic index rebuild remains solely SP-278's owner operation with fresh generation/frontier fences; there is no family state to rebuild. Approved unused app withdrawal is a registry-checkpoint follow-up only.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "c276259806c9e1524ec9203f5d6b70f8a1ad8072d88599d0410feb6fe3853af3"
       }
      ],
      "prior": {
@@ -38494,6 +38822,20 @@
         "graded_line_start": 8519,
         "graded_line_end": 8519
        }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-431",
+       "line_start": 56499,
+       "line_end": 56499,
+       "quote": "**DG-OWN-D O6 adoption (2026-11-05, newly authored owner contract).** For exactly `goal.evidence_captured`, this reader explicitly adopts SP-1147 and its separate ATS-1119 `evidence_captured` entry/resolver/row-validator/answer-builder/inspection/disclosure suite, preserving its own SP-420 missing-proof outcome and SP-339 actual consumer. This is an oracle and boundary completion; it grants no current writer, historical instance, new retention, registry or native authority.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "0df7bc9efb4afc98a1f99676dc50d9d7f4d1bf219ad60c80fcfaa4707047036a",
+       "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged."
       }
      ],
      "prior": {
@@ -38632,6 +38974,19 @@
         "graded_line_start": 9120,
         "graded_line_end": 9120
        }
+      },
+      {
+       "path": "Plans/Goal_Runtime_System.md",
+       "unit": "GRS-206",
+       "line_start": 9352,
+       "line_end": 9352,
+       "quote": "**Newly authored exact-family owner contract under DL-045, applying DL-079 and Card 3 A.** `goal.receipt_recorded` is historical-only in both application and Project scope. No host, worker, Workflow callback, command, timer, recovery, retry, migration or future app adopter may write it. Refuse before dedupe/CAS/outbox/append, including equal old keys, a valid old schema and projector_replay_only. This is the explicit current-writer cutoff. A retained lawful original may be read; a new forbidden append never acquires authority by surviving in seglog.",
+       "file_sha256": "459390e9235103074acbe528858e3ebb3aed895608f13756678ceb34bfb71f47",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "6819a14b22c9c5067ee1a9711a9b0a418ab4b711c3035401d890c2e983e140f5"
       }
      ],
      "prior": {
@@ -38662,6 +39017,19 @@
         "graded_line_start": 9285,
         "graded_line_end": 9285
        }
+      },
+      {
+       "path": "Plans/Goal_Runtime_System.md",
+       "unit": "GRS-206",
+       "line_start": 9352,
+       "line_end": 9352,
+       "quote": "**Newly authored exact-family owner contract under DL-045, applying DL-079 and Card 3 A.** `goal.receipt_recorded` is historical-only in both application and Project scope. No host, worker, Workflow callback, command, timer, recovery, retry, migration or future app adopter may write it. Refuse before dedupe/CAS/outbox/append, including equal old keys, a valid old schema and projector_replay_only. This is the explicit current-writer cutoff. A retained lawful original may be read; a new forbidden append never acquires authority by surviving in seglog.",
+       "file_sha256": "459390e9235103074acbe528858e3ebb3aed895608f13756678ceb34bfb71f47",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "6819a14b22c9c5067ee1a9711a9b0a418ab4b711c3035401d890c2e983e140f5"
       }
      ],
      "prior": {
@@ -38692,6 +39060,32 @@
         "graded_line_start": 46282,
         "graded_line_end": 46282
        }
+      },
+      {
+       "path": "Plans/Goal_Runtime_System.md",
+       "unit": "GRS-206",
+       "line_start": 9356,
+       "line_end": 9356,
+       "quote": "The unchanged whole Project v2 resource `pm.goal_runtime_event.goal_receipt_recorded.schema.v2` at `Plans/event_payloads/goal_runtime/goal_receipt_recorded.schema.json#` and original v1 compatibility route retain their exact historical bytes/semantics. Current four-state Goal/currentness and Workflow facts never fill historical gaps or resurrect old Goal structure. SP-432 owns the sole exact historical reader `storage.goal_receipt_recorded_history_read.v1@1.0.0`, explicitly adopted by SP-339 pm inspect and F3-666 only for that EventRecord's original interpretation. Neither pm tail nor pm export invokes it; their generic raw read remains SP-339. No current Goal state, To-Do, notification, continuation, tool action, certification or replacement event is derived. Withdrawing this reader disables interpretation and preserves original custody. CV-425 qualifies every old current-write roster/matrix claim for this exact family. ATS-211 covers conditional original-lawful and refusal oracles; no historical instance or native reader is asserted.",
+       "file_sha256": "459390e9235103074acbe528858e3ebb3aed895608f13756678ceb34bfb71f47",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "4372ef2f2b5a2fd55816ee1d3d19b6b0ac2ed7b0185e6491a1da0de64954659a"
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-425",
+       "line_start": 46412,
+       "line_end": 46413,
+       "quote": "canonical_text: Qualify goal.receipt_recorded as historical-only in both scopes and retain its original Project\n  schema/retention; unused app edition withdrawal is an approved checkpoint follow-up.",
+       "file_sha256": "689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "27045d76d39516e8081fae8364f89a7f2a1ad6c30bedd712895f5ab42e17cb94"
       }
      ],
      "prior": {
@@ -38722,6 +39116,19 @@
         "graded_line_start": 56470,
         "graded_line_end": 56470
        }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-432",
+       "line_start": 56549,
+       "line_end": 56551,
+       "quote": "**Newly authored exact historical reader under DL-045.** `storage.goal_receipt_recorded_history_read.v1@1.0.0` accepts exactly {project_id, goal_id, event_id, sequence_id} under current Project/audit permission and reads only `pm.goal_runtime_event.goal_receipt_recorded.schema.v2` / `goal.receipt_recorded` with the original supported EventRecord. The unused app edition has never had an adopted writer; it is not a readable historical fallback. Unsupported app/future/legacy input uses only its separately pre-existing exact route, or unavailable. No default fill, conversion, stripping or rehashing of original bytes.\n\n**Physical identity and independent original proof.** Explicitly adopt SP-278's actual admitted `reader.storage.event_record_index@1.0.0`: key `event_record_index.v2:{scope_partition}:{sequence_id_20}:{event_id}`, partition exactly project~base64url_no_pad(UTF8(project_id)), full source frame cursor/bounds/CRC/durable watermark, actual Storage/root/generation dataset, immutable birth anchor, complete global frontier/source-selection token including other-project/application records, actual source translation and later append suffix. Join selector and all represented envelope/payload identities, complete token Storage/key/ref/generation/dataset and source_selection Storage, authentic original frame/value/digests and generic current checkpoint. A same-generation nonmatching append invalidates an old token. No matching-row maximum, detached hash or coherent obsolete snapshot supplies current authority.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "ade6eab3e70a39bb5783534a451329532ef89c47da26b969739e9ba443b33ab8"
       }
      ],
      "prior": {
@@ -38752,6 +39159,19 @@
         "graded_line_start": 56476,
         "graded_line_end": 56476
        }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-432",
+       "line_start": 56555,
+       "line_end": 56557,
+       "quote": "**Closed output and final disclosure.** Exactly the eight fields kind, reader_binding, selector, original_event, original_validation, unresolved_obligations, read_token, action_authority, materialized separately at `Plans/goal_history_reader_outputs.schema.json#/$defs/goal_receipt_recorded_history_answer`. Binding is `storage.goal_receipt_recorded_history_read.v1@1.0.0`; action_authority=none. verified_historical/verified has exact original EventRecord/full SP-278 token and no obligations; unresolved_historical_validation/unresolved has them with a nonempty unique enumerated original obligation list; unavailable/unavailable has null original_event/token and no obligations. Invalid current source/access cannot become unresolved content. Independently capture real original source/admission/selector and current owner/access/deletion/hold/maintenance fences before helpers, derive the whole permitted value before output builders, then compare the complete candidate/source/token/current fence after the last helper in one pure predicate immediately before disclosure. Every independently callable resolver/validator/output helper repeats that boundary for its own actual input and typed result. No helper/witness or unchanged invalid bytes replace native origin proof.\n\n**Consumer, replay and custody.** SP-339 pm inspect / F3-666 call this exact binding for its original event and consume only its historical interpretation. Repeated reads recompute the same observation under current source/fence, never append or replay an action. This family's checkpoint is individually none_required: no durable state projector, cursor, idempotency ledger, acknowledgment, receipt or any owned write. SP-278's generic checkpoint remains mandatory. Canonical source/first receipts retain RP-AUTHORITY-INDEFINITE@1.0.0; lookup/index retains RP-EVENT-INDEX-SOURCE@1.0.0. Referenced evidence/output/receipt retention, thread deletion, permissions, holds, backup and identity-preserving restore follow their existing separate owners. A ref creates no hold or right to reacquire disposed source/control bytes; canonical receipts are not rebuildable from index/events. Reject unhandled secrets rather than partially redacting an original. This reader performs no quarantine/recovery write or payload resurrection. Bodies above the current 16 KiB ingest cap follow SP-337 under their source owner; no new over-limit inline positive or payload-reference codec is claimed here.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "bafb451c5a262d5674a7add9a244723c47f1a5176b886c3a8b9d4820d7915d82"
       }
      ],
      "prior": {
@@ -38769,19 +39189,15 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-432",
-       "line_start": 35474,
-       "line_end": 35474,
-       "quote": "RP-AUTHORITY-INDEFINITE",
-       "excerpt_sha256": "a009bffbf68539df571c200041e114c8efc887e799e677590bb2a7bff3b66227",
+       "line_start": 56558,
+       "line_end": 56558,
+       "quote": "**Consumer, replay and custody.** SP-339 pm inspect / F3-666 call this exact binding for its original event and consume only its historical interpretation. Repeated reads recompute the same observation under current source/fence, never append or replay an action. This family's checkpoint is individually none_required: no durable state projector, cursor, idempotency ledger, acknowledgment, receipt or any owned write. SP-278's generic checkpoint remains mandatory. Canonical source/first receipts retain RP-AUTHORITY-INDEFINITE@1.0.0; lookup/index retains RP-EVENT-INDEX-SOURCE@1.0.0. Referenced evidence/output/receipt retention, thread deletion, permissions, holds, backup and identity-preserving restore follow their existing separate owners. A ref creates no hold or right to reacquire disposed source/control bytes; canonical receipts are not rebuildable from index/events. Reject unhandled secrets rather than partially redacting an original. This reader performs no quarantine/recovery write or payload resurrection. Bodies above the current 16 KiB ingest cap follow SP-337 under their source owner; no new over-limit inline positive or payload-reference codec is claimed here.",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
-       "quote_check": "exact_at_head",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 35458,
-        "graded_line_end": 35458
-       }
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "2903add84cb90fb6135786d512e6897dd084279584d9923dae7f5bb724547d8d"
       }
      ],
      "prior": {
@@ -38812,6 +39228,19 @@
         "graded_line_start": 56476,
         "graded_line_end": 56476
        }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-432",
+       "line_start": 56555,
+       "line_end": 56557,
+       "quote": "**Closed output and final disclosure.** Exactly the eight fields kind, reader_binding, selector, original_event, original_validation, unresolved_obligations, read_token, action_authority, materialized separately at `Plans/goal_history_reader_outputs.schema.json#/$defs/goal_receipt_recorded_history_answer`. Binding is `storage.goal_receipt_recorded_history_read.v1@1.0.0`; action_authority=none. verified_historical/verified has exact original EventRecord/full SP-278 token and no obligations; unresolved_historical_validation/unresolved has them with a nonempty unique enumerated original obligation list; unavailable/unavailable has null original_event/token and no obligations. Invalid current source/access cannot become unresolved content. Independently capture real original source/admission/selector and current owner/access/deletion/hold/maintenance fences before helpers, derive the whole permitted value before output builders, then compare the complete candidate/source/token/current fence after the last helper in one pure predicate immediately before disclosure. Every independently callable resolver/validator/output helper repeats that boundary for its own actual input and typed result. No helper/witness or unchanged invalid bytes replace native origin proof.\n\n**Consumer, replay and custody.** SP-339 pm inspect / F3-666 call this exact binding for its original event and consume only its historical interpretation. Repeated reads recompute the same observation under current source/fence, never append or replay an action. This family's checkpoint is individually none_required: no durable state projector, cursor, idempotency ledger, acknowledgment, receipt or any owned write. SP-278's generic checkpoint remains mandatory. Canonical source/first receipts retain RP-AUTHORITY-INDEFINITE@1.0.0; lookup/index retains RP-EVENT-INDEX-SOURCE@1.0.0. Referenced evidence/output/receipt retention, thread deletion, permissions, holds, backup and identity-preserving restore follow their existing separate owners. A ref creates no hold or right to reacquire disposed source/control bytes; canonical receipts are not rebuildable from index/events. Reject unhandled secrets rather than partially redacting an original. This reader performs no quarantine/recovery write or payload resurrection. Bodies above the current 16 KiB ingest cap follow SP-337 under their source owner; no new over-limit inline positive or payload-reference codec is claimed here.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "bafb451c5a262d5674a7add9a244723c47f1a5176b886c3a8b9d4820d7915d82"
       }
      ],
      "prior": {
@@ -38842,6 +39271,19 @@
         "graded_line_start": 9287,
         "graded_line_end": 9287
        }
+      },
+      {
+       "path": "Plans/Goal_Runtime_System.md",
+       "unit": "GRS-206",
+       "line_start": 9352,
+       "line_end": 9354,
+       "quote": "**Newly authored exact-family owner contract under DL-045, applying DL-079 and Card 3 A.** `goal.receipt_recorded` is historical-only in both application and Project scope. No host, worker, Workflow callback, command, timer, recovery, retry, migration or future app adopter may write it. Refuse before dedupe/CAS/outbox/append, including equal old keys, a valid old schema and projector_replay_only. This is the explicit current-writer cutoff. A retained lawful original may be read; a new forbidden append never acquires authority by surviving in seglog.\n\nThe actual Workflow/run owns certification and receipts; Goal V2 has no certification tier, child receipt graph or receipt-driven state. Preserve original receipt/kind/tier/output/dependency refs and original certifier decision. Require pre-existing valid original receipt, exact dependency completeness, original exception approval/residual-risk evidence and rejection/block reason evidence. The original running|verifying|repairing|degraded|blocked state is preserved; terminal/created/scheduled/paused/stopped originals reject. Recording receipt history never completes a current Goal.",
+       "file_sha256": "459390e9235103074acbe528858e3ebb3aed895608f13756678ceb34bfb71f47",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "03c6058abda52a6a48dc606fce896c5a9e16527e846068becf14c23d83f27df3"
       }
      ],
      "prior": {
@@ -38872,6 +39314,19 @@
         "graded_line_start": 56476,
         "graded_line_end": 56476
        }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-432",
+       "line_start": 56555,
+       "line_end": 56557,
+       "quote": "**Closed output and final disclosure.** Exactly the eight fields kind, reader_binding, selector, original_event, original_validation, unresolved_obligations, read_token, action_authority, materialized separately at `Plans/goal_history_reader_outputs.schema.json#/$defs/goal_receipt_recorded_history_answer`. Binding is `storage.goal_receipt_recorded_history_read.v1@1.0.0`; action_authority=none. verified_historical/verified has exact original EventRecord/full SP-278 token and no obligations; unresolved_historical_validation/unresolved has them with a nonempty unique enumerated original obligation list; unavailable/unavailable has null original_event/token and no obligations. Invalid current source/access cannot become unresolved content. Independently capture real original source/admission/selector and current owner/access/deletion/hold/maintenance fences before helpers, derive the whole permitted value before output builders, then compare the complete candidate/source/token/current fence after the last helper in one pure predicate immediately before disclosure. Every independently callable resolver/validator/output helper repeats that boundary for its own actual input and typed result. No helper/witness or unchanged invalid bytes replace native origin proof.\n\n**Consumer, replay and custody.** SP-339 pm inspect / F3-666 call this exact binding for its original event and consume only its historical interpretation. Repeated reads recompute the same observation under current source/fence, never append or replay an action. This family's checkpoint is individually none_required: no durable state projector, cursor, idempotency ledger, acknowledgment, receipt or any owned write. SP-278's generic checkpoint remains mandatory. Canonical source/first receipts retain RP-AUTHORITY-INDEFINITE@1.0.0; lookup/index retains RP-EVENT-INDEX-SOURCE@1.0.0. Referenced evidence/output/receipt retention, thread deletion, permissions, holds, backup and identity-preserving restore follow their existing separate owners. A ref creates no hold or right to reacquire disposed source/control bytes; canonical receipts are not rebuildable from index/events. Reject unhandled secrets rather than partially redacting an original. This reader performs no quarantine/recovery write or payload resurrection. Bodies above the current 16 KiB ingest cap follow SP-337 under their source owner; no new over-limit inline positive or payload-reference codec is claimed here.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "bafb451c5a262d5674a7add9a244723c47f1a5176b886c3a8b9d4820d7915d82"
       }
      ],
      "prior": {
@@ -38902,6 +39357,32 @@
         "graded_line_start": 35873,
         "graded_line_end": 35873
        }
+      },
+      {
+       "path": "Plans/Goal_Runtime_System.md",
+       "unit": "GRS-206",
+       "line_start": 9352,
+       "line_end": 9358,
+       "quote": "**Newly authored exact-family owner contract under DL-045, applying DL-079 and Card 3 A.** `goal.receipt_recorded` is historical-only in both application and Project scope. No host, worker, Workflow callback, command, timer, recovery, retry, migration or future app adopter may write it. Refuse before dedupe/CAS/outbox/append, including equal old keys, a valid old schema and projector_replay_only. This is the explicit current-writer cutoff. A retained lawful original may be read; a new forbidden append never acquires authority by surviving in seglog.\n\nThe actual Workflow/run owns certification and receipts; Goal V2 has no certification tier, child receipt graph or receipt-driven state. Preserve original receipt/kind/tier/output/dependency refs and original certifier decision. Require pre-existing valid original receipt, exact dependency completeness, original exception approval/residual-risk evidence and rejection/block reason evidence. The original running|verifying|repairing|degraded|blocked state is preserved; terminal/created/scheduled/paused/stopped originals reject. Recording receipt history never completes a current Goal.\n\nThe unchanged whole Project v2 resource `pm.goal_runtime_event.goal_receipt_recorded.schema.v2` at `Plans/event_payloads/goal_runtime/goal_receipt_recorded.schema.json#` and original v1 compatibility route retain their exact historical bytes/semantics. Current four-state Goal/currentness and Workflow facts never fill historical gaps or resurrect old Goal structure. SP-432 owns the sole exact historical reader `storage.goal_receipt_recorded_history_read.v1@1.0.0`, explicitly adopted by SP-339 pm inspect and F3-666 only for that EventRecord's original interpretation. Neither pm tail nor pm export invokes it; their generic raw read remains SP-339. No current Goal state, To-Do, notification, continuation, tool action, certification or replacement event is derived. Withdrawing this reader disables interpretation and preserves original custody. CV-425 qualifies every old current-write roster/matrix claim for this exact family. ATS-211 covers conditional original-lawful and refusal oracles; no historical instance or native reader is asserted.\n\n**Approved checkpoint follow-up.** Withdraw only `goal.receipt_recorded`'s unused application edition at the next registry checkpoint under Card 3 A; keep old Project records, v2 schema and retention unchanged. This branch records the approved instruction and edits neither registry nor app schema/source edition. It does not choose permanent frozen registration or future app writers.",
+       "file_sha256": "459390e9235103074acbe528858e3ebb3aed895608f13756678ceb34bfb71f47",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "5dc2b9756220296fe1047fa68bc3aaf26eda0e725bec5aec6d6bf51f4df5f51b"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-432",
+       "line_start": 56559,
+       "line_end": 56559,
+       "quote": "**Withdrawal.** Current writers in both scopes are already cut off by GRS-206, before dedupe including equal-key retries. Reader withdrawal or unsupported schema stops this binding and preserves source/schema/retention; it grants no sibling fallback, app adoption or transformed current event. Generic index rebuild remains solely SP-278's owner operation with fresh generation/frontier fences; there is no family state to rebuild. Approved unused app withdrawal is a registry-checkpoint follow-up only.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "d193cea5ef91f1bd38694b1677090eaf23ddabe6fb7209e6de116000bf8a34b2"
       }
      ],
      "prior": {
@@ -39035,6 +39516,20 @@
         "graded_line_start": 9120,
         "graded_line_end": 9120
        }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-432",
+       "line_start": 56562,
+       "line_end": 56562,
+       "quote": "**DG-OWN-D O6 adoption (2026-11-05, newly authored owner contract).** For exactly `goal.receipt_recorded`, this reader explicitly adopts SP-1148 and its separate ATS-1119 `receipt_recorded` entry/resolver/row-validator/answer-builder/inspection/disclosure suite, preserving its own SP-420 missing-proof outcome and SP-339 actual consumer. This is an oracle and boundary completion; it grants no current writer, historical instance, new retention, registry or native authority.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "0ef3f7d0bc842832ef453f173190471f7d0b439cb0905f84c091bf368abc7144",
+       "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged."
       }
      ],
      "prior": {
@@ -39173,6 +39668,19 @@
         "graded_line_start": 9120,
         "graded_line_end": 9120
        }
+      },
+      {
+       "path": "Plans/Goal_Runtime_System.md",
+       "unit": "GRS-207",
+       "line_start": 9406,
+       "line_end": 9406,
+       "quote": "**Newly authored exact-family owner contract under DL-045, applying DL-079 and Card 3 A.** `goal.tool_check_recorded` is historical-only in both application and Project scope. No host, worker, Workflow callback, command, timer, recovery, retry, migration or future app adopter may write it. Refuse before dedupe/CAS/outbox/append, including equal old keys, a valid old schema and projector_replay_only. This is the explicit current-writer cutoff. A retained lawful original may be read; a new forbidden append never acquires authority by surviving in seglog.",
+       "file_sha256": "459390e9235103074acbe528858e3ebb3aed895608f13756678ceb34bfb71f47",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "d3b9ae32af9692ea4f6aea7db7d7912c6f870d6f956028c1847b13def1473445"
       }
      ],
      "prior": {
@@ -39203,6 +39711,19 @@
         "graded_line_start": 9285,
         "graded_line_end": 9285
        }
+      },
+      {
+       "path": "Plans/Goal_Runtime_System.md",
+       "unit": "GRS-207",
+       "line_start": 9406,
+       "line_end": 9406,
+       "quote": "**Newly authored exact-family owner contract under DL-045, applying DL-079 and Card 3 A.** `goal.tool_check_recorded` is historical-only in both application and Project scope. No host, worker, Workflow callback, command, timer, recovery, retry, migration or future app adopter may write it. Refuse before dedupe/CAS/outbox/append, including equal old keys, a valid old schema and projector_replay_only. This is the explicit current-writer cutoff. A retained lawful original may be read; a new forbidden append never acquires authority by surviving in seglog.",
+       "file_sha256": "459390e9235103074acbe528858e3ebb3aed895608f13756678ceb34bfb71f47",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "d3b9ae32af9692ea4f6aea7db7d7912c6f870d6f956028c1847b13def1473445"
       }
      ],
      "prior": {
@@ -39233,6 +39754,32 @@
         "graded_line_start": 46282,
         "graded_line_end": 46282
        }
+      },
+      {
+       "path": "Plans/Goal_Runtime_System.md",
+       "unit": "GRS-207",
+       "line_start": 9410,
+       "line_end": 9410,
+       "quote": "The unchanged whole Project v2 resource `pm.goal_runtime_event.goal_tool_check_recorded.schema.v2` at `Plans/event_payloads/goal_runtime/goal_tool_check_recorded.schema.json#` and original v1 compatibility route retain their exact historical bytes/semantics. Current four-state Goal/currentness and Workflow facts never fill historical gaps or resurrect old Goal structure. SP-433 owns the sole exact historical reader `storage.goal_tool_check_recorded_history_read.v1@1.0.0`, explicitly adopted by SP-339 pm inspect and F3-666 only for that EventRecord's original interpretation. Neither pm tail nor pm export invokes it; their generic raw read remains SP-339. No current Goal state, To-Do, notification, continuation, tool action, certification or replacement event is derived. Withdrawing this reader disables interpretation and preserves original custody. CV-426 qualifies every old current-write roster/matrix claim for this exact family. ATS-211 covers conditional original-lawful and refusal oracles; no historical instance or native reader is asserted.",
+       "file_sha256": "459390e9235103074acbe528858e3ebb3aed895608f13756678ceb34bfb71f47",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "a8955aa039e4155e810402e8feddb6a1356b5424f01deb0a162427962c579c6f"
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-426",
+       "line_start": 46456,
+       "line_end": 46457,
+       "quote": "canonical_text: Qualify goal.tool_check_recorded as historical-only in both scopes and retain its original Project\n  schema/retention; unused app edition withdrawal is an approved checkpoint follow-up.",
+       "file_sha256": "689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "d0a9baf144bb4332af4db5fe9efec5658bf46a41c84fbb29de4635824ef3be5a"
       }
      ],
      "prior": {
@@ -39263,6 +39810,19 @@
         "graded_line_start": 56470,
         "graded_line_end": 56470
        }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-433",
+       "line_start": 56612,
+       "line_end": 56614,
+       "quote": "**Newly authored exact historical reader under DL-045.** `storage.goal_tool_check_recorded_history_read.v1@1.0.0` accepts exactly {project_id, goal_id, event_id, sequence_id} under current Project/audit permission and reads only `pm.goal_runtime_event.goal_tool_check_recorded.schema.v2` / `goal.tool_check_recorded` with the original supported EventRecord. The unused app edition has never had an adopted writer; it is not a readable historical fallback. Unsupported app/future/legacy input uses only its separately pre-existing exact route, or unavailable. No default fill, conversion, stripping or rehashing of original bytes.\n\n**Physical identity and independent original proof.** Explicitly adopt SP-278's actual admitted `reader.storage.event_record_index@1.0.0`: key `event_record_index.v2:{scope_partition}:{sequence_id_20}:{event_id}`, partition exactly project~base64url_no_pad(UTF8(project_id)), full source frame cursor/bounds/CRC/durable watermark, actual Storage/root/generation dataset, immutable birth anchor, complete global frontier/source-selection token including other-project/application records, actual source translation and later append suffix. Join selector and all represented envelope/payload identities, complete token Storage/key/ref/generation/dataset and source_selection Storage, authentic original frame/value/digests and generic current checkpoint. A same-generation nonmatching append invalidates an old token. No matching-row maximum, detached hash or coherent obsolete snapshot supplies current authority.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "4e62244d651110286fb6c8ed054cc4209f72a40d8c7215daa53ca99f8343748b"
       }
      ],
      "prior": {
@@ -39293,6 +39853,19 @@
         "graded_line_start": 56476,
         "graded_line_end": 56476
        }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-433",
+       "line_start": 56618,
+       "line_end": 56620,
+       "quote": "**Closed output and final disclosure.** Exactly the eight fields kind, reader_binding, selector, original_event, original_validation, unresolved_obligations, read_token, action_authority, materialized separately at `Plans/goal_history_reader_outputs.schema.json#/$defs/goal_tool_check_recorded_history_answer`. Binding is `storage.goal_tool_check_recorded_history_read.v1@1.0.0`; action_authority=none. verified_historical/verified has exact original EventRecord/full SP-278 token and no obligations; unresolved_historical_validation/unresolved has them with a nonempty unique enumerated original obligation list; unavailable/unavailable has null original_event/token and no obligations. Invalid current source/access cannot become unresolved content. Independently capture real original source/admission/selector and current owner/access/deletion/hold/maintenance fences before helpers, derive the whole permitted value before output builders, then compare the complete candidate/source/token/current fence after the last helper in one pure predicate immediately before disclosure. Every independently callable resolver/validator/output helper repeats that boundary for its own actual input and typed result. No helper/witness or unchanged invalid bytes replace native origin proof.\n\n**Consumer, replay and custody.** SP-339 pm inspect / F3-666 call this exact binding for its original event and consume only its historical interpretation. Repeated reads recompute the same observation under current source/fence, never append or replay an action. This family's checkpoint is individually none_required: no durable state projector, cursor, idempotency ledger, acknowledgment, receipt or any owned write. SP-278's generic checkpoint remains mandatory. Canonical source/first receipts retain RP-AUTHORITY-INDEFINITE@1.0.0; lookup/index retains RP-EVENT-INDEX-SOURCE@1.0.0. Referenced evidence/output/receipt retention, thread deletion, permissions, holds, backup and identity-preserving restore follow their existing separate owners. A ref creates no hold or right to reacquire disposed source/control bytes; canonical receipts are not rebuildable from index/events. Reject unhandled secrets rather than partially redacting an original. This reader performs no quarantine/recovery write or payload resurrection. Bodies above the current 16 KiB ingest cap follow SP-337 under their source owner; no new over-limit inline positive or payload-reference codec is claimed here.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "9ba29eb3955808ea21b97ad4522e0d6e718c6541213d0d3eff3cb61f5caa564c"
       }
      ],
      "prior": {
@@ -39310,19 +39883,15 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-433",
-       "line_start": 35474,
-       "line_end": 35474,
-       "quote": "RP-AUTHORITY-INDEFINITE",
-       "excerpt_sha256": "a009bffbf68539df571c200041e114c8efc887e799e677590bb2a7bff3b66227",
+       "line_start": 56621,
+       "line_end": 56621,
+       "quote": "**Consumer, replay and custody.** SP-339 pm inspect / F3-666 call this exact binding for its original event and consume only its historical interpretation. Repeated reads recompute the same observation under current source/fence, never append or replay an action. This family's checkpoint is individually none_required: no durable state projector, cursor, idempotency ledger, acknowledgment, receipt or any owned write. SP-278's generic checkpoint remains mandatory. Canonical source/first receipts retain RP-AUTHORITY-INDEFINITE@1.0.0; lookup/index retains RP-EVENT-INDEX-SOURCE@1.0.0. Referenced evidence/output/receipt retention, thread deletion, permissions, holds, backup and identity-preserving restore follow their existing separate owners. A ref creates no hold or right to reacquire disposed source/control bytes; canonical receipts are not rebuildable from index/events. Reject unhandled secrets rather than partially redacting an original. This reader performs no quarantine/recovery write or payload resurrection. Bodies above the current 16 KiB ingest cap follow SP-337 under their source owner; no new over-limit inline positive or payload-reference codec is claimed here.",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
-       "quote_check": "exact_at_head",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 35458,
-        "graded_line_end": 35458
-       }
+        "head": "fedc623635baa65d0002cdfa4794c924118b3de8"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "2903add84cb90fb6135786d512e6897dd084279584d9923dae7f5bb724547d8d"
       }
      ],
      "prior": {
@@ -39353,6 +39922,19 @@
         "graded_line_start": 56476,
         "graded_line_end": 56476
        }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-433",
+       "line_start": 56618,
+       "line_end": 56620,
+       "quote": "**Closed output and final disclosure.** Exactly the eight fields kind, reader_binding, selector, original_event, original_validation, unresolved_obligations, read_token, action_authority, materialized separately at `Plans/goal_history_reader_outputs.schema.json#/$defs/goal_tool_check_recorded_history_answer`. Binding is `storage.goal_tool_check_recorded_history_read.v1@1.0.0`; action_authority=none. verified_historical/verified has exact original EventRecord/full SP-278 token and no obligations; unresolved_historical_validation/unresolved has them with a nonempty unique enumerated original obligation list; unavailable/unavailable has null original_event/token and no obligations. Invalid current source/access cannot become unresolved content. Independently capture real original source/admission/selector and current owner/access/deletion/hold/maintenance fences before helpers, derive the whole permitted value before output builders, then compare the complete candidate/source/token/current fence after the last helper in one pure predicate immediately before disclosure. Every independently callable resolver/validator/output helper repeats that boundary for its own actual input and typed result. No helper/witness or unchanged invalid bytes replace native origin proof.\n\n**Consumer, replay and custody.** SP-339 pm inspect / F3-666 call this exact binding for its original event and consume only its historical interpretation. Repeated reads recompute the same observation under current source/fence, never append or replay an action. This family's checkpoint is individually none_required: no durable state projector, cursor, idempotency ledger, acknowledgment, receipt or any owned write. SP-278's generic checkpoint remains mandatory. Canonical source/first receipts retain RP-AUTHORITY-INDEFINITE@1.0.0; lookup/index retains RP-EVENT-INDEX-SOURCE@1.0.0. Referenced evidence/output/receipt retention, thread deletion, permissions, holds, backup and identity-preserving restore follow their existing separate owners. A ref creates no hold or right to reacquire disposed source/control bytes; canonical receipts are not rebuildable from index/events. Reject unhandled secrets rather than partially redacting an original. This reader performs no quarantine/recovery write or payload resurrection. Bodies above the current 16 KiB ingest cap follow SP-337 under their source owner; no new over-limit inline positive or payload-reference codec is claimed here.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "9ba29eb3955808ea21b97ad4522e0d6e718c6541213d0d3eff3cb61f5caa564c"
       }
      ],
      "prior": {
@@ -39413,6 +39995,19 @@
         "graded_line_start": 56476,
         "graded_line_end": 56476
        }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-433",
+       "line_start": 56618,
+       "line_end": 56620,
+       "quote": "**Closed output and final disclosure.** Exactly the eight fields kind, reader_binding, selector, original_event, original_validation, unresolved_obligations, read_token, action_authority, materialized separately at `Plans/goal_history_reader_outputs.schema.json#/$defs/goal_tool_check_recorded_history_answer`. Binding is `storage.goal_tool_check_recorded_history_read.v1@1.0.0`; action_authority=none. verified_historical/verified has exact original EventRecord/full SP-278 token and no obligations; unresolved_historical_validation/unresolved has them with a nonempty unique enumerated original obligation list; unavailable/unavailable has null original_event/token and no obligations. Invalid current source/access cannot become unresolved content. Independently capture real original source/admission/selector and current owner/access/deletion/hold/maintenance fences before helpers, derive the whole permitted value before output builders, then compare the complete candidate/source/token/current fence after the last helper in one pure predicate immediately before disclosure. Every independently callable resolver/validator/output helper repeats that boundary for its own actual input and typed result. No helper/witness or unchanged invalid bytes replace native origin proof.\n\n**Consumer, replay and custody.** SP-339 pm inspect / F3-666 call this exact binding for its original event and consume only its historical interpretation. Repeated reads recompute the same observation under current source/fence, never append or replay an action. This family's checkpoint is individually none_required: no durable state projector, cursor, idempotency ledger, acknowledgment, receipt or any owned write. SP-278's generic checkpoint remains mandatory. Canonical source/first receipts retain RP-AUTHORITY-INDEFINITE@1.0.0; lookup/index retains RP-EVENT-INDEX-SOURCE@1.0.0. Referenced evidence/output/receipt retention, thread deletion, permissions, holds, backup and identity-preserving restore follow their existing separate owners. A ref creates no hold or right to reacquire disposed source/control bytes; canonical receipts are not rebuildable from index/events. Reject unhandled secrets rather than partially redacting an original. This reader performs no quarantine/recovery write or payload resurrection. Bodies above the current 16 KiB ingest cap follow SP-337 under their source owner; no new over-limit inline positive or payload-reference codec is claimed here.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "9ba29eb3955808ea21b97ad4522e0d6e718c6541213d0d3eff3cb61f5caa564c"
       }
      ],
      "prior": {
@@ -39443,6 +40038,32 @@
         "graded_line_start": 35873,
         "graded_line_end": 35873
        }
+      },
+      {
+       "path": "Plans/Goal_Runtime_System.md",
+       "unit": "GRS-207",
+       "line_start": 9406,
+       "line_end": 9412,
+       "quote": "**Newly authored exact-family owner contract under DL-045, applying DL-079 and Card 3 A.** `goal.tool_check_recorded` is historical-only in both application and Project scope. No host, worker, Workflow callback, command, timer, recovery, retry, migration or future app adopter may write it. Refuse before dedupe/CAS/outbox/append, including equal old keys, a valid old schema and projector_replay_only. This is the explicit current-writer cutoff. A retained lawful original may be read; a new forbidden append never acquires authority by surviving in seglog.\n\nThe executing Workflow/run owns tool checks and evidence; Permissions owns policy/approval resolution. Goal V2 has no tool-check loop or Goal-owned worker authority. Preserve tool_call_id/name/check_kind/result/policy_decision and original output/log refs. Passed+allow/not_applicable needs an original output/log; failed/blocked/unknown needs an original log; approval_required needs original common approval/block proof and cannot pass; deny cannot pass. All output stays by reference with original secret handling. Preserve scheduled|running|verifying|repairing|degraded|blocked; any state change was a separately named event.\n\nThe unchanged whole Project v2 resource `pm.goal_runtime_event.goal_tool_check_recorded.schema.v2` at `Plans/event_payloads/goal_runtime/goal_tool_check_recorded.schema.json#` and original v1 compatibility route retain their exact historical bytes/semantics. Current four-state Goal/currentness and Workflow facts never fill historical gaps or resurrect old Goal structure. SP-433 owns the sole exact historical reader `storage.goal_tool_check_recorded_history_read.v1@1.0.0`, explicitly adopted by SP-339 pm inspect and F3-666 only for that EventRecord's original interpretation. Neither pm tail nor pm export invokes it; their generic raw read remains SP-339. No current Goal state, To-Do, notification, continuation, tool action, certification or replacement event is derived. Withdrawing this reader disables interpretation and preserves original custody. CV-426 qualifies every old current-write roster/matrix claim for this exact family. ATS-211 covers conditional original-lawful and refusal oracles; no historical instance or native reader is asserted.\n\n**Approved checkpoint follow-up.** Withdraw only `goal.tool_check_recorded`'s unused application edition at the next registry checkpoint under Card 3 A; keep old Project records, v2 schema and retention unchanged. This branch records the approved instruction and edits neither registry nor app schema/source edition. It does not choose permanent frozen registration or future app writers.",
+       "file_sha256": "459390e9235103074acbe528858e3ebb3aed895608f13756678ceb34bfb71f47",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "4b8ab0a57e0d7a54657dede90ba6225982d610f4958e5441ea3ff5779bdc01ec"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-433",
+       "line_start": 56622,
+       "line_end": 56622,
+       "quote": "**Withdrawal.** Current writers in both scopes are already cut off by GRS-207, before dedupe including equal-key retries. Reader withdrawal or unsupported schema stops this binding and preserves source/schema/retention; it grants no sibling fallback, app adoption or transformed current event. Generic index rebuild remains solely SP-278's owner operation with fresh generation/frontier fences; there is no family state to rebuild. Approved unused app withdrawal is a registry-checkpoint follow-up only.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "2ea19d576c9dec67b3ede6361600ed38c3df6cf2d190d4a06ba3218e98751cb0"
       }
      ],
      "prior": {
@@ -39576,6 +40197,20 @@
         "graded_line_start": 9120,
         "graded_line_end": 9120
        }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-433",
+       "line_start": 56624,
+       "line_end": 56624,
+       "quote": "**DG-OWN-D O6 adoption (2026-11-05, newly authored owner contract).** For exactly `goal.tool_check_recorded`, this reader explicitly adopts SP-1149 and its separate ATS-1119 `tool_check_recorded` entry/resolver/row-validator/answer-builder/inspection/disclosure suite, preserving its own SP-420 missing-proof outcome and SP-339 actual consumer. This is an oracle and boundary completion; it grants no current writer, historical instance, new retention, registry or native authority.",
+       "file_sha256": "95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d",
+       "reanchor": {
+        "head": "8c164534902f450968260e7546aeb59d7bf8e5ad"
+       },
+       "quote_check": "exact_at_head",
+       "excerpt_sha256": "1d58e974834b3e4cb92925557769fa988885be20792e8c11bf558fb92b8c499f",
+       "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged."
       }
      ],
      "prior": {

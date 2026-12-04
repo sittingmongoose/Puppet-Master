@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/128",
-       "line_start": 8990,
-       "line_end": 9070,
+       "line_start": 9034,
+       "line_end": 9114,
        "quote": "\"event_type\": \"forge.review.approved\"",
-       "quote_line": 8993,
-       "file_sha256": "2a847737c002058ef553e26b36b49ac3b2b5302187cc5d8893e03e054b6de6b9",
+       "quote_line": 9037,
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
        "quote_check": "exact"
       }
      ]
@@ -44,12 +44,12 @@
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1218",
-       "line_start": 3667,
-       "line_end": 3667,
+       "line_start": 3731,
+       "line_end": 3731,
        "quote": "canonical_text: 'Newly authored owner contract for forge.review.approved@1.0.0 under deck-2 9.a A (DL-450), preserving",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1218, Plans/Forge_Integrations.md:3660-3829",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1218, Plans/Forge_Integrations.md:3724-3897",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       }
      ],
      "carried_from": {
@@ -67,12 +67,12 @@
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1218",
-       "line_start": 3690,
-       "line_end": 3690,
+       "line_start": 3758,
+       "line_end": 3758,
        "quote": "Producer and order: ForgeReviewVoteObserver.commit_approval@1.0.0 accepts only the actual native owner result/observation,",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1218, Plans/Forge_Integrations.md:3660-3829",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1218, Plans/Forge_Integrations.md:3724-3897",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       }
      ],
      "carried_from": {
@@ -90,12 +90,12 @@
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1218",
-       "line_start": 3700,
-       "line_end": 3700,
+       "line_start": 3768,
+       "line_end": 3768,
        "quote": "Closed payload: Plans/event_payloads/forge/forge_review_approved.schema.json# selects pm.event_payload.forge_review_approved.v1@1.0.0;",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1218, Plans/Forge_Integrations.md:3660-3829",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1218, Plans/Forge_Integrations.md:3724-3897",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       }
      ],
      "carried_from": {
@@ -113,12 +113,12 @@
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1218",
-       "line_start": 3709,
-       "line_end": 3709,
+       "line_start": 3777,
+       "line_end": 3777,
        "quote": "Scope/identity: adopt Contracts_V0.md#EventRecord, CV-317 and CV-366. Scope policy application_or_project means",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1218, Plans/Forge_Integrations.md:3660-3829",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1218, Plans/Forge_Integrations.md:3724-3897",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       }
      ],
      "carried_from": {
@@ -136,12 +136,12 @@
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1218",
-       "line_start": 3717,
-       "line_end": 3717,
+       "line_start": 3785,
+       "line_end": 3785,
        "quote": "Replay/idempotency: replay_policy=dedupe_by_idempotency_key for future current writes; projector_replay_only is",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1218, Plans/Forge_Integrations.md:3660-3829",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1218, Plans/Forge_Integrations.md:3724-3897",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       }
      ],
      "carried_from": {
@@ -159,12 +159,12 @@
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1218",
-       "line_start": 3726,
-       "line_end": 3726,
+       "line_start": 3794,
+       "line_end": 3794,
        "quote": "Retention: event retention_policy_ref=RP-AUTHORITY-INDEFINITE@1.0.0. The current review approval is the exact",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1218, Plans/Forge_Integrations.md:3660-3829",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1218, Plans/Forge_Integrations.md:3724-3897",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       }
      ],
      "carried_from": {
@@ -182,12 +182,12 @@
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1218",
-       "line_start": 3731,
-       "line_end": 3731,
+       "line_start": 3799,
+       "line_end": 3799,
        "quote": "Custody/redaction: forge_review_approved_source is canonical non-rebuildable identity/source-lineage, coherently",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1218, Plans/Forge_Integrations.md:3660-3829",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1218, Plans/Forge_Integrations.md:3724-3897",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       }
      ],
      "carried_from": {
@@ -205,12 +205,12 @@
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1218",
-       "line_start": 3681,
-       "line_end": 3681,
+       "line_start": 3749,
+       "line_end": 3749,
        "quote": "Semantics and transitions: One provider-native approval vote is saved for the exact reviewer and immutable review",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1218, Plans/Forge_Integrations.md:3660-3829",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1218, Plans/Forge_Integrations.md:3724-3897",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       }
      ],
      "carried_from": {
@@ -228,32 +228,32 @@
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1218",
-       "line_start": 3741,
-       "line_end": 3741,
+       "line_start": 3809,
+       "line_end": 3809,
        "quote": "Consumer/checkpoint: newly bind Source Control review-approval history reader as consumer.forge.review.approved.history@1.0.0,",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1218, Plans/Forge_Integrations.md:3660-3829",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1218, Plans/Forge_Integrations.md:3724-3897",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1218",
-       "line_start": 49612,
-       "line_end": 49612,
+       "line_start": 61991,
+       "line_end": 61991,
        "quote": "Generation invariants for forge.review.approved: correct ID recipes, actual seed-issuance provenance,",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1218, Plans/storage-plan.md:49490-49691",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-1218, Plans/storage-plan.md:61869-62070",
+       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1218",
-       "line_start": 49557,
-       "line_end": 49557,
+       "line_start": 61936,
+       "line_end": 61936,
        "quote": "The forge.review.approved count-equality oracle uses a completely covered prefix with one exact matching",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1218, Plans/storage-plan.md:49490-49691",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-1218, Plans/storage-plan.md:61869-62070",
+       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84"
       }
      ],
      "carried_from": {
@@ -271,12 +271,12 @@
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1218",
-       "line_start": 3748,
-       "line_end": 3748,
+       "line_start": 3816,
+       "line_end": 3816,
        "quote": "Compatibility/withdrawal: this new payload has no silently admitted older edition. Registry-selected retained",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1218, Plans/Forge_Integrations.md:3660-3829",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1218, Plans/Forge_Integrations.md:3724-3897",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       }
      ],
      "carried_from": {
@@ -294,12 +294,12 @@
       {
        "path": "Plans/Forge_Integrations.md",
        "unit": "FGI-1218",
-       "line_start": 3758,
-       "line_end": 3758,
+       "line_start": 3826,
+       "line_end": 3826,
        "quote": "Oracle obligation (criterion 12): ATS-1200 and reports/event-authority-20261105/W3A-oracle-plan.json carry this",
        "quote_check": "exact",
-       "quote_scope": "unit FGI-1218, Plans/Forge_Integrations.md:3660-3829",
-       "file_sha256": "6368067f9db46d7cfca0671ea94bef2037b5ed2c2cce00e56e430ac0d75563dc"
+       "quote_scope": "unit FGI-1218, Plans/Forge_Integrations.md:3724-3897",
+       "file_sha256": "aeadd831ab06b426b73997d4e1e20057250c457acb6889294be890e2d5b69730"
       }
      ],
      "carried_from": {

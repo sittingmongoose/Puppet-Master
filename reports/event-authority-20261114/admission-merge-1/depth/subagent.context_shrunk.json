@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/77",
-       "line_start": 5122,
-       "line_end": 5207,
+       "line_start": 5166,
+       "line_end": 5251,
        "quote": "\"event_type\": \"subagent.context_shrunk\"",
-       "quote_line": 5125,
-       "file_sha256": "d2d57065f2c511a1454357b95068216e098c7d527b7cde1feed1d5dcedbfe524",
+       "quote_line": 5169,
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
        "quote_check": "exact"
       }
      ]
@@ -44,12 +44,12 @@
       {
        "path": "Plans/Prompt_Pipeline.md",
        "unit": "PP-152",
-       "line_start": 6168,
-       "line_end": 6168,
+       "line_start": 6170,
+       "line_end": 6170,
        "quote": "subagent.context_shrunk 1.0.0 — newly authored owner contract under DL-045.",
-       "file_sha256": "4a7ca3e5bf3a6205aea1933761797561e18df799a05cec0f560a0d01f9158174",
+       "file_sha256": "a008a42b2a1b83d0d4aabbc293e1cf8054f48c72185c34550a767005165a3c13",
        "quote_check": "exact",
-       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6168-6219"
+       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6170-6223"
       }
      ],
      "carried_from": {
@@ -67,12 +67,12 @@
       {
        "path": "Plans/Prompt_Pipeline.md",
        "unit": "PP-152",
-       "line_start": 6180,
-       "line_end": 6180,
+       "line_start": 6182,
+       "line_end": 6182,
        "quote": "Adopt SP-286 first-AppendReceipt custody and CV-339 full-value v2 successor by name, including SP-336/SP-347 current group-commit rules. Validate admission before append; absent membership, unresolved",
-       "file_sha256": "4a7ca3e5bf3a6205aea1933761797561e18df799a05cec0f560a0d01f9158174",
+       "file_sha256": "a008a42b2a1b83d0d4aabbc293e1cf8054f48c72185c34550a767005165a3c13",
        "quote_check": "exact",
-       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6168-6219"
+       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6170-6223"
       }
      ],
      "carried_from": {
@@ -100,12 +100,12 @@
       {
        "path": "Plans/Prompt_Pipeline.md",
        "unit": "PP-152",
-       "line_start": 6182,
-       "line_end": 6182,
+       "line_start": 6184,
+       "line_end": 6184,
        "quote": "Exact envelope joins for subagent.context_shrunk: actor_ref is the non-empty non-secret actor reference retained by the original accepted child-context shrink operation for payload.agent_id and the ex",
-       "file_sha256": "4a7ca3e5bf3a6205aea1933761797561e18df799a05cec0f560a0d01f9158174",
+       "file_sha256": "a008a42b2a1b83d0d4aabbc293e1cf8054f48c72185c34550a767005165a3c13",
        "quote_check": "exact",
-       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6168-6219"
+       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6170-6223"
       }
      ],
      "carried_from": {
@@ -123,32 +123,32 @@
       {
        "path": "Plans/Prompt_Pipeline.md",
        "unit": "PP-152",
-       "line_start": 6182,
-       "line_end": 6182,
+       "line_start": 6184,
+       "line_end": 6184,
        "quote": "Exact envelope joins for subagent.context_shrunk: actor_ref is the non-empty non-secret actor reference retained by the original accepted child-context shrink operation for payload.agent_id and the ex",
-       "file_sha256": "4a7ca3e5bf3a6205aea1933761797561e18df799a05cec0f560a0d01f9158174",
+       "file_sha256": "a008a42b2a1b83d0d4aabbc293e1cf8054f48c72185c34550a767005165a3c13",
        "quote_check": "exact",
-       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6168-6219"
+       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6170-6223"
       },
       {
        "path": "Plans/Prompt_Pipeline.md",
        "unit": "PP-152",
-       "line_start": 6181,
-       "line_end": 6181,
+       "line_start": 6183,
+       "line_end": 6183,
        "quote": "Identity digest is SHA-256 of UTF-8 compact JSON array [\"subagent.context_shrunk\", \"1.0.0\", storage_instance_id, payload.project_id, payload.operation_id], with ensure_ascii=false, no whitespace and a",
-       "file_sha256": "4a7ca3e5bf3a6205aea1933761797561e18df799a05cec0f560a0d01f9158174",
+       "file_sha256": "a008a42b2a1b83d0d4aabbc293e1cf8054f48c72185c34550a767005165a3c13",
        "quote_check": "exact",
-       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6168-6219"
+       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6170-6223"
       },
       {
        "path": "Plans/Prompt_Pipeline.md",
        "unit": "PP-152",
-       "line_start": 6181,
-       "line_end": 6181,
+       "line_start": 6183,
+       "line_end": 6183,
        "quote": "application idempotency_key=application@1:{hex(server_id)}:{hex(owner_operation_id)} exactly under CV-366.",
-       "file_sha256": "4a7ca3e5bf3a6205aea1933761797561e18df799a05cec0f560a0d01f9158174",
+       "file_sha256": "a008a42b2a1b83d0d4aabbc293e1cf8054f48c72185c34550a767005165a3c13",
        "quote_check": "exact",
-       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6168-6219"
+       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6170-6223"
       }
      ],
      "carried_from": {
@@ -166,22 +166,22 @@
       {
        "path": "Plans/Prompt_Pipeline.md",
        "unit": "PP-152",
-       "line_start": 6181,
-       "line_end": 6181,
+       "line_start": 6183,
+       "line_end": 6183,
        "quote": "Identity digest is SHA-256 of UTF-8 compact JSON array [\"subagent.context_shrunk\", \"1.0.0\", storage_instance_id, payload.project_id, payload.operation_id], with ensure_ascii=false, no whitespace and a",
-       "file_sha256": "4a7ca3e5bf3a6205aea1933761797561e18df799a05cec0f560a0d01f9158174",
+       "file_sha256": "a008a42b2a1b83d0d4aabbc293e1cf8054f48c72185c34550a767005165a3c13",
        "quote_check": "exact",
-       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6168-6219"
+       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6170-6223"
       },
       {
        "path": "Plans/Prompt_Pipeline.md",
        "unit": "PP-152",
-       "line_start": 6190,
-       "line_end": 6190,
+       "line_start": 6192,
+       "line_end": 6192,
        "quote": "subagent.context_shrunk append and current retry reject replay_policy=projector_replay_only as replay_only_not_appendable",
-       "file_sha256": "4a7ca3e5bf3a6205aea1933761797561e18df799a05cec0f560a0d01f9158174",
+       "file_sha256": "a008a42b2a1b83d0d4aabbc293e1cf8054f48c72185c34550a767005165a3c13",
        "quote_check": "exact",
-       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6168-6219"
+       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6170-6223"
       }
      ],
      "carried_from": {
@@ -199,12 +199,12 @@
       {
        "path": "Plans/Prompt_Pipeline.md",
        "unit": "PP-152",
-       "line_start": 6186,
-       "line_end": 6186,
+       "line_start": 6188,
+       "line_end": 6188,
        "quote": "Retention policy: RP-RUNTIME-365D. Runtime context events are Runtime/run/child attempt evidence under Storage Case L-3, 365 days, subject to existing holds and source anchors. For a PENDING marker no",
-       "file_sha256": "4a7ca3e5bf3a6205aea1933761797561e18df799a05cec0f560a0d01f9158174",
+       "file_sha256": "a008a42b2a1b83d0d4aabbc293e1cf8054f48c72185c34550a767005165a3c13",
        "quote_check": "exact",
-       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6168-6219"
+       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6170-6223"
       }
      ],
      "carried_from": {
@@ -222,22 +222,22 @@
       {
        "path": "Plans/Prompt_Pipeline.md",
        "unit": "PP-152",
-       "line_start": 6184,
-       "line_end": 6184,
+       "line_start": 6186,
+       "line_end": 6186,
        "quote": "Profile rationale for subagent.context_shrunk: source and effective-context bodies remain behind authorized refs; redaction_profile=secret_refs_only is an existing EventRecord value and does not grant",
-       "file_sha256": "4a7ca3e5bf3a6205aea1933761797561e18df799a05cec0f560a0d01f9158174",
+       "file_sha256": "a008a42b2a1b83d0d4aabbc293e1cf8054f48c72185c34550a767005165a3c13",
        "quote_check": "exact",
-       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6168-6219"
+       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6170-6223"
       },
       {
        "path": "Plans/Prompt_Pipeline.md",
        "unit": "PP-152",
-       "line_start": 6185,
-       "line_end": 6185,
+       "line_start": 6187,
+       "line_end": 6187,
        "quote": "Custody remains with effective-context runtime shrinking adapter and Storage's original seglog/payload owners. Store only bounded metadata and opaque authorized source refs; no transcript, diff body, ",
-       "file_sha256": "4a7ca3e5bf3a6205aea1933761797561e18df799a05cec0f560a0d01f9158174",
+       "file_sha256": "a008a42b2a1b83d0d4aabbc293e1cf8054f48c72185c34550a767005165a3c13",
        "quote_check": "exact",
-       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6168-6219"
+       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6170-6223"
       }
      ],
      "carried_from": {
@@ -255,12 +255,12 @@
       {
        "path": "Plans/Prompt_Pipeline.md",
        "unit": "PP-152",
-       "line_start": 6178,
-       "line_end": 6178,
+       "line_start": 6180,
+       "line_end": 6180,
        "quote": "Producer: effective-context runtime shrinking adapter. When the existing effective-context shrinker commits a shorter replacement, preserve source refs and rehydration handles. Automatic default scope",
-       "file_sha256": "4a7ca3e5bf3a6205aea1933761797561e18df799a05cec0f560a0d01f9158174",
+       "file_sha256": "a008a42b2a1b83d0d4aabbc293e1cf8054f48c72185c34550a767005165a3c13",
        "quote_check": "exact",
-       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6168-6219"
+       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6170-6223"
       }
      ],
      "carried_from": {
@@ -278,22 +278,22 @@
       {
        "path": "Plans/Prompt_Pipeline.md",
        "unit": "PP-152",
-       "line_start": 6183,
-       "line_end": 6183,
+       "line_start": 6185,
+       "line_end": 6185,
        "quote": "Operating consumer reader.context.shrunk@1.0.0 uses reader.storage.event_record_index@1.0.0 and projector.storage.event_record_index@1.0.0, explicitly adopting SP-278. It reads this exact event_type/r",
-       "file_sha256": "4a7ca3e5bf3a6205aea1933761797561e18df799a05cec0f560a0d01f9158174",
+       "file_sha256": "a008a42b2a1b83d0d4aabbc293e1cf8054f48c72185c34550a767005165a3c13",
        "quote_check": "exact",
-       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6168-6219"
+       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6170-6223"
       },
       {
        "path": "Plans/Prompt_Pipeline.md",
        "unit": "PP-152",
-       "line_start": 6191,
-       "line_end": 6191,
+       "line_start": 6193,
+       "line_end": 6193,
        "quote": "Checkpoint identity for subagent.context_shrunk: before atomic rebuild publication, validate the nine-field durable token",
-       "file_sha256": "4a7ca3e5bf3a6205aea1933761797561e18df799a05cec0f560a0d01f9158174",
+       "file_sha256": "a008a42b2a1b83d0d4aabbc293e1cf8054f48c72185c34550a767005165a3c13",
        "quote_check": "exact",
-       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6168-6219"
+       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6170-6223"
       },
       {
        "path": "scripts/pm-small-owner-events.py",
@@ -301,7 +301,7 @@
        "line_start": 811,
        "line_end": 811,
        "quote": "def checkpoint_matches_original(state):",
-       "file_sha256": "d3fd313baeadce06bcf3bc6960acd0b2f2b8adb408a114a1566b1f2ec07a0d97",
+       "file_sha256": "b50a32dbc931074b1e4a7584ac342e7c0e3b64e3b71ffd6fae4896e0d098a68e",
        "quote_check": "exact",
        "quote_scope": "document"
       }
@@ -321,12 +321,12 @@
       {
        "path": "Plans/Prompt_Pipeline.md",
        "unit": "PP-152",
-       "line_start": 6187,
-       "line_end": 6187,
+       "line_start": 6189,
+       "line_end": 6189,
        "quote": "Compatibility: only this exact 1.0.0 schema is a current writer candidate. Historical names/bytes remain unchanged; unknown future revisions halt the consumer before advance, never normalize by guesse",
-       "file_sha256": "4a7ca3e5bf3a6205aea1933761797561e18df799a05cec0f560a0d01f9158174",
+       "file_sha256": "a008a42b2a1b83d0d4aabbc293e1cf8054f48c72185c34550a767005165a3c13",
        "quote_check": "exact",
-       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6168-6219"
+       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6170-6223"
       }
      ],
      "carried_from": {
@@ -344,12 +344,12 @@
       {
        "path": "Plans/Prompt_Pipeline.md",
        "unit": "PP-152",
-       "line_start": 6188,
-       "line_end": 6188,
+       "line_start": 6190,
+       "line_end": 6190,
        "quote": "Exact-family oracle matrix for subagent.context_shrunk: Plans/small_owner_event_fixtures.json owns its full EventRecord, independent original owner operation/result, original eleven-field receipt and ",
-       "file_sha256": "4a7ca3e5bf3a6205aea1933761797561e18df799a05cec0f560a0d01f9158174",
+       "file_sha256": "a008a42b2a1b83d0d4aabbc293e1cf8054f48c72185c34550a767005165a3c13",
        "quote_check": "exact",
-       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6168-6219"
+       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6170-6223"
       },
       {
        "path": "scripts/pm-small-owner-events.py",
@@ -357,39 +357,39 @@
        "line_start": 1040,
        "line_end": 1040,
        "quote": "def run_exact_family(row):",
-       "file_sha256": "d3fd313baeadce06bcf3bc6960acd0b2f2b8adb408a114a1566b1f2ec07a0d97",
+       "file_sha256": "b50a32dbc931074b1e4a7584ac342e7c0e3b64e3b71ffd6fae4896e0d098a68e",
        "quote_check": "exact",
        "quote_scope": "document"
       },
       {
        "path": "Plans/Prompt_Pipeline.md",
        "unit": "PP-152",
-       "line_start": 6190,
-       "line_end": 6190,
+       "line_start": 6192,
+       "line_end": 6192,
        "quote": "subagent.context_shrunk append and current retry reject replay_policy=projector_replay_only as replay_only_not_appendable",
-       "file_sha256": "4a7ca3e5bf3a6205aea1933761797561e18df799a05cec0f560a0d01f9158174",
+       "file_sha256": "a008a42b2a1b83d0d4aabbc293e1cf8054f48c72185c34550a767005165a3c13",
        "quote_check": "exact",
-       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6168-6219"
+       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6170-6223"
       },
       {
        "path": "Plans/Prompt_Pipeline.md",
        "unit": "PP-152",
-       "line_start": 6182,
-       "line_end": 6182,
+       "line_start": 6184,
+       "line_end": 6184,
        "quote": "At most 16 KiB stays inline with payload_ref=null. Above 16 KiB, SP-337 owns the pack bytes/index:",
-       "file_sha256": "4a7ca3e5bf3a6205aea1933761797561e18df799a05cec0f560a0d01f9158174",
+       "file_sha256": "a008a42b2a1b83d0d4aabbc293e1cf8054f48c72185c34550a767005165a3c13",
        "quote_check": "exact",
-       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6168-6219"
+       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6170-6223"
       },
       {
        "path": "Plans/Prompt_Pipeline.md",
        "unit": "PP-152",
-       "line_start": 6191,
-       "line_end": 6191,
+       "line_start": 6193,
+       "line_end": 6193,
        "quote": "Checkpoint identity for subagent.context_shrunk: before atomic rebuild publication, validate the nine-field durable token",
-       "file_sha256": "4a7ca3e5bf3a6205aea1933761797561e18df799a05cec0f560a0d01f9158174",
+       "file_sha256": "a008a42b2a1b83d0d4aabbc293e1cf8054f48c72185c34550a767005165a3c13",
        "quote_check": "exact",
-       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6168-6219"
+       "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6170-6223"
       },
       {
        "path": "scripts/pm-small-owner-guard-audit.py",
@@ -407,7 +407,7 @@
        "line_start": 764,
        "line_end": 764,
        "quote": "'family': _fact(lambda: incoming.get('event_type') == row['event_type']),",
-       "file_sha256": "d3fd313baeadce06bcf3bc6960acd0b2f2b8adb408a114a1566b1f2ec07a0d97",
+       "file_sha256": "b50a32dbc931074b1e4a7584ac342e7c0e3b64e3b71ffd6fae4896e0d098a68e",
        "quote_check": "exact",
        "quote_scope": "document"
       },
@@ -417,7 +417,7 @@
        "line_start": 765,
        "line_end": 765,
        "quote": "'payload_schema': _fact(lambda: incoming.get('payload_schema_id') == expected_schema),",
-       "file_sha256": "d3fd313baeadce06bcf3bc6960acd0b2f2b8adb408a114a1566b1f2ec07a0d97",
+       "file_sha256": "b50a32dbc931074b1e4a7584ac342e7c0e3b64e3b71ffd6fae4896e0d098a68e",
        "quote_check": "exact",
        "quote_scope": "document"
       },
@@ -427,7 +427,7 @@
        "line_start": 178,
        "line_end": 178,
        "quote": "def integer_type(checker, instance):",
-       "file_sha256": "d3fd313baeadce06bcf3bc6960acd0b2f2b8adb408a114a1566b1f2ec07a0d97",
+       "file_sha256": "b50a32dbc931074b1e4a7584ac342e7c0e3b64e3b71ffd6fae4896e0d098a68e",
        "quote_check": "exact",
        "quote_scope": "document"
       },
@@ -437,7 +437,7 @@
        "line_start": 235,
        "line_end": 235,
        "quote": "def canonical_json_numbers(value, *, retained=False):",
-       "file_sha256": "d3fd313baeadce06bcf3bc6960acd0b2f2b8adb408a114a1566b1f2ec07a0d97",
+       "file_sha256": "b50a32dbc931074b1e4a7584ac342e7c0e3b64e3b71ffd6fae4896e0d098a68e",
        "quote_check": "exact",
        "quote_scope": "document"
       },
@@ -447,7 +447,7 @@
        "line_start": 488,
        "line_end": 488,
        "quote": "def retained_producer_digest(event):",
-       "file_sha256": "d3fd313baeadce06bcf3bc6960acd0b2f2b8adb408a114a1566b1f2ec07a0d97",
+       "file_sha256": "b50a32dbc931074b1e4a7584ac342e7c0e3b64e3b71ffd6fae4896e0d098a68e",
        "quote_check": "exact",
        "quote_scope": "document"
       },
@@ -467,7 +467,7 @@
        "quote": "return date_time(value, profile=profile) == value",
        "line_start": 76,
        "line_end": 76,
-       "file_sha256": "d3fd313baeadce06bcf3bc6960acd0b2f2b8adb408a114a1566b1f2ec07a0d97",
+       "file_sha256": "b50a32dbc931074b1e4a7584ac342e7c0e3b64e3b71ffd6fae4896e0d098a68e",
        "quote_check": "exact",
        "quote_scope": "document"
       },
@@ -477,7 +477,7 @@
        "quote": "def storage_clocks_ok(event, profile):",
        "line_start": 91,
        "line_end": 91,
-       "file_sha256": "d3fd313baeadce06bcf3bc6960acd0b2f2b8adb408a114a1566b1f2ec07a0d97",
+       "file_sha256": "b50a32dbc931074b1e4a7584ac342e7c0e3b64e3b71ffd6fae4896e0d098a68e",
        "quote_check": "exact",
        "quote_scope": "document"
       },
@@ -487,7 +487,7 @@
        "quote": "if kind in ('source', 'ack'):",
        "line_start": 64,
        "line_end": 64,
-       "file_sha256": "d3fd313baeadce06bcf3bc6960acd0b2f2b8adb408a114a1566b1f2ec07a0d97",
+       "file_sha256": "b50a32dbc931074b1e4a7584ac342e7c0e3b64e3b71ffd6fae4896e0d098a68e",
        "quote_check": "exact",
        "quote_scope": "document"
       },
@@ -497,7 +497,7 @@
        "quote": "if kind == 'storage':",
        "line_start": 66,
        "line_end": 66,
-       "file_sha256": "d3fd313baeadce06bcf3bc6960acd0b2f2b8adb408a114a1566b1f2ec07a0d97",
+       "file_sha256": "b50a32dbc931074b1e4a7584ac342e7c0e3b64e3b71ffd6fae4896e0d098a68e",
        "quote_check": "exact",
        "quote_scope": "document"
       },
@@ -507,7 +507,7 @@
        "quote": "def exact_value(value, expected):",
        "line_start": 200,
        "line_end": 200,
-       "file_sha256": "d3fd313baeadce06bcf3bc6960acd0b2f2b8adb408a114a1566b1f2ec07a0d97",
+       "file_sha256": "b50a32dbc931074b1e4a7584ac342e7c0e3b64e3b71ffd6fae4896e0d098a68e",
        "quote_check": "exact",
        "quote_scope": "document"
       },
@@ -527,7 +527,7 @@
        "line_start": 759,
        "line_end": 759,
        "quote": "'closure_keys': _fact(lambda: not (incoming.keys() - envelope['properties'].keys())),",
-       "file_sha256": "d3fd313baeadce06bcf3bc6960acd0b2f2b8adb408a114a1566b1f2ec07a0d97",
+       "file_sha256": "b50a32dbc931074b1e4a7584ac342e7c0e3b64e3b71ffd6fae4896e0d098a68e",
        "quote_check": "exact",
        "quote_scope": "document"
       },
@@ -537,7 +537,7 @@
        "line_start": 1279,
        "line_end": 1279,
        "quote": "for case in row['retry_extra_field_cases']:",
-       "file_sha256": "d3fd313baeadce06bcf3bc6960acd0b2f2b8adb408a114a1566b1f2ec07a0d97",
+       "file_sha256": "b50a32dbc931074b1e4a7584ac342e7c0e3b64e3b71ffd6fae4896e0d098a68e",
        "quote_check": "exact",
        "quote_scope": "document"
       }

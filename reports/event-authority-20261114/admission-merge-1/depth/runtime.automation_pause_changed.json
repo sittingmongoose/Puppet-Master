@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/161",
-       "line_start": 11441,
-       "line_end": 11525,
+       "line_start": 11485,
+       "line_end": 11569,
        "quote": "\"event_type\": \"runtime.automation_pause_changed\"",
-       "quote_line": 11444,
-       "file_sha256": "7353689faba9af33a724743841ef57045553e6b2de18263553738631c3d78e59",
+       "quote_line": 11488,
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
        "quote_check": "exact"
       }
      ]
@@ -44,12 +44,12 @@
       {
        "path": "Plans/Scheduling_and_Quota_Resume.md",
        "unit": "SQR-1565",
-       "line_start": 3029,
-       "line_end": 3029,
+       "line_start": 3080,
+       "line_end": 3080,
        "quote": "2. **Owner.** This unit owns the semantic fact: Only an authorized user’s real absolute-value change of the named Project or app/Server pause emits once. Same-value set returns the unchanged",
        "quote_check": "exact",
-       "quote_scope": "unit SQR-1565, Plans/Scheduling_and_Quota_Resume.md:2970-3042",
-       "file_sha256": "550b98edad01fbb2794612660be390ed68426818a9d1ad3b70193f1bed87f845"
+       "quote_scope": "unit SQR-1565, Plans/Scheduling_and_Quota_Resume.md:3018-3093",
+       "file_sha256": "1f11e923f88df369763af6cde201c81b50c91a1e8bfe3f9f1b917d03c2ab14b8"
       }
      ],
      "carried_from": {
@@ -67,32 +67,32 @@
       {
        "path": "Plans/Scheduling_and_Quota_Resume.md",
        "unit": "SQR-1565",
-       "line_start": 3030,
-       "line_end": 3030,
+       "line_start": 3081,
+       "line_end": 3081,
        "quote": "3. **Producer.** Sole producer `handlers::scheduling::automation_pause_set` calls `storage.w3h.runtime_automation_pause_changed.append.v1@1.0.0`. Source is SQR-018/SP-323 Project pause origi",
        "quote_check": "exact",
-       "quote_scope": "unit SQR-1565, Plans/Scheduling_and_Quota_Resume.md:2970-3042",
-       "file_sha256": "550b98edad01fbb2794612660be390ed68426818a9d1ad3b70193f1bed87f845"
+       "quote_scope": "unit SQR-1565, Plans/Scheduling_and_Quota_Resume.md:3018-3093",
+       "file_sha256": "1f11e923f88df369763af6cde201c81b50c91a1e8bfe3f9f1b917d03c2ab14b8"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1565",
-       "line_start": 49470,
-       "line_end": 49470,
+       "line_start": 55860,
+       "line_end": 55860,
        "quote": "`runtime.automation_pause_changed` has closed required fields",
        "quote_check": "exact",
-       "quote_scope": "unit CV-1565, Plans/Contracts_V0.md:49420-49477",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f"
+       "quote_scope": "unit CV-1565, Plans/Contracts_V0.md:55808-55867",
+       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1565",
-       "line_start": 49470,
-       "line_end": 49470,
+       "line_start": 55860,
+       "line_end": 55860,
        "quote": "`runtime.automation_pause_changed` has closed required fields",
        "quote_check": "exact",
-       "quote_scope": "unit CV-1565, Plans/Contracts_V0.md:49420-49477",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f"
+       "quote_scope": "unit CV-1565, Plans/Contracts_V0.md:55808-55867",
+       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
       }
      ],
      "carried_from": {
@@ -110,12 +110,12 @@
       {
        "path": "Plans/Scheduling_and_Quota_Resume.md",
        "unit": "SQR-1565",
-       "line_start": 3031,
-       "line_end": 3031,
+       "line_start": 3082,
+       "line_end": 3082,
        "quote": "4. **Payload.** `Plans/event_payloads/w3h/runtime_automation_pause_changed.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine ori",
        "quote_check": "exact",
-       "quote_scope": "unit SQR-1565, Plans/Scheduling_and_Quota_Resume.md:2970-3042",
-       "file_sha256": "550b98edad01fbb2794612660be390ed68426818a9d1ad3b70193f1bed87f845"
+       "quote_scope": "unit SQR-1565, Plans/Scheduling_and_Quota_Resume.md:3018-3093",
+       "file_sha256": "1f11e923f88df369763af6cde201c81b50c91a1e8bfe3f9f1b917d03c2ab14b8"
       },
       {
        "path": "Plans/event_payloads/w3h/runtime_automation_pause_changed.schema.json",
@@ -143,12 +143,12 @@
       {
        "path": "Plans/Scheduling_and_Quota_Resume.md",
        "unit": "SQR-1565",
-       "line_start": 3032,
-       "line_end": 3032,
+       "line_start": 3083,
+       "line_end": 3083,
        "quote": "5. **Scope/identity.** Scope is `application_or_project`. `project_id`, actual Server and thread match the original source and EventRecord; absent Project means explicit application only whe",
        "quote_check": "exact",
-       "quote_scope": "unit SQR-1565, Plans/Scheduling_and_Quota_Resume.md:2970-3042",
-       "file_sha256": "550b98edad01fbb2794612660be390ed68426818a9d1ad3b70193f1bed87f845"
+       "quote_scope": "unit SQR-1565, Plans/Scheduling_and_Quota_Resume.md:3018-3093",
+       "file_sha256": "1f11e923f88df369763af6cde201c81b50c91a1e8bfe3f9f1b917d03c2ab14b8"
       }
      ],
      "carried_from": {
@@ -166,12 +166,12 @@
       {
        "path": "Plans/Scheduling_and_Quota_Resume.md",
        "unit": "SQR-1565",
-       "line_start": 3033,
-       "line_end": 3033,
+       "line_start": 3084,
+       "line_end": 3084,
        "quote": "6. **Replay/idempotency.** Freeze `replay_policy=dedupe_by_idempotency_key` and Contracts’ exact producer-semantic digest over only its named caller fields. Current write/retry refuses `proj",
        "quote_check": "exact",
-       "quote_scope": "unit SQR-1565, Plans/Scheduling_and_Quota_Resume.md:2970-3042",
-       "file_sha256": "550b98edad01fbb2794612660be390ed68426818a9d1ad3b70193f1bed87f845"
+       "quote_scope": "unit SQR-1565, Plans/Scheduling_and_Quota_Resume.md:3018-3093",
+       "file_sha256": "1f11e923f88df369763af6cde201c81b50c91a1e8bfe3f9f1b917d03c2ab14b8"
       }
      ],
      "carried_from": {
@@ -189,32 +189,32 @@
       {
        "path": "Plans/Scheduling_and_Quota_Resume.md",
        "unit": "SQR-1565",
-       "line_start": 3034,
-       "line_end": 3034,
+       "line_start": 3085,
+       "line_end": 3085,
        "quote": "7. **Retention.** Bind this exact event to `RP-AUTHORITY-INDEFINITE@1.0.0`, approved deck-1 Card 1 `G18` (DL-401). No TTL or count cap. For Project entries only explicit Delete Puppet Master",
        "quote_check": "exact",
-       "quote_scope": "unit SQR-1565, Plans/Scheduling_and_Quota_Resume.md:2970-3042",
-       "file_sha256": "550b98edad01fbb2794612660be390ed68426818a9d1ad3b70193f1bed87f845"
+       "quote_scope": "unit SQR-1565, Plans/Scheduling_and_Quota_Resume.md:3018-3093",
+       "file_sha256": "1f11e923f88df369763af6cde201c81b50c91a1e8bfe3f9f1b917d03c2ab14b8"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1565",
-       "line_start": 63646,
-       "line_end": 63646,
+       "line_start": 76384,
+       "line_end": 76384,
        "quote": "| `ea_w3h_runtime_automation_pause_changed_publication` |",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1565, Plans/storage-plan.md:63592-63661",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-1565, Plans/storage-plan.md:76328-76399",
+       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1565",
-       "line_start": 63646,
-       "line_end": 63646,
+       "line_start": 76384,
+       "line_end": 76384,
        "quote": "| `ea_w3h_runtime_automation_pause_changed_publication` |",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1565, Plans/storage-plan.md:63592-63661",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-1565, Plans/storage-plan.md:76328-76399",
+       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84"
       }
      ],
      "carried_from": {
@@ -232,12 +232,12 @@
       {
        "path": "Plans/Scheduling_and_Quota_Resume.md",
        "unit": "SQR-1565",
-       "line_start": 3035,
-       "line_end": 3035,
+       "line_start": 3086,
+       "line_end": 3086,
        "quote": "8. **Redaction/custody.** Use `secret_refs_only` for current events; verify all refs with the original owner’s access and no-secret rules. The sole native adapter must prove actual original ",
        "quote_check": "exact",
-       "quote_scope": "unit SQR-1565, Plans/Scheduling_and_Quota_Resume.md:2970-3042",
-       "file_sha256": "550b98edad01fbb2794612660be390ed68426818a9d1ad3b70193f1bed87f845"
+       "quote_scope": "unit SQR-1565, Plans/Scheduling_and_Quota_Resume.md:3018-3093",
+       "file_sha256": "1f11e923f88df369763af6cde201c81b50c91a1e8bfe3f9f1b917d03c2ab14b8"
       }
      ],
      "carried_from": {
@@ -255,12 +255,12 @@
       {
        "path": "Plans/Scheduling_and_Quota_Resume.md",
        "unit": "SQR-1565",
-       "line_start": 3036,
-       "line_end": 3036,
+       "line_start": 3087,
+       "line_end": 3087,
        "quote": "9. **Transitions.** Only an authorized user’s real absolute-value change of the named Project or app/Server pause emits once. Same-value set returns the unchanged original result, no event/r",
        "quote_check": "exact",
-       "quote_scope": "unit SQR-1565, Plans/Scheduling_and_Quota_Resume.md:2970-3042",
-       "file_sha256": "550b98edad01fbb2794612660be390ed68426818a9d1ad3b70193f1bed87f845"
+       "quote_scope": "unit SQR-1565, Plans/Scheduling_and_Quota_Resume.md:3018-3093",
+       "file_sha256": "1f11e923f88df369763af6cde201c81b50c91a1e8bfe3f9f1b917d03c2ab14b8"
       }
      ],
      "carried_from": {
@@ -278,12 +278,12 @@
       {
        "path": "Plans/Scheduling_and_Quota_Resume.md",
        "unit": "SQR-1565",
-       "line_start": 3037,
-       "line_end": 3037,
+       "line_start": 3088,
+       "line_end": 3088,
        "quote": "10. **Consumers/checkpoints.** The exact read-only operating consumer is `storage.w3h.runtime_automation_pause_changed.recovery_read.v1@1.0.0`, called by `handlers` for existing original-res",
        "quote_check": "exact",
-       "quote_scope": "unit SQR-1565, Plans/Scheduling_and_Quota_Resume.md:2970-3042",
-       "file_sha256": "550b98edad01fbb2794612660be390ed68426818a9d1ad3b70193f1bed87f845"
+       "quote_scope": "unit SQR-1565, Plans/Scheduling_and_Quota_Resume.md:3018-3093",
+       "file_sha256": "1f11e923f88df369763af6cde201c81b50c91a1e8bfe3f9f1b917d03c2ab14b8"
       }
      ],
      "carried_from": {
@@ -301,12 +301,12 @@
       {
        "path": "Plans/Scheduling_and_Quota_Resume.md",
        "unit": "SQR-1565",
-       "line_start": 3038,
-       "line_end": 3038,
+       "line_start": 3089,
+       "line_end": 3089,
        "quote": "11. **Compatibility/withdrawal.** No alias, automatic legacy converter or historical emission is asserted for this newly prepared family. Preserve actual old admitted shapes and original rec",
        "quote_check": "exact",
-       "quote_scope": "unit SQR-1565, Plans/Scheduling_and_Quota_Resume.md:2970-3042",
-       "file_sha256": "550b98edad01fbb2794612660be390ed68426818a9d1ad3b70193f1bed87f845"
+       "quote_scope": "unit SQR-1565, Plans/Scheduling_and_Quota_Resume.md:3018-3093",
+       "file_sha256": "1f11e923f88df369763af6cde201c81b50c91a1e8bfe3f9f1b917d03c2ab14b8"
       }
      ],
      "carried_from": {
@@ -324,12 +324,12 @@
       {
        "path": "Plans/Automated_Testing_System.md",
        "unit": "ATS-1270",
-       "line_start": 13869,
-       "line_end": 13869,
+       "line_start": 15092,
+       "line_end": 15092,
        "quote": "Phase 2 (wave 3 phase 2, 2026-11-13) implements these plans as a static reference oracle. `scripts/pm_w3h_events.py` derives one boolean observation per guard row from the complete boundary input (pub",
        "quote_check": "exact",
-       "quote_scope": "unit ATS-1270, Plans/Automated_Testing_System.md:13750-13870",
-       "file_sha256": "a14faaeeff125d0ccc2775d3f1bcc4372b8ff689a01b632bcd508e52a2e5d14e"
+       "quote_scope": "unit ATS-1270, Plans/Automated_Testing_System.md:14973-15093",
+       "file_sha256": "9e42d64bd2129fb5836881dc825b064e485baa1901881aab96d019a454c3cbc0"
       },
       {
        "path": "scripts/pm_w3h_events.py",
