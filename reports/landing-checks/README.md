@@ -1157,12 +1157,13 @@ must agree in all of these:
 4. every subcheck's known or sampled status: a subcheck printed in full in one report and only
    sampled in the other is a difference, and so is a subcheck one report does not have at all.
 
-The ONE allowed difference is governance staleness in buckets that name a file this member's own
-branch touched, printed in full in this member's report: the rows added, changed or gone between the
-two reports must all be stale rows (`stale` with `kind_stale`, the landing check's classification by
-error kind, or `grown_stale`, its whole-bucket classification) whose `names` are all paths in this
-member's own range. A row stale only by its detail text is not enough, and a row naming another
-member's file is not this member's to excuse.
+The allowed differences are printed in full in this member's report, each with the rule that
+excuses it. One is governance staleness in buckets that name a file this member's own branch
+touched: the rows added, changed or gone between the two reports must all be stale rows (`stale`
+with `kind_stale`, the landing check's classification by error kind, or `grown_stale`, its
+whole-bucket classification) whose `names` are all paths in this member's own range. A row stale
+only by its detail text is not enough, and a row naming another member's file is not this member's
+to excuse.
 
 A lander with pm-ea-lead's DRIFT-STANDING OK for that branch may pass `--drift-standing` to
 `pm-land.py check`, and the receipt records `drift_standing`. With that flag, and only then, a row,
@@ -1175,16 +1176,21 @@ the same approval by carrying `drift-standing` as its optional fourth token, and
 path and SHA-256 in `record.json`, and `batch-check` and `verify --batch-start` read exports only
 through those bound digests; a receipt without bound exports gets no export-based excuse. Using those
 bound exports and git objects at the bound commits, a later member may stay with two further classes
-of its own staleness (printed as excused with their rule): an `audit_closure_reopened_rows_present`
-difference where every reopened row added since the predecessor's bound export either traces to a
-PNC-019 `source_hashes` pin the member changed or was already `closure_status: reopened` in the
-predecessor's registry and is stale (itself or its closing successor leaf) on a path the member
-changed, and snapshot-lag rows (`historical_successor_terminal_current_snapshot_invalid` and
-`plan-migration-validate`'s `current_snapshot_<artifact>_exact_mismatch`) when the member changed a
-snapshot-covered `Plans/` path and the row names the current run at the member commit. Snapshot lag
-is safe to excuse inside a batch because the batch closes with `snapshot-current` and the follow-up's
-own landing check, where any surviving `current_snapshot_<artifact>_exact_mismatch` or
-`historical_successor_terminal_current_snapshot_invalid` row on the refreshed snapshot exits 2.
+of its own staleness, printed as excused with their rule.
+
+An `audit_closure_reopened_rows_present` difference may be excused only when every reopened row
+added since the predecessor's bound export either traces to a PNC-019 `source_hashes` pin on a file
+this member changed, or was already `closure_status: reopened` in the registry at the batch-start
+and is stale, itself or its closing successor leaf, on a path this member changed. When a closing
+successor pins a line, that pin counts only as an exact integer match to the row it supersedes.
+
+Snapshot-lag rows (`historical_successor_terminal_current_snapshot_invalid` and
+`plan-migration-validate`'s `current_snapshot_<artifact>_exact_mismatch`) may be excused only when
+the row names the current run at the member commit and the member changed a snapshot-covered
+`Plans/` path. They are safe to excuse inside a batch because the batch closes with
+`snapshot-current`, and the batch-close follow-up's own landing check exits 2 on any surviving
+`current_snapshot_<artifact>_exact_mismatch` or
+`historical_successor_terminal_current_snapshot_invalid` row.
 
 The one exception is a subcheck that is a permanent sample, and only when all of these hold: the
 producer positively identifies it (`no_export` with the validator's command named, so no complete
