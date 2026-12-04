@@ -2,9 +2,9 @@
 
 Source: `Plans/orchestrator-subagent-integration.md`
 
-Source lines: L6641-L31788
+Source lines: L6641-L31797
 
-Source SHA256: `8f5d820ba6a3421c518c9547d0b87456cb845fdbeb767d52105e2f7af7b2f8cc`
+Source SHA256: `05c6e09a795e52b84294cdd991a22f94faf3d688053664f377b6effcb301394c`
 
 ---
 
@@ -9213,6 +9213,10 @@ acceptance_criteria:
   Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Output still invalid after fallback goes to the execution loop for the retry or exhaustion decision under the Handoff Retry Ceiling."
+- "HandoffValidator selects its parser through platform_specs and never hardcodes parser selection by platform."
+- "Structured parsing and validation run first, and generic text extraction is validated on the same attempt when needed."
+- "HandoffValidator receives CLI stdout and stderr for Cursor and Claude Code, final direct-provider assistant content for Codex, Copilot and Gemini, and the server event stream for OpenCode."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -9353,6 +9357,11 @@ acceptance_criteria:
   Source examples and Rust snippets are preserved as plan evidence and do not create WorkNodes, NodeSeeds, executable queues,
   final node manifests, or production build tasks.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The retry loop checks the Handoff Retry Ceiling before scheduling and counts only dispatched automatic retries."
+- "While budget remains and the output is still invalid after fallback, the loop retries with SubagentOutput::example format instructions."
+- "At exhaustion the extracted partial output stays on the failed attempt for review only and the attempt settles with failure_class = structured_output_invalid."
+- "The node then takes the needs_review recovery point."
+- "For a successful DirectApi subagent handoff, the orchestrator sends the direct-provider response's final assistant content to HandoffValidator and returns the validated SubagentOutput."
 validation_surfaces:
 - >-
   python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits

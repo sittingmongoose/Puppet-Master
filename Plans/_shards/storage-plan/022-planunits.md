@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L2837-L16261
+Source lines: L2837-L16278
 
-Source SHA256: `2f78594d194bca345fffdfdf11483d6e9a80da3431917e7f0eb427bffd0d93f9`
+Source SHA256: `31ba25ced938c8740d33826326a26b79f098f7ed6598decc89821e6bdbc6078a`
 
 ---
 
@@ -2760,6 +2760,11 @@ acceptance_criteria:
 - "SP-045 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A Project concern that blocks seam completion is recorded with blocked severity regardless of the Project’s separate activity hint."
+- "After restart an attention projection exposes its freshness, health and last projection time together with source_seq or an equivalent source cursor."
+- "With another Project focused, an unbound attention lookup selects none of that focused Project's attention records, because no empty Project and no focus/main fallback supplies them."
+- "During shared-runtime schema migration of Project attention records, only StorageMigrationCoordinator mutates the schema, under the maintenance lease and after verifying the mandatory backup."
+- "On reading stored lifecycle history, archived, removed and deleted remain distinguishable under the record's own family."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -2978,6 +2983,9 @@ acceptance_criteria:
 - "SP-048 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "During ordinary application persistence, a GitHub API token, a Docker PAT and a registry helper secret belong in the OS credential store and are absent from redb and seglog."
+- "Global app state and project state live in redb rather than in seglog."
+- "Auth, recovery, action and event linkage live in seglog."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -4025,6 +4033,9 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "In ordinary application persistence, a stored secret belongs only in the OS credential store and is absent from redb and seglog. The separate backup exception requires a separately opted-in whole-server encrypted envelope."
+- "Global app state and project state stay in redb and the event ledger stays in seglog."
+- "Unified event and projection wording stays owned by Plans/newtools.md rather than by a competing storage projection family."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -9577,6 +9588,12 @@ acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for batch 178.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Plan and Deep Plan project to a normalized to-do list with a named Q&A loop."
+- "The to-do item schema and its status set are locked."
+- "A revision carries an explicit revision state and the revision history stays bounded."
+- "A structural edit after approval is gated rather than applied straight away."
+- "Historical chat.plan_todo_updated stays readable, and future mutation persistence follows TDR-012 only after individual event admission."
+- "Reading a historical chat.plan_todo_updated record leaves its original identity readable. A new normalized to-do mutation does not append that historical event as a fallback if the current event has no individual admission."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

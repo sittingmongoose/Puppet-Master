@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L1008-L6122
+Source lines: L1008-L6161
 
-Source SHA256: `151caa1ef30ff612168ba32d638f132c263ae8ac2e13aff83c3523d785ab9e85`
+Source SHA256: `7ac246b3a691f7c9ea18b45fc2cfb5e57409cf3112e2f60345be7d2a40ded59c`
 
 ---
 
@@ -349,6 +349,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A queued node stays outside the ready set if a referenced Spec Lock schema_versions key is missing or mismatched, even with all its blockers done."
+- "An unresolved blocker ID, a blocker that has not reached a dependency-satisfying state, an unresolved graph-integrity error or an active runtime block projection keeps an otherwise ready-eligible node out of the ready set."
+- "A reopened node can qualify for dispatch when its Spec Lock and all other readiness checks pass."
+- "With one slot and two otherwise eligible ready nodes tied on all preceding score terms, the lexicographically smaller node_id wins."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -600,6 +604,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A packet using the Project execution_unit_context 1.0.0 contract identifies its schema as pm.execution_unit_context and includes schema_version. Omitting schema_version makes that persisted payload invalid."
+- "An ordinary no-project chat dispatch uses the scope-aware application wrapper with null Project and the actual Server, thread, Computer and roots."
+- "A consumer embedding the Project packet uses the Executor-owned field set. Its persisted copy contains no provider credentials."
+- "If replay cannot rehydrate the required persisted Project context packet, it fails closed even when a stale persona name is available."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1274,6 +1282,11 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A node blocked on one of the listed conditions, such as HITL, clarification, external side-effect confirmation, permission denial, FileSafe, auth refresh or replan-required, is not in the ready set."
+- "A node whose replan_generation is not the active replan_generation is not ready."
+- "A node whose lane or pool has no free runtime capacity is not in the ready set for that pass, even when it is dependency-satisfied."
+- "A node that is dependency-satisfied but carries a graph-integrity error or an invalid blocker ID is not schedulable, so it is not ready."
+- "An otherwise ready-eligible addendum candidate stays out of the ready set when one of its referenced Spec Lock schema versions is missing or unequal."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1388,6 +1401,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "With eight eligible ready nodes competing for two available_slots, no other limiting constraint and two distinct highest scores, one pass selects those two across the whole ready set. The pass retains the nonselected candidates and their exclusion reasons."
+- "In a pass with a free run slot but no remaining capacity on a node’s required provider, that node is excluded from dispatch."
+- "When the run cap has spare slots but an applicable package, lane or seam limit has been reached, the pass does not exceed that limit. Configured remediation lane reservations also constrain the available slots."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1727,6 +1743,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Two consecutive calls carrying the same tool_name, serialized_args_hash and error_message at the same nesting level terminate the run immediately, with kill.identical_failure as the terminal outcome and stop.identical_failure accepted only as its compatibility alias."
+- "After the identical-failure termination the run is over: the next call is not attempted and no further attempt is started."
+- "Two otherwise isolated occurrences of the same tool_name, serialized_args_hash and error_message at different nesting levels do not trigger kill.identical_failure."
+- "A first occurrence of the triple at one nesting level does not trigger this guard; only a second consecutive occurrence at that same level does."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2311,6 +2331,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A worktree-bound safe_point.created payload carries worktree_id, worktree_path, branch_name and HEAD_sha for the captured worktree."
+- "HEAD_sha in the payload holds what git rev-parse HEAD returns for that worktree at the moment of capture."
+- "The worktree snapshot context in the recovery projection contains worktree_dirty and treats worktree_branch as a compatibility alias for branch_name."
+- "Remediation and resume context take the worktree binding from the redb projection of seglog events rather than from the live worktree on disk."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2618,6 +2642,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A runtime recovery scheduler pass refreshes candidate runtime state for the active replan_generation and recomputes the readiness, blocked, backoff, lane and score terms before selecting anything."
+- "The recovery pass selects exactly the lesser of its ready count and available_slots in canonical score order, then dispatches the selected attempts."
+- "The pass emits queue-analysis state describing the candidates it recomputed and the capacity it used, alongside the attempts it dispatches."
+- "A candidate whose replan_generation is no longer active is not dispatched by the recovery pass."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2668,6 +2696,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A recovery candidate is ready only if its lifecycle is ready-eligible, its canonical blockers exist and satisfy dependency requirements, there is no active backoff, block projection or worktree conflict, its replan_generation matches, lane and pool capacity admit it, and every referenced Spec Lock schema version matches exactly."
+- "A candidate held by permission denial, FileSafe, auth refresh, user confirmation or a replan-required state reports non-ready rather than ready."
+- "Satisfied blockers alone leave a candidate non-ready: one whose generation is not current stays out of the ready set even with every blocker satisfied."
+- "A candidate in backoff reports non-ready and is admitted only once that backoff clears, provided the other readiness terms still hold."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3276,6 +3308,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A node is scheduler-ready only when its lifecycle is ready-eligible, its blockers exist as canonical blockers and are dependency-satisfying, it has no active backoff or block projection, its replan_generation matches, no worktree conflict stands, lane and pool capacity admit it, and every referenced spec_lock_requirements.schema_versions key exists in Plans/Spec_Lock.json.schema_versions with the exact required version."
+- "A node with an active backoff projection reports not ready, even when every blocker it holds is dependency-satisfying."
+- "A node whose replan_generation no longer matches the run's generation is not scheduler-ready."
+- "A node held by a worktree conflict stays out of the ready set until that conflict clears, because readiness requires no worktree conflict."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3380,6 +3416,9 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of EP-001.
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Each scheduler wake refreshes runtime state, recomputes readiness and score terms, reevaluates direct dependents and builds the global ready set before it emits queue-analysis."
+- "The queue-analysis a wake emits is keyed by the resulting scheduler_pass_id, so two wake reasons coalesced into one pending window produce one analysis under one pass id."
+- "A wake selects exactly the lesser of the global ready count and available_slots in canonical score order and dispatches those attempts."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

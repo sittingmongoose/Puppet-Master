@@ -64447,7 +64447,7 @@ canonical_text: |-
 
   TS-K4-FIXER3 (A, 2026-12-01). Neon's fixes were applied and a fresh Neon xhigh check passed all but one requirement. F2-107 keeps only its placeholder criteria and stays on the open findings list.
 
-  As a result, 1,457 risky requirements gain real acceptance criteria. The new criteria follow each requirement's existing items, and nothing else in a requirement changes. They land in two batches. A requirement whose owner text changed after its criteria were reviewed lands only after its criteria are rechecked against the current text.
+  As a result, 1,457 risky requirements gain real acceptance criteria. The new criteria follow each requirement's existing items, and nothing else in a requirement changes. They land in two batches. A requirement whose owner text changed after its criteria were reviewed lands only after its criteria are rechecked against the current text; 77 were, and an independent check confirmed the rechecked criteria.
 gui_related: false
 gui_classification_reason: Records how acceptance criteria were written and reviewed for many owner documents; it adds no user-visible surface of its own.
 split_recommended: false
@@ -64477,7 +64477,10 @@ source_lineage:
 - "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/card-ts-k4-fixer2.json, SHA-256 5737d239947cbc539e71e49175e360ebe1bae28b86ceae84f5cd99c06ce1b14b"
 - "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/card-ts-k4-fixer3.json, SHA-256 f84c2f6756102a08b92902065b2bbab24ee8e23a6d63f3fb82f84be070f9e338"
 - "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/k4-lists/README.md, SHA-256 8ca21cdb094cf06c8a959106df92f1ffa4cc713872e26da767032c8fc8f354c3"
-- "/mnt/Cursor/PuppetMaster-Evidence/scratch/ts-k4-criteria-20261129/landing-20261204/merge-set-1457.json, SHA-256 f1e29c56b332e21364229a49fd65924136f466a94e68e1a59a0f542034cf30b8"
+- "/mnt/Cursor/PuppetMaster-Evidence/scratch/ts-k4-criteria-20261129/landing-20261204/merge-set-final-1457.json, SHA-256 7a1a19d51fc79d2b45fff8295ea393eaff1171da47d29506ffe338ae95e41136"
+- "/mnt/Cursor/PuppetMaster-Evidence/scratch/ts-k4-criteria-20261129/driftcheck/reviews/recheck-d1.md, SHA-256 b83d83a9d3e321028946fa7ca4d4ef8c8f8e01a8d6bc85d6368cf27c771baffa"
+- "/mnt/Cursor/PuppetMaster-Evidence/scratch/ts-k4-criteria-20261129/driftcheck/reviews/recheck-d2.md, SHA-256 4f967f9744693d0d85b814ea5072407c9ad04aa05a53faf54ae303ef55db33db"
+- "/mnt/Cursor/PuppetMaster-Evidence/scratch/ts-k4-criteria-20261129/driftcheck/confirm/neon-confirm.md, SHA-256 9172092d18a795d102ed859913102eaa2ffc1ed95871fc70073a46d8b96ca68d"
 preserved_exact_tokens: [DL-2618, TS-K4, TS-K4-REGATE, TS-K4-FIXER, TS-K4-FIXER2, TS-K4-FIXER3, F2-107]
 negative_constraints:
 - Adding the criteria never removes or rewrites a requirement's existing acceptance criteria or any other field.

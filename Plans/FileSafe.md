@@ -4493,6 +4493,9 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "With both Computer and Project pattern additions configured, the effective guard retains bundled mandatory protection along with both sets of additions."
+- "When no trustworthy pattern baseline can be initialized, affected execution paths remain blocked."
+- "Code using the FileSafe module can import BashGuard and GuardError from its module root."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -5081,6 +5084,9 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "A fresh FileSafeConfig has the guards enabled, destructive_override_requested false, no destructive_override_receipt_ref and strict_mode true."
+- "Under default settings the file guard blocks rather than warns."
+- "The default SecurityFilter remains strict for interviews and its configuration exposes no setting that relaxes that posture for interviews."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -5198,6 +5204,9 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "The FileSafe compatibility YAML view represents its guard settings with bashGuard, fileGuard, securityFilter and approvedCommands."
+- "With FileSafe enabled and trustworthy bundled protection available, a missing customPatternsPath file cannot disable the guard or remove the bundled protection."
+- "With FileSafe enabled, if bundled patterns cannot be loaded but the approved embedded fallback is available, an unreadable optional pattern file leaves the guard enabled and the fallback baseline in force."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -5256,6 +5265,8 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "After successful runner initialization, BaseRunner has a BashGuard. For a Project with local additions, that guard retains the mandatory baseline and any configured additive Computer patterns alongside the Project patterns."
+- "Given two requests with different allowed files, BaseRunner binds each request’s canonical write scope independently and the shared FileGuard holds no mutable allowed_files list."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -5427,6 +5438,9 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "With FileSafe guards active, a compiled segment that matches a destructive pattern stays blocked when the request supplies only the verification-gate tag and has neither the required scoped operator grant and matching receipt nor an exact owner-authorized action."
+- "With FileSafe guards active, the platform runner checks the compiled prompt after append_prompt_attachments and before execution."
+- "On a compiled-prompt denial the diagnostic contains only the bounded, scrubbed preview and normalized identity of the rejected segment. That diagnostic creates no filesafe.command_denied record."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -5486,6 +5500,10 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "A sensitive interview context-file read requires its own current SensitiveReadApproval even when the general security filter is suspended. The actual read consumes the approval once and records a receipt."
+- "An approval used for one sensitive interview read supplies no approval for another read of the original file."
+- "For an approved sensitive context read, the provider adapter receives the approved bytes or a reference to a read-only immutable copy, with no live original path."
+- "Context-file admission in an accepted No guards run omits security_filter.check_file_access and still performs canonical path resolution, jail containment and independent read authorization."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -6685,6 +6703,10 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "On the guarded runner path, context files are checked at the actual read boundary, the compiled prompt is checked after compilation of admitted attachments, and command strings and file paths are checked before spawn."
+- "Under the realpath-before-scope invariant a path is canonicalized with fail-closed behaviour before the scope check runs."
+- "Runner integration rejects an unresolved or non-canonical worktree alias instead of falling back to the unresolved path."
+- "A runner rewrite whose pre-promote target state no longer matches its captured read_revision aborts with error.concurrent_edit_conflict, so the runner optimistic-concurrency invariant holds against a stale revision."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -6759,6 +6781,11 @@ acceptance_criteria:
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired
   dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "In remote mode a Project root and an application chat or granted working root each resolve with their actual Host/Environment and scope identity. On the guarded path, an empty authoritative write scope refuses the write."
+- "The FileSafe settings ladder carries the single filesafe.enabled switch that governs Protect files and commands with its owner policy subsettings, and no second FileSafe switch appears in the settings surfaces."
+- "When a Project declares its own FileSafe values, filesafe.project_scope_overrides is read as a compatibility input to those values and does not act as a second precedence engine."
+- "For a read-only verification tool, filesafe.verification_gate_exemptions is input to the narrower verification baseline or test-fixture allowance, with scope and admission checks still applied."
+- "With FileSafe guards active, the read-only verification configuration does not authorize a blocked destructive verification command without a current authenticated scoped operator grant and an override receipt bound to that exact command, or an action independently authorized under F2-213."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6815,6 +6842,12 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "For an adopted Project filesafe.command_denied record, the payload includes guard_type, denial_code, command_preview and normalized_command_identity. A denial with no matched pattern does not need a pattern_matched value."
+- "For an adopted Project filesafe.path_denied record after canonicalization fails, the payload identifies the denial_code, path_preview, path_kind and operation. It can represent the denial when no normalized_path was obtained."
+- "A compatibility snapshot event can be emitted only when its payload maps to the Contracts-owned safe_point.created or safe_point.restored contract."
+- "The FileSafe checklist distinguishes a dry-run validation result from a hard-block result."
+- "When an application guard blocks a path before its event producer has completed owner adoption, the refusal stands and the producer emits no filesafe.path_denied EventRecord."
+- "When an adopted FileSafe producer emits a guard-initialization failure, the record uses filesafe.guard_init_failed under the schema for that family."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -6877,6 +6910,8 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "The FileSafe verification checklist carries a unit-test line for destructive command detection, scope validation, receipt-bound verification overrides, optimistic concurrency, git snapshot error handling and post-stage verification."
+- "The same checklist carries integration-test lines for real shell commands, plan apply and rewrite paths, remote-mode mounted project paths and canonicalization failures."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -7118,6 +7153,11 @@ acceptance_criteria:
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired
   dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Guarded YOLO skips ordinary tool prompts and allows ordinary push and publication while taking the same single resolved FileSafe policy as other guarded runs."
+- "For a guarded YOLO run with its FileSafe guards active, root, secret, destructive-command, pre-write safe-point, DAE and protected-human checks still run."
+- "A build grant does not disable FileSafe, and the grant evidence is evaluated by its structured admission path."
+- "Guarded YOLO creates no Assistant-only FileSafe bypass and no agent-authored relaxation."
+- "Both YOLO choices use mandatory DAE. For an accepted No guards run, pre-write safe points, receipts and logs are still recorded and jail containment and independent permissions still apply."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7187,6 +7227,11 @@ acceptance_criteria:
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired
   dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "With YOLO on, the interface shows the active resolved FileSafe state and keeps the owner Settings route easy to reach."
+- "A human relaxation of FileSafe is explicit, labelled, scoped and audited under the owner policy, and no automatic per-chat switch performs it."
+- "An agent cannot use a relaxation surface to clear a block it is under."
+- "When Computer is On and Project is Off, Computer On decides the safety combination."
+- "Selecting No guards opens its warning in the shared mode picker. Declining retains the preceding mode and default, and FileSafe guard suspension for the run requires acceptance."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7372,6 +7417,9 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "A FileSafe-managed mutation writes a temporary file in the target directory, fsyncs it, renames it over the target, then fsyncs the parent directory before reporting durable success."
+- "No managed mutation takes a direct os.WriteFile-style write."
+- "When the platform cannot establish equivalent directory-entry durability, a FileSafe-managed replacement fails closed and does not report durable success."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -8208,6 +8256,9 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "With FileSafe guards active, compiled-output safety and FileSafe write-scope failures block before spawn in Tools policy application order."
+- "A child run takes its authority from the parent-clamped values and never widens it beyond the parent policy."
+- "Argument-validation and length denials prevent spawn in both guarded execution and an accepted No guards run."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -9001,6 +9052,9 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "With FileSafe guards active, the platform runner authorizes each actual context read before compilation and checks the compiled prompt with request-bound evidence before building CLI args."
+- "The request is cloned into effective_request, and that copy carries the compiled prompt."
+- "When the guarded prompt check denies the compiled prompt, the diagnostic contains only the rejected segment's bounded, scrubbed preview and normalized identity. Only the dispatch-time recheck can produce filesafe.command_denied."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -9185,6 +9239,9 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "With guards active, a destructive command in a normal or verification_gate operation remains blocked without a current authenticated, scoped, time-limited operator grant with its audit event and override receipt, or an exact action authorized under F2-213."
+- "With FileSafe guards active, those guards run before the verification gate."
+- "The operation type is read from PUPPET_MASTER_OPERATION_TYPE, whose verification value is verification_gate."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -9637,6 +9694,9 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "Classifying a request as normal or verification_gate does not loosen FileSafe guards. An interview tag alone does not admit a sensitive read without a current approval for that read."
+- "With no operation type supplied, FileSafe uses normal. Explicit verification_gate and interview requests retain their respective PUPPET_MASTER_OPERATION_TYPE classifications."
+- "The resolved operation type is carried in ExecutionRequest.env_vars, and the request metadata defines no tags field."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -10318,6 +10378,9 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "In BaseRunner::execute_command FileSafe runs after the circuit breaker, quota and rate-limit checks and before the permission audit and spawn."
+- "With guards active, BaseRunner applies the three FileSafe guards to the final command and resolved paths, while the platform runner checks the compiled prompt after context compilation."
+- "In both the guarded and accepted No guards paths, dispatch retains canonical path resolution, jail containment, pre-write safe points, independent permissions and audit."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -10618,6 +10681,8 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "Each sensitive interview read needs its own unused, unexpired SensitiveReadApproval naming the resolved file and reason. The actual read consumes it once and the log contains its receipt."
+- "InterviewGuiConfig.filesafe has only strict_file_guard, which defaults false when there is no plan. Softening write-scope advisory reporting requires explicit configuration and a valid enforcement baseline."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -10999,6 +11064,12 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "The blocked line in the terminal is drawn in the active terminal scheme's red under the contrast floor, not as a fixed RED, and keeps the FileSafe prefix."
+- "The blocked terminal line appears only for a command the agent sent that FileSafe refused, so that the command never reached the shell."
+- "The approval card shows its state with a tinted surface and a text label instead of a coloured side border."
+- "A persistent warning chip appears while YOLO is enabled and FileSafe guards are active, and a blocked command becomes an inline card offering approve once or approve and add to list."
+- "An approval card left unanswered auto-dismisses after 60 seconds, and the blocked command it carried is skipped."
+- "With No guards active, the composer toolbar and active run header show [!] No guards on a tinted warning surface with an icon and label. Hover or focus shows “Safety guards are off for this run. Safe points and logs are still on. Click to change mode.” and selecting the indicator opens the mode picker."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -11060,6 +11131,11 @@ acceptance_criteria:
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired
   dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Dashboard and chat show the resolved FileSafe status with the existing Settings > Advanced > FileSafe route."
+- "A guard edit, strict-mode change or approved-list change goes through the Settings owner transaction at an explicit admitted level, with current revisions, origin feedback and Undo."
+- "A destructive override stays a Permissions-authenticated operator grant."
+- "No per-tab or global save path creates a second writer of FileSafe state."
+- "The FileSafe Settings route has no control that relaxes sensitive-file checks for interviews."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -11821,6 +11897,8 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "An interview operation carries the explicit interview classification in ExecutionRequest.env_vars."
+- "A research operation's per-read SensitiveReadApproval is tied to the interview that asked for it and leaves no stored security-filter relaxation."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -12564,6 +12642,8 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "A verification gate tags the operation type, passes the allowed-file metadata and reports FileSafe violations."
+- "An interview-owned operation tags its interview context explicitly and admits each sensitive read through its own SensitiveReadApproval, without stored relaxation configuration."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -13052,6 +13132,9 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "A FileSafe blocked-state payload carries blocked_reason_code, ordered allowed_action_ids, blocked_sequence, preserved_local_work and the prerequisites needed for recovery. The payload can omit detail_ref and requires_safe_point_restore when those optional fields do not apply."
+- "A new canonical schema carries neither allowed_actions nor blocked_reason."
+- "FileSafe blocked-state payloads carry failure_class, timeout_class and wait_state_class only when the origin of the block or its known wait justifies the corresponding field."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -13275,6 +13358,9 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "In an emitted filesafe.command_denied v2 record, command_preview describes the denied command, normalized_command_identity identifies the checked segment, denial_code records the denial and ts gives the event time. A command that matched a pattern has pattern_matched."
+- "For a FileSafe blocked episode, the runtime recovery surface uses the order of the episode’s allowed_action_ids when presenting available actions. When the guard allows no recovery, the surface says so explicitly."
+- "An emitted FileSafe v2 path-denial record carries path_preview, path_kind and operation with schema_version, operation_id, scope, ts, guard_type, denial_code, project_id and execution_context. Its project_id is null for application scope."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -13590,6 +13676,8 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "A FileSafe blocked payload carries blocked_reason_code = filesafe_blocked, allowed_action_ids, blocked_sequence, preserved_local_work and recovery prerequisite metadata. It carries detail_ref only where the optional detail reference applies."
+- "When a FileSafe blocked payload supplies requires_safe_point_restore, its value states whether recovery needs a safe-point restore."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"

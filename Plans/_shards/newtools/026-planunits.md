@@ -2,9 +2,9 @@
 
 Source: `Plans/newtools.md`
 
-Source lines: L1309-L8730
+Source lines: L1309-L8737
 
-Source SHA256: `efb2cdf485f0fe64d7c2a41031b096890b639f62cbf47b30311da976c30a5d30`
+Source SHA256: `cbf4092b81d7d9c13273ebef8ab55bd6b76e94befaee748d3c90a3ab26e60249`
 
 ---
 
@@ -3155,6 +3155,9 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "After a session that used a provider API key, no copy of the key appears in seglog, redb, Tantivy, YAML config, .puppet-master/config.json, logs, evidence bundles or state files."
+- "Ordinary API-key lookup checks the configured environment source first and uses the OS credential store through SecretId second. A separately opted-in whole-server backup envelope is the only other permitted persistence."
+- "The UI reports only key stored or key missing for an API key and shows no key material."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6962,6 +6965,10 @@ acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
 - The covered requirement remains represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "`unraid_template_result` carries `publish_result_id`, `template_xml_path`, `template_repo_id`, `maintainer_slug`, `commit_status`, `push_status`, `ca_profile_state` and `review_state`."
+- "The `review_state` enum holds `clean` and `needs_review` only, and the `ca_profile_state` enum holds `existing_user_managed`, `auto_generated_needs_review` and `project_override_active` only."
+- "The commit_status enum is closed to not_attempted, committed, skipped_unrelated_changes and failed. The push_status enum is closed to not_attempted, skipped_auto_push_disabled, push_in_progress, completed and failed."
+- "An Unraid template with a successful local commit can still report needs_review. While that review is required, auto-push remains blocked."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

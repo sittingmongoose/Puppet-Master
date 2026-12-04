@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L1304-L8210
+Source lines: L1304-L8213
 
-Source SHA256: `2beb9c19df88c91cb01d0d3ceacd912a877c80d618c9423fac89235173f57c59`
+Source SHA256: `12fc2dd3160847b6906c7efee5159a1026741f4e07dabbc82c41dfa773b48e34`
 
 ---
 
@@ -5954,6 +5954,9 @@ acceptance_criteria:
 - "PS-100 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A permission snapshot carries a blocked-episode anchor of run_id, node_id and blocked_sequence with attempt_id when applicable, together with execution_entity_id, lane_id, package_id and account_id."
+- "allowed_action_ids carry through the snapshot in their recorded order."
+- "A permission snapshot does not separate the blocked-episode identity from the scoped approval dimensions, so the two travel in one record."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

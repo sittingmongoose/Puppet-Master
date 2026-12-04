@@ -825,6 +825,9 @@ acceptance_criteria:
 - Plans/Architecture_Invariants.md remains the owner for cross-cutting invariants while referenced owner docs retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "After ordinary session use of a token, outside the separately opted-in whole-server backup flow, the token value is absent from seglog, redb, Tantivy, sparse n-gram artifacts, plaintext logs, evidence bundles and state files."
+- "In a sparse n-gram index built from Project files, indexed content is limited to scrubbed derived data and stored file paths are Project-relative."
+- "A whole-server backup without separate portable-secret opt-in contains no secret bytes. When the human separately opts in and selects an authorized portable secret, the backup represents it only in the encrypted and authenticated PortableSecretEnvelope."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
