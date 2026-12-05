@@ -25,6 +25,53 @@ SPEC = importlib.util.spec_from_file_location("pm_land", Path(__file__).with_nam
 land = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(land)
 
+_REAL_SUBPROCESS_RUN = subprocess.run
+_REAL_SUBPROCESS_POPEN = subprocess.Popen
+_REAL_OS_SYSTEM = os.system
+_SSH_GUARDS = []
+
+
+def _ssh_command(argv, shell=False):
+    if isinstance(argv, str):
+        parts = shlex.split(argv) if shell else []
+    elif isinstance(argv, (list, tuple)) and argv:
+        parts = [str(argv[0])]
+    else:
+        parts = []
+    return bool(parts) and Path(parts[0]).name == "ssh"
+
+
+def _guarded_subprocess_run(argv, *args, **kwargs):
+    if _ssh_command(argv, kwargs.get("shell")):
+        raise AssertionError(f"test started a real ssh subprocess: {argv}")
+    return _REAL_SUBPROCESS_RUN(argv, *args, **kwargs)
+
+
+def _guarded_subprocess_popen(argv, *args, **kwargs):
+    if _ssh_command(argv, kwargs.get("shell")):
+        raise AssertionError(f"test started a real ssh subprocess: {argv}")
+    return _REAL_SUBPROCESS_POPEN(argv, *args, **kwargs)
+
+
+def _guarded_os_system(command):
+    if _ssh_command(command, True):
+        raise AssertionError(f"test started a real ssh subprocess: {command}")
+    return _REAL_OS_SYSTEM(command)
+
+
+def setUpModule():
+    for target, replacement in ((patch.object(subprocess, "run", side_effect=_guarded_subprocess_run), None),
+                                (patch.object(subprocess, "Popen", side_effect=_guarded_subprocess_popen), None),
+                                (patch.object(os, "system", side_effect=_guarded_os_system), None)):
+        target.start()
+        _SSH_GUARDS.append(target)
+
+
+def tearDownModule():
+    for guard in reversed(_SSH_GUARDS):
+        guard.stop()
+
+
 # The setsid cleanup tests scan the real /proc. Scope the test worker's process inventory
 # to the fixture: descendants of the test process or the long-job runner, plus members of
 # the job's process group/session. Unrelated host processes (an unreadable
@@ -371,6 +418,54 @@ class LandingFixture(unittest.TestCase):
         source = Path(land.__file__).read_text(encoding="utf-8")
         self.assertEqual(source.count("hold_host_lock("), 2)  # its definition and the worker's one call
         self.assertEqual(source.count("probe_host_lock("), 2)  # its definition and HostWait's one call
+
+    def test_nas1_refuses_a_non_holder_before_any_origin_ssh_or_cleanup(self):
+        self.write_holder("agent: other\nbranch: fix/landing\ntime: now\n")
+        with (patch.object(land, "origin_refs", side_effect=AssertionError("origin used")),
+              patch.object(land, "ssh", side_effect=AssertionError("ssh used")),
+              patch.object(land, "cleanup_after_check") as cleanup,
+              self.assertRaisesRegex(land.Refusal, "other.*fix/landing.*1070ti")):
+            land.check_topic(self.shared, self.branch, "nas1")
+        cleanup.assert_not_called()
+
+    def test_unreadable_holder_state_refuses_naming_why(self):
+        self.write_holder("not a holder\n")
+        with self.assertRaisesRegex(land.Refusal, "holder.txt"):
+            land.host_check_admission(self.branch, "nas1", "other")
+        error = PermissionError(13, "Permission denied")
+        with patch.object(land.os, "stat", side_effect=error):
+            with self.assertRaisesRegex(land.Refusal, "could not stat.*Permission denied"):
+                land.host_check_admission(self.branch, "nas1", "other")
+
+    def test_holder_proceeds_on_nas1_and_non_holder_on_1070ti(self):
+        starts=[]
+        def fake_start(folder, host, *args, **kwargs):
+            starts.append(host); self.make_record(1, host=host)
+        for host in ("nas1", "1070ti"):
+            self.path.unlink(missing_ok=True)
+            if host == "1070ti":
+                self.write_holder("agent: other\nbranch: fix/landing\ntime: now\n")
+            with (patch.object(land, "new_run", return_value=self.folder),
+                  patch.object(land, "start_remote_job", side_effect=fake_start),
+                  patch.object(land, "cleanup_after_check"), redirect_stdout(io.StringIO())):
+                self.assertEqual(land.check_topic(self.shared, self.branch, host), 0)
+        self.assertEqual(starts, ["nas1", "1070ti"])
+
+    def test_worker_holder_check_is_after_the_flock_and_legacy_shape_reads_lander_json(self):
+        shutil.rmtree(self.held)
+        real_try = land.try_lock
+        def write_then_try(descriptor):
+            self.write_holder("agent: confirmed\nbranch: fix/landing\ntime: now\n")
+            return real_try(descriptor)
+        with patch.object(land, "try_lock", side_effect=write_then_try):
+            self.assertIsNone(land.hold_host_lock(self.folder, "nas1", self.ref, self.head,
+                                                  worker_branch=self.branch, worker_lander="other"))
+        self.assertTrue((self.folder / land.HOST_REFUSAL_FILE).exists())
+        (self.folder / land.HOST_REFUSAL_FILE).unlink()
+        land.write_json(self.folder / land.LANDER_FILE, {"lander": "confirmed"})
+        lock = land.hold_host_lock(self.folder, "nas1", self.ref, self.head, worker_branch="fix/other")
+        self.assertIsNotNone(lock)
+        lock.release()
 
     def test_the_worker_holds_the_host_lock_for_the_whole_check_and_frees_it_after(self):
         seen = {}

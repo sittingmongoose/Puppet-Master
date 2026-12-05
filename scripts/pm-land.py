@@ -80,6 +80,8 @@ HOST_LOCK_DIR_ENV = "PM_LAND_HOST_LOCK_DIR"
 HOST_LOCK_NAME = "landing-check.lock"
 HOST_LOCK_HOLDER = "landing-check.holder.json"
 HOST_BUSY_FILE = "host-busy.json"
+HOST_REFUSAL_FILE = "host-refusal.json"
+LOCK_HOLDER_ONLY_HOSTS = ("nas1",)
 LANDER_FILE = "lander.json"
 HOST_LOCK_TRY_SECONDS = 2.0  # a job retries this long before it counts the host as busy: a probe holds it for microseconds
 HOST_LOCK_TRY_POLL = 0.05
@@ -1829,9 +1831,21 @@ def transport_failure(folder, host):
 
 
 def start_remote_job(folder, host, ref, head, tree, base, main=None, rows=False, *,
-                     concepts_only=False, compare_full=False):
+                     concepts_only=False, compare_full=False, worker_branch=None, worker_lander=None):
     name = job_name(folder)
     tail = [base if main is None else main] + (["rows"] if rows else [])
+    if worker_branch is None:
+        worker_branch = ref.removeprefix("refs/heads/")
+    if worker_lander is None:
+        try:
+            recorded = read_json(folder / LANDER_FILE)
+            worker_lander = recorded.get("lander") if isinstance(recorded, dict) else None
+        except (OSError, ValueError, AttributeError):
+            worker_lander = None
+    if worker_branch is not None:
+        tail.extend(["--worker-branch", worker_branch])
+    if worker_lander is not None:
+        tail.extend(["--worker-lander", worker_lander])
     if concepts_only:
         tail.append("--concepts-only")
     if compare_full:
@@ -1946,7 +1960,12 @@ class HostLock:
         self.descriptor = None
 
 
-def hold_host_lock(folder, host, ref, head):
+def write_host_refusal(folder, host, message):
+    write_json(folder / HOST_REFUSAL_FILE, {"schema": "pm.land.host_refusal.v1", "host": host,
+                                            "found_utc": iso(), "message": message})
+
+
+def hold_host_lock(folder, host, ref, head, worker_branch=None, worker_lander=None):
     """Take the host's lock for this job, or write host-busy.json into the run folder and return None."""
     directory = host_lock_dir()
     directory.mkdir(parents=True, exist_ok=True)
@@ -1959,6 +1978,19 @@ def hold_host_lock(folder, host, ref, head):
                                                  "holder": read_lock_holder(directory)})
             return None
         time.sleep(HOST_LOCK_TRY_POLL)
+    branch = worker_branch or ref.removeprefix("refs/heads/")
+    if worker_lander is None:
+        try:
+            recorded = read_json(folder / LANDER_FILE)
+            worker_lander = recorded.get("lander") if isinstance(recorded, dict) else None
+        except (OSError, ValueError, AttributeError):
+            worker_lander = None
+    try:
+        host_check_admission(branch, host, worker_lander)
+    except Refusal as exc:
+        os.close(descriptor)
+        write_host_refusal(folder, host, str(exc))
+        return None
     try:
         lander = read_json(folder / LANDER_FILE)
     except (OSError, ValueError):
@@ -2053,10 +2085,43 @@ class HostWait:
         self.busy(describe_holder(holder))
 
 
+def current_lander():
+    return os.environ.get("PM_LAND_LANDER") or os.environ.get("PM_MAIL_AS")
+
+
+def host_check_admission(branch, host, lander):
+    try:
+        os.stat(LOCK_DIR / "held")
+    except FileNotFoundError:
+        return {"held": False, "broken": None, "fields": {}, "belongs": False}
+    except OSError as exc:
+        if host in LOCK_HOLDER_ONLY_HOSTS:
+            raise Refusal(f"{host} runs only the landing-lock holder's checks while its lock state is unknown: "
+                          f"could not stat {LOCK_DIR / 'held'}: {exc}. Run the pre-check with --on 1070ti or "
+                          "after the lock is free.")
+        return {"held": None, "broken": str(exc), "fields": {}, "belongs": False}
+    text = read_holder_text(LOCK_DIR)
+    broken = holder_broken(text)
+    fields = {} if broken else parse_holder(text or "")
+    belongs = not broken and (fields.get("branch") == branch or (bool(lander) and fields.get("agent") == lander))
+    if host in LOCK_HOLDER_ONLY_HOSTS and not belongs:
+        if broken:
+            raise Refusal(f"{host} runs only the landing-lock holder's checks while {LOCK_DIR / 'held'} exists, "
+                          f"but {broken}. Run the pre-check with --on 1070ti or after the lock is free.")
+        agent = fields.get("agent") or "an unnamed agent"
+        holder_branch = fields.get("branch") or "an unnamed branch"
+        raise Refusal(f"{host} runs only the landing-lock holder's checks while the lock is held by {agent} "
+                      f"for {holder_branch}; this check for {branch} is not the holder. Run the pre-check with "
+                      "--on 1070ti or after the lock is free.")
+    return {"held": True, "broken": broken, "fields": fields, "belongs": belongs}
+
+
 def check_topic(root, branch, host, base=None, *, host_wait_minutes=HOST_WAIT_MINUTES,
                 concepts_only=False, compare_full=False):
     ref = check_ref(branch)
     head = sha(revision(root, ref + "^{commit}"), "topic tip")
+    lander = current_lander()
+    host_check_admission(branch, host, lander)
     options = {}
     if concepts_only:
         # Reject an ineligible branch before waiting for a check slot, then recheck the pin after waiting.
@@ -2066,13 +2131,14 @@ def check_topic(root, branch, host, base=None, *, host_wait_minutes=HOST_WAIT_MI
     waiter = HostWait(host, host_wait_minutes)
     while True:
         waiter.until_free()
-        folder = pinned_check(root, branch, host, base, ref, head, **options)
+        folder = pinned_check(root, branch, host, base, ref, head,
+                              before_start=lambda: host_check_admission(branch, host, lander), **options)
         if folder is None:
             return 0
         waiter.lost_race(folder)
 
 
-def pinned_check(root, branch, host, base, ref, head, **options):
+def pinned_check(root, branch, host, base, ref, head, before_start=None, **options):
     """Run one check. None when it ran; the run folder when its job found the host's lock held and did nothing."""
     tips = origin_refs(root, MAIN_REF, ref)
     main = tips[MAIN_REF]
@@ -2101,8 +2167,23 @@ def pinned_check(root, branch, host, base, ref, head, **options):
         git(root, "show", f"{head}:scripts/pm-landing-check.py", check=False).stdout)
     write_json(folder / LANDER_FILE, {"lander": os.environ.get("PM_LAND_LANDER") or os.environ.get("PM_MAIL_AS"),
                                       "lander_machine": socket.gethostname()})
+    launched = False
     try:
+        if before_start is not None:
+            before_start()
+        try:
+            (folder / HOST_REFUSAL_FILE).unlink()
+        except FileNotFoundError:
+            pass
         start_remote_job(folder, host, ref, head, tree, checked_base, main, rows, **options)
+        launched = True
+        refusal_path = folder / HOST_REFUSAL_FILE
+        if refusal_path.exists():
+            try:
+                message = read_json(refusal_path).get("message")
+            except (OSError, ValueError, AttributeError):
+                message = None
+            raise Refusal(message or f"{host} refused this landing check")
         if (folder / HOST_BUSY_FILE).exists() and not path.exists():
             return folder
         record = read_json(path)
@@ -2114,7 +2195,8 @@ def pinned_check(root, branch, host, base, ref, head, **options):
     except TransportFailure:
         raise
     except (Refusal, OSError, ValueError, KeyError, TypeError):
-        cleanup_after_check(folder, host)
+        if launched:
+            cleanup_after_check(folder, host)
         raise
     cleanup_after_check(folder, host)
     code = record["exit_code"]
@@ -3869,6 +3951,8 @@ def worker_main(argv):
     check.add_argument("rows", nargs="?", default="")
     check.add_argument("--concepts-only", action="store_true")
     check.add_argument("--compare-full", action="store_true")
+    check.add_argument("--worker-branch")
+    check.add_argument("--worker-lander")
     cleanup = jobs.add_parser("cleanup")
     cleanup.add_argument("host", choices=HOSTS)
     args = parser.parse_args(argv)
@@ -3877,7 +3961,8 @@ def worker_main(argv):
     if args.mode == "check":
         if args.compare_full and not args.concepts_only:
             check.error("--compare-full requires --concepts-only")
-        lock = hold_host_lock(folder, args.host, args.ref, args.head)
+        lock = hold_host_lock(folder, args.host, args.ref, args.head,
+                              worker_branch=args.worker_branch, worker_lander=args.worker_lander)
         if lock is None:
             print(f"{args.host} is held by another landing check; this job did nothing.", flush=True)
             return 0

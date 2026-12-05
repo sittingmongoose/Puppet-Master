@@ -45,8 +45,9 @@ own start writes `host-busy.json` into its run folder, does nothing, and `check`
 same deadline, so that exit names the host, not the topic, and the evidence names what held it.
 The kernel drops the lock when the job's process ends, however it ends, so a killed check frees
 the host with no cleanup, and the probe of a free lock takes it for microseconds only. The lock is
-per host and on the check host's disk: two landers checking Nas1 queue behind each other, and a
-check on 1070ti does not wait for one on Nas1.
+per host and on the check host's disk: two landers checking Nas1 wait behind each other, and a
+check on 1070ti does not wait for one on Nas1. While anyone holds the landing lock, Nas1 runs only
+that holder's checks. Use `--on 1070ti` or wait until the lock is free for any other Nas1 check.
 
 Under the hand lander's lock, immediately before fast-forward and again before pushing, use:
 
