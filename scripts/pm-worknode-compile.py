@@ -49,6 +49,12 @@ EVIDENCE_MARKER = re.compile(
     r"(?: only)?\.?$", re.I)
 EVIDENCE_SENTENCE = re.compile(
     r"^Preserve\b|\bpreserv\w* .*\bas .*\b(?:evidence|lineage|concepts?|metadata)\b|\bpreserv\w* .*\bevidence without creating\b", re.I)
+CURRENT_DISPOSITION = re.compile(r"^Current (?:selected )?(?:assignment|disposition)\b[^:\n]*:.*$", re.M)
+ADOPTION_GATE = re.compile(r"\b(?:producer|native|owner) adoption\b", re.I)
+NATIVE_OBLIGATION = re.compile(
+    r"^(?:Native|Actual)\b[^.]*\b(?:required and NOT_RUN|authored obligations, NOT_RUN|remains? NOT_RUN)\b|"
+    r"\bstatic models? do not prove\b", re.I)
+ADOPTION_BLOCKER = "producer_adoption:"
 CHECKER_SCRIPT = re.compile(r"scripts/(pm7?[-_][\w.-]+\.py)")
 PLAN_CHECKERS = frozenset({"pm-plan-index.py", "pm-plans-verify.py", "pm-plan-migration.py", "pm-shard-plans.py"})
 RULE_TEXT = re.compile(
@@ -83,6 +89,24 @@ POINTER = re.compile(
     r"diagrams?|sketch|tree|matrix|matrices|block|lists?|bullets|items|entries|sentence|wording|clause|rule|line|signature|"
     r"example|statement)\s+(?P<dir>above|below)\b(?!\s+(?:on|about|for|that|which|of)\b)", re.I)
 PRESERVED_THERE = re.compile(r"\b(?:is|are) (?:preserved|kept|retained) (?P<dir>above|below)\b", re.I)
+LINEAGE_LABEL = re.compile(
+    r"^(?![^:]*[.;]\s)(?=.{0,120}$)[>*\s-]*(?:(?![^:]*\b(?:must|shall|required|requires|never)\b)[^:]*\b(?:source|import|compatibility)[-/ ]lineage\b[^:]*|"
+    r"[^:]*\b(?:is|are|remains?|stays?)\b[^:.;]*\blineage\b[^:]*|(?:primary )?(?:source[- ])?lineage):\s*$", re.I)
+AMENDED = re.compile(
+    r"(?:^|[,;(]\s*)(?P<subject>(?:(?!\b(?:above|below)\b)[^\s,;()]+\s+){1,14}?)"
+    r"(?P<dir>above|below)\s+(?:(?:is|are|was|were)\s+(?:now\s+)?(?:superseded|retired|replaced|withdrawn)|"
+    r"no longer appl(?:y|ies))\b(?!\s+(?:for|in|within|on|outside|only)\b)|"
+    r"\b(?:the|its|their)\s+(?:earlier|prior|former)\s+(?P<earlier>(?:[^\s,;()]+\s+){0,8}?[^\s,;()]+)\s+(?:is|are)\s+"
+    r"(?:superseded|retired|replaced)\b(?!\s+(?:for|in|within|on|outside|only)\b)", re.I)
+SUBJECT_TAIL = re.compile(r"\s+(?:named|described|listed|shown|used|given|stated)(?:\s+here)?\s*$", re.I)
+SUBJECT_SPLIT = re.compile(r",\s*|\s+(?:and|or)\s+", re.I)
+LIVE_IN_LINEAGE = re.compile(
+    r"\b(?:remains?|stays?|still) current\b|\b(?:is|are|remains?) required\b|\bremains? the\b|\bstill requires?\b|" +
+    LIVE_CLAUSE.pattern, re.I)
+AMENDMENT_LEAD = re.compile(r"^[\"'>*\s-]*(?:Amended|Updated|Revised)\b")
+STOP_TERMS = frozenset({"the", "and", "with", "its", "their", "for", "from", "that", "this", "these", "those", "into", "onto",
+                        "each", "every", "any", "all", "not", "are", "was", "were", "has", "have", "who", "which", "old",
+                        "new", "now", "one", "two", "three", "four", "five", "six", "per", "via", "own"})
 QUOTED = re.compile(r"[\"\u201c]([^\"\u201d]{12,})[\"\u201d]")
 CLAUSE_END = re.compile(r"(?<=[.;:])\s+")
 WHOLE_SPAN = frozenset({"paragraph", "paragraphs", "composition", "text", "passage", "passages", "prose", "dispositions",
@@ -209,10 +233,11 @@ def section_starts(root: Path, units: dict[str, dict[str, Any]]) -> dict[str, in
             documents[path] = source.read_text(encoding="utf-8").split("\n") if source.exists() else []
         lines = documents[path]
         for (previous, _), (line, unit_id) in zip(members, members[1:]):
-            number = next((number for number in range(previous + 1, line) if lines[number - 1].strip().startswith("```")),
+            stop = min(line, len(lines) + 1)
+            number = next((number for number in range(previous + 1, stop) if lines[number - 1].strip().startswith("```")),
                           previous)
             number += 1
-            while number < line and (not lines[number - 1].strip() or lines[number - 1].startswith("ContractRef:")):
+            while number < stop and (not lines[number - 1].strip() or lines[number - 1].startswith("ContractRef:")):
                 number += 1
             starts[unit_id] = min(number, line) - 1
     return starts
@@ -270,6 +295,11 @@ class PlanIndex:
             self.mentions[unit_id] = found
             for target in found:
                 self.consumers[target].add(unit_id)
+        self.family_users: dict[str, set[str]] = collections.defaultdict(set)
+        for unit_id in self.units:
+            for event_type in self.unit_families(unit_id):
+                for owner in self.families[event_type]["owner_unit_ids"]:
+                    self.family_users[owner].add(unit_id)
         self.text_cost = TextCost(self)
         self.order = {unit_id: position for position, unit_id in enumerate(
             sorted(self.units, key=lambda key: (self.units[key]["owner_doc"], self.units[key]["source_location"]["line"]))
@@ -313,8 +343,21 @@ class PlanIndex:
                 commands.append(surface if surface.startswith("python") else f"python3 {surface}")
         return scripts, commands
 
+    def current_disposition(self, unit_id: str) -> str | None:
+        match = CURRENT_DISPOSITION.search(self.units[unit_id]["canonical_text"])
+        return match.group(0) if match else None
+
+    def adoption_gated(self, unit_id: str) -> bool:
+        current = self.current_disposition(unit_id)
+        text = current if current is not None else self.units[unit_id]["canonical_text"]
+        return bool(ADOPTION_GATE.search(text))
+
     def contract_only(self, unit_id: str) -> bool:
         unit = self.units[unit_id]
+        if self.current_disposition(unit_id) is not None and not self.adoption_gated(unit_id) and CONTRACT_ONLY_MODE.search(
+                (unit.get("node_compile_hint") or {}).get("mode") or "") and not any(
+                UNIT_WIDE_NO_CODE.search(plain_text(text)) for text in unit.get("negative_constraints") or []):
+            return False
         if CONTRACT_ONLY_MODE.search((unit.get("node_compile_hint") or {}).get("mode") or ""):
             return True
         canonical = [sentence for sentence in re.split(r"(?<=\.)\s+", unit["canonical_text"]) if sentence.strip()]
@@ -330,6 +373,23 @@ class PlanIndex:
         if not self.contract_only(unit_id):
             return "build"
         return "check" if self.checker_commands(unit_id)[0] else "contract"
+
+    def native_obligations(self, unit_id: str) -> list[str]:
+        if not self.contract_only(unit_id) or not self.adoption_gated(unit_id):
+            return []
+        sentences = [" ".join(sentence.split()) for sentence in re.split(r"(?<=[.])\s+", self.text(unit_id))]
+        return list(dict.fromkeys(sentence for sentence in sentences if NATIVE_OBLIGATION.search(sentence)))
+
+    def context_only(self, unit_id: str) -> bool:
+        return self.kind(unit_id) == "product" and self.build_role(unit_id) == "contract" and not self.native_obligations(
+            unit_id)
+
+    def built(self, unit_id: str) -> bool:
+        return self.kind(unit_id) == "product" and not self.context_only(unit_id)
+
+    def context_carriers(self, unit_id: str) -> list[str]:
+        linked = self.consumers[unit_id] | self.mentions[unit_id] | self.family_users[unit_id]
+        return sorted((other for other in linked if other != unit_id and self.built(other)), key=self.order.__getitem__)
 
     def real_acceptance(self, unit_id: str) -> list[dict[str, Any]]:
         return [record for record in self.acceptance[unit_id] if not is_boilerplate(record["criterion"])]
@@ -438,6 +498,41 @@ def rule_terms(text: str) -> set[str]:
     return {term.rstrip(".:/-") for term in RULE_TERM.findall(text.lower())} - {""}
 
 
+def content_terms(text: str) -> set[str]:
+    return {term[:-1] if len(term) > 4 and term.endswith("s") and not term.endswith("ss") else term
+            for term in rule_terms(text.replace("\u2019", "'").replace("'s ", " ")) - STOP_TERMS}
+
+
+def distinctive(term: str) -> bool:
+    return bool(re.search(r"[-_.\d/]", term))
+
+
+def amended_subjects(text: str) -> list[tuple[int, list[tuple[set[str], str]]]]:
+    found = []
+    for clause in CLAUSE_END.split(text):
+        for match in AMENDED.finditer(clause):
+            subject = match.group("subject") or match.group("earlier") or ""
+            subject = SUBJECT_TAIL.sub("", subject.strip())
+            conjuncts = [(content_terms(part), re.sub(r"^(?:the|its|their|these|those)\s+", "", re.sub(
+                r"[\"'\u201c\u201d`]", "", part.strip()), flags=re.I).lower()) for part in SUBJECT_SPLIT.split(subject)]
+            usable = [(terms, phrase) for terms, phrase in conjuncts if len(terms) >= 2]
+            if usable:
+                found.append((1 if (match.group("dir") or "").lower() == "below" else -1, usable))
+    return found
+
+
+def without_element(clause: str, phrase: str) -> str | None:
+    elements = clause.split(", ")
+    if len(elements) < 4:
+        return None
+    hits = [position for position, element in enumerate(elements)
+            if phrase in re.sub(r"[\"'\u201c\u201d`]", "", element).lower()]
+    if len(hits) != 1:
+        return None
+    del elements[hits[0]]
+    return ", ".join(elements)
+
+
 class OwnerRules:
     def __init__(self, index: "PlanIndex") -> None:
         self.index = index
@@ -484,11 +579,15 @@ class OwnerRules:
             nonlocal current
             if current:
                 current["text"] = "\n".join(current["lines"]).strip()
+                current["rule"] = bool(RULE_TEXT.search(current["text"]))
                 found.append(current)
             current = None
 
+        yaml_key: str | None = None
+
         def begin(number: int, opening: list[str]) -> dict[str, Any]:
             return {"start": number, "end": number, "lines": opening, "doc": doc, "unit": owners[number],
+                    "key": yaml_key if fenced else None,
                     "text_end": False, "listed": False, "titles": [title for _, title in path], "block": fenced,
                     "heading": " > ".join(title for _, title in path), "front": number < first_unit,
                     "document_level": number < first_unit and (
@@ -498,10 +597,13 @@ class OwnerRules:
             stripped = line.strip()
             if stripped.startswith("```"):
                 fenced = not fenced
+                yaml_key = None
                 close()
                 continue
             if fenced:
                 key = YAML_KEY.match(line)
+                if key and not line[:1].isspace():
+                    yaml_key = line.split(":", 1)[0]
                 if not stripped or key or stripped.startswith("- ") or not current or current["text_end"]:
                     close()
                     value = (key.group(1) or "").strip() if key else stripped.removeprefix("- ")
@@ -607,10 +709,107 @@ class OwnerRules:
             kept_lines.append(line)
         return "\n".join(kept_lines).strip()
 
+    @staticmethod
+    def resolve_amendment(found: list[dict[str, Any]], position: int, step: int,
+                          subjects: list[tuple[set[str], str]]) -> None:
+        note = found[position]
+        scope = (note["heading"], note["unit"], note.get("key"))
+        run = []
+        other = position + step
+        while 0 <= other < len(found) and (found[other]["heading"], found[other]["unit"], found[other].get("key")) == scope:
+            run.append(found[other])
+            other += step
+        retired: list[set[str]] = []
+        touched: list[int] = []
+        for offset, item in enumerate(run):
+            if item.get("stale"):
+                continue
+            clauses = CLAUSE_END.split(" ".join(item["text"].split()))
+            keep = []
+            follow = False
+            changed = False
+            for clause in clauses:
+                terms = content_terms(clause)
+                matched = [phrase for subject, phrase in subjects if subject <= terms]
+                if follow or matched:
+                    trimmed = None if follow else without_element(clause, matched[0])
+                    retired.append(terms if trimmed is None else content_terms(matched[0]))
+                    follow = trimmed is None and clause.endswith(":")
+                    changed = True
+                    if trimmed is not None:
+                        keep.append(trimmed)
+                    continue
+                keep.append(clause)
+            if changed:
+                touched.append(offset)
+                item["text"] = " ".join(keep).strip()
+                item["amended"] = "directional"
+        if not touched:
+            return
+        for item in run[:max(touched)] if step < 0 else []:
+            if item.get("stale") or not AMENDMENT_LEAD.match(item["text"]):
+                continue
+            clauses = CLAUSE_END.split(" ".join(item["text"].split()))
+            keep = []
+            for clause in clauses:
+                terms = content_terms(clause)
+                if not LIVE_CLAUSE.search(clause) and any(
+                        len({term for term in terms & old if distinctive(term)}) >= 2 or len(terms & old) >= 4
+                        for old in retired):
+                    continue
+                keep.append(clause)
+            if len(keep) < len(clauses):
+                item["text"] = " ".join(keep).strip()
+                item["amended"] = "directional"
+        for item in run:
+            if item.get("amended") and not any(
+                    len(clause.split()) >= 4 and not NOTE_LABEL.fullmatch(clause) for clause in CLAUSE_END.split(item["text"])):
+                item["stale"] = "amended"
+
+    @staticmethod
+    def keep_live_lineage(passage: dict[str, Any]) -> None:
+        kept = []
+        lead = ""
+        for line in passage["lines"][1:]:
+            item = LIST_START.match(line.strip())
+            for clause in CLAUSE_END.split(" ".join(line.split())):
+                if item:
+                    named = UNIT_HEADING.search(clause)
+                    lead = named.group(0) if named else ""
+                    item = None
+                if LIVE_IN_LINEAGE.search(clause):
+                    clause = LIST_START.sub("", clause)
+                    kept.append(f"{lead}: {clause}" if lead and re.match(r"^[Ii]ts\b", clause) else clause)
+        if kept:
+            passage["text"] = " ".join(kept)
+            passage["amended"] = "lineage"
+        else:
+            passage["stale"] = "lineage_block"
+
     def mark_stale(self, found: list[dict[str, Any]]) -> set[tuple[str, str | None]]:
         sections = {(passage["heading"], passage["unit"]) for passage in found
                     if STALE_NOTE.match(passage["text"]) and SECTION_LINEAGE.search(passage["text"])}
         for position, passage in enumerate(found):
+            if passage.get("stale") == "lineage_block":
+                continue
+            if LINEAGE_LABEL.match(passage["lines"][0].strip()):
+                following = found[position + 1] if position + 1 < len(found) else None
+                same = following is not None and (following["heading"], following["unit"]) == (
+                    passage["heading"], passage["unit"])
+                if len(passage["lines"]) > 1:
+                    self.keep_live_lineage(passage)
+                    continue
+                if same and following["block"]:
+                    passage["stale"] = "lineage_block"
+                    other = position + 1
+                    while other < len(found) and found[other]["block"] and (
+                            found[other]["heading"], found[other]["unit"]) == (passage["heading"], passage["unit"]):
+                        found[other]["stale"] = "lineage_block"
+                        other += 1
+                    continue
+            if not passage.get("stale") and not STILL_CURRENT.search(passage["text"]):
+                for step, subjects in amended_subjects(passage["text"]):
+                    self.resolve_amendment(found, position, step, subjects)
             text = passage["text"]
             if any(RETIRED_ITEM.match(line.strip()) for line in text.split("\n")):
                 passage["text"] = text = self.without_retired_items(text)
@@ -670,7 +869,8 @@ class OwnerRules:
             if passage.get("stale") or (passage["heading"], passage["unit"]) in stale_sections or any(
                     STALE_HEADING.search(re.sub(r"^[\d.]+\s+", "", title)) for title in inner):
                 continue
-            if not (RULE_TEXT.search(passage["text"]) or passage["listed"]) or len(passage["text"]) > OWNER_RULE_MAX_CHARS:
+            if not (RULE_TEXT.search(passage["text"]) or passage["listed"] or passage.get("amended") and passage["rule"]) or len(
+                    passage["text"]) > OWNER_RULE_MAX_CHARS:
                 continue
             same_text = " ".join(passage["text"].split())
             if same_text in seen:
@@ -692,9 +892,9 @@ class OwnerRules:
             query |= rule_terms(self.index.text(unit_id) + " " + " ".join(
                 criterion_text(item) for item in unit["acceptance_criteria"]) + " " + " ".join(
                 plain_text(token) for token in unit.get("preserved_exact_tokens") or []))
-        chosen: list[dict[str, Any]] = []
-        used = 0
-        for doc in dict.fromkeys(self.index.units[unit_id]["owner_doc"] for unit_id in group):
+        docs = list(dict.fromkeys(self.index.units[unit_id]["owner_doc"] for unit_id in group))
+        ranked_by_doc: dict[str, list[tuple[bool, float, int, int, dict[str, Any]]]] = {}
+        for position, doc in enumerate(docs):
             passages = self.passages(doc)
             weights = self.weights[doc]
             ranked = []
@@ -705,13 +905,29 @@ class OwnerRules:
                 score = sum(weights[term] for term in shared) / math.sqrt(max(len(passage["terms"]), 8))
                 score *= 2.0 if passage["document_level"] else (1.5 if passage["front"] else 1.0)
                 if passage["preamble"] or len(shared) >= 2:
-                    ranked.append((not passage["preamble"], -score, passage["start"], passage))
-            for _, _, _, passage in sorted(ranked, key=lambda entry: entry[:3]):
+                    ranked.append((not passage["preamble"], -score, position, passage["start"], passage))
+            ranked_by_doc[doc] = sorted(ranked, key=lambda entry: entry[:4])
+        chosen: list[dict[str, Any]] = []
+        taken: set[int] = set()
+        used = 0
+
+        def take(entries: list[tuple[bool, float, int, int, dict[str, Any]]], cap: int) -> int:
+            spent = 0
+            for entry in entries:
+                passage = entry[-1]
                 cost = len(passage["text"]) + len(passage["heading"]) + len(passage["unit"] or "") + 32
-                if used + cost > budget:
+                if id(passage) in taken or spent + cost > cap:
                     continue
                 chosen.append(passage)
-                used += cost
+                taken.add(id(passage))
+                spent += cost
+            return spent
+
+        share = budget // max(len(docs), 1)
+        for doc in docs:
+            used += take(ranked_by_doc[doc], share)
+        used += take(sorted((entry for doc in docs for entry in ranked_by_doc[doc]), key=lambda entry: entry[:4]),
+                     budget - used)
         return sorted(chosen, key=lambda passage: (passage["doc"], passage["start"]))
 
     def lookup(self, ref: str) -> dict[str, Any] | None:
@@ -1043,6 +1259,7 @@ def group_scope(index: PlanIndex, scope: dict[str, Any]) -> tuple[list[dict[str,
     for part in scope["parts"]:
         product = []
         checks: dict[tuple[str, ...], list[str]] = {}
+        native: dict[tuple[str, ...], list[str]] = {}
         for unit_id in select_units(index, part["select"]):
             unit_kind = index.kind(unit_id)
             if unit_id in coverage:
@@ -1051,24 +1268,30 @@ def group_scope(index: PlanIndex, scope: dict[str, Any]) -> tuple[list[dict[str,
                 coverage[unit_id] = "excluded:shown_not_built"
             elif unit_kind != "product":
                 coverage[unit_id] = f"excluded:{unit_kind}"
-            elif index.build_role(unit_id) == "contract":
-                coverage[unit_id] = "excluded:contract_only"
-            elif index.build_role(unit_id) == "check":
-                checks.setdefault(tuple(index.checker_commands(unit_id)[0]), []).append(unit_id)
-            else:
+            elif index.build_role(unit_id) == "build":
                 product.append(unit_id)
+            else:
+                gated = bool(index.native_obligations(unit_id))
+                if gated:
+                    native.setdefault((index.units[unit_id]["owner_doc"],), []).append(unit_id)
+                if index.build_role(unit_id) == "check":
+                    checks.setdefault(tuple(index.checker_commands(unit_id)[0]), []).append(unit_id)
+                elif not gated:
+                    coverage[unit_id] = "excluded:contract_only"
         families = template_families(index, product, scope.get("template_threshold", 0.9))
-        groups: list[tuple[list[str], list[str] | None]] = [
-            (group, None) for group in ([product] if part.get("one_group") and product else pack_groups(index, families, limits))]
-        for scripts, units in checks.items():
-            chunks: list[list[str]] = []
-            for unit_id in units:
-                if chunks and len(chunks[-1]) < limits["max_units"] and within_items(index, chunks[-1] + [unit_id], limits):
-                    chunks[-1].append(unit_id)
-                else:
-                    chunks.append([unit_id])
-            groups.extend((chunk, list(scripts)) for chunk in chunks)
-        for group, check_scripts in groups:
+        groups: list[tuple[list[str], list[str] | None, bool]] = [
+            (group, None, False)
+            for group in ([product] if part.get("one_group") and product else pack_groups(index, families, limits))]
+        for gated, batches in ((False, checks), (True, native)):
+            for scripts, units in batches.items():
+                chunks: list[list[str]] = []
+                for unit_id in units:
+                    if chunks and len(chunks[-1]) < limits["max_units"] and within_items(index, chunks[-1] + [unit_id], limits):
+                        chunks[-1].append(unit_id)
+                    else:
+                        chunks.append([unit_id])
+                groups.extend((chunk, None if gated else list(scripts), gated) for chunk in chunks)
+        for group, check_scripts, gated in groups:
             slices = acceptance_slices(index, group[0], limits["max_items"]) if len(group) == 1 else [None]
             pieces: list[dict[str, Any]] = []
             for acceptance in slices:
@@ -1078,11 +1301,16 @@ def group_scope(index: PlanIndex, scope: dict[str, Any]) -> tuple[list[dict[str,
                                "after": pieces[-1]["worknode_id"] if pieces else None})
                 if check_scripts:
                     pieces[-1]["check_scripts"] = check_scripts
+                if gated:
+                    pieces[-1]["native_gate"] = True
+                    pieces[-1]["gated_on"] = sorted({coverage[unit_id] for unit_id in group
+                                                     if coverage.get(unit_id, "").startswith("WN-")})
             piece_ids = [piece["worknode_id"] for piece in pieces]
             for piece in pieces:
                 piece["pieces"] = piece_ids
             for unit_id in group:
-                coverage[unit_id] = piece_ids[-1]
+                if not (gated and coverage.get(unit_id, "").startswith("WN-")):
+                    coverage[unit_id] = piece_ids[-1]
             planned.extend(pieces)
     return planned, coverage
 
@@ -1092,6 +1320,7 @@ def workgraph_edges(index: PlanIndex, planned: list[dict[str, Any]], coverage: d
     for plan in planned:
         if plan.get("after"):
             edges[plan["worknode_id"]].add(plan["after"])
+        edges[plan["worknode_id"]].update(plan.get("gated_on") or [])
         for unit_id in plan["units"]:
             for target in index.units[unit_id]["depends_on"]:
                 owner = coverage.get(target, "")
@@ -1111,6 +1340,27 @@ def mention_links(index: PlanIndex, planned: list[dict[str, Any]], coverage: dic
                     links[(plan["worknode_id"], owner)].add(f"{unit_id}->{target}")
     return [{"from": left, "to": right, "mentions": sorted(found),
              "both_ways": (right, left) in links} for (left, right), found in sorted(links.items())]
+
+
+def reachable_from(edges: dict[str, set[str]], node: str) -> set[str]:
+    found: set[str] = set()
+    stack = list(edges.get(node, ()))
+    while stack:
+        target = stack.pop()
+        if target not in found:
+            found.add(target)
+            stack.extend(edges.get(target, ()))
+    return found
+
+
+def writer_order(edges: dict[str, set[str]], chain: list[str]) -> list[str]:
+    members = list(dict.fromkeys(chain))
+    before = {node: reachable_from(edges, node) & set(members) for node in members}
+    ordered: list[str] = []
+    while len(ordered) < len(members):
+        ready = [node for node in members if node not in ordered and not (before[node] - set(ordered) - {node})]
+        ordered.append(ready[0] if ready else next(node for node in members if node not in ordered))
+    return ordered
 
 
 def find_cycles(edges: dict[str, set[str]]) -> list[list[str]]:
@@ -1151,8 +1401,9 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
         for script in plan.get("check_scripts") or []:
             shared_folders[("check", script)].append(plan["worknode_id"])
     for chain in shared_folders.values():
-        for earlier, later in zip(chain, chain[1:]):
-            if later not in edges[earlier]:
+        ordered = writer_order(edges, chain)
+        for earlier, later in zip(ordered, ordered[1:]):
+            if later not in reachable_from(edges, earlier):
                 edges[later].add(earlier)
     cycles = find_cycles(edges)
     unblocks: dict[str, set[str]] = collections.defaultdict(set)
@@ -1161,17 +1412,22 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
             unblocks[target].add(source)
     worknodes = []
     carried: dict[str, list[str]] = collections.defaultdict(list)
+    native_home = {unit_id: plan["worknode_id"] for plan in planned if plan.get("native_gate") for unit_id in plan["units"]}
+    static_home = {unit_id: plan["worknode_id"] for plan in planned if plan.get("check_scripts") for unit_id in plan["units"]}
     for plan in planned:
         worknode_id = plan["worknode_id"]
         group = plan["units"]
         part = plan["part"]
         kind = part["kind"]
+        gated = bool(plan.get("native_gate"))
         context = context_for(index, group, scope.get("consumer_cap", 40),
                               scope.get("owner_rules_budget_chars", OWNER_RULES_BUDGET))
         is_risky = risky(index, group)
         chars_raw = sum(len(index.text(unit_id)) for unit_id in group)
         chars = deduped_chars(index, group)
         blockers = [index.deferrals[unit_id]["item_id"] for unit_id in group if unit_id in index.deferrals]
+        if gated:
+            blockers += [f"{ADOPTION_BLOCKER}{unit_id}" for unit_id in group]
         tokens, constraints = tokens_and_constraints(index, group)
         for unit_id in context["depends_outside_ids"] + context["owner_contract_ids"]:
             if index.kind(unit_id) == "product" and index.contract_only(unit_id):
@@ -1179,6 +1435,22 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
                                    for text in index.units[unit_id].get("negative_constraints") or [])
         findings = findings_for(index, group)
         declared_parts = dict(part.get("unit_parts", {}))
+        for unit_id in group:
+            if gated:
+                declared_parts[unit_id] = {
+                    "covers": "the native criteria its current assignment requires, gated on producer adoption",
+                    "leftover": f"its static checks are built by {static_home[unit_id]}" if unit_id in static_home
+                    else "its contract is carried as context", "left_acceptance_unit_ids": []}
+                findings.append({
+                    "finding_id": f"F-{unit_id}-adoption-gate", "kind": "missing_owner_surface", "plan_unit_id": unit_id,
+                    "text": "Its current assignment requires producer adoption before native work starts; native criteria: "
+                            + " ".join(index.native_obligations(unit_id)),
+                    "disposition": "blocks", "severity": "high"})
+            elif unit_id in native_home and plan.get("check_scripts"):
+                declared_parts[unit_id] = {
+                    "covers": f"its static checks in {', '.join(plan['check_scripts'])}",
+                    "leftover": f"its native criteria, gated on producer adoption, are built by {native_home[unit_id]}",
+                    "left_acceptance_unit_ids": []}
         if plan.get("acceptance") is not None:
             unit_left = sorted({record["acceptance_unit_id"] for record in index.real_acceptance(group[0])}
                                - set(plan["acceptance"]))
@@ -1246,27 +1518,47 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
         (out_dir / f"{worknode_id}.json").write_text(json.dumps(worknode, indent=1, ensure_ascii=False) + "\n",
                                                       encoding="utf-8")
         (out_dir / f"{worknode_id}.context.md").write_text(text, encoding="utf-8")
-        for unit_id in context["depends_outside_ids"] + context["owner_contract_ids"]:
-            if coverage.get(unit_id) == "excluded:contract_only":
+        for unit_id in context["depends_outside_ids"] + context["owner_contract_ids"] + context["plan_wide_rule_ids"]:
+            if coverage.get(unit_id) == "excluded:contract_only" and unit_id not in truncated:
                 carried[unit_id].append(worknode_id)
         worknodes.append({"worknode_id": worknode_id, "kind": kind, "units": len(group), "chars_raw": chars_raw,
                           "chars_deduped": chars, "context_chars": len(text), "depends_on": sorted(edges[worknode_id]),
-                          "status": worknode["status"], "check_only": bool(plan.get("check_scripts"))})
+                          "status": worknode["status"], "check_only": bool(plan.get("check_scripts")),
+                          "native_gate": gated})
+    context_only: dict[str, dict[str, Any]] = {}
+    for unit_id, value in coverage.items():
+        if value != "excluded:contract_only":
+            continue
+        outside = [other for other in index.context_carriers(unit_id) if not coverage.get(other, "").startswith("WN-")]
+        live = [record["criterion"] for record in index.real_acceptance(unit_id)]
+        status = ("carried" if carried.get(unit_id) else "carrier_outside_scope" if outside
+                  else "no_live_requirements" if not live else "no_carrier")
+        context_only[unit_id] = {"status": status, "carried_by": carried.get(unit_id, []),
+                                 "carriers_outside_scope": outside, "live_requirements": live}
+    uncovered = sorted((unit_id for unit_id, entry in context_only.items() if entry["status"] == "no_carrier"),
+                       key=index.order.__getitem__)
+    states = collections.Counter(entry["status"] for entry in context_only.values())
     receipt = {
         "receipt_id": f"{compile_id}:workgraph_construction",
         "compile_id": compile_id,
         "stage": "workgraph_construction",
-        "status": "fail" if cycles else "pass",
+        "status": "fail" if cycles or uncovered else "pass",
         "summary": f"{len(worknodes)} WorkNodes from {sum(1 for value in coverage.values() if value.startswith('WN-'))} "
                    f"product units; {sum(1 for value in coverage.values() if value.startswith('excluded'))} excluded; "
-                   f"{sum(len(targets) for targets in edges.values())} edges; {len(cycles)} cycles",
+                   f"{sum(len(targets) for targets in edges.values())} edges; {len(cycles)} cycles; "
+                   f"{len(context_only)} context-only ({states['carried']} carried, {states['carrier_outside_scope']} "
+                   f"carrier outside scope, {states['no_live_requirements']} no live requirements, "
+                   f"{states['no_carrier']} with no carrier anywhere)",
         "plan_head": head,
         "cycles": cycles,
         "mention_links": mention_links(index, planned, coverage, edges),
         "worknodes": worknodes,
         "coverage": coverage,
-        "contract_only_carried_by": {unit_id: carried.get(unit_id, []) for unit_id, value in coverage.items()
-                                     if value == "excluded:contract_only"},
+        "context_only": context_only,
+        "uncovered_requirements": uncovered,
+        "native_gated": {unit_id: {"static_worknode": static_home.get(unit_id), "native_worknode": worknode_id,
+                                   "native_criteria": index.native_obligations(unit_id)}
+                         for unit_id, worknode_id in native_home.items()},
         "compiled_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
     (out_dir / "compile-receipt.json").write_text(json.dumps(receipt, indent=1) + "\n", encoding="utf-8")
@@ -1341,7 +1633,8 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
     for unit_id in neighbours:
         owner = coverage.get(unit_id, "")
         note = f" [built by {owner}]" if owner.startswith("WN-") else ""
-        sections.append(renderer.block(unit_id, True).replace("\n", f"{note}\n", 1) if note else renderer.block(unit_id, True))
+        rendered = renderer.block(unit_id, not index.context_only(unit_id))
+        sections.append(rendered.replace("\n", f"{note}\n", 1) if note else rendered)
     for ref in worknode["decision_records"]:
         if ref["source"] == "decision_log":
             sections.append(renderer.block(ref["decision_id"], True))
@@ -1351,7 +1644,7 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
     sections.append("## 4. Plan-wide rules\n")
     for unit_id in context["plan_wide_rule_ids"]:
         if unit_id in index.units:
-            sections.append(renderer.block(unit_id, True))
+            sections.append(renderer.block(unit_id, not index.context_only(unit_id)))
     passages = [passage for ref in context["plan_wide_rule_ids"] if ref not in index.units
                 for passage in [index.owner_rules.lookup(ref)] if passage]
     heading = None
@@ -1447,6 +1740,13 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
                 problems.append(f"{tag}: unknown unit {unit_id}")
             elif index.kind(unit_id) != "product":
                 problems.append(f"{tag}: {unit_id} is not a product unit")
+            elif f"{ADOPTION_BLOCKER}{unit_id}" in worknode["request"].get("blocker_refs", []) and index.native_obligations(
+                    unit_id):
+                if worknode["status"] != "blocked":
+                    problems.append(f"{tag}: {unit_id} native criteria wait on producer adoption but status {worknode['status']}")
+                writes_script = sorted(set(worknode["request"]["write_set_candidates"]) & set(index.checker_commands(unit_id)[0]))
+                if writes_script:
+                    problems.append(f"{tag}: {unit_id} native piece writes its static checker {writes_script}")
             elif index.build_role(unit_id) == "contract":
                 problems.append(f"{tag}: {unit_id} defines a contract only; carry it as context, not as a source unit")
             elif index.build_role(unit_id) == "check":
@@ -1734,6 +2034,7 @@ def count_worknodes(index: PlanIndex, by: str, limits: dict[str, int], threshold
         "by": by, "limits": limits, "template_threshold": threshold, "product_units": len(product),
         "criteria_states": dict(criteria), "parts": len(parts), "worknodes": len(planned),
         "units_split_by_items": len({plan["units"][0] for plan in planned if plan.get("acceptance") is not None}),
+        "native_gated_worknodes": sum(bool(plan.get("native_gate")) for plan in planned),
         "items_per_worknode": {"median": percentile(items, 0.5), "p90": percentile(items, 0.9), "max": max(items or [0]),
                                "total": sum(items)},
         "units_per_worknode": {"median": percentile(sizes, 0.5), "p10": percentile(sizes, 0.1),
@@ -1791,6 +2092,8 @@ def draw_sample(index: PlanIndex, size: int, seed: int, map_path: Path | None, b
         "limits": limits, "template_threshold": threshold})
     homes: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
     for plan in planned:
+        if plan.get("native_gate"):
+            continue
         for unit_id in plan["units"]:
             homes[unit_id].append(plan)
     product = [unit_id for units in parts.values() for unit_id in units]
