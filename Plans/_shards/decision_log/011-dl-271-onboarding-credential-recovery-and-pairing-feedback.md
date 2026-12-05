@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28747-L64548
+Source lines: L28747-L64593
 
-Source SHA256: `ecc69cd62d98772efed04d98b6897ffc2e1473c8423981897423019b049c7eb9`
+Source SHA256: `adfc1d40ae4acd2f38f307b969b7a2939f8ebef23aea88570cbc8a15874c24b6`
 
 ---
 
@@ -35810,3 +35810,48 @@ owner_hints: [Plans/Decision_Log.md, Plans/orchestrator-subagent-integration.md,
 ```
 
 ContractRef: ContractName:Plans/orchestrator-subagent-integration.md#OSI-1604, ContractName:Plans/orchestrator-subagent-integration.md#OSI-1605, ContractName:Plans/Decision_Log.md#DL-452, ContractName:Plans/Decision_Log.md#DL-2618
+
+### DL-2621 - The LSP diagnostics check is one quality-gate criterion at package, seam and lane gates
+
+```yaml
+plan_unit_id: DL-2621
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  On 2026-12-05 Jared answered LSP-GATE-PLAIN, the card asking whether the optional LSP diagnostics check should join the quality checks the plans already run or keep a verification framework of its own. He chose A, "Fit it into the checks the plans already run", writing "This" on that option.
+
+  The LSP diagnostics check is one automated criterion of the quality gate evaluated at the package, seam and lane gates of PG-020, with seam as the default selection. Its outcome reaches the gate through the existing quality policy, and the progression gate runner reports the gate through its existing gate events. Its snapshot is a typed evidence record bound to the gate evaluation. Its settings are the planning.verification.lsp-gate entries in Settings. The former verifier framework, its configuration struct, its evidence store and the Verification tab are no longer part of the LSP plan.
+
+  The Settings row that selects gate kinds offers package, seam and lane; its owner replaces the current node option with lane. The open owner choices DP-4:12 and DP-4:13 are not settled by this decision.
+gui_related: true
+gui_classification_reason: Moves the LSP diagnostics check's controls from the retired Verification tab into Settings.
+split_recommended: false
+depends_on: [PG-016, PG-020, OSI-116, OSI-118, OSI-223, SP-339, F3-395, LSPS-091, LSPS-092, LSPS-093, LSPS-097, LSPS-109]
+unblocks: []
+acceptance_criteria:
+- "LSPSupport section 17 names no Verifier registry, VerificationConfig, EvidenceStore, code path or Verification tab as part of the LSP diagnostics check."
+- "When enabled, the LSP diagnostics criterion is evaluated only at the selected package, seam or lane gates, with seam selected by default."
+- "An unavailable, skipped or empty-scope LSP criterion never changes the outcome of the gate's other predicates."
+- "The LSP diagnostics settings resolve through the planning.verification.lsp-gate entries in Settings."
+validation_surfaces:
+- python3 scripts/pm-plan-index.py validate
+risk_class: owner_choice_drift
+reasoning_tier: medium
+context_scope: owner_decision_contract
+implementation_surfaces:
+- Plans/LSPSupport.md
+node_compile_hint:
+  mode: owner_decision_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/card-lsp-gate-plain.json, SHA-256 40cc7f98f707ba9bb422fb981a326e8dc0f1f5650c1c38aec314b546d3a7954e"
+- "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/answers-20261205.json, SHA-256 2311ae2782803b97a7a2d58b89e8b32ed3338732c92601cc9dfef8757db990f3"
+preserved_exact_tokens: [DL-2621, LSP-GATE-PLAIN, planning.verification.lsp-gate]
+negative_constraints:
+- This decision does not settle DP-4:12 or DP-4:13.
+owner_hints: [Plans/Decision_Log.md, Plans/LSPSupport.md, Plans/Progression_Gates.md]
+```
+
+ContractRef: ContractName:Plans/LSPSupport.md#LSPS-091, ContractName:Plans/Progression_Gates.md#PG-020, ContractName:Plans/orchestrator-subagent-integration.md#OSI-223
