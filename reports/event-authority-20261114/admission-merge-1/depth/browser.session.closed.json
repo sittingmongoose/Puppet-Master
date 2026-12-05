@@ -143,9 +143,9 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-782",
-       "line_start": 42922,
+       "line_start": 42917,
        "line_end": 42929,
-       "quote": "  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID, and that exact string is\n  the effect''s owner_operation_id. Application idempotency is exactly application@1:{hex(server_id)}:{hex(owner_operation_id)}\n  under CV-366; Project uses card2@1:{hex(server_id)}:{hex(owner_operation_id)}\n  within the unchanged (scope_partition,event_type,idempotency_key) lifetime. Project partition is project~ plus\n  unpadded base64url of exact UTF-8 project_id; application is app. Global event_id is ''card2:'' followed by colon-separated\n  lowercase UTF-8 hex of storage_instance_id, server_id, original operation ID and exact event_type. It is reserved\n  once, never regenerated from observation/retry time, and cannot be reused for another semantic event. Lost original\n  identity never authorizes a new one.",
+       "quote": "  routing is Plans/card2_event_payloads.schema.json#/$defs/browser_session_closed; Project pm.browser.session.closed.payload.v1\n  and application pm.browser.session.closed.payload.application.v1, version 1.0.0, must match actual scope. Envelope\n  Project/thread/Run/Attempt joins match the genuine source; non-execution manual operations have Run/Attempt null\n  together and no invented node. The existing owner first reserves one original operation ID with its immutable\n  source and event obligation; that ID is unique for the lifetime of its actual Home Server and survives restart/recovery/backup.\n  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID, and that exact string is\n  the effect''s owner_operation_id. Application idempotency is exactly application@1:{hex(server_id)}:{hex(owner_operation_id)}\n  under CV-366; Project uses card2@1:{hex(server_id)}:{hex(owner_operation_id)}\n  within the unchanged (scope_partition,event_type,idempotency_key) lifetime. Project partition is project~ plus\n  unpadded base64url of exact UTF-8 project_id; application is app. Global event_id is ''card2:'' followed by colon-separated\n  lowercase UTF-8 hex of storage_instance_id, server_id, original operation ID and exact event_type. It is reserved\n  once, never regenerated from observation/retry time, and cannot be reused for another semantic event. Lost original\n  identity never authorizes a new one.",
        "quote_check": "exact",
        "quote_scope": "unit CV-782, Plans/Contracts_V0.md:42907-43022",
        "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
@@ -171,7 +171,7 @@
     "replay_idempotency": {
      "status": "PASS",
      "representation": "exact_normative_owner",
-     "finding": "B1 current routes closed in part 2A; SP-1101 closed in part 2B: a retry original is resolved once through the shared RetainedDispatcher (Card2OriginalOwner answers only from Plans/card2_original_custody.json, the installed FROZEN_RECIPES pin card2@1's schema bytes and CV-1101 profiles) before the producer-digest comparison. A Store outside custody refuses at recipe_custody, a sealed unsupported recipe at recipe_installed, a binding mismatch at the join rows with recipe_resolved entailed; each run proves that a replaced resource or weakened profile installs no verifier and a caller override refuses. Witnesses: p2b/sp1101/* on retry; controls p2b/sp1101/other-operation-control/*, p2b/sp1101/large-sequence/retry-original. Residual, stated: in this static model the binding's source commitment is computed from the single copy of the original bytes (the original's value is verified by the orig_* and historical_record rows), and an original with no sealed receipt of its own takes its Store's sealed default card2@1, the only recipe. DCN has one write-time recipe, so there is no older recipe to select. Native custody NOT_RUN.",
+     "finding": "B1 current routes closed in part 2A; SP-1101 closed in part 2B: a retry original is resolved once through the shared RetainedDispatcher (Card2OriginalOwner answers only from Plans/card2_original_custody.json, the installed FROZEN_RECIPES pin card2@1's schema bytes and CV-1101 profiles) before the producer-digest comparison. A Store outside custody refuses at recipe_custody, a sealed unsupported recipe at recipe_installed, a binding mismatch at the join rows with recipe_resolved entailed; each run proves that a replaced resource or weakened profile installs no verifier and a caller override refuses. Witnesses: p2b/sp1101/* on retry; controls p2b/sp1101/other-operation-control/*, p2b/sp1101/large-sequence/retry-original. Residual, stated: in this static model the binding's source commitment is computed from the single copy of the original bytes (the original's value is verified by the orig_* and historical_record rows), and an original with no sealed receipt of its own refuses as original_unavailable; the Store never supplies a default recipe (the shared-dispatcher case p2b/sp1101/missing-receipt/browser.session.created/*; this family has no missing-receipt case of its own). DCN has one write-time recipe, so there is no older recipe to select. Native custody NOT_RUN.",
      "evidence": [
       {
        "path": "Plans/Contracts_V0.md",
@@ -202,6 +202,16 @@
        "quote_check": "exact",
        "quote_scope": "document",
        "file_sha256": "68d36ba9aa8b880a48a746b377be6e21fc20773334f19437e6e74cdfd773b2fd"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-762",
+       "line_start": 52471,
+       "line_end": 52471,
+       "quote": "Under SP-1101 the recipe comes only from the one sealed receipt Storage wrote for that exact original (Store, scope, event type and event id): an original of a custody Store without one, or whose receipt is bound to another original, refuses as original_unavailable, more than one receipt refuses as recipe_ambiguous, and the Store never supplies a default recipe.",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-762, Plans/storage-plan.md:52391-52514",
+       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84"
       }
      ],
      "carried_from": {
@@ -247,7 +257,7 @@
     "redaction_custody": {
      "status": "PASS",
      "representation": "exact_normative_owner",
-     "finding": "B2 and the Browser numeric ranges closed in part 2A; SP-1101 retained custody closed in part 2B: retained reads resolve through the shared RetainedDispatcher from the sealed custody catalogue before any original check, the sealed card2@1 tuple pins the EventRecord and payload schema bytes and field profiles, and a Store outside custody or an unsupported sealed recipe refuses with no fallback, whatever the case's own authentic/verified flags say (p2b/sp1101/unsealed-store/*, p2b/sp1101/unsupported-recipe/*, p2b/sp1101/case-recipe-label-ignored). Large-metadata originals stay readable (p2b/sp1101/large-sequence/*, sequence_id 2^64-1). Residual, stated: in this static model the binding's source commitment is computed from the single copy of the original bytes (the original's value is verified by the orig_* and historical_record rows), and an original with no sealed receipt of its own refuses as original_unavailable; the Store never supplies a default recipe (p2b/sp1101/missing-receipt/*). Native custody NOT_RUN.",
+     "finding": "B2 and the Browser numeric ranges closed in part 2A; SP-1101 retained custody closed in part 2B: retained reads resolve through the shared RetainedDispatcher from the sealed custody catalogue before any original check, the sealed card2@1 tuple pins the EventRecord and payload schema bytes and field profiles, and a Store outside custody or an unsupported sealed recipe refuses with no fallback, whatever the case's own authentic/verified flags say (p2b/sp1101/unsealed-store/*, p2b/sp1101/unsupported-recipe/*, p2b/sp1101/case-recipe-label-ignored). Large-metadata originals stay readable (p2b/sp1101/large-sequence/*, sequence_id 2^64-1). Residual, stated: in this static model the binding's source commitment is computed from the single copy of the original bytes (the original's value is verified by the orig_* and historical_record rows), and an original with no sealed receipt of its own refuses as original_unavailable; the Store never supplies a default recipe (the shared-dispatcher case p2b/sp1101/missing-receipt/browser.session.created/*; this family has no missing-receipt case of its own). Native custody NOT_RUN.",
      "evidence": [
       {
        "path": "Plans/storage-plan.md",
@@ -287,7 +297,8 @@
        "quote": "a coherent card2@1 original (operation-other) for which Storage sealed no receipt: original_unavailable, never the card2@1 recipe by default",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "93dc538e3f6bd5cb180be045b3d2aa3a3fda7e4c0ef3eb9a551676e03c5431e6"
+       "file_sha256": "93dc538e3f6bd5cb180be045b3d2aa3a3fda7e4c0ef3eb9a551676e03c5431e6",
+       "evidence_role": "Shared RetainedDispatcher case, run for browser.session.created: the missing-receipt refusal in scripts/pm_card2_events.py authenticated_original does not depend on the event type. This family has no missing-receipt case of its own."
       },
       {
        "path": "scripts/pm_card2_events.py",

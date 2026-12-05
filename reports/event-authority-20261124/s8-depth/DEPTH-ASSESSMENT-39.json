@@ -32722,7 +32722,7 @@
     "positive_negative_oracles": {
      "status": "PASS",
      "representation": "executable_oracle_with_real_vector_phase_tables_and_complete_boundary_kill_ledger",
-     "finding": "398 checker and owner-schema rows evaluated by goal.child_status_changed's complete calls: 341 CLOSED (gated tool 004bdedd63 PASS on real observation vectors and a goal.child_status_changed witness whose single-row cut makes the complete checker accept and whose restoration repeats the refusal), 57 CLOSED_BY_PROOF (source-bound earlier-clause proofs), 0 OPEN. Declared-target ledger, invalid mutations listed apart, shared number corpus through the complete reader; global date-time inventory NOT_RUN (C12-DC1-DTGATE-ROTATION); native NOT_RUN.",
+     "finding": "398 checker and owner-schema rows evaluated by goal.child_status_changed's complete calls: 341 CLOSED (gated tool 004bdedd63 PASS on real observation vectors and a goal.child_status_changed witness whose single-row cut makes the complete checker accept and whose restoration repeats the refusal, or a declared duplicate set whose joint cut the complete checker accepts while each site refuses alone), 57 CLOSED_BY_PROOF (source-bound earlier-clause proofs), 0 OPEN. Declared-target ledger, invalid mutations listed apart, shared number corpus through the complete reader; global date-time inventory NOT_RUN (C12-DC1-DTGATE-ROTATION); native NOT_RUN.",
      "evidence": [
       {
        "path": "reports/event-authority-20261115/PNC019-C12-GH1-core.json",
@@ -32806,6 +32806,20 @@
         "head": "cc704bc8c26864a9b9657960265dd932954d9e6b"
        },
        "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged."
+      },
+      {
+       "path": "reports/event-authority-20261115/PNC019-C12-GH1-core.json",
+       "unit": "C12-GH1 core: kill rule",
+       "line_start": 79,
+       "line_end": 79,
+       "quote": "DUPLICATE_SET_KILLED: declared set, joint cut accepts, each site refuses alone",
+       "excerpt_sha256": "e1e41bd9186d734647b5cc093f01bc24ff7d716d75b80cf8e67c4b8cd2ba2f11",
+       "file_sha256": "a413f1825e26fae83a7fd23d98252e429027f7b7a2a3884dd9b3e99847c1fd13",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "recited",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e"
+       }
       }
      ],
      "prior": {
@@ -33584,7 +33598,7 @@
     "positive_negative_oracles": {
      "status": "PASS",
      "representation": "executable_oracle_with_real_vector_phase_tables_and_complete_boundary_kill_ledger",
-     "finding": "396 checker and owner-schema rows evaluated by goal.degraded's complete calls: 341 CLOSED (gated tool 004bdedd63 PASS on real observation vectors and a goal.degraded witness whose single-row cut makes the complete checker accept and whose restoration repeats the refusal), 55 CLOSED_BY_PROOF (source-bound earlier-clause proofs), 0 OPEN. Declared-target ledger, invalid mutations listed apart, shared number corpus through the complete reader; global date-time inventory NOT_RUN (C12-DC1-DTGATE-ROTATION); native NOT_RUN.",
+     "finding": "396 checker and owner-schema rows evaluated by goal.degraded's complete calls: 341 CLOSED (gated tool 004bdedd63 PASS on real observation vectors and a goal.degraded witness whose single-row cut makes the complete checker accept and whose restoration repeats the refusal, or a declared duplicate set whose joint cut the complete checker accepts while each site refuses alone), 55 CLOSED_BY_PROOF (source-bound earlier-clause proofs), 0 OPEN. Declared-target ledger, invalid mutations listed apart, shared number corpus through the complete reader; global date-time inventory NOT_RUN (C12-DC1-DTGATE-ROTATION); native NOT_RUN.",
      "evidence": [
       {
        "path": "reports/event-authority-20261115/PNC019-C12-GH1-core.json",
@@ -33668,6 +33682,20 @@
         "head": "cc704bc8c26864a9b9657960265dd932954d9e6b"
        },
        "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged."
+      },
+      {
+       "path": "reports/event-authority-20261115/PNC019-C12-GH1-core.json",
+       "unit": "C12-GH1 core: kill rule",
+       "line_start": 79,
+       "line_end": 79,
+       "quote": "DUPLICATE_SET_KILLED: declared set, joint cut accepts, each site refuses alone",
+       "excerpt_sha256": "e1e41bd9186d734647b5cc093f01bc24ff7d716d75b80cf8e67c4b8cd2ba2f11",
+       "file_sha256": "a413f1825e26fae83a7fd23d98252e429027f7b7a2a3884dd9b3e99847c1fd13",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "recited",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e"
+       }
       }
      ],
      "prior": {
@@ -34447,7 +34475,7 @@
     "positive_negative_oracles": {
      "status": "PASS",
      "representation": "executable_oracle_with_real_vector_phase_tables_and_complete_boundary_kill_ledger",
-     "finding": "417 checker and owner-schema rows evaluated by goal.progressed's complete calls: 350 CLOSED (gated tool 004bdedd63 PASS on real observation vectors and a goal.progressed witness whose single-row cut makes the complete checker accept and whose restoration repeats the refusal), 67 CLOSED_BY_PROOF (source-bound earlier-clause proofs), 0 OPEN. Declared-target ledger, invalid mutations listed apart, shared number corpus through the complete reader; global date-time inventory NOT_RUN (C12-DC1-DTGATE-ROTATION); native NOT_RUN.",
+     "finding": "417 checker and owner-schema rows evaluated by goal.progressed's complete calls: 350 CLOSED (gated tool 004bdedd63 PASS on real observation vectors and a goal.progressed witness whose single-row cut makes the complete checker accept and whose restoration repeats the refusal, or a declared duplicate set whose joint cut the complete checker accepts while each site refuses alone), 67 CLOSED_BY_PROOF (source-bound earlier-clause proofs), 0 OPEN. Declared-target ledger, invalid mutations listed apart, shared number corpus through the complete reader; global date-time inventory NOT_RUN (C12-DC1-DTGATE-ROTATION); native NOT_RUN.",
      "evidence": [
       {
        "path": "reports/event-authority-20261115/PNC019-C12-GH1-core.json",
@@ -34531,6 +34559,20 @@
         "head": "cc704bc8c26864a9b9657960265dd932954d9e6b"
        },
        "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged."
+      },
+      {
+       "path": "reports/event-authority-20261115/PNC019-C12-GH1-core.json",
+       "unit": "C12-GH1 core: kill rule",
+       "line_start": 79,
+       "line_end": 79,
+       "quote": "DUPLICATE_SET_KILLED: declared set, joint cut accepts, each site refuses alone",
+       "excerpt_sha256": "e1e41bd9186d734647b5cc093f01bc24ff7d716d75b80cf8e67c4b8cd2ba2f11",
+       "file_sha256": "a413f1825e26fae83a7fd23d98252e429027f7b7a2a3884dd9b3e99847c1fd13",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "recited",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e"
+       }
       }
      ],
      "prior": {
@@ -35336,7 +35378,7 @@
     "positive_negative_oracles": {
      "status": "PASS",
      "representation": "executable_oracle_with_real_vector_phase_tables_and_complete_boundary_kill_ledger",
-     "finding": "400 checker and owner-schema rows evaluated by goal.replanned's complete calls: 340 CLOSED (gated tool 004bdedd63 PASS on real observation vectors and a goal.replanned witness whose single-row cut makes the complete checker accept and whose restoration repeats the refusal), 60 CLOSED_BY_PROOF (source-bound earlier-clause proofs), 0 OPEN. Declared-target ledger, invalid mutations listed apart, shared number corpus through the complete reader; global date-time inventory NOT_RUN (C12-DC1-DTGATE-ROTATION); native NOT_RUN.",
+     "finding": "400 checker and owner-schema rows evaluated by goal.replanned's complete calls: 340 CLOSED (gated tool 004bdedd63 PASS on real observation vectors and a goal.replanned witness whose single-row cut makes the complete checker accept and whose restoration repeats the refusal, or a declared duplicate set whose joint cut the complete checker accepts while each site refuses alone), 60 CLOSED_BY_PROOF (source-bound earlier-clause proofs), 0 OPEN. Declared-target ledger, invalid mutations listed apart, shared number corpus through the complete reader; global date-time inventory NOT_RUN (C12-DC1-DTGATE-ROTATION); native NOT_RUN.",
      "evidence": [
       {
        "path": "reports/event-authority-20261115/PNC019-C12-GH1-core.json",
@@ -35420,6 +35462,20 @@
         "head": "cc704bc8c26864a9b9657960265dd932954d9e6b"
        },
        "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged."
+      },
+      {
+       "path": "reports/event-authority-20261115/PNC019-C12-GH1-core.json",
+       "unit": "C12-GH1 core: kill rule",
+       "line_start": 79,
+       "line_end": 79,
+       "quote": "DUPLICATE_SET_KILLED: declared set, joint cut accepts, each site refuses alone",
+       "excerpt_sha256": "e1e41bd9186d734647b5cc093f01bc24ff7d716d75b80cf8e67c4b8cd2ba2f11",
+       "file_sha256": "a413f1825e26fae83a7fd23d98252e429027f7b7a2a3884dd9b3e99847c1fd13",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "recited",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e"
+       }
       }
      ],
      "prior": {
@@ -36198,7 +36254,7 @@
     "positive_negative_oracles": {
      "status": "PASS",
      "representation": "executable_oracle_with_real_vector_phase_tables_and_complete_boundary_kill_ledger",
-     "finding": "386 checker and owner-schema rows evaluated by goal.scheduled's complete calls: 331 CLOSED (gated tool 004bdedd63 PASS on real observation vectors and a goal.scheduled witness whose single-row cut makes the complete checker accept and whose restoration repeats the refusal), 55 CLOSED_BY_PROOF (source-bound earlier-clause proofs), 0 OPEN. Declared-target ledger, invalid mutations listed apart, shared number corpus through the complete reader; global date-time inventory NOT_RUN (C12-DC1-DTGATE-ROTATION); native NOT_RUN.",
+     "finding": "386 checker and owner-schema rows evaluated by goal.scheduled's complete calls: 331 CLOSED (gated tool 004bdedd63 PASS on real observation vectors and a goal.scheduled witness whose single-row cut makes the complete checker accept and whose restoration repeats the refusal, or a declared duplicate set whose joint cut the complete checker accepts while each site refuses alone), 55 CLOSED_BY_PROOF (source-bound earlier-clause proofs), 0 OPEN. Declared-target ledger, invalid mutations listed apart, shared number corpus through the complete reader; global date-time inventory NOT_RUN (C12-DC1-DTGATE-ROTATION); native NOT_RUN.",
      "evidence": [
       {
        "path": "reports/event-authority-20261115/PNC019-C12-GH1-core.json",
@@ -36282,6 +36338,20 @@
         "head": "cc704bc8c26864a9b9657960265dd932954d9e6b"
        },
        "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged."
+      },
+      {
+       "path": "reports/event-authority-20261115/PNC019-C12-GH1-core.json",
+       "unit": "C12-GH1 core: kill rule",
+       "line_start": 79,
+       "line_end": 79,
+       "quote": "DUPLICATE_SET_KILLED: declared set, joint cut accepts, each site refuses alone",
+       "excerpt_sha256": "e1e41bd9186d734647b5cc093f01bc24ff7d716d75b80cf8e67c4b8cd2ba2f11",
+       "file_sha256": "a413f1825e26fae83a7fd23d98252e429027f7b7a2a3884dd9b3e99847c1fd13",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "recited",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e"
+       }
       }
      ],
      "prior": {
