@@ -22721,7 +22721,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "557b94be6c75bf3aad53decc20b2a7e003b4b9afebe87180877dc2d3f8ad3119",
+      "sha256": "eb9296d97f972a6e408ccda1d0c58fdbe8d671043d6bc387f870428c9e7986f4",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 783,
@@ -25355,7 +25355,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-05T17:04:26Z",
+  "generated_at_utc": "2026-12-05T17:29:00Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L2837-L16279
 
-Source SHA256: `557b94be6c75bf3aad53decc20b2a7e003b4b9afebe87180877dc2d3f8ad3119`
+Source SHA256: `eb9296d97f972a6e408ccda1d0c58fdbe8d671043d6bc387f870428c9e7986f4`
 
 ---
 
@@ -10156,7 +10156,7 @@ node_compile_hint:
 source_lineage:
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:storage-plan-S0094
 preserved_exact_tokens:
-- 'execution_path: string'
+- 'execution_path?: string'
 - provider_search_native
 - provider_extract_native
 - pm_search_plus_site_reader
