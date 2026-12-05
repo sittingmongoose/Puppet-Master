@@ -512,7 +512,7 @@ phase('batch_child', 'batch_join: every child joins its parent.', [
     ('BJ07_batch_id', '/children/payload/meta/batch_id', 'equals the parent batch id', 'batch_refused', "value['batch_id_bad'] != []"),
     ('BJ08_parent_tool', '/children/payload/meta/parent_tool_use_id', 'equals the parent tool_use_id', 'batch_refused', "value['parent_tool_bad'] != []"),
     ('BJ09_parent_event', '/children/parent_event_id', 'equals the parent event id', 'batch_refused', "value['parent_event_bad'] != []"),
-    ('BJ10_attempt_ref', '/children/payload/provider_attempt_ref', 'is nonempty', 'batch_refused', "value['attempt_ref_missing'] != []"),
+    ('BJ10_attempt_ref', '/children/payload/provider_attempt_ref', 'is present when a provider route ran on a miss or bypass', 'batch_refused', "value['attempt_ref_missing'] != []"),
     ('BJ11_distinct_tool', '/children/payload/tool_use_id', 'differs from the parent tool_use_id', 'batch_refused', "value['tool_reused'] != []"),
     ('BJ12_envelope', '/children', 'run, attempt, Project and scope equal the parent', 'batch_refused', "value['envelope_bad'] != []"),
 ])

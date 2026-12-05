@@ -947,6 +947,10 @@ def source_valid(c, prepared, completed, event, schemas, resolved_payload=None, 
     return 'accepted'
 
 
+PROVIDER_EXECUTION_PATHS = ('provider_search_native', 'provider_extract_native', 'provider_firecrawl_scrape',
+                            'provider_firecrawl_agent', 'provider_crawl_native', 'provider_map_native')
+
+
 def batch_steps(parent, children):
     p = parent['event']['payload']; pm = p['meta']
     declared = pm['child_tool_use_ids']
@@ -960,7 +964,10 @@ def batch_steps(parent, children):
         for key, bad in [('role_bad', cm.get('batch_role') != 'child'), ('batch_id_bad', cm['batch_id'] != pm['batch_id']),
                          ('parent_tool_bad', cm['parent_tool_use_id'] != p['tool_use_id']),
                          ('parent_event_bad', e['parent_event_id'] != parent['event']['event_id']),
-                         ('attempt_ref_missing', not q.get('provider_attempt_ref')), ('tool_reused', q['tool_use_id'] == p['tool_use_id']),
+                         ('attempt_ref_missing', cm.get('cache_state') in ('miss', 'bypassed')
+                          and cm.get('execution_path') in PROVIDER_EXECUTION_PATHS
+                          and not q.get('provider_attempt_ref')),
+                         ('tool_reused', q['tool_use_id'] == p['tool_use_id']),
                          ('envelope_bad', any(e[k] != parent['event'][k] for k in ['run_id', 'attempt_id', 'project_id', 'scope_kind']))]:
             if bad:
                 facts[key].append(index)

@@ -5626,7 +5626,6 @@
                   "batch_id",
                   "parent_tool_use_id",
                   "url",
-                  "status",
                   "cache_state",
                   "provenance_badge"
                 ],
@@ -5749,6 +5748,16 @@
                     "enum": [
                       "miss",
                       "bypassed"
+                    ]
+                  },
+                  "execution_path": {
+                    "enum": [
+                      "provider_search_native",
+                      "provider_extract_native",
+                      "provider_firecrawl_scrape",
+                      "provider_firecrawl_agent",
+                      "provider_crawl_native",
+                      "provider_map_native"
                     ]
                   }
                 }
@@ -17447,7 +17456,6 @@
                           "batch_id",
                           "parent_tool_use_id",
                           "url",
-                          "status",
                           "cache_state",
                           "provenance_badge"
                         ],
@@ -17570,6 +17578,16 @@
                             "enum": [
                               "miss",
                               "bypassed"
+                            ]
+                          },
+                          "execution_path": {
+                            "enum": [
+                              "provider_search_native",
+                              "provider_extract_native",
+                              "provider_firecrawl_scrape",
+                              "provider_firecrawl_agent",
+                              "provider_crawl_native",
+                              "provider_map_native"
                             ]
                           }
                         }
@@ -19069,7 +19087,6 @@
                               "batch_id",
                               "parent_tool_use_id",
                               "url",
-                              "status",
                               "cache_state",
                               "provenance_badge"
                             ],
@@ -20420,7 +20437,6 @@
                             "batch_id",
                             "parent_tool_use_id",
                             "url",
-                            "status",
                             "cache_state",
                             "provenance_badge"
                           ],
@@ -20543,6 +20559,16 @@
                               "enum": [
                                 "miss",
                                 "bypassed"
+                              ]
+                            },
+                            "execution_path": {
+                              "enum": [
+                                "provider_search_native",
+                                "provider_extract_native",
+                                "provider_firecrawl_scrape",
+                                "provider_firecrawl_agent",
+                                "provider_crawl_native",
+                                "provider_map_native"
                               ]
                             }
                           }
@@ -21772,7 +21798,6 @@
                                 "batch_id",
                                 "parent_tool_use_id",
                                 "url",
-                                "status",
                                 "cache_state",
                                 "provenance_badge"
                               ],
@@ -30690,7 +30715,6 @@
                           "batch_id",
                           "parent_tool_use_id",
                           "url",
-                          "status",
                           "cache_state",
                           "provenance_badge"
                         ],
@@ -30813,6 +30837,16 @@
                             "enum": [
                               "miss",
                               "bypassed"
+                            ]
+                          },
+                          "execution_path": {
+                            "enum": [
+                              "provider_search_native",
+                              "provider_extract_native",
+                              "provider_firecrawl_scrape",
+                              "provider_firecrawl_agent",
+                              "provider_crawl_native",
+                              "provider_map_native"
                             ]
                           }
                         }
@@ -32438,7 +32472,6 @@
                               "batch_id",
                               "parent_tool_use_id",
                               "url",
-                              "status",
                               "cache_state",
                               "provenance_badge"
                             ],
@@ -33789,7 +33822,6 @@
                             "batch_id",
                             "parent_tool_use_id",
                             "url",
-                            "status",
                             "cache_state",
                             "provenance_badge"
                           ],
@@ -33912,6 +33944,16 @@
                               "enum": [
                                 "miss",
                                 "bypassed"
+                              ]
+                            },
+                            "execution_path": {
+                              "enum": [
+                                "provider_search_native",
+                                "provider_extract_native",
+                                "provider_firecrawl_scrape",
+                                "provider_firecrawl_agent",
+                                "provider_crawl_native",
+                                "provider_map_native"
                               ]
                             }
                           }
@@ -35141,7 +35183,6 @@
                                 "batch_id",
                                 "parent_tool_use_id",
                                 "url",
-                                "status",
                                 "cache_state",
                                 "provenance_badge"
                               ],
