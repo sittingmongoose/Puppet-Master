@@ -1967,6 +1967,9 @@ def write_host_refusal(folder, host, message):
 
 def hold_host_lock(folder, host, ref, head, worker_branch=None, worker_lander=None):
     """Take the host's lock for this job, or write host-busy.json into the run folder and return None."""
+    branch = worker_branch or ref.removeprefix("refs/heads/")
+    if branch != ref.removeprefix("refs/heads/"):
+        raise Refusal(f"worker branch {branch} does not match checked ref {ref}")
     directory = host_lock_dir()
     directory.mkdir(parents=True, exist_ok=True)
     descriptor = os.open(directory / HOST_LOCK_NAME, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o666)
@@ -1978,7 +1981,6 @@ def hold_host_lock(folder, host, ref, head, worker_branch=None, worker_lander=No
                                                  "holder": read_lock_holder(directory)})
             return None
         time.sleep(HOST_LOCK_TRY_POLL)
-    branch = worker_branch or ref.removeprefix("refs/heads/")
     if worker_lander is None:
         try:
             recorded = read_json(folder / LANDER_FILE)
@@ -2103,7 +2105,7 @@ def host_check_admission(branch, host, lander):
     text = read_holder_text(LOCK_DIR)
     broken = holder_broken(text)
     fields = {} if broken else parse_holder(text or "")
-    belongs = not broken and (fields.get("branch") == branch or (bool(lander) and fields.get("agent") == lander))
+    belongs = not broken and ((bool(branch) and fields.get("branch") == branch) or (bool(lander) and fields.get("agent") == lander))
     if host in LOCK_HOLDER_ONLY_HOSTS and not belongs:
         if broken:
             raise Refusal(f"{host} runs only the landing-lock holder's checks while {LOCK_DIR / 'held'} exists, "
@@ -2175,10 +2177,11 @@ def pinned_check(root, branch, host, base, ref, head, before_start=None, **optio
             (folder / HOST_REFUSAL_FILE).unlink()
         except FileNotFoundError:
             pass
-        start_remote_job(folder, host, ref, head, tree, checked_base, main, rows, **options)
         launched = True
+        start_remote_job(folder, host, ref, head, tree, checked_base, main, rows, **options)
         refusal_path = folder / HOST_REFUSAL_FILE
         if refusal_path.exists():
+            launched = False
             try:
                 message = read_json(refusal_path).get("message")
             except (OSError, ValueError, AttributeError):
@@ -3964,7 +3967,8 @@ def worker_main(argv):
         lock = hold_host_lock(folder, args.host, args.ref, args.head,
                               worker_branch=args.worker_branch, worker_lander=args.worker_lander)
         if lock is None:
-            print(f"{args.host} is held by another landing check; this job did nothing.", flush=True)
+            if not (folder / HOST_REFUSAL_FILE).exists():
+                print(f"{args.host} is held by another landing check; this job did nothing.", flush=True)
             return 0
         try:
             options = {"concepts_only": True, "compare_full": args.compare_full} if args.concepts_only else {}

@@ -18,7 +18,7 @@ From a clone with the rebased, pushed topic, run the check under `long-job`:
     long-job wait pm-check-my-topic --timeout 1500
 
 Wait again on exit 124. Nas1 is the default. Use `--on 1070ti` for the slower fallback. The
-controller never takes the landing lock and can run while a hand lander holds it. It reads
+controller never takes the landing lock; while a hand lander holds it, Nas1 runs only that holder’s checks and other checks use 1070ti or wait. It reads
 shared inputs and writes its evidence and its own remote checkout. It checks the
 named topic at its exact published tip and uses a full, freshly fetched `origin/main` SHA as the
 base. On repeated SSH failures it prints the remote job and evidence directory. Reconnect to

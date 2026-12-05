@@ -28,6 +28,9 @@ SPEC.loader.exec_module(land)
 _REAL_SUBPROCESS_RUN = subprocess.run
 _REAL_SUBPROCESS_POPEN = subprocess.Popen
 _REAL_OS_SYSTEM = os.system
+_REAL_OS_STAT = os.stat
+_REAL_OS_OPEN = os.open
+_REAL_LOCK_DIR = str(land.LOCK_DIR)
 _SSH_GUARDS = []
 
 
@@ -59,10 +62,24 @@ def _guarded_os_system(command):
     return _REAL_OS_SYSTEM(command)
 
 
+def _guarded_os_stat(path,*args,**kwargs):
+    if str(path).startswith(_REAL_LOCK_DIR):
+        raise AssertionError(f"test read the real landing lock: {path}")
+    return _REAL_OS_STAT(path,*args,**kwargs)
+
+
+def _guarded_os_open(path,*args,**kwargs):
+    if str(path).startswith(_REAL_LOCK_DIR):
+        raise AssertionError(f"test read the real landing lock: {path}")
+    return _REAL_OS_OPEN(path,*args,**kwargs)
+
+
 def setUpModule():
     for target, replacement in ((patch.object(subprocess, "run", side_effect=_guarded_subprocess_run), None),
                                 (patch.object(subprocess, "Popen", side_effect=_guarded_subprocess_popen), None),
-                                (patch.object(os, "system", side_effect=_guarded_os_system), None)):
+                                (patch.object(os, "system", side_effect=_guarded_os_system), None),
+                                (patch.object(os, "stat", side_effect=_guarded_os_stat), None),
+                                (patch.object(os, "open", side_effect=_guarded_os_open), None)):
         target.start()
         _SSH_GUARDS.append(target)
 
@@ -451,6 +468,23 @@ class LandingFixture(unittest.TestCase):
                 self.assertEqual(land.check_topic(self.shared, self.branch, host), 0)
         self.assertEqual(starts, ["nas1", "1070ti"])
 
+    def test_failed_remote_job_cleans_up_but_worker_refusal_does_not(self):
+        shutil.rmtree(self.held)
+        with (patch.object(land, "start_remote_job", side_effect=land.Refusal("remote job failed")),
+              patch.object(land, "cleanup_after_check") as cleanup,
+              self.assertRaises(land.Refusal)):
+            land.pinned_check(self.shared, self.branch, "nas1", None, self.ref, self.head)
+        cleanup.assert_called_once()
+
+        def refused(folder, host, *args, **kwargs):
+            land.write_host_refusal(folder, host, "not holder")
+        cleanup.reset_mock()
+        with (patch.object(land, "start_remote_job", side_effect=refused),
+              patch.object(land, "cleanup_after_check") as cleanup,
+              self.assertRaises(land.Refusal)):
+            land.pinned_check(self.shared, self.branch, "nas1", None, self.ref, self.head)
+        cleanup.assert_not_called()
+
     def test_worker_holder_check_is_after_the_flock_and_legacy_shape_reads_lander_json(self):
         shutil.rmtree(self.held)
         real_try = land.try_lock
@@ -462,8 +496,10 @@ class LandingFixture(unittest.TestCase):
                                                   worker_branch=self.branch, worker_lander="other"))
         self.assertTrue((self.folder / land.HOST_REFUSAL_FILE).exists())
         (self.folder / land.HOST_REFUSAL_FILE).unlink()
+        with self.assertRaisesRegex(land.Refusal, "does not match"):
+            land.hold_host_lock(self.folder, "nas1", self.ref, self.head, worker_branch="fix/other")
         land.write_json(self.folder / land.LANDER_FILE, {"lander": "confirmed"})
-        lock = land.hold_host_lock(self.folder, "nas1", self.ref, self.head, worker_branch="fix/other")
+        lock = land.hold_host_lock(self.folder, "nas1", self.ref, self.head, worker_branch=self.branch)
         self.assertIsNotNone(lock)
         lock.release()
 
@@ -714,6 +750,7 @@ class LandingFixture(unittest.TestCase):
             f"RUNS = Path({str(self.runs)!r})\n"
             f"SHARED = Path({str(self.shared)!r})\n"
             f"CLONE = Path({str(self.clone)!r})\n"
+            f"LOCK_DIR = Path({str(self.evidence / 'scratch/landing-lock')!r})\n"
             f"MACHINES['nas1'] = {socket.gethostname()!r}\n"
             f"SHARD = ({sys.executable!r}, '-B', {str(shard_script)!r})\n"
             f"CHECK = ({sys.executable!r}, '-B', {str(check_script)!r})\n"
@@ -2052,6 +2089,9 @@ class HostLockTests(unittest.TestCase):
         env = patch.dict(os.environ, {land.HOST_LOCK_DIR_ENV: str(self.locks)})
         env.start()
         self.addCleanup(env.stop)
+        landing = patch.object(land, "LOCK_DIR", self.root / "landing-lock")
+        landing.start()
+        self.addCleanup(landing.stop)
         self.folder = self.root / "run-a"
         self.folder.mkdir()
         self.clock = [1000.0]
@@ -2167,6 +2207,7 @@ script, runs, mode, arg = sys.argv[1], Path(sys.argv[2]), sys.argv[3], sys.argv[
 spec = importlib.util.spec_from_file_location("pm_land", script)
 land = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(land)
+land.LOCK_DIR = runs.parent / "landing-lock"
 land.HOST_LOCK_TRY_SECONDS = 0.0
 
 folder = runs / uuid.uuid4().hex  # one run folder per worker: a busy attempt rewrites its host-busy.json
