@@ -17,8 +17,9 @@ EDGE_PUNCTUATION = ".,;:"
 DESCRIPTION = (
     "Run the WorkNode compiler's supersession, amendment and lineage handling on verbatim plan excerpts and on the "
     "constructed inputs of the compiler reviews, check the exact text each case keeps and cuts, compile a two-plan "
-    "fixture to check that binding references bring their exact owner text and that heading-only, missing and "
-    "budget-cut references are named in the context-incomplete finding, and print the verdicts as JSON. Exit 0 when "
+    "fixture to check that binding references bring their exact owner text, that heading-only, missing and over-budget "
+    "named references are open gaps for the managing AI, that displaced shared-terms rules are listed without stop text, "
+    "and that a packet over the size flag is flagged, and print the verdicts as JSON. Exit 0 when "
     "every case passes, 1 otherwise.")
 
 FIXTURES = {
@@ -1180,6 +1181,18 @@ BINDING_DOCS = {
         "### AL-001 - Alpha writer\n"
         "\n"
         "AL-001 text placeholder.\n"
+        "\n"
+        "### AL-002 - Alpha mirror\n"
+        "\n"
+        "AL-002 text placeholder.\n"
+        "\n"
+        "### AL-003 - Alpha archive\n"
+        "\n"
+        "AL-003 text placeholder.\n"
+        "\n"
+        "### AL-004 - Alpha index\n"
+        "\n"
+        "AL-004 text placeholder.\n"
     ),
     "Plans/Beta.md": (
         "# Beta\n"
@@ -1201,32 +1214,82 @@ BINDING_DOCS = {
         "### BE-001 - Beta store contract\n"
         "\n"
         "BE-001 text placeholder.\n"
+        "\n"
+        "### BE-002 - Beta cold archive\n"
+        "\n"
+        "BE-002 text placeholder.\n"
+        "\n"
+        "### BE-003 - Beta warm archive\n"
+        "\n"
+        "BE-003 text placeholder.\n"
+        "\n"
+        "### BE-004 - Beta hot archive\n"
+        "\n"
+        "BE-004 text placeholder.\n"
+        "\n"
+        "## Records\n"
+        "\n"
+        "### 1.2 BetaRecord\n"
+        "\n"
+        "Every BetaRecord carries record_id and written_at.\n"
+        "\n"
+        "### BE-090: Beta retention decision\n"
+        "\n"
+        "Beta records are kept for 30 days.\n"
+        "\n"
+        "### Ordering Rules for replays\n"
+        "\n"
+        "Replays keep commit order.\n"
     ),
+    "Plans/Gamma.md": "# Gamma\n\n## 1. Delivery\n\nGamma delivers each record once.\n",
+    "Plans/Delta.md": "# Delta\n\n## 1. Delivery\n\nDelta delivers each record twice.\n",
 }
+ARCHIVE_SIZES = {"BE-002": 70000, "BE-003": 80000, "BE-004": 90000}
 BINDING_UNITS = {
     "AL-001": ("Plans/Alpha.md", "Alpha writer",
                "The alpha writer appends each alpha_ledger record under the store contract of BE-001, retries as Beta.md §2.1 "
                "sets out, lays records out as Beta.md §3 requires, orders them as Beta.md §9 requires, and reports through BE-099.",
                ["The alpha writer holds the ledger_lock while it appends."]),
+    "AL-002": ("Plans/Alpha.md", "Alpha mirror",
+               "The alpha mirror appends each alpha_ledger record under the store contract of BE-001 and retries as "
+               "Beta.md §2.1 sets out.",
+               ["The alpha mirror holds the ledger_lock while it appends."]),
+    "AL-004": ("Plans/Alpha.md", "Alpha index",
+               "The alpha index records each entry as Beta.md#BetaRecord defines, keeps entries as BE-090 decided, follows "
+               "the Beta Ordering Rules pattern, and leaves delivery owned by Plans/Gamma.md and Plans/Delta.md.",
+               ["The alpha index records each entry once."]),
+    "AL-003": ("Plans/Alpha.md", "Alpha archive",
+               "The alpha archive keeps sealed segments as BE-002, BE-003 and BE-004 set out.",
+               ["The alpha archive keeps every sealed segment readable."]),
     "BE-001": ("Plans/Beta.md", "Beta store contract",
                "Every stored beta record carries record_id, written_at and a SHA-256 checksum.",
                ["A stored beta record carries record_id, written_at and checksum.",
                 "A beta record whose checksum does not match is refused on read."]),
+    **{unit_id: ("Plans/Beta.md", f"Beta {tier} archive",
+                 "".join(f"Segment {tier}-{number} of the beta {tier} archive stays readable for term {number}. "
+                         for number in range(size // 40))[:size],
+                 [f"A sealed segment in the beta {tier} archive stays readable for its retention term."])
+       for (unit_id, size), tier in zip(ARCHIVE_SIZES.items(), ("cold", "warm", "hot"))},
 }
+BINDING_GAP_LEAD = "Context incomplete: owner text the source units bind to is not in this packet. "
 BINDING_HEADING_ONLY = ('1 binding reference resolves only to a heading: Plans/Beta.md §3 (3. Layout, L9-L10) '
                         '(named by AL-001 as "Beta.md §3")')
-BINDING_MISSING = ('2 binding references resolve to nothing: BE-099: no such plan unit (named by AL-001 as "BE-099"); '
+BINDING_MISSING = ('2 binding references resolve to nothing: BE-099: no such plan unit or heading (named by AL-001 as "BE-099"); '
                    'Plans/Beta.md §9: no such heading (named by AL-001 as "Beta.md §9")')
 BINDING_RETRY_TEXT = ("A failed beta delivery retries three times with doubling delay, then parks the record in the "
                       "beta_dead_letter table.")
 BINDING_LEDGER_RULE = "Every alpha_ledger write is serialised per workspace"
+BINDING_DISPLACED = ("Context budget, for information only: 1 owner-rule passage picked by shared terms and displaced by "
+                     "the owner passages the source units name: Plans/Alpha.md:L5.")
+BRIEF_STOP = "## Open points the plan does not settle (stop and report; never guess)"
+BRIEF_MANAGING = "## Open gaps for the managing AI (settled before the gate; not an instruction to the builder)"
+BRIEF_NOT_HERE = "## Not built here (other WorkNodes build it; do not start it)"
 BINDING_CASES = [
     {
         "id": "binding-direct-unit-id-includes-whole-owner-unit",
         "source": "context follow-up 2026-12-06: a unit id named in the text brings the owner unit's exact text and every "
                   "acceptance criterion, never a heading, even past the cross-plan context budget",
-        "budget": 40000,
-        "context_budget": 200,
+        "unit": "AL-001", "budget": 40000, "context_budget": 200,
         "context_has": ["### BE-001 (Beta.md, requirement, criteria real)\nBE-001 - Beta store contract\n\n"
                         "Every stored beta record carries record_id, written_at and a SHA-256 checksum.\nAcceptance criteria:\n"
                         "- A stored beta record carries record_id, written_at and checksum.\n"
@@ -1238,45 +1301,70 @@ BINDING_CASES = [
         "id": "binding-section-reference-includes-exact-section-text",
         "source": "context follow-up 2026-12-06: a numbered section of another plan named in the text brings that section's "
                   "exact text with its plan, lines and the words that named it",
-        "budget": 40000,
+        "unit": "AL-002", "budget": 40000,
         "context_has": ["#### Beta.md > Beta > 2. Delivery > 2.1 Retry rules [Plans/Beta.md:L5-L8] (no owning unit)\n\n"
-                        'Named by AL-001 as "Beta.md §2.1".\n### 2.1 Retry rules\n\n' + BINDING_RETRY_TEXT,
+                        'Named by AL-002 as "Beta.md §2.1".\n### 2.1 Retry rules\n\n' + BINDING_RETRY_TEXT,
                         BINDING_LEDGER_RULE],
-        "finding_has": ["Context incomplete. "],
-        "finding_lacks": ["Cut by the context budget"],
+        "gap": None, "note": None, "size_flag": False,
     },
     {
-        "id": "binding-heading-only-reference-is-flagged",
-        "source": "context follow-up 2026-12-06: a named section with no text under it is a visible finding that names it",
-        "budget": 40000,
-        "finding_has": [BINDING_HEADING_ONLY],
-        "brief_has": ["## Open points the plan does not settle (stop and report; never guess)\n- AL-001: Context incomplete. "
-                      + BINDING_HEADING_ONLY],
+        "id": "binding-heading-only-reference-is-an-open-gap-for-the-managing-ai",
+        "source": "fix round 1, ruling 1: a named section with no text under it is an open_gap finding that names it, shown "
+                  "under the managing AI's heading and never as a builder's stop instruction",
+        "unit": "AL-001", "budget": 40000,
+        "gap": [BINDING_GAP_LEAD + BINDING_HEADING_ONLY],
+        "brief_has": [f"{BRIEF_MANAGING}\n- AL-001: {BINDING_GAP_LEAD}{BINDING_HEADING_ONLY}"],
+        "brief_lacks": [BRIEF_STOP],
     },
     {
-        "id": "binding-missing-target-is-flagged",
-        "source": "context follow-up 2026-12-06: a named unit id or section that does not exist is a visible finding that names it",
-        "budget": 40000,
-        "finding_has": [BINDING_MISSING],
+        "id": "binding-missing-target-is-an-open-gap",
+        "source": "context follow-up 2026-12-06 and fix round 1, ruling 1: a named unit id or section that does not exist is "
+                  "an open_gap finding that names it",
+        "unit": "AL-001", "budget": 40000,
+        "gap": [BINDING_MISSING + "."],
     },
     {
-        "id": "binding-budget-overflow-keeps-named-passage-and-cuts-the-rest-by-name",
-        "source": "context follow-up 2026-12-06: on owner-budget overflow the passage the unit names stays whole and the "
-                  "owner-rule passage it displaces is named as cut by budget",
-        "budget": 300,
+        "id": "binding-displaced-shared-terms-rule-is-listed-without-stop-text",
+        "source": "fix round 1, ruling 1: an owner rule picked by shared terms and displaced by a named passage is listed by "
+                  "line under Not built here, is no gap, and never tells the builder to stop",
+        "unit": "AL-002", "budget": 300,
         "context_has": [BINDING_RETRY_TEXT],
         "context_lacks": [BINDING_LEDGER_RULE],
-        "finding_has": [BINDING_MISSING + ". Cut by the context budget: owner-rule passages the named owner passages displaced: "
-                        "Plans/Alpha.md:L5."],
+        "gap": None, "note": [BINDING_DISPLACED],
+        "brief_has": [f"{BRIEF_NOT_HERE}\n- AL-002: {BINDING_DISPLACED}"],
+        "brief_lacks": [BRIEF_STOP, BRIEF_MANAGING],
     },
     {
-        "id": "binding-named-passage-over-budget-is-cut-by-name",
-        "source": "context follow-up 2026-12-06: a named passage larger than the whole owner budget is left out and named "
-                  "as cut by budget, never dropped silently",
-        "budget": 100,
+        "id": "binding-named-passage-over-budget-is-an-open-gap-by-name",
+        "source": "context follow-up 2026-12-06 and fix round 1, ruling 1: a named passage larger than the whole owner budget "
+                  "is left out and named in the open_gap finding, never dropped silently",
+        "unit": "AL-002", "budget": 100,
         "context_lacks": [BINDING_RETRY_TEXT],
-        "finding_has": ["Cut by the context budget: named owner passages larger than the 100-character owner budget, left out: "
-                        'Plans/Beta.md:L5-L8 (named by AL-001 as "Beta.md §2.1").'],
+        "gap": [BINDING_GAP_LEAD + "1 named owner passage is larger than the 100-character owner budget and left out of "
+                'this packet: Plans/Beta.md:L5-L8 (named by AL-002 as "Beta.md §2.1").'],
+        "brief_has": [BRIEF_MANAGING],
+        "brief_lacks": [BRIEF_STOP],
+    },
+    {
+        "id": "binding-anchor-id-heading-title-phrase-and-plan-list-resolve",
+        "source": "fix round 1, ruling 3: a contract-name anchor matches a numbered heading's title, an id with a heading "
+                  "but no plan unit resolves to that heading, a title phrase after a plan name resolves to its heading, "
+                  "and every plan in an 'owned by X and Y' list is flagged",
+        "unit": "AL-004", "budget": 40000,
+        "context_has": ["Every BetaRecord carries record_id and written_at.", "Beta records are kept for 30 days.",
+                        "Replays keep commit order."],
+        "gap": [BINDING_GAP_LEAD + "2 binding references resolve only to a heading: Plans/Gamma.md as a whole",
+                "Plans/Delta.md as a whole"],
+    },
+    {
+        "id": "binding-packet-over-size-flag-keeps-named-units-whole-and-flags-the-size",
+        "source": "fix round 1, ruling 2: a packet over 200,000 characters keeps every named unit whole and gets one "
+                  "informational split_or_merge finding with its size and its three largest named sources",
+        "unit": "AL-003", "budget": 40000,
+        "context_has": [BINDING_UNITS[unit_id][2] for unit_id in ARCHIVE_SIZES],
+        "context_lacks": ["[heading only"],
+        "gap": None, "size_flag": True,
+        "largest": ["BE-004", "BE-003", "BE-002"],
     },
 ]
 
@@ -1304,37 +1392,65 @@ def binding_root(root: Path) -> None:
     (root / "Plans/deferred_acceptance_criteria_registry.json").write_text(json.dumps({"items": []}), encoding="utf-8")
 
 
-def binding_compile(module: ModuleType, budget: int, context_budget: int) -> dict[str, Any]:
+def binding_settings(case: dict[str, Any]) -> tuple[str, int, int]:
+    return case["unit"], case["budget"], case.get("context_budget", 100000)
+
+
+def binding_compile(module: ModuleType, settings: list[tuple[str, int, int]]) -> dict[tuple[str, int, int], dict[str, Any]]:
+    compiled = {}
     with tempfile.TemporaryDirectory(prefix="wn-binding-") as folder:
         root = Path(folder)
         binding_root(root)
         index = module.PlanIndex(root, None)
-        scope = {"compile_id": "pc-selftest", "set": "T", "layout": {}, "owner_rules_budget_chars": budget,
-                 "context_budget_chars": context_budget,
-                 "parts": [{"part_id": "alpha-writer", "kind": "core", "select": {"units": ["AL-001"]},
-                            "write_folder": "src/alpha.rs"}]}
-        module.compile_scope(index, scope, root / "out")
-        worknode = json.loads((root / "out/WN-T-001.json").read_text(encoding="utf-8"))
-        context = (root / "out/WN-T-001.context.md").read_text(encoding="utf-8")
-        return {"worknode": worknode, "context": context, "brief": module.render_brief(index, worknode, context)}
+        for number, (unit_id, budget, context_budget) in enumerate(settings):
+            out = root / f"out-{number}"
+            scope = {"compile_id": "pc-selftest", "set": "T", "layout": {}, "owner_rules_budget_chars": budget,
+                     "context_budget_chars": context_budget,
+                     "parts": [{"part_id": "alpha", "kind": "core", "select": {"units": [unit_id]}, "write_folder": "src/alpha.rs"}]}
+            module.compile_scope(index, scope, out)
+            worknode = json.loads((out / "WN-T-001.json").read_text(encoding="utf-8"))
+            context = (out / "WN-T-001.context.md").read_text(encoding="utf-8")
+            compiled[(unit_id, budget, context_budget)] = {
+                "worknode": worknode, "context": context, "brief": module.render_brief(index, worknode, context)}
+    return compiled
+
+
+def binding_finding(case: dict[str, Any], worknode: dict[str, Any], suffix: str, name: str, shape: tuple[str, str],
+                    expected: list[str] | None) -> list[str]:
+    found = [finding for finding in worknode["findings"] if finding["finding_id"].endswith(suffix)]
+    if name not in case:
+        return []
+    if expected is None:
+        return [f"{name} finding present, expected none: {found[0]['text']!r}"] if found else []
+    if len(found) != 1:
+        return [f"{len(found)} {name} findings, expected one"]
+    problems = [f"{name} finding lacks {text!r}; it reads {found[0]['text']!r}" for text in expected if text not in found[0]["text"]]
+    if (found[0]["kind"], found[0]["disposition"]) != shape:
+        problems.append(f"{name} finding is {found[0]['kind']}/{found[0]['disposition']}, expected {shape[0]}/{shape[1]}")
+    return problems
 
 
 def binding_judge(case: dict[str, Any], compiled: dict[str, Any]) -> list[str]:
-    worknode, context = compiled["worknode"], compiled["context"]
-    gaps = [finding for finding in worknode["findings"] if finding["finding_id"].endswith("-context-incomplete")]
-    finding = gaps[0]["text"] if gaps else ""
+    worknode, context, brief = compiled["worknode"], compiled["context"], compiled["brief"]
     problems = [f"context lacks {text!r}" for text in case.get("context_has", []) if text not in context]
     problems += [f"context holds {text!r}" for text in case.get("context_lacks", []) if text in context]
-    problems += [f"context-incomplete finding lacks {text!r}; it reads {finding!r}" for text in case.get("finding_has", [])
-                 if text not in finding]
-    problems += [f"context-incomplete finding holds {text!r}" for text in case.get("finding_lacks", []) if text in finding]
-    problems += [f"brief lacks {text!r}" for text in case.get("brief_has", []) if text not in compiled["brief"]]
+    problems += binding_finding(case, worknode, "-context-incomplete", "gap", ("missing_owner_surface", "open_gap"),
+                                case.get("gap"))
+    problems += binding_finding(case, worknode, "-context-budget", "note", ("split_or_merge", "build_time"), case.get("note"))
+    if "size_flag" in case:
+        lead = f"Context packet is {len(context):,} characters, over the 200,000-character size flag"
+        problems += binding_finding(case, worknode, "-context-size", "size_flag", ("split_or_merge", "build_time"),
+                                    [lead] if case["size_flag"] else None)
+    flags = [finding["text"] for finding in worknode["findings"] if finding["finding_id"].endswith("-context-size")]
+    if case.get("largest") and flags:
+        listed = flags[0].split("Largest named sources: ", 1)[-1]
+        order = [listed.find(f"{unit_id} in Beta.md (") for unit_id in case["largest"]]
+        if -1 in order or order != sorted(order):
+            problems.append(f"largest named sources {listed!r}, expected {case['largest']!r} in that order")
+    problems += [f"brief lacks {text!r}" for text in case.get("brief_has", []) if text not in brief]
+    problems += [f"brief holds {text!r}" for text in case.get("brief_lacks", []) if text in brief]
     if case.get("owner_contract_ids") and worknode["context"]["owner_contract_ids"] != case["owner_contract_ids"]:
         problems.append(f"owner_contract_ids {worknode['context']['owner_contract_ids']!r}, expected {case['owner_contract_ids']!r}")
-    if gaps and (gaps[0]["kind"], gaps[0]["disposition"], gaps[0]["plan_unit_id"]) != ("contract_gap", "build_time", "AL-001"):
-        problems.append(f"context-incomplete finding is {gaps[0]!r}, expected a build_time contract_gap on AL-001")
-    if len(gaps) > 1:
-        problems.append(f"{len(gaps)} context-incomplete findings, expected one")
     return problems
 
 
@@ -1428,10 +1544,9 @@ def run(compiler: Path) -> dict[str, Any]:
         problems = judge(case, results[case["fixture"]])
         verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
                          "problems": problems})
-    budgets = sorted({(case["budget"], case.get("context_budget", 100000)) for case in BINDING_CASES})
-    compiled = {pair: binding_compile(module, *pair) for pair in budgets}
+    compiled = binding_compile(module, sorted({binding_settings(case) for case in BINDING_CASES}))
     for case in BINDING_CASES:
-        problems = binding_judge(case, compiled[(case["budget"], case.get("context_budget", 100000))])
+        problems = binding_judge(case, compiled[binding_settings(case)])
         verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
                          "problems": problems})
     failed = [verdict["id"] for verdict in verdicts if verdict["status"] == "fail"]

@@ -31,6 +31,8 @@ GOVERNANCE_DOCS = frozenset({
 PLAN_WIDE_RULE_DOCS = ("Plans/DRY_Rules.md", "Plans/Architecture_Invariants.md")
 DECISION_DOC = "Plans/Decision_Log.md"
 OWNER_RULES_BUDGET = 40000
+CONTEXT_SIZE_FLAG = 200000
+MANAGING_GAP_DISPOSITIONS = ("open_gap", "owner_question", "card_for_jared")
 OWNER_RULE_MAX_CHARS = 2400
 CONTRACT_ONLY_MODE = re.compile(
     r"production_intent|without_admission|payload_definition|schema_only$|"
@@ -177,6 +179,10 @@ DOC_BINDING = re.compile(
     r"\b(?:(?:defined|specified|owned|governed|described|set out|required|listed)\s+(?:in|by)|per|follows?|"
     r"must follow|as (?:defined|specified) in)\s+(?:the\s+)?(?P<doc>(?:Plans/)?[A-Z][\w-]*(?:\.md)?)"
     r"(?!\s*(?:\u00a7|#|[Ss]ections?\s+\d|[A-Z][A-Z0-9]{0,7}-\d))(?![\w-])(?!\.[A-Za-z])")
+DOC_LIST_MORE = re.compile(
+    r"(?:\s*,\s*(?:and\s+|or\s+)?|\s+(?:and|or)\s+)(?:the\s+)?(?P<doc>(?:Plans/)?[A-Z][\w-]*(?:\.md)?)(?![\w-])(?!\.[A-Za-z])")
+TITLE_PHRASE = re.compile(r"[ \t]+(?P<phrase>[A-Z][\w-]*(?:[ \t]+(?:[A-Z][\w-]*|\d[\w.-]*))*)")
+TITLE_MATCHES = 3
 TABLE_KEY = re.compile(r"^[A-Za-z][\w:/-]*(?:[._][\w:/-]+)+$")
 FIELD_KEY_DOCS = 3
 ROWS_PER_KEY = 6
@@ -1212,6 +1218,10 @@ def heading_slug(title: str) -> str:
     return re.sub(r"\s+", "-", re.sub(r"[^\w\s-]", "", title.lower()).strip())
 
 
+def unnumbered_title(title: str) -> str:
+    return re.sub(rf"^(?:§\s*|Section\s+)?{SECTION_NUMBER}[.):]?\s+", "", title)
+
+
 def section_title_number(title: str) -> str | None:
     match = re.match(rf"^(?:§\s*|Section\s+)?({SECTION_NUMBER})(?:\.(?!\d)|[\s):]|$)", title)
     return match.group(1) if match else None
@@ -1241,6 +1251,8 @@ class BindingReferences:
         self.lines: dict[str, list[str]] = {}
         self.heads: dict[str, list[tuple[int, int, str]]] = {}
         self.anchors: dict[str, dict[str, int]] = {}
+        self.loose_anchors: dict[str, dict[str, int]] = {}
+        self.prefix_homes: dict[str, str] | None = None
         self.owners: dict[str, list[str | None]] = {}
         self.unit_heads: dict[str, list[tuple[int, str]]] = collections.defaultdict(list)
         for unit_id, unit in index.units.items():
@@ -1279,6 +1291,7 @@ class BindingReferences:
         if doc not in self.heads:
             found: list[tuple[int, int, str]] = []
             anchors: dict[str, int] = {}
+            loose: dict[str, int] = {}
             fenced = False
             for number, line in enumerate(self.doc_lines(doc), 1):
                 if line.strip().startswith("```"):
@@ -1290,10 +1303,12 @@ class BindingReferences:
                 if match:
                     found.append((number, len(match.group(1)), match.group(2).strip()))
                     anchors.setdefault(heading_slug(match.group(2)), number)
+                    loose.setdefault(heading_slug(unnumbered_title(match.group(2).strip())), number)
                 for anchor in ANCHOR_TAG.findall(line):
                     anchors.setdefault(anchor.lower(), number)
             self.heads[doc] = found
             self.anchors[doc] = anchors
+            self.loose_anchors[doc] = loose
         return self.heads[doc]
 
     def line_owners(self, doc: str) -> list[str | None]:
@@ -1330,6 +1345,8 @@ class BindingReferences:
     def anchored(self, doc: str, anchor: str) -> int | None:
         self.headings(doc)
         line = self.anchors[doc].get(anchor.lower())
+        if line is None:
+            line = self.loose_anchors[doc].get(heading_slug(anchor))
         if line is None:
             return None
         return max((number for number, _, _ in self.headings(doc) if number <= line), default=None)
@@ -1468,20 +1485,52 @@ class BindingReferences:
         return {"kind": "section", "written": written, "status": status, "units": units,
                 "passages": [passage] if passage else [], "target": target, "key": ("section", doc, start, end)}
 
+    def prefix_home(self, prefix: str) -> str | None:
+        if self.prefix_homes is None:
+            counts: dict[str, collections.Counter[str]] = collections.defaultdict(collections.Counter)
+            for unit_id, unit in self.index.units.items():
+                counts[unit_id.rsplit("-", 1)[0]][unit["owner_doc"]] += 1
+            self.prefix_homes = {key: counter.most_common(1)[0][0] for key, counter in counts.items()}
+        return self.prefix_homes.get(prefix)
+
+    def id_heading_ref(self, written: str) -> dict[str, Any]:
+        wanted = re.compile(rf"^{re.escape(written)}(?![\w-]|\.\d)")
+        heading = lambda doc: next((line for line, level, title in self.headings(doc) if level > 1 and wanted.match(title)), None)
+        home = self.prefix_home(written.rsplit("-", 1)[0])
+        homes = [(home, heading(home))] if home and heading(home) else [
+            (doc, line) for doc in sorted(set(self.docs.values())) for line in [heading(doc)] if line]
+        if len(homes) != 1:
+            return {"kind": "unit", "written": written, "status": "missing", "units": [], "passages": [],
+                    "target": f"{written}: no such plan unit" + (f", and {len(homes)} plans hold a heading for it" if homes else
+                                                                  " or heading"), "key": ("missing", written)}
+        doc, line = homes[0]
+        start, end, title = self.span(doc, line)
+        status, units, passage = self.section_passage(doc, start, end, title)
+        return {"kind": "section", "written": written, "status": status, "units": units,
+                "passages": [passage] if passage else [], "target": f"{doc} {title} (L{start}-L{end}; no plan unit)",
+                "key": ("section", doc, start, end)}
+
     def named_docs(self, text: str) -> list[str]:
         found = [self.find_doc(match.group("doc")) for match in SECTION_REF.finditer(text) if match.group("doc")]
         found += [self.find_doc(path) for path in re.findall(r"(?:Plans/)?[A-Za-z][\w-]*\.md\b", text)]
         return list(dict.fromkeys(doc for doc in found if doc))
 
-    def bare_doc(self, own_doc: str, numbers: list[str], others: list[str]) -> str:
-        if all(self.numbered(own_doc, number) for number in numbers):
+    def bare_doc(self, own_doc: str, numbers: list[str], others: list[str], bound: dict[str, str]) -> str:
+        earlier = {bound.get(number) for number in numbers}
+        if len(earlier) == 1 and None not in earlier:
+            return earlier.pop()
+        holds = lambda doc: all(self.numbered(doc, number) for number in numbers)
+        if holds(own_doc):
             return own_doc
-        hits = [doc for doc in others if doc != own_doc and all(self.numbered(doc, number) for number in numbers)]
+        hits = [doc for doc in others if doc != own_doc and holds(doc)]
+        if not hits:
+            hits = [doc for doc in sorted(set(self.docs.values())) if holds(doc)]
         return hits[0] if len(hits) == 1 else own_doc
 
     def section_refs(self, text: str, own_doc: str) -> list[dict[str, Any]]:
         refs = []
         others = self.named_docs(text)
+        bound: dict[str, str] = {}
         for match in SECTION_REF.finditer(text):
             written_doc = match.group("doc")
             lineage = bool(written_doc and doc_key(written_doc) in LINEAGE_SECTION_LEAD)
@@ -1516,7 +1565,10 @@ class BindingReferences:
             else:
                 if written_doc:
                     written = written[len(written_doc):].strip()
-                doc = self.bare_doc(own_doc, numbers, others)
+                doc = self.bare_doc(own_doc, numbers, others, bound)
+            if doc and doc != own_doc and (trailing or written_doc) and self.find_doc(
+                    (trailing.group("doc") if trailing else None) or written_doc) == doc:
+                bound.update((number, doc) for number in numbers if self.numbered(doc, number))
             if doc and len(numbers) == 1 and not self.numbered(doc, numbers[0]) and self.titled(doc, numbers[0]):
                 continue
             groups = [numbers] if ranged else [[number] for number in numbers]
@@ -1617,16 +1669,47 @@ class BindingReferences:
                          "key": ("section", doc, start, end)})
         return refs
 
+    def titled_headings(self, doc: str, phrase: str) -> tuple[str, list[int]]:
+        words = phrase.split()
+        for size in range(len(words), 0, -1):
+            wanted = " ".join(words[:size])
+            if size == 1 and not re.search(r"\d|-|[A-Z].*[A-Z]", wanted):
+                break
+            pattern = re.compile(rf"(?<![\w-]){re.escape(wanted)}(?![\w-])")
+            lines = [line for line, level, title in self.headings(doc) if level > 1 and pattern.search(unnumbered_title(title))]
+            if lines:
+                return wanted, lines if len(lines) <= TITLE_MATCHES else []
+        return "", []
+
+    def doc_ref(self, doc: str, text: str, start: int, end: int) -> list[dict[str, Any]]:
+        written = " ".join(text[start:end].split())
+        phrase = TITLE_PHRASE.match(text, end)
+        wanted, lines = self.titled_headings(doc, phrase.group("phrase")) if phrase else ("", [])
+        refs = []
+        for line in lines:
+            first, last, title = self.span(doc, line)
+            status, units, passage = self.section_passage(doc, first, last, title)
+            refs.append({"kind": "section", "written": f"{written} {wanted}", "status": status, "units": units,
+                         "passages": [passage] if passage else [], "target": f"{doc} {title} (L{first}-L{last})",
+                         "key": ("section", doc, first, last)})
+        return refs or [{"kind": "document", "written": written, "status": "heading_only", "units": [], "passages": [],
+                         "target": f"{doc} as a whole: the text names the plan but no section, table, definition or unit in it",
+                         "key": ("document", doc)}]
+
     def doc_refs(self, text: str, own_doc: str) -> list[dict[str, Any]]:
         refs = []
         for match in DOC_BINDING.finditer(text):
-            doc = self.find_doc(match.group("doc"))
-            if doc is None or doc == own_doc:
-                continue
-            written = " ".join(match.group(0).split())
-            refs.append({"kind": "document", "written": written, "status": "heading_only", "units": [], "passages": [],
-                         "target": f"{doc} as a whole: the text names the plan but no section, table, definition or unit in it",
-                         "key": ("document", doc)})
+            found = [(self.find_doc(match.group("doc")), match.end())]
+            position = match.end()
+            while found[-1][0] is not None:
+                more = DOC_LIST_MORE.match(text, position)
+                if not more:
+                    break
+                found.append((self.find_doc(more.group("doc")), more.end()))
+                position = more.end()
+            for doc, end in found:
+                if doc is not None and doc != own_doc:
+                    refs.extend(self.doc_ref(doc, text, match.start(), end))
         return refs
 
     def unit_refs(self, unit_id: str) -> list[dict[str, Any]]:
@@ -1646,8 +1729,7 @@ class BindingReferences:
         for match in STRICT_UNIT_ID.finditer(text):
             written = f"{match.group('prefix')}-{match.group('number')}"
             if match.group("prefix") in self.prefixes and written not in self.index.units:
-                refs.append({"kind": "unit", "written": written, "status": "missing", "units": [], "passages": [],
-                             "target": f"{written}: no such plan unit", "key": ("missing", written)})
+                refs.append(self.id_heading_ref(written))
         for path in dict.fromkeys(PLAN_PATH.findall(text)):
             if not (self.index.root / path).exists():
                 refs.append({"kind": "schema", "written": path, "status": "missing", "units": [], "passages": [],
@@ -1834,7 +1916,7 @@ def context_for(index: PlanIndex, group: list[str], consumer_cap: int,
     }
 
 
-def context_gaps(binding: dict[str, Any], truncated: list[str]) -> tuple[str | None, str | None]:
+def context_open_gap(binding: dict[str, Any]) -> tuple[str | None, str | None]:
     heading_only = [ref for ref in binding["refs"] if ref["status"] == "heading_only"]
     missing = [ref for ref in binding["refs"] if ref["status"] == "missing"]
     parts = []
@@ -1843,22 +1925,38 @@ def context_gaps(binding: dict[str, Any], truncated: list[str]) -> tuple[str | N
         parts.append(f"{counted(heading_only)} only to a heading: " + "; ".join(binding_ref_name(ref) for ref in heading_only))
     if missing:
         parts.append(f"{counted(missing)} to nothing: " + "; ".join(binding_ref_name(ref) for ref in missing))
-    cut = []
-    if truncated:
-        cut.append(f"units shown by heading only: {', '.join(truncated)}")
     if binding["oversized"]:
-        cut.append(f"named owner passages larger than the {binding['budget']}-character owner budget, left out: " + "; ".join(
-            f"{binding_passage_ref(passage)} (named by {', '.join(passage['named_by'])} as \"{passage['written']}\")"
-            for passage in binding["oversized"]))
-    if binding["cut_rules"]:
-        cut.append(f"owner-rule passages the named owner passages displaced: {', '.join(binding['cut_rules'])}")
-    if cut:
-        parts.append("Cut by the context budget: " + "; ".join(cut))
+        parts.append(f"{len(binding['oversized'])} named owner passage{'s are' if len(binding['oversized']) > 1 else ' is'} "
+                     f"larger than the {binding['budget']}-character owner budget and left out of this packet: " + "; ".join(
+                         f"{binding_passage_ref(passage)} (named by {', '.join(passage['named_by'])} as "
+                         f"\"{passage['written']}\")" for passage in binding["oversized"]))
     if not parts:
         return None, None
     flagged = heading_only + missing
-    unit = flagged[0]["named_by"][0] if flagged else (binding["oversized"][0]["named_by"][0] if binding["oversized"] else None)
-    return "Context incomplete. " + ". ".join(parts) + ".", unit
+    unit = flagged[0]["named_by"][0] if flagged else binding["oversized"][0]["named_by"][0]
+    return "Context incomplete: owner text the source units bind to is not in this packet. " + ". ".join(parts) + ".", unit
+
+
+def context_budget_note(binding: dict[str, Any], truncated: list[str]) -> str | None:
+    parts = []
+    if truncated:
+        parts.append(f"{len(truncated)} context unit{'s' if len(truncated) > 1 else ''} shown by heading only: "
+                     + ", ".join(truncated))
+    if binding["cut_rules"]:
+        parts.append(f"{len(binding['cut_rules'])} owner-rule passage{'s' if len(binding['cut_rules']) > 1 else ''} picked by "
+                     "shared terms and displaced by the owner passages the source units name: " + ", ".join(binding["cut_rules"]))
+    if not parts:
+        return None
+    return "Context budget, for information only: " + "; ".join(parts) + "."
+
+
+def context_size_flag(text: str, named_sizes: list[tuple[str, int]], limit: int) -> str | None:
+    if len(text) <= limit:
+        return None
+    largest = sorted(named_sizes, key=lambda entry: -entry[1])[:3]
+    return (f"Context packet is {len(text):,} characters, over the {limit:,}-character size flag; the named owner text "
+            "stays whole, and the managing AI may split or merge this WorkNode. Largest named sources: "
+            + ("; ".join(f"{name} ({size:,} characters)" for name, size in largest) or "none") + ".")
 
 
 def risky(index: PlanIndex, group: list[str]) -> bool:
@@ -2270,6 +2368,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
     compile_id = scope["compile_id"]
     variant = scope.get("variant", "with_scout")
     budget = scope.get("context_budget_chars", 100000)
+    size_flag = scope.get("context_size_flag_chars", CONTEXT_SIZE_FLAG)
     out_dir.mkdir(parents=True, exist_ok=True)
     planned, coverage = group_scope(index, scope)
     edges = workgraph_edges(index, planned, coverage)
@@ -2388,12 +2487,22 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
         if kind == "screen":
             worknode["context"]["screen"] = part.get("screen")
         binding = context["binding"]
-        text, truncated = render_context(index, worknode, coverage, budget, binding)
-        gap, gap_unit = context_gaps(binding, truncated)
+        text, truncated, named_sizes = render_context(index, worknode, coverage, budget, binding)
+        gap, gap_unit = context_open_gap(binding)
         if gap:
             worknode["findings"].append({
-                "finding_id": f"F-{worknode_id}-context-incomplete", "kind": "contract_gap",
-                "plan_unit_id": gap_unit or group[0], "text": gap, "disposition": "build_time", "severity": "medium"})
+                "finding_id": f"F-{worknode_id}-context-incomplete", "kind": "missing_owner_surface",
+                "plan_unit_id": gap_unit or group[0], "text": gap, "disposition": "open_gap", "severity": "medium"})
+        note = context_budget_note(binding, truncated)
+        if note:
+            worknode["findings"].append({
+                "finding_id": f"F-{worknode_id}-context-budget", "kind": "split_or_merge", "plan_unit_id": group[0],
+                "text": note, "disposition": "build_time", "severity": "low"})
+        oversize = context_size_flag(text, named_sizes, size_flag)
+        if oversize:
+            worknode["findings"].append({
+                "finding_id": f"F-{worknode_id}-context-size", "kind": "split_or_merge", "plan_unit_id": group[0],
+                "text": oversize, "disposition": "build_time", "severity": "low"})
         (out_dir / f"{worknode_id}.json").write_text(json.dumps(worknode, indent=1, ensure_ascii=False) + "\n",
                                                       encoding="utf-8")
         (out_dir / f"{worknode_id}.context.md").write_text(text, encoding="utf-8")
@@ -2414,7 +2523,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
                                            "target": ref["target"], "named_by": ref["named_by"]}
                                           for ref in binding["refs"] if ref["status"] != "resolved"],
                               "cut": truncated + [binding_passage_ref(passage) for passage in binding["oversized"]]
-                                     + binding["cut_rules"]}})
+                                     + binding["cut_rules"],
+                              "open_gap": bool(gap), "budget_note": bool(note), "size_flag": bool(oversize)}})
     context_only: dict[str, dict[str, Any]] = {}
     for unit_id, value in coverage.items():
         if value != "excluded:contract_only":
@@ -2435,7 +2545,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
     states = collections.Counter(entry["status"] for entry in context_only.values())
     gaps = {key: sum(entry["binding_references"][key] for entry in worknodes)
             for key in ("resolved", "heading_only", "missing", "cut_by_budget")}
-    incomplete = sum(bool(entry["binding_references"]["flagged"] or entry["binding_references"]["cut"]) for entry in worknodes)
+    marked = {key: sum(entry["binding_references"][key] for entry in worknodes) for key in ("open_gap", "budget_note", "size_flag")}
     receipt = {
         "receipt_id": f"{compile_id}:workgraph_construction",
         "compile_id": compile_id,
@@ -2448,8 +2558,9 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
                    f"carrier outside scope, {states['no_live_requirements']} no live requirements, "
                    f"{states['no_carrier']} with no carrier anywhere); {len(retirement_findings)} unresolved retirement notes; "
                    f"{gaps['resolved']} binding references resolved, {gaps['heading_only']} heading only, "
-                   f"{gaps['missing']} resolving to nothing, {gaps['cut_by_budget']} cut by budget, on {incomplete} "
-                   f"WorkNodes marked context incomplete",
+                   f"{gaps['missing']} resolving to nothing, {gaps['cut_by_budget']} cut by budget; "
+                   f"{marked['open_gap']} WorkNodes with an open context gap, {marked['budget_note']} with a budget note, "
+                   f"{marked['size_flag']} size-flagged",
         "plan_head": head,
         "cycles": cycles,
         "mention_links": mention_links(index, planned, coverage, edges),
@@ -2519,13 +2630,15 @@ def prioritised_neighbours(index: PlanIndex, context: dict[str, Any], coverage: 
                                                    index.units[unit_id]["gui_related"], index.order[unit_id]))
 
 
-def render_owner_passages(index: PlanIndex, binding: dict[str, Any], whole_units: set[str]) -> list[str]:
+def render_owner_passages(index: PlanIndex, binding: dict[str, Any],
+                          whole_units: set[str]) -> tuple[list[str], list[tuple[str, int]]]:
     sections = ["### Owner passages the source units name (exact text, kept whole)\n"]
+    sizes: list[tuple[str, int]] = []
     criteria_shown: set[str] = set()
     for passage in binding["passages"]:
         owners = [unit_id for unit_id in [passage.get("owner")] + passage.get("lineage", []) if unit_id]
         where = f"{passage['doc'].removeprefix('Plans/')} > {passage['heading']} [{binding_passage_ref(passage)}]"
-        sections.append(f"#### {where}" + (f" (owner {', '.join(owners)})" if owners else " (no owning unit)") + "\n")
+        header = f"#### {where}" + (f" (owner {', '.join(owners)})" if owners else " (no owning unit)") + "\n"
         lines = [f"Named by {', '.join(passage['named_by'])} as \"{passage['written']}\".", passage["text"]]
         for unit_id in owners:
             if unit_id in whole_units or unit_id in criteria_shown:
@@ -2535,14 +2648,24 @@ def render_owner_passages(index: PlanIndex, binding: dict[str, Any], whole_units
             if criteria:
                 lines.append(f"Acceptance criteria of {unit_id} ({index.units[unit_id]['owner_doc']}):")
                 lines.extend(f"- {item}" for item in criteria)
-        sections.append("\n".join(lines) + "\n")
-    return sections
+        body = "\n".join(lines) + "\n"
+        sections += [header, body]
+        sizes.append((binding_passage_ref(passage), len(header) + len(body)))
+    return sections, sizes
 
 
 def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[str, str], budget: int,
-                   binding: dict[str, Any] | None = None) -> tuple[str, list[str]]:
+                   binding: dict[str, Any] | None = None) -> tuple[str, list[str], list[tuple[str, int]]]:
     context = worknode["context"]
     named = set(binding["named"]) if binding else set()
+    named_sizes: list[tuple[str, int]] = []
+
+    def unit_block(unit_id: str, enforce_budget: bool) -> str:
+        rendered = renderer.block(unit_id, enforce_budget)
+        if unit_id in named:
+            named_sizes.append((f"{unit_id} in {index.units[unit_id]['owner_doc'].removeprefix('Plans/')}", len(rendered)))
+        return rendered
+
     renderer = ContextRenderer(index, budget)
     sections = [f"# Context for {worknode['worknode_id']}\n"]
     overriding = [ref for ref in worknode["decision_records"] if ref["overrides_text"]]
@@ -2559,22 +2682,24 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
     sections.append("## 3. Cross-plan context\n")
     neighbours = prioritised_neighbours(index, context, coverage, named)
     if binding and binding["passages"]:
-        sections.extend(render_owner_passages(index, binding, set(neighbours) | set(context["plan_wide_rule_ids"])))
+        passages_shown, passage_sizes = render_owner_passages(index, binding, set(neighbours) | set(context["plan_wide_rule_ids"]))
+        sections.extend(passages_shown)
+        named_sizes.extend(passage_sizes)
     for unit_id in neighbours:
         owner = coverage.get(unit_id, "")
         note = f" [built by {owner}]" if owner.startswith("WN-") else ""
-        rendered = renderer.block(unit_id, not index.context_only(unit_id) and unit_id not in named)
+        rendered = unit_block(unit_id, not index.context_only(unit_id) and unit_id not in named)
         sections.append(rendered.replace("\n", f"{note}\n", 1) if note else rendered)
     for ref in worknode["decision_records"]:
         if ref["source"] == "decision_log":
-            sections.append(renderer.block(ref["decision_id"], ref["decision_id"] not in named))
+            sections.append(unit_block(ref["decision_id"], ref["decision_id"] not in named))
     if context["consumer_ids"]:
         sections.append("Units that consume these (headings only):\n")
         sections.extend(renderer.heading(unit_id) for unit_id in context["consumer_ids"])
     sections.append("## 4. Plan-wide rules\n")
     for unit_id in context["plan_wide_rule_ids"]:
         if unit_id in index.units:
-            sections.append(renderer.block(unit_id, not index.context_only(unit_id) and unit_id not in named))
+            sections.append(unit_block(unit_id, not index.context_only(unit_id) and unit_id not in named))
     passages = [passage for ref in context["plan_wide_rule_ids"] if ref not in index.units
                 for passage in [index.owner_rules.lookup(ref)] if passage]
     heading = None
@@ -2594,7 +2719,7 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
     sections.append("## 5. Exact tokens and negative constraints\n")
     sections.append("Exact tokens: " + ", ".join(f"`{token}`" for token in worknode["exact_tokens"]) + "\n")
     sections.extend(f"- {item['plan_unit_id']}: {item['text']}\n" for item in worknode["negative_constraints"])
-    return "\n".join(sections), renderer.truncated
+    return "\n".join(sections), renderer.truncated, named_sizes
 
 
 def canonical_request_validator(root: Path) -> jsonschema.Draft202012Validator:
@@ -2923,6 +3048,10 @@ def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str, 
     if open_findings:
         lines += ["", "## Open points the plan does not settle (stop and report; never guess)"]
         lines += [f"- {finding['plan_unit_id']}: {finding['text']}" for finding in open_findings]
+    gaps = [finding for finding in worknode["findings"] if finding["disposition"] in MANAGING_GAP_DISPOSITIONS]
+    if gaps:
+        lines += ["", "## Open gaps for the managing AI (settled before the gate; not an instruction to the builder)"]
+        lines += [f"- {finding['plan_unit_id']}: {finding['text']}" for finding in gaps]
     lines += ["", context_text.split("## 5. Exact tokens and negative constraints")[0].rstrip()]
     return "\n".join(lines)
 
