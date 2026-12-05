@@ -6,6 +6,7 @@ import collections
 import datetime
 import difflib
 import hashlib
+import itertools
 import json
 import math
 import random
@@ -58,9 +59,37 @@ STALE_HEADING = re.compile(
     r"\bduplicate\b.*\bcopy\b|^compatibility/source[- ]lineage\b|^(?:explicit )?superseded\b|\bsuperseded dispositions?\b|"
     r"\baudit-lineage notes\b|^historical note\b", re.I)
 UNIT_HEADING = re.compile(r"[A-Z][A-Z0-9]{0,7}-\d{2,4}[A-Z]?\b")
-STALE_NOTE = re.compile(r"^(?:\*\*)?(?:Superseded|Retired)\b")
-SECTION_LINEAGE = re.compile(r"\bthis (?:section|block|subsection)\b[^.;]*\b(?:is|are) (?:lineage|retired|superseded)\b", re.I)
-NEARBY_LINEAGE = re.compile(r"\b(below|above)\b[^.;]*\b(?:is|are) (?:lineage|retired|superseded)\b", re.I)
+STALE_NOTE = re.compile(r"^[>*\s]*(?:Superseded|Retired)\b")
+SECTION_LINEAGE = re.compile(
+    r"\bthis (?:section|block|subsection)\b[^.;]*\b(?:is|are) (?:lineage|retired|superseded)\b|"
+    r"^[>*\s]*(?:Superseded|Retired)(?=\s*[\u2014(:]|\s+\d{4}-).{0,120}?\b(?:compatibility/)?source[- ]lineage only\b", re.I)
+NOTE_LEAD = re.compile(r"^[\"'>*\s-]*(?:Superseded|Retired)\b(?: in part)?(?=\s+\d{4}-\d{2}-\d{2}|\s+by\b|\s+here\b|\s*[(:\u2014])")
+NOTE_LABEL = re.compile(r"[\"'>*\s-]*(?:Superseded|Retired)\b[^:]*:")
+SELF_RETIRED = re.compile(
+    r"^[\"'>*\s-]*(?:Superseded|Retired)\b[^:\n]*?\b(?:lineage|clause|verbatim|findable|migration input)\b[^:\n]*:")
+RETIRED_ITEM = re.compile(
+    r"^(?:[-*+]|\d+[.)])\s+(?:\*\*[^*\n]*\((?:retired|superseded)\b[^*\n]*\*\*|(?:Superseded|Retired)\b[^:\n]*?\b(?:lineage|migration input)\b[^:\n]*:)")
+STALE_CLAUSE = re.compile(
+    r"\b(?:is|are|remains?|stays?|was|were|kept|retained|preserved|preserves?)\b[^.;]*?\b(?:lineage|superseded|retired|"
+    r"historical|history|findable)\b|\bno longer (?:apply|applies|certify|certifies|binds?|exists?|holds?)\b|\bretires?\b", re.I)
+LIVE_CLAUSE = re.compile(r"\b(?:stands?|survives?|unchanged|carr(?:y|ies) over|supersedes|replaces|governs?)\b", re.I)
+STILL_CURRENT = re.compile(r"\b(?:remains?|stays?|still) current\b|\beverything else stands\b", re.I)
+STALE_VERB = re.compile(
+    r"\s*(?:\([^)]*\)\s*)?(?:is|are|remains?|stays?|was|were|no longer|preserves?)\b")
+REPLACED = re.compile(r"\b(?:superseded|replaced|retired) by (?!DL-\d|its retirement)|\bgive way to\b|\bnow\b", re.I)
+LOCATION = re.compile(r"\b(?!DL-)[A-Z][A-Z0-9]{0,7}-\d{2,4}[A-Z]?\b|Plans/[\w./-]+|#[A-Z][\w-]*-\d+")
+POINTER = re.compile(
+    r"\b(?P<noun>paragraphs?|composition|text|passages?|prose|dispositions|rules|units|fields|keys|accounting|tables?|rows?|"
+    r"diagrams?|sketch|tree|matrix|matrices|block|lists?|bullets|items|entries|sentence|wording|clause|rule|line|signature|"
+    r"example|statement)\s+(?P<dir>above|below)\b(?!\s+(?:on|about|for|that|which|of)\b)", re.I)
+PRESERVED_THERE = re.compile(r"\b(?:is|are) (?:preserved|kept|retained) (?P<dir>above|below)\b", re.I)
+QUOTED = re.compile(r"[\"\u201c]([^\"\u201d]{12,})[\"\u201d]")
+CLAUSE_END = re.compile(r"(?<=[.;:])\s+")
+WHOLE_SPAN = frozenset({"paragraph", "paragraphs", "composition", "text", "passage", "passages", "prose", "dispositions",
+                        "rules", "units", "accounting", "matrix", "matrices"})
+ONE_SPAN = frozenset({"row", "fields", "keys"})
+LIST_SPAN = frozenset({"list", "lists", "bullets", "items", "entries"})
+NAMED_ITEM = frozenset({"sentence", "wording", "clause", "rule", "line", "signature", "example", "statement"})
 RULE_TERM = re.compile(r"[a-z][a-z0-9_.:/-]{2,}")
 HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
 YAML_KEY = re.compile(r"^\s*(?:- )?[\w-]+:(\s+(?![>|][-+]?\s*$).*)?$")
@@ -439,9 +468,7 @@ class OwnerRules:
                 owners[number] = unit_id
         return owners
 
-    def passages(self, doc: str) -> list[dict[str, Any]]:
-        if doc in self.by_doc:
-            return self.by_doc[doc]
+    def segment(self, doc: str) -> list[dict[str, Any]]:
         source = self.index.root / doc
         lines = source.read_text(encoding="utf-8").split("\n") if source.exists() else []
         owners = self.unit_spans(doc, lines)
@@ -519,19 +546,120 @@ class OwnerRules:
             current = begin(number, [line])
             lead_in = stripped.endswith(":")
         close()
-        kept = []
-        stale_sections = {(passage["heading"], passage["unit"]) for passage in found
-                          if STALE_NOTE.match(passage["text"]) and SECTION_LINEAGE.search(passage["text"])}
-        for position, passage in enumerate(found):
-            nearby = NEARBY_LINEAGE.search(passage["text"]) if STALE_NOTE.match(passage["text"]) else None
-            if not nearby:
+        return found
+
+    @staticmethod
+    def pointers(text: str) -> list[tuple[str, int, str | None]]:
+        found = []
+        for clause in CLAUSE_END.split(text):
+            for match in POINTER.finditer(clause):
+                tail = clause[match.start():]
+                if not STALE_CLAUSE.search(tail) or LIVE_CLAUSE.search(tail):
+                    continue
+                noun = match.group("noun").lower()
+                lead = clause[:match.start()].lower().split()
+                quote = QUOTED.search(clause)
+                if noun in NAMED_ITEM:
+                    if not quote:
+                        continue
+                    span, named = "named", quote.group(1)
+                elif not STALE_VERB.match(clause, match.end()):
+                    continue
+                elif noun in WHOLE_SPAN:
+                    span, named = "whole", None
+                elif noun in ONE_SPAN and not (lead and lead[-1] in ("every", "all")):
+                    span, named = "one", None
+                elif noun in LIST_SPAN:
+                    span, named = "list", None
+                else:
+                    span, named = "run", None
+                found.append((span, 1 if match.group("dir").lower() == "below" else -1, named))
+            there = PRESERVED_THERE.search(clause)
+            if there and re.search(r"\b(?:retired|superseded|lineage)\b", clause, re.I):
+                found.append(("whole", 1 if there.group("dir").lower() == "below" else -1, None))
+        return found
+
+    @staticmethod
+    def states_current(text: str) -> bool:
+        for clause in CLAUSE_END.split(text):
+            if REPLACED.search(clause) or LOCATION.search(clause):
+                return True
+            if NOTE_LABEL.fullmatch(clause) or STALE_CLAUSE.search(clause) or PRESERVED_THERE.search(clause):
                 continue
-            step = 1 if nearby.group(1).lower() == "below" else -1
-            other = position + step
-            while 0 <= other < len(found) and found[other]["block"] and (found[other]["heading"], found[other]["unit"]) == (
-                    passage["heading"], passage["unit"]):
-                found[other]["stale"] = True
-                other += step
+            if POINTER.search(clause):
+                continue
+            if len(clause.split()) >= 4:
+                return True
+        return False
+
+    @staticmethod
+    def without_retired_items(text: str) -> str:
+        kept_lines: list[str] = []
+        skip_indent: int | None = None
+        for line in text.split("\n"):
+            indent = len(line) - len(line.lstrip())
+            if skip_indent is not None and line.strip() and indent > skip_indent:
+                continue
+            skip_indent = None
+            if RETIRED_ITEM.match(line.strip()):
+                skip_indent = indent
+                continue
+            kept_lines.append(line)
+        return "\n".join(kept_lines).strip()
+
+    def mark_stale(self, found: list[dict[str, Any]]) -> set[tuple[str, str | None]]:
+        sections = {(passage["heading"], passage["unit"]) for passage in found
+                    if STALE_NOTE.match(passage["text"]) and SECTION_LINEAGE.search(passage["text"])}
+        for position, passage in enumerate(found):
+            text = passage["text"]
+            if any(RETIRED_ITEM.match(line.strip()) for line in text.split("\n")):
+                passage["text"] = text = self.without_retired_items(text)
+                if not any(LIST_START.match(line.strip()) for line in text.split("\n")) and (
+                        passage["listed"] or LIST_START.match(passage["lines"][0].strip())):
+                    passage["stale"] = "self_retired"
+                    continue
+            lead = NOTE_LEAD.match(text)
+            if lead and SELF_RETIRED.match(text):
+                passage["stale"] = "self_retired"
+                continue
+            fenced = passage["block"] and not passage["lines"][0].lstrip().startswith("|")
+            marks = [] if fenced or STILL_CURRENT.search(text) else self.pointers(text)
+            for span, step, named in marks:
+                run = []
+                other = position + step
+                while 0 <= other < len(found) and (found[other]["heading"], found[other]["unit"]) == (
+                        passage["heading"], passage["unit"]):
+                    run.append(found[other])
+                    other += step
+                if span == "one":
+                    run = run[:1]
+                elif span == "list":
+                    run = run[:1] if run and (run[0]["listed"] or run[0]["block"]) else []
+                elif span == "run":
+                    run = list(itertools.takewhile(lambda item: item["block"], itertools.dropwhile(
+                        lambda item: not item["block"], run)))
+                elif span == "named":
+                    wanted = " ".join(named.split())
+                    for item in run:
+                        flat = " ".join(item["text"].split())
+                        if wanted in flat:
+                            item["text"] = re.sub(r"[^.]*" + re.escape(wanted) + r"[^.]*\.?\s*", "", flat, count=1).strip()
+                            if not item["text"]:
+                                item["stale"] = "pointed"
+                            break
+                    run = []
+                for item in run:
+                    item.setdefault("stale", "pointed")
+            if (lead or marks) and not self.states_current(text):
+                passage["stale"] = "retraction"
+        return sections
+
+    def passages(self, doc: str) -> list[dict[str, Any]]:
+        if doc in self.by_doc:
+            return self.by_doc[doc]
+        found = self.segment(doc)
+        kept = []
+        stale_sections = self.mark_stale(found)
         seen: set[str] = set()
         for passage in found:
             passage["preamble"] = passage["front"] and passage["heading"].count(" > ") == 0
