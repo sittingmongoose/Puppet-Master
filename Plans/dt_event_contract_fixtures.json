@@ -126519,7 +126519,7 @@
                 "tool_id": "webfetch",
                 "operation_input_ref": "web-request-1",
                 "invocation_source": "assistant",
-                "support_tier": "pm_composed",
+                "support_tier": "unavailable",
                 "provider_fallback_occurred": false,
                 "batch_id": "batch-1",
                 "batch_role": "child",
@@ -126577,7 +126577,7 @@
                 "tool_id": "webfetch",
                 "operation_input_ref": "web-request-1",
                 "invocation_source": "assistant",
-                "support_tier": "pm_composed",
+                "support_tier": "unavailable",
                 "provider_fallback_occurred": false,
                 "batch_id": "batch-1",
                 "batch_role": "child",
@@ -126629,7 +126629,7 @@
                 "tool_id": "webfetch",
                 "operation_input_ref": "web-request-1",
                 "invocation_source": "assistant",
-                "support_tier": "pm_composed",
+                "support_tier": "unavailable",
                 "provider_fallback_occurred": false,
                 "batch_id": "batch-1",
                 "batch_role": "child",
@@ -127533,7 +127533,7 @@
                 "tool_id": "batch_webfetch",
                 "operation_input_ref": "web-request-1",
                 "invocation_source": "assistant",
-                "support_tier": "pm_composed",
+                "support_tier": "unavailable",
                 "provider_fallback_occurred": false,
                 "batch_id": "batch-1",
                 "batch_role": "parent",
@@ -127590,7 +127590,7 @@
                 "tool_id": "batch_webfetch",
                 "operation_input_ref": "web-request-1",
                 "invocation_source": "assistant",
-                "support_tier": "pm_composed",
+                "support_tier": "unavailable",
                 "provider_fallback_occurred": false,
                 "batch_id": "batch-1",
                 "batch_role": "parent",
@@ -127641,7 +127641,7 @@
                 "tool_id": "batch_webfetch",
                 "operation_input_ref": "web-request-1",
                 "invocation_source": "assistant",
-                "support_tier": "pm_composed",
+                "support_tier": "unavailable",
                 "provider_fallback_occurred": false,
                 "batch_id": "batch-1",
                 "batch_role": "parent",
@@ -139993,6 +139993,100 @@
               ],
               "value": "provider-attempt-forbidden"
             }
+          ],
+          "expected": false
+        },
+        {
+          "case": "cache_hit_child_with_null_attempt_ref",
+          "parent_case": "batch_parent",
+          "child_cases": [
+            "batch_child_cache_hit",
+            "batch_url_2"
+          ],
+          "changes": [
+            {
+              "target": 0,
+              "path": [
+                "event",
+                "payload",
+                "provider_attempt_ref"
+              ],
+              "value": null
+            }
+          ],
+          "expected": false
+        },
+        {
+          "case": "cache_hit_child_with_empty_attempt_ref",
+          "parent_case": "batch_parent",
+          "child_cases": [
+            "batch_child_cache_hit",
+            "batch_url_2"
+          ],
+          "changes": [
+            {
+              "target": 0,
+              "path": [
+                "event",
+                "payload",
+                "provider_attempt_ref"
+              ],
+              "value": ""
+            }
+          ],
+          "expected": false
+        },
+        {
+          "case": "unrouted_child_with_null_attempt_ref",
+          "parent_case": "batch_parent_application_failed",
+          "child_cases": [
+            "batch_child_unrouted_application"
+          ],
+          "changes": [
+            {
+              "target": 0,
+              "path": [
+                "event",
+                "payload",
+                "provider_attempt_ref"
+              ],
+              "value": null
+            }
+          ],
+          "expected": false
+        },
+        {
+          "case": "unrouted_child_with_empty_attempt_ref",
+          "parent_case": "batch_parent_application_failed",
+          "child_cases": [
+            "batch_child_unrouted_application"
+          ],
+          "changes": [
+            {
+              "target": 0,
+              "path": [
+                "event",
+                "payload",
+                "provider_attempt_ref"
+              ],
+              "value": ""
+            }
+          ],
+          "expected": false
+        },
+        {
+          "case": "all_failed_batch_with_successful_parent",
+          "parent_case": "batch_parent_application",
+          "child_cases": [
+            "batch_child_unrouted_application"
+          ],
+          "expected": false
+        },
+        {
+          "case": "all_succeeded_batch_with_failed_parent",
+          "parent_case": "batch_parent_application_failed",
+          "child_cases": [
+            "batch_child_cache_hit_application"
           ],
           "expected": false
         }

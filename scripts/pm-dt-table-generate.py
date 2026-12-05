@@ -516,9 +516,9 @@ phase('batch_child', 'batch_join: every child joins its parent.', [
     ('BJ11_distinct_tool', '/children/payload/tool_use_id', 'differs from the parent tool_use_id', 'batch_refused', "value['tool_reused'] != []"),
     ('BJ12_envelope', '/children', 'run, attempt, Project and scope equal the parent', 'batch_refused', "value['envelope_bad'] != []"),
 ])
-phase('batch_success', 'batch_join: the parent succeeds exactly when at least one child succeeds.', [
-    ('BJ13_parent_success', '/parent/payload/success', 'is any child success', 'batch_refused',
-     "value['parent_success'] is not value['children_succeeded']"),
+phase('batch_success', 'batch_join: a parent with no successful child fails and a parent whose every child succeeded succeeds.', [
+    ('BJ13_parent_success', '/parent/payload/success', 'is a bool that is false when no child succeeded and true when every child succeeded', 'batch_refused',
+     "(value['parent_success'] is True and value['any_child_succeeded'] is False) or (value['parent_success'] is False and value['all_children_succeeded'] is True) or (value['parent_success'] is not True and value['parent_success'] is not False)"),
 ])
 phase('source_codec', 'decode_source: pm.dt.source.json.v1 strict decode.', [
     ('DS01_size', '/raw', 'is at most 1048576 bytes', 'source stage exceeds 1048576 encoded bytes', "value['size'] > 1048576"),

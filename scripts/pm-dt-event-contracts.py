@@ -967,14 +967,14 @@ def batch_steps(parent, children):
                           and bool(cm.get('execution_path'))
                           and cm.get('execution_path') not in PM_NATIVE_EXECUTION_PATHS
                           and not q.get('provider_attempt_ref')),
-                         ('attempt_ref_forbidden', bool(q.get('provider_attempt_ref'))
+                         ('attempt_ref_forbidden', 'provider_attempt_ref' in q
                           and (cm.get('cache_state') == 'hit' or not cm.get('execution_path'))),
                          ('tool_reused', q['tool_use_id'] == p['tool_use_id']),
                          ('envelope_bad', any(e[k] != parent['event'][k] for k in ['run_id', 'attempt_id', 'project_id', 'scope_kind']))]:
             if bad:
                 facts[key].append(index)
     yield 'batch_child', facts
-    yield 'batch_success', {'parent_success': p['success'], 'children_succeeded': any(v['event']['payload']['success'] for v in children)}
+    yield 'batch_success', {'parent_success': p['success'], 'any_child_succeeded': any(v['event']['payload']['success'] is True for v in children), 'all_children_succeeded': all(v['event']['payload']['success'] is True for v in children)}
 
 
 def batch_join(parent, children):
