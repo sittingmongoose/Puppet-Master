@@ -30,6 +30,7 @@ _REAL_SUBPROCESS_POPEN = subprocess.Popen
 _REAL_OS_SYSTEM = os.system
 _REAL_OS_STAT = os.stat
 _REAL_OS_OPEN = os.open
+_REAL_PATH_OPEN = Path.open
 _REAL_LOCK_DIR = str(land.LOCK_DIR)
 _SSH_GUARDS = []
 
@@ -74,12 +75,19 @@ def _guarded_os_open(path,*args,**kwargs):
     return _REAL_OS_OPEN(path,*args,**kwargs)
 
 
+def _guarded_path_open(path,*args,**kwargs):
+    if str(path).startswith(_REAL_LOCK_DIR):
+        raise AssertionError(f"test read the real landing lock: {path}")
+    return _REAL_PATH_OPEN(path,*args,**kwargs)
+
+
 def setUpModule():
     for target, replacement in ((patch.object(subprocess, "run", side_effect=_guarded_subprocess_run), None),
                                 (patch.object(subprocess, "Popen", side_effect=_guarded_subprocess_popen), None),
                                 (patch.object(os, "system", side_effect=_guarded_os_system), None),
                                 (patch.object(os, "stat", side_effect=_guarded_os_stat), None),
-                                (patch.object(os, "open", side_effect=_guarded_os_open), None)):
+                                (patch.object(os, "open", side_effect=_guarded_os_open), None),
+                                (patch.object(Path, "open", _guarded_path_open), None)):
         target.start()
         _SSH_GUARDS.append(target)
 
@@ -87,6 +95,7 @@ def setUpModule():
 def tearDownModule():
     for guard in reversed(_SSH_GUARDS):
         guard.stop()
+    _SSH_GUARDS.clear()
 
 
 # The setsid cleanup tests scan the real /proc. Scope the test worker's process inventory
@@ -468,22 +477,80 @@ class LandingFixture(unittest.TestCase):
                 self.assertEqual(land.check_topic(self.shared, self.branch, host), 0)
         self.assertEqual(starts, ["nas1", "1070ti"])
 
-    def test_failed_remote_job_cleans_up_but_worker_refusal_does_not(self):
+    def test_a_failed_remote_job_preserves_its_cleanup_receipt(self):
         shutil.rmtree(self.held)
-        with (patch.object(land, "start_remote_job", side_effect=land.Refusal("remote job failed")),
-              patch.object(land, "cleanup_after_check") as cleanup,
-              self.assertRaises(land.Refusal)):
+        result = subprocess.CompletedProcess([], 3, "", "cleanup failed")
+        with (patch.object(land, "new_run", return_value=self.folder),
+              patch.object(land, "start_remote_job", side_effect=land.Refusal("remote job failed")),
+              patch.object(land, "ssh", return_value=result), redirect_stdout(io.StringIO()) as output,
+              self.assertRaisesRegex(land.Refusal, "remote job failed")):
             land.pinned_check(self.shared, self.branch, "nas1", None, self.ref, self.head)
-        cleanup.assert_called_once()
+        self.expect_preservation(output.getvalue(), "unknown")
 
+    def test_a_worker_refusal_makes_no_cleanup_call_or_busy_print(self):
         def refused(folder, host, *args, **kwargs):
             land.write_host_refusal(folder, host, "not holder")
-        cleanup.reset_mock()
         with (patch.object(land, "start_remote_job", side_effect=refused),
               patch.object(land, "cleanup_after_check") as cleanup,
-              self.assertRaises(land.Refusal)):
+              self.assertRaisesRegex(land.Refusal, "not holder")):
             land.pinned_check(self.shared, self.branch, "nas1", None, self.ref, self.head)
         cleanup.assert_not_called()
+
+        def no_lock(folder, host, *args, **kwargs):
+            land.write_host_refusal(folder, host, "not holder")
+            return None
+        output = io.StringIO()
+        with (patch.object(land, "hold_host_lock", side_effect=no_lock),
+              patch.object(land.Path, "absolute", return_value=self.folder / "worker.py"),
+              redirect_stdout(output)):
+            self.assertEqual(land.worker_main(["check", "nas1", self.ref, self.head, self.tree, self.base]), 0)
+        self.assertEqual(output.getvalue(), "")
+
+    def test_before_start_runs_immediately_before_launch(self):
+        events = []
+        def before():
+            events.append("before")
+        def start(folder, host, *args, **kwargs):
+            events.append("start")
+            self.make_record(1, host=host)
+        with (patch.object(land, "new_run", return_value=self.folder),
+              patch.object(land, "start_remote_job", side_effect=start),
+              patch.object(land, "cleanup_after_check")):
+            self.assertIsNone(land.pinned_check(self.shared, self.branch, "nas1", None, self.ref, self.head,
+                                                before_start=before))
+        self.assertEqual(events, ["before", "start"])
+
+        def refuse_before_launch():
+            raise land.Refusal("holder changed before launch")
+        with (patch.object(land, "cleanup_after_check") as cleanup,
+              self.assertRaisesRegex(land.Refusal, "holder changed before launch")):
+            land.pinned_check(self.shared, self.branch, "nas1", None, self.ref, self.head,
+                              before_start=refuse_before_launch)
+        cleanup.assert_not_called()
+
+    def test_concepts_origin_read_stays_after_admission(self):
+        events = []
+        real_admission = land.host_check_admission
+        real_origins = land.origin_refs
+        def admission(branch, host, lander):
+            events.append("admission")
+            return real_admission(branch, host, lander)
+        def origins(*args):
+            events.append("origin")
+            return real_origins(*args)
+        def stop(*args):
+            raise land.Refusal("stop after ordering probe")
+        with (patch.object(land, "host_check_admission", side_effect=admission),
+              patch.object(land, "origin_refs", side_effect=origins),
+              patch.object(land, "require_concepts_diff", side_effect=stop),
+              self.assertRaisesRegex(land.Refusal, "stop after ordering probe")):
+            land.check_topic(self.shared, self.branch, "nas1", concepts_only=True)
+        self.assertEqual(events[:2], ["admission", "origin"])
+
+    def test_an_empty_checked_branch_never_matches_an_empty_holder_branch(self):
+        self.write_holder("agent: other\nbranch: \ntime: now\n")
+        with self.assertRaisesRegex(land.Refusal, "not the holder"):
+            land.host_check_admission("", "nas1", None)
 
     def test_worker_holder_check_is_after_the_flock_and_legacy_shape_reads_lander_json(self):
         shutil.rmtree(self.held)
@@ -2109,6 +2176,22 @@ class HostLockTests(unittest.TestCase):
     def sleep(self, seconds):
         self.sleeps.append(seconds)
         self.clock[0] += seconds
+
+    def test_the_ssh_guard_rejects_every_ssh_route(self):
+        calls = (lambda: subprocess.run(["ssh", "x"]),
+                 lambda: subprocess.run(["/usr/bin/ssh", "x"]),
+                 lambda: subprocess.run("ssh x", shell=True),
+                 lambda: subprocess.Popen(["ssh", "x"]),
+                 lambda: os.system("ssh x"))
+        for call in calls:
+            with self.subTest(call=call), self.assertRaisesRegex(AssertionError, "real ssh subprocess"):
+                call()
+
+    def test_the_lock_guard_rejects_the_real_landing_lock(self):
+        with self.assertRaisesRegex(AssertionError, "real landing lock"):
+            os.stat(_REAL_LOCK_DIR)
+        with self.assertRaisesRegex(AssertionError, "real landing lock"):
+            Path(_REAL_LOCK_DIR).open()
 
     def test_the_lock_is_held_shown_and_freed_and_its_file_stays(self):
         self.assertEqual(land.host_lock_state(), {"free": True, "holder": None})
