@@ -7069,10 +7069,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 773,
+        "False": 774,
         "True": 247
       },
-      "heading_count": 1260,
+      "heading_count": 1261,
       "implementation_surfaces": [
         ".claude/CLAUDE.md",
         ".gitignore",
@@ -7226,9 +7226,9 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64492,
+      "line_count": 64536,
       "path": "Plans/Decision_Log.md",
-      "plan_unit_count": 1020,
+      "plan_unit_count": 1021,
       "plan_unit_ids": [
         "DL-400",
         "DL-401",
@@ -8249,7 +8249,8 @@
         "DL-2612",
         "DL-2613",
         "DL-2614",
-        "DL-2618"
+        "DL-2618",
+        "DL-2619"
       ],
       "reasoning_tiers": [
         "high",
@@ -8461,15 +8462,15 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "39c1b719abfc130c22e4409e9a4016408d7323273955563de923600d9d6f2042",
+      "sha256": "492eb21b505fa5c5f2908be8225fb3969db6d3e28b8eb0d2c1a40c6317326719",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 1020
+        "accepted": 1021
       },
       "title": "Decision Log",
       "unit_type_counts": {
         "compatibility_disposition": 1,
-        "decision": 904,
+        "decision": 905,
         "decision_record": 24,
         "requirement": 91
       },
@@ -15205,7 +15206,7 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 404,
+        "False": 405,
         "True": 68
       },
       "heading_count": 723,
@@ -15233,9 +15234,9 @@
         "future Orchestrator prompt routes",
         "future subagent handoff and child-run receipt records"
       ],
-      "line_count": 35670,
+      "line_count": 35733,
       "path": "Plans/orchestrator-subagent-integration.md",
-      "plan_unit_count": 472,
+      "plan_unit_count": 473,
       "plan_unit_ids": [
         "OSI-431",
         "OSI-438",
@@ -15671,6 +15672,7 @@
         "OSI-429",
         "OSI-430",
         "OSI-432",
+        "OSI-1605",
         "OSI-1604",
         "OSI-1600",
         "OSI-1601",
@@ -16065,6 +16067,7 @@
         "requested_effective_persona_runtime_record",
         "required_agent_driven_quality_verification",
         "required_field_finding_severity_validation",
+        "required_subagent_parallel_failure_policy",
         "research_coverage_caveat",
         "retired_crew_cap_example",
         "retired_gemini_cli_provider_entry_resurrection",
@@ -16158,16 +16161,16 @@
         "wake_reason_cascade_semantics",
         "worktree_native_conflict_control_observability"
       ],
-      "sha256": "05c6e09a795e52b84294cdd991a22f94faf3d688053664f377b6effcb301394c",
+      "sha256": "4b720e2fa8f4949d5b68f6f408d97426b665adc734865e6e85e6ecee78d13a7d",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 470,
+        "accepted": 471,
         "retired": 2
       },
       "title": "Orchestrator Subagent Integration -- Implementation Plan",
       "unit_type_counts": {
         "compatibility_disposition": 3,
-        "requirement": 468,
+        "requirement": 469,
         "schema_contract": 1
       },
       "validation_surfaces": [
@@ -25351,7 +25354,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-04T21:56:12Z",
+  "generated_at_utc": "2026-12-05T06:22:48Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
@@ -25359,13 +25362,13 @@
     "docs_with_plan_units": 96,
     "docs_without_plan_units": 0,
     "gui_related_counts": {
-      "False": 5696,
+      "False": 5698,
       "True": 3955
     },
-    "plan_unit_count": 9651,
+    "plan_unit_count": 9653,
     "source_preserving_unit_count": 0,
     "status_counts": {
-      "accepted": 9368,
+      "accepted": 9370,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -25399,7 +25402,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 927,
+      "decision": 928,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -25438,7 +25441,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6130,
+      "requirement": 6131,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,

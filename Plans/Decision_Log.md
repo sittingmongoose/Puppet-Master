@@ -64490,3 +64490,47 @@ owner_hints: [Plans/Decision_Log.md, Plans/Planning_Wizard.md, Plans/Plan_To_Nod
 ```
 
 ContractRef: ContractName:Plans/Planning_Wizard.md#PWIZ-111, ContractName:Plans/Planning_Wizard.md#PWIZ-112, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-039, ContractName:Plans/Decision_Log.md#DL-2605
+
+### DL-2619 - Thin-spec carrier: a build requirement for required-subagent criticality and parallel failure
+
+```yaml
+plan_unit_id: DL-2619
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  On 2026-12-05 the program coordinator, pm7-build, gave the thin-spec lane two gaps that the WorkNode compiler on research/worknode-compiler-20261203 (round 4) reports. The compiler fails a compile that selects a context-only requirement whose live acceptance criteria no built requirement carries.
+
+  OSI-1604 records the DL-452 answer that subagent.cancel_requested is a live delivery signal only. It restates the Required-Subagent Criticality And Parallel Failure Policy section of the orchestrator plan, and no requirement owned that section, so nothing would build it. OSI-1605 is added in that section as its build requirement. It depends on OSI-1604, takes the section's five rules as its canonical text, and has six acceptance criteria. subagent.parallel_group_failed stays unadmitted under DL-039, so OSI-1605 names it only as appended after that family's individual event admission. OSI-1604 does not change.
+
+  The other gap named 36 newtools requirements whose only criteria were migration placeholders. The compiler's own index on the main that K4 left (54e141df7d) finds real criteria on all 36, added by DL-2618, so this decision changes none of them.
+gui_related: false
+gui_classification_reason: Records why one orchestration build requirement was added; it adds no user-visible surface of its own.
+split_recommended: false
+depends_on: [OSI-1604, OSI-1605, DL-452, DL-2618]
+unblocks: []
+acceptance_criteria:
+- OSI-1605 lists OSI-1604 in depends_on, so the compiler finds a built requirement carrying OSI-1604's live criteria.
+- OSI-1604's YAML block in the orchestrator plan is byte-identical to its block before this decision.
+- OSI-1605 names subagent.parallel_group_failed only as appended after that family's individual event admission.
+validation_surfaces:
+- python3 scripts/pm-plan-index.py validate
+risk_class: owner_choice_drift
+reasoning_tier: medium
+context_scope: owner_decision_contract
+implementation_surfaces:
+- Plans/orchestrator-subagent-integration.md
+node_compile_hint:
+  mode: owner_decision_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/carrier-units/pm7-build-1205050105-fe2d.txt, SHA-256 c686f8ee6625b5e7779224f81fec88c86d12ba9a0796a09d40da93328d64b9bb"
+- "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/carrier-units/worknode-lead-1205053404-69ca.txt, SHA-256 2368c571d2959235a243aa1db11dee527d98b62be0ab6f9f11a9b7a2a11bcf74"
+preserved_exact_tokens: [DL-2619, OSI-1604, OSI-1605, subagent.parallel_group_failed, subagent.cancel_requested]
+negative_constraints:
+- Adding OSI-1605 never changes OSI-1604 or the DL-452 delivery-only answer.
+owner_hints: [Plans/Decision_Log.md, Plans/orchestrator-subagent-integration.md]
+```
+
+ContractRef: ContractName:Plans/orchestrator-subagent-integration.md#OSI-1604, ContractName:Plans/orchestrator-subagent-integration.md#OSI-1605, ContractName:Plans/Decision_Log.md#DL-452, ContractName:Plans/Decision_Log.md#DL-2618

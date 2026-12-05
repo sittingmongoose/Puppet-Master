@@ -2,9 +2,9 @@
 
 Source: `Plans/orchestrator-subagent-integration.md`
 
-Source lines: L32254-L32568
+Source lines: L32254-L32631
 
-Source SHA256: `05c6e09a795e52b84294cdd991a22f94faf3d688053664f377b6effcb301394c`
+Source SHA256: `4b720e2fa8f4949d5b68f6f408d97426b665adc734865e6e85e6ecee78d13a7d`
 
 ---
 
@@ -21,6 +21,69 @@ Repairs rows `sfk-87505ab95981f07d6604f714` and `sfk-eb80bcd7eb429ea562ef5551`.
 - For a parallel group, the first critical failure emits `subagent.parallel_group_failed` with fields `group_id`, `failed_agent_id`, `failure_class`, `required_agent_ids[]`, `completed_agent_ids[]`, `cancel_requested_agent_ids[]`, `retained_partial_agent_ids[]`, and `created_at_utc`.
 - Cancellable siblings receive `subagent.cancel_requested`; non-cancellable siblings are drained until a terminal receipt or `parallel_group.drain_timeout_ms` expires. Default `parallel_group.drain_timeout_ms` is `30000`.
 - Partial results may be retained only with `partial_result_state = retained_after_group_failure`, `source_agent_id`, `redaction_status`, and `usable_for_repair = false` unless a parent writer explicitly accepts the partial evidence.
+
+OSI-1605 carries this section's build obligations. OSI-1604 stays the DL-452 record that `subagent.cancel_requested` is a live delivery signal only (DL-2619).
+
+```yaml
+plan_unit_id: OSI-1605
+unit_type: requirement
+status: accepted
+owner_doc: Plans/orchestrator-subagent-integration.md
+canonical_text: >-
+  Required-subagent criticality and parallel failure. critical_subagent is true only when the subagent agent_id or
+  lane_id appears in the active required_subagents[] set for the current tier, phase, or repair lane; optional review,
+  exploration, and advisory agents are non-critical unless listed there. A critical tier is one whose
+  required_subagents[] is non-empty and whose required set has not reached a terminal completed or approved skipped
+  state; a non-critical subagent's failure records degraded evidence but does not fail the tier by itself. For a
+  parallel group, the first critical failure records subagent.parallel_group_failed, appended only after that family's
+  individual event admission (DL-039). Cancellable siblings receive subagent.cancel_requested as a live delivery signal
+  that is not persisted as its own family (OSI-1604, DL-452); non-cancellable siblings drain until a terminal receipt or
+  parallel_group.drain_timeout_ms (default 30000) expires. A partial result is retained only with partial_result_state =
+  retained_after_group_failure, source_agent_id, redaction_status and usable_for_repair = false, unless a parent writer
+  explicitly accepts the partial evidence.
+gui_related: false
+gui_classification_reason: Backend orchestration failure policy for required subagents; it adds no presentation behavior.
+split_recommended: false
+depends_on: [OSI-1604]
+unblocks: []
+acceptance_criteria:
+- A subagent whose agent_id and lane_id are both absent from the active required_subagents[] set for the current tier, phase or repair lane, such as an optional review, exploration or advisory agent, has critical_subagent false; one whose agent_id or lane_id is listed there has critical_subagent true.
+- When a non-critical subagent fails, degraded evidence is recorded for it and the tier does not fail on that failure alone.
+- When the first critical subagent in a parallel group fails, each cancellable sibling receives subagent.cancel_requested, and the event history holds no subagent.cancel_requested record for that delivery or for a re-delivery.
+- After the first critical failure in a parallel group, each non-cancellable sibling is drained until it returns a terminal receipt or parallel_group.drain_timeout_ms expires; with no configured value that limit is 30000.
+- A partial result retained from a failed parallel group carries partial_result_state = retained_after_group_failure, source_agent_id, redaction_status and usable_for_repair = false, unless a parent writer explicitly accepts the partial evidence.
+- subagent.parallel_group_failed, carrying group_id, failed_agent_id, failure_class, required_agent_ids[], completed_agent_ids[], cancel_requested_agent_ids[], retained_partial_agent_ids[] and created_at_utc, is appended for the first critical failure only after that family's individual event admission; until then cancellable siblings still receive subagent.cancel_requested without appending it.
+validation_surfaces:
+- python3 scripts/pm-plan-index.py validate
+risk_class: required_subagent_parallel_failure_policy
+reasoning_tier: high
+context_scope: orchestrator_subagent_standardization
+implementation_surfaces:
+- Plans/orchestrator-subagent-integration.md
+node_compile_hint:
+  mode: required_subagent_parallel_failure_policy
+  create_worknodes: false
+source_lineage:
+- Plans/orchestrator-subagent-integration.md Required-Subagent Criticality And Parallel Failure Policy (FABLE addendum 2026-07-08, rows sfk-87505ab95981f07d6604f714 and sfk-eb80bcd7eb429ea562ef5551)
+- DL-2619 (carrier build unit for OSI-1604)
+preserved_exact_tokens:
+- critical_subagent
+- required_subagents[]
+- subagent.parallel_group_failed
+- subagent.cancel_requested
+- parallel_group.drain_timeout_ms
+- retained_after_group_failure
+- usable_for_repair
+negative_constraints:
+- subagent.cancel_requested is never persisted as its own EventRecord family (OSI-1604, DL-452).
+- subagent.parallel_group_failed is never appended before that family's individual event admission (DL-039).
+compatibility_only_notes: []
+stale_retired_dispositions: []
+owner_boundary_notes: []
+owner_hints:
+- Plans/orchestrator-subagent-integration.md
+preserved_contractrefs: []
+```
 
 
 ### OSI-1604 — Sibling cancellation delivery only (DL-452)

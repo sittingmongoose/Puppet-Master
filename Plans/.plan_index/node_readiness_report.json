@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 27997,
+    "depends_on_edge_count": 28002,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31236,
-    "node_count": 9651,
+    "edge_count": 31241,
+    "node_count": 9653,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-04T21:58:38Z",
+  "generated_at_utc": "2026-12-05T06:25:15Z",
   "gui_related_units": {
     "count": 3955,
     "units": [
@@ -30019,8 +30019,8 @@
         "source_location": {
           "heading": "OSI-434 - Sustainable Waves, Operational Awareness, And Truthful Work",
           "heading_level": 3,
-          "heading_line": 32653,
-          "line": 32655,
+          "heading_line": 32716,
+          "line": 32718,
           "path": "Plans/orchestrator-subagent-integration.md"
         }
       },
@@ -30030,8 +30030,8 @@
         "source_location": {
           "heading": "Working Notebook Scopes Addendum (2026-09-05)",
           "heading_level": 2,
-          "heading_line": 32725,
-          "line": 32761,
+          "heading_line": 32788,
+          "line": 32824,
           "path": "Plans/orchestrator-subagent-integration.md"
         }
       },
@@ -30041,8 +30041,8 @@
         "source_location": {
           "heading": "OSI-439 - Application Thread Requests And Receiver Authority",
           "heading_level": 3,
-          "heading_line": 32791,
-          "line": 32793,
+          "heading_line": 32854,
+          "line": 32856,
           "path": "Plans/orchestrator-subagent-integration.md"
         }
       },
@@ -30052,8 +30052,8 @@
         "source_location": {
           "heading": "OSI-440 - Application Crew Coordination And Root Identity",
           "heading_level": 3,
-          "heading_line": 32860,
-          "line": 32862,
+          "heading_line": 32923,
+          "line": 32925,
           "path": "Plans/orchestrator-subagent-integration.md"
         }
       },
@@ -30063,8 +30063,8 @@
         "source_location": {
           "heading": "OSI-441 - Project Build Grant Consumption And Child Ceiling",
           "heading_level": 3,
-          "heading_line": 32934,
-          "line": 32936,
+          "heading_line": 32997,
+          "line": 32999,
           "path": "Plans/orchestrator-subagent-integration.md"
         }
       },
@@ -43529,12 +43529,12 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9651,
+  "plan_unit_count": 9653,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
-      "high": 4952,
+      "high": 4953,
       "low": 13,
-      "medium": 48,
+      "medium": 49,
       "standard": 4638
     },
     "risk_class_counts": {
@@ -45870,7 +45870,7 @@
       "owner_authority_drift": 1,
       "owner_boundary": 12,
       "owner_boundary_drift": 7,
-      "owner_choice_drift": 11,
+      "owner_choice_drift": 12,
       "owner_consumer_boundary": 1,
       "owner_consumer_map_loss": 1,
       "owner_contract_bridge": 1,
@@ -46558,6 +46558,7 @@
       "required_agent_driven_quality_verification": 1,
       "required_field_finding_severity_validation": 1,
       "required_mvp_storage_registry_omission": 1,
+      "required_subagent_parallel_failure_policy": 1,
       "requirement_leak_to_notes": 1,
       "requirements_boundary_drift": 1,
       "requirements_completion_gate_drift": 2,
@@ -47809,7 +47810,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9368,
+      "accepted": 9370,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47843,7 +47844,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 927,
+      "decision": 928,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -47882,7 +47883,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6130,
+      "requirement": 6131,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,
@@ -48419,7 +48420,7 @@
       {
         "edition_sha256": "900d3d28035a07d069bc185b7fbb72a87e63c5a767bd60996a37483e96775e85",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "ad49a95aaf764b45f8c44a42b468bb1b37ca4991939ff7837c4f67a487440d71"
+        "recomputed_sha256": "48f36303dbfacd1aa20423c86d7e1437e92d3951b2c7ccf375a146c0ad04f1a1"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

@@ -2410,6 +2410,7 @@
     "OSI-095",
     "OSI-100",
     "OSI-364",
+    "OSI-1605",
     "P-027",
     "P-029",
     "P-026",
@@ -7111,6 +7112,7 @@
     "PS-132",
     "RAP-046",
     "SP-243",
+    "DL-2619",
     "ACD-217",
     "CS-056",
     "UCC-075",
@@ -54714,6 +54716,26 @@
     },
     {
       "edge_type": "depends_on",
+      "from": "DL-2619",
+      "to": "DL-2618"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2619",
+      "to": "DL-452"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2619",
+      "to": "OSI-1604"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2619",
+      "to": "OSI-1605"
+    },
+    {
+      "edge_type": "depends_on",
       "from": "DL-270",
       "to": "ACD-242"
     },
@@ -82176,6 +82198,11 @@
       "edge_type": "depends_on",
       "from": "OSI-1603",
       "to": "CV-282"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "OSI-1605",
+      "to": "OSI-1604"
     },
     {
       "edge_type": "depends_on",
@@ -165838,7 +165865,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-04T21:56:12Z",
+  "generated_at_utc": "2026-12-05T06:22:48Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -219731,6 +219758,23 @@
       "unit_type": "decision"
     },
     {
+      "context_scope": "owner_decision_contract",
+      "gui_related": false,
+      "owner_doc": "Plans/Decision_Log.md",
+      "plan_unit_id": "DL-2619",
+      "reasoning_tier": "medium",
+      "risk_class": "owner_choice_drift",
+      "source_location": {
+        "heading": "DL-2619 - Thin-spec carrier: a build requirement for required-subagent criticality and parallel failure",
+        "heading_level": 3,
+        "heading_line": 64494,
+        "line": 64496,
+        "path": "Plans/Decision_Log.md"
+      },
+      "status": "accepted",
+      "unit_type": "decision"
+    },
+    {
       "context_scope": "dl270_storage_review",
       "gui_related": false,
       "owner_doc": "Plans/Decision_Log.md",
@@ -272984,8 +273028,8 @@
       "source_location": {
         "heading": "OSI-1600 — `continuity.actor_identified` original fact",
         "heading_level": 3,
-        "heading_line": 32352,
-        "line": 32360,
+        "heading_line": 32415,
+        "line": 32423,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -273001,8 +273045,8 @@
       "source_location": {
         "heading": "OSI-1601 — `continuity.provenance_recorded` original fact",
         "heading_level": 3,
-        "heading_line": 32405,
-        "line": 32413,
+        "heading_line": 32468,
+        "line": 32476,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -273018,8 +273062,8 @@
       "source_location": {
         "heading": "OSI-1602 — `continuity.redaction_applied` original fact",
         "heading_level": 3,
-        "heading_line": 32459,
-        "line": 32467,
+        "heading_line": 32522,
+        "line": 32530,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -273035,8 +273079,8 @@
       "source_location": {
         "heading": "OSI-1603 — `continuity.replay_checkpointed` original fact",
         "heading_level": 3,
-        "heading_line": 32513,
-        "line": 32521,
+        "heading_line": 32576,
+        "line": 32584,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -273052,8 +273096,25 @@
       "source_location": {
         "heading": "OSI-1604 — Sibling cancellation delivery only (DL-452)",
         "heading_level": 3,
-        "heading_line": 32269,
-        "line": 32273,
+        "heading_line": 32332,
+        "line": 32336,
+        "path": "Plans/orchestrator-subagent-integration.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "orchestrator_subagent_standardization",
+      "gui_related": false,
+      "owner_doc": "Plans/orchestrator-subagent-integration.md",
+      "plan_unit_id": "OSI-1605",
+      "reasoning_tier": "high",
+      "risk_class": "required_subagent_parallel_failure_policy",
+      "source_location": {
+        "heading": "Required-Subagent Criticality And Parallel Failure Policy",
+        "heading_level": 3,
+        "heading_line": 32258,
+        "line": 32270,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -277693,8 +277754,8 @@
       "source_location": {
         "heading": "OSI-433 - Durable Thread And Agent Lineage Consumer",
         "heading_level": 3,
-        "heading_line": 32607,
-        "line": 32609,
+        "heading_line": 32670,
+        "line": 32672,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -277710,8 +277771,8 @@
       "source_location": {
         "heading": "OSI-434 - Sustainable Waves, Operational Awareness, And Truthful Work",
         "heading_level": 3,
-        "heading_line": 32653,
-        "line": 32655,
+        "heading_line": 32716,
+        "line": 32718,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -277727,8 +277788,8 @@
       "source_location": {
         "heading": "OSI-435 - Agent Requested Thread Operations",
         "heading_level": 3,
-        "heading_line": 32690,
-        "line": 32692,
+        "heading_line": 32753,
+        "line": 32755,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -277744,8 +277805,8 @@
       "source_location": {
         "heading": "Working Notebook Scopes Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 32725,
-        "line": 32729,
+        "heading_line": 32788,
+        "line": 32792,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -277761,8 +277822,8 @@
       "source_location": {
         "heading": "Working Notebook Scopes Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 32725,
-        "line": 32761,
+        "heading_line": 32788,
+        "line": 32824,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -277795,8 +277856,8 @@
       "source_location": {
         "heading": "OSI-439 - Application Thread Requests And Receiver Authority",
         "heading_level": 3,
-        "heading_line": 32791,
-        "line": 32793,
+        "heading_line": 32854,
+        "line": 32856,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -277812,8 +277873,8 @@
       "source_location": {
         "heading": "OSI-440 - Application Crew Coordination And Root Identity",
         "heading_level": 3,
-        "heading_line": 32860,
-        "line": 32862,
+        "heading_line": 32923,
+        "line": 32925,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -277829,8 +277890,8 @@
       "source_location": {
         "heading": "OSI-441 - Project Build Grant Consumption And Child Ceiling",
         "heading_level": 3,
-        "heading_line": 32934,
-        "line": 32936,
+        "heading_line": 32997,
+        "line": 32999,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -277863,8 +277924,8 @@
       "source_location": {
         "heading": "OSI-680 — config.validation.failed",
         "heading_level": 3,
-        "heading_line": 32989,
-        "line": 33015,
+        "heading_line": 33052,
+        "line": 33078,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -277880,8 +277941,8 @@
       "source_location": {
         "heading": "OSI-681 — crew.board_message_posted",
         "heading_level": 3,
-        "heading_line": 33064,
-        "line": 33094,
+        "heading_line": 33127,
+        "line": 33157,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -277897,8 +277958,8 @@
       "source_location": {
         "heading": "OSI-682 — crew.board_message_read",
         "heading_level": 3,
-        "heading_line": 33177,
-        "line": 33205,
+        "heading_line": 33240,
+        "line": 33268,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -277914,8 +277975,8 @@
       "source_location": {
         "heading": "OSI-683 — crew.board_messages_archived",
         "heading_level": 3,
-        "heading_line": 33284,
-        "line": 33312,
+        "heading_line": 33347,
+        "line": 33375,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -277931,8 +277992,8 @@
       "source_location": {
         "heading": "OSI-684 — parser.error",
         "heading_level": 3,
-        "heading_line": 33391,
-        "line": 33419,
+        "heading_line": 33454,
+        "line": 33482,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -277948,8 +278009,8 @@
       "source_location": {
         "heading": "OSI-685 — phase.force_completed",
         "heading_level": 3,
-        "heading_line": 33468,
-        "line": 33494,
+        "heading_line": 33531,
+        "line": 33557,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -277965,8 +278026,8 @@
       "source_location": {
         "heading": "OSI-686 — subagent.budget_warning",
         "heading_level": 3,
-        "heading_line": 33543,
-        "line": 33567,
+        "heading_line": 33606,
+        "line": 33630,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -277982,8 +278043,8 @@
       "source_location": {
         "heading": "OSI-687 — subagent.cancelled",
         "heading_level": 3,
-        "heading_line": 33653,
-        "line": 33677,
+        "heading_line": 33716,
+        "line": 33740,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -277999,8 +278060,8 @@
       "source_location": {
         "heading": "OSI-688 — subagent.completed",
         "heading_level": 3,
-        "heading_line": 33763,
-        "line": 33787,
+        "heading_line": 33826,
+        "line": 33850,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -278016,8 +278077,8 @@
       "source_location": {
         "heading": "OSI-689 — subagent.context_warning",
         "heading_level": 3,
-        "heading_line": 33873,
-        "line": 33897,
+        "heading_line": 33936,
+        "line": 33960,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -278033,8 +278094,8 @@
       "source_location": {
         "heading": "OSI-690 — subagent.escalated",
         "heading_level": 3,
-        "heading_line": 33983,
-        "line": 34007,
+        "heading_line": 34046,
+        "line": 34070,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -278050,8 +278111,8 @@
       "source_location": {
         "heading": "OSI-691 — subagent.failed",
         "heading_level": 3,
-        "heading_line": 34093,
-        "line": 34117,
+        "heading_line": 34156,
+        "line": 34180,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -278067,8 +278128,8 @@
       "source_location": {
         "heading": "OSI-692 — subagent.message_received",
         "heading_level": 3,
-        "heading_line": 34203,
-        "line": 34227,
+        "heading_line": 34266,
+        "line": 34290,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -278084,8 +278145,8 @@
       "source_location": {
         "heading": "OSI-693 — subagent.message_sent",
         "heading_level": 3,
-        "heading_line": 34313,
-        "line": 34337,
+        "heading_line": 34376,
+        "line": 34400,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -278101,8 +278162,8 @@
       "source_location": {
         "heading": "OSI-694 — subagent.model_switched",
         "heading_level": 3,
-        "heading_line": 34423,
-        "line": 34447,
+        "heading_line": 34486,
+        "line": 34510,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -278118,8 +278179,8 @@
       "source_location": {
         "heading": "OSI-695 — subagent.output_truncated",
         "heading_level": 3,
-        "heading_line": 34533,
-        "line": 34557,
+        "heading_line": 34596,
+        "line": 34620,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -278135,8 +278196,8 @@
       "source_location": {
         "heading": "OSI-696 — subagent.paused",
         "heading_level": 3,
-        "heading_line": 34643,
-        "line": 34667,
+        "heading_line": 34706,
+        "line": 34730,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -278152,8 +278213,8 @@
       "source_location": {
         "heading": "OSI-697 — subagent.progress",
         "heading_level": 3,
-        "heading_line": 34753,
-        "line": 34777,
+        "heading_line": 34816,
+        "line": 34840,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -278169,8 +278230,8 @@
       "source_location": {
         "heading": "OSI-698 — subagent.resumed",
         "heading_level": 3,
-        "heading_line": 34863,
-        "line": 34887,
+        "heading_line": 34926,
+        "line": 34950,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -278186,8 +278247,8 @@
       "source_location": {
         "heading": "OSI-699 — subagent.retried",
         "heading_level": 3,
-        "heading_line": 34973,
-        "line": 34997,
+        "heading_line": 35036,
+        "line": 35060,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -278203,8 +278264,8 @@
       "source_location": {
         "heading": "OSI-700 — subagent.spawned",
         "heading_level": 3,
-        "heading_line": 35083,
-        "line": 35107,
+        "heading_line": 35146,
+        "line": 35170,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -278220,8 +278281,8 @@
       "source_location": {
         "heading": "OSI-701 — subagent.started",
         "heading_level": 3,
-        "heading_line": 35193,
-        "line": 35217,
+        "heading_line": 35256,
+        "line": 35280,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -278237,8 +278298,8 @@
       "source_location": {
         "heading": "OSI-702 — subagent.timeout",
         "heading_level": 3,
-        "heading_line": 35303,
-        "line": 35327,
+        "heading_line": 35366,
+        "line": 35390,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -278254,8 +278315,8 @@
       "source_location": {
         "heading": "OSI-703 — subagent.tool_called",
         "heading_level": 3,
-        "heading_line": 35413,
-        "line": 35437,
+        "heading_line": 35476,
+        "line": 35500,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -278271,8 +278332,8 @@
       "source_location": {
         "heading": "OSI-704 — subagent.tool_completed",
         "heading_level": 3,
-        "heading_line": 35523,
-        "line": 35547,
+        "heading_line": 35586,
+        "line": 35610,
         "path": "Plans/orchestrator-subagent-integration.md"
       },
       "status": "accepted",
@@ -329914,10 +329975,10 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 27997,
+    "depends_on_edge_count": 28002,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31236,
-    "node_count": 9651,
+    "edge_count": 31241,
+    "node_count": 9653,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
