@@ -150,24 +150,6 @@
         "quote": "Its closed member `crew_board_messages_archived` is copied from Plans/coordination_event_payloads.schema.json#/$defs/crew_board_messages_archived, the file the row's value_schema_ref names, including schema_version and scope union;",
         "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
        }
-      },
-      {
-       "path": "Plans/orchestrator-subagent-integration.md",
-       "unit": "OSI-681",
-       "line_start": 32694,
-       "line_end": 32694,
-       "quote": "`Plans/orchestrator_event_payloads.schema.json#/$defs/crew_board_message_posted` (`pm.event_payload.crew_board_message_posted.v1@1.0.0`) is the closed payload. It carries schema_version and no stored schema_id: under SP-320 the EventRecord's payload_schema_id names it.",
-       "file_sha256": "b2be53b0511babb2b3cd24508d70d221f1a55a2aa30698b95fd6d7719936d264",
-       "quote_check": "exact",
-       "quote_scope": "unit OSI-681, Plans/orchestrator-subagent-integration.md:32690-32802",
-       "source_citation": {
-        "path": "Plans/orchestrator-subagent-integration.md",
-        "unit": "OSI-681",
-        "line_start": 32536,
-        "line_end": 32536,
-        "quote": "`Plans/orchestrator_event_payloads.schema.json#/$defs/crew_board_message_posted` (`pm.event_payload.crew_board_message_posted.v1@1.0.0`) is the closed payload. It carries schema_version and no stored schema_id: under SP-320 the EventRecord's payload_schema_id names it.",
-        "file_sha256": "b39393943cd0f6532f76acdc63eb4152c4cea49b337972fb49705a7e9bfc2365"
-       }
       }
      ],
      "carried_from": {

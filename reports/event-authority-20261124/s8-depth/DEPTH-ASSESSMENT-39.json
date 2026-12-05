@@ -16587,21 +16587,18 @@
      "finding": "The existing passive Chat history reader is adopted for this family through SP-278 with the DL-076 nine-field token and no family checkpoint.",
      "evidence": [
       {
-       "path": "Plans/assistant-chat-design.md",
-       "unit": "Restore-point created native and historical consumers",
-       "line_start": 26510,
-       "line_end": 26510,
-       "quote": "Other event families require their own explicit adoption.",
-       "excerpt_sha256": "c738be608465ac35714bcb04a43e36438a10b38af18e45e8a633ea551c74dee0",
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-2202",
+       "line_start": 27898,
+       "line_end": 27898,
+       "quote": "The existing passive `reader.chat.restore_point_history@2.0.0` is explicitly adopted for this family here, as the deletion contract adopted it for `restore_point.deleted`; it gives the lineage that ACD keeps queryable. It reads through SP-278 `reader.storage.event_record_index@1.0.0` over the generic checkpoint `event_record_index_checkpoint.v1:{storage_instance_id}`, adopts DL-076's nine-field durable read token, stores no family checkpoint or persisted `redb_snapshot_id`, and returns unavailable rather than an empty history when coverage does not verify.",
+       "excerpt_sha256": "7bce1755ce0302d48260f5ffd86d0b65644804a8c653ebb34e2ef6baaeae26d0",
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
        "quote_check": "exact_at_head",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "20c96bdb26c9ac5f88361328754920e6154f7f8cce5011645b7f670a9fa2e7c3",
-        "graded_line_start": 26489,
-        "graded_line_end": 26489
-       },
-       "file_sha256": "a7df66759d4e40b8fc92a318a3fad4efe814c8a7220dc486f946850a931eb569"
+        "method": "recited",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b"
+       }
       },
       {
        "path": "Plans/assistant-chat-design.md",
@@ -26892,7 +26889,11 @@
        "quote": "DL-696: Event Authority certifies PNC-019 with the remaining Goal-five rows named at certification and proved afterwards",
        "line_start": 63680,
        "line_end": 63680,
-       "line_basis": "origin/main 9b8573dd2c Plans/Decision_Log.md with NAMED-AT-CERT-r2-20261128/DL-696-APPEND.txt appended; re-anchor at the seal head"
+       "line_basis": "Plans/Decision_Log.md at f80f9ac7c0275de20c7ab2aaf028238ba62d020f (DL-696 landed)",
+       "file_sha256": "2bb4a8bff6c97b88151f873a20a630c4b5750368068e6a3c9d4e055e03e8255a",
+       "reanchor": {
+        "head": "f80f9ac7c0275de20c7ab2aaf028238ba62d020f"
+       }
       }
      ],
      "change": "PARTIAL -> PASS",
@@ -27670,7 +27671,11 @@
        "quote": "DL-696: Event Authority certifies PNC-019 with the remaining Goal-five rows named at certification and proved afterwards",
        "line_start": 63680,
        "line_end": 63680,
-       "line_basis": "origin/main 9b8573dd2c Plans/Decision_Log.md with NAMED-AT-CERT-r2-20261128/DL-696-APPEND.txt appended; re-anchor at the seal head"
+       "line_basis": "Plans/Decision_Log.md at f80f9ac7c0275de20c7ab2aaf028238ba62d020f (DL-696 landed)",
+       "file_sha256": "2bb4a8bff6c97b88151f873a20a630c4b5750368068e6a3c9d4e055e03e8255a",
+       "reanchor": {
+        "head": "f80f9ac7c0275de20c7ab2aaf028238ba62d020f"
+       }
       }
      ],
      "change": "PARTIAL -> PASS",
@@ -28616,7 +28621,11 @@
        "quote": "DL-696: Event Authority certifies PNC-019 with the remaining Goal-five rows named at certification and proved afterwards",
        "line_start": 63680,
        "line_end": 63680,
-       "line_basis": "origin/main 9b8573dd2c Plans/Decision_Log.md with NAMED-AT-CERT-r2-20261128/DL-696-APPEND.txt appended; re-anchor at the seal head"
+       "line_basis": "Plans/Decision_Log.md at f80f9ac7c0275de20c7ab2aaf028238ba62d020f (DL-696 landed)",
+       "file_sha256": "2bb4a8bff6c97b88151f873a20a630c4b5750368068e6a3c9d4e055e03e8255a",
+       "reanchor": {
+        "head": "f80f9ac7c0275de20c7ab2aaf028238ba62d020f"
+       }
       }
      ],
      "change": "PARTIAL -> PASS",
@@ -28741,7 +28750,11 @@
        "quote": "DL-696: Event Authority certifies PNC-019 with the remaining Goal-five rows named at certification and proved afterwards",
        "line_start": 63680,
        "line_end": 63680,
-       "line_basis": "origin/main 9b8573dd2c Plans/Decision_Log.md with NAMED-AT-CERT-r2-20261128/DL-696-APPEND.txt appended; re-anchor at the seal head"
+       "line_basis": "Plans/Decision_Log.md at f80f9ac7c0275de20c7ab2aaf028238ba62d020f (DL-696 landed)",
+       "file_sha256": "2bb4a8bff6c97b88151f873a20a630c4b5750368068e6a3c9d4e055e03e8255a",
+       "reanchor": {
+        "head": "f80f9ac7c0275de20c7ab2aaf028238ba62d020f"
+       }
       }
      ],
      "change": "PARTIAL -> PASS",
@@ -29102,18 +29115,16 @@
        "line_start": 7630,
        "line_end": 7630,
        "quote": "The complete coordinated outcome contains one authentic EventRecord append, its synced first barrier and original full-value custody",
-       "excerpt_sha256": "f3919ad6296fccd0cb1e710a9fe48f51a7e06a48f61c4a343b5a371cc3051bc1",
+       "excerpt_sha256": "de30bb92daeaf9d477e9fea98b4aa16874e29a938a30567bdc9d8006dae95386",
        "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
        "quote_check": "exact_at_head",
        "reanchor": {
         "method": "diff_mapped",
-        "head": "4bf6d720d6885e12bd0667eb1b545ee444690f6c",
+        "head": "9b8573dd2cf94ecead8e06f8aaea2ac37984c552",
         "graded_blob_sha256": "fa5509d9a692063701a62614fee439fd0b74cd4c382fdd6fe1215c620e3d004a",
         "graded_line_start": 7602,
         "graded_line_end": 7602
-       },
-       "file_sha256_prior": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732",
-       "file_sha256_refreshed_at": "9b8573dd2cf94ecead8e06f8aaea2ac37984c552"
+       }
       },
       {
        "path": "Plans/storage-plan.md",
@@ -29366,18 +29377,16 @@
        "line_start": 7634,
        "line_end": 7634,
        "quote": "`recover_start.v2` only classifies authentic original outcome.",
-       "excerpt_sha256": "a49387631381fd3d1990342427197e0c594dcab0fd98907c6921dac2a77ed1f4",
+       "excerpt_sha256": "5b88fa4dba6f9b6ac909a5cb41471892b666cedf009fdacd6b30829acd6c209f",
        "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
        "quote_check": "exact_at_head",
        "reanchor": {
         "method": "diff_mapped",
-        "head": "4bf6d720d6885e12bd0667eb1b545ee444690f6c",
+        "head": "9b8573dd2cf94ecead8e06f8aaea2ac37984c552",
         "graded_blob_sha256": "fa5509d9a692063701a62614fee439fd0b74cd4c382fdd6fe1215c620e3d004a",
         "graded_line_start": 7606,
         "graded_line_end": 7606
-       },
-       "file_sha256_prior": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732",
-       "file_sha256_refreshed_at": "9b8573dd2cf94ecead8e06f8aaea2ac37984c552"
+       }
       }
      ],
      "prior": {
@@ -29577,18 +29586,16 @@
        "line_start": 7628,
        "line_end": 7628,
        "quote": "activation state changes start_event_pending to active and activation revision advances once",
-       "excerpt_sha256": "6801a88f3de6d3b89a8f53212eee3ef982db8c46732868ae1010d62de27741c0",
+       "excerpt_sha256": "df0b67719ee22f73fff6e36b653c95f6a4c92d2d322c1378bc0a525d80f60d60",
        "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
        "quote_check": "exact_at_head",
        "reanchor": {
         "method": "diff_mapped",
-        "head": "4bf6d720d6885e12bd0667eb1b545ee444690f6c",
+        "head": "9b8573dd2cf94ecead8e06f8aaea2ac37984c552",
         "graded_blob_sha256": "fa5509d9a692063701a62614fee439fd0b74cd4c382fdd6fe1215c620e3d004a",
         "graded_line_start": 7600,
         "graded_line_end": 7600
-       },
-       "file_sha256_prior": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732",
-       "file_sha256_refreshed_at": "9b8573dd2cf94ecead8e06f8aaea2ac37984c552"
+       }
       },
       {
        "path": "Plans/Goal_Runtime_System.md",
@@ -29737,7 +29744,11 @@
        "quote": "DL-696: Event Authority certifies PNC-019 with the remaining Goal-five rows named at certification and proved afterwards",
        "line_start": 63680,
        "line_end": 63680,
-       "line_basis": "origin/main 9b8573dd2c Plans/Decision_Log.md with NAMED-AT-CERT-r2-20261128/DL-696-APPEND.txt appended; re-anchor at the seal head"
+       "line_basis": "Plans/Decision_Log.md at f80f9ac7c0275de20c7ab2aaf028238ba62d020f (DL-696 landed)",
+       "file_sha256": "2bb4a8bff6c97b88151f873a20a630c4b5750368068e6a3c9d4e055e03e8255a",
+       "reanchor": {
+        "head": "f80f9ac7c0275de20c7ab2aaf028238ba62d020f"
+       }
       }
      ],
      "change": "PARTIAL -> PASS",
@@ -30075,18 +30086,16 @@
        "line_start": 8485,
        "line_end": 8485,
        "quote": "EP118's complete positive original_bounded_safe_stop_terminal_publication.v1 registration, D06 v3 methods and D01 coissued original outcome remain the exact producer authority.",
-       "excerpt_sha256": "7f585b4117d6c0dac50d5f31010daa10e4689cdec43b3941efa019926f3b8aba",
+       "excerpt_sha256": "ca24c4079c21b4457dfb879b86b0c297403fdf3246d43fe195018709d20d46eb",
        "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
        "quote_check": "exact_at_head",
        "reanchor": {
         "method": "diff_mapped",
-        "head": "4bf6d720d6885e12bd0667eb1b545ee444690f6c",
+        "head": "9b8573dd2cf94ecead8e06f8aaea2ac37984c552",
         "graded_blob_sha256": "fa5509d9a692063701a62614fee439fd0b74cd4c382fdd6fe1215c620e3d004a",
         "graded_line_start": 8452,
         "graded_line_end": 8452
-       },
-       "file_sha256_prior": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732",
-       "file_sha256_refreshed_at": "9b8573dd2cf94ecead8e06f8aaea2ac37984c552"
+       }
       },
       {
        "path": "Plans/Executor_Protocol.md",
@@ -30094,18 +30103,16 @@
        "line_start": 7652,
        "line_end": 7652,
        "quote": "Prepare derives the complete producer EventCandidate for the nonterminal branch, then Intent, initial Control and method-specific prepare Origin at exact absent operation keys.",
-       "excerpt_sha256": "1eb175deca795bf7d3674d093f7bed7fd4d83411defb7025400c97e5ebef5ef5",
+       "excerpt_sha256": "25c2bba476948587b3c9bf997b4b4705200fd30d962befc45983f9d6d932e01b",
        "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
        "quote_check": "exact_at_head",
        "reanchor": {
         "method": "diff_mapped",
-        "head": "4bf6d720d6885e12bd0667eb1b545ee444690f6c",
+        "head": "9b8573dd2cf94ecead8e06f8aaea2ac37984c552",
         "graded_blob_sha256": "fa5509d9a692063701a62614fee439fd0b74cd4c382fdd6fe1215c620e3d004a",
         "graded_line_start": 7624,
         "graded_line_end": 7624
-       },
-       "file_sha256_prior": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732",
-       "file_sha256_refreshed_at": "9b8573dd2cf94ecead8e06f8aaea2ac37984c552"
+       }
       },
       {
        "path": "Plans/Executor_Protocol.md",
@@ -30113,18 +30120,16 @@
        "line_start": 7654,
        "line_end": 7654,
        "quote": "original typed goal_run.cancelled/v3 EventRecord/own first barrier and D01 update/head/pointer/origin in the authentic coordinated outcome",
-       "excerpt_sha256": "286c92b16c3fa8c961fa48dd308df0a272995205b85c59a1202fa42a19f3f681",
+       "excerpt_sha256": "ebde5a1250e9434cf22417cdead2cded5ad4dcd0bc54f8eeb7a0c87c56aed014",
        "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
        "quote_check": "exact_at_head",
        "reanchor": {
         "method": "diff_mapped",
-        "head": "4bf6d720d6885e12bd0667eb1b545ee444690f6c",
+        "head": "9b8573dd2cf94ecead8e06f8aaea2ac37984c552",
         "graded_blob_sha256": "fa5509d9a692063701a62614fee439fd0b74cd4c382fdd6fe1215c620e3d004a",
         "graded_line_start": 7626,
         "graded_line_end": 7626
-       },
-       "file_sha256_prior": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732",
-       "file_sha256_refreshed_at": "9b8573dd2cf94ecead8e06f8aaea2ac37984c552"
+       }
       },
       {
        "path": "Plans/Goal_Runtime_System.md",
@@ -30343,18 +30348,16 @@
        "line_start": 7663,
        "line_end": 7663,
        "quote": "Storage idempotency_conflict maps to D06 immutable_conflict",
-       "excerpt_sha256": "b854952cb062b379ed231c8581cb2db1c0d58e84576a76cdd4747faec307c8b4",
+       "excerpt_sha256": "262015456525c7ecc7ef0fb6ecba40ffb8f26740d36ac9e9e70a58978ac2a8e4",
        "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
        "quote_check": "exact_at_head",
        "reanchor": {
         "method": "diff_mapped",
-        "head": "4bf6d720d6885e12bd0667eb1b545ee444690f6c",
+        "head": "9b8573dd2cf94ecead8e06f8aaea2ac37984c552",
         "graded_blob_sha256": "fa5509d9a692063701a62614fee439fd0b74cd4c382fdd6fe1215c620e3d004a",
         "graded_line_start": 7635,
         "graded_line_end": 7635
-       },
-       "file_sha256_prior": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732",
-       "file_sha256_refreshed_at": "9b8573dd2cf94ecead8e06f8aaea2ac37984c552"
+       }
       },
       {
        "path": "Plans/Executor_Protocol.md",
@@ -30362,18 +30365,16 @@
        "line_start": 7656,
        "line_end": 7656,
        "quote": "Unknown outcomes remain prepared/recovery_required, preserving all prior effects and never regenerating timestamps, candidate, receipt or conflicting intent.",
-       "excerpt_sha256": "314aab8a8cfd53b1aac2cab1cc500bf18a47d28ddd46f00848b0ea85474f975a",
+       "excerpt_sha256": "25bfae5e6808b037f6bc608d20ef4c3ea78e9abd8621bae5024616ad909a38cb",
        "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
        "quote_check": "exact_at_head",
        "reanchor": {
         "method": "diff_mapped",
-        "head": "4bf6d720d6885e12bd0667eb1b545ee444690f6c",
+        "head": "9b8573dd2cf94ecead8e06f8aaea2ac37984c552",
         "graded_blob_sha256": "fa5509d9a692063701a62614fee439fd0b74cd4c382fdd6fe1215c620e3d004a",
         "graded_line_start": 7628,
         "graded_line_end": 7628
-       },
-       "file_sha256_prior": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732",
-       "file_sha256_refreshed_at": "9b8573dd2cf94ecead8e06f8aaea2ac37984c552"
+       }
       }
      ],
      "prior": {
@@ -30731,7 +30732,11 @@
        "quote": "DL-696: Event Authority certifies PNC-019 with the remaining Goal-five rows named at certification and proved afterwards",
        "line_start": 63680,
        "line_end": 63680,
-       "line_basis": "origin/main 9b8573dd2c Plans/Decision_Log.md with NAMED-AT-CERT-r2-20261128/DL-696-APPEND.txt appended; re-anchor at the seal head"
+       "line_basis": "Plans/Decision_Log.md at f80f9ac7c0275de20c7ab2aaf028238ba62d020f (DL-696 landed)",
+       "file_sha256": "2bb4a8bff6c97b88151f873a20a630c4b5750368068e6a3c9d4e055e03e8255a",
+       "reanchor": {
+        "head": "f80f9ac7c0275de20c7ab2aaf028238ba62d020f"
+       }
       }
      ],
      "change": "PARTIAL -> PASS",
@@ -31346,18 +31351,16 @@
        "line_start": 8726,
        "line_end": 8726,
        "quote": "Exact original retries dedupe; unequal identity/frame/group/custody conflicts fail.",
-       "excerpt_sha256": "0c9047ec89f7a1a0a0558d784e5edf64150105c41725551e6c3d5affd2953756",
+       "excerpt_sha256": "be328fee57ee92b361ae1acbbd3e6f50e3724a790b45c9fc58ba82e4a0b8b82d",
        "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
        "quote_check": "exact_at_head",
        "reanchor": {
         "method": "diff_mapped",
-        "head": "4bf6d720d6885e12bd0667eb1b545ee444690f6c",
+        "head": "9b8573dd2cf94ecead8e06f8aaea2ac37984c552",
         "graded_blob_sha256": "fa5509d9a692063701a62614fee439fd0b74cd4c382fdd6fe1215c620e3d004a",
         "graded_line_start": 8693,
         "graded_line_end": 8693
-       },
-       "file_sha256_prior": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732",
-       "file_sha256_refreshed_at": "9b8573dd2cf94ecead8e06f8aaea2ac37984c552"
+       }
       },
       {
        "path": "Plans/goal_certified_event_coordinator_contracts/protocol.md",
@@ -31800,7 +31803,11 @@
        "quote": "DL-696: Event Authority certifies PNC-019 with the remaining Goal-five rows named at certification and proved afterwards",
        "line_start": 63680,
        "line_end": 63680,
-       "line_basis": "origin/main 9b8573dd2c Plans/Decision_Log.md with NAMED-AT-CERT-r2-20261128/DL-696-APPEND.txt appended; re-anchor at the seal head"
+       "line_basis": "Plans/Decision_Log.md at f80f9ac7c0275de20c7ab2aaf028238ba62d020f (DL-696 landed)",
+       "file_sha256": "2bb4a8bff6c97b88151f873a20a630c4b5750368068e6a3c9d4e055e03e8255a",
+       "reanchor": {
+        "head": "f80f9ac7c0275de20c7ab2aaf028238ba62d020f"
+       }
       }
      ],
      "change": "PARTIAL -> PASS",
@@ -32786,22 +32793,19 @@
        }
       },
       {
-       "path": "Plans/event_family_registry.json",
-       "unit": "#/families/8",
-       "line_start": 670,
-       "line_end": 670,
-       "quote": "\"semantic_owner_doc\": \"Plans/Goal_Runtime_System.md#goal-and-goalrun-payload-minima\",",
-       "excerpt_sha256": "91bf44995150698a250e61e6c9537fb9c667da5d6766d837dc38ea542d2f22cb",
-       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+       "path": "Plans/Automated_Testing_System.md",
+       "unit": "ATS-1119",
+       "line_start": 13120,
+       "line_end": 13120,
+       "quote": "  Suite child_status: exactly goal.child_status_changed, SP-1140 / SP-271 / GRS-060 / CV-334, and its own existing closed answer and fixture bank. Validate the original child identity, actual predecessor and successor, and the legal edge in the independently resolved original child contract. The original parent is nonterminal and unchanged; completed children require the original completion receipt and failed/blocked/degraded children require their actual result or receipt. Preserve optional lease/result/receipt references and absence-means-false parent_action_required without filling stored bytes. A child never completes its parent or recreates topology. Include its own source, admission, original-recipe selection, helper and final-disclosure negatives; no sibling suite supplies this proof.",
+       "excerpt_sha256": "f68daded4d3320b6e7059daceeb17f2d69ddeab7486c0e03bd5dae7e4cd95eb7",
+       "file_sha256": "c410594518918ec9cf51d83ec7baf4a6bfe99c3b1ffd1a495403e838e0e26635",
        "quote_check": "exact_at_head",
-       "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged.",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
-        "graded_line_start": 578,
-        "graded_line_end": 578
-       }
+        "method": "recited",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b"
+       },
+       "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged."
       }
      ],
      "prior": {
@@ -33651,22 +33655,19 @@
        }
       },
       {
-       "path": "Plans/event_family_registry.json",
-       "unit": "#/families/11",
-       "line_start": 888,
-       "line_end": 888,
-       "quote": "\"semantic_owner_doc\": \"Plans/Goal_Runtime_System.md#goal-and-goalrun-payload-minima\",",
-       "excerpt_sha256": "91bf44995150698a250e61e6c9537fb9c667da5d6766d837dc38ea542d2f22cb",
-       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+       "path": "Plans/Automated_Testing_System.md",
+       "unit": "ATS-1119",
+       "line_start": 13122,
+       "line_end": 13122,
+       "quote": "  Suite degraded: exactly goal.degraded, SP-1141 / SP-277 / GRS-061 / CV-335, and its own existing closed answer and fixture bank. Resolve the original tier, affected required check and mutation, exception evidence, risk acceptance, approval subset and prior/current risk facts from their own retained sources. required_check_affected, mutation_affected, exception_required and risk_accepted must each be actual booleans before interpretation; 0, 1, empty or nonempty strings, null, arrays and objects are not booleans. Preserve the original Strong/Standard restrictions, nonempty risks/actions and materially changed risk/currentness on a repeated degradation. Original allowed_actions remain data with no live dispatch. Include its own source, admission, original-recipe selection, helper and final-disclosure negatives; no sibling suite supplies this proof.",
+       "excerpt_sha256": "d92894f9f675875d1c5f38458120ac8301c280f3ea10552b8cad4ef0db0076fd",
+       "file_sha256": "c410594518918ec9cf51d83ec7baf4a6bfe99c3b1ffd1a495403e838e0e26635",
        "quote_check": "exact_at_head",
-       "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged.",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
-        "graded_line_start": 787,
-        "graded_line_end": 787
-       }
+        "method": "recited",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b"
+       },
+       "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged."
       }
      ],
      "prior": {
@@ -34244,18 +34245,15 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-300",
-       "line_start": 29568,
-       "line_end": 29568,
-       "quote": "secret",
-       "excerpt_sha256": "f07d3354ecedceee68fc58bbbaba684ece5a5c8422c6fb5b6aa9f24d86381068",
+       "line_start": 30204,
+       "line_end": 30204,
+       "quote": "Existing reject-unhandled-secrets remains mandatory.",
+       "excerpt_sha256": "6b09c2097761a7e87b182e03b95d294883a269cf3dfe070abdafdc64a8a30cea",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
        "quote_check": "exact_at_head",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 29552,
-        "graded_line_end": 29552
+        "method": "recited",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b"
        }
       },
       {
@@ -34520,22 +34518,19 @@
        }
       },
       {
-       "path": "Plans/event_family_registry.json",
-       "unit": "#/families/13",
-       "line_start": 994,
-       "line_end": 994,
-       "quote": "\"semantic_owner_doc\": \"Plans/Goal_Runtime_System.md#goal-and-goalrun-payload-minima\",",
-       "excerpt_sha256": "91bf44995150698a250e61e6c9537fb9c667da5d6766d837dc38ea542d2f22cb",
-       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+       "path": "Plans/Automated_Testing_System.md",
+       "unit": "ATS-1119",
+       "line_start": 13126,
+       "line_end": 13126,
+       "quote": "  Suite progressed: exactly goal.progressed, SP-1143 / SP-300 / GRS-069 / CV-343, and its own existing closed answer and fixture bank. Resolve the authentic original revision/CAS and committed predecessor/successor. Preserve the four original status pairs, nonempty disjoint TaskDelta union, exact original artifact identities/hashes and progress fingerprint from their original source. Repeated progress requires the original repeat/continuation-count and unchanged-artifact/no-progress evidence; do not invent a new fingerprint recipe or infer progress from present artifacts. No To-Do, WorkNode or Goal projection is rebuilt. Include its own source, admission, original-recipe selection, helper and final-disclosure negatives; no sibling suite supplies this proof.",
+       "excerpt_sha256": "3b16af5cbcf61e556b63fdde644477302aea8bacd9ae8b859b61cb75aad1fcfb",
+       "file_sha256": "c410594518918ec9cf51d83ec7baf4a6bfe99c3b1ffd1a495403e838e0e26635",
        "quote_check": "exact_at_head",
-       "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged.",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
-        "graded_line_start": 912,
-        "graded_line_end": 912
-       }
+        "method": "recited",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b"
+       },
+       "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged."
       }
      ],
      "prior": {
@@ -35139,18 +35134,15 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-301",
-       "line_start": 29568,
-       "line_end": 29568,
-       "quote": "secret",
-       "excerpt_sha256": "f07d3354ecedceee68fc58bbbaba684ece5a5c8422c6fb5b6aa9f24d86381068",
+       "line_start": 30314,
+       "line_end": 30314,
+       "quote": "Existing reject-unhandled-secrets remains mandatory.",
+       "excerpt_sha256": "6b09c2097761a7e87b182e03b95d294883a269cf3dfe070abdafdc64a8a30cea",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
        "quote_check": "exact_at_head",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 29552,
-        "graded_line_end": 29552
+        "method": "recited",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b"
        }
       },
       {
@@ -35415,22 +35407,19 @@
        }
       },
       {
-       "path": "Plans/event_family_registry.json",
-       "unit": "#/families/15",
-       "line_start": 1100,
-       "line_end": 1100,
-       "quote": "\"semantic_owner_doc\": \"Plans/Goal_Runtime_System.md#goal-and-goalrun-payload-minima\",",
-       "excerpt_sha256": "91bf44995150698a250e61e6c9537fb9c667da5d6766d837dc38ea542d2f22cb",
-       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+       "path": "Plans/Automated_Testing_System.md",
+       "unit": "ATS-1119",
+       "line_start": 13128,
+       "line_end": 13128,
+       "quote": "  Suite replanned: exactly goal.replanned, SP-1144 / SP-301 / GRS-070 / CV-344, and its own existing closed answer and fixture bank. Preserve every original interruption class, impact_summary, new_revision equality, original revision/CAS, seven next_action edges, exact unique affected-child/decision correspondence, WorkNode references and remaining-evidence currentness. Resolve original child decisions and evidence through their own owner records, not present WorkGraph or Goal state. Neither reader nor inspector dispatches current Replan; the separate O10 goal_run.replanned source/wiring work remains required. Include its own source, admission, original-recipe selection, helper and final-disclosure negatives; no sibling suite supplies this proof.",
+       "excerpt_sha256": "325bff7a17839c26c270e32f150824e1941166cb40921cd5c5daba22c827191a",
+       "file_sha256": "c410594518918ec9cf51d83ec7baf4a6bfe99c3b1ffd1a495403e838e0e26635",
        "quote_check": "exact_at_head",
-       "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged.",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
-        "graded_line_start": 1037,
-        "graded_line_end": 1037
-       }
+        "method": "recited",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b"
+       },
+       "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged."
       }
      ],
      "prior": {
@@ -35524,18 +35513,15 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-336",
-       "line_start": 25386,
-       "line_end": 25386,
-       "quote": "Preserve",
-       "excerpt_sha256": "87bd1a182214702db05f4537b3340cb6e3cadc1691db44189b5e29c5588097d7",
+       "line_start": 31003,
+       "line_end": 31006,
+       "quote": "impossible current Goal destination and this row therefore admits historical interpretation only. Preserve\n  its existing event-family-goal-scheduled membership, root pm.goal_runtime_event.goal_scheduled.schema.v2,\n  revision 2.0.0, project scope and retention assignment. No sibling exclusion, payload rewrite or new\n  alias is implied.",
+       "excerpt_sha256": "8fc2a7ab4316f465db79a0fab58bb4153ea28e65eee3e568c7b90aff9cf3e612",
        "file_sha256": "689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc",
        "quote_check": "exact_at_head",
        "reanchor": {
-        "method": "diff_hunk",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "8739726276ab1980f995281db4a4467a42e4308a5bad7c4af725b78053d81c85",
-        "graded_line_start": 25375,
-        "graded_line_end": 25375
+        "method": "recited",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b"
        }
       },
       {
@@ -35814,35 +35800,29 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-280",
-       "line_start": 25555,
-       "line_end": 25555,
+       "line_start": 25743,
+       "line_end": 25743,
        "quote": "The bounded lookup selector contains exactly project_id, goal_id, event_id and sequence_id.",
        "excerpt_sha256": "32af83ea3009bd08f21434fa2eeba58a1a4022f383e6a77259f7abb688e2ecbf",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
        "quote_check": "exact_at_head",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 25539,
-        "graded_line_end": 25539
+        "method": "recited",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b"
        }
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-280",
-       "line_start": 25558,
-       "line_end": 25558,
+       "line_start": 25746,
+       "line_end": 25746,
        "quote": "using key `event_record_index.v2:{scope_partition}:{sequence_id_20}:{event_id}`. Project partition is",
        "excerpt_sha256": "1243d765ae603f7397d4534d924ef66752024ff2256628f166084e939200c076",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
        "quote_check": "exact_at_head",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 25542,
-        "graded_line_end": 25542
+        "method": "recited",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b"
        }
       }
      ],
@@ -35912,18 +35892,15 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-280",
-       "line_start": 25596,
-       "line_end": 25596,
+       "line_start": 25784,
+       "line_end": 25784,
        "quote": "Same exact source identity/digest yields the same historical observation.",
        "excerpt_sha256": "846dbda3e6d84f15285e74c2c8117e1b77f6eae33ca26e393225185ed7a153a9",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
        "quote_check": "exact_at_head",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 25580,
-        "graded_line_end": 25580
+        "method": "recited",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b"
        }
       }
      ],
@@ -35993,18 +35970,15 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-280",
-       "line_start": 25605,
-       "line_end": 25605,
+       "line_start": 25793,
+       "line_end": 25793,
        "quote": "Historical source keeps `RP-AUTHORITY-INDEFINITE@1.0.0`, with its original backup/hold/canonical authority.",
        "excerpt_sha256": "292b9cb328497b375dd03aa2f9ed31d845abf44d80f8b93306eead640257fd25",
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
        "quote_check": "exact_at_head",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
-        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
-        "graded_line_start": 25589,
-        "graded_line_end": 25589
+        "method": "recited",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b"
        }
       }
      ],
@@ -36295,22 +36269,19 @@
        }
       },
       {
-       "path": "Plans/event_family_registry.json",
-       "unit": "#/families/16",
-       "line_start": 1142,
-       "line_end": 1142,
-       "quote": "\"semantic_owner_doc\": \"Plans/Goal_Runtime_System.md#goal-and-goalrun-payload-minima\",",
-       "excerpt_sha256": "91bf44995150698a250e61e6c9537fb9c667da5d6766d837dc38ea542d2f22cb",
-       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+       "path": "Plans/Automated_Testing_System.md",
+       "unit": "ATS-1119",
+       "line_start": 13124,
+       "line_end": 13124,
+       "quote": "  Suite scheduled: exactly goal.scheduled, SP-1142 / SP-280 / GRS-062 / CV-336, and its own existing closed answer and fixture bank. Validate the original scheduling edge, all six scheduler reasons, four priorities and three next actions. Original blocked/stopped predecessors need their actual recovery/revalidation receipt. Dispatch required its original queue identity, eligibility no later than the append observation, positive remaining owner budget, permission allow, writer-capable Storage and resolved recovery; waiting branches do not dispatch. Reading any branch preserves the current Stop epoch and creates no timer, queue admission, budget use or continuation. Include its own source, admission, original-recipe selection, helper and final-disclosure negatives; no sibling suite supplies this proof.",
+       "excerpt_sha256": "b7d807f0a39d4432dbeeceeca3f41225e120aec6beb3529079ba694603e789d4",
+       "file_sha256": "c410594518918ec9cf51d83ec7baf4a6bfe99c3b1ffd1a495403e838e0e26635",
        "quote_check": "exact_at_head",
-       "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged.",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
-        "graded_line_start": 1079,
-        "graded_line_end": 1079
-       }
+        "method": "recited",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b"
+       },
+       "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged."
       }
      ],
      "prior": {
@@ -37254,22 +37225,19 @@
        }
       },
       {
-       "path": "Plans/event_family_registry.json",
-       "unit": "#/families/17",
-       "line_start": 1184,
-       "line_end": 1184,
-       "quote": "\"semantic_owner_doc\": \"Plans/Goal_Runtime_System.md#goal-and-goalrun-payload-minima\",",
-       "excerpt_sha256": "91bf44995150698a250e61e6c9537fb9c667da5d6766d837dc38ea542d2f22cb",
-       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+       "path": "Plans/Automated_Testing_System.md",
+       "unit": "ATS-1119",
+       "line_start": 13130,
+       "line_end": 13130,
+       "quote": "  Suite stopped: exactly goal.stopped, SP-1145 / SP-302 / GRS-071 / CV-345, and its own existing closed answer and fixture bank. Preserve all four original interruption boundaries, reason, actual safe point, resumability and complete child/tool settlement evidence. before_mutation has no settlement or safe point; after_mutation_before_settlement has actual incomplete-settlement evidence and resumable=false. A true resumable original requires its original safe-point, resolved recovery, permission and complete settlements. Repeated stopped originals require a materially new boundary. Current Stop/GoalRun ownership and epochs remain untouched. Include its own source, admission, original-recipe selection, helper and final-disclosure negatives; no sibling suite supplies this proof.",
+       "excerpt_sha256": "37eb1416a9386a9a350af742c832ed1a8079c9098a3294385b8cfb034ed3702f",
+       "file_sha256": "c410594518918ec9cf51d83ec7baf4a6bfe99c3b1ffd1a495403e838e0e26635",
        "quote_check": "exact_at_head",
-       "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged.",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
-        "graded_line_start": 1121,
-        "graded_line_end": 1121
-       }
+        "method": "recited",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b"
+       },
+       "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged."
       }
      ],
      "prior": {
@@ -38230,22 +38198,19 @@
        }
       },
       {
-       "path": "Plans/event_family_registry.json",
-       "unit": "#/families/20",
-       "line_start": 1377,
-       "line_end": 1377,
-       "quote": "\"semantic_owner_doc\": \"Plans/Goal_Runtime_System.md#goal-and-goalrun-payload-minima\",",
-       "excerpt_sha256": "91bf44995150698a250e61e6c9537fb9c667da5d6766d837dc38ea542d2f22cb",
-       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+       "path": "Plans/Automated_Testing_System.md",
+       "unit": "ATS-1119",
+       "line_start": 13132,
+       "line_end": 13132,
+       "quote": "  Suite verification_decided: exactly goal.verification_decided, SP-1146 / SP-303 / GRS-072 / CV-346, and its own existing closed answer and fixture bank. Validate each original passed/failed/blocked edge, assigned verifier, actual audit/verification cycle and committed successor. Passed requires original closure/evidence with empty findings/risks; failed requires findings; blocked retains risk/block references. Strong third-repeat cases resolve the original assigned adjudicator. Original closure/currentness belongs to the original cycle; present reviews cannot fill gaps. Passed is no completion or current certification authority. Include its own source, admission, original-recipe selection, helper and final-disclosure negatives; no sibling suite supplies this proof.",
+       "excerpt_sha256": "9aba364c3b6f43e31f0c06405ea536d36b73d3756f1b76ec7b23a881d51e493b",
+       "file_sha256": "c410594518918ec9cf51d83ec7baf4a6bfe99c3b1ffd1a495403e838e0e26635",
        "quote_check": "exact_at_head",
-       "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged.",
        "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
-        "graded_line_start": 1333,
-        "graded_line_end": 1333
-       }
+        "method": "recited",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b"
+       },
+       "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged."
       }
      ],
      "prior": {

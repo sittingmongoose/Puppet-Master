@@ -106,6 +106,44 @@
        "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99",
        "quote_check": "exact",
        "quote_scope": "unit CV-1316, Plans/Contracts_V0.md:50039-50132"
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-1316",
+       "line_start": 50046,
+       "line_end": 50050,
+       "quote": "canonical_text: 'NEWLY AUTHORED exact payload for `testing.capture.segment_recovered@1.0.0`: schema_id `pm.event_payload.testing.capture.segment_recovered.v1`,\n  schema version 1.0.0; sole closed root at Plans/w3c_test_capture_event_contracts.schema.json#/$defs/testing_capture_segment_recovered.\n  Required properties are schema_id, schema_version, event_type, owner_operation_id, scope, source_record,\n  before_record, permission_snapshot_ref, capture_session_id, segment_id, recovery_receipt_ref. All nested\n  records are closed; extra keys refuse. Source record semantics and joins are owned by Plans/Test_Capture_and_Motion_Evidence.md#TCME-1316.",
+       "quote_check": "exact",
+       "quote_scope": "unit CV-1316, Plans/Contracts_V0.md:50039-50132",
+       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-1316",
+       "line_start": 50070,
+       "line_end": 50075,
+       "quote": "  Exact scope-edition selection: Project payload Plans/w3c_test_capture_event_contracts.schema.json#/$defs/testing_capture_segment_recovered\n  uses schema_id pm.event_payload.testing.capture.segment_recovered.v1 and application payload Plans/w3c_test_capture_event_contracts.schema.json#/$defs/testing_capture_segment_recoveredApplicationV1\n  uses schema_id pm.event_payload.testing.capture.segment_recovered.application.v1. Each root enforces its\n  own scope_kind; select no mixed edition. Its operation/checkpoint application value roots have ApplicationV1\n  suffixes, logical IDs .application.v1, and distinct .application.v1: physical keys with app partition. Exact\n  prepared Storage rows list both editions; no Project resource is nulled or rewritten.",
+       "quote_check": "exact",
+       "quote_scope": "unit CV-1316, Plans/Contracts_V0.md:50039-50132",
+       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
+      },
+      {
+       "path": "reports/event-authority-20261105/W3C-checks.json",
+       "unit": "checks: B1-eager-references",
+       "line_start": 13,
+       "line_end": 21,
+       "quote": "      \"name\": \"B1-eager-references\",\n      \"command\": [\n        \"python3\",\n        \"/mnt/Cursor/PuppetMaster-Evidence/event-authority-20261104/drafts/W3C/p1fix1/eager-references.py\"\n      ],\n      \"exit_code\": 0,\n      \"available_gib_before\": 10,\n      \"seconds\": 32.79,\n      \"log\": \"/mnt/Cursor/PuppetMaster-Evidence/event-authority-20261104/drafts/W3C/p1fix1/B1-eager-references.log\",",
+       "quote_check": "exact",
+       "file_sha256": "9e6eab0438e2f03509a45cce5debc7aa3ed8050f16c4d668bbab14201d8f026e"
+      },
+      {
+       "path": "reports/event-authority-20261105/W3C.md",
+       "unit": "B1 fix record",
+       "line_start": 153,
+       "line_end": 153,
+       "quote": "**Fix:** All 290 original sites now select the registered absolute EventRecord ID, AppendReceipt ID or `https://puppetmaster.local/Plans/shared_integration_runtime.schema.json` alias. Six original ref/fragment forms are counted in `p1fix1/B1-replacements.json`. The unchanged `Corpus` offline registry resolves every reference in the entire two W3C resources and their complete reachable resources; no additional alias or shared resolver change. Final eager closure: 1557 refs in the two roots, 1987 refs across 6 documents, zero unresolved. Two additional schema-only controls each introduce one missing URI/fragment in an unvisited branch and are rejected by that same eager walker without running a fixture. The initial B1-only checkpoint resolved 1,311 root refs / 1,741 total refs; B2/B3 subsequently add valid refs.",
+       "quote_check": "exact",
+       "file_sha256": "d0fe2088cfdfbe30e5f09327356ecc3c9fa4b1d70276ecc71c1ec57885d7c941"
       }
      ],
      "carried_from": {

@@ -144,8 +144,8 @@
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-781",
        "line_start": 42806,
-       "line_end": 42806,
-       "quote": "Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID, and that exact string is",
+       "line_end": 42813,
+       "quote": "  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID, and that exact string is\n  the effect''s owner_operation_id. Application idempotency is exactly application@1:{hex(server_id)}:{hex(owner_operation_id)}\n  under CV-366; Project uses card2@1:{hex(server_id)}:{hex(owner_operation_id)}\n  within the unchanged (scope_partition,event_type,idempotency_key) lifetime. Project partition is project~ plus\n  unpadded base64url of exact UTF-8 project_id; application is app. Global event_id is ''card2:'' followed by colon-separated\n  lowercase UTF-8 hex of storage_instance_id, server_id, original operation ID and exact event_type. It is reserved\n  once, never regenerated from observation/retry time, and cannot be reused for another semantic event. Lost original\n  identity never authorizes a new one.",
        "quote_check": "exact",
        "quote_scope": "unit CV-781, Plans/Contracts_V0.md:42791-42906",
        "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
@@ -247,7 +247,7 @@
     "redaction_custody": {
      "status": "PASS",
      "representation": "exact_normative_owner",
-     "finding": "B2 and the Browser numeric ranges closed in part 2A; SP-1101 retained custody closed in part 2B: retained reads resolve through the shared RetainedDispatcher from the sealed custody catalogue before any original check, the sealed card2@1 tuple pins the EventRecord and payload schema bytes and field profiles, and a Store outside custody or an unsupported sealed recipe refuses with no fallback, whatever the case's own authentic/verified flags say (p2b/sp1101/unsealed-store/*, p2b/sp1101/unsupported-recipe/*, p2b/sp1101/case-recipe-label-ignored). Large-metadata originals stay readable (p2b/sp1101/large-sequence/*, sequence_id 2^64-1). Residual, stated: in this static model the binding's source commitment is computed from the single copy of the original bytes (the original's value is verified by the orig_* and historical_record rows), and an original with no sealed receipt of its own takes its Store's sealed default card2@1, the only recipe. Native custody NOT_RUN.",
+     "finding": "B2 and the Browser numeric ranges closed in part 2A; SP-1101 retained custody closed in part 2B: retained reads resolve through the shared RetainedDispatcher from the sealed custody catalogue before any original check, the sealed card2@1 tuple pins the EventRecord and payload schema bytes and field profiles, and a Store outside custody or an unsupported sealed recipe refuses with no fallback, whatever the case's own authentic/verified flags say (p2b/sp1101/unsealed-store/*, p2b/sp1101/unsupported-recipe/*, p2b/sp1101/case-recipe-label-ignored). Large-metadata originals stay readable (p2b/sp1101/large-sequence/*, sequence_id 2^64-1). Residual, stated: in this static model the binding's source commitment is computed from the single copy of the original bytes (the original's value is verified by the orig_* and historical_record rows), and an original with no sealed receipt of its own refuses as original_unavailable; the Store never supplies a default recipe (p2b/sp1101/missing-receipt/*). Native custody NOT_RUN.",
      "evidence": [
       {
        "path": "Plans/storage-plan.md",
@@ -265,6 +265,36 @@
        "line_start": 1293,
        "line_end": 1293,
        "quote": "row('recipe', 'recipe_installed', 'recipe_unsupported', '/storage/event',",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "68d36ba9aa8b880a48a746b377be6e21fc20773334f19437e6e74cdfd773b2fd"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-761",
+       "line_start": 52347,
+       "line_end": 52347,
+       "quote": "Under SP-1101 the recipe comes only from the one sealed receipt Storage wrote for that exact original (Store, scope, event type and event id): an original of a custody Store without one, or whose receipt is bound to another original, refuses as original_unavailable, more than one receipt refuses as recipe_ambiguous, and the Store never supplies a default recipe.",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-761, Plans/storage-plan.md:52267-52390",
+       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84"
+      },
+      {
+       "path": "Plans/card2_event_p2a_cases.json",
+       "unit": "p2b/sp1101/missing-receipt/browser.session.created/retry",
+       "line_start": 15035,
+       "line_end": 15035,
+       "quote": "a coherent card2@1 original (operation-other) for which Storage sealed no receipt: original_unavailable, never the card2@1 recipe by default",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "93dc538e3f6bd5cb180be045b3d2aa3a3fda7e4c0ef3eb9a551676e03c5431e6"
+      },
+      {
+       "path": "scripts/pm_card2_events.py",
+       "unit": "authenticated_original receipt selection",
+       "line_start": 1246,
+       "line_end": 1253,
+       "quote": "        if store not in custody()['stores']:\n            raise Refusal('original_unavailable')\n        at_id = [r for r in custody()['sealed_receipts'] if r['storage_instance_id'] == store and r['event_id'] == event_id]\n        receipts = [r for r in at_id if r['event_type'] == event_type and r['scope_kind'] == scope]\n        if not receipts:\n            raise Refusal('original_unavailable')\n        if len(receipts) != 1:\n            raise Refusal('recipe_ambiguous')",
        "quote_check": "exact",
        "quote_scope": "document",
        "file_sha256": "68d36ba9aa8b880a48a746b377be6e21fc20773334f19437e6e74cdfd773b2fd"
