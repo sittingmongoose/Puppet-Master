@@ -8463,7 +8463,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "e53d893357b8f91c49ff4abf4badebe567ae5aaabf82d8d04f00c2f376dc6046",
+      "sha256": "df02df9d97c733936791db49c31cdd9143c89e77b190d8a6cfc43afc7ed9a3e0",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1021
@@ -10090,7 +10090,7 @@
         "unrecoverable_mutation",
         "unsafe_host_side_effect"
       ],
-      "sha256": "156fad0c1794915462848277e21f78e6e24993179f1fc543c9880d98e95ce382",
+      "sha256": "f981558f949bcb9a525cd0df73a8310e7c2ecac8fc02be7a2684484043d04b8f",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 213
@@ -10267,7 +10267,7 @@
         "tests/fixtures/pm7_shared",
         "tests/fixtures/usage_gui"
       ],
-      "line_count": 55300,
+      "line_count": 55301,
       "path": "Plans/FinalGUISpec.md",
       "plan_unit_count": 680,
       "plan_unit_ids": [
@@ -11098,7 +11098,7 @@
         "wand_sheet_presentation_drift",
         "web_client_stack_or_parity_drift"
       ],
-      "sha256": "48ad73d6fe832738cc3cc974d110281c5ec0172ad5aaa2ff8bd1cd87be7f2a1d",
+      "sha256": "befcb381d1d0eccec6a50b06dbd4f7ac2ae0f7eb9512b4148044bb2938be9360",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 668,
@@ -16162,7 +16162,7 @@
         "wake_reason_cascade_semantics",
         "worktree_native_conflict_control_observability"
       ],
-      "sha256": "f33252143afccda13ef01c508f666297b0b7c94fb3405a787c952818755dd024",
+      "sha256": "769cb953c66c4b9b838d2c7e444905901544f9ab60517ac4a30b92e8bf08d5ea",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 471,
@@ -17694,7 +17694,7 @@
         "residual_bridge_overreach",
         "scope_authority_or_custody_drift"
       ],
-      "sha256": "c83d504fee8e0a83e556b8f8fdf18b798c6943da91ffef53d8699f0fc8a69adc",
+      "sha256": "b6b6465c91b8d926feada4d0990be2ea3adebcae24f18e469622742fa5e96e92",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 79
@@ -19424,7 +19424,7 @@
         "worktree_binding_drift",
         "worktree_gui_affordance_drift"
       ],
-      "sha256": "0eef4d73d011b94f0998a4fa9a8ecd742ab8e1a90512520b2ab71ff0d2752ba8",
+      "sha256": "13469e21cc723a9380536db555d4b5df40c36c4e9be54495a4d4a0aef9979b84",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 52,
@@ -25355,7 +25355,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-05T07:20:34Z",
+  "generated_at_utc": "2026-12-05T07:59:37Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

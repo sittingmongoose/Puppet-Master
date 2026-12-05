@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-05T07:19:39Z",
+  "generated_at_utc": "2026-12-05T07:58:46Z",
   "index_path": "Plans/_shards/run_modes/00-index.md",
-  "index_sha256": "7acb1b0979ae7362031ab6fba8d5172e42791d7456cc81a76acf94b40b23d7a5",
+  "index_sha256": "5bc52113e0b636014bec10497682db6c67b7a87042c42cd5992aa964883a71d9",
   "manifest_path": "Plans/_shards/run_modes/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/run_modes/001-preamble.md",
-      "sha256": "e5383814d4a47c0e7269afbc1d8210d3e4e07cd19230d490111181787b832bca",
+      "sha256": "c71083c02cefd8fe0da5c38686906a7a5cc063aa8e9f0e2dc0e3c45fa9b4664a",
       "shard_id": "001",
       "source_line_end": 1,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Canonical owner-section requirements",
       "path": "Plans/_shards/run_modes/002-canonical-owner-section-requirements.md",
-      "sha256": "b01f4567cc786692c7adb24495cdfd2b42f5169619a5289048e63b5e3ea139b2",
+      "sha256": "9bcb866e601386ffe1800de38b397497bda3aa7b4c415cdfdcdd103a1ec9b896",
       "shard_id": "002",
       "source_line_end": 9,
       "source_line_start": 4,
@@ -26,7 +26,7 @@
     {
       "heading": "0. Scope and SSOT status",
       "path": "Plans/_shards/run_modes/003-0.-scope-and-ssot-status.md",
-      "sha256": "ba690a1c6ac66414eb5a7c51baeb5281fedfd2660fa9b608309c3611d12b115a",
+      "sha256": "1d337e296effc2cd6f3c3967d04a307a5958ada8c536415f8dd84359cb2190c6",
       "shard_id": "003",
       "source_line_end": 35,
       "source_line_start": 11,
@@ -35,7 +35,7 @@
     {
       "heading": "1. Canonical mode definitions",
       "path": "Plans/_shards/run_modes/004-1.-canonical-mode-definitions.md",
-      "sha256": "7b6d91337c66c1674c8437f0361e070c60ea9a9e96c7d0d1103bf68c767d8655",
+      "sha256": "f55a3f1180b9ac439ec7ed83c6f6dff9b5352393985ffc035e8bd637a95679b7",
       "shard_id": "004",
       "source_line_end": 83,
       "source_line_start": 37,
@@ -44,7 +44,7 @@
     {
       "heading": "2. CLI-bridged execution strategies",
       "path": "Plans/_shards/run_modes/005-2.-cli-bridged-execution-strategies.md",
-      "sha256": "e1b6d873be15e104197b7a48e4c19d86bec43f3b999719c5acb2231d68515634",
+      "sha256": "95546856c47d43196d9616ef5442d50de0397d66a53068fa0a00bdff8de60cc5",
       "shard_id": "005",
       "source_line_end": 125,
       "source_line_start": 85,
@@ -53,7 +53,7 @@
     {
       "heading": "3. Deterministic strategy selection",
       "path": "Plans/_shards/run_modes/006-3.-deterministic-strategy-selection.md",
-      "sha256": "54005677954f4d4a165c37ce1642fed1dd02baf284759b4f32a900a395626cb9",
+      "sha256": "6e889407e0930f011df3f862826440e31777d7b74a939f7be3e38bf502a23fc5",
       "shard_id": "006",
       "source_line_end": 190,
       "source_line_start": 127,
@@ -62,7 +62,7 @@
     {
       "heading": "4. Budget defaults",
       "path": "Plans/_shards/run_modes/007-4.-budget-defaults.md",
-      "sha256": "c13b5d33cbc3f4d0fa7a7214bcfcca434bb36c7f71d1f1942a1eace438f2a523",
+      "sha256": "a68c2ed0d09158e24c0f10823b3ec73f55ae265d19cc26cff60be9e5f41a61db",
       "shard_id": "007",
       "source_line_end": 239,
       "source_line_start": 192,
@@ -71,7 +71,7 @@
     {
       "heading": "5. Kill conditions and enforcement",
       "path": "Plans/_shards/run_modes/008-5.-kill-conditions-and-enforcement.md",
-      "sha256": "daf6f222f8ce547c136194db5ce7d9ebddf89a7d0dd401deff333426f8cbc676",
+      "sha256": "702f8123259c1c8c46919be329f66276ec0132686a06262e092f77afb5b1fe8f",
       "shard_id": "008",
       "source_line_end": 380,
       "source_line_start": 241,
@@ -80,7 +80,7 @@
     {
       "heading": "6. Run outcome taxonomy",
       "path": "Plans/_shards/run_modes/009-6.-run-outcome-taxonomy.md",
-      "sha256": "eccf248846ede2e058a78696a08be7ce3fbf701f324221e3238614665038d261",
+      "sha256": "875da5ef3d1e71665be77049f1ae89aa52c9f6b5bee9f1e6d98e181408e99eb0",
       "shard_id": "009",
       "source_line_end": 424,
       "source_line_start": 382,
@@ -89,7 +89,7 @@
     {
       "heading": "7. Mode effects on context management",
       "path": "Plans/_shards/run_modes/010-7.-mode-effects-on-context-management.md",
-      "sha256": "8f849ff09ecca6fb4e997db2ab4ba12da71ae34b28d6b388e9be531fa2551037",
+      "sha256": "859b6c6c841cd8f7a10acdd78ca05221fe4591c4215c0ddf2d8138ebc137fb6d",
       "shard_id": "010",
       "source_line_end": 454,
       "source_line_start": 425,
@@ -98,7 +98,7 @@
     {
       "heading": "8. OpenCode baseline",
       "path": "Plans/_shards/run_modes/011-8.-opencode-baseline.md",
-      "sha256": "8a9c19ddca555f2803f2458c36856d27000c72f25a869d566272508bf1bef66b",
+      "sha256": "cdf1b76c6443f6425960975e4b7ca57f7e8aba4f8ef19d8438c0d92e83a7ad1c",
       "shard_id": "011",
       "source_line_end": 467,
       "source_line_start": 456,
@@ -107,7 +107,7 @@
     {
       "heading": "9. Puppet Master deltas",
       "path": "Plans/_shards/run_modes/012-9.-puppet-master-deltas.md",
-      "sha256": "403cd48cf84da9e40e86583b2109da856dd5e25e5abb765fdccf31741ce54b25",
+      "sha256": "257bb984d983b40d0ce77e9236050dab31ef6b5392adddc2baa5b3f1d2d6ce9c",
       "shard_id": "012",
       "source_line_end": 509,
       "source_line_start": 469,
@@ -116,7 +116,7 @@
     {
       "heading": "10. Acceptance criteria",
       "path": "Plans/_shards/run_modes/013-10.-acceptance-criteria.md",
-      "sha256": "6178a717af1544910fe8d2d9be4a29e8253642fd1923c0a2f1d565a55b452fc9",
+      "sha256": "b611c1519f9d9a86a7615bdee368d442287bde1f22962ec31a94db63d5dc630e",
       "shard_id": "013",
       "source_line_end": 590,
       "source_line_start": 510,
@@ -125,7 +125,7 @@
     {
       "heading": "Retry, Blocking, and Safe-Point Clarification Addendum (2026-03-08)",
       "path": "Plans/_shards/run_modes/014-retry-blocking-and-safe-point-clarification-addendum-2026-03-08.md",
-      "sha256": "b4b47743413beb83371ee7edc4f182d0ac6deee47e215c3e7a55c2466a55d4b6",
+      "sha256": "87b9a3baede1c8943f55fc3585c1d35a3b684378412ea0544580d796df8f7f71",
       "shard_id": "014",
       "source_line_end": 643,
       "source_line_start": 591,
@@ -134,7 +134,7 @@
     {
       "heading": "Runtime Mode / Blocked Recovery Addendum (2026-03-09)",
       "path": "Plans/_shards/run_modes/015-runtime-mode-blocked-recovery-addendum-2026-03-09.md",
-      "sha256": "f358896d698b122cbad73843727887ced85eb3ea7d052130dfd39edcf6d1af42",
+      "sha256": "eadff73b1e9eb0faf4e10b8a910ae17d54358cec8ecfc6055ebdf98040e41a00",
       "shard_id": "015",
       "source_line_end": 669,
       "source_line_start": 644,
@@ -143,7 +143,7 @@
     {
       "heading": "Runtime Mode / Recovery Canonical Alignment (2026-03-09)",
       "path": "Plans/_shards/run_modes/016-runtime-mode-recovery-canonical-alignment-2026-03-09.md",
-      "sha256": "0e1a507bc335c15d3eda4fccd1a6f2c7b037483ffe1d259d79c8faaf929e4009",
+      "sha256": "df2a87332457bfb0ca3732b7512da6ea83d3cb8ce5d4a1023354e6cfc7d5f703",
       "shard_id": "016",
       "source_line_end": 678,
       "source_line_start": 670,
@@ -152,7 +152,7 @@
     {
       "heading": "Runtime Mode Interaction with Blocked Recovery Consolidation Addendum (2026-03-09)",
       "path": "Plans/_shards/run_modes/017-runtime-mode-interaction-with-blocked-recovery-consolidation-add.md",
-      "sha256": "1192999de66d307d6bae7dfe3afd1fd5527a3377a50994741da44eccb4caf425",
+      "sha256": "bd1ac4a75def82e6791cab919cd617cab527637569351d1a7e09583e4f325347",
       "shard_id": "017",
       "source_line_end": 698,
       "source_line_start": 679,
@@ -161,7 +161,7 @@
     {
       "heading": "Headless Blocked Discovery and Mutation Classifier Alignment Addendum",
       "path": "Plans/_shards/run_modes/018-headless-blocked-discovery-and-mutation-classifier-alignment-add.md",
-      "sha256": "ce8ebdb4574a07313077413b98aa1f35412486918e6db16bb4040daf1b373db1",
+      "sha256": "1548a3d5afe4ef4721c063a57c7899e1d239138dd57e972e171c42636f2753ac",
       "shard_id": "018",
       "source_line_end": 719,
       "source_line_start": 699,
@@ -170,7 +170,7 @@
     {
       "heading": "Runtime identity and blocked-policy continuity",
       "path": "Plans/_shards/run_modes/019-runtime-identity-and-blocked-policy-continuity.md",
-      "sha256": "7e5ad04628b523d82a51fed22388d83af95bd2e10c634d80b42e4d114214e346",
+      "sha256": "65cb0b7f199628a453c7cb17407714ce08eeedc7d1f1ccde17aafd621d1e5629",
       "shard_id": "019",
       "source_line_end": 729,
       "source_line_start": 720,
@@ -179,7 +179,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/run_modes/020-owner-consumer-map.md",
-      "sha256": "591e1d9353bc9f4c4127ec2b292ee512733ade1db60443ec2c765479111041ba",
+      "sha256": "cfa70a3d9b74486f038c1416eb1b34dd5565412121b0b6f3baa12e9afd4747f2",
       "shard_id": "020",
       "source_line_end": 735,
       "source_line_start": 731,
@@ -188,7 +188,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/run_modes/021-planunits.md",
-      "sha256": "9349d60af8f829551de1d6eb66e98ecd999fdd96e7e3d41c34afe907444f17f3",
+      "sha256": "dfd3d468fc207df31d560c725a53c16c5c2785abdc1ecaf12352d113111d23a6",
       "shard_id": "021",
       "source_line_end": 1595,
       "source_line_start": 737,
@@ -197,7 +197,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/run_modes/022-migration-coverage.md",
-      "sha256": "54ce3ed84f702628163bbb5c1a3ed9f8fcc0d93222b8b12631956cabf91ec6df",
+      "sha256": "eba5d168167ccd79cb379f9b09e07a4b3e75492f3750469bddd7a42a456e2dc2",
       "shard_id": "022",
       "source_line_end": 1607,
       "source_line_start": 1597,
@@ -206,7 +206,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260630-001-feature-intake",
       "path": "Plans/_shards/run_modes/023-ledger-compile-addendum-pldg-20260630-001-feature-intake.md",
-      "sha256": "79cc62267d71e7023aa80630ccdb0633edc47affd3134e650dd0ba35a7cb7b8b",
+      "sha256": "d6c72f082bd265af3d27ab9f67c7c45434673b2a6a96cec59026abc6269077a4",
       "shard_id": "023",
       "source_line_end": 1689,
       "source_line_start": 1609,
@@ -215,7 +215,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/run_modes/024-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "db13c4dae159243d5c603eacff0c282f43ec1af47f0653ba3a8d735c435959c4",
+      "sha256": "76a93944db0adfd0d4f97b2a1a2ed2b9ea3e034b85a3eb823717d457106a3795",
       "shard_id": "024",
       "source_line_end": 1712,
       "source_line_start": 1691,
@@ -224,7 +224,7 @@
     {
       "heading": "Usage GUI Propagation Addendum - 2026-07-09",
       "path": "Plans/_shards/run_modes/025-usage-gui-propagation-addendum-2026-07-09.md",
-      "sha256": "fa8e97211760c63864101f5b9be786b14e26491ca5194330c7be4b9d72c384ba",
+      "sha256": "ebd3665e0488d5a38e66e90522935d145749c543ad02a9d69f995d899cc79d1e",
       "shard_id": "025",
       "source_line_end": 1774,
       "source_line_start": 1714,
@@ -233,7 +233,7 @@
     {
       "heading": "`run.started` requested/effective owner projection",
       "path": "Plans/_shards/run_modes/026-run.started-requested-effective-owner-projection.md",
-      "sha256": "8ce51d9a0924cb769971da0eb3597b8aebc8a396f7ad51621614590eb1916f3b",
+      "sha256": "ea6c75372d3a9450568c14f736e17b5b125286253035429737a265ce947dbf0f",
       "shard_id": "026",
       "source_line_end": 1785,
       "source_line_start": 1777,
@@ -242,7 +242,7 @@
     {
       "heading": "BSD and sustainable-capacity policy addendum (2026-08-13)",
       "path": "Plans/_shards/run_modes/027-bsd-and-sustainable-capacity-policy-addendum-2026-08-13.md",
-      "sha256": "71f33c6c64387dfa2e0e40f1c23dc4ac2d7c219774ff8f2acbdd9b261357bd64",
+      "sha256": "65b10230fdf75ee2f0ec260f5f534fb21a43f5e0ada04388b50713929ddb8d84",
       "shard_id": "027",
       "source_line_end": 1897,
       "source_line_start": 1787,
@@ -251,7 +251,7 @@
     {
       "heading": "Fresh Context Versus Rotation Addendum (2026-09-05)",
       "path": "Plans/_shards/run_modes/028-fresh-context-versus-rotation-addendum-2026-09-05.md",
-      "sha256": "d8051b13e7faa5174ba4db0c24e97b50ac27a400d1e48882ffaa083f10050bdd",
+      "sha256": "77a4a82b23655dfb0011eaf6fc2b93476269e32ebb20a436b485de67b24094db",
       "shard_id": "028",
       "source_line_end": 2050,
       "source_line_start": 1899,
@@ -261,6 +261,6 @@
   "source": {
     "line_count": 2050,
     "path": "Plans/Run_Modes.md",
-    "sha256": "0eef4d73d011b94f0998a4fa9a8ecd742ab8e1a90512520b2ab71ff0d2752ba8"
+    "sha256": "13469e21cc723a9380536db555d4b5df40c36c4e9be54495a4d4a0aef9979b84"
   }
 }

@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L5416-L27498
+Source lines: L5416-L27499
 
-Source SHA256: `48ad73d6fe832738cc3cc974d110281c5ec0172ad5aaa2ff8bd1cd87be7f2a1d`
+Source SHA256: `befcb381d1d0eccec6a50b06dbd4f7ac2ae0f7eb9512b4148044bb2938be9360`
 
 ---
 
@@ -4788,9 +4788,10 @@ acceptance_criteria:
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 - "A build contains no custom themes and no custom theme font source: no theme loads a .ttf, .otf or .woff2 file from ~/.puppet-master/fonts/."
-- "Hovering a theme row shows no widget-card preview and leaves the active theme unchanged; the theme applies only when the row is activated through the Settings transaction."
+- "Hovering a theme-selector row neither changes the active theme nor opens a widget-card preview. Activating an admitted row selection applies that choice through the Settings transaction."
 - "Each theme row still shows its static identifying swatch."
 - "Opening Customize for an editor or terminal still shows its live scheme preview, because the separately approved editor and terminal previews are not removed."
+- "The retired Preview Themes Before Applying preference does not render and a saved value for it has no effect."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -15324,9 +15325,9 @@ acceptance_criteria:
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 - "A desktop build uses Slint 1.17.1 on Rust stable 1.96.1."
-- "On a software GPU adapter the renderer uses Skia's CPU raster even when an explicit GPU choice is configured, and the run shows a warning that no GPU was detected."
-- "The desktop shell shows the activity bar and side panel on the left, the primary content and chat column on the right, and no Bottom Panel zone; Home's primary content is one universal panel system."
-- "The product offers ten built-in theme variants across five families, with Basic Dark as the bundled fallback before any claim and a new Project following Your usual settings."
+- "The desktop uses Winit + Skia only, with Skia's own CPU raster as the sole fallback. On the first software-adapter fallback the app uses Skia CPU raster even over an explicit GPU choice and gives the no-GPU warning, with no repeat of the software-adapter notice."
+- "In the normal expanded desktop shell with Chat shown and docked, the activity bar and side panel are on the left, primary content is in the centre and Chat is on the right. Home's centre is one universal panel system with no dedicated Bottom Panel zone."
+- "A new Project created with Your usual settings follows the resolved appearance defaults. The built-ins comprise ten variants in five families and Basic Dark is the bundled/pre-claim fallback only when no applicable saved look exists."
 - "The product has no React or Tauri UI: the desktop shell is Slint and the web GUI is a Rust Leptos client."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
@@ -15452,7 +15453,7 @@ acceptance_criteria:
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 - "Any persisted SSH credential is stored in the OS-managed store, and configuring or using an SSH host writes no credential into any config file."
-- "When an ordinary SSH connection is opened, it authenticates through the system keychain or the agent flow (apart from SRV-018's one-use protected input for public-key installation), and never from a credential read out of a config file."
+- "On the system-keychain or agent SSH route, the connection uses the selected secure credential or agent and reads no credential from a config file."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"

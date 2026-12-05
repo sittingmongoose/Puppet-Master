@@ -4,7 +4,7 @@ Source: `Plans/Decision_Log.md`
 
 Source lines: L28747-L64545
 
-Source SHA256: `e53d893357b8f91c49ff4abf4badebe567ae5aaabf82d8d04f00c2f376dc6046`
+Source SHA256: `df02df9d97c733936791db49c31cdd9143c89e77b190d8a6cfc43afc7ed9a3e0`
 
 ---
 
@@ -35765,11 +35765,11 @@ owner_doc: Plans/Decision_Log.md
 canonical_text: |-
   On 2026-12-05 the program coordinator, pm7-build, gave the thin-spec lane two gaps that the WorkNode compiler on research/worknode-compiler-20261203 (round 4) reports. The compiler fails a compile that selects a context-only requirement whose live acceptance criteria no built requirement carries.
 
-  OSI-1604 records the DL-452 answer that subagent.cancel_requested is a live delivery signal only. It restates the sibling cancellation, group-failure, sibling-terminal and drain-limit rules of the Required-Subagent Criticality And Parallel Failure Policy section of the orchestrator plan, and no requirement owned that section, so nothing would build it. OSI-1605 is added in that section as its build requirement. It depends on OSI-1604, takes the section's five rules as its canonical text, and has six acceptance criteria. subagent.parallel_group_failed stays unadmitted under DL-039, so OSI-1605 names it only as appended after that family's individual event admission. OSI-1604 does not change.
+  OSI-1604 records the DL-452 answer that subagent.cancel_requested is a live delivery signal only. It restates the sibling cancellation, group-failure, sibling-terminal and drain-limit rules of the Required-Subagent Criticality And Parallel Failure Policy section of the orchestrator plan, and no requirement owned that section, so nothing would build it. OSI-1605 is added in that section as its build requirement. It depends on OSI-1604, takes the section's five rules as its canonical text, and has six acceptance criteria. subagent.parallel_group_failed stays unadmitted under DL-039, so OSI-1605 allows appending subagent.parallel_group_failed only after that family's individual event admission and otherwise retains live cancellation for cancellable siblings and draining for non-cancellable siblings without the append. OSI-1604 does not change.
 
   The other gap named 36 newtools requirements whose only criteria were migration placeholders. The compiler's own index on the main that K4 left (54e141df7d) finds real criteria on all 36, added by DL-2618, so this decision changes none of them.
 
-  The same index found 15 more built requirements whose only criteria were placeholders, so a compile selecting any of them would fail with PNC-039's placeholder finding: F2-107, F2-127, F3-084, F3-267, F3-271, F3-272, F3-273, PLUG-010, PLUG-031 and RM-031 to RM-036. pm7-build put them in this decision. Each keeps its placeholder items and gains real criteria after them, drafted from its own text and the units it names, and nothing else in it changes. F2-107, which DL-2618 left on the open findings list, gains criteria that stay off its contested preview length and event name.
+  The same index found 15 more requirements whose only criteria were placeholders: F2-107, F2-127, F3-084, F3-267, F3-271, F3-272, F3-273, PLUG-010, PLUG-031 and RM-031 to RM-036. Any WorkNodeRequest drafted from one while it has only placeholders and no current approved item fails certification closed with a finding naming the requirement under PNC-039. pm7-build put them in this decision. Each keeps its placeholder items and gains real criteria after them, drafted from its own text and the units it names, and nothing else in it changes. F2-107, which DL-2618 left on the open findings list, gains criteria that stay off its contested preview length and event name.
 gui_related: false
 gui_classification_reason: Records why one orchestration build requirement was added; it adds no user-visible surface of its own.
 split_recommended: false
@@ -35778,7 +35778,7 @@ unblocks: []
 acceptance_criteria:
 - "OSI-1605 is an accepted requirement whose node_compile_hint has neither prepared_without_admission nor runtime_enabled: false, lists OSI-1604 in depends_on, and has acceptance criteria for OSI-1604's delivery, sibling terminal-result, group-failure and no-persistence rules."
 - OSI-1604's section prose and YAML block in the orchestrator plan are byte-identical to their text before this decision.
-- OSI-1605 names subagent.parallel_group_failed only as appended after that family's individual event admission.
+- OSI-1605 allows appending subagent.parallel_group_failed only after that family's individual event admission and otherwise retains live cancellation for cancellable siblings and draining for non-cancellable siblings without the append.
 - Each of the 15 requirements keeps its existing acceptance criteria in order, the new criteria follow them, and no other field changes.
 - No criterion added to F2-107 states its preview length or names bash_guard_block or filesafe.command_denied.
 validation_surfaces:

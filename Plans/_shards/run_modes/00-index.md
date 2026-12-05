@@ -1,38 +1,38 @@
 # Shard Index: Plans/Run_Modes.md
 
-Generated: 2026-12-05T07:19:39Z
+Generated: 2026-12-05T07:58:46Z
 
-Source SHA256: `0eef4d73d011b94f0998a4fa9a8ecd742ab8e1a90512520b2ab71ff0d2752ba8`
+Source SHA256: `13469e21cc723a9380536db555d4b5df40c36c4e9be54495a4d4a0aef9979b84`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L1 `e5383814d4a47c0e7269afbc1d8210d3e4e07cd19230d490111181787b832bca`
-- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L9 `b01f4567cc786692c7adb24495cdfd2b42f5169619a5289048e63b5e3ea139b2`
-- [003 - 0. Scope and SSOT status](003-0.-scope-and-ssot-status.md) L11-L35 `ba690a1c6ac66414eb5a7c51baeb5281fedfd2660fa9b608309c3611d12b115a`
-- [004 - 1. Canonical mode definitions](004-1.-canonical-mode-definitions.md) L37-L83 `7b6d91337c66c1674c8437f0361e070c60ea9a9e96c7d0d1103bf68c767d8655`
-- [005 - 2. CLI-bridged execution strategies](005-2.-cli-bridged-execution-strategies.md) L85-L125 `e1b6d873be15e104197b7a48e4c19d86bec43f3b999719c5acb2231d68515634`
-- [006 - 3. Deterministic strategy selection](006-3.-deterministic-strategy-selection.md) L127-L190 `54005677954f4d4a165c37ce1642fed1dd02baf284759b4f32a900a395626cb9`
-- [007 - 4. Budget defaults](007-4.-budget-defaults.md) L192-L239 `c13b5d33cbc3f4d0fa7a7214bcfcca434bb36c7f71d1f1942a1eace438f2a523`
-- [008 - 5. Kill conditions and enforcement](008-5.-kill-conditions-and-enforcement.md) L241-L380 `daf6f222f8ce547c136194db5ce7d9ebddf89a7d0dd401deff333426f8cbc676`
-- [009 - 6. Run outcome taxonomy](009-6.-run-outcome-taxonomy.md) L382-L424 `eccf248846ede2e058a78696a08be7ce3fbf701f324221e3238614665038d261`
-- [010 - 7. Mode effects on context management](010-7.-mode-effects-on-context-management.md) L425-L454 `8f849ff09ecca6fb4e997db2ab4ba12da71ae34b28d6b388e9be531fa2551037`
-- [011 - 8. OpenCode baseline](011-8.-opencode-baseline.md) L456-L467 `8a9c19ddca555f2803f2458c36856d27000c72f25a869d566272508bf1bef66b`
-- [012 - 9. Puppet Master deltas](012-9.-puppet-master-deltas.md) L469-L509 `403cd48cf84da9e40e86583b2109da856dd5e25e5abb765fdccf31741ce54b25`
-- [013 - 10. Acceptance criteria](013-10.-acceptance-criteria.md) L510-L590 `6178a717af1544910fe8d2d9be4a29e8253642fd1923c0a2f1d565a55b452fc9`
-- [014 - Retry, Blocking, and Safe-Point Clarification Addendum (2026-03-08)](014-retry-blocking-and-safe-point-clarification-addendum-2026-03-08.md) L591-L643 `b4b47743413beb83371ee7edc4f182d0ac6deee47e215c3e7a55c2466a55d4b6`
-- [015 - Runtime Mode / Blocked Recovery Addendum (2026-03-09)](015-runtime-mode-blocked-recovery-addendum-2026-03-09.md) L644-L669 `f358896d698b122cbad73843727887ced85eb3ea7d052130dfd39edcf6d1af42`
-- [016 - Runtime Mode / Recovery Canonical Alignment (2026-03-09)](016-runtime-mode-recovery-canonical-alignment-2026-03-09.md) L670-L678 `0e1a507bc335c15d3eda4fccd1a6f2c7b037483ffe1d259d79c8faaf929e4009`
-- [017 - Runtime Mode Interaction with Blocked Recovery Consolidation Addendum (2026-03-09)](017-runtime-mode-interaction-with-blocked-recovery-consolidation-add.md) L679-L698 `1192999de66d307d6bae7dfe3afd1fd5527a3377a50994741da44eccb4caf425`
-- [018 - Headless Blocked Discovery and Mutation Classifier Alignment Addendum](018-headless-blocked-discovery-and-mutation-classifier-alignment-add.md) L699-L719 `ce8ebdb4574a07313077413b98aa1f35412486918e6db16bb4040daf1b373db1`
-- [019 - Runtime identity and blocked-policy continuity](019-runtime-identity-and-blocked-policy-continuity.md) L720-L729 `7e5ad04628b523d82a51fed22388d83af95bd2e10c634d80b42e4d114214e346`
-- [020 - Owner / Consumer Map](020-owner-consumer-map.md) L731-L735 `591e1d9353bc9f4c4127ec2b292ee512733ade1db60443ec2c765479111041ba`
-- [021 - PlanUnits](021-planunits.md) L737-L1595 `9349d60af8f829551de1d6eb66e98ecd999fdd96e7e3d41c34afe907444f17f3`
-- [022 - Migration Coverage](022-migration-coverage.md) L1597-L1607 `54ce3ed84f702628163bbb5c1a3ed9f8fcc0d93222b8b12631956cabf91ec6df`
-- [023 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](023-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L1609-L1689 `79cc62267d71e7023aa80630ccdb0633edc47affd3134e650dd0ba35a7cb7b8b`
-- [024 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](024-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L1691-L1712 `db13c4dae159243d5c603eacff0c282f43ec1af47f0653ba3a8d735c435959c4`
-- [025 - Usage GUI Propagation Addendum - 2026-07-09](025-usage-gui-propagation-addendum-2026-07-09.md) L1714-L1774 `fa8e97211760c63864101f5b9be786b14e26491ca5194330c7be4b9d72c384ba`
-- [026 - `run.started` requested/effective owner projection](026-run.started-requested-effective-owner-projection.md) L1777-L1785 `8ce51d9a0924cb769971da0eb3597b8aebc8a396f7ad51621614590eb1916f3b`
-- [027 - BSD and sustainable-capacity policy addendum (2026-08-13)](027-bsd-and-sustainable-capacity-policy-addendum-2026-08-13.md) L1787-L1897 `71f33c6c64387dfa2e0e40f1c23dc4ac2d7c219774ff8f2acbdd9b261357bd64`
-- [028 - Fresh Context Versus Rotation Addendum (2026-09-05)](028-fresh-context-versus-rotation-addendum-2026-09-05.md) L1899-L2050 `d8051b13e7faa5174ba4db0c24e97b50ac27a400d1e48882ffaa083f10050bdd`
+- [001 - Preamble](001-preamble.md) L1-L1 `c71083c02cefd8fe0da5c38686906a7a5cc063aa8e9f0e2dc0e3c45fa9b4664a`
+- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L9 `9bcb866e601386ffe1800de38b397497bda3aa7b4c415cdfdcdd103a1ec9b896`
+- [003 - 0. Scope and SSOT status](003-0.-scope-and-ssot-status.md) L11-L35 `1d337e296effc2cd6f3c3967d04a307a5958ada8c536415f8dd84359cb2190c6`
+- [004 - 1. Canonical mode definitions](004-1.-canonical-mode-definitions.md) L37-L83 `f55a3f1180b9ac439ec7ed83c6f6dff9b5352393985ffc035e8bd637a95679b7`
+- [005 - 2. CLI-bridged execution strategies](005-2.-cli-bridged-execution-strategies.md) L85-L125 `95546856c47d43196d9616ef5442d50de0397d66a53068fa0a00bdff8de60cc5`
+- [006 - 3. Deterministic strategy selection](006-3.-deterministic-strategy-selection.md) L127-L190 `6e889407e0930f011df3f862826440e31777d7b74a939f7be3e38bf502a23fc5`
+- [007 - 4. Budget defaults](007-4.-budget-defaults.md) L192-L239 `a68c2ed0d09158e24c0f10823b3ec73f55ae265d19cc26cff60be9e5f41a61db`
+- [008 - 5. Kill conditions and enforcement](008-5.-kill-conditions-and-enforcement.md) L241-L380 `702f8123259c1c8c46919be329f66276ec0132686a06262e092f77afb5b1fe8f`
+- [009 - 6. Run outcome taxonomy](009-6.-run-outcome-taxonomy.md) L382-L424 `875da5ef3d1e71665be77049f1ae89aa52c9f6b5bee9f1e6d98e181408e99eb0`
+- [010 - 7. Mode effects on context management](010-7.-mode-effects-on-context-management.md) L425-L454 `859b6c6c841cd8f7a10acdd78ca05221fe4591c4215c0ddf2d8138ebc137fb6d`
+- [011 - 8. OpenCode baseline](011-8.-opencode-baseline.md) L456-L467 `cdf1b76c6443f6425960975e4b7ca57f7e8aba4f8ef19d8438c0d92e83a7ad1c`
+- [012 - 9. Puppet Master deltas](012-9.-puppet-master-deltas.md) L469-L509 `257bb984d983b40d0ce77e9236050dab31ef6b5392adddc2baa5b3f1d2d6ce9c`
+- [013 - 10. Acceptance criteria](013-10.-acceptance-criteria.md) L510-L590 `b611c1519f9d9a86a7615bdee368d442287bde1f22962ec31a94db63d5dc630e`
+- [014 - Retry, Blocking, and Safe-Point Clarification Addendum (2026-03-08)](014-retry-blocking-and-safe-point-clarification-addendum-2026-03-08.md) L591-L643 `87b9a3baede1c8943f55fc3585c1d35a3b684378412ea0544580d796df8f7f71`
+- [015 - Runtime Mode / Blocked Recovery Addendum (2026-03-09)](015-runtime-mode-blocked-recovery-addendum-2026-03-09.md) L644-L669 `eadff73b1e9eb0faf4e10b8a910ae17d54358cec8ecfc6055ebdf98040e41a00`
+- [016 - Runtime Mode / Recovery Canonical Alignment (2026-03-09)](016-runtime-mode-recovery-canonical-alignment-2026-03-09.md) L670-L678 `df2a87332457bfb0ca3732b7512da6ea83d3cb8ce5d4a1023354e6cfc7d5f703`
+- [017 - Runtime Mode Interaction with Blocked Recovery Consolidation Addendum (2026-03-09)](017-runtime-mode-interaction-with-blocked-recovery-consolidation-add.md) L679-L698 `bd1ac4a75def82e6791cab919cd617cab527637569351d1a7e09583e4f325347`
+- [018 - Headless Blocked Discovery and Mutation Classifier Alignment Addendum](018-headless-blocked-discovery-and-mutation-classifier-alignment-add.md) L699-L719 `1548a3d5afe4ef4721c063a57c7899e1d239138dd57e972e171c42636f2753ac`
+- [019 - Runtime identity and blocked-policy continuity](019-runtime-identity-and-blocked-policy-continuity.md) L720-L729 `65cb0b7f199628a453c7cb17407714ce08eeedc7d1f1ccde17aafd621d1e5629`
+- [020 - Owner / Consumer Map](020-owner-consumer-map.md) L731-L735 `cfa70a3d9b74486f038c1416eb1b34dd5565412121b0b6f3baa12e9afd4747f2`
+- [021 - PlanUnits](021-planunits.md) L737-L1595 `dfd3d468fc207df31d560c725a53c16c5c2785abdc1ecaf12352d113111d23a6`
+- [022 - Migration Coverage](022-migration-coverage.md) L1597-L1607 `eba5d168167ccd79cb379f9b09e07a4b3e75492f3750469bddd7a42a456e2dc2`
+- [023 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](023-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L1609-L1689 `d6c72f082bd265af3d27ab9f67c7c45434673b2a6a96cec59026abc6269077a4`
+- [024 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](024-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L1691-L1712 `76a93944db0adfd0d4f97b2a1a2ed2b9ea3e034b85a3eb823717d457106a3795`
+- [025 - Usage GUI Propagation Addendum - 2026-07-09](025-usage-gui-propagation-addendum-2026-07-09.md) L1714-L1774 `ebd3665e0488d5a38e66e90522935d145749c543ad02a9d69f995d899cc79d1e`
+- [026 - `run.started` requested/effective owner projection](026-run.started-requested-effective-owner-projection.md) L1777-L1785 `ea6c75372d3a9450568c14f736e17b5b125286253035429737a265ce947dbf0f`
+- [027 - BSD and sustainable-capacity policy addendum (2026-08-13)](027-bsd-and-sustainable-capacity-policy-addendum-2026-08-13.md) L1787-L1897 `65b10230fdf75ee2f0ec260f5f534fb21a43f5e0ada04388b50713929ddb8d84`
+- [028 - Fresh Context Versus Rotation Addendum (2026-09-05)](028-fresh-context-versus-rotation-addendum-2026-09-05.md) L1899-L2050 `77a4a82b23655dfb0011eaf6fc2b93476269e32ebb20a436b485de67b24094db`
