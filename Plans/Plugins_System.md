@@ -2275,7 +2275,7 @@ acceptance_criteria:
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
 - "With config.plugins.allow_tool_override at its default false, after successful registration of an otherwise-valid plugin tool that collides with a built-in name, central registry resolution of the bare name returns the built-in tool."
 - "With config.plugins.allow_tool_override explicitly true, a later-registered plugin tool can override the built-in tool at the same name."
-- "With config.plugins.allow_tool_override at its default false, after successful registration of an otherwise-valid colliding plugin tool, central registry resolution of <plugin_id>.<tool_name> returns the plugin tool."
+- "With config.plugins.allow_tool_override at its default false, after successful registration of an otherwise-valid plugin tool that collides with a built-in name, central registry resolution of <plugin_id>.<tool_name> returns the plugin tool."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

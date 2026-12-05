@@ -20730,7 +20730,7 @@ acceptance_criteria:
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 - "A desktop build uses Slint 1.17.1 on Rust stable 1.96.1."
-- "The desktop uses Winit + Skia only, with Skia's own CPU raster as the sole fallback. On the first software-adapter fallback the app uses Skia CPU raster even over an explicit GPU choice and gives the no-GPU warning, with no repeat of the software-adapter notice."
+- "The desktop uses Winit + Skia only, with Skia's own CPU raster as the sole fallback. A software GPU adapter always gets Skia CPU raster instead of the software GPU, even over an explicit GPU choice, and the user gets the no-GPU warning without repeating the one-time notice explaining why frosted panels look solid."
 - "In the normal expanded desktop shell with Chat shown and docked, the activity bar and side panel are on the left, primary content is in the centre and Chat is on the right. Home's centre is one universal panel system with no dedicated Bottom Panel zone."
 - "A new Project created with Your usual settings follows the resolved appearance defaults. The built-ins comprise ten variants in five families and Basic Dark is the bundled/pre-claim fallback only when no applicable saved look exists."
 - "The product has no React or Tauri UI: the desktop shell is Slint and the web GUI is a Rust Leptos client."
