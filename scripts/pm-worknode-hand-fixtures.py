@@ -69,8 +69,8 @@ EVENT_TIME_GUIDE = {
     "generated:nested_array_text": "For depth D and leaf L, build exactly '[' repeated D times, then L, then ']' "
             "repeated D times. Pass that text itself as the timestamp string.",
     "generated:timestamp_fraction": "Build exactly '2026-01-01T00:00:00.', then the ASCII digit pattern 1234567890 "
-            "repeated and truncated to exactly fraction_digits digits, then 'Z'. The input is ASCII, so its byte "
-            "length is its character count.",
+            "repeated and truncated to exactly fraction_digits digits, then 'Z'. If last_fraction_byte is present, replace "
+            "the final fraction digit with that byte. The input is ASCII, so its byte length is its character count.",
 }
 
 
@@ -134,6 +134,8 @@ def build_generated_input(row: dict[str, Any], base_cases: dict[str, str] | None
     if kind == "timestamp_fraction":
         digits = row["fraction_digits"]
         fraction = (b"1234567890" * (digits // 10 + 1))[:digits]
+        if "last_fraction_byte" in row:
+            fraction = fraction[:-1] + row["last_fraction_byte"].encode("ascii")
         return b"2026-01-01T00:00:00." + fraction + b"Z"
     if kind in ("payload_nested_unknown", "payload_padded", "payload_wide_unknown"):
         if base_cases is None or row["base_case"] not in base_cases:
@@ -145,7 +147,12 @@ def build_generated_input(row: dict[str, Any], base_cases: dict[str, str] | None
             padding = row["min_bytes"] - len(base)
             if padding < 0:
                 raise SystemExit(f"{row['id']}: base case already exceeds min_bytes")
-            return base[:-1] + b" " * padding + b"}"
+            data = bytearray(base[:-1] + b" " * padding + b"}")
+            if "last_padding_byte" in row:
+                if padding == 0:
+                    raise SystemExit(f"{row['id']}: no padding byte can be replaced")
+                data[-2] = row["last_padding_byte"].encode("ascii")[0]
+            return bytes(data)
         unknown = row.get("unknown_field", "nested").encode("utf-8")
         if kind == "payload_nested_unknown":
             value = b"[" * row["depth"] + b"0" + b"]" * (row["depth"] - row.get("omit_closers", 0))
@@ -279,6 +286,8 @@ def event_time(root: Path, repinned_root: Path) -> dict[str, Any]:
          "expect": "accept", "cleanup": "success"},
         {"id": "timestamp-fraction-64mib", "kind": "timestamp_fraction", "fraction_digits": 67108843,
          "min_bytes": 67108864, "expect": "accept", "cleanup": "success"},
+        {"id": "timestamp-fraction-64mib-last-digit-a", "kind": "timestamp_fraction", "fraction_digits": 67108843,
+         "last_fraction_byte": "a", "min_bytes": 67108864, "expect": "date_time_syntax", "cleanup": "error"},
     ]
     finish_generated_inputs(generated_inputs)
     return {
@@ -469,7 +478,7 @@ def exact_json(root: Path) -> dict[str, Any]:
         if op == "parse_token" and expect == "accept":
             row["output"] = case["output"]
         cases.append(row)
-    from pm_event_numbers import Refusal, JsonNumber, current_integer, loads_current_json, loads_exact
+    from pm_event_numbers import Refusal, JsonNumber, current_integer, loads_current_json, loads_exact, storage_uint64
     for position, raw_hex in enumerate(PARSE_PRECEDENCE):
         row = {"id": f"precedence-{position:02d}", "op": "parse", "raw_hex": raw_hex}
         try:
@@ -689,6 +698,15 @@ def exact_json(root: Path) -> dict[str, Any]:
     beyond_i128 = str(2**127)
     add_json_number("json-number-beyond-i128", beyond_i128, True, "accept")
     add_parse("parse-number-beyond-i128", beyond_i128, "accept")
+    minus_zero_uint64 = {"id": "uint64-negative-zero", "op": "uint64", "value_json": "-0"}
+    try:
+        storage_uint64(loads_exact(b"-0"))
+        raise SystemExit("uint64-negative-zero: reference accepts")
+    except Refusal as error:
+        minus_zero_uint64["expect"] = error.reason
+    if minus_zero_uint64["expect"] != "integer_token":
+        raise SystemExit(f"uint64-negative-zero: reference gives {minus_zero_uint64['expect']}")
+    cases.append(minus_zero_uint64)
     generated_inputs = [
         {"id": "parse-deep-array-100000", "surface": "parse_exact", "kind": "nested_array", "depth": 100000,
          "leaf": "0", "expect": "accept", "cleanup": "success"},
@@ -812,6 +830,8 @@ def backoff_payload(root: Path) -> dict[str, Any]:
         "until-lowercase-z": ({"backoff_until_utc": "2026-11-04T12:00:00z"}, "backoff_until_utc"),
         "until-trailing-lf": ({"backoff_until_utc": "2026-11-04T12:00:00Z\n"}, "backoff_until_utc"),
         "until-feb-30": ({"backoff_until_utc": "2026-02-30T12:00:00Z"}, "backoff_until_utc"),
+        "until-feb-30-isolated": ({"ts": "2026-02-28T12:00:00Z", "backoff_until_utc": "2026-02-30T12:00:00Z"},
+                                  "backoff_until_utc"),
         "until-leap-second": ({"ts": "2016-12-31T23:59:59Z", "backoff_until_utc": "2016-12-31T23:59:60Z"},
                               "backoff_until_utc"),
         "until-later": ({"backoff_until_utc": "2026-11-04T12:00:04Z"}, None),
@@ -874,6 +894,9 @@ def backoff_payload(root: Path) -> dict[str, Any]:
         "retry-count-bool": (raw_with({"retry_count": True}), "retry_count"),
         "retry-count-string": (raw_with({"retry_count": "1"}), "retry_count"),
         "sequence-minus-zero": (raw_with({}).replace('"event_sequence": 1', '"event_sequence": -0'), "event_sequence"),
+        "retry-count-minus-zero": (raw_with({}).replace('"retry_count": 1', '"retry_count": -0'), "retry_count"),
+        "replan-generation-minus-zero": (raw_with({}).replace('"replan_generation": 1', '"replan_generation": -0'),
+                                         "replan_generation"),
         "duplicate-key": (raw_with({})[:-1] + ', "retry_count": 2}', None),
         "not-an-object": ("[" + raw_with({}) + "]", None),
         "trailing-bytes": (raw_with({}) + " x", None),
@@ -892,6 +915,8 @@ def backoff_payload(root: Path) -> dict[str, Any]:
          "cleanup": "error"},
         {"id": "payload-large-64mib", "kind": "payload_padded", "base_case": "plan-positive",
          "min_bytes": 67108864, "expect": "accept", "cleanup": "success"},
+        {"id": "payload-large-64mib-last-padding-x", "kind": "payload_padded", "base_case": "plan-positive",
+         "min_bytes": 67108864, "last_padding_byte": "x", "expect": "reject", "cleanup": "error"},
         {"id": "payload-wide-unknown-100000", "kind": "payload_wide_unknown", "keys": 100000,
          "base_case": "plan-positive", "unknown_field": "nested", "expect": "reject", "defect_field": "nested",
          "max_seconds": 10, "cleanup": "error"},
@@ -919,7 +944,8 @@ def backoff_payload(root: Path) -> dict[str, Any]:
                     "',\"nested\":', then '[' repeated depth times, '0', ']' repeated depth times, and finally '}'. "
                     "If omit_closers is present, omit that many closing brackets from the end of the nested value.",
             "generated:payload_padded": "Take the exact raw bytes of base_case and insert ASCII space bytes 0x20 "
-                    "immediately before the final '}' until the input is exactly min_bytes bytes.",
+                    "immediately before the final '}' until the input is exactly min_bytes bytes. If last_padding_byte is present, "
+                    "replace the final padding byte with it.",
             "generated:payload_wide_unknown": "Take the exact raw bytes of base_case, remove the final '}', append "
                     "',\"nested\":', then one object with keys k00000000, k00000001 and so on in ascending index "
                     "order through keys - 1, every value 0, no whitespace, commas between members and braces at the "

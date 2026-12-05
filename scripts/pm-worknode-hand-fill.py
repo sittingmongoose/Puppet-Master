@@ -1,4 +1,5 @@
 import hashlib
+import importlib.util
 import json
 import shutil
 from pathlib import Path
@@ -22,6 +23,11 @@ def load(name):
 def fixture(name):
     path = HAND / "fixtures" / name
     return {"path": f"fixtures/{name}", "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+
+
+COMPILE_SPEC = importlib.util.spec_from_file_location("pm_worknode_compile", Path(__file__).with_name("pm-worknode-compile.py"))
+WORKNODE_COMPILE = importlib.util.module_from_spec(COMPILE_SPEC)
+COMPILE_SPEC.loader.exec_module(WORKNODE_COMPILE)
 
 
 def check(check_id, test_target, surface, inputs, expected, fails, fixtures, oracle="unit", loop="changes"):
@@ -66,6 +72,136 @@ CONTRACT_GAPS = [
     "acceptance_criteria in the canonical worknode_request are plain strings, so items, checks and fixtures live "
     "in the envelope and are rendered into strings for the canonical check.",
 ]
+
+
+def item_of(w, item_id):
+    return next(item for item in w["acceptance_items"] if item["item_id"] == item_id)
+
+
+def edit_item(w, item_id, field, old, new):
+    item = item_of(w, item_id)
+    if old not in item[field]:
+        raise SystemExit(f"{item_id} {field} lacks required text")
+    item[field] = item[field].replace(old, new, 1)
+
+
+def edit_check(w, item_id, old, new):
+    check_value = item_of(w, item_id)["check"]
+    if old not in check_value["expected_result"]:
+        raise SystemExit(f"{item_id} expected_result lacks required text")
+    check_value["expected_result"] = check_value["expected_result"].replace(old, new, 1)
+
+
+def add_broken_copy(w, item_id, text):
+    check_value = item_of(w, item_id)["check"]
+    reason = check_value["fails_on_base_because"].rstrip(".")
+    addition = "its rows also fail on a copy that " + text
+    if addition not in reason:
+        check_value["fails_on_base_because"] = reason + "; " + addition + "."
+
+
+def postprocess(w):
+    broken = {
+        "WN-H-001-I01": "normalizes timestamp case",
+        "WN-H-001-I02": "admits signed-zero offsets",
+        "WN-H-001-I03": "reports Month before the trailing-LF Syntax error",
+        "WN-H-001-I04": "treats LegacyNormalizationOutput as StorageUtcZ",
+        "WN-H-001-I05": "accepts every timestamp",
+        "WN-H-002-I01": "admits -0 at a current integer slot",
+        "WN-H-002-I02": "compares 2^53+1 to its bound through binary64",
+        "WN-H-002-I03": "compares raw key spellings instead of decoded keys",
+        "WN-H-003-I01": "copies event_sequence into retry_count",
+        "WN-H-003-I02": "caps event_sequence at u64::MAX",
+        "WN-H-003-I03": "stops comparing fractions at digit 99",
+    }
+    for item_id, text in broken.items():
+        if any(item["item_id"] == item_id for item in w["acceptance_items"]):
+            add_broken_copy(w, item_id, text)
+    if w["worknode_id"] == "WN-H-001":
+        for constraint in w["negative_constraints"]:
+            constraint["text"] = constraint["text"].replace(
+                "never use a date library or microseconds", "never use a date library or truncate to microseconds")
+        item_id = "WN-H-001-I06"
+        edit_item(w, item_id, "action", "and one timestamp input padded by fractional digits to at least 64 MiB.",
+                  "one timestamp input padded by fractional digits to at least 64 MiB, and a same-size timestamp "
+                  "whose final fraction digit is a.")
+        edit_item(w, item_id, "action", "run both fractional timestamp inputs through EventRecord, StorageUtcZ and CoordinationUtcZ",
+                  "run both fractional timestamp inputs and the same-size negative through EventRecord, StorageUtcZ "
+                  "and CoordinationUtcZ")
+        edit_item(w, item_id, "result", "both fractional timestamp inputs are accepted under EventRecord, StorageUtcZ and CoordinationUtcZ,",
+                  "both fractional timestamp inputs are accepted under EventRecord, StorageUtcZ and CoordinationUtcZ, "
+                  "the same-size negative is refused with date_time_syntax under all three,")
+        edit_item(w, item_id, "second_look", "For each fractional timestamp under each of the three accepting profiles,",
+                  "For each fractional timestamp and the same-size negative under each of the three profiles,")
+        edit_check(w, item_id, "both fractional timestamp inputs match their generated outcomes byte for byte under EventRecord, StorageUtcZ and CoordinationUtcZ;",
+                   "both fractional timestamp inputs match their generated outcomes byte for byte and the same-size "
+                   "negative is refused with date_time_syntax under EventRecord, StorageUtcZ and CoordinationUtcZ;")
+        reason = item_of(w, item_id)["check"]["fails_on_base_because"]
+        reason = reason.replace("a nine-digit timestamp cap", "a 4,096-digit timestamp cap")
+        item_of(w, item_id)["check"]["fails_on_base_because"] = reason
+        addition = (" When the checker is installed, later checks outside this ticket prove the pinned schema bytes, "
+                    "the existing predicates and the registry hash stay unchanged, and negatives reach the installed "
+                    "format checker through the validator.")
+        w["unit_parts"][0]["leftover"] += addition
+        for finding in w["findings"]:
+            if finding["finding_id"] == "F-WN-H-001-envelope-composition":
+                finding["text"] = finding["text"].replace(" CV-1101-A001..A004", addition + " CV-1101-A001..A004")
+    elif w["worknode_id"] == "WN-H-002":
+        edit_item(w, "WN-H-002-I01", "second_look", "No integer passes through f64 or i64:",
+                  "No integer passes through lossy conversion or a global ceiling; exact, range-checked intermediate "
+                  "arithmetic is allowed:")
+        for index, line in enumerate(w["interface"]):
+            if line.startswith("pub fn storage_uint64"):
+                w["interface"][index] = line + "; it admits through current_integer with bounds "                     "0..=18446744073709551615, so -0 refuses integer_token"
+        edit_item(w, "WN-H-002-I02", "action", "including a 4,400-digit integer,",
+                  "including -0 under uint64, a 4,400-digit integer,")
+        edit_item(w, "WN-H-002-I02", "result", "refuses -1 and 18446744073709551616 with integer_range;",
+                  "refuses -0 with integer_token, and refuses -1 and 18446744073709551616 with integer_range;")
+        edit_check(w, "WN-H-002-I02", "with every Err matched", "with the uint64 -0 row refusing integer_token and every Err matched")
+        item_id = "WN-H-002-I04"
+        edit_item(w, item_id, "action", "clone one accepted 100,000-level JsonValue and one accepted 100,000-level CurrentValue, compare each clone with its original,",
+                  "clone each of the four accepted 100,000-level trees (array and object under both JsonValue and "
+                  "CurrentValue), compare each clone with its original,")
+        edit_item(w, item_id, "result", "members are in ascending key order, and every value is the parsed 0.",
+                  "members are in ascending key order, every returned key equals its generated key byte for byte in "
+                  "input order under both APIs, and every value is the parsed 0.")
+        edit_item(w, item_id, "result", "For both JsonValue and CurrentValue, the deep tree's clone equals the original,",
+                  "For each of the four array/object deep trees under both JsonValue and CurrentValue, the clone "
+                  "equals the original,")
+        edit_item(w, item_id, "second_look", "The deep-tree clone, equality, inequality, Debug formatting and drops all run on the same 2 MiB thread for both public recursive types.",
+                  "The deep-tree clone, equality, inequality, Debug formatting and drops all run on the same 2 MiB "
+                  "thread for array and object chains under both public recursive types.")
+        edit_check(w, item_id, "one accepted 100,000-level JsonValue and one accepted 100,000-level CurrentValue are cloned on a 2 MiB thread, each clone",
+                   "all four accepted 100,000-level array and object trees under JsonValue and CurrentValue are "
+                   "cloned on a 2 MiB thread, each clone")
+        edit_check(w, item_id, "accepted wide objects have keys members in ascending order with every value parsed 0,",
+                   "accepted wide objects have keys members in ascending order with every returned key byte-equal to "
+                   "its generated key in input order and every value parsed 0,")
+    elif w["worknode_id"] == "WN-H-003":
+        for index, line in enumerate(w["interface"]):
+            if "parse refuses failure_class only for" in line:
+                w["interface"][index] = line.replace(
+                    "parse refuses failure_class only for graph_integrity, verification_failed, reviewer_findings and quota_exceeded",
+                    "any failure_class spelling outside the nine enum spellings is refused by closed schema validation; "
+                    "the four additional family refusals graph_integrity, verification_failed, reviewer_findings and "
+                    "quota_exceeded are among the nine recognized values")
+        edit_item(w, "WN-H-003-I02", "action", "-0 and 10^40 integers,", "-0 in each integer slot and 10^40 integers,")
+        edit_item(w, "WN-H-003-I02", "result", "including 10^40 in each field.",
+                  "including 10^40 in each field. Each raw -0 row refuses integer_token semantics with field() naming "
+                  "its own slot: event_sequence, retry_count or replan_generation.")
+        edit_check(w, "WN-H-003-I02", "including 10^40 in each;", "including 10^40 in each; each -0 refusal names its own integer slot;")
+        edit_item(w, "WN-H-003-I03", "second_look", "Every accepted row, including the accepted digit-100 row,",
+                  "The isolated February 28 observation makes the February 30 deadline test the deadline calendar rule itself. "
+                  "Every accepted row, including the accepted digit-100 row,")
+        item_id = "WN-H-003-I04"
+        edit_item(w, item_id, "action", "a valid payload padded with JSON whitespace immediately before its final closing brace to at least 64 MiB,",
+                  "a valid payload padded with JSON whitespace immediately before its final closing brace to at "
+                  "least 64 MiB and a same-size payload whose final padding byte is x,")
+        edit_item(w, item_id, "result", "the malformed deep unknown value makes the bytes not one JSON object and is refused with field() None.",
+                  "the malformed deep unknown value and the same-size final-padding x payload make the bytes not one "
+                  "JSON object and are refused with field() None.")
+        edit_check(w, item_id, "the malformed deep unknown input is refused with field() None;",
+                   "the malformed deep unknown input and same-size final-padding x input are refused with field() None;")
 
 
 def event_time(w):
@@ -705,6 +841,8 @@ def main():
     for name, fill in (("WN-H-001", event_time), ("WN-H-002", exact_json), ("WN-H-003", backoff)):
         w = json.loads((SKELETON / f"{name}.json").read_text(encoding="utf-8"))
         w = fill(w)
+        postprocess(w)
+        w["request"]["acceptance_criteria"] = WORKNODE_COMPILE.render_criteria(w)
         w["status"] = "checked"
         w["contract_gaps"] = CONTRACT_GAPS
         w["provenance"]["runs"] += [
@@ -734,6 +872,8 @@ def main():
              "model": "swe-2-1-medium", "account": "devin", "round": 9, "verdict": None},
             {"stage": "nodeseed_candidate_drafting", "run_id": "WN-H-fix-astra-7",
              "model": "swe-2-1-medium", "account": "devin", "round": 10, "verdict": None},
+            {"stage": "nodeseed_candidate_drafting", "run_id": "WN-H-fix-astra-8",
+             "model": "swe-2-1-medium", "account": "devin", "round": 11, "verdict": None},
         ]
         (HAND / f"{name}.json").write_text(json.dumps(w, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         shutil.copyfile(SKELETON / f"{name}.context.md", HAND / f"{name}.context.md")

@@ -2042,9 +2042,13 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         for error in envelope.iter_errors(worknode if require_filled else with_placeholders(worknode)):
             problems.append(f"{tag}: envelope {'/'.join(map(str, error.path))}: {error.message[:160]}")
         request = dict(worknode["request"])
-        request["acceptance_criteria"] = render_criteria(worknode)
+        if not require_filled:
+            request["acceptance_criteria"] = render_criteria(worknode)
         for error in canonical.iter_errors(request if require_filled else with_placeholders(request)):
             problems.append(f"{tag}: worknode_request {'/'.join(map(str, error.path))}: {error.message[:160]}")
+        if require_filled and request.get("acceptance_criteria") != render_criteria(worknode):
+            problems.append(f"{tag}: saved request acceptance_criteria differ from the acceptance items; rewrite them with "
+                            "python3 scripts/pm-worknode-hand-fill.py")
         if require_filled and contains_fill(worknode):
             problems.append(f"{tag}: unfilled gaps remain")
         sources = request["source_plan_unit_ids"]
