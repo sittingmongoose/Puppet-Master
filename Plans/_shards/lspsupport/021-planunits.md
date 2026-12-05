@@ -2,9 +2,9 @@
 
 Source: `Plans/LSPSupport.md`
 
-Source lines: L1106-L7214
+Source lines: L1077-L7195
 
-Source SHA256: `f08d948bb0ebca4a3045b143b1f05d0fb5a1f201ddbdfdce8ef3ec5291b95067`
+Source SHA256: `5dd733b327a7fcaf6c0b2aec60f5d5e3e080b405d1822ce58c819905e7bebc1e`
 
 ---
 
@@ -5039,7 +5039,7 @@ plan_unit_id: LSPS-091
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: The LSP diagnostics verification gate runs at configured tier boundaries, defaults to phase boundary only, treats iteration-local preflight as advisory only, checks changed_files, open, or project scope, and blocks by configurable error or error_and_warning severity threshold.
+canonical_text: The LSP diagnostics check runs as one automated criterion of the quality gate at configured package, seam and lane gates, defaults to seam only, treats iteration-local preflight as advisory only, checks changed_files, open, or project scope, and blocks by configurable error or error_and_warning severity threshold.
 gui_related: false
 gui_classification_reason: The unit defines LSP runtime, protocol, registry, verification, evidence, or implementation constraints rather than direct GUI presentation.
 split_recommended: false
@@ -5050,6 +5050,9 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-091 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The check runs only at a package, seam or lane gate kind selected for it, and by default at seam gates only."
+- "An iteration-local preflight never replaces the configured gate evaluation."
+- "The default scope is changed_files and the default severity threshold is error."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5065,11 +5068,10 @@ source_lineage:
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:LSPSupport-S0056
 preserved_exact_tokens:
 - When it runs
-- tier boundaries
-- phase
-- task
-- subtask
-- 'default: phase boundary only'
+- 'package, seam and lane gates'
+- package_complete_gate
+- seam_complete_gate
+- lane_complete_gate
 - iteration-local preflight
 - MUST NOT replace
 - changed_files
@@ -5079,7 +5081,7 @@ preserved_exact_tokens:
 - error
 - error_and_warning
 negative_constraints:
-- Iteration-local preflight MUST NOT replace the configured boundary gate.
+- Iteration-local preflight MUST NOT replace the configured gate evaluation.
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes:
@@ -5089,13 +5091,13 @@ owner_hints:
 preserved_contractrefs: []
 ```
 
-### LSPS-092 - Gate Config Schema Defaults
+### LSPS-092 - Gate Settings Schema Defaults
 ```yaml
 plan_unit_id: LSPS-092
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: The LSP gate config lives at verification.lsp_gate with opt-in defaults, changed_files scope, errors-only blocking, phase boundary, 10-second timeout, skip when unavailable, and project override through .puppet-master/config.json.
+canonical_text: The LSP diagnostics settings live in Settings under planning.verification.lsp-gate and its sibling entries, with opt-in defaults, changed_files scope, errors-only blocking, seam gate kind, 10-second timeout, and skip when unavailable.
 gui_related: false
 gui_classification_reason: The unit defines LSP runtime, protocol, registry, verification, evidence, or implementation constraints rather than direct GUI presentation.
 split_recommended: true
@@ -5106,6 +5108,7 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-092 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "By default the check is disabled, checks changed_files, blocks on errors only, runs at seam gates only, times out after 10 seconds, and skips when unavailable."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5115,22 +5118,24 @@ context_scope: lspsupport_standardization
 implementation_surfaces:
 - Plans/LSPSupport.md
 node_compile_hint:
-  mode: gate_config_schema_defaults
+  mode: gate_settings_schema_defaults
   create_worknodes: false
 source_lineage:
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:LSPSupport-S0057
 preserved_exact_tokens:
-- verification.lsp_gate
-- redb
-- .puppet-master/config.json
+- planning.verification.lsp-gate
+- planning.verification.lsp-gate-scope
+- planning.verification.lsp-gate-severity
+- planning.verification.lsp-gate-boundaries
+- planning.verification.lsp-gate-timeout
+- planning.verification.lsp-gate-unavailable
 - enabled
 - 'false'
 - scope
 - changed_files
 - block_on
 - errors
-- tier_boundaries
-- '["phase"]'
+- '["seam"]'
 - timeout_seconds
 - '10'
 - when_unavailable
@@ -5147,13 +5152,13 @@ preserved_contractrefs: []
 split_recommendation_reason: The source span contains multiple separable LSP concerns; repeated source lineage preserves exact provenance without inventing subspans.
 ```
 
-### LSPS-093 - Verification Tab LSP Controls
+### LSPS-093 - Settings LSP Controls
 ```yaml
 plan_unit_id: LSPS-093
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: The Verification tab exposes an LSP diagnostics gate subsection with enable, scope, block-on, tier-boundary, and timeout controls bound to the same VerificationConfig blob.
+canonical_text: Settings exposes the LSP diagnostics gate controls under the planning.verification.lsp-gate entries, with enable, scope, block-on, gate-kind, timeout, and when-unavailable controls. Amended 2026-12-05 (DL-2621).
 gui_related: true
 gui_classification_reason: The unit defines user-visible editor, status, Problems, Settings, Chat, copy, evidence display, or interaction behavior.
 split_recommended: true
@@ -5164,6 +5169,8 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-093 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Settings shows Enable, Scope, Block on, Gate kinds, Timeout and When unavailable controls for the LSP diagnostics check."
+- "At least one gate kind stays selected."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5173,13 +5180,12 @@ context_scope: lspsupport_standardization
 implementation_surfaces:
 - Plans/LSPSupport.md
 node_compile_hint:
-  mode: verification_tab_lsp_controls
+  mode: settings_lsp_controls
   create_worknodes: false
 source_lineage:
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:LSPSupport-S0057
 preserved_exact_tokens:
 - GUI
-- Verification tab
 - LSP diagnostics gate
 - Enable checkbox
 - Scope dropdown
@@ -5189,10 +5195,10 @@ preserved_exact_tokens:
 - Block on
 - Errors only
 - Errors and warnings
-- Tier boundaries
-- Phase, Task, Subtask
+- Gate kinds
+- 'Package, Seam, Lane'
 - Timeout (seconds)
-- VerificationConfig
+- planning.verification.lsp-gate
 negative_constraints: []
 compatibility_only_notes: []
 stale_retired_dispositions: []
@@ -5210,7 +5216,7 @@ plan_unit_id: LSPS-094
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: When LSP diagnostics fail the gate, the criterion result carries passed false, met false, and an actual diagnostic summary, then follows standard orchestrator retry, escalation, or stop policy with no special LSP-only gate-runner path.
+canonical_text: When LSP diagnostics fail the quality criterion, the gate evaluation result carries passed false, met false, and an actual diagnostic summary, the progression gate runner emits gate.failed, and the gate then follows standard retry, escalation, or stop remediation with no special LSP-only path.
 gui_related: false
 gui_classification_reason: The unit defines LSP runtime, protocol, registry, verification, evidence, or implementation constraints rather than direct GUI presentation.
 split_recommended: true
@@ -5225,6 +5231,7 @@ acceptance_criteria:
 - "The failed gate then follows the standard orchestrator retry, escalation or stop policy rather than a special LSP-only gate-runner path."
 - "The criterion result carries an actual diagnostic summary, such as the count of LSP errors in scope."
 - "There is no special case for the LSP gate in the orchestrator."
+- "The progression gate runner emits gate.failed for that gate evaluation."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5240,8 +5247,8 @@ source_lineage:
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:LSPSupport-S0058
 preserved_exact_tokens:
 - Gate fails
-- 'passed: false'
-- 'met: false'
+- "passed: false"
+- "met: false"
 - actual
 - 3 LSP errors in scope
 - Orchestrator behavior
@@ -5249,6 +5256,8 @@ preserved_exact_tokens:
 - escalate
 - stop
 - No special case for LSP gate
+- gate.failed
+- failure_reason_code
 negative_constraints:
 - The LSP gate must use the standard failed-gate flow rather than a special-case orchestrator path.
 compatibility_only_notes: []
@@ -5267,7 +5276,7 @@ plan_unit_id: LSPS-095
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: User-visible LSP gate failures appear through the standard Dashboard and Gate report path, with optional toast copy and attached evidence for inspection.
+canonical_text: User-visible LSP gate failures appear through the standard gate.failed path in scheduler, UI and validation reports, with optional toast copy and attached evidence for inspection.
 gui_related: true
 gui_classification_reason: The unit defines user-visible editor, status, Problems, Settings, Chat, copy, evidence display, or interaction behavior.
 split_recommended: true
@@ -5278,6 +5287,8 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-095 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A failed LSP diagnostics criterion is visible through the gate.failed consumers named in Contracts_V0."
+- "The snapshot evidence is attached so the user can inspect it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5293,9 +5304,10 @@ source_lineage:
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:LSPSupport-S0058
 preserved_exact_tokens:
 - User notification
-- Dashboard/Gate report
+- gate.failed
+- validation reports
 - optional toast
-- 'LSP gate failed: N errors in scope'
+- "LSP gate failed: N errors in scope"
 - Evidence
 - user can inspect
 negative_constraints: []
@@ -5315,7 +5327,7 @@ plan_unit_id: LSPS-096
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: Whenever the LSP gate runs, pass or fail, it captures and attaches an LSP diagnostics snapshot as evidence, referenced as lsp_snapshot and stored under the planned LSP snapshots evidence location or embedded in gate report artifacts. Amended 2026-10-31 (DL-270) - the snapshot is a typed evidence record in the evidence store (SP-339, SP-345), referenced from the gate report; the snapshots directory location is retired.
+canonical_text: Whenever the LSP diagnostics check runs, pass or fail, it captures and attaches an LSP diagnostics snapshot as evidence, referenced as lsp_snapshot. Amended 2026-10-31 (DL-270) - the snapshot is a typed evidence record in the evidence store (SP-339, SP-345), referenced in the gate.passed or gate.failed event evidence refs; the snapshots directory location is retired. Amended 2026-12-05 (DL-2621).
 gui_related: false
 gui_classification_reason: The unit defines LSP runtime, protocol, registry, verification, evidence, or implementation constraints rather than direct GUI presentation.
 split_recommended: false
@@ -5326,8 +5338,8 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-096 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- "Whenever the LSP gate runs, pass or fail, it captures and attaches an LSP diagnostics snapshot as evidence referenced as lsp_snapshot."
-- "Under the amendment the snapshot is a typed evidence record in the evidence store, referenced from the gate report, and the snapshots directory location is retired."
+- "Whenever the LSP diagnostics check runs, pass or fail, it captures and attaches an LSP diagnostics snapshot as evidence referenced as lsp_snapshot."
+- "Under the amendment the snapshot is a typed evidence record in the evidence store, referenced in the gate event evidence refs, and the snapshots directory location is retired."
 - "A failing gate run leaves a snapshot as well, so evidence exists for a pass and for a fail alike."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -5344,13 +5356,14 @@ source_lineage:
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:LSPSupport-S0059
 preserved_exact_tokens:
 - Evidence attachment
-- When the LSP gate runs
+- When the LSP diagnostics check
 - whether it passes or fails
-- always capture snapshot
+- capture snapshot at gate run time
 - lsp_snapshot
 - .puppet-master/evidence/lsp-snapshots/
-- GateReport
-- EvidenceStore
+- gate.passed
+- gate.failed
+- evidence refs
 negative_constraints: []
 compatibility_only_notes: []
 stale_retired_dispositions: []
@@ -5361,13 +5374,13 @@ owner_hints:
 preserved_contractrefs: []
 ```
 
-### LSPS-097 - LspGateVerifier Registry API
+### LSPS-097 - Quality Criterion And LSP Client Diagnostics
 ```yaml
 plan_unit_id: LSPS-097
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: LspGateVerifier is registered in VerifierRegistry under lsp or lsp_gate verification_method, runs without changing gate_runner flow, calls the LSP client diagnostics API for resolved paths, and returns VerifierResult with passed, message, and evidence.
+canonical_text: The progression gate runner includes the LSP diagnostics criterion in the quality gate criteria for a package, seam or lane gate when its Settings entries enable it for that gate kind, calls the LSP client get_diagnostics_for_paths for resolved paths, and emits gate.passed or gate.failed with the snapshot record in evidence refs. Amended 2026-12-05 (DL-2621).
 gui_related: false
 gui_classification_reason: The unit defines LSP runtime, protocol, registry, verification, evidence, or implementation constraints rather than direct GUI presentation.
 split_recommended: false
@@ -5378,6 +5391,8 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-097 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The criterion is included only when planning.verification.lsp-gate is enabled and the gate kind is selected in planning.verification.lsp-gate-boundaries."
+- "The LSP client returns current diagnostics for the resolved paths, with an empty list for a path that has no server or no diagnostics."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5387,23 +5402,21 @@ context_scope: lspsupport_standardization
 implementation_surfaces:
 - Plans/LSPSupport.md
 node_compile_hint:
-  mode: lspgateverifier_registry_api
+  mode: quality_criterion_and_lsp_client_diagnostics
   create_worknodes: false
 source_lineage:
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:LSPSupport-S0060
 preserved_exact_tokens:
-- LspGateVerifier
-- lsp_gate_verifier
-- VerifierRegistry
-- register_defaults
-- 'verification_method: "lsp"'
-- '"lsp_gate"'
-- puppet-master-rs/src/verification/lsp_gate_verifier.rs
-- Verifier
-- verify(criterion)
+- gate.evaluation_started
+- gate.passed
+- gate.failed
 - get_diagnostics_for_paths
-- VerifierResult { passed, message, evidence }
-- No change to gate_runner flow
+- DiagnosticsCache
+- publishDiagnostics
+- get current diagnostics for paths
+- OSI-223
+- clippy
+- tests
 negative_constraints: []
 compatibility_only_notes: []
 stale_retired_dispositions: []
@@ -5414,13 +5427,13 @@ owner_hints:
 preserved_contractrefs: []
 ```
 
-### LSPS-098 - VerificationConfig Criterion Evidence Wiring
+### LSPS-098 - Settings Criterion And Evidence Wiring
 ```yaml
 plan_unit_id: LSPS-098
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: Implementer wiring extends VerificationConfig with nested lsp_gate, injects lsp criteria at enabled tier boundaries, dispatches by verification method, and uses existing evidence and GateReport aggregation without adding a new GateReport field.
+canonical_text: Implementer wiring reads the six planning.verification.lsp-gate Settings entries, includes the LSP diagnostics criterion in quality gate criteria at selected package, seam and lane gates, and persists the snapshot as a typed evidence record referenced by the gate event. Amended 2026-12-05 (DL-2621).
 gui_related: false
 gui_classification_reason: The unit defines LSP runtime, protocol, registry, verification, evidence, or implementation constraints rather than direct GUI presentation.
 split_recommended: true
@@ -5431,6 +5444,8 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-098 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The criterion is added for a package_complete_gate, seam_complete_gate or lane_complete_gate evaluation only when the enabled entry is true and that kind is selected."
+- "The snapshot record is persisted before gate.passed or gate.failed is emitted, so the event evidence refs name the record."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5440,25 +5455,22 @@ context_scope: lspsupport_standardization
 implementation_surfaces:
 - Plans/LSPSupport.md
 node_compile_hint:
-  mode: verificationconfig_criterion_evidence_wiring
+  mode: settings_criterion_and_evidence_wiring
   create_worknodes: false
 source_lineage:
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:LSPSupport-S0061
 preserved_exact_tokens:
-- VerificationConfig
-- nested struct
+- planning.verification.lsp-gate
 - enabled
 - scope
 - block_on
-- tier_boundaries
 - timeout_seconds
 - when_unavailable
-- build_gate_criteria
-- 'verification_method: "lsp"'
-- '"lsp_gate"'
-- No change to criterion type enum beyond adding this method
-- No new GateReport field required
-- EvidenceStore
+- package_complete_gate
+- seam_complete_gate
+- lane_complete_gate
+- evidence refs
+- typed evidence record
 negative_constraints: []
 compatibility_only_notes: []
 stale_retired_dispositions: []
@@ -5467,17 +5479,17 @@ owner_boundary_notes:
 owner_hints:
 - Plans/LSPSupport.md
 preserved_contractrefs:
-- 'ContractRef: ContractName:Plans/LSPSupport.md, ContractName:Plans/feature-list.md'
+- 'ContractRef: ContractName:Plans/LSPSupport.md, ContractName:Plans/Progression_Gates.md, ContractName:Plans/Contracts_V0.md, ContractName:Plans/orchestrator-subagent-integration.md'
 split_recommendation_reason: The source span contains multiple separable LSP concerns; repeated source lineage preserves exact provenance without inventing subspans.
 ```
 
-### LSPS-099 - Verification Tab Binding
+### LSPS-099 - Settings Binding
 ```yaml
 plan_unit_id: LSPS-099
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: The Verification tab binds LSP diagnostics gate controls to the nested lsp_gate config struct and persists them with the same verification settings blob.
+canonical_text: Settings binds the LSP diagnostics gate controls to the planning.verification.lsp-gate entries and persists them as Settings values. Amended 2026-12-05 (DL-2621).
 gui_related: true
 gui_classification_reason: The unit defines user-visible editor, status, Problems, Settings, Chat, copy, evidence display, or interaction behavior.
 split_recommended: true
@@ -5488,6 +5500,7 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-099 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Changing an LSP diagnostics gate control in Settings changes the corresponding planning.verification entry the gate evaluation reads."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5497,15 +5510,15 @@ context_scope: lspsupport_standardization
 implementation_surfaces:
 - Plans/LSPSupport.md
 node_compile_hint:
-  mode: verification_tab_binding
+  mode: settings_binding
   create_worknodes: false
 source_lineage:
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:LSPSupport-S0061
 preserved_exact_tokens:
-- Verification tab UI
-- LSP diagnostics gate subsection
-- controls bound to this struct
-- Persist in the same blob as other verification settings
+- Settings
+- planning.verification.lsp-gate
+- controls bound to these entries
+- Persist as Settings values
 negative_constraints: []
 compatibility_only_notes: []
 stale_retired_dispositions: []
@@ -5514,7 +5527,7 @@ owner_boundary_notes:
 owner_hints:
 - Plans/LSPSupport.md
 preserved_contractrefs:
-- 'ContractRef: ContractName:Plans/LSPSupport.md, ContractName:Plans/feature-list.md'
+- 'ContractRef: ContractName:Plans/LSPSupport.md, ContractName:Plans/Progression_Gates.md, ContractName:Plans/Contracts_V0.md, ContractName:Plans/orchestrator-subagent-integration.md'
 split_recommendation_reason: The source span contains multiple separable LSP concerns; repeated source lineage preserves exact provenance without inventing subspans.
 ```
 
@@ -5670,13 +5683,13 @@ preserved_contractrefs: []
 split_recommendation_reason: The source span contains multiple separable LSP concerns; repeated source lineage preserves exact provenance without inventing subspans.
 ```
 
-### LSPS-103 - Snapshot File Location Object Format
+### LSPS-103 - Snapshot Record Object Format
 ```yaml
 plan_unit_id: LSPS-103
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: LSP snapshots are stored under .puppet-master/evidence/lsp-snapshots with unique gate or tier/session filenames and JSON object content containing captured_at, scope, project_root, and diagnostics. Amended 2026-10-31 (DL-270) - storage under .puppet-master/evidence/lsp-snapshots and per-run filenames are retired. LSP snapshots are no longer written as JSON files under .puppet-master/evidence/. Each snapshot is a typed evidence record in the canonical redb evidence family (value at most 16 KiB; a larger diagnostic list goes to the BLAKE3 payload store, SP-337). The GateReport carries the record reference. People open it through pm inspect, the in-app record inspector or pm export (JSON only on request). The object keys captured_at, scope, project_root and diagnostics remain the field set. Owners are SP-339, SP-340 and SP-345.
+canonical_text: Each LSP snapshot is a typed evidence record in the canonical redb evidence family (value at most 16 KiB; a larger diagnostic list goes to the BLAKE3 payload store, SP-337), referenced in the gate event evidence refs. The object keys captured_at, scope, project_root and diagnostics remain the field set, shown through pm export. The former snapshots directory and per-run filenames are retired (DL-270). Owners are SP-339, SP-340 and SP-345. Amended 2026-12-05 (DL-2621).
 gui_related: false
 gui_classification_reason: The unit defines LSP runtime, protocol, registry, verification, evidence, or implementation constraints rather than direct GUI presentation.
 split_recommended: false
@@ -5687,7 +5700,7 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-103 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- "A snapshot is a typed evidence record in the canonical redb evidence family with a value of at most 16 KiB, and the GateReport carries the record reference."
+- "A snapshot is a typed evidence record in the canonical redb evidence family with a value of at most 16 KiB, and the gate event evidence refs carry the record reference."
 - "A diagnostic list larger than the record size cap goes to the BLAKE3 payload store."
 - "No LSP snapshot is written as a JSON file under .puppet-master/evidence/, because that storage is retired."
 - "The keys captured_at, scope, project_root and diagnostics remain the snapshot's field set."
@@ -5700,19 +5713,18 @@ context_scope: lspsupport_standardization
 implementation_surfaces:
 - Plans/LSPSupport.md
 node_compile_hint:
-  mode: snapshot_file_location_object_format
+  mode: snapshot_record_object_format
   create_worknodes: false
 source_lineage:
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:LSPSupport-S0064
 preserved_exact_tokens:
-- File format and location
-- .puppet-master/evidence/lsp-snapshots/
-- lsp-snapshot-{gate_id}-{timestamp}.json
-- lsp-snapshot-{tier_id}-{session_id}.json
+- Record format and location
+- gate_id
 - captured_at
 - scope
 - project_root
 - diagnostics
+- typed evidence record
 negative_constraints: []
 compatibility_only_notes: []
 stale_retired_dispositions: []
@@ -5740,7 +5752,7 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-104 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- "MVP capture takes one snapshot per gate run at the moment the gate is evaluated, after the iteration and before promotion, and the verifier attaches the record reference to VerifierResult before it returns pass or fail."
+- "MVP capture takes one snapshot per gate run at the moment the gate is evaluated, after the iteration and before promotion, and the record reference is carried in the gate event evidence refs."
 - "Before-run capture is not required for MVP."
 - "Capture happens only when the gate runs, so an iteration without a gate run leaves no after-run snapshot."
 validation_surfaces:
@@ -5758,11 +5770,11 @@ source_lineage:
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:LSPSupport-S0065
 preserved_exact_tokens:
 - When captured
-- 'Before run: Not required'
-- 'After run (when gate runs): Yes'
-- after iteration, before promotion
+- Not required for gate-only use
+- After run (when gate runs)
+- 'after iteration, before promotion'
 - one snapshot per gate run
-- 'MVP: after only'
+- after only
 negative_constraints:
 - Before-run LSP snapshot capture is not required for MVP.
 compatibility_only_notes: []
@@ -5774,13 +5786,13 @@ owner_hints:
 preserved_contractrefs: []
 ```
 
-### LSPS-105 - Gate Runner Snapshot Trigger Sequence
+### LSPS-105 - Progression Gate Runner Snapshot Trigger Sequence
 ```yaml
 plan_unit_id: LSPS-105
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: The gate runner invokes LspGateVerifier, which gets diagnostics, writes the snapshot JSON, attaches evidence to VerifierResult, and returns pass/fail while EvidenceStore may persist the path and GateReport criteria carry the evidence. Amended 2026-10-31 (DL-270) - the verifier persists a typed evidence record instead of writing snapshot JSON, and attaches its reference to VerifierResult; EvidenceStore persists the record reference, not a path (SP-339). pm export is the only JSON path.
+canonical_text: The progression gate runner evaluates the LSP diagnostics criterion as part of the quality gate, gets diagnostics, persists the snapshot as a typed evidence record, and emits gate.passed or gate.failed with the record reference in evidence refs; pm export is the only JSON path. Amended 2026-10-31 (DL-270) for typed records and 2026-12-05 (DL-2621) for the quality gate placement.
 gui_related: false
 gui_classification_reason: The unit defines LSP runtime, protocol, registry, verification, evidence, or implementation constraints rather than direct GUI presentation.
 split_recommended: false
@@ -5791,9 +5803,9 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-105 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- "The gate runner invokes LspGateVerifier, which gets diagnostics, persists a typed evidence record and attaches its reference to VerifierResult before it returns pass/fail."
-- "EvidenceStore persists the record reference rather than a path."
-- "GateReport criteria carry the per-criterion evidence for the verifier result."
+- "When the LSP diagnostics criterion is evaluated, it gets diagnostics, persists a typed evidence record, and its reference is in the gate event evidence refs."
+- "The evidence reference is a record reference, not a file path."
+- "gate.passed and gate.failed carry evidence refs for the evaluation."
 - "pm export is the only JSON path for that evidence."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -5804,20 +5816,19 @@ context_scope: lspsupport_standardization
 implementation_surfaces:
 - Plans/LSPSupport.md
 node_compile_hint:
-  mode: gate_runner_snapshot_trigger_sequence
+  mode: progression_gate_snapshot_trigger_sequence
   create_worknodes: false
 source_lineage:
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:LSPSupport-S0066
 preserved_exact_tokens:
 - Who triggers
-- Gate runner
-- LspGateVerifier
+- Progression gate runner
 - gets diagnostics from LSP client
-- writes snapshot JSON
-- .puppet-master/evidence/lsp-snapshots/
-- attaches evidence to VerifierResult
-- EvidenceStore
-- GateReport criteria already carry per-criterion evidence
+- typed evidence record
+- gate.passed
+- gate.failed
+- evidence refs
+- pm export
 negative_constraints: []
 compatibility_only_notes: []
 stale_retired_dispositions: []
@@ -5826,7 +5837,7 @@ owner_boundary_notes:
 owner_hints:
 - Plans/LSPSupport.md
 preserved_contractrefs:
-- 'ContractRef: ContractName:Plans/LSPSupport.md'
+- 'ContractRef: ContractName:Plans/LSPSupport.md, ContractName:Plans/storage-plan.md, ContractName:Plans/Contracts_V0.md'
 ```
 
 ### LSPS-106 - Subagent Bias Enablement Scope Defaults
@@ -6003,7 +6014,7 @@ plan_unit_id: LSPS-109
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: LSP gate and diagnostics failure modes skip when client is unavailable by default, fail on diagnostics query timeout with partial snapshot if available, treat files without servers as empty diagnostics, follow unavailable config for crashes, pass empty scopes, and implement this in LspGateVerifier and get_diagnostics_for_paths.
+canonical_text: LSP gate and diagnostics failure modes skip when client is unavailable by default, fail on diagnostics query timeout with partial snapshot if available, treat files without servers as empty diagnostics, follow unavailable config for crashes, pass empty scopes, and implement this in the LSP diagnostics criterion evaluation and get_diagnostics_for_paths.
 gui_related: false
 gui_classification_reason: The unit defines LSP runtime, protocol, registry, verification, evidence, or implementation constraints rather than direct GUI presentation.
 split_recommended: false
@@ -6017,7 +6028,7 @@ acceptance_criteria:
 - "When the LSP client is not ready, the gate skips by default rather than blocking on LSP startup."
 - "A diagnostics query timeout fails the criterion, with a partial snapshot attached when one is available."
 - "A file with no server for its language is treated as having an empty diagnostics list rather than as a failure."
-- "A server crash or disconnection follows the lsp_gate.when_unavailable setting rather than a fixed outcome."
+- "A server crash or disconnection follows the planning.verification.lsp-gate-unavailable setting rather than a fixed outcome."
 - "An empty scope passes rather than being skipped."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -6035,10 +6046,10 @@ source_lineage:
 preserved_exact_tokens:
 - LSP client not ready
 - skip
-- 'actual: "LSP client not ready"'
-- lsp_gate.when_unavailable
-- skip | pass | fail
-- default skip
+- "actual: \"LSP client not ready\""
+- planning.verification.lsp-gate-unavailable
+- '`skip` | `pass` | `fail`'
+- default **skip**
 - Timeout when querying diagnostics
 - fail
 - partial snapshot
@@ -6047,7 +6058,6 @@ preserved_exact_tokens:
 - Server crash or disconnected
 - Empty scope
 - passes
-- LspGateVerifier
 - get_diagnostics_for_paths
 negative_constraints:
 - The gate does not block on LSP startup by default.

@@ -2,9 +2,9 @@
 
 Source: `Plans/LSPSupport.md`
 
-Source lines: L1100-L1104
+Source lines: L1071-L1075
 
-Source SHA256: `f08d948bb0ebca4a3045b143b1f05d0fb5a1f201ddbdfdce8ef3ec5291b95067`
+Source SHA256: `5dd733b327a7fcaf6c0b2aec60f5d5e3e080b405d1822ce58c819905e7bebc1e`
 
 ---
 
