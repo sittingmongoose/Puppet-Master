@@ -1555,12 +1555,12 @@
  ],
  "checks": {
   "audit-governance": {
-   "failure_total": 9422,
+   "failure_total": 9424,
    "status": "fail",
    "subchecks": {
     "audit_closure": {
-     "exported": 529,
-     "reported": 529,
+     "exported": 531,
+     "reported": 531,
      "sampled": 100
     },
     "audit_status_index": {
@@ -1599,12 +1599,12 @@
    }
   },
   "run-gates": {
-   "failure_total": 9422,
+   "failure_total": 9424,
    "status": "fail",
    "subchecks": {
     "validate_audit_closure": {
-     "exported": 529,
-     "reported": 529,
+     "exported": 531,
+     "reported": 531,
      "sampled": 50
     },
     "validate_audit_status_index": {
@@ -1633,7 +1633,7 @@
    }
   }
  },
- "commit": "21efd209b801f7c0fe10c1e101684de992d3f28c",
+ "commit": "2b51c07e8155f5f9daa441a6427f0baac5da473d",
  "export_buckets": [
   {
    "check": "audit-governance",
@@ -1647,7 +1647,7 @@
   },
   {
    "check": "audit-governance",
-   "count": 528,
+   "count": 530,
    "error": "audit_closure_validator_error",
    "fingerprints": [
     "005245d6aa42",
@@ -1973,6 +1973,7 @@
     "9a9824b14d0b",
     "9b184c993e5e",
     "9b1bbe810b33",
+    "9b4217b004bb",
     "9c1c1c03bbcf",
     "9c50774d14f1",
     "9ca714cfe263",
@@ -2169,6 +2170,7 @@
     "f5fd5321d0f3",
     "f7e5d6e29c46",
     "f8bfad73a249",
+    "fa844a183d61",
     "fa97685ef517",
     "fad53252208f",
     "fad6061bafe2",
@@ -11279,7 +11281,7 @@
   },
   {
    "check": "run-gates",
-   "count": 528,
+   "count": 530,
    "error": "audit_closure_validator_error",
    "fingerprints": [
     "005245d6aa42",
@@ -11605,6 +11607,7 @@
     "9a9824b14d0b",
     "9b184c993e5e",
     "9b1bbe810b33",
+    "9b4217b004bb",
     "9c1c1c03bbcf",
     "9c50774d14f1",
     "9ca714cfe263",
@@ -11801,6 +11804,7 @@
     "f5fd5321d0f3",
     "f7e5d6e29c46",
     "f8bfad73a249",
+    "fa844a183d61",
     "fa97685ef517",
     "fad53252208f",
     "fad6061bafe2",
@@ -20924,8 +20928,8 @@
   },
   "schema_id": "pm.landing_check.readiness_audit_inputs.v1"
  },
- "recorded_at_utc": "2026-12-05T01:36:46Z",
- "run_dir": "Plans/.plan_migration/pds-20261205-001-current-planunit-snapshot",
+ "recorded_at_utc": "2026-12-05T11:05:07Z",
+ "run_dir": "Plans/.plan_migration/pds-20261205-002-current-planunit-snapshot",
  "schema_id": "pm.landing_check.baseline.v1",
  "untracked_inputs": [
   "tests/agent_packet_restrictions"
