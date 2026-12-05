@@ -4724,7 +4724,7 @@ class BatchClassRuleTests(BatchFixture):
         self.assertTrue(evidence.snapshot_key_excused(new_key))
         self.assertTrue(evidence.snapshot_key_excused(exact_key))
         run = "run-fixture"
-        for run_path in ("Plans/.plan_migration/run-other", None):
+        for run_path in ("Plans/.plan_migration/run-other", "Plans/.plan_migration/run-fixture/", None):
             pointer = {"run_id": run} if run_path is None else {"run_id": run, "run_path": run_path}
             self.put(land.CURRENT_RUN_POINTER, json.dumps(pointer) + "\n")
             self.put("Plans/A.md", f"member edit {run_path}\n")

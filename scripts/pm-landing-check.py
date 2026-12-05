@@ -589,7 +589,7 @@ def committed_snapshot_pointer(root: Path, commit: str = "HEAD") -> tuple[str, s
         return "", f"{CURRENT_RUN_POINTER} at {commit[:12]} names no usable run_id ({run_id!r})"
     canonical = f"Plans/.plan_migration/{run_id}"
     run_path = doc.get("run_path")
-    if not isinstance(run_path, str) or run_path.rstrip("/") != canonical:
+    if not isinstance(run_path, str) or run_path != canonical:
         return run_id, (f"{CURRENT_RUN_POINTER} at {commit[:12]} names run_id {run_id} but run_path {run_path!r}, "
                         f"not {canonical}")
     return run_id, None

@@ -2943,7 +2943,7 @@ class BatchEvidence:
             run = doc.get("run_id") if isinstance(doc, dict) else None
             usable = isinstance(run, str) and bool(run) and "/" not in run and run not in {".", ".."}
             run_path = doc.get("run_path") if isinstance(doc, dict) else None
-            consistent = usable and isinstance(run_path, str) and run_path.rstrip("/") == f"Plans/.plan_migration/{run}"
+            consistent = usable and isinstance(run_path, str) and run_path == f"Plans/.plan_migration/{run}"
             self._cache["current_run"] = run if consistent else None
         return self._cache["current_run"]
 
