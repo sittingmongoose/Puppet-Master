@@ -5,21 +5,21 @@
   "canonical_plan_docs_modified": false,
   "conversion_performed": false,
   "coverage_disposition_type_counts": {
-    "already_standardized_existing_planunits": 16518
+    "already_standardized_existing_planunits": 16519
   },
-  "coverage_rows": 16518,
+  "coverage_rows": 16519,
   "coverage_status_counts": {
-    "already_standardized_existing_planunits": 16518
+    "already_standardized_existing_planunits": 16519
   },
   "doc_count": 96,
   "docs_still_source_preserving_count": 0,
   "expected_doc_count": 96,
-  "generated_at_utc": "2026-12-05T00:48:59Z",
+  "generated_at_utc": "2026-12-05T20:14:49Z",
   "governance_seal_required": true,
   "historical_artifacts_modified": false,
   "implementation_files_created": false,
   "lineage_status": "current_complete_snapshot_supersedes_declared_historical_scope_without_rewriting_history",
-  "live_plan_unit_count": 9651,
+  "live_plan_unit_count": 9653,
   "next_batch_cursor": null,
   "next_cursor": null,
   "no_executable_build_tasks_created": true,
@@ -31,11 +31,11 @@
     "No new conversion, product implementation, runtime verification, readiness, or production certification is claimed."
   ],
   "pilot_status": "pass",
-  "plans_manifest_sha256": "ada25d204ff66a5a866ab6a5624c32ad1a85bccc5637c98dbde563e54cb99885",
+  "plans_manifest_sha256": "f0d3b17dbb2ef4ea3bae1ae38b47df81ba27ac7ad8a10ea468865e71e8162989",
   "pre_conversion_preserved_in_place_rows": 0,
   "production_build_tasks_created": false,
   "residual_source_preserving_plan_units": [],
-  "run_id": "pds-20261205-001-current-planunit-snapshot",
+  "run_id": "pds-20261205-003-current-planunit-snapshot",
   "schema_id": "pm.plan_migration.current_snapshot_final_summary.v1",
   "shard_check_status": "not_asserted_by_snapshot",
   "snapshot_mode": "current_planunit_state_snapshot",
@@ -47,8 +47,8 @@
   "status": "COMPLETE",
   "supersedes_run_ids": [
     "pds-20260611-002-atomize-planunits",
-    "pds-20261204-005-current-planunit-snapshot"
+    "pds-20261205-002-current-planunit-snapshot"
   ],
-  "unique_live_plan_unit_count": 9651,
+  "unique_live_plan_unit_count": 9653,
   "vague_pre_conversion_rows": 0
 }
