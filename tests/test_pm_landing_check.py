@@ -1264,6 +1264,19 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(code, 2, out)
         self.assertIn("names run_id run-017 but run_path 'Plans/.plan_migration/run-017/'", out)
 
+    def test_a_deleted_committed_pointer_alone_stops_a_follow_up_with_an_explicit_run_dir(self):
+        self.start_at_pointer()
+        self.stub_checks([], [])
+        self.record()
+        self.touch_path(self.module.DEFAULT_BASELINE)
+        (self.repo / "Plans/.plan_migration/current_run.json").unlink()
+        self.git("add", "-A")
+        self.git("commit", "-qm", "delete current run pointer")
+        self.stub_checks([], [])
+        code, out = self.compare("--run-dir", "Plans/.plan_migration/run-017")
+        self.assertEqual(code, 2, out)
+        self.assertIn("Plans/.plan_migration/current_run.json is absent", out)
+
     def test_a_baseline_only_follow_up_with_a_surviving_carried_historical_successor_exits_two(self):
         self.start_at_pointer()
         self.stub_checks([self.HISTORICAL_LAG], [])
