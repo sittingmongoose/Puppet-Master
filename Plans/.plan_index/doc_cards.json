@@ -13108,7 +13108,7 @@
         "lsp_write_transaction_order_or_identity_drift",
         "migration_lineage"
       ],
-      "sha256": "0a36696dbe7f51ce79fe9ef0558a29df571596f7d499471c6d31818f8febb581",
+      "sha256": "d26a948ecf3d1f8c850e7af177d842560d0c58fea0decdf5f210d223a079bd3e",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 114
@@ -25356,7 +25356,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-05T21:39:00Z",
+  "generated_at_utc": "2026-12-05T21:57:49Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
