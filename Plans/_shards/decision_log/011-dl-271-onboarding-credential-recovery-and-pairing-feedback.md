@@ -4,7 +4,7 @@ Source: `Plans/Decision_Log.md`
 
 Source lines: L28747-L64545
 
-Source SHA256: `cbb9c6f76374a7ba4a177afe0b3e90d8e06d1fbd5b2061c383efd80648ab6d90`
+Source SHA256: `e53d893357b8f91c49ff4abf4badebe567ae5aaabf82d8d04f00c2f376dc6046`
 
 ---
 
@@ -35776,7 +35776,7 @@ split_recommended: false
 depends_on: [OSI-1604, OSI-1605, DL-452, DL-2618, PNC-039]
 unblocks: []
 acceptance_criteria:
-- OSI-1605 is an accepted requirement whose node_compile_hint has neither prepared_without_admission nor runtime_enabled: false, lists OSI-1604 in depends_on, and has acceptance criteria for OSI-1604's delivery, sibling terminal-result, group-failure and no-persistence rules.
+- "OSI-1605 is an accepted requirement whose node_compile_hint has neither prepared_without_admission nor runtime_enabled: false, lists OSI-1604 in depends_on, and has acceptance criteria for OSI-1604's delivery, sibling terminal-result, group-failure and no-persistence rules."
 - OSI-1604's section prose and YAML block in the orchestrator plan are byte-identical to their text before this decision.
 - OSI-1605 names subagent.parallel_group_failed only as appended after that family's individual event admission.
 - Each of the 15 requirements keeps its existing acceptance criteria in order, the new criteria follow them, and no other field changes.

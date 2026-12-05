@@ -9365,7 +9365,7 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F2-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
-- "On a scope whose FileSafe family is registered and whose producer adoption is complete, with the current permission and receipt checks passing, the FileSafe event record for a blocked destructive command carries a command_preview taken only from the rejected segment in GuardError, never from the surrounding compiled prompt."
+- "On a scope whose FileSafe family is registered and whose producer adoption is complete, with the current permission and receipt checks passing, the FileSafe event record for a destructive command blocked at dispatch carries a command_preview taken only from the rejected segment in GuardError, never from the surrounding compiled prompt."
 - "Two blocked commands whose rejected GuardError segment is identical but whose compiled prompts or attachments differ produce the same normalized_command_identity."
 - "A blocked command whose arguments carry a credential leaves no copy of that credential in the FileSafe event record's command_preview or normalized_command_identity."
 validation_surfaces:
@@ -10568,8 +10568,8 @@ acceptance_criteria:
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 - "is_interview_operation returns true when PUPPET_MASTER_OPERATION_TYPE is interview and false when it is normal or verification_gate."
 - "A path that the prompt mentions only through create FILE, write to FILE, edit FILE or a negated instruction never becomes a write target."
-- "A path consumed from context_files is not a write target, and its read is admitted at the section 11.3 read boundary, where a sensitive path needs its one SensitiveReadApproval for that interview and reading."
-- "When a structured write target names a path that also appears in context_files, the path receives the write and security-filter checks."
+- "A path consumed from context_files is not a write target, and its read is admitted at the section 11.3 read boundary, where in an interview a sensitive path needs its one SensitiveReadApproval for that interview and reading."
+- "With FileSafe guards active, when a structured write target names a path that also appears in context_files, the path receives the write and security-filter checks."
 - "The extracted path list is sorted, and a path named by both a structured write target and extra_args appears in it once."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"

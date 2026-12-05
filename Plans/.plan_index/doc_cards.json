@@ -8463,7 +8463,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "cbb9c6f76374a7ba4a177afe0b3e90d8e06d1fbd5b2061c383efd80648ab6d90",
+      "sha256": "e53d893357b8f91c49ff4abf4badebe567ae5aaabf82d8d04f00c2f376dc6046",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1021
@@ -10090,7 +10090,7 @@
         "unrecoverable_mutation",
         "unsafe_host_side_effect"
       ],
-      "sha256": "6109b21d9b390d93945f223c1a6d1da3b06b92074d29dc8434aed65ac883a1c5",
+      "sha256": "156fad0c1794915462848277e21f78e6e24993179f1fc543c9880d98e95ce382",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 213
@@ -11098,7 +11098,7 @@
         "wand_sheet_presentation_drift",
         "web_client_stack_or_parity_drift"
       ],
-      "sha256": "f4939eddb8a6d344c555a6f7324ecaeb61175adb52931c5481386d367b6b31e6",
+      "sha256": "48ad73d6fe832738cc3cc974d110281c5ec0172ad5aaa2ff8bd1cd87be7f2a1d",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 668,
@@ -17694,7 +17694,7 @@
         "residual_bridge_overreach",
         "scope_authority_or_custody_drift"
       ],
-      "sha256": "02a594215a371b8d95c43285f0744e1c0761cd9a2a7ed42a5db42cd81a3b5c0c",
+      "sha256": "c83d504fee8e0a83e556b8f8fdf18b798c6943da91ffef53d8699f0fc8a69adc",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 79
@@ -19424,7 +19424,7 @@
         "worktree_binding_drift",
         "worktree_gui_affordance_drift"
       ],
-      "sha256": "2157ac8e79f899ba8882837b5e0b9f8846c2bd75dab85d4983909d2e09197f43",
+      "sha256": "0eef4d73d011b94f0998a4fa9a8ecd742ab8e1a90512520b2ab71ff0d2752ba8",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 52,
@@ -25355,7 +25355,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-05T06:51:15Z",
+  "generated_at_utc": "2026-12-05T07:20:34Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

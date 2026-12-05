@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-05T06:42:35Z",
+  "generated_at_utc": "2026-12-05T07:19:39Z",
   "index_path": "Plans/_shards/finalguispec/00-index.md",
-  "index_sha256": "f30a904000f2dceb33796a5ce26442cf06e5e082a2f7b958b5d75720f45b788d",
+  "index_sha256": "04bb8add718e7f9f54587f114302c09e12d9eb3c7d56c58e214defaecb32e5f1",
   "manifest_path": "Plans/_shards/finalguispec/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/finalguispec/001-preamble.md",
-      "sha256": "16c2df7c972e249130bee343603cc63a9467ad7663efd05038d7f46084db15bd",
+      "sha256": "97f02f9faf4da93dbbf9a4e5bfa45a19bb938c31660f3439e0a182f23dd9fd8a",
       "shard_id": "001",
       "source_line_end": 1,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Canonical owner-section requirements",
       "path": "Plans/_shards/finalguispec/002-canonical-owner-section-requirements.md",
-      "sha256": "f3302c34a2f907610277097c53c6ad518980cfc7e07704d7c95a040aa2a995ed",
+      "sha256": "f8d54f76f779ff96a67ec1491c63c589f31ad209691b378985ab939525f8fede",
       "shard_id": "002",
       "source_line_end": 137,
       "source_line_start": 4,
@@ -26,7 +26,7 @@
     {
       "heading": "Table of Contents",
       "path": "Plans/_shards/finalguispec/003-table-of-contents.md",
-      "sha256": "cb711ea0395d5d1822cc9e0b5f9074a07e29166884f1f4840f57777ce0274235",
+      "sha256": "faac164cf3c69d6bf8ea0b2052cade96f39bcba56595f47cd94ef53847d1554d",
       "shard_id": "003",
       "source_line_end": 163,
       "source_line_start": 139,
@@ -35,7 +35,7 @@
     {
       "heading": "1. Executive Summary",
       "path": "Plans/_shards/finalguispec/004-1.-executive-summary.md",
-      "sha256": "abfb05460dde1f4072afa93ef0ece7033db1a64cec2c32039243240d8f429a32",
+      "sha256": "23ee09c4a9dfc06fc14404580db1730dabe0f99a89ef22443500a09dd0e5c513",
       "shard_id": "004",
       "source_line_end": 191,
       "source_line_start": 165,
@@ -44,7 +44,7 @@
     {
       "heading": "2. Tech Stack and Renderer",
       "path": "Plans/_shards/finalguispec/005-2.-tech-stack-and-renderer.md",
-      "sha256": "483cb611fa4390341a3accd23e6c33920ce4ab0367013c56d2884bc586e1d148",
+      "sha256": "f6658cb78c854138811870df46a225af386d7cafb265ada6ab9de3d32702e90f",
       "shard_id": "005",
       "source_line_end": 276,
       "source_line_start": 193,
@@ -53,7 +53,7 @@
     {
       "heading": "PMConcept7 Home Workspace Control Reconciliation \u2014 2026-08-04",
       "path": "Plans/_shards/finalguispec/006-pmconcept7-home-workspace-control-reconciliation-2026-08-04.md",
-      "sha256": "877d85287eca7804af7b77222fb562e83ba4de3559c09c8ee09b8f62ba37593a",
+      "sha256": "a2b8cce3c48d421806a80188ed71f11db7a2f034073116e990e65c98bfcf576b",
       "shard_id": "006",
       "source_line_end": 1245,
       "source_line_start": 278,
@@ -62,7 +62,7 @@
     {
       "heading": "Known-37 recovery-unavailable GUI projection - 2026-07-18",
       "path": "Plans/_shards/finalguispec/007-known-37-recovery-unavailable-gui-projection-2026-07-18.md",
-      "sha256": "40d4a259c84c699b0994598f14cfff7cd381b5c647acb81a460a053b2eaf65af",
+      "sha256": "8116145cce21de2c824513d91bad53a6b9520004ce44e59e72bb62d5520d5c76",
       "shard_id": "007",
       "source_line_end": 1253,
       "source_line_start": 1247,
@@ -71,7 +71,7 @@
     {
       "heading": "GUI / PMConcept implementation-readiness repair addendum (2026-07-02)",
       "path": "Plans/_shards/finalguispec/008-gui-pmconcept-implementation-readiness-repair-addendum-2026-07-0.md",
-      "sha256": "06e93fd30f0935f82bbdf81817debfdd8f2632c341f7389b2213ed96a9ef1b50",
+      "sha256": "e27e40de59c5fde53123ff613413b7836dc90c56a6b02f114005c978f0ec1c45",
       "shard_id": "008",
       "source_line_end": 1269,
       "source_line_start": 1255,
@@ -80,7 +80,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260630-001-feature-intake",
       "path": "Plans/_shards/finalguispec/009-ledger-compile-addendum-pldg-20260630-001-feature-intake.md",
-      "sha256": "b2250b36fc6c181df04b19fe3d86508e5f0179a8086f35b0ec6eba733285084e",
+      "sha256": "3369fb08a7646583f38d5f63ef95a2b50bcb42324b679d2e410297b2db48f616",
       "shard_id": "009",
       "source_line_end": 1380,
       "source_line_start": 1271,
@@ -89,7 +89,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260624-001-provider-updates",
       "path": "Plans/_shards/finalguispec/010-ledger-compile-addendum-pldg-20260624-001-provider-updates.md",
-      "sha256": "7329757a24007248bd6ad2d845d5a6e4f3ba7b92d0be7d6c565e6c653453e4c1",
+      "sha256": "539bddb000fd854e68cea8f3aa58d1875ee0b8fe6b72bb4bdb0e5d6decc689f4",
       "shard_id": "010",
       "source_line_end": 1504,
       "source_line_start": 1382,
@@ -98,7 +98,7 @@
     {
       "heading": "3. Master Layout",
       "path": "Plans/_shards/finalguispec/011-3.-master-layout.md",
-      "sha256": "7fd46292da4ca4ce7663d4048a410dfd603c8c44f70bb15c443cd65e0f134411",
+      "sha256": "aa7695950d4c2915a9becdd05ea0f64c3b96006c6bead87156d1d6b9bdba23ea",
       "shard_id": "011",
       "source_line_end": 1676,
       "source_line_start": 1506,
@@ -107,7 +107,7 @@
     {
       "heading": "4. Navigation Architecture",
       "path": "Plans/_shards/finalguispec/012-4.-navigation-architecture.md",
-      "sha256": "cafac96b617ddbd9fb93b3db717ad7bc4f714c3f0c663f8d072fa1ca1d2552bb",
+      "sha256": "367663443a613ddf46a97f79ea65ae10cf254884d53f9ab99e9bb2ea737783ae",
       "shard_id": "012",
       "source_line_end": 1857,
       "source_line_start": 1678,
@@ -116,7 +116,7 @@
     {
       "heading": "5. Panel System",
       "path": "Plans/_shards/finalguispec/013-5.-panel-system.md",
-      "sha256": "21a6dacdce31a3e8913c75da6a5542ae7d2d0cacffaa8d9ca1a96d251f33140b",
+      "sha256": "1c42e01f717899a026e6693e0527e768b97ff93e3083530afc67c7dc434a387b",
       "shard_id": "013",
       "source_line_end": 2025,
       "source_line_start": 1859,
@@ -125,7 +125,7 @@
     {
       "heading": "6. Theme System",
       "path": "Plans/_shards/finalguispec/014-6.-theme-system.md",
-      "sha256": "1d814b4ec771b43c6086b999a2aef12dcb417c069ee3cb905f3a90ca1bc3e6ff",
+      "sha256": "7fd3c19accb967b15a724565bb098c85ad4c8ab424e8fcc1930a3031930657d8",
       "shard_id": "014",
       "source_line_end": 2185,
       "source_line_start": 2027,
@@ -134,7 +134,7 @@
     {
       "heading": "7. Views Specification",
       "path": "Plans/_shards/finalguispec/015-7.-views-specification.md",
-      "sha256": "ac57278611ce953ce795737c8e4234af779a877ce53f8af0d00cc6123705ea97",
+      "sha256": "683da3de84ac5b23f1c8f87467b810e8df9514a71892c8116399e0607e804b7a",
       "shard_id": "015",
       "source_line_end": 2848,
       "source_line_start": 2187,
@@ -143,7 +143,7 @@
     {
       "heading": "8. Widget Catalog",
       "path": "Plans/_shards/finalguispec/016-8.-widget-catalog.md",
-      "sha256": "2b63dd9b6b76b64e86d3833a8a4656d0afd1713c577258143fda024b9e002967",
+      "sha256": "ac57b9c8be13c32af8d853c72fb7d710fac88cf1a00fcbff64edb94ff745d2aa",
       "shard_id": "016",
       "source_line_end": 2878,
       "source_line_start": 2850,
@@ -152,7 +152,7 @@
     {
       "heading": "9. State Management",
       "path": "Plans/_shards/finalguispec/017-9.-state-management.md",
-      "sha256": "fbab19b32a78a1236757d00efab60001e6bdbc4234eb91842be63fe8507f03eb",
+      "sha256": "4a8ddc4ce7b7d6af3d9856d89bf39aec742e6b86da076df3c61c0f42f724ad17",
       "shard_id": "017",
       "source_line_end": 2949,
       "source_line_start": 2880,
@@ -161,7 +161,7 @@
     {
       "heading": "10. UX Patterns",
       "path": "Plans/_shards/finalguispec/018-10.-ux-patterns.md",
-      "sha256": "38079deb26bd915881211e394b124114084b0407126208c346f3082c65b0a76f",
+      "sha256": "637f6fb2848ed5dcd4fea6bf6a9d477090d667f68478118bec6c4326f6a30dd4",
       "shard_id": "018",
       "source_line_end": 3076,
       "source_line_start": 2951,
@@ -170,7 +170,7 @@
     {
       "heading": "11. Anti-Flickering and Scroll Preservation",
       "path": "Plans/_shards/finalguispec/019-11.-anti-flickering-and-scroll-preservation.md",
-      "sha256": "ccff15e4292e915099c67ee436c0eb44231e85080944a4aff54a9eb206e0b346",
+      "sha256": "097847a2483b5d72833e7d12704f21b323e1f544093bd80d6e9a0a46c9e29d19",
       "shard_id": "019",
       "source_line_end": 3120,
       "source_line_start": 3078,
@@ -179,7 +179,7 @@
     {
       "heading": "12. Responsive Design",
       "path": "Plans/_shards/finalguispec/020-12.-responsive-design.md",
-      "sha256": "9322da758d1faeef3b457b3340cf2f621508335ecba3582401d72120720abaeb",
+      "sha256": "5fba810c57ed3a1c2325a042ac64519510361ce0eb6dc3f832ec90ae4b2dcadd",
       "shard_id": "020",
       "source_line_end": 3169,
       "source_line_start": 3122,
@@ -188,7 +188,7 @@
     {
       "heading": "13. Accessibility",
       "path": "Plans/_shards/finalguispec/021-13.-accessibility.md",
-      "sha256": "0efc435309c9b8cf08901a459709cad3d5c52a285948719b4ccfc37eb934ff39",
+      "sha256": "c1fa2183660c6e2b2c0bb453966782c6f93a96924bea5f1a04fe5de1b94f92ea",
       "shard_id": "021",
       "source_line_end": 3210,
       "source_line_start": 3171,
@@ -197,7 +197,7 @@
     {
       "heading": "14. Slint File Organization",
       "path": "Plans/_shards/finalguispec/022-14.-slint-file-organization.md",
-      "sha256": "7d81a7a98a7a6affbcc6a3b092ff7d2b86140c9ec4cba52c5976bea2f12065ad",
+      "sha256": "a239f708ab973d291d8d731deb7ed1e6115c80d362241f9805e359d7fc303f8e",
       "shard_id": "022",
       "source_line_end": 3354,
       "source_line_start": 3212,
@@ -206,7 +206,7 @@
     {
       "heading": "15. Persistence",
       "path": "Plans/_shards/finalguispec/023-15.-persistence.md",
-      "sha256": "baa7e699e46af6cf35c142305c0a699d40fd931bf960b00734bce304a09b449a",
+      "sha256": "360921760aafa357853533488a1385eac49e5c7ed018031a420f54b84880f43f",
       "shard_id": "023",
       "source_line_end": 3931,
       "source_line_start": 3356,
@@ -215,7 +215,7 @@
     {
       "heading": "16. Migration Mapping",
       "path": "Plans/_shards/finalguispec/024-16.-migration-mapping.md",
-      "sha256": "591cee2913a58cd32c09a0a509f4387efac0d6a0096ffc050cda23d809f173d5",
+      "sha256": "854a891dc3af1f87132e4d5778aa9475c4c04884e96097c1efa339d5a3d0591a",
       "shard_id": "024",
       "source_line_end": 4011,
       "source_line_start": 3933,
@@ -224,7 +224,7 @@
     {
       "heading": "17. Risks and Mitigations",
       "path": "Plans/_shards/finalguispec/025-17.-risks-and-mitigations.md",
-      "sha256": "cb9cef2f2e7ef5a9ec1d76e64f0b708af6bc55a51551b9135df4be4a9283acdb",
+      "sha256": "23c512947491a180ce42d3cc097ec04a8342510b001012954dd2ef9342487fc9",
       "shard_id": "025",
       "source_line_end": 4046,
       "source_line_start": 4013,
@@ -233,7 +233,7 @@
     {
       "heading": "18. Promoted Features (Formerly Future Considerations)",
       "path": "Plans/_shards/finalguispec/026-18.-promoted-features-formerly-future-considerations.md",
-      "sha256": "2d584dc5db7ad4c83e7bad74bc8e8a7657b4b795275cb2332964bcb0ce9e5199",
+      "sha256": "63ef907aafad789539a50c8f91f01dc73bab75566409b2b64ef348c0ba7b7061",
       "shard_id": "026",
       "source_line_end": 4076,
       "source_line_start": 4048,
@@ -242,7 +242,7 @@
     {
       "heading": "Appendix A: Cross-References",
       "path": "Plans/_shards/finalguispec/027-appendix-a-cross-references.md",
-      "sha256": "dc5c71c9152252d15baa9cd199fbe44509fc19f4cf61d489f27f9c418bd3557a",
+      "sha256": "a79f9fd214468f9c9b6b16b94fafe0164e248c56c72e0dfca2187a87abdf96f5",
       "shard_id": "027",
       "source_line_end": 4115,
       "source_line_start": 4078,
@@ -251,7 +251,7 @@
     {
       "heading": "Appendix B: Locked Decisions Summary",
       "path": "Plans/_shards/finalguispec/028-appendix-b-locked-decisions-summary.md",
-      "sha256": "3f33c97ef8743332d093e01b4ee757a0360a0691eba43f2c111291ff72ee49c6",
+      "sha256": "c862677ade702e06b1b9d99f0a0c09d6674ff01d4840613e0d233b4cdf0f7552",
       "shard_id": "028",
       "source_line_end": 4138,
       "source_line_start": 4116,
@@ -260,7 +260,7 @@
     {
       "heading": "Appendix C: Dashboard Widget Grid and Widget Catalog Integration (Addendum -- 2026-02-23)",
       "path": "Plans/_shards/finalguispec/029-appendix-c-dashboard-widget-grid-and-widget-catalog-integration-.md",
-      "sha256": "c5a41600f4efb956be02216a5e90b4b01f93356494a73712d2a82db16f3c24db",
+      "sha256": "255011e6672f14d0e7cc7d7597a0e4f4f5cdf2e27c7b347247e50331e6aa4dc4",
       "shard_id": "029",
       "source_line_end": 4238,
       "source_line_start": 4140,
@@ -269,7 +269,7 @@
     {
       "heading": "19. Persona Editor, Compatibility Disclosure, and Surface-Level Persona Controls (2026-03-06)",
       "path": "Plans/_shards/finalguispec/030-19.-persona-editor-compatibility-disclosure-and-surface-level-pe.md",
-      "sha256": "36b48236ab554aa7f850c037a318329b9a8e47fadb72c27560cc1c531c1cafd7",
+      "sha256": "0575a692aa07180f34d2aa50f53db06537e9b51495ad9e2d09645830d366f2ae",
       "shard_id": "030",
       "source_line_end": 4379,
       "source_line_start": 4239,
@@ -278,7 +278,7 @@
     {
       "heading": "Rendering Surface Addendum (2026-03-07)",
       "path": "Plans/_shards/finalguispec/031-rendering-surface-addendum-2026-03-07.md",
-      "sha256": "2e5b77a1291846bcfdd78bb0a6c1a68ddcd628132a769501e2a01e2123d5476f",
+      "sha256": "198f11bf94be34482fd3d1fae62dfe42e86ab57aeef519ef430872fc1d554590",
       "shard_id": "031",
       "source_line_end": 4509,
       "source_line_start": 4381,
@@ -287,7 +287,7 @@
     {
       "heading": "Assistant Planning UX Addendum (2026-03-08)",
       "path": "Plans/_shards/finalguispec/032-assistant-planning-ux-addendum-2026-03-08.md",
-      "sha256": "c71f54fe6e375bba9b62efd7c2a765c74fbc58fb9d870381411f427a3f08f9f9",
+      "sha256": "ef64f313e10d9ff5d36080da7c2e089c86d2794c26d71f59c5534f4e85e68ce7",
       "shard_id": "032",
       "source_line_end": 4620,
       "source_line_start": 4511,
@@ -296,7 +296,7 @@
     {
       "heading": "Compatibility/source-lineage - Scheduler, blocked, and Remediation GUI Addendum (2026-03-08)",
       "path": "Plans/_shards/finalguispec/033-compatibility-source-lineage-scheduler-blocked-and-remediation-g.md",
-      "sha256": "02eeceafbbf7e7ae70e6e5242484534942eb31445a0cd0627b08c432fa34d99a",
+      "sha256": "2b8a2aabb52a2dfa7a815ef11b4a555ed45ba64c780f6322dbf73931cb977801",
       "shard_id": "033",
       "source_line_end": 4697,
       "source_line_start": 4622,
@@ -305,7 +305,7 @@
     {
       "heading": "Compatibility/source-lineage - Runtime Scheduler / Blocked-State GUI Parity Addendum (2026-03-09)",
       "path": "Plans/_shards/finalguispec/034-compatibility-source-lineage-runtime-scheduler-blocked-state-gui.md",
-      "sha256": "9c3e489dc367662002347990cb2bc15833e1576b606b78084d5bdf877b442e36",
+      "sha256": "c8f6bac07b4a949121c043f7ffa2c4cfd34cca5f8d34d91db0401bda73e8604e",
       "shard_id": "034",
       "source_line_end": 4718,
       "source_line_start": 4698,
@@ -314,7 +314,7 @@
     {
       "heading": "Compatibility/source-lineage - Runtime Blocked, Queue, and Recovery GUI Canonical Alignment (2026-03-09)",
       "path": "Plans/_shards/finalguispec/035-compatibility-source-lineage-runtime-blocked-queue-and-recovery-.md",
-      "sha256": "c158b309e3cf8e95dae095aedd3faabd9e443c0a51f010b638cd983201824e3d",
+      "sha256": "959b077dc907b31d0e32de82e4fad6799442dd649baa89d394b3cef08057d361",
       "shard_id": "035",
       "source_line_end": 4746,
       "source_line_start": 4719,
@@ -323,7 +323,7 @@
     {
       "heading": "Compatibility/source-lineage - Runtime Scheduler Recovery GUI Consolidation Addendum (2026-03-09)",
       "path": "Plans/_shards/finalguispec/036-compatibility-source-lineage-runtime-scheduler-recovery-gui-cons.md",
-      "sha256": "f51d7cba97842a74f8af0f7962a83776fcc9c00d56539aabef6c518884ab5100",
+      "sha256": "f41607cdac0a80ee4ea3bb2d407b8c2c85babdb13664ff6b299ef85a72e7e5e0",
       "shard_id": "036",
       "source_line_end": 4764,
       "source_line_start": 4747,
@@ -332,7 +332,7 @@
     {
       "heading": "Canonical Blocked/Recovery Behavior",
       "path": "Plans/_shards/finalguispec/037-canonical-blocked-recovery-behavior.md",
-      "sha256": "6d6bda54c828c234f5547664155fb7b19cf076b6cf3fcf5dc431f7eb20e15595",
+      "sha256": "3ddcff418af0608b6ee86a69aae6f0b6ded422346bb152949e45035170b984b6",
       "shard_id": "037",
       "source_line_end": 4813,
       "source_line_start": 4765,
@@ -341,7 +341,7 @@
     {
       "heading": "Compatibility/source-lineage - Blocked-State Visual Distinction and Recovery UX Addendum",
       "path": "Plans/_shards/finalguispec/038-compatibility-source-lineage-blocked-state-visual-distinction-an.md",
-      "sha256": "e05102250cc066a2493587617a8d8dac5b4a534aa05c6b6f13963a59b9b64f0a",
+      "sha256": "0fdbb2f861c6657f413edc11fac64677875557f6a2f4d4e6917f49309630f273",
       "shard_id": "038",
       "source_line_end": 4880,
       "source_line_start": 4814,
@@ -350,7 +350,7 @@
     {
       "heading": "15. Promoted widget catalog (web tools, planning, question, operation cards)",
       "path": "Plans/_shards/finalguispec/039-15.-promoted-widget-catalog-web-tools-planning-question-operatio.md",
-      "sha256": "11a2624291b4c603ab225eea7d17013e51d8ee017c09c8435406cb704fb3a459",
+      "sha256": "082803a24ebdee78889b5c231c4d2d88eadb2188731703aeaa91ac1fd2c20655",
       "shard_id": "039",
       "source_line_end": 5262,
       "source_line_start": 4882,
@@ -359,7 +359,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/finalguispec/040-owner-consumer-map.md",
-      "sha256": "942665eff2db26e4745768e542e2ac9b5006b72b0ed9bb4ca3650093616c5895",
+      "sha256": "a8c47d4a00b2b762deb5a0ce993e664287143b3fdb79671808fd47eb12b99476",
       "shard_id": "040",
       "source_line_end": 5268,
       "source_line_start": 5264,
@@ -368,7 +368,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/finalguispec/041-planunits.md",
-      "sha256": "55e035f06a741ee6b47490426b8c2dbeb23c17b3e7f4ea688d62a3efebf26486",
+      "sha256": "fb721ebcc3591f33cd32702c8afbcf1391b890fb38c43efd83578ded8b415463",
       "shard_id": "041",
       "source_line_end": 5321,
       "source_line_start": 5270,
@@ -377,7 +377,7 @@
     {
       "heading": "Remaining Runtime Canon Closure Addendum (2026-08-14)",
       "path": "Plans/_shards/finalguispec/042-remaining-runtime-canon-closure-addendum-2026-08-14.md",
-      "sha256": "00fcf0670cd67904746f56a8ca949346da73a1cc2c106003277e8e9f40d06e36",
+      "sha256": "afc1d5226d7a0190a17f034dc0eac74724930a34531688d7ee23684a8f7df102",
       "shard_id": "042",
       "source_line_end": 5414,
       "source_line_start": 5323,
@@ -386,7 +386,7 @@
     {
       "heading": "Shared Runtime Projection Addendum - 2026-08-13",
       "path": "Plans/_shards/finalguispec/043-shared-runtime-projection-addendum-2026-08-13.md",
-      "sha256": "c6675955830ace13fc1b78b772acdd976bfd5e84ce93097605f00d3490a5669d",
+      "sha256": "2988a2bef407999acd3831eeebe5e79ea70e48bde4090fa09fc5dfa07c18d0fa",
       "shard_id": "043",
       "source_line_end": 27498,
       "source_line_start": 5416,
@@ -395,7 +395,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/finalguispec/044-migration-coverage.md",
-      "sha256": "07385f9e2a5acf611e5ef6c9505762063a50bf14fe16fd35f212821368d1af07",
+      "sha256": "586922d89fdf4ea924425fa8888ddf0e3b9833c44590a7ae163f8410fe05214a",
       "shard_id": "044",
       "source_line_end": 27509,
       "source_line_start": 27499,
@@ -404,7 +404,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260614-001",
       "path": "Plans/_shards/finalguispec/045-ledger-compile-addendum-pldg-20260614-001.md",
-      "sha256": "ea71fa85b14c44589422dd65f225e4fbcaf565231058df87bccb25905f47db0d",
+      "sha256": "a7d7b1767557f9b09451dc0f0d8874f97961da5ef98d28cc7114f775f616aafe",
       "shard_id": "045",
       "source_line_end": 27649,
       "source_line_start": 27511,
@@ -413,7 +413,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260614-002",
       "path": "Plans/_shards/finalguispec/046-ledger-compile-addendum-pldg-20260614-002.md",
-      "sha256": "d3fa896040edd8e832ae158a795f797c8a6a252d8eb3813050b3522a372660e0",
+      "sha256": "a0e526afdab818e973cb9ec7fe9ab1cb39782934afb5387babce7a1df54ba28b",
       "shard_id": "046",
       "source_line_end": 27690,
       "source_line_start": 27651,
@@ -422,7 +422,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260615-001",
       "path": "Plans/_shards/finalguispec/047-ledger-compile-addendum-pldg-20260615-001.md",
-      "sha256": "c2351b6c145318f01bd6c6666886792bee839093bae65be84d48a19f991bd7a2",
+      "sha256": "b8c43d4eff5c6916884142b27c0cd2d06cc8fd0ec350dbc6719b5275aa0d0d46",
       "shard_id": "047",
       "source_line_end": 27868,
       "source_line_start": 27692,
@@ -431,7 +431,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260616-001",
       "path": "Plans/_shards/finalguispec/048-ledger-compile-addendum-pldg-20260616-001.md",
-      "sha256": "11184f352dcafb7e2ef0c9838b8082ca495851db54bf633cece0cf69f3fe187c",
+      "sha256": "1724612616e4d85ff4da5e20288c4f783d5ebaa6b3a1cdd7b08cbfb5457f9937",
       "shard_id": "048",
       "source_line_end": 27927,
       "source_line_start": 27870,
@@ -440,7 +440,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260616-002",
       "path": "Plans/_shards/finalguispec/049-ledger-compile-addendum-pldg-20260616-002.md",
-      "sha256": "68736502fdffbef06355e4c45930c7c91bdcef25ce6615065f32415fbc9ffe9a",
+      "sha256": "06349ae49b4ee0e6b769ed29b9d2c214054802f002bad13efa2e58409fdcaf65",
       "shard_id": "049",
       "source_line_end": 28131,
       "source_line_start": 27929,
@@ -449,7 +449,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff",
       "path": "Plans/_shards/finalguispec/050-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md",
-      "sha256": "a05079c93b5d6fe31372590bff6d55917aa6772cd2c2c325b4b8345f4d417c3b",
+      "sha256": "25325ef4b7a33e61a882be6d62d625a14a697bbebfcb9e7782fcaf034c7debfd",
       "shard_id": "050",
       "source_line_end": 28251,
       "source_line_start": 28133,
@@ -458,7 +458,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/finalguispec/051-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "b6c013f0286719895d0400e352f46f245cc347cb97fa39d1d956a11ae8df09c9",
+      "sha256": "bc8a08e8ac59c30568aad688228803f13a67a23e4b6ff0ea69f01146b37aa52b",
       "shard_id": "051",
       "source_line_end": 28612,
       "source_line_start": 28254,
@@ -467,7 +467,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260622-001-fff",
       "path": "Plans/_shards/finalguispec/052-ledger-compile-addendum-pldg-20260622-001-fff.md",
-      "sha256": "4c276a5880b1649e7e2c039e4d7b00b685b28b01b81ed12a44c5583f73e79d36",
+      "sha256": "3cb21014cf90b09f7a42afb2f6307ea54d99c80dc57e5bdb5c0f1a5393d5b4f0",
       "shard_id": "052",
       "source_line_end": 28667,
       "source_line_start": 28614,
@@ -476,7 +476,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260626-001-feature-name",
       "path": "Plans/_shards/finalguispec/053-ledger-compile-addendum-pldg-20260626-001-feature-name.md",
-      "sha256": "197089c1521a5ac87f3abd6fb64c35d6482ca53843df56b03dd10b680156f6c4",
+      "sha256": "363810aac7b6d2dd95f1264b168cc361f04923a31936be60516076299a9a5e8b",
       "shard_id": "053",
       "source_line_end": 28860,
       "source_line_start": 28670,
@@ -485,7 +485,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260627-001-feature-intake",
       "path": "Plans/_shards/finalguispec/054-ledger-compile-addendum-pldg-20260627-001-feature-intake.md",
-      "sha256": "9089f8f0eeed8fce2c2ee437a65864180cd497cd0bfd358e7b9ce913ce5eef39",
+      "sha256": "fd52e9bed550ee2818d53289aea41e55a6b6530649db725dfbb2948ac403fdc5",
       "shard_id": "054",
       "source_line_end": 29354,
       "source_line_start": 28862,
@@ -494,7 +494,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260629-001-feature-name",
       "path": "Plans/_shards/finalguispec/055-ledger-compile-addendum-pldg-20260629-001-feature-name.md",
-      "sha256": "24021eef457f794613eb928b807343ead68eeb08a8572300ad209679b9e867bd",
+      "sha256": "7aba9452d2c93d9b93b5aacc6909bbac06543a705f0bf9dbc959a95a7e530396",
       "shard_id": "055",
       "source_line_end": 29547,
       "source_line_start": 29356,
@@ -503,7 +503,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260701-001-feature-intake",
       "path": "Plans/_shards/finalguispec/056-ledger-compile-addendum-pldg-20260701-001-feature-intake.md",
-      "sha256": "a5b5f2eb1a4f038680ef4abf71e7a131a2106f376bb2c30b0e1f7aa751ff5943",
+      "sha256": "38a35c809fd1572edec4ea04f706008a569c4ad473e6a6278357b30ec218ac05",
       "shard_id": "056",
       "source_line_end": 29690,
       "source_line_start": 29549,
@@ -512,7 +512,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260703-001-feature-intake",
       "path": "Plans/_shards/finalguispec/057-ledger-compile-addendum-pldg-20260703-001-feature-intake.md",
-      "sha256": "0cb767abb99105f3c9849819c750faeedd68ad4b2dba7be38e70c5a7c8f515e2",
+      "sha256": "681c454d182223d255153e88590053db0aff07e98147fcfacff3211736604029",
       "shard_id": "057",
       "source_line_end": 30149,
       "source_line_start": 29692,
@@ -521,7 +521,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/finalguispec/058-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "5658c42829d9db96a11b0baa8ac8af5f4d3b91978fcdaf980eee26bbf4923ab5",
+      "sha256": "c06e2ce17ec7e4aa0c3b1990218e3ed58aa6c35e97b1d521f7771879434c76f2",
       "shard_id": "058",
       "source_line_end": 30227,
       "source_line_start": 30151,
@@ -530,7 +530,7 @@
     {
       "heading": "FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)",
       "path": "Plans/_shards/finalguispec/059-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md",
-      "sha256": "ed509f17ac82f7e81894c000a08df46c5c2ff540fe8beaf7f2e09232b79d366b",
+      "sha256": "761a5a5d8272bd9d2d599fc02b7142344a5a49a39cc4fb49e98309640824cfe9",
       "shard_id": "059",
       "source_line_end": 30238,
       "source_line_start": 30228,
@@ -539,7 +539,7 @@
     {
       "heading": "Usage GUI Propagation Addendum - 2026-07-09",
       "path": "Plans/_shards/finalguispec/060-usage-gui-propagation-addendum-2026-07-09.md",
-      "sha256": "6ef01edffc6fb4c685b9608f2ffc34b65572c61982a66242f1e89f25f0bbb369",
+      "sha256": "495af6e39e1e4a1c3d99f86bcbbc11bdc764c5f304d556e973b936ef493e3333",
       "shard_id": "060",
       "source_line_end": 30343,
       "source_line_start": 30240,
@@ -548,7 +548,7 @@
     {
       "heading": "PMConcept6 Concept Promotion Addendum - 2026-07-11",
       "path": "Plans/_shards/finalguispec/061-pmconcept6-concept-promotion-addendum-2026-07-11.md",
-      "sha256": "73cfe2a8144ad4c75c733190a10ca27479044a1eb5fd2cc82880c829bf543ea4",
+      "sha256": "db21cc4b5b77f722f191f59f4c06ed49b9ef98daa4d54e647d6db05b788f1d36",
       "shard_id": "061",
       "source_line_end": 30576,
       "source_line_start": 30345,
@@ -557,7 +557,7 @@
     {
       "heading": "PMConcept6 Chat Polish Addendum - 2026-07-16",
       "path": "Plans/_shards/finalguispec/062-pmconcept6-chat-polish-addendum-2026-07-16.md",
-      "sha256": "a2d0b143a1bf012aaaef2cf516920149c57732374333b1a2c15583baa63b7a59",
+      "sha256": "347c5423ad60e139498d25aa24d70d215454638427ab36d820261379dec26a03",
       "shard_id": "062",
       "source_line_end": 30755,
       "source_line_start": 30578,
@@ -566,7 +566,7 @@
     {
       "heading": "Theme System Addendum - 2026-07-16",
       "path": "Plans/_shards/finalguispec/063-theme-system-addendum-2026-07-16.md",
-      "sha256": "6635d2cc40e921586c2584d0285ab1f404a446426cb01892b2b8ad9e78e6f578",
+      "sha256": "19419f82ce69b5f8e9bc0ed02dec14e2af3833b26925a6ca6cecd05fbce26a9c",
       "shard_id": "063",
       "source_line_end": 31861,
       "source_line_start": 30757,
@@ -575,7 +575,7 @@
     {
       "heading": "Settings System Addendum - 2026-07-16",
       "path": "Plans/_shards/finalguispec/064-settings-system-addendum-2026-07-16.md",
-      "sha256": "f1609a4ae780b1f6fb0de7f0bcab7a6f54aec1cbc54a034f22630c0085ce8c2f",
+      "sha256": "1ee22552980e795d285a22eed9e659e829d091ffd6e54d59a1b0063346d0f040",
       "shard_id": "064",
       "source_line_end": 32772,
       "source_line_start": 31863,
@@ -584,7 +584,7 @@
     {
       "heading": "PMConcept6 Shell Sweep Addendum - 2026-07-16",
       "path": "Plans/_shards/finalguispec/065-pmconcept6-shell-sweep-addendum-2026-07-16.md",
-      "sha256": "621237e72205ac505710def92d9249dc71d4fa0817b8648aadd35bf0bce1a1db",
+      "sha256": "8d4d993ba0ddf8f5460812fe31e381cc25d7f09d3273720156113a5f26fbddac",
       "shard_id": "065",
       "source_line_end": 33430,
       "source_line_start": 32774,
@@ -593,7 +593,7 @@
     {
       "heading": "PMConcept7 Concept Promotion Addendum - 2026-07-23",
       "path": "Plans/_shards/finalguispec/066-pmconcept7-concept-promotion-addendum-2026-07-23.md",
-      "sha256": "6b38727a2f97ac0985214b54b668916619d5fcfcdaddbdecce1f853948d5171a",
+      "sha256": "b1f3edaab9e19b2d7dbe49d541f692ae8867cbee9de75798aac6b0577ee7e254",
       "shard_id": "066",
       "source_line_end": 34263,
       "source_line_start": 33432,
@@ -602,7 +602,7 @@
     {
       "heading": "Cozy Shelves Panel Reconciliation Addendum - 2026-07-27",
       "path": "Plans/_shards/finalguispec/067-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md",
-      "sha256": "7350cc96c2296fa2f16bf7ccac65a29021ec3477bf90163721c3ab8aad43acde",
+      "sha256": "660882cbd2ecd05d890704a98fa8973b792521777b894535f309e17880006ea6",
       "shard_id": "067",
       "source_line_end": 34970,
       "source_line_start": 34265,
@@ -611,7 +611,7 @@
     {
       "heading": "Run & Debug Revival Addendum - 2026-07-27",
       "path": "Plans/_shards/finalguispec/068-run-debug-revival-addendum-2026-07-27.md",
-      "sha256": "0f11feee92f81bcbfa9615c7c3790a4576bd72a0345f20619d35419148c4cfe1",
+      "sha256": "fdc9622facef5322a23e8c456f03b651055ac2d287d3058e4de31b152b05e192",
       "shard_id": "068",
       "source_line_end": 36079,
       "source_line_start": 34972,
@@ -620,7 +620,7 @@
     {
       "heading": "PMConcept7 Cozy Shelves Integration Addendum - 2026-07-28",
       "path": "Plans/_shards/finalguispec/069-pmconcept7-cozy-shelves-integration-addendum-2026-07-28.md",
-      "sha256": "5481473c6a9039418d828fdcba666c0e807fbd0b86803985e3fc5f4b0f272459",
+      "sha256": "37fb95798f7e1823c586329c7370b143c3ad1ef44baabda65565c01d2cb5a8a9",
       "shard_id": "069",
       "source_line_end": 36287,
       "source_line_start": 36082,
@@ -629,7 +629,7 @@
     {
       "heading": "PMConcept7 User-Polished Runtime Contract Addendum - 2026-08-27",
       "path": "Plans/_shards/finalguispec/070-pmconcept7-user-polished-runtime-contract-addendum-2026-08-27.md",
-      "sha256": "7c028323aff6d9d13252bf0561674bb97abaf884871f562191ce4e570390068a",
+      "sha256": "3cc6eadc9b7d7d603b02a0fad9b6710e212ff9f0f02231b49744cc4d77dc2d12",
       "shard_id": "070",
       "source_line_end": 36786,
       "source_line_start": 36289,
@@ -638,7 +638,7 @@
     {
       "heading": "Settings, Product Onboarding, Guided Tour, Doctor, And Hover Presentation Reconciliation - 2026-08-31 (amended 2026-09-01)",
       "path": "Plans/_shards/finalguispec/071-settings-product-onboarding-guided-tour-doctor-and-hover-present.md",
-      "sha256": "2576d1ec6848bfb8469003c7940746d5802ea787c5217917ad9a368c66f2bded",
+      "sha256": "5ffa86cac48f949a2107cbf525c33114bf8252bb347e8b833b1253d17281f4ef",
       "shard_id": "071",
       "source_line_end": 38042,
       "source_line_start": 36788,
@@ -647,7 +647,7 @@
     {
       "heading": "Forge/Backup/tsnet shared GUI consumer addendum - 2026-09-01",
       "path": "Plans/_shards/finalguispec/072-forge-backup-tsnet-shared-gui-consumer-addendum-2026-09-01.md",
-      "sha256": "774bbcaa54bb0d2a6a44c257a5b30e143dab52e6ee65ca6d92755f595cc20da5",
+      "sha256": "1c38cd2cd70a6daadb670d5be56e1cb8664008f9207594520e4c05ef780f363c",
       "shard_id": "072",
       "source_line_end": 38266,
       "source_line_start": 38044,
@@ -656,7 +656,7 @@
     {
       "heading": "Source Control And Provider-Operational GUI Depth Repair - 2026-09-02",
       "path": "Plans/_shards/finalguispec/073-source-control-and-provider-operational-gui-depth-repair-2026-09.md",
-      "sha256": "377d2e817e3869d939bb96d9a96a8ceec7391e8d43c52079de0fa5b5a6a3023d",
+      "sha256": "3a1c97d088bd15398a4362d9eb197eeae475646b3faae3ef03a00fd89fdb0436",
       "shard_id": "073",
       "source_line_end": 38514,
       "source_line_start": 38267,
@@ -665,7 +665,7 @@
     {
       "heading": "Puppet Master Assistant Redesign GUI Specification - 2026-09-03",
       "path": "Plans/_shards/finalguispec/074-puppet-master-assistant-redesign-gui-specification-2026-09-03.md",
-      "sha256": "ebf2d60615c1ae1dcf2235a2428fcb9d6de10fc40144c4546df0bfc05750c7ce",
+      "sha256": "19efbbe73b50ffea30e32caa79931fd3d73b41f4e04dacde7dba7c1cbd6ec346",
       "shard_id": "074",
       "source_line_end": 38852,
       "source_line_start": 38516,
@@ -674,7 +674,7 @@
     {
       "heading": "Additive Correction v4 \u2014 Assistant Correction Surfaces (2026-09-03)",
       "path": "Plans/_shards/finalguispec/075-additive-correction-v4-assistant-correction-surfaces-2026-09-03.md",
-      "sha256": "9c4494dfc926ffc4309b93d0b432bba929b76967dd38f562b6e5dadbd4f15a63",
+      "sha256": "39989e9d74363a9fb221801b69249c406a8df97b236cef13f60c82839f913594",
       "shard_id": "075",
       "source_line_end": 39038,
       "source_line_start": 38854,
@@ -683,7 +683,7 @@
     {
       "heading": "Cumulative v3 Assistant & Settings GUI Specification (2026-09-07)",
       "path": "Plans/_shards/finalguispec/076-cumulative-v3-assistant-settings-gui-specification-2026-09-07.md",
-      "sha256": "91e4c4fb30ae31b0eadac9e10ec9813aa004bd16cf52a6ec7d826b717c990008",
+      "sha256": "aa6ddedaaa988eecad9c827f1115693e94852cb98d053a87df10da1e09f75ceb",
       "shard_id": "076",
       "source_line_end": 39754,
       "source_line_start": 39040,
@@ -692,7 +692,7 @@
     {
       "heading": "DL-035 terminal research consumer planning - 2026-09-09",
       "path": "Plans/_shards/finalguispec/077-dl-035-terminal-research-consumer-planning-2026-09-09.md",
-      "sha256": "426832e02636bc225da8de5940ebbe54e954355296444253f8520daee13b79d9",
+      "sha256": "11120ea478520e690ca2c5df9fa417238e5819382a734d43e49613bd0127db56",
       "shard_id": "077",
       "source_line_end": 40110,
       "source_line_start": 39757,
@@ -701,7 +701,7 @@
     {
       "heading": "DL-036 research decision-card presentation - 2026-09-09",
       "path": "Plans/_shards/finalguispec/078-dl-036-research-decision-card-presentation-2026-09-09.md",
-      "sha256": "0aa5b334ebe734d22d67dcdc993f2e6bfbe68152159e56c64966be21ec0f083a",
+      "sha256": "a3689cce9b159eb27a07cf20492a8dd426d513df42c7e3dc652c3fd3dfb620b5",
       "shard_id": "078",
       "source_line_end": 40246,
       "source_line_start": 40113,
@@ -710,7 +710,7 @@
     {
       "heading": "DL-043 \u2014 Accepted Jujutsu Surface And Contract Planning (2026-09-11)",
       "path": "Plans/_shards/finalguispec/079-dl-043-accepted-jujutsu-surface-and-contract-planning-2026-09-11.md",
-      "sha256": "619749df9483774976b54f24d4418fda5fe880408b6b62b444f6ff2978d80611",
+      "sha256": "07cc6d336cd292763c2f599911eb4fbd49285b5560fec9b8c68934c648bc7ec5",
       "shard_id": "079",
       "source_line_end": 40901,
       "source_line_start": 40248,
@@ -719,7 +719,7 @@
     {
       "heading": "DL-062 \u2014 Accepted Gate List Presentation (2026-09-18)",
       "path": "Plans/_shards/finalguispec/080-dl-062-accepted-gate-list-presentation-2026-09-18.md",
-      "sha256": "2bda9dcbbc22816449c28a10750028de91ba35ff3782c08f02e60b74775df0f4",
+      "sha256": "741414536a9e7615e7d015be290626237981d1edd4a7b86cc77ddcde734bc3ca",
       "shard_id": "080",
       "source_line_end": 40945,
       "source_line_start": 40903,
@@ -728,7 +728,7 @@
     {
       "heading": "Chat WOW Concept Promotion Addendum - 2026-09-27",
       "path": "Plans/_shards/finalguispec/081-chat-wow-concept-promotion-addendum-2026-09-27.md",
-      "sha256": "a5a73102fd11097aa48616e5dcb1f545db4694ff6b947ac375ec6f47e9f41cfe",
+      "sha256": "d6167eae5243a7207a0e2ea1535419c383dc6ac93700df39a5238a8d8716ae50",
       "shard_id": "081",
       "source_line_end": 41174,
       "source_line_start": 40947,
@@ -737,7 +737,7 @@
     {
       "heading": "Wand Modules Redesign Addendum (2026-09-27)",
       "path": "Plans/_shards/finalguispec/082-wand-modules-redesign-addendum-2026-09-27.md",
-      "sha256": "12e28d9c44f8169ba3b6072c25608b88d86e7045604da2f91f93409a45e683c6",
+      "sha256": "191b56050fcff7b6234941d77c0fde014900741a55cecda524c0b4e24ef48fce",
       "shard_id": "082",
       "source_line_end": 42408,
       "source_line_start": 41176,
@@ -746,7 +746,7 @@
     {
       "heading": "DL-139 \u2014 Skia Only Desktop And Leptos Web Client (2026-10-01)",
       "path": "Plans/_shards/finalguispec/083-dl-139-skia-only-desktop-and-leptos-web-client-2026-10-01.md",
-      "sha256": "5d091881a2d4da9069474e8af4bef7cdee21e0944640e537ac356f8e6b494acd",
+      "sha256": "392b68442da2337f5172c2ed4596a466c45b904f9abbc750b770a6d366858b38",
       "shard_id": "083",
       "source_line_end": 42594,
       "source_line_start": 42410,
@@ -755,7 +755,7 @@
     {
       "heading": "DL-140 to DL-144 \u2014 Assistant Chat Neon Icons, Status Set, Send And Stop, And NieR Mode (2026-10-07)",
       "path": "Plans/_shards/finalguispec/084-dl-140-to-dl-144-assistant-chat-neon-icons-status-set-send-and-s.md",
-      "sha256": "a22d209b383dbace2304cd3f43d3897d9f6ed9a22df684162acd79209abac02a",
+      "sha256": "073561c95de552a37f106f5fe8946e17c4e54eaf06ba6f8f8e80767adae14637",
       "shard_id": "084",
       "source_line_end": 43045,
       "source_line_start": 42596,
@@ -764,7 +764,7 @@
     {
       "heading": "DL-145 to DL-151 \u2014 Assistant Chat Tweaks: Hover Labels, The Coloured Wand, Activity Detail, Setup Sheets, Puppet Agents, The Ask Card And Retro (2026-10-08)",
       "path": "Plans/_shards/finalguispec/085-dl-145-to-dl-151-assistant-chat-tweaks-hover-labels-the-coloured.md",
-      "sha256": "cae7090f0d4e87371b0ee98b9809d5936132d86752483baf41c4fe18d51a465d",
+      "sha256": "40ad6855fd697d680c72030f559ffdea86c8b7bdb20776e86d07f0f842cb57be",
       "shard_id": "085",
       "source_line_end": 43742,
       "source_line_start": 43047,
@@ -773,7 +773,7 @@
     {
       "heading": "DL-152 \u2014 NieR Mode Where A Look Is Chosen, NieR Onboarding And Tour, And Their Sounds (2026-10-07)",
       "path": "Plans/_shards/finalguispec/086-dl-152-nier-mode-where-a-look-is-chosen-nier-onboarding-and-tour.md",
-      "sha256": "99e224e15858188cebdde4d6d8d2a5300f352b3ebd183fe01aa712102f66c991",
+      "sha256": "5e7d356fd52fe7f67233eb2158ad689ee2c8874732b512ae9ce7e5cc49bb00d0",
       "shard_id": "086",
       "source_line_end": 43977,
       "source_line_start": 43744,
@@ -782,7 +782,7 @@
     {
       "heading": "DL-158 \u2014 The Ask Card Fits Long Answers (2026-10-09)",
       "path": "Plans/_shards/finalguispec/087-dl-158-the-ask-card-fits-long-answers-2026-10-09.md",
-      "sha256": "fdd2ca1e5884bd1d1a33d051eeb607033ec47e040acf322ccf2ae1ec665604a1",
+      "sha256": "e789745fb2b2bf6455a2fa91041a5e1b5cf2187b204b08fa1da13fe99251441e",
       "shard_id": "087",
       "source_line_end": 44048,
       "source_line_start": 43979,
@@ -791,7 +791,7 @@
     {
       "heading": "DL-154 \u2014 Collaboration Graphs Stay In View As Teams And Rounds Grow (2026-10-09)",
       "path": "Plans/_shards/finalguispec/088-dl-154-collaboration-graphs-stay-in-view-as-teams-and-rounds-gro.md",
-      "sha256": "2871d587c7717f0859113188acbe26f19c854132766438a740d7b8326723361d",
+      "sha256": "4fc83873403e65f89aaf7d0ec8e65c0698e0c78f6df824c7e42dc7ccd1e9d215",
       "shard_id": "088",
       "source_line_end": 44186,
       "source_line_start": 44050,
@@ -800,7 +800,7 @@
     {
       "heading": "DL-156 \u2014 The Plan Card's Action Row And Schedule Line (2026-10-09)",
       "path": "Plans/_shards/finalguispec/089-dl-156-the-plan-card-s-action-row-and-schedule-line-2026-10-09.md",
-      "sha256": "12b166dc668536662d5050e4a428520b73670e553d5ab04029fc0b31d85a9a42",
+      "sha256": "87f7ed841904433892e7aaee7c8fb881b07f5967ce165cd3cd31bbc68237bfa9",
       "shard_id": "089",
       "source_line_end": 44328,
       "source_line_start": 44188,
@@ -809,7 +809,7 @@
     {
       "heading": "5.6 Pro Chat Round Coverage Audit \u2014 Activity Polish And Where Technical Details Remains (2026-10-09)",
       "path": "Plans/_shards/finalguispec/090-5.6-pro-chat-round-coverage-audit-activity-polish-and-where-tech.md",
-      "sha256": "4b5be26ba094a56e33c99c20a6dceb99e23c927b8302c7b14828cf91127b6ff5",
+      "sha256": "d335246a0d7e5d9e6eef4c141b3443283564977376749f58652e516bc09b5625",
       "shard_id": "090",
       "source_line_end": 44462,
       "source_line_start": 44330,
@@ -818,7 +818,7 @@
     {
       "heading": "DL-153 \u2014 The App Opens In Its Own Look, Setup's Starting Look, And The Four Families' Hero Moments (2026-10-09)",
       "path": "Plans/_shards/finalguispec/091-dl-153-the-app-opens-in-its-own-look-setup-s-starting-look-and-t.md",
-      "sha256": "dfac1a69764aa2bcd80130590a1cd64366814c0a982fdac9e4854f0811b980d9",
+      "sha256": "f8d622373d11a99c0ed7d9bd3295d48d562289e81d5fee40ac2c966210bba4df",
       "shard_id": "091",
       "source_line_end": 44597,
       "source_line_start": 44464,
@@ -827,7 +827,7 @@
     {
       "heading": "DL-159 \u2014 The Assistant Chat Paints The Stored Look From Its First Frame (2026-10-09)",
       "path": "Plans/_shards/finalguispec/092-dl-159-the-assistant-chat-paints-the-stored-look-from-its-first-.md",
-      "sha256": "337c7a42d878f8e9a345d2fcefc852dc342f637642232f25a46752b81939fb58",
+      "sha256": "d6ed33d44bd388a8e255ceb4220ea91f6c42c681215a10ce56c702bb9cfdc501",
       "shard_id": "092",
       "source_line_end": 44655,
       "source_line_start": 44599,
@@ -836,7 +836,7 @@
     {
       "heading": "DL-162 \u2014 The Left Rail Takes The Polish Design (2026-10-09)",
       "path": "Plans/_shards/finalguispec/093-dl-162-the-left-rail-takes-the-polish-design-2026-10-09.md",
-      "sha256": "c0b4aba4b8e7f224cf672febfd9fbe55e495e5f7bfcc5a26846cf3b6faa933f8",
+      "sha256": "94d04194fcd03890bd075145b62330862fff7a913238944826b8e3b7b697af43",
       "shard_id": "093",
       "source_line_end": 45132,
       "source_line_start": 44657,
@@ -845,7 +845,7 @@
     {
       "heading": "DL-163 \u2014 The Jujutsu View Of Source Control Gets Its Own Five Tabs (2026-10-09)",
       "path": "Plans/_shards/finalguispec/094-dl-163-the-jujutsu-view-of-source-control-gets-its-own-five-tabs.md",
-      "sha256": "94bb9ccf99b5dea9fcf33689a4664b010beeb6e7d88a55ea781732c24109245f",
+      "sha256": "5fe55f584188977e74f9439f8c7f6d3d9461e14d190a2cfc9b267e4ea571deae",
       "shard_id": "094",
       "source_line_end": 45318,
       "source_line_start": 45134,
@@ -854,7 +854,7 @@
     {
       "heading": "DL-173 to DL-179 \u2014 The Redesigned Usage Page In PMConcept7 (2026-10-09)",
       "path": "Plans/_shards/finalguispec/095-dl-173-to-dl-179-the-redesigned-usage-page-in-pmconcept7-2026-10.md",
-      "sha256": "d2660cfcc72aec8ac1369f6faee8205dd17bbdd73426287ed2bb08ef5de4e1fd",
+      "sha256": "9979923e1031306fc35905e5c1effd9e8ab8a3c730ad4ae2aaea72e3baaab598",
       "shard_id": "095",
       "source_line_end": 45654,
       "source_line_start": 45320,
@@ -863,7 +863,7 @@
     {
       "heading": "DL-180 to DL-185 \u2014 One Universal Panel System, A Fixed Chat Column, Shell-Wide Bans (2026-10-09)",
       "path": "Plans/_shards/finalguispec/096-dl-180-to-dl-185-one-universal-panel-system-a-fixed-chat-column-.md",
-      "sha256": "fd70c3e6d0471bd90c0d9d2a2c7b69f6e032bab2c6e48cd6ee34abe33d55ed77",
+      "sha256": "a3a691cc34ae844e8b17ae9333d447a4638a7af91879ba9876ad7b23db1031ed",
       "shard_id": "096",
       "source_line_end": 47716,
       "source_line_start": 45658,
@@ -872,7 +872,7 @@
     {
       "heading": "DL-181 to DL-183 \u2014 The Terminal As A Tab: Chrome, Features, Appearance, Effects, Fonts, Images And Agents (2026-10-09)",
       "path": "Plans/_shards/finalguispec/097-dl-181-to-dl-183-the-terminal-as-a-tab-chrome-features-appearanc.md",
-      "sha256": "8f820343ae11bb9fac9f9fdf24595520042926644285bd5ddc60fa86c238b0d5",
+      "sha256": "3cee3b35bbfe13063f3bb0f93c0f7255cbac7d5dfcd97567bd7cdaef595dcb8e",
       "shard_id": "097",
       "source_line_end": 50980,
       "source_line_start": 47718,
@@ -881,7 +881,7 @@
     {
       "heading": "Command payload definitions (DL-333, 2026-11-05)",
       "path": "Plans/_shards/finalguispec/098-command-payload-definitions-dl-333-2026-11-05.md",
-      "sha256": "c503a96f06b4d59b83e0adc5eac6d7ced7aa040effcff8abd14bf5a91960fc65",
+      "sha256": "cc725e6a51287cec90260e79f597050f0165b4fcb86d21ac65ffd63eb117c209",
       "shard_id": "098",
       "source_line_end": 55300,
       "source_line_start": 50981,
@@ -891,6 +891,6 @@
   "source": {
     "line_count": 55300,
     "path": "Plans/FinalGUISpec.md",
-    "sha256": "f4939eddb8a6d344c555a6f7324ecaeb61175adb52931c5481386d367b6b31e6"
+    "sha256": "48ad73d6fe832738cc3cc974d110281c5ec0172ad5aaa2ff8bd1cd87be7f2a1d"
   }
 }

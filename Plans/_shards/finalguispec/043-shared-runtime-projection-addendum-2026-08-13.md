@@ -4,7 +4,7 @@ Source: `Plans/FinalGUISpec.md`
 
 Source lines: L5416-L27498
 
-Source SHA256: `f4939eddb8a6d344c555a6f7324ecaeb61175adb52931c5481386d367b6b31e6`
+Source SHA256: `48ad73d6fe832738cc3cc974d110281c5ec0172ad5aaa2ff8bd1cd87be7f2a1d`
 
 ---
 
@@ -4787,7 +4787,7 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F3-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
-- "A build contains no custom theme font source: no theme loads a .ttf, .otf or .woff2 file from ~/.puppet-master/fonts/, and Settings offers no custom font file selection."
+- "A build contains no custom themes and no custom theme font source: no theme loads a .ttf, .otf or .woff2 file from ~/.puppet-master/fonts/."
 - "Hovering a theme row shows no widget-card preview and leaves the active theme unchanged; the theme applies only when the row is activated through the Settings transaction."
 - "Each theme row still shows its static identifying swatch."
 - "Opening Customize for an editor or terminal still shows its live scheme preview, because the separately approved editor and terminal previews are not removed."
@@ -15056,8 +15056,8 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F3-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
-- "In an MVP build, all thirteen section 18 promoted features are reachable: built-in browser and click-to-context, search and replace in files, instant project switch, sound effects, hot reload controls, the instructions editor, language and LSP navigation, Catalog, Sync bundle manager, SSH remote editing, run/debug configurations, Debug Mode workflows, and browser/terminal tabs."
-- "The Persona editor shows a support state for each surviving non-model Persona control: a supported control is editable, a partially supported one carries warning styling with an explanatory tooltip, and an unsupported one is disabled with an explanation."
+- "In an MVP build, all thirteen section 18 promoted features are present under their current owners (none deferred): built-in browser and click-to-context, search and replace in files, instant project switch, sound effects, hot reload controls, the instructions editor, language and LSP navigation, plugin Catalog install (extensions.plugins.add-from-catalog), Sync bundles (Plans/Project_Sync_and_Backbone.md section 4), SSH remote editing, run/debug configurations, Debug Mode workflows, and browser/terminal tabs."
+- "An MVP build has no custom themes: the former future consideration Additional themes / custom themes is served only by the five built-in theme families of section 6.6."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -15451,8 +15451,8 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F3-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
-- "Configuring an SSH host with a password writes the credential to the OS-managed store and writes no credential into any config file."
-- "When an SSH connection is opened, it authenticates through the system keychain or the agent flow, not from a credential read out of a config file."
+- "Any persisted SSH credential is stored in the OS-managed store, and configuring or using an SSH host writes no credential into any config file."
+- "When an ordinary SSH connection is opened, it authenticates through the system keychain or the agent flow (apart from SRV-018's one-use protected input for public-key installation), and never from a credential read out of a config file."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
