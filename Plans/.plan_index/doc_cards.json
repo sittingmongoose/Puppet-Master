@@ -2479,7 +2479,7 @@
         "wonderer_grilling_contract_coverage",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "ed6ee2b0fe35d82c83dfdb8506c57834e2dfd2586000efcee9cdcf44e60e954e",
+      "sha256": "8d6f47a6a51194d18e6f37b44970fcd50b9ab4d110e1c99c309e0983a6af40f8",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 207,
@@ -6469,7 +6469,7 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "d695ed77536e3c36a0d8cf47b09a4747c6e13d9b4bbfc1911db958d5afd69aed",
+      "sha256": "3f3b2729ebacacae3036ce9dedc4c0c03301eaec79f22bfee3edcdd7c304baa2",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 769,
@@ -7229,7 +7229,7 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64599,
+      "line_count": 64602,
       "path": "Plans/Decision_Log.md",
       "plan_unit_count": 1022,
       "plan_unit_ids": [
@@ -8466,7 +8466,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "a4a17fe9601fda8c650e038c5faf9accd3f296684e37a94d137d1f96117055ee",
+      "sha256": "ee8d0f4f941308e6e19ab3b407c5d1025b4f0af307884a49cabb3992ab2166bd",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1022
@@ -22725,7 +22725,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "baa088e2338a6c6de9c490f2641bdb11b848ea7f4ffd729b867fe875d51069bd",
+      "sha256": "217e1ebb0d280ceba736700896ceb4d637bdcdf42919795187826deb699142a8",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 783,
@@ -23729,7 +23729,7 @@
         "workflow_local_tool_registry_drift",
         "write_atomicity_drift"
       ],
-      "sha256": "a80e2b2fde655ef1b5ae278515f8d484b5dc8e12cf9289245f4c3dafabc8f9bf",
+      "sha256": "fc0542c4e622ea14225cc383fdc3827258fb0b556de3061f43839e5955640a04",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 190,
@@ -25359,7 +25359,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-05T20:43:05Z",
+  "generated_at_utc": "2026-12-05T21:31:52Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

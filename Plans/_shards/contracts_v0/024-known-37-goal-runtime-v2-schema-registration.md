@@ -4,7 +4,7 @@ Source: `Plans/Contracts_V0.md`
 
 Source lines: L8836-L22824
 
-Source SHA256: `d695ed77536e3c36a0d8cf47b09a4747c6e13d9b4bbfc1911db958d5afd69aed`
+Source SHA256: `3f3b2729ebacacae3036ce9dedc4c0c03301eaec79f22bfee3edcdd7c304baa2`
 
 ---
 
@@ -5234,7 +5234,7 @@ canonical_text: >-
   Full extracted page bodies, long research synthesis notes, large source sets,
   crawl page inventories, and map graph payloads move by ref or /blob, while
   batch web operations preserve one parent audit event (no execution_path) and child audit events
-  per URL (execution_path only when that URL ran a route or served a cache hit; DL-2620).
+  per URL (execution_path only when that URL ran a route or served a cache hit, provider_attempt_ref only when that URL made a provider attempt; DL-2620).
 gui_related: false
 gui_classification_reason: This unit defines event payload size and batch audit boundaries.
 split_recommended: true
@@ -5243,7 +5243,7 @@ unblocks: []
 acceptance_criteria:
   - Large web payload bodies move by ref or /blob rather than being duplicated into every event projection.
   - Batch web operations preserve a parent audit event for batch-level tool use, routing metadata, adapter selection, and aggregate status with no execution_path on the parent (DL-2620).
-  - Child audit events preserve URL-level status, provider attempt refs, cache fields, and error/provenance metadata including execution_path only when that URL ran a route or served a cache hit (DL-2620).
+  - Child audit events preserve URL-level status, cache fields, and error/provenance metadata including execution_path only when that URL ran a route or served a cache hit and provider_attempt_ref only when that URL made a provider attempt, so a cache-hit child and a child where no route ran omit provider_attempt_ref (DL-2620).
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate

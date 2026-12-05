@@ -855,6 +855,21 @@
               {"required": ["plan_source_evidence_ref"]}
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "cache_state": {"const": "hit"}
+            },
+            "required": ["cache_state"]
+          },
+          "then": {"required": ["execution_path"]}
+        },
+        {
+          "if": {
+            "required": ["denial_reason_code"]
+          },
+          "then": {"not": {"required": ["execution_path"]}}
         }
       ],
       "required": [

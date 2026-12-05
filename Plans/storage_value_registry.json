@@ -177441,11 +177441,6 @@
                         "minLength": 1,
                         "maxLength": 2048
                       },
-                      "execution_path": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 2048
-                      },
                       "requested_adapter_id": {
                         "type": "string",
                         "minLength": 1,
@@ -178220,11 +178215,6 @@
                           "maxLength": 2048
                         },
                         "support_tier": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 2048
-                        },
-                        "execution_path": {
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 2048
@@ -181159,6 +181149,11 @@
                                 "required": [
                                   "url"
                                 ]
+                              },
+                              {
+                                "required": [
+                                  "execution_path"
+                                ]
                               }
                             ]
                           }
@@ -181197,6 +181192,39 @@
                               "child_tool_use_ids"
                             ]
                           }
+                        }
+                      },
+                      {
+                        "if": {
+                          "allOf": [
+                            {
+                              "required": [
+                                "cache_state"
+                              ],
+                              "properties": {
+                                "cache_state": {
+                                  "const": "hit"
+                                }
+                              }
+                            },
+                            {
+                              "not": {
+                                "required": [
+                                  "batch_role"
+                                ],
+                                "properties": {
+                                  "batch_role": {
+                                    "const": "parent"
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "then": {
+                          "required": [
+                            "execution_path"
+                          ]
                         }
                       }
                     ]
@@ -181258,11 +181286,19 @@
                       "properties": {
                         "meta": {
                           "required": [
-                            "batch_role"
+                            "batch_role",
+                            "cache_state",
+                            "execution_path"
                           ],
                           "properties": {
                             "batch_role": {
                               "const": "child"
+                            },
+                            "cache_state": {
+                              "enum": [
+                                "miss",
+                                "bypassed"
+                              ]
                             }
                           }
                         }
@@ -181272,6 +181308,122 @@
                       "required": [
                         "provider_attempt_ref"
                       ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "required": [
+                        "meta"
+                      ],
+                      "properties": {
+                        "meta": {
+                          "required": [
+                            "batch_role",
+                            "cache_state"
+                          ],
+                          "properties": {
+                            "batch_role": {
+                              "const": "child"
+                            },
+                            "cache_state": {
+                              "const": "hit"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "then": {
+                      "not": {
+                        "required": [
+                          "provider_attempt_ref"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "allOf": [
+                        {
+                          "required": [
+                            "meta"
+                          ],
+                          "properties": {
+                            "meta": {
+                              "required": [
+                                "batch_role"
+                              ],
+                              "properties": {
+                                "batch_role": {
+                                  "const": "child"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "properties": {
+                            "meta": {
+                              "not": {
+                                "required": [
+                                  "execution_path"
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "then": {
+                      "not": {
+                        "required": [
+                          "provider_attempt_ref"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "allOf": [
+                        {
+                          "required": [
+                            "meta",
+                            "success"
+                          ],
+                          "properties": {
+                            "success": {
+                              "const": true
+                            }
+                          }
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "meta"
+                            ],
+                            "properties": {
+                              "meta": {
+                                "required": [
+                                  "batch_role"
+                                ],
+                                "properties": {
+                                  "batch_role": {
+                                    "const": "parent"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "meta": {
+                          "required": [
+                            "execution_path"
+                          ]
+                        }
+                      }
                     }
                   }
                 ]
@@ -182619,6 +182771,11 @@
                                     "required": [
                                       "url"
                                     ]
+                                  },
+                                  {
+                                    "required": [
+                                      "execution_path"
+                                    ]
                                   }
                                 ]
                               }
@@ -182658,6 +182815,39 @@
                                 ]
                               }
                             }
+                          },
+                          {
+                            "if": {
+                              "allOf": [
+                                {
+                                  "required": [
+                                    "cache_state"
+                                  ],
+                                  "properties": {
+                                    "cache_state": {
+                                      "const": "hit"
+                                    }
+                                  }
+                                },
+                                {
+                                  "not": {
+                                    "required": [
+                                      "batch_role"
+                                    ],
+                                    "properties": {
+                                      "batch_role": {
+                                        "const": "parent"
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "then": {
+                              "required": [
+                                "execution_path"
+                              ]
+                            }
                           }
                         ]
                       },
@@ -182666,7 +182856,57 @@
                       }
                     ]
                   }
-                }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "allOf": [
+                        {
+                          "required": [
+                            "meta",
+                            "success"
+                          ],
+                          "properties": {
+                            "success": {
+                              "const": true
+                            },
+                            "meta": {
+                              "type": "object"
+                            }
+                          }
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "meta"
+                            ],
+                            "properties": {
+                              "meta": {
+                                "required": [
+                                  "batch_role"
+                                ],
+                                "properties": {
+                                  "batch_role": {
+                                    "const": "parent"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "meta": {
+                          "required": [
+                            "execution_path"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
               },
               {
                 "type": "null"
@@ -183882,6 +184122,11 @@
                                   "required": [
                                     "url"
                                   ]
+                                },
+                                {
+                                  "required": [
+                                    "execution_path"
+                                  ]
                                 }
                               ]
                             }
@@ -183920,6 +184165,39 @@
                                 "child_tool_use_ids"
                               ]
                             }
+                          }
+                        },
+                        {
+                          "if": {
+                            "allOf": [
+                              {
+                                "required": [
+                                  "cache_state"
+                                ],
+                                "properties": {
+                                  "cache_state": {
+                                    "const": "hit"
+                                  }
+                                }
+                              },
+                              {
+                                "not": {
+                                  "required": [
+                                    "batch_role"
+                                  ],
+                                  "properties": {
+                                    "batch_role": {
+                                      "const": "parent"
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          "then": {
+                            "required": [
+                              "execution_path"
+                            ]
                           }
                         }
                       ]
@@ -183981,11 +184259,19 @@
                         "properties": {
                           "meta": {
                             "required": [
-                              "batch_role"
+                              "batch_role",
+                              "cache_state",
+                              "execution_path"
                             ],
                             "properties": {
                               "batch_role": {
                                 "const": "child"
+                              },
+                              "cache_state": {
+                                "enum": [
+                                  "miss",
+                                  "bypassed"
+                                ]
                               }
                             }
                           }
@@ -183995,6 +184281,122 @@
                         "required": [
                           "provider_attempt_ref"
                         ]
+                      }
+                    },
+                    {
+                      "if": {
+                        "required": [
+                          "meta"
+                        ],
+                        "properties": {
+                          "meta": {
+                            "required": [
+                              "batch_role",
+                              "cache_state"
+                            ],
+                            "properties": {
+                              "batch_role": {
+                                "const": "child"
+                              },
+                              "cache_state": {
+                                "const": "hit"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "then": {
+                        "not": {
+                          "required": [
+                            "provider_attempt_ref"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "allOf": [
+                          {
+                            "required": [
+                              "meta"
+                            ],
+                            "properties": {
+                              "meta": {
+                                "required": [
+                                  "batch_role"
+                                ],
+                                "properties": {
+                                  "batch_role": {
+                                    "const": "child"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "properties": {
+                              "meta": {
+                                "not": {
+                                  "required": [
+                                    "execution_path"
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "then": {
+                        "not": {
+                          "required": [
+                            "provider_attempt_ref"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "allOf": [
+                          {
+                            "required": [
+                              "meta",
+                              "success"
+                            ],
+                            "properties": {
+                              "success": {
+                                "const": true
+                              }
+                            }
+                          },
+                          {
+                            "not": {
+                              "required": [
+                                "meta"
+                              ],
+                              "properties": {
+                                "meta": {
+                                  "required": [
+                                    "batch_role"
+                                  ],
+                                  "properties": {
+                                    "batch_role": {
+                                      "const": "parent"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "then": {
+                        "properties": {
+                          "meta": {
+                            "required": [
+                              "execution_path"
+                            ]
+                          }
+                        }
                       }
                     }
                   ]
@@ -185072,6 +185474,11 @@
                                       "required": [
                                         "url"
                                       ]
+                                    },
+                                    {
+                                      "required": [
+                                        "execution_path"
+                                      ]
                                     }
                                   ]
                                 }
@@ -185111,6 +185518,39 @@
                                   ]
                                 }
                               }
+                            },
+                            {
+                              "if": {
+                                "allOf": [
+                                  {
+                                    "required": [
+                                      "cache_state"
+                                    ],
+                                    "properties": {
+                                      "cache_state": {
+                                        "const": "hit"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "not": {
+                                      "required": [
+                                        "batch_role"
+                                      ],
+                                      "properties": {
+                                        "batch_role": {
+                                          "const": "parent"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              "then": {
+                                "required": [
+                                  "execution_path"
+                                ]
+                              }
                             }
                           ]
                         },
@@ -185119,7 +185559,57 @@
                         }
                       ]
                     }
-                  }
+                  },
+                  "allOf": [
+                    {
+                      "if": {
+                        "allOf": [
+                          {
+                            "required": [
+                              "meta",
+                              "success"
+                            ],
+                            "properties": {
+                              "success": {
+                                "const": true
+                              },
+                              "meta": {
+                                "type": "object"
+                              }
+                            }
+                          },
+                          {
+                            "not": {
+                              "required": [
+                                "meta"
+                              ],
+                              "properties": {
+                                "meta": {
+                                  "required": [
+                                    "batch_role"
+                                  ],
+                                  "properties": {
+                                    "batch_role": {
+                                      "const": "parent"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "then": {
+                        "properties": {
+                          "meta": {
+                            "required": [
+                              "execution_path"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -190572,11 +191062,6 @@
                         "minLength": 1,
                         "maxLength": 2048
                       },
-                      "execution_path": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 2048
-                      },
                       "requested_adapter_id": {
                         "type": "string",
                         "minLength": 1,
@@ -191477,11 +191962,6 @@
                           "maxLength": 2048
                         },
                         "support_tier": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 2048
-                        },
-                        "execution_path": {
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 2048
@@ -194686,6 +195166,11 @@
                                 "required": [
                                   "url"
                                 ]
+                              },
+                              {
+                                "required": [
+                                  "execution_path"
+                                ]
                               }
                             ]
                           }
@@ -194724,6 +195209,39 @@
                               "child_tool_use_ids"
                             ]
                           }
+                        }
+                      },
+                      {
+                        "if": {
+                          "allOf": [
+                            {
+                              "required": [
+                                "cache_state"
+                              ],
+                              "properties": {
+                                "cache_state": {
+                                  "const": "hit"
+                                }
+                              }
+                            },
+                            {
+                              "not": {
+                                "required": [
+                                  "batch_role"
+                                ],
+                                "properties": {
+                                  "batch_role": {
+                                    "const": "parent"
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "then": {
+                          "required": [
+                            "execution_path"
+                          ]
                         }
                       }
                     ]
@@ -194785,11 +195303,19 @@
                       "properties": {
                         "meta": {
                           "required": [
-                            "batch_role"
+                            "batch_role",
+                            "cache_state",
+                            "execution_path"
                           ],
                           "properties": {
                             "batch_role": {
                               "const": "child"
+                            },
+                            "cache_state": {
+                              "enum": [
+                                "miss",
+                                "bypassed"
+                              ]
                             }
                           }
                         }
@@ -194799,6 +195325,122 @@
                       "required": [
                         "provider_attempt_ref"
                       ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "required": [
+                        "meta"
+                      ],
+                      "properties": {
+                        "meta": {
+                          "required": [
+                            "batch_role",
+                            "cache_state"
+                          ],
+                          "properties": {
+                            "batch_role": {
+                              "const": "child"
+                            },
+                            "cache_state": {
+                              "const": "hit"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "then": {
+                      "not": {
+                        "required": [
+                          "provider_attempt_ref"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "allOf": [
+                        {
+                          "required": [
+                            "meta"
+                          ],
+                          "properties": {
+                            "meta": {
+                              "required": [
+                                "batch_role"
+                              ],
+                              "properties": {
+                                "batch_role": {
+                                  "const": "child"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "properties": {
+                            "meta": {
+                              "not": {
+                                "required": [
+                                  "execution_path"
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "then": {
+                      "not": {
+                        "required": [
+                          "provider_attempt_ref"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "allOf": [
+                        {
+                          "required": [
+                            "meta",
+                            "success"
+                          ],
+                          "properties": {
+                            "success": {
+                              "const": true
+                            }
+                          }
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "meta"
+                            ],
+                            "properties": {
+                              "meta": {
+                                "required": [
+                                  "batch_role"
+                                ],
+                                "properties": {
+                                  "batch_role": {
+                                    "const": "parent"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "meta": {
+                          "required": [
+                            "execution_path"
+                          ]
+                        }
+                      }
                     }
                   }
                 ]
@@ -196272,6 +196914,11 @@
                                     "required": [
                                       "url"
                                     ]
+                                  },
+                                  {
+                                    "required": [
+                                      "execution_path"
+                                    ]
                                   }
                                 ]
                               }
@@ -196311,6 +196958,39 @@
                                 ]
                               }
                             }
+                          },
+                          {
+                            "if": {
+                              "allOf": [
+                                {
+                                  "required": [
+                                    "cache_state"
+                                  ],
+                                  "properties": {
+                                    "cache_state": {
+                                      "const": "hit"
+                                    }
+                                  }
+                                },
+                                {
+                                  "not": {
+                                    "required": [
+                                      "batch_role"
+                                    ],
+                                    "properties": {
+                                      "batch_role": {
+                                        "const": "parent"
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "then": {
+                              "required": [
+                                "execution_path"
+                              ]
+                            }
                           }
                         ]
                       },
@@ -196319,7 +196999,57 @@
                       }
                     ]
                   }
-                }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "allOf": [
+                        {
+                          "required": [
+                            "meta",
+                            "success"
+                          ],
+                          "properties": {
+                            "success": {
+                              "const": true
+                            },
+                            "meta": {
+                              "type": "object"
+                            }
+                          }
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "meta"
+                            ],
+                            "properties": {
+                              "meta": {
+                                "required": [
+                                  "batch_role"
+                                ],
+                                "properties": {
+                                  "batch_role": {
+                                    "const": "parent"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "meta": {
+                          "required": [
+                            "execution_path"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
               },
               {
                 "type": "null"
@@ -197535,6 +198265,11 @@
                                   "required": [
                                     "url"
                                   ]
+                                },
+                                {
+                                  "required": [
+                                    "execution_path"
+                                  ]
                                 }
                               ]
                             }
@@ -197573,6 +198308,39 @@
                                 "child_tool_use_ids"
                               ]
                             }
+                          }
+                        },
+                        {
+                          "if": {
+                            "allOf": [
+                              {
+                                "required": [
+                                  "cache_state"
+                                ],
+                                "properties": {
+                                  "cache_state": {
+                                    "const": "hit"
+                                  }
+                                }
+                              },
+                              {
+                                "not": {
+                                  "required": [
+                                    "batch_role"
+                                  ],
+                                  "properties": {
+                                    "batch_role": {
+                                      "const": "parent"
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          "then": {
+                            "required": [
+                              "execution_path"
+                            ]
                           }
                         }
                       ]
@@ -197634,11 +198402,19 @@
                         "properties": {
                           "meta": {
                             "required": [
-                              "batch_role"
+                              "batch_role",
+                              "cache_state",
+                              "execution_path"
                             ],
                             "properties": {
                               "batch_role": {
                                 "const": "child"
+                              },
+                              "cache_state": {
+                                "enum": [
+                                  "miss",
+                                  "bypassed"
+                                ]
                               }
                             }
                           }
@@ -197648,6 +198424,122 @@
                         "required": [
                           "provider_attempt_ref"
                         ]
+                      }
+                    },
+                    {
+                      "if": {
+                        "required": [
+                          "meta"
+                        ],
+                        "properties": {
+                          "meta": {
+                            "required": [
+                              "batch_role",
+                              "cache_state"
+                            ],
+                            "properties": {
+                              "batch_role": {
+                                "const": "child"
+                              },
+                              "cache_state": {
+                                "const": "hit"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "then": {
+                        "not": {
+                          "required": [
+                            "provider_attempt_ref"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "allOf": [
+                          {
+                            "required": [
+                              "meta"
+                            ],
+                            "properties": {
+                              "meta": {
+                                "required": [
+                                  "batch_role"
+                                ],
+                                "properties": {
+                                  "batch_role": {
+                                    "const": "child"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "properties": {
+                              "meta": {
+                                "not": {
+                                  "required": [
+                                    "execution_path"
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "then": {
+                        "not": {
+                          "required": [
+                            "provider_attempt_ref"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "allOf": [
+                          {
+                            "required": [
+                              "meta",
+                              "success"
+                            ],
+                            "properties": {
+                              "success": {
+                                "const": true
+                              }
+                            }
+                          },
+                          {
+                            "not": {
+                              "required": [
+                                "meta"
+                              ],
+                              "properties": {
+                                "meta": {
+                                  "required": [
+                                    "batch_role"
+                                  ],
+                                  "properties": {
+                                    "batch_role": {
+                                      "const": "parent"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "then": {
+                        "properties": {
+                          "meta": {
+                            "required": [
+                              "execution_path"
+                            ]
+                          }
+                        }
                       }
                     }
                   ]
@@ -198725,6 +199617,11 @@
                                       "required": [
                                         "url"
                                       ]
+                                    },
+                                    {
+                                      "required": [
+                                        "execution_path"
+                                      ]
                                     }
                                   ]
                                 }
@@ -198764,6 +199661,39 @@
                                   ]
                                 }
                               }
+                            },
+                            {
+                              "if": {
+                                "allOf": [
+                                  {
+                                    "required": [
+                                      "cache_state"
+                                    ],
+                                    "properties": {
+                                      "cache_state": {
+                                        "const": "hit"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "not": {
+                                      "required": [
+                                        "batch_role"
+                                      ],
+                                      "properties": {
+                                        "batch_role": {
+                                          "const": "parent"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              "then": {
+                                "required": [
+                                  "execution_path"
+                                ]
+                              }
                             }
                           ]
                         },
@@ -198772,7 +199702,57 @@
                         }
                       ]
                     }
-                  }
+                  },
+                  "allOf": [
+                    {
+                      "if": {
+                        "allOf": [
+                          {
+                            "required": [
+                              "meta",
+                              "success"
+                            ],
+                            "properties": {
+                              "success": {
+                                "const": true
+                              },
+                              "meta": {
+                                "type": "object"
+                              }
+                            }
+                          },
+                          {
+                            "not": {
+                              "required": [
+                                "meta"
+                              ],
+                              "properties": {
+                                "meta": {
+                                  "required": [
+                                    "batch_role"
+                                  ],
+                                  "properties": {
+                                    "batch_role": {
+                                      "const": "parent"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "then": {
+                        "properties": {
+                          "meta": {
+                            "required": [
+                              "execution_path"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }

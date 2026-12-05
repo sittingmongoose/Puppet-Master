@@ -64557,7 +64557,7 @@ owner_doc: Plans/Decision_Log.md
 canonical_text: |-
   On 2026-12-05 Jared answered STORAGE-EXECPATH-PLAIN, the card asking whether a web action's record must still say how it ran when it was refused or never ran. He chose A, "Only when something ran", writing "this" on that option.
 
-  A web result, its tool.invoked metadata and its stored metadata carry execution_path when a route ran, and on every cache hit, single or per batch URL, as the route of the cached content served. The web cache entry stores that route (SP-210) and a hit copies it (SP-211) without recording a new provider attempt. The field is absent where no route ran and no cached content was served: denials, a dispatcher invalid_input before adapter routing, the capability-unavailable branch, and such batch items. A batch parent never carries it.
+  A web result, its tool.invoked metadata and its stored metadata carry execution_path when a route ran, and on every cache hit, single or per batch URL, as the route of the cached content served. The web cache entry stores that route (SP-210) and a hit copies it (SP-211) without recording a new provider attempt. The field is absent where no route ran and no cached content was served: denials, a dispatcher invalid_input before adapter routing, the capability-unavailable branch, and such batch items. A batch parent never carries it. A batch child carries provider_attempt_ref only when that URL made a provider attempt; a cache-hit child and a child where no route ran omit it, because the cache entry stores no provider attempt.
 
   The current plans already decide how an admitted call that runs no route is recorded: tool.invoked as attempted-completed, never tool.denied (CV-610, CV-611, CV-612, CV-613). It carries no execution_path. A call the provider-turn gate rejects stays in that gate and its recovery flow and never becomes tool.invoked or tool.denied.
 gui_related: false
@@ -64568,8 +64568,9 @@ unblocks: []
 acceptance_criteria:
 - "Every web result, tool.invoked metadata and stored web metadata for which a route ran or a cache hit served content carries execution_path, and one with no route and no cached content omits it."
 - "A batch parent carries no execution_path, and each per-URL item carries its own only when a route ran or a cache hit served it."
+- "A batch child carries provider_attempt_ref only when that URL made a provider attempt; a cache-hit child and a child where no route ran omit it."
 - "A web cache entry stores the route that fetched its content, and a hit copies it onto the result and event metadata without recording a new provider attempt."
-- "The tool_invoked, tool_invoked_source and tool_invoked_application_source schemas do not require execution_path, and no tool.denied record carries it."
+- "The tool_invoked, tool_invoked_source and tool_invoked_application_source schemas require execution_path only on a non-parent cache hit and a successful non-parent web invoke, forbid it on a batch parent, and no tool.denied record carries it."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-dt-event-contracts.py
@@ -64595,5 +64596,7 @@ negative_constraints:
 - A record never names a route that did not run, and a cache hit never counts as a new provider attempt.
 owner_hints: [Plans/Decision_Log.md, Plans/Tools.md, Plans/Contracts_V0.md, Plans/storage-plan.md]
 ```
+
+DL-2620 answers card STORAGE-EXECPATH-PLAIN: a record carries execution_path only for a route that ran or, on a cache hit, the route of the content served, and never on a batch parent.
 
 ContractRef: ContractName:Plans/Tools.md#T-038, ContractName:Plans/Tools.md#T-148, ContractName:Plans/Contracts_V0.md#CV-613, ContractName:Plans/storage-plan.md#SP-210, ContractName:Plans/storage-plan.md#SP-211
