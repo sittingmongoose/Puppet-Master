@@ -5219,7 +5219,24 @@ class BatchClassRuleTests(BatchFixture):
         self.assertEqual(state, "invalid")
         self.assertIn("different registry line", reasons[0])
 
-    def test_a_closing_successor_whose_edge_does_not_verify_gives_no_own_edit_staleness(self):
+    def test_a_verified_closing_leaf_alone_carries_the_reopened_rows_staleness(self):
+        self.put("Plans/other.md", "other\n")
+        target = {"closure_id": "old-closure", "finding_key": "finding", "closure_status": "reopened",
+                  "hashes": {"owner_evidence_hashes": {"Plans/own.md": "0" * 64}}}
+        leaf = {"closure_id": "leaf-closure", "finding_key": "finding", "closure_status": "repaired",
+                "hashes": {"owner_evidence_hashes": {"Plans/other.md": land.file_hash(self.shared / "Plans/other.md")}}}
+        self.verified_edge(target, leaf)
+        self.write_registry([target, leaf])
+        self.base = self.commit("closure batch-start")
+        predecessor = self.commit("closure predecessor")
+        self.set_main(predecessor)
+        self.put("Plans/own.md", "member edit\n")
+        member = self.commit("closure member")
+        evidence = self.evidence([], [], member, predecessor, set(land.changed_paths(self.shared, predecessor, member)))
+        ok, why = evidence.reopened_row_excused({"closure_id": "old-closure", "finding_key": "finding", "line": 1})
+        self.assertFalse(ok)
+        self.assertIn("stale on no file this landing touched", why)
+
         predecessor, member, exports_list, previous_exports = self.closure_fixture(
             "Plans/A.md", row_ref="src/untouched.txt")
         control = self.evidence(exports_list, previous_exports, member, predecessor,

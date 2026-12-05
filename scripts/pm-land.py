@@ -3041,7 +3041,7 @@ class BatchEvidence:
         leaf = self.verified_successor_leaf(member_row)
         if isinstance(leaf, dict) and leaf.get("closure_status") in OPEN_CLOSURE_STATUSES:
             leaf = None
-        trace_rows = [member_row] + ([leaf] if isinstance(leaf, dict) else [])
+        trace_rows = [leaf] if isinstance(leaf, dict) else [member_row]
         refs = set()
         export_stale_refs = set()
         reported_rows = []
