@@ -49,6 +49,7 @@ LEAP_DAYS = (
     "2012-06-30", "2015-06-30", "2016-12-31",
 )
 NOT_LEAP_DAYS = ("1980-06-30", "1984-12-31", "2000-12-31", "2017-06-30", "2026-12-31")
+MONTH_DAYS_2026 = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
 PARSE_PRECEDENCE = (
     "ff7b", "7b2261223a312c2261223a322c", "5b7b2261223a312c2261223a327d2c",
     "7b2261223a312c2261223a322c2262223a4e614e7d", "5b225c7564383030222c204e614e5d",
@@ -68,6 +69,7 @@ EVENT_TIME_GUIDE = {
     "generated": GENERATED_GUIDE,
     "generated:nested_array_text": "For depth D and leaf L, build exactly '[' repeated D times, then L, then ']' "
             "repeated D times. Pass that text itself as the timestamp string.",
+    "generated:profiles": "Each generated row lists the profiles it runs under; its expect holds under every one of them.",
     "generated:timestamp_fraction": "Build exactly '2026-01-01T00:00:00.', then the ASCII digit pattern 1234567890 "
             "repeated and truncated to exactly fraction_digits digits, then 'Z'. If last_fraction_byte is present, replace "
             "the final fraction digit with that byte. The input is ASCII, so its byte length is its character count.",
@@ -261,9 +263,18 @@ def event_time(root: Path, repinned_root: Path) -> dict[str, Any]:
             ("2016-12-31T21:29:60-03:30", "review-negative-offset-leap-invalid"),
             ("2016-12-31T23:29:60-00:30", "review-negative-half-hour-offset-leap-valid"),
             ("2017-01-01T00:29:60-00:30", "review-negative-half-hour-offset-leap-invalid"),
+            ("2026-01-01T00:00:00.1234567890+00:00", "review-legacy-ten-digits-with-offset"),
+            ("2026-01-01T00:00:00.1234567890aZ", "review-legacy-ten-digits-then-letter"),
             (long_fraction, "review-fraction-100-digits"),
             ("2026-13-01T00:00:00Z\n", "review-month13-trailing-lf")):
         values.setdefault(value, origin)
+    for month, last in enumerate(MONTH_DAYS_2026, start=1):
+        for day, origin, intended in ((last, "month-last-day", "accept"), (last + 1, "month-day-after-last", "date_time_day")):
+            value = f"2026-{month:02d}-{day:02d}T00:00:00Z"
+            actual = outcome(value, "event_record")
+            if actual != intended:
+                raise SystemExit(f"{value}: intended {intended} under event_record, reference gives {actual}")
+            values.setdefault(value, f"{origin}-2026-{month:02d}")
     cases = []
     for value, origin in values.items():
         for profile in PROFILES:
@@ -301,15 +312,23 @@ def event_time(root: Path, repinned_root: Path) -> dict[str, Any]:
                               "field's selected profile."})
     generated_inputs = [
         {"id": "timestamp-deep-text-100000", "kind": "nested_array_text", "depth": 100000,
-         "leaf": "0", "expect": "date_time_syntax", "cleanup": "error"},
+         "leaf": "0", "profiles": ["event_record", "storage_utc_z"], "expect": "date_time_syntax", "cleanup": "error"},
         {"id": "timestamp-fraction-100000", "kind": "timestamp_fraction", "fraction_digits": 100000,
-         "expect": "accept", "cleanup": "success"},
+         "profiles": ["event_record", "storage_utc_z", "coordination_utc_z"], "expect": "accept", "cleanup": "success"},
         {"id": "timestamp-fraction-64mib", "kind": "timestamp_fraction", "fraction_digits": 67108843,
-         "min_bytes": 67108864, "expect": "accept", "cleanup": "success"},
+         "min_bytes": 67108864, "profiles": ["event_record", "storage_utc_z", "coordination_utc_z"], "expect": "accept",
+         "cleanup": "success"},
         {"id": "timestamp-fraction-64mib-last-digit-a", "kind": "timestamp_fraction", "fraction_digits": 67108843,
-         "last_fraction_byte": "a", "min_bytes": 67108864, "expect": "date_time_syntax", "cleanup": "error"},
+         "last_fraction_byte": "a", "min_bytes": 67108864, "profiles": list(PROFILES), "expect": "date_time_syntax",
+         "cleanup": "error"},
     ]
     finish_generated_inputs(generated_inputs)
+    for row in generated_inputs:
+        text = build_generated_input(row).decode("utf-8")
+        for profile in row["profiles"]:
+            actual = outcome(text, profile)
+            if actual != row["expect"]:
+                raise SystemExit(f"{row['id']} under {profile}: expects {row['expect']}, reference gives {actual}")
     return {
         "fixture_id": "pm.bootstrap.fixture.event_time", "fixture_version": FIXTURE_VERSION,
         "plan_head": plan_head(root),
@@ -414,9 +433,13 @@ EXACT_JSON_GUIDE = {
             "that many closing brackets from the end.",
     "generated:nested_object": "For depth D, key K and leaf L, build exactly '{\"K\":' repeated D times, then L, "
             "then '}' repeated D times. When numeric_kind_leaf is present, pass one numeric_kinds declaration whose "
-            "path is K repeated exactly D times and whose kind is that value; the walked leaf then equals current_json "
-            "of the leaf text with the root path [] declared as that kind. Otherwise it equals the leaf text parsed "
-            "alone.",
+            "path is K repeated exactly D times and whose kind is that value.",
+    "generated:leaf_returns": "Each accepted nested row carries leaf_returns: the leaf the reference gives for its "
+            "leaf text, with the root path [] declared as numeric_kind_leaf when that is present, in the neutral form "
+            "of value_forms. The test builds that leaf explicitly from leaf_returns (JsonNumber::new for num, "
+            "ExactInteger::from_decimal for int, the Decimal token and kind for dec) and never from the parser under "
+            "test. The walked leaf equals it, and when numeric_kind_leaf is present, current_json of the leaf text "
+            "alone with the root path [] declared as that kind equals it too.",
     "generated:wide_object": "Build exactly one object with keys k00000000, k00000001 and so on in ascending index "
             "order through keys - 1, every value 0, no whitespace, commas between members and braces at the ends.",
     "generated:wide_object_long_keys": "Build exactly one object with keys in ascending index order through keys - 1. "
@@ -630,6 +653,30 @@ def exact_json(root: Path) -> dict[str, Any]:
         row["expect"] = actual
         cases.append(row)
 
+    def add_bounded(case_id: str, op: str, raw: str, bounds: dict[str, str], intended: str):
+        numeric_bounds = {key: int(value) for key, value in bounds.items()}
+        row = {"id": case_id, "op": op}
+        if op == "slot":
+            row["raw"] = raw
+            text = '{"nested":{"number":' + raw + '}}'
+        else:
+            row["value_json"] = raw
+            text = raw
+        row["bounds"] = bounds
+        try:
+            value = loads_exact(text)
+            if op == "slot":
+                value = value["nested"]["number"]
+            returned = current_integer(value, **numeric_bounds)
+            actual = "accept"
+            row["returns"] = {"int": str(returned)}
+        except Refusal as error:
+            actual = error.reason
+        if actual != intended:
+            raise SystemExit(f"{case_id}: intended {intended}, reference gives {actual}")
+        row["expect"] = actual
+        cases.append(row)
+
     def exact_decimal(text: str) -> int | None:
         if text == "0":
             return 0
@@ -664,6 +711,27 @@ def exact_json(root: Path) -> dict[str, Any]:
             raise SystemExit(f"{case_id}: intended {intended}, reference gives {actual}")
         row["expect"] = actual
         cases.append(row)
+
+    def reference_leaf(row: dict[str, Any]) -> dict[str, Any]:
+        leaf = row["leaf"]
+        if row["surface"] == "parse_exact":
+            return neutral_tree(loads_exact(leaf))
+        declared = row.get("numeric_kind_leaf")
+        value = loads_current_json(leaf, numeric_kinds={(): declared} if declared else None)
+        if type(value) is int:
+            return {"int": str(value)}
+        if type(value) is not ParsedDecimal or Decimal(leaf) != value:
+            raise SystemExit(f"{row['id']}: reference leaf is neither an integer nor the leaf decimal")
+        if declared:
+            for depth in (1, 3, 50):
+                shallow = dict(row, depth=depth)
+                tree = loads_current_json(build_generated_input(shallow).decode("utf-8"),
+                                          numeric_kinds={(row["key"],) * depth: declared})
+                for _ in range(depth):
+                    tree = tree[row["key"]]
+                if type(tree) is not ParsedDecimal or tree.numeric_kind != value.numeric_kind or tree != value:
+                    raise SystemExit(f"{row['id']}: reference deep declaration at depth {depth} differs from the root")
+        return {"dec": leaf, "kind": value.numeric_kind}
 
     from pm_event_numbers import current_integer_token
     ordered = '{"z":0,"a":1}'
@@ -745,6 +813,17 @@ def exact_json(root: Path) -> dict[str, Any]:
         add_exact_integer("exact-integer-from-decimal-" + name, "from_decimal", raw, "none")
         add_json_number("json-number-integer-" + name, raw, True, "json_number_token")
     add_parse("parse-number-bare-minus", "-", "json_syntax")
+    for op in ("slot", "integer"):
+        for name, raw, bounds, intended in (
+                ("maximum-equal", "9007199254740993", {"maximum": "9007199254740993"}, "accept"),
+                ("maximum-one-past", "9007199254740993", {"maximum": "9007199254740992"}, "integer_range"),
+                ("minimum-equal", "9007199254740992", {"minimum": "9007199254740992"}, "accept"),
+                ("minimum-one-past", "9007199254740992", {"minimum": "9007199254740993"}, "integer_range")):
+            add_bounded(f"{op}-large-{name}", op, raw, bounds, intended)
+    add_json_number("json-number-integer-trailing-lf", "1\n", True, "json_number_token")
+    add_json_number("json-number-float-leading-tab", "\t1.0", False, "json_number_token")
+    add_parse("parse-number-trailing-lf", "1\n", "accept")
+    add_parse("parse-number-leading-tab", "\t1.0", "accept")
     beyond_i128 = str(2**127)
     add_json_number("json-number-beyond-i128", beyond_i128, True, "accept")
     add_parse("parse-number-beyond-i128", beyond_i128, "accept")
@@ -792,6 +871,10 @@ def exact_json(root: Path) -> dict[str, Any]:
          "cleanup": "error"},
     ]
     finish_generated_inputs(generated_inputs)
+    for row in generated_inputs:
+        if row["expect"] != "accept" or row["kind"] not in ("nested_array", "nested_object"):
+            continue
+        row["leaf_returns"] = reference_leaf(row)
     return {
         "fixture_id": "pm.bootstrap.fixture.exact_json", "fixture_version": FIXTURE_VERSION,
         "plan_head": plan_head(root),
@@ -877,11 +960,14 @@ def backoff_payload(root: Path) -> dict[str, Any]:
         "failure-class-uppercase": ({"failure_class": "PROVIDER_TRANSIENT"}, "failure_class"),
         "failure-class-storage-io": ({"failure_class": "storage_io"}, None),
         "failure-class-graph-integrity": ({"failure_class": "graph_integrity"}, "failure_class"),
+        "failure-class-space-padded": ({"failure_class": " provider_transient "}, "failure_class"),
         "ts-offset": ({"ts": "2026-11-04T12:00:00+00:00"}, "ts"),
         "ts-lowercase-z": ({"ts": "2026-11-04T12:00:00z"}, "ts"),
         "ts-lowercase-t": ({"ts": "2026-11-04t12:00:00Z"}, "ts"),
         "ts-leap-second": ({"ts": "2016-12-31T23:59:60Z", "backoff_until_utc": "2017-01-01T00:00:00Z"}, "ts"),
         "ts-feb-30": ({"ts": "2026-02-30T12:00:00Z"}, "ts"),
+        "ts-leap-second-fraction": ({"ts": "2016-12-31T23:59:60.5Z", "backoff_until_utc": "2017-01-01T00:00:00Z"},
+                                    "ts"),
         "until-lowercase-t": ({"backoff_until_utc": "2026-11-04t12:00:01Z"}, "backoff_until_utc"),
         "until-offset": ({"backoff_until_utc": "2026-11-04T12:00:00+00:00"}, "backoff_until_utc"),
         "until-lowercase-z": ({"backoff_until_utc": "2026-11-04T12:00:00z"}, "backoff_until_utc"),
@@ -891,6 +977,8 @@ def backoff_payload(root: Path) -> dict[str, Any]:
                                   "backoff_until_utc"),
         "until-leap-second": ({"ts": "2016-12-31T23:59:59Z", "backoff_until_utc": "2016-12-31T23:59:60Z"},
                               "backoff_until_utc"),
+        "until-leap-second-fraction": ({"ts": "2016-12-31T23:59:59Z",
+                                        "backoff_until_utc": "2016-12-31T23:59:60.5Z"}, "backoff_until_utc"),
         "until-later": ({"backoff_until_utc": "2026-11-04T12:00:04Z"}, None),
         "until-unequal-width-later": ({"ts": "2026-11-04T12:00:00.11Z",
                                        "backoff_until_utc": "2026-11-04T12:00:00.9Z"}, None),
@@ -929,6 +1017,8 @@ def backoff_payload(root: Path) -> dict[str, Any]:
         "project-id-whitespace-only": ({"project_id": " "}, None),
         "run-id-whitespace-bearing": ({"run_id": " run id "}, None),
         "attempt-id-non-ascii-trailing-space": ({"attempt_id": "attempt-π "}, None),
+        **{"non-string-" + field.replace("_", "-"): ({field: 7}, field)
+           for field in ("project_id", "run_id", "node_id", "ts", "backoff_until_utc", "failure_class")},
     }
     digit100_low = "0" * 99 + "1"
     digit100_high = "0" * 99 + "2"
@@ -945,7 +1035,22 @@ def backoff_payload(root: Path) -> dict[str, Any]:
         if field:
             row["defect_field"] = field
         cases.append(row)
+    def reordered_escaped(changes: dict[str, Any]) -> str:
+        payload = copy.deepcopy(positive)
+        payload.update(changes)
+        text = json.dumps(dict(reversed(list(payload.items()))), ensure_ascii=False)
+        for old, new in (('"ts": "' + payload["ts"] + '"', '"\\u0074s": "' + payload["ts"] + '"'),
+                         ('"backoff_until_utc": "' + payload["backoff_until_utc"] + '"',
+                          '"backoff_until_utc": "' + payload["backoff_until_utc"].replace("T", "\\u0054", 1) + '"')):
+            if text.count(old) != 1:
+                raise SystemExit(f"reordered payload does not hold {old} once")
+            text = text.replace(old, new)
+        if json.loads(text) != payload or list(json.loads(text)) != list(reversed(list(payload))):
+            raise SystemExit("reordered escaped payload does not decode to the reversed distinct payload")
+        return text
+
     raw_cases = {
+        "distinct-readback-reordered-escaped": (reordered_escaped(authored["distinct-readback"][0]), None),
         "retry-count-float": (raw_with({}).replace('"retry_count": 1', '"retry_count": 1.0'), "retry_count"),
         "retry-count-exponent": (raw_with({}).replace('"retry_count": 1', '"retry_count": 1e0'), "retry_count"),
         "retry-count-bool": (raw_with({"retry_count": True}), "retry_count"),

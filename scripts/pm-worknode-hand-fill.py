@@ -145,9 +145,10 @@ def postprocess(w):
             if "parse refuses failure_class only for" in line:
                 w["interface"][index] = line.replace(
                     "parse refuses failure_class only for graph_integrity, verification_failed, reviewer_findings and quota_exceeded",
-                    "any failure_class spelling outside the nine enum spellings is refused by closed schema validation; "
-                    "the four additional family refusals graph_integrity, verification_failed, reviewer_findings and "
-                    "quota_exceeded are among the nine recognized values")
+                    "parse refuses every failure_class spelling other than the nine exact enum spellings, with no "
+                    "trimming or case folding (closed schema validation), and among the nine recognized spellings "
+                    "the only refusals are the four family refusals graph_integrity, verification_failed, "
+                    "reviewer_findings and quota_exceeded")
         item_id = "WN-H-003-I04"
         edit_item(w, item_id, "action", "a valid payload padded with JSON whitespace immediately before its final closing brace to at least 64 MiB,",
                   "a valid payload padded with JSON whitespace immediately before its final closing brace to at "
@@ -197,8 +198,9 @@ def event_time(w):
              action="Call date_time with EventRecord on every event_record row of fixtures/event_time_cases.json "
                     "whose expect is accept: lowercase t and z, nonzero and signed-zero offsets, real leap seconds "
                     "on all 27 insertion days, leap seconds written with offsets of either sign "
-                    "(2017-01-01T08:59:60+09:00, 2016-12-31T15:59:60-08:00 and 2016-12-31T23:29:60-00:30), and a "
-                    "30-digit fraction.",
+                    "(2017-01-01T08:59:60+09:00, 2016-12-31T15:59:60-08:00 and 2016-12-31T23:29:60-00:30), the "
+                    "last day of every month of 2026 (2026-01-31 through 2026-12-31, including 2026-02-28, "
+                    "2026-07-31 and 2026-11-30), and a 30-digit fraction.",
              result="Every row returns Ok, and the returned &str equals the input byte for byte.",
              second_look="The returned slice is the caller's own string, never a rebuilt copy: the test checks the "
                          "returned pointer equals the input's, so case, zone spelling and every fraction digit are "
@@ -225,7 +227,8 @@ def event_time(w):
                          empty, fx)),
         dict(original[2],
              action="Call date_time with EventRecord on every event_record row whose expect is a refusal code: "
-                    "missing zone, space separator, trailing LF, non-digit fraction bytes, February 30, hour 24, "
+                    "missing zone, space separator, trailing LF, non-digit fraction bytes, February 30, the day after the "
+                    "last day of each month of 2026 (2026-02-29, 2026-07-32, 2026-11-31 and the rest), hour 24, "
                     "minute 60, second 61, offset +24:00 and +23:60, false leap seconds such as "
                     "2026-06-30T23:59:60Z and 23:58:60 or the minute "
                     "before on an insertion day, 2017-01-01T00:29:60-00:30 (00:59:60 UTC once its negative offset "
@@ -250,11 +253,14 @@ def event_time(w):
              action="Call date_time on every coordination_utc_z and legacy_normalization_output row, and bind "
                     "date_time to the two-argument function type in the test.",
              result="coordination_utc_z behaves like storage_utc_z; legacy_normalization_output also requires "
-                    "exactly nine fraction digits (date_time_legacy_fraction otherwise). The profile is a required "
-                    "argument, so no caller gets a stricter or looser profile by default.",
+                    "exactly nine fraction digits, checked after every other rule, so date_time_legacy_fraction is "
+                    "returned only for a value that passes all the others. The profile is a required argument, so no "
+                    "caller gets a stricter or looser profile by default.",
              second_look="The legacy profile refuses 2026-01-01T00:00:00.12345678Z, "
                          "2026-01-01T00:00:00.1234567890Z and 2026-01-01T00:00:00Z and accepts "
-                         "2026-01-01T00:00:00.123456789Z; and `let _: fn(&str, DateTimeProfile) -> Result<&str, "
+                         "2026-01-01T00:00:00.123456789Z; it refuses 2026-01-01T00:00:00.1234567890+00:00 with "
+                         "date_time_utc_z and 2026-01-01T00:00:00.1234567890aZ with date_time_syntax, not with "
+                         "date_time_legacy_fraction; and `let _: fn(&str, DateTimeProfile) -> Result<&str, "
                          "DateTimeRefusal> = date_time;` compiles.",
              still_works="The other profiles' rows keep passing.",
              check=check("event_time_owner_profiles", target,
@@ -286,21 +292,23 @@ def event_time(w):
         "action": "Build the generated boundary inputs from their recipes, asserting each row's bytes and fnv1a64: a "
                   "100,000-level nested-array text, one timestamp with a 100,000-digit fraction, one timestamp input "
                   "padded by fractional digits to at least 64 MiB, and a same-size timestamp whose final fraction "
-                  "digit is a. Run the nested-array text through EventRecord and StorageUtcZ, run the two accepted "
-                  "fractional timestamps and the same-size negative through EventRecord, StorageUtcZ and "
-                  "CoordinationUtcZ, then drop every test-owned copy.",
+                  "digit is a. Run each input under exactly the profiles its row lists: the nested-array text through "
+                  "EventRecord and StorageUtcZ, the two accepted fractional timestamps through EventRecord, "
+                  "StorageUtcZ and CoordinationUtcZ, and the same-size negative through those three and "
+                  "LegacyNormalizationOutput, then drop every test-owned copy.",
         "result": "The nested-array text is refused with date_time_syntax under EventRecord and StorageUtcZ. The two "
                   "accepted fractional timestamps, timestamp-fraction-100000 and timestamp-fraction-64mib, return Ok "
                   "under EventRecord, StorageUtcZ and CoordinationUtcZ, each with a returned &str that is the input "
                   "itself with the same pointer and length. The same-size negative "
-                  "timestamp-fraction-64mib-last-digit-a returns Err(DateTimeRefusal::Syntax) under all three. The "
-                  "implementation scans without recursion, binary floating point, or a digit ceiling. Cleanup is "
+                  "timestamp-fraction-64mib-last-digit-a returns Err(DateTimeRefusal::Syntax) under all four "
+                  "profiles, so LegacyNormalizationOutput reports the syntax error before its fraction-length rule. "
+                  "The implementation scans without recursion, binary floating point, or a digit ceiling. Cleanup is "
                   "observed by each call returning after success and after refusal.",
         "second_look": "Pointer-and-length identity is asserted only for the two accepted fractional timestamps: for "
                        "timestamp-fraction-100000 and timestamp-fraction-64mib under each of EventRecord, StorageUtcZ "
                        "and CoordinationUtcZ, including the 64 MiB timestamp under CoordinationUtcZ, the returned &str "
                        "has the input's own pointer and length, not a copy or a shorter prefix. "
-                       "timestamp-fraction-64mib-last-digit-a returns no &str: under each of the three profiles it is "
+                       "timestamp-fraction-64mib-last-digit-a returns no &str: under each of the four profiles it is "
                        "Err(DateTimeRefusal::Syntax), matched by variant and by code().",
         "still_works": "All fixture-row checks keep passing.",
         "check": check("event_time_generated_input_bounds", target, source,
@@ -309,8 +317,10 @@ def event_time(w):
                        "Err(DateTimeRefusal::Syntax) under EventRecord and StorageUtcZ; timestamp-fraction-100000 and "
                        "timestamp-fraction-64mib return Ok under EventRecord, StorageUtcZ and CoordinationUtcZ with the "
                        "input's own pointer and length; timestamp-fraction-64mib-last-digit-a returns "
-                       "Err(DateTimeRefusal::Syntax) under all three; cleanup is observed by each call returning on "
-                       "success and refusal, and the test names every generated input.",
+                       "Err(DateTimeRefusal::Syntax) under EventRecord, StorageUtcZ, CoordinationUtcZ and "
+                       "LegacyNormalizationOutput; each input runs under exactly the profiles its row lists; cleanup "
+                       "is observed by each call returning on success and refusal, and the test names every generated "
+                       "input.",
                        "the function or type is missing on the empty base; on a copy with a 4,096-digit timestamp cap "
                        "the two accepted fractional timestamps are refused while ordinary rows pass.", fx)})
     w["request"]["write_set_candidates"] = [source, f"{CRATE}/tests/{target}.rs",
@@ -451,15 +461,19 @@ def exact_json(w):
              action="Run every uint64, current_json and exact_integer row and every row with bounds, including a "
                     "4,400-digit integer, 18446744073709551615 and 18446744073709551616, equal and out-of-range "
                     "bounds around +10^40 and -10^40, 9 and 11 against maximum 10, a dotted key beside the nested "
-                    "path it spells, plus direct ExactInteger::from_decimal and to_u64 rows.",
+                    "path it spells, raw slot and integer rows at the large bounds 9007199254740992 and "
+                    "9007199254740993, plus direct ExactInteger::from_decimal and to_u64 rows.",
              result="Integers keep their exact value with no global ceiling; storage_uint64 admits 0 through "
                     "18446744073709551615 and refuses -1 and 18446744073709551616 with integer_range; bounds are "
                     "compared exactly, including different digit lengths. ExactInteger::from_decimal returns None "
                     "for +1, 01, -0, empty and \" 1\"; to_u64 returns None at -1 and 18446744073709551616 and Some "
                     "at 0 and 18446744073709551615. ExactInteger's Ord directly asserts -10^40-1 < -10^40 < -11 < "
                     "-10 < -2 < 0 < 9 < 10 < 11 < 10^40 < 10^40+1, with every adjacent pair also asserted in reverse.",
-             second_look="9007199254740993 (2^53+1) is accepted at a slot whose maximum, or minimum, is "
-                         "9007199254740993 and refused against maximum 9007199254740992; current_json keeps 1.5, "
+             second_look="At a raw slot, a parsed integer and a current_json_slot alike, 9007199254740993 (2^53+1) "
+                         "is accepted at maximum 9007199254740993 and refused with integer_range at maximum "
+                         "9007199254740992, and 9007199254740992 is refused with integer_range at minimum "
+                         "9007199254740993; at a raw slot and a parsed integer 9007199254740992 is also accepted at "
+                         "minimum 9007199254740992. current_json keeps 1.5, "
                          "1e0, 1.0 and -0.0 as written, with kind float or the kind declared at that path. A "
                          "numeric_kinds path is a list of steps, never a dotted string: in "
                          "{\"a.b\":1.5,\"a\":{\"b\":2.5}} with [\"a.b\"] declared decimal, the member a.b reads "
@@ -472,7 +486,8 @@ def exact_json(w):
                          f"All {n02} rows match expect and returns in the fixture's neutral form, with every Err matched "
                          "against the NumberRefusal variant its expect names as well as by code(); the dotted-key row "
                          "asserts both readbacks, a.b as decimal 1.5 of kind decimal and a then b as decimal 2.5 of "
-                         "kind float; ExactInteger's Ord "
+                         "kind float; the raw slot and integer rows at 9007199254740992 and 9007199254740993 accept "
+                         "at an equal minimum or maximum and refuse integer_range one past it; ExactInteger's Ord "
                          "chain -10^40-1 < -10^40 < -11 < -10 < -2 < 0 < 9 < 10 < 11 < 10^40 < 10^40+1 holds, with "
                          f"every adjacent pair also checked in reverse; the test asserts it read exactly {n02} rows.",
                          empty, fx)),
@@ -481,8 +496,9 @@ def exact_json(w):
                    "hex escapes, NaN, Infinity, a UTF-8 BOM, invalid UTF-8, a duplicate key, duplicate spellings that "
                    "decode to the same unpaired-surrogate key, a literal supplementary-character key repeated as its "
                    "escaped surrogate pair, lone surrogate escapes, trailing data, 1e9999, 1e-9999, "
-                   "the precedence rows that break two rules at once, and the beyond-i128 integer "
-                   "170141183460469231731687303715884105728 through both JsonNumber::new and parse_exact.",
+                   "the precedence rows that break two rules at once, the beyond-i128 integer "
+                   "170141183460469231731687303715884105728 through both JsonNumber::new and parse_exact, and "
+                   "JsonNumber::new on \"1\\n\" and \"\\t1.0\" beside parse_exact of the same bytes.",
          "result": "parse_exact refuses with json_utf8, json_syntax, json_nonfinite, duplicate_key or unicode_scalar "
                    "as each row expects, and returns accepted trees in the fixture's neutral form. Precedence: "
                    "invalid UTF-8 first; then, in reading order, syntax and non-finite errors and duplicate keys, a "
@@ -491,7 +507,10 @@ def exact_json(w):
                    "{\"\\ud800\":1,\"\\uD800\":2} refuses duplicate_key because duplicates are detected on the "
                    "decoded key before the deferred scalar check. {\"\U0001F600\":1,\"\\uD83D\\uDE00\":2} refuses "
                    "duplicate_key because the literal supplementary character and its escaped surrogate pair decode "
-                   "to the same key, so keys are compared only after full decoding. On every accepted parse, "
+                   "to the same key, so keys are compared only after full decoding. JsonNumber::new never trims: "
+                   "\"1\\n\" with integer true and \"\\t1.0\" with integer false are refused with json_number_token, "
+                   "while parse_exact accepts the same bytes as the numbers 1 and 1.0, because JSON whitespace may "
+                   "surround a whole text. On every accepted parse, "
                    "parse_token or json_number "
                    "row, every integer number asserts exact_integer() == Some with the exact integer's canonical "
                    "decimal digits (so -0 reads as 0), and every non-integer number asserts exact_integer().is_none().",
@@ -508,7 +527,9 @@ def exact_json(w):
                         "variant its expect names as well as by code(); every accepted integer number asserts "
                         "exact_integer() == Some with exact canonical decimal digits; every accepted non-integer "
                         "number asserts exact_integer().is_none(); the constructor and parse rows for "
-                        "170141183460469231731687303715884105728 both read back those exact digits; the literal and "
+                        "170141183460469231731687303715884105728 both read back those exact digits; JsonNumber::new "
+                        "refuses \"1\\n\" and \"\\t1.0\" with json_number_token while parse_exact accepts the same "
+                        "bytes; the literal and "
                         "escaped supplementary key row refuses duplicate_key; the test asserts "
                         f"it read exactly {n03} rows.", empty, fx)},
     ]
@@ -522,45 +543,70 @@ def exact_json(w):
                   "through current_json. On a thread with a 2 MiB stack in a debug test build, clone each of the four "
                   "accepted 100,000-level trees (array and object under both JsonValue and CurrentValue), compare "
                   "each clone with its original, replace each clone's leaf with a different leaf and compare again, "
-                  "format each original with Debug into a String and compare it with the text the test builds "
-                  "independently, then drop every test-owned copy.",
+                  "format each original with Debug into a String and compare it with text built without the "
+                  "formatter under test, then drop every test-owned copy. On the same thread, build from the enum "
+                  "constructors, under both JsonValue and CurrentValue, the wide value "
+                  "{\"z\":[null,true,0,1.5,\"s\",[],{},{\"y\":null,\"b\":[]}],\"a\":false} (under CurrentValue, 0 is "
+                  "Integer and 1.5 is Decimal { token: \"1.5\", kind: \"decimal\" }), clone it, format it with Debug, "
+                  "and compare it and six unequal pairs with ==.",
         "result": "Each generated input's result matches its row's expect. For an accepted nested input, walking "
-                  "down depth levels without recursion reaches the leaf. When the row has numeric_kind_leaf, that "
-                  "leaf equals current_json of the leaf text with the root path [] declared as that kind "
-                  "(CurrentValue::Decimal { token: \"1.5\", kind: \"decimal\" }); otherwise it equals the leaf text "
-                  "parsed alone (JsonNumber \"0\" for parse_exact, integer 0 for current_json). The late-duplicate "
+                  "down depth levels without recursion reaches the leaf, and that leaf equals the value the test "
+                  "builds explicitly from the row's leaf_returns, never through the parser under test: "
+                  "JsonValue::Number(JsonNumber::new(\"0\", true)) for both parse_exact trees, "
+                  "CurrentValue::Integer(ExactInteger::from_decimal(\"0\")) for the current array chain, and "
+                  "CurrentValue::Decimal { token: \"1.5\", kind: \"decimal\" } for the current object chain, whose "
+                  "path of 100,000 k steps is declared decimal; current_json of 1.5 with the root path [] declared "
+                  "decimal equals that explicit decimal leaf too. The late-duplicate "
                   "wide objects refuse duplicate_key. For each accepted wide object the member count equals keys, "
                   "members are in ascending key order, every returned key equals its generated key byte for byte in "
                   "input order under both APIs, and every value is the parsed 0. For each of the four accepted "
                   "100,000-level trees (array and object under JsonValue and CurrentValue), the clone equals the "
                   "original, the copy with a different leaf does not, and format!(\"{:?}\") of the original equals, "
-                  "in full, the text the test builds without the type's formatter around the leaf's own Debug text "
-                  "(format!(\"{:?}\") of the expected leaf value above): for an array chain, `Array([` repeated depth "
-                  "times, then the leaf's Debug text, then `])` repeated depth times; for an object chain, "
+                  "in full, text built without JsonValue's or CurrentValue's own Debug: the leaf text is `Number(` "
+                  "then the JsonNumber's own Debug then `)`, `Integer(` then the ExactInteger's own Debug then `)`, "
+                  "or `Decimal { token: \"1.5\", kind: \"decimal\" }`; for an array chain, `Array([` repeated depth "
+                  "times, then the leaf text, then `])` repeated depth times; for an object chain, "
                   "`Object([(\"k\", ` (the row's key as its Debug text, a comma and one space) repeated depth "
-                  "times, then the leaf's Debug text, then `)])` repeated depth times. Dropping every tree completes "
-                  "on the 2 MiB thread. Malformed deep inputs are refused, cleanup "
+                  "times, then the leaf text, then `)])` repeated depth times. For the wide value under each type, "
+                  "the clone equals the original and keeps its order when read by index (members z then a; z holds "
+                  "Null, Bool(true), the 0, the 1.5, String(\"s\"), an empty Array, an empty Object and the object "
+                  "with members y then b); == is false for [0] against [0,0], {\"a\":0} against {\"a\":0,\"b\":0}, "
+                  "{\"a\":0} against {\"b\":0}, {\"z\":0,\"a\":1} against {\"a\":1,\"z\":0}, [] against {}, and null "
+                  "against false; and format!(\"{:?}\") equals exactly "
+                  "`Object([(\"z\", Array([Null, Bool(true), Number(N0), Number(N1), String(\"s\"), Array([]), "
+                  "Object([]), Object([(\"y\", Null), (\"b\", Array([]))])])), (\"a\", Bool(false))])` for JsonValue "
+                  "and `Object([(\"z\", Array([Null, Bool(true), Integer(I0), Decimal { token: \"1.5\", kind: "
+                  "\"decimal\" }, String(\"s\"), Array([]), Object([]), Object([(\"y\", Null), (\"b\", "
+                  "Array([]))])])), (\"a\", Bool(false))])` for CurrentValue, where N0 and N1 are the Debug texts of "
+                  "JsonNumber::new(\"0\", true) and JsonNumber::new(\"1.5\", false) and I0 is the Debug text of "
+                  "ExactInteger::from_decimal(\"0\"). Dropping every tree completes on the 2 MiB thread. Malformed "
+                  "deep inputs are refused, cleanup "
                   "runs after success and error, and every generated input with max_seconds (the six wide-object "
                   "inputs) finishes within 10 seconds. That 10-second bound applies in the test profile and is a "
                   "build-time bound, not plan behaviour.",
         "second_look": "The implementation uses explicit work stacks and hash-based key lookup rather than recursive "
                        "descent, recursive trait impls or quadratic key comparison; the test records wall time for "
                        "each of the six wide-object inputs and fails above 10 seconds in the test profile; the bound "
-                       "is build-time, not plan behaviour. The deep-tree clone, equality, inequality, Debug formatting "
-                       "and drops all run on the same 2 MiB thread for array and object chains under both public "
-                       "recursive types, and the Debug comparison covers the whole text, so a formatter that writes "
-                       "array for Array fails even though the length matches.",
+                       "is build-time, not plan behaviour. The deep-tree and wide-value clone, equality, inequality, "
+                       "Debug formatting and drops all run on the same 2 MiB thread under both public recursive "
+                       "types. Every expected leaf and Debug text comes from explicit constructors and the inner "
+                       "JsonNumber and ExactInteger Debug, never from JsonValue's or CurrentValue's own Debug or from "
+                       "current_json, so a lookup that ignores numeric_kinds, a formatter that writes array for "
+                       "Array, drops the \", \" separators or reverses siblings, a clone that reverses siblings, and "
+                       "an equality that skips length or key checks each fail.",
         "still_works": "All small fixture rows keep passing.",
         "check": check("exact_json_generated_input_bounds", target, source,
                        ["generated inputs: " + ", ".join(generated_ids)],
                        "Every generated input's built bytes and fnv1a64 match its row, and its result matches the "
                        "row's expect; accepted nested inputs are walked down depth levels without recursion to a "
-                       "leaf equal to current_json of the leaf text with root path [] declared as numeric_kind_leaf "
-                       "when present, or to the leaf text parsed alone otherwise; all four accepted 100,000-level "
+                       "leaf equal to the explicit value built from leaf_returns, and current_json of 1.5 with root "
+                       "path [] declared decimal equals the explicit decimal leaf; all four accepted 100,000-level "
                        "array and object trees under JsonValue and CurrentValue are cloned on a 2 MiB thread, each "
                        "clone equals its original and a copy whose leaf was changed does not, each original's complete "
-                       "Debug text equals the derived-shape text the test builds independently around the leaf's own "
-                       "Debug text, and every tree drop completes; accepted wide objects have keys members in "
+                       "Debug text equals the derived-shape text built from the explicit leaf text without the "
+                       "formatter under test, and every tree drop completes; under both types the wide value's clone "
+                       "equals it and keeps its order by index, the six unequal pairs compare unequal, and its Debug "
+                       "text equals the stated derived-shape text exactly; accepted wide objects have keys members in "
                        "ascending order with every returned key byte-equal to its generated key in input order and "
                        "every value parsed 0, both "
                        "late-duplicate wide objects refuse duplicate_key, cleanup runs on success and error, and the "
@@ -612,7 +658,9 @@ def exact_json(w):
 def backoff(w):
     document = load("backoff_started_payload_cases.json")
     rows = document["cases"]
-    i01 = [r["id"] for r in rows if r["id"] in ("plan-positive", "authored-distinct-readback") or r["id"].startswith("plan-missing_")]
+    i01 = [r["id"] for r in rows if r["id"] in ("plan-positive", "authored-distinct-readback",
+                                                "authored-distinct-readback-reordered-escaped")
+           or r["id"].startswith("plan-missing_")]
     i03 = [r["id"] for r in rows if r["id"].startswith(("authored-ts-", "authored-until-"))
            or r["id"] in ("plan-F7-shape-LF-ts", "plan-F10-shape-valid-clock-backoff-before-observation")]
     i02 = [r["id"] for r in rows if r["id"] not in i01 and r["id"] not in i03]
@@ -631,14 +679,16 @@ def backoff(w):
         f"{PACKAGE} gains events::run_node_backoff_started::parse(raw). It reads the payload with "
         "exact_json::parse_exact, accepts exactly the closed run.node_backoff_started@1.0.0 schema "
         "(Plans/event_payload_run_node_backoff_started.schema.json) with exact integers and the family's timestamp "
-        "rules, and refuses anything else, naming the field at fault. At this payload boundary only the four "
-        "family-non-retryable classes graph_integrity, verification_failed, reviewer_findings and quota_exceeded "
-        "refuse for failure_class; structured_output_invalid, auth_expired and retry_count 0 are accepted here.")
+        "rules, and refuses anything else, naming the field at fault. At this payload boundary every "
+        "failure_class spelling other than the nine exact enum spellings is refused, and among the nine only the "
+        "four family-non-retryable classes graph_integrity, verification_failed, reviewer_findings and "
+        "quota_exceeded refuse; structured_output_invalid, auth_expired and retry_count 0 are accepted here.")
     w["interface"] = [
         "events::failure_class: pub enum FailureClass { ProviderTransient, StructuredOutputInvalid, "
         "VerificationFailed, ReviewerFindings, AuthExpired, StorageIo, QuotaExceeded, RateLimited, GraphIntegrity } "
         "deriving Clone, Copy, Debug, PartialEq, Eq; impl FailureClass { pub fn as_str(&self) -> &'static str; pub "
-        "fn from_wire(text: &str) -> Option<FailureClass> } using the schema's snake_case spellings",
+        "fn from_wire(text: &str) -> Option<FailureClass> } using the schema's snake_case spellings exactly, with "
+        "no trimming or case folding",
         "events::run_node_backoff_started: pub struct RunNodeBackoffStarted deriving Clone, Debug, PartialEq, Eq { "
         "pub project_id: String, pub event_sequence: ExactInteger, pub ts: String, pub run_id: String, pub node_id: "
         "String, pub attempt_id: String, pub replan_generation: ExactInteger, pub failure_class: FailureClass, pub "
@@ -657,45 +707,56 @@ def backoff(w):
     original = w["acceptance_items"]
     w["acceptance_items"] = [
         dict(original[0],
-             action="Parse the plan's positive payload, the distinct-readback payload, then each of the 11 payloads with one required field removed.",
-             result="Both positive payloads are accepted, and each returned value equals a complete "
-                    "RunNodeBackoffStarted struct literal holding exactly the ten interface fields with that payload's "
-                    "values; for authored-distinct-readback they are the distinct fixture values, not all one or equal "
-                    "timestamps. schema_version is validated as 1.0.0 on input only and is not a struct field. Each "
+             action="Parse the plan's positive payload, the distinct-readback payload, the same distinct-readback "
+                    "members in reverse order with the key ts written as \\u0074s and the T of backoff_until_utc "
+                    "written as \\u0054, then each of the 11 payloads with one required field removed.",
+             result="plan-positive, authored-distinct-readback and authored-distinct-readback-reordered-escaped "
+                    "are accepted, and each returned value equals a complete RunNodeBackoffStarted struct literal "
+                    "holding exactly the ten interface fields with that payload's decoded values; for "
+                    "authored-distinct-readback and its reordered escaped copy they are the same distinct fixture "
+                    "values, not all one or equal timestamps, so member order and escapes do not change the "
+                    "result. schema_version is validated as 1.0.0 on input only and is not a struct field. Each "
                     "payload missing a field is refused and field() names it.",
              second_look="Each expected value is a struct literal naming project_id, event_sequence, ts, run_id, "
                          "node_id, attempt_id, replan_generation, failure_class, backoff_until_utc and retry_count "
                          "and nothing else, with ExactInteger values from ExactInteger::from_decimal, so a returned "
                          "struct that also stores schema_version or any other field does not compile against it. "
-                         "For authored-distinct-readback the literal holds project_id project-distinct, "
+                         "For authored-distinct-readback and authored-distinct-readback-reordered-escaped the same "
+                         "literal holds project_id project-distinct, "
                          "event_sequence 7, ts 2026-11-04T12:00:01Z, run_id run-distinct, node_id node-distinct, "
                          "attempt_id attempt-distinct, replan_generation 3, failure_class RateLimited, "
                          "backoff_until_utc 2026-11-04T12:00:02Z and retry_count 2.",
              still_works="The event_time and exact_json tests still pass.",
              check=check("backoff_started_required_fields", target,
                          source, [f"the {len(i01)} rows: " + ", ".join(i01)],
-                         "plan-positive and authored-distinct-readback are accepted and each returned value equals a "
-                         "complete RunNodeBackoffStarted struct literal with exactly the ten interface fields and "
-                         "the row's values; schema_version is checked on input only; each plan-missing_* row is refused with field() equal to its defect_field; "
+                         "plan-positive, authored-distinct-readback and authored-distinct-readback-reordered-escaped "
+                         "are accepted and each returned value equals a complete RunNodeBackoffStarted struct literal "
+                         "with exactly the ten interface fields and the row's decoded values, the reordered escaped "
+                         "row returning exactly the distinct-readback literal; schema_version is checked on input only; each plan-missing_* row is refused with field() equal to its defect_field; "
                          f"the test asserts it read exactly {len(i01)} rows.", empty, fx)),
         dict(original[1],
              action="Parse the closed-schema rows: an unknown secret field, schema_version 2.0.0 or a number, an "
-                    "empty project_id, node_id, run_id or attempt_id, a numeric attempt_id, unknown or uppercase failure_class, all eight failure classes other "
+                    "empty project_id, node_id, run_id or attempt_id, a numeric attempt_id, unknown, uppercase or "
+                    "space-padded failure_class, all eight failure classes other "
                     "than provider_transient, negative, zero and 10^40 integers, -0 and float (1.0), exponent "
                     "(1e0), boolean (true) and string (\"1\") values in each of event_sequence, retry_count and "
-                    "replan_generation with every other field valid, accepted escaped, non-ASCII and "
+                    "replan_generation with every other field valid, the number 7 in project_id, run_id, node_id, "
+                    "ts, backoff_until_utc and failure_class, accepted escaped, non-ASCII and "
                     "whitespace-bearing ids, a duplicate key, a JSON array, and trailing bytes.",
              result="Each row is refused or accepted as it expects; graph_integrity, verification_failed, "
-                    "reviewer_findings and quota_exceeded are four of the nine recognized FailureClass values and are "
-                    "the only failure_class payload refusals, while structured_output_invalid, auth_expired and "
-                    "retry_count 0 are accepted by parse. A refusal's field() equals the row's defect_field, or is "
+                    "reviewer_findings and quota_exceeded are the only payload refusals among the nine recognized "
+                    "FailureClass spellings, every spelling outside the nine (unknown, uppercase or space-padded) is "
+                    "refused at failure_class, and structured_output_invalid, auth_expired and retry_count 0 are accepted by "
+                    "parse. A refusal's field() equals the row's defect_field, or is "
                     "None for the three rows without one (authored-duplicate-key, authored-not-an-object, "
                     "authored-trailing-bytes). Zero reads back exactly as 0 in retry_count and replan_generation; "
                     "zero, 18446744073709551615 and 18446744073709551616 are accepted at event_sequence because the "
                     "schema sets only minimum 0. On every accepted integer row, parsed.event_sequence, "
                     "parsed.retry_count and parsed.replan_generation read back the payload's exact decimal digits, "
                     "including 10^40 in each field. Each -0, float, exponent, boolean and string value in "
-                    "event_sequence, retry_count or replan_generation is refused with field() naming that slot. "
+                    "event_sequence, retry_count or replan_generation is refused with field() naming that slot, and "
+                    "the number 7 in project_id, run_id, node_id, ts, backoff_until_utc or failure_class is refused "
+                    "with field() naming that field. "
                     "Escaped, non-ASCII and whitespace-bearing ids are accepted and "
                     "read back exactly after JSON decoding; owner identity validation stays in the later source join.",
              second_look="Each exact wire spelling is tested independently in both directions: "
@@ -704,7 +765,8 @@ def backoff(w):
                          "auth_expired/AuthExpired, storage_io/StorageIo, quota_exceeded/QuotaExceeded, "
                          "rate_limited/RateLimited and graph_integrity/GraphIntegrity. For each, from_wire(literal) "
                          "is Some(named variant) and named_variant.as_str() is the literal; "
-                         "from_wire(\"PROVIDER_TRANSIENT\") and from_wire(\"not_a_failure_class\") are None. The "
+                         "from_wire(\"PROVIDER_TRANSIENT\"), from_wire(\" provider_transient \") and "
+                         "from_wire(\"not_a_failure_class\") are None. The "
                          "accepted integer rows assert decimal strings \"0\", \"18446744073709551615\", "
                          "\"18446744073709551616\" and the 41-digit 10^40 wherever those values appear.",
              still_works="The required-field rows keep passing.",
@@ -712,18 +774,18 @@ def backoff(w):
                          source, [f"the {len(i02)} rows: " + ", ".join(i02)],
                          "Every listed row matches expect; each refusal's field() equals its defect_field, or is None "
                          "when the row has none; every FailureClass literal is matched with its named variant "
-                         "independently in both directions, and unknown and uppercase spellings are None; accepted "
+                         "independently in both directions, and unknown, uppercase and space-padded spellings are None; accepted "
                          "authored-failure-class-* rows assert parsed.failure_class; zero retry_count and "
                          "replan_generation read back as 0; accepted rows assert exact decimal readback for "
                          "event_sequence, retry_count and replan_generation, including 10^40 in each; each -0, float, "
                          "exponent, boolean and string row in each of the three integer slots is refused with field() "
-                         "naming that slot; accepted "
+                         "naming that slot; each non-string 7 row is refused with field() naming its field; accepted "
                          "escaped, non-ASCII and whitespace-bearing ids read back exactly after decoding; the test "
                          f"asserts it read exactly {len(i02)} rows.", empty, fx)),
         {"item_id": "WN-H-003-I03", "source_acceptance_unit_ids": ["CV-512-A001"],
          "action": "Parse the timestamp rows: ts with a trailing LF, an offset, a lowercase z or t, February 30 or a "
-                   "leap second; backoff_until_utc with an offset, lowercase z, trailing LF, impossible day, "
-                   "lowercase t, leap second, earlier than ts, later by a 22nd fraction digit, earlier or later "
+                   "leap second with or without a fraction; backoff_until_utc with an offset, lowercase z, trailing "
+                   "LF, impossible day, lowercase t, leap second with or without a fraction, earlier than ts, later by a 22nd fraction digit, earlier or later "
                    "only at fraction digit 100, equal with different trailing zeros, leading fractional zero before "
                    "a non-zero digit in either order, or on the next day. Then build the two generated inputs whose "
                    "256-digit ts and backoff_until_utc fractions differ only at fraction digit 129, one in each "
@@ -736,7 +798,9 @@ def backoff(w):
                    "generated input, parsed.ts and parsed.backoff_until_utc equal the input's raw strings byte for "
                    "byte.",
          "second_look": "The isolated February 28 observation makes the February 30 deadline test the deadline "
-                        "calendar rule itself. The comparison is exact: date and time fields, then the fraction as a "
+                        "calendar rule itself. 2016-12-31T23:59:60.5Z is refused in either field although StorageUtcZ "
+                        "accepts it, because second 60 is read from the seconds digits, not from the end of the "
+                        "string. The comparison is exact: date and time fields, then the fraction as a "
                         "decimal with trailing zeros ignored. .1000000000000000000001Z then .1000000000000000000002Z "
                         "is accepted, the reverse is refused, the same relation differing only at fraction digit 100 "
                         "is accepted in the later direction and refused in the earlier direction, and so is the "
@@ -889,6 +953,8 @@ def main():
              "model": "swe-2-1-medium", "account": "devin", "round": 11, "verdict": None},
             {"stage": "nodeseed_candidate_drafting", "run_id": "WN-H-fresh-1",
              "model": "claude-opus-5-5", "account": "claude_me", "round": 12, "verdict": None},
+            {"stage": "nodeseed_candidate_drafting", "run_id": "WN-H-fresh-2",
+             "model": "claude-opus-5-5", "account": "claude_me", "round": 13, "verdict": None},
         ]
         (HAND / f"{name}.json").write_text(json.dumps(w, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         shutil.copyfile(SKELETON / f"{name}.context.md", HAND / f"{name}.context.md")
