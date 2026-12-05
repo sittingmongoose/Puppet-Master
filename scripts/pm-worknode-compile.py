@@ -107,9 +107,13 @@ SUBJECT_SPLIT = re.compile(r",\s*|\s+(?:and|or)\s+", re.I)
 COORDINATED = re.compile(r"^(?:and|or)\s|\s(?:and|or)\s", re.I)
 NOT_A_CONJUNCT = re.compile(
     r"^(?:under|when|if|after|before|since|as|in|for|with|from|by|per|because|although|while|once|until|unless|where|on|"
-    r"at|to|here|there|now|then|thus|so)\b|\b(?:is|are|was|were|be|been|has|have|had|must|shall|will|may|can|does|do|did)\b|"
-    r"[;:()]", re.I)
-LABEL = re.compile(r"\b[A-Z][\w-]*(?:\s+(?:in|of|to|on|for|with|as)\s+[A-Z][\w-]*)+")
+    r"at|to|here|there|now|then|thus|so|not|no|nor|never|neither|except|excluding|but|rather|instead|only|unlike|other)\b|"
+    r"\b(?:is|are|was|were|be|been|has|have|had|must|shall|will|may|can|does|do|did|not|never|except|instead|rather)\b|"
+    r"[;:()\[\]{}=]|^(?:[-*+]|\d+[.)])\s", re.I)
+LABEL = re.compile(r"\b[A-Z][\w-]*(?:\s+(?:in|of|to|on|for|with|as)\s+[A-Z][\w-]*)+|\b[A-Z][a-z]+ \d+\b")
+CODE_NAME = re.compile(r"^(?:(?:the|its|their|these|those)\s+)?`([A-Za-z][\w.:/-]*[_.:/\d][\w.:/-]*)`", re.I)
+RELATIVE = re.compile(r"\s(?:that|which|who|whose|where|saying|stating)\s", re.I)
+ANAPHOR = re.compile(r"^[\"'(*\s]*(?:its|their|it|they|this|these|those|such)\b", re.I)
 LIST_CONJUNCTION = re.compile(r"(?:and|or)\s+", re.I)
 LIVE_IN_LINEAGE = re.compile(
     r"\b(?:remains?|stays?|still) current\b|\b(?:is|are|remains?) required\b|\bremains? the\b|\bstill requires?\b|" +
@@ -129,6 +133,8 @@ WHOLE_SPAN = frozenset({"paragraph", "paragraphs", "composition", "text", "passa
 ONE_SPAN = frozenset({"row", "fields", "keys"})
 LIST_SPAN = frozenset({"list", "lists", "bullets", "items", "entries"})
 NAMED_ITEM = frozenset({"sentence", "wording", "clause", "rule", "line", "signature", "example", "statement"})
+TEXT_NOUNS = NAMED_ITEM | LIST_SPAN | WHOLE_SPAN | frozenset({"claim", "claims", "note", "notes", "statements", "sentences",
+                                                               "bullet", "examples", "lines", "clauses"})
 RULE_TERM = re.compile(r"[a-z][a-z0-9_.:/-]{2,}")
 HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
 YAML_KEY = re.compile(r"^\s*(?:- )?[\w-]+:(\s+(?![>|][-+]?\s*$).*)?$")
@@ -521,7 +527,8 @@ def rule_terms(text: str) -> set[str]:
 
 
 def content_terms(text: str) -> set[str]:
-    return {term[:-1] if len(term) > 4 and term.endswith("s") and not term.endswith("ss") else term
+    return {term[:-3] + "y" if len(term) > 5 and term.endswith("ies") else
+            term[:-1] if len(term) > 4 and term.endswith("s") and not term.endswith("ss") else term
             for term in rule_terms(text.replace("\u2019", "'").replace("'s ", " ")) - STOP_TERMS}
 
 
@@ -549,7 +556,7 @@ def listed_before(prefix: str) -> list[str]:
     listed: list[str] = []
     for element in reversed(split_outside_code(prefix.rstrip().rstrip(","), ", ")):
         element = element.strip()
-        if not element or len(element.split()) > 14 or NOT_A_CONJUNCT.search(element):
+        if not element or len(element.split()) > 14 or element.count("`") % 2 or NOT_A_CONJUNCT.search(element):
             break
         listed.insert(0, element)
     return listed
@@ -564,13 +571,20 @@ def amended_subjects(text: str) -> list[tuple[int, list[tuple[set[str], str, lis
             parts = [" ".join(part.split()) for part in SUBJECT_SPLIT.split(subject)]
             if match.group("subject") and COORDINATED.search(subject):
                 parts = [" ".join(part.split()) for part in listed_before(clause[:match.start("subject")])] + parts
+            parts = [re.sub(r"^(?:and|or)\s+", "", part, flags=re.I) for part in parts]
             conjuncts = [(content_terms(part), re.sub(r"^(?:the|its|their|these|those)\s+", "", re.sub(
-                r"[\"'\u201c\u201d`]", "", part.strip()), flags=re.I).lower(),
-                          LABEL.findall(re.sub(r"[\"'\u201c\u201d`]", "", part))) for part in parts]
+                r"[\"'\u201c\u201d`]", "", part.strip()), flags=re.I).lower(), subject_labels(part)) for part in parts]
             usable = [(terms, phrase, labels) for terms, phrase, labels in conjuncts if len(terms) >= 2]
             if usable:
                 found.append((1 if (match.group("dir") or "").lower() == "below" else -1, usable))
     return found
+
+
+def subject_labels(part: str) -> list[str]:
+    head = RELATIVE.split(part, 1)[0].strip()
+    if {word.lower() for word in re.findall(r"[A-Za-z]+", head)} & TEXT_NOUNS:
+        return []
+    return LABEL.findall(re.sub(r"[\"'\u201c\u201d`]", "", head)) + CODE_NAME.findall(head)
 
 
 def names_phrase(text: str, phrase: str) -> bool:
@@ -584,13 +598,17 @@ def retired_names(clause: str, subjects: list[tuple[set[str], str, list[str]]]) 
         label.lower() for _, _, labels in subjects for label in labels if re.search(rf"\b{re.escape(label)}\b", plain)]
 
 
+def holds_clause_head(parts: list[str], position: int, phrase: str) -> bool:
+    return position == 0 and len(parts[0].split()) > len(phrase.split()) + 2
+
+
 def without_element(clause: str, phrase: str) -> str | None:
     end = clause[-1] if clause.endswith((".", ";", ":")) else ""
     body = clause[:len(clause) - len(end)]
     elements = split_outside_code(body, ", ")
     if len(elements) >= 4:
         hits = [position for position, element in enumerate(elements) if names_phrase(element, phrase)]
-        if len(hits) != 1:
+        if len(hits) != 1 or holds_clause_head(elements, hits[0], phrase):
             return None
         position = hits[0]
         conjunction = LIST_CONJUNCTION.match(elements[position])
@@ -605,6 +623,8 @@ def without_element(clause: str, phrase: str) -> str | None:
         hits = [position for position, part in enumerate(parts) if names_phrase(part, phrase)]
         if len(parts) < 2 or len(hits) != 1:
             continue
+        if holds_clause_head(parts, hits[0], phrase):
+            return None
         last = hits[0] == len(parts) - 1
         dropped = parts.pop(hits[0])
         rest = joint.join(parts).rstrip(",")
@@ -814,19 +834,18 @@ class OwnerRules:
             clauses = CLAUSE_END.split(" ".join(item["text"].split()))
             keep = []
             follow = False
+            headline = False
             changed = False
             for number, clause in enumerate(clauses):
                 terms = content_terms(clause)
                 matched = retired_names(clause, subjects)
-                if follow or matched:
-                    trimmed = None if follow else without_element(clause, matched[0])
+                if follow or matched or headline and not LIVE_CLAUSE.search(clause):
+                    trimmed = without_element(clause, matched[0]) if matched and not follow else None
                     retired.append(terms if trimmed is None else content_terms(matched[0]))
-                    follow = trimmed is None and clause.endswith(":")
+                    headline = headline or trimmed is None and number == 0 and bool(AMENDMENT_LEAD.match(clause))
+                    follow = trimmed is None and (clause.endswith(":") or number + 1 < len(clauses) and bool(
+                        ANAPHOR.match(clauses[number + 1])))
                     changed = True
-                    if trimmed is None and number == 0:
-                        retired.extend(content_terms(rest) for rest in clauses[1:])
-                        keep = []
-                        break
                     if trimmed is not None:
                         keep.append(trimmed)
                     continue
@@ -1895,6 +1914,7 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
     native_tickets: dict[str, list[str]] = collections.defaultdict(list)
     native_mapped: dict[str, set[str]] = collections.defaultdict(set)
     native_left: dict[str, set[str]] = collections.defaultdict(set)
+    built_anywhere: dict[str, set[str]] = collections.defaultdict(set)
     for path in paths:
         worknode = json.loads(path.read_text(encoding="utf-8"))
         worknode_id = worknode.get("worknode_id", path.stem)
@@ -1946,6 +1966,8 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         if max_items and len(worknode["acceptance_items"]) > max_items:
             problems.append(f"{tag}: {len(worknode['acceptance_items'])} acceptance items, over the cap of {max_items}")
         mapped = {source for item in worknode["acceptance_items"] for source in item["source_acceptance_unit_ids"]}
+        for unit_id in sources:
+            built_anywhere[unit_id] |= mapped
         left = {source for part in parts.values() for source in part.get("left_acceptance_unit_ids", [])}
         for source in sorted(mapped & left):
             problems.append(f"{tag}: acceptance unit {source} is both built here and left over")
@@ -1996,6 +2018,10 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         for text, places in texts.items():
             if len(places) > 2 and len(text) > 40:
                 problems.append(f"stamped text in {len(places)} places: {places[:4]}")
+    def declared_left(unit_id: str, ids: list[str]) -> str:
+        named = sorted(set(ids) & native_left[unit_id])
+        return f" (declared left over: {', '.join(named)})" if named else ""
+
     for unit_id, holders in gated_holders.items():
         if unit_id not in native_tickets:
             problems.append(f"{', '.join(holders)}: {unit_id} has {len(index.native_obligations(unit_id))} native criteria "
@@ -2003,13 +2029,22 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
                             f"{ADOPTION_BLOCKER}{unit_id}")
             continue
         records = index.real_acceptance(unit_id) if index.criteria_state(unit_id) == "real" else index.acceptance[unit_id]
-        unmapped = sorted({record["acceptance_unit_id"] for record in records} - native_mapped[unit_id])
-        if unmapped:
-            declared = sorted(set(unmapped) & native_left[unit_id])
-            problems.append(f"{', '.join(native_tickets[unit_id])}: {unit_id}'s native ticket maps no item to "
-                            f"{', '.join(unmapped)}" + (f" (declared left over: {', '.join(declared)})" if declared else "")
-                            + f"; every acceptance unit of an adoption-gated unit belongs on a WorkNode blocked on "
+        tickets = ", ".join(native_tickets[unit_id])
+        wanted = {record["acceptance_unit_id"] for record in records}
+        if wanted and not wanted & native_mapped[unit_id]:
+            problems.append(f"{tickets}: {unit_id}'s native ticket maps no item to any of its acceptance units, so its "
+                            f"native criteria have nothing to check them")
+        native = sorted({record["acceptance_unit_id"] for record in records if NATIVE_OBLIGATION.search(record["criterion"])}
+                        - native_mapped[unit_id])
+        if native:
+            problems.append(f"{tickets}: {unit_id}'s native ticket maps no item to {', '.join(native)}"
+                            f"{declared_left(unit_id, native)}; a native acceptance unit belongs on a WorkNode blocked on "
                             f"{ADOPTION_BLOCKER}{unit_id}")
+        unbuilt = sorted(wanted - built_anywhere[unit_id] - set(native))
+        if unbuilt:
+            problems.append(f"{tickets}: {unit_id}'s acceptance units {', '.join(unbuilt)}{declared_left(unit_id, unbuilt)} "
+                            f"are built by no submitted WorkNode; a static acceptance unit the native ticket leaves over "
+                            f"must be mapped by the script ticket submitted with it")
     ordered = collections.defaultdict(set)
     for path in paths:
         worknode = json.loads(path.read_text(encoding="utf-8"))
