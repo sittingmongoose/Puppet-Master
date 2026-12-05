@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28747-L64596
+Source lines: L28747-L64599
 
-Source SHA256: `6a442312a18cdc30bcddef99e8feb6bfec2972e8bd3387ba44f768644a229e7b`
+Source SHA256: `a4a17fe9601fda8c650e038c5faf9accd3f296684e37a94d137d1f96117055ee`
 
 ---
 
@@ -35811,50 +35811,53 @@ owner_hints: [Plans/Decision_Log.md, Plans/orchestrator-subagent-integration.md,
 
 ContractRef: ContractName:Plans/orchestrator-subagent-integration.md#OSI-1604, ContractName:Plans/orchestrator-subagent-integration.md#OSI-1605, ContractName:Plans/Decision_Log.md#DL-452, ContractName:Plans/Decision_Log.md#DL-2618
 
-### DL-2621 - The LSP diagnostics check is one quality-gate criterion at package, seam and lane gates
+### DL-2620 - Web tool records name the route only when one ran
 
 ```yaml
-plan_unit_id: DL-2621
+plan_unit_id: DL-2620
 unit_type: decision
 status: accepted
 owner_doc: Plans/Decision_Log.md
 canonical_text: |-
-  On 2026-12-05 Jared answered LSP-GATE-PLAIN, the card asking whether the optional LSP diagnostics check should join the quality checks the plans already run or keep a verification framework of its own. He chose A, "Fit it into the checks the plans already run", writing "This" on that option.
+  On 2026-12-05 Jared answered STORAGE-EXECPATH-PLAIN, the card asking whether a web action's record must still say how it ran when it was refused or never ran. He chose A, "Only when something ran", writing "this" on that option.
 
-  The LSP diagnostics check is one automated criterion of the quality gate evaluated at the package, seam and lane gates of PG-020, with seam as the default selection. Its outcome reaches the gate through the existing quality policy, and the progression gate runner reports the gate through its existing gate events. Its snapshot is a typed evidence record bound to the gate evaluation. Its settings are the planning.verification.lsp-gate entries in Settings. The former verifier framework, its configuration struct, its evidence store and the Verification tab are no longer part of the LSP plan.
+  A web result, its tool.invoked metadata and its stored metadata carry execution_path when a route ran, and on every cache hit, single or per batch URL, as the route of the cached content served. The web cache entry stores that route (SP-210) and a hit copies it (SP-211) without recording a new provider attempt. The field is absent where no route ran and no cached content was served: denials, a dispatcher invalid_input before adapter routing, the capability-unavailable branch, and such batch items. A batch parent never carries it.
 
-  The Settings row that selects gate kinds offers package, seam and lane, replacing its former node option with lane in the Settings inventory. The open owner choices DP-4:12 and DP-4:13 are not settled by this decision.
-gui_related: true
-gui_classification_reason: Moves the LSP diagnostics check's controls from the retired Verification tab into Settings.
+  The current plans already decide how an admitted call that runs no route is recorded: tool.invoked as attempted-completed, never tool.denied (CV-610, CV-611, CV-612, CV-613). It carries no execution_path. A call the provider-turn gate rejects stays in that gate and its recovery flow and never becomes tool.invoked or tool.denied.
+gui_related: false
+gui_classification_reason: Settles when a stored web record names its route; it adds no user-visible surface of its own.
 split_recommended: false
-depends_on: [PG-016, PG-020, OSI-116, OSI-118, OSI-223, SP-339, F3-395, LSPS-091, LSPS-092, LSPS-093, LSPS-097, LSPS-109]
+depends_on: [T-038, T-148, CV-103, CV-112, CV-114, CV-613, SP-162, SP-163, SP-210, SP-211, SP-593]
 unblocks: []
 acceptance_criteria:
-- "LSPSupport section 17 names no Verifier registry, VerificationConfig, EvidenceStore, former puppet-master-rs implementation path or Verification tab as part of the LSP diagnostics check."
-- "When enabled, the LSP diagnostics criterion is evaluated only at the selected package, seam or lane gates, with seam selected by default."
-- "An unavailable, skipped or empty-scope LSP criterion never changes the outcome of the gate's other predicates."
-- "The LSP diagnostics settings resolve through the planning.verification.lsp-gate entries in Settings."
+- "Every web result, tool.invoked metadata and stored web metadata for which a route ran or a cache hit served content carries execution_path, and one with no route and no cached content omits it."
+- "A batch parent carries no execution_path, and each per-URL item carries its own only when a route ran or a cache hit served it."
+- "A web cache entry stores the route that fetched its content, and a hit copies it onto the result and event metadata without recording a new provider attempt."
+- "The tool_invoked, tool_invoked_source and tool_invoked_application_source schemas do not require execution_path, and no tool.denied record carries it."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
+- python3 scripts/pm-dt-event-contracts.py
 risk_class: owner_choice_drift
 reasoning_tier: medium
 context_scope: owner_decision_contract
 implementation_surfaces:
-- Plans/LSPSupport.md
-- Plans/settings_inventory.json
+- Plans/Tools.md
+- Plans/Contracts_V0.md
+- Plans/storage-plan.md
+- Plans/dt_event_contracts.schema.json
+- Plans/storage_value_registry.json
+- Plans/dt_event_contract_fixtures.json
 node_compile_hint:
   mode: owner_decision_contract
   create_worknodes: false
   create_nodeseeds: false
 source_lineage:
-- "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/card-lsp-gate-plain.json, SHA-256 40cc7f98f707ba9bb422fb981a326e8dc0f1f5650c1c38aec314b546d3a7954e"
+- "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/card-storage-execpath-plain.json, SHA-256 ecd3dddfa03eaa0f30cccc69d7081c06ee3528a8e92e4b512fcea94198d3c1e9"
 - "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/answers-20261205.json, SHA-256 2311ae2782803b97a7a2d58b89e8b32ed3338732c92601cc9dfef8757db990f3"
-preserved_exact_tokens: [DL-2621, LSP-GATE-PLAIN, planning.verification.lsp-gate]
+preserved_exact_tokens: [DL-2620, STORAGE-EXECPATH-PLAIN, execution_path]
 negative_constraints:
-- This decision does not settle DP-4:12 or DP-4:13.
-owner_hints: [Plans/Decision_Log.md, Plans/LSPSupport.md, Plans/Progression_Gates.md]
+- A record never names a route that did not run, and a cache hit never counts as a new provider attempt.
+owner_hints: [Plans/Decision_Log.md, Plans/Tools.md, Plans/Contracts_V0.md, Plans/storage-plan.md]
 ```
 
-DL-2621 answers card LSP-GATE-PLAIN and routes the check's settings to the planning.verification.lsp-gate entries in Settings.
-
-ContractRef: ContractName:Plans/LSPSupport.md#LSPS-091, ContractName:Plans/Progression_Gates.md#PG-020, ContractName:Plans/orchestrator-subagent-integration.md#OSI-223
+ContractRef: ContractName:Plans/Tools.md#T-038, ContractName:Plans/Tools.md#T-148, ContractName:Plans/Contracts_V0.md#CV-613, ContractName:Plans/storage-plan.md#SP-210, ContractName:Plans/storage-plan.md#SP-211
