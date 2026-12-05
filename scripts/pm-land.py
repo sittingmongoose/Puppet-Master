@@ -3096,8 +3096,11 @@ class BatchEvidence:
                         resolver_ready = True
                     if resolver is None:
                         continue
+                    module = load_audit_closure_module()
                     try:
-                        current = resolver.sha256(ref)
+                        row_resolver = (module.registry_row_resolver(row, resolver, CLOSURE_REGISTRY)
+                                        if module is not None else resolver)
+                        current = row_resolver.sha256(ref)
                     except Exception:
                         continue
                     if current != recorded:
