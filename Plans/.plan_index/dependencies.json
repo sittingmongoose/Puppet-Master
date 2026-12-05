@@ -165931,7 +165931,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-05T20:47:05Z",
+  "generated_at_utc": "2026-12-05T20:59:29Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -255159,8 +255159,8 @@
       "source_location": {
         "heading": "L-001 - LSPSupport Retired Source-Preserving Bridge",
         "heading_level": 3,
-        "heading_line": 7220,
-        "line": 7221,
+        "heading_line": 7219,
+        "line": 7220,
         "path": "Plans/LSPSupport.md"
       },
       "status": "accepted",
@@ -256791,8 +256791,8 @@
       "source_location": {
         "heading": "LSPS-097 - Quality Criterion And LSP Client Diagnostics",
         "heading_level": 3,
-        "heading_line": 6478,
-        "line": 6479,
+        "heading_line": 6477,
+        "line": 6478,
         "path": "Plans/LSPSupport.md"
       },
       "status": "accepted",
@@ -256808,8 +256808,8 @@
       "source_location": {
         "heading": "LSPS-098 - Settings Criterion And Evidence Wiring",
         "heading_level": 3,
-        "heading_line": 6537,
-        "line": 6538,
+        "heading_line": 6536,
+        "line": 6537,
         "path": "Plans/LSPSupport.md"
       },
       "status": "accepted",
@@ -256825,8 +256825,8 @@
       "source_location": {
         "heading": "LSPS-099 - Settings Binding",
         "heading_level": 3,
-        "heading_line": 6602,
-        "line": 6603,
+        "heading_line": 6601,
+        "line": 6602,
         "path": "Plans/LSPSupport.md"
       },
       "status": "accepted",
@@ -256842,8 +256842,8 @@
       "source_location": {
         "heading": "LSPS-100 - Prompt Consumable Evidence Cap",
         "heading_level": 3,
-        "heading_line": 6656,
-        "line": 6657,
+        "heading_line": 6655,
+        "line": 6656,
         "path": "Plans/LSPSupport.md"
       },
       "status": "accepted",
@@ -256859,8 +256859,8 @@
       "source_location": {
         "heading": "LSPS-101 - Diagnostic Entry Schema",
         "heading_level": 3,
-        "heading_line": 6705,
-        "line": 6706,
+        "heading_line": 6704,
+        "line": 6705,
         "path": "Plans/LSPSupport.md"
       },
       "status": "accepted",
@@ -256876,8 +256876,8 @@
       "source_location": {
         "heading": "LSPS-102 - Evidence Line Display Protocol Boundary",
         "heading_level": 3,
-        "heading_line": 6760,
-        "line": 6761,
+        "heading_line": 6759,
+        "line": 6760,
         "path": "Plans/LSPSupport.md"
       },
       "status": "accepted",
@@ -256893,8 +256893,8 @@
       "source_location": {
         "heading": "LSPS-103 - Snapshot Record Object Format",
         "heading_level": 3,
-        "heading_line": 6808,
-        "line": 6809,
+        "heading_line": 6807,
+        "line": 6808,
         "path": "Plans/LSPSupport.md"
       },
       "status": "accepted",
@@ -256910,8 +256910,8 @@
       "source_location": {
         "heading": "LSPS-104 - Snapshot Capture Timing",
         "heading_level": 3,
-        "heading_line": 6868,
-        "line": 6869,
+        "heading_line": 6867,
+        "line": 6868,
         "path": "Plans/LSPSupport.md"
       },
       "status": "accepted",
@@ -256927,8 +256927,8 @@
       "source_location": {
         "heading": "LSPS-105 - Progression Gate Runner Snapshot Trigger Sequence",
         "heading_level": 3,
-        "heading_line": 6923,
-        "line": 6924,
+        "heading_line": 6922,
+        "line": 6923,
         "path": "Plans/LSPSupport.md"
       },
       "status": "accepted",
@@ -256944,8 +256944,8 @@
       "source_location": {
         "heading": "LSPS-106 - Subagent Bias Enablement Scope Defaults",
         "heading_level": 3,
-        "heading_line": 6983,
-        "line": 6984,
+        "heading_line": 6982,
+        "line": 6983,
         "path": "Plans/LSPSupport.md"
       },
       "status": "accepted",
@@ -256961,8 +256961,8 @@
       "source_location": {
         "heading": "LSPS-107 - Subagent Bias Owner Runtime Boundary",
         "heading_level": 3,
-        "heading_line": 7038,
-        "line": 7039,
+        "heading_line": 7037,
+        "line": 7038,
         "path": "Plans/LSPSupport.md"
       },
       "status": "accepted",
@@ -256978,8 +256978,8 @@
       "source_location": {
         "heading": "LSPS-108 - Subagent Bias Ranking Explainability Rules",
         "heading_level": 3,
-        "heading_line": 7089,
-        "line": 7090,
+        "heading_line": 7088,
+        "line": 7089,
         "path": "Plans/LSPSupport.md"
       },
       "status": "accepted",
@@ -256995,8 +256995,8 @@
       "source_location": {
         "heading": "LSPS-109 - Gate Failure Modes Implementation Contract",
         "heading_level": 3,
-        "heading_line": 7151,
-        "line": 7152,
+        "heading_line": 7150,
+        "line": 7151,
         "path": "Plans/LSPSupport.md"
       },
       "status": "accepted",
@@ -257012,8 +257012,8 @@
       "source_location": {
         "heading": "LSPS-110 - Versioned LSP Write Transaction Ordering",
         "heading_level": 3,
-        "heading_line": 7301,
-        "line": 7303,
+        "heading_line": 7300,
+        "line": 7302,
         "path": "Plans/LSPSupport.md"
       },
       "status": "accepted",
@@ -257029,8 +257029,8 @@
       "source_location": {
         "heading": "LSPS-111 - Rename Snapshot Coalescing And Conflict Rejection",
         "heading_level": 3,
-        "heading_line": 7353,
-        "line": 7355,
+        "heading_line": 7352,
+        "line": 7354,
         "path": "Plans/LSPSupport.md"
       },
       "status": "accepted",
@@ -257046,8 +257046,8 @@
       "source_location": {
         "heading": "LSPS-112 - Result-Version Diagnostics And Immediate Deferred Truth",
         "heading_level": 3,
-        "heading_line": 7399,
-        "line": 7401,
+        "heading_line": 7398,
+        "line": 7400,
         "path": "Plans/LSPSupport.md"
       },
       "status": "accepted",
@@ -257063,8 +257063,8 @@
       "source_location": {
         "heading": "LSPS-113 - Cancellation Restart Reconciliation And Receipt",
         "heading_level": 3,
-        "heading_line": 7444,
-        "line": 7446,
+        "heading_line": 7443,
+        "line": 7445,
         "path": "Plans/LSPSupport.md"
       },
       "status": "accepted",
@@ -257080,8 +257080,8 @@
       "source_location": {
         "heading": "LSPS-173 - Event Authority lsp.server.lifecycle_changed 1.0.0 — newly authored owner contract under DL-045.",
         "heading_level": 3,
-        "heading_line": 7494,
-        "line": 7496,
+        "heading_line": 7493,
+        "line": 7495,
         "path": "Plans/LSPSupport.md"
       },
       "status": "accepted",

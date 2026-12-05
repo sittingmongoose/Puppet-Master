@@ -977,11 +977,11 @@ This section defines the **contract, settings, failure handling, evidence schema
 
 - **Criterion unmet (LSP errors in scope):** A threshold breach leaves the LSP criterion unmet with a diagnostic summary and defaults to blocking. The **criterion** for the LSP diagnostics check has `met: false` and `actual` set to a summary (e.g. "3 LSP errors in scope (see evidence)"). The existing quality policy owns fail/warn aggregation (OSI-116, OSI-118). If the resulting gate fails, emit `gate.failed` and use normal remediation. That `gate.failed` event carries `failure_reason_code` and evidence refs (Contracts_V0); a failed gate blocks progression (PG-016, PG-018).
 - **Orchestrator behavior:** When the resulting gate fails, same as for any failed gate: **retry** (next iteration) if retry policy allows; else **escalate** or **stop** under the existing blocking, approval, timeout and remediation behavior the package, seam and lane gates inherit (PG-020). No special case for LSP gate.
-- **User notification:** When the resulting gate fails, standard gate failure path: the scheduler, UI and validation reports that consume `gate.failed` show the failure (Contracts_V0); optional toast "LSP gate failed: N errors in scope." Evidence (LSP snapshot) is attached so user can inspect.
+- **User notification:** When the resulting gate fails, standard gate failure path: the scheduler, UI and validation reports that consume `gate.failed` show the failure (Contracts_V0); optional toast "LSP gate failed: N errors in scope." only when an LSP threshold breach contributes a blocking failure to that gate. The LSP snapshot is attached for inspection when one is available.
 
 #### Evidence attachment
 
-- **When:** Persist any available snapshot once for the evaluation before the corresponding terminal event. A timeout with no collected diagnostics still reports the timeout and adds no snapshot ref. A successful empty scope still leaves one snapshot for the evaluation. When the LSP diagnostics check **runs** and diagnostics were collected (whether it passes or fails), capture snapshot at gate run time and attach that **LSP diagnostics snapshot** to the gate evaluation as evidence linked to that gate evaluation.
+- **When:** Persist any available snapshot once for the evaluation before the corresponding terminal event. A completed diagnostics query leaves exactly one snapshot for the evaluation, whether it passes or fails, including when its diagnostics list is empty or the scope resolved to no files. A timeout leaves a partial snapshot only when diagnostics were collected before it. A skipped criterion, or a timeout with no collected diagnostics, still reports its outcome and adds no snapshot ref. The **LSP diagnostics snapshot** is captured at gate run time and attached to the gate evaluation as evidence linked to that gate evaluation.
 - **Where stored:** See §17.2. Any available snapshot is stored as a typed evidence record (SP-339, SP-337) and the corresponding `gate.passed` or `gate.failed` event, when that gate-owned outcome is emitted, references it in its evidence refs (`evidence_type: "lsp_snapshot"`, record reference, not a file path). A timeout with no collected diagnostics adds no snapshot ref. Inspect it with `pm inspect` or the in-app record inspector; JSON only through `pm export`. Amended 2026-10-31 (DL-270): the former `.puppet-master/evidence/lsp-snapshots/` location is retired.
 
 #### Integration point
@@ -1038,7 +1038,7 @@ Amended 2026-10-31 (DL-270): no directory, filename or stored JSON file applies.
 #### When captured
 
 - **Before run:** Not required for gate-only use.
-- **After run (when gate runs):** Yes. When the quality gate evaluates the LSP diagnostics criterion (at a package, seam or lane gate), it captures the snapshot **at that moment** (after iteration, before promotion). So: **one snapshot per gate run** at the time the gate is evaluated, when a snapshot is available for that evaluation. Persist any available snapshot once for the evaluation before the corresponding terminal event; a timeout with no collected diagnostics captures no snapshot and adds no snapshot ref.
+- **After run (when gate runs):** Yes. When the quality gate evaluates the LSP diagnostics criterion (at a package, seam or lane gate), it captures the snapshot **at that moment** (after iteration, before promotion). So: **one snapshot per gate run** at the time the gate is evaluated: every completed query leaves one, including an empty diagnostics list, and a timeout leaves a partial one only when diagnostics were collected. Persist it once for the evaluation before the corresponding terminal event; a skipped criterion or a timeout with no collected diagnostics captures no snapshot and adds no snapshot ref.
 - **Optional "before and after":** For richer audit, config could allow capturing snapshot before iteration and after; then two records per run. MVP: **after only** (at gate run time).
 
 #### Who triggers
@@ -6121,7 +6121,7 @@ plan_unit_id: LSPS-091
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: The LSP diagnostics check runs as one automated, blocking-capable criterion of the quality gate at configured package, seam and lane gates, defaults to seam only, treats iteration-local preflight as advisory only, checks changed_files (files modified in the last iteration or in the current execution unit, from tracked touched paths), open, or project scope, blocks by configurable error or error_and_warning severity threshold, and its skip or pass outcomes apply only to the LSP criterion while the other gate predicates still determine the aggregate outcome normally.
+canonical_text: The LSP diagnostics check runs as one automated, blocking-capable criterion of the quality gate at configured package, seam and lane gates, defaults to seam only, treats iteration-local preflight as advisory only, checks changed_files (files modified in the last iteration or in the current execution unit, from tracked touched paths), open, or project scope, is unmet when diagnostics breach its configured severity threshold, with blocking determined by the existing quality policy, and its skip or pass outcomes apply only to the LSP criterion while the other gate predicates still determine the aggregate outcome normally.
 gui_related: false
 gui_classification_reason: The unit defines LSP runtime, protocol, registry, verification, evidence, or implementation constraints rather than direct GUI presentation.
 split_recommended: false
@@ -6381,7 +6381,7 @@ plan_unit_id: LSPS-095
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: When the resulting gate fails, user-visible LSP gate failures appear through the standard gate.failed path in scheduler, UI and validation reports, with optional toast copy and attached evidence for inspection.
+canonical_text: When the resulting gate fails, user-visible LSP gate failures appear through the standard gate.failed path in scheduler, UI and validation reports, with optional toast copy only when an LSP threshold breach contributes a blocking failure, and the LSP snapshot attached for inspection when one is available.
 gui_related: true
 gui_classification_reason: The unit defines user-visible editor, status, Problems, Settings, Chat, copy, evidence display, or interaction behavior.
 split_recommended: true
@@ -6394,7 +6394,7 @@ acceptance_criteria:
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 - "When the resulting gate fails, the failure is visible through the gate.failed consumers named in Contracts_V0."
 - "The user notification through gate.failed applies when the resulting gate fails, not to every unmet LSP criterion by itself."
-- "The snapshot evidence is attached so the user can inspect it."
+- "When an LSP snapshot is available it is attached so the user can inspect it, and the standard failure report is shown either way."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6416,7 +6416,7 @@ preserved_exact_tokens:
 - optional toast
 - "LSP gate failed: N errors in scope"
 - Evidence
-- user can inspect
+- "attached for inspection when one is available"
 negative_constraints: []
 compatibility_only_notes: []
 stale_retired_dispositions: []
@@ -6434,7 +6434,7 @@ plan_unit_id: LSPS-096
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: Whenever the LSP diagnostics check runs and diagnostics were collected, pass or fail, it captures and attaches an LSP diagnostics snapshot as evidence, referenced as lsp_snapshot. Any available snapshot is persisted once for the evaluation before the corresponding terminal event; a timeout with no collected diagnostics still reports the timeout and adds no snapshot ref, and a successful empty scope still leaves one snapshot. Amended 2026-10-31 (DL-270) - the snapshot is a typed evidence record in the evidence store (SP-339, SP-345), referenced in the corresponding gate.passed or gate.failed event evidence refs when that event is emitted; the snapshots directory location is retired. Amended 2026-12-05 (DL-2621).
+canonical_text: Whenever the LSP diagnostics query completes, pass or fail and including an empty diagnostics list, the check captures and attaches one LSP diagnostics snapshot as evidence, referenced as lsp_snapshot; a timeout attaches a partial snapshot only when diagnostics were collected. Any available snapshot is persisted once for the evaluation before the corresponding terminal event; a skipped criterion or a timeout with no collected diagnostics still reports its outcome and adds no snapshot ref. Amended 2026-10-31 (DL-270) - the snapshot is a typed evidence record in the evidence store (SP-339, SP-345), referenced in the corresponding gate.passed or gate.failed event evidence refs when that event is emitted; the snapshots directory location is retired. Amended 2026-12-05 (DL-2621).
 gui_related: false
 gui_classification_reason: The unit defines LSP runtime, protocol, registry, verification, evidence, or implementation constraints rather than direct GUI presentation.
 split_recommended: false
@@ -6445,7 +6445,7 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-096 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- "When diagnostics were collected, pass or fail, the check captures and attaches an LSP diagnostics snapshot as evidence referenced as lsp_snapshot."
+- "When the diagnostics query completes, pass or fail and including an empty diagnostics list, the check captures and attaches one LSP diagnostics snapshot as evidence referenced as lsp_snapshot."
 - "Under the amendment the snapshot is a typed evidence record in the evidence store, referenced in the corresponding gate event evidence refs when that event is emitted, and the snapshots directory location is retired."
 - "Any available snapshot is persisted once for the evaluation before the corresponding terminal event."
 - "A timeout with no collected diagnostics still reports the timeout and adds no snapshot ref, rather than attaching a fabricated empty snapshot."
@@ -6465,9 +6465,8 @@ source_lineage:
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:LSPSupport-S0059
 preserved_exact_tokens:
 - Evidence attachment
-- When the LSP diagnostics check
 - whether it passes or fails
-- capture snapshot at gate run time
+- "captured at gate run time"
 - lsp_snapshot
 - .puppet-master/evidence/lsp-snapshots/
 - gate.passed
@@ -6476,7 +6475,7 @@ preserved_exact_tokens:
 - Persist any available snapshot once for the evaluation
 - timeout with no collected diagnostics
 - adds no snapshot ref
-- successful empty scope still leaves one snapshot
+- "including when its diagnostics list is empty"
 negative_constraints: []
 compatibility_only_notes: []
 stale_retired_dispositions: []
@@ -6883,7 +6882,7 @@ plan_unit_id: LSPS-104
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: MVP snapshot capture occurs after an iteration when the gate runs and before promotion, with one after-only snapshot per gate run when a snapshot is available for that evaluation, persisted once before the corresponding terminal event, and no required before-run capture. A timeout with no collected diagnostics captures no snapshot and adds no snapshot ref.
+canonical_text: MVP snapshot capture occurs after an iteration when the gate runs and before promotion, with one after-only snapshot per gate run for every completed query, including an empty diagnostics list, and a partial one on timeout only when diagnostics were collected, persisted once before the corresponding terminal event, and no required before-run capture. A skipped criterion or a timeout with no collected diagnostics captures no snapshot and adds no snapshot ref.
 gui_related: false
 gui_classification_reason: The unit defines LSP runtime, protocol, registry, verification, evidence, or implementation constraints rather than direct GUI presentation.
 split_recommended: false
@@ -6894,7 +6893,7 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-104 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- "MVP capture takes one snapshot per gate run at the moment the gate is evaluated, after the iteration and before promotion, when a snapshot is available for that evaluation, and any available record reference is carried in the corresponding gate event evidence refs."
+- "MVP capture takes one snapshot per gate run at the moment the gate is evaluated, after the iteration and before promotion, for every completed query including an empty diagnostics list, and any available record reference is carried in the corresponding gate event evidence refs."
 - "Any available snapshot is persisted once for the evaluation before the corresponding terminal event."
 - "A timeout with no collected diagnostics captures no snapshot and adds no snapshot ref."
 - "Before-run capture is not required for MVP."

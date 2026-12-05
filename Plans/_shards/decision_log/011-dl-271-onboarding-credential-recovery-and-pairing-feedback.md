@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28747-L64593
+Source lines: L28747-L64595
 
-Source SHA256: `adfc1d40ae4acd2f38f307b969b7a2939f8ebef23aea88570cbc8a15874c24b6`
+Source SHA256: `34e5741c40d4e7b0d7bcd321d9d23e3a009416e151d318f3236841a0c2cd81af`
 
 ---
 
@@ -35830,7 +35830,7 @@ split_recommended: false
 depends_on: [PG-016, PG-020, OSI-116, OSI-118, OSI-223, SP-339, F3-395, LSPS-091, LSPS-092, LSPS-093, LSPS-097, LSPS-109]
 unblocks: []
 acceptance_criteria:
-- "LSPSupport section 17 names no Verifier registry, VerificationConfig, EvidenceStore, code path or Verification tab as part of the LSP diagnostics check."
+- "LSPSupport section 17 names no Verifier registry, VerificationConfig, EvidenceStore, former puppet-master-rs implementation path or Verification tab as part of the LSP diagnostics check."
 - "When enabled, the LSP diagnostics criterion is evaluated only at the selected package, seam or lane gates, with seam selected by default."
 - "An unavailable, skipped or empty-scope LSP criterion never changes the outcome of the gate's other predicates."
 - "The LSP diagnostics settings resolve through the planning.verification.lsp-gate entries in Settings."
@@ -35853,5 +35853,7 @@ negative_constraints:
 - This decision does not settle DP-4:12 or DP-4:13.
 owner_hints: [Plans/Decision_Log.md, Plans/LSPSupport.md, Plans/Progression_Gates.md]
 ```
+
+DL-2621 answers card LSP-GATE-PLAIN and routes the check's settings to the planning.verification.lsp-gate entries in Settings.
 
 ContractRef: ContractName:Plans/LSPSupport.md#LSPS-091, ContractName:Plans/Progression_Gates.md#PG-020, ContractName:Plans/orchestrator-subagent-integration.md#OSI-223
