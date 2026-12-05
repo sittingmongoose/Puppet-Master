@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28747-L64595
+Source lines: L28747-L64596
 
-Source SHA256: `34e5741c40d4e7b0d7bcd321d9d23e3a009416e151d318f3236841a0c2cd81af`
+Source SHA256: `6a442312a18cdc30bcddef99e8feb6bfec2972e8bd3387ba44f768644a229e7b`
 
 ---
 
@@ -35823,7 +35823,7 @@ canonical_text: |-
 
   The LSP diagnostics check is one automated criterion of the quality gate evaluated at the package, seam and lane gates of PG-020, with seam as the default selection. Its outcome reaches the gate through the existing quality policy, and the progression gate runner reports the gate through its existing gate events. Its snapshot is a typed evidence record bound to the gate evaluation. Its settings are the planning.verification.lsp-gate entries in Settings. The former verifier framework, its configuration struct, its evidence store and the Verification tab are no longer part of the LSP plan.
 
-  The Settings row that selects gate kinds offers package, seam and lane; its owner replaces the current node option with lane. The open owner choices DP-4:12 and DP-4:13 are not settled by this decision.
+  The Settings row that selects gate kinds offers package, seam and lane, replacing its former node option with lane in the Settings inventory. The open owner choices DP-4:12 and DP-4:13 are not settled by this decision.
 gui_related: true
 gui_classification_reason: Moves the LSP diagnostics check's controls from the retired Verification tab into Settings.
 split_recommended: false
@@ -35841,6 +35841,7 @@ reasoning_tier: medium
 context_scope: owner_decision_contract
 implementation_surfaces:
 - Plans/LSPSupport.md
+- Plans/settings_inventory.json
 node_compile_hint:
   mode: owner_decision_contract
   create_worknodes: false

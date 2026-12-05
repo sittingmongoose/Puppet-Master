@@ -7227,7 +7227,7 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64595,
+      "line_count": 64596,
       "path": "Plans/Decision_Log.md",
       "plan_unit_count": 1022,
       "plan_unit_ids": [
@@ -8464,7 +8464,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "34e5741c40d4e7b0d7bcd321d9d23e3a009416e151d318f3236841a0c2cd81af",
+      "sha256": "6a442312a18cdc30bcddef99e8feb6bfec2972e8bd3387ba44f768644a229e7b",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1022
@@ -13108,7 +13108,7 @@
         "lsp_write_transaction_order_or_identity_drift",
         "migration_lineage"
       ],
-      "sha256": "7b9a69a77814b2d74fae0d90108938c64f4c52d994ff8f3bff95f3332243a4ef",
+      "sha256": "31ad90385c75362a6a1dbcef309f2a9a75451d1dbfa047b778eda0ee6742d974",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 114
@@ -25356,7 +25356,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-05T21:17:15Z",
+  "generated_at_utc": "2026-12-05T21:27:48Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

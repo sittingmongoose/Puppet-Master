@@ -4,7 +4,7 @@ Source: `Plans/LSPSupport.md`
 
 Source lines: L1081-L7273
 
-Source SHA256: `7b9a69a77814b2d74fae0d90108938c64f4c52d994ff8f3bff95f3332243a4ef`
+Source SHA256: `31ad90385c75362a6a1dbcef309f2a9a75451d1dbfa047b778eda0ee6742d974`
 
 ---
 
@@ -5103,7 +5103,7 @@ plan_unit_id: LSPS-092
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: The LSP diagnostics settings live in Settings under planning.verification.lsp-gate and its sibling entries, with opt-in defaults, changed_files scope, errors-only blocking, seam gate kind, 10-second timeout, and skip when unavailable. The six effective values are resolved through Settings using each row's declared Everywhere, Server-keyed Computer and Project layers and its most-specific rule. The planning.verification.lsp-gate-boundaries row must offer package, seam and lane with the seam default, its node option replaced by lane by the Settings inventory owner, and a stored node selection is never read as lane. The effective Settings timeout is used in seconds with default 10, and the Settings control offers 5–60 seconds.
+canonical_text: The LSP diagnostics settings live in Settings under planning.verification.lsp-gate and its sibling entries, with opt-in defaults, changed_files scope, errors-only blocking, seam gate kind, 10-second timeout, and skip when unavailable. The six effective values are resolved through Settings using each row's declared Everywhere, Server-keyed Computer and Project layers and its most-specific rule. The planning.verification.lsp-gate-boundaries row offers package, seam and lane with the seam default, its former node option replaced by lane in the Settings inventory, and a stored node selection is never read as lane. The effective Settings timeout is used in seconds with default 10, and the Settings control offers 5–60 seconds.
 gui_related: false
 gui_classification_reason: The unit defines LSP runtime, protocol, registry, verification, evidence, or implementation constraints rather than direct GUI presentation.
 split_recommended: true
@@ -5116,7 +5116,7 @@ acceptance_criteria:
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 - "By default the check is disabled, checks changed_files, blocks on errors only, runs at seam gates only, times out after 10 seconds, and skips when unavailable."
 - "The six effective Settings values are resolved through Settings using each row's declared Everywhere, Server-keyed Computer and Project layers and its most-specific rule."
-- "The planning.verification.lsp-gate-boundaries row offers package, seam and lane with default seam only, its node option is replaced by lane by the Settings inventory owner, and a stored node selection is never read as lane."
+- "The planning.verification.lsp-gate-boundaries row offers package, seam and lane with default seam only, its former node option replaced by lane in the Settings inventory, and a stored node selection is never read as lane."
 - "The effective Settings timeout is used in seconds with default 10, and the Settings control offers 5–60 seconds."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -5173,7 +5173,7 @@ plan_unit_id: LSPS-093
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: Settings exposes the LSP diagnostics gate controls under the planning.verification.lsp-gate entries, with enable, scope, block-on, gate-kind, timeout, and when-unavailable controls, the controls after enable showing only while the check is on. The gate-kind control offers Package, Seam and Lane under planning.verification.lsp-gate-boundaries, its node option is replaced by lane by the Settings inventory owner, a stored node selection is never read as lane, and the Timeout control offers 5–60 seconds with default 10. Amended 2026-12-05 (DL-2621).
+canonical_text: Settings exposes the LSP diagnostics gate controls under the planning.verification.lsp-gate entries, with enable, scope, block-on, gate-kind, timeout, and when-unavailable controls, the controls after enable showing only while the check is on. The gate-kind control offers Package, Seam and Lane under planning.verification.lsp-gate-boundaries, its former node option replaced by lane in the Settings inventory, a stored node selection is never read as lane, and the Timeout control offers 5–60 seconds with default 10. Amended 2026-12-05 (DL-2621).
 gui_related: true
 gui_classification_reason: The unit defines user-visible editor, status, Problems, Settings, Chat, copy, evidence display, or interaction behavior.
 split_recommended: true
@@ -5534,7 +5534,7 @@ plan_unit_id: LSPS-099
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: Settings binds the LSP diagnostics gate controls to the planning.verification.lsp-gate entries and persists them as Settings values, resolving the six effective values through Settings using each row's declared Everywhere, Server-keyed Computer and Project layers and its most-specific rule. The planning.verification.lsp-gate-boundaries row must offer package, seam and lane with the seam default, its node option replaced by lane by the Settings inventory owner, and a stored node selection is never read as lane. Amended 2026-12-05 (DL-2621).
+canonical_text: Settings binds the LSP diagnostics gate controls to the planning.verification.lsp-gate entries and persists them as Settings values, resolving the six effective values through Settings using each row's declared Everywhere, Server-keyed Computer and Project layers and its most-specific rule. The planning.verification.lsp-gate-boundaries row offers package, seam and lane with the seam default, its former node option replaced by lane in the Settings inventory, and a stored node selection is never read as lane. Amended 2026-12-05 (DL-2621).
 gui_related: true
 gui_classification_reason: The unit defines user-visible editor, status, Problems, Settings, Chat, copy, evidence display, or interaction behavior.
 split_recommended: true
