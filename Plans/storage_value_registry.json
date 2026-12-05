@@ -181300,14 +181300,12 @@
                               ]
                             },
                             "execution_path": {
-                              "enum": [
-                                "provider_search_native",
-                                "provider_extract_native",
-                                "provider_firecrawl_scrape",
-                                "provider_firecrawl_agent",
-                                "provider_crawl_native",
-                                "provider_map_native"
-                              ]
+                              "not": {
+                                "enum": [
+                                  "pm_site_reader",
+                                  "pm_fetch_fallback"
+                                ]
+                              }
                             }
                           }
                         }
@@ -184281,14 +184279,12 @@
                                 ]
                               },
                               "execution_path": {
-                                "enum": [
-                                  "provider_search_native",
-                                  "provider_extract_native",
-                                  "provider_firecrawl_scrape",
-                                  "provider_firecrawl_agent",
-                                  "provider_crawl_native",
-                                  "provider_map_native"
-                                ]
+                                "not": {
+                                  "enum": [
+                                    "pm_site_reader",
+                                    "pm_fetch_fallback"
+                                  ]
+                                }
                               }
                             }
                           }
@@ -195333,14 +195329,12 @@
                               ]
                             },
                             "execution_path": {
-                              "enum": [
-                                "provider_search_native",
-                                "provider_extract_native",
-                                "provider_firecrawl_scrape",
-                                "provider_firecrawl_agent",
-                                "provider_crawl_native",
-                                "provider_map_native"
-                              ]
+                              "not": {
+                                "enum": [
+                                  "pm_site_reader",
+                                  "pm_fetch_fallback"
+                                ]
+                              }
                             }
                           }
                         }
@@ -198440,14 +198434,12 @@
                                 ]
                               },
                               "execution_path": {
-                                "enum": [
-                                  "provider_search_native",
-                                  "provider_extract_native",
-                                  "provider_firecrawl_scrape",
-                                  "provider_firecrawl_agent",
-                                  "provider_crawl_native",
-                                  "provider_map_native"
-                                ]
+                                "not": {
+                                  "enum": [
+                                    "pm_site_reader",
+                                    "pm_fetch_fallback"
+                                  ]
+                                }
                               }
                             }
                           }

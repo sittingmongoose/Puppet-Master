@@ -947,8 +947,7 @@ def source_valid(c, prepared, completed, event, schemas, resolved_payload=None, 
     return 'accepted'
 
 
-PROVIDER_EXECUTION_PATHS = ('provider_search_native', 'provider_extract_native', 'provider_firecrawl_scrape',
-                            'provider_firecrawl_agent', 'provider_crawl_native', 'provider_map_native')
+PM_NATIVE_EXECUTION_PATHS = ('pm_site_reader', 'pm_fetch_fallback')
 
 
 def batch_steps(parent, children):
@@ -958,21 +957,24 @@ def batch_steps(parent, children):
                            'declared_child_ids': declared, 'child_ids': [v['event']['payload']['tool_use_id'] for v in children],
                            'distinct_declared': len(set(declared)),
                            'nonbool_success': [i for i, child in enumerate(children) if type(child['event']['payload']['success']) is not bool]}
-    facts = {k: [] for k in ['role_bad', 'batch_id_bad', 'parent_tool_bad', 'parent_event_bad', 'attempt_ref_missing', 'tool_reused', 'envelope_bad']}
+    facts = {k: [] for k in ['role_bad', 'batch_id_bad', 'parent_tool_bad', 'parent_event_bad', 'attempt_ref_missing', 'attempt_ref_forbidden', 'tool_reused', 'envelope_bad']}
     for index, child in enumerate(children):
         e = child['event']; q = e['payload']; cm = q['meta']
         for key, bad in [('role_bad', cm.get('batch_role') != 'child'), ('batch_id_bad', cm['batch_id'] != pm['batch_id']),
                          ('parent_tool_bad', cm['parent_tool_use_id'] != p['tool_use_id']),
                          ('parent_event_bad', e['parent_event_id'] != parent['event']['event_id']),
                          ('attempt_ref_missing', cm.get('cache_state') in ('miss', 'bypassed')
-                          and cm.get('execution_path') in PROVIDER_EXECUTION_PATHS
+                          and bool(cm.get('execution_path'))
+                          and cm.get('execution_path') not in PM_NATIVE_EXECUTION_PATHS
                           and not q.get('provider_attempt_ref')),
+                         ('attempt_ref_forbidden', bool(q.get('provider_attempt_ref'))
+                          and (cm.get('cache_state') == 'hit' or not cm.get('execution_path'))),
                          ('tool_reused', q['tool_use_id'] == p['tool_use_id']),
                          ('envelope_bad', any(e[k] != parent['event'][k] for k in ['run_id', 'attempt_id', 'project_id', 'scope_kind']))]:
             if bad:
                 facts[key].append(index)
     yield 'batch_child', facts
-    yield 'batch_success', {'parent_success': p['success'], 'children_succeeded': all(v['event']['payload']['success'] for v in children)}
+    yield 'batch_success', {'parent_success': p['success'], 'children_succeeded': any(v['event']['payload']['success'] for v in children)}
 
 
 def batch_join(parent, children):
@@ -1899,7 +1901,7 @@ def round6_corpus(c, f, schemas):
         if name == 'tool.invoked' and type(replacement) is not bool:
             parent = copy.deepcopy(next(v for v in f['positive_variants'] if v['case'] == 'batch_parent'))
             children = [copy.deepcopy(next(v for v in f['positive_variants'] if v['case'] == label)) for label in ['batch_url_1', 'batch_url_2']]
-            for record in [parent, children[0]]:
+            for record in [parent, children[0], children[1]]:
                 for observation in [record['event']['payload'], record['completed']['payload'], record['completed']['owner_result']]:
                     observation['success'] = bool(replacement)
                 if not bool(replacement):

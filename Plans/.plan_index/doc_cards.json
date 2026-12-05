@@ -2479,7 +2479,7 @@
         "wonderer_grilling_contract_coverage",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "44f1030ec6800c69a3d7790e08c066721fa3674d6ccd158c92b71d1088697b70",
+      "sha256": "e0dd726d9c7644b0cac4478d7ef86db4b8eaeda67036b412d090bb2071af5545",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 207,
@@ -25359,7 +25359,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-05T22:14:58Z",
+  "generated_at_utc": "2026-12-05T22:52:54Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
