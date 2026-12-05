@@ -6225,7 +6225,7 @@ preserved_exact_tokens:
 - most-specific
 - 5–60 seconds
 - 'stored `node` selection is never read as `lane`'
-- 'current `node` option is replaced by `lane`'
+- 'former `node` option was replaced by `lane`'
 negative_constraints: []
 compatibility_only_notes: []
 stale_retired_dispositions: []
