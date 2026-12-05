@@ -456,12 +456,12 @@ Generation-1 source-lineage wire-format rules:
 Seglog rotation is deterministic and generation-aware.
 
 Rules:
-- there is exactly one active writable segment per seglog generation
+- there is exactly one active writable segment at a time, in the selected seglog generation
 - active segment path: `storage/seglog/seg-{generation:06}-{start_seq:020}.active`
 - closed segment path: `storage/seglog/seg-{generation:06}-{start_seq:020}-{end_seq:020}.seglog`
 - rotate on size threshold, clean shutdown, explicit maintenance, or schema-generation change
 - closed segments are immutable; no in-place rewrite is allowed. Amended 2026-10-31 (DL-270): segment repack (SP-335) may replace a closed segment with a verified compressed successor (seekable zstd). The successor is promoted atomically, and the uncompressed bytes are retired only after it decodes to the same EventRecord bytes, sequence and order. Repack changes only the stored byte profile, never a record, and the active segment stays `flags=0`. The successor's file name is an SP-335 schema companion.
-- projectors and rebuild tools consume closed segments in lexicographic order, then the active segment tail when present
+- projectors and rebuild tools consume closed segments in segment generation order, then in lexicographic order within a generation, then the active segment tail when present
 
 #### 2.2.4 Replay and rebuild rules
 
@@ -2284,7 +2284,7 @@ Web-operation ref/blob storage uses `blob-ref` naming conventions for large payl
 
 Concrete web-operation storage registers the `payload.meta` child fields used by replay and audit without duplicating full result bodies. Common inline fields include `web_operation`, `tool_id`, `operation_input_ref?`, `operation_input_preview?`, `invocation_source`, `agent_reason?`, source IDs when present, `support_tier`, `execution_path`, `requested_adapter_id?`, `effective_adapter_id?`, `adapter_selection_reason?`, `projection_freshness?`, `projection_health?`, `provider_fallback_occurred`, `provider_fallback_summary?`, `source_count?`, `sources_ref?`, `result_quality_hint?`, `warnings_count?`, and `error_code?`. Legacy `web_input` and `web_input_preview` normalize to `operation_input` and `operation_input_preview`; storage does not create a second structured input vocabulary. Operation child fields include `query_preview`, `/candidate`, and `results_count` for `websearch`; `url`, `final_url?`, `status?`, `formats_returned?`, `content_ref?`, `page_representation_ref?`, `browser_session_id?`, `cache_state?`, `read_receipt_refs?`, and `citation_refs?` for `webfetch` / semantic `read`; `url`, `/url/task`, `content_format?`, `content_length_hint?`, `content_ref?`, `extract_receipt_ref?`, and `citation_refs?` for `webextract`; `task_preview`, `/what`, `research_run_ref?`, `sources_used_count?`, `read_receipt_refs?`, `citation_refs?`, `subagent_refs?`, `closure_state?`, and `answer_summary_ref?` for `webresearch` and `deep_research`; `root_url`, `pages_visited_count?`, `pages_returned_count?`, `depth_limit?`, `max_pages?`, and `max_depth?` for `webcrawl`; and `root_url`, `nodes_count?`, `edges_count?`, `max_pages?`, and `max_depth?` for `webmap`.
 
-Web activity storage also preserves the web-operation `execution_path?: string` field when present so replay can distinguish `provider_search_native`, `provider_extract_native`, `pm_search_plus_site_reader`, `pm_site_reader`, `provider_firecrawl_scrape`, `pm_fetch_fallback`, `provider_firecrawl_agent`, and `pm_research_composed` routes without reading display labels.
+Web activity storage also preserves the web-operation's required `execution_path: string` field so replay can distinguish `provider_search_native`, `provider_extract_native`, `pm_search_plus_site_reader`, `pm_site_reader`, `provider_firecrawl_scrape`, `pm_fetch_fallback`, `provider_firecrawl_agent`, and `pm_research_composed` routes without reading display labels.
 
 Web-operation storage records rate-limit/outage fallback in `provider_fallback_summary?` and persists the same-operation fallback chain shown in the chat activity label so replay, history, and audit logs agree on the route actually used.
 
@@ -4389,7 +4389,7 @@ plan_unit_id: SP-025
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: "Seglog records must include CRC32 over the stored payload, validate before processing, skip corrupt records, emit recovery/integrity events, and resume projectors from the last known-good checkpoint."
+canonical_text: "Seglog records must include CRC32 over the stored payload, validate before processing, skip a corrupt frame only when its boundary and the next candidate are fully validated, emit recovery/integrity events, and resume projectors from the last known-good checkpoint."
 gui_related: false
 gui_classification_reason: "This unit preserves backend seglog integrity and recovery behavior."
 split_recommended: false
@@ -4524,7 +4524,7 @@ plan_unit_id: SP-027
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: "Seglog rotation is deterministic and generation-aware with one active segment, canonical active and closed segment path formats, immutable closed segments, and lexicographic projector consumption. Amended 2026-10-31 (DL-270): the one exception is SP-335's background segment repack. It writes a new compressed file beside the sealed segment, verifies that it decodes to the same EventRecord bytes, sequence ids and order, then atomically replaces the sealed file. The repack never edits the old bytes in place, and the active segment is never repacked."
+canonical_text: "Seglog rotation is deterministic and generation-aware with one active segment, canonical active and closed segment path formats, immutable closed segments, and projector consumption in generation order, then lexicographic order within a generation. Amended 2026-10-31 (DL-270): the one exception is SP-335's background segment repack. It writes a new compressed file beside the sealed segment, verifies that it decodes to the same EventRecord bytes, sequence ids and order, then atomically replaces the sealed file. The repack never edits the old bytes in place, and the active segment is never repacked."
 gui_related: false
 gui_classification_reason: "This unit preserves backend seglog segment lifecycle and rotation requirements."
 split_recommended: false
@@ -4539,7 +4539,7 @@ acceptance_criteria:
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
 - "Only one active writable segment exists at a time, in the canonical active segment path format."
-- "A projector consumes the segments in lexicographic order."
+- "A projector consumes the segments in segment generation order, then in lexicographic order within a generation."
 - "The background repack writes a new compressed file beside the sealed segment and verifies it decodes to the same EventRecord bytes, sequence ids and order before it atomically replaces the sealed file."
 - "A closed segment is never rewritten in place, and the active segment is never repacked."
 validation_surfaces:
@@ -4617,7 +4617,7 @@ preserved_exact_tokens:
 - "Tantivy indices"
 - "seglog"
 - "last committed checkpoint"
-- "{ segment_generation, segment_name, byte_offset, last_seq }"
+- "{ manifest_generation, recovery_epoch, segment_generation, segment_name, byte_offset, last_sequence_id, last_event_id, survivor_prefix_sha256, projector_schema_version }"
 - "partial/corrupt tail"
 - "last verified record"
 - "sequence_id ordering"
@@ -7287,6 +7287,7 @@ preserved_exact_tokens:
 - All
 - Threads
 - Orchestrator
+- Agents
 - Manual
 - thread_state:{thread_id}:worktree_binding
 - worktree_binding_reverse:{worktree_id}
@@ -12981,7 +12982,7 @@ node_compile_hint:
 source_lineage:
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:storage-plan-S0094
 preserved_exact_tokens:
-- 'execution_path?: string'
+- 'execution_path: string'
 - provider_search_native
 - provider_extract_native
 - pm_search_plus_site_reader

@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L2837-L16278
+Source lines: L2837-L16279
 
-Source SHA256: `e83aa509626365d68cc4037288fbe0fc9c0eb549ef21f97526743161388c835b`
+Source SHA256: `557b94be6c75bf3aad53decc20b2a7e003b4b9afebe87180877dc2d3f8ad3119`
 
 ---
 
@@ -1563,7 +1563,7 @@ plan_unit_id: SP-025
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: "Seglog records must include CRC32 over the stored payload, validate before processing, skip corrupt records, emit recovery/integrity events, and resume projectors from the last known-good checkpoint."
+canonical_text: "Seglog records must include CRC32 over the stored payload, validate before processing, skip a corrupt frame only when its boundary and the next candidate are fully validated, emit recovery/integrity events, and resume projectors from the last known-good checkpoint."
 gui_related: false
 gui_classification_reason: "This unit preserves backend seglog integrity and recovery behavior."
 split_recommended: false
@@ -1698,7 +1698,7 @@ plan_unit_id: SP-027
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: "Seglog rotation is deterministic and generation-aware with one active segment, canonical active and closed segment path formats, immutable closed segments, and lexicographic projector consumption. Amended 2026-10-31 (DL-270): the one exception is SP-335's background segment repack. It writes a new compressed file beside the sealed segment, verifies that it decodes to the same EventRecord bytes, sequence ids and order, then atomically replaces the sealed file. The repack never edits the old bytes in place, and the active segment is never repacked."
+canonical_text: "Seglog rotation is deterministic and generation-aware with one active segment, canonical active and closed segment path formats, immutable closed segments, and projector consumption in generation order, then lexicographic order within a generation. Amended 2026-10-31 (DL-270): the one exception is SP-335's background segment repack. It writes a new compressed file beside the sealed segment, verifies that it decodes to the same EventRecord bytes, sequence ids and order, then atomically replaces the sealed file. The repack never edits the old bytes in place, and the active segment is never repacked."
 gui_related: false
 gui_classification_reason: "This unit preserves backend seglog segment lifecycle and rotation requirements."
 split_recommended: false
@@ -1713,7 +1713,7 @@ acceptance_criteria:
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
 - "Only one active writable segment exists at a time, in the canonical active segment path format."
-- "A projector consumes the segments in lexicographic order."
+- "A projector consumes the segments in segment generation order, then in lexicographic order within a generation."
 - "The background repack writes a new compressed file beside the sealed segment and verifies it decodes to the same EventRecord bytes, sequence ids and order before it atomically replaces the sealed file."
 - "A closed segment is never rewritten in place, and the active segment is never repacked."
 validation_surfaces:
@@ -1791,7 +1791,7 @@ preserved_exact_tokens:
 - "Tantivy indices"
 - "seglog"
 - "last committed checkpoint"
-- "{ segment_generation, segment_name, byte_offset, last_seq }"
+- "{ manifest_generation, recovery_epoch, segment_generation, segment_name, byte_offset, last_sequence_id, last_event_id, survivor_prefix_sha256, projector_schema_version }"
 - "partial/corrupt tail"
 - "last verified record"
 - "sequence_id ordering"
@@ -4461,6 +4461,7 @@ preserved_exact_tokens:
 - All
 - Threads
 - Orchestrator
+- Agents
 - Manual
 - thread_state:{thread_id}:worktree_binding
 - worktree_binding_reverse:{worktree_id}
@@ -10155,7 +10156,7 @@ node_compile_hint:
 source_lineage:
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:storage-plan-S0094
 preserved_exact_tokens:
-- 'execution_path?: string'
+- 'execution_path: string'
 - provider_search_native
 - provider_extract_native
 - pm_search_plus_site_reader
