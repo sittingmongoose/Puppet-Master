@@ -16,8 +16,10 @@ DOCUMENT = "Plans/Selftest.md"
 EDGE_PUNCTUATION = ".,;:"
 DESCRIPTION = (
     "Run the WorkNode compiler's supersession, amendment and lineage handling on verbatim plan excerpts and on the "
-    "constructed inputs of the compiler reviews, check the exact text each case keeps and cuts, and print the verdicts "
-    "as JSON. Exit 0 when every case passes, 1 otherwise.")
+    "constructed inputs of the compiler reviews, check the exact text each case keeps and cuts, compile a two-plan "
+    "fixture to check that binding references bring their exact owner text and that heading-only, missing and "
+    "budget-cut references are named in the context-incomplete finding, and print the verdicts as JSON. Exit 0 when "
+    "every case passes, 1 otherwise.")
 
 FIXTURES = {
     'filemanager_dl180': (
@@ -1137,6 +1139,205 @@ CASES: list[dict[str, Any]] = [
 ]
 
 
+BINDING_DOCS = {
+    "Plans/Alpha.md": (
+        "# Alpha\n"
+        "\n"
+        "## 1. Ledger rules\n"
+        "\n"
+        "Every alpha_ledger write is serialised per workspace; a second alpha_ledger writer waits for the ledger_lock and never overwrites.\n"
+        "\n"
+        "## 2. Export rules\n"
+        "\n"
+        "Exports run nightly and compress each archive with zstd before upload to cold storage.\n"
+        "\n"
+        "## 3. Naming rules\n"
+        "\n"
+        "Workspace names are lower case, at most 40 characters, and unique per account.\n"
+        "\n"
+        "## 4. Telemetry rules\n"
+        "\n"
+        "Telemetry samples are dropped after 30 days and never leave the device.\n"
+        "\n"
+        "## 5. Theme rules\n"
+        "\n"
+        "The theme must follow the system appearance unless the person picks one.\n"
+        "\n"
+        "## 6. Font rules\n"
+        "\n"
+        "Fonts must ship inside the bundle; the app never downloads a font at run time.\n"
+        "\n"
+        "## 7. Locale rules\n"
+        "\n"
+        "Dates must render in the person's locale and never in a fixed format.\n"
+        "\n"
+        "## 8. Sound rules\n"
+        "\n"
+        "Sounds must stay muted until the person turns them on.\n"
+        "\n"
+        "## PlanUnits\n"
+        "\n"
+        "### AL-001 - Alpha writer\n"
+        "\n"
+        "AL-001 text placeholder.\n"
+    ),
+    "Plans/Beta.md": (
+        "# Beta\n"
+        "\n"
+        "## 2. Delivery\n"
+        "\n"
+        "### 2.1 Retry rules\n"
+        "\n"
+        "A failed beta delivery retries three times with doubling delay, then parks the record in the beta_dead_letter table.\n"
+        "\n"
+        "## 3. Layout\n"
+        "\n"
+        "## 4. Ordering\n"
+        "\n"
+        "Records are delivered in commit order.\n"
+        "\n"
+        "## PlanUnits\n"
+        "\n"
+        "### BE-001 - Beta store contract\n"
+        "\n"
+        "BE-001 text placeholder.\n"
+    ),
+}
+BINDING_UNITS = {
+    "AL-001": ("Plans/Alpha.md", "Alpha writer",
+               "The alpha writer appends each alpha_ledger record under the store contract of BE-001, retries as Beta.md §2.1 "
+               "sets out, lays records out as Beta.md §3 requires, orders them as Beta.md §9 requires, and reports through BE-099.",
+               ["The alpha writer holds the ledger_lock while it appends."]),
+    "BE-001": ("Plans/Beta.md", "Beta store contract",
+               "Every stored beta record carries record_id, written_at and a SHA-256 checksum.",
+               ["A stored beta record carries record_id, written_at and checksum.",
+                "A beta record whose checksum does not match is refused on read."]),
+}
+BINDING_HEADING_ONLY = ('1 binding reference resolves only to a heading: Plans/Beta.md §3 (3. Layout, L9-L10) '
+                        '(named by AL-001 as "Beta.md §3")')
+BINDING_MISSING = ('2 binding references resolve to nothing: BE-099: no such plan unit (named by AL-001 as "BE-099"); '
+                   'Plans/Beta.md §9: no such heading (named by AL-001 as "Beta.md §9")')
+BINDING_RETRY_TEXT = ("A failed beta delivery retries three times with doubling delay, then parks the record in the "
+                      "beta_dead_letter table.")
+BINDING_LEDGER_RULE = "Every alpha_ledger write is serialised per workspace"
+BINDING_CASES = [
+    {
+        "id": "binding-direct-unit-id-includes-whole-owner-unit",
+        "source": "context follow-up 2026-12-06: a unit id named in the text brings the owner unit's exact text and every "
+                  "acceptance criterion, never a heading, even past the cross-plan context budget",
+        "budget": 40000,
+        "context_budget": 200,
+        "context_has": ["### BE-001 (Beta.md, requirement, criteria real)\nBE-001 - Beta store contract\n\n"
+                        "Every stored beta record carries record_id, written_at and a SHA-256 checksum.\nAcceptance criteria:\n"
+                        "- A stored beta record carries record_id, written_at and checksum.\n"
+                        "- A beta record whose checksum does not match is refused on read."],
+        "context_lacks": ["[heading only"],
+        "owner_contract_ids": ["BE-001"],
+    },
+    {
+        "id": "binding-section-reference-includes-exact-section-text",
+        "source": "context follow-up 2026-12-06: a numbered section of another plan named in the text brings that section's "
+                  "exact text with its plan, lines and the words that named it",
+        "budget": 40000,
+        "context_has": ["#### Beta.md > Beta > 2. Delivery > 2.1 Retry rules [Plans/Beta.md:L5-L8] (no owning unit)\n\n"
+                        'Named by AL-001 as "Beta.md §2.1".\n### 2.1 Retry rules\n\n' + BINDING_RETRY_TEXT,
+                        BINDING_LEDGER_RULE],
+        "finding_has": ["Context incomplete. "],
+        "finding_lacks": ["Cut by the context budget"],
+    },
+    {
+        "id": "binding-heading-only-reference-is-flagged",
+        "source": "context follow-up 2026-12-06: a named section with no text under it is a visible finding that names it",
+        "budget": 40000,
+        "finding_has": [BINDING_HEADING_ONLY],
+        "brief_has": ["## Open points the plan does not settle (stop and report; never guess)\n- AL-001: Context incomplete. "
+                      + BINDING_HEADING_ONLY],
+    },
+    {
+        "id": "binding-missing-target-is-flagged",
+        "source": "context follow-up 2026-12-06: a named unit id or section that does not exist is a visible finding that names it",
+        "budget": 40000,
+        "finding_has": [BINDING_MISSING],
+    },
+    {
+        "id": "binding-budget-overflow-keeps-named-passage-and-cuts-the-rest-by-name",
+        "source": "context follow-up 2026-12-06: on owner-budget overflow the passage the unit names stays whole and the "
+                  "owner-rule passage it displaces is named as cut by budget",
+        "budget": 300,
+        "context_has": [BINDING_RETRY_TEXT],
+        "context_lacks": [BINDING_LEDGER_RULE],
+        "finding_has": [BINDING_MISSING + ". Cut by the context budget: owner-rule passages the named owner passages displaced: "
+                        "Plans/Alpha.md:L5."],
+    },
+    {
+        "id": "binding-named-passage-over-budget-is-cut-by-name",
+        "source": "context follow-up 2026-12-06: a named passage larger than the whole owner budget is left out and named "
+                  "as cut by budget, never dropped silently",
+        "budget": 100,
+        "context_lacks": [BINDING_RETRY_TEXT],
+        "finding_has": ["Cut by the context budget: named owner passages larger than the 100-character owner budget, left out: "
+                        'Plans/Beta.md:L5-L8 (named by AL-001 as "Beta.md §2.1").'],
+    },
+]
+
+
+def binding_root(root: Path) -> None:
+    (root / "Plans/.plan_index").mkdir(parents=True)
+    for path, text in BINDING_DOCS.items():
+        (root / path).write_text(text, encoding="utf-8")
+    units, records = [], []
+    for unit_id, (doc, title, text, criteria) in BINDING_UNITS.items():
+        heading_line = BINDING_DOCS[doc].split("\n").index(f"### {unit_id} - {title}") + 1
+        location = {"path": doc, "heading": f"{unit_id} - {title}", "heading_level": 3, "heading_line": heading_line,
+                    "line": heading_line + 2}
+        units.append({"plan_unit_id": unit_id, "owner_doc": doc, "canonical_text": text, "acceptance_criteria": criteria,
+                      "depends_on": [], "status": "accepted", "unit_type": "requirement", "context_scope": "selftest",
+                      "reasoning_tier": "standard", "gui_related": False, "preserved_exact_tokens": [],
+                      "negative_constraints": [], "validation_surfaces": [], "implementation_surfaces": [doc],
+                      "source_lineage": [], "source_location": location})
+        records.extend({"acceptance_unit_id": f"{unit_id}-A{number:03d}", "plan_unit_id": unit_id, "criterion": criterion,
+                        "criterion_index": number, "owner_doc": doc, "gui_related": False, "source_location": location}
+                       for number, criterion in enumerate(criteria, 1))
+    (root / "Plans/.plan_index/plan_units.jsonl").write_text("".join(json.dumps(unit) + "\n" for unit in units), encoding="utf-8")
+    (root / "Plans/.plan_index/acceptance_units.jsonl").write_text(
+        "".join(json.dumps(record) + "\n" for record in records), encoding="utf-8")
+    (root / "Plans/deferred_acceptance_criteria_registry.json").write_text(json.dumps({"items": []}), encoding="utf-8")
+
+
+def binding_compile(module: ModuleType, budget: int, context_budget: int) -> dict[str, Any]:
+    with tempfile.TemporaryDirectory(prefix="wn-binding-") as folder:
+        root = Path(folder)
+        binding_root(root)
+        index = module.PlanIndex(root, None)
+        scope = {"compile_id": "pc-selftest", "set": "T", "layout": {}, "owner_rules_budget_chars": budget,
+                 "context_budget_chars": context_budget,
+                 "parts": [{"part_id": "alpha-writer", "kind": "core", "select": {"units": ["AL-001"]},
+                            "write_folder": "src/alpha.rs"}]}
+        module.compile_scope(index, scope, root / "out")
+        worknode = json.loads((root / "out/WN-T-001.json").read_text(encoding="utf-8"))
+        context = (root / "out/WN-T-001.context.md").read_text(encoding="utf-8")
+        return {"worknode": worknode, "context": context, "brief": module.render_brief(index, worknode, context)}
+
+
+def binding_judge(case: dict[str, Any], compiled: dict[str, Any]) -> list[str]:
+    worknode, context = compiled["worknode"], compiled["context"]
+    gaps = [finding for finding in worknode["findings"] if finding["finding_id"].endswith("-context-incomplete")]
+    finding = gaps[0]["text"] if gaps else ""
+    problems = [f"context lacks {text!r}" for text in case.get("context_has", []) if text not in context]
+    problems += [f"context holds {text!r}" for text in case.get("context_lacks", []) if text in context]
+    problems += [f"context-incomplete finding lacks {text!r}; it reads {finding!r}" for text in case.get("finding_has", [])
+                 if text not in finding]
+    problems += [f"context-incomplete finding holds {text!r}" for text in case.get("finding_lacks", []) if text in finding]
+    problems += [f"brief lacks {text!r}" for text in case.get("brief_has", []) if text not in compiled["brief"]]
+    if case.get("owner_contract_ids") and worknode["context"]["owner_contract_ids"] != case["owner_contract_ids"]:
+        problems.append(f"owner_contract_ids {worknode['context']['owner_contract_ids']!r}, expected {case['owner_contract_ids']!r}")
+    if gaps and (gaps[0]["kind"], gaps[0]["disposition"], gaps[0]["plan_unit_id"]) != ("contract_gap", "build_time", "AL-001"):
+        problems.append(f"context-incomplete finding is {gaps[0]!r}, expected a build_time contract_gap on AL-001")
+    if len(gaps) > 1:
+        problems.append(f"{len(gaps)} context-incomplete findings, expected one")
+    return problems
+
+
 class PlanStub:
     def __init__(self, root: Path) -> None:
         self.root = root
@@ -1225,6 +1426,12 @@ def run(compiler: Path) -> dict[str, Any]:
     verdicts = []
     for case in CASES:
         problems = judge(case, results[case["fixture"]])
+        verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
+                         "problems": problems})
+    budgets = sorted({(case["budget"], case.get("context_budget", 100000)) for case in BINDING_CASES})
+    compiled = {pair: binding_compile(module, *pair) for pair in budgets}
+    for case in BINDING_CASES:
+        problems = binding_judge(case, compiled[(case["budget"], case.get("context_budget", 100000))])
         verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
                          "problems": problems})
     failed = [verdict["id"] for verdict in verdicts if verdict["status"] == "fail"]
