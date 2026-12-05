@@ -403,7 +403,7 @@ Each mitigation is **actionable**: who does what, and when.
 
 | Issue | Mitigation (who, what, when) |
 |-------|------------------------------|
-| **Server crash or exit** | **Client (LSP layer):** On process exit or broken pipe (e.g. when writing to stdin fails), (1) mark that server's state as Error, (2) clear all diagnostics for documents owned by that server (DiagnosticsCache), (3) notify UI to refresh Problems panel and gutter. **UI:** Show "Error" in status bar for that server; offer "Restart language server" button (or auto-restart with exponential backoff, e.g. 1s, 2s, 4s, cap 30s). **Logging:** Log exit code and stderr tail for debugging. |
+| **Server crash or exit** | **Client (LSP layer):** On an unexpected process exit or broken pipe outside orderly shutdown (e.g. when writing to stdin fails), (1) record the failure as the reason on that server's lifecycle state (§14.3), (2) clear all diagnostics for documents owned by that server (DiagnosticsCache), (3) notify UI to refresh Problems panel and gutter. **UI:** Show "Error" in status bar for that server; offer "Restart language server" button (or auto-restart with exponential backoff, e.g. 1s, 2s, 4s, cap 30s). **Logging:** Log exit code and stderr tail for debugging. |
 | **Server slow or unresponsive** | **Client:** Apply request timeouts (§14.4); on timeout, discard response and show "Timed out". Send LSP cancel on user navigate/edit. **UI:** While a request is in flight and no response yet, show "Waiting for language server..." in status bar; never block UI thread on LSP. **Optional (client):** After N timeouts for a server in a session, throttle or disable heavy features (e.g. workspace symbol) for that server until next restart. |
 | **Many open documents** | **Client:** Limit documents pushed to each server (e.g. only currently open tabs, or N most recent per root). **Editor/FileManager:** When a buffer is evicted (FileManager `File watcher and LRU eviction`; the old `§12.2.1` pointer never existed), **client** sends `didClose` for that URI so the server can free memory. **Config:** Optional cap (e.g. max 50 open docs per server) in Settings. |
 | **Large workspace at init** | **Client:** At initialize, send only roots that have at least one open document, capped at 10 (§7, §14.6). **When:** During `initialize` request; do not send thousands of paths. |
@@ -599,7 +599,7 @@ Rules:
 - connection lifecycle is: SSH connection established → remote LSP server spawned → stdio streams connected → initialize handshake → ready
 - multiple LSP servers may share the same SSH connection via multiplexed channels
 - Remote paths preserve the user-visible SSH authority: examples such as `user@host:/path/to/project` and `/path/to/project` describe the same remote project identity, not a local mirror. Remote LSP is MVP for remote edit intelligence and diagnostics, but remote run/debug remains outside FileManager's edit contract unless another runtime owner enables it. On connection-loss, LSP state follows the FileManager/GUI pattern: show `Connection lost`, offer `Reconnect` or `Work offline (cached files only)` when a validated cache exists, keep credentials in system keychain/agent flows rather than config, and expose keep-alive/backoff state through `ssh_connections` compatibility lineage or the current SSH remote profile model.
-- if SSH disconnects, all remote LSP servers on that connection are marked `degraded`, reconnect is attempted, servers are re-initialized, and pending requests are replayed when safe
+- if SSH disconnects, all remote LSP servers on that connection are marked `Degraded`, reconnect is attempted, servers are re-initialized, and pending requests are replayed when safe
 - remote LSP has higher latency by design; PM applies a timeout multiplier for remote operations (default `3x`)
 - remote LSP uses the remote filesystem directly; there is no hidden local sync or mirror for LSP operations
 
@@ -667,20 +667,22 @@ Canonical user/state names are `Starting`, `Initializing`, `Ready`, `RestartBack
 
 The `/supervision` boundary is `LspSupervisor` plus `DocumentStore`: `/document-pane` surfaces, editor tabs, chat virtual documents, restore/reload, and `/revert` all consume the same authoritative buffer and pending-sync state. LSP never reads a second document authority for an open file, and `didSave` is emitted only after the shared document store records a successful save for the current version.
 
-States: `Stopped → Starting → Initializing → Ready → Degraded → ShuttingDown → Stopped`, with `RestartBackoff` between an unexpected crash and the restart; a crash is a reason on `RestartBackoff` or `Stopped`, never a state of its own.
+States: startup and orderly shutdown follow `Stopped → Starting → Initializing → Ready → ShuttingDown → Stopped`. `Ready` may become `Degraded` and return to `Ready` when the error clears, and a `Degraded` server whose process is still running shuts down the same way. `RestartBackoff` sits between an unexpected crash and an automatic restart, and an exhausted restart budget leaves the session `Degraded` until user retry. A crash is a reason on `RestartBackoff` or `Stopped`, never a state of its own.
 
 | From | To | Trigger | Action |
 |---|---|---|---|
-| Stopped | Starting | file opened matching server's language | spawn server process |
+| Stopped | Starting | permitted initial start: the first matching file on that host and root opens for a selected, enabled and available server with no running process or restart hold | spawn server process |
 | Starting | Initializing | process started, stdio connected | send `initialize` request |
-| Initializing | Ready | `initialized` notification received | enable capabilities |
+| Initializing | Ready | successful `initialize` response received | send `initialized` notification, enable capabilities |
 | Ready | Degraded | server error / timeout / partial failure | reduce capabilities, show warning |
 | Degraded | Ready | server recovers / error clears | restore full capabilities |
-| Ready | ShuttingDown | last file of language closed / user request | send `shutdown` + `exit` |
-| ShuttingDown | Stopped | server process exits | cleanup resources |
-| any | RestartBackoff | server process dies unexpectedly | log error, attempt restart |
+| Ready, or Degraded with a running process | ShuttingDown | last file of language closed / user request | send `shutdown` + `exit` |
+| ShuttingDown | Stopped | server process exits during orderly shutdown | cleanup resources |
+| any | RestartBackoff | server process dies unexpectedly outside orderly shutdown and automatic restart is used | log error with the crash as the reason, schedule restart |
+| any | Stopped | server process dies unexpectedly outside orderly shutdown and recovery is manual only | log error with the crash as the reason, offer manual restart |
 | RestartBackoff | Starting | auto-restart (max 3 attempts, backoff 2s/4s/8s) | respawn |
-| RestartBackoff | Stopped | restart limit exceeded | show error, require manual restart |
+| RestartBackoff | Degraded | restart limit exceeded | show error, pause recovery until user retry |
+| Degraded after restart-limit exhaustion, or Stopped after a crash | Starting | user restart | reset restart budget and backoff counters, respawn |
 
 Resource limits:
 - max memory per server is configurable, default `512MB`
@@ -3733,7 +3735,7 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-047 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- "When a user stops a Ready server, it enters ShuttingDown and sends shutdown and exit. Once the server process exits, the session reaches Stopped."
+- "On an orderly user stop of a Ready server, the session enters ShuttingDown and the client sends shutdown before exit. When the process exits in that orderly shutdown, the session reaches Stopped."
 - "Normal feature traffic comes only from Ready sessions. A degraded session exposes reduced capability or recovery status."
 - "With default settings the per-server memory limit is 512 MB and can be configured. A single request has a maximum of 30 seconds of CPU time."
 - "After an unexpected exit, automatic restart attempts are capped at three. If that limit is exhausted, the UI shows an error and requires manual restart."
@@ -3758,7 +3760,7 @@ preserved_exact_tokens:
 - Degraded
 - ShuttingDown
 - Stopped
-- Stopped → Starting → Initializing → Ready → Degraded → ShuttingDown → Stopped
+- Stopped → Starting → Initializing → Ready → ShuttingDown → Stopped
 - max 3 attempts
 - 2s/4s/8s
 - 512MB
@@ -4594,7 +4596,7 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-062 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- "On a permitted initial start for a selected, enabled and available server with no running process or restart hold, the first matching file on that host and root starts the process and the initialize handshake. On an orderly shutdown of a ready server, the client sends shutdown before exit and the server process exits to stopped."
+- "On a permitted initial start for a selected, enabled and available server with no running process or restart hold, the first matching file on that host and root starts the process and the initialize handshake. On an orderly shutdown of a Ready server, the client sends shutdown before exit and the session reaches Stopped when the process exits."
 - "Opening a matching file for a provisioned server whose effective row is off leaves that row off and does not spawn that server."
 - "With a trustworthy baseline and incremental sync support, a debounced edit to an attached document sends an incremental didChange with an increased version. When incremental confidence is lost, the client sends a whole-document replacement and, if the baseline is still unreliable, restarts the session and replays the attached documents."
 - "The foundation loads server configuration and maintains its server registry in memory."

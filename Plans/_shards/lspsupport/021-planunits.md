@@ -2,9 +2,9 @@
 
 Source: `Plans/LSPSupport.md`
 
-Source lines: L1094-L7202
+Source lines: L1096-L7204
 
-Source SHA256: `ebc95e19dee20cb5a8bdd265095229e1069dadcdf2ba6565f1bc16846a5d9718`
+Source SHA256: `ea46e6ddb8902ee3e613325cb6f4284e1dbb583d5577baa37559b25b3646b272`
 
 ---
 
@@ -2650,7 +2650,7 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-047 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- "When a user stops a Ready server, it enters ShuttingDown and sends shutdown and exit. Once the server process exits, the session reaches Stopped."
+- "On an orderly user stop of a Ready server, the session enters ShuttingDown and the client sends shutdown before exit. When the process exits in that orderly shutdown, the session reaches Stopped."
 - "Normal feature traffic comes only from Ready sessions. A degraded session exposes reduced capability or recovery status."
 - "With default settings the per-server memory limit is 512 MB and can be configured. A single request has a maximum of 30 seconds of CPU time."
 - "After an unexpected exit, automatic restart attempts are capped at three. If that limit is exhausted, the UI shows an error and requires manual restart."
@@ -2675,7 +2675,7 @@ preserved_exact_tokens:
 - Degraded
 - ShuttingDown
 - Stopped
-- Stopped → Starting → Initializing → Ready → Degraded → ShuttingDown → Stopped
+- Stopped → Starting → Initializing → Ready → ShuttingDown → Stopped
 - max 3 attempts
 - 2s/4s/8s
 - 512MB
@@ -3511,7 +3511,7 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-062 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- "On a permitted initial start for a selected, enabled and available server with no running process or restart hold, the first matching file on that host and root starts the process and the initialize handshake. On an orderly shutdown of a ready server, the client sends shutdown before exit and the server process exits to stopped."
+- "On a permitted initial start for a selected, enabled and available server with no running process or restart hold, the first matching file on that host and root starts the process and the initialize handshake. On an orderly shutdown of a Ready server, the client sends shutdown before exit and the session reaches Stopped when the process exits."
 - "Opening a matching file for a provisioned server whose effective row is off leaves that row off and does not spawn that server."
 - "With a trustworthy baseline and incremental sync support, a debounced edit to an attached document sends an incremental didChange with an increased version. When incremental confidence is lost, the client sends a whole-document replacement and, if the baseline is still unreliable, restarts the session and replays the attached documents."
 - "The foundation loads server configuration and maintains its server registry in memory."
