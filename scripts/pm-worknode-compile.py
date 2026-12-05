@@ -34,16 +34,33 @@ OWNER_RULE_MAX_CHARS = 2400
 CONTRACT_ONLY_MODE = re.compile(
     r"production_intent|without_admission|payload_definition|schema_only$|"
     r"(?:^|_)static_\w*(?:command|wiring|fixture|registration|registry|alias|note|audit)\w*_only$|wiring_(?:intent|rule)_only$|"
-    r"(?:^|_)plan(?:ning)?_only|reference_only$|lineage_only")
-CONTRACT_ONLY_TEXT = re.compile(
-    r"^No runtime\b[^.]*\bfollows from this PlanUnit|\bnot executable (?:work|tasks?)\b|\b(?:or|not) (?:WorkNodes or )?"
-    r"executable tasks\b|\bsource evidence only\b|\bas (?:[\w/-]+ )*(?:source|source-lineage|presentation|compatibility) "
-    r"evidence(?: only)?\.?$", re.I)
-CHECKER_SCRIPT = re.compile(r"scripts/(pm-[\w.-]+\.py)")
+    r"(?:^|_)plan(?:ning)?_only|(?:^|_)planning(?:_[a-z]+)*_only$|reference_only$|lineage_only")
+CODE_NOUN = r"(?:runtime(?! (?:proof|readiness|certification|acceptance))|(?:native )?handlers?|writers?|implementation|code)"
+UNIT_WIDE_NO_CODE = re.compile(
+    r"^Planning only\b|"
+    rf"^No\b[^.]*\b{CODE_NOUN}\b[^.]*\b(?:follows?|is created|are created) (?:from|by) this "
+    r"(?:PlanUnit|unit|preparation|specification)\b|"
+    rf"^Acceptance of this (?:specification|PlanUnit|unit) creates no\b[^.]*\b{CODE_NOUN}\b|"
+    r"\b(?:This|The) plan(?: itself)? (?:executes nothing|is not executed)\b|\bplan only, not executed\b", re.I)
+EVIDENCE_MARKER = re.compile(
+    r"\bnot (?:executable (?:work|tasks?|queues?)|implementation code)\b|\b(?:or|not) (?:WorkNodes or )?executable tasks\b|"
+    r"\bevidence only\b|\bas (?:[\w/-]+ )*(?:source|source-lineage|presentation|compatibility) (?:evidence|concepts?)"
+    r"(?: only)?\.?$", re.I)
+EVIDENCE_SENTENCE = re.compile(
+    r"^Preserve\b|\bpreserv\w* .*\bas .*\b(?:evidence|lineage|concepts?|metadata)\b|\bpreserv\w* .*\bevidence without creating\b", re.I)
+CHECKER_SCRIPT = re.compile(r"scripts/(pm7?[-_][\w.-]+\.py)")
 PLAN_CHECKERS = frozenset({"pm-plan-index.py", "pm-plans-verify.py", "pm-plan-migration.py", "pm-shard-plans.py"})
 RULE_TEXT = re.compile(
     r"\b(?:must|shall|never|always|only|default|defaults|required|requires|forbid\w*|cannot|may not|at most|at least|"
     r"precedence|wins|fails? closed|reject\w*|refus\w*|exactly|sole|invariant)\b", re.I)
+STALE_HEADING = re.compile(
+    r"\((?:retired|superseded|obsolete|deprecated|stale)\)|\([^)]*\blineage\b[^)]*\)|\bsource[- ]lineage (?:copy|only)\b|"
+    r"\bduplicate\b.*\bcopy\b|^compatibility/source[- ]lineage\b|^(?:explicit )?superseded\b|\bsuperseded dispositions?\b|"
+    r"\baudit-lineage notes\b|^historical note\b", re.I)
+UNIT_HEADING = re.compile(r"[A-Z][A-Z0-9]{0,7}-\d{2,4}[A-Z]?\b")
+STALE_NOTE = re.compile(r"^(?:\*\*)?(?:Superseded|Retired)\b")
+SECTION_LINEAGE = re.compile(r"\bthis (?:section|block|subsection)\b[^.;]*\b(?:is|are) (?:lineage|retired|superseded)\b", re.I)
+NEARBY_LINEAGE = re.compile(r"\b(below|above)\b[^.;]*\b(?:is|are) (?:lineage|retired|superseded)\b", re.I)
 RULE_TERM = re.compile(r"[a-z][a-z0-9_.:/-]{2,}")
 HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
 YAML_KEY = re.compile(r"^\s*(?:- )?[\w-]+:(\s+(?![>|][-+]?\s*$).*)?$")
@@ -145,18 +162,45 @@ def load_event_families(root: Path, units: dict[str, dict[str, Any]]) -> dict[st
     return families
 
 
-def load_section_bodies(root: Path, units: dict[str, dict[str, Any]]) -> dict[str, str]:
+def section_starts(root: Path, units: dict[str, dict[str, Any]]) -> dict[str, int]:
+    siblings: dict[tuple[str, int], list[tuple[int, str]]] = collections.defaultdict(list)
+    for unit_id, unit in units.items():
+        location = unit["source_location"]
+        if location["path"].endswith(".md") and "heading_line" in location:
+            siblings[(location["path"], location["heading_line"])].append((location["line"], unit_id))
+    documents: dict[str, list[str]] = {}
+    starts: dict[str, int] = {}
+    for (path, heading_line), members in siblings.items():
+        members.sort()
+        starts[members[0][1]] = heading_line
+        if len(members) == 1:
+            continue
+        if path not in documents:
+            source = root / path
+            documents[path] = source.read_text(encoding="utf-8").split("\n") if source.exists() else []
+        lines = documents[path]
+        for (previous, _), (line, unit_id) in zip(members, members[1:]):
+            number = next((number for number in range(previous + 1, line) if lines[number - 1].strip().startswith("```")),
+                          previous)
+            number += 1
+            while number < line and (not lines[number - 1].strip() or lines[number - 1].startswith("ContractRef:")):
+                number += 1
+            starts[unit_id] = min(number, line) - 1
+    return starts
+
+
+def load_section_bodies(root: Path, units: dict[str, dict[str, Any]], starts: dict[str, int]) -> dict[str, str]:
     documents: dict[str, list[str]] = {}
     bodies: dict[str, str] = {}
     for unit_id, unit in units.items():
         location = unit["source_location"]
         path = location["path"]
-        if not path.endswith(".md") or "heading_line" not in location:
+        if unit_id not in starts:
             continue
         if path not in documents:
             source = root / path
             documents[path] = source.read_text(encoding="utf-8").split("\n") if source.exists() else []
-        lines = documents[path][location["heading_line"]:max(location["line"] - 1, location["heading_line"])]
+        lines = documents[path][starts[unit_id]:max(location["line"] - 1, starts[unit_id])]
         body = "\n".join(line for line in lines if not line.startswith("```")).strip()
         if body:
             bodies[unit_id] = body
@@ -186,7 +230,8 @@ class PlanIndex:
         }
         self.decisions = load_decision_records(decision_dir)
         self.decision_records_sha256 = digest_decision_records(decision_dir)
-        self.section_bodies = load_section_bodies(root, self.units)
+        self.section_starts = section_starts(root, self.units)
+        self.section_bodies = load_section_bodies(root, self.units, self.section_starts)
         self.families = load_event_families(root, self.units)
         self.mentions: dict[str, set[str]] = {}
         self.consumers: dict[str, set[str]] = collections.defaultdict(set)
@@ -243,8 +288,14 @@ class PlanIndex:
         unit = self.units[unit_id]
         if CONTRACT_ONLY_MODE.search((unit.get("node_compile_hint") or {}).get("mode") or ""):
             return True
-        texts = [plain_text(text) for text in unit.get("negative_constraints") or []] + [unit["canonical_text"]]
-        return any(CONTRACT_ONLY_TEXT.search(sentence) for text in texts for sentence in re.split(r"(?<=\.)\s+", text))
+        canonical = [sentence for sentence in re.split(r"(?<=\.)\s+", unit["canonical_text"]) if sentence.strip()]
+        own = [sentence for text in unit.get("negative_constraints") or []
+               for sentence in re.split(r"(?<=\.)\s+", plain_text(text))] + canonical
+        if any(UNIT_WIDE_NO_CODE.search(sentence) for sentence in own):
+            return True
+        clauses = [clause for clause in re.split(r"(?<=[.;])\s+", unit["canonical_text"]) if clause.strip()]
+        return any(EVIDENCE_MARKER.search(sentence) for sentence in own) and all(
+            EVIDENCE_SENTENCE.search(clause) for clause in clauses)
 
     def build_role(self, unit_id: str) -> str:
         if not self.contract_only(unit_id):
@@ -367,15 +418,21 @@ class OwnerRules:
     def unit_spans(self, doc: str, lines: list[str]) -> list[str | None]:
         heads = [(number, len(match.group(1))) for number, line in enumerate(lines, 1)
                  for match in [HEADING.match(line)] if match]
-        spans = []
+        sections: dict[tuple[int, int], list[tuple[int, str]]] = collections.defaultdict(list)
         for unit_id, unit in self.index.units.items():
             location = unit["source_location"]
             if unit["owner_doc"] != doc or location.get("path") != doc or "heading_line" not in location:
                 continue
-            start = location["heading_line"]
-            level = location.get("heading_level", 3)
-            end = next((number - 1 for number, depth in heads if number > start and depth <= level), len(lines))
-            spans.append((end - start, start, end, unit_id))
+            first = self.index.section_starts[unit_id]
+            start = first if first == location["heading_line"] else first + 1
+            sections[(location["heading_line"], location.get("heading_level", 3))].append((start, unit_id))
+        spans = []
+        for (heading_line, level), members in sections.items():
+            end = next((number - 1 for number, depth in heads if number > heading_line and depth <= level), len(lines))
+            members.sort()
+            for position, (start, unit_id) in enumerate(members):
+                stop = members[position + 1][0] - 1 if position + 1 < len(members) else end
+                spans.append((stop - start, start, stop, unit_id))
         owners: list[str | None] = [None] * (len(lines) + 2)
         for _, start, end, unit_id in sorted(spans, reverse=True):
             for number in range(start, end + 1):
@@ -405,7 +462,7 @@ class OwnerRules:
 
         def begin(number: int, opening: list[str]) -> dict[str, Any]:
             return {"start": number, "end": number, "lines": opening, "doc": doc, "unit": owners[number],
-                    "text_end": False, "listed": False,
+                    "text_end": False, "listed": False, "titles": [title for _, title in path], "block": fenced,
                     "heading": " > ".join(title for _, title in path), "front": number < first_unit,
                     "document_level": number < first_unit and (
                         len(path) < 2 or re.match(r"^[01](?:\.|\s|$)", path[1][1]) is not None)}
@@ -448,6 +505,7 @@ class OwnerRules:
                     table_head = stripped
                     continue
                 current = begin(number, [table_head, stripped])
+                current["block"] = True
                 close()
                 continue
             table_head = None
@@ -462,12 +520,34 @@ class OwnerRules:
             lead_in = stripped.endswith(":")
         close()
         kept = []
+        stale_sections = {(passage["heading"], passage["unit"]) for passage in found
+                          if STALE_NOTE.match(passage["text"]) and SECTION_LINEAGE.search(passage["text"])}
+        for position, passage in enumerate(found):
+            nearby = NEARBY_LINEAGE.search(passage["text"]) if STALE_NOTE.match(passage["text"]) else None
+            if not nearby:
+                continue
+            step = 1 if nearby.group(1).lower() == "below" else -1
+            other = position + step
+            while 0 <= other < len(found) and found[other]["block"] and (found[other]["heading"], found[other]["unit"]) == (
+                    passage["heading"], passage["unit"]):
+                found[other]["stale"] = True
+                other += step
+        seen: set[str] = set()
         for passage in found:
             passage["preamble"] = passage["front"] and passage["heading"].count(" > ") == 0
             if passage["unit"] and self.index.kind(passage["unit"]) == "retired":
                 continue
+            titles = passage["titles"]
+            inner = titles[max((position for position, title in enumerate(titles) if UNIT_HEADING.match(title)), default=-1) + 1:]
+            if passage.get("stale") or (passage["heading"], passage["unit"]) in stale_sections or any(
+                    STALE_HEADING.search(re.sub(r"^[\d.]+\s+", "", title)) for title in inner):
+                continue
             if not (RULE_TEXT.search(passage["text"]) or passage["listed"]) or len(passage["text"]) > OWNER_RULE_MAX_CHARS:
                 continue
+            same_text = " ".join(passage["text"].split())
+            if same_text in seen:
+                continue
+            seen.add(same_text)
             passage["terms"] = rule_terms(passage["text"])
             passage["ref"] = f"{doc}:L{passage['start']}" + (f"-L{passage['end']}" if passage["end"] > passage["start"] else "")
             kept.append(passage)
@@ -850,7 +930,17 @@ def group_scope(index: PlanIndex, scope: dict[str, Any]) -> tuple[list[dict[str,
             else:
                 product.append(unit_id)
         families = template_families(index, product, scope.get("template_threshold", 0.9))
-        for group in ([product] if part.get("one_group") and product else pack_groups(index, families, limits)):
+        groups: list[tuple[list[str], list[str] | None]] = [
+            (group, None) for group in ([product] if part.get("one_group") and product else pack_groups(index, families, limits))]
+        for scripts, units in checks.items():
+            chunks: list[list[str]] = []
+            for unit_id in units:
+                if chunks and len(chunks[-1]) < limits["max_units"] and within_items(index, chunks[-1] + [unit_id], limits):
+                    chunks[-1].append(unit_id)
+                else:
+                    chunks.append([unit_id])
+            groups.extend((chunk, list(scripts)) for chunk in chunks)
+        for group, check_scripts in groups:
             slices = acceptance_slices(index, group[0], limits["max_items"]) if len(group) == 1 else [None]
             pieces: list[dict[str, Any]] = []
             for acceptance in slices:
@@ -858,19 +948,14 @@ def group_scope(index: PlanIndex, scope: dict[str, Any]) -> tuple[list[dict[str,
                 counter += 1
                 pieces.append({"worknode_id": worknode_id, "part": part, "units": group, "acceptance": acceptance,
                                "after": pieces[-1]["worknode_id"] if pieces else None})
+                if check_scripts:
+                    pieces[-1]["check_scripts"] = check_scripts
             piece_ids = [piece["worknode_id"] for piece in pieces]
             for piece in pieces:
                 piece["pieces"] = piece_ids
             for unit_id in group:
                 coverage[unit_id] = piece_ids[-1]
             planned.extend(pieces)
-        for scripts, units in checks.items():
-            worknode_id = f"WN-{scope['set']}-{counter:03d}"
-            counter += 1
-            planned.append({"worknode_id": worknode_id, "part": part, "units": units, "acceptance": None, "after": None,
-                            "pieces": [worknode_id], "check_scripts": list(scripts)})
-            for unit_id in units:
-                coverage[unit_id] = worknode_id
     return planned, coverage
 
 
@@ -1200,7 +1285,8 @@ def with_placeholders(value: Any) -> Any:
     return value
 
 
-def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, require_filled: bool) -> list[str]:
+def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, require_filled: bool,
+                   max_items: int = 8) -> list[str]:
     canonical = canonical_request_validator(index.root)
     envelope = envelope_validator(schema_path)
     problems: list[str] = []
@@ -1240,6 +1326,8 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
                 outside = sorted(set(worknode["request"]["write_set_candidates"]) - set(scripts) - {FILL})
                 if outside:
                     problems.append(f"{tag}: {unit_id} is check-only ({', '.join(scripts)}) but the write set adds {outside}")
+        if max_items and len(worknode["acceptance_items"]) > max_items:
+            problems.append(f"{tag}: {len(worknode['acceptance_items'])} acceptance items, over the cap of {max_items}")
         mapped = {source for item in worknode["acceptance_items"] for source in item["source_acceptance_unit_ids"]}
         left = {source for part in parts.values() for source in part.get("left_acceptance_unit_ids", [])}
         for source in sorted(mapped & left):
@@ -1296,11 +1384,25 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         worknode = json.loads(path.read_text(encoding="utf-8"))
         for target in worknode["request"]["ordering"]["depends_on"] + worknode["request"]["ordering"]["required_before_start"]:
             ordered[worknode["worknode_id"]].add(target)
+    reach: dict[str, set[str]] = {}
+
+    def reachable(node: str) -> set[str]:
+        if node not in reach:
+            found: set[str] = set()
+            stack = list(ordered[node])
+            while stack:
+                target = stack.pop()
+                if target not in found:
+                    found.add(target)
+                    stack.extend(ordered[target])
+            reach[node] = found
+        return reach[node]
+
     ids = sorted(write_sets)
     for position, left in enumerate(ids):
         for right in ids[position + 1:]:
             shared = write_sets[left] & write_sets[right]
-            if shared and right not in ordered[left] and left not in ordered[right]:
+            if shared and right not in reachable(left) and left not in reachable(right):
                 problems.append(f"{left} and {right} write {sorted(shared)} with no order between them")
     return problems
 
@@ -1675,6 +1777,7 @@ def main(argv: list[str] | None = None) -> int:
     check.add_argument("paths", type=Path, nargs="+")
     check.add_argument("--schema", type=Path, required=True)
     check.add_argument("--filled", action="store_true", help="also require every gap to be filled")
+    check.add_argument("--max-items", type=int, default=8, help="acceptance items one WorkNode may carry (0: no cap)")
     brief = commands.add_parser("brief", help="render the builder's brief for one WorkNode")
     brief.add_argument("worknode", type=Path)
     diff = commands.add_parser("scout-diff", help="count WorkNodes that differ between two compiles")
@@ -1718,7 +1821,7 @@ def main(argv: list[str] | None = None) -> int:
         print(receipt["summary"])
         return 0
     if args.command == "check":
-        problems = check_worknodes(index, args.paths, args.schema, args.filled)
+        problems = check_worknodes(index, args.paths, args.schema, args.filled, args.max_items)
         for problem in problems:
             print(problem)
         print(f"{len(problems)} problems in {len(args.paths)} WorkNodes")
