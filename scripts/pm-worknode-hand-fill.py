@@ -359,12 +359,12 @@ def event_time(w):
                  "timestamps are UTC with an uppercase Z), which is a storage rule with no screen. This WorkNode "
                  "builds only A002, so its gui_related is false. Owner question for CV-253: should A002 drop "
                  "gui_related?",
-         "disposition": "owner_question", "severity": "low"},
+         "disposition": "open_gap", "severity": "low"},
         {"finding_id": "F-WN-H-001-envelope-inventory", "kind": "contract_gap", "plan_unit_id": "CV-1101",
          "text": "The inventory has a known stale resource pin; fix route: mechanical repin with the P re-install. "
                  "Before that repin the registered envelope validator fails with datetime_inventory_invalid; this "
                  "WorkNode's generated envelope rows come from the mechanically repinned copy.",
-         "disposition": "owner_question", "severity": "medium"},
+         "disposition": "open_gap", "severity": "medium"},
     ]
     composition = ("the EventRecord envelope validator composition (storage_utc_z on observed_at_utc and "
                    "persisted_at_utc, event_record on occurred_at_utc), installing the predicate as the registered "
@@ -876,7 +876,7 @@ def backoff(w):
                  "18446744073709551616, while Storage sequence ids are uint64 (SP-1100). The boundary follows the "
                  "schema; the later source join refuses a value no Storage sequence can hold. Owner question for "
                  "CV-512: should the payload schema carry maximum 18446744073709551615?",
-         "disposition": "owner_question", "severity": "low"},
+         "disposition": "open_gap", "severity": "low"},
         {"finding_id": "F-WN-H-003-boundary-scope", "kind": "split_or_merge", "plan_unit_id": "CV-512",
          "text": "Left for a later WorkNode: every unchecked CV-512 clause: immutable identity; the source-backed "
                  "reader; publication and withdrawal fences; Event Authority admission before current writes; "
@@ -910,7 +910,7 @@ def backoff(w):
                 "but does not name which fields are covered, how a local path is recognized, or which refusal code "
                 "applies. Owner "
                 "question: what exact checkable rule should the payload boundary enforce?",
-        "disposition": "owner_question", "severity": "medium"})
+        "disposition": "open_gap", "severity": "medium"})
     return w
 
 
@@ -921,6 +921,7 @@ def main():
         postprocess(w)
         w["request"]["acceptance_criteria"] = WORKNODE_COMPILE.render_criteria(w)
         w["status"] = "checked"
+        w["creative"] = "none"
         w["contract_gaps"] = CONTRACT_GAPS
         w["provenance"]["runs"] += [
             {"stage": "nodeseed_candidate_drafting", "run_id": "vm.worknode-lead--worknode-create-20261203235341-9cf7",

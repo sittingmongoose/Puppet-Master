@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import copy
 import importlib.util
 import json
 import tempfile
@@ -19,8 +20,11 @@ DESCRIPTION = (
     "constructed inputs of the compiler reviews, check the exact text each case keeps and cuts, compile a two-plan "
     "fixture to check that binding references bring their exact owner text, that heading-only, missing and over-budget "
     "named references are open gaps for the managing AI, that displaced shared-terms rules are listed without stop text, "
-    "and that a packet over the size flag is flagged, and print the verdicts as JSON. Exit 0 when "
-    "every case passes, 1 otherwise.")
+    "that a packet over the size flag is flagged, that lineage and retired spans cut from a unit are open gaps that name "
+    "them, that the compiler writes no owner question, that check --filled runs the never-drop trace and the FORMAT "
+    "checks for WorkNodes this compiler made, that an acceptance unit both built and left over passes only in a "
+    "leftover entry whose what names the part left, and that creative is pre-filled from the GUI flag or a screen, and "
+    "print the verdicts as JSON. Exit 0 when every case passes, 1 otherwise.")
 
 FIXTURES = {
     'filemanager_dl180': (
@@ -1243,7 +1247,50 @@ BINDING_DOCS = {
     ),
     "Plans/Gamma.md": "# Gamma\n\n## 1. Delivery\n\nGamma delivers each record once.\n",
     "Plans/Delta.md": "# Delta\n\n## 1. Delivery\n\nDelta delivers each record twice.\n",
+    "Plans/Epsilon.md": (
+        "# Epsilon\n"
+        "\n"
+        "## 7. Upload rules\n"
+        "\n"
+        "Uploads retry five times and then raise the upload_stalled alarm.\n"
+        "\n"
+        "## 8. Routing notes\n"
+        "\n"
+        "Every upload keeps its identity and must carry the batch id.\n"
+        "\n"
+        "The routing below is retired.\n"
+        "\n"
+        "## PlanUnits\n"
+        "\n"
+        "### EPS-001 - Epsilon uploader\n"
+        "\n"
+        "```yaml\n"
+        "plan_unit_id: EPS-001\n"
+        "```\n"
+        "\n"
+        "Amended 2026-12-01: every file sent also records its upload_digest.\n"
+        "\n"
+        "Source lineage:\n"
+        "\n"
+        "| Old | New |\n"
+        "|---|---|\n"
+        "| ftp_drop | upload_bucket |\n"
+        "\n"
+        "### EPS-002 - Epsilon status screen\n"
+        "\n"
+        "```yaml\n"
+        "plan_unit_id: EPS-002\n"
+        "```\n"
+        "\n"
+        "### EPS-003 - Epsilon purge\n"
+        "\n"
+        "```yaml\n"
+        "plan_unit_id: EPS-003\n"
+        "```\n"
+    ),
 }
+SPAN_MAP = "Plans/.plan_migration/selftest/span_map.jsonl"
+SPAN_ROWS = [("Epsilon-S0001", "Epsilon", 1), ("Epsilon-S0002", "7. Upload rules", 3), ("Epsilon-S0003", "8. Routing notes", 7)]
 ARCHIVE_SIZES = {"BE-002": 70000, "BE-003": 80000, "BE-004": 90000}
 BINDING_UNITS = {
     "AL-001": ("Plans/Alpha.md", "Alpha writer",
@@ -1270,7 +1317,34 @@ BINDING_UNITS = {
                          for number in range(size // 40))[:size],
                  [f"A sealed segment in the beta {tier} archive stays readable for its retention term."])
        for (unit_id, size), tier in zip(ARCHIVE_SIZES.items(), ("cold", "warm", "hot"))},
+    "EPS-001": ("Plans/Epsilon.md", "Epsilon uploader", "The Epsilon uploader sends each file to the cloud bucket.",
+                ["Every file sent reaches the cloud bucket once."]),
+    "EPS-002": ("Plans/Epsilon.md", "Epsilon status screen", "The Epsilon status screen shows each file's state.",
+                ["The status screen lists every file with its state."]),
+    "EPS-003": ("Plans/Epsilon.md", "Epsilon purge", "The Epsilon purge removes sent files after the retention term.",
+                ["A purge must retry 5 times before it raises the `purge_stalled` alarm.",
+                 "The purge report shows `stalled` when retries run out.", "A purge never deletes an unsent file."]),
 }
+UNIT_EXTRAS = {"EPS-001": {"source_lineage": [f"{SPAN_MAP}:Epsilon-S0002"]}, "EPS-002": {"gui_related": True}}
+LINEAGE_CUT = ("Lineage cut: EPS-001 lost text that this packet leaves out as lineage or retired: Plans/Epsilon.md:L3-L6 "
+               "(7. Upload rules: its source lineage); Plans/Epsilon.md:L23-L27 (a lineage block in its own section). "
+               "Does anything in these lines still bind?")
+LINEAGE_AMENDMENT = "Text of EPS-001 after its YAML block:\nAmended 2026-12-01: every file sent also records its upload_digest."
+RETIREMENT_NOTE = ("Unresolved retirement note: Plans/Epsilon.md:L11 retires something below it, but no passage below it "
+                   "shares its section, so nothing is marked: The routing below is retired.")
+TRACE_UNNAMED = "WN-T-001: never-drop trace: acceptance unit EPS-003-A002 is left over without naming a later WorkNode id"
+TRACE_MISSING = "WN-T-001: acceptance unit EPS-003-A003 has no item"
+TRACE_WEAKENED = ("WN-T-001: never-drop trace: EPS-003-A001's criterion states 5, must, `purge_stalled`, which no item "
+                  "tracing it carries")
+FORMAT_PROBLEMS = {
+    "bad": ["WN-T-001: finding F-T-gap is open_gap on a checked WorkNode; gaps are settled before the gate",
+            "WN-T-001: finding F-T-decided is a managing_decision without a decision_id",
+            "WN-T-001: creative is missing", "WN-T-001: kind screen needs creative gui or creative, not None"],
+    "unreasoned": ["WN-T-001: creative is none where creative_prefill is creative, with no creative_reason"],
+}
+OVERLAP_PLAIN = "WN-T-001: acceptance unit EPS-003-A002 is both built here and left over"
+OVERLAP_UNEXPLAINED = ("WN-T-001: acceptance unit EPS-003-A002 is both built here and left over in an entry with no what "
+                       "naming the part left")
 BINDING_GAP_LEAD = "Context incomplete: owner text the source units bind to is not in this packet. "
 BINDING_HEADING_ONLY = ('1 binding reference resolves only to a heading: Plans/Beta.md §3 (3. Layout, L9-L10) '
                         '(named by AL-001 as "Beta.md §3")')
@@ -1369,6 +1443,70 @@ BINDING_CASES = [
 ]
 
 
+TRACE_SETTINGS = ("EPS-003", 40000, 100000, "core")
+RULING_CASES = [
+    {
+        "id": "lineage-and-retired-spans-are-flagged-for-the-managing-ai",
+        "source": "fix round 2, ruling 1: a unit's source-lineage section and the lineage block in its own section stay out "
+                  "of the packet, its live text after the YAML block comes in, and one open_gap finding names each cut "
+                  "span by file and lines and asks whether anything in them still binds",
+        "settings": [("EPS-001", 40000, 100000, "core")],
+        "context_has": [LINEAGE_AMENDMENT],
+        "context_lacks": ["upload_stalled", "ftp_drop", "Source lineage:"],
+        "lineage": LINEAGE_CUT,
+        "brief_has": [f"{BRIEF_MANAGING}\n- EPS-001: {LINEAGE_CUT}"],
+        "brief_lacks": [BRIEF_STOP],
+    },
+    {
+        "id": "compiler-writes-open-gap-never-owner-question",
+        "source": "fix round 2, ruling 2: an unresolved retirement note is written as an open_gap finding, and no finding "
+                  "the compiler writes is an owner_question",
+        "settings": [("EPS-001", 40000, 100000, "core")],
+        "retirement": RETIREMENT_NOTE,
+    },
+    {
+        "id": "never-drop-trace-runs-in-check-filled",
+        "source": "fix round 2, ruling 3: under check --filled an acceptance unit left over without a later WorkNode id is a "
+                  "problem on a WorkNode this compiler made and a note on an older one, a leftover naming a later "
+                  "WorkNode id passes, a missing one is a problem, and a number, must word or listed case no item "
+                  "carries is a note",
+        "settings": [TRACE_SETTINGS],
+        "trace": True,
+    },
+    {
+        "id": "format-checks-bind-from-this-compiler-version",
+        "source": "fix round 2, ruling 4: on a WorkNode this compiler made, open gaps at checked, a managing_decision "
+                  "without a decision_id, a missing creative, a creative that differs from creative_prefill without a "
+                  "reason and a screen that is not gui or creative are problems; on an older WorkNode they are not",
+        "settings": [TRACE_SETTINGS],
+        "format": True,
+    },
+    {
+        "id": "creative-prefill-from-the-gui-flag-or-a-screen",
+        "source": "fix round 2, ruling 5: creative_prefill, and the creative the drafter confirms, is creative for a "
+                  "WorkNode holding a GUI-flagged unit or a screen and none otherwise",
+        "settings": [("EPS-002", 40000, 100000, "core"), ("EPS-001", 40000, 100000, "screen"),
+                     ("EPS-001", 40000, 100000, "core")],
+        "prefill": ["creative", "creative", "none"],
+    },
+    {
+        "id": "built-and-left-over-passes-when-the-entry-names-the-part-left",
+        "source": "fix round 2, lead's steer from format-review/fable-4.md (FORMAT 584-586): an acceptance unit an item "
+                  "carries may also sit in a leftover entry whose what names the part left, and check --filled gives no "
+                  "problem for it",
+        "settings": [TRACE_SETTINGS],
+        "overlap": "explained",
+    },
+    {
+        "id": "built-and-left-over-is-refused-in-left-ids-or-an-entry-without-what",
+        "source": "fix round 2, lead's steer from format-review/fable-4.md (FORMAT 584-586): an acceptance unit an item "
+                  "carries is refused when it also sits in left_acceptance_unit_ids, or in a leftover entry with no what",
+        "settings": [TRACE_SETTINGS],
+        "overlap": "refused",
+    },
+]
+
+
 def binding_root(root: Path) -> None:
     (root / "Plans/.plan_index").mkdir(parents=True)
     for path, text in BINDING_DOCS.items():
@@ -1382,7 +1520,7 @@ def binding_root(root: Path) -> None:
                       "depends_on": [], "status": "accepted", "unit_type": "requirement", "context_scope": "selftest",
                       "reasoning_tier": "standard", "gui_related": False, "preserved_exact_tokens": [],
                       "negative_constraints": [], "validation_surfaces": [], "implementation_surfaces": [doc],
-                      "source_lineage": [], "source_location": location})
+                      "source_lineage": [], "source_location": location, **UNIT_EXTRAS.get(unit_id, {})})
         records.extend({"acceptance_unit_id": f"{unit_id}-A{number:03d}", "plan_unit_id": unit_id, "criterion": criterion,
                         "criterion_index": number, "owner_doc": doc, "gui_related": False, "source_location": location}
                        for number, criterion in enumerate(criteria, 1))
@@ -1390,29 +1528,157 @@ def binding_root(root: Path) -> None:
     (root / "Plans/.plan_index/acceptance_units.jsonl").write_text(
         "".join(json.dumps(record) + "\n" for record in records), encoding="utf-8")
     (root / "Plans/deferred_acceptance_criteria_registry.json").write_text(json.dumps({"items": []}), encoding="utf-8")
+    (root / SPAN_MAP).parent.mkdir(parents=True)
+    (root / SPAN_MAP).write_text("".join(json.dumps({"span_id": span_id, "source_path": "Plans/Epsilon.md", "heading_text": title,
+                                                     "line_start": line}) + "\n" for span_id, title, line in SPAN_ROWS),
+                                 encoding="utf-8")
 
 
-def binding_settings(case: dict[str, Any]) -> tuple[str, int, int]:
-    return case["unit"], case["budget"], case.get("context_budget", 100000)
+def binding_settings(case: dict[str, Any]) -> tuple[str, int, int, str]:
+    return case["unit"], case["budget"], case.get("context_budget", 100000), "core"
 
 
-def binding_compile(module: ModuleType, settings: list[tuple[str, int, int]]) -> dict[tuple[str, int, int], dict[str, Any]]:
-    compiled = {}
+def binding_compile(module: ModuleType, settings: list[tuple[str, int, int, str]]) -> dict[Any, Any]:
+    compiled: dict[Any, Any] = {}
     with tempfile.TemporaryDirectory(prefix="wn-binding-") as folder:
         root = Path(folder)
         binding_root(root)
         index = module.PlanIndex(root, None)
-        for number, (unit_id, budget, context_budget) in enumerate(settings):
+        for number, (unit_id, budget, context_budget, kind) in enumerate(settings):
             out = root / f"out-{number}"
             scope = {"compile_id": "pc-selftest", "set": "T", "layout": {}, "owner_rules_budget_chars": budget,
                      "context_budget_chars": context_budget,
-                     "parts": [{"part_id": "alpha", "kind": "core", "select": {"units": [unit_id]}, "write_folder": "src/alpha.rs"}]}
+                     "parts": [{"part_id": "alpha", "kind": kind, "select": {"units": [unit_id]}, "write_folder": "src/alpha.rs"}]}
             module.compile_scope(index, scope, out)
             worknode = json.loads((out / "WN-T-001.json").read_text(encoding="utf-8"))
             context = (out / "WN-T-001.context.md").read_text(encoding="utf-8")
-            compiled[(unit_id, budget, context_budget)] = {
-                "worknode": worknode, "context": context, "brief": module.render_brief(index, worknode, context)}
+            compiled[(unit_id, budget, context_budget, kind)] = {
+                "worknode": worknode, "context": context, "brief": module.render_brief(index, worknode, context),
+                "receipt": json.loads((out / "compile-receipt.json").read_text(encoding="utf-8"))}
+        if TRACE_SETTINGS in compiled:
+            try:
+                compiled["checks"] = check_variants(module, index, root, compiled[TRACE_SETTINGS]["worknode"])
+            except (KeyError, TypeError, AttributeError) as error:
+                compiled["checks"] = {"error": f"{type(error).__name__} {error}"}
     return compiled
+
+
+def filled(module: ModuleType, value: Any) -> Any:
+    if isinstance(value, str):
+        return value.replace(module.FILL, "Filled for the never-drop self-test.")
+    if isinstance(value, dict):
+        return {key: filled(module, item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [filled(module, item) for item in value]
+    return value
+
+
+def check_variants(module: ModuleType, index: Any, root: Path, skeleton: dict[str, Any]) -> dict[str, tuple[list[str], list[str]]]:
+    (root / "Plans/plans_to_code_handoff.schema.json").write_text(json.dumps({"$defs": {"worknode_request": {}}}), encoding="utf-8")
+    schema = root / "worknode.schema.json"
+    schema.write_text("{}", encoding="utf-8")
+    clean = filled(module, skeleton)
+    trace = copy.deepcopy(clean)
+    first = next(item for item in trace["acceptance_items"] if item["source_acceptance_unit_ids"] == ["EPS-003-A001"])
+    first.update(action="Run a purge against a bucket whose delete call fails.",
+                 result="The purge retries and then raises the alarm.",
+                 second_look="Read the purge log after the alarm.", still_works="Sent files are still purged.")
+    trace["acceptance_items"] = [first]
+    trace["unit_parts"][0].update(coverage="part", leftover="The purge report's stalled state is built later.",
+                                  left_acceptance_unit_ids=["EPS-003-A002"])
+    named = copy.deepcopy(trace)
+    named["unit_parts"][0]["leftovers"] = [{"acceptance_unit_ids": ["EPS-003-A002"], "what": "the stalled report state",
+                                            "worknode_id": "WN-T-002",
+                                            "wake": [{"kind": "dependency_landed", "ref": "WN-T-002"}]}]
+    old = copy.deepcopy(trace)
+    old["provenance"]["compiler_version"] = "0.4.0"
+    bad = copy.deepcopy(clean)
+    bad.update(status="checked", kind="screen")
+    del bad["creative"]
+    bad["findings"] += [
+        {"finding_id": "F-T-gap", "kind": "unsettled_detail", "plan_unit_id": "EPS-003", "text": "An open gap.",
+         "disposition": "open_gap", "severity": "medium"},
+        {"finding_id": "F-T-decided", "kind": "unsettled_detail", "plan_unit_id": "EPS-003", "text": "A settled gap.",
+         "disposition": "managing_decision", "severity": "medium"}]
+    bad_old = copy.deepcopy(bad)
+    bad_old["provenance"]["compiler_version"] = "0.4.0"
+    unreasoned = copy.deepcopy(clean)
+    unreasoned.update(creative_prefill="creative", creative="none")
+    explained = copy.deepcopy(clean)
+    explained["unit_parts"][0].update(coverage="part", leftover="The stalled report's export is built later.")
+    explained["unit_parts"][0]["leftovers"] = [{"acceptance_unit_ids": ["EPS-003-A002"],
+                                                "what": "the export of the stalled report state", "worknode_id": "WN-T-002",
+                                                "wake": [{"kind": "dependency_landed", "ref": "WN-T-002"}]}]
+    unexplained = copy.deepcopy(explained)
+    del unexplained["unit_parts"][0]["leftovers"][0]["what"]
+    in_left_ids = copy.deepcopy(clean)
+    in_left_ids["unit_parts"][0].update(coverage="part", leftover="The stalled report's export is built later.",
+                                        left_acceptance_unit_ids=["EPS-003-A002"])
+    results = {}
+    for name, worknode in {"unnamed": trace, "named": named, "old": old, "bad": bad, "bad_old": bad_old,
+                           "unreasoned": unreasoned, "clean": clean, "explained": explained, "unexplained": unexplained,
+                           "in_left_ids": in_left_ids}.items():
+        worknode["request"]["acceptance_criteria"] = module.render_criteria(worknode)
+        path = root / f"check-{name}" / "WN-T-001.json"
+        path.parent.mkdir()
+        path.write_text(json.dumps(worknode), encoding="utf-8")
+        notes: list[str] = []
+        problems = module.check_worknodes(index, [path], schema, True, 0, notes)
+        results[name] = (problems, notes)
+    return results
+
+
+def ruling_judge(case: dict[str, Any], compiled: dict[Any, Any]) -> list[str]:
+    first = compiled[case["settings"][0]]
+    worknode, context, brief = first["worknode"], first["context"], first["brief"]
+    problems = [f"context lacks {text!r}" for text in case.get("context_has", []) if text not in context]
+    problems += [f"context holds {text!r}" for text in case.get("context_lacks", []) if text in context]
+    problems += [f"brief lacks {text!r}" for text in case.get("brief_has", []) if text not in brief]
+    problems += [f"brief holds {text!r}" for text in case.get("brief_lacks", []) if text in brief]
+    if "lineage" in case:
+        found = [finding for finding in worknode["findings"] if finding["finding_id"].endswith("-lineage-EPS-001")]
+        if [(finding["kind"], finding["disposition"], finding["text"]) for finding in found] != [
+                ("unsettled_detail", "open_gap", case["lineage"])]:
+            problems.append(f"lineage findings {found!r}, expected one unsettled_detail open_gap reading {case['lineage']!r}")
+    if "retirement" in case:
+        notes = [finding for finding in first["receipt"]["findings"] if finding["text"] == case["retirement"]]
+        if [finding["disposition"] for finding in notes] != ["open_gap"]:
+            problems.append(f"retirement notes {notes!r}, expected one open_gap reading {case['retirement']!r}")
+        asked = [finding["finding_id"] for finding in worknode["findings"] + first["receipt"]["findings"]
+                 if finding["disposition"] == "owner_question"]
+        if asked:
+            problems.append(f"owner_question findings written: {asked}")
+    checks = compiled.get("checks", {})
+    if case.get("trace"):
+        unnamed_problems, unnamed_notes = checks["unnamed"]
+        problems += [f"unnamed leftover: problems lack {text!r}" for text in (TRACE_UNNAMED, TRACE_MISSING)
+                     if text not in unnamed_problems]
+        if TRACE_WEAKENED not in unnamed_notes:
+            problems.append(f"weakened criterion: notes lack {TRACE_WEAKENED!r}; notes {unnamed_notes!r}")
+        if any(TRACE_UNNAMED in text for text in checks["named"][0] + checks["named"][1]):
+            problems.append("a leftover naming a later WorkNode id is still reported")
+        if TRACE_UNNAMED in checks["old"][0] or TRACE_UNNAMED not in checks["old"][1]:
+            problems.append("on a WorkNode an older compiler made, the unnamed leftover is not a note only")
+    if case.get("format"):
+        for name in ("bad", "unreasoned"):
+            problems += [f"{name}: problems lack {text!r}" for text in FORMAT_PROBLEMS[name] if text not in checks[name][0]]
+        for name in ("bad_old", "clean"):
+            problems += [f"{name}: problems hold {text!r}" for text in FORMAT_PROBLEMS["bad"] + FORMAT_PROBLEMS["unreasoned"]
+                         if text in checks[name][0]]
+    if case.get("overlap") == "explained":
+        if checks["explained"][0] != checks["clean"][0]:
+            problems.append(f"an entry whose what names the part left still adds problems: "
+                            f"{sorted(set(checks['explained'][0]) - set(checks['clean'][0]))}")
+    if case.get("overlap") == "refused":
+        for name, text in (("unexplained", OVERLAP_UNEXPLAINED), ("in_left_ids", OVERLAP_PLAIN)):
+            if text not in checks[name][0]:
+                problems.append(f"{name}: problems lack {text!r}; problems {checks[name][0]!r}")
+    for settings, expected in zip(case["settings"], case.get("prefill", [])):
+        made = compiled[settings]["worknode"]
+        if (made.get("creative_prefill"), made.get("creative")) != (expected, expected):
+            problems.append(f"{settings[0]} as {settings[3]}: creative_prefill {made.get('creative_prefill')!r} and creative "
+                            f"{made.get('creative')!r}, expected {expected!r}")
+    return problems
 
 
 def binding_finding(case: dict[str, Any], worknode: dict[str, Any], suffix: str, name: str, shape: tuple[str, str],
@@ -1544,9 +1810,17 @@ def run(compiler: Path) -> dict[str, Any]:
         problems = judge(case, results[case["fixture"]])
         verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
                          "problems": problems})
-    compiled = binding_compile(module, sorted({binding_settings(case) for case in BINDING_CASES}))
+    compiled = binding_compile(module, sorted({binding_settings(case) for case in BINDING_CASES} | {
+        settings for case in RULING_CASES for settings in case["settings"]}))
     for case in BINDING_CASES:
         problems = binding_judge(case, compiled[binding_settings(case)])
+        verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
+                         "problems": problems})
+    for case in RULING_CASES:
+        try:
+            problems = ruling_judge(case, compiled)
+        except (KeyError, TypeError, AttributeError, StopIteration) as error:
+            problems = [f"compiler lacks what this case needs: {type(error).__name__} {error}"]
         verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
                          "problems": problems})
     failed = [verdict["id"] for verdict in verdicts if verdict["status"] == "fail"]

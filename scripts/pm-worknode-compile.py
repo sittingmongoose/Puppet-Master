@@ -19,9 +19,21 @@ from typing import Any
 import jsonschema
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPILER_VERSION = "0.4.0"
+COMPILER_VERSION = "0.5.0"
+FORMAT_CHECKS_FROM = (0, 5, 0)
 SCHEMA_ID = "pm.bootstrap.worknode.v0"
 FILL = "__fill__"
+LINEAGE_QUESTION = "Does anything in these lines still bind?"
+LINEAGE_CUT_REASONS = {
+    "lineage_block": "a lineage block", "self_retired": "retired by its own note", "pointed": "retired by a nearby note",
+    "retraction": "a retirement note", "amended": "superseded by an amendment", "lineage_section": "a section marked lineage",
+    "retired_heading": "under a retired heading", "retired_in_part": "retired in part, the rest shown",
+}
+GAP_REFUSED_STATUSES = ("checked", "accepted")
+CREATIVE_SHOWN = ("gui", "creative")
+CRITERION_NUMBER = re.compile(r"(?<![\w§.-])\d+(?:[.,]\d+)*")
+CRITERION_MODAL = re.compile(r"\b(must|shall|never)\b", re.I)
+CRITERION_CASE = re.compile(r"`([^`\n]{2,80})`|\"([^\"\n]{2,80})\"")
 
 GOVERNANCE_DOCS = frozenset({
     "Plans/Decision_Log.md", "Plans/00-plans-index.md", "Plans/Plan_Document_System.md",
@@ -746,13 +758,16 @@ def unresolved_retirement(mark: dict[str, Any], passage: dict[str, Any] | None, 
     return {"finding_id": f"F-{doc_slug(doc)}-{note_lines}" + (f"-{where.split(':', 1)[1]}" if where else "")
                           + "-unresolved-retirement",
             "kind": "contract_gap", "plan_unit_id": unit or doc, "note": mark["ref"], "passage": where, "text": text,
-            "disposition": "owner_question", "severity": "medium"}
+            "disposition": "open_gap", "severity": "medium"}
 
 
 class OwnerRules:
     def __init__(self, index: "PlanIndex") -> None:
         self.index = index
         self.by_doc: dict[str, list[dict[str, Any]]] = {}
+        self.owned: dict[str, dict[str, list[dict[str, Any]]]] = {}
+        self.unowned: dict[str, dict[str, list[dict[str, Any]]]] = {}
+        self.classified: dict[tuple[str, str], list[dict[str, Any]]] = {}
         self.weights: dict[str, dict[str, float]] = {}
         self.unresolved: dict[str, list[dict[str, Any]]] = {}
 
@@ -1114,12 +1129,49 @@ class OwnerRules:
                 passage["stale"] = "retraction"
         return sections
 
+    @staticmethod
+    def kept_out(sections: set[tuple[str, str | None]], passage: dict[str, Any]) -> str | None:
+        if passage.get("stale"):
+            return passage["stale"]
+        if (passage["heading"], passage["unit"]) in sections:
+            return "lineage_section"
+        titles = passage["titles"]
+        inner = titles[max((position for position, title in enumerate(titles) if UNIT_HEADING.match(title)), default=-1) + 1:]
+        if any(STALE_HEADING.search(re.sub(r"^[\d.]+\s+", "", title)) for title in inner):
+            return "retired_heading"
+        return None
+
+    def compact(self, found: list[dict[str, Any]], sections: set[tuple[str, str | None]]) -> dict[str, list[dict[str, Any]]]:
+        owned: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
+        for passage in found:
+            if passage["unit"]:
+                raw = "\n".join(passage["lines"]).strip()
+                owned[passage["unit"]].append({"start": passage["start"], "end": passage["end"], "block": passage["block"],
+                                               "out": self.kept_out(sections, passage),
+                                               "text": None if passage["text"] == raw else passage["text"]})
+        return owned
+
+    def unit_passages(self, doc: str, unit_id: str, wanted: set[str]) -> list[dict[str, Any]]:
+        if doc in self.owned:
+            return self.owned[doc].get(unit_id, [])
+        if (doc, unit_id) not in self.classified:
+            if doc not in self.unowned:
+                grouped: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
+                for passage in self.segment(doc):
+                    if passage["unit"] in wanted:
+                        grouped[passage["unit"]].append(passage)
+                self.unowned[doc] = grouped
+            found = self.unowned[doc].pop(unit_id, [])
+            self.classified[(doc, unit_id)] = self.compact(found, self.mark_stale(found)).get(unit_id, [])
+        return self.classified[(doc, unit_id)]
+
     def passages(self, doc: str) -> list[dict[str, Any]]:
         if doc in self.by_doc:
             return self.by_doc[doc]
         found = self.segment(doc)
         kept = []
-        stale_sections = self.mark_stale(found)
+        sections = self.mark_stale(found)
+        self.owned[doc] = self.compact(found, sections)
         seen: set[str] = set()
         settled: set[int] = set()
         for origin, passage in [(passage, piece) for passage in found for piece in (
@@ -1129,10 +1181,7 @@ class OwnerRules:
             if passage["unit"] and self.index.kind(passage["unit"]) == "retired":
                 settled.add(id(origin))
                 continue
-            titles = passage["titles"]
-            inner = titles[max((position for position, title in enumerate(titles) if UNIT_HEADING.match(title)), default=-1) + 1:]
-            if passage.get("stale") or (passage["heading"], passage["unit"]) in stale_sections or any(
-                    STALE_HEADING.search(re.sub(r"^[\d.]+\s+", "", title)) for title in inner):
+            if self.kept_out(sections, passage):
                 settled.add(id(origin))
                 continue
             if not (RULE_TEXT.search(passage["text"]) or passage["listed"] or passage.get("amended") and passage["rule"]) or len(
@@ -1276,6 +1325,9 @@ class BindingReferences:
         self.prefixes = {unit_id.rsplit("-", 1)[0] for unit_id in index.units}
         self.rows: dict[str, list[dict[str, Any]]] | None = None
         self.lineage: dict[tuple[str, str], set[str]] | None = None
+        self.lineage_places: dict[str, tuple[str, int, int, str]] | None = None
+        self.prose: dict[str, tuple[str, list[tuple[str, int, int, str]]]] = {}
+        self.with_prose: dict[str, set[str]] = {}
         self.cache: dict[str, list[dict[str, Any]]] = {}
 
     def find_doc(self, written: str | None) -> str | None:
@@ -1377,6 +1429,133 @@ class BindingReferences:
                         if found and row.get("heading_text") and row.get("source_path"):
                             self.lineage[(row["source_path"], " ".join(row["heading_text"].lower().split()))] |= found
         return sorted(self.lineage.get((doc, " ".join(title.lower().split())), ()), key=self.index.order.__getitem__)
+
+    def lineage_place(self, ref: str) -> tuple[str, int, int, str] | None:
+        if self.lineage_places is None:
+            self.lineage_places = {}
+            span_maps = sorted({ref.partition(":")[0] for unit in self.index.units.values()
+                                for ref in unit.get("source_lineage") or [] if ref.partition(":")[0].endswith(".jsonl")})
+            for span_map in span_maps:
+                source = self.index.root / span_map
+                if not source.exists():
+                    continue
+                rows: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
+                with source.open(encoding="utf-8") as handle:
+                    for line in handle:
+                        row = json.loads(line)
+                        if row.get("source_path") and row.get("heading_text") and row.get("span_id"):
+                            rows[row["source_path"]].append(row)
+                for doc, found in rows.items():
+                    heads = self.headings(doc)
+                    positions: dict[str, list[int]] = collections.defaultdict(list)
+                    for position, (_, _, title) in enumerate(heads):
+                        positions[" ".join(title.lower().split())].append(position)
+                    seen: collections.Counter[str] = collections.Counter()
+                    for row in sorted(found, key=lambda row: row.get("line_start", 0)):
+                        title = " ".join(row["heading_text"].lower().split())
+                        matches = positions.get(title, [])
+                        nth = seen[title]
+                        seen[title] += 1
+                        if not matches:
+                            continue
+                        position = matches[min(nth, len(matches) - 1)]
+                        end = heads[position + 1][0] - 1 if position + 1 < len(heads) else len(self.doc_lines(doc))
+                        self.lineage_places[f"{span_map}:{row['span_id']}"] = (doc, heads[position][0], end,
+                                                                               heads[position][2])
+        return self.lineage_places.get(ref)
+
+    def lineage_spans(self, unit_id: str) -> list[dict[str, Any]]:
+        location = self.index.units[unit_id]["source_location"]
+        spans: list[dict[str, Any]] = []
+        for ref in self.index.units[unit_id].get("source_lineage") or []:
+            place = self.lineage_place(ref)
+            if place is None:
+                continue
+            doc, start, end, title = place
+            if doc == location.get("path") and start <= location.get("heading_line", 0) <= end:
+                continue
+            lines = self.doc_lines(doc)
+            body = [number for number in range(start + 1, end + 1) if lines[number - 1].strip()
+                    and not HEADING.match(lines[number - 1]) and not CONTRACT_REF_LINE.match(lines[number - 1])
+                    and not ANCHOR_ONLY.match(lines[number - 1]) and not lines[number - 1].strip().startswith("```")]
+            if body and all(span["start"] != start or span["doc"] != doc for span in spans):
+                spans.append({"doc": doc, "start": start, "end": end, "title": title, "body": body})
+        return spans
+
+    def prose_region(self, unit_id: str) -> tuple[int, list[int]]:
+        location = self.index.units[unit_id]["source_location"]
+        doc = location.get("path", "")
+        lines = self.doc_lines(doc) if "heading_line" in location and doc.endswith(".md") else []
+        opening = location.get("line", 0)
+        if not 0 < opening <= len(lines) or not lines[opening - 1].strip().startswith("```"):
+            return 0, []
+        close = next((number for number in range(opening + 1, len(lines) + 1) if lines[number - 1].strip().startswith("```")),
+                     len(lines))
+        owners = self.line_owners(doc)
+        region = [number for number in range(close + 1, len(lines) + 1) if owners[number] == unit_id]
+        return (close, region) if any(lines[number - 1].strip() for number in region) else (close, [])
+
+    def prose_units(self, doc: str) -> set[str]:
+        if doc not in self.with_prose:
+            self.with_prose[doc] = {unit_id for _, unit_id in self.unit_heads.get(doc, []) if self.prose_region(unit_id)[1]}
+        return self.with_prose[doc]
+
+    def unit_prose(self, unit_id: str) -> tuple[str, list[tuple[str, int, int, str]]]:
+        if unit_id in self.prose:
+            return self.prose[unit_id]
+        self.prose[unit_id] = ("", [])
+        location = self.index.units[unit_id]["source_location"]
+        doc = location.get("path", "")
+        close, region = self.prose_region(unit_id)
+        if not region:
+            return self.prose[unit_id]
+        lines = self.doc_lines(doc)
+        holder: dict[int, dict[str, Any]] = {}
+        for passage in self.index.owner_rules.unit_passages(doc, unit_id, self.prose_units(doc)):
+            if passage["start"] > close:
+                for number in range(passage["start"], passage["end"] + 1):
+                    holder[number] = passage
+        groups: list[list[int]] = []
+        position = 0
+        while position < len(region):
+            stripped = lines[region[position] - 1].strip()
+            stop = position
+            if stripped.startswith("```"):
+                stop = next((later for later in range(position + 1, len(region))
+                             if lines[region[later] - 1].strip().startswith("```")), len(region) - 1)
+            elif stripped.startswith("|"):
+                while stop + 1 < len(region) and lines[region[stop + 1] - 1].strip().startswith("|"):
+                    stop += 1
+            groups.append(region[position:stop + 1])
+            position = stop + 1
+        kept: list[str] = []
+        cut: list[tuple[str, int, int, str]] = []
+        written: set[int] = set()
+        for group in groups:
+            reasons = {holder[number]["out"] for number in group if number in holder}
+            if len(group) > 1 and reasons and None not in reasons:
+                cut.append((doc, group[0], group[-1], min(reasons)))
+                continue
+            for number in group:
+                passage = holder.get(number)
+                reason = passage["out"] if passage else None
+                if reason:
+                    cut.append((doc, number, number, reason))
+                elif passage is None or passage["block"] or passage["text"] is None:
+                    kept.append(lines[number - 1])
+                elif id(passage) not in written:
+                    written.add(id(passage))
+                    kept.append(passage["text"])
+                    cut.append((doc, passage["start"], passage["end"], "retired_in_part"))
+        merged: list[tuple[str, int, int, str]] = []
+        for entry in cut:
+            if merged and merged[-1][3] == entry[3] and all(
+                    not lines[number - 1].strip() for number in range(merged[-1][2] + 1, entry[1])):
+                merged[-1] = (doc, merged[-1][1], max(merged[-1][2], entry[2]), entry[3])
+            else:
+                merged.append(entry)
+        self.prose[unit_id] = ("\n".join(kept).strip(), merged)
+        return self.prose[unit_id]
 
     def definitions(self) -> dict[str, list[dict[str, Any]]]:
         if self.rows is not None:
@@ -1937,17 +2116,35 @@ def context_open_gap(binding: dict[str, Any]) -> tuple[str | None, str | None]:
     return "Context incomplete: owner text the source units bind to is not in this packet. " + ". ".join(parts) + ".", unit
 
 
-def context_budget_note(binding: dict[str, Any], truncated: list[str]) -> str | None:
+def context_budget_note(binding: dict[str, Any], truncated: list[str], prose_cut: list[str] = ()) -> str | None:
     parts = []
     if truncated:
         parts.append(f"{len(truncated)} context unit{'s' if len(truncated) > 1 else ''} shown by heading only: "
                      + ", ".join(truncated))
+    if prose_cut:
+        parts.append(f"{len(prose_cut)} context unit{'s' if len(prose_cut) > 1 else ''} shown without the text after "
+                     "their YAML block: " + ", ".join(prose_cut))
     if binding["cut_rules"]:
         parts.append(f"{len(binding['cut_rules'])} owner-rule passage{'s' if len(binding['cut_rules']) > 1 else ''} picked by "
                      "shared terms and displaced by the owner passages the source units name: " + ", ".join(binding["cut_rules"]))
     if not parts:
         return None
     return "Context budget, for information only: " + "; ".join(parts) + "."
+
+
+def lineage_open_gap(index: PlanIndex, unit_id: str, shown: dict[str, set[int]]) -> str | None:
+    parts = [f"{span['doc']}:L{span['start']}-L{span['end']} ({span['title']}: its source lineage)"
+             for span in index.references.lineage_spans(unit_id) if not set(span["body"]) <= shown.get(span["doc"], set())]
+    parts += [f"{doc}:L{start}" + (f"-L{end}" if end > start else "") + f" ({LINEAGE_CUT_REASONS[reason]} in its own section)"
+              for doc, start, end, reason in index.references.unit_prose(unit_id)[1]]
+    if not parts:
+        return None
+    return (f"Lineage cut: {unit_id} lost text that this packet leaves out as lineage or retired: " + "; ".join(parts)
+            + f". {LINEAGE_QUESTION}")
+
+
+def creative_prefill(index: PlanIndex, group: list[str], kind: str) -> str:
+    return "creative" if kind == "screen" or any(index.units[unit_id]["gui_related"] for unit_id in group) else "none"
 
 
 def context_size_flag(text: str, named_sizes: list[tuple[str, int]], limit: int) -> str | None:
@@ -2089,12 +2286,24 @@ def item_skeletons(index: PlanIndex, worknode_id: str, group: list[str], left: s
     return items
 
 
-def unit_part(unit_id: str, declared: dict[str, dict[str, str]]) -> dict[str, Any]:
+def unit_part(unit_id: str, declared: dict[str, dict[str, Any]]) -> dict[str, Any]:
     if unit_id in declared:
-        return {"plan_unit_id": unit_id, "coverage": "part", "covers": declared[unit_id]["covers"],
+        part = {"plan_unit_id": unit_id, "coverage": "part", "covers": declared[unit_id]["covers"],
                 "leftover": declared[unit_id]["leftover"],
                 "left_acceptance_unit_ids": declared[unit_id].get("left_acceptance_unit_ids", [])}
+        if declared[unit_id].get("leftovers"):
+            part["leftovers"] = declared[unit_id]["leftovers"]
+        return part
     return {"plan_unit_id": unit_id, "coverage": "whole", "covers": "the whole unit", "leftover": None}
+
+
+def piece_leftovers(carriers: dict[str, str], left: list[str]) -> list[dict[str, Any]]:
+    by_worknode: dict[str, list[str]] = collections.defaultdict(list)
+    for acceptance_id in left:
+        if acceptance_id in carriers:
+            by_worknode[carriers[acceptance_id]].append(acceptance_id)
+    return [{"acceptance_unit_ids": ids, "what": f"acceptance units {', '.join(ids)}", "worknode_id": worknode_id,
+             "wake": [{"kind": "dependency_landed", "ref": worknode_id}]} for worknode_id, ids in sorted(by_worknode.items())]
 
 
 def deferred_entries(index: PlanIndex, group: list[str], is_risky: bool) -> list[dict[str, Any]]:
@@ -2392,6 +2601,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
     carried: dict[str, list[str]] = collections.defaultdict(list)
     native_home = {unit_id: plan["worknode_id"] for plan in planned if plan.get("native_gate") for unit_id in plan["units"]}
     static_home = {unit_id: plan["worknode_id"] for plan in planned if plan.get("check_scripts") for unit_id in plan["units"]}
+    carriers = {acceptance_id: plan["worknode_id"] for plan in planned for acceptance_id in plan.get("acceptance") or []}
     for plan in planned:
         worknode_id = plan["worknode_id"]
         group = plan["units"]
@@ -2436,7 +2646,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
             declared_parts[group[0]] = {
                 "covers": f"acceptance units {', '.join(plan['acceptance'])}",
                 "leftover": f"its other acceptance units are built by {', '.join(others)}",
-                "left_acceptance_unit_ids": unit_left}
+                "left_acceptance_unit_ids": unit_left, "leftovers": piece_leftovers(carriers, unit_left)}
         left = {source for declared in declared_parts.values() for source in declared.get("left_acceptance_unit_ids", [])}
         request = build_request(index, group, kind, layout, is_risky, chars, blockers, context, part.get("write_folder"),
                                 left, plan.get("check_scripts"))
@@ -2454,6 +2664,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
             "kind": kind,
             "status": "blocked" if blockers or findings else "draft",
             "variant": variant,
+            "creative": creative_prefill(index, group, kind),
+            "creative_prefill": creative_prefill(index, group, kind),
             "request": request,
             "acceptance_items": item_skeletons(index, worknode_id, group, left),
             "unit_parts": [unit_part(unit_id, declared_parts) for unit_id in group],
@@ -2487,13 +2699,28 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
         if kind == "screen":
             worknode["context"]["screen"] = part.get("screen")
         binding = context["binding"]
-        text, truncated, named_sizes = render_context(index, worknode, coverage, budget, binding)
+        text, truncated, named_sizes, prose_cut = render_context(index, worknode, coverage, budget, binding)
         gap, gap_unit = context_open_gap(binding)
         if gap:
             worknode["findings"].append({
                 "finding_id": f"F-{worknode_id}-context-incomplete", "kind": "missing_owner_surface",
                 "plan_unit_id": gap_unit or group[0], "text": gap, "disposition": "open_gap", "severity": "medium"})
-        note = context_budget_note(binding, truncated)
+        shown_lines: dict[str, set[int]] = collections.defaultdict(set)
+        for passage in binding["passages"]:
+            shown_lines[passage["doc"]] |= binding_lines(passage)
+        for ref in context["plan_wide_rule_ids"]:
+            passage = None if ref in index.units else index.owner_rules.lookup(ref)
+            if passage:
+                shown_lines[passage["doc"]] |= set(range(passage["start"], passage["end"] + 1))
+        lineage_flagged = []
+        for unit_id in group:
+            cut = lineage_open_gap(index, unit_id, shown_lines)
+            if cut:
+                lineage_flagged.append(unit_id)
+                worknode["findings"].append({
+                    "finding_id": f"F-{worknode_id}-lineage-{unit_id}", "kind": "unsettled_detail", "plan_unit_id": unit_id,
+                    "text": cut, "disposition": "open_gap", "severity": "medium"})
+        note = context_budget_note(binding, truncated, prose_cut)
         if note:
             worknode["findings"].append({
                 "finding_id": f"F-{worknode_id}-context-budget", "kind": "split_or_merge", "plan_unit_id": group[0],
@@ -2510,7 +2737,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
             if coverage.get(unit_id) == "excluded:contract_only" and unit_id not in truncated:
                 carried[unit_id].append(worknode_id)
         statuses = collections.Counter(ref["status"] for ref in binding["refs"])
-        worknodes.append({"worknode_id": worknode_id, "kind": kind, "units": len(group), "chars_raw": chars_raw,
+        worknodes.append({"worknode_id": worknode_id, "kind": kind, "creative_prefill": worknode["creative_prefill"],
+                          "units": len(group), "chars_raw": chars_raw,
                           "chars_deduped": chars, "context_chars": len(text), "depends_on": sorted(edges[worknode_id]),
                           "status": worknode["status"], "check_only": bool(plan.get("check_scripts")),
                           "native_gate": gated,
@@ -2523,7 +2751,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
                                            "target": ref["target"], "named_by": ref["named_by"]}
                                           for ref in binding["refs"] if ref["status"] != "resolved"],
                               "cut": truncated + [binding_passage_ref(passage) for passage in binding["oversized"]]
-                                     + binding["cut_rules"],
+                                     + binding["cut_rules"], "prose_cut": prose_cut, "lineage_flagged": lineage_flagged,
                               "open_gap": bool(gap), "budget_note": bool(note), "size_flag": bool(oversize)}})
     context_only: dict[str, dict[str, Any]] = {}
     for unit_id, value in coverage.items():
@@ -2546,6 +2774,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
     gaps = {key: sum(entry["binding_references"][key] for entry in worknodes)
             for key in ("resolved", "heading_only", "missing", "cut_by_budget")}
     marked = {key: sum(entry["binding_references"][key] for entry in worknodes) for key in ("open_gap", "budget_note", "size_flag")}
+    lineage_units = sum(len(entry["binding_references"]["lineage_flagged"]) for entry in worknodes)
+    lineage_worknodes = sum(1 for entry in worknodes if entry["binding_references"]["lineage_flagged"])
     receipt = {
         "receipt_id": f"{compile_id}:workgraph_construction",
         "compile_id": compile_id,
@@ -2560,7 +2790,9 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
                    f"{gaps['resolved']} binding references resolved, {gaps['heading_only']} heading only, "
                    f"{gaps['missing']} resolving to nothing, {gaps['cut_by_budget']} cut by budget; "
                    f"{marked['open_gap']} WorkNodes with an open context gap, {marked['budget_note']} with a budget note, "
-                   f"{marked['size_flag']} size-flagged",
+                   f"{marked['size_flag']} size-flagged; {lineage_units} units in {lineage_worknodes} WorkNodes flagged for "
+                   f"lineage cuts; creative_prefill " + ", ".join(f"{value} {count}" for value, count in sorted(
+                       collections.Counter(entry["creative_prefill"] for entry in worknodes).items())),
         "plan_head": head,
         "cycles": cycles,
         "mention_links": mention_links(index, planned, coverage, edges),
@@ -2588,6 +2820,7 @@ class ContextRenderer:
         self.used = 0
         self.heads: list[str] = []
         self.truncated: list[str] = []
+        self.prose_cut: list[str] = []
 
     def heading(self, unit_id: str, note: str = "") -> str:
         unit = self.index.units[unit_id]
@@ -2603,17 +2836,25 @@ class ContextRenderer:
         if enforce_budget and self.used + cost + criteria_chars > self.budget:
             self.truncated.append(unit_id)
             return self.heading(unit_id, " [heading only: context budget]")
-        lines = [self.heading(unit_id)]
+        prose = self.index.references.unit_prose(unit_id)[0]
+        note = ""
+        if prose and enforce_budget and self.used + cost + len(prose) + criteria_chars > self.budget:
+            self.prose_cut.append(unit_id)
+            prose = ""
+            note = " [its text after the YAML block left out: context budget]"
+        lines = [self.heading(unit_id, note)]
         if head is None:
             self.heads.append(unit_id)
             lines.append(self.index.text(unit_id))
         else:
             lines.append(f"Same text as {head}, except:")
             lines.extend(f"- `{old}` -> `{new}`" for old, new in self.index.text_cost.changes(head, unit_id))
+        if prose:
+            lines += [f"Text of {unit_id} after its YAML block:", prose]
         if criteria:
             lines.append("Acceptance criteria:")
             lines.extend(f"- {item}" for item in criteria)
-        self.used += cost + criteria_chars
+        self.used += cost + len(prose) + criteria_chars
         return "\n".join(lines) + "\n"
 
 
@@ -2655,7 +2896,7 @@ def render_owner_passages(index: PlanIndex, binding: dict[str, Any],
 
 
 def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[str, str], budget: int,
-                   binding: dict[str, Any] | None = None) -> tuple[str, list[str], list[tuple[str, int]]]:
+                   binding: dict[str, Any] | None = None) -> tuple[str, list[str], list[tuple[str, int]], list[str]]:
     context = worknode["context"]
     named = set(binding["named"]) if binding else set()
     named_sizes: list[tuple[str, int]] = []
@@ -2719,7 +2960,7 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
     sections.append("## 5. Exact tokens and negative constraints\n")
     sections.append("Exact tokens: " + ", ".join(f"`{token}`" for token in worknode["exact_tokens"]) + "\n")
     sections.extend(f"- {item['plan_unit_id']}: {item['text']}\n" for item in worknode["negative_constraints"])
-    return "\n".join(sections), renderer.truncated, named_sizes
+    return "\n".join(sections), renderer.truncated, named_sizes, renderer.prose_cut
 
 
 def canonical_request_validator(root: Path) -> jsonschema.Draft202012Validator:
@@ -2762,8 +3003,94 @@ def with_placeholders(value: Any) -> Any:
     return value
 
 
+def compiled_from(worknode: dict[str, Any], version: tuple[int, ...]) -> bool:
+    written = re.findall(r"\d+", str(worknode.get("provenance", {}).get("compiler_version", "")))[:len(version)]
+    return tuple(int(part) for part in written) >= version
+
+
+def string_leaves(value: Any) -> list[str]:
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        return [text for item in value.values() for text in string_leaves(item)]
+    if isinstance(value, list):
+        return [text for item in value for text in string_leaves(item)]
+    return []
+
+
+def item_text(item: dict[str, Any]) -> str:
+    check_value = {key: value for key, value in item.get("check", {}).items() if key != "fixtures"}
+    return " ".join(string_leaves({key: value for key, value in item.items() if key != "check"}) + string_leaves(check_value))
+
+
+def criterion_numbers(text: str) -> set[str]:
+    return {match.group(0).replace(",", "") for match in CRITERION_NUMBER.finditer(text)}
+
+
+def weakened_terms(criterion: str, carried: str) -> list[str]:
+    flat = " ".join(carried.replace("`", "").lower().split())
+    lost = sorted(criterion_numbers(criterion) - criterion_numbers(carried), key=lambda number: (len(number), number))
+    lost += sorted({word.lower() for word in CRITERION_MODAL.findall(criterion)}
+                   - {word.lower() for word in CRITERION_MODAL.findall(carried)})
+    cases = {" ".join((quoted or written).lower().split()) for quoted, written in CRITERION_CASE.findall(criterion)}
+    lost += [f"`{case}`" for case in sorted(cases) if case not in flat]
+    return lost
+
+
+def never_drop_trace(index: PlanIndex, worknode: dict[str, Any], sources: list[str],
+                     parts: dict[str, dict[str, Any]]) -> tuple[list[str], list[str], list[str]]:
+    traced: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
+    for item in worknode["acceptance_items"]:
+        for source in item["source_acceptance_unit_ids"]:
+            traced[source].append(item)
+    entries = [entry for part in parts.values() for entry in part.get("leftovers", [])] + [
+        entry for finding in worknode["findings"] for entry in finding.get("leftovers", [])]
+    named = {source for entry in entries if entry.get("worknode_id", worknode["worknode_id"]) != worknode["worknode_id"]
+             for source in entry.get("acceptance_unit_ids", [])}
+    listed = {source for part in parts.values() for source in part.get("left_acceptance_unit_ids", [])} | {
+        source for entry in entries for source in entry.get("acceptance_unit_ids", [])}
+    missing: list[str] = []
+    unnamed: list[str] = []
+    weakened: list[str] = []
+    for unit_id in sources:
+        if unit_id not in index.units:
+            continue
+        for record in index.real_acceptance(unit_id):
+            acceptance_id = record["acceptance_unit_id"]
+            if acceptance_id in traced:
+                lost = weakened_terms(record["criterion"], " ".join(item_text(item) for item in traced[acceptance_id]))
+                if lost:
+                    weakened.append(f"never-drop trace: {acceptance_id}'s criterion states {', '.join(lost)}, which no item "
+                                    f"tracing it carries")
+            elif acceptance_id in listed and acceptance_id not in named:
+                unnamed.append(f"never-drop trace: acceptance unit {acceptance_id} is left over without naming a later "
+                               "WorkNode id")
+            elif acceptance_id not in named:
+                missing.append(acceptance_id)
+    return missing, unnamed, weakened
+
+
+def format_problems(worknode: dict[str, Any]) -> list[str]:
+    problems = []
+    if worknode["status"] in GAP_REFUSED_STATUSES:
+        problems += [f"finding {finding['finding_id']} is {finding['disposition']} on a {worknode['status']} WorkNode; gaps "
+                     "are settled before the gate" for finding in worknode["findings"]
+                     if finding["disposition"] in MANAGING_GAP_DISPOSITIONS]
+    problems += [f"finding {finding['finding_id']} is a managing_decision without a decision_id"
+                 for finding in worknode["findings"] if finding["disposition"] == "managing_decision" and not finding.get("decision_id")]
+    if "creative" not in worknode:
+        problems.append("creative is missing")
+    elif worknode["creative"] != worknode.get("creative_prefill", worknode["creative"]) and not worknode.get("creative_reason"):
+        problems.append(f"creative is {worknode['creative']} where creative_prefill is {worknode['creative_prefill']}, "
+                        "with no creative_reason")
+    if worknode["kind"] == "screen" and worknode.get("creative") not in CREATIVE_SHOWN:
+        problems.append(f"kind screen needs creative gui or creative, not {worknode.get('creative')}")
+    return problems
+
+
 def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, require_filled: bool,
-                   max_items: int = 8) -> list[str]:
+                   max_items: int = 8, notes: list[str] | None = None) -> list[str]:
+    notes = [] if notes is None else notes
     canonical = canonical_request_validator(index.root)
     envelope = envelope_validator(schema_path)
     problems: list[str] = []
@@ -2832,9 +3159,17 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         mapped = {source for item in worknode["acceptance_items"] for source in item["source_acceptance_unit_ids"]}
         for unit_id in sources:
             built_anywhere[unit_id] |= mapped
-        left = {source for part in parts.values() for source in part.get("left_acceptance_unit_ids", [])}
-        for source in sorted(mapped & left):
+        plain_left = {source for part in parts.values() for source in part.get("left_acceptance_unit_ids", [])}
+        entries = [entry for part in parts.values() for entry in part.get("leftovers", [])] + [
+            entry for finding in worknode["findings"] for entry in finding.get("leftovers", [])]
+        unexplained = {source for entry in entries if not str(entry.get("what") or "").strip()
+                       for source in entry.get("acceptance_unit_ids", [])}
+        left = plain_left | {source for entry in entries for source in entry.get("acceptance_unit_ids", [])}
+        for source in sorted(mapped & plain_left):
             problems.append(f"{tag}: acceptance unit {source} is both built here and left over")
+        for source in sorted((mapped & unexplained) - plain_left):
+            problems.append(f"{tag}: acceptance unit {source} is both built here and left over in an entry with no what "
+                            "naming the part left")
         for unit_id in sources:
             if unit_id in index.units and index.criteria_state(unit_id) == "real":
                 for record in index.real_acceptance(unit_id):
@@ -2877,6 +3212,17 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         for assumption in worknode["assumptions"]:
             if not assumption["key"].split(":", 1)[1]:
                 problems.append(f"{tag}: assumption without a key")
+        gated_format = compiled_from(worknode, FORMAT_CHECKS_FROM)
+        if gated_format:
+            problems.extend(f"{tag}: {problem}" for problem in format_problems(worknode))
+        if require_filled:
+            missing, unnamed, weakened = never_drop_trace(index, worknode, sources, parts)
+            reported = {record["acceptance_unit_id"] for unit_id in sources if unit_id in index.units
+                        and index.criteria_state(unit_id) == "real" for record in index.real_acceptance(unit_id)}
+            trace = [f"{tag}: never-drop trace: acceptance unit {acceptance_id} is neither traced to an item nor left over"
+                     for acceptance_id in missing if acceptance_id not in reported] + [f"{tag}: {text}" for text in unnamed]
+            (problems if gated_format else notes).extend(trace)
+            notes.extend(f"{tag}: {text}" for text in weakened)
         write_sets[worknode_id] = set(worknode["request"]["write_set_candidates"]) - {FILL}
     if require_filled:
         for text, places in texts.items():
@@ -3361,9 +3707,13 @@ def main(argv: list[str] | None = None) -> int:
         print(receipt["summary"])
         return 0
     if args.command == "check":
-        problems = check_worknodes(index, args.paths, args.schema, args.filled, args.max_items)
+        notes: list[str] = []
+        problems = check_worknodes(index, args.paths, args.schema, args.filled, args.max_items, notes)
+        for note in notes:
+            print(f"note: {note}")
         for problem in problems:
             print(problem)
+        print(f"{len(notes)} notes")
         print(f"{len(problems)} problems in {len(args.paths)} WorkNodes")
         return 2 if problems else 0
     if args.command == "count":
