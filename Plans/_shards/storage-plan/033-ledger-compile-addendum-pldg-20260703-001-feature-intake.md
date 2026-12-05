@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L17502-L17979
+Source lines: L17502-L17981
 
-Source SHA256: `217e1ebb0d280ceba736700896ceb4d637bdcdf42919795187826deb699142a8`
+Source SHA256: `8ce37870ff943a7cd744f4182b3b4d26a85785cbad53ae1461cf59c4209c9d1d`
 
 ---
 
@@ -277,8 +277,10 @@ canonical_text: >-
   projections, dedicated dedupe indexes, and event_record_index.v2 scope-partitioned lookup rows that
   point back to seglog. SP-286 additionally owns canonical non-rebuildable first-receipt
   custody in redb; that custody is append acknowledgement evidence, not a second EventRecord source.
-  Replay ordering uses segment generation, segment order,
-  byte offset, and sequence_id rather than timestamps. Stored values require
+  Replay ordering follows the selected survivor set's global sequence_id order (for an inventory
+  made up only of ordinary rotation segments: segment generation, segment order, byte offset, and
+  sequence_id; when it contains an SP-295 rewritten core and the source carrier that compaction
+  retained in the same selection, that core before its carrier) rather than timestamps. Stored values require
   schema_version, reject unsupported schema_id/schema_version pairs, use
   event_id and idempotency_key according to replay_policy, preserve
   redaction/no-secret rules, and normalize legacy EventEnvelopeV1 values deterministically

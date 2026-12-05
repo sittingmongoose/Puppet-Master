@@ -4,17 +4,17 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28014,
+    "depends_on_edge_count": 28026,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31253,
-    "node_count": 9654,
+    "edge_count": 31265,
+    "node_count": 9655,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-05T23:34:32Z",
+  "generated_at_utc": "2026-12-05T23:51:42Z",
   "gui_related_units": {
-    "count": 3955,
+    "count": 3956,
     "units": [
       {
         "owner_doc": "Plans/00-plans-index.md",
@@ -12745,6 +12745,17 @@
       },
       {
         "owner_doc": "Plans/Decision_Log.md",
+        "plan_unit_id": "DL-2621",
+        "source_location": {
+          "heading": "DL-2621 - The LSP diagnostics check is one quality-gate criterion at package, seam and lane gates",
+          "heading_level": 3,
+          "heading_line": 64604,
+          "line": 64606,
+          "path": "Plans/Decision_Log.md"
+        }
+      },
+      {
+        "owner_doc": "Plans/Decision_Log.md",
         "plan_unit_id": "DL-271",
         "source_location": {
           "heading": "DL-271 — Onboarding credential, recovery and pairing feedback",
@@ -25102,8 +25113,8 @@
         "source_location": {
           "heading": "LSPS-002 - MVP Scope Authority And Phasing",
           "heading_level": 3,
-          "heading_line": 1096,
-          "line": 1098,
+          "heading_line": 1095,
+          "line": 1097,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25113,8 +25124,8 @@
         "source_location": {
           "heading": "LSPS-003 - Authored Copy Alignment Boundary",
           "heading_level": 3,
-          "heading_line": 1149,
-          "line": 1151,
+          "heading_line": 1148,
+          "line": 1150,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25124,8 +25135,8 @@
         "source_location": {
           "heading": "LSPS-004 - Core LSP Capability Inventory",
           "heading_level": 3,
-          "heading_line": 1198,
-          "line": 1200,
+          "heading_line": 1197,
+          "line": 1199,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25135,8 +25146,8 @@
         "source_location": {
           "heading": "LSPS-005 - Feature Behavior Matrix And Fallback Contract",
           "heading_level": 3,
-          "heading_line": 1254,
-          "line": 1256,
+          "heading_line": 1253,
+          "line": 1255,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25146,8 +25157,8 @@
         "source_location": {
           "heading": "LSPS-006 - LSP Client Product Boundary",
           "heading_level": 3,
-          "heading_line": 1316,
-          "line": 1318,
+          "heading_line": 1315,
+          "line": 1317,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25157,8 +25168,8 @@
         "source_location": {
           "heading": "LSPS-010 - Extension Conflict Visibility",
           "heading_level": 3,
-          "heading_line": 1543,
-          "line": 1545,
+          "heading_line": 1542,
+          "line": 1544,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25168,8 +25179,8 @@
         "source_location": {
           "heading": "LSPS-012 - Diagnostics Source Identity And Merge Boundary",
           "heading_level": 3,
-          "heading_line": 1663,
-          "line": 1665,
+          "heading_line": 1662,
+          "line": 1664,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25179,8 +25190,8 @@
         "source_location": {
           "heading": "LSPS-016 - ESLint JS TS Reinforced Support",
           "heading_level": 3,
-          "heading_line": 1910,
-          "line": 1912,
+          "heading_line": 1909,
+          "line": 1911,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25190,8 +25201,8 @@
         "source_location": {
           "heading": "LSPS-017 - Slint LSP Support",
           "heading_level": 3,
-          "heading_line": 1965,
-          "line": 1967,
+          "heading_line": 1964,
+          "line": 1966,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25201,8 +25212,8 @@
         "source_location": {
           "heading": "LSPS-020 - Editor DocumentStore And FileSafe Boundary",
           "heading_level": 3,
-          "heading_line": 2128,
-          "line": 2130,
+          "heading_line": 2127,
+          "line": 2129,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25212,8 +25223,8 @@
         "source_location": {
           "heading": "LSPS-021 - Editor UI Fallback Search And Index Separation",
           "heading_level": 3,
-          "heading_line": 2184,
-          "line": 2186,
+          "heading_line": 2183,
+          "line": 2185,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25223,8 +25234,8 @@
         "source_location": {
           "heading": "LSPS-023 - Chat LSP Capability And Placement",
           "heading_level": 3,
-          "heading_line": 2301,
-          "line": 2303,
+          "heading_line": 2300,
+          "line": 2302,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25234,8 +25245,8 @@
         "source_location": {
           "heading": "LSPS-024 - Diagnostic To Chat Payload And Mutation Boundary",
           "heading_level": 3,
-          "heading_line": 2362,
-          "line": 2364,
+          "heading_line": 2361,
+          "line": 2363,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25245,8 +25256,8 @@
         "source_location": {
           "heading": "LSPS-026 - Server Failure Timeout Recovery UI",
           "heading_level": 3,
-          "heading_line": 2485,
-          "line": 2487,
+          "heading_line": 2484,
+          "line": 2486,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25256,8 +25267,8 @@
         "source_location": {
           "heading": "LSPS-028 - FileManager Fallback Symbol Boundary",
           "heading_level": 3,
-          "heading_line": 2603,
-          "line": 2605,
+          "heading_line": 2602,
+          "line": 2604,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25267,8 +25278,8 @@
         "source_location": {
           "heading": "LSPS-032 - Phase 1 Core LSP Outcome",
           "heading_level": 3,
-          "heading_line": 2836,
-          "line": 2838,
+          "heading_line": 2835,
+          "line": 2837,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25278,8 +25289,8 @@
         "source_location": {
           "heading": "LSPS-033 - Phase 2 Editor Chat Settings Outcome",
           "heading_level": 3,
-          "heading_line": 2892,
-          "line": 2894,
+          "heading_line": 2891,
+          "line": 2893,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25289,8 +25300,8 @@
         "source_location": {
           "heading": "LSPS-034 - Phase 3 Optional Evidence And Chat Enhancements",
           "heading_level": 3,
-          "heading_line": 2955,
-          "line": 2957,
+          "heading_line": 2954,
+          "line": 2956,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25300,8 +25311,8 @@
         "source_location": {
           "heading": "LSPS-036 - Settings LSP Registry Controls",
           "heading_level": 3,
-          "heading_line": 3071,
-          "line": 3073,
+          "heading_line": 3070,
+          "line": 3072,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25311,8 +25322,8 @@
         "source_location": {
           "heading": "LSPS-037 - Registry Row Inspector Metadata",
           "heading_level": 3,
-          "heading_line": 3128,
-          "line": 3130,
+          "heading_line": 3127,
+          "line": 3129,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25322,8 +25333,8 @@
         "source_location": {
           "heading": "LSPS-038 - Cross Surface LSP Owner Boundaries",
           "heading_level": 3,
-          "heading_line": 3194,
-          "line": 3196,
+          "heading_line": 3193,
+          "line": 3195,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25333,8 +25344,8 @@
         "source_location": {
           "heading": "LSPS-042 - Remote Degraded UX And SSH Owner Boundary",
           "heading_level": 3,
-          "heading_line": 3421,
-          "line": 3423,
+          "heading_line": 3420,
+          "line": 3422,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25344,8 +25355,8 @@
         "source_location": {
           "heading": "LSPS-043 - Remote Mutation Outage And FileSafe Boundary",
           "heading_level": 3,
-          "heading_line": 3483,
-          "line": 3485,
+          "heading_line": 3482,
+          "line": 3484,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25355,8 +25366,8 @@
         "source_location": {
           "heading": "LSPS-044 - Stale Browser And Recovery Exclusion",
           "heading_level": 3,
-          "heading_line": 3545,
-          "line": 3547,
+          "heading_line": 3544,
+          "line": 3546,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25366,8 +25377,8 @@
         "source_location": {
           "heading": "LSPS-049 - Async Message Flow And UI Dispatch",
           "heading_level": 3,
-          "heading_line": 3839,
-          "line": 3841,
+          "heading_line": 3838,
+          "line": 3840,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25377,8 +25388,8 @@
         "source_location": {
           "heading": "LSPS-054 - Config Storage And Timeout Controls",
           "heading_level": 3,
-          "heading_line": 4124,
-          "line": 4126,
+          "heading_line": 4123,
+          "line": 4125,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25388,8 +25399,8 @@
         "source_location": {
           "heading": "LSPS-055 - Trigger And Refresh Behavior",
           "heading_level": 3,
-          "heading_line": 4183,
-          "line": 4185,
+          "heading_line": 4182,
+          "line": 4184,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25399,8 +25410,8 @@
         "source_location": {
           "heading": "LSPS-057 - Chat Virtual Document Identity And Creation",
           "heading_level": 3,
-          "heading_line": 4290,
-          "line": 4292,
+          "heading_line": 4289,
+          "line": 4291,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25410,8 +25421,8 @@
         "source_location": {
           "heading": "LSPS-058 - Chat Virtual Document Lifecycle And Immutability",
           "heading_level": 3,
-          "heading_line": 4344,
-          "line": 4346,
+          "heading_line": 4343,
+          "line": 4345,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25421,8 +25432,8 @@
         "source_location": {
           "heading": "LSPS-063 - Diagnostics Problems And Gutter Acceptance",
           "heading_level": 3,
-          "heading_line": 4643,
-          "line": 4644,
+          "heading_line": 4642,
+          "line": 4643,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25432,8 +25443,8 @@
         "source_location": {
           "heading": "LSPS-064 - Hover Completion Navigation Acceptance",
           "heading_level": 3,
-          "heading_line": 4693,
-          "line": 4694,
+          "heading_line": 4692,
+          "line": 4693,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25443,8 +25454,8 @@
         "source_location": {
           "heading": "LSPS-065 - Editor Semantic Feature Acceptance",
           "heading_level": 3,
-          "heading_line": 4753,
-          "line": 4754,
+          "heading_line": 4752,
+          "line": 4753,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25454,8 +25465,8 @@
         "source_location": {
           "heading": "LSPS-066 - Status Fallback Acceptance",
           "heading_level": 3,
-          "heading_line": 4808,
-          "line": 4809,
+          "heading_line": 4807,
+          "line": 4808,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25465,8 +25476,8 @@
         "source_location": {
           "heading": "LSPS-074 - Non Executable Checklist Acceptance Envelope",
           "heading_level": 3,
-          "heading_line": 5212,
-          "line": 5213,
+          "heading_line": 5211,
+          "line": 5212,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25476,8 +25487,8 @@
         "source_location": {
           "heading": "LSPS-077 - Phase 1 Diagnostics Hover Completion Status UI Checklist",
           "heading_level": 3,
-          "heading_line": 5381,
-          "line": 5382,
+          "heading_line": 5380,
+          "line": 5381,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25487,8 +25498,8 @@
         "source_location": {
           "heading": "LSPS-078 - Phase 2 Definition References Symbols Checklist",
           "heading_level": 3,
-          "heading_line": 5437,
-          "line": 5438,
+          "heading_line": 5436,
+          "line": 5437,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25498,8 +25509,8 @@
         "source_location": {
           "heading": "LSPS-079 - Phase 2 Semantic Actions Checklist",
           "heading_level": 3,
-          "heading_line": 5495,
-          "line": 5496,
+          "heading_line": 5494,
+          "line": 5495,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25509,8 +25520,8 @@
         "source_location": {
           "heading": "LSPS-080 - Phase 2 Rename Format FileSafe Checklist",
           "heading_level": 3,
-          "heading_line": 5549,
-          "line": 5550,
+          "heading_line": 5548,
+          "line": 5549,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25520,8 +25531,8 @@
         "source_location": {
           "heading": "LSPS-082 - Phase 2 Settings LSP Surface Checklist",
           "heading_level": 3,
-          "heading_line": 5660,
-          "line": 5661,
+          "heading_line": 5659,
+          "line": 5660,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25531,8 +25542,8 @@
         "source_location": {
           "heading": "LSPS-085 - Phase 3 Chat Symbol And Code Block Navigation",
           "heading_level": 3,
-          "heading_line": 5809,
-          "line": 5810,
+          "heading_line": 5808,
+          "line": 5809,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25542,8 +25553,8 @@
         "source_location": {
           "heading": "LSPS-086 - Phase 3 Problems Link Hint And Fallback",
           "heading_level": 3,
-          "heading_line": 5862,
-          "line": 5863,
+          "heading_line": 5861,
+          "line": 5862,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25553,8 +25564,8 @@
         "source_location": {
           "heading": "LSPS-088 - Phase 4 Optional Chat Quick Actions",
           "heading_level": 3,
-          "heading_line": 5962,
-          "line": 5963,
+          "heading_line": 5961,
+          "line": 5962,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25564,8 +25575,8 @@
         "source_location": {
           "heading": "LSPS-090 - Phase 4 Optional Interview Advanced Editor Features",
           "heading_level": 3,
-          "heading_line": 6067,
-          "line": 6068,
+          "heading_line": 6066,
+          "line": 6067,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25573,10 +25584,10 @@
         "owner_doc": "Plans/LSPSupport.md",
         "plan_unit_id": "LSPS-093",
         "source_location": {
-          "heading": "LSPS-093 - Verification Tab LSP Controls",
+          "heading": "LSPS-093 - Settings LSP Controls",
           "heading_level": 3,
-          "heading_line": 6233,
-          "line": 6234,
+          "heading_line": 6252,
+          "line": 6253,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25586,8 +25597,8 @@
         "source_location": {
           "heading": "LSPS-095 - Gate Failure User Notification",
           "heading_level": 3,
-          "heading_line": 6347,
-          "line": 6348,
+          "heading_line": 6378,
+          "line": 6379,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25595,10 +25606,10 @@
         "owner_doc": "Plans/LSPSupport.md",
         "plan_unit_id": "LSPS-099",
         "source_location": {
-          "heading": "LSPS-099 - Verification Tab Binding",
+          "heading": "LSPS-099 - Settings Binding",
           "heading_level": 3,
-          "heading_line": 6557,
-          "line": 6558,
+          "heading_line": 6613,
+          "line": 6614,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25608,8 +25619,8 @@
         "source_location": {
           "heading": "LSPS-102 - Evidence Line Display Protocol Boundary",
           "heading_level": 3,
-          "heading_line": 6708,
-          "line": 6709,
+          "heading_line": 6771,
+          "line": 6772,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -36575,8 +36586,8 @@
         "source_location": {
           "heading": "SP-235 - Case L Migration Backup And Canonical Redb Recovery",
           "heading_level": 3,
-          "heading_line": 19162,
-          "line": 19164,
+          "heading_line": 19164,
+          "line": 19166,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36586,8 +36597,8 @@
         "source_location": {
           "heading": "SP-236 - Case L SeglogFrameV2 Durability And Recovery",
           "heading_level": 3,
-          "heading_line": 19203,
-          "line": 19205,
+          "heading_line": 19205,
+          "line": 19207,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36597,8 +36608,8 @@
         "source_location": {
           "heading": "SP-237 - Case L Retention Compaction Deletion And Quarantine",
           "heading_level": 3,
-          "heading_line": 19307,
-          "line": 19309,
+          "heading_line": 19309,
+          "line": 19311,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36608,8 +36619,8 @@
         "source_location": {
           "heading": "SP-238 - Case L Storage IO Admission And Recovery",
           "heading_level": 3,
-          "heading_line": 19355,
-          "line": 19357,
+          "heading_line": 19357,
+          "line": 19359,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36619,8 +36630,8 @@
         "source_location": {
           "heading": "SP-239 - Case L Aggregate Lock And Viewer Envelope",
           "heading_level": 3,
-          "heading_line": 19391,
-          "line": 19393,
+          "heading_line": 19393,
+          "line": 19395,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36630,8 +36641,8 @@
         "source_location": {
           "heading": "SP-240 - Case L Root Continuity Relocation And Fallback Branch",
           "heading_level": 3,
-          "heading_line": 19427,
-          "line": 19429,
+          "heading_line": 19429,
+          "line": 19431,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36641,8 +36652,8 @@
         "source_location": {
           "heading": "SP-242 - Case L Safe Point Restore Transaction And Restore Point Storage",
           "heading_level": 3,
-          "heading_line": 19506,
-          "line": 19508,
+          "heading_line": 19508,
+          "line": 19510,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36652,8 +36663,8 @@
         "source_location": {
           "heading": "SP-244 - Debug Workspace Persistence Keys",
           "heading_level": 3,
-          "heading_line": 19766,
-          "line": 19768,
+          "heading_line": 19768,
+          "line": 19770,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36663,8 +36674,8 @@
         "source_location": {
           "heading": "SP-245 - Home Workspace Layout Transaction And Recovery",
           "heading_level": 3,
-          "heading_line": 19716,
-          "line": 19718,
+          "heading_line": 19718,
+          "line": 19720,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36674,8 +36685,8 @@
         "source_location": {
           "heading": "SP-248 - Usage View-State Persistence Surface",
           "heading_level": 3,
-          "heading_line": 20000,
-          "line": 20002,
+          "heading_line": 20002,
+          "line": 20004,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36685,8 +36696,8 @@
         "source_location": {
           "heading": "SP-249 - Settled Widget Layout Versioning Migration And Write Boundary",
           "heading_level": 3,
-          "heading_line": 20099,
-          "line": 20101,
+          "heading_line": 20101,
+          "line": 20103,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36696,8 +36707,8 @@
         "source_location": {
           "heading": "SP-250 - Home Workspace Cross-Axis And Semantic Preset Persistence",
           "heading_level": 3,
-          "heading_line": 20192,
-          "line": 20194,
+          "heading_line": 20194,
+          "line": 20196,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36707,8 +36718,8 @@
         "source_location": {
           "heading": "SP-252 - Product Onboarding Draft-First Storage Migration",
           "heading_level": 3,
-          "heading_line": 20342,
-          "line": 20344,
+          "heading_line": 20344,
+          "line": 20346,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36718,8 +36729,8 @@
         "source_location": {
           "heading": "Slot migration-generation custody and activation",
           "heading_level": 3,
-          "heading_line": 27305,
-          "line": 27329,
+          "heading_line": 27307,
+          "line": 27331,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36729,8 +36740,8 @@
         "source_location": {
           "heading": "SP-279 — Storage integrity finding custody and checkpoint-free read",
           "heading_level": 3,
-          "heading_line": 29140,
-          "line": 29142,
+          "heading_line": 29142,
+          "line": 29144,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36740,8 +36751,8 @@
         "source_location": {
           "heading": "SP-330 - The v2 Home Layout Record, Its Transaction And The Migration From v1",
           "heading_level": 3,
-          "heading_line": 34443,
-          "line": 34445,
+          "heading_line": 34445,
+          "line": 34447,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36751,8 +36762,8 @@
         "source_location": {
           "heading": "SP-331 - Terminal Appearance Storage",
           "heading_level": 3,
-          "heading_line": 34608,
-          "line": 34610,
+          "heading_line": 34610,
+          "line": 34612,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36762,8 +36773,8 @@
         "source_location": {
           "heading": "SP-332 - Terminal Records Re-Scoped To One Session Per Tab, And Saved Scrollback",
           "heading_level": 3,
-          "heading_line": 34730,
-          "line": 34732,
+          "heading_line": 34732,
+          "line": 34734,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36773,8 +36784,8 @@
         "source_location": {
           "heading": "SP-333 - Editor Appearance And Wallpaper Settings Levels",
           "heading_level": 3,
-          "heading_line": 34829,
-          "line": 34831,
+          "heading_line": 34831,
+          "line": 34833,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36784,8 +36795,8 @@
         "source_location": {
           "heading": "SP-338 - Render-Ready Chat Pages And The Open-Path Gate",
           "heading_level": 3,
-          "heading_line": 35202,
-          "line": 35204,
+          "heading_line": 35204,
+          "line": 35206,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36795,8 +36806,8 @@
         "source_location": {
           "heading": "SP-339 - No Always-On JSON Copies; Dump, Inspect, Tail And Export",
           "heading_level": 3,
-          "heading_line": 35268,
-          "line": 35270,
+          "heading_line": 35270,
+          "line": 35272,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36806,8 +36817,8 @@
         "source_location": {
           "heading": "SP-340 - redb Value Limits, Two Files, Quick Repair And Scheduled Compaction",
           "heading_level": 3,
-          "heading_line": 35342,
-          "line": 35344,
+          "heading_line": 35344,
+          "line": 35346,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36817,8 +36828,8 @@
         "source_location": {
           "heading": "SP-341 - Parquet Archive, DuckDB On Demand And Kept Usage History",
           "heading_level": 3,
-          "heading_line": 35395,
-          "line": 35397,
+          "heading_line": 35397,
+          "line": 35399,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36828,8 +36839,8 @@
         "source_location": {
           "heading": "SP-656 — Preview subject UI and runtime identity mapping",
           "heading_level": 3,
-          "heading_line": 51264,
-          "line": 51266,
+          "heading_line": 51266,
+          "line": 51268,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -37983,8 +37994,8 @@
         "source_location": {
           "heading": "T-001 - Adding Tool Support Generated Artifact Residual",
           "heading_level": 3,
-          "heading_line": 10948,
-          "line": 10950,
+          "heading_line": 10949,
+          "line": 10951,
           "path": "Plans/Tools.md"
         }
       },
@@ -38181,8 +38192,8 @@
         "source_location": {
           "heading": "T-051 - Grep Indexing And Search GUI Consumers",
           "heading_level": 3,
-          "heading_line": 5356,
-          "line": 5358,
+          "heading_line": 5357,
+          "line": 5359,
           "path": "Plans/Tools.md"
         }
       },
@@ -38192,8 +38203,8 @@
         "source_location": {
           "heading": "T-059 - Task Delegation Transparency Surface",
           "heading_level": 3,
-          "heading_line": 5793,
-          "line": 5795,
+          "heading_line": 5794,
+          "line": 5796,
           "path": "Plans/Tools.md"
         }
       },
@@ -38203,8 +38214,8 @@
         "source_location": {
           "heading": "T-070 - GUI Tool Catalog And MCP Settings Surfaces",
           "heading_level": 3,
-          "heading_line": 6358,
-          "line": 6360,
+          "heading_line": 6359,
+          "line": 6361,
           "path": "Plans/Tools.md"
         }
       },
@@ -38214,8 +38225,8 @@
         "source_location": {
           "heading": "T-085 - Tool Usage Widget Freshness And Runtime Identity",
           "heading_level": 3,
-          "heading_line": 7158,
-          "line": 7160,
+          "heading_line": 7159,
+          "line": 7161,
           "path": "Plans/Tools.md"
         }
       },
@@ -38225,8 +38236,8 @@
         "source_location": {
           "heading": "T-087 - MCP Name Wildcard Permission Layering",
           "heading_level": 3,
-          "heading_line": 7262,
-          "line": 7264,
+          "heading_line": 7263,
+          "line": 7265,
           "path": "Plans/Tools.md"
         }
       },
@@ -38236,8 +38247,8 @@
         "source_location": {
           "heading": "T-089 - MCP Degraded User Surface",
           "heading_level": 3,
-          "heading_line": 7364,
-          "line": 7366,
+          "heading_line": 7365,
+          "line": 7367,
           "path": "Plans/Tools.md"
         }
       },
@@ -38247,8 +38258,8 @@
         "source_location": {
           "heading": "T-090 - Tool Gap Risk Register",
           "heading_level": 3,
-          "heading_line": 7414,
-          "line": 7416,
+          "heading_line": 7415,
+          "line": 7417,
           "path": "Plans/Tools.md"
         }
       },
@@ -38258,8 +38269,8 @@
         "source_location": {
           "heading": "T-091 - Optional Tool Enhancement Backlog",
           "heading_level": 3,
-          "heading_line": 7472,
-          "line": 7474,
+          "heading_line": 7473,
+          "line": 7475,
           "path": "Plans/Tools.md"
         }
       },
@@ -38269,8 +38280,8 @@
         "source_location": {
           "heading": "T-092 - Permissions Implementation SSOT Boundary",
           "heading_level": 3,
-          "heading_line": 7525,
-          "line": 7527,
+          "heading_line": 7526,
+          "line": 7528,
           "path": "Plans/Tools.md"
         }
       },
@@ -38280,8 +38291,8 @@
         "source_location": {
           "heading": "T-094 - Default Policy Table Consumer Summary",
           "heading_level": 3,
-          "heading_line": 7625,
-          "line": 7627,
+          "heading_line": 7626,
+          "line": 7628,
           "path": "Plans/Tools.md"
         }
       },
@@ -38291,8 +38302,8 @@
         "source_location": {
           "heading": "T-097 - Permission GUI Config Serialization",
           "heading_level": 3,
-          "heading_line": 7783,
-          "line": 7785,
+          "heading_line": 7784,
+          "line": 7786,
           "path": "Plans/Tools.md"
         }
       },
@@ -38302,8 +38313,8 @@
         "source_location": {
           "heading": "T-099 - Assistant Ask Pending Approval Notice",
           "heading_level": 3,
-          "heading_line": 7877,
-          "line": 7879,
+          "heading_line": 7878,
+          "line": 7880,
           "path": "Plans/Tools.md"
         }
       },
@@ -38313,8 +38324,8 @@
         "source_location": {
           "heading": "T-101 - Web Operation Approval Summary Rules",
           "heading_level": 3,
-          "heading_line": 7973,
-          "line": 7975,
+          "heading_line": 7974,
+          "line": 7976,
           "path": "Plans/Tools.md"
         }
       },
@@ -38324,8 +38335,8 @@
         "source_location": {
           "heading": "T-104 - Tools Owner Consumer Reference Map",
           "heading_level": 3,
-          "heading_line": 8123,
-          "line": 8125,
+          "heading_line": 8124,
+          "line": 8126,
           "path": "Plans/Tools.md"
         }
       },
@@ -38335,8 +38346,8 @@
         "source_location": {
           "heading": "T-105 - Tool Implementation Readiness Checklist",
           "heading_level": 3,
-          "heading_line": 8178,
-          "line": 8180,
+          "heading_line": 8179,
+          "line": 8181,
           "path": "Plans/Tools.md"
         }
       },
@@ -38346,8 +38357,8 @@
         "source_location": {
           "heading": "T-107 - Tool Blocked Recovery Metadata",
           "heading_level": 3,
-          "heading_line": 8287,
-          "line": 8289,
+          "heading_line": 8288,
+          "line": 8290,
           "path": "Plans/Tools.md"
         }
       },
@@ -38357,8 +38368,8 @@
         "source_location": {
           "heading": "T-108 - Tool Denied Event Runtime Fields",
           "heading_level": 3,
-          "heading_line": 8334,
-          "line": 8336,
+          "heading_line": 8335,
+          "line": 8337,
           "path": "Plans/Tools.md"
         }
       },
@@ -38368,8 +38379,8 @@
         "source_location": {
           "heading": "T-109 - Tool Denial Canonical Action Alignment",
           "heading_level": 3,
-          "heading_line": 8383,
-          "line": 8385,
+          "heading_line": 8384,
+          "line": 8386,
           "path": "Plans/Tools.md"
         }
       },
@@ -38379,8 +38390,8 @@
         "source_location": {
           "heading": "T-110 - Tool Denial Payload Consolidation",
           "heading_level": 3,
-          "heading_line": 8433,
-          "line": 8435,
+          "heading_line": 8434,
+          "line": 8436,
           "path": "Plans/Tools.md"
         }
       },
@@ -38390,8 +38401,8 @@
         "source_location": {
           "heading": "T-122 - Firecrawl Browser Capability Endpoint Boundary",
           "heading_level": 3,
-          "heading_line": 9056,
-          "line": 9058,
+          "heading_line": 9057,
+          "line": 9059,
           "path": "Plans/Tools.md"
         }
       },
@@ -38401,8 +38412,8 @@
         "source_location": {
           "heading": "T-125 - Firecrawl Progress Cancellation Activity",
           "heading_level": 3,
-          "heading_line": 9196,
-          "line": 9198,
+          "heading_line": 9197,
+          "line": 9199,
           "path": "Plans/Tools.md"
         }
       },
@@ -38412,8 +38423,8 @@
         "source_location": {
           "heading": "T-127 - Firecrawl ZDR And Billing Disclosure",
           "heading_level": 3,
-          "heading_line": 9298,
-          "line": 9300,
+          "heading_line": 9299,
+          "line": 9301,
           "path": "Plans/Tools.md"
         }
       },
@@ -38423,8 +38434,8 @@
         "source_location": {
           "heading": "T-128 - Firecrawl Interact Session Lifecycle",
           "heading_level": 3,
-          "heading_line": 9352,
-          "line": 9354,
+          "heading_line": 9353,
+          "line": 9355,
           "path": "Plans/Tools.md"
         }
       },
@@ -38434,8 +38445,8 @@
         "source_location": {
           "heading": "T-130 - Firecrawl Permission And Deployment Disclosure",
           "heading_level": 3,
-          "heading_line": 9476,
-          "line": 9478,
+          "heading_line": 9477,
+          "line": 9479,
           "path": "Plans/Tools.md"
         }
       },
@@ -38445,8 +38456,8 @@
         "source_location": {
           "heading": "T-132 - Provider Stack And Firecrawl Defaults",
           "heading_level": 3,
-          "heading_line": 9600,
-          "line": 9602,
+          "heading_line": 9601,
+          "line": 9603,
           "path": "Plans/Tools.md"
         }
       },
@@ -38456,8 +38467,8 @@
         "source_location": {
           "heading": "T-134 - Exa Same-Operation Fallback Disclosure",
           "heading_level": 3,
-          "heading_line": 9704,
-          "line": 9706,
+          "heading_line": 9705,
+          "line": 9707,
           "path": "Plans/Tools.md"
         }
       },
@@ -38467,8 +38478,8 @@
         "source_location": {
           "heading": "T-135 - DDG And Google Adapter Boundary",
           "heading_level": 3,
-          "heading_line": 9755,
-          "line": 9757,
+          "heading_line": 9756,
+          "line": 9758,
           "path": "Plans/Tools.md"
         }
       },
@@ -38478,8 +38489,8 @@
         "source_location": {
           "heading": "T-136 - Provider Settings Capability Disclosure",
           "heading_level": 3,
-          "heading_line": 9809,
-          "line": 9811,
+          "heading_line": 9810,
+          "line": 9812,
           "path": "Plans/Tools.md"
         }
       },
@@ -38489,8 +38500,8 @@
         "source_location": {
           "heading": "T-137 - Tavily Settings Controls",
           "heading_level": 3,
-          "heading_line": 9859,
-          "line": 9861,
+          "heading_line": 9860,
+          "line": 9862,
           "path": "Plans/Tools.md"
         }
       },
@@ -38500,8 +38511,8 @@
         "source_location": {
           "heading": "T-141 - Model-Native Auth And Tool-Key Boundary",
           "heading_level": 3,
-          "heading_line": 10066,
-          "line": 10068,
+          "heading_line": 10067,
+          "line": 10069,
           "path": "Plans/Tools.md"
         }
       },
@@ -38511,8 +38522,8 @@
         "source_location": {
           "heading": "T-143 - Site Reader Identity And Browser Labels",
           "heading_level": 3,
-          "heading_line": 10175,
-          "line": 10177,
+          "heading_line": 10176,
+          "line": 10178,
           "path": "Plans/Tools.md"
         }
       },
@@ -38522,8 +38533,8 @@
         "source_location": {
           "heading": "T-144 - Web Provenance And Citation Strength",
           "heading_level": 3,
-          "heading_line": 10227,
-          "line": 10229,
+          "heading_line": 10228,
+          "line": 10230,
           "path": "Plans/Tools.md"
         }
       },
@@ -38533,8 +38544,8 @@
         "source_location": {
           "heading": "T-145 - Cost-Aware Routing And Completion Audit",
           "heading_level": 3,
-          "heading_line": 10286,
-          "line": 10288,
+          "heading_line": 10287,
+          "line": 10289,
           "path": "Plans/Tools.md"
         }
       },
@@ -38544,8 +38555,8 @@
         "source_location": {
           "heading": "T-149 - Batch Permission Session Grant",
           "heading_level": 3,
-          "heading_line": 10517,
-          "line": 10519,
+          "heading_line": 10518,
+          "line": 10520,
           "path": "Plans/Tools.md"
         }
       },
@@ -38555,8 +38566,8 @@
         "source_location": {
           "heading": "T-153 - Tools Web Owner Consumer Boundary",
           "heading_level": 3,
-          "heading_line": 10739,
-          "line": 10741,
+          "heading_line": 10740,
+          "line": 10742,
           "path": "Plans/Tools.md"
         }
       },
@@ -38566,8 +38577,8 @@
         "source_location": {
           "heading": "T-159 - Automated Test Tool Capability Discovery Consumer",
           "heading_level": 3,
-          "heading_line": 11314,
-          "line": 11316,
+          "heading_line": 11315,
+          "line": 11317,
           "path": "Plans/Tools.md"
         }
       },
@@ -38577,8 +38588,8 @@
         "source_location": {
           "heading": "T-163 - Discovery Rollout Scheduler And Backpressure Guardrails",
           "heading_level": 3,
-          "heading_line": 11520,
-          "line": 11522,
+          "heading_line": 11521,
+          "line": 11523,
           "path": "Plans/Tools.md"
         }
       },
@@ -38588,8 +38599,8 @@
         "source_location": {
           "heading": "T-165 - PM Native Vision Bridge Tool Contract",
           "heading_level": 3,
-          "heading_line": 11567,
-          "line": 11569,
+          "heading_line": 11568,
+          "line": 11570,
           "path": "Plans/Tools.md"
         }
       },
@@ -38599,8 +38610,8 @@
         "source_location": {
           "heading": "T-167 - P0-TOOL-RESULT-SETTLEMENT",
           "heading_level": 3,
-          "heading_line": 11742,
-          "line": 11744,
+          "heading_line": 11743,
+          "line": 11745,
           "path": "Plans/Tools.md"
         }
       },
@@ -38610,8 +38621,8 @@
         "source_location": {
           "heading": "T-169 - P0-TOOL-CALL-MALFORMATION-GATE",
           "heading_level": 3,
-          "heading_line": 11902,
-          "line": 11904,
+          "heading_line": 11903,
+          "line": 11905,
           "path": "Plans/Tools.md"
         }
       },
@@ -38621,8 +38632,8 @@
         "source_location": {
           "heading": "T-170 - P1-PROGRESSIVE-DISCLOSURE-TOOLS-SKILLS",
           "heading_level": 3,
-          "heading_line": 11988,
-          "line": 11990,
+          "heading_line": 11989,
+          "line": 11991,
           "path": "Plans/Tools.md"
         }
       },
@@ -38632,8 +38643,8 @@
         "source_location": {
           "heading": "T-171 - P0-COMMAND-INVOCATION-CONTRACT",
           "heading_level": 3,
-          "heading_line": 12074,
-          "line": 12076,
+          "heading_line": 12075,
+          "line": 12077,
           "path": "Plans/Tools.md"
         }
       },
@@ -38643,8 +38654,8 @@
         "source_location": {
           "heading": "T-172 - P0-SESSION-TOOL-NAMESPACE-ACTIVATION",
           "heading_level": 3,
-          "heading_line": 12149,
-          "line": 12151,
+          "heading_line": 12150,
+          "line": 12152,
           "path": "Plans/Tools.md"
         }
       },
@@ -38654,8 +38665,8 @@
         "source_location": {
           "heading": "T-173 - P0-TOOL-RESULT-TRUTHFULNESS-GATE",
           "heading_level": 3,
-          "heading_line": 12237,
-          "line": 12239,
+          "heading_line": 12238,
+          "line": 12240,
           "path": "Plans/Tools.md"
         }
       },
@@ -38665,8 +38676,8 @@
         "source_location": {
           "heading": "T-175 - tool_heartbeat",
           "heading_level": 3,
-          "heading_line": 12378,
-          "line": 12380,
+          "heading_line": 12379,
+          "line": 12381,
           "path": "Plans/Tools.md"
         }
       },
@@ -38676,8 +38687,8 @@
         "source_location": {
           "heading": "T-179 - To-Do Tool Proposal Semantics And Receipted Item Transitions",
           "heading_level": 3,
-          "heading_line": 12923,
-          "line": 12925,
+          "heading_line": 12924,
+          "line": 12926,
           "path": "Plans/Tools.md"
         }
       },
@@ -38687,8 +38698,8 @@
         "source_location": {
           "heading": "T-180 - Canonical Read-Only Tool Profile For Advisors And Reviewers",
           "heading_level": 3,
-          "heading_line": 12989,
-          "line": 12991,
+          "heading_line": 12990,
+          "line": 12992,
           "path": "Plans/Tools.md"
         }
       },
@@ -38698,8 +38709,8 @@
         "source_location": {
           "heading": "T-181 - Collaborative Participant Tool Dispatch Without A Workflow Registry",
           "heading_level": 3,
-          "heading_line": 13043,
-          "line": 13045,
+          "heading_line": 13044,
+          "line": 13046,
           "path": "Plans/Tools.md"
         }
       },
@@ -38709,8 +38720,8 @@
         "source_location": {
           "heading": "T-182 - Research Capability Requests, Provider-Native Tool Order, And Browser Capture Dispatch",
           "heading_level": 3,
-          "heading_line": 13097,
-          "line": 13099,
+          "heading_line": 13098,
+          "line": 13100,
           "path": "Plans/Tools.md"
         }
       },
@@ -38720,8 +38731,8 @@
         "source_location": {
           "heading": "T-185 - Explicit Project Reads And One Coverage Contract",
           "heading_level": 3,
-          "heading_line": 13255,
-          "line": 13257,
+          "heading_line": 13256,
+          "line": 13258,
           "path": "Plans/Tools.md"
         }
       },
@@ -38731,8 +38742,8 @@
         "source_location": {
           "heading": "T-186 - Computer Use Admission, Disclosure And Targeted Stop",
           "heading_level": 3,
-          "heading_line": 13352,
-          "line": 13354,
+          "heading_line": 13353,
+          "line": 13355,
           "path": "Plans/Tools.md"
         }
       },
@@ -38742,8 +38753,8 @@
         "source_location": {
           "heading": "T-188 - Code Mode Is The Default Tool-Calling Mode For Every Provider",
           "heading_level": 3,
-          "heading_line": 13632,
-          "line": 13634,
+          "heading_line": 13633,
+          "line": 13635,
           "path": "Plans/Tools.md"
         }
       },
@@ -38753,8 +38764,8 @@
         "source_location": {
           "heading": "T-191 - Code Mode Can Be Turned Off In Settings",
           "heading_level": 3,
-          "heading_line": 13990,
-          "line": 13992,
+          "heading_line": 13991,
+          "line": 13993,
           "path": "Plans/Tools.md"
         }
       },
@@ -43529,12 +43540,12 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9654,
+  "plan_unit_count": 9655,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
       "high": 4953,
       "low": 13,
-      "medium": 50,
+      "medium": 51,
       "standard": 4638
     },
     "risk_class_counts": {
@@ -45870,7 +45881,7 @@
       "owner_authority_drift": 1,
       "owner_boundary": 12,
       "owner_boundary_drift": 7,
-      "owner_choice_drift": 13,
+      "owner_choice_drift": 14,
       "owner_consumer_boundary": 1,
       "owner_consumer_map_loss": 1,
       "owner_contract_bridge": 1,
@@ -47810,7 +47821,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9371,
+      "accepted": 9372,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47844,7 +47855,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 929,
+      "decision": 930,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -48432,7 +48443,7 @@
       {
         "edition_sha256": "900d3d28035a07d069bc185b7fbb72a87e63c5a767bd60996a37483e96775e85",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "d7fc23bfbbbb3a7de2e888d5f48b4bfecdcd559554f12716d497a6b72c4f0f89"
+        "recomputed_sha256": "c4cd5d04583e6535e11fd8a49326228db8d8845b7d7d75742437035eed9eb12c"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

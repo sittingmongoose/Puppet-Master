@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L2838-L16284
 
-Source SHA256: `217e1ebb0d280ceba736700896ceb4d637bdcdf42919795187826deb699142a8`
+Source SHA256: `8ce37870ff943a7cd744f4182b3b4d26a85785cbad53ae1461cf59c4209c9d1d`
 
 ---
 
@@ -1698,7 +1698,7 @@ plan_unit_id: SP-027
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: "Seglog rotation is deterministic and generation-aware with one active segment, canonical active and closed segment path formats, immutable closed segments, and lexicographic projector consumption. Amended 2026-10-31 (DL-270): the one exception is SP-335's background segment repack. It writes a new compressed file beside the sealed segment, verifies that it decodes to the same EventRecord bytes, sequence ids and order, then atomically replaces the sealed file. The repack never edits the old bytes in place, and the active segment is never repacked."
+canonical_text: "Seglog rotation is deterministic and generation-aware with one active segment, canonical active and closed segment path formats, immutable closed segments, and projector consumption in global sequence_id order (numeric generation, then lexicographic order within a generation, for an inventory made up only of ordinary rotation segments; an SP-295 rewritten core before the source carrier it retains). Amended 2026-10-31 (DL-270): the one exception is SP-335's background segment repack. It writes a new compressed file beside the sealed segment, verifies that it decodes to the same EventRecord bytes, sequence ids and order, then atomically replaces the sealed file. The repack never edits the old bytes in place, and the active segment is never repacked."
 gui_related: false
 gui_classification_reason: "This unit preserves backend seglog segment lifecycle and rotation requirements."
 split_recommended: false
@@ -1713,7 +1713,7 @@ acceptance_criteria:
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
 - "Only one active writable segment exists at a time, in the canonical active segment path format."
-- "A projector consumes the segments in lexicographic order."
+- "A projector consumes the selected survivor set in global sequence_id order: for an inventory made up only of ordinary rotation segments, by numeric segment generation, then in lexicographic order within a generation; when the selected inventory contains an SP-295 rewritten core and the source carrier that compaction retained in the same selection, that core comes before its carrier, including after later rotations."
 - "The background repack writes a new compressed file beside the sealed segment and verifies it decodes to the same EventRecord bytes, sequence ids and order before it atomically replaces the sealed file."
 - "A closed segment is never rewritten in place, and the active segment is never repacked."
 validation_surfaces:

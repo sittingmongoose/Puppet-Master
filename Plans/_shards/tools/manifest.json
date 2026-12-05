@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-05T21:31:00Z",
+  "generated_at_utc": "2026-12-05T23:48:20Z",
   "index_path": "Plans/_shards/tools/00-index.md",
-  "index_sha256": "9cf4eef0b9077e86da47b9984588bfbb20b7d6236e993a7b770de093611cb96c",
+  "index_sha256": "b49fdee16603fe64b6b72684916082a4897d5b983ef470b9012b7a4d4b19af83",
   "manifest_path": "Plans/_shards/tools/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/tools/001-preamble.md",
-      "sha256": "1ae7ede383df183d98c8c566237017cec5ba3ee7c0827d40088c31beef930fcd",
+      "sha256": "350497b97a36c7c25d775a7ec4dbf04387f20c99cf614b53c462da945fbd1d3d",
       "shard_id": "001",
       "source_line_end": 6,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "SSOT references (DRY)",
       "path": "Plans/_shards/tools/002-ssot-references-dry.md",
-      "sha256": "8e28ce2cf6ef5c9cff6fe54580b498362cba1ffe3af5bdd0c0fd2f73ed3f6c09",
+      "sha256": "af76f23ff56000f18dd46f40810004ba117cc868d4fbc490382ade52860157f4",
       "shard_id": "002",
       "source_line_end": 17,
       "source_line_start": 8,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Purpose and scope",
       "path": "Plans/_shards/tools/003-1.-purpose-and-scope.md",
-      "sha256": "c226deaffff69b16fc14b1221740643ccc472bba1b4f79cfe03c3ff28f43943a",
+      "sha256": "2eabb806757b7e56bc8230cceaf1681fda4234f34254040728ffd658d1830732",
       "shard_id": "003",
       "source_line_end": 70,
       "source_line_start": 19,
@@ -35,7 +35,7 @@
     {
       "heading": "2. Permission model",
       "path": "Plans/_shards/tools/004-2.-permission-model.md",
-      "sha256": "1004be1bd20091955128bafa0556574e7572503b55f407e18ee46fd286a33b48",
+      "sha256": "3010d0ae58d8b6a323748bc06952e5a37a7f50e41a19096fe60c883eb31fe4c4",
       "shard_id": "004",
       "source_line_end": 200,
       "source_line_start": 72,
@@ -44,7 +44,7 @@
     {
       "heading": "3. Built-in tools (target set)",
       "path": "Plans/_shards/tools/005-3.-built-in-tools-target-set.md",
-      "sha256": "bea4aa0d4f5242fd5deef6f21dc892b00dd7ef694471df73319bda2174db2e02",
+      "sha256": "34022624050d2bb1478ba9935f50b49b43e30c7455eeab682620a2df9371cb7a",
       "shard_id": "005",
       "source_line_end": 1076,
       "source_line_start": 202,
@@ -53,7 +53,7 @@
     {
       "heading": "4. Custom tools",
       "path": "Plans/_shards/tools/006-4.-custom-tools.md",
-      "sha256": "155d3fa42c8e780f05903636a3725b4c4ed88413c239e0ed9dba9a51bfa19acf",
+      "sha256": "5fcbb218d64af48cb16f333eeb4ab4803294dc1f85774631ac369ee110cf6202",
       "shard_id": "006",
       "source_line_end": 1116,
       "source_line_start": 1078,
@@ -62,7 +62,7 @@
     {
       "heading": "5. MCP integration (in scope)",
       "path": "Plans/_shards/tools/007-5.-mcp-integration-in-scope.md",
-      "sha256": "4daa5da31d5680096910245ff45e6cebbbdf6f2890fbbc296ba3e65b21c05cc8",
+      "sha256": "1a6fbb34ec6091d773a97ad7e40e48844ccc27930ea0a6b9b924956129eae39e",
       "shard_id": "007",
       "source_line_end": 1130,
       "source_line_start": 1118,
@@ -71,7 +71,7 @@
     {
       "heading": "6. Ways to add tools (implementation angles)",
       "path": "Plans/_shards/tools/008-6.-ways-to-add-tools-implementation-angles.md",
-      "sha256": "1f561663d1aca3f58dbe22efd9d71ed0d02948c1b4d0c32a02b4b297f90eebaf",
+      "sha256": "dfbd086569c372080b548ddae222a852e7b244feff50a94cd95dc732331116b9",
       "shard_id": "008",
       "source_line_end": 1148,
       "source_line_start": 1131,
@@ -80,7 +80,7 @@
     {
       "heading": "7. Per-platform MCP and tool config (reference)",
       "path": "Plans/_shards/tools/009-7.-per-platform-mcp-and-tool-config-reference.md",
-      "sha256": "c69febc7c23664aae72c022a3b9ac73fd5f0bcad5cfa80c94238b4c15dcd9e06",
+      "sha256": "da06ffb1ede249b4826b6ce726f3d8b6c0cf70c5611fb888daed097e95180b36",
       "shard_id": "009",
       "source_line_end": 1166,
       "source_line_start": 1150,
@@ -89,7 +89,7 @@
     {
       "heading": "8. Implementation details and technical notes",
       "path": "Plans/_shards/tools/010-8.-implementation-details-and-technical-notes.md",
-      "sha256": "d4db6920b2b93cf8ea52e971d1ed26506ccabc7cfdbba50598a9e68c29b11010",
+      "sha256": "faa336133695199eeda9e153fec79abf5a325d26d23419d1afc845f4487f8813",
       "shard_id": "010",
       "source_line_end": 1380,
       "source_line_start": 1168,
@@ -98,7 +98,7 @@
     {
       "heading": "10. Implementation plan: permissions (spec for implementers)",
       "path": "Plans/_shards/tools/011-10.-implementation-plan-permissions-spec-for-implementers.md",
-      "sha256": "8506f97007017d0a7abc172b858b580d9b4e50345798abc0a9b7f4bceb89802b",
+      "sha256": "999967a981b15e9e14adf10f1171aacd05597975c688b8e10ece245feb1a2532",
       "shard_id": "011",
       "source_line_end": 1477,
       "source_line_start": 1382,
@@ -107,7 +107,7 @@
     {
       "heading": "11. Relationship to other plans",
       "path": "Plans/_shards/tools/012-11.-relationship-to-other-plans.md",
-      "sha256": "9a025c660814185d9943c808aff26d9e707742c94d981f0f8c68279a1a4ba113",
+      "sha256": "383f15db64e245d8b7a2c117271aa378c212401ef7760bf5c81c979d84108894",
       "shard_id": "012",
       "source_line_end": 1494,
       "source_line_start": 1478,
@@ -116,7 +116,7 @@
     {
       "heading": "12. Implementation checklist (ordered for implementation plan)",
       "path": "Plans/_shards/tools/013-12.-implementation-checklist-ordered-for-implementation-plan.md",
-      "sha256": "f36499ce6176c07e6332acb3648430568204cbf654b1c22b31012130bbf09a0e",
+      "sha256": "c3192c0332d98313791ea098319082a34ad78b4b660ec48b515398d29b06096d",
       "shard_id": "013",
       "source_line_end": 1518,
       "source_line_start": 1496,
@@ -125,7 +125,7 @@
     {
       "heading": "13. References",
       "path": "Plans/_shards/tools/014-13.-references.md",
-      "sha256": "957b4c15497022b020f076e602a35affbb8c3b56d853dbf62db5d17b74c7709b",
+      "sha256": "2d89e52889baddc925e0cf8a8e7fd39d66e9f666c836e29fd2408bed17b9e6e7",
       "shard_id": "014",
       "source_line_end": 1536,
       "source_line_start": 1520,
@@ -134,7 +134,7 @@
     {
       "heading": "Tool Policy Outcome Taxonomy Addendum (2026-03-08)",
       "path": "Plans/_shards/tools/015-tool-policy-outcome-taxonomy-addendum-2026-03-08.md",
-      "sha256": "e7cb6e0ac9299df86a82597bbb51178337656d4ce4e8befa1e74fc4b1d37127d",
+      "sha256": "d1c1a54a12331b41b4319187ffe0172ecbefcde2f86a3170046106144f266b6f",
       "shard_id": "015",
       "source_line_end": 1568,
       "source_line_start": 1538,
@@ -143,7 +143,7 @@
     {
       "heading": "Tool Denial / Runtime Taxonomy Alignment Addendum (2026-03-09)",
       "path": "Plans/_shards/tools/016-tool-denial-runtime-taxonomy-alignment-addendum-2026-03-09.md",
-      "sha256": "55a59b14f74ba23e9a9863cbdfb49bd337076e447bad6878ade32b420e49e1a0",
+      "sha256": "2781d0b60f71bae5149785093fb6fcec3d95af37795cbdfe3230d16bf667e58b",
       "shard_id": "016",
       "source_line_end": 1583,
       "source_line_start": 1569,
@@ -152,7 +152,7 @@
     {
       "heading": "Tool Denial and Runtime Action Canonical Alignment (2026-03-09)",
       "path": "Plans/_shards/tools/017-tool-denial-and-runtime-action-canonical-alignment-2026-03-09.md",
-      "sha256": "dfcfe5e4ec5250a3fd0cc68b7c45f730a1d4eede53aa92ae84466dd802884f35",
+      "sha256": "3dce3e732dc6d7a15d3bc293e8c5d15dd3a9ca9286647fa2e7249108d7f19b6b",
       "shard_id": "017",
       "source_line_end": 1595,
       "source_line_start": 1584,
@@ -161,7 +161,7 @@
     {
       "heading": "Tool Denial Runtime Blocked Payload Consolidation Addendum (2026-03-09)",
       "path": "Plans/_shards/tools/018-tool-denial-runtime-blocked-payload-consolidation-addendum-2026-.md",
-      "sha256": "dd1ad3f1e90f9582ffd0bed9f4263115fcd90372fc8d796245377f6ee4ec2fb7",
+      "sha256": "7b6e149bcd688b47b9915d8fa08f43bd30c45f8292d66aa879a954f7796163d6",
       "shard_id": "018",
       "source_line_end": 1617,
       "source_line_start": 1596,
@@ -170,7 +170,7 @@
     {
       "heading": "Tool Field Name and Taxonomy Alignment",
       "path": "Plans/_shards/tools/019-tool-field-name-and-taxonomy-alignment.md",
-      "sha256": "564dc06ba4cd93b9b9e01c7592ddee92ffaa3e17d9ca18321404751966e52ac2",
+      "sha256": "57a97a7f975a501341ee25ad03a24b0144f5ef217a92c0b3c9840b42de9cc350",
       "shard_id": "019",
       "source_line_end": 1639,
       "source_line_start": 1619,
@@ -179,7 +179,7 @@
     {
       "heading": "10. Firecrawl provider integration",
       "path": "Plans/_shards/tools/020-10.-firecrawl-provider-integration.md",
-      "sha256": "f8368c7bcf50de021b37605c8e9f4f74305d21c4be2bbeca8ad84873a0abb58d",
+      "sha256": "279c2f6aee256102fecc963980fe00bf2b7ebf9e234d146a2aa58aad466cc177",
       "shard_id": "020",
       "source_line_end": 2027,
       "source_line_start": 1641,
@@ -188,7 +188,7 @@
     {
       "heading": "11. Provider capability matrix",
       "path": "Plans/_shards/tools/021-11.-provider-capability-matrix.md",
-      "sha256": "08e20a771040da4d8dc3a47f449397ba960e82c5a53250ba96beebb52c14e2d4",
+      "sha256": "d9d911f59be951f2de691b2d3fbb9f3532c424d1337270522ec7c91cc6276f77",
       "shard_id": "021",
       "source_line_end": 2149,
       "source_line_start": 2028,
@@ -197,7 +197,7 @@
     {
       "heading": "12. Web tool routing algorithm",
       "path": "Plans/_shards/tools/022-12.-web-tool-routing-algorithm.md",
-      "sha256": "5f97b98ac5b799c9cd46016d94f4ef1a249a5082f7e8ab82094cf35e9c9038ce",
+      "sha256": "04a65d1a12d24a1b88628abfb07116ac4ad85e258ea68a1a34532c11a5979836",
       "shard_id": "022",
       "source_line_end": 2225,
       "source_line_start": 2150,
@@ -206,7 +206,7 @@
     {
       "heading": "13. Batch operations",
       "path": "Plans/_shards/tools/023-13.-batch-operations.md",
-      "sha256": "c9159bb5b774dc40808adcc57d262c2d530bbcb13301495267d12412af6e8fe7",
+      "sha256": "b22cf6ce4bebbcd2cfb5dd3269ce8fe2acbe1f9aecdb5119247c9a76f9adf227",
       "shard_id": "023",
       "source_line_end": 2283,
       "source_line_start": 2226,
@@ -215,7 +215,7 @@
     {
       "heading": "14. Web content caching layer",
       "path": "Plans/_shards/tools/024-14.-web-content-caching-layer.md",
-      "sha256": "081b5bd5800ba8d0ae5a040966c64f5ec37bc55f81b09711c95cd45a77af066e",
+      "sha256": "840310623cfd83f7b93ee210d44860304347b485d5664e7ce23069036c9115b2",
       "shard_id": "024",
       "source_line_end": 2331,
       "source_line_start": 2284,
@@ -224,7 +224,7 @@
     {
       "heading": "15. Assistant collaboration, To-Do proposal, and read-only advisor tool boundaries",
       "path": "Plans/_shards/tools/025-15.-assistant-collaboration-to-do-proposal-and-read-only-advisor.md",
-      "sha256": "1055d15920571478cfff848d390eb929dd49f2a623e248521490f9c5a6e5e423",
+      "sha256": "5e75289623dd3cb220ed3f5d7555814528a3b800abea6739a57300d3fb4ba2f8",
       "shard_id": "025",
       "source_line_end": 2444,
       "source_line_start": 2332,
@@ -233,7 +233,7 @@
     {
       "heading": "Canonical owner and consumer reconciliation",
       "path": "Plans/_shards/tools/026-canonical-owner-and-consumer-reconciliation.md",
-      "sha256": "e2ee8b818895fa8e15e81f3e5bdd16345569b0ec17ce314a63ff76663ee5b601",
+      "sha256": "d5b2cf0dc365ed5388d638f525b44ab47039c92abec371ccfb6846260d23ef10",
       "shard_id": "026",
       "source_line_end": 2477,
       "source_line_start": 2447,
@@ -242,7 +242,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/tools/027-owner-consumer-map.md",
-      "sha256": "ffe0679fa436e85ee045ae85d6d958de50e15e0fb847723058004f83145b80b6",
+      "sha256": "5f4abe96da6d25aacbee829db8ee62c277830dcbf3d646b04a476d044114eb94",
       "shard_id": "027",
       "source_line_end": 2483,
       "source_line_start": 2479,
@@ -251,7 +251,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/tools/028-planunits.md",
-      "sha256": "50426e1b7501afff321d6884956cf98a78c3ee7ac4a1c2a5017a3ba0dff7a330",
+      "sha256": "62dd1bba10ad860cefcb026652a3b65dbe8df3f998fe03b4fe72c86158a4e80a",
       "shard_id": "028",
       "source_line_end": 2544,
       "source_line_start": 2485,
@@ -260,7 +260,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260630-001-feature-intake",
       "path": "Plans/_shards/tools/029-ledger-compile-addendum-pldg-20260630-001-feature-intake.md",
-      "sha256": "bb39ff9bbf0bed3617061fb2bfd7f01c9ec4c8c538464fc6980a1b14c454e238",
+      "sha256": "5c24e4cbad867bea7ec586c51dfe1e33e8f39ff412ea312152380f092a325509",
       "shard_id": "029",
       "source_line_end": 2625,
       "source_line_start": 2546,
@@ -269,142 +269,142 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260624-001-provider-updates",
       "path": "Plans/_shards/tools/030-ledger-compile-addendum-pldg-20260624-001-provider-updates.md",
-      "sha256": "0cf2f17de65341e461b11014d0b11f1952be7eb71075a6c8afd896391bfe3683",
+      "sha256": "66ad19f733480e999edf0c8d8de54e0ad333511336d6667ead5f0789b85f51de",
       "shard_id": "030",
-      "source_line_end": 11170,
+      "source_line_end": 11171,
       "source_line_start": 2627,
       "split_rule": "heading-##"
     },
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/tools/031-migration-coverage.md",
-      "sha256": "7533e917feacd034bf86554819c9f0153d777ecf3078a09bdb1cb698edc861e5",
+      "sha256": "cbbb3dcaba4ac25be31488e71f921dad5f6ab3557b23350e0eda379406d29286",
       "shard_id": "031",
-      "source_line_end": 11182,
-      "source_line_start": 11172,
+      "source_line_end": 11183,
+      "source_line_start": 11173,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260614-001",
       "path": "Plans/_shards/tools/032-ledger-compile-addendum-pldg-20260614-001.md",
-      "sha256": "5296800649f155c313a779cd79a0dea93e7647a3934ff114c4f02bac5432eae4",
+      "sha256": "3a9c9d81d5c43ef8fc0a640fcdfd4cdc08d20a4ac44c50a78c257f36fcc74118",
       "shard_id": "032",
-      "source_line_end": 11223,
-      "source_line_start": 11184,
+      "source_line_end": 11224,
+      "source_line_start": 11185,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260615-001",
       "path": "Plans/_shards/tools/033-ledger-compile-addendum-pldg-20260615-001.md",
-      "sha256": "7cde5f9895e44e3eb0a03e0e8dd0ca30a9e85614e07f30288c125a149a10bdcd",
+      "sha256": "c422088b07ab84659cc106f7379a947227b5261bffafae570d4078757a98d4b8",
       "shard_id": "033",
-      "source_line_end": 11310,
-      "source_line_start": 11225,
+      "source_line_end": 11311,
+      "source_line_start": 11226,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff",
       "path": "Plans/_shards/tools/034-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md",
-      "sha256": "538ac80ff93161cd60e1847bda0dd84366ee1dac5c6f86777e4f9c71cb400450",
+      "sha256": "6c534f980ce4ec97ba310823f32918d098c6b129775e90f37ca07887d60ed6a2",
       "shard_id": "034",
-      "source_line_end": 11365,
-      "source_line_start": 11312,
+      "source_line_end": 11366,
+      "source_line_start": 11313,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260622-001-fff",
       "path": "Plans/_shards/tools/035-ledger-compile-addendum-pldg-20260622-001-fff.md",
-      "sha256": "9a4e47e9b53a9fd7279726eea6b04fda36359b9d31558e61462acfba6e1fc58b",
+      "sha256": "f5616a97a23808c2c66d88c217655b930b81990535e8fc340d2dfc05c96cab07",
       "shard_id": "035",
-      "source_line_end": 11560,
-      "source_line_start": 11367,
+      "source_line_end": 11561,
+      "source_line_start": 11368,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260626-001-feature-name",
       "path": "Plans/_shards/tools/036-ledger-compile-addendum-pldg-20260626-001-feature-name.md",
-      "sha256": "45c06c858f1138cf5698eec6d91b8a36fcf018bb796dc89662ed691913fe909c",
+      "sha256": "849c51bb1c5bb17c141a19cbf9aeac820cf79bf450a91edc2df9cc7736d0b407",
       "shard_id": "036",
-      "source_line_end": 11736,
-      "source_line_start": 11563,
+      "source_line_end": 11737,
+      "source_line_start": 11564,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260703-001-feature-intake",
       "path": "Plans/_shards/tools/037-ledger-compile-addendum-pldg-20260703-001-feature-intake.md",
-      "sha256": "9cc3ee7047ddc4ee901769f57baa6ee856a5718d7c5b9ca0d83454902436cc92",
+      "sha256": "058344888bdb0b8388af8bc661cab860d8dc32c237416d12c8be9eedb651f86e",
       "shard_id": "037",
-      "source_line_end": 12447,
-      "source_line_start": 11738,
+      "source_line_end": 12448,
+      "source_line_start": 11739,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/tools/038-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "a40fbcf74959722bbd6a6e5c70664924e75d97c07f03f4c044bf83777f04f705",
+      "sha256": "6fe94a2b01643cf7bc402edf204b9381bad6b3735a2ce541dc59d01b227e6df3",
       "shard_id": "038",
-      "source_line_end": 12725,
-      "source_line_start": 12449,
+      "source_line_end": 12726,
+      "source_line_start": 12450,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)",
       "path": "Plans/_shards/tools/039-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md",
-      "sha256": "67fd621634f5ea1b9d1a20c1c4cd908065565da61e2883ebe7a134825fc984db",
+      "sha256": "d85dd2b964f25aaea329f1ec0cf81fcaffdafd31a8a1bd6c88912a5bf0ea2a34",
       "shard_id": "039",
-      "source_line_end": 12733,
-      "source_line_start": 12726,
+      "source_line_end": 12734,
+      "source_line_start": 12727,
       "split_rule": "heading-##"
     },
     {
       "heading": "Remaining Runtime Integration Addendum - 2026-08-13",
       "path": "Plans/_shards/tools/040-remaining-runtime-integration-addendum-2026-08-13.md",
-      "sha256": "c668bd11afbce11b43bca45ecb946d649d9a4c8235843d0c988b3b1fb3077910",
+      "sha256": "478283eeb375eed68705c55db4ff29cc6aa928a577406b4fc10376559c7447eb",
       "shard_id": "040",
-      "source_line_end": 12919,
-      "source_line_start": 12735,
+      "source_line_end": 12920,
+      "source_line_start": 12736,
       "split_rule": "heading-##"
     },
     {
       "heading": "Assistant Redesign Consumer Addendum - 2026-09-03",
       "path": "Plans/_shards/tools/041-assistant-redesign-consumer-addendum-2026-09-03.md",
-      "sha256": "404fa7a4a56463f11c1a43b616878b7321dbdbfebeff8a8a66b20c396f73d1f9",
+      "sha256": "54d1905df2da3252703a82f678643ce1c09147c8cca8b1b51458bdea4c836fde",
       "shard_id": "041",
-      "source_line_end": 13155,
-      "source_line_start": 12921,
+      "source_line_end": 13156,
+      "source_line_start": 12922,
       "split_rule": "heading-##"
     },
     {
       "heading": "Working Notebook And Exact History Read Tool Addendum (2026-09-05)",
       "path": "Plans/_shards/tools/042-working-notebook-and-exact-history-read-tool-addendum-2026-09-05.md",
-      "sha256": "461384bdb1667dc018e94b9a5b8fbfb49951704534dbb03efb1c5715830be307",
+      "sha256": "8428c978031ee86a5a7b3ef9ce41532eda961cd0a1974c6036f2e0fc2318abd1",
       "shard_id": "042",
-      "source_line_end": 13246,
-      "source_line_start": 13157,
+      "source_line_end": 13247,
+      "source_line_start": 13158,
       "split_rule": "heading-##"
     },
     {
       "heading": "DL-042 \u2014 Historical TODO Event Migration Consumer Boundary (2026-09-11)",
       "path": "Plans/_shards/tools/043-dl-042-historical-todo-event-migration-consumer-boundary-2026-09.md",
-      "sha256": "83d97442097ffc0cb569e5719d2e51cd1ce92b59f617093f9de967f97b59abec",
+      "sha256": "d753031f5d5f5b8fcc36fc9424dce0d3b0e0f413ea55e38b937488599c846455",
       "shard_id": "043",
-      "source_line_end": 13620,
-      "source_line_start": 13249,
+      "source_line_end": 13621,
+      "source_line_start": 13250,
       "split_rule": "heading-##"
     },
     {
       "heading": "Code Mode Tool Calling Addendum - 2026-11-15",
       "path": "Plans/_shards/tools/044-code-mode-tool-calling-addendum-2026-11-15.md",
-      "sha256": "7b555263728e6e21fdb09415f214f076adceb187a645bc9bc0c8e39d1d78abe5",
+      "sha256": "7b02bb6aab8af8c138cf15f0f1466b9eb4ff1e49fe4c89d436d0a60f429ce213",
       "shard_id": "044",
-      "source_line_end": 14098,
-      "source_line_start": 13622,
+      "source_line_end": 14099,
+      "source_line_start": 13623,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 14098,
+    "line_count": 14099,
     "path": "Plans/Tools.md",
-    "sha256": "fc0542c4e622ea14225cc383fdc3827258fb0b556de3061f43839e5955640a04"
+    "sha256": "dd47906a110079ba77bf9c145f18aaf9c07d5774838bd7867656127ac50de81b"
   }
 }
