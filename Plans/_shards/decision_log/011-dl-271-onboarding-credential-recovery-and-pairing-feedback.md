@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28747-L64545
+Source lines: L28747-L64548
 
-Source SHA256: `ba80f8d8e1c99604bf14696eb12d88edd2b5f339b210714919e3ea360b8fef02`
+Source SHA256: `ecc69cd62d98772efed04d98b6897ffc2e1473c8423981897423019b049c7eb9`
 
 ---
 
@@ -35800,6 +35800,9 @@ source_lineage:
 - "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/carrier-units/pm7-build-1205050105-fe2d.txt, SHA-256 c686f8ee6625b5e7779224f81fec88c86d12ba9a0796a09d40da93328d64b9bb"
 - "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/carrier-units/worknode-lead-1205053404-69ca.txt, SHA-256 2368c571d2959235a243aa1db11dee527d98b62be0ab6f9f11a9b7a2a11bcf74"
 - "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/carrier-units/pm7-build-1205060548-bbe9.txt, SHA-256 2f77a66109816f2d4708f453f34b4cb3674e436ec93b0689fdf91eca094b7f43"
+- "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/carrier-units/drafts-p15.jsonl, SHA-256 c578938206b43453d9953b3168bd5c8f96a967b1720c302217aeb53134410f07"
+- "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/carrier-units/review-sol-max-r3.md, SHA-256 06052e7e584449aa6008393d20806107175d4b36ffe2961f7dfa10c4f07827b3"
+- "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/carrier-units/review-sol-high-r7.md, SHA-256 db34f756430238604a123e9fd843cb30a7ce784fdea9ed54ca7b6c0368b504d7"
 preserved_exact_tokens: [DL-2619, OSI-1604, OSI-1605, subagent.parallel_group_failed, subagent.cancel_requested, F2-107]
 negative_constraints:
 - Adding OSI-1605 never changes OSI-1604 or the DL-452 delivery-only answer.
