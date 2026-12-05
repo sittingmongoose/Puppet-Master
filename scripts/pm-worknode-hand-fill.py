@@ -127,8 +127,9 @@ def event_time(w):
              still_works="The event_record rows keep passing.",
              check=check("event_time_storage_profile", target,
                          source, [f"all {n_storage} fixture rows with profile storage_utc_z"],
-                         f"All {n_storage} rows match their expect value, the test asserts it read exactly "
-                         f"{n_storage} rows, and EventRecord accepts the value of every date_time_utc_z refusal.",
+                         f"All {n_storage} rows match their expect value, with every Err matched against the "
+                         "DateTimeRefusal variant its expect names as well as by code(); the test asserts it read "
+                         f"exactly {n_storage} rows, and EventRecord accepts the value of every date_time_utc_z refusal.",
                          empty, fx)),
         dict(original[2],
              action="Call date_time with EventRecord on every event_record row whose expect is a refusal code: "
@@ -142,12 +143,14 @@ def event_time(w):
                     "leap_second, utc_z, legacy_fraction.",
              second_look="A second 60 is admitted only at an IERS insertion second after applying the full signed "
                          "offset: 2016-12-31T15:59:60-08:00 is accepted and 2016-12-31T23:58:60Z is refused with "
-                         "date_time_leap_second.",
+                         "date_time_leap_second. The test first asserts DateTimeRefusal::Syntax.code() == \"date_time_syntax\", DateTimeRefusal::Month.code() == \"date_time_month\", DateTimeRefusal::Day.code() == \"date_time_day\", DateTimeRefusal::Hour.code() == \"date_time_hour\", DateTimeRefusal::Minute.code() == \"date_time_minute\", DateTimeRefusal::Second.code() == \"date_time_second\", DateTimeRefusal::OffsetHour.code() == \"date_time_offset_hour\", DateTimeRefusal::OffsetMinute.code() == \"date_time_offset_minute\", DateTimeRefusal::LeapSecond.code() == \"date_time_leap_second\", DateTimeRefusal::UtcZ.code() == \"date_time_utc_z\", and DateTimeRefusal::LegacyFraction.code() == \"date_time_legacy_fraction\", and then matches "
+                         "every Err against the variant for the row's expect, not only its code string.",
              still_works="Accepted rows of every profile keep passing.",
              check=check("event_time_refusals", target,
                          source, [f"the {n_refuse} fixture rows with profile event_record and a refusal code"],
-                         f"All {n_refuse} rows return Err with code() equal to their expect, and the test asserts it "
-                         f"read exactly {n_refuse} rows.", empty, fx)),
+                         f"All {n_refuse} rows return Err matching the DateTimeRefusal variant and code() their "
+                         "expect names, all 11 variants are asserted against their exact code() strings, and the "
+                         f"test asserts it read exactly {n_refuse} rows.", empty, fx)),
         dict(original[3],
              action="Call date_time on every coordination_utc_z and legacy_normalization_output row, and bind "
                     "date_time to the two-argument function type in the test.",
@@ -162,8 +165,9 @@ def event_time(w):
              check=check("event_time_owner_profiles", target,
                          source, [f"all {n_owner} fixture rows with profile coordination_utc_z or "
                                   "legacy_normalization_output"],
-                         f"All {n_owner} rows match their expect value, the test asserts it read exactly {n_owner} "
-                         "rows, and the function-type binding compiles.", empty, fx)),
+                         f"All {n_owner} rows match their expect value, with every Err matched against the "
+                         "DateTimeRefusal variant its expect names as well as by code(); the test asserts it read "
+                         f"exactly {n_owner} rows, and the function-type binding compiles.", empty, fx)),
         dict(original[4],
              action="Run every storage_utc_z row through date_time with StorageUtcZ, the profile Storage-assigned "
                     "timestamps such as observed_at_utc and persisted_at_utc use.",
@@ -176,7 +180,8 @@ def event_time(w):
              check=check("event_time_persisted_utc", target,
                          source, [f"all {n_storage} fixture rows with profile storage_utc_z"],
                          f"Over all {n_storage} rows: each Ok value ends with 'Z' and has no '+' or '-' after the "
-                         "seconds; each value with an offset or a lowercase z returns Err; exactly "
+                         "seconds; each value with an offset or a lowercase z returns Err matched against the "
+                         "DateTimeRefusal variant its expect names as well as by code(); exactly "
                          f"{n_storage_accept} rows return Ok; the test asserts it read exactly {n_storage} rows.",
                          empty, fx)),
     ]
@@ -185,22 +190,27 @@ def event_time(w):
         "item_id": "WN-H-001-I06", "source_acceptance_unit_ids": ["CV-1101-A001", "CV-1101-A002", "CV-1101-A003"],
         "action": "Build the generated boundary inputs from their recipes, asserting each row's bytes and fnv1a64: a "
                   "100,000-level nested-array text, one timestamp with a 100,000-digit fraction, and one timestamp "
-                  "input padded by fractional digits to at least 64 MiB. Run each through both EventRecord and "
-                  "StorageUtcZ, then drop every test-owned copy.",
-        "result": "The nested-array text is refused with date_time_syntax under both profiles; both timestamp inputs "
-                  "are accepted under both profiles, and each returned &str is the input itself with the same pointer "
-                  "and length. The implementation scans without recursion, binary floating point, or a digit "
-                  "ceiling. Cleanup is observed by each call returning after success and after refusal.",
-        "second_look": "For the 64 MiB timestamp the returned &str is the input itself, with the same pointer and "
-                       "length, not a copy or a shorter prefix.",
+                  "input padded by fractional digits to at least 64 MiB. Run the nested-array text through EventRecord "
+                  "and StorageUtcZ, run both fractional timestamp inputs through EventRecord, StorageUtcZ and "
+                  "CoordinationUtcZ, then drop every test-owned copy.",
+        "result": "The nested-array text is refused with date_time_syntax under EventRecord and StorageUtcZ; both "
+                  "fractional timestamp inputs are accepted under EventRecord, StorageUtcZ and CoordinationUtcZ, and "
+                  "each returned &str is the input itself with the same pointer and length. The implementation scans "
+                  "without recursion, binary floating point, or a digit ceiling. Cleanup is observed by each call "
+                  "returning after success and after refusal.",
+        "second_look": "For each fractional timestamp under each of the three accepting profiles, including the 64 MiB "
+                       "timestamp under CoordinationUtcZ, the returned &str is the input itself with the same pointer "
+                       "and length, not a copy or a shorter prefix.",
         "still_works": "All fixture-row checks keep passing.",
         "check": check("event_time_generated_input_bounds", target, source,
                        ["generated inputs: " + ", ".join(generated_ids)],
-                       "Every generated input's built bytes and fnv1a64 match its row; the deep text and both "
-                       "timestamp inputs match their generated outcomes under both profiles byte for byte; cleanup is observed by "
-                       "each call returning on success and refusal, and the test names every generated input.",
-                       "the base has no event_time implementation; on a recursive or digit-capped copy the large "
-                       "generated inputs fail while ordinary rows pass.", fx, loop="stays")})
+                       "Every generated input's built bytes and fnv1a64 match its row; the deep text matches its "
+                       "generated outcome under EventRecord and StorageUtcZ, and both fractional timestamp inputs "
+                       "match their generated outcomes byte for byte under EventRecord, StorageUtcZ and "
+                       "CoordinationUtcZ; cleanup is observed by each call returning on success and refusal, and the "
+                       "test names every generated input.",
+                       "the function or type is missing on the empty base; on a copy with a nine-digit timestamp cap "
+                       "the generated fractional inputs fail while ordinary rows pass.", fx)})
     w["request"]["write_set_candidates"] = [source, f"{CRATE}/tests/{target}.rs",
                                             f"{CRATE}/tests/fixtures/event_time_cases.json"]
     w["request"]["implementation_surfaces"] = [source]
@@ -222,8 +232,10 @@ def event_time(w):
          "source_ref": "fixtures/event_time_cases.json excluded"},
     ]
     w["negative_constraints"] = [item for item in w["negative_constraints"] if item["plan_unit_id"] == "CV-1101"] + [
-        {"plan_unit_id": "CV-1101", "text": "Never parse through a float, epoch seconds, a date library or "
-                                            "microseconds; fractions have no digit ceiling."},
+        {"plan_unit_id": "CV-1101", "text": "Never parse through a float or floating-point epoch seconds, never "
+                                            "round or truncate through floating point, and never use a date library "
+                                            "or microseconds; exact integer day-number and second arithmetic is "
+                                            "allowed, and fractions have no digit ceiling."},
     ]
     w["exact_tokens"] = ["date_time_syntax", "date_time_month", "date_time_day", "date_time_hour",
                          "date_time_minute", "date_time_second", "date_time_offset_hour", "date_time_offset_minute",
@@ -278,9 +290,9 @@ def exact_json(w):
         "current_json admit values at a typed slot as CV-1100 requires: never through binary64, no global ceiling, "
         "refusal codes as scripts/pm_event_numbers.py names them.")
     w["interface"] = [
-        "pub enum JsonValue deriving Clone, Debug, PartialEq, Eq { Null, Bool(bool), Number(JsonNumber), "
-        "String(String), Array(Vec<JsonValue>), Object(Vec<(String, JsonValue)>) } with object members in input "
-        "order and an iterative impl Drop",
+        "pub enum JsonValue { Null, Bool(bool), Number(JsonNumber), String(String), Array(Vec<JsonValue>), "
+        "Object(Vec<(String, JsonValue)>) } with object members in input order; Clone, Debug, PartialEq, Eq and Drop "
+        "are implemented without recursion, with Debug keeping the derived enum shape while streaming it",
         "pub struct JsonNumber deriving Clone, Debug, PartialEq, Eq; impl JsonNumber { pub fn new(token: &str, "
         "integer: bool) -> Result<JsonNumber, NumberRefusal>; pub fn token(&self) -> &str; pub fn is_integer(&self) "
         "-> bool; pub fn exact_integer(&self) -> Option<ExactInteger> }",
@@ -291,12 +303,12 @@ def exact_json(w):
         "returns None below 0 or above 18446744073709551615",
         "pub struct Bounds deriving Clone, Debug, PartialEq, Eq { pub minimum: Option<ExactInteger>, pub maximum: "
         "Option<ExactInteger> } with Bounds::none()",
-        "pub enum CurrentValue deriving Clone, Debug, PartialEq, Eq { Null, Bool(bool), Integer(ExactInteger), "
-        "Decimal { token: String, kind: String }, String(String), Array(Vec<CurrentValue>), Object(Vec<(String, "
-        "CurrentValue)>) } with an iterative impl Drop",
-        "dropping a returned 100,000-level JsonValue or CurrentValue completes on a 2 MiB thread in a debug test "
-        "build; because a type with Drop cannot have fields moved out (E0509), callers inspect by reference or use "
-        "std::mem::take",
+        "pub enum CurrentValue { Null, Bool(bool), Integer(ExactInteger), Decimal { token: String, kind: String }, "
+        "String(String), Array(Vec<CurrentValue>), Object(Vec<(String, CurrentValue)>) }; Clone, Debug, PartialEq, "
+        "Eq and Drop are implemented without recursion, with Debug keeping the derived enum shape while streaming it",
+        "dropping, cloning, comparing and formatting a returned 100,000-level JsonValue or CurrentValue each "
+        "completes on a 2 MiB thread in a debug test build; because a type with Drop cannot have fields moved out "
+        "(E0509), callers inspect by reference or use std::mem::take",
         "pub enum PathStep deriving Clone, Debug, PartialEq, Eq, Hash { Key(String), Index(usize) }",
         "pub enum NumberRefusal deriving Clone, Copy, Debug, PartialEq, Eq { JsonSyntax, JsonUtf8, JsonNonfinite, "
         "DuplicateKey, UnicodeScalar, JsonNumberToken, IntegerToken, IntegerType, IntegerRange, BooleanType }; "
@@ -312,8 +324,6 @@ def exact_json(w):
         "pub fn current_json(raw: &[u8], numeric_kinds: &[(Vec<PathStep>, String)]) -> Result<CurrentValue, "
         "NumberRefusal>; a repeated numeric_kinds path resolves to its last entry, and valid non-integer number "
         "tokens are preserved lexically with no exponent-magnitude ceiling",
-        "tests never compare, clone or print deep JsonValue or CurrentValue trees through the derived PartialEq, "
-        "Clone or Debug",
     ]
     original = w["acceptance_items"]
     w["acceptance_items"] = [
@@ -332,8 +342,9 @@ def exact_json(w):
              check=check("exact_json_integer_admission", target,
                          source, [f"the {n01} rows with op token, slot, integer, boolean or current_json_slot and "
                                   "no bounds"],
-                         f"All {n01} rows match expect and, where given, returns; the test asserts it read exactly "
-                         f"{n01} rows.", empty, fx)),
+                         f"All {n01} rows match expect and, where given, returns; every Err is matched against the "
+                         "NumberRefusal variant its expect names as well as by code(); the test asserts it read "
+                         f"exactly {n01} rows.", empty, fx)),
         dict(original[1],
              action="Run every uint64, current_json and exact_integer row and every row with bounds, including a "
                     "4,400-digit integer, 18446744073709551615 and 18446744073709551616, equal and out-of-range "
@@ -352,67 +363,89 @@ def exact_json(w):
              still_works="The integer admission rows keep passing.",
              check=check("exact_json_ranges", target,
                          source, [f"the {n02} rows with op uint64, current_json or exact_integer, or with bounds"],
-                         f"All {n02} rows match expect and returns in the fixture's neutral form; ExactInteger's Ord chain "
-                         "-10^40-1 < -10^40 < -11 < -10 < -2 < 0 < 9 < 10 < 11 < 10^40 < 10^40+1 holds, with every "
-                         f"adjacent pair also checked in reverse; the test asserts it read exactly {n02} rows.",
+                         f"All {n02} rows match expect and returns in the fixture's neutral form, with every Err matched "
+                         "against the NumberRefusal variant its expect names as well as by code(); ExactInteger's Ord "
+                         "chain -10^40-1 < -10^40 < -11 < -10 < -2 < 0 < 9 < 10 < 11 < 10^40 < 10^40+1 holds, with "
+                         f"every adjacent pair also checked in reverse; the test asserts it read exactly {n02} rows.",
                          empty, fx)),
         {"item_id": "WN-H-002-I03", "source_acceptance_unit_ids": ["CV-1100-A001"],
          "action": "Run every parse, parse_token and json_number row: empty input, whitespace-only input, uppercase "
-                   "hex escapes, NaN, Infinity, a UTF-8 BOM, invalid UTF-8, a duplicate key, lone surrogate escapes, "
-                   "trailing data, 1e9999, 1e-9999, and the precedence rows that break two rules at once.",
+                   "hex escapes, NaN, Infinity, a UTF-8 BOM, invalid UTF-8, a duplicate key, duplicate spellings that "
+                   "decode to the same unpaired-surrogate key, lone surrogate escapes, trailing data, 1e9999, 1e-9999, "
+                   "the precedence rows that break two rules at once, and the beyond-i128 integer "
+                   "170141183460469231731687303715884105728 through both JsonNumber::new and parse_exact.",
          "result": "parse_exact refuses with json_utf8, json_syntax, json_nonfinite, duplicate_key or unicode_scalar "
                    "as each row expects, and returns accepted trees in the fixture's neutral form. Precedence: "
                    "invalid UTF-8 first; then, in reading order, syntax and non-finite errors and duplicate keys, a "
                    "duplicate reported only when its object closes (so {\"a\":1,\"a\":2, is json_syntax); lone "
-                   "surrogates only after the whole text reads (so [\"\\ud800\", NaN] is json_nonfinite). On every "
-                   "accepted parse, parse_token or json_number row, every non-integer number asserts "
-                   "exact_integer().is_none().",
-         "second_look": "Number tokens survive byte for byte: 1.0, 1e0, -0, 1e9999 and 1e-9999 come back as written, "
-                        "with integer true only for tokens without fraction or exponent; the uppercase-hex surrogate "
-                        "pair \\uD83D\\uDE00 reads as one character, and \\u004A reads as J.",
+                   "surrogates only after the whole text reads (so [\"\\ud800\", NaN] is json_nonfinite). "
+                   "{\"\\ud800\":1,\"\\uD800\":2} refuses duplicate_key because duplicates are detected on the "
+                   "decoded key before the deferred scalar check. On every accepted parse, parse_token or json_number "
+                   "row, every integer number asserts exact_integer() == Some with the exact integer's canonical "
+                   "decimal digits (so -0 reads as 0), and every non-integer number asserts exact_integer().is_none().",
+         "second_look": "Number tokens survive byte for byte: 1.0, 1e0, -0, 1e9999, 1e-9999 and "
+                        "170141183460469231731687303715884105728 come back as written, with integer true only for "
+                        "tokens without fraction or exponent; the beyond-i128 constructor and parse rows both assert "
+                        "the same exact decimal digits. The uppercase-hex surrogate pair \\uD83D\\uDE00 reads as "
+                        "one character, and \\u004A reads as J. The test first asserts NumberRefusal::JsonSyntax.code() == \"json_syntax\", NumberRefusal::JsonUtf8.code() == \"json_utf8\", NumberRefusal::JsonNonfinite.code() == \"json_nonfinite\", NumberRefusal::DuplicateKey.code() == \"duplicate_key\", NumberRefusal::UnicodeScalar.code() == \"unicode_scalar\", NumberRefusal::JsonNumberToken.code() == \"json_number_token\", NumberRefusal::IntegerToken.code() == \"integer_token\", NumberRefusal::IntegerType.code() == \"integer_type\", NumberRefusal::IntegerRange.code() == \"integer_range\", and NumberRefusal::BooleanType.code() == \"boolean_type\", and "
+                        "then matches every Err against the variant for the row's expect, not only its code string.",
          "still_works": "The integer and range rows keep passing.",
          "check": check("exact_json_reading", target,
                         source, [f"the {n03} rows with op parse, parse_token or json_number"],
-                        f"All {n03} rows match expect and returns; every accepted non-integer number asserts "
-                        "exact_integer().is_none(); the test asserts it read exactly "
-                        f"{n03} rows.", empty, fx)},
+                        f"All {n03} rows match expect and returns; every Err is matched against the NumberRefusal "
+                        "variant its expect names as well as by code(); every accepted integer number asserts "
+                        "exact_integer() == Some with exact canonical decimal digits; every accepted non-integer "
+                        "number asserts exact_integer().is_none(); the constructor and parse rows for "
+                        "170141183460469231731687303715884105728 both read back those exact digits; the test asserts "
+                        f"it read exactly {n03} rows.", empty, fx)},
     ]
     generated_ids = [row["id"] for row in document["generated_inputs"]]
     w["acceptance_items"].append({
         "item_id": "WN-H-002-I04", "source_acceptance_unit_ids": ["CV-1100-A001"],
         "action": "Generate each fixture-described large input from its recipe, asserting its bytes and fnv1a64: "
-                  "100,000-level nested arrays and objects, malformed deep inputs, 64 MiB wide objects with "
-                  "distinct long keys, and objects with 100,000 distinct keys. Feed the parse_exact forms through "
-                  "parse_exact and the current forms through current_json, then drop every test-owned copy.",
+                  "100,000-level nested arrays and objects, malformed deep inputs, 64 MiB wide objects with distinct "
+                  "long keys, 64 MiB wide long-key objects whose first decoded key repeats at the end, and objects "
+                  "with 100,000 distinct keys. Feed the parse_exact forms through parse_exact and the current forms "
+                  "through current_json. On a thread with a 2 MiB stack in a debug test build, clone one accepted "
+                  "100,000-level JsonValue and one accepted 100,000-level CurrentValue, compare each clone with its "
+                  "original, replace each clone's leaf with a different leaf and compare again, format each original "
+                  "with Debug into a String, then drop every test-owned copy.",
         "result": "Each generated input's result matches its row's expect. For an accepted nested input, walking "
                   "down depth levels without recursion reaches the leaf. When the row has numeric_kind_leaf, that "
                   "leaf equals current_json of the leaf text with the root path [] declared as that kind "
                   "(CurrentValue::Decimal { token: \"1.5\", kind: \"decimal\" }); otherwise it equals the leaf text "
-                  "parsed alone (JsonNumber \"0\" for parse_exact, integer 0 for current_json). The tree is walked "
-                  "by reference and then dropped with drop(tree), and the success-cleanup rows check that this "
-                  "completes. For each accepted "
-                  "wide object the member count equals keys, members are in ascending key order, and every value is "
-                  "the parsed 0. Malformed deep inputs are refused, cleanup runs after success and error, and every "
-                  "generated input with max_seconds (the four wide-object inputs) finishes within 10 seconds. That 10-second "
-                  "bound applies in the test profile and is a build-time bound, not plan behaviour.",
-        "second_look": "The implementation uses an explicit work stack and hash-based key lookup rather than "
-                       "recursive descent or quadratic key comparison; the test records wall time for each of the "
-                       "four wide-object inputs and fails above 10 seconds in the test profile; the bound is build-time, not plan "
-                       "behaviour.",
+                  "parsed alone (JsonNumber \"0\" for parse_exact, integer 0 for current_json). The late-duplicate "
+                  "wide objects refuse duplicate_key. For each accepted wide object the member count equals keys, "
+                  "members are in ascending key order, and every value is the parsed 0. For both JsonValue and "
+                  "CurrentValue, the deep tree's clone equals the original, the copy with a different leaf does not, "
+                  "Debug completes into a String whose length equals the independently calculated length of the same "
+                  "nested derived-shape representation, and dropping every tree completes on the 2 MiB thread. "
+                  "Malformed deep inputs are "
+                  "refused, cleanup "
+                  "runs after success and error, and every generated input with max_seconds (the six wide-object "
+                  "inputs) finishes within 10 seconds. That 10-second bound applies in the test profile and is a "
+                  "build-time bound, not plan behaviour.",
+        "second_look": "The implementation uses explicit work stacks and hash-based key lookup rather than recursive "
+                       "descent, recursive trait impls or quadratic key comparison; the test records wall time for "
+                       "each of the six wide-object inputs and fails above 10 seconds in the test profile; the bound "
+                       "is build-time, not plan behaviour. The deep-tree clone, equality, inequality, Debug formatting "
+                       "and drops all run on the same 2 MiB thread for both public recursive types.",
         "still_works": "All small fixture rows keep passing.",
         "check": check("exact_json_generated_input_bounds", target, source,
                        ["generated inputs: " + ", ".join(generated_ids)],
                        "Every generated input's built bytes and fnv1a64 match its row, and its result matches the "
                        "row's expect; accepted nested inputs are walked down depth levels without recursion to a "
                        "leaf equal to current_json of the leaf text with root path [] declared as numeric_kind_leaf "
-                       "when present, or to the leaf text parsed alone otherwise; each returned deep tree is walked "
-                       "by reference and then dropped with drop(tree), with completion checked on success-cleanup "
-                       "rows; accepted wide "
-                       "objects have keys members in ascending order with every value parsed 0, cleanup runs on "
-                       "success and error, and the four wide-object inputs finish within 10 seconds in the test profile as a "
-                       "build-time bound, not plan behaviour.",
-                       "the base has no exact_json implementation; on a recursive or linear-key copy the generated "
-                       "inputs fail while ordinary rows pass.", fx, loop="stays")})
+                       "when present, or to the leaf text parsed alone otherwise; one accepted 100,000-level "
+                       "JsonValue and one accepted 100,000-level CurrentValue are cloned on a 2 MiB thread, each clone "
+                       "equals its original and a copy whose leaf was changed does not, Debug formats each original "
+                       "into a String with the expected length, and every tree drop completes; "
+                       "accepted wide objects have keys members in ascending order with every value parsed 0, both "
+                       "late-duplicate wide objects refuse duplicate_key, cleanup runs on success and error, and the "
+                       "six wide-object inputs finish within 10 seconds in the test profile as a build-time bound, "
+                       "not plan behaviour.",
+                       "the function or type is missing on the empty base; on a copy with a recursive tree drop the "
+                       "deep-tree input cannot be dropped on the 2 MiB thread while ordinary rows pass.", fx)})
     w["request"]["write_set_candidates"] = [source, f"{CRATE}/tests/{target}.rs",
                                             f"{CRATE}/tests/fixtures/exact_json_cases.json"]
     w["request"]["implementation_surfaces"] = [source]
@@ -516,40 +549,54 @@ def backoff(w):
         dict(original[1],
              action="Parse the closed-schema rows: an unknown secret field, schema_version 2.0.0 or a number, an "
                     "empty project_id, node_id, run_id or attempt_id, a numeric attempt_id, unknown or uppercase failure_class, all eight failure classes other "
-                    "than provider_transient, negative, zero, float, exponent, boolean, string and -0 integers, a "
-                    "duplicate key, a JSON array, and trailing bytes.",
+                    "than provider_transient, negative, zero, float, exponent, boolean, string, -0 and 10^40 "
+                    "integers, accepted escaped, non-ASCII and whitespace-bearing ids, a duplicate key, a JSON "
+                    "array, and trailing bytes.",
              result="Each row is refused or accepted as it expects; graph_integrity, verification_failed, "
-                    "reviewer_findings and quota_exceeded are the only failure_class refusals, while "
-                    "structured_output_invalid, auth_expired and retry_count 0 are accepted by parse. A refusal's "
-                    "field() equals the row's defect_field, or is None for the three rows without one "
-                    "(authored-duplicate-key, authored-not-an-object, authored-trailing-bytes); zero, "
-                    "18446744073709551615 and 18446744073709551616 are accepted at event_sequence because the schema "
-                    "sets only minimum 0. On every accepted authored-failure-class-* row parsed.failure_class equals "
-                    "the row's class, and on every accepted sequence row parsed.event_sequence's decimal string "
-                    "equals the payload digits.",
-             second_look="All nine FailureClass variants round-trip directly through from_wire and as_str; "
-                         "PROVIDER_TRANSIENT is refused with field() failure_class. The accepted sequence rows "
-                         "assert decimal strings \"0\", \"18446744073709551615\" and \"18446744073709551616\".",
+                    "reviewer_findings and quota_exceeded are four of the nine recognized FailureClass values and are "
+                    "the only failure_class payload refusals, while structured_output_invalid, auth_expired and "
+                    "retry_count 0 are accepted by parse. A refusal's field() equals the row's defect_field, or is "
+                    "None for the three rows without one (authored-duplicate-key, authored-not-an-object, "
+                    "authored-trailing-bytes). Zero reads back exactly as 0 in retry_count and replan_generation; "
+                    "zero, 18446744073709551615 and 18446744073709551616 are accepted at event_sequence because the "
+                    "schema sets only minimum 0. On every accepted integer row, parsed.event_sequence, "
+                    "parsed.retry_count and parsed.replan_generation read back the payload's exact decimal digits, "
+                    "including 10^40 in each field. Escaped, non-ASCII and whitespace-bearing ids are accepted and "
+                    "read back exactly after JSON decoding; owner identity validation stays in the later source join.",
+             second_look="Each exact wire spelling is tested independently in both directions: "
+                         "provider_transient/ProviderTransient, structured_output_invalid/StructuredOutputInvalid, "
+                         "verification_failed/VerificationFailed, reviewer_findings/ReviewerFindings, "
+                         "auth_expired/AuthExpired, storage_io/StorageIo, quota_exceeded/QuotaExceeded, "
+                         "rate_limited/RateLimited and graph_integrity/GraphIntegrity. For each, from_wire(literal) "
+                         "is Some(named variant) and named_variant.as_str() is the literal; "
+                         "from_wire(\"PROVIDER_TRANSIENT\") and from_wire(\"not_a_failure_class\") are None. The "
+                         "accepted integer rows assert decimal strings \"0\", \"18446744073709551615\", "
+                         "\"18446744073709551616\" and the 41-digit 10^40 wherever those values appear.",
              still_works="The required-field rows keep passing.",
              check=check("backoff_started_closed_payload", target,
                          source, [f"the {len(i02)} rows: " + ", ".join(i02)],
                          "Every listed row matches expect; each refusal's field() equals its defect_field, or is None "
-                         "when the row has none; all nine FailureClass variants round-trip through from_wire and as_str(); "
-                         "accepted authored-failure-class-* rows assert parsed.failure_class and accepted sequence "
-                         "rows assert parsed.event_sequence as a decimal string; the test asserts it read exactly "
-                         f"{len(i02)} rows.", empty, fx)),
+                         "when the row has none; every FailureClass literal is matched with its named variant "
+                         "independently in both directions, and unknown and uppercase spellings are None; accepted "
+                         "authored-failure-class-* rows assert parsed.failure_class; zero retry_count and "
+                         "replan_generation read back as 0; accepted rows assert exact decimal readback for "
+                         "event_sequence, retry_count and replan_generation, including 10^40 in each; accepted "
+                         "escaped, non-ASCII and whitespace-bearing ids read back exactly after decoding; the test "
+                         f"asserts it read exactly {len(i02)} rows.", empty, fx)),
         {"item_id": "WN-H-003-I03", "source_acceptance_unit_ids": ["CV-512-A001"],
          "action": "Parse the timestamp rows: ts with a trailing LF, an offset, a lowercase z or t, February 30 or a "
                    "leap second; backoff_until_utc with an offset, lowercase z, trailing LF, impossible day, "
-                   "lowercase t, leap second, earlier than ts, later by a 22nd fraction digit, equal with different "
-                   "trailing zeros, leading fractional zero before a non-zero digit in either order, or on the "
-                   "next day.",
+                   "lowercase t, leap second, earlier than ts, later by a 22nd fraction digit, earlier or later "
+                   "only at fraction digit 100, equal with different trailing zeros, leading fractional zero before "
+                   "a non-zero digit in either order, or on the next day.",
          "result": "ts and backoff_until_utc must pass event_time::date_time under StorageUtcZ, have no second "
                    "60, and use an uppercase T before comparison; backoff_until_utc is not before ts (until >= ts). A lowercase t in either field is refused. For every accepted row parsed.ts and parsed.backoff_until_utc equal the input's raw strings byte for byte.",
          "second_look": "The comparison is exact: date and time fields, then the fraction as a decimal with trailing "
                         "zeros ignored. .1000000000000000000001Z then .1000000000000000000002Z is accepted, the "
-                        "reverse is refused, .5Z equals .500Z in both orders, .05Z after .5Z is refused, and .5Z "
-                        "after .05Z is accepted. Every accepted row reads both timestamp strings back byte for byte.",
+                        "reverse is refused, the same relation differing only at fraction digit 100 is accepted in "
+                        "the later direction and refused in the earlier direction, .5Z equals .500Z in both orders, "
+                        ".05Z after .5Z is refused, and .5Z after .05Z is accepted. Every accepted row, including the "
+                        "accepted digit-100 row, reads both timestamp strings back byte for byte.",
          "still_works": "The closed-payload rows keep passing.",
          "check": check("backoff_started_timestamps", target,
                         source, [f"the {len(i03)} rows: " + ", ".join(i03)],
@@ -563,23 +610,26 @@ def backoff(w):
         "action": "Generate the fixture-described large payload inputs from their recipes, asserting each row's "
                   "bytes and fnv1a64: a valid payload padded with JSON whitespace immediately before its final "
                   "closing brace to at least 64 MiB, a payload carrying an unknown field named nested with a "
-                  "100,000-level nested value, and an unknown field named nested holding a 100,000-distinct-key "
-                  "object. Feed each to parse and drop every test-owned copy.",
+                  "100,000-level nested value, the same payload whose deep nested value is malformed, and an unknown "
+                  "field named nested holding a 100,000-distinct-key object. Feed each to parse and drop every "
+                  "test-owned copy.",
         "result": "The 64 MiB padded valid payload is accepted with the same values as base_case plan-positive; "
-                  "the deep and wide unknown values are refused with field() exactly Some(\"nested\"). Cleanup "
-                  "runs after success and error, and the wide input finishes within 10 seconds in the test profile as a "
-                  "build-time bound, not plan behaviour.",
+                  "the well-formed deep and wide unknown values are refused with field() exactly Some(\"nested\"); "
+                  "the malformed deep unknown value makes the bytes not one JSON object and is refused with field() "
+                  "None. Cleanup runs after success and error, and the wide input finishes within 10 seconds in the "
+                  "test profile as a build-time bound, not plan behaviour.",
         "second_look": "The parser does not recurse or retain a partial payload after refusal; the padded accepted "
                        "payload exercises the full input length rather than truncating whitespace.",
         "still_works": "All payload fixture rows keep passing.",
         "check": check("backoff_started_generated_input_bounds", target, source,
                        ["generated inputs: " + ", ".join(generated_ids)],
                        "Every generated input's built bytes and fnv1a64 match its row, and its outcome and defect "
-                       "field match the row; the accepted 64 MiB payload equals parse(plan-positive); cleanup runs on success and "
-                       "error, and the 100,000-key input finishes within 10 seconds in the test profile as a "
-                       "build-time bound, not plan behaviour.",
-                       "the base has no payload parser; on a recursive or truncating copy the generated inputs fail "
-                       "while ordinary rows pass.", fx, loop="stays")})
+                       "field match the row; the accepted 64 MiB payload equals parse(plan-positive); the malformed "
+                       "deep unknown input is refused with field() None; cleanup runs on success and error, and the "
+                       "100,000-key input finishes within 10 seconds in the test profile as a build-time bound, not "
+                       "plan behaviour.",
+                       "the function or type is missing on the empty base; on a copy with an 8 MiB payload cap the "
+                       "64 MiB payload input fails while ordinary rows pass.", fx)})
     w["request"]["write_set_candidates"] = [source, f"{folder}/failure_class.rs", f"{CRATE}/tests/{target}.rs",
                                             f"{CRATE}/tests/fixtures/backoff_started_payload_cases.json"]
     w["request"]["implementation_surfaces"] = [source, f"{folder}/failure_class.rs"]
@@ -597,7 +647,8 @@ def backoff(w):
     w["assumptions"] = COMMON_ASSUMPTIONS + [
         {"key": "reading:payload-boundary-only", "kind": "reading",
          "value": "Only what the payload bytes decide is built here. The plan fixture's context cases (admission, "
-                  "source refs, fences, transport, identity, retry budget) stay with the EP-222 adapter WorkNode.",
+                  "source refs, fences, transport, identity, retry budget) and owner identity validation stay with "
+                  "the EP-222 adapter WorkNode.",
          "source_ref": "Plans/executor_event_contract_fixtures.json run.node_backoff_started cases"},
         {"key": "reading:backoff-clock-uppercase-t", "kind": "reading",
          "value": "ts and backoff_until_utc are backoff clock observations in this family comparison, so both need an uppercase T before comparison.",
@@ -622,9 +673,10 @@ def backoff(w):
                  "RE02_timed_backoff and RL05_ordinal; EP-222 conditional minima beyond schema shape checks "
                  "(lifecycle classified_failure -> active, retry.body.classification_state=recorded, per-error "
                  "limits, budgets, clocks, deadlines, timer_creations=1 and worker_dispatches=0); legacy import "
-                 "normalization Case L-5; SP-512 retained write-time editions; and the restriction against secrets, "
-                 "source bodies, local absolute paths and capability content. Those checks must pass before "
-                 "CV-512-A001 closes.",
+                 "normalization Case L-5; SP-512 retained write-time editions; the restriction against secrets, "
+                 "source bodies, local absolute paths and capability content; the standalone schema [Tt] boundary; "
+                 "and the source-consistent trailing-LF and isolated schema-field negatives through the full semantic "
+                 "checker. Those checks must pass before CV-512-A001 closes.",
          "disposition": "build_time", "severity": "low"},
     ]
     w["unit_parts"][1]["coverage"] = "part"
@@ -635,8 +687,10 @@ def backoff(w):
         "SP-337 payload transport; EP-222 RE02_timed_backoff and RL05_ordinal; EP-222 conditional minima beyond "
         "schema shape checks (lifecycle classified_failure -> active, retry.body.classification_state=recorded, "
         "per-error limits, budgets, clocks, deadlines, timer_creations=1 and worker_dispatches=0); legacy import "
-        "normalization Case L-5; SP-512 retained write-time editions; and the restriction against secrets, source "
-        "bodies, local absolute paths and capability content. Those checks must pass before CV-512-A001 closes.")
+        "normalization Case L-5; SP-512 retained write-time editions; the restriction against secrets, source "
+        "bodies, local absolute paths and capability content; the standalone schema [Tt] boundary; and the "
+        "source-consistent trailing-LF and isolated schema-field negatives through the full semantic checker. Those "
+        "checks must pass before CV-512-A001 closes.")
     w["findings"].append({"finding_id": "F-WN-H-003-content-restriction", "kind": "unsettled_detail",
         "plan_unit_id": "CV-512",
         "text": "CV-512 says payloads hold no secrets, source bodies, local absolute paths or capability content, "
@@ -678,6 +732,8 @@ def main():
              "model": "swe-2-1-medium", "account": "devin", "round": 8, "verdict": None},
             {"stage": "nodeseed_candidate_drafting", "run_id": "WN-H-fix-astra-6",
              "model": "swe-2-1-medium", "account": "devin", "round": 9, "verdict": None},
+            {"stage": "nodeseed_candidate_drafting", "run_id": "WN-H-fix-astra-7",
+             "model": "swe-2-1-medium", "account": "devin", "round": 10, "verdict": None},
         ]
         (HAND / f"{name}.json").write_text(json.dumps(w, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         shutil.copyfile(SKELETON / f"{name}.context.md", HAND / f"{name}.context.md")

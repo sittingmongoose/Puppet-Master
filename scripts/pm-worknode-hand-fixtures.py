@@ -87,18 +87,30 @@ def sources(root: Path, paths: list[str]) -> dict[str, str]:
     return {path: sha256_file(root / path) for path in paths}
 
 
+def wide_key(index: int, key_bytes: int | None = None) -> bytes:
+    key = f"k{index:08d}"
+    if key_bytes is not None:
+        if len(key) > key_bytes:
+            raise SystemExit(f"wide object key {index} is longer than key_bytes")
+        key += "x" * (key_bytes - len(key))
+    return key.encode("ascii")
+
+
 def wide_object_bytes(keys: int, key_bytes: int | None = None) -> bytes:
     out = bytearray(b"{")
     for index in range(keys):
-        key = f"k{index:08d}"
-        if key_bytes is not None:
-            if len(key) > key_bytes:
-                raise SystemExit(f"wide object key {index} is longer than key_bytes")
-            key += "x" * (key_bytes - len(key))
         if index:
             out.extend(b",")
-        out.extend(b'"' + key.encode("ascii") + b'":0')
+        out.extend(b'"' + wide_key(index, key_bytes) + b'":0')
     out.extend(b"}")
+    return bytes(out)
+
+
+def wide_object_late_duplicate_bytes(keys: int, key_bytes: int, duplicate_index: int) -> bytes:
+    if not 0 <= duplicate_index < keys:
+        raise SystemExit(f"late duplicate index {duplicate_index} is outside the wide object")
+    out = bytearray(wide_object_bytes(keys, key_bytes)[:-1])
+    out.extend(b',"' + wide_key(duplicate_index, key_bytes) + b'":0}')
     return bytes(out)
 
 
@@ -117,6 +129,8 @@ def build_generated_input(row: dict[str, Any], base_cases: dict[str, str] | None
         return wide_object_bytes(row["keys"])
     if kind == "wide_object_long_keys":
         return wide_object_bytes(row["keys"], row["key_bytes"])
+    if kind == "wide_object_long_keys_late_duplicate":
+        return wide_object_late_duplicate_bytes(row["keys"], row["key_bytes"], row["duplicate_key_index"])
     if kind == "timestamp_fraction":
         digits = row["fraction_digits"]
         fraction = (b"1234567890" * (digits // 10 + 1))[:digits]
@@ -134,7 +148,7 @@ def build_generated_input(row: dict[str, Any], base_cases: dict[str, str] | None
             return base[:-1] + b" " * padding + b"}"
         unknown = row.get("unknown_field", "nested").encode("utf-8")
         if kind == "payload_nested_unknown":
-            value = b"[" * row["depth"] + b"0" + b"]" * row["depth"]
+            value = b"[" * row["depth"] + b"0" + b"]" * (row["depth"] - row.get("omit_closers", 0))
         else:
             value = wide_object_bytes(row["keys"])
         return base[:-1] + b',"' + unknown + b'":' + value + b"}"
@@ -380,6 +394,9 @@ EXACT_JSON_GUIDE = {
             "Key i is ASCII 'k', then i as eight decimal digits with leading zeros, then ASCII 'x' repeated until "
             "that key is exactly key_bytes bytes; every value is 0, with no whitespace. With 65,536 keys of 1,020 "
             "bytes the object is exactly 67,174,401 bytes.",
+    "generated:wide_object_long_keys_late_duplicate": "Build the wide_object_long_keys object, then insert one extra "
+            "member immediately before its closing brace whose key is the key at duplicate_key_index and whose value "
+            "is 0, so that decoded key repeats at the end.",
     "current_json_slot": "current_json(raw as UTF-8 bytes, no numeric_kinds), then current_integer_value(value at path, "
                          "bounds); a decimal, string, boolean, null, array or object at the path refuses integer_type",
     "json_number": "JsonNumber::new(token, integer); accept returns num and integer, plus exact_int (the exact integer, "
@@ -577,11 +594,27 @@ def exact_json(root: Path) -> dict[str, Any]:
             row["returns"] = {"int": str(value)}
         cases.append(row)
 
+    def add_json_number(case_id: str, token: str, integer: bool, intended: str):
+        row = {"id": case_id, "op": "json_number", "token": token, "integer": integer}
+        try:
+            value = JsonNumber(token, integer)
+            actual = "accept"
+            row["returns"] = {"num": value.token, "integer": value.integer}
+            if value.integer:
+                row["returns"]["exact_int"] = str(value.exact())
+        except Refusal as error:
+            actual = error.reason
+        if actual != intended:
+            raise SystemExit(f"{case_id}: intended {intended}, reference gives {actual}")
+        row["expect"] = actual
+        cases.append(row)
+
     from pm_event_numbers import current_integer_token
     ordered = '{"z":0,"a":1}'
     add_parse("parse-order-z-a", ordered, "accept")
     add_parse("parse-duplicate-escaped-a", r'{"a":1,"\u0061":2}', "duplicate_key")
     add_parse("parse-surrogate-not-replacement", r'{"\ud800":1,"\ufffd":2}', "unicode_scalar")
+    add_parse("parse-duplicate-decoded-invalid-key", r'{"\ud800":1,"\uD800":2}', "duplicate_key")
     for escape_name, escape in (
             ("quotation", '"'), ("reverse-solidus", "\\"), ("solidus", "/"), ("backspace", "b"),
             ("form-feed", "f"), ("line-feed", "n"), ("carriage-return", "r"), ("tab", "t")):
@@ -647,6 +680,15 @@ def exact_json(root: Path) -> dict[str, Any]:
                                 ("uint64-max", "18446744073709551615", "accept"),
                                 ("beyond-uint64", "18446744073709551616", "none")):
         add_exact_integer("exact-integer-to-u64-" + name, "to_u64", raw, intended)
+    for name, raw in (("negative-leading-zero-one", "-01"), ("negative-leading-zero-double", "-00"),
+                      ("bare-minus", "-")):
+        add_token("token-" + name, raw, {}, "integer_token")
+        add_exact_integer("exact-integer-from-decimal-" + name, "from_decimal", raw, "none")
+        add_json_number("json-number-integer-" + name, raw, True, "json_number_token")
+    add_parse("parse-number-bare-minus", "-", "json_syntax")
+    beyond_i128 = str(2**127)
+    add_json_number("json-number-beyond-i128", beyond_i128, True, "accept")
+    add_parse("parse-number-beyond-i128", beyond_i128, "accept")
     generated_inputs = [
         {"id": "parse-deep-array-100000", "surface": "parse_exact", "kind": "nested_array", "depth": 100000,
          "leaf": "0", "expect": "accept", "cleanup": "success"},
@@ -672,6 +714,14 @@ def exact_json(root: Path) -> dict[str, Any]:
          "cleanup": "success"},
         {"id": "current-wide-object-100000", "surface": "current_json", "kind": "wide_object", "keys": 100000,
          "expect": "accept", "max_seconds": 10, "cleanup": "success"},
+        {"id": "parse-large-wide-object-64mib-late-duplicate", "surface": "parse_exact",
+         "kind": "wide_object_long_keys_late_duplicate", "keys": 65536, "key_bytes": 1020,
+         "duplicate_key_index": 0, "min_bytes": 67108864, "expect": "duplicate_key", "max_seconds": 10,
+         "cleanup": "error"},
+        {"id": "current-large-wide-object-64mib-late-duplicate", "surface": "current_json",
+         "kind": "wide_object_long_keys_late_duplicate", "keys": 65536, "key_bytes": 1020,
+         "duplicate_key_index": 0, "min_bytes": 67108864, "expect": "duplicate_key", "max_seconds": 10,
+         "cleanup": "error"},
     ]
     finish_generated_inputs(generated_inputs)
     return {
@@ -795,7 +845,20 @@ def backoff_payload(root: Path) -> dict[str, Any]:
                                  "replan_generation": 3, "failure_class": "rate_limited",
                                  "ts": "2026-11-04T12:00:01Z", "backoff_until_utc": "2026-11-04T12:00:02Z"}, None),
         "sequence-negative": ({"event_sequence": -1}, "event_sequence"),
+        "sequence-1e40": ({"event_sequence": 10**40}, None),
+        "retry-count-1e40": ({"retry_count": 10**40}, None),
+        "replan-generation-1e40": ({"replan_generation": 10**40}, None),
+        "project-id-escaped-newline": ({"project_id": "project\nid"}, None),
+        "project-id-whitespace-only": ({"project_id": " "}, None),
+        "run-id-whitespace-bearing": ({"run_id": " run id "}, None),
+        "attempt-id-non-ascii-trailing-space": ({"attempt_id": "attempt-π "}, None),
     }
+    digit100_low = "0" * 99 + "1"
+    digit100_high = "0" * 99 + "2"
+    ts_low = "2026-11-04T12:00:00." + digit100_low + "Z"
+    ts_high = "2026-11-04T12:00:00." + digit100_high + "Z"
+    authored["until-digit-100-earlier"] = ({"ts": ts_high, "backoff_until_utc": ts_low}, "backoff_until_utc")
+    authored["until-digit-100-later"] = ({"ts": ts_low, "backoff_until_utc": ts_high}, None)
     for failure_class in ("structured_output_invalid", "verification_failed", "reviewer_findings", "auth_expired",
                           "quota_exceeded", "rate_limited"):
         authored["failure-class-" + failure_class.replace("_", "-")] = ({"failure_class": failure_class}, "failure_class")
@@ -832,6 +895,9 @@ def backoff_payload(root: Path) -> dict[str, Any]:
         {"id": "payload-wide-unknown-100000", "kind": "payload_wide_unknown", "keys": 100000,
          "base_case": "plan-positive", "unknown_field": "nested", "expect": "reject", "defect_field": "nested",
          "max_seconds": 10, "cleanup": "error"},
+        {"id": "payload-deep-unknown-100000-malformed", "kind": "payload_nested_unknown", "depth": 100000,
+         "omit_closers": 1, "base_case": "plan-positive", "unknown_field": "nested", "expect": "reject",
+         "cleanup": "error"},
     ]
     base_cases = {row["id"]: row["raw"] for row in cases}
     finish_generated_inputs(generated_inputs, base_cases)
@@ -850,7 +916,8 @@ def backoff_payload(root: Path) -> dict[str, Any]:
                     "every row it is responsible for and asserts how many it read.",
             "generated": GENERATED_GUIDE,
             "generated:payload_nested_unknown": "Take the exact raw bytes of base_case, remove the final '}', append "
-                    "',\"nested\":', then '[' repeated depth times, '0', ']' repeated depth times, and finally '}'.",
+                    "',\"nested\":', then '[' repeated depth times, '0', ']' repeated depth times, and finally '}'. "
+                    "If omit_closers is present, omit that many closing brackets from the end of the nested value.",
             "generated:payload_padded": "Take the exact raw bytes of base_case and insert ASCII space bytes 0x20 "
                     "immediately before the final '}' until the input is exactly min_bytes bytes.",
             "generated:payload_wide_unknown": "Take the exact raw bytes of base_case, remove the final '}', append "
@@ -873,7 +940,7 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     root = args.root.resolve()
-    scratch_parent = Path("/tmp/wn-hand-fix6")
+    scratch_parent = Path("/tmp/wn-hand-fix7")
     scratch_parent.mkdir(parents=True, exist_ok=True)
     temporary = tempfile.TemporaryDirectory(dir=scratch_parent)
     try:

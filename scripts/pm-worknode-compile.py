@@ -2248,6 +2248,8 @@ def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str, 
             f"Still works: {item['still_works']}",
             f"Check `{check['check_id']}` ({check['level']}, {check['loop_kind']}, oracle {check['oracle']}) on "
             f"{check['surface']}: `{check['completion_command']}`",
+            "One-test rule: this command must run exactly one test. The test is a root-level function (not inside "
+            "`mod tests`) or is run by its fully qualified name.",
             f"Expected result: {check['expected_result']}",
             f"Fails on the base because: {check['fails_on_base_because']}",
         ]
