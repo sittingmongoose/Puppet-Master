@@ -2,9 +2,9 @@
 
 Source: `Plans/LSPSupport.md`
 
-Source lines: L1105-L7213
+Source lines: L1106-L7214
 
-Source SHA256: `c7b9691eb488bf7e50e650244abd6e715920d6b9c539cc038fdf41fccdedd99b`
+Source SHA256: `82e9d3180f137ef3db6f596b6b789f36fb350acef2da14e92f295ef820722ab3`
 
 ---
 
@@ -1417,7 +1417,7 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-026 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- "If a language server dies unexpectedly, its status surface shows Error, its owned documents’ diagnostics are cleared and the Problems panel and gutter refresh. A process exiting during orderly ShuttingDown instead reaches Stopped."
+- "If a language server dies unexpectedly on its own, not because its SSH connection was lost, its status surface shows Error, its owned documents’ diagnostics are cleared and the Problems panel and gutter refresh. A process exiting during orderly ShuttingDown instead reaches Stopped."
 - "While a slow server request is outstanding, the status bar reads “Waiting for language server...” and the UI remains responsive. If the request times out, the response is discarded and the surface shows “Timed out”."
 - "When a server exits unexpectedly with a reported nonzero exit code and stderr output, the failure log includes the code and stderr tail. If automatic restart is used, its attempts follow bounded backoff."
 validation_surfaces:
