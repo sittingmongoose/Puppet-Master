@@ -12976,7 +12976,7 @@
         "Plans/Shared_Integration_Runtime.md",
         "Plans/UI_Command_Catalog.md"
       ],
-      "line_count": 7545,
+      "line_count": 7557,
       "path": "Plans/LSPSupport.md",
       "plan_unit_count": 114,
       "plan_unit_ids": [
@@ -13108,7 +13108,7 @@
         "lsp_write_transaction_order_or_identity_drift",
         "migration_lineage"
       ],
-      "sha256": "d26a948ecf3d1f8c850e7af177d842560d0c58fea0decdf5f210d223a079bd3e",
+      "sha256": "00f86016019bbdb432d2ab964d9d2d465043eb2a24b67bf972b0cf9a44895992",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 114
@@ -25356,7 +25356,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-05T21:57:49Z",
+  "generated_at_utc": "2026-12-05T22:14:39Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
