@@ -2,9 +2,9 @@
 
 Source: `Plans/Tools.md`
 
-Source lines: L2627-L11170
+Source lines: L2627-L11171
 
-Source SHA256: `62bc5622bed1b88e9fd595eeb1027f98a79d46361c9f89b9aa15d9561bb2a677`
+Source SHA256: `f83ac9df4119a33e0823f0b4e667dfc534ab80b18f2c445efb2b2a3fd9874897`
 
 ---
 
@@ -2520,7 +2520,8 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Tools.md
 canonical_text: Grep index build extracts all sparse n-grams through `build_all`; query time extracts a `minimal-covering`
-  set; boundary weighting uses the shipped 256x256 `u16` table and `effective[a][b] = α × base[a][b] + (1-α) × project[a][b]`;
+  set; boundary weighting uses the shipped 256x256 `u16` table and `effective[a][b] = α × base[a][b] + (1-α) × project[a][b]`
+  where alpha defaults to 0.5;
   extraction stays byte-level.
 gui_related: false
 gui_classification_reason: This PlanUnit does not primarily concern GUI, UI, layout, styling, or visual presentation.

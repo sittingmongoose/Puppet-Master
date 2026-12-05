@@ -23448,7 +23448,7 @@
         "future tool registry and shell/integration command dispatch",
         "future vision_bridge tool"
       ],
-      "line_count": 14098,
+      "line_count": 14099,
       "path": "Plans/Tools.md",
       "plan_unit_count": 191,
       "plan_unit_ids": [
@@ -23725,7 +23725,7 @@
         "workflow_local_tool_registry_drift",
         "write_atomicity_drift"
       ],
-      "sha256": "62bc5622bed1b88e9fd595eeb1027f98a79d46361c9f89b9aa15d9561bb2a677",
+      "sha256": "f83ac9df4119a33e0823f0b4e667dfc534ab80b18f2c445efb2b2a3fd9874897",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 190,
@@ -25355,7 +25355,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-05T17:56:27Z",
+  "generated_at_utc": "2026-12-05T17:04:28Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
