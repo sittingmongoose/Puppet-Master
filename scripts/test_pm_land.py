@@ -614,12 +614,12 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": commit,
                 self.assertNotIn("unrecognized arguments", outcome["log"].read_text(encoding="utf-8"))
                 self.assertTrue((outcome["folder"] / "record.json").is_file())
 
-        transport, outcome = self.real_worker_transport("nas1", self.root / "obsolete-flag-tree")
         folder = self.folder
         self.prepare_setsid_worker(folder, self.root / "obsolete-tree",
                                    self.put(self.root, "obsolete-check.py", "print('{}')\n"))
         result = subprocess.run(["python3", "-B", str(folder / "worker.py"), "check", "nas1", self.ref, self.head,
-                                 self.tree, self.base, "--worker-lander", "-review"],
+                                 self.tree, self.base, "--worker-branch", "fix/other",
+                                 "--worker-lander", "review"],
                                 capture_output=True, text=True, check=False)
         self.assertEqual(result.returncode, 2)
         self.assertIn("unrecognized arguments", result.stderr)
@@ -646,12 +646,15 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": commit,
         def remote_check(folder, *args):
             seen.update(land.host_lock_state())
 
+        land.write_json(self.folder / land.LANDER_FILE,
+                        {"lander": "fixture", "lander_machine": "fixture-machine"})
         with (patch.object(land, "remote_check", side_effect=remote_check),
               patch.object(land.Path, "absolute", return_value=self.folder / "worker.py")):
             self.assertEqual(land.worker_main(["check", "nas1", self.ref, self.head, self.tree, self.base]), 0)
         self.assertFalse(seen["free"])
-        self.assertEqual((seen["holder"]["topic"], seen["holder"]["commit"], seen["holder"]["job"]),
-                         (self.ref, self.head, land.job_name(self.folder)))
+        self.assertEqual((seen["holder"]["topic"], seen["holder"]["commit"], seen["holder"]["job"],
+                          seen["holder"]["lander"], seen["holder"]["lander_machine"]),
+                         (self.ref, self.head, land.job_name(self.folder), "fixture", "fixture-machine"))
         self.assertTrue(land.host_lock_state()["free"])
         self.assertFalse((self.host_locks / land.HOST_LOCK_HOLDER).exists())
         self.assertFalse((self.folder / land.HOST_BUSY_FILE).exists())
