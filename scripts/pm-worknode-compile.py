@@ -122,6 +122,10 @@ LIVE_IN_LINEAGE = re.compile(
 LIVE_CONTINUATION = re.compile(
     LIVE_CLAUSE.pattern + r"|\b(?:replaced|superseded) by\b|\b(?:is|are|remains?|stays?) (?:still )?(?:required|current)\b", re.I)
 AMENDMENT_LEAD = re.compile(r"^[\"'>*\s-]*(?:Amended|Updated|Revised)\b")
+CODE_SPAN = re.compile(r"`[^`]*`")
+BACK_REFERENCE = re.compile(
+    r"\b(?:this|that|these|those|such|the (?:same|retired|former|old|earlier|previous))\s+[a-z]|"
+    r"^[\"'(*\s]*the\s+[a-z]+\s+(?:is|are|was|were|has|have|must|may|can|stays?|remains?)\b", re.I)
 STOP_TERMS = frozenset({"the", "and", "with", "its", "their", "for", "from", "that", "this", "these", "those", "into", "onto",
                         "each", "every", "any", "all", "not", "are", "was", "were", "has", "have", "who", "which", "old",
                         "new", "now", "one", "two", "three", "four", "five", "six", "per", "via", "own"})
@@ -565,7 +569,7 @@ def listed_before(prefix: str) -> list[str]:
     return listed
 
 
-def amended_subjects(text: str) -> list[tuple[int, list[tuple[set[str], str, list[str]]]]]:
+def amended_matches(text: str) -> list[tuple[int, str, str, list[tuple[set[str], str, list[str]]]]]:
     found = []
     for clause in CLAUSE_END.split(text):
         for match in AMENDED.finditer(clause):
@@ -578,9 +582,18 @@ def amended_subjects(text: str) -> list[tuple[int, list[tuple[set[str], str, lis
             conjuncts = [(content_terms(part), re.sub(r"^(?:the|its|their|these|those)\s+", "", re.sub(
                 r"[\"'\u201c\u201d`]", "", part.strip()), flags=re.I).lower(), subject_labels(part)) for part in parts]
             usable = [(terms, phrase, labels) for terms, phrase, labels in conjuncts if len(terms) >= 2]
-            if usable:
-                found.append((1 if (match.group("dir") or "").lower() == "below" else -1, usable))
+            direction = (match.group("dir") or "").lower()
+            found.append((1 if direction == "below" else -1, direction, subject, usable))
     return found
+
+
+def amended_subjects(text: str) -> list[tuple[int, list[tuple[set[str], str, list[str]]]]]:
+    return [(step, usable) for step, _, _, usable in amended_matches(text) if usable]
+
+
+def unreadable_retirements(text: str) -> list[int]:
+    return [step for step, direction, subject, usable in amended_matches(text) if not usable and direction and not (
+        {word.lower() for word in re.findall(r"[A-Za-z]+", subject)} & TEXT_NOUNS)]
 
 
 def subject_labels(part: str) -> list[str]:
@@ -607,40 +620,29 @@ def phrase_pattern(phrase: str) -> str:
         re.escape(word) for word in phrase.split()) + rf"(?!\w){quote}"
 
 
-def head_before(element: str, phrase: str) -> str | None:
-    tail = re.search(phrase_pattern(phrase) + r"\s*$", element, re.I)
-    return element[:tail.start()] if tail and tail.start() > 0 else None
+def first_element_cut(element: str, phrase: str) -> str:
+    found = re.search(phrase_pattern(phrase), element, re.I)
+    if found is None:
+        return "mark"
+    before, after = element[:found.start()], element[found.end():]
+    if not before.strip():
+        return "element"
+    if COORDINATED_HEAD.search(before):
+        return "drop" if after.strip() else "element"
+    return "element" if len(element.split()) <= len(phrase.split()) + 2 else "mark"
 
 
-def holds_clause_head(parts: list[str], position: int, phrase: str) -> bool:
-    if position != 0 or re.match(r"\s*" + phrase_pattern(phrase), parts[0], re.I):
-        return False
-    head = head_before(parts[0], phrase)
-    if head is not None and COORDINATED_HEAD.search(head):
-        return False
-    return len(parts[0].split()) > len(phrase.split()) + 2
-
-
-def spliced_head(parts: list[str], position: int, phrase: str, joint: str) -> str | None:
-    head = head_before(parts[0], phrase) if position == 0 and len(parts) > 1 else None
-    if head is None or COORDINATED_HEAD.search(head) or LIST_CONJUNCTION.match(parts[1]):
-        return None
-    return head + joint.join(parts[1:])
-
-
-def without_element(clause: str, phrase: str) -> str | None:
+def element_cut(clause: str, phrase: str) -> tuple[str, str | None]:
     end = clause[-1] if clause.endswith((".", ";", ":")) else ""
     body = clause[:len(clause) - len(end)]
     elements = split_outside_code(body, ", ")
     if len(elements) >= 4:
         hits = [position for position, element in enumerate(elements) if names_phrase(element, phrase)]
         if len(hits) != 1:
-            return None
-        spliced = spliced_head(elements, hits[0], phrase, ", ")
-        if spliced is not None:
-            return spliced + end
-        if holds_clause_head(elements, hits[0], phrase):
-            return None
+            return "drop", None
+        cut = first_element_cut(elements[0], phrase) if hits[0] == 0 else "element"
+        if cut != "element":
+            return cut, None
         position = hits[0]
         conjunction = LIST_CONJUNCTION.match(elements[position])
         del elements[position]
@@ -648,27 +650,40 @@ def without_element(clause: str, phrase: str) -> str | None:
             elements[position - 1] = conjunction.group(0) + elements[position - 1]
             if position < len(elements):
                 elements[position - 1:position + 1] = [f"{elements[position - 1]} {elements[position]}"]
-        return ", ".join(elements) + end
+        return "trim", ", ".join(elements) + end
     for joint in ALTERNATIVE_JOINTS:
         parts = split_outside_code(body, joint)
         hits = [position for position, part in enumerate(parts) if names_phrase(part, phrase)]
         if len(parts) < 2 or len(hits) != 1:
             continue
-        spliced = spliced_head(parts, hits[0], phrase, joint)
-        if spliced is not None and len(spliced.split()) >= 4:
-            return spliced + end
-        if holds_clause_head(parts, hits[0], phrase):
-            return None
+        cut = first_element_cut(parts[0], phrase) if hits[0] == 0 else "element"
+        if cut != "element":
+            return cut, None
         last = hits[0] == len(parts) - 1
         dropped = parts.pop(hits[0])
         rest = joint.join(parts).rstrip(",")
         if len(rest.split()) < 4:
-            return None
+            return "drop", None
         qualifier = SHARED_QUALIFIER.search(dropped) if last else None
         if qualifier and not names_phrase(qualifier.group(1), phrase):
             rest += f", {qualifier.group(1)}"
-        return rest + end
-    return None
+        return "trim", rest + end
+    return "drop", None
+
+
+def note_mark(note: dict[str, Any]) -> dict[str, str]:
+    ref = f"{note['doc']}:L{note['start']}" + (f"-L{note['end']}" if note["end"] > note["start"] else "")
+    return {"ref": ref, "text": " ".join(note["text"].split())}
+
+
+def add_mark(item: dict[str, Any], mark: dict[str, str]) -> None:
+    marks = item.setdefault("retired_by", [])
+    if all(existing["ref"] != mark["ref"] for existing in marks):
+        marks.append(mark)
+
+
+def retirement_lines(passage: dict[str, Any]) -> list[str]:
+    return [f"This passage is retired in part by {mark['ref']}: {mark['text']}" for mark in passage.get("retired_by", [])]
 
 
 class OwnerRules:
@@ -851,8 +866,7 @@ class OwnerRules:
         return "\n".join(kept_lines).strip()
 
     @staticmethod
-    def resolve_amendment(found: list[dict[str, Any]], position: int, step: int,
-                          subjects: list[tuple[set[str], str, list[str]]]) -> None:
+    def scope_run(found: list[dict[str, Any]], position: int, step: int) -> list[dict[str, Any]]:
         note = found[position]
         scope = (note["heading"], note["unit"], note.get("key"))
         run = []
@@ -860,32 +874,55 @@ class OwnerRules:
         while 0 <= other < len(found) and (found[other]["heading"], found[other]["unit"], found[other].get("key")) == scope:
             run.append(found[other])
             other += step
+        return run
+
+    @staticmethod
+    def clause_action(clause: str, matched: list[str], dropped: bool, lead: bool, headline: bool) -> tuple[str, str | None]:
+        plain = CODE_SPAN.sub(" ", clause)
+        live = bool(LIVE_CONTINUATION.search(plain))
+        if dropped and (lead or ANAPHOR.match(clause)):
+            return ("mark" if live else "drop"), None
+        if matched:
+            return element_cut(clause, matched[0])
+        if headline:
+            return ("mark" if live else "drop"), None
+        if dropped and BACK_REFERENCE.search(plain):
+            return "mark", None
+        return "keep", clause
+
+    @classmethod
+    def resolve_amendment(cls, found: list[dict[str, Any]], position: int, step: int,
+                          subjects: list[tuple[set[str], str, list[str]]]) -> None:
+        run = cls.scope_run(found, position, step)
         retired: list[set[str]] = []
         touched: list[int] = []
         for offset, item in enumerate(run):
             if item.get("stale"):
                 continue
             clauses = CLAUSE_END.split(" ".join(item["text"].split()))
-            keep = []
-            follow = False
-            headline = False
-            changed = False
+            keep: list[str] = []
+            cut: list[set[str]] = []
+            dropped = lead = headline = marked = False
             for number, clause in enumerate(clauses):
-                terms = content_terms(clause)
                 matched = retired_names(clause, subjects)
-                if follow or matched or headline and not LIVE_CONTINUATION.search(clause):
-                    trimmed = without_element(clause, matched[0]) if matched and not follow else None
-                    retired.append(terms if trimmed is None else content_terms(matched[0]))
-                    headline = headline or trimmed is None and number == 0 and bool(AMENDMENT_LEAD.match(clause))
-                    following = clauses[number + 1] if number + 1 < len(clauses) else ""
-                    follow = trimmed is None and not LIVE_CONTINUATION.search(following) and (
-                        clause.endswith(":") or bool(ANAPHOR.match(following)))
-                    changed = True
-                    if trimmed is not None:
-                        keep.append(trimmed)
-                    continue
-                keep.append(clause)
-            if changed:
+                action, text = cls.clause_action(clause, matched, dropped, lead, headline)
+                if action == "mark":
+                    marked = True
+                    break
+                if action == "drop":
+                    cut.append(content_terms(clause))
+                    headline = headline or number == 0 and bool(AMENDMENT_LEAD.match(clause))
+                    lead = clause.endswith(":")
+                else:
+                    keep.append(text)
+                    if action == "trim":
+                        cut.append(content_terms(matched[0]))
+                dropped = action == "drop"
+            if marked:
+                add_mark(item, note_mark(found[position]))
+                continue
+            if cut:
+                retired.extend(cut)
                 touched.append(offset)
                 item["text"] = " ".join(keep).strip()
                 item["amended"] = "directional"
@@ -964,6 +1001,10 @@ class OwnerRules:
             if not passage.get("stale") and not STILL_CURRENT.search(passage["text"]):
                 for step, subjects in amended_subjects(passage["text"]):
                     self.resolve_amendment(found, position, step, subjects)
+                for step in unreadable_retirements(passage["text"]):
+                    nearest = next((item for item in self.scope_run(found, position, step) if not item.get("stale")), None)
+                    if nearest is not None:
+                        add_mark(nearest, note_mark(passage))
             text = passage["text"]
             if any(RETIRED_ITEM.match(line.strip()) for line in text.split("\n")):
                 passage["text"] = text = self.without_retired_items(text)
@@ -1889,7 +1930,8 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
             owner = f" (in {passage['unit']})" if passage["unit"] else ""
             sections.append(f"#### {passage['heading'] or passage['doc']}{owner}\n")
             heading = where
-        sections.append(f"{passage['text']} [L{passage['start']}]\n")
+        sections.append("\n".join([f"{passage['text']} [L{passage['start']}]"] + [
+            f"> {line}" for line in retirement_lines(passage)]) + "\n")
     sections.append("- No comments in code except the kept kinds; no unasked documents; no silenced or skipped checks.\n")
     sections.append("## 5. Exact tokens and negative constraints\n")
     sections.append("Exact tokens: " + ", ".join(f"`{token}`" for token in worknode["exact_tokens"]) + "\n")

@@ -318,6 +318,204 @@ FIXTURES = {
         '\n'
         'Amended 2026-08-12 — the `target_group` routing must reach every group. Each leaf sends the open to group one. Each such open is replaced by a `target_editor_group_id` open.\n'
     ),
+    'recheck7_01': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The `target_group` routing below is retired.\n'
+        '\n'
+        'Every open keeps its identity. The `target_group` routing is retired. It is replaced by `panel_routing_v9`, which is itself retired.\n'
+    ),
+    'recheck7_02': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The `target_group` routing below is retired.\n'
+        '\n'
+        'Every open keeps its identity. The `target_group` routing is retired. It is no longer required.\n'
+    ),
+    'recheck7_03': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The `target_group` routing below is retired.\n'
+        '\n'
+        'Every open keeps its identity. The `target_group` routing is retired. This remains current only for legacy imports.\n'
+    ),
+    'recheck7_04': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The `target_group` routing below is retired.\n'
+        '\n'
+        'Every open is logged. The `target_group` routing is retired. The legacy log line `routing superseded by group two` is retired.\n'
+    ),
+    'recheck7_05': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The `target_group` routing below is retired.\n'
+        '\n'
+        'Every open keeps its identity. The `target_group` routing is retired. It is replaced by `target_editor_group_id`, and every leaf still writes `target_group` for the old reader.\n'
+    ),
+    'recheck7_06': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The `target_group` routing below is retired.\n'
+        '\n'
+        'The `target_group` routing changes as follows: every leaf keeps writing `target_group`, and the audit row is replaced by `audit_row_v2` on each open.\n'
+    ),
+    'recheck7_07': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The `target_group` routing below is retired.\n'
+        '\n'
+        'Amended 2026-08-12 — the `target_group` routing must reach every group. Each leaf keeps a `target_group` slot, which is required.\n'
+    ),
+    'recheck7_08': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The `target_group` routing below is retired.\n'
+        '\n'
+        'Every open keeps its identity. The `target_group` routing is retired. It replaces `target_editor_group_id` until the migration ends.\n'
+    ),
+    'recheck7_09': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The `target_group` routing below is retired.\n'
+        '\n'
+        'Every open keeps its identity. The `target_group` routing is retired. It was replaced by `panel_routing_v9` in 2025.\n'
+    ),
+    'recheck7_10': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The `target_group` routing below is retired.\n'
+        '\n'
+        'Every open keeps its identity. The `target_group` routing is retired. It is replaced by `target_editor_group_id`. It governs only the legacy importer.\n'
+    ),
+    'recheck7_11': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The `target_group` routing below is retired.\n'
+        '\n'
+        'Every open keeps its identity. The `target_group` routing is retired. No `target_group` key is required.\n'
+    ),
+    'recheck7_12': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The `target_group` routing below is retired.\n'
+        '\n'
+        'Every open keeps its identity. The `target_group` routing is retired. Each leaf records the identity (the routing is replaced by `target_editor_group_id`).\n'
+    ),
+    'recheck7_13': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The `target_group` routing below is retired.\n'
+        '\n'
+        'Every open keeps its identity. The `target_group` routing is retired. The retired routing governs every legacy import.\n'
+    ),
+    'recheck7_14': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The floating editor panels below are retired.\n'
+        '\n'
+        'Users may dock the floating editor panels or the tab strip is hidden by default.\n'
+    ),
+    'recheck7_15': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The floating editor panels below are retired.\n'
+        '\n'
+        'Users configure the floating editor panels, and the tab strip is hidden by default.\n'
+    ),
+    'recheck7_16': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The floating editor panels below are retired.\n'
+        '\n'
+        'The dock keeps the floating editor panels, the tab strip, and the browser sessions, and the status bar stays hidden.\n'
+    ),
+    'recheck7_17': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The `target_group` routing below is retired.\n'
+        '\n'
+        'Every open is logged. The `target_group` routing is retired. The field is described as `replaced by the group id` in the legacy schema.\n'
+    ),
+    'recheck7_18': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The `target_group` routing below is retired.\n'
+        '\n'
+        'Every open is logged. The `target_group` routing is retired. The old reader writes that key, which is required.\n'
+    ),
+    'recheck7_19': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The `target_group` routing below is retired.\n'
+        '\n'
+        'Every open is logged. The `target_group` routing is retired. It is replaced by `target_editor_group_id`; the retired routing governs every legacy import.\n'
+    ),
+    'fix8_20': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The `target_group` routing below is retired.\n'
+        '\n'
+        'Every open keeps its identity. The `target_group` routing is retired. It is logged as `routing superseded by group two`.\n'
+    ),
+    'fix8_21': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The floating editor panels below are retired.\n'
+        '\n'
+        'Users configure the floating editor panels in every dock, the dock rows, the tab strip, the browser sessions and the status bar from Settings.\n'
+    ),
+    'fix8_22': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The `target_group` routing below is retired.\n'
+        '\n'
+        'Every open keeps its identity. The `target_group` routing is retired. It stands only for the legacy importer.\n'
+    ),
 }
 
 CASES: list[dict[str, Any]] = [
@@ -511,7 +709,7 @@ CASES: list[dict[str, Any]] = [
     },
     {
         "id": "brace-group-is-not-a-subject",
-        "source": "deepseek-recheck-5.md finding 2, second input (Personas.md:L467-L469)",
+        "source": "deepseek-recheck-5.md finding 2, second input (Personas.md:L467-L469); fix round 8: kept whole and marked with the note",
         "fixture": "personas_tuple_form",
         "passage": "`owner_hint` is advisory",
         "kept": "`owner_hint` is advisory until resolved by the crew-role map. PM checks the active agent config `crew.roles` "
@@ -521,14 +719,16 @@ CASES: list[dict[str, Any]] = [
                 "If a mapping exists but the mapped provider or model is unavailable, PM returns `capability_unavailable` and "
                 "does not silently fall back to a different provider/model/persona tuple.",
         "cut": [],
+        "retired_by": ["Plans/Selftest.md:L7"],
     },
     {
-        "id": "pronoun-continuation-keeps-replacement",
-        "source": "deepseek-recheck-6.md finding 1",
+        "id": "pronoun-continuation-marks",
+        "source": "deepseek-recheck-6.md finding 1; fix round 8: kept whole and marked with the note",
         "fixture": "pronoun_replacement",
         "passage": "Every open keeps its identity.",
-        "kept": "Every open keeps its identity. It is replaced by `target_editor_group_id`, which every open must carry.",
-        "cut": ["The `target_group` routing is retired."],
+        "kept": "Every open keeps its identity. The `target_group` routing is retired. It is replaced by `target_editor_group_id`, which every open must carry.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L5"],
     },
     {
         "id": "retired-first-element-trims",
@@ -597,20 +797,22 @@ CASES: list[dict[str, Any]] = [
         "cut": [],
     },
     {
-        "id": "retired-object-head-splices",
-        "source": "fix round 7: a retired first list element after the verb keeps the verb",
+        "id": "retired-object-head-marks",
+        "source": "fix round 7: a retired first list element after the verb keeps the verb; fix round 8: kept whole and marked with the note",
         "fixture": "object_list_head",
         "passage": "Users configure",
-        "kept": "Users configure the dock rows, the tab strip, the browser sessions and the status bar from Settings.",
-        "cut": ["the floating editor panels,"],
+        "kept": "Users configure the floating editor panels, the dock rows, the tab strip, the browser sessions and the status bar from Settings.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L5"],
     },
     {
-        "id": "retired-first-alternative-splices",
-        "source": "fix round 7: a retired first alternative after the verb keeps the verb",
+        "id": "retired-first-alternative-marks",
+        "source": "fix round 7: a retired first alternative after the verb keeps the verb; fix round 8: kept whole and marked with the note",
         "fixture": "object_list_head",
         "passage": "Users may dock",
-        "kept": "Users may dock the browser sessions in the right dock.",
-        "cut": ["the floating editor panels or"],
+        "kept": "Users may dock the floating editor panels or the browser sessions in the right dock.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L5"],
     },
     {
         "id": "retired-coordinated-head-drops-element",
@@ -621,31 +823,223 @@ CASES: list[dict[str, Any]] = [
         "cut": ["Panel 3 and Panel 4,"],
     },
     {
-        "id": "colon-continuation-stops-at-replacement",
-        "source": "fix round 7: deepseek-recheck-6.md finding 1, colon branch",
+        "id": "colon-continuation-marks",
+        "source": "fix round 7: deepseek-recheck-6.md finding 1, colon branch; fix round 8: kept whole and marked with the note",
         "fixture": "colon_continuation",
         "passage": "Every open keeps its identity.",
-        "kept": "Every open keeps its identity. It is replaced by `target_editor_group_id`.",
-        "cut": ["The `target_group` routing works like this: it sends each open to the first group."],
+        "kept": "Every open keeps its identity. The `target_group` routing works like this: it sends each open to the first group. It is replaced by `target_editor_group_id`.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L5"],
     },
     {
-        "id": "colon-continuation-stating-replacement-stays",
-        "source": "fix round 7: deepseek-recheck-6.md finding 1, colon branch",
+        "id": "colon-continuation-stating-replacement-marks",
+        "source": "fix round 7: deepseek-recheck-6.md finding 1, colon branch; fix round 8: kept whole and marked with the note",
         "fixture": "colon_continuation",
         "passage": "The `target_group` routing changes as follows:",
-        "kept": "it is replaced by `target_editor_group_id` for every open.",
-        "cut": ["The `target_group` routing changes as follows:"],
+        "kept": "The `target_group` routing changes as follows: it is replaced by `target_editor_group_id` for every open.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L5"],
     },
     {
-        "id": "amended-headline-keeps-replacement",
-        "source": "fix round 7: deepseek-recheck-6.md finding 1, headline branch",
+        "id": "amended-headline-replacement-marks",
+        "source": "fix round 7: deepseek-recheck-6.md finding 1, headline branch; fix round 8: kept whole and marked with the note",
         "fixture": "headline_replacement",
         "passage": "Amended 2026-08-12",
-        "kept": "Each such open is replaced by a `target_editor_group_id` open.",
-        "cut": [
-            "Amended 2026-08-12 — the `target_group` routing must reach every group.",
-            "Each leaf sends the open to group one.",
-        ],
+        "kept": "Amended 2026-08-12 — the `target_group` routing must reach every group. Each leaf sends the open to group one. Each such open is replaced by a `target_editor_group_id` open.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L5"],
+    },
+    {
+        "id": "recheck7-break-01",
+        "source": "deepseek-recheck-7.md break attempt 1: a kept pronoun clause would lose its referent",
+        "fixture": "recheck7_01",
+        "passage": "Every open keeps its identity.",
+        "kept": "Every open keeps its identity. The `target_group` routing is retired. It is replaced by `panel_routing_v9`, which is itself retired.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L5"],
+    },
+    {
+        "id": "recheck7-break-02",
+        "source": "deepseek-recheck-7.md break attempt 2: a non-live pronoun clause goes with the retired clause",
+        "fixture": "recheck7_02",
+        "passage": "Every open keeps its identity.",
+        "kept": "Every open keeps its identity.",
+        "cut": ["The `target_group` routing is retired.", "It is no longer required."],
+    },
+    {
+        "id": "recheck7-break-03",
+        "source": "deepseek-recheck-7.md break attempt 3: a kept pronoun clause would lose its referent",
+        "fixture": "recheck7_03",
+        "passage": "Every open keeps its identity.",
+        "kept": "Every open keeps its identity. The `target_group` routing is retired. This remains current only for legacy imports.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L5"],
+    },
+    {
+        "id": "recheck7-break-04",
+        "source": "deepseek-recheck-7.md break attempt 4: a self-retired clause that names a different item stays",
+        "fixture": "recheck7_04",
+        "passage": "Every open is logged. The",
+        "kept": "Every open is logged. The legacy log line `routing superseded by group two` is retired.",
+        "cut": ["The `target_group` routing is retired."],
+    },
+    {
+        "id": "recheck7-break-05",
+        "source": "deepseek-recheck-7.md break attempt 5: a kept pronoun clause would lose its referent",
+        "fixture": "recheck7_05",
+        "passage": "Every open keeps its identity.",
+        "kept": "Every open keeps its identity. The `target_group` routing is retired. It is replaced by `target_editor_group_id`, and every leaf still writes `target_group` for the old reader.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L5"],
+    },
+    {
+        "id": "recheck7-break-06",
+        "source": "deepseek-recheck-7.md break attempt 6: a colon lead-in would leave its live continuation headless",
+        "fixture": "recheck7_06",
+        "passage": "The `target_group` routing changes as",
+        "kept": "The `target_group` routing changes as follows: every leaf keeps writing `target_group`, and the audit row is replaced by `audit_row_v2` on each open.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L5"],
+    },
+    {
+        "id": "recheck7-break-07",
+        "source": "deepseek-recheck-7.md break attempt 7: a clause that names the retired field goes, and so does the paragraph",
+        "fixture": "recheck7_07",
+        "passage": "Amended 2026-08-12 — the `target_group`",
+        "kept": None,
+        "cut": ["Amended 2026-08-12 — the `target_group` routing must reach every group. Each leaf keeps a `target_group` slot, which is required."],
+    },
+    {
+        "id": "recheck7-break-08",
+        "source": "deepseek-recheck-7.md break attempt 8: a kept pronoun clause would lose its referent",
+        "fixture": "recheck7_08",
+        "passage": "Every open keeps its identity.",
+        "kept": "Every open keeps its identity. The `target_group` routing is retired. It replaces `target_editor_group_id` until the migration ends.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L5"],
+    },
+    {
+        "id": "recheck7-break-09",
+        "source": "deepseek-recheck-7.md break attempt 9: a kept pronoun clause would lose its referent",
+        "fixture": "recheck7_09",
+        "passage": "Every open keeps its identity.",
+        "kept": "Every open keeps its identity. The `target_group` routing is retired. It was replaced by `panel_routing_v9` in 2025.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L5"],
+    },
+    {
+        "id": "recheck7-break-10",
+        "source": "deepseek-recheck-7.md break attempt 10: a kept pronoun clause would lose its referent",
+        "fixture": "recheck7_10",
+        "passage": "Every open keeps its identity.",
+        "kept": "Every open keeps its identity. The `target_group` routing is retired. It is replaced by `target_editor_group_id`. It governs only the legacy importer.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L5"],
+    },
+    {
+        "id": "recheck7-break-11",
+        "source": "deepseek-recheck-7.md break attempt 11: a clause that names the retired field goes",
+        "fixture": "recheck7_11",
+        "passage": "Every open keeps its identity.",
+        "kept": "Every open keeps its identity.",
+        "cut": ["The `target_group` routing is retired.", "No `target_group` key is required."],
+    },
+    {
+        "id": "recheck7-break-12",
+        "source": "deepseek-recheck-7.md break attempt 12: a self-contained clause after the cut stays",
+        "fixture": "recheck7_12",
+        "passage": "Every open keeps its identity.",
+        "kept": "Every open keeps its identity. Each leaf records the identity (the routing is replaced by `target_editor_group_id`).",
+        "cut": ["The `target_group` routing is retired."],
+    },
+    {
+        "id": "recheck7-break-13",
+        "source": "deepseek-recheck-7.md break attempt 13: 'the retired routing' would lose its referent",
+        "fixture": "recheck7_13",
+        "passage": "Every open keeps its identity.",
+        "kept": "Every open keeps its identity. The `target_group` routing is retired. The retired routing governs every legacy import.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L5"],
+    },
+    {
+        "id": "recheck7-break-14",
+        "source": "deepseek-recheck-7.md break attempt 14: the cut would need a splice",
+        "fixture": "recheck7_14",
+        "passage": "Users may dock the floating",
+        "kept": "Users may dock the floating editor panels or the tab strip is hidden by default.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L5"],
+    },
+    {
+        "id": "recheck7-break-15",
+        "source": "deepseek-recheck-7.md break attempt 15: the cut would need a splice",
+        "fixture": "recheck7_15",
+        "passage": "Users configure the floating editor",
+        "kept": "Users configure the floating editor panels, and the tab strip is hidden by default.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L5"],
+    },
+    {
+        "id": "recheck7-break-16",
+        "source": "deepseek-recheck-7.md break attempt 16: the cut would need a splice",
+        "fixture": "recheck7_16",
+        "passage": "The dock keeps the floating",
+        "kept": "The dock keeps the floating editor panels, the tab strip, and the browser sessions, and the status bar stays hidden.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L5"],
+    },
+    {
+        "id": "recheck7-break-17",
+        "source": "deepseek-recheck-7.md break attempt 17: a bare 'The field' subject would lose its referent",
+        "fixture": "recheck7_17",
+        "passage": "Every open is logged. The",
+        "kept": "Every open is logged. The `target_group` routing is retired. The field is described as `replaced by the group id` in the legacy schema.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L5"],
+    },
+    {
+        "id": "recheck7-break-18",
+        "source": "deepseek-recheck-7.md break attempt 18: 'that key' would lose its referent",
+        "fixture": "recheck7_18",
+        "passage": "Every open is logged. The",
+        "kept": "Every open is logged. The `target_group` routing is retired. The old reader writes that key, which is required.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L5"],
+    },
+    {
+        "id": "recheck7-break-19",
+        "source": "deepseek-recheck-7.md break attempt 19: a kept pronoun clause would lose its referent",
+        "fixture": "recheck7_19",
+        "passage": "Every open is logged. The",
+        "kept": "Every open is logged. The `target_group` routing is retired. It is replaced by `target_editor_group_id`; the retired routing governs every legacy import.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L5"],
+    },
+    {
+        "id": "code-span-is-not-a-live-continuation",
+        "source": "fix round 8: deepseek-recheck-7.md finding 3, a replacement named inside a code span is not live",
+        "fixture": "fix8_20",
+        "passage": "Every open keeps its identity.",
+        "kept": "Every open keeps its identity.",
+        "cut": ["The `target_group` routing is retired.", "It is logged as `routing superseded by group two`."],
+    },
+    {
+        "id": "verb-head-mid-element-marks",
+        "source": "fix round 8: a retired name inside a verb-led first element would need a splice, so the passage is marked",
+        "fixture": "fix8_21",
+        "passage": "Users configure the floating editor",
+        "kept": "Users configure the floating editor panels in every dock, the dock rows, the tab strip, the browser sessions and the status bar from Settings.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L5"],
+    },
+    {
+        "id": "stands-continuation-marks",
+        "source": "fix round 8: deepseek-recheck-7.md note, the 'stands' continuation is live and its referent is gone",
+        "fixture": "fix8_22",
+        "passage": "Every open keeps its identity.",
+        "kept": "Every open keeps its identity. The `target_group` routing is retired. It stands only for the legacy importer.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L5"],
     },
 ]
 
@@ -664,7 +1058,8 @@ def load(path: Path) -> ModuleType:
     return module
 
 
-def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None]]:
+def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str]]:
+    marks = getattr(module, "retirement_lines", lambda passage: [])
     with tempfile.TemporaryDirectory(prefix="wn-supersession-") as folder:
         root = Path(folder)
         (root / "Plans").mkdir()
@@ -673,7 +1068,9 @@ def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None]]:
         found = rules.segment(DOCUMENT)
         raw = [" ".join(passage["text"].split()) for passage in found]
         rules.mark_stale(found)
-    return [(text, None if passage.get("stale") else " ".join(passage["text"].split()))
+    return [(text, None if passage.get("stale") else " ".join(passage["text"].split()),
+             [] if passage.get("stale") else marks(passage),
+             f"{DOCUMENT}:L{passage['start']}" + (f"-L{passage['end']}" if passage["end"] > passage["start"] else ""))
             for text, passage in zip(raw, found)]
 
 
@@ -682,14 +1079,18 @@ def words(text: str | None) -> collections.Counter[str]:
                                if word.strip(EDGE_PUNCTUATION))
 
 
-def judge(case: dict[str, Any], results: list[tuple[str, str | None]]) -> list[str]:
-    matches = [(raw, kept) for raw, kept in results if raw.startswith(case["passage"])]
+def judge(case: dict[str, Any], results: list[tuple[str, str | None, list[str], str]]) -> list[str]:
+    matches = [(raw, kept, marks) for raw, kept, marks, _ in results if raw.startswith(case["passage"])]
     if len(matches) != 1:
         return [f"{len(matches)} passages start with {case['passage']!r}"]
-    raw, kept = matches[0]
+    raw, kept, marks = matches[0]
+    notes = {ref: text for text, _, _, ref in results}
+    expected_marks = [f"This passage is retired in part by {ref}: {notes.get(ref)}" for ref in case.get("retired_by", [])]
     problems = []
     if kept != case["kept"]:
         problems.append(f"kept {kept!r}, expected {case['kept']!r}")
+    if marks != expected_marks:
+        problems.append(f"marked {marks!r}, expected {expected_marks!r}")
     problems.extend(f"cut text is not in the passage: {fragment!r}" for fragment in case["cut"] if fragment not in raw)
     expected_cut = sum((words(fragment) for fragment in case["cut"]), collections.Counter())
     expected_added = sum((words(fragment) for fragment in case.get("added", [])), collections.Counter())
