@@ -5219,7 +5219,24 @@ class BatchClassRuleTests(BatchFixture):
         self.assertEqual(state, "invalid")
         self.assertIn("different registry line", reasons[0])
 
-    def test_a_verified_closing_leaf_alone_carries_the_reopened_rows_staleness(self):
+    def test_legacy_and_anchored_registry_pins_use_their_own_hash_scope(self):
+        module = land.load_audit_closure_module()
+        self.put("Plans/Legacy.json", json.dumps({"evidence": 1, "adjacent": 2}) + "\n")
+        head = self.commit("legacy hash fixture")
+        whole = land.file_hash(self.shared / "Plans/Legacy.json")
+        anchored = module.sha256_text(module.canonical_json(1))
+        rows = [
+            {"closure_id": "legacy", "hashes": {"owner_evidence_hashes": {"Plans/Legacy.json#json=/evidence": whole}}},
+            {"closure_id": "anchored-current", "hashes": {"hash_scope": module.ANCHOR_SCOPE,
+                 "owner_evidence_hashes": {"Plans/Legacy.json#json=/evidence": anchored}}},
+            {"closure_id": "anchored-stale", "hashes": {"hash_scope": module.ANCHOR_SCOPE,
+                 "owner_evidence_hashes": {"Plans/Legacy.json#json=/evidence": "0" * 64}}},
+        ]
+        evidence = self.evidence([], [], head, head, {"Plans/Legacy.json"})
+        self.assertEqual(evidence.registry_staleness_hits(rows[:1]), [])
+        self.assertEqual(evidence.registry_staleness_hits(rows[1:2]), [])
+        self.assertEqual(evidence.registry_staleness_hits(rows[2:]), ["Plans/Legacy.json"])
+
         self.put("Plans/other.md", "other\n")
         target = {"closure_id": "old-closure", "finding_key": "finding", "closure_status": "reopened",
                   "hashes": {"owner_evidence_hashes": {"Plans/own.md": "0" * 64}}}

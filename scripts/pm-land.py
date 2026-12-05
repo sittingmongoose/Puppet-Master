@@ -3086,7 +3086,7 @@ class BatchEvidence:
                     path = evidence_file_path(ref)
                     if path not in self.own:
                         continue
-                    if "#" not in ref:
+                    if hashes.get("hash_scope") is None or "#" not in ref:
                         blob = git_bytes_at(self.shared, self.head, path)
                         if blob is not None and hashlib.sha256(blob).hexdigest() != recorded:
                             hits.add(path)
