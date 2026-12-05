@@ -44,7 +44,8 @@ UNIT_WIDE_NO_CODE = re.compile(
     rf"^Acceptance of this (?:specification|PlanUnit|unit) creates no\b[^.]*\b{CODE_NOUN}\b|"
     r"\b(?:This|The) plan(?: itself)? (?:executes nothing|is not executed)\b|\bplan only, not executed\b", re.I)
 NOT_BUILT = re.compile(
-    r"\bplan document only\b|\bmust not be (?:built|implemented|executed)\b|^Planning only\b|"
+    r"\bplan document only\b|\b(?:this|the) (?:PlanUnit|unit|plan|specification)(?: itself)? must not be "
+    r"(?:built|implemented|executed)\b|^Planning only\b|"
     r"\b(?:This|The) plan(?: itself)? (?:executes nothing|is not executed)\b|\bplan only, not executed\b", re.I)
 EVIDENCE_MARKER = re.compile(
     r"\bnot (?:executable (?:work|tasks?|queues?)|implementation code)\b|\b(?:or|not) (?:WorkNodes or )?executable tasks\b|"
@@ -103,6 +104,13 @@ AMENDED = re.compile(
     r"(?:superseded|retired|replaced)\b(?!\s+(?:for|in|within|on|outside|only)\b)", re.I)
 SUBJECT_TAIL = re.compile(r"\s+(?:named|described|listed|shown|used|given|stated)(?:\s+here)?\s*$", re.I)
 SUBJECT_SPLIT = re.compile(r",\s*|\s+(?:and|or)\s+", re.I)
+COORDINATED = re.compile(r"^(?:and|or)\s|\s(?:and|or)\s", re.I)
+NOT_A_CONJUNCT = re.compile(
+    r"^(?:under|when|if|after|before|since|as|in|for|with|from|by|per|because|although|while|once|until|unless|where|on|"
+    r"at|to|here|there|now|then|thus|so)\b|\b(?:is|are|was|were|be|been|has|have|had|must|shall|will|may|can|does|do|did)\b|"
+    r"[;:()]", re.I)
+LABEL = re.compile(r"\b[A-Z][\w-]*(?:\s+(?:in|of|to|on|for|with|as)\s+[A-Z][\w-]*)+")
+LIST_CONJUNCTION = re.compile(r"(?:and|or)\s+", re.I)
 LIVE_IN_LINEAGE = re.compile(
     r"\b(?:remains?|stays?|still) current\b|\b(?:is|are|remains?) required\b|\bremains? the\b|\bstill requires?\b|" +
     LIVE_CLAUSE.pattern, re.I)
@@ -521,15 +529,45 @@ def distinctive(term: str) -> bool:
     return bool(re.search(r"[-_.\d/]", term))
 
 
-def amended_subjects(text: str) -> list[tuple[int, list[tuple[set[str], str]]]]:
+def split_outside_code(text: str, joint: str) -> list[str]:
+    parts: list[str] = []
+    start = 0
+    position = text.find(joint)
+    while position >= 0:
+        if text.count("`", 0, position) % 2 == 0:
+            parts.append(text[start:position])
+            start = position + len(joint)
+            position = text.find(joint, start)
+        else:
+            position = text.find(joint, position + 1)
+    return parts + [text[start:]]
+
+
+def listed_before(prefix: str) -> list[str]:
+    if not prefix.rstrip().endswith(","):
+        return []
+    listed: list[str] = []
+    for element in reversed(split_outside_code(prefix.rstrip().rstrip(","), ", ")):
+        element = element.strip()
+        if not element or len(element.split()) > 14 or NOT_A_CONJUNCT.search(element):
+            break
+        listed.insert(0, element)
+    return listed
+
+
+def amended_subjects(text: str) -> list[tuple[int, list[tuple[set[str], str, list[str]]]]]:
     found = []
     for clause in CLAUSE_END.split(text):
         for match in AMENDED.finditer(clause):
             subject = match.group("subject") or match.group("earlier") or ""
             subject = SUBJECT_TAIL.sub("", subject.strip())
+            parts = [" ".join(part.split()) for part in SUBJECT_SPLIT.split(subject)]
+            if match.group("subject") and COORDINATED.search(subject):
+                parts = [" ".join(part.split()) for part in listed_before(clause[:match.start("subject")])] + parts
             conjuncts = [(content_terms(part), re.sub(r"^(?:the|its|their|these|those)\s+", "", re.sub(
-                r"[\"'\u201c\u201d`]", "", part.strip()), flags=re.I).lower()) for part in SUBJECT_SPLIT.split(subject)]
-            usable = [(terms, phrase) for terms, phrase in conjuncts if len(terms) >= 2]
+                r"[\"'\u201c\u201d`]", "", part.strip()), flags=re.I).lower(),
+                          LABEL.findall(re.sub(r"[\"'\u201c\u201d`]", "", part))) for part in parts]
+            usable = [(terms, phrase, labels) for terms, phrase, labels in conjuncts if len(terms) >= 2]
             if usable:
                 found.append((1 if (match.group("dir") or "").lower() == "below" else -1, usable))
     return found
@@ -539,18 +577,31 @@ def names_phrase(text: str, phrase: str) -> bool:
     return phrase in re.sub(r"[\"'\u201c\u201d`]", "", text).lower()
 
 
+def retired_names(clause: str, subjects: list[tuple[set[str], str, list[str]]]) -> list[str]:
+    terms = content_terms(clause)
+    plain = re.sub(r"[\"'\u201c\u201d`]", "", clause)
+    return [phrase for subject, phrase, _ in subjects if subject <= terms] + [
+        label.lower() for _, _, labels in subjects for label in labels if re.search(rf"\b{re.escape(label)}\b", plain)]
+
+
 def without_element(clause: str, phrase: str) -> str | None:
-    elements = clause.split(", ")
+    end = clause[-1] if clause.endswith((".", ";", ":")) else ""
+    body = clause[:len(clause) - len(end)]
+    elements = split_outside_code(body, ", ")
     if len(elements) >= 4:
         hits = [position for position, element in enumerate(elements) if names_phrase(element, phrase)]
         if len(hits) != 1:
             return None
-        del elements[hits[0]]
-        return ", ".join(elements)
-    end = clause[-1] if clause.endswith((".", ";", ":")) else ""
-    body = clause[:len(clause) - len(end)]
+        position = hits[0]
+        conjunction = LIST_CONJUNCTION.match(elements[position])
+        del elements[position]
+        if conjunction and position >= 2:
+            elements[position - 1] = conjunction.group(0) + elements[position - 1]
+            if position < len(elements):
+                elements[position - 1:position + 1] = [f"{elements[position - 1]} {elements[position]}"]
+        return ", ".join(elements) + end
     for joint in ALTERNATIVE_JOINTS:
-        parts = body.split(joint)
+        parts = split_outside_code(body, joint)
         hits = [position for position, part in enumerate(parts) if names_phrase(part, phrase)]
         if len(parts) < 2 or len(hits) != 1:
             continue
@@ -747,7 +798,7 @@ class OwnerRules:
 
     @staticmethod
     def resolve_amendment(found: list[dict[str, Any]], position: int, step: int,
-                          subjects: list[tuple[set[str], str]]) -> None:
+                          subjects: list[tuple[set[str], str, list[str]]]) -> None:
         note = found[position]
         scope = (note["heading"], note["unit"], note.get("key"))
         run = []
@@ -764,14 +815,18 @@ class OwnerRules:
             keep = []
             follow = False
             changed = False
-            for clause in clauses:
+            for number, clause in enumerate(clauses):
                 terms = content_terms(clause)
-                matched = [phrase for subject, phrase in subjects if subject <= terms]
+                matched = retired_names(clause, subjects)
                 if follow or matched:
                     trimmed = None if follow else without_element(clause, matched[0])
                     retired.append(terms if trimmed is None else content_terms(matched[0]))
                     follow = trimmed is None and clause.endswith(":")
                     changed = True
+                    if trimmed is None and number == 0:
+                        retired.extend(content_terms(rest) for rest in clauses[1:])
+                        keep = []
+                        break
                     if trimmed is not None:
                         keep.append(trimmed)
                     continue
@@ -1296,20 +1351,76 @@ def tokens_and_constraints(index: PlanIndex, group: list[str]) -> tuple[list[str
     return tokens, constraints
 
 
+def batch_edges(index: PlanIndex, batches: list[dict[str, Any]]) -> tuple[
+        dict[int, set[int]], dict[tuple[str, bool], int], dict[tuple[str, bool], list[tuple[str, bool]]]]:
+    home: dict[str, int] = {}
+    where: dict[tuple[str, bool], int] = {}
+    for position, batch in enumerate(batches):
+        for unit_id in batch["units"]:
+            copy = batch["gated"] and unit_id in home
+            if not copy:
+                home[unit_id] = position
+            where[(unit_id, copy)] = position
+    needs: dict[tuple[str, bool], list[tuple[str, bool]]] = {}
+    edges: dict[int, set[int]] = {position: set() for position in range(len(batches))}
+    for node, position in where.items():
+        unit_id, copy = node
+        needs[node] = ([(unit_id, False)] if copy else []) + [
+            (target, False) for target in index.units[unit_id]["depends_on"] if target in home]
+        edges[position].update(where[target] for target in needs[node] if where[target] != position)
+    return edges, where, needs
+
+
+def batch_split(batches: list[dict[str, Any]], where: dict[tuple[str, bool], int],
+                needs: dict[tuple[str, bool], list[tuple[str, bool]]], left: int, right: int) -> list[str] | None:
+    dependents: dict[tuple[str, bool], list[tuple[str, bool]]] = collections.defaultdict(list)
+    for node, targets in needs.items():
+        for target in targets:
+            dependents[target].append(node)
+    stack = [node for node, position in where.items()
+             if position == left and any(where[target] == right for target in needs[node])]
+    reached = set(stack)
+    while stack:
+        for node in dependents[stack.pop()]:
+            if node not in reached:
+                reached.add(node)
+                stack.append(node)
+    moved = [unit_id for unit_id in batches[left]["units"]
+             if any(node in reached and where[node] == left for node in ((unit_id, False), (unit_id, True)))]
+    return moved if 0 < len(moved) < len(batches[left]["units"]) else None
+
+
+def without_batch_cycles(index: PlanIndex, batches: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    while True:
+        edges, where, needs = batch_edges(index, batches)
+        cycles = find_cycles(edges)
+        if not cycles:
+            return batches
+        split = next(((left, right, moved) for cycle in cycles for left, right in zip(cycle, cycle[1:])
+                      for moved in [batch_split(batches, where, needs, left, right)] if moved), None)
+        if split is None:
+            return batches
+        left, right, moved = split
+        batch = batches[left]
+        batch["units"] = [unit_id for unit_id in batch["units"] if unit_id not in moved]
+        batches.insert(left + 1, {**{key: value for key, value in batch.items() if key not in ("split_from", "split_toward")},
+                                  "units": moved, "split_from": batch, "split_toward": batches[right]})
+
+
 def group_scope(index: PlanIndex, scope: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, str]]:
     limits = {"max_units": 30, "min_units": 5, "max_chars": 60000, "hard_chars": 120000, "max_items": 8} | scope.get(
         "limits", {})
     excluded = set(scope.get("shown_not_built", []))
     coverage: dict[str, str] = {}
-    planned: list[dict[str, Any]] = []
-    counter = scope.get("first_number", 1)
+    batches: list[dict[str, Any]] = []
+    claimed: set[str] = set()
     for part in scope["parts"]:
         product = []
         checks: dict[tuple[str, ...], list[str]] = {}
         native: dict[tuple[str, ...], list[str]] = {}
         for unit_id in select_units(index, part["select"]):
             unit_kind = index.kind(unit_id)
-            if unit_id in coverage:
+            if unit_id in coverage or unit_id in claimed:
                 continue
             if unit_id in excluded:
                 coverage[unit_id] = "excluded:shown_not_built"
@@ -1329,8 +1440,8 @@ def group_scope(index: PlanIndex, scope: dict[str, Any]) -> tuple[list[dict[str,
         groups: list[tuple[list[str], list[str] | None, bool]] = [
             (group, None, False)
             for group in ([product] if part.get("one_group") and product else pack_groups(index, families, limits))]
-        for gated, batches in ((False, checks), (True, native)):
-            for scripts, units in batches.items():
+        for gated, by_scripts in ((False, checks), (True, native)):
+            for scripts, units in by_scripts.items():
                 chunks: list[list[str]] = []
                 for unit_id in units:
                     if chunks and len(chunks[-1]) < limits["max_units"] and within_items(index, chunks[-1] + [unit_id], limits):
@@ -1338,27 +1449,39 @@ def group_scope(index: PlanIndex, scope: dict[str, Any]) -> tuple[list[dict[str,
                     else:
                         chunks.append([unit_id])
                 groups.extend((chunk, None if gated else list(scripts), gated) for chunk in chunks)
-        for group, check_scripts, gated in groups:
-            slices = acceptance_slices(index, group[0], limits["max_items"]) if len(group) == 1 else [None]
-            pieces: list[dict[str, Any]] = []
-            for acceptance in slices:
-                worknode_id = f"WN-{scope['set']}-{counter:03d}"
-                counter += 1
-                pieces.append({"worknode_id": worknode_id, "part": part, "units": group, "acceptance": acceptance,
-                               "after": pieces[-1]["worknode_id"] if pieces else None})
-                if check_scripts:
-                    pieces[-1]["check_scripts"] = check_scripts
-                if gated:
-                    pieces[-1]["native_gate"] = True
-                    pieces[-1]["gated_on"] = sorted({coverage[unit_id] for unit_id in group
-                                                     if coverage.get(unit_id, "").startswith("WN-")})
-            piece_ids = [piece["worknode_id"] for piece in pieces]
-            for piece in pieces:
-                piece["pieces"] = piece_ids
-            for unit_id in group:
-                if not (gated and coverage.get(unit_id, "").startswith("WN-")):
-                    coverage[unit_id] = piece_ids[-1]
-            planned.extend(pieces)
+        batches.extend({"units": group, "part": part, "check_scripts": check_scripts, "gated": gated}
+                       for group, check_scripts, gated in groups)
+        claimed.update(unit_id for group, _, _ in groups for unit_id in group)
+    planned: list[dict[str, Any]] = []
+    counter = scope.get("first_number", 1)
+    for batch in without_batch_cycles(index, batches):
+        group, part, check_scripts, gated = batch["units"], batch["part"], batch["check_scripts"], batch["gated"]
+        slices = acceptance_slices(index, group[0], limits["max_items"]) if len(group) == 1 else [None]
+        pieces: list[dict[str, Any]] = []
+        for acceptance in slices:
+            worknode_id = f"WN-{scope['set']}-{counter:03d}"
+            counter += 1
+            pieces.append({"worknode_id": worknode_id, "part": part, "units": group, "acceptance": acceptance,
+                           "after": pieces[-1]["worknode_id"] if pieces else None})
+            if check_scripts:
+                pieces[-1]["check_scripts"] = check_scripts
+            if gated:
+                pieces[-1]["native_gate"] = True
+                pieces[-1]["gated_on"] = sorted({coverage[unit_id] for unit_id in group
+                                                 if coverage.get(unit_id, "").startswith("WN-")})
+        piece_ids = [piece["worknode_id"] for piece in pieces]
+        for piece in pieces:
+            piece["pieces"] = piece_ids
+        for unit_id in group:
+            if not (gated and coverage.get(unit_id, "").startswith("WN-")):
+                coverage[unit_id] = piece_ids[-1]
+        batch["pieces"] = pieces
+        planned.extend(pieces)
+    for batch in batches:
+        if "split_from" in batch:
+            for piece in batch["pieces"]:
+                piece["split_from"] = batch["split_from"]["pieces"][-1]["worknode_id"]
+                piece["split_toward"] = batch["split_toward"]["pieces"][-1]["worknode_id"]
     return planned, coverage
 
 
@@ -1410,25 +1533,26 @@ def writer_order(edges: dict[str, set[str]], chain: list[str]) -> list[str]:
     return ordered
 
 
-def find_cycles(edges: dict[str, set[str]]) -> list[list[str]]:
-    state: dict[str, int] = {}
-    stack: list[str] = []
-    cycles: list[list[str]] = []
-
-    def visit(node: str) -> None:
-        state[node] = 1
-        stack.append(node)
-        for target in sorted(edges.get(node, ())):
-            if state.get(target) == 1:
-                cycles.append(stack[stack.index(target):] + [target])
+def find_cycles(edges: dict[Any, set[Any]]) -> list[list[Any]]:
+    state: dict[Any, int] = {}
+    cycles: list[list[Any]] = []
+    for root in sorted(edges):
+        if root in state:
+            continue
+        state[root] = 1
+        path = [root]
+        pending = [iter(sorted(edges.get(root, ())))]
+        while pending:
+            target = next(pending[-1], None)
+            if target is None:
+                state[path.pop()] = 2
+                pending.pop()
+            elif state.get(target) == 1:
+                cycles.append(path[path.index(target):] + [target])
             elif target not in state:
-                visit(target)
-        stack.pop()
-        state[node] = 2
-
-    for node in sorted(edges):
-        if node not in state:
-            visit(node)
+                state[target] = 1
+                path.append(target)
+                pending.append(iter(sorted(edges.get(target, ()))))
     return cycles
 
 
@@ -1606,6 +1730,9 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
         "coverage": coverage,
         "context_only": context_only,
         "uncovered_requirements": uncovered,
+        "rebatched_to_break_cycles": [{"worknode_id": plan["worknode_id"], "split_from": plan["split_from"],
+                                       "would_cycle_with": plan["split_toward"], "units": plan["units"]}
+                                      for plan in planned if plan.get("split_from")],
         "native_gated": {unit_id: {"static_worknode": static_home.get(unit_id), "native_worknode": worknode_id,
                                    "native_criteria": index.native_obligations(unit_id)}
                          for unit_id, worknode_id in native_home.items()},
@@ -1765,7 +1892,9 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
     write_sets: dict[str, set[str]] = {}
     texts: dict[str, list[str]] = collections.defaultdict(list)
     gated_holders: dict[str, list[str]] = collections.defaultdict(list)
-    native_tickets: set[str] = set()
+    native_tickets: dict[str, list[str]] = collections.defaultdict(list)
+    native_mapped: dict[str, set[str]] = collections.defaultdict(set)
+    native_left: dict[str, set[str]] = collections.defaultdict(set)
     for path in paths:
         worknode = json.loads(path.read_text(encoding="utf-8"))
         worknode_id = worknode.get("worknode_id", path.stem)
@@ -1798,7 +1927,10 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
                 gated_holders[unit_id].append(worknode_id)
             if f"{ADOPTION_BLOCKER}{unit_id}" in worknode["request"].get("blocker_refs", []) and index.native_obligations(
                     unit_id):
-                native_tickets.add(unit_id)
+                native_tickets[unit_id].append(worknode_id)
+                native_mapped[unit_id] |= {source for item in worknode["acceptance_items"]
+                                           for source in item["source_acceptance_unit_ids"]}
+                native_left[unit_id] |= set(parts.get(unit_id, {}).get("left_acceptance_unit_ids", []))
                 if worknode["status"] != "blocked":
                     problems.append(f"{tag}: {unit_id} native criteria wait on producer adoption but status {worknode['status']}")
                 writes_script = sorted(set(worknode["request"]["write_set_candidates"]) & set(index.checker_commands(unit_id)[0]))
@@ -1868,6 +2000,15 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         if unit_id not in native_tickets:
             problems.append(f"{', '.join(holders)}: {unit_id} has {len(index.native_obligations(unit_id))} native criteria "
                             f"that wait on producer adoption, but no submitted WorkNode carries them blocked on "
+                            f"{ADOPTION_BLOCKER}{unit_id}")
+            continue
+        records = index.real_acceptance(unit_id) if index.criteria_state(unit_id) == "real" else index.acceptance[unit_id]
+        unmapped = sorted({record["acceptance_unit_id"] for record in records} - native_mapped[unit_id])
+        if unmapped:
+            declared = sorted(set(unmapped) & native_left[unit_id])
+            problems.append(f"{', '.join(native_tickets[unit_id])}: {unit_id}'s native ticket maps no item to "
+                            f"{', '.join(unmapped)}" + (f" (declared left over: {', '.join(declared)})" if declared else "")
+                            + f"; every acceptance unit of an adoption-gated unit belongs on a WorkNode blocked on "
                             f"{ADOPTION_BLOCKER}{unit_id}")
     ordered = collections.defaultdict(set)
     for path in paths:
@@ -2097,6 +2238,7 @@ def count_worknodes(index: PlanIndex, by: str, limits: dict[str, int], threshold
         "criteria_states": dict(criteria), "parts": len(parts), "worknodes": len(planned),
         "units_split_by_items": len({plan["units"][0] for plan in planned if plan.get("acceptance") is not None}),
         "native_gated_worknodes": sum(bool(plan.get("native_gate")) for plan in planned),
+        "worknodes_split_out_to_break_cycles": sum(bool(plan.get("split_from")) for plan in planned),
         "items_per_worknode": {"median": percentile(items, 0.5), "p90": percentile(items, 0.9), "max": max(items or [0]),
                                "total": sum(items)},
         "units_per_worknode": {"median": percentile(sizes, 0.5), "p10": percentile(sizes, 0.1),
