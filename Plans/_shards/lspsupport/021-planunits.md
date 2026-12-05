@@ -4,7 +4,7 @@ Source: `Plans/LSPSupport.md`
 
 Source lines: L1106-L7214
 
-Source SHA256: `014335ffdc253537de42c5cf9bee9442173c949b7ae046505fbf63a56a826294`
+Source SHA256: `04057e9e7c4b91b3a0cebd81e39e69adc150b2442ca408970edd6a71958450b8`
 
 ---
 
@@ -2584,7 +2584,7 @@ acceptance_criteria:
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 - "A session in Starting or Initializing may queue document sync work, but normal feature traffic is emitted only in Ready."
-- "A Degraded session returns to Ready when the server recovers or the error clears, and full capabilities are restored."
+- "A running Degraded session returns to Ready only when it is connected and qualifies as a non-degraded attachment that is neither partially attached nor diagnostics-only, and only its negotiated and authorized capabilities are restored."
 - "While a session is in RestartBackoff the surface shows a countdown plus the last error."
 - "Each document is attached once per session, including virtual-doc buffers, and didClose is emitted only when the final attachment for that (session, uri) disappears."
 - "A session projection for a server whose global enablement is masked by a project override reports requested enablement and effective enablement as two values, with lifecycle, freshness, health and last error beside them."
