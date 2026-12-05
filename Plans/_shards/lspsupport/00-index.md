@@ -1,34 +1,34 @@
 # Shard Index: Plans/LSPSupport.md
 
-Generated: 2026-12-05T20:58:33Z
+Generated: 2026-12-05T21:16:23Z
 
-Source SHA256: `c877f61ae2fd9b5d2d7126a444e6a5ad347d55dbfed91d322e8639ea9d717a12`
+Source SHA256: `7b9a69a77814b2d74fae0d90108938c64f4c52d994ff8f3bff95f3332243a4ef`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L18 `11022a6ee153c4c3af404424a128b8eccb035e4f9b94da78e829ad6d2ffa82da`
-- [002 - 1. Purpose](002-1.-purpose.md) L20-L70 `b357b71d59354ce099d26dfce507745c2dd5a6ddd95d630b4a70983c74fb78ff`
-- [003 - 2. LSP Basics (Reference)](003-2.-lsp-basics-reference.md) L72-L87 `aa09fde2a0963023c92d5307710d56f7da9df17721b01c47b97dbf834cca33ef`
-- [004 - 3. How OpenCode Does It (Reference for Rewrite)](004-3.-how-opencode-does-it-reference-for-rewrite.md) L89-L275 `4acc98ccdac60a10418a11adba27254a2c59c6f6b3eb62bbecaaab82f257ddbb`
-- [005 - 4. Rust Stack (Client Side)](005-4.-rust-stack-client-side.md) L277-L290 `992af048007082d0f3217d3ffb91709918e7154766fada797421351c2058bc94`
-- [006 - 5. Integration with Our Editor (FileManager / Rewrite)](006-5.-integration-with-our-editor-filemanager-rewrite.md) L292-L367 `bba4fcab408cbd9cb5c65d9e6507d8b37006a4ab417c794c8378bb522780338c`
-- [007 - 6. Scope and Phasing](007-6.-scope-and-phasing.md) L369-L375 `aedbb3a6be202990bb15c9ee21603db7275ebc7afe97c7cfd43e92469d9e6304`
-- [008 - 7. Resolved design decisions and implementation constraints](008-7.-resolved-design-decisions-and-implementation-constraints.md) L377-L398 `7df720c1ae77c2c09d24f6cf2c49ace2553027fad1ecd68809c1ce11fb0e5aa7`
-- [009 - 8. Potential issues and mitigations](009-8.-potential-issues-and-mitigations.md) L400-L416 `0bfc63d84a0afaeba029c4643eb100dec975847e3c4253ee4454f06985404300`
-- [010 - 9. MVP LSP features (summary)](010-9.-mvp-lsp-features-summary.md) L418-L451 `4e52680b06fb45d52e613181b6f8f37a7b16cac2fdeb706d5ab4c98c37d3249d`
-- [011 - 10. Transport alternatives and bridge pattern](011-10.-transport-alternatives-and-bridge-pattern.md) L452-L468 `060c37d4c6596ff8d562bbe2fc45e238a01a5df52dabce1b6e881aed9d1b3cf9`
-- [012 - 11. References](012-11.-references.md) L470-L487 `f568be96283d2f065a8ce0f99e16120cb1e50ad8eb0e2d864925434250196d70`
-- [013 - 12. Implementation checklist (when phased in)](013-12.-implementation-checklist-when-phased-in.md) L489-L546 `73be617dbc4563f895f25fa4d11e32033559ad41641600bc4b828ec6f3991901`
-- [014 - 13. GUI requirements and cross-references](014-13.-gui-requirements-and-cross-references.md) L548-L571 `17a120c56e49a298c4eaa8d98bdebbf7ce2f90cf1ebe85109fd7413cdecc5791`
-- [015 - 14. Technical implementation (implementation guide source)](015-14.-technical-implementation-implementation-guide-source.md) L573-L790 `cd4a00eb535d947019e684f683cbd98fa392b9b28d3e9fd0ff551b7bee2415f5`
-- [016 - 15. Implementation phases and acceptance criteria](016-15.-implementation-phases-and-acceptance-criteria.md) L792-L809 `5359f11a4bcfe3ed9dfb04b7eb494870d388c3b5bbed83098824a1cc0c64ece9`
-- [017 - 16. Open points and decisions for implementer](017-16.-open-points-and-decisions-for-implementer.md) L811-L861 `eafa1a26b2f4cbc1927782b197cdfffbacf68466050a3c55b6b40960ed760134`
-- [018 - Appendix: Implementation plan checklist (single ordered list for implementers)](018-appendix-implementation-plan-checklist-single-ordered-list-for-i.md) L862-L917 `1988d9d64069dc42f5aeea8fb42c3ba12869ce3df12f0baf0eae3c2cf6f49c4a`
-- [019 - 17. LSP verification gate, evidence, subagent selection (implementation spec)](019-17.-lsp-verification-gate-evidence-subagent-selection-implementa.md) L919-L1073 `e47c4e689150c46127c316fcb915559a584a62984d78ea17200292ac8d743dfd`
-- [020 - Owner / Consumer Map](020-owner-consumer-map.md) L1075-L1079 `7be983b9361f8634790c248e12bb5369cbf84b6e6b95faf2cd32437df2aa3e12`
-- [021 - PlanUnits](021-planunits.md) L1081-L7273 `15577c16ea59b543faf48f19b5a94ee53abd9e695881c81165bab1547cc2cb8b`
-- [022 - Migration Coverage](022-migration-coverage.md) L7274-L7284 `3e586ec1cda8596f02cbe44842da2bb95a0d4184edda0af3382166dd3050ad5b`
-- [023 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](023-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L7286-L7294 `94d927f62a866560a218a0aa9f62ebe1b20dbd0946c19739e18eb3d9823aa7e9`
-- [024 - Remaining Runtime Integration Addendum - LSP Write Transaction - 2026-08-13](024-remaining-runtime-integration-addendum-lsp-write-transaction-202.md) L7296-L7545 `f96b1acf73e8cd7d95ab3c5c9c328e13970fe7cdd49785c937e4e965a1454c2d`
+- [001 - Preamble](001-preamble.md) L1-L18 `53f567a6f7de40e9fa1492aa0c529f8b34f138b5b3db82f9947a5bd53dc6f869`
+- [002 - 1. Purpose](002-1.-purpose.md) L20-L70 `d9cd3fefff01ec95220357f3aa37cb7104fabf1461ff401dd520450fa0c3f06e`
+- [003 - 2. LSP Basics (Reference)](003-2.-lsp-basics-reference.md) L72-L87 `7df0c578f3faf255a781134bff343ffe5c9a556b0f0f06f3e4ab7af64f67c2d6`
+- [004 - 3. How OpenCode Does It (Reference for Rewrite)](004-3.-how-opencode-does-it-reference-for-rewrite.md) L89-L275 `e5ea127df3585b59fa3f6cecb1dcb8f8e2f3246753b22571a50e91c787ca255a`
+- [005 - 4. Rust Stack (Client Side)](005-4.-rust-stack-client-side.md) L277-L290 `362c7966e35e3f5c26967717183c2e72996abea35c41cf73b0bc3334fef88996`
+- [006 - 5. Integration with Our Editor (FileManager / Rewrite)](006-5.-integration-with-our-editor-filemanager-rewrite.md) L292-L367 `2624ba88486fbc63da4a4e655b680a1a4df8b05fae85b0033e72a112d7e2859b`
+- [007 - 6. Scope and Phasing](007-6.-scope-and-phasing.md) L369-L375 `1a39922c94482127c589c2bb0a2971b3ea7ed664f4c131fd28bfdd613c8306d5`
+- [008 - 7. Resolved design decisions and implementation constraints](008-7.-resolved-design-decisions-and-implementation-constraints.md) L377-L398 `9edc39ff893145ac0bab1a769c48837f0eaf1f5316a2a0db4677f4d40d919168`
+- [009 - 8. Potential issues and mitigations](009-8.-potential-issues-and-mitigations.md) L400-L416 `0fc389cf9b8c3cce3acc98cc43338ac366ea101786c72ad1ddcfe4c8f33b6108`
+- [010 - 9. MVP LSP features (summary)](010-9.-mvp-lsp-features-summary.md) L418-L451 `1668a4d90b53ab553f77c5c9d52968153c9ea04ce5b13e8c96edaf142cd3f12a`
+- [011 - 10. Transport alternatives and bridge pattern](011-10.-transport-alternatives-and-bridge-pattern.md) L452-L468 `753215ad67d7474e98951e14bd9fffafcd3c6c2d955475e6a4a0d921ccfeb30a`
+- [012 - 11. References](012-11.-references.md) L470-L487 `16d6ad538b8a7c1657609fbf6f07b13523302332daaeee7d9ce12c40673bda24`
+- [013 - 12. Implementation checklist (when phased in)](013-12.-implementation-checklist-when-phased-in.md) L489-L546 `5aebf93b08fe8ef54322f973cd253ebdbc2eca481e369f0ca5016fa834073d9d`
+- [014 - 13. GUI requirements and cross-references](014-13.-gui-requirements-and-cross-references.md) L548-L571 `f244deb091e110920837bb3e3bbae79339c05a03d852bb5320b291974286fc62`
+- [015 - 14. Technical implementation (implementation guide source)](015-14.-technical-implementation-implementation-guide-source.md) L573-L790 `dfb994e770911fe25cc0dbe7e955ce2b89a892d168b4000a9aba661ee079d943`
+- [016 - 15. Implementation phases and acceptance criteria](016-15.-implementation-phases-and-acceptance-criteria.md) L792-L809 `3183f3b500921a19c0c8ae444d6e1e26ed770687560d1153b40213fb24513537`
+- [017 - 16. Open points and decisions for implementer](017-16.-open-points-and-decisions-for-implementer.md) L811-L861 `d4fb71746b714cd5f67ddd2bddfcffc236549b997cfe5565821f33e53e1a3476`
+- [018 - Appendix: Implementation plan checklist (single ordered list for implementers)](018-appendix-implementation-plan-checklist-single-ordered-list-for-i.md) L862-L917 `9bce1a5163a8b96031d083038f3be57b71f3455ee642ecca97001122c4b1808b`
+- [019 - 17. LSP verification gate, evidence, subagent selection (implementation spec)](019-17.-lsp-verification-gate-evidence-subagent-selection-implementa.md) L919-L1073 `c4fbe252ba3edd08af8ceed27498bbd74193a8433af7d565377f05b5ae58c252`
+- [020 - Owner / Consumer Map](020-owner-consumer-map.md) L1075-L1079 `faec5e4d55181d0019116ba3491185d712ac8ef37a7c9f6ec3c31d8ff553fce2`
+- [021 - PlanUnits](021-planunits.md) L1081-L7273 `b92d449fcc34909f74d6e2c497b318ada5ef79d45e140e878407bca084d6a3f6`
+- [022 - Migration Coverage](022-migration-coverage.md) L7274-L7284 `dcfcd1094e94424fd4158b6586031dc3bdd3bef35bef665642a675ef3a2e6356`
+- [023 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](023-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L7286-L7294 `b5376aff14ee78122e54db7f9cbcd31187b9e9d221d3c22ad62f9f9ff7a9d7aa`
+- [024 - Remaining Runtime Integration Addendum - LSP Write Transaction - 2026-08-13](024-remaining-runtime-integration-addendum-lsp-write-transaction-202.md) L7296-L7545 `b7bfcbb433cf87e6e10bb92967a72b9719cdff85b7c7a301a977b3cdac125917`
