@@ -4,7 +4,7 @@ Source: `Plans/FinalGUISpec.md`
 
 Source lines: L5416-L27499
 
-Source SHA256: `9be5080dabfdb549e081aafb993156bb3bfbc9b9751667f72f1ccd65b7498edb`
+Source SHA256: `f34e144132d9b6ae8b6b4c3fa2a53e29b2587d28156b2b2bc7f20c03d9e0dcf4`
 
 ---
 
@@ -4788,7 +4788,7 @@ acceptance_criteria:
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 - "A build contains no custom themes and no custom theme font source: no theme loads a .ttf, .otf or .woff2 file from ~/.puppet-master/fonts/."
-- "Hovering a theme-selector row neither changes the active theme nor opens a widget-card preview. Activating an admitted row selection applies that choice through the Settings transaction."
+- "In the live theme selector outside onboarding, hovering a row neither changes the active theme nor opens a widget-card preview. Activating a row whose Settings transaction is accepted applies that choice through the bound transaction."
 - "Each theme row still shows its static identifying swatch."
 - "Opening Customize for an editor or terminal still shows its live scheme preview, because the separately approved editor and terminal previews are not removed."
 - "The retired Preview Themes Before Applying preference does not render and a saved value for it has no effect."
@@ -15325,7 +15325,7 @@ acceptance_criteria:
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 - "A desktop build uses Slint 1.17.1 on Rust stable 1.96.1."
-- "The desktop uses Winit + Skia only, with Skia's own CPU raster as the sole fallback. A software GPU adapter always gets Skia CPU raster instead of the software GPU, even over an explicit GPU choice, and the user gets the no-GPU warning without repeating the one-time notice explaining why frosted panels look solid."
+- "The desktop uses Winit, compiles only the Skia renderer, and uses Skia's own CPU raster as the sole fallback. A software GPU adapter always gets Skia CPU raster instead of the software GPU, even over an explicit GPU choice, and the user gets the no-GPU warning without repeating the one-time notice explaining why frosted panels look solid."
 - "In the normal expanded desktop shell with Chat shown and docked, the activity bar and side panel are on the left, primary content is in the centre and Chat is on the right. Home's centre is one universal panel system with no dedicated Bottom Panel zone."
 - "A new Project created with Your usual settings follows the resolved appearance defaults. The built-ins comprise ten variants in five families and Basic Dark is the bundled/pre-claim fallback only when no applicable saved look exists."
 - "The product has no React or Tauri UI: the desktop shell is Slint and the web GUI is a Rust Leptos client."
