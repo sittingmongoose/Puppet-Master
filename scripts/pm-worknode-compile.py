@@ -115,9 +115,12 @@ CODE_NAME = re.compile(r"^(?:(?:the|its|their|these|those)\s+)?`([A-Za-z][\w.:/-
 RELATIVE = re.compile(r"\s(?:that|which|who|whose|where|saying|stating)\s", re.I)
 ANAPHOR = re.compile(r"^[\"'(*\s]*(?:its|their|it|they|this|these|those|such)\b", re.I)
 LIST_CONJUNCTION = re.compile(r"(?:and|or)\s+", re.I)
+COORDINATED_HEAD = re.compile(r"(?:\b(?:and|or|nor)|[&/,])\s*$", re.I)
 LIVE_IN_LINEAGE = re.compile(
     r"\b(?:remains?|stays?|still) current\b|\b(?:is|are|remains?) required\b|\bremains? the\b|\bstill requires?\b|" +
     LIVE_CLAUSE.pattern, re.I)
+LIVE_CONTINUATION = re.compile(
+    LIVE_CLAUSE.pattern + r"|\b(?:replaced|superseded) by\b|\b(?:is|are|remains?|stays?) (?:still )?(?:required|current)\b", re.I)
 AMENDMENT_LEAD = re.compile(r"^[\"'>*\s-]*(?:Amended|Updated|Revised)\b")
 STOP_TERMS = frozenset({"the", "and", "with", "its", "their", "for", "from", "that", "this", "these", "those", "into", "onto",
                         "each", "every", "any", "all", "not", "are", "was", "were", "has", "have", "who", "which", "old",
@@ -598,8 +601,31 @@ def retired_names(clause: str, subjects: list[tuple[set[str], str, list[str]]]) 
         label.lower() for _, _, labels in subjects for label in labels if re.search(rf"\b{re.escape(label)}\b", plain)]
 
 
+def phrase_pattern(phrase: str) -> str:
+    quote = r"[\"'`\u201c\u201d]*"
+    return rf"(?:\b(?:the|its|their|these|those|this|a|an)\s+)?{quote}" + rf"{quote}\s+{quote}".join(
+        re.escape(word) for word in phrase.split()) + rf"(?!\w){quote}"
+
+
+def head_before(element: str, phrase: str) -> str | None:
+    tail = re.search(phrase_pattern(phrase) + r"\s*$", element, re.I)
+    return element[:tail.start()] if tail and tail.start() > 0 else None
+
+
 def holds_clause_head(parts: list[str], position: int, phrase: str) -> bool:
-    return position == 0 and len(parts[0].split()) > len(phrase.split()) + 2
+    if position != 0 or re.match(r"\s*" + phrase_pattern(phrase), parts[0], re.I):
+        return False
+    head = head_before(parts[0], phrase)
+    if head is not None and COORDINATED_HEAD.search(head):
+        return False
+    return len(parts[0].split()) > len(phrase.split()) + 2
+
+
+def spliced_head(parts: list[str], position: int, phrase: str, joint: str) -> str | None:
+    head = head_before(parts[0], phrase) if position == 0 and len(parts) > 1 else None
+    if head is None or COORDINATED_HEAD.search(head) or LIST_CONJUNCTION.match(parts[1]):
+        return None
+    return head + joint.join(parts[1:])
 
 
 def without_element(clause: str, phrase: str) -> str | None:
@@ -608,7 +634,12 @@ def without_element(clause: str, phrase: str) -> str | None:
     elements = split_outside_code(body, ", ")
     if len(elements) >= 4:
         hits = [position for position, element in enumerate(elements) if names_phrase(element, phrase)]
-        if len(hits) != 1 or holds_clause_head(elements, hits[0], phrase):
+        if len(hits) != 1:
+            return None
+        spliced = spliced_head(elements, hits[0], phrase, ", ")
+        if spliced is not None:
+            return spliced + end
+        if holds_clause_head(elements, hits[0], phrase):
             return None
         position = hits[0]
         conjunction = LIST_CONJUNCTION.match(elements[position])
@@ -623,6 +654,9 @@ def without_element(clause: str, phrase: str) -> str | None:
         hits = [position for position, part in enumerate(parts) if names_phrase(part, phrase)]
         if len(parts) < 2 or len(hits) != 1:
             continue
+        spliced = spliced_head(parts, hits[0], phrase, joint)
+        if spliced is not None and len(spliced.split()) >= 4:
+            return spliced + end
         if holds_clause_head(parts, hits[0], phrase):
             return None
         last = hits[0] == len(parts) - 1
@@ -839,12 +873,13 @@ class OwnerRules:
             for number, clause in enumerate(clauses):
                 terms = content_terms(clause)
                 matched = retired_names(clause, subjects)
-                if follow or matched or headline and not LIVE_CLAUSE.search(clause):
+                if follow or matched or headline and not LIVE_CONTINUATION.search(clause):
                     trimmed = without_element(clause, matched[0]) if matched and not follow else None
                     retired.append(terms if trimmed is None else content_terms(matched[0]))
                     headline = headline or trimmed is None and number == 0 and bool(AMENDMENT_LEAD.match(clause))
-                    follow = trimmed is None and (clause.endswith(":") or number + 1 < len(clauses) and bool(
-                        ANAPHOR.match(clauses[number + 1])))
+                    following = clauses[number + 1] if number + 1 < len(clauses) else ""
+                    follow = trimmed is None and not LIVE_CONTINUATION.search(following) and (
+                        clause.endswith(":") or bool(ANAPHOR.match(following)))
                     changed = True
                     if trimmed is not None:
                         keep.append(trimmed)

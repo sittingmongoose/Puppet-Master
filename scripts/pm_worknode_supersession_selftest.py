@@ -1,0 +1,728 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import collections
+import importlib.util
+import json
+import tempfile
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+COMPILER = ROOT / "scripts/pm-worknode-compile.py"
+DOCUMENT = "Plans/Selftest.md"
+EDGE_PUNCTUATION = ".,;:"
+DESCRIPTION = (
+    "Run the WorkNode compiler's supersession, amendment and lineage handling on verbatim plan excerpts and on the "
+    "constructed inputs of the compiler reviews, check the exact text each case keeps and cuts, and print the verdicts "
+    "as JSON. Exit 0 when every case passes, 1 otherwise.")
+
+FIXTURES = {
+    'filemanager_dl180': (
+        '# FileManager\n'
+        '\n'
+        '## PMConcept7 Home Workspace reconciliation — 2026-08-04\n'
+        '\n'
+        'Superseded 2026-10-09 (DL-180): Home is one universal panel system (`Plans/FinalGUISpec.md#F3-630`). The four stable\n'
+        'editor panel identities, the Open in Panel submenu with Panel 1 to Panel 4, `target_editor_panel_id` routing and the\n'
+        'floating editor panels below are retired; the file tree opens files by F-090 through the opening module of\n'
+        '`Plans/FinalGUISpec.md#F3-634`. F-080 is superseded by F-090. What survives: an open from the tree renders the file in the tab it opens or\n'
+        'reveals, never a placeholder, and closing a panel or a tab never silently discards a shared buffer, its dirty state,\n'
+        'undo history or save authority: a dirty editor tab asks first (`Plans/FinalGUISpec.md#F3-635`).\n'
+        '\n'
+        'Amended 2026-08-12 — `Open in Panel` must open the file, in every panel. A leaf routes\n'
+        "through the canonical open path so the buffer is added to the panel's open-tab model, the\n"
+        "tab strip re-renders, and the file body renders into that panel's own editor surface.\n"
+        'Panels that are opened on demand carry the same internal editor structure as the default\n'
+        "panels; writing a placeholder string into a panel's code surface, or activating a tab that\n"
+        'was never added to the open-tab model, does not satisfy this contract. Evidence must assert\n'
+        'the rendered buffer, not only a global "last opened file" marker.\n'
+        '\n'
+        "The File Manager/editor owner adopts the Home workspace's four stable editor panel\n"
+        'identities: `editor_panel_1`, `editor_panel_2`, `editor_panel_3`, and\n'
+        '`editor_panel_4`. Panel 1 and Panel 2 are open by default; Panel 3 and Panel 4\n'
+        'start closed, remain addressable, and reopen with the same identity. Closing a\n'
+        'panel is presentation state and is non-destructive to its shared buffers, tabs,\n'
+        'dirty state, undo history, save authority, or browser/editor session references.\n'
+        '\n'
+        'File Manager exposes one compact body-portaled `Open in Panel` submenu directly\n'
+        'above the context-menu resizer/divider; its four leaf rows are `Panel 1` through\n'
+        '`Panel 4` and remain above every panel/resizer stacking context. A leaf targets the\n'
+        "selected stable editor identity, reopens it if closed, resolves that panel's active\n"
+        'editor group unless an explicit group was supplied, and dispatches exactly one\n'
+        '`cmd.file.open`. The `OpenFile` payload carries\n'
+        '`target_editor_panel_id` and optional `target_editor_group_id`. The historical\n'
+        '`target_group` field is retained only as an explicitly documented compatibility\n'
+        'alias during migration; `cmd.file.open_with` is not extended and does not become a\n'
+        'layout command. Existing open-file, browser, and editor commands are reused where\n'
+        'their owner contracts already cover the action.\n'
+        '\n'
+        'The panel options menu exposes close, reopen/focus, split or dock movement, and\n'
+        'Browser access without replacing the shared buffer model. Moving or docking an\n'
+        'editor panel changes only its Home presentation record; it never duplicates a\n'
+        'buffer, browser session, tab identity, or save target. File Manager and editor\n'
+        'surfaces may be docked in `home_main` or any Home edge dock, or shown as independent\n'
+        'floating editor panels subject to the shared layout validator and safe off-screen\n'
+        'fallback.\n'
+    ),
+    'storage_generation_1': (
+        '# Storage\n'
+        '\n'
+        '#### 2.2.2 Concrete wire format\n'
+        '\n'
+        'The following `SeglogRecord` / `SeglogHeader` layout is design-generation-1 source-lineage only. The canonical first writer uses the later `SeglogFrameV2` owner contract in this document and never mixes frame generations in one segment. The canonical payload codec remains MessagePack; mirrors and diagnostics may expose the same envelope in JSON, but JSON is not the on-disk authority.\n'
+        '\n'
+        'Generation-1 source-lineage record structure:\n'
+        '```text\n'
+        'SeglogRecord {\n'
+        '  header: SeglogHeader,\n'
+        '  payload: bytes\n'
+        '}\n'
+        '```\n'
+        '\n'
+        'Generation-1 source-lineage header fields:\n'
+        '```text\n'
+        'SeglogHeader {\n'
+        '  version: u8,\n'
+        '  segment_generation: u32,\n'
+        '  event_type: string,\n'
+        '  sequence_id: u64,\n'
+        '  source_timestamp_ns?: u64,\n'
+        '  observed_timestamp_ns: u64,\n'
+        '  session_id?: string,\n'
+        '  project_id?: string,\n'
+        '  payload_length: u32,\n'
+        '  checksum_crc32: u32,\n'
+        '  compression: "none" | "lz4"\n'
+        '}\n'
+        '```\n'
+        '\n'
+        'Generation-1 source-lineage wire-format rules:\n'
+        '- `payload` is the encoded event payload after any payload-only compression step.\n'
+        '- `checksum_crc32` is computed over the stored payload bytes.\n'
+        '- readers validate `payload_length`, then checksum, then decode.\n'
+        '- a single append operation produces exactly one record; record order is the canonical event order.\n'
+        '- `source_timestamp_ns?` preserves upstream/authored time when the source provides it; `observed_timestamp_ns` is always populated by the seglog writer.\n'
+    ),
+    'finalgui_f3_464': (
+        '# FinalGUISpec\n'
+        '\n'
+        '### F3-464 - Page Tab Sliding Ink And Directional Page Transitions\n'
+        '\n'
+        '```yaml\n'
+        'plan_unit_id: F3-464\n'
+        'unit_type: requirement\n'
+        'status: accepted\n'
+        'owner_doc: Plans/FinalGUISpec.md\n'
+        'canonical_text: >-\n'
+        '  The active page-tab chrome is a single shared ink element that springs between tabs,\n'
+        '  animating position and width with spring stiffness 500 and damping 35, while the active\n'
+        '  tab itself keeps only its text color and weight. Per-theme ink skins: retro renders a\n'
+        '  lime slab with border, basic renders an accent slab, glass renders a step-3 frost pill\n'
+        '  with inset edge, and friendly renders a mint-mix pill with glow. Page changes animate\n'
+        '  directionally from tab order: the leaving page slides out 50px against the travel\n'
+        '  direction with a 150ms linear fade, and the entering page slides in from 50px over 300ms\n'
+        '  with a cubic-bezier(.25,1,.5,1) crossfade, with no blank gap and no full-page blur. The\n'
+        '  ink resyncs with a snap and no spring on theme or motion change, window resize, and\n'
+        '  fonts-ready. Under reduced motion the ink snaps and the panel animation is skipped\n'
+        '  entirely. First paint never runs an enter animation; page transitions gate until after\n'
+        '  boot.\n'
+        "  Amended 2026-10-09 (DL-184): Glass's step-3 frost pill and Friendly's mint-mix pill become ink slabs with the look's\n"
+        '  inner radius, never capsules (F3-648); the shared spring, the directional page transitions and the reduced-motion\n'
+        '  rules stand.\n'
+        "  Amended 2026-10-16 (DL-214, DL-215): the per-theme ink skins above are superseded by F3-652's switcher\n"
+        "  in each look's material, Retro's lime slab becoming its reverse-video block and Basic's accent slab its\n"
+        '  tinted chip. In NieR Mode a page change erases the leaving page and wipes the entering one in; the empty\n'
+        '  beat between the erase and the wipe-in is at most 50 ms, and the wipe-in may start as the erase ends\n'
+        '  (Jared, 2026-10-16). Reduced Motion still skips the page animation.\n'
+        "  Amended 2026-10-17 (DL-222): the page-change hold is ACD-475's, and this unit does not keep a second\n"
+        "  one. While a hold waits, in Basic, Friendly and Glass the leaving page's click fade keeps moving and\n"
+        '  never stands on a still frame; the exit fade starts from the opacity that fade has reached, not from\n'
+        "  full opacity. Retro steps through the same shape. NieR and Reduce Animations make no fade. NieR's\n"
+        "  acknowledgement during a hold is the tab ink, and NieR's page-wipe band goes up at the release, never\n"
+        '  during the hold, so the leaving page stays whole until then. The empty beat of at most 50 ms is\n'
+        '  measured from the erase to the wipe-in, not from the click, and the hold does not relax it.\n'
+        '```\n'
+    ),
+    'finalgui_predecessor_lineage': (
+        '# FinalGUISpec\n'
+        '\n'
+        '## Settings, Product Onboarding, Guided Tour, Doctor, And Hover Presentation Reconciliation - 2026-08-31 (amended 2026-09-01)\n'
+        '\n'
+        'This addendum is the current Final GUI presentation authority for the Settings, Product Onboarding, Guided Tour,\n'
+        'Doctor, and global hover-tag surfaces. It consumes system-owner state and commands; it does not move semantic,\n'
+        'runtime, persistence, security, probe, remediation, or domain-mutation ownership into Final GUI. The strict static\n'
+        'presentation sidecar is `Plans/final_gui_interaction_contracts.schema.json`, and its positive/negative examples are\n'
+        '`Plans/final_gui_interaction_contract_fixtures.json`. Schema and fixture success proves only contract shape.\n'
+        '\n'
+        'The following predecessor clauses remain historical lineage, not current behavior:\n'
+        '\n'
+        "- F3-411's four-screen/provider-first order, prohibition on a full product tour, and compact-Doctor-only language\n"
+        '  are superseded by F3-520 through F3-522. Its beginner-friendly, concise-copy, truthful-state, and pre-shell intent\n'
+        '  remains current.\n'
+        "- F3-409's provider-first onboarding choreography is superseded; its Free Models requested/effective override and\n"
+        '  truthful availability presentation remain current outside the simple default onboarding path.\n'
+        "- F3-513's former build-tail scope for these surfaces is predecessor lineage; F3-513 remains the whole-application\n"
+        '  reference; the Settings/Doctor, Product Onboarding/Guided Tour, system-consumer, hover-tag and Home presentation\n'
+        '  below refines those surfaces. The assistant-settings and Settings manager presentation\n'
+        '  (USER-SETTINGS-MANAGER-REFRESH-20260908) extends that scope for the Settings manager surfaces; the earlier\n'
+        "  Settings/Doctor presentation is its predecessor lineage there. Home's bounded refresh exposes the setup-wizard\n"
+        '  return route under the current onboarding owner.\n'
+        "- F3-517's prohibition on Settings changes does not apply to this user-authorized Settings/Doctor port. Its rule\n"
+        '  against theme overlays changing functional identity remains current.\n'
+        "- F3-518's no-accessibility-expansion clause is superseded for Settings, Doctor, Product Onboarding, Guided Tour, system-consumer and hover-tag surfaces. The broader bootstrap\n"
+        '  boundary remains historical context, but keyboard, screen-reader, focus, tooltip, and reduced-motion acceptance\n'
+        '  below is required.\n'
+    ),
+    'personas_tuple_form': (
+        '# Personas\n'
+        '\n'
+        '## 10. Persona Runtime Contract Expansion (2026-03-06)\n'
+        '\n'
+        '`owner_hint` is advisory until resolved by the crew-role map. PM checks the active agent config `crew.roles` map, for example `{ "code-review": { provider, model, persona } }`, using exact tag matches such as `code-review`, `test-writer`, or `researcher`; partial matches are not supported in MVP. If no mapping exists, PM falls back to the current session provider/model while selecting the requested Persona behavior. If a mapping exists but the mapped provider or model is unavailable, PM returns `capability_unavailable` and does not silently fall back to a different provider/model/persona tuple.\n'
+        '\n'
+        'Superseded 2026-11-24 (Decision_Log DL-2602, C-FIX79): `crew.roles` maps a `role_id` to the role record `{display_name, description, required_capabilities[], default_persona_id?, allowed_persona_ids[]}`, and `role_id` is the closed set `planner`, `implementer`, `reviewer`, `tester`, `designer`, `security`, `release`, `governance`. `owner_hint` matches a `role_id` exactly; partial matches are still not supported. A matched role resolves its Persona as the requested Persona when that Persona is in `allowed_persona_ids[]`, otherwise as `default_persona_id`; when neither applies PM returns `capability_unavailable` and substitutes no other Persona. Provider and model never come from `crew.roles`: they come only from the `Plans/Models_System.md` selection order (the one model defaults list), so a role cannot pin a provider or model. With no matching role, the current session stays the owner and the requested Persona behavior applies, as before. The `{ "code-review": { provider, model, persona } }` tuple form and the example tags `code-review`, `test-writer` and `researcher` above are retired source lineage.\n'
+    ),
+    'bsd_command_table': (
+        '# Back Seat Driver\n'
+        '\n'
+        '### 17.2 Command table\n'
+        '\n'
+        '| Command ID | Meaning | Required result boundary |\n'
+        '|---|---|---|\n'
+        '| `cmd.bsd.set` | Set BSD mode `Off\\|Auto\\|On` for an exact scope | Existing catalog row reused; returns `BackSeatDriverModeSetResult` with the durable effective-mode projection and revision. Mode change alone never grants a tool, permission, or authority, never starts a review, and never mutates a finding. |\n'
+        '| `cmd.bsd.configure` | Update `BSDPolicy` fields under an expected revision | Returns the new policy revision and the effective resolution of every changed field. Cannot widen the read-only tool profile; a mutating tool name is rejected, never granted. |\n'
+        '\n'
+        'The first ten commands in this table now have central catalogue declarations; the former statement that only `cmd.bsd.set` was registered is superseded. The last two rows, `cmd.bsd.finding.dismiss` and `cmd.bsd.catch_up.release`, are added by the owner on 2026-09-27 (DL-130, BSD-037); their central catalogue rows belong to the command census, which declares them `handler_unavailable` (UCC-171, CS-085), and until central registration, Event Authority, storage and production wiring close for them a dispatch fails `command_not_registered`. The first ten reuse their existing names and sole targets; the last two use the request/result names and sole future targets of BSD-037. Dispatch still requires the actual owner, current projection, exact payload binding, permissions, and any applicable event admission. Missing registration is `command_not_registered`; missing owner/native implementation is `owner_unavailable`. Neither a catalogue row nor an isolated, explicitly labelled concept simulation proves successful product dispatch. No page-local handler or fixture may bypass those guards. The trigger evaluator, hold/reconfirmation transitions, and window/eligibility behavior remain internal service behavior; no GUI command is invented for them.\n'
+    ),
+    'remote_reconnect_claim': (
+        '# UI Wiring Rules\n'
+        '\n'
+        '## Shared Runtime receipt/projection wiring addendum - 2026-08-13\n'
+        '\n'
+        '`cmd.remote.reconnect` never emits `remote.reconnect.requested`; it reports only through `EnvironmentConnectionCommandResult`.\n'
+        '\n'
+        'The compatibility tokens `cmd.lsp.server.restart`, `cmd.lsp.server.diagnose`, `cmd.debug.session.start`, `cmd.debug.session.stop`, `cmd.worktree.provision`, `cmd.worktree.release`, and `cmd.context.receipt.open` have exclusions only; their canonical targets retain their production rows. `cmd.debug.session.action` is rejected and also has no production row. `cmd.remote.reconnect` remains a production wrapper: it resolves an exact `ExecutionEnvironmentId`, calls `cmd.environment.reconnect` through `EnvironmentConnectionCommandRequest`, returns `EnvironmentConnectionCommandResult`, and owns neither a second connection lifecycle nor an event family. The former `remote.reconnect.requested` claim is retired because that family is not registered.\n'
+    ),
+    'mirror_bullets': (
+        '# Orchestrator\n'
+        '\n'
+        '### Gaps and Potential Issues for Agent Coordination\n'
+        '\n'
+        '**Gap #29: Error handling and file corruption recovery**\n'
+        '\n'
+        '**Issue:** If the optional `active-agents.json` mirror becomes corrupted (invalid JSON, partial write, disk full), debug/interoperability views can be stale or unreadable.\n'
+        '\n'
+        'Retired 2026-10-31 (DL-270, SP-339): no `active-agents.json` mirror exists to corrupt, so the mirror regeneration, quarantine and `coordination.debug_mirror_exported` bullets below no longer apply. Two rules stay: authority is the redb projections, and a damaged projection is rebuilt from seglog replay from the last valid checkpoint, never replaced by empty state.\n'
+        '\n'
+        '**Mitigation:**\n'
+        '- **Authority fallback:** Read canonical `coordination_snapshot_projection.v1` and specific redb projections; do not parse a corrupt mirror for authority.\n'
+        '- **Mirror regeneration (retired, DL-270):** Quarantine or overwrite the mirror by replaying seglog/redb projection state from the last valid coordination checkpoint.\n'
+        '- **Diagnostic event (retired, DL-270):** Emit `coordination.debug_mirror_exported` with failure metadata when mirror recovery is needed.\n'
+        '- **No empty canonical state fallback:** A corrupt mirror must not create an empty canonical active-agent set or unregister agents by implication.\n'
+        '- **Event family:** `coordination.debug_mirror_exported` stays unregistered, and no projection rebuild may emit it.\n'
+    ),
+    'manifest_order': (
+        '# Media\n'
+        '\n'
+        '### MGAC-085 - AC-MED17 Artifact Then Manifest Durability\n'
+        '\n'
+        'The seglog result record references `manifest.json` only after every artifact file it names is durable.\n'
+        '\n'
+        'Amended 2026-10-31 (DL-270, SP-336, SP-337): the former order of artifact files before `manifest.json` is retired; a failed or partial request still must not leave a claim of success for data that was not durably written.\n'
+    ),
+    'pronoun_replacement': (
+        '# Doc\n'
+        '\n'
+        '## Routing\n'
+        '\n'
+        'The `target_group` routing below is retired.\n'
+        '\n'
+        'Every open keeps its identity. The `target_group` routing is retired. It is replaced by `target_editor_group_id`, which every open must carry.\n'
+    ),
+    'first_element_head': (
+        '# Doc\n'
+        '\n'
+        '## Panels\n'
+        '\n'
+        'The floating editor panels below are retired.\n'
+        '\n'
+        'The floating editor panels in every dock, the dock rows, the tab strip, the browser sessions and the status bar stay reachable.\n'
+    ),
+    'backtick_alternative': (
+        '# Doc\n'
+        '\n'
+        '## Panels\n'
+        '\n'
+        'The floating editor panels below are retired.\n'
+        '\n'
+        'Set the field to `a, or b` when the floating editor panels retire. Every dock keeps its tab strip.\n'
+    ),
+    'dangling_separator': (
+        '# Doc\n'
+        '\n'
+        '## Panels\n'
+        '\n'
+        'The floating editor panels below are retired.\n'
+        '\n'
+        'The dock rows, the tab strip, the status bar, or the floating editor panels subject to the layout validator, are used.\n'
+    ),
+    'negated_conjunct': (
+        '# Doc\n'
+        '\n'
+        '## Panels\n'
+        '\n'
+        'The panel list, not the fallback path, and the dock rows below are retired.\n'
+        '\n'
+        'Every request uses the fallback path.\n'
+    ),
+    'object_list_head': (
+        '# Doc\n'
+        '\n'
+        '## Panels\n'
+        '\n'
+        'The floating editor panels below are retired.\n'
+        '\n'
+        'Users configure the floating editor panels, the dock rows, the tab strip, the browser sessions and the status bar from Settings.\n'
+        '\n'
+        'Users may dock the floating editor panels or the browser sessions in the right dock.\n'
+    ),
+    'colon_continuation': (
+        '# Doc\n'
+        '\n'
+        '## Routing\n'
+        '\n'
+        'The `target_group` routing below is retired.\n'
+        '\n'
+        'Every open keeps its identity. The `target_group` routing works like this: it sends each open to the first group. It is replaced by `target_editor_group_id`.\n'
+        '\n'
+        'The `target_group` routing changes as follows: it is replaced by `target_editor_group_id` for every open.\n'
+    ),
+    'coordinated_head': (
+        '# Doc\n'
+        '\n'
+        '## Panels\n'
+        '\n'
+        'The four stable editor panel identities, the Open in Panel submenu with Panel 1 to Panel 4, `target_editor_panel_id` routing and the floating editor panels below are retired.\n'
+        '\n'
+        'Panel 3 and Panel 4, the dock rows, the tab strip, the browser sessions and the status bar stay reachable.\n'
+    ),
+    'headline_replacement': (
+        '# Doc\n'
+        '\n'
+        '## Routing\n'
+        '\n'
+        'The `target_group` routing below is retired.\n'
+        '\n'
+        'Amended 2026-08-12 — the `target_group` routing must reach every group. Each leaf sends the open to group one. Each such open is replaced by a `target_editor_group_id` open.\n'
+    ),
+}
+
+CASES: list[dict[str, Any]] = [
+    {
+        "id": "storage-generation-1-wire-rules",
+        "source": "sol-max-1.md finding 2 (storage-plan.md:L447-L452)",
+        "fixture": "storage_generation_1",
+        "passage": "Generation-1 source-lineage wire-format rules:",
+        "kept": None,
+        "cut": [
+            "Generation-1 source-lineage wire-format rules: - `payload` is the encoded event payload after any payload-only "
+            "compression step. - `checksum_crc32` is computed over the stored payload bytes. - readers validate "
+            "`payload_length`, then checksum, then decode. - a single append operation produces exactly one record; record "
+            "order is the canonical event order. - `source_timestamp_ns?` preserves upstream/authored time when the source "
+            "provides it; `observed_timestamp_ns` is always populated by the seglog writer.",
+        ],
+    },
+    {
+        "id": "storage-generation-1-disposition-stays",
+        "source": "sol-max-1.md finding 2 control (storage-plan.md:L420)",
+        "fixture": "storage_generation_1",
+        "passage": "The following `SeglogRecord` / `SeglogHeader` layout",
+        "kept": "The following `SeglogRecord` / `SeglogHeader` layout is design-generation-1 source-lineage only. The canonical "
+                "first writer uses the later `SeglogFrameV2` owner contract in this document and never mixes frame generations "
+                "in one segment. The canonical payload codec remains MessagePack; mirrors and diagnostics may expose the same "
+                "envelope in JSON, but JSON is not the on-disk authority.",
+        "cut": [],
+    },
+    {
+        "id": "ink-per-theme-skins",
+        "source": "sol-max-1.md finding 2 (FinalGUISpec.md:L33297-L33299)",
+        "fixture": "finalgui_f3_464",
+        "passage": "Plans/FinalGUISpec.md canonical_text:",
+        "kept": "Plans/FinalGUISpec.md canonical_text: >- The active page-tab chrome is a single shared ink element that springs "
+                "between tabs, animating position and width with spring stiffness 500 and damping 35, while the active tab "
+                "itself keeps only its text color and weight. Page changes animate directionally from tab order: the leaving "
+                "page slides out 50px against the travel direction with a 150ms linear fade, and the entering page slides in "
+                "from 50px over 300ms with a cubic-bezier(.25,1,.5,1) crossfade, with no blank gap and no full-page blur. The "
+                "ink resyncs with a snap and no spring on theme or motion change, window resize, and fonts-ready. Under reduced "
+                "motion the ink snaps and the panel animation is skipped entirely. First paint never runs an enter animation; "
+                "page transitions gate until after boot.",
+        "cut": [
+            "Per-theme ink skins: retro renders a lime slab with border, basic renders an accent slab, glass renders a step-3 "
+            "frost pill with inset edge, and friendly renders a mint-mix pill with glow.",
+        ],
+    },
+    {
+        "id": "ink-slab-amendment",
+        "source": "sol-max-1.md finding 2 (FinalGUISpec.md:L33306-L33308)",
+        "fixture": "finalgui_f3_464",
+        "passage": "Amended 2026-10-09 (DL-184):",
+        "kept": "Amended 2026-10-09 (DL-184): the shared spring, the directional page transitions and the reduced-motion rules "
+                "stand.",
+        "cut": [
+            "Glass's step-3 frost pill and Friendly's mint-mix pill become ink slabs with the look's inner radius, never "
+            "capsules (F3-648);",
+        ],
+    },
+    {
+        "id": "ink-supersession-note-stays",
+        "source": "sol-max-1.md finding 2 control (FinalGUISpec.md:L33309-L33313)",
+        "fixture": "finalgui_f3_464",
+        "passage": "Amended 2026-10-16 (DL-214, DL-215):",
+        "kept": "Amended 2026-10-16 (DL-214, DL-215): the per-theme ink skins above are superseded by F3-652's switcher in each "
+                "look's material, Retro's lime slab becoming its reverse-video block and Basic's accent slab its tinted chip. "
+                "In NieR Mode a page change erases the leaving page and wipes the entering one in; the empty beat between the "
+                "erase and the wipe-in is at most 50 ms, and the wipe-in may start as the erase ends (Jared, 2026-10-16). "
+                "Reduced Motion still skips the page animation.",
+        "cut": [],
+    },
+    {
+        "id": "lineage-list-whole-sentences",
+        "source": "deepseek-recheck-3.md N1 (FinalGUISpec.md:L36333-L36350)",
+        "fixture": "finalgui_predecessor_lineage",
+        "passage": "The following predecessor clauses remain historical lineage",
+        "kept": "- F3-411: Its beginner-friendly, concise-copy, truthful-state, and pre-shell intent remains current. - F3-409's "
+                "provider-first onboarding choreography is superseded; its Free Models requested/effective override and "
+                "truthful availability presentation remain current outside the simple default onboarding path. - F3-513's "
+                "former build-tail scope for these surfaces is predecessor lineage; F3-513 remains the whole-application "
+                "reference; the Settings/Doctor, Product Onboarding/Guided Tour, system-consumer, hover-tag and Home "
+                "presentation below refines those surfaces. The assistant-settings and Settings manager presentation "
+                "(USER-SETTINGS-MANAGER-REFRESH-20260908) extends that scope for the Settings manager surfaces; the earlier "
+                "Settings/Doctor presentation is its predecessor lineage there. Home's bounded refresh exposes the "
+                "setup-wizard return route under the current onboarding owner. - F3-517's prohibition on Settings changes "
+                "does not apply to this user-authorized Settings/Doctor port. Its rule against theme overlays changing "
+                "functional identity remains current. - F3-518: The broader bootstrap boundary remains historical context, "
+                "but keyboard, screen-reader, focus, tooltip, and reduced-motion acceptance below is required.",
+        "cut": [
+            "The following predecessor clauses remain historical lineage, not current behavior:",
+            "F3-411's four-screen/provider-first order, prohibition on a full product tour, and compact-Doctor-only language "
+            "are superseded by F3-520 through F3-522.",
+            "F3-518's no-accessibility-expansion clause is superseded for Settings, Doctor, Product Onboarding, Guided Tour, "
+            "system-consumer and hover-tag surfaces.",
+        ],
+        "added": ["F3-411:", "F3-518:"],
+    },
+    {
+        "id": "docking-keeps-live-alternative",
+        "source": "deepseek-recheck-3.md N2 (FileManager.md:L5042-L5048)",
+        "fixture": "filemanager_dl180",
+        "passage": "The panel options menu exposes",
+        "kept": "The panel options menu exposes close, reopen/focus, split or dock movement, and Browser access without "
+                "replacing the shared buffer model. Moving or docking an editor panel changes only its Home presentation "
+                "record; it never duplicates a buffer, browser session, tab identity, or save target. File Manager and editor "
+                "surfaces may be docked in `home_main` or any Home edge dock, subject to the shared layout validator and safe "
+                "off-screen fallback.",
+        "cut": ["or shown as independent floating editor panels"],
+    },
+    {
+        "id": "filemanager-retirement-note-stays",
+        "source": "deepseek-recheck-4.md N1 control (FileManager.md:L5008-L5013)",
+        "fixture": "filemanager_dl180",
+        "passage": "Superseded 2026-10-09 (DL-180):",
+        "kept": "Superseded 2026-10-09 (DL-180): Home is one universal panel system (`Plans/FinalGUISpec.md#F3-630`). The four "
+                "stable editor panel identities, the Open in Panel submenu with Panel 1 to Panel 4, `target_editor_panel_id` "
+                "routing and the floating editor panels below are retired; the file tree opens files by F-090 through the "
+                "opening module of `Plans/FinalGUISpec.md#F3-634`. F-080 is superseded by F-090. What survives: an open from "
+                "the tree renders the file in the tab it opens or reveals, never a placeholder, and closing a panel or a tab "
+                "never silently discards a shared buffer, its dirty state, undo history or save authority: a dirty editor tab "
+                "asks first (`Plans/FinalGUISpec.md#F3-635`).",
+        "cut": [],
+    },
+    {
+        "id": "open-in-panel-amendment",
+        "source": "deepseek-recheck-4.md N1 (FileManager.md:L5015-L5021)",
+        "fixture": "filemanager_dl180",
+        "passage": "Amended 2026-08-12",
+        "kept": None,
+        "cut": [
+            "Amended 2026-08-12 — `Open in Panel` must open the file, in every panel. A leaf routes through the canonical "
+            "open path so the buffer is added to the panel's open-tab model, the tab strip re-renders, and the file body "
+            "renders into that panel's own editor surface. Panels that are opened on demand carry the same internal editor "
+            "structure as the default panels; writing a placeholder string into a panel's code surface, or activating a tab "
+            "that was never added to the open-tab model, does not satisfy this contract. Evidence must assert the rendered "
+            "buffer, not only a global \"last opened file\" marker.",
+        ],
+    },
+    {
+        "id": "stable-panel-identities",
+        "source": "deepseek-recheck-4.md N1 (FileManager.md:L5023-L5028)",
+        "fixture": "filemanager_dl180",
+        "passage": "The File Manager/editor owner adopts",
+        "kept": "Closing a panel is presentation state and is non-destructive to its shared buffers, tabs, dirty state, undo "
+                "history, save authority, or browser/editor session references.",
+        "cut": [
+            "The File Manager/editor owner adopts the Home workspace's four stable editor panel identities: `editor_panel_1`, "
+            "`editor_panel_2`, `editor_panel_3`, and `editor_panel_4`.",
+            "Panel 1 and Panel 2 are open by default; Panel 3 and Panel 4 start closed, remain addressable, and reopen with "
+            "the same identity.",
+        ],
+    },
+    {
+        "id": "open-in-panel-submenu-live-tail",
+        "source": "deepseek-recheck-4.md N1 and deepseek-recheck-5.md finding 1 (FileManager.md:L5030-L5040)",
+        "fixture": "filemanager_dl180",
+        "passage": "File Manager exposes one compact",
+        "kept": "The historical `target_group` field is retained only as an explicitly documented compatibility alias during "
+                "migration; `cmd.file.open_with` is not extended and does not become a layout command. Existing open-file, "
+                "browser, and editor commands are reused where their owner contracts already cover the action.",
+        "cut": [
+            "File Manager exposes one compact body-portaled `Open in Panel` submenu directly above the context-menu "
+            "resizer/divider; its four leaf rows are `Panel 1` through `Panel 4` and remain above every panel/resizer "
+            "stacking context. A leaf targets the selected stable editor identity, reopens it if closed, resolves that "
+            "panel's active editor group unless an explicit group was supplied, and dispatches exactly one `cmd.file.open`. "
+            "The `OpenFile` payload carries `target_editor_panel_id` and optional `target_editor_group_id`.",
+        ],
+    },
+    {
+        "id": "alternative-split-ignores-code-span",
+        "source": "deepseek-recheck-4.md N2, first input",
+        "fixture": "backtick_alternative",
+        "passage": "Set the field to",
+        "kept": "Every dock keeps its tab strip.",
+        "cut": ["Set the field to `a, or b` when the floating editor panels retire."],
+    },
+    {
+        "id": "alternative-cut-leaves-no-separator",
+        "source": "deepseek-recheck-4.md N2, second input",
+        "fixture": "dangling_separator",
+        "passage": "The dock rows,",
+        "kept": "The dock rows, the tab strip, or the status bar are used.",
+        "cut": ["the floating editor panels subject to the layout validator,"],
+    },
+    {
+        "id": "negated-element-is-not-a-subject",
+        "source": "deepseek-recheck-5.md finding 2, first input",
+        "fixture": "negated_conjunct",
+        "passage": "Every request uses the fallback path.",
+        "kept": "Every request uses the fallback path.",
+        "cut": [],
+    },
+    {
+        "id": "brace-group-is-not-a-subject",
+        "source": "deepseek-recheck-5.md finding 2, second input (Personas.md:L467-L469)",
+        "fixture": "personas_tuple_form",
+        "passage": "`owner_hint` is advisory",
+        "kept": "`owner_hint` is advisory until resolved by the crew-role map. PM checks the active agent config `crew.roles` "
+                "map, for example `{ \"code-review\": { provider, model, persona } }`, using exact tag matches such as "
+                "`code-review`, `test-writer`, or `researcher`; partial matches are not supported in MVP. If no mapping "
+                "exists, PM falls back to the current session provider/model while selecting the requested Persona behavior. "
+                "If a mapping exists but the mapped provider or model is unavailable, PM returns `capability_unavailable` and "
+                "does not silently fall back to a different provider/model/persona tuple.",
+        "cut": [],
+    },
+    {
+        "id": "pronoun-continuation-keeps-replacement",
+        "source": "deepseek-recheck-6.md finding 1",
+        "fixture": "pronoun_replacement",
+        "passage": "Every open keeps its identity.",
+        "kept": "Every open keeps its identity. It is replaced by `target_editor_group_id`, which every open must carry.",
+        "cut": ["The `target_group` routing is retired."],
+    },
+    {
+        "id": "retired-first-element-trims",
+        "source": "deepseek-recheck-6.md finding 2",
+        "fixture": "first_element_head",
+        "passage": "The floating editor panels in every dock,",
+        "kept": "the dock rows, the tab strip, the browser sessions and the status bar stay reachable.",
+        "cut": ["The floating editor panels in every dock,"],
+    },
+    {
+        "id": "relative-clause-name-keeps-table-row",
+        "source": "fix round 6 own over-cut (Back_Seat_Driver.md:L333, cmd.bsd.set row)",
+        "fixture": "bsd_command_table",
+        "passage": "| Command ID | Meaning | Required result boundary | | `cmd.bsd.set`",
+        "kept": "| Command ID | Meaning | Required result boundary | | `cmd.bsd.set` | Set BSD mode `Off\\|Auto\\|On` for an "
+                "exact scope | Existing catalog row reused; returns `BackSeatDriverModeSetResult` with the durable "
+                "effective-mode projection and revision. Mode change alone never grants a tool, permission, or authority, "
+                "never starts a review, and never mutates a finding. |",
+        "cut": [],
+    },
+    {
+        "id": "claim-subject-keeps-named-family",
+        "source": "fix round 6 own latent over-cut (UI_Wiring_Rules.md:L723, remote.reconnect.requested claim)",
+        "fixture": "remote_reconnect_claim",
+        "passage": "`cmd.remote.reconnect` never emits",
+        "kept": "`cmd.remote.reconnect` never emits `remote.reconnect.requested`; it reports only through "
+                "`EnvironmentConnectionCommandResult`.",
+        "cut": [],
+    },
+    {
+        "id": "bullets-subject-keeps-named-event",
+        "source": "fix round 6 own latent over-cut (orchestrator-subagent-integration.md:L5090, "
+                  "coordination.debug_mirror_exported bullets)",
+        "fixture": "mirror_bullets",
+        "passage": "- **Event family:**",
+        "kept": "- **Event family:** `coordination.debug_mirror_exported` stays unregistered, and no projection rebuild may "
+                "emit it.",
+        "cut": [],
+    },
+    {
+        "id": "mirror-live-bullet-stays",
+        "source": "fix round 6 own latent over-cut control (orchestrator-subagent-integration.md:L5096)",
+        "fixture": "mirror_bullets",
+        "passage": "- **No empty canonical state fallback:**",
+        "kept": "- **No empty canonical state fallback:** A corrupt mirror must not create an empty canonical active-agent set "
+                "or unregister agents by implication.",
+        "cut": [],
+    },
+    {
+        "id": "mirror-retired-bullet-goes",
+        "source": "fix round 6 own latent over-cut control (orchestrator-subagent-integration.md:L5095)",
+        "fixture": "mirror_bullets",
+        "passage": "- **Diagnostic event (retired, DL-270):**",
+        "kept": None,
+        "cut": [
+            "- **Diagnostic event (retired, DL-270):** Emit `coordination.debug_mirror_exported` with failure metadata when "
+            "mirror recovery is needed.",
+        ],
+    },
+    {
+        "id": "order-subject-keeps-named-file",
+        "source": "fix round 6 own latent over-cut (Media_Generation_and_Capabilities.md:L5836, manifest.json order)",
+        "fixture": "manifest_order",
+        "passage": "The seglog result record references",
+        "kept": "The seglog result record references `manifest.json` only after every artifact file it names is durable.",
+        "cut": [],
+    },
+    {
+        "id": "retired-object-head-splices",
+        "source": "fix round 7: a retired first list element after the verb keeps the verb",
+        "fixture": "object_list_head",
+        "passage": "Users configure",
+        "kept": "Users configure the dock rows, the tab strip, the browser sessions and the status bar from Settings.",
+        "cut": ["the floating editor panels,"],
+    },
+    {
+        "id": "retired-first-alternative-splices",
+        "source": "fix round 7: a retired first alternative after the verb keeps the verb",
+        "fixture": "object_list_head",
+        "passage": "Users may dock",
+        "kept": "Users may dock the browser sessions in the right dock.",
+        "cut": ["the floating editor panels or"],
+    },
+    {
+        "id": "retired-coordinated-head-drops-element",
+        "source": "fix round 7: a first list element that coordinates the retired name is dropped, not spliced",
+        "fixture": "coordinated_head",
+        "passage": "Panel 3 and Panel 4,",
+        "kept": "the dock rows, the tab strip, the browser sessions and the status bar stay reachable.",
+        "cut": ["Panel 3 and Panel 4,"],
+    },
+    {
+        "id": "colon-continuation-stops-at-replacement",
+        "source": "fix round 7: deepseek-recheck-6.md finding 1, colon branch",
+        "fixture": "colon_continuation",
+        "passage": "Every open keeps its identity.",
+        "kept": "Every open keeps its identity. It is replaced by `target_editor_group_id`.",
+        "cut": ["The `target_group` routing works like this: it sends each open to the first group."],
+    },
+    {
+        "id": "colon-continuation-stating-replacement-stays",
+        "source": "fix round 7: deepseek-recheck-6.md finding 1, colon branch",
+        "fixture": "colon_continuation",
+        "passage": "The `target_group` routing changes as follows:",
+        "kept": "it is replaced by `target_editor_group_id` for every open.",
+        "cut": ["The `target_group` routing changes as follows:"],
+    },
+    {
+        "id": "amended-headline-keeps-replacement",
+        "source": "fix round 7: deepseek-recheck-6.md finding 1, headline branch",
+        "fixture": "headline_replacement",
+        "passage": "Amended 2026-08-12",
+        "kept": "Each such open is replaced by a `target_editor_group_id` open.",
+        "cut": [
+            "Amended 2026-08-12 — the `target_group` routing must reach every group.",
+            "Each leaf sends the open to group one.",
+        ],
+    },
+]
+
+
+class PlanStub:
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        self.units: dict[str, Any] = {}
+        self.section_starts: dict[str, int] = {}
+
+
+def load(path: Path) -> ModuleType:
+    spec = importlib.util.spec_from_file_location("pm_worknode_compile_under_test", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None]]:
+    with tempfile.TemporaryDirectory(prefix="wn-supersession-") as folder:
+        root = Path(folder)
+        (root / "Plans").mkdir()
+        (root / DOCUMENT).write_text(markdown, encoding="utf-8")
+        rules = module.OwnerRules(PlanStub(root))
+        found = rules.segment(DOCUMENT)
+        raw = [" ".join(passage["text"].split()) for passage in found]
+        rules.mark_stale(found)
+    return [(text, None if passage.get("stale") else " ".join(passage["text"].split()))
+            for text, passage in zip(raw, found)]
+
+
+def words(text: str | None) -> collections.Counter[str]:
+    return collections.Counter(word.strip(EDGE_PUNCTUATION) for word in (text or "").split()
+                               if word.strip(EDGE_PUNCTUATION))
+
+
+def judge(case: dict[str, Any], results: list[tuple[str, str | None]]) -> list[str]:
+    matches = [(raw, kept) for raw, kept in results if raw.startswith(case["passage"])]
+    if len(matches) != 1:
+        return [f"{len(matches)} passages start with {case['passage']!r}"]
+    raw, kept = matches[0]
+    problems = []
+    if kept != case["kept"]:
+        problems.append(f"kept {kept!r}, expected {case['kept']!r}")
+    problems.extend(f"cut text is not in the passage: {fragment!r}" for fragment in case["cut"] if fragment not in raw)
+    expected_cut = sum((words(fragment) for fragment in case["cut"]), collections.Counter())
+    expected_added = sum((words(fragment) for fragment in case.get("added", [])), collections.Counter())
+    cut = words(raw) - words(kept)
+    added = words(kept) - words(raw)
+    if cut != expected_cut:
+        problems.append(f"cut words {sorted(cut.elements())}, expected {sorted(expected_cut.elements())}")
+    if added != expected_added:
+        problems.append(f"added words {sorted(added.elements())}, expected {sorted(expected_added.elements())}")
+    return problems
+
+
+def run(compiler: Path) -> dict[str, Any]:
+    module = load(compiler)
+    results = {name: handled(module, markdown) for name, markdown in FIXTURES.items()}
+    verdicts = []
+    for case in CASES:
+        problems = judge(case, results[case["fixture"]])
+        verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
+                         "problems": problems})
+    failed = [verdict["id"] for verdict in verdicts if verdict["status"] == "fail"]
+    return {"status": "fail" if failed else "pass", "compiler": str(compiler), "cases": len(verdicts),
+            "passed": len(verdicts) - len(failed), "failed": failed, "verdicts": verdicts}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=DESCRIPTION, allow_abbrev=False)
+    parser.add_argument("--compiler", type=Path, default=COMPILER,
+                        help="compiler script to test (default: scripts/pm-worknode-compile.py of this checkout)")
+    result = run(parser.parse_args().compiler)
+    print(json.dumps(result, indent=1, ensure_ascii=False))
+    return 1 if result["failed"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
