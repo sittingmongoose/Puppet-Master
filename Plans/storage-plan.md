@@ -456,12 +456,12 @@ Generation-1 source-lineage wire-format rules:
 Seglog rotation is deterministic and generation-aware.
 
 Rules:
-- there is exactly one active writable segment per seglog generation
+- while a Storage instance admits appends, there is exactly one active writable segment, in its selected seglog generation; rotation, compaction and recovery may leave no writable segment while append admission is closed
 - active segment path: `storage/seglog/seg-{generation:06}-{start_seq:020}.active`
 - closed segment path: `storage/seglog/seg-{generation:06}-{start_seq:020}-{end_seq:020}.seglog`
 - rotate on size threshold, clean shutdown, explicit maintenance, or schema-generation change
 - closed segments are immutable; no in-place rewrite is allowed. Amended 2026-10-31 (DL-270): segment repack (SP-335) may replace a closed segment with a verified compressed successor (seekable zstd). The successor is promoted atomically, and the uncompressed bytes are retired only after it decodes to the same EventRecord bytes, sequence and order. Repack changes only the stored byte profile, never a record, and the active segment stays `flags=0`. The successor's file name is an SP-335 schema companion.
-- projectors and rebuild tools consume closed segments in lexicographic order, then the active segment tail when present
+- projectors and rebuild tools consume the selected closed segments in their global `sequence_id` order, then the admitted active segment tail when present: in ordinary rotation that is numeric segment generation order, then lexicographic order within a generation; an SP-295 compaction target replays its rewritten core before the unchanged source carrier it retains, whatever their physical generations
 
 #### 2.2.4 Replay and rebuild rules
 
@@ -480,7 +480,7 @@ ContractRef: ContractName:Plans/Architecture_Invariants.md, ContractName:Plans/E
 Rules:
 - Seglog is the authoritative append-only store for persisted `EventRecord` values. The seglog record payload is the MessagePack-encoded EventRecord envelope. No JSON or JSONL mirror exists (SP-339); JSON and JSONL are written only on request, by `pm export`, and are exports.
 - The seglog header may duplicate `event_type`, `sequence_id`, source/observed timestamps, and payload length for scanning and corruption recovery, but the decoded EventRecord value remains the semantic record.
-- Physical append identity is `{segment_generation, segment_name, byte_offset, sequence_id, event_id}`. Replay order is segment generation, segment lexical order, byte offset, and `sequence_id`; timestamps never reorder replay.
+- Physical append identity is `{segment_generation, segment_name, byte_offset, sequence_id, event_id}`. Replay order is the selected segments' global `sequence_id` order: in ordinary rotation, segment generation, segment lexical order, byte offset, and `sequence_id`, and for an SP-295 compaction target, the rewritten core before the retained source carrier; timestamps never reorder replay.
 - redb MUST NOT become a second mutable event source of truth. redb may store checkpoints, projections, dedicated dedupe indexes, and lookup rows keyed as `event_record_index.v2:{scope_partition}:{sequence_id_20}:{event_id}`. `scope_partition` is exactly `app` for `scope_kind = application` and `project~{base64url_no_pad(UTF8(project_id))}` for project scope. These rows point back to seglog and are rebuildable.
 - The value encoding for the canonical EventRecord is MessagePack with the exact top-level fields from `Plans/event_record.schema.json`. A stored value missing `schema_version` is invalid and must be quarantined or migrated before projection.
 - `schema_version` is part of the durable value, projector checkpoint, and redb lookup value. Projectors halt before an unsupported record, set health `unavailable` with reason `unsupported_schema_version`, preserve `last_supported_sequence_id`, and do not skip, quarantine, or mutate an otherwise valid future-version record.
@@ -4524,7 +4524,7 @@ plan_unit_id: SP-027
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: "Seglog rotation is deterministic and generation-aware with one active segment, canonical active and closed segment path formats, immutable closed segments, and lexicographic projector consumption. Amended 2026-10-31 (DL-270): the one exception is SP-335's background segment repack. It writes a new compressed file beside the sealed segment, verifies that it decodes to the same EventRecord bytes, sequence ids and order, then atomically replaces the sealed file. The repack never edits the old bytes in place, and the active segment is never repacked."
+canonical_text: "Seglog rotation is deterministic and generation-aware with one active segment, canonical active and closed segment path formats, immutable closed segments, and projector consumption in global sequence_id order (numeric generation, then lexicographic order within a generation, in ordinary rotation). Amended 2026-10-31 (DL-270): the one exception is SP-335's background segment repack. It writes a new compressed file beside the sealed segment, verifies that it decodes to the same EventRecord bytes, sequence ids and order, then atomically replaces the sealed file. The repack never edits the old bytes in place, and the active segment is never repacked."
 gui_related: false
 gui_classification_reason: "This unit preserves backend seglog segment lifecycle and rotation requirements."
 split_recommended: false
@@ -4539,7 +4539,7 @@ acceptance_criteria:
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
 - "Only one active writable segment exists at a time, in the canonical active segment path format."
-- "A projector consumes the segments in lexicographic order."
+- "A projector consumes the selected segments in global sequence_id order: in ordinary rotation by numeric segment generation, then in lexicographic order within a generation; an SP-295 compaction target's rewritten core comes before the unchanged source carrier it retains."
 - "The background repack writes a new compressed file beside the sealed segment and verifies it decodes to the same EventRecord bytes, sequence ids and order before it atomically replaces the sealed file."
 - "A closed segment is never rewritten in place, and the active segment is never repacked."
 validation_surfaces:
@@ -17763,8 +17763,8 @@ canonical_text: >-
   projections, dedicated dedupe indexes, and event_record_index.v2 scope-partitioned lookup rows that
   point back to seglog. SP-286 additionally owns canonical non-rebuildable first-receipt
   custody in redb; that custody is append acknowledgement evidence, not a second EventRecord source.
-  Replay ordering uses segment generation, segment order,
-  byte offset, and sequence_id rather than timestamps. Stored values require
+  Replay ordering follows the selected segments' global sequence_id order (in ordinary
+  rotation: segment generation, segment order, byte offset, and sequence_id) rather than timestamps. Stored values require
   schema_version, reject unsupported schema_id/schema_version pairs, use
   event_id and idempotency_key according to replay_policy, preserve
   redaction/no-secret rules, and normalize legacy EventEnvelopeV1 values deterministically
