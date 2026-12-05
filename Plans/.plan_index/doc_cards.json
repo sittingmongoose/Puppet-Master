@@ -23725,7 +23725,7 @@
         "workflow_local_tool_registry_drift",
         "write_atomicity_drift"
       ],
-      "sha256": "f83ac9df4119a33e0823f0b4e667dfc534ab80b18f2c445efb2b2a3fd9874897",
+      "sha256": "8efafb86c19165debec67dbbe4283e991d0eea10fb5e8a916edbcca80dcd22cd",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 190,
@@ -25355,7 +25355,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-05T17:04:28Z",
+  "generated_at_utc": "2026-12-05T17:29:01Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
