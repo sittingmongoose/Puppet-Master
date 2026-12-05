@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-05T20:45:37Z",
+  "generated_at_utc": "2026-12-05T21:34:52Z",
   "gui_related_units": {
     "count": 3955,
     "units": [
@@ -47952,7 +47952,7 @@
       {
         "actual": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940",
         "error": "pnc019_source_hash_stale",
-        "expected": "86714e4af9cdd9bc35876c6b90d6cfec3303ef575d1c1ae8be171f99cf800526",
+        "expected": "d0d390e02d72062824577230e5019c3109b993a449a2ddd373096a994d87f795",
         "source_path": "Plans/storage_value_registry.json"
       },
       {
@@ -47988,7 +47988,7 @@
       {
         "actual": "c410594518918ec9cf51d83ec7baf4a6bfe99c3b1ffd1a495403e838e0e26635",
         "error": "pnc019_source_hash_stale",
-        "expected": "ed6ee2b0fe35d82c83dfdb8506c57834e2dfd2586000efcee9cdcf44e60e954e",
+        "expected": "8d6f47a6a51194d18e6f37b44970fcd50b9ab4d110e1c99c309e0983a6af40f8",
         "source_path": "Plans/Automated_Testing_System.md"
       },
       {
@@ -48395,6 +48395,10 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/runtime_artifact_api_web_call.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/settings_inventory.json"
       },
       {
@@ -48422,9 +48426,13 @@
         "source_path": "Plans/usage-feature.md"
       },
       {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/web_operation_contracts.schema.json"
+      },
+      {
         "edition_sha256": "900d3d28035a07d069bc185b7fbb72a87e63c5a767bd60996a37483e96775e85",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "0e69c8f1629ffffeeef6b87bf81c31a9a3dcf2d6400377fa6e5097eed098af74"
+        "recomputed_sha256": "e5306841b0750b81a6a54f77903fcb7a8204279d2bbdd2720afc5b411e67066f"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

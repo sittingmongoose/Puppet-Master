@@ -372,6 +372,14 @@
         {
           "if": {"properties": {"web_operation": {"const": "map"}}},
           "then": {"properties": {"tool_id": {"const": "webmap"}, "operation_input": {"properties": {"web_operation": {"const": "map"}, "tool_id": {"const": "webmap"}}}}}
+        },
+        {
+          "if": {"required": ["cache"], "properties": {"cache": {"required": ["cache_state"], "properties": {"cache_state": {"const": "hit"}}}}},
+          "then": {"required": ["execution_path"]}
+        },
+        {
+          "if": {"required": ["permission"], "properties": {"permission": {"required": ["decision"], "properties": {"decision": {"const": "deny"}}}}},
+          "then": {"not": {"required": ["execution_path"]}}
         }
       ],
       "required": ["web_operation", "tool_id", "invocation", "operation_input", "success", "provider_fallback_occurred"],

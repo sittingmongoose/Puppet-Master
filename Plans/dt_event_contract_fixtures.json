@@ -103773,6 +103773,229 @@
           },
           "case": "invalid_canonical_failure_class",
           "expected": "schema_refused"
+        },
+        {
+          "case": "web_denial_with_execution_path",
+          "prepared": {
+            "schema_id": "pm.storage_value.dt_tool_denied_source.v1",
+            "schema_version": "1.0.0",
+            "stage": "prepared",
+            "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+            "scope_partition": "project~cHJvamVjdC0x",
+            "event_type": "tool.denied",
+            "event_id": "evt_dt_a6edf52de60bb0552f2ff3c394c7e8d5c151c261653188a4d1b38789fbdd8d49",
+            "idempotency_key": "dt:f923077e884b3431bf1cddd7c82c0ce5afdfeb5274131df265f015b4f344aae7",
+            "producer": "ToolDispatcher.denied",
+            "owner_ref": "owner:tool_denied:revision-1",
+            "owner_revision": 1,
+            "subject": {
+              "run_id": "run-1",
+              "tool_use_id": "tool-use-1",
+              "attempt_id": "attempt-1"
+            },
+            "captured_at_utc": "2026-11-04T00:00:00Z",
+            "before": {
+              "policy_decision": "deny",
+              "dispatch_state": "not_dispatched",
+              "denial_reason_code": "policy_denied",
+              "blocked_reason_code": "user_declined",
+              "failure_class": null,
+              "allowed_action_ids": [
+                "open_details",
+                "abort_run"
+              ],
+              "headless_denied": false,
+              "permission_snapshot_id": "permission-snapshot-1",
+              "executed_at_all": false,
+              "blocked_sequence": 1,
+              "approval_scope_key": "fixture-id",
+              "denial_origin": "user"
+            },
+            "prepared_sha256": null,
+            "owner_outcome_ref": null,
+            "payload": null,
+            "envelope_context": {
+              "scope_kind": "project",
+              "project_id": "project-1",
+              "thread_id": null,
+              "run_id": "run-1",
+              "node_id": null,
+              "attempt_id": "attempt-1",
+              "actor_ref": "owner:ToolDispatcher.denied",
+              "requested_account_ref": null,
+              "effective_account_ref": null,
+              "occurred_at_utc": null,
+              "producer_sequence_id": 11
+            },
+            "runtime_context": {
+              "lane_id": null,
+              "package_id": null,
+              "execution_role": null,
+              "effective_account_id": null,
+              "operational_identity": null,
+              "provider_attempt_ref": null,
+              "actor_kind": null,
+              "actor_ref": null,
+              "requested_account_id": null,
+              "requested_account_binding": null
+            },
+            "owner_result": null
+          },
+          "completed": {
+            "schema_id": "pm.storage_value.dt_tool_denied_source.v1",
+            "schema_version": "1.0.0",
+            "stage": "completed",
+            "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+            "scope_partition": "project~cHJvamVjdC0x",
+            "event_type": "tool.denied",
+            "event_id": "evt_dt_a6edf52de60bb0552f2ff3c394c7e8d5c151c261653188a4d1b38789fbdd8d49",
+            "idempotency_key": "dt:f923077e884b3431bf1cddd7c82c0ce5afdfeb5274131df265f015b4f344aae7",
+            "producer": "ToolDispatcher.denied",
+            "owner_ref": "owner:tool_denied:revision-1",
+            "owner_revision": 1,
+            "subject": {
+              "run_id": "run-1",
+              "tool_use_id": "tool-use-1",
+              "attempt_id": "attempt-1"
+            },
+            "captured_at_utc": "2026-11-04T00:00:00Z",
+            "before": {
+              "policy_decision": "deny",
+              "dispatch_state": "not_dispatched",
+              "denial_reason_code": "policy_denied",
+              "blocked_reason_code": "user_declined",
+              "failure_class": null,
+              "allowed_action_ids": [
+                "open_details",
+                "abort_run"
+              ],
+              "headless_denied": false,
+              "permission_snapshot_id": "permission-snapshot-1",
+              "executed_at_all": false,
+              "blocked_sequence": 1,
+              "approval_scope_key": "fixture-id",
+              "denial_origin": "user"
+            },
+            "prepared_sha256": "6e123f848f8d95612d4244ede28f6501def95adc424eb7478167df2012cf1422",
+            "owner_outcome_ref": "outcome:tool_denied:revision-2",
+            "payload": {
+              "schema_id": "pm.event_payload.tool_denied.v1",
+              "schema_version": "1.0.0",
+              "run_id": "run-1",
+              "tool_use_id": "tool-use-1",
+              "tool_name": "fixture-id",
+              "attempt_id": "attempt-1",
+              "blocked_sequence": 1,
+              "approval_scope_key": "fixture-id",
+              "action_available": true,
+              "escalation_level": "info",
+              "denial_reason_code": "policy_denied",
+              "ts": "2026-11-04T00:00:00Z",
+              "blocked_reason_code": "user_declined",
+              "failure_class": null,
+              "allowed_action_ids": [
+                "open_details",
+                "abort_run"
+              ],
+              "headless_denied": false,
+              "permission_snapshot_id": "permission-snapshot-1",
+              "executed_at_all": false,
+              "meta": {
+                "web_operation": "read",
+                "execution_path": "pm_site_reader"
+              }
+            },
+            "envelope_context": {
+              "scope_kind": "project",
+              "project_id": "project-1",
+              "thread_id": null,
+              "run_id": "run-1",
+              "node_id": null,
+              "attempt_id": "attempt-1",
+              "actor_ref": "owner:ToolDispatcher.denied",
+              "requested_account_ref": null,
+              "effective_account_ref": null,
+              "occurred_at_utc": "2026-11-04T00:00:00Z",
+              "producer_sequence_id": 11
+            },
+            "runtime_context": {
+              "lane_id": null,
+              "package_id": null,
+              "execution_role": null,
+              "effective_account_id": null,
+              "operational_identity": null,
+              "provider_attempt_ref": null,
+              "actor_kind": null,
+              "actor_ref": null,
+              "requested_account_id": null,
+              "requested_account_binding": null
+            },
+            "owner_result": {
+              "event_type": "tool.denied"
+            }
+          },
+          "event": {
+            "schema_id": "pm.event.v0",
+            "schema_version": "2.0.0",
+            "scope_kind": "project",
+            "event_id": "evt_dt_a6edf52de60bb0552f2ff3c394c7e8d5c151c261653188a4d1b38789fbdd8d49",
+            "event_type": "tool.denied",
+            "project_id": "project-1",
+            "thread_id": null,
+            "run_id": "run-1",
+            "node_id": null,
+            "attempt_id": "attempt-1",
+            "actor_ref": "owner:ToolDispatcher.denied",
+            "requested_account_ref": null,
+            "effective_account_ref": null,
+            "occurred_at_utc": "2026-11-04T00:00:00Z",
+            "observed_at_utc": "2026-11-04T00:00:01Z",
+            "persisted_at_utc": "2026-11-04T00:00:01Z",
+            "sequence_id": 11,
+            "producer_sequence_id": 11,
+            "correlation_id": "correlation-51",
+            "causation_event_id": null,
+            "parent_event_id": null,
+            "idempotency_key": "dt:f923077e884b3431bf1cddd7c82c0ce5afdfeb5274131df265f015b4f344aae7",
+            "payload_schema_id": "pm.event_payload.tool_denied.v1",
+            "payload": {
+              "schema_id": "pm.event_payload.tool_denied.v1",
+              "schema_version": "1.0.0",
+              "run_id": "run-1",
+              "tool_use_id": "tool-use-1",
+              "tool_name": "fixture-id",
+              "attempt_id": "attempt-1",
+              "blocked_sequence": 1,
+              "approval_scope_key": "fixture-id",
+              "action_available": true,
+              "escalation_level": "info",
+              "denial_reason_code": "policy_denied",
+              "ts": "2026-11-04T00:00:00Z",
+              "blocked_reason_code": "user_declined",
+              "failure_class": null,
+              "allowed_action_ids": [
+                "open_details",
+                "abort_run"
+              ],
+              "headless_denied": false,
+              "permission_snapshot_id": "permission-snapshot-1",
+              "executed_at_all": false,
+              "meta": {
+                "web_operation": "read",
+                "execution_path": "pm_site_reader"
+              }
+            },
+            "payload_ref": null,
+            "redaction_profile": "no_secrets",
+            "replay_policy": "dedupe_by_idempotency_key",
+            "migration": {
+              "migrated_from_schema_id": null,
+              "migrated_from_schema_version": null,
+              "migration_id": null,
+              "compatibility_event_type": null
+            }
+          },
+          "expected": "schema_refused"
         }
       ],
       "non_emission_cases": [
@@ -124982,6 +125205,1457 @@
               "compatibility_event_type": null
             }
           }
+        },
+        {
+          "case": "batch_child_cache_hit",
+          "prepared": {
+            "schema_id": "pm.storage_value.dt_tool_invoked_source.v1",
+            "schema_version": "1.0.0",
+            "stage": "prepared",
+            "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+            "scope_partition": "project~cHJvamVjdC0x",
+            "event_type": "tool.invoked",
+            "event_id": "evt_dt_270cf6078145930f67cdd1202bec85b8d9dbc2fe4452d6b2cfb81565ba898c7e",
+            "idempotency_key": "dt:1d36c2025b9ec786f299f3a8f3a03e40ec92b2af9e747a55996a32c4eac858f5",
+            "producer": "ToolDispatcher.completed_invocation",
+            "owner_ref": "owner:tool_invoked:revision-1",
+            "owner_revision": 1,
+            "subject": {
+              "run_id": "run-1",
+              "tool_use_id": "tool-url-1",
+              "attempt_id": "attempt-1"
+            },
+            "captured_at_utc": "2026-11-04T00:00:00Z",
+            "before": {
+              "dispatch_state": "started",
+              "web_request": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "batch_id": "batch-1",
+                "batch_role": "child",
+                "parent_tool_use_id": "tool-use-1",
+                "url": "https://example.com/1",
+                "parent_event_id": "evt_dt_d0df2cec42bd53a294c4766238363b3e44365c3ef1c646985b8be015bc5d1818"
+              }
+            },
+            "prepared_sha256": null,
+            "owner_outcome_ref": null,
+            "payload": null,
+            "envelope_context": {
+              "scope_kind": "project",
+              "project_id": "project-1",
+              "thread_id": null,
+              "run_id": "run-1",
+              "node_id": null,
+              "attempt_id": "attempt-1",
+              "actor_ref": "owner:ToolDispatcher.completed_invocation",
+              "requested_account_ref": null,
+              "effective_account_ref": null,
+              "occurred_at_utc": null,
+              "producer_sequence_id": 14
+            },
+            "runtime_context": {
+              "lane_id": null,
+              "package_id": null,
+              "execution_role": null,
+              "effective_account_id": null,
+              "operational_identity": null,
+              "provider_attempt_ref": null,
+              "actor_kind": null,
+              "actor_ref": null,
+              "requested_account_id": null,
+              "requested_account_binding": null
+            },
+            "owner_result": null
+          },
+          "completed": {
+            "schema_id": "pm.storage_value.dt_tool_invoked_source.v1",
+            "schema_version": "1.0.0",
+            "stage": "completed",
+            "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+            "scope_partition": "project~cHJvamVjdC0x",
+            "event_type": "tool.invoked",
+            "event_id": "evt_dt_270cf6078145930f67cdd1202bec85b8d9dbc2fe4452d6b2cfb81565ba898c7e",
+            "idempotency_key": "dt:1d36c2025b9ec786f299f3a8f3a03e40ec92b2af9e747a55996a32c4eac858f5",
+            "producer": "ToolDispatcher.completed_invocation",
+            "owner_ref": "owner:tool_invoked:revision-1",
+            "owner_revision": 1,
+            "subject": {
+              "run_id": "run-1",
+              "tool_use_id": "tool-url-1",
+              "attempt_id": "attempt-1"
+            },
+            "captured_at_utc": "2026-11-04T00:00:00Z",
+            "before": {
+              "dispatch_state": "started",
+              "web_request": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "batch_id": "batch-1",
+                "batch_role": "child",
+                "parent_tool_use_id": "tool-use-1",
+                "url": "https://example.com/1",
+                "parent_event_id": "evt_dt_d0df2cec42bd53a294c4766238363b3e44365c3ef1c646985b8be015bc5d1818"
+              }
+            },
+            "prepared_sha256": "adffbd206b74cfb207739273abf2ce009990122312edfaa8091e8c96c1caab3c",
+            "owner_outcome_ref": "outcome:tool_invoked:revision-2",
+            "payload": {
+              "schema_id": "pm.event_payload.tool_invoked.v1",
+              "schema_version": "1.0.0",
+              "run_id": "run-1",
+              "tool_use_id": "tool-url-1",
+              "tool_name": "webfetch",
+              "attempt_id": "attempt-1",
+              "success": true,
+              "latency_ms": 42,
+              "ts": "2026-11-04T00:00:00Z",
+              "index_used": false,
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "execution_path": "pm_site_reader",
+                "provider_fallback_occurred": false,
+                "batch_id": "batch-1",
+                "batch_role": "child",
+                "parent_tool_use_id": "tool-use-1",
+                "url": "https://example.com/1",
+                "status": 200,
+                "cache_state": "hit",
+                "provenance_badge": "read",
+                "sources_ref": "sources:child-1"
+              }
+            },
+            "envelope_context": {
+              "scope_kind": "project",
+              "project_id": "project-1",
+              "thread_id": null,
+              "run_id": "run-1",
+              "node_id": null,
+              "attempt_id": "attempt-1",
+              "actor_ref": "owner:ToolDispatcher.completed_invocation",
+              "requested_account_ref": null,
+              "effective_account_ref": null,
+              "occurred_at_utc": "2026-11-04T00:00:00Z",
+              "producer_sequence_id": 14
+            },
+            "runtime_context": {
+              "lane_id": null,
+              "package_id": null,
+              "execution_role": null,
+              "effective_account_id": null,
+              "operational_identity": null,
+              "provider_attempt_ref": null,
+              "actor_kind": null,
+              "actor_ref": null,
+              "requested_account_id": null,
+              "requested_account_binding": null
+            },
+            "owner_result": {
+              "success": true,
+              "latency_ms": 42,
+              "index_used": false,
+              "dispatch_state": "attempted_completed",
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "execution_path": "pm_site_reader",
+                "provider_fallback_occurred": false,
+                "batch_id": "batch-1",
+                "batch_role": "child",
+                "parent_tool_use_id": "tool-use-1",
+                "url": "https://example.com/1",
+                "status": 200,
+                "cache_state": "hit",
+                "provenance_badge": "read",
+                "sources_ref": "sources:child-1"
+              }
+            }
+          },
+          "event": {
+            "schema_id": "pm.event.v0",
+            "schema_version": "2.0.0",
+            "scope_kind": "project",
+            "event_id": "evt_dt_270cf6078145930f67cdd1202bec85b8d9dbc2fe4452d6b2cfb81565ba898c7e",
+            "event_type": "tool.invoked",
+            "project_id": "project-1",
+            "thread_id": null,
+            "run_id": "run-1",
+            "node_id": null,
+            "attempt_id": "attempt-1",
+            "actor_ref": "owner:ToolDispatcher.completed_invocation",
+            "requested_account_ref": null,
+            "effective_account_ref": null,
+            "occurred_at_utc": "2026-11-04T00:00:00Z",
+            "observed_at_utc": "2026-11-04T00:00:01Z",
+            "persisted_at_utc": "2026-11-04T00:00:01Z",
+            "sequence_id": 14,
+            "producer_sequence_id": 14,
+            "correlation_id": "correlation-51",
+            "causation_event_id": null,
+            "parent_event_id": "evt_dt_d0df2cec42bd53a294c4766238363b3e44365c3ef1c646985b8be015bc5d1818",
+            "idempotency_key": "dt:1d36c2025b9ec786f299f3a8f3a03e40ec92b2af9e747a55996a32c4eac858f5",
+            "payload_schema_id": "pm.event_payload.tool_invoked.v1",
+            "payload": {
+              "schema_id": "pm.event_payload.tool_invoked.v1",
+              "schema_version": "1.0.0",
+              "run_id": "run-1",
+              "tool_use_id": "tool-url-1",
+              "tool_name": "webfetch",
+              "attempt_id": "attempt-1",
+              "success": true,
+              "latency_ms": 42,
+              "ts": "2026-11-04T00:00:00Z",
+              "index_used": false,
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "execution_path": "pm_site_reader",
+                "provider_fallback_occurred": false,
+                "batch_id": "batch-1",
+                "batch_role": "child",
+                "parent_tool_use_id": "tool-use-1",
+                "url": "https://example.com/1",
+                "status": 200,
+                "cache_state": "hit",
+                "provenance_badge": "read",
+                "sources_ref": "sources:child-1"
+              }
+            },
+            "payload_ref": null,
+            "redaction_profile": "no_secrets",
+            "replay_policy": "dedupe_by_idempotency_key",
+            "migration": {
+              "migrated_from_schema_id": null,
+              "migrated_from_schema_version": null,
+              "migration_id": null,
+              "compatibility_event_type": null
+            }
+          }
+        },
+        {
+          "case": "batch_child_unrouted",
+          "prepared": {
+            "schema_id": "pm.storage_value.dt_tool_invoked_source.v1",
+            "schema_version": "1.0.0",
+            "stage": "prepared",
+            "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+            "scope_partition": "project~cHJvamVjdC0x",
+            "event_type": "tool.invoked",
+            "event_id": "evt_dt_270cf6078145930f67cdd1202bec85b8d9dbc2fe4452d6b2cfb81565ba898c7e",
+            "idempotency_key": "dt:1d36c2025b9ec786f299f3a8f3a03e40ec92b2af9e747a55996a32c4eac858f5",
+            "producer": "ToolDispatcher.completed_invocation",
+            "owner_ref": "owner:tool_invoked:revision-1",
+            "owner_revision": 1,
+            "subject": {
+              "run_id": "run-1",
+              "tool_use_id": "tool-url-1",
+              "attempt_id": "attempt-1"
+            },
+            "captured_at_utc": "2026-11-04T00:00:00Z",
+            "before": {
+              "dispatch_state": "started",
+              "web_request": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "batch_id": "batch-1",
+                "batch_role": "child",
+                "parent_tool_use_id": "tool-use-1",
+                "url": "https://example.com/1",
+                "parent_event_id": "evt_dt_d0df2cec42bd53a294c4766238363b3e44365c3ef1c646985b8be015bc5d1818"
+              }
+            },
+            "prepared_sha256": null,
+            "owner_outcome_ref": null,
+            "payload": null,
+            "envelope_context": {
+              "scope_kind": "project",
+              "project_id": "project-1",
+              "thread_id": null,
+              "run_id": "run-1",
+              "node_id": null,
+              "attempt_id": "attempt-1",
+              "actor_ref": "owner:ToolDispatcher.completed_invocation",
+              "requested_account_ref": null,
+              "effective_account_ref": null,
+              "occurred_at_utc": null,
+              "producer_sequence_id": 14
+            },
+            "runtime_context": {
+              "lane_id": null,
+              "package_id": null,
+              "execution_role": null,
+              "effective_account_id": null,
+              "operational_identity": null,
+              "provider_attempt_ref": null,
+              "actor_kind": null,
+              "actor_ref": null,
+              "requested_account_id": null,
+              "requested_account_binding": null
+            },
+            "owner_result": null
+          },
+          "completed": {
+            "schema_id": "pm.storage_value.dt_tool_invoked_source.v1",
+            "schema_version": "1.0.0",
+            "stage": "completed",
+            "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+            "scope_partition": "project~cHJvamVjdC0x",
+            "event_type": "tool.invoked",
+            "event_id": "evt_dt_270cf6078145930f67cdd1202bec85b8d9dbc2fe4452d6b2cfb81565ba898c7e",
+            "idempotency_key": "dt:1d36c2025b9ec786f299f3a8f3a03e40ec92b2af9e747a55996a32c4eac858f5",
+            "producer": "ToolDispatcher.completed_invocation",
+            "owner_ref": "owner:tool_invoked:revision-1",
+            "owner_revision": 1,
+            "subject": {
+              "run_id": "run-1",
+              "tool_use_id": "tool-url-1",
+              "attempt_id": "attempt-1"
+            },
+            "captured_at_utc": "2026-11-04T00:00:00Z",
+            "before": {
+              "dispatch_state": "started",
+              "web_request": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "batch_id": "batch-1",
+                "batch_role": "child",
+                "parent_tool_use_id": "tool-use-1",
+                "url": "https://example.com/1",
+                "parent_event_id": "evt_dt_d0df2cec42bd53a294c4766238363b3e44365c3ef1c646985b8be015bc5d1818"
+              }
+            },
+            "prepared_sha256": "adffbd206b74cfb207739273abf2ce009990122312edfaa8091e8c96c1caab3c",
+            "owner_outcome_ref": "outcome:tool_invoked:revision-2",
+            "payload": {
+              "schema_id": "pm.event_payload.tool_invoked.v1",
+              "schema_version": "1.0.0",
+              "run_id": "run-1",
+              "tool_use_id": "tool-url-1",
+              "tool_name": "webfetch",
+              "attempt_id": "attempt-1",
+              "success": false,
+              "latency_ms": 42,
+              "ts": "2026-11-04T00:00:00Z",
+              "index_used": false,
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "provider_fallback_occurred": false,
+                "batch_id": "batch-1",
+                "batch_role": "child",
+                "parent_tool_use_id": "tool-use-1",
+                "url": "https://example.com/1",
+                "status": 0,
+                "cache_state": "miss",
+                "provenance_badge": "read",
+                "error_code": "adapter_unavailable"
+              }
+            },
+            "envelope_context": {
+              "scope_kind": "project",
+              "project_id": "project-1",
+              "thread_id": null,
+              "run_id": "run-1",
+              "node_id": null,
+              "attempt_id": "attempt-1",
+              "actor_ref": "owner:ToolDispatcher.completed_invocation",
+              "requested_account_ref": null,
+              "effective_account_ref": null,
+              "occurred_at_utc": "2026-11-04T00:00:00Z",
+              "producer_sequence_id": 14
+            },
+            "runtime_context": {
+              "lane_id": null,
+              "package_id": null,
+              "execution_role": null,
+              "effective_account_id": null,
+              "operational_identity": null,
+              "provider_attempt_ref": null,
+              "actor_kind": null,
+              "actor_ref": null,
+              "requested_account_id": null,
+              "requested_account_binding": null
+            },
+            "owner_result": {
+              "success": false,
+              "latency_ms": 42,
+              "index_used": false,
+              "dispatch_state": "attempted_completed",
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "provider_fallback_occurred": false,
+                "batch_id": "batch-1",
+                "batch_role": "child",
+                "parent_tool_use_id": "tool-use-1",
+                "url": "https://example.com/1",
+                "status": 0,
+                "cache_state": "miss",
+                "provenance_badge": "read",
+                "error_code": "adapter_unavailable"
+              }
+            }
+          },
+          "event": {
+            "schema_id": "pm.event.v0",
+            "schema_version": "2.0.0",
+            "scope_kind": "project",
+            "event_id": "evt_dt_270cf6078145930f67cdd1202bec85b8d9dbc2fe4452d6b2cfb81565ba898c7e",
+            "event_type": "tool.invoked",
+            "project_id": "project-1",
+            "thread_id": null,
+            "run_id": "run-1",
+            "node_id": null,
+            "attempt_id": "attempt-1",
+            "actor_ref": "owner:ToolDispatcher.completed_invocation",
+            "requested_account_ref": null,
+            "effective_account_ref": null,
+            "occurred_at_utc": "2026-11-04T00:00:00Z",
+            "observed_at_utc": "2026-11-04T00:00:01Z",
+            "persisted_at_utc": "2026-11-04T00:00:01Z",
+            "sequence_id": 14,
+            "producer_sequence_id": 14,
+            "correlation_id": "correlation-51",
+            "causation_event_id": null,
+            "parent_event_id": "evt_dt_d0df2cec42bd53a294c4766238363b3e44365c3ef1c646985b8be015bc5d1818",
+            "idempotency_key": "dt:1d36c2025b9ec786f299f3a8f3a03e40ec92b2af9e747a55996a32c4eac858f5",
+            "payload_schema_id": "pm.event_payload.tool_invoked.v1",
+            "payload": {
+              "schema_id": "pm.event_payload.tool_invoked.v1",
+              "schema_version": "1.0.0",
+              "run_id": "run-1",
+              "tool_use_id": "tool-url-1",
+              "tool_name": "webfetch",
+              "attempt_id": "attempt-1",
+              "success": false,
+              "latency_ms": 42,
+              "ts": "2026-11-04T00:00:00Z",
+              "index_used": false,
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "provider_fallback_occurred": false,
+                "batch_id": "batch-1",
+                "batch_role": "child",
+                "parent_tool_use_id": "tool-use-1",
+                "url": "https://example.com/1",
+                "status": 0,
+                "cache_state": "miss",
+                "provenance_badge": "read",
+                "error_code": "adapter_unavailable"
+              }
+            },
+            "payload_ref": null,
+            "redaction_profile": "no_secrets",
+            "replay_policy": "dedupe_by_idempotency_key",
+            "migration": {
+              "migrated_from_schema_id": null,
+              "migrated_from_schema_version": null,
+              "migration_id": null,
+              "compatibility_event_type": null
+            }
+          }
+        },
+        {
+          "case": "web_read_cache_hit",
+          "prepared": {
+            "schema_id": "pm.storage_value.dt_tool_invoked_source.v1",
+            "schema_version": "1.0.0",
+            "stage": "prepared",
+            "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+            "scope_partition": "project~cHJvamVjdC0x",
+            "event_type": "tool.invoked",
+            "event_id": "evt_dt_d0df2cec42bd53a294c4766238363b3e44365c3ef1c646985b8be015bc5d1818",
+            "idempotency_key": "dt:d55a77ad4280a78f15c8da7eccd3746ddfbce8bd9b8ce43f2830bdd389c5f2aa",
+            "producer": "ToolDispatcher.completed_invocation",
+            "owner_ref": "owner:tool_invoked:revision-1",
+            "owner_revision": 1,
+            "subject": {
+              "run_id": "run-1",
+              "tool_use_id": "tool-use-1",
+              "attempt_id": "attempt-1"
+            },
+            "captured_at_utc": "2026-11-04T00:00:00Z",
+            "before": {
+              "dispatch_state": "started",
+              "web_request": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "url": "https://example.com/a"
+              }
+            },
+            "prepared_sha256": null,
+            "owner_outcome_ref": null,
+            "payload": null,
+            "envelope_context": {
+              "scope_kind": "project",
+              "project_id": "project-1",
+              "thread_id": null,
+              "run_id": "run-1",
+              "node_id": null,
+              "attempt_id": "attempt-1",
+              "actor_ref": "owner:ToolDispatcher.completed_invocation",
+              "requested_account_ref": null,
+              "effective_account_ref": null,
+              "occurred_at_utc": null,
+              "producer_sequence_id": 14
+            },
+            "runtime_context": {
+              "lane_id": null,
+              "package_id": null,
+              "execution_role": null,
+              "effective_account_id": null,
+              "operational_identity": null,
+              "provider_attempt_ref": null,
+              "actor_kind": null,
+              "actor_ref": null,
+              "requested_account_id": null,
+              "requested_account_binding": null
+            },
+            "owner_result": null
+          },
+          "completed": {
+            "schema_id": "pm.storage_value.dt_tool_invoked_source.v1",
+            "schema_version": "1.0.0",
+            "stage": "completed",
+            "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+            "scope_partition": "project~cHJvamVjdC0x",
+            "event_type": "tool.invoked",
+            "event_id": "evt_dt_d0df2cec42bd53a294c4766238363b3e44365c3ef1c646985b8be015bc5d1818",
+            "idempotency_key": "dt:d55a77ad4280a78f15c8da7eccd3746ddfbce8bd9b8ce43f2830bdd389c5f2aa",
+            "producer": "ToolDispatcher.completed_invocation",
+            "owner_ref": "owner:tool_invoked:revision-1",
+            "owner_revision": 1,
+            "subject": {
+              "run_id": "run-1",
+              "tool_use_id": "tool-use-1",
+              "attempt_id": "attempt-1"
+            },
+            "captured_at_utc": "2026-11-04T00:00:00Z",
+            "before": {
+              "dispatch_state": "started",
+              "web_request": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "url": "https://example.com/a"
+              }
+            },
+            "prepared_sha256": "457f36817e70bef74f11879c5ab7a6081a5b5d0d532d68a9666b202e8c26d87a",
+            "owner_outcome_ref": "outcome:tool_invoked:revision-2",
+            "payload": {
+              "schema_id": "pm.event_payload.tool_invoked.v1",
+              "schema_version": "1.0.0",
+              "run_id": "run-1",
+              "tool_use_id": "tool-use-1",
+              "tool_name": "webfetch",
+              "attempt_id": "attempt-1",
+              "success": true,
+              "latency_ms": 42,
+              "ts": "2026-11-04T00:00:00Z",
+              "index_used": false,
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "execution_path": "pm_site_reader",
+                "provider_fallback_occurred": false,
+                "url": "https://example.com/a",
+                "status": 200,
+                "cache_state": "hit",
+                "content_ref": "payload:read-1",
+                "sources_ref": "sources:read-1",
+                "source_user_message_id": "message-1"
+              }
+            },
+            "envelope_context": {
+              "scope_kind": "project",
+              "project_id": "project-1",
+              "thread_id": null,
+              "run_id": "run-1",
+              "node_id": null,
+              "attempt_id": "attempt-1",
+              "actor_ref": "owner:ToolDispatcher.completed_invocation",
+              "requested_account_ref": null,
+              "effective_account_ref": null,
+              "occurred_at_utc": "2026-11-04T00:00:00Z",
+              "producer_sequence_id": 14
+            },
+            "runtime_context": {
+              "lane_id": null,
+              "package_id": null,
+              "execution_role": null,
+              "effective_account_id": null,
+              "operational_identity": null,
+              "provider_attempt_ref": null,
+              "actor_kind": null,
+              "actor_ref": null,
+              "requested_account_id": null,
+              "requested_account_binding": null
+            },
+            "owner_result": {
+              "success": true,
+              "latency_ms": 42,
+              "index_used": false,
+              "dispatch_state": "attempted_completed",
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "execution_path": "pm_site_reader",
+                "provider_fallback_occurred": false,
+                "url": "https://example.com/a",
+                "status": 200,
+                "cache_state": "hit",
+                "content_ref": "payload:read-1",
+                "sources_ref": "sources:read-1",
+                "source_user_message_id": "message-1"
+              }
+            }
+          },
+          "event": {
+            "schema_id": "pm.event.v0",
+            "schema_version": "2.0.0",
+            "scope_kind": "project",
+            "event_id": "evt_dt_d0df2cec42bd53a294c4766238363b3e44365c3ef1c646985b8be015bc5d1818",
+            "event_type": "tool.invoked",
+            "project_id": "project-1",
+            "thread_id": null,
+            "run_id": "run-1",
+            "node_id": null,
+            "attempt_id": "attempt-1",
+            "actor_ref": "owner:ToolDispatcher.completed_invocation",
+            "requested_account_ref": null,
+            "effective_account_ref": null,
+            "occurred_at_utc": "2026-11-04T00:00:00Z",
+            "observed_at_utc": "2026-11-04T00:00:01Z",
+            "persisted_at_utc": "2026-11-04T00:00:01Z",
+            "sequence_id": 14,
+            "producer_sequence_id": 14,
+            "correlation_id": "correlation-51",
+            "causation_event_id": null,
+            "parent_event_id": null,
+            "idempotency_key": "dt:d55a77ad4280a78f15c8da7eccd3746ddfbce8bd9b8ce43f2830bdd389c5f2aa",
+            "payload_schema_id": "pm.event_payload.tool_invoked.v1",
+            "payload": {
+              "schema_id": "pm.event_payload.tool_invoked.v1",
+              "schema_version": "1.0.0",
+              "run_id": "run-1",
+              "tool_use_id": "tool-use-1",
+              "tool_name": "webfetch",
+              "attempt_id": "attempt-1",
+              "success": true,
+              "latency_ms": 42,
+              "ts": "2026-11-04T00:00:00Z",
+              "index_used": false,
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "execution_path": "pm_site_reader",
+                "provider_fallback_occurred": false,
+                "url": "https://example.com/a",
+                "status": 200,
+                "cache_state": "hit",
+                "content_ref": "payload:read-1",
+                "sources_ref": "sources:read-1",
+                "source_user_message_id": "message-1"
+              }
+            },
+            "payload_ref": null,
+            "redaction_profile": "no_secrets",
+            "replay_policy": "dedupe_by_idempotency_key",
+            "migration": {
+              "migrated_from_schema_id": null,
+              "migrated_from_schema_version": null,
+              "migration_id": null,
+              "compatibility_event_type": null
+            }
+          }
+        },
+        {
+          "case": "web_read_routed_failure",
+          "prepared": {
+            "schema_id": "pm.storage_value.dt_tool_invoked_source.v1",
+            "schema_version": "1.0.0",
+            "stage": "prepared",
+            "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+            "scope_partition": "project~cHJvamVjdC0x",
+            "event_type": "tool.invoked",
+            "event_id": "evt_dt_d0df2cec42bd53a294c4766238363b3e44365c3ef1c646985b8be015bc5d1818",
+            "idempotency_key": "dt:d55a77ad4280a78f15c8da7eccd3746ddfbce8bd9b8ce43f2830bdd389c5f2aa",
+            "producer": "ToolDispatcher.completed_invocation",
+            "owner_ref": "owner:tool_invoked:revision-1",
+            "owner_revision": 1,
+            "subject": {
+              "run_id": "run-1",
+              "tool_use_id": "tool-use-1",
+              "attempt_id": "attempt-1"
+            },
+            "captured_at_utc": "2026-11-04T00:00:00Z",
+            "before": {
+              "dispatch_state": "started",
+              "web_request": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "url": "https://example.com/a"
+              }
+            },
+            "prepared_sha256": null,
+            "owner_outcome_ref": null,
+            "payload": null,
+            "envelope_context": {
+              "scope_kind": "project",
+              "project_id": "project-1",
+              "thread_id": null,
+              "run_id": "run-1",
+              "node_id": null,
+              "attempt_id": "attempt-1",
+              "actor_ref": "owner:ToolDispatcher.completed_invocation",
+              "requested_account_ref": null,
+              "effective_account_ref": null,
+              "occurred_at_utc": null,
+              "producer_sequence_id": 14
+            },
+            "runtime_context": {
+              "lane_id": null,
+              "package_id": null,
+              "execution_role": null,
+              "effective_account_id": null,
+              "operational_identity": null,
+              "provider_attempt_ref": null,
+              "actor_kind": null,
+              "actor_ref": null,
+              "requested_account_id": null,
+              "requested_account_binding": null
+            },
+            "owner_result": null
+          },
+          "completed": {
+            "schema_id": "pm.storage_value.dt_tool_invoked_source.v1",
+            "schema_version": "1.0.0",
+            "stage": "completed",
+            "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+            "scope_partition": "project~cHJvamVjdC0x",
+            "event_type": "tool.invoked",
+            "event_id": "evt_dt_d0df2cec42bd53a294c4766238363b3e44365c3ef1c646985b8be015bc5d1818",
+            "idempotency_key": "dt:d55a77ad4280a78f15c8da7eccd3746ddfbce8bd9b8ce43f2830bdd389c5f2aa",
+            "producer": "ToolDispatcher.completed_invocation",
+            "owner_ref": "owner:tool_invoked:revision-1",
+            "owner_revision": 1,
+            "subject": {
+              "run_id": "run-1",
+              "tool_use_id": "tool-use-1",
+              "attempt_id": "attempt-1"
+            },
+            "captured_at_utc": "2026-11-04T00:00:00Z",
+            "before": {
+              "dispatch_state": "started",
+              "web_request": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "url": "https://example.com/a"
+              }
+            },
+            "prepared_sha256": "457f36817e70bef74f11879c5ab7a6081a5b5d0d532d68a9666b202e8c26d87a",
+            "owner_outcome_ref": "outcome:tool_invoked:revision-2",
+            "payload": {
+              "schema_id": "pm.event_payload.tool_invoked.v1",
+              "schema_version": "1.0.0",
+              "run_id": "run-1",
+              "tool_use_id": "tool-use-1",
+              "tool_name": "webfetch",
+              "attempt_id": "attempt-1",
+              "success": false,
+              "latency_ms": 42,
+              "ts": "2026-11-04T00:00:00Z",
+              "index_used": false,
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "execution_path": "pm_site_reader",
+                "provider_fallback_occurred": false,
+                "url": "https://example.com/a",
+                "status": 404,
+                "cache_state": "miss",
+                "source_user_message_id": "message-1",
+                "error_code": "content_not_found"
+              }
+            },
+            "envelope_context": {
+              "scope_kind": "project",
+              "project_id": "project-1",
+              "thread_id": null,
+              "run_id": "run-1",
+              "node_id": null,
+              "attempt_id": "attempt-1",
+              "actor_ref": "owner:ToolDispatcher.completed_invocation",
+              "requested_account_ref": null,
+              "effective_account_ref": null,
+              "occurred_at_utc": "2026-11-04T00:00:00Z",
+              "producer_sequence_id": 14
+            },
+            "runtime_context": {
+              "lane_id": null,
+              "package_id": null,
+              "execution_role": null,
+              "effective_account_id": null,
+              "operational_identity": null,
+              "provider_attempt_ref": null,
+              "actor_kind": null,
+              "actor_ref": null,
+              "requested_account_id": null,
+              "requested_account_binding": null
+            },
+            "owner_result": {
+              "success": false,
+              "latency_ms": 42,
+              "index_used": false,
+              "dispatch_state": "attempted_completed",
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "execution_path": "pm_site_reader",
+                "provider_fallback_occurred": false,
+                "url": "https://example.com/a",
+                "status": 404,
+                "cache_state": "miss",
+                "source_user_message_id": "message-1",
+                "error_code": "content_not_found"
+              }
+            }
+          },
+          "event": {
+            "schema_id": "pm.event.v0",
+            "schema_version": "2.0.0",
+            "scope_kind": "project",
+            "event_id": "evt_dt_d0df2cec42bd53a294c4766238363b3e44365c3ef1c646985b8be015bc5d1818",
+            "event_type": "tool.invoked",
+            "project_id": "project-1",
+            "thread_id": null,
+            "run_id": "run-1",
+            "node_id": null,
+            "attempt_id": "attempt-1",
+            "actor_ref": "owner:ToolDispatcher.completed_invocation",
+            "requested_account_ref": null,
+            "effective_account_ref": null,
+            "occurred_at_utc": "2026-11-04T00:00:00Z",
+            "observed_at_utc": "2026-11-04T00:00:01Z",
+            "persisted_at_utc": "2026-11-04T00:00:01Z",
+            "sequence_id": 14,
+            "producer_sequence_id": 14,
+            "correlation_id": "correlation-51",
+            "causation_event_id": null,
+            "parent_event_id": null,
+            "idempotency_key": "dt:d55a77ad4280a78f15c8da7eccd3746ddfbce8bd9b8ce43f2830bdd389c5f2aa",
+            "payload_schema_id": "pm.event_payload.tool_invoked.v1",
+            "payload": {
+              "schema_id": "pm.event_payload.tool_invoked.v1",
+              "schema_version": "1.0.0",
+              "run_id": "run-1",
+              "tool_use_id": "tool-use-1",
+              "tool_name": "webfetch",
+              "attempt_id": "attempt-1",
+              "success": false,
+              "latency_ms": 42,
+              "ts": "2026-11-04T00:00:00Z",
+              "index_used": false,
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "execution_path": "pm_site_reader",
+                "provider_fallback_occurred": false,
+                "url": "https://example.com/a",
+                "status": 404,
+                "cache_state": "miss",
+                "source_user_message_id": "message-1",
+                "error_code": "content_not_found"
+              }
+            },
+            "payload_ref": null,
+            "redaction_profile": "no_secrets",
+            "replay_policy": "dedupe_by_idempotency_key",
+            "migration": {
+              "migrated_from_schema_id": null,
+              "migrated_from_schema_version": null,
+              "migration_id": null,
+              "compatibility_event_type": null
+            }
+          }
+        },
+        {
+          "case": "batch_child_cache_hit_application",
+          "prepared": {
+            "schema_id": "pm.storage_value.dt_tool_invoked_source.application.v1",
+            "schema_version": "1.0.0",
+            "stage": "prepared",
+            "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+            "scope_partition": "app",
+            "event_type": "tool.invoked",
+            "event_id": "evt_dt_d08ef8a0fe77be3bf250b1f8447c415141a4fd04008ee44be489438da0b4c6a4",
+            "idempotency_key": "application@1:7365727665722d31:33326466336136616366616336383433663239323565626265383333383938393162316334393031633034653465613737643262303936323333666531663362",
+            "producer": "ToolDispatcher.completed_invocation",
+            "owner_ref": "owner:tool_invoked:revision-1",
+            "owner_revision": 1,
+            "subject": {
+              "run_id": "run-1",
+              "tool_use_id": "tool-url-1",
+              "attempt_id": "attempt-1"
+            },
+            "captured_at_utc": "2026-11-04T00:00:00Z",
+            "before": {
+              "dispatch_state": "started",
+              "web_request": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "batch_id": "batch-1",
+                "batch_role": "child",
+                "parent_tool_use_id": "tool-use-1",
+                "url": "https://example.com/1",
+                "parent_event_id": "evt_dt_eec78524b8662f2b7085f0723bd6b7e22b27388476fd8d86d044464faa447a31"
+              }
+            },
+            "prepared_sha256": null,
+            "owner_outcome_ref": null,
+            "payload": null,
+            "envelope_context": {
+              "scope_kind": "application",
+              "project_id": null,
+              "thread_id": null,
+              "run_id": "run-1",
+              "node_id": null,
+              "attempt_id": "attempt-1",
+              "actor_ref": "owner:ToolDispatcher.completed_invocation",
+              "requested_account_ref": null,
+              "effective_account_ref": null,
+              "occurred_at_utc": null,
+              "producer_sequence_id": 14
+            },
+            "runtime_context": {
+              "lane_id": null,
+              "package_id": null,
+              "execution_role": null,
+              "effective_account_id": null,
+              "operational_identity": null,
+              "provider_attempt_ref": null,
+              "actor_kind": null,
+              "actor_ref": null,
+              "requested_account_id": null,
+              "requested_account_binding": null
+            },
+            "application_scope": {
+              "schema_id": "pm.workflow_scope.v2",
+              "schema_version": "2.0.0",
+              "scope_kind": "application",
+              "scope_partition": "app",
+              "project_id": null,
+              "project_home_server_id": null,
+              "named_plan_id": null,
+              "server_id": "server-1"
+            },
+            "original_owner_operation_id": "original-owner-operation-tool_invoked",
+            "owner_operation_id": "32df3a6acfac6843f2925ebbe83389891b1c4901c04e4ea77d2b096233fe1f3b",
+            "owner_result": null
+          },
+          "completed": {
+            "schema_id": "pm.storage_value.dt_tool_invoked_source.application.v1",
+            "schema_version": "1.0.0",
+            "stage": "completed",
+            "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+            "scope_partition": "app",
+            "event_type": "tool.invoked",
+            "event_id": "evt_dt_d08ef8a0fe77be3bf250b1f8447c415141a4fd04008ee44be489438da0b4c6a4",
+            "idempotency_key": "application@1:7365727665722d31:33326466336136616366616336383433663239323565626265383333383938393162316334393031633034653465613737643262303936323333666531663362",
+            "producer": "ToolDispatcher.completed_invocation",
+            "owner_ref": "owner:tool_invoked:revision-1",
+            "owner_revision": 1,
+            "subject": {
+              "run_id": "run-1",
+              "tool_use_id": "tool-url-1",
+              "attempt_id": "attempt-1"
+            },
+            "captured_at_utc": "2026-11-04T00:00:00Z",
+            "before": {
+              "dispatch_state": "started",
+              "web_request": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "batch_id": "batch-1",
+                "batch_role": "child",
+                "parent_tool_use_id": "tool-use-1",
+                "url": "https://example.com/1",
+                "parent_event_id": "evt_dt_eec78524b8662f2b7085f0723bd6b7e22b27388476fd8d86d044464faa447a31"
+              }
+            },
+            "prepared_sha256": "9240a3e49f7cf8ebf8dad2c5ee1320009f788ba0dcb4c86a2e6fe6e00add5902",
+            "owner_outcome_ref": "outcome:tool_invoked:revision-2",
+            "payload": {
+              "schema_id": "pm.event_payload.tool_invoked.v1",
+              "schema_version": "1.0.0",
+              "run_id": "run-1",
+              "tool_use_id": "tool-url-1",
+              "tool_name": "webfetch",
+              "attempt_id": "attempt-1",
+              "success": true,
+              "latency_ms": 42,
+              "ts": "2026-11-04T00:00:00Z",
+              "index_used": false,
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "provider_fallback_occurred": false,
+                "batch_id": "batch-1",
+                "batch_role": "child",
+                "parent_tool_use_id": "tool-use-1",
+                "url": "https://example.com/1",
+                "provenance_badge": "read",
+                "execution_path": "pm_site_reader",
+                "status": 200,
+                "cache_state": "hit",
+                "sources_ref": "sources:child-1"
+              }
+            },
+            "envelope_context": {
+              "scope_kind": "application",
+              "project_id": null,
+              "thread_id": null,
+              "run_id": "run-1",
+              "node_id": null,
+              "attempt_id": "attempt-1",
+              "actor_ref": "owner:ToolDispatcher.completed_invocation",
+              "requested_account_ref": null,
+              "effective_account_ref": null,
+              "occurred_at_utc": "2026-11-04T00:00:00Z",
+              "producer_sequence_id": 14
+            },
+            "runtime_context": {
+              "lane_id": null,
+              "package_id": null,
+              "execution_role": null,
+              "effective_account_id": null,
+              "operational_identity": null,
+              "provider_attempt_ref": null,
+              "actor_kind": null,
+              "actor_ref": null,
+              "requested_account_id": null,
+              "requested_account_binding": null
+            },
+            "application_scope": {
+              "schema_id": "pm.workflow_scope.v2",
+              "schema_version": "2.0.0",
+              "scope_kind": "application",
+              "scope_partition": "app",
+              "project_id": null,
+              "project_home_server_id": null,
+              "named_plan_id": null,
+              "server_id": "server-1"
+            },
+            "original_owner_operation_id": "original-owner-operation-tool_invoked",
+            "owner_operation_id": "32df3a6acfac6843f2925ebbe83389891b1c4901c04e4ea77d2b096233fe1f3b",
+            "owner_result": {
+              "success": true,
+              "latency_ms": 42,
+              "index_used": false,
+              "dispatch_state": "attempted_completed",
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "provider_fallback_occurred": false,
+                "batch_id": "batch-1",
+                "batch_role": "child",
+                "parent_tool_use_id": "tool-use-1",
+                "url": "https://example.com/1",
+                "provenance_badge": "read",
+                "execution_path": "pm_site_reader",
+                "status": 200,
+                "cache_state": "hit",
+                "sources_ref": "sources:child-1"
+              }
+            }
+          },
+          "event": {
+            "schema_id": "pm.event.v0",
+            "schema_version": "2.0.0",
+            "scope_kind": "application",
+            "event_id": "evt_dt_d08ef8a0fe77be3bf250b1f8447c415141a4fd04008ee44be489438da0b4c6a4",
+            "event_type": "tool.invoked",
+            "project_id": null,
+            "thread_id": null,
+            "run_id": "run-1",
+            "node_id": null,
+            "attempt_id": "attempt-1",
+            "actor_ref": "owner:ToolDispatcher.completed_invocation",
+            "requested_account_ref": null,
+            "effective_account_ref": null,
+            "occurred_at_utc": "2026-11-04T00:00:00Z",
+            "observed_at_utc": "2026-11-04T00:00:01Z",
+            "persisted_at_utc": "2026-11-04T00:00:01Z",
+            "sequence_id": 14,
+            "producer_sequence_id": 14,
+            "correlation_id": "correlation-51",
+            "causation_event_id": null,
+            "parent_event_id": "evt_dt_eec78524b8662f2b7085f0723bd6b7e22b27388476fd8d86d044464faa447a31",
+            "idempotency_key": "application@1:7365727665722d31:33326466336136616366616336383433663239323565626265383333383938393162316334393031633034653465613737643262303936323333666531663362",
+            "payload_schema_id": "pm.event_payload.tool_invoked.v1",
+            "payload": {
+              "schema_id": "pm.event_payload.tool_invoked.v1",
+              "schema_version": "1.0.0",
+              "run_id": "run-1",
+              "tool_use_id": "tool-url-1",
+              "tool_name": "webfetch",
+              "attempt_id": "attempt-1",
+              "success": true,
+              "latency_ms": 42,
+              "ts": "2026-11-04T00:00:00Z",
+              "index_used": false,
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "provider_fallback_occurred": false,
+                "batch_id": "batch-1",
+                "batch_role": "child",
+                "parent_tool_use_id": "tool-use-1",
+                "url": "https://example.com/1",
+                "provenance_badge": "read",
+                "execution_path": "pm_site_reader",
+                "status": 200,
+                "cache_state": "hit",
+                "sources_ref": "sources:child-1"
+              }
+            },
+            "payload_ref": null,
+            "redaction_profile": "no_secrets",
+            "replay_policy": "dedupe_by_idempotency_key",
+            "migration": {
+              "migrated_from_schema_id": null,
+              "migrated_from_schema_version": null,
+              "migration_id": null,
+              "compatibility_event_type": null
+            }
+          }
+        },
+        {
+          "case": "batch_child_unrouted_application",
+          "prepared": {
+            "schema_id": "pm.storage_value.dt_tool_invoked_source.application.v1",
+            "schema_version": "1.0.0",
+            "stage": "prepared",
+            "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+            "scope_partition": "app",
+            "event_type": "tool.invoked",
+            "event_id": "evt_dt_d08ef8a0fe77be3bf250b1f8447c415141a4fd04008ee44be489438da0b4c6a4",
+            "idempotency_key": "application@1:7365727665722d31:33326466336136616366616336383433663239323565626265383333383938393162316334393031633034653465613737643262303936323333666531663362",
+            "producer": "ToolDispatcher.completed_invocation",
+            "owner_ref": "owner:tool_invoked:revision-1",
+            "owner_revision": 1,
+            "subject": {
+              "run_id": "run-1",
+              "tool_use_id": "tool-url-1",
+              "attempt_id": "attempt-1"
+            },
+            "captured_at_utc": "2026-11-04T00:00:00Z",
+            "before": {
+              "dispatch_state": "started",
+              "web_request": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "batch_id": "batch-1",
+                "batch_role": "child",
+                "parent_tool_use_id": "tool-use-1",
+                "url": "https://example.com/1",
+                "parent_event_id": "evt_dt_eec78524b8662f2b7085f0723bd6b7e22b27388476fd8d86d044464faa447a31"
+              }
+            },
+            "prepared_sha256": null,
+            "owner_outcome_ref": null,
+            "payload": null,
+            "envelope_context": {
+              "scope_kind": "application",
+              "project_id": null,
+              "thread_id": null,
+              "run_id": "run-1",
+              "node_id": null,
+              "attempt_id": "attempt-1",
+              "actor_ref": "owner:ToolDispatcher.completed_invocation",
+              "requested_account_ref": null,
+              "effective_account_ref": null,
+              "occurred_at_utc": null,
+              "producer_sequence_id": 14
+            },
+            "runtime_context": {
+              "lane_id": null,
+              "package_id": null,
+              "execution_role": null,
+              "effective_account_id": null,
+              "operational_identity": null,
+              "provider_attempt_ref": null,
+              "actor_kind": null,
+              "actor_ref": null,
+              "requested_account_id": null,
+              "requested_account_binding": null
+            },
+            "application_scope": {
+              "schema_id": "pm.workflow_scope.v2",
+              "schema_version": "2.0.0",
+              "scope_kind": "application",
+              "scope_partition": "app",
+              "project_id": null,
+              "project_home_server_id": null,
+              "named_plan_id": null,
+              "server_id": "server-1"
+            },
+            "original_owner_operation_id": "original-owner-operation-tool_invoked",
+            "owner_operation_id": "32df3a6acfac6843f2925ebbe83389891b1c4901c04e4ea77d2b096233fe1f3b",
+            "owner_result": null
+          },
+          "completed": {
+            "schema_id": "pm.storage_value.dt_tool_invoked_source.application.v1",
+            "schema_version": "1.0.0",
+            "stage": "completed",
+            "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+            "scope_partition": "app",
+            "event_type": "tool.invoked",
+            "event_id": "evt_dt_d08ef8a0fe77be3bf250b1f8447c415141a4fd04008ee44be489438da0b4c6a4",
+            "idempotency_key": "application@1:7365727665722d31:33326466336136616366616336383433663239323565626265383333383938393162316334393031633034653465613737643262303936323333666531663362",
+            "producer": "ToolDispatcher.completed_invocation",
+            "owner_ref": "owner:tool_invoked:revision-1",
+            "owner_revision": 1,
+            "subject": {
+              "run_id": "run-1",
+              "tool_use_id": "tool-url-1",
+              "attempt_id": "attempt-1"
+            },
+            "captured_at_utc": "2026-11-04T00:00:00Z",
+            "before": {
+              "dispatch_state": "started",
+              "web_request": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "batch_id": "batch-1",
+                "batch_role": "child",
+                "parent_tool_use_id": "tool-use-1",
+                "url": "https://example.com/1",
+                "parent_event_id": "evt_dt_eec78524b8662f2b7085f0723bd6b7e22b27388476fd8d86d044464faa447a31"
+              }
+            },
+            "prepared_sha256": "9240a3e49f7cf8ebf8dad2c5ee1320009f788ba0dcb4c86a2e6fe6e00add5902",
+            "owner_outcome_ref": "outcome:tool_invoked:revision-2",
+            "payload": {
+              "schema_id": "pm.event_payload.tool_invoked.v1",
+              "schema_version": "1.0.0",
+              "run_id": "run-1",
+              "tool_use_id": "tool-url-1",
+              "tool_name": "webfetch",
+              "attempt_id": "attempt-1",
+              "success": false,
+              "latency_ms": 42,
+              "ts": "2026-11-04T00:00:00Z",
+              "index_used": false,
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "provider_fallback_occurred": false,
+                "batch_id": "batch-1",
+                "batch_role": "child",
+                "parent_tool_use_id": "tool-use-1",
+                "url": "https://example.com/1",
+                "provenance_badge": "read",
+                "status": 0,
+                "cache_state": "miss",
+                "error_code": "adapter_unavailable"
+              }
+            },
+            "envelope_context": {
+              "scope_kind": "application",
+              "project_id": null,
+              "thread_id": null,
+              "run_id": "run-1",
+              "node_id": null,
+              "attempt_id": "attempt-1",
+              "actor_ref": "owner:ToolDispatcher.completed_invocation",
+              "requested_account_ref": null,
+              "effective_account_ref": null,
+              "occurred_at_utc": "2026-11-04T00:00:00Z",
+              "producer_sequence_id": 14
+            },
+            "runtime_context": {
+              "lane_id": null,
+              "package_id": null,
+              "execution_role": null,
+              "effective_account_id": null,
+              "operational_identity": null,
+              "provider_attempt_ref": null,
+              "actor_kind": null,
+              "actor_ref": null,
+              "requested_account_id": null,
+              "requested_account_binding": null
+            },
+            "application_scope": {
+              "schema_id": "pm.workflow_scope.v2",
+              "schema_version": "2.0.0",
+              "scope_kind": "application",
+              "scope_partition": "app",
+              "project_id": null,
+              "project_home_server_id": null,
+              "named_plan_id": null,
+              "server_id": "server-1"
+            },
+            "original_owner_operation_id": "original-owner-operation-tool_invoked",
+            "owner_operation_id": "32df3a6acfac6843f2925ebbe83389891b1c4901c04e4ea77d2b096233fe1f3b",
+            "owner_result": {
+              "success": false,
+              "latency_ms": 42,
+              "index_used": false,
+              "dispatch_state": "attempted_completed",
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "provider_fallback_occurred": false,
+                "batch_id": "batch-1",
+                "batch_role": "child",
+                "parent_tool_use_id": "tool-use-1",
+                "url": "https://example.com/1",
+                "provenance_badge": "read",
+                "status": 0,
+                "cache_state": "miss",
+                "error_code": "adapter_unavailable"
+              }
+            }
+          },
+          "event": {
+            "schema_id": "pm.event.v0",
+            "schema_version": "2.0.0",
+            "scope_kind": "application",
+            "event_id": "evt_dt_d08ef8a0fe77be3bf250b1f8447c415141a4fd04008ee44be489438da0b4c6a4",
+            "event_type": "tool.invoked",
+            "project_id": null,
+            "thread_id": null,
+            "run_id": "run-1",
+            "node_id": null,
+            "attempt_id": "attempt-1",
+            "actor_ref": "owner:ToolDispatcher.completed_invocation",
+            "requested_account_ref": null,
+            "effective_account_ref": null,
+            "occurred_at_utc": "2026-11-04T00:00:00Z",
+            "observed_at_utc": "2026-11-04T00:00:01Z",
+            "persisted_at_utc": "2026-11-04T00:00:01Z",
+            "sequence_id": 14,
+            "producer_sequence_id": 14,
+            "correlation_id": "correlation-51",
+            "causation_event_id": null,
+            "parent_event_id": "evt_dt_eec78524b8662f2b7085f0723bd6b7e22b27388476fd8d86d044464faa447a31",
+            "idempotency_key": "application@1:7365727665722d31:33326466336136616366616336383433663239323565626265383333383938393162316334393031633034653465613737643262303936323333666531663362",
+            "payload_schema_id": "pm.event_payload.tool_invoked.v1",
+            "payload": {
+              "schema_id": "pm.event_payload.tool_invoked.v1",
+              "schema_version": "1.0.0",
+              "run_id": "run-1",
+              "tool_use_id": "tool-url-1",
+              "tool_name": "webfetch",
+              "attempt_id": "attempt-1",
+              "success": false,
+              "latency_ms": 42,
+              "ts": "2026-11-04T00:00:00Z",
+              "index_used": false,
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "provider_fallback_occurred": false,
+                "batch_id": "batch-1",
+                "batch_role": "child",
+                "parent_tool_use_id": "tool-use-1",
+                "url": "https://example.com/1",
+                "provenance_badge": "read",
+                "status": 0,
+                "cache_state": "miss",
+                "error_code": "adapter_unavailable"
+              }
+            },
+            "payload_ref": null,
+            "redaction_profile": "no_secrets",
+            "replay_policy": "dedupe_by_idempotency_key",
+            "migration": {
+              "migrated_from_schema_id": null,
+              "migrated_from_schema_version": null,
+              "migration_id": null,
+              "compatibility_event_type": null
+            }
+          }
         }
       ],
       "recovery_cases": [
@@ -133852,7 +135526,7 @@
           "expected": "schema_refused"
         },
         {
-          "case": "missing_web_execution_path",
+          "case": "missing_web_execution_path_copy_mismatch",
           "prepared": {
             "schema_id": "pm.storage_value.dt_tool_invoked_source.v1",
             "schema_version": "1.0.0",
@@ -133946,7 +135620,7 @@
               "tool_use_id": "tool-use-1",
               "tool_name": "webmap",
               "attempt_id": "attempt-1",
-              "success": true,
+              "success": false,
               "latency_ms": 42,
               "ts": "2026-11-04T00:00:00Z",
               "index_used": false,
@@ -133962,7 +135636,8 @@
                 "edges_count": 2,
                 "map_ref": "map:1",
                 "sources_ref": "sources:1",
-                "source_count": 3
+                "source_count": 3,
+                "error_code": "content_not_found"
               }
             },
             "envelope_context": {
@@ -133991,7 +135666,7 @@
               "requested_account_binding": null
             },
             "owner_result": {
-              "success": true,
+              "success": false,
               "latency_ms": 42,
               "index_used": false,
               "dispatch_state": "attempted_completed",
@@ -134008,7 +135683,8 @@
                 "edges_count": 2,
                 "map_ref": "map:1",
                 "sources_ref": "sources:1",
-                "source_count": 3
+                "source_count": 3,
+                "error_code": "content_not_found"
               }
             }
           },
@@ -134043,7 +135719,7 @@
               "tool_use_id": "tool-use-1",
               "tool_name": "webmap",
               "attempt_id": "attempt-1",
-              "success": true,
+              "success": false,
               "latency_ms": 42,
               "ts": "2026-11-04T00:00:00Z",
               "index_used": false,
@@ -134059,7 +135735,8 @@
                 "edges_count": 2,
                 "map_ref": "map:1",
                 "sources_ref": "sources:1",
-                "source_count": 3
+                "source_count": 3,
+                "error_code": "content_not_found"
               }
             },
             "payload_ref": null,
@@ -136363,6 +138040,467 @@
             }
           },
           "expected": "schema_refused"
+        },
+        {
+          "case": "missing_web_execution_path_agreeing",
+          "prepared": {
+            "schema_id": "pm.storage_value.dt_tool_invoked_source.v1",
+            "schema_version": "1.0.0",
+            "stage": "prepared",
+            "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+            "scope_partition": "project~cHJvamVjdC0x",
+            "event_type": "tool.invoked",
+            "event_id": "evt_dt_d0df2cec42bd53a294c4766238363b3e44365c3ef1c646985b8be015bc5d1818",
+            "idempotency_key": "dt:d55a77ad4280a78f15c8da7eccd3746ddfbce8bd9b8ce43f2830bdd389c5f2aa",
+            "producer": "ToolDispatcher.completed_invocation",
+            "owner_ref": "owner:tool_invoked:revision-1",
+            "owner_revision": 1,
+            "subject": {
+              "run_id": "run-1",
+              "tool_use_id": "tool-use-1",
+              "attempt_id": "attempt-1"
+            },
+            "captured_at_utc": "2026-11-04T00:00:00Z",
+            "before": {
+              "dispatch_state": "started",
+              "web_request": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "url": "https://example.com/a"
+              }
+            },
+            "prepared_sha256": null,
+            "owner_outcome_ref": null,
+            "payload": null,
+            "envelope_context": {
+              "scope_kind": "project",
+              "project_id": "project-1",
+              "thread_id": null,
+              "run_id": "run-1",
+              "node_id": null,
+              "attempt_id": "attempt-1",
+              "actor_ref": "owner:ToolDispatcher.completed_invocation",
+              "requested_account_ref": null,
+              "effective_account_ref": null,
+              "occurred_at_utc": null,
+              "producer_sequence_id": 14
+            },
+            "runtime_context": {
+              "lane_id": null,
+              "package_id": null,
+              "execution_role": null,
+              "effective_account_id": null,
+              "operational_identity": null,
+              "provider_attempt_ref": null,
+              "actor_kind": null,
+              "actor_ref": null,
+              "requested_account_id": null,
+              "requested_account_binding": null
+            },
+            "owner_result": null
+          },
+          "completed": {
+            "schema_id": "pm.storage_value.dt_tool_invoked_source.v1",
+            "schema_version": "1.0.0",
+            "stage": "completed",
+            "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+            "scope_partition": "project~cHJvamVjdC0x",
+            "event_type": "tool.invoked",
+            "event_id": "evt_dt_d0df2cec42bd53a294c4766238363b3e44365c3ef1c646985b8be015bc5d1818",
+            "idempotency_key": "dt:d55a77ad4280a78f15c8da7eccd3746ddfbce8bd9b8ce43f2830bdd389c5f2aa",
+            "producer": "ToolDispatcher.completed_invocation",
+            "owner_ref": "owner:tool_invoked:revision-1",
+            "owner_revision": 1,
+            "subject": {
+              "run_id": "run-1",
+              "tool_use_id": "tool-use-1",
+              "attempt_id": "attempt-1"
+            },
+            "captured_at_utc": "2026-11-04T00:00:00Z",
+            "before": {
+              "dispatch_state": "started",
+              "web_request": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "url": "https://example.com/a"
+              }
+            },
+            "prepared_sha256": "457f36817e70bef74f11879c5ab7a6081a5b5d0d532d68a9666b202e8c26d87a",
+            "owner_outcome_ref": "outcome:tool_invoked:revision-2",
+            "payload": {
+              "schema_id": "pm.event_payload.tool_invoked.v1",
+              "schema_version": "1.0.0",
+              "run_id": "run-1",
+              "tool_use_id": "tool-use-1",
+              "tool_name": "webfetch",
+              "attempt_id": "attempt-1",
+              "success": true,
+              "latency_ms": 42,
+              "ts": "2026-11-04T00:00:00Z",
+              "index_used": false,
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "provider_fallback_occurred": false,
+                "url": "https://example.com/a",
+                "status": 200,
+                "cache_state": "miss",
+                "content_ref": "payload:read-1",
+                "sources_ref": "sources:read-1",
+                "source_user_message_id": "message-1"
+              }
+            },
+            "envelope_context": {
+              "scope_kind": "project",
+              "project_id": "project-1",
+              "thread_id": null,
+              "run_id": "run-1",
+              "node_id": null,
+              "attempt_id": "attempt-1",
+              "actor_ref": "owner:ToolDispatcher.completed_invocation",
+              "requested_account_ref": null,
+              "effective_account_ref": null,
+              "occurred_at_utc": "2026-11-04T00:00:00Z",
+              "producer_sequence_id": 14
+            },
+            "runtime_context": {
+              "lane_id": null,
+              "package_id": null,
+              "execution_role": null,
+              "effective_account_id": null,
+              "operational_identity": null,
+              "provider_attempt_ref": null,
+              "actor_kind": null,
+              "actor_ref": null,
+              "requested_account_id": null,
+              "requested_account_binding": null
+            },
+            "owner_result": {
+              "success": true,
+              "latency_ms": 42,
+              "index_used": false,
+              "dispatch_state": "attempted_completed",
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "provider_fallback_occurred": false,
+                "url": "https://example.com/a",
+                "status": 200,
+                "cache_state": "miss",
+                "content_ref": "payload:read-1",
+                "sources_ref": "sources:read-1",
+                "source_user_message_id": "message-1"
+              }
+            }
+          },
+          "event": {
+            "schema_id": "pm.event.v0",
+            "schema_version": "2.0.0",
+            "scope_kind": "project",
+            "event_id": "evt_dt_d0df2cec42bd53a294c4766238363b3e44365c3ef1c646985b8be015bc5d1818",
+            "event_type": "tool.invoked",
+            "project_id": "project-1",
+            "thread_id": null,
+            "run_id": "run-1",
+            "node_id": null,
+            "attempt_id": "attempt-1",
+            "actor_ref": "owner:ToolDispatcher.completed_invocation",
+            "requested_account_ref": null,
+            "effective_account_ref": null,
+            "occurred_at_utc": "2026-11-04T00:00:00Z",
+            "observed_at_utc": "2026-11-04T00:00:01Z",
+            "persisted_at_utc": "2026-11-04T00:00:01Z",
+            "sequence_id": 14,
+            "producer_sequence_id": 14,
+            "correlation_id": "correlation-51",
+            "causation_event_id": null,
+            "parent_event_id": null,
+            "idempotency_key": "dt:d55a77ad4280a78f15c8da7eccd3746ddfbce8bd9b8ce43f2830bdd389c5f2aa",
+            "payload_schema_id": "pm.event_payload.tool_invoked.v1",
+            "payload": {
+              "schema_id": "pm.event_payload.tool_invoked.v1",
+              "schema_version": "1.0.0",
+              "run_id": "run-1",
+              "tool_use_id": "tool-use-1",
+              "tool_name": "webfetch",
+              "attempt_id": "attempt-1",
+              "success": true,
+              "latency_ms": 42,
+              "ts": "2026-11-04T00:00:00Z",
+              "index_used": false,
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "provider_fallback_occurred": false,
+                "url": "https://example.com/a",
+                "status": 200,
+                "cache_state": "miss",
+                "content_ref": "payload:read-1",
+                "sources_ref": "sources:read-1",
+                "source_user_message_id": "message-1"
+              }
+            },
+            "payload_ref": null,
+            "redaction_profile": "no_secrets",
+            "replay_policy": "dedupe_by_idempotency_key",
+            "migration": {
+              "migrated_from_schema_id": null,
+              "migrated_from_schema_version": null,
+              "migration_id": null,
+              "compatibility_event_type": null
+            }
+          },
+          "expected": "schema_refused"
+        },
+        {
+          "case": "batch_parent_with_execution_path",
+          "prepared": {
+            "schema_id": "pm.storage_value.dt_tool_invoked_source.v1",
+            "schema_version": "1.0.0",
+            "stage": "prepared",
+            "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+            "scope_partition": "project~cHJvamVjdC0x",
+            "event_type": "tool.invoked",
+            "event_id": "evt_dt_d0df2cec42bd53a294c4766238363b3e44365c3ef1c646985b8be015bc5d1818",
+            "idempotency_key": "dt:d55a77ad4280a78f15c8da7eccd3746ddfbce8bd9b8ce43f2830bdd389c5f2aa",
+            "producer": "ToolDispatcher.completed_invocation",
+            "owner_ref": "owner:tool_invoked:revision-1",
+            "owner_revision": 1,
+            "subject": {
+              "run_id": "run-1",
+              "tool_use_id": "tool-use-1",
+              "attempt_id": "attempt-1"
+            },
+            "captured_at_utc": "2026-11-04T00:00:00Z",
+            "before": {
+              "dispatch_state": "started",
+              "web_request": {
+                "web_operation": "read",
+                "tool_id": "batch_webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "batch_id": "batch-1",
+                "batch_role": "parent",
+                "child_tool_use_ids": [
+                  "tool-url-1",
+                  "tool-url-2"
+                ]
+              }
+            },
+            "prepared_sha256": null,
+            "owner_outcome_ref": null,
+            "payload": null,
+            "envelope_context": {
+              "scope_kind": "project",
+              "project_id": "project-1",
+              "thread_id": null,
+              "run_id": "run-1",
+              "node_id": null,
+              "attempt_id": "attempt-1",
+              "actor_ref": "owner:ToolDispatcher.completed_invocation",
+              "requested_account_ref": null,
+              "effective_account_ref": null,
+              "occurred_at_utc": null,
+              "producer_sequence_id": 14
+            },
+            "runtime_context": {
+              "lane_id": null,
+              "package_id": null,
+              "execution_role": null,
+              "effective_account_id": null,
+              "operational_identity": null,
+              "provider_attempt_ref": null,
+              "actor_kind": null,
+              "actor_ref": null,
+              "requested_account_id": null,
+              "requested_account_binding": null
+            },
+            "owner_result": null
+          },
+          "completed": {
+            "schema_id": "pm.storage_value.dt_tool_invoked_source.v1",
+            "schema_version": "1.0.0",
+            "stage": "completed",
+            "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+            "scope_partition": "project~cHJvamVjdC0x",
+            "event_type": "tool.invoked",
+            "event_id": "evt_dt_d0df2cec42bd53a294c4766238363b3e44365c3ef1c646985b8be015bc5d1818",
+            "idempotency_key": "dt:d55a77ad4280a78f15c8da7eccd3746ddfbce8bd9b8ce43f2830bdd389c5f2aa",
+            "producer": "ToolDispatcher.completed_invocation",
+            "owner_ref": "owner:tool_invoked:revision-1",
+            "owner_revision": 1,
+            "subject": {
+              "run_id": "run-1",
+              "tool_use_id": "tool-use-1",
+              "attempt_id": "attempt-1"
+            },
+            "captured_at_utc": "2026-11-04T00:00:00Z",
+            "before": {
+              "dispatch_state": "started",
+              "web_request": {
+                "web_operation": "read",
+                "tool_id": "batch_webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "batch_id": "batch-1",
+                "batch_role": "parent",
+                "child_tool_use_ids": [
+                  "tool-url-1",
+                  "tool-url-2"
+                ]
+              }
+            },
+            "prepared_sha256": "f3f43f5791a197742e28f1d92842d323efcc6bb459d31d88b2003ea441c3199d",
+            "owner_outcome_ref": "outcome:tool_invoked:revision-2",
+            "payload": {
+              "schema_id": "pm.event_payload.tool_invoked.v1",
+              "schema_version": "1.0.0",
+              "run_id": "run-1",
+              "tool_use_id": "tool-use-1",
+              "tool_name": "batch_webfetch",
+              "attempt_id": "attempt-1",
+              "success": true,
+              "latency_ms": 42,
+              "ts": "2026-11-04T00:00:00Z",
+              "index_used": false,
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "batch_webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "provider_fallback_occurred": false,
+                "batch_id": "batch-1",
+                "batch_role": "parent",
+                "child_tool_use_ids": [
+                  "tool-url-1",
+                  "tool-url-2"
+                ],
+                "execution_path": "pm_site_reader"
+              }
+            },
+            "envelope_context": {
+              "scope_kind": "project",
+              "project_id": "project-1",
+              "thread_id": null,
+              "run_id": "run-1",
+              "node_id": null,
+              "attempt_id": "attempt-1",
+              "actor_ref": "owner:ToolDispatcher.completed_invocation",
+              "requested_account_ref": null,
+              "effective_account_ref": null,
+              "occurred_at_utc": "2026-11-04T00:00:00Z",
+              "producer_sequence_id": 14
+            },
+            "runtime_context": {
+              "lane_id": null,
+              "package_id": null,
+              "execution_role": null,
+              "effective_account_id": null,
+              "operational_identity": null,
+              "provider_attempt_ref": null,
+              "actor_kind": null,
+              "actor_ref": null,
+              "requested_account_id": null,
+              "requested_account_binding": null
+            },
+            "owner_result": {
+              "success": true,
+              "latency_ms": 42,
+              "index_used": false,
+              "dispatch_state": "attempted_completed",
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "batch_webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "provider_fallback_occurred": false,
+                "batch_id": "batch-1",
+                "batch_role": "parent",
+                "child_tool_use_ids": [
+                  "tool-url-1",
+                  "tool-url-2"
+                ],
+                "execution_path": "pm_site_reader"
+              }
+            }
+          },
+          "event": {
+            "schema_id": "pm.event.v0",
+            "schema_version": "2.0.0",
+            "scope_kind": "project",
+            "event_id": "evt_dt_d0df2cec42bd53a294c4766238363b3e44365c3ef1c646985b8be015bc5d1818",
+            "event_type": "tool.invoked",
+            "project_id": "project-1",
+            "thread_id": null,
+            "run_id": "run-1",
+            "node_id": null,
+            "attempt_id": "attempt-1",
+            "actor_ref": "owner:ToolDispatcher.completed_invocation",
+            "requested_account_ref": null,
+            "effective_account_ref": null,
+            "occurred_at_utc": "2026-11-04T00:00:00Z",
+            "observed_at_utc": "2026-11-04T00:00:01Z",
+            "persisted_at_utc": "2026-11-04T00:00:01Z",
+            "sequence_id": 14,
+            "producer_sequence_id": 14,
+            "correlation_id": "correlation-51",
+            "causation_event_id": null,
+            "parent_event_id": null,
+            "idempotency_key": "dt:d55a77ad4280a78f15c8da7eccd3746ddfbce8bd9b8ce43f2830bdd389c5f2aa",
+            "payload_schema_id": "pm.event_payload.tool_invoked.v1",
+            "payload": {
+              "schema_id": "pm.event_payload.tool_invoked.v1",
+              "schema_version": "1.0.0",
+              "run_id": "run-1",
+              "tool_use_id": "tool-use-1",
+              "tool_name": "batch_webfetch",
+              "attempt_id": "attempt-1",
+              "success": true,
+              "latency_ms": 42,
+              "ts": "2026-11-04T00:00:00Z",
+              "index_used": false,
+              "meta": {
+                "web_operation": "read",
+                "tool_id": "batch_webfetch",
+                "operation_input_ref": "web-request-1",
+                "invocation_source": "assistant",
+                "support_tier": "pm_composed",
+                "provider_fallback_occurred": false,
+                "batch_id": "batch-1",
+                "batch_role": "parent",
+                "child_tool_use_ids": [
+                  "tool-url-1",
+                  "tool-url-2"
+                ],
+                "execution_path": "pm_site_reader"
+              }
+            },
+            "payload_ref": null,
+            "redaction_profile": "no_secrets",
+            "replay_policy": "dedupe_by_idempotency_key",
+            "migration": {
+              "migrated_from_schema_id": null,
+              "migrated_from_schema_version": null,
+              "migration_id": null,
+              "compatibility_event_type": null
+            }
+          },
+          "expected": "schema_refused"
         }
       ],
       "batch_cases": [
@@ -136694,6 +138832,26 @@
                 "identity_refused",
                 "identity_refused"
               ]
+            },
+            {
+              "case": "batch_child_cache_hit_application",
+              "exact_key": true,
+              "positive": "accepted",
+              "bad_keys": [
+                "identity_refused",
+                "identity_refused",
+                "identity_refused"
+              ]
+            },
+            {
+              "case": "batch_child_unrouted_application",
+              "exact_key": true,
+              "positive": "accepted",
+              "bad_keys": [
+                "identity_refused",
+                "identity_refused",
+                "identity_refused"
+              ]
             }
           ]
         },
@@ -136896,6 +139054,48 @@
             },
             {
               "case": "web_no_route_capability_unavailable",
+              "result": "retained",
+              "exact_value": true,
+              "external_effects": 0,
+              "append_count": 0
+            },
+            {
+              "case": "batch_child_cache_hit",
+              "result": "retained",
+              "exact_value": true,
+              "external_effects": 0,
+              "append_count": 0
+            },
+            {
+              "case": "batch_child_unrouted",
+              "result": "retained",
+              "exact_value": true,
+              "external_effects": 0,
+              "append_count": 0
+            },
+            {
+              "case": "web_read_cache_hit",
+              "result": "retained",
+              "exact_value": true,
+              "external_effects": 0,
+              "append_count": 0
+            },
+            {
+              "case": "web_read_routed_failure",
+              "result": "retained",
+              "exact_value": true,
+              "external_effects": 0,
+              "append_count": 0
+            },
+            {
+              "case": "batch_child_cache_hit_application",
+              "result": "retained",
+              "exact_value": true,
+              "external_effects": 0,
+              "append_count": 0
+            },
+            {
+              "case": "batch_child_unrouted_application",
               "result": "retained",
               "exact_value": true,
               "external_effects": 0,
