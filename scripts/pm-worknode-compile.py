@@ -7,6 +7,7 @@ import datetime
 import difflib
 import hashlib
 import json
+import math
 import random
 import re
 import subprocess
@@ -28,6 +29,26 @@ GOVERNANCE_DOCS = frozenset({
 })
 PLAN_WIDE_RULE_DOCS = ("Plans/DRY_Rules.md", "Plans/Architecture_Invariants.md")
 DECISION_DOC = "Plans/Decision_Log.md"
+OWNER_RULES_BUDGET = 40000
+OWNER_RULE_MAX_CHARS = 2400
+CONTRACT_ONLY_MODE = re.compile(
+    r"production_intent|without_admission|payload_definition|schema_only$|"
+    r"(?:^|_)static_\w*(?:command|wiring|fixture|registration|registry|alias|note|audit)\w*_only$|wiring_(?:intent|rule)_only$|"
+    r"(?:^|_)plan(?:ning)?_only|reference_only$|lineage_only")
+CONTRACT_ONLY_TEXT = re.compile(
+    r"^No runtime\b[^.]*\bfollows from this PlanUnit|\bnot executable (?:work|tasks?)\b|\b(?:or|not) (?:WorkNodes or )?"
+    r"executable tasks\b|\bsource evidence only\b|\bas (?:[\w/-]+ )*(?:source|source-lineage|presentation|compatibility) "
+    r"evidence(?: only)?\.?$", re.I)
+CHECKER_SCRIPT = re.compile(r"scripts/(pm-[\w.-]+\.py)")
+PLAN_CHECKERS = frozenset({"pm-plan-index.py", "pm-plans-verify.py", "pm-plan-migration.py", "pm-shard-plans.py"})
+RULE_TEXT = re.compile(
+    r"\b(?:must|shall|never|always|only|default|defaults|required|requires|forbid\w*|cannot|may not|at most|at least|"
+    r"precedence|wins|fails? closed|reject\w*|refus\w*|exactly|sole|invariant)\b", re.I)
+RULE_TERM = re.compile(r"[a-z][a-z0-9_.:/-]{2,}")
+HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
+YAML_KEY = re.compile(r"^\s*(?:- )?[\w-]+:(\s+(?![>|][-+]?\s*$).*)?$")
+LIST_START = re.compile(r"^(?:[-*+]|\d+[.)])\s")
+TABLE_RULE = re.compile(r"^\|[\s:|-]+\|?$")
 
 UNIT_ID = re.compile(r"\b[A-Z][A-Z0-9]{0,7}-\d{2,4}[A-Z]?\b")
 PLAN_PATH = re.compile(r"Plans/[\w./-]+\.(?:json|jsonl)")
@@ -179,6 +200,7 @@ class PlanIndex:
         self.order = {unit_id: position for position, unit_id in enumerate(
             sorted(self.units, key=lambda key: (self.units[key]["owner_doc"], self.units[key]["source_location"]["line"]))
         )}
+        self.owner_rules = OwnerRules(self)
 
     def text(self, unit_id: str) -> str:
         unit = self.units[unit_id]
@@ -204,6 +226,30 @@ class PlanIndex:
         if unit["owner_doc"] in GOVERNANCE_DOCS:
             return "governance"
         return "product"
+
+    def checker_commands(self, unit_id: str) -> tuple[list[str], list[str]]:
+        scripts: list[str] = []
+        commands: list[str] = []
+        for surface in self.units[unit_id].get("validation_surfaces") or []:
+            named = [name for name in CHECKER_SCRIPT.findall(surface) if name not in PLAN_CHECKERS]
+            if not named:
+                continue
+            scripts.extend(f"scripts/{name}" for name in named if f"scripts/{name}" not in scripts)
+            if surface.startswith(("python", "scripts/")):
+                commands.append(surface if surface.startswith("python") else f"python3 {surface}")
+        return scripts, commands
+
+    def contract_only(self, unit_id: str) -> bool:
+        unit = self.units[unit_id]
+        if CONTRACT_ONLY_MODE.search((unit.get("node_compile_hint") or {}).get("mode") or ""):
+            return True
+        texts = [plain_text(text) for text in unit.get("negative_constraints") or []] + [unit["canonical_text"]]
+        return any(CONTRACT_ONLY_TEXT.search(sentence) for text in texts for sentence in re.split(r"(?<=\.)\s+", text))
+
+    def build_role(self, unit_id: str) -> str:
+        if not self.contract_only(unit_id):
+            return "build"
+        return "check" if self.checker_commands(unit_id)[0] else "contract"
 
     def real_acceptance(self, unit_id: str) -> list[dict[str, Any]]:
         return [record for record in self.acceptance[unit_id] if not is_boilerplate(record["criterion"])]
@@ -308,6 +354,163 @@ class TextCost:
         return total
 
 
+def rule_terms(text: str) -> set[str]:
+    return {term.rstrip(".:/-") for term in RULE_TERM.findall(text.lower())} - {""}
+
+
+class OwnerRules:
+    def __init__(self, index: "PlanIndex") -> None:
+        self.index = index
+        self.by_doc: dict[str, list[dict[str, Any]]] = {}
+        self.weights: dict[str, dict[str, float]] = {}
+
+    def unit_spans(self, doc: str, lines: list[str]) -> list[str | None]:
+        heads = [(number, len(match.group(1))) for number, line in enumerate(lines, 1)
+                 for match in [HEADING.match(line)] if match]
+        spans = []
+        for unit_id, unit in self.index.units.items():
+            location = unit["source_location"]
+            if unit["owner_doc"] != doc or location.get("path") != doc or "heading_line" not in location:
+                continue
+            start = location["heading_line"]
+            level = location.get("heading_level", 3)
+            end = next((number - 1 for number, depth in heads if number > start and depth <= level), len(lines))
+            spans.append((end - start, start, end, unit_id))
+        owners: list[str | None] = [None] * (len(lines) + 2)
+        for _, start, end, unit_id in sorted(spans, reverse=True):
+            for number in range(start, end + 1):
+                owners[number] = unit_id
+        return owners
+
+    def passages(self, doc: str) -> list[dict[str, Any]]:
+        if doc in self.by_doc:
+            return self.by_doc[doc]
+        source = self.index.root / doc
+        lines = source.read_text(encoding="utf-8").split("\n") if source.exists() else []
+        owners = self.unit_spans(doc, lines)
+        first_unit = next((number for number in range(1, len(lines) + 1) if owners[number]), len(lines) + 1)
+        found: list[dict[str, Any]] = []
+        path: list[tuple[int, str]] = []
+        fenced = False
+        current: dict[str, Any] | None = None
+        table_head: str | None = None
+        lead_in = False
+
+        def close() -> None:
+            nonlocal current
+            if current:
+                current["text"] = "\n".join(current["lines"]).strip()
+                found.append(current)
+            current = None
+
+        def begin(number: int, opening: list[str]) -> dict[str, Any]:
+            return {"start": number, "end": number, "lines": opening, "doc": doc, "unit": owners[number],
+                    "text_end": False, "listed": False,
+                    "heading": " > ".join(title for _, title in path), "front": number < first_unit,
+                    "document_level": number < first_unit and (
+                        len(path) < 2 or re.match(r"^[01](?:\.|\s|$)", path[1][1]) is not None)}
+
+        for number, line in enumerate(lines, 1):
+            stripped = line.strip()
+            if stripped.startswith("```"):
+                fenced = not fenced
+                close()
+                continue
+            if fenced:
+                key = YAML_KEY.match(line)
+                if not stripped or key or stripped.startswith("- ") or not current or current["text_end"]:
+                    close()
+                    value = (key.group(1) or "").strip() if key else stripped.removeprefix("- ")
+                    if not value:
+                        continue
+                    current = begin(number, [value])
+                else:
+                    current["lines"].append(stripped)
+                    current["end"] = number
+                current["text_end"] = stripped.endswith((".", ";"))
+                continue
+            heading = HEADING.match(line)
+            if heading:
+                close()
+                level = len(heading.group(1))
+                path = [entry for entry in path if entry[0] < level] + [(level, heading.group(2).strip())]
+                table_head, lead_in = None, False
+                continue
+            if not stripped:
+                if current and not lead_in:
+                    close()
+                continue
+            if stripped.startswith("|"):
+                if TABLE_RULE.match(stripped):
+                    continue
+                close()
+                if table_head is None:
+                    table_head = stripped
+                    continue
+                current = begin(number, [table_head, stripped])
+                close()
+                continue
+            table_head = None
+            starts_item = bool(LIST_START.match(line))
+            if current and (line[:1].isspace() or (lead_in and starts_item) or (not starts_item and not lead_in)):
+                current["lines"].append(line)
+                current["end"] = number
+                current["listed"] = current["listed"] or (lead_in and starts_item)
+                continue
+            close()
+            current = begin(number, [line])
+            lead_in = stripped.endswith(":")
+        close()
+        kept = []
+        for passage in found:
+            passage["preamble"] = passage["front"] and passage["heading"].count(" > ") == 0
+            if passage["unit"] and self.index.kind(passage["unit"]) == "retired":
+                continue
+            if not (RULE_TEXT.search(passage["text"]) or passage["listed"]) or len(passage["text"]) > OWNER_RULE_MAX_CHARS:
+                continue
+            passage["terms"] = rule_terms(passage["text"])
+            passage["ref"] = f"{doc}:L{passage['start']}" + (f"-L{passage['end']}" if passage["end"] > passage["start"] else "")
+            kept.append(passage)
+        counts = collections.Counter(term for passage in kept for term in passage["terms"])
+        self.weights[doc] = {term: 0.0 if count > 0.3 * len(kept) else math.log((len(kept) + 1) / (count + 0.5)) * (
+            2.0 if re.search(r"[_.\d]", term) else 1.0) for term, count in counts.items()}
+        self.by_doc[doc] = kept
+        return kept
+
+    def select(self, group: list[str], shown: set[str], budget: int) -> list[dict[str, Any]]:
+        query: set[str] = set()
+        for unit_id in group:
+            unit = self.index.units[unit_id]
+            query |= rule_terms(self.index.text(unit_id) + " " + " ".join(
+                criterion_text(item) for item in unit["acceptance_criteria"]) + " " + " ".join(
+                plain_text(token) for token in unit.get("preserved_exact_tokens") or []))
+        chosen: list[dict[str, Any]] = []
+        used = 0
+        for doc in dict.fromkeys(self.index.units[unit_id]["owner_doc"] for unit_id in group):
+            passages = self.passages(doc)
+            weights = self.weights[doc]
+            ranked = []
+            for passage in passages:
+                if passage["unit"] in shown:
+                    continue
+                shared = {term for term in passage["terms"] & query if weights[term]}
+                score = sum(weights[term] for term in shared) / math.sqrt(max(len(passage["terms"]), 8))
+                score *= 2.0 if passage["document_level"] else (1.5 if passage["front"] else 1.0)
+                if passage["preamble"] or len(shared) >= 2:
+                    ranked.append((not passage["preamble"], -score, passage["start"], passage))
+            for _, _, _, passage in sorted(ranked, key=lambda entry: entry[:3]):
+                cost = len(passage["text"]) + len(passage["heading"]) + len(passage["unit"] or "") + 32
+                if used + cost > budget:
+                    continue
+                chosen.append(passage)
+                used += cost
+        return sorted(chosen, key=lambda passage: (passage["doc"], passage["start"]))
+
+    def lookup(self, ref: str) -> dict[str, Any] | None:
+        doc = ref.split(":L", 1)[0]
+        return next((passage for passage in self.passages(doc) if passage["ref"] == ref), None)
+
+
 def template_families(index: PlanIndex, unit_ids: list[str], threshold: float) -> list[list[str]]:
     cost = index.text_cost
     families: list[list[str]] = []
@@ -390,7 +593,8 @@ def pack_groups(index: PlanIndex, families: list[list[str]], limits: dict[str, i
     return merged
 
 
-def context_for(index: PlanIndex, group: list[str], consumer_cap: int) -> dict[str, Any]:
+def context_for(index: PlanIndex, group: list[str], consumer_cap: int,
+                owner_rules_budget: int = OWNER_RULES_BUDGET) -> dict[str, Any]:
     inside = set(group)
     depends_outside: set[str] = set()
     mentioned: set[str] = set()
@@ -402,6 +606,7 @@ def context_for(index: PlanIndex, group: list[str], consumer_cap: int) -> dict[s
         for event_type in index.unit_families(unit_id):
             mentioned |= set(index.families[event_type]["owner_unit_ids"])
     depends_outside -= inside
+    mentioned |= {unit_id for unit_id in consumers if index.kind(unit_id) == "product" and index.contract_only(unit_id)}
     mentioned -= inside | depends_outside
     consumers -= inside | depends_outside | mentioned
     live = lambda ids: sorted((unit_id for unit_id in ids if index.kind(unit_id) != "retired"), key=index.order.__getitem__)
@@ -409,12 +614,14 @@ def context_for(index: PlanIndex, group: list[str], consumer_cap: int) -> dict[s
     plan_wide = [unit_id for unit_id in live(depends_outside | mentioned) if index.units[unit_id]["owner_doc"] in PLAN_WIDE_RULE_DOCS]
     owner_contracts = [unit_id for unit_id in live(mentioned) if unit_id not in decisions and unit_id not in plan_wide]
     depends = [unit_id for unit_id in live(depends_outside) if unit_id not in decisions and unit_id not in plan_wide]
+    shown = inside | set(depends) | set(owner_contracts)
+    owner_rules = [passage["ref"] for passage in index.owner_rules.select(group, shown, owner_rules_budget)]
     return {
         "source_unit_ids": list(group),
         "depends_outside_ids": depends,
         "owner_contract_ids": owner_contracts,
         "consumer_ids": live(consumers)[:consumer_cap],
-        "plan_wide_rule_ids": plan_wide,
+        "plan_wide_rule_ids": plan_wide + owner_rules,
         "decision_log_ids": decisions,
         "screen": None,
     }
@@ -435,13 +642,15 @@ def built_acceptance(index: PlanIndex, group: list[str], left: set[str]) -> list
 
 def build_request(index: PlanIndex, group: list[str], kind: str, layout: dict[str, Any], is_risky: bool,
                   chars: int, blockers: list[str], context: dict[str, Any], write_folder: str | None,
-                  left: set[str]) -> dict[str, Any]:
+                  left: set[str], check_scripts: list[str] | None = None) -> dict[str, Any]:
     built = built_acceptance(index, group, left)
     gui = any(record.get("gui_related", False) for record in built) or any(
         index.units[unit_id]["gui_related"] and not index.acceptance[unit_id] for unit_id in group)
     acceptance_ids = [record["acceptance_unit_id"] for record in built]
     folders = sorted({layout.get(index.units[unit_id]["owner_doc"], FILL) for unit_id in group}) if not write_folder else [
         write_folder]
+    if check_scripts:
+        folders = list(check_scripts)
     read_set = sorted({index.units[unit_id]["owner_doc"] for unit_id in group + context["depends_outside_ids"] + context[
         "owner_contract_ids"]} | {path for unit_id in group for path in index.plan_paths(unit_id)} | {
         index.families[event_type]["schema_path"] for unit_id in group for event_type in index.unit_families(unit_id)
@@ -460,7 +669,7 @@ def build_request(index: PlanIndex, group: list[str], kind: str, layout: dict[st
         "acceptance_criteria": [],
         "validator_candidates": [],
         "dependency_refs": [f"unit:{unit_id}" for unit_id in context["depends_outside_ids"]],
-        "work_type": "gui" if kind == "screen" else ("schema" if kind == "core" else "backend"),
+        "work_type": "testing" if check_scripts else ("gui" if kind == "screen" else ("schema" if kind == "core" else "backend")),
         "gui_related": gui,
         "frontend_related": kind == "screen",
         "effort_class": "small" if units <= 10 else ("medium" if units <= 30 else "large"),
@@ -475,7 +684,8 @@ def build_request(index: PlanIndex, group: list[str], kind: str, layout: dict[st
             "required_capability_refs": [],
             "required_harnesses": ["slint_headless_screenshot"] if kind == "screen" else [],
             "generated_test_ids": [],
-            "completion_commands": [],
+            "completion_commands": list(dict.fromkeys(
+                command for unit_id in group for command in index.checker_commands(unit_id)[1])) if check_scripts else [],
             "browser_session_required": False,
             "emulator_required": False,
             "visual_evidence_required": kind == "screen",
@@ -624,6 +834,7 @@ def group_scope(index: PlanIndex, scope: dict[str, Any]) -> tuple[list[dict[str,
     counter = scope.get("first_number", 1)
     for part in scope["parts"]:
         product = []
+        checks: dict[tuple[str, ...], list[str]] = {}
         for unit_id in select_units(index, part["select"]):
             unit_kind = index.kind(unit_id)
             if unit_id in coverage:
@@ -632,6 +843,10 @@ def group_scope(index: PlanIndex, scope: dict[str, Any]) -> tuple[list[dict[str,
                 coverage[unit_id] = "excluded:shown_not_built"
             elif unit_kind != "product":
                 coverage[unit_id] = f"excluded:{unit_kind}"
+            elif index.build_role(unit_id) == "contract":
+                coverage[unit_id] = "excluded:contract_only"
+            elif index.build_role(unit_id) == "check":
+                checks.setdefault(tuple(index.checker_commands(unit_id)[0]), []).append(unit_id)
             else:
                 product.append(unit_id)
         families = template_families(index, product, scope.get("template_threshold", 0.9))
@@ -649,6 +864,13 @@ def group_scope(index: PlanIndex, scope: dict[str, Any]) -> tuple[list[dict[str,
             for unit_id in group:
                 coverage[unit_id] = piece_ids[-1]
             planned.extend(pieces)
+        for scripts, units in checks.items():
+            worknode_id = f"WN-{scope['set']}-{counter:03d}"
+            counter += 1
+            planned.append({"worknode_id": worknode_id, "part": part, "units": units, "acceptance": None, "after": None,
+                            "pieces": [worknode_id], "check_scripts": list(scripts)})
+            for unit_id in units:
+                coverage[unit_id] = worknode_id
     return planned, coverage
 
 
@@ -713,6 +935,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
     for plan in planned:
         if plan["part"].get("write_folder"):
             shared_folders[(plan["part"]["part_id"], plan["part"]["write_folder"])].append(plan["worknode_id"])
+        for script in plan.get("check_scripts") or []:
+            shared_folders[("check", script)].append(plan["worknode_id"])
     for chain in shared_folders.values():
         for earlier, later in zip(chain, chain[1:]):
             if later not in edges[earlier]:
@@ -723,17 +947,23 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
         for target in targets:
             unblocks[target].add(source)
     worknodes = []
+    carried: dict[str, list[str]] = collections.defaultdict(list)
     for plan in planned:
         worknode_id = plan["worknode_id"]
         group = plan["units"]
         part = plan["part"]
         kind = part["kind"]
-        context = context_for(index, group, scope.get("consumer_cap", 40))
+        context = context_for(index, group, scope.get("consumer_cap", 40),
+                              scope.get("owner_rules_budget_chars", OWNER_RULES_BUDGET))
         is_risky = risky(index, group)
         chars_raw = sum(len(index.text(unit_id)) for unit_id in group)
         chars = deduped_chars(index, group)
         blockers = [index.deferrals[unit_id]["item_id"] for unit_id in group if unit_id in index.deferrals]
         tokens, constraints = tokens_and_constraints(index, group)
+        for unit_id in context["depends_outside_ids"] + context["owner_contract_ids"]:
+            if index.kind(unit_id) == "product" and index.contract_only(unit_id):
+                constraints.extend({"plan_unit_id": unit_id, "text": plain_text(text)}
+                                   for text in index.units[unit_id].get("negative_constraints") or [])
         findings = findings_for(index, group)
         declared_parts = dict(part.get("unit_parts", {}))
         if plan.get("acceptance") is not None:
@@ -746,8 +976,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
                 "left_acceptance_unit_ids": unit_left}
         left = {source for declared in declared_parts.values() for source in declared.get("left_acceptance_unit_ids", [])}
         request = build_request(index, group, kind, layout, is_risky, chars, blockers, context, part.get("write_folder"),
-                                left)
-        if scope.get("write_set_from_drafter") and not part.get("write_folder"):
+                                left, plan.get("check_scripts"))
+        if scope.get("write_set_from_drafter") and not part.get("write_folder") and not plan.get("check_scripts"):
             request["write_set_candidates"] = [FILL]
         request["ordering"]["depends_on"] = sorted(edges[worknode_id])
         request["ordering"]["required_before_start"] = sorted(edges[worknode_id])
@@ -803,9 +1033,12 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
         (out_dir / f"{worknode_id}.json").write_text(json.dumps(worknode, indent=1, ensure_ascii=False) + "\n",
                                                       encoding="utf-8")
         (out_dir / f"{worknode_id}.context.md").write_text(text, encoding="utf-8")
+        for unit_id in context["depends_outside_ids"] + context["owner_contract_ids"]:
+            if coverage.get(unit_id) == "excluded:contract_only":
+                carried[unit_id].append(worknode_id)
         worknodes.append({"worknode_id": worknode_id, "kind": kind, "units": len(group), "chars_raw": chars_raw,
                           "chars_deduped": chars, "context_chars": len(text), "depends_on": sorted(edges[worknode_id]),
-                          "status": worknode["status"]})
+                          "status": worknode["status"], "check_only": bool(plan.get("check_scripts"))})
     receipt = {
         "receipt_id": f"{compile_id}:workgraph_construction",
         "compile_id": compile_id,
@@ -819,6 +1052,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
         "mention_links": mention_links(index, planned, coverage, edges),
         "worknodes": worknodes,
         "coverage": coverage,
+        "contract_only_carried_by": {unit_id: carried.get(unit_id, []) for unit_id, value in coverage.items()
+                                     if value == "excluded:contract_only"},
         "compiled_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
     (out_dir / "compile-receipt.json").write_text(json.dumps(receipt, indent=1) + "\n", encoding="utf-8")
@@ -902,7 +1137,22 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
         sections.extend(renderer.heading(unit_id) for unit_id in context["consumer_ids"])
     sections.append("## 4. Plan-wide rules\n")
     for unit_id in context["plan_wide_rule_ids"]:
-        sections.append(renderer.block(unit_id, True))
+        if unit_id in index.units:
+            sections.append(renderer.block(unit_id, True))
+    passages = [passage for ref in context["plan_wide_rule_ids"] if ref not in index.units
+                for passage in [index.owner_rules.lookup(ref)] if passage]
+    heading = None
+    for passage in passages:
+        if passage["doc"] != (heading or ("",))[0]:
+            sections.append(f"### Rules of {passage['doc'].removeprefix('Plans/')} outside these units: front matter, "
+                            "rule tables and other sections that bind across the document (chosen by shared terms, "
+                            "bounded by the owner-rules budget)\n")
+        where = (passage["doc"], passage["heading"], passage["unit"])
+        if where != heading:
+            owner = f" (in {passage['unit']})" if passage["unit"] else ""
+            sections.append(f"#### {passage['heading'] or passage['doc']}{owner}\n")
+            heading = where
+        sections.append(f"{passage['text']} [L{passage['start']}]\n")
     sections.append("- No comments in code except the kept kinds; no unasked documents; no silenced or skipped checks.\n")
     sections.append("## 5. Exact tokens and negative constraints\n")
     sections.append("Exact tokens: " + ", ".join(f"`{token}`" for token in worknode["exact_tokens"]) + "\n")
@@ -983,6 +1233,13 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
                 problems.append(f"{tag}: unknown unit {unit_id}")
             elif index.kind(unit_id) != "product":
                 problems.append(f"{tag}: {unit_id} is not a product unit")
+            elif index.build_role(unit_id) == "contract":
+                problems.append(f"{tag}: {unit_id} defines a contract only; carry it as context, not as a source unit")
+            elif index.build_role(unit_id) == "check":
+                scripts = index.checker_commands(unit_id)[0]
+                outside = sorted(set(worknode["request"]["write_set_candidates"]) - set(scripts) - {FILL})
+                if outside:
+                    problems.append(f"{tag}: {unit_id} is check-only ({', '.join(scripts)}) but the write set adds {outside}")
         mapped = {source for item in worknode["acceptance_items"] for source in item["source_acceptance_unit_ids"]}
         left = {source for part in parts.values() for source in part.get("left_acceptance_unit_ids", [])}
         for source in sorted(mapped & left):
@@ -1222,7 +1479,8 @@ def product_parts(index: PlanIndex, by: str, docs: list[str] | None) -> dict[tup
     parts: dict[tuple[str, ...], list[str]] = collections.defaultdict(list)
     for unit_id in sorted(index.units, key=index.order.__getitem__):
         unit = index.units[unit_id]
-        if index.kind(unit_id) != "product" or (docs and unit["owner_doc"] not in docs):
+        if index.kind(unit_id) != "product" or index.build_role(unit_id) == "contract" or (
+                docs and unit["owner_doc"] not in docs):
             continue
         key = (unit["owner_doc"],) if by == "doc" else (unit["owner_doc"], unit["context_scope"] or "")
         parts[key].append(unit_id)
