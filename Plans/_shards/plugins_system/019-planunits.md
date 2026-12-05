@@ -2,9 +2,9 @@
 
 Source: `Plans/Plugins_System.md`
 
-Source lines: L658-L4186
+Source lines: L658-L4192
 
-Source SHA256: `3a996f46a09d966ea9cd9b2338cb7d17b5e9e2e4a79e4ea5b421f4de36664ae9`
+Source SHA256: `02a594215a371b8d95c43285f0744e1c0761cd9a2a7ed42a5db42cd81a3b5c0c`
 
 ---
 
@@ -488,6 +488,9 @@ acceptance_criteria:
 - "PLUG-010 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "When an internal plugin and a global plugin share the same id, the internal instance is the one loaded and the global duplicate is skipped."
+- "Skipping a later duplicate plugin id produces a warning while the first-discovered instance stays active."
+- "A later duplicate never replaces the first-discovered instance: after discovery, the active plugin for that id is the earlier copy."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1623,6 +1626,9 @@ acceptance_criteria:
 - "PLUG-031 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "With config.plugins.allow_tool_override at its default, a plugin registering a tool with a built-in name leaves the built-in callable at that name and exposes the plugin tool under the registry's namespaced alias."
+- "With config.plugins.allow_tool_override explicitly true, a later-registered plugin tool can override the built-in tool at the same name."
+- "The namespaced alias is <plugin_id>.<tool_name>, so a colliding plugin tool is callable under that alias while the bare name stays with the built-in."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

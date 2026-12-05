@@ -10192,6 +10192,10 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F3-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "A build contains no custom theme font source: no theme loads a .ttf, .otf or .woff2 file from ~/.puppet-master/fonts/, and Settings offers no custom font file selection."
+- "Hovering a theme row shows no widget-card preview and leaves the active theme unchanged; the theme applies only when the row is activated through the Settings transaction."
+- "Each theme row still shows its static identifying swatch."
+- "Opening Customize for an editor or terminal still shows its live scheme preview, because the separately approved editor and terminal previews are not removed."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -20457,6 +20461,8 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F3-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "In an MVP build, all thirteen section 18 promoted features are reachable: built-in browser and click-to-context, search and replace in files, instant project switch, sound effects, hot reload controls, the instructions editor, language and LSP navigation, Catalog, Sync bundle manager, SSH remote editing, run/debug configurations, Debug Mode workflows, and browser/terminal tabs."
+- "The Persona editor shows a support state for each surviving non-model Persona control: a supported control is editable, a partially supported one carries warning styling with an explanatory tooltip, and an unsupported one is disabled with an explanation."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -20722,6 +20728,11 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F3-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "A desktop build uses Slint 1.17.1 on Rust stable 1.96.1."
+- "On a software GPU adapter the renderer uses Skia's CPU raster even when an explicit GPU choice is configured, and the run shows a warning that no GPU was detected."
+- "The desktop shell shows the activity bar and side panel on the left, the primary content and chat column on the right, and no Bottom Panel zone; Home's primary content is one universal panel system."
+- "The product offers ten built-in theme variants across five families, with Basic Dark as the bundled fallback before any claim and a new Project following Your usual settings."
+- "The product has no React or Tauri UI: the desktop shell is Slint and the web GUI is a Rust Leptos client."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -20788,6 +20799,9 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F3-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "A classical Debugger session uses DAP, and Assistant Debug Mode is a separate workflow: starting Assistant Debug Mode opens no DAP debug session."
+- "Terminal, Problems, Output, Ports and Debug Console open as panel tabs in any panel, with no fixed bottom runtime zone, and the Debugger / DAP Debugger stays part of the product."
+- "Browser-capable preview and browsing remain a product capability distinct from the classical Debugger: a Debugger tab does not stand in for browser preview, and the browser runtime is chosen by capability rather than by the crate name wry."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -20842,6 +20856,8 @@ acceptance_criteria:
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F3-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- "Configuring an SSH host with a password writes the credential to the OS-managed store and writes no credential into any config file."
+- "When an SSH connection is opened, it authenticates through the system keychain or the agent flow, not from a credential read out of a config file."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"

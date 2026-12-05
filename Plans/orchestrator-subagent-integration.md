@@ -32278,12 +32278,16 @@ canonical_text: >-
   exploration, and advisory agents are non-critical unless listed there. A critical tier is one whose
   required_subagents[] is non-empty and whose required set has not reached a terminal completed or approved skipped
   state; a non-critical subagent's failure records degraded evidence but does not fail the tier by itself. For a
-  parallel group, the first critical failure records subagent.parallel_group_failed, appended only after that family's
-  individual event admission (DL-039). Cancellable siblings receive subagent.cancel_requested as a live delivery signal
-  that is not persisted as its own family (OSI-1604, DL-452); non-cancellable siblings drain until a terminal receipt or
-  parallel_group.drain_timeout_ms (default 30000) expires. A partial result is retained only with partial_result_state =
-  retained_after_group_failure, source_agent_id, redaction_status and usable_for_repair = false, unless a parent writer
-  explicitly accepts the partial evidence.
+  parallel group, the first critical failure appends subagent.parallel_group_failed with fields group_id,
+  failed_agent_id, failure_class, required_agent_ids[], completed_agent_ids[], cancel_requested_agent_ids[],
+  retained_partial_agent_ids[], and created_at_utc only after that family's individual event admission (DL-039); until
+  then, cancellable siblings still receive subagent.cancel_requested and non-cancellable siblings still drain without
+  appending subagent.parallel_group_failed. Cancellable siblings receive subagent.cancel_requested as a live delivery
+  signal that is not persisted as its own EventRecord family on delivery or re-delivery (OSI-1604, DL-452); each
+  sibling still obeys its existing terminal-result contract, and non-cancellable siblings drain until a terminal
+  receipt or parallel_group.drain_timeout_ms (default 30000) expires. Partial results may be retained only with
+  partial_result_state = retained_after_group_failure, source_agent_id, redaction_status, and usable_for_repair = false
+  unless a parent writer explicitly accepts the partial evidence.
 gui_related: false
 gui_classification_reason: Backend orchestration failure policy for required subagents; it adds no presentation behavior.
 split_recommended: false
@@ -32292,10 +32296,10 @@ unblocks: []
 acceptance_criteria:
 - A subagent whose agent_id and lane_id are both absent from the active required_subagents[] set for the current tier, phase or repair lane, such as an optional review, exploration or advisory agent, has critical_subagent false; one whose agent_id or lane_id is listed there has critical_subagent true.
 - When a non-critical subagent fails, degraded evidence is recorded for it and the tier does not fail on that failure alone.
-- When the first critical subagent in a parallel group fails, each cancellable sibling receives subagent.cancel_requested, and the event history holds no subagent.cancel_requested record for that delivery or for a re-delivery.
+- When the first critical subagent in a parallel group fails, each cancellable sibling receives subagent.cancel_requested while each sibling still obeys its existing terminal-result contract, and the event history holds no subagent.cancel_requested record for that delivery or for a re-delivery.
 - After the first critical failure in a parallel group, each non-cancellable sibling is drained until it returns a terminal receipt or parallel_group.drain_timeout_ms expires; with no configured value that limit is 30000.
 - A partial result retained from a failed parallel group carries partial_result_state = retained_after_group_failure, source_agent_id, redaction_status and usable_for_repair = false, unless a parent writer explicitly accepts the partial evidence.
-- subagent.parallel_group_failed, carrying group_id, failed_agent_id, failure_class, required_agent_ids[], completed_agent_ids[], cancel_requested_agent_ids[], retained_partial_agent_ids[] and created_at_utc, is appended for the first critical failure only after that family's individual event admission; until then cancellable siblings still receive subagent.cancel_requested without appending it.
+- subagent.parallel_group_failed, carrying group_id, failed_agent_id, failure_class, required_agent_ids[], completed_agent_ids[], cancel_requested_agent_ids[], retained_partial_agent_ids[] and created_at_utc, is appended for the first critical failure in a parallel group only after that family's individual event admission; until then cancellable siblings still receive subagent.cancel_requested without appending subagent.parallel_group_failed.
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 risk_class: required_subagent_parallel_failure_policy
