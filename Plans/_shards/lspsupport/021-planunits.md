@@ -4,7 +4,7 @@ Source: `Plans/LSPSupport.md`
 
 Source lines: L1081-L7273
 
-Source SHA256: `31ad90385c75362a6a1dbcef309f2a9a75451d1dbfa047b778eda0ee6742d974`
+Source SHA256: `0a36696dbe7f51ce79fe9ef0558a29df571596f7d499471c6d31818f8febb581`
 
 ---
 
@@ -5155,7 +5155,7 @@ preserved_exact_tokens:
 - most-specific
 - 5–60 seconds
 - 'stored `node` selection is never read as `lane`'
-- 'current `node` option is replaced by `lane`'
+- 'former `node` option was replaced by `lane`'
 negative_constraints: []
 compatibility_only_notes: []
 stale_retired_dispositions: []
