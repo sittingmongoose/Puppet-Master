@@ -137,6 +137,24 @@ def build_generated_input(row: dict[str, Any], base_cases: dict[str, str] | None
         if "last_fraction_byte" in row:
             fraction = fraction[:-1] + row["last_fraction_byte"].encode("ascii")
         return b"2026-01-01T00:00:00." + fraction + b"Z"
+    if kind == "payload_timestamp_pair":
+        if base_cases is None or row["base_case"] not in base_cases:
+            raise SystemExit(f"{row['id']}: missing base case {row.get('base_case')}")
+        text = base_cases[row["base_case"]]
+        digits = row["fraction_digits"]
+        position = row["difference_digit"] - 1
+        if not 0 <= position < digits:
+            raise SystemExit(f"{row['id']}: difference_digit is outside the fraction")
+        fraction = ("1234567890" * (digits // 10 + 1))[:digits]
+        for field, digit in (("ts", row["ts_digit"]), ("backoff_until_utc", row["until_digit"])):
+            value = row["date_time"] + "." + fraction[:position] + digit + fraction[position + 1:] + "Z"
+            marker = '"' + field + '": "'
+            if text.count(marker) != 1:
+                raise SystemExit(f"{row['id']}: base case does not hold {field} once")
+            start = text.index(marker) + len(marker)
+            end = text.index('"', start)
+            text = text[:start] + value + text[end:]
+        return text.encode("utf-8")
     if kind in ("payload_nested_unknown", "payload_padded", "payload_wide_unknown"):
         if base_cases is None or row["base_case"] not in base_cases:
             raise SystemExit(f"{row['id']}: missing base case {row.get('base_case')}")
@@ -241,6 +259,8 @@ def event_time(root: Path, repinned_root: Path) -> dict[str, Any]:
     for value, origin in (
             ("2016-12-31T20:29:60-03:30", "review-negative-offset-leap-valid"),
             ("2016-12-31T21:29:60-03:30", "review-negative-offset-leap-invalid"),
+            ("2016-12-31T23:29:60-00:30", "review-negative-half-hour-offset-leap-valid"),
+            ("2017-01-01T00:29:60-00:30", "review-negative-half-hour-offset-leap-invalid"),
             (long_fraction, "review-fraction-100-digits"),
             ("2026-13-01T00:00:00Z\n", "review-month13-trailing-lf")):
         values.setdefault(value, origin)
@@ -478,7 +498,8 @@ def exact_json(root: Path) -> dict[str, Any]:
         if op == "parse_token" and expect == "accept":
             row["output"] = case["output"]
         cases.append(row)
-    from pm_event_numbers import Refusal, JsonNumber, current_integer, loads_current_json, loads_exact, storage_uint64
+    from pm_event_numbers import (ParsedDecimal, Refusal, JsonNumber, current_integer, loads_current_json, loads_exact,
+                                  storage_uint64)
     for position, raw_hex in enumerate(PARSE_PRECEDENCE):
         row = {"id": f"precedence-{position:02d}", "op": "parse", "raw_hex": raw_hex}
         try:
@@ -518,6 +539,30 @@ def exact_json(root: Path) -> dict[str, Any]:
             return neutral(value)
         return walk(loads_exact(raw))
 
+    def reference_agrees(expected: Any, actual: Any) -> bool:
+        pending = [(expected, actual)]
+        while pending:
+            want, value = pending.pop()
+            if "dec" in want:
+                if type(value) is not ParsedDecimal or value.numeric_kind != want["kind"]:
+                    return False
+                if Decimal(want["dec"]) != value:
+                    return False
+            elif "int" in want:
+                if type(value) is not int or str(value) != want["int"]:
+                    return False
+            elif "arr" in want:
+                if type(value) is not list or len(value) != len(want["arr"]):
+                    return False
+                pending.extend(zip(want["arr"], value))
+            elif "obj" in want:
+                if type(value) is not dict or [key for key, _ in want["obj"]] != list(value):
+                    return False
+                pending.extend((item, value[key]) for key, item in want["obj"])
+            elif neutral(value) != want:
+                return False
+        return True
+
     def kind_map(numeric_kinds):
         return {tuple(path): kind for path, kind in (numeric_kinds or [])}
 
@@ -531,9 +576,11 @@ def exact_json(root: Path) -> dict[str, Any]:
             actual = "accept"
             if reference_judges:
                 try:
-                    loads_current_json(raw, numeric_kinds=kind_map(numeric_kinds))
+                    materialized = loads_current_json(raw, numeric_kinds=kind_map(numeric_kinds))
                 except (Refusal, ValueError) as error:
                     raise SystemExit(f"{case_id}: reference refuses accepted row: {error}")
+                if not reference_agrees(row["returns"], materialized):
+                    raise SystemExit(f"{case_id}: returns differ from the reference's kinds or values")
         else:
             try:
                 loads_current_json(raw, numeric_kinds=kind_map(numeric_kinds))
@@ -624,6 +671,8 @@ def exact_json(root: Path) -> dict[str, Any]:
     add_parse("parse-duplicate-escaped-a", r'{"a":1,"\u0061":2}', "duplicate_key")
     add_parse("parse-surrogate-not-replacement", r'{"\ud800":1,"\ufffd":2}', "unicode_scalar")
     add_parse("parse-duplicate-decoded-invalid-key", r'{"\ud800":1,"\uD800":2}', "duplicate_key")
+    add_parse("parse-duplicate-literal-and-escaped-supplementary-key", '{"\U0001F600":1,"\\uD83D\\uDE00":2}',
+              "duplicate_key")
     for escape_name, escape in (
             ("quotation", '"'), ("reverse-solidus", "\\"), ("solidus", "/"), ("backspace", "b"),
             ("form-feed", "f"), ("line-feed", "n"), ("carriage-return", "r"), ("tab", "t")):
@@ -654,6 +703,7 @@ def exact_json(root: Path) -> dict[str, Any]:
     declarations = [[["x"], "float"], [["x"], "decimal"]]
     add_current("current-kind-float-then-decimal", '{"x":1.0}', "accept", declarations)
     add_current("current-kind-decimal-then-float", '{"x":1.0}', "accept", list(reversed(declarations)))
+    add_current("current-dotted-key-against-nested-path", '{"a.b":1.5,"a":{"b":2.5}}', "accept", [[["a.b"], "decimal"]])
     huge_exponent = "1e1000000000000000000"
     add_current("current-lexical-huge-exponent", huge_exponent, "accept", reference_judges=False,
                 note="The reference carrier raises decimal.InvalidOperation for this valid token, so the expected "
@@ -786,6 +836,13 @@ def backoff_payload(root: Path) -> dict[str, Any]:
         payload.update(changes)
         return json.dumps(payload, ensure_ascii=False)
 
+    def raw_slot(field: str, token: str) -> str:
+        text = raw_with({})
+        old = f'"{field}": 1,'
+        if text.count(old) != 1:
+            raise SystemExit(f"{field}: the positive payload does not hold it once as 1")
+        return text.replace(old, f'"{field}": {token},')
+
     cases = []
     for name, field in PLAN_PAYLOAD_CASES.items():
         source = family[name]
@@ -897,6 +954,9 @@ def backoff_payload(root: Path) -> dict[str, Any]:
         "retry-count-minus-zero": (raw_with({}).replace('"retry_count": 1', '"retry_count": -0'), "retry_count"),
         "replan-generation-minus-zero": (raw_with({}).replace('"replan_generation": 1', '"replan_generation": -0'),
                                          "replan_generation"),
+        **{f"{slot_name}-{type_name}": (raw_slot(field, token), field)
+           for slot_name, field in (("sequence", "event_sequence"), ("replan-generation", "replan_generation"))
+           for type_name, token in (("float", "1.0"), ("exponent", "1e0"), ("bool", "true"), ("string", '"1"'))},
         "duplicate-key": (raw_with({})[:-1] + ', "retry_count": 2}', None),
         "not-an-object": ("[" + raw_with({}) + "]", None),
         "trailing-bytes": (raw_with({}) + " x", None),
@@ -923,11 +983,17 @@ def backoff_payload(root: Path) -> dict[str, Any]:
         {"id": "payload-deep-unknown-100000-malformed", "kind": "payload_nested_unknown", "depth": 100000,
          "omit_closers": 1, "base_case": "plan-positive", "unknown_field": "nested", "expect": "reject",
          "cleanup": "error"},
+        {"id": "payload-fraction-digit-129-later", "kind": "payload_timestamp_pair", "base_case": "plan-positive",
+         "date_time": "2026-11-04T12:00:00", "fraction_digits": 256, "difference_digit": 129, "ts_digit": "1",
+         "until_digit": "2", "expect": "accept", "cleanup": "success"},
+        {"id": "payload-fraction-digit-129-earlier", "kind": "payload_timestamp_pair", "base_case": "plan-positive",
+         "date_time": "2026-11-04T12:00:00", "fraction_digits": 256, "difference_digit": 129, "ts_digit": "2",
+         "until_digit": "1", "expect": "reject", "defect_field": "backoff_until_utc", "cleanup": "error"},
     ]
     base_cases = {row["id"]: row["raw"] for row in cases}
     finish_generated_inputs(generated_inputs, base_cases)
     for row in generated_inputs:
-        if row["kind"] != "payload_padded":
+        if row["kind"] not in ("payload_padded", "payload_timestamp_pair"):
             continue
         built = build_generated_input(row, base_cases).decode("utf-8")
         actual = reference(built)
@@ -946,6 +1012,13 @@ def backoff_payload(root: Path) -> dict[str, Any]:
             "generated:payload_padded": "Take the exact raw bytes of base_case and insert ASCII space bytes 0x20 "
                     "immediately before the final '}' until the input is exactly min_bytes bytes. If last_padding_byte is present, "
                     "replace the final padding byte with it.",
+            "generated:payload_timestamp_pair": "Build the fraction F: the ASCII digit pattern 1234567890 repeated "
+                    "and truncated to exactly fraction_digits digits. The ts value is date_time, '.', F with its digit "
+                    "at 1-based position difference_digit replaced by ts_digit, then 'Z'; the backoff_until_utc value "
+                    "is built the same way with until_digit, so the two differ only at that fraction digit. Take the "
+                    "exact raw text of base_case; it holds the text '\"ts\": \"' exactly once and the text "
+                    "'\"backoff_until_utc\": \"' exactly once. Replace the characters after each of those, up to "
+                    "the next '\"', with that field's built value, and change nothing else.",
             "generated:payload_wide_unknown": "Take the exact raw bytes of base_case, remove the final '}', append "
                     "',\"nested\":', then one object with keys k00000000, k00000001 and so on in ascending index "
                     "order through keys - 1, every value 0, no whitespace, commas between members and braces at the "
@@ -964,11 +1037,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Write the hand-made WorkNodes' fixtures from the plan's reference checkers.")
     parser.add_argument("--root", type=Path, default=Path("/mnt/Cursor/PuppetMaster"))
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--scratch", type=Path, default=None,
+                        help="folder that holds the temporary repinned plan copy (default: the system temporary folder)")
     args = parser.parse_args()
     root = args.root.resolve()
-    scratch_parent = Path("/tmp/wn-hand-fix7")
-    scratch_parent.mkdir(parents=True, exist_ok=True)
-    temporary = tempfile.TemporaryDirectory(dir=scratch_parent)
+    if args.scratch is not None:
+        args.scratch.mkdir(parents=True, exist_ok=True)
+    temporary = tempfile.TemporaryDirectory(dir=args.scratch)
     try:
         repinned_root = prepare_repinned_copy(root, Path(temporary.name))
         args.out.mkdir(parents=True, exist_ok=True)
