@@ -4,7 +4,7 @@ Source: `Plans/Contracts_V0.md`
 
 Source lines: L8836-L22824
 
-Source SHA256: `b427b94ce17be075cc317dd04e62dbc9e9730399b1b2b9f0a6f3f2be2d80f973`
+Source SHA256: `d695ed77536e3c36a0d8cf47b09a4747c6e13d9b4bbfc1911db958d5afd69aed`
 
 ---
 
@@ -4666,7 +4666,7 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
   Common web payloads carry provenance, provider, adapter, cache/rate-limit,
-  support metadata, and execution_path facts so routing and audit consumers can
+  support metadata, and execution_path facts when a route ran or a cache hit served content (absent otherwise, DL-2620) so routing and audit consumers can
   distinguish provider and PM execution paths without inferring execution from
   display labels.
 gui_related: true
@@ -4677,7 +4677,7 @@ unblocks: [CV-104, CV-105, CV-111]
 acceptance_criteria:
   - source_refs[], citation_refs[], provenance_refs[], requested_provider, effective_provider, adapter_id, provider_attempt_ref?, cache_state, and rate_limit_state are preserved.
   - /batch, anti-bot, and /stability support metadata are preserved when providers expose those facts.
-  - execution_path?: string preserves the listed provider and PM execution paths.
+  - "execution_path?: string is present when a route ran or a cache hit served content and absent otherwise, preserving the listed provider and PM execution paths (DL-2620)."
   - Routing and audit consumers do not infer execution from display labels.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -5137,7 +5137,7 @@ split_recommended: true
 depends_on: [CV-105, CV-111]
 unblocks: [CV-113, CV-114]
 acceptance_criteria:
-  - tool.invoked.payload.meta preserves common web fields including web_operation, tool_id, operation_input_ref, operation_input_preview, invocation_source, support_tier, execution_path, adapter IDs, projection state, fallback flags, counts, quality hints, warnings, and error_code.
+  - tool.invoked.payload.meta preserves common web fields including web_operation, tool_id, operation_input_ref, operation_input_preview, invocation_source, support_tier, execution_path when a route ran or a cache hit served content (absent otherwise, including on a batch parent; DL-2620), adapter IDs, projection state, fallback flags, counts, quality hints, warnings, and error_code.
   - Operation-specific hints are preserved for websearch, webfetch/read, webextract, webresearch/deep_research, webcrawl, and webmap.
   - tool.denied.payload.meta preserves web operation, input preview, requested adapter, projection, denial_reason_code, allowed_action_ids[]?, and headless_denied?.
 validation_surfaces:
@@ -5233,8 +5233,8 @@ owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
   Full extracted page bodies, long research synthesis notes, large source sets,
   crawl page inventories, and map graph payloads move by ref or /blob, while
-  batch web operations preserve one parent audit event and child audit events
-  per URL.
+  batch web operations preserve one parent audit event (no execution_path) and child audit events
+  per URL (execution_path only when that URL ran a route or served a cache hit; DL-2620).
 gui_related: false
 gui_classification_reason: This unit defines event payload size and batch audit boundaries.
 split_recommended: true
@@ -5242,8 +5242,8 @@ depends_on: [CV-112]
 unblocks: []
 acceptance_criteria:
   - Large web payload bodies move by ref or /blob rather than being duplicated into every event projection.
-  - Batch web operations preserve a parent audit event for batch-level tool use, routing metadata, adapter selection, and aggregate status.
-  - Child audit events preserve URL-level status, provider attempt refs, cache fields, and error/provenance metadata.
+  - Batch web operations preserve a parent audit event for batch-level tool use, routing metadata, adapter selection, and aggregate status with no execution_path on the parent (DL-2620).
+  - Child audit events preserve URL-level status, provider attempt refs, cache fields, and error/provenance metadata including execution_path only when that URL ran a route or served a cache hit (DL-2620).
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate

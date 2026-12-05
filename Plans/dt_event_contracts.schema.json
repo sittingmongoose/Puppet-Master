@@ -4570,7 +4570,6 @@
             "operation_input_ref",
             "invocation_source",
             "support_tier",
-            "execution_path",
             "provider_fallback_occurred"
           ],
           "properties": {
@@ -16240,7 +16239,6 @@
                     "operation_input_ref",
                     "invocation_source",
                     "support_tier",
-                    "execution_path",
                     "provider_fallback_occurred"
                   ],
                   "properties": {
@@ -17701,7 +17699,6 @@
                         "operation_input_ref",
                         "invocation_source",
                         "support_tier",
-                        "execution_path",
                         "provider_fallback_occurred"
                       ],
                       "properties": {
@@ -18965,7 +18962,6 @@
                       "operation_input_ref",
                       "invocation_source",
                       "support_tier",
-                      "execution_path",
                       "provider_fallback_occurred"
                     ],
                     "properties": {
@@ -20156,7 +20152,6 @@
                           "operation_input_ref",
                           "invocation_source",
                           "support_tier",
-                          "execution_path",
                           "provider_fallback_occurred"
                         ],
                         "properties": {
@@ -28997,7 +28992,6 @@
                     "operation_input_ref",
                     "invocation_source",
                     "support_tier",
-                    "execution_path",
                     "provider_fallback_occurred"
                   ],
                   "properties": {
@@ -30584,7 +30578,6 @@
                         "operation_input_ref",
                         "invocation_source",
                         "support_tier",
-                        "execution_path",
                         "provider_fallback_occurred"
                       ],
                       "properties": {
@@ -31848,7 +31841,6 @@
                       "operation_input_ref",
                       "invocation_source",
                       "support_tier",
-                      "execution_path",
                       "provider_fallback_occurred"
                     ],
                     "properties": {
@@ -33039,7 +33031,6 @@
                           "operation_input_ref",
                           "invocation_source",
                           "support_tier",
-                          "execution_path",
                           "provider_fallback_occurred"
                         ],
                         "properties": {

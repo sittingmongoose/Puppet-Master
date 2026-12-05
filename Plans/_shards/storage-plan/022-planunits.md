@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L2837-L16279
+Source lines: L2838-L16284
 
-Source SHA256: `0982151c021ec8101f53c6154056c9b2713c8422d8c5515e7fc3c0e46d241ff9`
+Source SHA256: `baa088e2338a6c6de9c490f2641bdb11b848ea7f4ffd729b867fe875d51069bd`
 
 ---
 
@@ -10042,7 +10042,7 @@ plan_unit_id: SP-162
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Web-operation storage splits inline activity payload fields from ref/blob payloads, uses blob-ref naming and payload.meta child fields for replay/audit joins, binds cache storage to the web content cache and TTL table, and preserves common and per-tool child fields without duplicating full result bodies.
+canonical_text: Web-operation storage splits inline activity payload fields from ref/blob payloads, uses blob-ref naming and payload.meta child fields for replay/audit joins, binds cache storage to the web content cache and TTL table, and preserves common and per-tool child fields without duplicating full result bodies; execution_path is among those fields only when a route ran or a cache hit served content (DL-2620).
 gui_related: false
 gui_classification_reason: This unit preserves backend web-operation payload storage, blob refs, and replay/audit joins.
 split_recommended: false
@@ -10128,7 +10128,7 @@ plan_unit_id: SP-163
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Web activity storage preserves execution_path and provider_fallback_summary so replay, history, audit, compact cards, result cards, and provider-named labels agree on the route used without forking runtime identity names.
+canonical_text: Web activity storage preserves execution_path when present under DL-2620 (a route ran or a cache hit served content) and provider_fallback_summary so replay, history, audit, compact cards, result cards, and provider-named labels agree on the route used without forking runtime identity names.
 gui_related: true
 gui_classification_reason: This unit preserves visible web activity labels and backend route/fallback replay boundaries.
 split_recommended: false
@@ -13200,7 +13200,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
 canonical_text: |-
-  Web cache entries store cache_key, normalized URL, formats, adapter_id, content hash/ref pointer, metadata, fetched/expires/access fields, 500 MB budget, TTL, LRU, per-project/per-operation scope, cache key ordering, and change detection persistence without inlining cached content. The stated Project key/schema/codec is the preserved Project edition. For an owner-admitted app record, SP-349/351/352 and CV-366 select a distinct application family/key/source graph; they do not relax this edition or imply that every family named here is app-capable. Actual Project-native SCM, WorkNode, PRD, Wizard and Orchestrator records remain Project-bound. Same canonical-versus-derived classification, limits, holds, writer/maintenance leases and coherent backup apply; no empty Project or focus/main fallback. App web cache is one bucket per owning Server shared by all its no-project chats, using the same 500 MB default, TTL/LRU and web.fetch.cache-size resolver, never 500 MB per chat.
+  Web cache entries store cache_key, normalized URL, formats, adapter_id, execution_path (route that fetched the cached content; DL-2620), content hash/ref pointer, metadata, fetched/expires/access fields, 500 MB budget, TTL, LRU, per-project/per-operation scope, cache key ordering, and change detection persistence without inlining cached content. The stated Project key/schema/codec is the preserved Project edition. For an owner-admitted app record, SP-349/351/352 and CV-366 select a distinct application family/key/source graph; they do not relax this edition or imply that every family named here is app-capable. Actual Project-native SCM, WorkNode, PRD, Wizard and Orchestrator records remain Project-bound. Same canonical-versus-derived classification, limits, holds, writer/maintenance leases and coherent backup apply; no empty Project or focus/main fallback. App web cache is one bucket per owning Server shared by all its no-project chats, using the same 500 MB default, TTL/LRU and web.fetch.cache-size resolver, never 500 MB per chat.
 gui_related: false
 gui_classification_reason: This unit preserves backend web cache entry schema, budget, and eviction fields.
 split_recommended: true
@@ -13217,6 +13217,7 @@ acceptance_criteria:
 - "A schema migration of the web cache entry records is performed by the StorageMigrationCoordinator under the maintenance lease, after a verified mandatory backup."
 - "A cache entry stores the cached content by reference, with content_ref pointing at the cached content, and the entry never inlines it."
 - "An entry's cache_key is the hash of url, formats and adapter_id, with url stored as the normalized URL and the requested formats kept as the formats_requested list."
+- "An entry stores execution_path as the route that fetched its cached content, so a later hit can report that route with no new provider attempt implied (DL-2620)."
 - "An entry expires at fetched_at plus its TTL. Eviction uses TTL and LRU within the budget resolved through web.fetch.cache-size, which defaults to 500 MB."
 - "For a Project record, web cache entries are held in the bucket of the Project the surface is bound to, and no empty Project or focus/main fallback selects that bucket."
 validation_surfaces:
@@ -13241,6 +13242,7 @@ preserved_exact_tokens:
 - normalized URL
 - 'formats_requested: string[]'
 - adapter_id
+- execution_path
 - content_hash
 - 'content_ref: string'
 - pointer to cached content (not inline)
@@ -13277,7 +13279,7 @@ plan_unit_id: SP-211
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Web cache lookup is adapter-agnostic and action-free at read time, validates adapter_id after provider selection, always fresh-executes requests with actions while still allowing post-action store, records bypass when max_age_seconds is 0 or store is false, serves hit only within TTL and absent actions/adapter mismatch, and preserves exact cache_state enum values.
+canonical_text: Web cache lookup is adapter-agnostic and action-free at read time, validates adapter_id after provider selection, always fresh-executes requests with actions while still allowing post-action store, records bypass when max_age_seconds is 0 or store is false, serves hit only within TTL and absent actions/adapter mismatch, copies the entry execution_path onto a hit result and its event metadata with no new provider attempt implied (DL-2620), and preserves exact cache_state enum values.
 gui_related: true
 gui_classification_reason: This unit preserves user-visible cache hit/bypass state and backend lookup rules.
 split_recommended: true
@@ -13295,6 +13297,7 @@ acceptance_criteria:
 - "For an admitted request with actions, PM executes the actions fresh. If storing is enabled, the post-action result may be cached for a later action-free request."
 - "The lookup records bypass when max_age_seconds is 0 or store is false, with cache_state set to bypassed."
 - "For a cacheable fetch with storage enabled, positive max_age_seconds, change tracking off and no actions, an entry within the allowed age and TTL for the selected adapter returns a hit without provider execution. If change tracking is enabled for an existing entry, PM fetches fresh content even if the entry has expired."
+- "On a hit, the result and its event metadata carry the entry execution_path as the route of the cached content served, with no new provider attempt implied (DL-2620)."
 - "cache_state keeps exactly the four values hit, miss, bypassed and expired_used_for_diff."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -13323,6 +13326,7 @@ preserved_exact_tokens:
 - 'cache_policy.store: false'
 - 'cache_state: "bypassed"'
 - 'cache_state: "hit"'
+- execution_path
 - skip provider execution
 - post-selection adapter_id validation fails
 - PM cache takes precedence

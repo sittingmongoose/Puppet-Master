@@ -4,7 +4,7 @@ Source: `Plans/Tools.md`
 
 Source lines: L2627-L11170
 
-Source SHA256: `62bc5622bed1b88e9fd595eeb1027f98a79d46361c9f89b9aa15d9561bb2a677`
+Source SHA256: `a80e2b2fde655ef1b5ae278515f8d484b5dc8e12cf9289245f4c3dafabc8f9bf`
 
 ---
 
@@ -1983,7 +1983,7 @@ plan_unit_id: T-038
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Tools.md
-canonical_text: Web outputs share locked execution-path, cache, common envelope, operation-specific result fields, citation
+canonical_text: Web outputs share conditionally present execution-path (DL-2620, present when a route ran or a cache hit served content, absent otherwise), cache, common envelope, operation-specific result fields, citation
   provenance, semantic audit values, default limits, and child payload refs.
 gui_related: false
 gui_classification_reason: This PlanUnit does not primarily concern GUI, UI, layout, styling, or visual presentation.
@@ -1993,7 +1993,7 @@ depends_on:
 - T-031
 unblocks: []
 acceptance_criteria:
-- TTL defaults, `cache_state`, and `execution_path` remain preserved.
+- TTL defaults and `cache_state` remain preserved, and `execution_path` remains preserved when a route ran or a cache hit served content and absent otherwise (DL-2620).
 - The common result envelope and operation-specific extensions remain preserved.
 - Semantic audit `read` maps to the canonical `webfetch` tool.
 - '`operation_input` is the canonical structured routing/audit input; legacy `web_input` normalizes to it.'
@@ -7857,7 +7857,7 @@ plan_unit_id: T-148
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Tools.md
-canonical_text: 'Batch operations preserve explicit `continue_on_error: false` behavior and parent/child audit event shape.'
+canonical_text: 'Batch operations preserve explicit `continue_on_error: false` behavior and parent/child audit event shape; per-URL execution_path is present only when that URL ran a route or served a cache hit, and the batch parent carries none (DL-2620).'
 gui_related: false
 gui_classification_reason: This PlanUnit does not primarily concern GUI, UI, layout, styling, or visual presentation.
 split_recommended: false
@@ -7865,7 +7865,7 @@ depends_on: []
 unblocks: []
 acceptance_criteria:
 - '`continue_on_error: false` stops on first failure and returns completed results plus failure detail.'
-- Per-URL results preserve route-specific provenance and execution fields.
+- Per-URL results preserve route-specific provenance and, when that URL ran a route or served a cache hit, its execution_path; unrouted per-URL failures and the batch parent carry no execution_path (DL-2620).
 - '`action_results` remains excluded from batch outputs.'
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
