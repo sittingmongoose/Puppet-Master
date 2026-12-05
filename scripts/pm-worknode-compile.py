@@ -19,8 +19,16 @@ from typing import Any
 import jsonschema
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPILER_VERSION = "0.5.0"
+COMPILER_VERSION = "0.6.0"
 FORMAT_CHECKS_FROM = (0, 5, 0)
+AMENDMENT_CHECKS_FROM = (0, 6, 0)
+BUILTIN_HOSTS = ("5950X", "1070ti", "Nas1")
+LANDED_STATES = ("landed", "done")
+HANDED_OFF_STATES = ("intake_pending", "ready", "started", "landed", "done", "reopened", "revoked")
+FEATURE_SETS = ("P", "L")
+SPEED_COUNT = re.compile(r"\b\d[\d,]*\s+(?:(?:timed|repeated|consecutive|measured|warm|cold|sequential|separate|independent)\s+)?"
+                         r"(?:runs?|samples?|iterations?|repetitions?|trials?|measurements?|times)\b", re.I)
+REGISTRATION_LINE = re.compile(r"(?:#\[cfg\(test\)\]\n)?(?:pub(?:\(crate\))? )?mod [A-Za-z_][A-Za-z0-9_]*;")
 SCHEMA_ID = "pm.bootstrap.worknode.v0"
 FILL = "__fill__"
 LINEAGE_QUESTION = "Does anything in these lines still bind?"
@@ -2571,7 +2579,17 @@ def find_cycles(edges: dict[Any, set[Any]]) -> list[list[Any]]:
     return cycles
 
 
-def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dict[str, Any]:
+def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalogue: ScreenCatalogue | None = None,
+                  graph: WorkGraph | None = None, known_paths: list[Path] | None = None,
+                  update_paths: list[Path] | None = None, hosts: HostNames | None = None) -> dict[str, Any]:
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    hosts = hosts or HostNames()
+    known = {}
+    known_inputs = []
+    for path in known_paths or []:
+        document = json.loads(path.read_text(encoding="utf-8"))
+        known[document["worknode_id"]] = document
+        known_inputs.append({"path": str(path), "sha256": sha256_file(path)})
     layout = scope.get("layout", {})
     head = git_head(index.root)
     compile_id = scope["compile_id"]
@@ -2593,6 +2611,15 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
             if later not in reachable_from(edges, earlier):
                 edges[later].add(earlier)
     cycles = find_cycles(edges)
+    order = graph_order(edges)
+    holds: dict[str, str] = {}
+
+    def unit_owner(unit_id: str) -> str | None:
+        owner = coverage.get(unit_id, "")
+        if owner.startswith("WN-"):
+            return owner
+        return graph.coverage.get(unit_id) if graph is not None else None
+
     unblocks: dict[str, set[str]] = collections.defaultdict(set)
     for source, targets in edges.items():
         for target in targets:
@@ -2656,6 +2683,9 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
         request["ordering"]["required_before_start"] = sorted(edges[worknode_id])
         request["ordering"]["unblocks"] = sorted(unblocks[worknode_id])
         request["dependency_refs"] = sorted(edges[worknode_id]) + request["dependency_refs"]
+        blocking = list(findings)
+        design = catalogue.design_source(part.get("screen")) if catalogue is not None and kind == "screen" else None
+        prefill = "gui" if design else creative_prefill(index, group, kind)
         worknode = {
             "schema_id": SCHEMA_ID,
             "worknode_id": worknode_id,
@@ -2664,8 +2694,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
             "kind": kind,
             "status": "blocked" if blockers or findings else "draft",
             "variant": variant,
-            "creative": creative_prefill(index, group, kind),
-            "creative_prefill": creative_prefill(index, group, kind),
+            "creative": prefill,
+            "creative_prefill": prefill,
             "request": request,
             "acceptance_items": item_skeletons(index, worknode_id, group, left),
             "unit_parts": [unit_part(unit_id, declared_parts) for unit_id in group],
@@ -2698,6 +2728,13 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
         }
         if kind == "screen":
             worknode["context"]["screen"] = part.get("screen")
+        if design:
+            worknode["design_source"] = design
+        worknode["prerequisites"] = [prerequisite_entry(other, known) for other in sorted(
+            expected_prerequisites(worknode, unit_owner), key=lambda other: (order.get(other, len(order)), other))]
+        for item in worknode["acceptance_items"]:
+            for source in item["source_acceptance_unit_ids"]:
+                holds.setdefault(source, worknode_id)
         binding = context["binding"]
         text, truncated, named_sizes, prose_cut = render_context(index, worknode, coverage, budget, binding)
         gap, gap_unit = context_open_gap(binding)
@@ -2730,6 +2767,9 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
             worknode["findings"].append({
                 "finding_id": f"F-{worknode_id}-context-size", "kind": "split_or_merge", "plan_unit_id": group[0],
                 "text": oversize, "disposition": "build_time", "severity": "low"})
+        if worknode["status"] == "blocked":
+            worknode["state_history"] = [{"state": "blocked", "at": stamp, "generation": 0, "reason": "blocked at compile",
+                                          "wake": skeleton_wake(blockers, blocking)}]
         (out_dir / f"{worknode_id}.json").write_text(json.dumps(worknode, indent=1, ensure_ascii=False) + "\n",
                                                       encoding="utf-8")
         (out_dir / f"{worknode_id}.context.md").write_text(text, encoding="utf-8")
@@ -2738,6 +2778,11 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
                 carried[unit_id].append(worknode_id)
         statuses = collections.Counter(ref["status"] for ref in binding["refs"])
         worknodes.append({"worknode_id": worknode_id, "kind": kind, "creative_prefill": worknode["creative_prefill"],
+                          "design_source": worknode.get("design_source"), "unit_ids": list(group),
+                          "traced_acceptance_unit_ids": sorted(worknode_trace(worknode)[0]),
+                          "leftovers": leftover_entries(worknode),
+                          "prerequisites": [entry["worknode_id"] for entry in worknode["prerequisites"]],
+                          "wake": worknode.get("state_history", [{}])[-1].get("wake", []),
                           "units": len(group), "chars_raw": chars_raw,
                           "chars_deduped": chars, "context_chars": len(text), "depends_on": sorted(edges[worknode_id]),
                           "status": worknode["status"], "check_only": bool(plan.get("check_scripts")),
@@ -2776,6 +2821,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
     marked = {key: sum(entry["binding_references"][key] for entry in worknodes) for key in ("open_gap", "budget_note", "size_flag")}
     lineage_units = sum(len(entry["binding_references"]["lineage_flagged"]) for entry in worknodes)
     lineage_worknodes = sum(1 for entry in worknodes if entry["binding_references"]["lineage_flagged"])
+    updates, unresolved = regroup_leftovers(list(update_paths or []), holds, f"WN-{scope['set']}-")
+    host_fields = hosts.receipt()
     receipt = {
         "receipt_id": f"{compile_id}:workgraph_construction",
         "compile_id": compile_id,
@@ -2792,7 +2839,14 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
                    f"{marked['open_gap']} WorkNodes with an open context gap, {marked['budget_note']} with a budget note, "
                    f"{marked['size_flag']} size-flagged; {lineage_units} units in {lineage_worknodes} WorkNodes flagged for "
                    f"lineage cuts; creative_prefill " + ", ".join(f"{value} {count}" for value, count in sorted(
-                       collections.Counter(entry["creative_prefill"] for entry in worknodes).items())),
+                       collections.Counter(entry["creative_prefill"] for entry in worknodes).items()))
+                   + f"; {sum(len(entry['prerequisites']) for entry in worknodes)} prerequisite links in "
+                     f"{sum(1 for entry in worknodes if entry['prerequisites'])} WorkNodes; "
+                     f"{sum(1 for entry in worknodes if entry['wake'])} blocked WorkNodes with a wake "
+                     f"({sum(1 for entry in worknodes for wake in entry['wake'] if wake['kind'] == 'deferred_criteria')} "
+                     f"deferred_criteria); {sum(1 for entry in worknodes if entry['design_source'])} with design_source; "
+                     f"{len(updates)} leftover entries updated for regrouping, {len(unresolved)} unresolved; host table "
+                     f"{host_fields['host_table']}",
         "plan_head": head,
         "cycles": cycles,
         "mention_links": mention_links(index, planned, coverage, edges),
@@ -2807,7 +2861,13 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
         "native_gated": {unit_id: {"static_worknode": static_home.get(unit_id), "native_worknode": worknode_id,
                                    "native_criteria": index.native_obligations(unit_id)}
                          for unit_id, worknode_id in native_home.items()},
-        "compiled_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        **host_fields,
+        "screen_catalogue": {"path": str(catalogue.path), "sha256": catalogue.sha256} if catalogue is not None else None,
+        "workgraph_inputs": graph.inputs if graph is not None else [],
+        "worknode_inputs": known_inputs,
+        "leftover_updates": updates,
+        "leftover_unresolved": unresolved,
+        "compiled_at": stamp,
     }
     (out_dir / "compile-receipt.json").write_text(json.dumps(receipt, indent=1) + "\n", encoding="utf-8")
     return receipt
@@ -2960,6 +3020,15 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
     sections.append("## 5. Exact tokens and negative constraints\n")
     sections.append("Exact tokens: " + ", ".join(f"`{token}`" for token in worknode["exact_tokens"]) + "\n")
     sections.extend(f"- {item['plan_unit_id']}: {item['text']}\n" for item in worknode["negative_constraints"])
+    if worknode.get("prerequisites"):
+        sections.append("## 6. Prerequisites: what earlier WorkNodes provide (reuse it through uses; build none of it)\n")
+        for entry in worknode["prerequisites"]:
+            if entry["state"] == "landed":
+                provided = ("landed; its paths: " + ", ".join(entry["provides"])) if entry["provides"] else "landed"
+            else:
+                provided = (("planned; its interface: " + "; ".join(entry["provides"])) if entry["provides"]
+                            else "planned; its interface is not drafted yet")
+            sections.append(f"- {entry['worknode_id']} ({provided})\n")
     return "\n".join(sections), renderer.truncated, named_sizes, renderer.prose_cut
 
 
@@ -3088,12 +3157,533 @@ def format_problems(worknode: dict[str, Any]) -> list[str]:
     return problems
 
 
+class HostNames:
+    def __init__(self, table: Path | None = None, field: str = "hosts") -> None:
+        self.table = table
+        self.field = field
+        self.error: str | None = None
+        self.sha256 = "builtin"
+        names: list[str] = list(BUILTIN_HOSTS)
+        if table is not None:
+            try:
+                names = self.read_names(table, field)
+                self.sha256 = sha256_file(table)
+            except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
+                self.error = f"host table {table} cannot be read: {type(error).__name__}: {error}"
+                self.sha256 = None
+                names = []
+        self.names = names
+        self.pattern = re.compile(r"(?<!\w)(?:" + "|".join(re.escape(name) for name in sorted(names, key=len, reverse=True))
+                                  + r")(?!\w)", re.I) if names else None
+
+    @staticmethod
+    def read_names(table: Path, field: str) -> list[str]:
+        if table.suffix == ".toml":
+            import tomllib
+            value: Any = tomllib.loads(table.read_text(encoding="utf-8"))
+        elif table.suffix == ".json":
+            value = json.loads(table.read_text(encoding="utf-8"))
+        else:
+            raise ValueError("only a .json or .toml host table is read")
+        for key in field.split("."):
+            value = value[key]
+        if isinstance(value, dict):
+            names = list(value)
+        elif isinstance(value, list):
+            names = [entry if isinstance(entry, str) else entry["name"] for entry in value]
+        else:
+            raise TypeError(f"field {field} holds neither a list nor a table of hosts")
+        names = [name.strip() for name in names if isinstance(name, str) and name.strip()]
+        if not names:
+            raise ValueError(f"field {field} names no host")
+        return names
+
+    def receipt(self) -> dict[str, Any]:
+        return {"host_table": self.sha256 if self.table is not None else "builtin",
+                "host_table_path": str(self.table) if self.table is not None else None, "host_table_field": self.field
+                if self.table is not None else None, "host_names": self.names}
+
+
+class WorkGraph:
+    def __init__(self, paths: list[Path]) -> None:
+        self.paths = list(paths)
+        self.nodes: dict[str, dict[str, Any]] = {}
+        self.coverage: dict[str, str] = {}
+        self.inputs: list[dict[str, str]] = []
+        for path in self.paths:
+            receipt = json.loads(path.read_text(encoding="utf-8"))
+            if receipt.get("stage") != "workgraph_construction":
+                raise ValueError(f"{path} is not a workgraph_construction compile receipt")
+            self.inputs.append({"path": str(path), "sha256": sha256_file(path)})
+            for entry in receipt["worknodes"]:
+                self.nodes[entry["worknode_id"]] = entry
+            self.coverage.update({unit_id: value for unit_id, value in receipt.get("coverage", {}).items()
+                                  if value.startswith("WN-")})
+
+    def trace(self, worknode_id: str) -> tuple[set[str], list[dict[str, Any]]] | None:
+        node = self.nodes.get(worknode_id)
+        if node is None or "traced_acceptance_unit_ids" not in node:
+            return None
+        return set(node["traced_acceptance_unit_ids"]), node.get("leftovers", [])
+
+
+class ScreenCatalogue:
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self.sha256 = sha256_file(path)
+        document = json.loads(path.read_text(encoding="utf-8"))
+        self.shots: dict[str, dict[tuple[str, str], dict[str, str]]] = {}
+        for screen in document.get("screens", []):
+            self.shots[screen["screen_id"]] = {(look_key(shot["look"]), shot["size"]): shot for shot in screen.get("shots", [])
+                                               if shot.get("png") and shot.get("png_sha256")}
+
+    def design_source(self, screen: dict[str, Any] | None) -> dict[str, str] | None:
+        if not screen:
+            return None
+        shot = self.shots.get(screen.get("pm7_screen", ""), {}).get((look_key(screen.get("theme", "")), screen.get("window", "")))
+        if not shot:
+            return None
+        return {"catalogue_screen": screen["pm7_screen"], "path": shot["png"], "sha256": shot["png_sha256"]}
+
+
+def look_key(text: str) -> str:
+    return "-".join(re.findall(r"[a-z0-9]+", text.lower()))
+
+
+def leftover_entries(worknode: dict[str, Any]) -> list[dict[str, Any]]:
+    return [entry for part in worknode.get("unit_parts", []) for entry in part.get("leftovers") or []] + [
+        entry for finding in worknode.get("findings", []) for entry in finding.get("leftovers") or []]
+
+
+def worknode_trace(worknode: dict[str, Any]) -> tuple[set[str], list[dict[str, Any]]]:
+    return ({source for item in worknode.get("acceptance_items", []) for source in item.get("source_acceptance_unit_ids", [])},
+            leftover_entries(worknode))
+
+
+def follow_leftover(acceptance_id: str, own: str, target: str, files: dict[str, dict[str, Any]],
+                    graph: WorkGraph | None) -> str | None:
+    chain = [own]
+    node = target
+    while node not in chain:
+        chain.append(node)
+        route = " -> ".join(chain)
+        if node in files:
+            carried, entries = worknode_trace(files[node])
+        elif graph is not None and node in graph.nodes:
+            found = graph.trace(node)
+            if found is None:
+                return f"leftover {acceptance_id} goes {route}, and the WorkGraph records no trace for {node}"
+            carried, entries = found
+        else:
+            return f"leftover {acceptance_id} goes {route}, and {node} is in neither the checked set nor the WorkGraph"
+        if acceptance_id in carried:
+            return None
+        onward = [entry["worknode_id"] for entry in entries if acceptance_id in entry.get("acceptance_unit_ids", [])
+                  and entry.get("worknode_id") and entry["worknode_id"] != node]
+        if not onward:
+            return (f"leftover {acceptance_id} goes {route}, and {node} holds it neither in an item nor in a leftover entry "
+                    "of its own")
+        node = onward[0]
+    return f"leftover {acceptance_id} goes {' -> '.join(chain + [node])}, a cycle that never reaches a check"
+
+
+def leftover_target_problems(worknode: dict[str, Any], files: dict[str, dict[str, Any]], graph: WorkGraph | None) -> list[str]:
+    own = worknode["worknode_id"]
+    problems = []
+    for entry in leftover_entries(worknode):
+        target = entry.get("worknode_id")
+        if not target:
+            continue
+        if target == own:
+            problems.append(f"leftover entry for {', '.join(entry.get('acceptance_unit_ids', []))} names the WorkNode itself")
+            continue
+        for acceptance_id in entry.get("acceptance_unit_ids", []):
+            problem = follow_leftover(acceptance_id, own, target, files, graph)
+            if problem:
+                problems.append(problem)
+    return problems
+
+
+def landed_paths(worknode: dict[str, Any]) -> list[str]:
+    return sorted(set(worknode["request"]["write_set_candidates"]) - {FILL})
+
+
+def prerequisite_entry(worknode_id: str, known: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    other = known.get(worknode_id)
+    if other is not None and other.get("status") in LANDED_STATES:
+        return {"worknode_id": worknode_id, "state": "landed", "provides": landed_paths(other)}
+    return {"worknode_id": worknode_id, "state": "planned", "provides": list(other.get("interface") or []) if other else []}
+
+
+def expected_prerequisites(worknode: dict[str, Any], unit_owner: Any) -> set[str]:
+    expected = set(worknode["request"]["ordering"]["depends_on"])
+    for unit_id in worknode["context"]["depends_outside_ids"]:
+        owner = unit_owner(unit_id)
+        if owner:
+            expected.add(owner)
+    expected.discard(worknode["worknode_id"])
+    return expected
+
+
+def graph_order(edges: dict[str, set[str]]) -> dict[str, int]:
+    remaining = {node: set(targets) & set(edges) for node, targets in edges.items()}
+    order: list[str] = []
+    placed: set[str] = set()
+    while remaining:
+        ready = sorted(node for node, targets in remaining.items() if targets <= placed)
+        node = ready[0] if ready else sorted(remaining)[0]
+        order.append(node)
+        placed.add(node)
+        del remaining[node]
+    return {node: position for position, node in enumerate(order)}
+
+
+def prerequisite_problems(worknode: dict[str, Any], files: dict[str, dict[str, Any]], unit_owner: Any) -> list[str]:
+    if "prerequisites" not in worknode:
+        return ["prerequisites is missing"]
+    actual = [entry["worknode_id"] for entry in worknode["prerequisites"]]
+    expected = expected_prerequisites(worknode, unit_owner)
+    problems = []
+    if set(actual) != expected or len(actual) != len(set(actual)):
+        problems.append(f"prerequisites {actual} differ from the WorkGraph's order and context.depends_outside_ids, "
+                        f"which give {sorted(expected)}")
+    for entry in worknode["prerequisites"]:
+        if entry["worknode_id"] not in files:
+            continue
+        wanted = prerequisite_entry(entry["worknode_id"], files)
+        if (entry.get("state"), entry.get("provides")) != (wanted["state"], wanted["provides"]):
+            problems.append(f"prerequisite {entry['worknode_id']} is recorded {entry.get('state')} providing "
+                            f"{entry.get('provides')}, but its file gives {wanted['state']} providing {wanted['provides']}")
+    return problems
+
+
+def feature_problems(worknode: dict[str, Any]) -> list[str]:
+    if worknode.get("set") in FEATURE_SETS and worknode["status"] in GAP_REFUSED_STATUSES and not worknode.get("features"):
+        return [f"features is missing on a {worknode['status']} set {worknode['set']} WorkNode"]
+    return []
+
+
+def design_problems(worknode: dict[str, Any]) -> list[str]:
+    problems = []
+    source = worknode.get("design_source")
+    screen = worknode.get("context", {}).get("screen") or {}
+    if source and source.get("catalogue_screen") != screen.get("pm7_screen"):
+        problems.append(f"design_source.catalogue_screen {source.get('catalogue_screen')} differs from context.screen.pm7_screen "
+                        f"{screen.get('pm7_screen')}")
+    if worknode.get("creative") == "gui" and not source:
+        problems.append("creative is gui without design_source; only a faithful copy of a pinned design is gui, so this "
+                        "WorkNode is creative")
+    return problems
+
+
+def host_problems(worknode: dict[str, Any], hosts: HostNames) -> list[str]:
+    if hosts.pattern is None:
+        return []
+    hits: list[str] = []
+
+    def walk(value: Any, path: list[str]) -> None:
+        if isinstance(value, dict):
+            for key, item in value.items():
+                where = path + [str(key)]
+                if where not in (["state_history"], ["provenance", "runs"]):
+                    walk(item, where)
+        elif isinstance(value, list):
+            for position, item in enumerate(value):
+                walk(item, path + [str(position)])
+        elif isinstance(value, str):
+            hits.extend(f"names host {match.group(0)} in {'/'.join(path)}" for match in hosts.pattern.finditer(value))
+
+    walk(worknode, [])
+    return hits
+
+
+def journeys_of(worknode: dict[str, Any]) -> list[dict[str, Any]]:
+    return list(worknode.get("journeys") or []) + ([worknode["journey"]] if worknode.get("journey") else [])
+
+
+def speed_minimum(method: str) -> int | None:
+    statistic = method.removesuffix("_of_repeated_runs")
+    if statistic in ("median", "mean"):
+        return 5
+    if statistic == "max":
+        return 20
+    match = re.fullmatch(r"p(\d+(?:\.\d+)?)", statistic)
+    if match and 0 < float(match.group(1)) < 100:
+        return math.ceil(round(100 / (100 - float(match.group(1))), 6))
+    return None
+
+
+def speed_problems(worknode: dict[str, Any]) -> list[str]:
+    checks = [(item["item_id"], item["check"]) for item in worknode.get("acceptance_items", [])] + [
+        (journey.get("journey_id", "journey"), journey["check"]) for journey in journeys_of(worknode) if journey.get("check")]
+    problems = []
+    for owner, check in checks:
+        speed = check.get("speed")
+        if not speed or SPEED_COUNT.search((speed.get("source") or {}).get("text", "")):
+            continue
+        minimum = speed_minimum(speed.get("method", ""))
+        if "runs" not in speed:
+            problems.append(f"{owner} speed check {check.get('check_id')} has no runs, and its quoted source gives no count")
+        elif minimum and speed["runs"] < minimum:
+            problems.append(f"{owner} speed check {check.get('check_id')} has {speed['runs']} runs, under the {minimum} that "
+                            f"{speed['method']} needs")
+    return problems
+
+
+def wake_problems(worknode: dict[str, Any]) -> list[str]:
+    if worknode["status"] != "blocked":
+        return []
+    history = worknode.get("state_history") or []
+    last = history[-1] if history else {}
+    if last.get("state") != "blocked" or not last.get("wake"):
+        return ["is blocked, but its last state_history entry is not that blocked entry with its wake"]
+    met = {wake.get("ref") for wake in last["wake"] if wake.get("kind") == "deferred_criteria"}
+    return [f"is blocked on {ref} with no deferred_criteria wake naming it"
+            for ref in worknode["request"].get("blocker_refs", []) if ref.startswith("dac-") and ref not in met]
+
+
+def journey_problems(worknode: dict[str, Any]) -> list[str]:
+    own = worknode["worknode_id"]
+    return [f"journey {journey.get('journey_id', '?')} lists its owner {own} in worknode_ids"
+            for journey in journeys_of(worknode) if own in journey.get("worknode_ids", [])]
+
+
+def registrations(worknode: dict[str, Any]) -> list[tuple[str, str | None]]:
+    return [(entry, None) if isinstance(entry, str) else (entry.get("file", ""), entry.get("line"))
+            for entry in worknode.get("registers_in") or []]
+
+
+def registration_problems(worknode: dict[str, Any]) -> list[str]:
+    writes = set(worknode["request"]["write_set_candidates"])
+    problems = []
+    for file, line in registrations(worknode):
+        if not isinstance(line, str) or not REGISTRATION_LINE.fullmatch(line):
+            problems.append(f"registers_in {file}: {line!r} is not a registration line (mod x;, pub mod x; or "
+                            "pub(crate) mod x;, optionally after one #[cfg(test)] line)")
+        if file in writes:
+            problems.append(f"registers_in {file} is also in write_set_candidates")
+    return problems
+
+
+def skeleton_wake(blockers: list[str], findings: list[dict[str, Any]]) -> list[dict[str, str]]:
+    wake = [{"kind": "deferred_criteria", "ref": ref} for ref in blockers if ref.startswith("dac-")]
+    wake += [{"kind": "plan_change", "ref": ref} for ref in blockers if ref.startswith(ADOPTION_BLOCKER)]
+    wake += [{"kind": "decision_record", "ref": ref} for ref in blockers
+             if not ref.startswith(("dac-", ADOPTION_BLOCKER))]
+    wake += [{"kind": "decision_record", "ref": finding["finding_id"]} for finding in findings
+             if finding["disposition"] != "build_time"]
+    return wake or [{"kind": "decision_record", "ref": "managing step"}]
+
+
+def regroup_leftovers(paths: list[Path], holds: dict[str, str], prefix: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    updates: list[dict[str, Any]] = []
+    unresolved: list[dict[str, Any]] = []
+    for path in paths:
+        document = json.loads(path.read_text(encoding="utf-8"))
+        own = document.get("worknode_id", path.stem)
+        changed = False
+        containers = [part for part in document.get("unit_parts", [])] + [finding for finding in document.get("findings", [])]
+        for container in containers:
+            if not container.get("leftovers"):
+                continue
+            rewritten: list[dict[str, Any]] = []
+            for entry in container["leftovers"]:
+                target = entry.get("worknode_id", "")
+                moved: dict[str, list[str]] = collections.defaultdict(list)
+                for acceptance_id in entry.get("acceptance_unit_ids", []):
+                    now = holds.get(acceptance_id)
+                    if not target.startswith(prefix) or now == target:
+                        moved[target].append(acceptance_id)
+                    elif now is None or now == own:
+                        moved[target].append(acceptance_id)
+                        unresolved.append({"file": str(path), "worknode_id": own, "acceptance_unit_id": acceptance_id,
+                                           "names": target, "why": "no WorkNode of this compile carries it" if now is None
+                                           else "this compile builds it in the WorkNode that leaves it over"})
+                    else:
+                        moved[now].append(acceptance_id)
+                for new_target, ids in moved.items():
+                    fresh = dict(entry, acceptance_unit_ids=ids, worknode_id=new_target)
+                    if new_target != target:
+                        fresh["wake"] = [dict(wake, ref=new_target) if wake.get("ref") == target else wake
+                                         for wake in entry.get("wake", [])]
+                        updates.append({"file": str(path), "worknode_id": own, "acceptance_unit_ids": ids, "from": target,
+                                        "to": new_target})
+                        changed = True
+                    rewritten.append(fresh)
+            container["leftovers"] = rewritten
+        if changed:
+            if document.get("status") in HANDED_OFF_STATES:
+                document["generation"] = document.get("generation", 0) + 1
+            path.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return updates, unresolved
+
+
+CLOCK_CALL = re.compile(r"(?<![\w:.])((?:::\s*)?[A-Za-z_]\w*(?:\s*::\s*[A-Za-z_]\w*)*)\s*\(")
+CLOCK_USE = re.compile(r"\buse\s+([^;]+);")
+CFG_TEST_MOD = re.compile(r"#\s*\[\s*cfg\s*\(\s*test\s*\)\s*\]\s*(?:#\s*\[[^\]]*\]\s*)*(?:pub(?:\s*\([^)]*\))?\s+)?mod\s+\w+\s*\{")
+
+
+def rust_code_only(text: str) -> str:
+    out = list(text)
+    position, length = 0, len(text)
+
+    def blank(start: int, end: int) -> None:
+        for index in range(start, min(end, length)):
+            if out[index] != "\n":
+                out[index] = " "
+
+    while position < length:
+        char = text[position]
+        if text.startswith("//", position):
+            end = text.find("\n", position)
+            end = length if end < 0 else end
+            blank(position, end)
+            position = end
+        elif text.startswith("/*", position):
+            depth, cursor = 1, position + 2
+            while cursor < length and depth:
+                if text.startswith("/*", cursor):
+                    depth, cursor = depth + 1, cursor + 2
+                elif text.startswith("*/", cursor):
+                    depth, cursor = depth - 1, cursor + 2
+                else:
+                    cursor += 1
+            blank(position, cursor)
+            position = cursor
+        elif (match := re.match(r"b?r(#*)\"", text[position:position + 300])) and (
+                position == 0 or not (text[position - 1].isalnum() or text[position - 1] == "_")):
+            closing = "\"" + match.group(1)
+            end = text.find(closing, position + match.end())
+            end = length if end < 0 else end + len(closing)
+            blank(position + match.end(), end - len(closing))
+            position = end
+        elif char == "\"":
+            cursor = position + 1
+            while cursor < length and text[cursor] != "\"":
+                cursor += 2 if text[cursor] == "\\" else 1
+            blank(position + 1, cursor)
+            position = cursor + 1
+        elif char == "'" and (match := re.match(r"'(?:\\.|\\u\{[0-9a-fA-F]+\}|[^\\'\n])'", text[position:position + 16])):
+            blank(position + 1, position + match.end() - 1)
+            position += match.end()
+        else:
+            position += 1
+    return "".join(out)
+
+
+def brace_end(code: str, opening: int) -> int:
+    depth = 0
+    for position in range(opening, len(code)):
+        if code[position] == "{":
+            depth += 1
+        elif code[position] == "}":
+            depth -= 1
+            if depth == 0:
+                return position
+    raise ValueError(f"unbalanced braces after offset {opening}")
+
+
+def use_bindings(code: str) -> dict[str, list[list[str]]]:
+    bindings: dict[str, list[list[str]]] = collections.defaultdict(list)
+
+    def expand(prefix: list[str], tree: str) -> None:
+        tree = tree.strip()
+        if not tree:
+            return
+        if tree.endswith("}") and "{" in tree:
+            head, body = tree.split("{", 1)
+            base = prefix + [part for part in re.split(r"\s*::\s*", head.strip().rstrip(":").strip()) if part]
+            depth, start = 0, 0
+            body = body[:-1]
+            for position, char in enumerate(body + ","):
+                if char == "{":
+                    depth += 1
+                elif char == "}":
+                    depth -= 1
+                elif char == "," and depth == 0:
+                    expand(base, body[start:position])
+                    start = position + 1
+            return
+        alias = None
+        if re.search(r"\s+as\s+", tree):
+            tree, alias = re.split(r"\s+as\s+", tree, maxsplit=1)
+        path = prefix + [part for part in re.split(r"\s*::\s*", tree.strip()) if part]
+        if path and path[-1] == "self":
+            path = path[:-1]
+        if not path or path[-1] == "*":
+            return
+        bindings[(alias or path[-1]).strip()].append(path)
+
+    for match in CLOCK_USE.finditer(code):
+        expand([], re.sub(r"^\s*::", "", match.group(1)))
+    return bindings
+
+
+def clock_hit(segments: list[str], bindings: dict[str, list[list[str]]]) -> str | None:
+    candidates = [path + segments[1:] for path in bindings.get(segments[0], [])] or [segments]
+    hits = []
+    for path in candidates:
+        if path[0] == "tokio":
+            continue
+        if path[-2:] in (["Instant", "now"], ["SystemTime", "now"], ["thread", "sleep"]):
+            hits.append("::".join(path[-2:]))
+    return hits[0] if hits else None
+
+
+def clock_scan(worknode: dict[str, Any], checkout: Path) -> tuple[list[str], list[str]]:
+    speed_tests = {check["check_id"] for check in [item["check"] for item in worknode.get("acceptance_items", [])] + [
+        journey["check"] for journey in journeys_of(worknode) if journey.get("check")] if check.get("speed")}
+    files: list[Path] = []
+    absent: list[str] = []
+    for entry in worknode["request"]["write_set_candidates"]:
+        if entry == FILL:
+            continue
+        target = checkout / entry
+        if target.is_dir():
+            files.extend(sorted(target.rglob("*.rs")))
+        elif target.is_file():
+            if target.suffix == ".rs":
+                files.append(target)
+        else:
+            absent.append(entry)
+    hits: list[str] = []
+    for path in dict.fromkeys(files):
+        text = path.read_text(encoding="utf-8")
+        code = rust_code_only(text)
+        relative = path.relative_to(checkout).as_posix()
+        if "tests" in Path(relative).parts[:-1]:
+            regions = [(0, len(code))]
+        else:
+            regions = [(match.end() - 1, brace_end(code, match.end() - 1)) for match in CFG_TEST_MOD.finditer(code)]
+        if not regions:
+            continue
+        excused = [(match.end() - 1, brace_end(code, match.end() - 1)) for name in speed_tests
+                   for match in re.finditer(r"\bfn\s+" + re.escape(name) + r"\b[^{;]*\{", code)]
+        bindings = use_bindings(code)
+        for match in CLOCK_CALL.finditer(code):
+            start = match.start()
+            if not any(low <= start <= high for low, high in regions) or any(low <= start <= high for low, high in excused):
+                continue
+            segments = [part for part in re.split(r"\s*::\s*", match.group(1).strip()) if part]
+            called = clock_hit(segments, bindings)
+            if called:
+                hits.append(f"{relative}:{code.count(chr(10), 0, start) + 1}: {called} outside a speed check's test")
+    return hits, absent
+
+
 def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, require_filled: bool,
-                   max_items: int = 8, notes: list[str] | None = None) -> list[str]:
+                   max_items: int = 8, notes: list[str] | None = None, graph: WorkGraph | None = None,
+                   for_dispatch: bool = False, hosts: HostNames | None = None,
+                   skip_registers_in: bool = False) -> list[str]:
     notes = [] if notes is None else notes
+    require_filled = require_filled or for_dispatch
+    hosts = hosts or HostNames()
     canonical = canonical_request_validator(index.root)
     envelope = envelope_validator(schema_path)
-    problems: list[str] = []
+    problems: list[str] = [hosts.error] if hosts.error else []
+    files: dict[str, dict[str, Any]] = {}
+    amended: set[str] = set()
+    registered: dict[str, set[str]] = {}
     owners: dict[str, list[tuple[str, str]]] = {}
     write_sets: dict[str, set[str]] = {}
     texts: dict[str, list[str]] = collections.defaultdict(list)
@@ -3215,15 +3805,40 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         gated_format = compiled_from(worknode, FORMAT_CHECKS_FROM)
         if gated_format:
             problems.extend(f"{tag}: {problem}" for problem in format_problems(worknode))
+        gated_amendment = compiled_from(worknode, AMENDMENT_CHECKS_FROM)
+        files[worknode_id] = worknode
+        if gated_amendment:
+            amended.add(worknode_id)
+        (problems if gated_amendment else notes).extend(f"{tag}: {problem}" for problem in (
+            feature_problems(worknode) + design_problems(worknode) + host_problems(worknode, hosts) + speed_problems(worknode)
+            + journey_problems(worknode) + registration_problems(worknode)))
+        (problems if gated_amendment or for_dispatch else notes).extend(f"{tag}: {problem}" for problem in wake_problems(worknode))
         if require_filled:
             missing, unnamed, weakened = never_drop_trace(index, worknode, sources, parts)
             reported = {record["acceptance_unit_id"] for unit_id in sources if unit_id in index.units
                         and index.criteria_state(unit_id) == "real" for record in index.real_acceptance(unit_id)}
             trace = [f"{tag}: never-drop trace: acceptance unit {acceptance_id} is neither traced to an item nor left over"
                      for acceptance_id in missing if acceptance_id not in reported] + [f"{tag}: {text}" for text in unnamed]
-            (problems if gated_format else notes).extend(trace)
+            (problems if gated_format or for_dispatch else notes).extend(trace)
             notes.extend(f"{tag}: {text}" for text in weakened)
         write_sets[worknode_id] = set(worknode["request"]["write_set_candidates"]) - {FILL}
+        registered[worknode_id] = {file for file, _ in registrations(worknode)}
+    holders: dict[str, list[str]] = collections.defaultdict(list)
+    for worknode_id, worknode in files.items():
+        for unit_id in worknode["request"]["source_plan_unit_ids"]:
+            holders[unit_id].append(worknode_id)
+
+    def unit_owner(unit_id: str) -> str | None:
+        if graph is not None and unit_id in graph.coverage:
+            return graph.coverage[unit_id]
+        return max(holders[unit_id]) if holders.get(unit_id) else None
+
+    for worknode_id, worknode in files.items():
+        gated_amendment = worknode_id in amended
+        (problems if gated_amendment else notes).extend(
+            f"{worknode_id}: {problem}" for problem in prerequisite_problems(worknode, files, unit_owner))
+        (problems if gated_amendment or for_dispatch else notes).extend(
+            f"{worknode_id}: {problem}" for problem in leftover_target_problems(worknode, files, graph))
     if require_filled:
         for text, places in texts.items():
             if len(places) > 2 and len(text) > 40:
@@ -3278,8 +3893,16 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
     for position, left in enumerate(ids):
         for right in ids[position + 1:]:
             shared = write_sets[left] & write_sets[right]
-            if shared and right not in reachable(left) and left not in reachable(right):
+            through = set() if skip_registers_in else (
+                (write_sets[left] | registered[left]) & (write_sets[right] | registered[right])) - shared
+            if not (shared or through) or right in reachable(left) or left in reachable(right):
+                continue
+            if shared:
                 problems.append(f"{left} and {right} write {sorted(shared)} with no order between them")
+            if through:
+                (problems if left in amended or right in amended else notes).append(
+                    f"{left} and {right} write or register in {sorted(through)} with no order between them; registers_in "
+                    "counts as the write set until the landing tool writes registration lines")
     return problems
 
 
@@ -3655,15 +4278,43 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Compile WorkNode skeletons from the plan index, check them, and render builder briefs.")
     parser.add_argument("--root", type=Path, default=ROOT, help="repository root holding Plans/")
     parser.add_argument("--decisions", type=Path, default=None, help="folder of per-plan decision record JSONL files")
+    parser.add_argument("--host-table", type=Path, default=None,
+                        help="the fleet build command's host table (.json or .toml); without it the built-in names "
+                             + ", ".join(BUILTIN_HOSTS) + " are refused")
+    parser.add_argument("--host-field", default="hosts", help="dotted field of the host table that holds the host names")
     commands = parser.add_subparsers(dest="command", required=True)
     skeleton = commands.add_parser("skeleton", help="build skeleton WorkNodes and context packs for a scope file")
     skeleton.add_argument("scope", type=Path)
     skeleton.add_argument("--out", type=Path, required=True)
+    skeleton.add_argument("--screen-catalogue", type=Path, default=None,
+                          help="screen catalogue.json; a screen part whose context.screen maps to one of its shots gets "
+                               "design_source and the gui pre-fill")
+    skeleton.add_argument("--workgraph", type=Path, action="append", default=[],
+                          help="compile receipt of another compile (workgraph_construction), read for prerequisites outside "
+                               "this scope (repeatable)")
+    skeleton.add_argument("--worknodes", type=Path, nargs="+", default=[],
+                          help="WorkNode files already drafted or landed; prerequisites read their interface, state and paths")
+    skeleton.add_argument("--update-leftovers", type=Path, nargs="+", default=[],
+                          help="WorkNode files whose leftover entries naming a regrouped WorkNode of this set are updated in "
+                               "place")
     check = commands.add_parser("check", help="run the free checks on WorkNode files")
     check.add_argument("paths", type=Path, nargs="+")
     check.add_argument("--schema", type=Path, required=True)
     check.add_argument("--filled", action="store_true", help="also require every gap to be filled")
     check.add_argument("--max-items", type=int, default=8, help="acceptance items one WorkNode may carry (0: no cap)")
+    check.add_argument("--workgraph", type=Path, action="append", default=[],
+                       help="compile receipt (workgraph_construction) read as the WorkGraph; without it, leftover targets "
+                            "and prerequisites are checked against the checked set alone (repeatable)")
+    check.add_argument("--for-dispatch", action="store_true",
+                       help="before a build: the trace, leftover-target and wake checks bind every WorkNode whatever its "
+                            "compiler version, as problems; implies --filled")
+    check.add_argument("--skip-registers-in", action="store_true",
+                       help="leave registers_in out of the disjoint write-set check, once the landing tool writes "
+                            "registration lines")
+    scan = commands.add_parser("clock-scan", help="report real-clock calls in a built WorkNode's test code; exit 0 when "
+                                                  "clean, 2 on hits, 1 when the scan itself fails")
+    scan.add_argument("worknode", type=Path)
+    scan.add_argument("--checkout", type=Path, required=True, help="the build's checkout root")
     brief = commands.add_parser("brief", help="render the builder's brief for one WorkNode")
     brief.add_argument("worknode", type=Path)
     diff = commands.add_parser("scout-diff", help="count WorkNodes that differ between two compiles")
@@ -3700,15 +4351,36 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "assumptions":
         print(json.dumps(assumption_index(args.paths), indent=1))
         return 0
+    if args.command == "clock-scan":
+        try:
+            hits, absent = clock_scan(json.loads(args.worknode.read_text(encoding="utf-8")), args.checkout)
+        except (OSError, ValueError, KeyError, TypeError, UnicodeDecodeError) as error:
+            print(f"clock scan failed: {type(error).__name__}: {error}", file=sys.stderr)
+            return 1
+        for entry in absent:
+            print(f"not in the checkout: {entry}")
+        for hit in hits:
+            print(hit)
+        print(f"{len(hits)} real-clock calls outside speed checks")
+        return 2 if hits else 0
+    hosts = HostNames(args.host_table, args.host_field)
     index = PlanIndex(args.root, args.decisions)
     if args.command == "skeleton":
+        if hosts.error:
+            print(hosts.error, file=sys.stderr)
+            return 1
         scope = json.loads(args.scope.read_text(encoding="utf-8"))
-        receipt = compile_scope(index, scope, args.out)
+        receipt = compile_scope(index, scope, args.out,
+                                catalogue=ScreenCatalogue(args.screen_catalogue) if args.screen_catalogue else None,
+                                graph=WorkGraph(args.workgraph) if args.workgraph else None, known_paths=args.worknodes,
+                                update_paths=args.update_leftovers, hosts=hosts)
         print(receipt["summary"])
         return 0
     if args.command == "check":
         notes: list[str] = []
-        problems = check_worknodes(index, args.paths, args.schema, args.filled, args.max_items, notes)
+        problems = check_worknodes(index, args.paths, args.schema, args.filled, args.max_items, notes,
+                                   graph=WorkGraph(args.workgraph) if args.workgraph else None,
+                                   for_dispatch=args.for_dispatch, hosts=hosts, skip_registers_in=args.skip_registers_in)
         for note in notes:
             print(f"note: {note}")
         for problem in problems:

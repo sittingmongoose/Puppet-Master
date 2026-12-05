@@ -23,8 +23,10 @@ DESCRIPTION = (
     "that a packet over the size flag is flagged, that lineage and retired spans cut from a unit are open gaps that name "
     "them, that the compiler writes no owner question, that check --filled runs the never-drop trace and the FORMAT "
     "checks for WorkNodes this compiler made, that an acceptance unit both built and left over passes only in a "
-    "leftover entry whose what names the part left, and that creative is pre-filled from the GUI flag or a screen, and "
-    "print the verdicts as JSON. Exit 0 when every case passes, 1 otherwise.")
+    "leftover entry whose what names the part left, that creative is pre-filled from the GUI flag or a screen, that the "
+    "0.6.0 checks hold (leftover targets, regrouping, prerequisites, features, design_source, host names, speed runs, "
+    "wake, journey owner, registers_in and --for-dispatch), and that clock-scan reports real-clock calls in test code, "
+    "and print the verdicts as JSON. Exit 0 when every case passes, 1 otherwise.")
 
 FIXTURES = {
     'filemanager_dl180': (
@@ -1615,6 +1617,10 @@ def check_variants(module: ModuleType, index: Any, root: Path, skeleton: dict[st
     in_left_ids["unit_parts"][0].update(coverage="part", leftover="The stalled report's export is built later.",
                                         left_acceptance_unit_ids=["EPS-003-A002"])
     results = {}
+    later = root / "later-receipt.json"
+    later.write_text(json.dumps({"stage": "workgraph_construction", "coverage": {}, "worknodes": [
+        {"worknode_id": "WN-T-002", "traced_acceptance_unit_ids": ["EPS-003-A002"], "leftovers": []}]}), encoding="utf-8")
+    extra = {"graph": module.WorkGraph([later])} if hasattr(module, "WorkGraph") else {}
     for name, worknode in {"unnamed": trace, "named": named, "old": old, "bad": bad, "bad_old": bad_old,
                            "unreasoned": unreasoned, "clean": clean, "explained": explained, "unexplained": unexplained,
                            "in_left_ids": in_left_ids}.items():
@@ -1623,7 +1629,7 @@ def check_variants(module: ModuleType, index: Any, root: Path, skeleton: dict[st
         path.parent.mkdir()
         path.write_text(json.dumps(worknode), encoding="utf-8")
         notes: list[str] = []
-        problems = module.check_worknodes(index, [path], schema, True, 0, notes)
+        problems = module.check_worknodes(index, [path], schema, True, 0, notes, **extra)
         results[name] = (problems, notes)
     return results
 
@@ -1727,6 +1733,572 @@ class PlanStub:
         self.section_starts: dict[str, int] = {}
 
 
+ZETA_UNITS = {
+    "ZE-001": ("Zeta store", "The Zeta store keeps each record once.", ["A stored record is read back unchanged."], {}),
+    "ZE-002": ("Zeta reader", "The Zeta reader reads records from the Zeta store.", ["The reader returns every stored record."],
+               {"depends_on": ["ZE-001"]}),
+    "ZE-003": ("Zeta status screen", "The Zeta status screen shows each record's state.",
+               ["The status screen lists every record with its state."], {"gui_related": True}),
+    "ZE-004": ("Zeta sweep", "The Zeta sweep removes expired records.", ["Expired records are removed by the sweep."], {}),
+    "ZE-005": ("Zeta purge", "The Zeta purge removes records in batches.",
+               ["A purge removes every expired record.", "A purge keeps every live record.", "A purge reports its count."], {}),
+}
+ZETA_DOC = "Plans/Zeta.md"
+ZETA_SCREEN = {"pm7_screen": "scr-zeta-status", "pm7_revision": "2c75c301ff", "source_page": "Concepts/PMConcept7.html",
+               "screenshots": [], "theme": "Basic Dark", "window": "1280x720", "test_data": "fixed"}
+ZETA_SHOT = {"catalogue_screen": "scr-zeta-status", "path": "shots/scr-zeta-status__basic-dark__1280x720.png", "sha256": "ab" * 32}
+ZETA_INTERFACE = ["pub fn store(record: Record) -> RecordId"]
+ZETA_WRITES = {"WN-P-001": "crates/zeta/src/store.rs", "WN-P-002": "crates/zeta/src/reader.rs",
+               "WN-P-003": "crates/zeta/src/status.rs", "WN-P-004": "crates/zeta/src/sweep.rs",
+               "WN-P-005": "crates/zeta/src/purge.rs", "WN-P-006": "crates/zeta/src/purge_report.rs"}
+ZETA_LIB = "crates/zeta/src/lib.rs"
+ZETA_SPEED = "zeta_store_open_speed"
+REGISTRATION_HINT = "(mod x;, pub mod x; or pub(crate) mod x;, optionally after one #[cfg(test)] line)"
+CLOCK_TEST = (
+    "use std::time::Instant;\n"
+    "use std::thread;\n"
+    "\n"
+    "#[test]\n"
+    "fn zeta_store_reads_back() {\n"
+    "    let started = Instant::now();\n"
+    "    // Instant::now() in a comment is not a call\n"
+    "    let text = \"thread::sleep(x)\";\n"
+    "    thread::sleep(std::time::Duration::from_millis(1));\n"
+    "    assert!(started.elapsed().as_secs() < 5 && !text.is_empty());\n"
+    "}\n"
+    "\n"
+    "#[test]\n"
+    "fn zeta_store_open_speed() {\n"
+    "    let started = Instant::now();\n"
+    "    let wall = std::time::SystemTime::now();\n"
+    "    assert!(started.elapsed().as_secs() < 5 && wall.elapsed().is_ok());\n"
+    "}\n"
+)
+CLOCK_SOURCE = (
+    "pub fn stamp() -> std::time::Instant {\n"
+    "    std::time::Instant::now()\n"
+    "}\n"
+    "\n"
+    "#[cfg(test)]\n"
+    "mod tests {\n"
+    "    #[test]\n"
+    "    fn waits() {\n"
+    "        std::thread::sleep(std::time::Duration::from_millis(1));\n"
+    "        let _ = '}';\n"
+    "    }\n"
+    "}\n"
+)
+CLOCK_CLEAN = "#[test]\nfn zeta_store_counts() {\n    assert_eq!(1 + 1, 2);\n}\n"
+CLOCK_TOKIO = (
+    "use tokio::time::{self, Instant};\n"
+    "\n"
+    "#[tokio::test(start_paused = true)]\n"
+    "async fn zeta_store_waits_virtually() {\n"
+    "    let started = Instant::now();\n"
+    "    tokio::time::sleep(std::time::Duration::from_secs(1)).await;\n"
+    "    time::sleep(std::time::Duration::from_secs(1)).await;\n"
+    "    let again = tokio::time::Instant::now();\n"
+    "    assert!(again >= started);\n"
+    "}\n"
+)
+CLOCK_HITS = ["crates/zeta/tests/zeta/store_checks.rs:6: Instant::now outside a speed check's test",
+              "crates/zeta/tests/zeta/store_checks.rs:9: thread::sleep outside a speed check's test",
+              "crates/zeta/tests/zeta/store_checks.rs:15: Instant::now outside a speed check's test",
+              "crates/zeta/tests/zeta/store_checks.rs:16: SystemTime::now outside a speed check's test",
+              "crates/zeta/src/store.rs:9: thread::sleep outside a speed check's test"]
+
+
+def zeta_root(root: Path) -> dict[str, Path]:
+    lines = ["# Zeta", "", "## PlanUnits", ""]
+    for unit_id, (title, _, _, _) in ZETA_UNITS.items():
+        lines += [f"### {unit_id} - {title}", "", "```yaml", f"plan_unit_id: {unit_id}", "```", ""]
+    (root / ZETA_DOC).write_text("\n".join(lines), encoding="utf-8")
+    units, records = [], []
+    for unit_id, (title, text, criteria, extra) in ZETA_UNITS.items():
+        heading_line = lines.index(f"### {unit_id} - {title}") + 1
+        location = {"path": ZETA_DOC, "heading": f"{unit_id} - {title}", "heading_level": 3, "heading_line": heading_line,
+                    "line": heading_line + 2}
+        units.append({"plan_unit_id": unit_id, "owner_doc": ZETA_DOC, "canonical_text": text, "acceptance_criteria": criteria,
+                      "depends_on": [], "status": "accepted", "unit_type": "requirement", "context_scope": "zeta",
+                      "reasoning_tier": "standard", "gui_related": False, "preserved_exact_tokens": [],
+                      "negative_constraints": [], "validation_surfaces": [], "implementation_surfaces": [ZETA_DOC],
+                      "source_lineage": [], "source_location": location, **extra})
+        records.extend({"acceptance_unit_id": f"{unit_id}-A{number:03d}", "plan_unit_id": unit_id, "criterion": criterion,
+                        "criterion_index": number, "owner_doc": ZETA_DOC, "gui_related": False, "source_location": location}
+                       for number, criterion in enumerate(criteria, 1))
+    index_dir = root / "Plans/.plan_index"
+    with (index_dir / "plan_units.jsonl").open("a", encoding="utf-8") as handle:
+        handle.write("".join(json.dumps(unit) + "\n" for unit in units))
+    with (index_dir / "acceptance_units.jsonl").open("a", encoding="utf-8") as handle:
+        handle.write("".join(json.dumps(record) + "\n" for record in records))
+    (root / "Plans/deferred_acceptance_criteria_registry.json").write_text(json.dumps({"items": [
+        {"item_id": "dac-ZE-004", "plan_unit_id": "ZE-004", "state": "approved"}]}), encoding="utf-8")
+    paths = {"catalogue": root / "catalogue/catalogue.json", "hosts": root / "fleet/hosts.json",
+             "known_planned": root / "known/planned/WN-P-001.json", "known_landed": root / "known/landed/WN-P-001.json",
+             "regroup": root / "drafted/WN-P-010.json"}
+    for path in paths.values():
+        path.parent.mkdir(parents=True, exist_ok=True)
+    paths["catalogue"].write_text(json.dumps({"screens": [{"screen_id": "scr-zeta-status", "shots": [
+        {"look": "basic-dark", "size": "1280x720", "png": ZETA_SHOT["path"], "png_sha256": ZETA_SHOT["sha256"]}]}]}),
+        encoding="utf-8")
+    paths["hosts"].write_text(json.dumps({"hosts": [{"name": name} for name in ("5950X", "1070ti", "Nas1", "WINBOX-7")]}),
+                              encoding="utf-8")
+    base = {"worknode_id": "WN-P-001", "request": {"write_set_candidates": [ZETA_WRITES["WN-P-001"]]}}
+    paths["known_planned"].write_text(json.dumps(dict(base, status="checked", interface=ZETA_INTERFACE)), encoding="utf-8")
+    paths["known_landed"].write_text(json.dumps(dict(base, status="landed", interface=ZETA_INTERFACE)), encoding="utf-8")
+    paths["regroup"].write_text(json.dumps({"worknode_id": "WN-P-010", "status": "landed", "findings": [], "unit_parts": [
+        {"plan_unit_id": "ZE-009", "leftovers": [
+            {"acceptance_unit_ids": ["ZE-002-A001"], "what": "the reader's full read", "worknode_id": "WN-P-001",
+             "wake": [{"kind": "dependency_landed", "ref": "WN-P-001"}]},
+            {"acceptance_unit_ids": ["ZE-099-A001"], "what": "a retired read", "worknode_id": "WN-P-001",
+             "wake": [{"kind": "dependency_landed", "ref": "WN-P-001"}]}]}]}), encoding="utf-8")
+    return paths
+
+
+def zeta_scope() -> dict[str, Any]:
+    parts = [{"part_id": f"z{number}", "kind": "screen" if unit_id == "ZE-003" else "core", "one_group": True,
+              "select": {"units": [unit_id]}} for number, unit_id in enumerate(ZETA_UNITS, 1)]
+    parts[2]["screen"] = ZETA_SCREEN
+    return {"compile_id": "pc-zeta", "set": "P", "layout": {}, "limits": {"max_items": 2}, "parts": parts}
+
+
+def zeta_check(module: ModuleType, index: Any, root: Path, name: str, worknodes: list[dict[str, Any]],
+               **options: Any) -> tuple[list[str], list[str]]:
+    folder = root / "checks" / name
+    folder.mkdir(parents=True)
+    paths = []
+    for worknode in worknodes:
+        worknode["request"]["acceptance_criteria"] = module.render_criteria(worknode)
+        path = folder / f"{worknode['worknode_id']}.json"
+        path.write_text(json.dumps(worknode), encoding="utf-8")
+        paths.append(path)
+    notes: list[str] = []
+    problems = module.check_worknodes(index, paths, root / "worknode.schema.json", True, 0, notes, **options)
+    return problems, notes
+
+
+def zeta_fixture(module: ModuleType) -> dict[str, Any]:
+    found: dict[str, Any] = {}
+    with tempfile.TemporaryDirectory(prefix="wn-zeta-") as folder:
+        root = Path(folder)
+        binding_root(root)
+        paths = zeta_root(root)
+        (root / "Plans/plans_to_code_handoff.schema.json").write_text(json.dumps({"$defs": {"worknode_request": {}}}),
+                                                                       encoding="utf-8")
+        (root / "worknode.schema.json").write_text("{}", encoding="utf-8")
+        index = module.PlanIndex(root, None)
+        hosts = module.HostNames(paths["hosts"])
+        found["receipt_a"] = module.compile_scope(index, zeta_scope(), root / "a", catalogue=module.ScreenCatalogue(
+            paths["catalogue"]), known_paths=[paths["known_planned"]], update_paths=[paths["regroup"]], hosts=hosts)
+        found["receipt_b"] = module.compile_scope(index, zeta_scope(), root / "b", known_paths=[paths["known_landed"]])
+        found["regrouped"] = json.loads(paths["regroup"].read_text(encoding="utf-8"))
+        graph = module.WorkGraph([root / "a/compile-receipt.json"])
+        found["regroup_targets"] = module.leftover_target_problems(found["regrouped"], {}, graph)
+        made = {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in sorted((root / "a").glob("WN-*.json"))}
+        found["a"] = made
+        found["b"] = {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in sorted((root / "b").glob("WN-*.json"))}
+        found["context_a_002"] = (root / "a/WN-P-002.context.md").read_text(encoding="utf-8")
+
+        def fresh(worknode_id: str, source: str = "a") -> dict[str, Any]:
+            worknode = filled(module, copy.deepcopy(found[source][worknode_id]))
+            worknode["request"]["write_set_candidates"] = [ZETA_WRITES[worknode_id]]
+            return worknode
+
+        checks: dict[str, tuple[list[str], list[str]]] = {}
+        checks["target_graph"] = zeta_check(module, index, root, "target_graph", [fresh("WN-P-005")], graph=graph)
+        checks["target_set"] = zeta_check(module, index, root, "target_set", [fresh("WN-P-005"), fresh("WN-P-006")])
+        checks["target_absent"] = zeta_check(module, index, root, "target_absent", [fresh("WN-P-005")])
+        itself = fresh("WN-P-005")
+        itself["unit_parts"][0]["leftovers"][0]["worknode_id"] = "WN-P-005"
+        checks["target_self"] = zeta_check(module, index, root, "target_self", [itself, fresh("WN-P-006")])
+        elsewhere = fresh("WN-P-005")
+        elsewhere["unit_parts"][0]["leftovers"][0]["worknode_id"] = "WN-P-001"
+        checks["target_not_held"] = zeta_check(module, index, root, "target_not_held", [elsewhere, fresh("WN-P-001")])
+        back = fresh("WN-P-006")
+        back["acceptance_items"] = []
+        back["unit_parts"][0]["leftovers"] = [{"acceptance_unit_ids": ["ZE-005-A001", "ZE-005-A002", "ZE-005-A003"],
+                                               "what": "the whole purge", "worknode_id": "WN-P-005",
+                                               "wake": [{"kind": "dependency_landed", "ref": "WN-P-005"}]}]
+        checks["target_cycle"] = zeta_check(module, index, root, "target_cycle", [fresh("WN-P-005"), back])
+        provider = fresh("WN-P-001")
+        provider["interface"] = ZETA_INTERFACE
+        checks["prereq_pass"] = zeta_check(module, index, root, "prereq_pass", [provider, fresh("WN-P-002")])
+        bare = fresh("WN-P-002")
+        bare["prerequisites"] = []
+        checks["prereq_missing"] = zeta_check(module, index, root, "prereq_missing", [copy.deepcopy(provider), bare])
+        stale = fresh("WN-P-002")
+        stale["prerequisites"] = [{"worknode_id": "WN-P-001", "state": "planned", "provides": []}]
+        checks["prereq_stale"] = zeta_check(module, index, root, "prereq_stale", [copy.deepcopy(provider), stale])
+        featured = fresh("WN-P-001")
+        featured.update(status="checked", features=[{"id": "feat-zeta-store", "name": "Zeta store", "journeys": [],
+                                                     "source": "hand"}])
+        checks["features_pass"] = zeta_check(module, index, root, "features_pass", [featured])
+        unfeatured = fresh("WN-P-001")
+        unfeatured["status"] = "checked"
+        checks["features_missing"] = zeta_check(module, index, root, "features_missing", [unfeatured])
+        checks["design_pass"] = zeta_check(module, index, root, "design_pass", [fresh("WN-P-003")])
+        copied = fresh("WN-P-003", "b")
+        copied["creative"] = "gui"
+        copied["creative_reason"] = "a faithful copy"
+        checks["design_gui_bare"] = zeta_check(module, index, root, "design_gui_bare", [copied])
+        wrong = fresh("WN-P-003")
+        wrong["design_source"] = dict(ZETA_SHOT, catalogue_screen="scr-other")
+        checks["design_wrong_screen"] = zeta_check(module, index, root, "design_wrong_screen", [wrong])
+        quiet = fresh("WN-P-001")
+        quiet["acceptance_items"][0]["still_works"] = "The Nas10 mirror keeps its copy."
+        quiet["state_history"] = [{"state": "draft", "at": "2026-12-05T00:00:00Z", "generation": 0, "reason": "built on nas1"}]
+        quiet["provenance"]["runs"][0]["account"] = "Nas1"
+        checks["hosts_pass"] = zeta_check(module, index, root, "hosts_pass", [quiet], hosts=hosts)
+        loud = fresh("WN-P-001")
+        loud["acceptance_items"][0]["check"]["completion_command"] = "ssh NAS1 cargo test -p zeta"
+        checks["hosts_named"] = zeta_check(module, index, root, "hosts_named", [loud], hosts=hosts)
+        checks["hosts_unreadable"] = zeta_check(module, index, root, "hosts_unreadable", [fresh("WN-P-001")],
+                                                hosts=module.HostNames(root / "fleet/missing.json"))
+
+        def timed(method: str, runs: int | None, text: str) -> dict[str, Any]:
+            worknode = fresh("WN-P-001")
+            check = worknode["acceptance_items"][0]["check"]
+            check["check_id"] = ZETA_SPEED
+            check["speed"] = {"value": 1, "unit": "s", "source": {"ref": "ZE-001", "text": text}, "method": method,
+                              "host_class": "quiet"}
+            if runs is not None:
+                check["speed"]["runs"] = runs
+            return worknode
+
+        checks["speed_pass"] = zeta_check(module, index, root, "speed_pass", [
+            timed("p95_of_repeated_runs", 20, "Opening a store takes under 1 s.")])
+        checks["speed_counted"] = zeta_check(module, index, root, "speed_counted", [
+            timed("median_of_repeated_runs", None, "The median of 7 runs stays under 1 s.")])
+        checks["speed_few"] = zeta_check(module, index, root, "speed_few", [
+            timed("p99_of_repeated_runs", 50, "Opening a store takes under 1 s at p99.")])
+        checks["speed_none"] = zeta_check(module, index, root, "speed_none", [
+            timed("median_of_repeated_runs", None, "Opening a store takes under 1 s.")])
+        checks["wake_pass"] = zeta_check(module, index, root, "wake_pass", [fresh("WN-P-004")])
+        unwoken = fresh("WN-P-004")
+        unwoken.pop("state_history", None)
+        checks["wake_missing"] = zeta_check(module, index, root, "wake_missing", [unwoken])
+        undeferred = fresh("WN-P-004")
+        undeferred["state_history"] = [{"state": "blocked", "at": "2026-12-05T00:00:00Z", "generation": 0,
+                                        "reason": "blocked at compile", "wake": [{"kind": "decision_record", "ref": "F-ZE-004"}]}]
+        checks["wake_no_dac"] = zeta_check(module, index, root, "wake_no_dac", [undeferred])
+        journey = {"journey_id": "J-zeta", "worknode_ids": ["WN-P-002"], "action": "Store then read a record.",
+                   "result": "The read record equals the stored one.", "second_look": "Read it again from a new reader.",
+                   "check": copy.deepcopy(fresh("WN-P-001")["acceptance_items"][0]["check"])}
+        owner = fresh("WN-P-001")
+        owner["journeys"] = [journey]
+        checks["journey_pass"] = zeta_check(module, index, root, "journey_pass", [owner])
+        selfish = fresh("WN-P-001")
+        selfish["journeys"] = [dict(journey, worknode_ids=["WN-P-001", "WN-P-002"])]
+        checks["journey_self"] = zeta_check(module, index, root, "journey_self", [selfish])
+
+        def registering(worknode_id: str, line: str, file: str = ZETA_LIB) -> dict[str, Any]:
+            worknode = fresh(worknode_id)
+            worknode["registers_in"] = [{"file": file, "line": line}]
+            return worknode
+
+        checks["registers_ordered"] = zeta_check(module, index, root, "registers_ordered", [
+            registering("WN-P-001", "pub mod store;"), registering("WN-P-002", "#[cfg(test)]\nmod reader_tests;")])
+        checks["registers_skipped"] = zeta_check(module, index, root, "registers_skipped", [
+            registering("WN-P-001", "pub mod store;"), registering("WN-P-003", "pub(crate) mod status;")],
+            skip_registers_in=True)
+        checks["registers_unordered"] = zeta_check(module, index, root, "registers_unordered", [
+            registering("WN-P-001", "pub mod store;"), registering("WN-P-003", "pub(crate) mod status;")])
+        checks["registers_form"] = zeta_check(module, index, root, "registers_form", [
+            registering("WN-P-001", "pub use store::Store;")])
+        checks["registers_written"] = zeta_check(module, index, root, "registers_written", [
+            registering("WN-P-001", "pub mod store;", ZETA_WRITES["WN-P-001"])])
+
+        def older(worknode: dict[str, Any]) -> dict[str, Any]:
+            worknode["provenance"]["compiler_version"] = "0.3.0"
+            return worknode
+
+        checks["dispatch_pass"] = zeta_check(module, index, root, "dispatch_pass", [
+            older(fresh("WN-P-005")), older(fresh("WN-P-006"))], for_dispatch=True)
+        stuck = older(fresh("WN-P-004"))
+        stuck.pop("state_history", None)
+        unnamed = older(fresh("WN-P-005"))
+        del unnamed["unit_parts"][0]["leftovers"]
+        unnamed["unit_parts"][0]["left_acceptance_unit_ids"] = ["ZE-005-A003"]
+        checks["dispatch_plain"] = zeta_check(module, index, root, "dispatch_plain", [copy.deepcopy(stuck),
+                                                                                      copy.deepcopy(unnamed)])
+        checks["dispatch_refused"] = zeta_check(module, index, root, "dispatch_refused", [stuck, unnamed],
+                                                for_dispatch=True)
+        found["checks"] = checks
+        found["clock"] = clock_runs(module, root, found["a"]["WN-P-001"])
+    return found
+
+
+def clock_runs(module: ModuleType, root: Path, skeleton: dict[str, Any]) -> dict[str, tuple[int, list[str]]]:
+    import contextlib
+    import io
+    runs: dict[str, tuple[int, list[str]]] = {}
+    layouts = {
+        "hit": {"crates/zeta/tests/zeta/store_checks.rs": CLOCK_TEST.replace("fn zeta_store_open_speed", "fn zeta_store_other"),
+                "crates/zeta/src/store.rs": CLOCK_SOURCE},
+        "clean": {"crates/zeta/tests/zeta/store_checks.rs": CLOCK_CLEAN, "crates/zeta/src/store.rs": "pub fn store() {}\n"},
+        "speed": {"crates/zeta/tests/zeta/store_checks.rs": CLOCK_TEST.split("#[test]\nfn zeta_store_reads_back")[0]
+                  + CLOCK_TEST.split("}\n\n", 1)[1]},
+        "tokio": {"crates/zeta/tests/zeta/store_checks.rs": CLOCK_TOKIO},
+    }
+    for name, files in layouts.items():
+        checkout = root / "checkouts" / name
+        for relative, text in files.items():
+            (checkout / relative).parent.mkdir(parents=True, exist_ok=True)
+            (checkout / relative).write_text(text, encoding="utf-8")
+        worknode = copy.deepcopy(skeleton)
+        worknode["request"]["write_set_candidates"] = ["crates/zeta/tests/zeta", "crates/zeta/src/store.rs"]
+        check = worknode["acceptance_items"][0]["check"]
+        check.update(check_id=ZETA_SPEED, speed={"value": 1, "unit": "s", "source": {"ref": "ZE-001", "text": "under 1 s"},
+                                                 "method": "max_of_repeated_runs", "runs": 20, "host_class": "quiet"})
+        path = checkout / "WN-P-001.json"
+        path.write_text(json.dumps(worknode), encoding="utf-8")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = module.main(["clock-scan", str(path), "--checkout", str(checkout)])
+        runs[name] = (code, output.getvalue().splitlines())
+    return runs
+
+
+def has(lines: list[str], text: str) -> bool:
+    return text in lines
+
+
+def lacks_any(lines: list[str], fragment: str) -> bool:
+    return not any(fragment in line for line in lines)
+
+
+def amendment_judge(case: dict[str, Any], found: dict[str, Any]) -> list[str]:
+    checks = found["checks"]
+    problems: list[str] = []
+    for name, wanted in case.get("problems_have", []):
+        if wanted not in checks[name][0]:
+            problems.append(f"{name}: problems lack {wanted!r}; problems {checks[name][0]!r}")
+    for name, wanted in case.get("notes_have", []):
+        if wanted not in checks[name][1]:
+            problems.append(f"{name}: notes lack {wanted!r}; notes {checks[name][1]!r}")
+    for name, fragment in case.get("problems_lack", []):
+        if not lacks_any(checks[name][0], fragment):
+            problems.append(f"{name}: problems hold {fragment!r}: {[line for line in checks[name][0] if fragment in line]!r}")
+    for name, fragment in case.get("problems_lack_notes", []):
+        if not lacks_any(checks[name][0] + checks[name][1], fragment):
+            problems.append(f"{name}: problems or notes hold {fragment!r}")
+    if "compiled" in case:
+        problems += case["compiled"](found)
+    if "clock" in case:
+        name, code, lines = case["clock"]
+        got_code, got_lines = found["clock"][name]
+        if got_code != code or [line for line in got_lines if line.startswith("crates/")] != lines:
+            problems.append(f"clock scan {name}: exit {got_code} with {got_lines!r}, expected exit {code} with {lines!r}")
+    return problems
+
+
+def regroup_pass(found: dict[str, Any]) -> list[str]:
+    entries = found["regrouped"]["unit_parts"][0]["leftovers"]
+    moved = [entry for entry in entries if entry["acceptance_unit_ids"] == ["ZE-002-A001"]]
+    problems = []
+    if [(entry["worknode_id"], entry["wake"]) for entry in moved] != [("WN-P-002", [{"kind": "dependency_landed",
+                                                                                      "ref": "WN-P-002"}])]:
+        problems.append(f"the leftover entry for ZE-002-A001 was not moved to WN-P-002: {moved!r}")
+    if found["regrouped"].get("generation") != 1:
+        problems.append(f"the landed file's generation is {found['regrouped'].get('generation')!r}, not 1")
+    if [(update["acceptance_unit_ids"], update["from"], update["to"]) for update in found["receipt_a"]["leftover_updates"]] != [
+            (["ZE-002-A001"], "WN-P-001", "WN-P-002")]:
+        problems.append(f"receipt leftover_updates {found['receipt_a']['leftover_updates']!r}")
+    return problems
+
+
+def regroup_refused(found: dict[str, Any]) -> list[str]:
+    problems = []
+    kept = [entry for entry in found["regrouped"]["unit_parts"][0]["leftovers"] if entry["acceptance_unit_ids"] == ["ZE-099-A001"]]
+    if [entry["worknode_id"] for entry in kept] != ["WN-P-001"]:
+        problems.append(f"the entry for ZE-099-A001 changed: {kept!r}")
+    if [(entry["acceptance_unit_id"], entry["names"]) for entry in found["receipt_a"]["leftover_unresolved"]] != [
+            ("ZE-099-A001", "WN-P-001")]:
+        problems.append(f"receipt leftover_unresolved {found['receipt_a']['leftover_unresolved']!r}")
+    wanted = ("leftover ZE-099-A001 goes WN-P-010 -> WN-P-001, and WN-P-001 holds it neither in an item nor in a leftover "
+              "entry of its own")
+    if wanted not in found["regroup_targets"]:
+        problems.append(f"leftover-target check gives {found['regroup_targets']!r}")
+    return problems
+
+
+def prerequisites_written(found: dict[str, Any]) -> list[str]:
+    problems = []
+    planned = found["a"]["WN-P-002"].get("prerequisites")
+    landed = found["b"]["WN-P-002"].get("prerequisites")
+    if planned != [{"worknode_id": "WN-P-001", "state": "planned", "provides": ZETA_INTERFACE}]:
+        problems.append(f"planned prerequisites {planned!r}")
+    if landed != [{"worknode_id": "WN-P-001", "state": "landed", "provides": [ZETA_WRITES["WN-P-001"]]}]:
+        problems.append(f"landed prerequisites {landed!r}")
+    if f"- WN-P-001 (planned; its interface: {ZETA_INTERFACE[0]})" not in found["context_a_002"]:
+        problems.append("the drafter's packet does not show what WN-P-001 provides")
+    if found["a"]["WN-P-001"].get("prerequisites") != []:
+        problems.append(f"WN-P-001 prerequisites {found['a']['WN-P-001'].get('prerequisites')!r}, expected none")
+    return problems
+
+
+def design_written(found: dict[str, Any]) -> list[str]:
+    with_map, without = found["a"]["WN-P-003"], found["b"]["WN-P-003"]
+    problems = []
+    if (with_map.get("creative_prefill"), with_map.get("design_source")) != ("gui", ZETA_SHOT):
+        problems.append(f"with the catalogue: {with_map.get('creative_prefill')!r}, {with_map.get('design_source')!r}")
+    if (without.get("creative_prefill"), "design_source" in without) != ("creative", False):
+        problems.append(f"without the catalogue: {without.get('creative_prefill')!r}, {without.get('design_source')!r}")
+    return problems
+
+
+def wake_written(found: dict[str, Any]) -> list[str]:
+    deferred = found["a"]["WN-P-004"]
+    last = (deferred.get("state_history") or [{}])[-1]
+    if deferred["status"] != "blocked" or last.get("state") != "blocked" or {"kind": "deferred_criteria",
+                                                                            "ref": "dac-ZE-004"} not in last.get("wake", []):
+        return [f"deferred skeleton status {deferred['status']!r}, last state {last!r}"]
+    return []
+
+
+def hosts_recorded(found: dict[str, Any]) -> list[str]:
+    problems = []
+    if found["receipt_b"].get("host_table") != "builtin":
+        problems.append(f"receipt without a table: host_table {found['receipt_b'].get('host_table')!r}")
+    table = found["receipt_a"].get("host_table")
+    if not isinstance(table, str) or len(table) != 64:
+        problems.append(f"receipt with a table: host_table {table!r}")
+    return problems
+
+
+TARGET_ABSENT = ("WN-P-005: leftover ZE-005-A003 goes WN-P-005 -> WN-P-006, and WN-P-006 is in neither the checked set nor "
+                 "the WorkGraph")
+TARGET_SELF = "WN-P-005: leftover entry for ZE-005-A003 names the WorkNode itself"
+TARGET_NOT_HELD = ("WN-P-005: leftover ZE-005-A003 goes WN-P-005 -> WN-P-001, and WN-P-001 holds it neither in an item nor "
+                   "in a leftover entry of its own")
+TARGET_CYCLE = "WN-P-005: leftover ZE-005-A003 goes WN-P-005 -> WN-P-006 -> WN-P-005, a cycle that never reaches a check"
+PREREQ_MISSING = ("WN-P-002: prerequisites [] differ from the WorkGraph's order and context.depends_outside_ids, which give "
+                  "['WN-P-001']")
+PREREQ_STALE = (f"WN-P-002: prerequisite WN-P-001 is recorded planned providing [], but its file gives planned providing "
+                f"{ZETA_INTERFACE!r}")
+WAKE_MISSING = "WN-P-004: is blocked, but its last state_history entry is not that blocked entry with its wake"
+UNNAMED_P005 = "WN-P-005: never-drop trace: acceptance unit ZE-005-A003 is left over without naming a later WorkNode id"
+AMENDMENT_CASES = [
+    {"id": "leftover-target-in-the-set-or-workgraph-holding-the-id-passes",
+     "source": "fix round 3, item 1: a leftover entry naming a WorkNode in the checked set or in the WorkGraph (the compile "
+               "receipt) that holds the id in an item's check passes",
+     "problems_lack": [("target_graph", "leftover ZE-005"), ("target_set", "leftover ZE-005")]},
+    {"id": "leftover-target-absent-self-unheld-or-cyclic-is-refused",
+     "source": "fix round 3, item 1: a leftover entry naming a WorkNode outside the set and the WorkGraph, the WorkNode "
+               "itself, a WorkNode that does not hold the id, or a chain that cycles is refused",
+     "problems_have": [("target_absent", TARGET_ABSENT), ("target_self", TARGET_SELF), ("target_not_held", TARGET_NOT_HELD),
+                       ("target_cycle", TARGET_CYCLE)]},
+    {"id": "regrouping-updates-leftover-entries-naming-a-regrouped-worknode",
+     "source": "fix round 3, item 2: when a compile regroups a WorkNode, a leftover entry naming it is moved to the "
+               "WorkNode that now carries the id, its wake follows, and a landed file's generation goes up by one",
+     "compiled": regroup_pass},
+    {"id": "regrouping-leaves-an-uncarried-id-named-and-reported",
+     "source": "fix round 3, item 2: a leftover entry for an id no WorkNode of the compile carries is left as it is, "
+               "listed as unresolved in the receipt, and refused by the leftover-target check",
+     "compiled": regroup_refused},
+    {"id": "prerequisites-are-written-shown-and-match-their-sources",
+     "source": "fix round 3, item 3: the compiler writes prerequisites from depends_outside_ids and the WorkGraph's order, "
+               "providing the planned interface or the landed paths, the packet shows them, and the free check passes",
+     "compiled": prerequisites_written, "problems_lack": [("prereq_pass", "prerequisite")]},
+    {"id": "prerequisites-that-differ-from-their-sources-are-refused",
+     "source": "fix round 3, item 3: prerequisites missing a WorkGraph predecessor, or recording what a prerequisite "
+               "provides differently from its file, are refused",
+     "problems_have": [("prereq_missing", PREREQ_MISSING), ("prereq_stale", PREREQ_STALE)]},
+    {"id": "features-present-on-a-checked-pilot-worknode-passes",
+     "source": "fix round 3, item 4: a checked set P WorkNode with features passes",
+     "problems_lack": [("features_pass", "features is missing")]},
+    {"id": "features-missing-on-a-checked-pilot-worknode-is-refused",
+     "source": "fix round 3, item 4: a checked set P WorkNode without features is refused",
+     "problems_have": [("features_missing", "WN-P-001: features is missing on a checked set P WorkNode")]},
+    {"id": "design-source-and-gui-only-from-a-catalogue-mapping",
+     "source": "fix round 3, item 5: a screen the catalogue maps to a pinned shot gets design_source and the gui pre-fill, "
+               "one without a mapping is creative, and a matching design_source passes the free check",
+     "compiled": design_written, "problems_lack": [("design_pass", "design_source"), ("design_pass", "creative is gui")]},
+    {"id": "gui-without-design-source-or-a-wrong-screen-is-refused",
+     "source": "fix round 3, item 5: gui without design_source, and a design_source whose catalogue_screen differs from "
+               "context.screen.pm7_screen, are refused",
+     "problems_have": [("design_gui_bare", "WN-P-003: creative is gui without design_source; only a faithful copy of a pinned "
+                                          "design is gui, so this WorkNode is creative"),
+                       ("design_wrong_screen", "WN-P-003: design_source.catalogue_screen scr-other differs from "
+                                              "context.screen.pm7_screen scr-zeta-status")]},
+    {"id": "host-names-only-whole-words-outside-history-and-runs",
+     "source": "fix round 3, item 6, and the lead's steer point 3: a word that only contains a host name, and host names in "
+               "state_history or provenance.runs, pass; the receipt holds the table's sha256, or builtin without one",
+     "problems_lack": [("hosts_pass", "names host")], "compiled": hosts_recorded},
+    {"id": "a-host-name-or-an-unreadable-table-is-refused",
+     "source": "fix round 3, item 6: a host name in any letter case in a field the drafter writes is refused, and a host "
+               "table that cannot be read fails the check",
+     "problems_have": [("hosts_named", "WN-P-001: names host NAS1 in acceptance_items/0/check/completion_command")],
+     "compiled": lambda found: [] if any("host table" in line and "cannot be read" in line
+                                         for line in found["checks"]["hosts_unreadable"][0]) else ["no unreadable-table problem"]},
+    {"id": "speed-runs-meeting-the-minimum-or-counted-by-the-source-pass",
+     "source": "fix round 3, item 7: a p95 speed check with 20 runs passes, and one whose quoted source gives the count "
+               "needs no minimum",
+     "problems_lack": [("speed_pass", "speed check"), ("speed_counted", "speed check")]},
+    {"id": "speed-runs-under-the-minimum-or-missing-are-refused",
+     "source": "fix round 3, item 7: a p99 speed check with 50 runs, and a median one with no runs and no count in its "
+               "source, are refused",
+     "problems_have": [("speed_few", f"WN-P-001: WN-P-001-I01 speed check {ZETA_SPEED} has 50 runs, under the 100 that "
+                                    "p99_of_repeated_runs needs"),
+                       ("speed_none", f"WN-P-001: WN-P-001-I01 speed check {ZETA_SPEED} has no runs, and its quoted source "
+                                     "gives no count")]},
+    {"id": "deferred-skeleton-is-written-blocked-with-its-deferred-criteria-wake",
+     "source": "fix round 3, item 8: the compiler writes a deferred skeleton's blocked entry with a deferred_criteria wake "
+               "naming its dac- id, and the free check passes it",
+     "compiled": wake_written, "problems_lack": [("wake_pass", "is blocked")]},
+    {"id": "blocked-without-its-wake-is-refused",
+     "source": "fix round 3, item 8: a blocked WorkNode whose last state_history entry is not that blocked entry with its "
+               "wake, or with no deferred_criteria wake for its dac- blocker, is refused",
+     "problems_have": [("wake_missing", WAKE_MISSING),
+                       ("wake_no_dac", "WN-P-004: is blocked on dac-ZE-004 with no deferred_criteria wake naming it")]},
+    {"id": "journey-listing-other-worknodes-passes",
+     "source": "fix round 3, item 9: a journey whose worknode_ids leave out its owner passes",
+     "problems_lack": [("journey_pass", "lists its owner")]},
+    {"id": "journey-listing-its-owner-is-refused",
+     "source": "fix round 3, item 9: a journey that lists its owner in worknode_ids is refused",
+     "problems_have": [("journey_self", "WN-P-001: journey J-zeta lists its owner WN-P-001 in worknode_ids")]},
+    {"id": "registers-in-ordered-or-skipped-passes",
+     "source": "fix round 3, item 10, and the lead's steer point 1: registration lines in the accepted forms in a file two "
+               "ordered WorkNodes share pass, and with the landing-tool switch on an unordered share passes",
+     "problems_lack": [("registers_ordered", "register"), ("registers_skipped", "register")]},
+    {"id": "registers-in-unordered-wrong-form-or-in-the-write-set-is-refused",
+     "source": "fix round 3, item 10, and the lead's steer point 1: two unordered WorkNodes registering in one file, a line "
+               "in another form, and a file also in write_set_candidates are refused",
+     "problems_have": [("registers_unordered", f"WN-P-001 and WN-P-003 write or register in ['{ZETA_LIB}'] with no order "
+                                              "between them; registers_in counts as the write set until the landing tool "
+                                              "writes registration lines"),
+                       ("registers_form", f"WN-P-001: registers_in {ZETA_LIB}: 'pub use store::Store;' is not a registration "
+                                          f"line {REGISTRATION_HINT}"),
+                       ("registers_written", f"WN-P-001: registers_in {ZETA_WRITES['WN-P-001']} is also in "
+                                             "write_set_candidates")]},
+    {"id": "for-dispatch-passes-an-older-worknode-that-meets-the-rules",
+     "source": "fix round 3, item 11: check --for-dispatch passes an older WorkNode whose trace, leftover targets and wake "
+               "hold",
+     "problems_lack": [("dispatch_pass", "leftover"), ("dispatch_pass", "never-drop"), ("dispatch_pass", "is blocked")]},
+    {"id": "for-dispatch-refuses-what-an-older-worknode-only-notes",
+     "source": "fix round 3, item 11: on an older WorkNode the trace and wake failures are notes in a plain check and "
+               "problems under --for-dispatch",
+     "notes_have": [("dispatch_plain", WAKE_MISSING), ("dispatch_plain", UNNAMED_P005)],
+     "problems_have": [("dispatch_refused", WAKE_MISSING), ("dispatch_refused", UNNAMED_P005)]},
+    {"id": "clock-scan-reports-a-real-clock-call",
+     "source": "fix round 3, lead's steer point 2: clock-scan reports Instant::now, SystemTime::now and thread::sleep in "
+               "test files under tests/, in #[cfg(test)] modules and in a test no speed check names, skipping comments, "
+               "strings and code outside test modules, and exits 2",
+     "clock": ("hit", 2, CLOCK_HITS)},
+    {"id": "clock-scan-passes-a-clean-file",
+     "source": "fix round 3, lead's steer point 2: clock-scan exits 0 on test code with no real-clock call",
+     "clock": ("clean", 0, [])},
+    {"id": "clock-scan-passes-calls-inside-the-speed-check-test",
+     "source": "fix round 3, lead's steer point 2: Instant::now and SystemTime::now inside the test function named by a "
+               "speed check's id are not reported",
+     "clock": ("speed", 0, [])},
+    {"id": "clock-scan-passes-tokio-time",
+     "source": "fix round 3, lead's steer point 2: tokio::time calls, by path, by a use of tokio::time or of its Instant, "
+               "are not reported",
+     "clock": ("tokio", 0, [])},
+]
+
+
 def load(path: Path) -> ModuleType:
     spec = importlib.util.spec_from_file_location("pm_worknode_compile_under_test", path)
     module = importlib.util.module_from_spec(spec)
@@ -1821,6 +2393,17 @@ def run(compiler: Path) -> dict[str, Any]:
             problems = ruling_judge(case, compiled)
         except (KeyError, TypeError, AttributeError, StopIteration) as error:
             problems = [f"compiler lacks what this case needs: {type(error).__name__} {error}"]
+        verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
+                         "problems": problems})
+    try:
+        found = zeta_fixture(module)
+    except (KeyError, TypeError, AttributeError, StopIteration, IndexError, ValueError) as error:
+        found = {"error": f"{type(error).__name__} {error}"}
+    for case in AMENDMENT_CASES:
+        try:
+            problems = amendment_judge(case, found)
+        except (KeyError, TypeError, AttributeError, StopIteration, IndexError) as error:
+            problems = [f"compiler lacks what this case needs: {type(error).__name__} {error}; {found.get('error', '')}"]
         verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
                          "problems": problems})
     failed = [verdict["id"] for verdict in verdicts if verdict["status"] == "fail"]
