@@ -43,6 +43,9 @@ UNIT_WIDE_NO_CODE = re.compile(
     r"(?:PlanUnit|unit|preparation|specification)\b|"
     rf"^Acceptance of this (?:specification|PlanUnit|unit) creates no\b[^.]*\b{CODE_NOUN}\b|"
     r"\b(?:This|The) plan(?: itself)? (?:executes nothing|is not executed)\b|\bplan only, not executed\b", re.I)
+NOT_BUILT = re.compile(
+    r"\bplan document only\b|\bmust not be (?:built|implemented|executed)\b|^Planning only\b|"
+    r"\b(?:This|The) plan(?: itself)? (?:executes nothing|is not executed)\b|\bplan only, not executed\b", re.I)
 EVIDENCE_MARKER = re.compile(
     r"\bnot (?:executable (?:work|tasks?|queues?)|implementation code)\b|\b(?:or|not) (?:WorkNodes or )?executable tasks\b|"
     r"\bevidence only\b|\bas (?:[\w/-]+ )*(?:source|source-lineage|presentation|compatibility) (?:evidence|concepts?)"
@@ -109,6 +112,10 @@ STOP_TERMS = frozenset({"the", "and", "with", "its", "their", "for", "from", "th
                         "new", "now", "one", "two", "three", "four", "five", "six", "per", "via", "own"})
 QUOTED = re.compile(r"[\"\u201c]([^\"\u201d]{12,})[\"\u201d]")
 CLAUSE_END = re.compile(r"(?<=[.;:])\s+")
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z`\"'(*])")
+CLAUSE_PART = re.compile(r";\s+|:\s+")
+ALTERNATIVE_JOINTS = (", or ", ", and ", " or ")
+SHARED_QUALIFIER = re.compile(r"\s(subject to\b.*)$", re.I)
 WHOLE_SPAN = frozenset({"paragraph", "paragraphs", "composition", "text", "passage", "passages", "prose", "dispositions",
                         "rules", "units", "accounting", "matrix", "matrices"})
 ONE_SPAN = frozenset({"row", "fields", "keys"})
@@ -138,6 +145,8 @@ BOILERPLATE = [re.compile(p) for p in (
     r"(?:compatibility/source-lineage )?plan evidence(?: or attached coverage)? and do not create\b[^.]*\.$",
     r"^(?:The )?[Cc]overed source (?:span|spans|lines|spans or source lines) remains? losslessly available for "
     r"exact-text audit\.$",
+    r"^The covered (?:fact|requirement) (?:is|remains) represented by a fine-grained PlanUnit instead of "
+    r"(?:only )?the (?:residual|retired) source-preserving bridge\.$",
     r"^(?:Exact )?(?:ContractRefs|Exact tokens|Regexes|Exact regexes)\b[^.]*\b(?:source lineage|owner boundaries|"
     r"negative constraints|owner/consumer boundaries)\b[^.]*\bremain (?:traceable|preserved)\.$",
     r"^ContractRefs, anchors(?: or aliases)?, exact tokens, and negative constraints from the source spans? "
@@ -394,6 +403,11 @@ class PlanIndex:
     def real_acceptance(self, unit_id: str) -> list[dict[str, Any]]:
         return [record for record in self.acceptance[unit_id] if not is_boilerplate(record["criterion"])]
 
+    def not_built_statement(self, unit_id: str) -> str | None:
+        unit = self.units[unit_id]
+        own = re.split(r"(?<=\.)\s+", unit["canonical_text"]) + [plain_text(text) for text in unit.get("negative_constraints") or []]
+        return next((" ".join(sentence.split()) for sentence in own if NOT_BUILT.search(sentence)), None)
+
     def criteria_state(self, unit_id: str) -> str:
         if unit_id in self.deferrals:
             return "deferred"
@@ -521,16 +535,35 @@ def amended_subjects(text: str) -> list[tuple[int, list[tuple[set[str], str]]]]:
     return found
 
 
+def names_phrase(text: str, phrase: str) -> bool:
+    return phrase in re.sub(r"[\"'\u201c\u201d`]", "", text).lower()
+
+
 def without_element(clause: str, phrase: str) -> str | None:
     elements = clause.split(", ")
-    if len(elements) < 4:
-        return None
-    hits = [position for position, element in enumerate(elements)
-            if phrase in re.sub(r"[\"'\u201c\u201d`]", "", element).lower()]
-    if len(hits) != 1:
-        return None
-    del elements[hits[0]]
-    return ", ".join(elements)
+    if len(elements) >= 4:
+        hits = [position for position, element in enumerate(elements) if names_phrase(element, phrase)]
+        if len(hits) != 1:
+            return None
+        del elements[hits[0]]
+        return ", ".join(elements)
+    end = clause[-1] if clause.endswith((".", ";", ":")) else ""
+    body = clause[:len(clause) - len(end)]
+    for joint in ALTERNATIVE_JOINTS:
+        parts = body.split(joint)
+        hits = [position for position, part in enumerate(parts) if names_phrase(part, phrase)]
+        if len(parts) < 2 or len(hits) != 1:
+            continue
+        last = hits[0] == len(parts) - 1
+        dropped = parts.pop(hits[0])
+        rest = joint.join(parts).rstrip(",")
+        if len(rest.split()) < 4:
+            return None
+        qualifier = SHARED_QUALIFIER.search(dropped) if last else None
+        if qualifier and not names_phrase(qualifier.group(1), phrase):
+            rest += f", {qualifier.group(1)}"
+        return rest + end
+    return None
 
 
 class OwnerRules:
@@ -586,7 +619,8 @@ class OwnerRules:
         yaml_key: str | None = None
 
         def begin(number: int, opening: list[str]) -> dict[str, Any]:
-            return {"start": number, "end": number, "lines": opening, "doc": doc, "unit": owners[number],
+            return {"start": number, "end": number, "lines": opening, "numbers": [number] * len(opening), "doc": doc,
+                    "unit": owners[number],
                     "key": yaml_key if fenced else None,
                     "text_end": False, "listed": False, "titles": [title for _, title in path], "block": fenced,
                     "heading": " > ".join(title for _, title in path), "front": number < first_unit,
@@ -612,6 +646,7 @@ class OwnerRules:
                     current = begin(number, [value])
                 else:
                     current["lines"].append(stripped)
+                    current["numbers"].append(number)
                     current["end"] = number
                 current["text_end"] = stripped.endswith((".", ";"))
                 continue
@@ -641,6 +676,7 @@ class OwnerRules:
             starts_item = bool(LIST_START.match(line))
             if current and (line[:1].isspace() or (lead_in and starts_item) or (not starts_item and not lead_in)):
                 current["lines"].append(line)
+                current["numbers"].append(number)
                 current["end"] = number
                 current["listed"] = current["listed"] or (lead_in and starts_item)
                 continue
@@ -768,20 +804,29 @@ class OwnerRules:
 
     @staticmethod
     def keep_live_lineage(passage: dict[str, Any]) -> None:
+        items: list[list[tuple[int, str]]] = []
+        for number, line in zip(passage["numbers"][1:], passage["lines"][1:]):
+            if LIST_START.match(line.strip()) or not items:
+                items.append([])
+            items[-1].append((number, line.strip()))
         kept = []
-        lead = ""
-        for line in passage["lines"][1:]:
-            item = LIST_START.match(line.strip())
-            for clause in CLAUSE_END.split(" ".join(line.split())):
-                if item:
-                    named = UNIT_HEADING.search(clause)
-                    lead = named.group(0) if named else ""
-                    item = None
-                if LIVE_IN_LINEAGE.search(clause):
-                    clause = LIST_START.sub("", clause)
-                    kept.append(f"{lead}: {clause}" if lead and re.match(r"^[Ii]ts\b", clause) else clause)
+        for item in items:
+            flat = " ".join(" ".join(line for _, line in item).split())
+            marker = LIST_START.match(flat)
+            sentences = [sentence for sentence in SENTENCE_END.split(flat[marker.end():] if marker else flat) if sentence]
+            if not any(LIVE_IN_LINEAGE.search(sentence) for sentence in sentences):
+                continue
+            chosen = [position for position, sentence in enumerate(sentences) if LIVE_IN_LINEAGE.search(sentence) or not all(
+                STALE_CLAUSE.search(part) for part in CLAUSE_PART.split(sentence))]
+            words = [sentences[position] for position in chosen]
+            named = UNIT_HEADING.search(sentences[0])
+            if chosen[0] > 0 and named and not UNIT_HEADING.search(words[0]):
+                words[0] = f"{named.group(0)}: {words[0]}"
+            text = (marker.group(0) if marker else "") + " ".join(words)
+            kept.append({"start": item[0][0], "end": item[-1][0], "text": text, "rule": bool(RULE_TEXT.search(text))})
         if kept:
-            passage["text"] = " ".join(kept)
+            passage["pieces"] = kept
+            passage["text"] = "\n".join(piece["text"] for piece in kept)
             passage["amended"] = "lineage"
         else:
             passage["stale"] = "lineage_block"
@@ -860,7 +905,9 @@ class OwnerRules:
         kept = []
         stale_sections = self.mark_stale(found)
         seen: set[str] = set()
-        for passage in found:
+        for passage in [piece for passage in found for piece in (
+                [{**passage, **part} for part in passage["pieces"]] if passage.get("pieces") and not passage.get("stale")
+                else [passage])]:
             passage["preamble"] = passage["front"] and passage["heading"].count(" > ") == 0
             if passage["unit"] and self.index.kind(passage["unit"]) == "retired":
                 continue
@@ -1531,10 +1578,13 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
             continue
         outside = [other for other in index.context_carriers(unit_id) if not coverage.get(other, "").startswith("WN-")]
         live = [record["criterion"] for record in index.real_acceptance(unit_id)]
+        not_built = index.not_built_statement(unit_id)
         status = ("carried" if carried.get(unit_id) else "carrier_outside_scope" if outside
-                  else "no_live_requirements" if not live else "no_carrier")
+                  else "no_live_requirements" if not live or not_built else "no_carrier")
         context_only[unit_id] = {"status": status, "carried_by": carried.get(unit_id, []),
                                  "carriers_outside_scope": outside, "live_requirements": live}
+        if not_built:
+            context_only[unit_id]["not_built"] = not_built
     uncovered = sorted((unit_id for unit_id, entry in context_only.items() if entry["status"] == "no_carrier"),
                        key=index.order.__getitem__)
     states = collections.Counter(entry["status"] for entry in context_only.values())
@@ -1714,6 +1764,8 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
     owners: dict[str, list[tuple[str, str]]] = {}
     write_sets: dict[str, set[str]] = {}
     texts: dict[str, list[str]] = collections.defaultdict(list)
+    gated_holders: dict[str, list[str]] = collections.defaultdict(list)
+    native_tickets: set[str] = set()
     for path in paths:
         worknode = json.loads(path.read_text(encoding="utf-8"))
         worknode_id = worknode.get("worknode_id", path.stem)
@@ -1738,10 +1790,15 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
             owners.setdefault(unit_id, []).append((worknode_id, coverage))
             if unit_id not in index.units:
                 problems.append(f"{tag}: unknown unit {unit_id}")
-            elif index.kind(unit_id) != "product":
+                continue
+            if index.kind(unit_id) != "product":
                 problems.append(f"{tag}: {unit_id} is not a product unit")
-            elif f"{ADOPTION_BLOCKER}{unit_id}" in worknode["request"].get("blocker_refs", []) and index.native_obligations(
+                continue
+            if index.native_obligations(unit_id):
+                gated_holders[unit_id].append(worknode_id)
+            if f"{ADOPTION_BLOCKER}{unit_id}" in worknode["request"].get("blocker_refs", []) and index.native_obligations(
                     unit_id):
+                native_tickets.add(unit_id)
                 if worknode["status"] != "blocked":
                     problems.append(f"{tag}: {unit_id} native criteria wait on producer adoption but status {worknode['status']}")
                 writes_script = sorted(set(worknode["request"]["write_set_candidates"]) & set(index.checker_commands(unit_id)[0]))
@@ -1807,6 +1864,11 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         for text, places in texts.items():
             if len(places) > 2 and len(text) > 40:
                 problems.append(f"stamped text in {len(places)} places: {places[:4]}")
+    for unit_id, holders in gated_holders.items():
+        if unit_id not in native_tickets:
+            problems.append(f"{', '.join(holders)}: {unit_id} has {len(index.native_obligations(unit_id))} native criteria "
+                            f"that wait on producer adoption, but no submitted WorkNode carries them blocked on "
+                            f"{ADOPTION_BLOCKER}{unit_id}")
     ordered = collections.defaultdict(set)
     for path in paths:
         worknode = json.loads(path.read_text(encoding="utf-8"))
