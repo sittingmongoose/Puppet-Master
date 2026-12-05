@@ -669,15 +669,15 @@ The `/supervision` boundary is `LspSupervisor` plus `DocumentStore`: `/document-
 
 States: startup and orderly shutdown follow `Stopped → Starting → Initializing → Ready → ShuttingDown → Stopped`. `Ready` may become `Degraded` and return to `Ready` when the error clears. `RestartBackoff` sits between a failure and an automatic restart. A `Degraded` session without a running process is paused recovery: after an exhausted restart budget it waits for user retry, and after a lost SSH connection it waits for reconnect. A crash is a reason on `RestartBackoff` or `Stopped`, never a state of its own. A row whose target is the session's current state records no transition. The table uses three kinds of trigger:
 
-- A **start** is an admitted start of a selected, enabled and available server with no running process: the first matching file on that host and root opening (initial start), a user restart (`cmd.lsp.restart_server`), or PM recreating the session (`/sync-loss` restart, environment or topology replacement, session restore from persisted config, or warm start on worktree creation). An initial start or a recreation also needs no restart hold. Only a user restart resets the restart budget and backoff counters; every other start keeps the persisted restart count.
-- A **stop** is the last matching file of the language closing, a user stop, a user restart, the server being disabled, the worktree being removed or idle-collected, a `/sync-loss` restart, or an environment or topology replacement. After a restart or a replacement, a start follows from `Stopped`.
-- A **failure** is a spawn failure, an `initialize` error response or timeout, or an unexpected process exit outside orderly shutdown.
+- A **start** is an admitted start of a selected, enabled and available server with no running process, over an established SSH connection when the host is remote: the first matching file on that host and root opening (initial start), a user restart (`cmd.lsp.restart_server`), an automatic restart after backoff, an SSH reconnect, or PM recreating the session (`/sync-loss` restart, environment or topology replacement, session restore from persisted config, or warm start on worktree creation). An initial start, an SSH reconnect or a recreation also needs no restart hold. Only a user restart resets the restart budget and backoff counters; every other start keeps the persisted restart count.
+- A **stop** is the last matching file of the language closing, a user stop, a user restart, the server being disabled, the worktree being removed or idle-collected, a `/sync-loss` restart, an environment or topology replacement, or PM shutdown. After a restart or a replacement, a start follows from `Stopped`.
+- A **failure** is a spawn failure, an `initialize` error response or timeout, or an unexpected process exit or broken pipe, outside orderly shutdown and not caused by SSH connection loss.
 
 | From | To | Trigger | Action |
 |---|---|---|---|
 | Stopped | Starting | start | spawn server process; a user restart first resets the restart budget and backoff counters |
-| RestartBackoff | Starting | auto-restart (max 3 attempts, backoff 2s/4s/8s), or user restart | respawn; a user restart resets the restart budget and backoff counters |
-| Degraded without a running process | Starting | user restart; or, after SSH connection loss, an admitted SSH reconnect with no restart hold | respawn; a user restart resets the restart budget and backoff counters, a reconnect keeps the persisted restart count |
+| RestartBackoff | Starting | start: auto-restart (max 3 attempts, backoff 2s/4s/8s), or user restart | cancel any scheduled restart, respawn; a user restart resets the restart budget and backoff counters |
+| Degraded without a running process | Starting | start: user restart, or SSH reconnect after SSH connection loss | respawn; a user restart resets the restart budget and backoff counters, a reconnect keeps the persisted restart count |
 | Starting | Initializing | process started, stdio connected | send `initialize` request |
 | Initializing | Ready | successful `initialize` response received | send `initialized` notification, enable capabilities |
 | Ready | Degraded | server error / timeout / partial failure | reduce capabilities, show warning |
@@ -688,9 +688,9 @@ States: startup and orderly shutdown follow `Stopped → Starting → Initializi
 | RestartBackoff, or Degraded paused after SSH connection loss | Stopped | stop other than a user restart | cancel any scheduled restart or reconnect, cleanup resources |
 | Degraded paused after an exhausted restart budget | Stopped | user stop / server disabled / worktree removed | cleanup resources |
 | ShuttingDown | Stopped | server process exits during orderly shutdown, is terminated, or loses its SSH connection | cleanup resources |
-| Starting, Initializing, Ready, or Degraded with a running process | RestartBackoff | failure while automatic restart is used and the restart budget remains | log error with the failure as the reason, schedule restart |
-| Starting, Initializing, Ready, or Degraded with a running process | Degraded | failure while automatic restart is used and the restart budget is exhausted | show error with restart-budget exhaustion as the reason, pause recovery until user retry |
-| Starting, Initializing, Ready, or Degraded with a running process | Stopped | failure while recovery is manual only | log error with the failure as the reason, offer manual restart |
+| Starting, Initializing, Ready, or Degraded with a running process | RestartBackoff | failure for which automatic restart is used, with restart budget remaining | tear down any running process or startup handle, log error with the failure as the reason, schedule restart |
+| Starting, Initializing, Ready, or Degraded with a running process | Degraded | failure for which automatic restart is used, with the restart budget exhausted | tear down any running process or startup handle, show error with restart-budget exhaustion as the reason, pause recovery until user retry |
+| Starting, Initializing, Ready, or Degraded with a running process | Stopped | failure for which recovery is manual only, including a spawn or `initialize` failure cleaned up without automatic restart | tear down any running process or startup handle, log error with the failure as the reason, offer manual restart |
 | Starting, Initializing, Ready, RestartBackoff, or Degraded with a running process, on a remote host | Degraded | SSH connection to that host lost | cancel any scheduled restart, mark `Degraded`, attempt reconnect |
 
 Resource limits:
