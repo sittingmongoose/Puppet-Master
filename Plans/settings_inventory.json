@@ -22500,9 +22500,9 @@
         "At least one must stay on.",
       "type": "multiselect",
       "options": [
-        "seam",
         "package",
-        "node"
+        "seam",
+        "lane"
       ],
       "default": [
         "seam"
@@ -22514,7 +22514,7 @@
       "tier": "advanced",
       "search": [
         "seam boundaries",
-        "seam package node",
+        "package seam lane",
         "gate placement",
         "Where The Gate Applies"
       ],
