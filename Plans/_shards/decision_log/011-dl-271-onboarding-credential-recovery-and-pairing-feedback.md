@@ -4,7 +4,7 @@ Source: `Plans/Decision_Log.md`
 
 Source lines: L28747-L64545
 
-Source SHA256: `6b9a35a15e334653e13f58be383321e1dd12edec3f96a83f74e658905389d0a7`
+Source SHA256: `ba80f8d8e1c99604bf14696eb12d88edd2b5f339b210714919e3ea360b8fef02`
 
 ---
 
@@ -35765,7 +35765,7 @@ owner_doc: Plans/Decision_Log.md
 canonical_text: |-
   On 2026-12-05 the program coordinator, pm7-build, gave the thin-spec lane two gaps that the WorkNode compiler on research/worknode-compiler-20261203 (round 4) reports. The compiler fails a compile that selects a context-only requirement whose live acceptance criteria no built requirement carries.
 
-  OSI-1604 records the DL-452 answer that subagent.cancel_requested is a live delivery signal only. It restates the sibling cancellation, group-failure, sibling-terminal and drain-limit rules of the Required-Subagent Criticality And Parallel Failure Policy section of the orchestrator plan, and no requirement owned that section, so nothing would build it. OSI-1605 is added in that section as its build requirement. It depends on OSI-1604, takes the section's five rules as its canonical text, and has six acceptance criteria. subagent.parallel_group_failed stays unadmitted under DL-039, so OSI-1605 allows appending subagent.parallel_group_failed only after that family's individual event admission and otherwise retains live cancellation for cancellable siblings and draining for non-cancellable siblings without the append. The section's group-failure bullet gains the same admission condition. OSI-1604 does not change.
+  OSI-1604 records the DL-452 answer that subagent.cancel_requested is a live delivery signal only. It restates the sibling cancellation, group-failure, sibling-terminal and drain-limit rules of the Required-Subagent Criticality And Parallel Failure Policy section of the orchestrator plan, and no requirement owned that section, so nothing would build it. OSI-1605 is added in that section as its build requirement. It depends on OSI-1604, takes the section's five rules as its canonical text, and has six acceptance criteria. subagent.parallel_group_failed stays unadmitted under DL-039, so OSI-1605 allows appending subagent.parallel_group_failed only after that family's individual event admission and otherwise retains live cancellation for cancellable siblings and draining for non-cancellable siblings without the append. The section's group-failure bullet gains the same admission condition, which governs the group-failure recording described in OSI-1604. OSI-1604 does not change.
 
   The other gap named 36 newtools requirements whose only criteria were migration placeholders. The compiler's own index on the main that K4 left (54e141df7d) finds real criteria on all 36, added by DL-2618, so this decision changes none of them.
 
