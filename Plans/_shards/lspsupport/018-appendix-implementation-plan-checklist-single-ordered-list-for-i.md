@@ -4,7 +4,7 @@ Source: `Plans/LSPSupport.md`
 
 Source lines: L862-L917
 
-Source SHA256: `db3f8306d1ccce921542bd8944ca232cace199d87022434db3d9f6789b1c2f58`
+Source SHA256: `5dd733b327a7fcaf6c0b2aec60f5d5e3e080b405d1822ce58c819905e7bebc1e`
 
 ---
 
@@ -56,7 +56,7 @@ Use this as the **single, implementation-ready checklist** an agent can follow. 
 
 ### Phase 4: Optional (§9.1)
 
-- [ ] **Optional LSP diagnostics gate:** Verification criterion at tier boundaries: "No LSP errors in scope" (or "no errors; warnings allowed"). Configurable per tier (e.g. Verification tab). See feature-list §4 Verification gates.
+- [ ] **Optional LSP diagnostics gate:** Quality criterion at configured package, seam and lane gates: "No LSP errors in scope" (or "no errors; warnings allowed"). Configured in Settings under the `planning.verification.lsp-gate` entries. See §17.1.
 - [ ] **Optional LSP snapshot in evidence:** When collecting evidence for a run, attach LSP diagnostics snapshot (file, line, severity, message, source) for project or changed files; store as a typed evidence record in the Puppet Master evidence store (SP-339, SP-345), not as files under .puppet-master/evidence/; JSON only on request through pm export.
 - [ ] **Optional subagent selection from LSP:** When files in scope have LSP errors for a language, prefer subagent that matches that language (e.g. rust-engineer for Rust errors).
 - [ ] **Optional/recommended Chat:** "Fix all" / quick fixes from Chat; "Rename X to Y" from Chat (LSP Rename symbol with confirmation); "Where is this used?" (Find references in Chat or References panel); "Format this file" (LSP Format document); Copy type/signature to Chat from editor hover.
