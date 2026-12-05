@@ -8,6 +8,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -158,11 +159,7 @@ def finish_generated_inputs(rows: list[dict[str, Any]], base_cases: dict[str, st
         row["fnv1a64"] = fnv1a64(data)
 
 
-def prepare_repinned_copy(root: Path) -> Path:
-    scratch = Path("/tmp/wn-hand-fix5")
-    if scratch.exists():
-        shutil.rmtree(scratch)
-    scratch.mkdir(parents=True)
+def prepare_repinned_copy(root: Path, scratch: Path) -> Path:
     for name in ("Plans", "scripts"):
         shutil.copytree(root / name, scratch / name, symlinks=True)
     sys.path.insert(0, str(scratch / "scripts"))
@@ -524,14 +521,17 @@ def exact_json(root: Path) -> dict[str, Any]:
             row["note"] = note
         cases.append(row)
 
-    def add_slot(case_id: str, raw: str, path: list, intended: str):
+    def add_slot(case_id: str, raw: str, path: list, intended: str, bounds: dict[str, str] | None = None):
+        numeric_bounds = {key: int(value) for key, value in (bounds or {}).items()}
         row = {"id": case_id, "op": "current_json_slot", "raw": raw, "path": path}
+        if bounds:
+            row["bounds"] = bounds
         try:
             tree = loads_current_json(raw)
             value = tree
             for step in path:
                 value = value[step]
-            returned = current_integer(value)
+            returned = current_integer(value, **numeric_bounds)
             actual = "accept"
             row["returns"] = {"int": str(returned)}
         except Refusal as error:
@@ -620,6 +620,8 @@ def exact_json(root: Path) -> dict[str, Any]:
     add_slot("current-slot-null", '{"n":null}', ["n"], "integer_type")
     add_slot("current-slot-array", '{"n":[]}', ["n"], "integer_type")
     add_slot("current-slot-object", '{"n":{}}', ["n"], "integer_type")
+    add_slot("current-slot-below-large-minimum", '{"n":[9007199254740992]}', ["n", 0], "integer_range",
+             {"minimum": "9007199254740993"})
     negative_bounds = {"minimum": "-10", "maximum": "-2"}
     add_token("token-negative-minimum-equal", "-10", negative_bounds, "accept")
     add_token("token-negative-maximum-equal", "-2", negative_bounds, "accept")
@@ -871,16 +873,22 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     root = args.root.resolve()
-    repinned_root = prepare_repinned_copy(root)
-    args.out.mkdir(parents=True, exist_ok=True)
-    written = {}
-    for name, build in (("event_time_cases.json", event_time), ("exact_json_cases.json", exact_json),
-                        ("backoff_started_payload_cases.json", backoff_payload)):
-        document = build(root, repinned_root) if name == "event_time_cases.json" else build(root)
-        written[name] = {"sha256": write(args.out, name, document), "cases": document["case_count"],
-                         "excluded": len(document.get("excluded", []))}
-    print(json.dumps(written, indent=1))
-    return 0
+    scratch_parent = Path("/tmp/wn-hand-fix6")
+    scratch_parent.mkdir(parents=True, exist_ok=True)
+    temporary = tempfile.TemporaryDirectory(dir=scratch_parent)
+    try:
+        repinned_root = prepare_repinned_copy(root, Path(temporary.name))
+        args.out.mkdir(parents=True, exist_ok=True)
+        written = {}
+        for name, build in (("event_time_cases.json", event_time), ("exact_json_cases.json", exact_json),
+                            ("backoff_started_payload_cases.json", backoff_payload)):
+            document = build(root, repinned_root) if name == "event_time_cases.json" else build(root)
+            written[name] = {"sha256": write(args.out, name, document), "cases": document["case_count"],
+                             "excluded": len(document.get("excluded", []))}
+        print(json.dumps(written, indent=1))
+        return 0
+    finally:
+        temporary.cleanup()
 
 
 if __name__ == "__main__":

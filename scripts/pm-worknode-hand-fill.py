@@ -190,17 +190,15 @@ def event_time(w):
         "result": "The nested-array text is refused with date_time_syntax under both profiles; both timestamp inputs "
                   "are accepted under both profiles, and each returned &str is the input itself with the same pointer "
                   "and length. The implementation scans without recursion, binary floating point, or a digit "
-                  "ceiling. Cleanup runs after success and after refusal: no temporary buffer, cache entry, or "
-                  "partial timestamp object remains reachable.",
+                  "ceiling. Cleanup is observed by each call returning after success and after refusal.",
         "second_look": "For the 64 MiB timestamp the returned &str is the input itself, with the same pointer and "
                        "length, not a copy or a shorter prefix.",
         "still_works": "All fixture-row checks keep passing.",
         "check": check("event_time_generated_input_bounds", target, source,
                        ["generated inputs: " + ", ".join(generated_ids)],
                        "Every generated input's built bytes and fnv1a64 match its row; the deep text and both "
-                       "timestamp inputs match their generated outcomes under both profiles byte for byte; recursion "
-                       "depth stays constant, cleanup runs on success and refusal, and the test names every "
-                       "generated input.",
+                       "timestamp inputs match their generated outcomes under both profiles byte for byte; cleanup is observed by "
+                       "each call returning on success and refusal, and the test names every generated input.",
                        "the base has no event_time implementation; on a recursive or digit-capped copy the large "
                        "generated inputs fail while ordinary rows pass.", fx, loop="stays")})
     w["request"]["write_set_candidates"] = [source, f"{CRATE}/tests/{target}.rs",
@@ -280,8 +278,9 @@ def exact_json(w):
         "current_json admit values at a typed slot as CV-1100 requires: never through binary64, no global ceiling, "
         "refusal codes as scripts/pm_event_numbers.py names them.")
     w["interface"] = [
-        "pub enum JsonValue { Null, Bool(bool), Number(JsonNumber), String(String), Array(Vec<JsonValue>), "
-        "Object(Vec<(String, JsonValue)>) } with object members in input order",
+        "pub enum JsonValue deriving Clone, Debug, PartialEq, Eq { Null, Bool(bool), Number(JsonNumber), "
+        "String(String), Array(Vec<JsonValue>), Object(Vec<(String, JsonValue)>) } with object members in input "
+        "order and an iterative impl Drop",
         "pub struct JsonNumber deriving Clone, Debug, PartialEq, Eq; impl JsonNumber { pub fn new(token: &str, "
         "integer: bool) -> Result<JsonNumber, NumberRefusal>; pub fn token(&self) -> &str; pub fn is_integer(&self) "
         "-> bool; pub fn exact_integer(&self) -> Option<ExactInteger> }",
@@ -292,8 +291,12 @@ def exact_json(w):
         "returns None below 0 or above 18446744073709551615",
         "pub struct Bounds deriving Clone, Debug, PartialEq, Eq { pub minimum: Option<ExactInteger>, pub maximum: "
         "Option<ExactInteger> } with Bounds::none()",
-        "pub enum CurrentValue { Null, Bool(bool), Integer(ExactInteger), Decimal { token: String, kind: String }, "
-        "String(String), Array(Vec<CurrentValue>), Object(Vec<(String, CurrentValue)>) }",
+        "pub enum CurrentValue deriving Clone, Debug, PartialEq, Eq { Null, Bool(bool), Integer(ExactInteger), "
+        "Decimal { token: String, kind: String }, String(String), Array(Vec<CurrentValue>), Object(Vec<(String, "
+        "CurrentValue)>) } with an iterative impl Drop",
+        "dropping a returned 100,000-level JsonValue or CurrentValue completes on a 2 MiB thread in a debug test "
+        "build; because a type with Drop cannot have fields moved out (E0509), callers inspect by reference or use "
+        "std::mem::take",
         "pub enum PathStep deriving Clone, Debug, PartialEq, Eq, Hash { Key(String), Index(usize) }",
         "pub enum NumberRefusal deriving Clone, Copy, Debug, PartialEq, Eq { JsonSyntax, JsonUtf8, JsonNonfinite, "
         "DuplicateKey, UnicodeScalar, JsonNumberToken, IntegerToken, IntegerType, IntegerRange, BooleanType }; "
@@ -309,8 +312,8 @@ def exact_json(w):
         "pub fn current_json(raw: &[u8], numeric_kinds: &[(Vec<PathStep>, String)]) -> Result<CurrentValue, "
         "NumberRefusal>; a repeated numeric_kinds path resolves to its last entry, and valid non-integer number "
         "tokens are preserved lexically with no exponent-magnitude ceiling",
-        "tests never compare or drop deep JsonValue or CurrentValue trees through a derived recursive implementation; "
-        "deep trees are checked and dismantled iteratively",
+        "tests never compare, clone or print deep JsonValue or CurrentValue trees through the derived PartialEq, "
+        "Clone or Debug",
     ]
     original = w["acceptance_items"]
     w["acceptance_items"] = [
@@ -340,7 +343,8 @@ def exact_json(w):
                     "18446744073709551615 and refuses -1 and 18446744073709551616 with integer_range; bounds are "
                     "compared exactly, including different digit lengths. ExactInteger::from_decimal returns None "
                     "for +1, 01, -0, empty and \" 1\"; to_u64 returns None at -1 and 18446744073709551616 and Some "
-                    "at 0 and 18446744073709551615.",
+                    "at 0 and 18446744073709551615. ExactInteger's Ord directly asserts -10^40-1 < -10^40 < -11 < "
+                    "-10 < -2 < 0 < 9 < 10 < 11 < 10^40 < 10^40+1, with every adjacent pair also asserted in reverse.",
              second_look="9007199254740993 (2^53+1) is accepted at a slot whose maximum, or minimum, is "
                          "9007199254740993 and refused against maximum 9007199254740992; current_json keeps 1.5, "
                          "1e0, 1.0 and -0.0 as written, with kind float or the kind declared at that path. The "
@@ -348,8 +352,10 @@ def exact_json(w):
              still_works="The integer admission rows keep passing.",
              check=check("exact_json_ranges", target,
                          source, [f"the {n02} rows with op uint64, current_json or exact_integer, or with bounds"],
-                         f"All {n02} rows match expect and returns in the fixture's neutral form; the test asserts "
-                         f"it read exactly {n02} rows.", empty, fx)),
+                         f"All {n02} rows match expect and returns in the fixture's neutral form; ExactInteger's Ord chain "
+                         "-10^40-1 < -10^40 < -11 < -10 < -2 < 0 < 9 < 10 < 11 < 10^40 < 10^40+1 holds, with every "
+                         f"adjacent pair also checked in reverse; the test asserts it read exactly {n02} rows.",
+                         empty, fx)),
         {"item_id": "WN-H-002-I03", "source_acceptance_unit_ids": ["CV-1100-A001"],
          "action": "Run every parse, parse_token and json_number row: empty input, whitespace-only input, uppercase "
                    "hex escapes, NaN, Infinity, a UTF-8 BOM, invalid UTF-8, a duplicate key, lone surrogate escapes, "
@@ -382,22 +388,29 @@ def exact_json(w):
                   "down depth levels without recursion reaches the leaf. When the row has numeric_kind_leaf, that "
                   "leaf equals current_json of the leaf text with the root path [] declared as that kind "
                   "(CurrentValue::Decimal { token: \"1.5\", kind: \"decimal\" }); otherwise it equals the leaf text "
-                  "parsed alone (JsonNumber \"0\" for parse_exact, integer 0 for current_json). For each accepted "
+                  "parsed alone (JsonNumber \"0\" for parse_exact, integer 0 for current_json). The tree is walked "
+                  "by reference and then dropped with drop(tree), and the success-cleanup rows check that this "
+                  "completes. For each accepted "
                   "wide object the member count equals keys, members are in ascending key order, and every value is "
                   "the parsed 0. Malformed deep inputs are refused, cleanup runs after success and error, and every "
-                  "generated input with max_seconds (the four wide-object inputs) finishes within 10 seconds.",
+                  "generated input with max_seconds (the four wide-object inputs) finishes within 10 seconds. That 10-second "
+                  "bound applies in the test profile and is a build-time bound, not plan behaviour.",
         "second_look": "The implementation uses an explicit work stack and hash-based key lookup rather than "
                        "recursive descent or quadratic key comparison; the test records wall time for each of the "
-                       "four wide-object inputs and fails above 10 seconds.",
+                       "four wide-object inputs and fails above 10 seconds in the test profile; the bound is build-time, not plan "
+                       "behaviour.",
         "still_works": "All small fixture rows keep passing.",
         "check": check("exact_json_generated_input_bounds", target, source,
                        ["generated inputs: " + ", ".join(generated_ids)],
                        "Every generated input's built bytes and fnv1a64 match its row, and its result matches the "
                        "row's expect; accepted nested inputs are walked down depth levels without recursion to a "
                        "leaf equal to current_json of the leaf text with root path [] declared as numeric_kind_leaf "
-                       "when present, or to the leaf text parsed alone otherwise; accepted wide "
+                       "when present, or to the leaf text parsed alone otherwise; each returned deep tree is walked "
+                       "by reference and then dropped with drop(tree), with completion checked on success-cleanup "
+                       "rows; accepted wide "
                        "objects have keys members in ascending order with every value parsed 0, cleanup runs on "
-                       "success and error, and the four wide-object inputs finish within 10 seconds.",
+                       "success and error, and the four wide-object inputs finish within 10 seconds in the test profile as a "
+                       "build-time bound, not plan behaviour.",
                        "the base has no exact_json implementation; on a recursive or linear-key copy the generated "
                        "inputs fail while ordinary rows pass.", fx, loop="stays")})
     w["request"]["write_set_candidates"] = [source, f"{CRATE}/tests/{target}.rs",
@@ -532,16 +545,17 @@ def backoff(w):
                    "trailing zeros, leading fractional zero before a non-zero digit in either order, or on the "
                    "next day.",
          "result": "ts and backoff_until_utc must pass event_time::date_time under StorageUtcZ, have no second "
-                   "60, and use an uppercase T before comparison; backoff_until_utc is not before ts (until >= ts). A lowercase t in either field is refused.",
+                   "60, and use an uppercase T before comparison; backoff_until_utc is not before ts (until >= ts). A lowercase t in either field is refused. For every accepted row parsed.ts and parsed.backoff_until_utc equal the input's raw strings byte for byte.",
          "second_look": "The comparison is exact: date and time fields, then the fraction as a decimal with trailing "
                         "zeros ignored. .1000000000000000000001Z then .1000000000000000000002Z is accepted, the "
                         "reverse is refused, .5Z equals .500Z in both orders, .05Z after .5Z is refused, and .5Z "
-                        "after .05Z is accepted.",
+                        "after .05Z is accepted. Every accepted row reads both timestamp strings back byte for byte.",
          "still_works": "The closed-payload rows keep passing.",
          "check": check("backoff_started_timestamps", target,
                         source, [f"the {len(i03)} rows: " + ", ".join(i03)],
-                        "Every listed row matches expect and, when refused, field() equals its defect_field; the "
-                        f"test asserts it read exactly {len(i03)} rows.", empty, fx)},
+                        "Every listed row matches expect and, when refused, field() equals its defect_field; every accepted row "
+                        "asserts parsed.ts and parsed.backoff_until_utc equal the input's raw strings byte for byte; "
+                        f"the test asserts it read exactly {len(i03)} rows.", empty, fx)},
     ]
     generated_ids = [row["id"] for row in document["generated_inputs"]]
     w["acceptance_items"].append({
@@ -553,15 +567,17 @@ def backoff(w):
                   "object. Feed each to parse and drop every test-owned copy.",
         "result": "The 64 MiB padded valid payload is accepted with the same values as base_case plan-positive; "
                   "the deep and wide unknown values are refused with field() exactly Some(\"nested\"). Cleanup "
-                  "runs after success and error, and the wide input finishes within 10 seconds.",
+                  "runs after success and error, and the wide input finishes within 10 seconds in the test profile as a "
+                  "build-time bound, not plan behaviour.",
         "second_look": "The parser does not recurse or retain a partial payload after refusal; the padded accepted "
                        "payload exercises the full input length rather than truncating whitespace.",
         "still_works": "All payload fixture rows keep passing.",
         "check": check("backoff_started_generated_input_bounds", target, source,
                        ["generated inputs: " + ", ".join(generated_ids)],
                        "Every generated input's built bytes and fnv1a64 match its row, and its outcome and defect "
-                       "field match the row; cleanup runs on success and error, and the 100,000-key input finishes "
-                       "within 10 seconds.",
+                       "field match the row; the accepted 64 MiB payload equals parse(plan-positive); cleanup runs on success and "
+                       "error, and the 100,000-key input finishes within 10 seconds in the test profile as a "
+                       "build-time bound, not plan behaviour.",
                        "the base has no payload parser; on a recursive or truncating copy the generated inputs fail "
                        "while ordinary rows pass.", fx, loop="stays")})
     w["request"]["write_set_candidates"] = [source, f"{folder}/failure_class.rs", f"{CRATE}/tests/{target}.rs",
@@ -660,6 +676,8 @@ def main():
              "model": "swe-2-1-medium", "account": "devin", "round": 7, "verdict": None},
             {"stage": "nodeseed_candidate_drafting", "run_id": "WN-H-fix-astra-5",
              "model": "swe-2-1-medium", "account": "devin", "round": 8, "verdict": None},
+            {"stage": "nodeseed_candidate_drafting", "run_id": "WN-H-fix-astra-6",
+             "model": "swe-2-1-medium", "account": "devin", "round": 9, "verdict": None},
         ]
         (HAND / f"{name}.json").write_text(json.dumps(w, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         shutil.copyfile(SKELETON / f"{name}.context.md", HAND / f"{name}.context.md")
