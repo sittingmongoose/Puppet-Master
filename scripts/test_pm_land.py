@@ -5385,6 +5385,7 @@ class BatchClassRuleTests(BatchFixture):
                 seen.clear()
                 with (patch.object(land, "origin_refs", return_value={land.MAIN_REF: self.base}),
                       patch.object(land, "require_concepts_diff"),
+                      patch.object(land, "host_check_admission"),
                       patch.object(land, "HostWait", FreeHost),
                       patch.object(land, "pinned_check", side_effect=lambda *args, **kwargs: seen.append(kwargs))):
                     self.assertEqual(land.check_topic(self.shared, "fix/concepts", "nas1", **options), 0)
