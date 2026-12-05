@@ -456,12 +456,12 @@ Generation-1 source-lineage wire-format rules:
 Seglog rotation is deterministic and generation-aware.
 
 Rules:
-- there is exactly one active writable segment at a time, in the selected seglog generation
+- there is exactly one active writable segment per seglog generation
 - active segment path: `storage/seglog/seg-{generation:06}-{start_seq:020}.active`
 - closed segment path: `storage/seglog/seg-{generation:06}-{start_seq:020}-{end_seq:020}.seglog`
 - rotate on size threshold, clean shutdown, explicit maintenance, or schema-generation change
 - closed segments are immutable; no in-place rewrite is allowed. Amended 2026-10-31 (DL-270): segment repack (SP-335) may replace a closed segment with a verified compressed successor (seekable zstd). The successor is promoted atomically, and the uncompressed bytes are retired only after it decodes to the same EventRecord bytes, sequence and order. Repack changes only the stored byte profile, never a record, and the active segment stays `flags=0`. The successor's file name is an SP-335 schema companion.
-- projectors and rebuild tools consume closed segments in segment generation order, then in lexicographic order within a generation, then the active segment tail when present
+- projectors and rebuild tools consume closed segments in lexicographic order, then the active segment tail when present
 
 #### 2.2.4 Replay and rebuild rules
 
@@ -4524,7 +4524,7 @@ plan_unit_id: SP-027
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: "Seglog rotation is deterministic and generation-aware with one active segment, canonical active and closed segment path formats, immutable closed segments, and projector consumption in generation order, then lexicographic order within a generation. Amended 2026-10-31 (DL-270): the one exception is SP-335's background segment repack. It writes a new compressed file beside the sealed segment, verifies that it decodes to the same EventRecord bytes, sequence ids and order, then atomically replaces the sealed file. The repack never edits the old bytes in place, and the active segment is never repacked."
+canonical_text: "Seglog rotation is deterministic and generation-aware with one active segment, canonical active and closed segment path formats, immutable closed segments, and lexicographic projector consumption. Amended 2026-10-31 (DL-270): the one exception is SP-335's background segment repack. It writes a new compressed file beside the sealed segment, verifies that it decodes to the same EventRecord bytes, sequence ids and order, then atomically replaces the sealed file. The repack never edits the old bytes in place, and the active segment is never repacked."
 gui_related: false
 gui_classification_reason: "This unit preserves backend seglog segment lifecycle and rotation requirements."
 split_recommended: false
@@ -4539,7 +4539,7 @@ acceptance_criteria:
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
 - "Only one active writable segment exists at a time, in the canonical active segment path format."
-- "A projector consumes the segments in segment generation order, then in lexicographic order within a generation."
+- "A projector consumes the segments in lexicographic order."
 - "The background repack writes a new compressed file beside the sealed segment and verifies it decodes to the same EventRecord bytes, sequence ids and order before it atomically replaces the sealed file."
 - "A closed segment is never rewritten in place, and the active segment is never repacked."
 validation_surfaces:
