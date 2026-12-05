@@ -5219,6 +5219,18 @@ class BatchClassRuleTests(BatchFixture):
         self.assertEqual(state, "invalid")
         self.assertIn("different registry line", reasons[0])
 
+    def test_a_registry_self_anchor_excludes_its_own_row_in_staleness_fallback(self):
+        module = land.load_audit_closure_module()
+        ref = f"{land.CLOSURE_REGISTRY}#jsonlset=finding_key=sfk-1"
+        row = {"closure_id": "CL-2", "finding_key": "sfk-1", "closure_status": "repaired", "reaudit": {},
+               "hashes": {"hash_scope": module.ANCHOR_SCOPE,
+                          "registry_self_anchor": {"path": land.CLOSURE_REGISTRY, "scope": module.REGISTRY_SELF_ANCHOR_SCOPE},
+                          "owner_evidence_hashes": {ref: module.sha256_text("[]")}}}
+        self.write_registry([row])
+        head = self.commit("self anchor fixture")
+        evidence = self.evidence([], [], head, head, {land.CLOSURE_REGISTRY})
+        self.assertEqual(evidence.registry_staleness_hits([row]), [])
+
     def test_legacy_and_anchored_registry_pins_use_their_own_hash_scope(self):
         module = land.load_audit_closure_module()
         self.put("Plans/Legacy.json", json.dumps({"evidence": 1, "adjacent": 2}) + "\n")
@@ -5237,6 +5249,7 @@ class BatchClassRuleTests(BatchFixture):
         self.assertEqual(evidence.registry_staleness_hits(rows[1:2]), [])
         self.assertEqual(evidence.registry_staleness_hits(rows[2:]), ["Plans/Legacy.json"])
 
+    def test_a_verified_closing_leaf_alone_carries_the_reopened_rows_staleness(self):
         self.put("Plans/other.md", "other\n")
         target = {"closure_id": "old-closure", "finding_key": "finding", "closure_status": "reopened",
                   "hashes": {"owner_evidence_hashes": {"Plans/own.md": "0" * 64}}}
@@ -5254,6 +5267,7 @@ class BatchClassRuleTests(BatchFixture):
         self.assertFalse(ok)
         self.assertIn("stale on no file this landing touched", why)
 
+    def test_a_closing_successor_whose_edge_does_not_verify_gives_no_own_edit_staleness(self):
         predecessor, member, exports_list, previous_exports = self.closure_fixture(
             "Plans/A.md", row_ref="src/untouched.txt")
         control = self.evidence(exports_list, previous_exports, member, predecessor,
