@@ -4,7 +4,7 @@ Source: `Plans/LSPSupport.md`
 
 Source lines: L1094-L7202
 
-Source SHA256: `db3f8306d1ccce921542bd8944ca232cace199d87022434db3d9f6789b1c2f58`
+Source SHA256: `ebc95e19dee20cb5a8bdd265095229e1069dadcdf2ba6565f1bc16846a5d9718`
 
 ---
 
@@ -1417,7 +1417,7 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-026 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- "If a language server dies unexpectedly, its status surface shows Error, its owned documents’ diagnostics are cleared and the Problems panel and gutter refresh. A process exiting during orderly stopping instead reaches stopped."
+- "If a language server dies unexpectedly, its status surface shows Error, its owned documents’ diagnostics are cleared and the Problems panel and gutter refresh. A process exiting during orderly ShuttingDown instead reaches Stopped."
 - "While a slow server request is outstanding, the status bar reads “Waiting for language server...” and the UI remains responsive. If the request times out, the response is discarded and the surface shows “Timed out”."
 - "When a server exits unexpectedly with a reported nonzero exit code and stderr output, the failure log includes the code and stderr tail. If automatic restart is used, its attempts follow bounded backoff."
 validation_surfaces:
@@ -2639,7 +2639,7 @@ plan_unit_id: LSPS-047
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: The LSP lifecycle uses canonical user/state names and lower-level state transitions from stopped through ready, degraded, stopping, crashed, and restart, with resource limits for server memory and request CPU time.
+canonical_text: The LSP lifecycle uses canonical user/state names and lower-level state transitions through Starting, Initializing, Ready, Degraded, ShuttingDown, Stopped and RestartBackoff, with a crash recorded as a reason, with resource limits for server memory and request CPU time.
 gui_related: false
 gui_classification_reason: The unit defines LSP runtime, protocol, registry, routing, or implementation constraints rather than direct GUI presentation.
 split_recommended: true
@@ -2650,7 +2650,7 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-047 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- "When a user stops a ready server, it enters stopping and sends shutdown and exit. Once the server process exits, the session reaches stopped."
+- "When a user stops a Ready server, it enters ShuttingDown and sends shutdown and exit. Once the server process exits, the session reaches Stopped."
 - "Normal feature traffic comes only from Ready sessions. A degraded session exposes reduced capability or recovery status."
 - "With default settings the per-server memory limit is 512 MB and can be configured. A single request has a maximum of 30 seconds of CPU time."
 - "After an unexpected exit, automatic restart attempts are capped at three. If that limit is exhausted, the UI shows an error and requires manual restart."
@@ -2675,7 +2675,7 @@ preserved_exact_tokens:
 - Degraded
 - ShuttingDown
 - Stopped
-- stopped → starting → initializing → ready → degraded → stopping → crashed
+- Stopped → Starting → Initializing → Ready → Degraded → ShuttingDown → Stopped
 - max 3 attempts
 - 2s/4s/8s
 - 512MB

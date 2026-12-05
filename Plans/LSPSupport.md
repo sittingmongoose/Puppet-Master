@@ -667,20 +667,20 @@ Canonical user/state names are `Starting`, `Initializing`, `Ready`, `RestartBack
 
 The `/supervision` boundary is `LspSupervisor` plus `DocumentStore`: `/document-pane` surfaces, editor tabs, chat virtual documents, restore/reload, and `/revert` all consume the same authoritative buffer and pending-sync state. LSP never reads a second document authority for an open file, and `didSave` is emitted only after the shared document store records a successful save for the current version.
 
-States: `stopped → starting → initializing → ready → degraded → stopping → crashed`
+States: `Stopped → Starting → Initializing → Ready → Degraded → ShuttingDown → Stopped`, with `RestartBackoff` between an unexpected crash and the restart; a crash is a reason on `RestartBackoff` or `Stopped`, never a state of its own.
 
 | From | To | Trigger | Action |
 |---|---|---|---|
-| stopped | starting | file opened matching server's language | spawn server process |
-| starting | initializing | process started, stdio connected | send `initialize` request |
-| initializing | ready | `initialized` notification received | enable capabilities |
-| ready | degraded | server error / timeout / partial failure | reduce capabilities, show warning |
-| degraded | ready | server recovers / error clears | restore full capabilities |
-| ready | stopping | last file of language closed / user request | send `shutdown` + `exit` |
-| stopping | stopped | server process exits | cleanup resources |
-| any | crashed | server process dies unexpectedly | log error, attempt restart |
-| crashed | starting | auto-restart (max 3 attempts, backoff 2s/4s/8s) | respawn |
-| crashed | stopped | restart limit exceeded | show error, require manual restart |
+| Stopped | Starting | file opened matching server's language | spawn server process |
+| Starting | Initializing | process started, stdio connected | send `initialize` request |
+| Initializing | Ready | `initialized` notification received | enable capabilities |
+| Ready | Degraded | server error / timeout / partial failure | reduce capabilities, show warning |
+| Degraded | Ready | server recovers / error clears | restore full capabilities |
+| Ready | ShuttingDown | last file of language closed / user request | send `shutdown` + `exit` |
+| ShuttingDown | Stopped | server process exits | cleanup resources |
+| any | RestartBackoff | server process dies unexpectedly | log error, attempt restart |
+| RestartBackoff | Starting | auto-restart (max 3 attempts, backoff 2s/4s/8s) | respawn |
+| RestartBackoff | Stopped | restart limit exceeded | show error, require manual restart |
 
 Resource limits:
 - max memory per server is configurable, default `512MB`
@@ -2500,7 +2500,7 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-026 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- "If a language server dies unexpectedly, its status surface shows Error, its owned documents’ diagnostics are cleared and the Problems panel and gutter refresh. A process exiting during orderly stopping instead reaches stopped."
+- "If a language server dies unexpectedly, its status surface shows Error, its owned documents’ diagnostics are cleared and the Problems panel and gutter refresh. A process exiting during orderly ShuttingDown instead reaches Stopped."
 - "While a slow server request is outstanding, the status bar reads “Waiting for language server...” and the UI remains responsive. If the request times out, the response is discarded and the surface shows “Timed out”."
 - "When a server exits unexpectedly with a reported nonzero exit code and stderr output, the failure log includes the code and stderr tail. If automatic restart is used, its attempts follow bounded backoff."
 validation_surfaces:
@@ -3722,7 +3722,7 @@ plan_unit_id: LSPS-047
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: The LSP lifecycle uses canonical user/state names and lower-level state transitions from stopped through ready, degraded, stopping, crashed, and restart, with resource limits for server memory and request CPU time.
+canonical_text: The LSP lifecycle uses canonical user/state names and lower-level state transitions through Starting, Initializing, Ready, Degraded, ShuttingDown, Stopped and RestartBackoff, with a crash recorded as a reason, with resource limits for server memory and request CPU time.
 gui_related: false
 gui_classification_reason: The unit defines LSP runtime, protocol, registry, routing, or implementation constraints rather than direct GUI presentation.
 split_recommended: true
@@ -3733,7 +3733,7 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-047 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- "When a user stops a ready server, it enters stopping and sends shutdown and exit. Once the server process exits, the session reaches stopped."
+- "When a user stops a Ready server, it enters ShuttingDown and sends shutdown and exit. Once the server process exits, the session reaches Stopped."
 - "Normal feature traffic comes only from Ready sessions. A degraded session exposes reduced capability or recovery status."
 - "With default settings the per-server memory limit is 512 MB and can be configured. A single request has a maximum of 30 seconds of CPU time."
 - "After an unexpected exit, automatic restart attempts are capped at three. If that limit is exhausted, the UI shows an error and requires manual restart."
@@ -3758,7 +3758,7 @@ preserved_exact_tokens:
 - Degraded
 - ShuttingDown
 - Stopped
-- stopped → starting → initializing → ready → degraded → stopping → crashed
+- Stopped → Starting → Initializing → Ready → Degraded → ShuttingDown → Stopped
 - max 3 attempts
 - 2s/4s/8s
 - 512MB
