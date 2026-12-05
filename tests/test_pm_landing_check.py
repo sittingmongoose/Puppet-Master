@@ -1253,6 +1253,17 @@ class EndToEnd(unittest.TestCase):
         self.assertNotEqual(code, 2, out)
         self.assertNotIn("names run_id run-017 but run_path", out)
 
+    def test_a_trailing_slash_committed_run_path_alone_stops_a_follow_up(self):
+        self.start_at_pointer()
+        self.stub_checks([], [])
+        self.record()
+        self.touch_path(self.module.DEFAULT_BASELINE)
+        self.commit_pointer(refreshed=1, run_path="Plans/.plan_migration/run-017/")
+        self.stub_checks([], [])
+        code, out = self.compare()
+        self.assertEqual(code, 2, out)
+        self.assertIn("names run_id run-017 but run_path 'Plans/.plan_migration/run-017/'", out)
+
     def test_a_baseline_only_follow_up_with_a_surviving_carried_historical_successor_exits_two(self):
         self.start_at_pointer()
         self.stub_checks([self.HISTORICAL_LAG], [])
