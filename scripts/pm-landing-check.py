@@ -577,7 +577,7 @@ def snapshot_run_prefixes_from(run_dir: str) -> tuple[str, ...]:
 def committed_snapshot_pointer(root: Path, commit: str = "HEAD") -> tuple[str, str | None]:
     shown = subprocess.run(["git", "show", f"{commit}:{CURRENT_RUN_POINTER}"], cwd=root, capture_output=True)
     if shown.returncode != 0:
-        return "", None
+        return "", f"{CURRENT_RUN_POINTER} is absent at {commit[:12]}"
     try:
         doc = json.loads(shown.stdout)
     except ValueError:
