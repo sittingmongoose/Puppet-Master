@@ -4,7 +4,7 @@ Source: `Plans/LSPSupport.md`
 
 Source lines: L1081-L7273
 
-Source SHA256: `c877f61ae2fd9b5d2d7126a444e6a5ad347d55dbfed91d322e8639ea9d717a12`
+Source SHA256: `7b9a69a77814b2d74fae0d90108938c64f4c52d994ff8f3bff95f3332243a4ef`
 
 ---
 
@@ -5173,7 +5173,7 @@ plan_unit_id: LSPS-093
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: Settings exposes the LSP diagnostics gate controls under the planning.verification.lsp-gate entries, with enable, scope, block-on, gate-kind, timeout, and when-unavailable controls. The gate-kind control offers Package, Seam and Lane under planning.verification.lsp-gate-boundaries, its node option is replaced by lane by the Settings inventory owner, a stored node selection is never read as lane, and the Timeout control offers 5–60 seconds with default 10. Amended 2026-12-05 (DL-2621).
+canonical_text: Settings exposes the LSP diagnostics gate controls under the planning.verification.lsp-gate entries, with enable, scope, block-on, gate-kind, timeout, and when-unavailable controls, the controls after enable showing only while the check is on. The gate-kind control offers Package, Seam and Lane under planning.verification.lsp-gate-boundaries, its node option is replaced by lane by the Settings inventory owner, a stored node selection is never read as lane, and the Timeout control offers 5–60 seconds with default 10. Amended 2026-12-05 (DL-2621).
 gui_related: true
 gui_classification_reason: The unit defines user-visible editor, status, Problems, Settings, Chat, copy, evidence display, or interaction behavior.
 split_recommended: true
@@ -5184,7 +5184,7 @@ acceptance_criteria:
 - This behavior is addressable through LSPS-093 instead of broad L-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- "Settings shows Enable, Scope, Block on, Gate kinds, Timeout and When unavailable controls for the LSP diagnostics check."
+- "Settings shows Enable for the LSP diagnostics check, and shows Scope, Block on, Gate kinds, Timeout and When unavailable only while the check is on, under Settings visibility rules."
 - "At least one gate kind stays selected."
 - "The Gate kinds control offers Package, Seam and Lane, and a stored node selection is never read as Lane."
 - "The Timeout control offers 5–60 seconds with default 10."
@@ -5855,7 +5855,7 @@ plan_unit_id: LSPS-105
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: The progression gate runner evaluates the LSP diagnostics criterion as part of the quality gate, gets diagnostics, persists any available snapshot once for the evaluation as a typed evidence record before the corresponding terminal event, contributes the criterion outcome while the other gate predicates determine the aggregate outcome normally, and emits gate.passed or gate.failed only on the corresponding gate-owned outcome, preserving existing blocked states, with any record reference in evidence refs. A timeout with no collected diagnostics still reports the timeout and adds no snapshot ref; pm export is the only JSON path. Amended 2026-10-31 (DL-270) for typed records and 2026-12-05 (DL-2621) for the quality gate placement.
+canonical_text: The progression gate runner evaluates the LSP diagnostics criterion as part of the quality gate, gets diagnostics, persists any available snapshot once for the evaluation as a typed evidence record before the corresponding terminal event, contributes the criterion outcome while the other gate predicates determine the aggregate outcome normally, and emits gate.passed or gate.failed only on the corresponding gate-owned outcome, preserving existing blocked states, with any record reference in evidence refs. A timeout with no collected diagnostics still reports the timeout and adds no snapshot ref; bulk JSON export uses pm export, and the in-app record inspector may copy the shown, redacted record as JSON under FileSafe's rules. Amended 2026-10-31 (DL-270) for typed records and 2026-12-05 (DL-2621) for the quality gate placement.
 gui_related: false
 gui_classification_reason: The unit defines LSP runtime, protocol, registry, verification, evidence, or implementation constraints rather than direct GUI presentation.
 split_recommended: false
@@ -5871,7 +5871,7 @@ acceptance_criteria:
 - "gate.passed or gate.failed carries evidence refs only when that corresponding gate-owned outcome is emitted, preserving existing blocked states."
 - "When the LSP criterion is skipped or passes on an empty scope, the other gate predicates are still evaluated and the aggregate outcome is determined normally, so another failing predicate can still fail the gate."
 - "A timeout with no collected diagnostics still reports the timeout outcome for the criterion and adds no snapshot ref, while a successful empty scope still leaves one snapshot."
-- "pm export is the only JSON path for that evidence."
+- "Bulk JSON export of that evidence uses pm export, and the in-app record inspector may copy the shown, redacted record as JSON under FileSafe's rules."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
