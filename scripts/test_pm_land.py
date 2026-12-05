@@ -4621,7 +4621,7 @@ class BatchClassRuleTests(BatchFixture):
         path = "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json"
         error = "historical_successor_terminal_current_snapshot_invalid"
         old_failure = {"error": error, "path": path, "terminal_run_id": terminal_run or run, "terminal_failure_count": 10}
-        new_failure = {**old_failure, "terminal_failure_count": 11}
+        new_failure = dict(old_failure) if same_hist else {**old_failure, "terminal_failure_count": 11}
         old_key = land.export_failure_key("audit-governance", "plan_migration", old_failure)
         new_key = land.export_failure_key("audit-governance", "plan_migration", new_failure)
         exact_error = "current_snapshot_inventory_json_exact_mismatch"
@@ -4637,7 +4637,8 @@ class BatchClassRuleTests(BatchFixture):
     def run_snapshot_batch_check(self, name, *, touched=True, bind_exports=True, terminal_run=None, exact_run=None,
                                  extra_new_rows=(), duplicate_hist=False, extra_bucket_count=0,
                                  tamper_member_export=False, tamper_predecessor_export=False,
-                                 escape_predecessor_export=False, link_parent=None, routes=False):
+                                 escape_predecessor_export=False, link_parent=None, routes=False,
+                                 same_hist=False, drop_member_hist=False):
         predecessor, member, run = self.prepare_snapshot_commits(touched, checker=routes)
         folders = {side: self.reports / f"{name}-{side}" for side in ("predecessor", "member")}
         path = "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json"
@@ -4648,7 +4649,7 @@ class BatchClassRuleTests(BatchFixture):
         exact_bucket = f"plan-migration-validate||{exact_error}|{exact_path}"
         exact_key = f"{exact_bucket}|-"
         old_failure = {"error": error, "path": path, "terminal_run_id": terminal_run or run, "terminal_failure_count": 10}
-        new_failure = {**old_failure, "terminal_failure_count": 11}
+        new_failure = dict(old_failure) if same_hist else {**old_failure, "terminal_failure_count": 11}
         old_key = land.export_failure_key("audit-governance", "plan_migration", old_failure)
         new_key = land.export_failure_key("audit-governance", "plan_migration", new_failure)
         prev_exports = {"validate-plan-migration.json": self.export_doc("validate-plan-migration", [old_failure])} if bind_exports else None
@@ -4674,8 +4675,10 @@ class BatchClassRuleTests(BatchFixture):
             rec["export_reports"] = [{"path": str(outside), "sha256": land.file_hash(outside)}]
             land.write_json(Path(m1), rec)
         self.holder(start=self.base, rows=[f"fix/a {predecessor} {m1}"])
-        pm_rows = [self.row(new_key)] + ([self.row(new_key)] if duplicate_hist else []) + [self.row(k) for k in extra_new_rows]
-        pm_counts = {hist_bucket: (2 if duplicate_hist else 1) + extra_bucket_count, exact_bucket: 1}
+        pm_rows = ([] if drop_member_hist else [self.row(new_key)] + ([self.row(new_key)] if duplicate_hist else [])
+                   + [self.row(k) for k in extra_new_rows])
+        pm_counts = {hist_bucket: (0 if drop_member_hist else (2 if duplicate_hist else 1)) + extra_bucket_count,
+                     exact_bucket: 1}
         for k in extra_new_rows:
             b = land.bucket_of_key(k)
             pm_counts[b] = pm_counts.get(b, 0) + 1
@@ -4703,6 +4706,15 @@ class BatchClassRuleTests(BatchFixture):
             return self.both_routes(m2, predecessor, member), old_key, new_key, exact_key
         return self.batch_check("--receipt", m2, "--repo", self.shared,
                                 "--check-source", self.source_file(), "--lock-dir", self.lock), old_key, new_key, exact_key
+
+    def test_an_unchanged_snapshot_export_row_cannot_excuse_its_row_report_drop(self):
+        (code, out, refusal), old_key, _new_key, _exact_key = self.run_snapshot_batch_check(
+            "snap-drop-same", routes=True, same_hist=True, drop_member_hist=True)
+        self.assertEqual(code, 1, out)
+        self.assertIn("TRIGGER batch_rows_differ", out)
+        self.assertIn(old_key, out)
+        self.assertNotIn(f"excused by the snapshot-lag rule: {old_key}", out)
+        self.assertIsNotNone(refusal)
 
     def test_snapshot_lag_rows_are_excused_when_the_member_touched_a_covered_plan(self):
         (code, out), old_key, new_key, exact_key = self.run_snapshot_batch_check("snap-ok")
@@ -5354,6 +5366,51 @@ class BatchClassRuleTests(BatchFixture):
                 self.assertEqual(code, 1, out)
                 self.assertIn("TRIGGER batch_rows_differ", out)
                 self.assertNotIn(f"excused by the reopened closure-row rule: {new_key}", out)
+                self.assertIsNotNone(refusal)
+
+    def closure_consistency_case(self, name, old_export_rows, new_export_rows, old_report_keys, new_report_keys):
+        rows = [
+            {"closure_id": "R1", "finding_key": "F1", "closure_status": "reopened", "owner_docs": ["Plans/Pinned.md"]},
+            {"closure_id": "R2", "finding_key": "F2", "closure_status": "reopened", "owner_docs": ["Plans/Pinned.md"]},
+        ]
+        self.write_registry(rows)
+        self.put("Plans/Pinned.md", "before\n")
+        self.put(land.PNC019_RECEIPT, json.dumps({"source_hashes": {"Plans/Pinned.md": "1" * 64}}) + "\n")
+        predecessor = self.commit("closure consistency predecessor")
+        self.set_main(predecessor)
+        self.put("Plans/Pinned.md", "member edit\n")
+        member = self.commit("closure consistency member")
+        def aggregate(export_rows):
+            return {"error": "audit_closure_reopened_rows_present", "path": land.CLOSURE_REGISTRY,
+                    "rows": export_rows, "row_count": len(export_rows)}
+        old_failure = aggregate(old_export_rows)
+        new_failure = aggregate(new_export_rows)
+        key1 = land.export_failure_key("audit-governance", "audit_closure", old_failure)
+        key2 = land.export_failure_key("audit-governance", "audit_closure", new_failure)
+        keys = {"old": key1, "new": key2}
+        old_keys = [keys[item] for item in old_report_keys]
+        new_keys = [keys[item] for item in new_report_keys]
+        bucket = f"audit-governance|audit_closure|audit_closure_reopened_rows_present|{land.CLOSURE_REGISTRY}"
+        m2 = self.closure_rows_pair(name, predecessor, member, [old_failure], [new_failure],
+                                    old_rows=old_keys, new_rows=new_keys,
+                                    old_counts={bucket: len(old_keys)} if old_keys else {},
+                                    new_counts={bucket: len(new_keys)} if new_keys else {})
+        return self.both_routes(m2, predecessor, member)
+
+    def test_closure_row_report_keys_must_agree_with_the_bound_aggregates(self):
+        r1 = {"closure_id": "R1", "finding_key": "F1", "line": 1}
+        r2 = {"closure_id": "R2", "finding_key": "F2", "line": 2}
+        cases = [
+            ("drop-same", [r1], [r1], ["old"], []),
+            ("keep-old-plus-new", [r1], [r1, r2], ["old"], ["old", "new"]),
+            ("drop-old-no-new", [r1], [r1, r2], ["old"], []),
+        ]
+        for name, old_export, new_export, old_keys, new_keys in cases:
+            with self.subTest(name=name):
+                self.git(self.shared, "reset", "-q", "--hard", self.base)
+                code, out, refusal = self.closure_consistency_case(name, old_export, new_export, old_keys, new_keys)
+                self.assertEqual(code, 1, out)
+                self.assertIn("contradicts the bound validate-audit-closure export", out)
                 self.assertIsNotNone(refusal)
 
     def concepts_receipt(self, name, head, concepts_base, drift=None):

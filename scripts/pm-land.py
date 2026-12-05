@@ -2974,6 +2974,13 @@ class BatchEvidence:
         matches = [row for row in failures if row.get("error") == "audit_closure_reopened_rows_present"]
         return len(matches) == 1 and export_failure_key(parsed[0], parsed[1], matches[0]) == key
 
+    def closure_aggregate_key(self, check: str, subcheck: str, previous: bool = False) -> Optional[str]:
+        failures = self.export_failures("validate-audit-closure", previous=previous)
+        if failures is None:
+            return None
+        hits = [row for row in failures if row.get("error") == "audit_closure_reopened_rows_present"]
+        return export_failure_key(check, subcheck, hits[0]) if len(hits) == 1 else None
+
     def closure_comparison(self) -> tuple[str, list[str]]:
         if "closure_comparison" in self._cache:
             return self._cache["closure_comparison"]
@@ -3108,6 +3115,12 @@ class BatchEvidence:
         return sorted(hits)
 
     def snapshot_key_excused(self, key: str, previous: bool = False) -> bool:
+        if not self.snapshot_key_in_export(key, previous=previous):
+            return False
+        opposite = self.export_failures("validate-plan-migration", previous=not previous)
+        return opposite is None or not self.snapshot_key_in_export(key, previous=not previous)
+
+    def snapshot_key_in_export(self, key: str, previous: bool = False) -> bool:
         parsed = split_batch_key(key)
         if parsed is None or CURRENT_RUN_POINTER in self.own or not self.touches_snapshot_doc():
             return False
@@ -3370,13 +3383,33 @@ def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], p
         old_rows, now_rows = rows_by_key(entry_old), rows_by_key(entry_now)
         excused_gone, excused_added = set(), set()
         reported_gone, reported_added = set(), set()
+        closure_consistent = True
+        if batch_evidence is not None and (check, subcheck) in CLOSURE_SUBCHECKS:
+            closure_error = "audit_closure_reopened_rows_present"
+            changed_closure = {a_key for a_key in set(gone) | set(added)
+                               if (split_batch_key(a_key) or (None, None, "", None))[2] == closure_error}
+            if changed_closure:
+                old_export_key = batch_evidence.closure_aggregate_key(check, subcheck, previous=True)
+                now_export_key = batch_evidence.closure_aggregate_key(check, subcheck, previous=False)
+                old_closure = Counter({a_key: count for a_key, count in old_keys.items()
+                                       if (split_batch_key(a_key) or (None, None, "", None))[2] == closure_error})
+                now_closure = Counter({a_key: count for a_key, count in now_keys.items()
+                                       if (split_batch_key(a_key) or (None, None, "", None))[2] == closure_error})
+                closure_consistent = (old_export_key != now_export_key
+                                      and old_closure == (Counter({old_export_key: 1}) if old_export_key else Counter())
+                                      and now_closure == (Counter({now_export_key: 1}) if now_export_key else Counter()))
+                if not closure_consistent:
+                    differences.append(("batch_rows_differ",
+                                        f"{name}'s row report contradicts the bound validate-audit-closure export: "
+                                        f"the predecessor export aggregate key is {old_export_key or 'absent'} and this "
+                                        f"member's is {now_export_key or 'absent'}"))
         if batch_evidence is not None:
             closure_keys = {a_key for a_key in set(gone) | set(added)
                             if (split_batch_key(a_key) or (None, None, "", None))[2] == "audit_closure_reopened_rows_present"}
             closure_keys = ({a_key for a_key in closure_keys & set(added) if batch_evidence.closure_aggregate_bound(a_key)}
                             | {a_key for a_key in closure_keys & set(gone)
                                if batch_evidence.closure_aggregate_bound(a_key, previous=True)})
-            if closure_keys:
+            if closure_keys and closure_consistent:
                 closure_state, closure_reasons = batch_evidence.closure_comparison()
                 closure_single = all(old_keys[a_key] <= 1 and now_keys[a_key] <= 1 for a_key in closure_keys)
                 if closure_state == "excused" and closure_single:
