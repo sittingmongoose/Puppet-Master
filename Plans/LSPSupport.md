@@ -667,22 +667,25 @@ Canonical user/state names are `Starting`, `Initializing`, `Ready`, `RestartBack
 
 The `/supervision` boundary is `LspSupervisor` plus `DocumentStore`: `/document-pane` surfaces, editor tabs, chat virtual documents, restore/reload, and `/revert` all consume the same authoritative buffer and pending-sync state. LSP never reads a second document authority for an open file, and `didSave` is emitted only after the shared document store records a successful save for the current version.
 
-States: startup and orderly shutdown follow `Stopped → Starting → Initializing → Ready → ShuttingDown → Stopped`. `Ready` may become `Degraded` and return to `Ready` when the error clears, and a `Degraded` server whose process is still running shuts down the same way. `RestartBackoff` sits between an unexpected crash and an automatic restart, and an exhausted restart budget leaves the session `Degraded` until user retry. A crash is a reason on `RestartBackoff` or `Stopped`, never a state of its own.
+States: startup and orderly shutdown follow `Stopped → Starting → Initializing → Ready → ShuttingDown → Stopped`. `Ready` may become `Degraded` and return to `Ready` when the error clears, and a `Degraded` server whose process is still running shuts down the same way; a user restart of a running server shuts it down this way and then starts it again from `Stopped`. A `Degraded` session without a running process is paused recovery: after an exhausted restart budget it waits for user retry, and after a lost SSH connection it waits for reconnect. `RestartBackoff` sits between an unexpected crash and an automatic restart. A crash is a reason on `RestartBackoff` or `Stopped`, never a state of its own. A row whose target is the session's current state records no transition.
 
 | From | To | Trigger | Action |
 |---|---|---|---|
 | Stopped | Starting | permitted initial start: the first matching file on that host and root opens for a selected, enabled and available server with no running process or restart hold | spawn server process |
+| Stopped, RestartBackoff, or Degraded without a running process | Starting | permitted user restart (`cmd.lsp.restart_server`) of a selected, enabled and available server | reset restart budget and backoff counters, cancel any scheduled restart, respawn |
 | Starting | Initializing | process started, stdio connected | send `initialize` request |
 | Initializing | Ready | successful `initialize` response received | send `initialized` notification, enable capabilities |
 | Ready | Degraded | server error / timeout / partial failure | reduce capabilities, show warning |
-| Degraded | Ready | server recovers / error clears | restore full capabilities |
-| Ready, or Degraded with a running process | ShuttingDown | last file of language closed / user request | send `shutdown` + `exit` |
+| Degraded with a running process | Ready | server recovers / error clears | restore full capabilities |
+| Ready, or Degraded with a running process | ShuttingDown | last file of language closed / user stop / user restart / server disabled / worktree removed | send `shutdown` + `exit` |
 | ShuttingDown | Stopped | server process exits during orderly shutdown | cleanup resources |
-| any | RestartBackoff | server process dies unexpectedly outside orderly shutdown and automatic restart is used | log error with the crash as the reason, schedule restart |
-| any | Stopped | server process dies unexpectedly outside orderly shutdown and recovery is manual only | log error with the crash as the reason, offer manual restart |
+| Starting, Initializing, Ready, or Degraded with a running process | RestartBackoff | server process dies unexpectedly outside orderly shutdown, automatic restart is used and restart budget remains | log error with the crash as the reason, schedule restart |
+| Starting, Initializing, Ready, or Degraded with a running process | Degraded | server process dies unexpectedly outside orderly shutdown, automatic restart is used and the restart budget is exhausted | show error with restart-budget exhaustion as the reason, pause recovery until user retry |
+| Starting, Initializing, Ready, or Degraded with a running process | Stopped | server process dies unexpectedly outside orderly shutdown and recovery is manual only | log error with the crash as the reason, offer manual restart |
 | RestartBackoff | Starting | auto-restart (max 3 attempts, backoff 2s/4s/8s) | respawn |
-| RestartBackoff | Degraded | restart limit exceeded | show error, pause recovery until user retry |
-| Degraded after restart-limit exhaustion, or Stopped after a crash | Starting | user restart | reset restart budget and backoff counters, respawn |
+| RestartBackoff, or Degraded without a running process | Stopped | user stop / server disabled / worktree removed, or for `RestartBackoff` also last file of language closed | cancel any scheduled restart, cleanup resources |
+| Starting, Initializing, Ready, or Degraded on a remote host | Degraded | SSH connection to that host lost | mark `Degraded`, attempt reconnect |
+| Degraded after SSH connection loss | Starting | SSH reconnect for a selected, enabled and available remote server | keep the persisted restart count, respawn |
 
 Resource limits:
 - max memory per server is configurable, default `512MB`
