@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-05T20:49:33Z",
+  "generated_at_utc": "2026-12-05T21:02:13Z",
   "gui_related_units": {
     "count": 3956,
     "units": [
@@ -25608,8 +25608,8 @@
         "source_location": {
           "heading": "LSPS-099 - Settings Binding",
           "heading_level": 3,
-          "heading_line": 6602,
-          "line": 6603,
+          "heading_line": 6601,
+          "line": 6602,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25619,8 +25619,8 @@
         "source_location": {
           "heading": "LSPS-102 - Evidence Line Display Protocol Boundary",
           "heading_level": 3,
-          "heading_line": 6760,
-          "line": 6761,
+          "heading_line": 6759,
+          "line": 6760,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -48431,7 +48431,7 @@
       {
         "edition_sha256": "900d3d28035a07d069bc185b7fbb72a87e63c5a767bd60996a37483e96775e85",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "9e0150a947b5a0f7d2817a4a8653d5bc8c7495a8235d6c1b95f6953d84c07799"
+        "recomputed_sha256": "6d68e4f95217d84dd70cf5b00a0746876a957fc593309103a93b8c866182f5c8"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
