@@ -1831,21 +1831,9 @@ def transport_failure(folder, host):
 
 
 def start_remote_job(folder, host, ref, head, tree, base, main=None, rows=False, *,
-                     concepts_only=False, compare_full=False, worker_branch=None, worker_lander=None):
+                     concepts_only=False, compare_full=False):
     name = job_name(folder)
     tail = [base if main is None else main] + (["rows"] if rows else [])
-    if worker_branch is None:
-        worker_branch = ref.removeprefix("refs/heads/")
-    if worker_lander is None:
-        try:
-            recorded = read_json(folder / LANDER_FILE)
-            worker_lander = recorded.get("lander") if isinstance(recorded, dict) else None
-        except (OSError, ValueError, AttributeError):
-            worker_lander = None
-    if worker_branch is not None:
-        tail.extend(["--worker-branch", worker_branch])
-    if worker_lander is not None:
-        tail.extend(["--worker-lander", worker_lander])
     if concepts_only:
         tail.append("--concepts-only")
     if compare_full:
@@ -1965,11 +1953,9 @@ def write_host_refusal(folder, host, message):
                                             "found_utc": iso(), "message": message})
 
 
-def hold_host_lock(folder, host, ref, head, worker_branch=None, worker_lander=None):
+def hold_host_lock(folder, host, ref, head):
     """Take the host's lock for this job, or write host-busy.json into the run folder and return None."""
-    branch = worker_branch or ref.removeprefix("refs/heads/")
-    if branch != ref.removeprefix("refs/heads/"):
-        raise Refusal(f"worker branch {branch} does not match checked ref {ref}")
+    branch = ref.removeprefix("refs/heads/")
     directory = host_lock_dir()
     directory.mkdir(parents=True, exist_ok=True)
     descriptor = os.open(directory / HOST_LOCK_NAME, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o666)
@@ -1981,22 +1967,17 @@ def hold_host_lock(folder, host, ref, head, worker_branch=None, worker_lander=No
                                                  "holder": read_lock_holder(directory)})
             return None
         time.sleep(HOST_LOCK_TRY_POLL)
-    if worker_lander is None:
-        try:
-            recorded = read_json(folder / LANDER_FILE)
-            worker_lander = recorded.get("lander") if isinstance(recorded, dict) else None
-        except (OSError, ValueError, AttributeError):
-            worker_lander = None
+    try:
+        lander = read_json(folder / LANDER_FILE)
+    except (OSError, ValueError):
+        lander = {}
+    worker_lander = lander.get("lander") if isinstance(lander, dict) else None
     try:
         host_check_admission(branch, host, worker_lander)
     except Refusal as exc:
         os.close(descriptor)
         write_host_refusal(folder, host, str(exc))
         return None
-    try:
-        lander = read_json(folder / LANDER_FILE)
-    except (OSError, ValueError):
-        lander = {}
     holder = {"schema": HOST_LOCK_SCHEMA, "host": host, "machine": socket.gethostname(), "topic": ref,
               "commit": head, "job": job_name(folder), "run_folder": str(folder), "started_utc": iso(),
               "worker_pid": os.getpid(), "lander": lander.get("lander") if isinstance(lander, dict) else None,
@@ -3954,8 +3935,6 @@ def worker_main(argv):
     check.add_argument("rows", nargs="?", default="")
     check.add_argument("--concepts-only", action="store_true")
     check.add_argument("--compare-full", action="store_true")
-    check.add_argument("--worker-branch")
-    check.add_argument("--worker-lander")
     cleanup = jobs.add_parser("cleanup")
     cleanup.add_argument("host", choices=HOSTS)
     args = parser.parse_args(argv)
@@ -3964,8 +3943,7 @@ def worker_main(argv):
     if args.mode == "check":
         if args.compare_full and not args.concepts_only:
             check.error("--compare-full requires --concepts-only")
-        lock = hold_host_lock(folder, args.host, args.ref, args.head,
-                              worker_branch=args.worker_branch, worker_lander=args.worker_lander)
+        lock = hold_host_lock(folder, args.host, args.ref, args.head)
         if lock is None:
             if not (folder / HOST_REFUSAL_FILE).exists():
                 print(f"{args.host} is held by another landing check; this job did nothing.", flush=True)

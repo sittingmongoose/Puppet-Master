@@ -552,21 +552,91 @@ class LandingFixture(unittest.TestCase):
         with self.assertRaisesRegex(land.Refusal, "not the holder"):
             land.host_check_admission("", "nas1", None)
 
+    def real_worker_transport(self, host, worktree, mutate_lander=None):
+        check_script = self.put(self.root, f"transport-check-{host}.py", f"""import json, subprocess
+commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": commit,
+                   "base": {self.base!r}, "blocking": 0, "subcheck_timeout_seconds": {land.TIMEOUT}}}))
+""")
+        outcome = {}
+
+        def fake_ssh(called_host, *argv, **kwargs):
+            parts = [str(part) for part in argv]
+            if parts[:2] == ["long-job", "start"]:
+                separator = parts.index("--")
+                command = parts[separator + 1:]
+                worker = Path(command[2])
+                folder = worker.parent
+                self.prepare_setsid_worker(folder, worktree, check_script)
+                if mutate_lander is not None:
+                    mutate_lander(folder)
+                worker_run = subprocess.run(command, capture_output=True, text=True, check=False)
+                log = Path(parts[parts.index("--log") + 1])
+                log.write_text(worker_run.stdout + worker_run.stderr, encoding="utf-8")
+                outcome.update(folder=folder, worker=worker_run, argv=parts, log=log)
+                return subprocess.CompletedProcess(argv, 0, "", "")
+            if parts[:2] == ["long-job", "wait"]:
+                return subprocess.CompletedProcess(argv, 0, "", "")
+            if len(parts) >= 4 and parts[0] == "python3" and parts[3] == "cleanup":
+                return subprocess.CompletedProcess(argv, 0, "", "")
+            raise AssertionError(f"unexpected ssh transport: {parts}")
+
+        return fake_ssh, outcome
+
+    def test_controller_transport_refuses_when_the_worker_lander_file_disagrees(self):
+        self.write_holder("agent: fixture\nbranch: fix/other\ntime: now\n")
+
+        def impostor(folder):
+            land.write_json(folder / land.LANDER_FILE, {"lander": "impostor", "lander_machine": socket.gethostname()})
+
+        transport, outcome = self.real_worker_transport("nas1", self.root / "impostor-tree", impostor)
+        with (patch.dict(os.environ, {"PM_LAND_LANDER": "fixture"}), patch.object(land, "ssh", side_effect=transport),
+              patch.object(land, "cleanup_after_check") as cleanup,
+              self.assertRaisesRegex(land.Refusal, "not the holder")):
+            land.check_topic(self.shared, self.branch, "nas1")
+        cleanup.assert_not_called()
+        self.assertEqual(outcome["worker"].returncode, 0, outcome["log"].read_text(encoding="utf-8"))
+        self.assertTrue((outcome["folder"] / land.HOST_REFUSAL_FILE).exists())
+        self.assertFalse((outcome["folder"] / "record.json").exists())
+        self.assertNotIn("held by another landing check", outcome["log"].read_text(encoding="utf-8"))
+
+    def test_dash_lander_uses_the_controller_worker_transport_on_both_hosts(self):
+        shutil.rmtree(self.held)
+        for host in land.HOSTS:
+            with self.subTest(host=host):
+                transport, outcome = self.real_worker_transport(host, self.root / f"dash-tree-{host}")
+                with (patch.dict(os.environ, {"PM_LAND_LANDER": "-review"}),
+                      patch.object(land, "ssh", side_effect=transport)):
+                    self.assertEqual(land.check_topic(self.shared, self.branch, host), 0)
+                self.assertEqual(outcome["worker"].returncode, 0, outcome["log"].read_text(encoding="utf-8"))
+                self.assertNotIn("--worker-branch", outcome["argv"])
+                self.assertNotIn("--worker-lander", outcome["argv"])
+                self.assertNotIn("unrecognized arguments", outcome["log"].read_text(encoding="utf-8"))
+                self.assertTrue((outcome["folder"] / "record.json").is_file())
+
+        transport, outcome = self.real_worker_transport("nas1", self.root / "obsolete-flag-tree")
+        folder = self.folder
+        self.prepare_setsid_worker(folder, self.root / "obsolete-tree",
+                                   self.put(self.root, "obsolete-check.py", "print('{}')\n"))
+        result = subprocess.run(["python3", "-B", str(folder / "worker.py"), "check", "nas1", self.ref, self.head,
+                                 self.tree, self.base, "--worker-lander", "-review"],
+                                capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("unrecognized arguments", result.stderr)
+
     def test_worker_holder_check_is_after_the_flock_and_legacy_shape_reads_lander_json(self):
         shutil.rmtree(self.held)
         real_try = land.try_lock
         def write_then_try(descriptor):
             self.write_holder("agent: confirmed\nbranch: fix/landing\ntime: now\n")
             return real_try(descriptor)
+        land.write_json(self.folder / land.LANDER_FILE, {"lander": "other"})
         with patch.object(land, "try_lock", side_effect=write_then_try):
-            self.assertIsNone(land.hold_host_lock(self.folder, "nas1", self.ref, self.head,
-                                                  worker_branch=self.branch, worker_lander="other"))
+            self.assertIsNone(land.hold_host_lock(self.folder, "nas1", self.ref, self.head))
         self.assertTrue((self.folder / land.HOST_REFUSAL_FILE).exists())
         (self.folder / land.HOST_REFUSAL_FILE).unlink()
-        with self.assertRaisesRegex(land.Refusal, "does not match"):
-            land.hold_host_lock(self.folder, "nas1", self.ref, self.head, worker_branch="fix/other")
         land.write_json(self.folder / land.LANDER_FILE, {"lander": "confirmed"})
-        lock = land.hold_host_lock(self.folder, "nas1", self.ref, self.head, worker_branch=self.branch)
+        lock = land.hold_host_lock(self.folder, "nas1", self.ref, self.head)
         self.assertIsNotNone(lock)
         lock.release()
 
@@ -819,6 +889,7 @@ class LandingFixture(unittest.TestCase):
             f"CLONE = Path({str(self.clone)!r})\n"
             f"LOCK_DIR = Path({str(self.evidence / 'scratch/landing-lock')!r})\n"
             f"MACHINES['nas1'] = {socket.gethostname()!r}\n"
+            f"MACHINES['1070ti'] = {socket.gethostname()!r}\n"
             f"SHARD = ({sys.executable!r}, '-B', {str(shard_script)!r})\n"
             f"CHECK = ({sys.executable!r}, '-B', {str(check_script)!r})\n"
             f"CLEANUP_DRAIN_SECONDS = 2.0\n"
