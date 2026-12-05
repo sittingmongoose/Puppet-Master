@@ -516,7 +516,48 @@ FIXTURES = {
         '\n'
         'Every open keeps its identity. The `target_group` routing is retired. It stands only for the legacy importer.\n'
     ),
+    'miscplan_sdk_gap': (
+        '# MiscPlan\n'
+        '\n'
+        '### 9.1.17 ~~ExecutionEngine execute step is SDK fallback, not runner.execute only~~ (Resolved — SDK removed)\n'
+        '\n'
+        '> **Note (2026):** `execute_with_sdk_fallback` has been removed. Execution is now always CLI via `runner.execute()`. The gap described below no longer applies; §8.2.4 has been updated accordingly.\n'
+        '\n'
+        '- ~~**Gap:** `ExecutionEngine::execute_with_sdk_fallback` first tries `try_execute_with_sdk(request)`; only on failure does it call `runner.execute(request)`. So the "execute" step is **not** a single `runner.execute()` call--it can be SDK or runner. If we replace only `runner.execute(request).await` with `run_with_cleanup(&*runner, request, config).await`, then when the **SDK path** succeeds we would **never run prepare or cleanup** (because run_with_cleanup wouldn\'t be called).~~\n'
+        '- ~~**Resolved:** Do **not** use `run_with_cleanup` inside `execute_with_sdk_fallback`. Instead, in **execute_iteration** (or the caller of `execute_with_sdk_fallback`): (1) call `prepare_working_directory(&context.working_directory, &cleanup_config)` before the platform loop; (2) call `execute_with_sdk_fallback(...)` as today; (3) after it returns, call `cleanup_after_execution(0, &context.working_directory, &cleanup_config)`. So prepare and cleanup wrap the **entire** execution (SDK or CLI). `run_with_cleanup` remains for call sites that only do `runner.execute()` (research_engine, start_chain, app). Checklist 8.2.4 updated accordingly.~~\n'
+        '\n'
+        '**Current state:** `execute_iteration` calls `runner.execute(request)` directly (always CLI). `prepare_working_directory` and `cleanup_after_execution` wrap it. `run_with_cleanup` is used at call sites that call `runner.execute()` (research_engine, start_chain, app). §8.2.4 updated accordingly.\n'
+    ),
+    'fix10_unrelated_below': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'The routing below is retired.\n'
+        '\n'
+        'Every open is logged and audited. The audit row is written once per open, and its checksum is stored with the row.\n'
+    ),
+    'fix10_nothing_below': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'Every open keeps its identity and must carry the group id.\n'
+        '\n'
+        'The routing below is retired.\n'
+    ),
+    'fix10_listed_tags_above': (
+        '# Doc\n'
+        '\n'
+        '## Section\n'
+        '\n'
+        'Every request must name a tag such as `alpha`, `beta` or `gamma`, and the group id.\n'
+        '\n'
+        '`alpha` and `beta` above are retired source lineage.\n'
+    ),
 }
+
+KEPT_GAP = '- ~~**Gap:** `ExecutionEngine::execute_with_sdk_fallback` first tries `try_execute_with_sdk(request)`; only on failure does it call `runner.execute(request)`. So the "execute" step is **not** a single `runner.execute()` call--it can be SDK or runner. If we replace only `runner.execute(request).await` with `run_with_cleanup(&*runner, request, config).await`, then when the **SDK path** succeeds we would **never run prepare or cleanup** (because run_with_cleanup wouldn\'t be called).~~'
 
 CASES: list[dict[str, Any]] = [
     {
@@ -709,7 +750,8 @@ CASES: list[dict[str, Any]] = [
     },
     {
         "id": "brace-group-is-not-a-subject",
-        "source": "deepseek-recheck-5.md finding 2, second input (Personas.md:L467-L469); fix round 8: kept whole and marked with the note",
+        "source": "deepseek-recheck-5.md finding 2, second input (Personas.md:L467-L469); fix round 8: kept whole and marked "
+                  "with the note; fix round 9: the passage is not an owner rule, so the compile reports the mark as a finding",
         "fixture": "personas_tuple_form",
         "passage": "`owner_hint` is advisory",
         "kept": "`owner_hint` is advisory until resolved by the crew-role map. PM checks the active agent config `crew.roles` "
@@ -719,7 +761,7 @@ CASES: list[dict[str, Any]] = [
                 "If a mapping exists but the mapped provider or model is unavailable, PM returns `capability_unavailable` and "
                 "does not silently fall back to a different provider/model/persona tuple.",
         "cut": [],
-        "retired_by": ["Plans/Selftest.md:L7"],
+        "unshown_by": ["Plans/Selftest.md:L7"],
     },
     {
         "id": "pronoun-continuation-marks",
@@ -798,21 +840,23 @@ CASES: list[dict[str, Any]] = [
     },
     {
         "id": "retired-object-head-marks",
-        "source": "fix round 7: a retired first list element after the verb keeps the verb; fix round 8: kept whole and marked with the note",
+        "source": "fix round 7: a retired first list element after the verb keeps the verb; fix round 8: kept whole and marked with the note"
+                  "; fix round 9: not an owner rule, so the compile reports the mark as a finding",
         "fixture": "object_list_head",
         "passage": "Users configure",
         "kept": "Users configure the floating editor panels, the dock rows, the tab strip, the browser sessions and the status bar from Settings.",
         "cut": [],
-        "retired_by": ["Plans/Selftest.md:L5"],
+        "unshown_by": ["Plans/Selftest.md:L5"],
     },
     {
         "id": "retired-first-alternative-marks",
-        "source": "fix round 7: a retired first alternative after the verb keeps the verb; fix round 8: kept whole and marked with the note",
+        "source": "fix round 7: a retired first alternative after the verb keeps the verb; fix round 8: kept whole and marked with the note"
+                  "; fix round 9: not an owner rule, so the compile reports the mark as a finding",
         "fixture": "object_list_head",
         "passage": "Users may dock",
         "kept": "Users may dock the floating editor panels or the browser sessions in the right dock.",
         "cut": [],
-        "retired_by": ["Plans/Selftest.md:L5"],
+        "unshown_by": ["Plans/Selftest.md:L5"],
     },
     {
         "id": "retired-coordinated-head-drops-element",
@@ -824,21 +868,23 @@ CASES: list[dict[str, Any]] = [
     },
     {
         "id": "colon-continuation-marks",
-        "source": "fix round 7: deepseek-recheck-6.md finding 1, colon branch; fix round 8: kept whole and marked with the note",
+        "source": "fix round 7: deepseek-recheck-6.md finding 1, colon branch; fix round 8: kept whole and marked with the note"
+                  "; fix round 9: not an owner rule, so the compile reports the mark as a finding",
         "fixture": "colon_continuation",
         "passage": "Every open keeps its identity.",
         "kept": "Every open keeps its identity. The `target_group` routing works like this: it sends each open to the first group. It is replaced by `target_editor_group_id`.",
         "cut": [],
-        "retired_by": ["Plans/Selftest.md:L5"],
+        "unshown_by": ["Plans/Selftest.md:L5"],
     },
     {
         "id": "colon-continuation-stating-replacement-marks",
-        "source": "fix round 7: deepseek-recheck-6.md finding 1, colon branch; fix round 8: kept whole and marked with the note",
+        "source": "fix round 7: deepseek-recheck-6.md finding 1, colon branch; fix round 8: kept whole and marked with the note"
+                  "; fix round 9: not an owner rule, so the compile reports the mark as a finding",
         "fixture": "colon_continuation",
         "passage": "The `target_group` routing changes as follows:",
         "kept": "The `target_group` routing changes as follows: it is replaced by `target_editor_group_id` for every open.",
         "cut": [],
-        "retired_by": ["Plans/Selftest.md:L5"],
+        "unshown_by": ["Plans/Selftest.md:L5"],
     },
     {
         "id": "amended-headline-replacement-marks",
@@ -851,12 +897,13 @@ CASES: list[dict[str, Any]] = [
     },
     {
         "id": "recheck7-break-01",
-        "source": "deepseek-recheck-7.md break attempt 1: a kept pronoun clause would lose its referent",
+        "source": "deepseek-recheck-7.md break attempt 1: a kept pronoun clause would lose its referent"
+                  "; fix round 9: not an owner rule, so the compile reports the mark as a finding",
         "fixture": "recheck7_01",
         "passage": "Every open keeps its identity.",
         "kept": "Every open keeps its identity. The `target_group` routing is retired. It is replaced by `panel_routing_v9`, which is itself retired.",
         "cut": [],
-        "retired_by": ["Plans/Selftest.md:L5"],
+        "unshown_by": ["Plans/Selftest.md:L5"],
     },
     {
         "id": "recheck7-break-02",
@@ -885,21 +932,23 @@ CASES: list[dict[str, Any]] = [
     },
     {
         "id": "recheck7-break-05",
-        "source": "deepseek-recheck-7.md break attempt 5: a kept pronoun clause would lose its referent",
+        "source": "deepseek-recheck-7.md break attempt 5: a kept pronoun clause would lose its referent"
+                  "; fix round 9: not an owner rule, so the compile reports the mark as a finding",
         "fixture": "recheck7_05",
         "passage": "Every open keeps its identity.",
         "kept": "Every open keeps its identity. The `target_group` routing is retired. It is replaced by `target_editor_group_id`, and every leaf still writes `target_group` for the old reader.",
         "cut": [],
-        "retired_by": ["Plans/Selftest.md:L5"],
+        "unshown_by": ["Plans/Selftest.md:L5"],
     },
     {
         "id": "recheck7-break-06",
-        "source": "deepseek-recheck-7.md break attempt 6: a colon lead-in would leave its live continuation headless",
+        "source": "deepseek-recheck-7.md break attempt 6: a colon lead-in would leave its live continuation headless"
+                  "; fix round 9: not an owner rule, so the compile reports the mark as a finding",
         "fixture": "recheck7_06",
         "passage": "The `target_group` routing changes as",
         "kept": "The `target_group` routing changes as follows: every leaf keeps writing `target_group`, and the audit row is replaced by `audit_row_v2` on each open.",
         "cut": [],
-        "retired_by": ["Plans/Selftest.md:L5"],
+        "unshown_by": ["Plans/Selftest.md:L5"],
     },
     {
         "id": "recheck7-break-07",
@@ -911,21 +960,23 @@ CASES: list[dict[str, Any]] = [
     },
     {
         "id": "recheck7-break-08",
-        "source": "deepseek-recheck-7.md break attempt 8: a kept pronoun clause would lose its referent",
+        "source": "deepseek-recheck-7.md break attempt 8: a kept pronoun clause would lose its referent"
+                  "; fix round 9: not an owner rule, so the compile reports the mark as a finding",
         "fixture": "recheck7_08",
         "passage": "Every open keeps its identity.",
         "kept": "Every open keeps its identity. The `target_group` routing is retired. It replaces `target_editor_group_id` until the migration ends.",
         "cut": [],
-        "retired_by": ["Plans/Selftest.md:L5"],
+        "unshown_by": ["Plans/Selftest.md:L5"],
     },
     {
         "id": "recheck7-break-09",
-        "source": "deepseek-recheck-7.md break attempt 9: a kept pronoun clause would lose its referent",
+        "source": "deepseek-recheck-7.md break attempt 9: a kept pronoun clause would lose its referent"
+                  "; fix round 9: not an owner rule, so the compile reports the mark as a finding",
         "fixture": "recheck7_09",
         "passage": "Every open keeps its identity.",
         "kept": "Every open keeps its identity. The `target_group` routing is retired. It was replaced by `panel_routing_v9` in 2025.",
         "cut": [],
-        "retired_by": ["Plans/Selftest.md:L5"],
+        "unshown_by": ["Plans/Selftest.md:L5"],
     },
     {
         "id": "recheck7-break-10",
@@ -954,12 +1005,13 @@ CASES: list[dict[str, Any]] = [
     },
     {
         "id": "recheck7-break-13",
-        "source": "deepseek-recheck-7.md break attempt 13: 'the retired routing' would lose its referent",
+        "source": "deepseek-recheck-7.md break attempt 13: 'the retired routing' would lose its referent"
+                  "; fix round 9: not an owner rule, so the compile reports the mark as a finding",
         "fixture": "recheck7_13",
         "passage": "Every open keeps its identity.",
         "kept": "Every open keeps its identity. The `target_group` routing is retired. The retired routing governs every legacy import.",
         "cut": [],
-        "retired_by": ["Plans/Selftest.md:L5"],
+        "unshown_by": ["Plans/Selftest.md:L5"],
     },
     {
         "id": "recheck7-break-14",
@@ -981,21 +1033,23 @@ CASES: list[dict[str, Any]] = [
     },
     {
         "id": "recheck7-break-16",
-        "source": "deepseek-recheck-7.md break attempt 16: the cut would need a splice",
+        "source": "deepseek-recheck-7.md break attempt 16: the cut would need a splice"
+                  "; fix round 9: not an owner rule, so the compile reports the mark as a finding",
         "fixture": "recheck7_16",
         "passage": "The dock keeps the floating",
         "kept": "The dock keeps the floating editor panels, the tab strip, and the browser sessions, and the status bar stays hidden.",
         "cut": [],
-        "retired_by": ["Plans/Selftest.md:L5"],
+        "unshown_by": ["Plans/Selftest.md:L5"],
     },
     {
         "id": "recheck7-break-17",
-        "source": "deepseek-recheck-7.md break attempt 17: a bare 'The field' subject would lose its referent",
+        "source": "deepseek-recheck-7.md break attempt 17: a bare 'The field' subject would lose its referent"
+                  "; fix round 9: not an owner rule, so the compile reports the mark as a finding",
         "fixture": "recheck7_17",
         "passage": "Every open is logged. The",
         "kept": "Every open is logged. The `target_group` routing is retired. The field is described as `replaced by the group id` in the legacy schema.",
         "cut": [],
-        "retired_by": ["Plans/Selftest.md:L5"],
+        "unshown_by": ["Plans/Selftest.md:L5"],
     },
     {
         "id": "recheck7-break-18",
@@ -1008,12 +1062,13 @@ CASES: list[dict[str, Any]] = [
     },
     {
         "id": "recheck7-break-19",
-        "source": "deepseek-recheck-7.md break attempt 19: a kept pronoun clause would lose its referent",
+        "source": "deepseek-recheck-7.md break attempt 19: a kept pronoun clause would lose its referent"
+                  "; fix round 9: not an owner rule, so the compile reports the mark as a finding",
         "fixture": "recheck7_19",
         "passage": "Every open is logged. The",
         "kept": "Every open is logged. The `target_group` routing is retired. It is replaced by `target_editor_group_id`; the retired routing governs every legacy import.",
         "cut": [],
-        "retired_by": ["Plans/Selftest.md:L5"],
+        "unshown_by": ["Plans/Selftest.md:L5"],
     },
     {
         "id": "code-span-is-not-a-live-continuation",
@@ -1025,12 +1080,13 @@ CASES: list[dict[str, Any]] = [
     },
     {
         "id": "verb-head-mid-element-marks",
-        "source": "fix round 8: a retired name inside a verb-led first element would need a splice, so the passage is marked",
+        "source": "fix round 8: a retired name inside a verb-led first element would need a splice, so the passage is marked"
+                  "; fix round 9: not an owner rule, so the compile reports the mark as a finding",
         "fixture": "fix8_21",
         "passage": "Users configure the floating editor",
         "kept": "Users configure the floating editor panels in every dock, the dock rows, the tab strip, the browser sessions and the status bar from Settings.",
         "cut": [],
-        "retired_by": ["Plans/Selftest.md:L5"],
+        "unshown_by": ["Plans/Selftest.md:L5"],
     },
     {
         "id": "stands-continuation-marks",
@@ -1040,6 +1096,43 @@ CASES: list[dict[str, Any]] = [
         "kept": "Every open keeps its identity. The `target_group` routing is retired. It stands only for the legacy importer.",
         "cut": [],
         "retired_by": ["Plans/Selftest.md:L5"],
+    },
+    {
+        "id": "directional-note-retiring-whole-passage-says-retired",
+        "source": "fix round 9: deepseek-recheck-8.md findings 3 and 4 (MiscPlan.md:L1083-L1085), the note shares a term "
+                  "with the passage below and retires all of it",
+        "fixture": "miscplan_sdk_gap",
+        "passage": "- ~~**Gap:**",
+        "kept": KEPT_GAP,
+        "cut": [],
+        "retired_whole_by": ["Plans/Selftest.md:L5"],
+    },
+    {
+        "id": "directional-note-sharing-no-term-marks-nothing",
+        "source": "fix round 9: deepseek-recheck-8.md finding 3, failing input",
+        "fixture": "fix10_unrelated_below",
+        "passage": "Every open is logged and audited.",
+        "kept": "Every open is logged and audited. The audit row is written once per open, and its checksum is stored with the row.",
+        "cut": [],
+        "unmatched_by": ["Plans/Selftest.md:L5"],
+    },
+    {
+        "id": "directional-note-with-nothing-in-its-direction-is-reported",
+        "source": "fix round 9: deepseek-recheck-8.md finding 3, a subject-less note with no passage below it in its section",
+        "fixture": "fix10_nothing_below",
+        "passage": "The routing below is retired.",
+        "kept": "The routing below is retired.",
+        "cut": [],
+        "unmatched_by": ["Plans/Selftest.md:L7"],
+    },
+    {
+        "id": "directional-note-naming-listed-tags-says-in-part",
+        "source": "fix round 9: deepseek-recheck-8.md finding 4, a subject-less note that names sub-items keeps the in-part wording",
+        "fixture": "fix10_listed_tags_above",
+        "passage": "Every request must name",
+        "kept": "Every request must name a tag such as `alpha`, `beta` or `gamma`, and the group id.",
+        "cut": [],
+        "retired_by": ["Plans/Selftest.md:L7"],
     },
 ]
 
@@ -1058,7 +1151,7 @@ def load(path: Path) -> ModuleType:
     return module
 
 
-def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str]]:
+def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]:
     marks = getattr(module, "retirement_lines", lambda passage: [])
     with tempfile.TemporaryDirectory(prefix="wn-supersession-") as folder:
         root = Path(folder)
@@ -1068,10 +1161,16 @@ def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, li
         found = rules.segment(DOCUMENT)
         raw = [" ".join(passage["text"].split()) for passage in found]
         rules.mark_stale(found)
-    return [(text, None if passage.get("stale") else " ".join(passage["text"].split()),
-             [] if passage.get("stale") else marks(passage),
-             f"{DOCUMENT}:L{passage['start']}" + (f"-L{passage['end']}" if passage["end"] > passage["start"] else ""))
-            for text, passage in zip(raw, found)]
+        compiled = module.OwnerRules(PlanStub(root))
+        shown = {passage["start"] for passage in compiled.passages(DOCUMENT)}
+        findings = getattr(compiled, "retirement_findings", lambda doc: [])(DOCUMENT)
+    results = []
+    for text, passage in zip(raw, found):
+        ref = f"{DOCUMENT}:L{passage['start']}" + (f"-L{passage['end']}" if passage["end"] > passage["start"] else "")
+        results.append((text, None if passage.get("stale") else " ".join(passage["text"].split()),
+                        marks(passage) if passage["start"] in shown else [], ref,
+                        [finding for finding in findings if (finding.get("passage") or finding.get("note")) == ref]))
+    return results
 
 
 def words(text: str | None) -> collections.Counter[str]:
@@ -1079,18 +1178,35 @@ def words(text: str | None) -> collections.Counter[str]:
                                if word.strip(EDGE_PUNCTUATION))
 
 
-def judge(case: dict[str, Any], results: list[tuple[str, str | None, list[str], str]]) -> list[str]:
-    matches = [(raw, kept, marks) for raw, kept, marks, _ in results if raw.startswith(case["passage"])]
+def expected_findings(case: dict[str, Any], ref: str, notes: dict[str, str]) -> list[str]:
+    unshown = [f"Unresolved retirement note: {note} marks {ref} as retired, but no brief can show that passage, so the "
+               f"retirement reaches no builder: {notes.get(note)}" for note in case.get("unshown_by", [])]
+    unmatched = []
+    for note in case.get("unmatched_by", []):
+        direction = "below" if " below " in f" {notes.get(note)} " else "above"
+        unmatched.append(f"Unresolved retirement note: {note} retires something {direction} it, but "
+                         + (f"no passage {direction} it shares its section" if note == ref else
+                            f"the nearest passage {ref} shares no term with it")
+                         + f", so nothing is marked: {notes.get(note)}")
+    return unshown + unmatched
+
+
+def judge(case: dict[str, Any], results: list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]) -> list[str]:
+    matches = [(raw, kept, marks, ref, found) for raw, kept, marks, ref, found in results if raw.startswith(case["passage"])]
     if len(matches) != 1:
         return [f"{len(matches)} passages start with {case['passage']!r}"]
-    raw, kept, marks = matches[0]
-    notes = {ref: text for text, _, _, ref in results}
-    expected_marks = [f"This passage is retired in part by {ref}: {notes.get(ref)}" for ref in case.get("retired_by", [])]
+    raw, kept, marks, ref, found = matches[0]
+    notes = {where: text for text, _, _, where, _ in results}
+    expected_marks = [f"This passage is retired in part by {note}: {notes.get(note)}" for note in case.get("retired_by", [])] + [
+        f"This passage is retired by {note}: {notes.get(note)}" for note in case.get("retired_whole_by", [])]
+    expected_texts = expected_findings(case, ref, notes)
     problems = []
     if kept != case["kept"]:
         problems.append(f"kept {kept!r}, expected {case['kept']!r}")
     if marks != expected_marks:
         problems.append(f"marked {marks!r}, expected {expected_marks!r}")
+    if [finding.get("text") for finding in found] != expected_texts:
+        problems.append(f"compile findings {[finding.get('text') for finding in found]!r}, expected {expected_texts!r}")
     problems.extend(f"cut text is not in the passage: {fragment!r}" for fragment in case["cut"] if fragment not in raw)
     expected_cut = sum((words(fragment) for fragment in case["cut"]), collections.Counter())
     expected_added = sum((words(fragment) for fragment in case.get("added", [])), collections.Counter())

@@ -569,7 +569,7 @@ def listed_before(prefix: str) -> list[str]:
     return listed
 
 
-def amended_matches(text: str) -> list[tuple[int, str, str, list[tuple[set[str], str, list[str]]]]]:
+def amended_matches(text: str) -> list[tuple[int, str, str, list[tuple[set[str], str, list[str]]], str]]:
     found = []
     for clause in CLAUSE_END.split(text):
         for match in AMENDED.finditer(clause):
@@ -583,17 +583,19 @@ def amended_matches(text: str) -> list[tuple[int, str, str, list[tuple[set[str],
                 r"[\"'\u201c\u201d`]", "", part.strip()), flags=re.I).lower(), subject_labels(part)) for part in parts]
             usable = [(terms, phrase, labels) for terms, phrase, labels in conjuncts if len(terms) >= 2]
             direction = (match.group("dir") or "").lower()
-            found.append((1 if direction == "below" else -1, direction, subject, usable))
+            lead = SUBJECT_TAIL.sub("", clause[:match.start("dir")].strip()) if direction else ""
+            found.append((1 if direction == "below" else -1, direction, subject, usable, lead))
     return found
 
 
 def amended_subjects(text: str) -> list[tuple[int, list[tuple[set[str], str, list[str]]]]]:
-    return [(step, usable) for step, _, _, usable in amended_matches(text) if usable]
+    return [(step, usable) for step, _, _, usable, _ in amended_matches(text) if usable]
 
 
-def unreadable_retirements(text: str) -> list[int]:
-    return [step for step, direction, subject, usable in amended_matches(text) if not usable and direction and not (
-        {word.lower() for word in re.findall(r"[A-Za-z]+", subject)} & TEXT_NOUNS)]
+def unreadable_retirements(text: str) -> list[tuple[int, set[str], bool]]:
+    return [(step, content_terms(lead), "`" not in lead and not COORDINATED.search(lead))
+            for step, direction, subject, usable, lead in amended_matches(text) if not usable and direction and not (
+                {word.lower() for word in re.findall(r"[A-Za-z]+", subject)} & TEXT_NOUNS)]
 
 
 def subject_labels(part: str) -> list[str]:
@@ -671,19 +673,42 @@ def element_cut(clause: str, phrase: str) -> tuple[str, str | None]:
     return "drop", None
 
 
-def note_mark(note: dict[str, Any]) -> dict[str, str]:
-    ref = f"{note['doc']}:L{note['start']}" + (f"-L{note['end']}" if note["end"] > note["start"] else "")
-    return {"ref": ref, "text": " ".join(note["text"].split())}
+def passage_ref(passage: dict[str, Any]) -> str:
+    return f"{passage['doc']}:L{passage['start']}" + (f"-L{passage['end']}" if passage["end"] > passage["start"] else "")
 
 
-def add_mark(item: dict[str, Any], mark: dict[str, str]) -> None:
+def note_mark(note: dict[str, Any], whole: bool = False) -> dict[str, Any]:
+    return {"ref": passage_ref(note), "text": " ".join(note["text"].split()), "whole": whole}
+
+
+def add_mark(item: dict[str, Any], mark: dict[str, Any]) -> None:
     marks = item.setdefault("retired_by", [])
     if all(existing["ref"] != mark["ref"] for existing in marks):
         marks.append(mark)
 
 
 def retirement_lines(passage: dict[str, Any]) -> list[str]:
-    return [f"This passage is retired in part by {mark['ref']}: {mark['text']}" for mark in passage.get("retired_by", [])]
+    return [f"This passage is {'retired' if mark['whole'] else 'retired in part'} by {mark['ref']}: {mark['text']}"
+            for mark in passage.get("retired_by", [])]
+
+
+def unresolved_retirement(mark: dict[str, Any], passage: dict[str, Any] | None, unit: str | None,
+                          step: int | None = None) -> dict[str, Any]:
+    doc, note_lines = mark["ref"].split(":", 1)
+    where = passage_ref(passage) if passage else None
+    if step is None:
+        text = (f"Unresolved retirement note: {mark['ref']} marks {where} as retired, but no brief can show that passage, "
+                f"so the retirement reaches no builder: {mark['text']}")
+    else:
+        direction = "below" if step > 0 else "above"
+        text = (f"Unresolved retirement note: {mark['ref']} retires something {direction} it, but "
+                + (f"the nearest passage {where} shares no term with it" if where else
+                   f"no passage {direction} it shares its section")
+                + f", so nothing is marked: {mark['text']}")
+    return {"finding_id": f"F-{doc_slug(doc)}-{note_lines}" + (f"-{where.split(':', 1)[1]}" if where else "")
+                          + "-unresolved-retirement",
+            "kind": "contract_gap", "plan_unit_id": unit or doc, "note": mark["ref"], "passage": where, "text": text,
+            "disposition": "owner_question", "severity": "medium"}
 
 
 class OwnerRules:
@@ -691,6 +716,7 @@ class OwnerRules:
         self.index = index
         self.by_doc: dict[str, list[dict[str, Any]]] = {}
         self.weights: dict[str, dict[str, float]] = {}
+        self.unresolved: dict[str, list[dict[str, Any]]] = {}
 
     def unit_spans(self, doc: str, lines: list[str]) -> list[str | None]:
         heads = [(number, len(match.group(1))) for number, line in enumerate(lines, 1)
@@ -1001,10 +1027,12 @@ class OwnerRules:
             if not passage.get("stale") and not STILL_CURRENT.search(passage["text"]):
                 for step, subjects in amended_subjects(passage["text"]):
                     self.resolve_amendment(found, position, step, subjects)
-                for step in unreadable_retirements(passage["text"]):
+                for step, terms, whole in unreadable_retirements(passage["text"]):
                     nearest = next((item for item in self.scope_run(found, position, step) if not item.get("stale")), None)
-                    if nearest is not None:
-                        add_mark(nearest, note_mark(passage))
+                    if nearest is not None and terms & content_terms(nearest["text"]):
+                        add_mark(nearest, note_mark(passage, whole))
+                    else:
+                        passage.setdefault("unmatched", []).append((note_mark(passage, whole), nearest, step))
             text = passage["text"]
             if any(RETIRED_ITEM.match(line.strip()) for line in text.split("\n")):
                 passage["text"] = text = self.without_retired_items(text)
@@ -1055,16 +1083,19 @@ class OwnerRules:
         kept = []
         stale_sections = self.mark_stale(found)
         seen: set[str] = set()
-        for passage in [piece for passage in found for piece in (
+        settled: set[int] = set()
+        for origin, passage in [(passage, piece) for passage in found for piece in (
                 [{**passage, **part} for part in passage["pieces"]] if passage.get("pieces") and not passage.get("stale")
                 else [passage])]:
             passage["preamble"] = passage["front"] and passage["heading"].count(" > ") == 0
             if passage["unit"] and self.index.kind(passage["unit"]) == "retired":
+                settled.add(id(origin))
                 continue
             titles = passage["titles"]
             inner = titles[max((position for position, title in enumerate(titles) if UNIT_HEADING.match(title)), default=-1) + 1:]
             if passage.get("stale") or (passage["heading"], passage["unit"]) in stale_sections or any(
                     STALE_HEADING.search(re.sub(r"^[\d.]+\s+", "", title)) for title in inner):
+                settled.add(id(origin))
                 continue
             if not (RULE_TEXT.search(passage["text"]) or passage["listed"] or passage.get("amended") and passage["rule"]) or len(
                     passage["text"]) > OWNER_RULE_MAX_CHARS:
@@ -1074,8 +1105,13 @@ class OwnerRules:
                 continue
             seen.add(same_text)
             passage["terms"] = rule_terms(passage["text"])
-            passage["ref"] = f"{doc}:L{passage['start']}" + (f"-L{passage['end']}" if passage["end"] > passage["start"] else "")
+            passage["ref"] = passage_ref(passage)
             kept.append(passage)
+            settled.add(id(origin))
+        self.unresolved[doc] = [unresolved_retirement(mark, origin, origin["unit"]) for origin in found
+                                if id(origin) not in settled for mark in origin.get("retired_by", [])] + [
+            unresolved_retirement(mark, nearest, (nearest or note)["unit"], step)
+            for note in found for mark, nearest, step in note.get("unmatched", [])]
         counts = collections.Counter(term for passage in kept for term in passage["terms"])
         self.weights[doc] = {term: 0.0 if count > 0.3 * len(kept) else math.log((len(kept) + 1) / (count + 0.5)) * (
             2.0 if re.search(r"[_.\d]", term) else 1.0) for term, count in counts.items()}
@@ -1126,6 +1162,10 @@ class OwnerRules:
         used += take(sorted((entry for doc in docs for entry in ranked_by_doc[doc]), key=lambda entry: entry[:4]),
                      budget - used)
         return sorted(chosen, key=lambda passage: (passage["doc"], passage["start"]))
+
+    def retirement_findings(self, doc: str) -> list[dict[str, Any]]:
+        self.passages(doc)
+        return self.unresolved[doc]
 
     def lookup(self, ref: str) -> dict[str, Any] | None:
         doc = ref.split(":L", 1)[0]
@@ -1806,6 +1846,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
             context_only[unit_id]["not_built"] = not_built
     uncovered = sorted((unit_id for unit_id, entry in context_only.items() if entry["status"] == "no_carrier"),
                        key=index.order.__getitem__)
+    retirement_findings = [finding for doc in sorted(index.owner_rules.by_doc)
+                           for finding in index.owner_rules.retirement_findings(doc)]
     states = collections.Counter(entry["status"] for entry in context_only.values())
     receipt = {
         "receipt_id": f"{compile_id}:workgraph_construction",
@@ -1817,7 +1859,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
                    f"{sum(len(targets) for targets in edges.values())} edges; {len(cycles)} cycles; "
                    f"{len(context_only)} context-only ({states['carried']} carried, {states['carrier_outside_scope']} "
                    f"carrier outside scope, {states['no_live_requirements']} no live requirements, "
-                   f"{states['no_carrier']} with no carrier anywhere)",
+                   f"{states['no_carrier']} with no carrier anywhere); {len(retirement_findings)} unresolved retirement notes",
         "plan_head": head,
         "cycles": cycles,
         "mention_links": mention_links(index, planned, coverage, edges),
@@ -1825,6 +1867,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
         "coverage": coverage,
         "context_only": context_only,
         "uncovered_requirements": uncovered,
+        "findings": retirement_findings,
         "rebatched_to_break_cycles": [{"worknode_id": plan["worknode_id"], "split_from": plan["split_from"],
                                        "would_cycle_with": plan["split_toward"], "units": plan["units"]}
                                       for plan in planned if plan.get("split_from")],
