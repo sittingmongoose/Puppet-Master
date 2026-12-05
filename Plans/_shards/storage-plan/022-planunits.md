@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L2837-L16279
 
-Source SHA256: `fcb9ed592fbf814eb3e0e45e1aaf1076ff2cc2684448d17f7afea5163f10acfd`
+Source SHA256: `fb772fafdfffbd4a7368427952d02610c5b21e1f849720427e18b6d7be68cd4a`
 
 ---
 
@@ -1713,7 +1713,7 @@ acceptance_criteria:
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
 - "Only one active writable segment exists at a time, in the canonical active segment path format."
-- "A projector consumes the selected survivor set in global sequence_id order: for an inventory made up only of ordinary rotation segments, by numeric segment generation, then in lexicographic order within a generation; whenever the selected inventory still carries an SP-295 source segment, the rewritten core comes before that carrier, including after later rotations."
+- "A projector consumes the selected survivor set in global sequence_id order: for an inventory made up only of ordinary rotation segments, by numeric segment generation, then in lexicographic order within a generation; when the selected inventory contains an SP-295 rewritten core and the source carrier that compaction retained in the same selection, that core comes before its carrier, including after later rotations."
 - "The background repack writes a new compressed file beside the sealed segment and verifies it decodes to the same EventRecord bytes, sequence ids and order before it atomically replaces the sealed file."
 - "A closed segment is never rewritten in place, and the active segment is never repacked."
 validation_surfaces:
