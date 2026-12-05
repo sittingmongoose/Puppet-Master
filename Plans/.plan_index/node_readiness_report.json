@@ -4,17 +4,17 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28003,
+    "depends_on_edge_count": 28015,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31242,
-    "node_count": 9653,
+    "edge_count": 31254,
+    "node_count": 9654,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-05T20:25:29Z",
+  "generated_at_utc": "2026-12-05T20:49:33Z",
   "gui_related_units": {
-    "count": 3955,
+    "count": 3956,
     "units": [
       {
         "owner_doc": "Plans/00-plans-index.md",
@@ -12745,6 +12745,17 @@
       },
       {
         "owner_doc": "Plans/Decision_Log.md",
+        "plan_unit_id": "DL-2621",
+        "source_location": {
+          "heading": "DL-2621 - The LSP diagnostics check is one quality-gate criterion at package, seam and lane gates",
+          "heading_level": 3,
+          "heading_line": 64550,
+          "line": 64552,
+          "path": "Plans/Decision_Log.md"
+        }
+      },
+      {
+        "owner_doc": "Plans/Decision_Log.md",
         "plan_unit_id": "DL-271",
         "source_location": {
           "heading": "DL-271 — Onboarding credential, recovery and pairing feedback",
@@ -25102,8 +25113,8 @@
         "source_location": {
           "heading": "LSPS-002 - MVP Scope Authority And Phasing",
           "heading_level": 3,
-          "heading_line": 1079,
-          "line": 1081,
+          "heading_line": 1083,
+          "line": 1085,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25113,8 +25124,8 @@
         "source_location": {
           "heading": "LSPS-003 - Authored Copy Alignment Boundary",
           "heading_level": 3,
-          "heading_line": 1132,
-          "line": 1134,
+          "heading_line": 1136,
+          "line": 1138,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25124,8 +25135,8 @@
         "source_location": {
           "heading": "LSPS-004 - Core LSP Capability Inventory",
           "heading_level": 3,
-          "heading_line": 1181,
-          "line": 1183,
+          "heading_line": 1185,
+          "line": 1187,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25135,8 +25146,8 @@
         "source_location": {
           "heading": "LSPS-005 - Feature Behavior Matrix And Fallback Contract",
           "heading_level": 3,
-          "heading_line": 1237,
-          "line": 1239,
+          "heading_line": 1241,
+          "line": 1243,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25146,8 +25157,8 @@
         "source_location": {
           "heading": "LSPS-006 - LSP Client Product Boundary",
           "heading_level": 3,
-          "heading_line": 1299,
-          "line": 1301,
+          "heading_line": 1303,
+          "line": 1305,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25157,8 +25168,8 @@
         "source_location": {
           "heading": "LSPS-010 - Extension Conflict Visibility",
           "heading_level": 3,
-          "heading_line": 1526,
-          "line": 1528,
+          "heading_line": 1530,
+          "line": 1532,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25168,8 +25179,8 @@
         "source_location": {
           "heading": "LSPS-012 - Diagnostics Source Identity And Merge Boundary",
           "heading_level": 3,
-          "heading_line": 1646,
-          "line": 1648,
+          "heading_line": 1650,
+          "line": 1652,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25179,8 +25190,8 @@
         "source_location": {
           "heading": "LSPS-016 - ESLint JS TS Reinforced Support",
           "heading_level": 3,
-          "heading_line": 1893,
-          "line": 1895,
+          "heading_line": 1897,
+          "line": 1899,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25190,8 +25201,8 @@
         "source_location": {
           "heading": "LSPS-017 - Slint LSP Support",
           "heading_level": 3,
-          "heading_line": 1948,
-          "line": 1950,
+          "heading_line": 1952,
+          "line": 1954,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25201,8 +25212,8 @@
         "source_location": {
           "heading": "LSPS-020 - Editor DocumentStore And FileSafe Boundary",
           "heading_level": 3,
-          "heading_line": 2111,
-          "line": 2113,
+          "heading_line": 2115,
+          "line": 2117,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25212,8 +25223,8 @@
         "source_location": {
           "heading": "LSPS-021 - Editor UI Fallback Search And Index Separation",
           "heading_level": 3,
-          "heading_line": 2167,
-          "line": 2169,
+          "heading_line": 2171,
+          "line": 2173,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25223,8 +25234,8 @@
         "source_location": {
           "heading": "LSPS-023 - Chat LSP Capability And Placement",
           "heading_level": 3,
-          "heading_line": 2284,
-          "line": 2286,
+          "heading_line": 2288,
+          "line": 2290,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25234,8 +25245,8 @@
         "source_location": {
           "heading": "LSPS-024 - Diagnostic To Chat Payload And Mutation Boundary",
           "heading_level": 3,
-          "heading_line": 2345,
-          "line": 2347,
+          "heading_line": 2349,
+          "line": 2351,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25245,8 +25256,8 @@
         "source_location": {
           "heading": "LSPS-026 - Server Failure Timeout Recovery UI",
           "heading_level": 3,
-          "heading_line": 2468,
-          "line": 2470,
+          "heading_line": 2472,
+          "line": 2474,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25256,8 +25267,8 @@
         "source_location": {
           "heading": "LSPS-028 - FileManager Fallback Symbol Boundary",
           "heading_level": 3,
-          "heading_line": 2586,
-          "line": 2588,
+          "heading_line": 2590,
+          "line": 2592,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25267,8 +25278,8 @@
         "source_location": {
           "heading": "LSPS-032 - Phase 1 Core LSP Outcome",
           "heading_level": 3,
-          "heading_line": 2819,
-          "line": 2821,
+          "heading_line": 2823,
+          "line": 2825,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25278,8 +25289,8 @@
         "source_location": {
           "heading": "LSPS-033 - Phase 2 Editor Chat Settings Outcome",
           "heading_level": 3,
-          "heading_line": 2875,
-          "line": 2877,
+          "heading_line": 2879,
+          "line": 2881,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25289,8 +25300,8 @@
         "source_location": {
           "heading": "LSPS-034 - Phase 3 Optional Evidence And Chat Enhancements",
           "heading_level": 3,
-          "heading_line": 2938,
-          "line": 2940,
+          "heading_line": 2942,
+          "line": 2944,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25300,8 +25311,8 @@
         "source_location": {
           "heading": "LSPS-036 - Settings LSP Registry Controls",
           "heading_level": 3,
-          "heading_line": 3054,
-          "line": 3056,
+          "heading_line": 3058,
+          "line": 3060,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25311,8 +25322,8 @@
         "source_location": {
           "heading": "LSPS-037 - Registry Row Inspector Metadata",
           "heading_level": 3,
-          "heading_line": 3111,
-          "line": 3113,
+          "heading_line": 3115,
+          "line": 3117,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25322,8 +25333,8 @@
         "source_location": {
           "heading": "LSPS-038 - Cross Surface LSP Owner Boundaries",
           "heading_level": 3,
-          "heading_line": 3177,
-          "line": 3179,
+          "heading_line": 3181,
+          "line": 3183,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25333,8 +25344,8 @@
         "source_location": {
           "heading": "LSPS-042 - Remote Degraded UX And SSH Owner Boundary",
           "heading_level": 3,
-          "heading_line": 3404,
-          "line": 3406,
+          "heading_line": 3408,
+          "line": 3410,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25344,8 +25355,8 @@
         "source_location": {
           "heading": "LSPS-043 - Remote Mutation Outage And FileSafe Boundary",
           "heading_level": 3,
-          "heading_line": 3466,
-          "line": 3468,
+          "heading_line": 3470,
+          "line": 3472,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25355,8 +25366,8 @@
         "source_location": {
           "heading": "LSPS-044 - Stale Browser And Recovery Exclusion",
           "heading_level": 3,
-          "heading_line": 3528,
-          "line": 3530,
+          "heading_line": 3532,
+          "line": 3534,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25366,8 +25377,8 @@
         "source_location": {
           "heading": "LSPS-049 - Async Message Flow And UI Dispatch",
           "heading_level": 3,
-          "heading_line": 3822,
-          "line": 3824,
+          "heading_line": 3826,
+          "line": 3828,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25377,8 +25388,8 @@
         "source_location": {
           "heading": "LSPS-054 - Config Storage And Timeout Controls",
           "heading_level": 3,
-          "heading_line": 4107,
-          "line": 4109,
+          "heading_line": 4111,
+          "line": 4113,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25388,8 +25399,8 @@
         "source_location": {
           "heading": "LSPS-055 - Trigger And Refresh Behavior",
           "heading_level": 3,
-          "heading_line": 4166,
-          "line": 4168,
+          "heading_line": 4170,
+          "line": 4172,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25399,8 +25410,8 @@
         "source_location": {
           "heading": "LSPS-057 - Chat Virtual Document Identity And Creation",
           "heading_level": 3,
-          "heading_line": 4273,
-          "line": 4275,
+          "heading_line": 4277,
+          "line": 4279,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25410,8 +25421,8 @@
         "source_location": {
           "heading": "LSPS-058 - Chat Virtual Document Lifecycle And Immutability",
           "heading_level": 3,
-          "heading_line": 4327,
-          "line": 4329,
+          "heading_line": 4331,
+          "line": 4333,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25421,8 +25432,8 @@
         "source_location": {
           "heading": "LSPS-063 - Diagnostics Problems And Gutter Acceptance",
           "heading_level": 3,
-          "heading_line": 4626,
-          "line": 4627,
+          "heading_line": 4630,
+          "line": 4631,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25432,8 +25443,8 @@
         "source_location": {
           "heading": "LSPS-064 - Hover Completion Navigation Acceptance",
           "heading_level": 3,
-          "heading_line": 4676,
-          "line": 4677,
+          "heading_line": 4680,
+          "line": 4681,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25443,8 +25454,8 @@
         "source_location": {
           "heading": "LSPS-065 - Editor Semantic Feature Acceptance",
           "heading_level": 3,
-          "heading_line": 4736,
-          "line": 4737,
+          "heading_line": 4740,
+          "line": 4741,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25454,8 +25465,8 @@
         "source_location": {
           "heading": "LSPS-066 - Status Fallback Acceptance",
           "heading_level": 3,
-          "heading_line": 4791,
-          "line": 4792,
+          "heading_line": 4795,
+          "line": 4796,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25465,8 +25476,8 @@
         "source_location": {
           "heading": "LSPS-074 - Non Executable Checklist Acceptance Envelope",
           "heading_level": 3,
-          "heading_line": 5195,
-          "line": 5196,
+          "heading_line": 5199,
+          "line": 5200,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25476,8 +25487,8 @@
         "source_location": {
           "heading": "LSPS-077 - Phase 1 Diagnostics Hover Completion Status UI Checklist",
           "heading_level": 3,
-          "heading_line": 5364,
-          "line": 5365,
+          "heading_line": 5368,
+          "line": 5369,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25487,8 +25498,8 @@
         "source_location": {
           "heading": "LSPS-078 - Phase 2 Definition References Symbols Checklist",
           "heading_level": 3,
-          "heading_line": 5420,
-          "line": 5421,
+          "heading_line": 5424,
+          "line": 5425,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25498,8 +25509,8 @@
         "source_location": {
           "heading": "LSPS-079 - Phase 2 Semantic Actions Checklist",
           "heading_level": 3,
-          "heading_line": 5478,
-          "line": 5479,
+          "heading_line": 5482,
+          "line": 5483,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25509,8 +25520,8 @@
         "source_location": {
           "heading": "LSPS-080 - Phase 2 Rename Format FileSafe Checklist",
           "heading_level": 3,
-          "heading_line": 5532,
-          "line": 5533,
+          "heading_line": 5536,
+          "line": 5537,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25520,8 +25531,8 @@
         "source_location": {
           "heading": "LSPS-082 - Phase 2 Settings LSP Surface Checklist",
           "heading_level": 3,
-          "heading_line": 5643,
-          "line": 5644,
+          "heading_line": 5647,
+          "line": 5648,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25531,8 +25542,8 @@
         "source_location": {
           "heading": "LSPS-085 - Phase 3 Chat Symbol And Code Block Navigation",
           "heading_level": 3,
-          "heading_line": 5792,
-          "line": 5793,
+          "heading_line": 5796,
+          "line": 5797,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25542,8 +25553,8 @@
         "source_location": {
           "heading": "LSPS-086 - Phase 3 Problems Link Hint And Fallback",
           "heading_level": 3,
-          "heading_line": 5845,
-          "line": 5846,
+          "heading_line": 5849,
+          "line": 5850,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25553,8 +25564,8 @@
         "source_location": {
           "heading": "LSPS-088 - Phase 4 Optional Chat Quick Actions",
           "heading_level": 3,
-          "heading_line": 5945,
-          "line": 5946,
+          "heading_line": 5949,
+          "line": 5950,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25564,8 +25575,8 @@
         "source_location": {
           "heading": "LSPS-090 - Phase 4 Optional Interview Advanced Editor Features",
           "heading_level": 3,
-          "heading_line": 6050,
-          "line": 6051,
+          "heading_line": 6054,
+          "line": 6055,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25575,8 +25586,8 @@
         "source_location": {
           "heading": "LSPS-093 - Settings LSP Controls",
           "heading_level": 3,
-          "heading_line": 6221,
-          "line": 6222,
+          "heading_line": 6240,
+          "line": 6241,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25586,8 +25597,8 @@
         "source_location": {
           "heading": "LSPS-095 - Gate Failure User Notification",
           "heading_level": 3,
-          "heading_line": 6339,
-          "line": 6340,
+          "heading_line": 6366,
+          "line": 6367,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25597,8 +25608,8 @@
         "source_location": {
           "heading": "LSPS-099 - Settings Binding",
           "heading_level": 3,
-          "heading_line": 6552,
-          "line": 6553,
+          "heading_line": 6602,
+          "line": 6603,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -25608,8 +25619,8 @@
         "source_location": {
           "heading": "LSPS-102 - Evidence Line Display Protocol Boundary",
           "heading_level": 3,
-          "heading_line": 6704,
-          "line": 6705,
+          "heading_line": 6760,
+          "line": 6761,
           "path": "Plans/LSPSupport.md"
         }
       },
@@ -43529,12 +43540,12 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9653,
+  "plan_unit_count": 9654,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
       "high": 4953,
       "low": 13,
-      "medium": 49,
+      "medium": 50,
       "standard": 4638
     },
     "risk_class_counts": {
@@ -45870,7 +45881,7 @@
       "owner_authority_drift": 1,
       "owner_boundary": 12,
       "owner_boundary_drift": 7,
-      "owner_choice_drift": 12,
+      "owner_choice_drift": 13,
       "owner_consumer_boundary": 1,
       "owner_consumer_map_loss": 1,
       "owner_contract_bridge": 1,
@@ -47810,7 +47821,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9370,
+      "accepted": 9371,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47844,7 +47855,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 928,
+      "decision": 929,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -48420,7 +48431,7 @@
       {
         "edition_sha256": "900d3d28035a07d069bc185b7fbb72a87e63c5a767bd60996a37483e96775e85",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "10685d1236a0255eec2e33d101a00dc6a21133c8a0f9c747d120c6043968cc30"
+        "recomputed_sha256": "9e0150a947b5a0f7d2817a4a8653d5bc8c7495a8235d6c1b95f6953d84c07799"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
