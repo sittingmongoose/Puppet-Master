@@ -19,9 +19,15 @@ from typing import Any
 import jsonschema
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPILER_VERSION = "0.6.0"
+COMPILER_VERSION = "0.7.0"
 FORMAT_CHECKS_FROM = (0, 5, 0)
 AMENDMENT_CHECKS_FROM = (0, 6, 0)
+ROUND4_CHECKS_FROM = (0, 7, 0)
+DECISION_STORE_NAME = "managing-decisions.jsonl"
+SPEED_BOUNDS = ("at_most", "at_least")
+CLOCK_SEAM_STUB = "stub:clock-seam"
+SOURCE_NUMBER = re.compile(r"(?<![\w.,])(\d+(?:,\d{3})*)(?!\w|[.,]\d)")
+RUST_AREAS = ("src", "tests", "benches", "examples")
 BUILTIN_HOSTS = ("5950X", "1070ti", "Nas1")
 LANDED_STATES = ("landed", "done")
 HANDED_OFF_STATES = ("intake_pending", "ready", "started", "landed", "done", "reopened", "revoked")
@@ -2581,7 +2587,8 @@ def find_cycles(edges: dict[Any, set[Any]]) -> list[list[Any]]:
 
 def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalogue: ScreenCatalogue | None = None,
                   graph: WorkGraph | None = None, known_paths: list[Path] | None = None,
-                  update_paths: list[Path] | None = None, hosts: HostNames | None = None) -> dict[str, Any]:
+                  update_paths: list[Path] | None = None, hosts: HostNames | None = None,
+                  skip_registers_in: bool = False) -> dict[str, Any]:
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     hosts = hosts or HostNames()
     known = {}
@@ -2846,7 +2853,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                      f"({sum(1 for entry in worknodes for wake in entry['wake'] if wake['kind'] == 'deferred_criteria')} "
                      f"deferred_criteria); {sum(1 for entry in worknodes if entry['design_source'])} with design_source; "
                      f"{len(updates)} leftover entries updated for regrouping, {len(unresolved)} unresolved; host table "
-                     f"{host_fields['host_table']}",
+                     f"{host_fields['host_table']}; registers_in "
+                     f"{'skipped (--skip-registers-in on)' if skip_registers_in else 'counted (--skip-registers-in off)'}",
         "plan_head": head,
         "cycles": cycles,
         "mention_links": mention_links(index, planned, coverage, edges),
@@ -2862,6 +2870,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                                    "native_criteria": index.native_obligations(unit_id)}
                          for unit_id, worknode_id in native_home.items()},
         **host_fields,
+        "skip_registers_in": skip_registers_in,
         "screen_catalogue": {"path": str(catalogue.path), "sha256": catalogue.sha256} if catalogue is not None else None,
         "workgraph_inputs": graph.inputs if graph is not None else [],
         "worknode_inputs": known_inputs,
@@ -3210,11 +3219,14 @@ class WorkGraph:
         self.nodes: dict[str, dict[str, Any]] = {}
         self.coverage: dict[str, str] = {}
         self.inputs: list[dict[str, str]] = []
+        self.skip_registers_in: dict[str, bool] = {}
         for path in self.paths:
             receipt = json.loads(path.read_text(encoding="utf-8"))
             if receipt.get("stage") != "workgraph_construction":
                 raise ValueError(f"{path} is not a workgraph_construction compile receipt")
             self.inputs.append({"path": str(path), "sha256": sha256_file(path)})
+            if isinstance(receipt.get("skip_registers_in"), bool):
+                self.skip_registers_in[str(path)] = receipt["skip_registers_in"]
             for entry in receipt["worknodes"]:
                 self.nodes[entry["worknode_id"]] = entry
             self.coverage.update({unit_id: value for unit_id, value in receipt.get("coverage", {}).items()
@@ -3401,6 +3413,11 @@ def journeys_of(worknode: dict[str, Any]) -> list[dict[str, Any]]:
     return list(worknode.get("journeys") or []) + ([worknode["journey"]] if worknode.get("journey") else [])
 
 
+def worknode_checks(worknode: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    return [(item["item_id"], item["check"]) for item in worknode.get("acceptance_items", [])] + [
+        (journey.get("journey_id", "journey"), journey["check"]) for journey in journeys_of(worknode) if journey.get("check")]
+
+
 def speed_minimum(method: str) -> int | None:
     statistic = method.removesuffix("_of_repeated_runs")
     if statistic in ("median", "mean"):
@@ -3413,9 +3430,57 @@ def speed_minimum(method: str) -> int | None:
     return None
 
 
+def speed_floor(method: str, bound: Any = None) -> int | None:
+    statistic = method.removesuffix("_of_repeated_runs")
+    if statistic in ("median", "mean"):
+        return 5
+    if statistic in ("max", "min"):
+        return 20
+    match = re.fullmatch(r"p(\d+(?:\.\d+)?)", statistic)
+    if not match:
+        return None
+    share = float(match.group(1))
+    tail = share if bound == "at_least" else 100 - share
+    if tail <= 0:
+        return 20 if bound == "at_least" else None
+    return max(math.ceil(round(100 / tail, 6)), 5)
+
+
+def source_gives(number: int, text: str) -> bool:
+    return any(int(found.replace(",", "")) == number for found in SOURCE_NUMBER.findall(text))
+
+
+def speed_rule_problems(worknode: dict[str, Any]) -> list[str]:
+    problems = []
+    for owner, check in worknode_checks(worknode):
+        speed = check.get("speed")
+        if not speed:
+            continue
+        named = f"{owner} speed check {check.get('check_id')}"
+        method = str(speed.get("method", ""))
+        statistic = method.removesuffix("_of_repeated_runs")
+        bound = speed.get("bound")
+        if bound not in SPEED_BOUNDS:
+            problems.append(f"{named} has no bound (at_most or at_least)")
+        percentile = re.fullmatch(r"p(\d+(?:\.\d+)?)", statistic)
+        if bound == "at_least" and statistic == "max":
+            problems.append(f"{named} is at_least with {method}, its best run; an at-least budget takes min, or a pN with N "
+                            "at most 50, mirrored (p05 for 95% of runs)")
+        elif bound == "at_least" and percentile and float(percentile.group(1)) > 50:
+            problems.append(f"{named} is at_least with {method}; an at-least percentile is mirrored, N at most 50 (p05 for "
+                            "95% of runs)")
+        floor = speed_floor(method, bound)
+        runs = speed.get("runs")
+        if not isinstance(runs, int):
+            problems.append(f"{named} has no runs")
+        elif floor and runs < floor and not source_gives(runs, str((speed.get("source") or {}).get("text", ""))):
+            problems.append(f"{named} has {runs} runs, under the {floor} that {method} needs, and its quoted source does "
+                            f"not give {runs}")
+    return problems
+
+
 def speed_problems(worknode: dict[str, Any]) -> list[str]:
-    checks = [(item["item_id"], item["check"]) for item in worknode.get("acceptance_items", [])] + [
-        (journey.get("journey_id", "journey"), journey["check"]) for journey in journeys_of(worknode) if journey.get("check")]
+    checks = worknode_checks(worknode)
     problems = []
     for owner, check in checks:
         speed = check.get("speed")
@@ -3463,6 +3528,194 @@ def registration_problems(worknode: dict[str, Any]) -> list[str]:
         if file in writes:
             problems.append(f"registers_in {file} is also in write_set_candidates")
     return problems
+
+
+class DecisionStore:
+    def __init__(self, path: Path, schema_path: Path) -> None:
+        self.path = path
+        self.present = path.is_file()
+        self.records: dict[str, dict[str, Any]] = {}
+        self.problems: list[str] = []
+        if not self.present:
+            return
+        try:
+            defs = json.loads(schema_path.read_text(encoding="utf-8")).get("$defs", {})
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except (OSError, ValueError) as error:
+            self.problems.append(f"managing decision store {path} cannot be read: {type(error).__name__}: {error}")
+            return
+        validator = jsonschema.Draft202012Validator({"$defs": defs, "$ref": "#/$defs/managing_decision_record"}) if (
+            "managing_decision_record" in defs) else None
+        if validator is None:
+            self.problems.append(f"managing decision store {path}: the schema {schema_path} has no "
+                                 "$defs/managing_decision_record to validate it against")
+        keys: dict[str, list[str]] = collections.defaultdict(list)
+        for number, line in enumerate(lines, 1):
+            if not line.strip():
+                continue
+            try:
+                record = json.loads(line)
+            except ValueError as error:
+                self.problems.append(f"managing decision store {path} line {number} is not JSON: {error}")
+                continue
+            for error in validator.iter_errors(record) if validator is not None else []:
+                self.problems.append(f"managing decision store {path} line {number}: "
+                                     f"{'/'.join(map(str, error.path))}: {error.message[:160]}")
+            if not isinstance(record, dict):
+                continue
+            if isinstance(record.get("decision_id"), str):
+                self.records.setdefault(record["decision_id"], record)
+            if record.get("status") == "decided" and isinstance(record.get("gap_key"), str):
+                keys[record["gap_key"]].append(str(record.get("decision_id")))
+        self.problems += [f"managing decision store {path}: gap_key {key!r} is held by {len(ids)} decided records "
+                          f"({', '.join(ids)}); gap keys are unique among decided records"
+                          for key, ids in keys.items() if len(ids) > 1]
+
+    def where(self) -> str:
+        return f"the store {self.path}" + ("" if self.present else ", which does not exist")
+
+
+def names_decision(text: str, decision_ids: set[str]) -> bool:
+    return any(re.search(r"(?<![\w-])" + re.escape(decision_id) + r"(?![\w-])", text) for decision_id in decision_ids)
+
+
+def gap_problems(worknode: dict[str, Any], store: DecisionStore, handed: bool) -> list[str]:
+    listed = {record["decision_id"] for record in worknode.get("decision_records", [])
+              if record.get("source") == "managing_decision"}
+    problems = [f"assumption {assumption['key']} names no managing decision listed in decision_records in its source_ref "
+                f"({str(assumption.get('source_ref', ''))[:80]!r})" for assumption in worknode.get("assumptions", [])
+                if assumption["key"].startswith("reading:") and not names_decision(str(assumption.get("source_ref", "")), listed)]
+    for finding in worknode.get("findings", []):
+        decision_id = finding.get("decision_id")
+        if finding["disposition"] != "managing_decision" or not decision_id:
+            continue
+        if decision_id not in store.records:
+            problems.append(f"finding {finding['finding_id']} names managing decision {decision_id}, which is not in "
+                            f"{store.where()}")
+        if decision_id not in listed:
+            problems.append(f"finding {finding['finding_id']} names managing decision {decision_id}, which decision_records "
+                            "does not list with source managing_decision")
+    if handed:
+        settled_already = compiled_from(worknode, FORMAT_CHECKS_FROM) and worknode["status"] in GAP_REFUSED_STATUSES
+        problems += [f"finding {finding['finding_id']} is {finding['disposition']} on a {worknode['status']} WorkNode handed "
+                     "to the gate; gaps are settled before the gate, whatever its status"
+                     for finding in worknode.get("findings", [])
+                     if finding["disposition"] in MANAGING_GAP_DISPOSITIONS and not settled_already]
+    return problems
+
+
+def row_limit_problems(worknode: dict[str, Any], folder: Path) -> list[str]:
+    problems = []
+    seen: set[str] = set()
+    for owner, check in worknode_checks(worknode):
+        for fixture in check.get("fixtures", []):
+            listed = fixture.get("path", "")
+            if listed in seen:
+                continue
+            seen.add(listed)
+            target = (folder / listed).resolve()
+            if not target.is_file():
+                if owner not in {item["item_id"] for item in worknode.get("acceptance_items", [])}:
+                    problems.append(f"{owner} fixture {listed} is missing, so its generated_inputs rows cannot be checked")
+                continue
+            if target.suffix != ".json":
+                continue
+            try:
+                data = json.loads(target.read_text(encoding="utf-8"))
+            except (ValueError, UnicodeDecodeError) as error:
+                problems.append(f"fixture {listed} cannot be read as JSON, so its generated_inputs rows cannot be checked: "
+                                f"{type(error).__name__}")
+                continue
+            rows = data.get("generated_inputs") if isinstance(data, dict) else None
+            if not isinstance(rows, list):
+                continue
+            bare = [str(row.get("id", f"#{number}")) if isinstance(row, dict) else f"#{number}"
+                    for number, row in enumerate(rows) if not isinstance(row, dict) or isinstance(row.get("max_seconds"), bool)
+                    or not isinstance(row.get("max_seconds"), (int, float)) or row["max_seconds"] <= 0]
+            if bare:
+                problems.append(f"fixture {listed}: {len(bare)} of {len(rows)} generated_inputs rows carry no max_seconds "
+                                f"({', '.join(bare)})")
+    return problems
+
+
+def rust_layout(path: str, base: Path, writes: set[str]) -> tuple[str, str, list[str]] | None:
+    parts = path.split("/")
+    areas = [position for position in range(len(parts) - 1) if parts[position] in RUST_AREAS]
+    for position in reversed(areas):
+        manifest = "/".join(parts[:position] + ["Cargo.toml"])
+        if (base / manifest).is_file() or manifest in writes:
+            return "/".join(parts[:position]), parts[position], parts[position + 1:]
+    if not areas:
+        return None
+    return "/".join(parts[:areas[0]]), parts[areas[0]], parts[areas[0] + 1:]
+
+
+def module_file(folder: list[str], program: str, roots: list[str], base: Path, writes: set[str]) -> tuple[str | None, str | None]:
+    if not folder:
+        for root in roots:
+            if (base / f"{program}/{root}").is_file() or f"{program}/{root}" in writes:
+                return f"{program}/{root}", None
+        return None, (f"its program root {' or '.join(f'{program}/{root}' for root in roots)} is in neither the base nor the "
+                      "write set")
+    inner = "/".join([program] + folder) + "/mod.rs"
+    outer = "/".join([program] + folder) + ".rs"
+    for style in (inner, outer):
+        if (base / style).is_file():
+            return style, None
+    for style in (inner, outer):
+        if style in writes:
+            return style, None
+    return None, (f"its folder {'/'.join([program] + folder)} is new, so its module file ({inner} or {outer}) must be in the "
+                  "write set")
+
+
+def module_parent(path: str, base: Path, writes: set[str]) -> tuple[str | None, str | None]:
+    layout = rust_layout(path, base, writes)
+    if layout is None:
+        return None, "it sits under no src, tests, benches or examples folder, so Rust's module rule names no parent"
+    crate, area, rest = layout
+    top = f"{crate}/{area}" if crate else area
+    if area == "src" and rest in (["lib.rs"], ["main.rs"]):
+        return None, None
+    if area == "src" and rest[0] == "bin":
+        if len(rest) == 2 or (len(rest) == 3 and rest[2] == "main.rs"):
+            return None, None
+        program, roots, inside = f"{top}/bin/{rest[1]}", ["main.rs"], rest[2:]
+    elif area == "src":
+        program, roots, inside = top, ["lib.rs", "main.rs"], rest
+    else:
+        if len(rest) == 1 or (len(rest) == 2 and rest[1] == "main.rs"):
+            return None, None
+        program, roots, inside = f"{top}/{rest[0]}", ["main.rs"], rest[1:]
+    folder = inside[:-1]
+    if inside[-1] == "mod.rs":
+        if not folder:
+            return None, f"a mod.rs at {program} is no module Rust's rule reaches"
+        folder = folder[:-1]
+    return module_file(folder, program, roots, base, writes)
+
+
+def parent_module_problems(worknode: dict[str, Any], base: Path) -> list[str]:
+    writes = set(worknode["request"]["write_set_candidates"]) - {FILL}
+    registered = {file for file, _ in registrations(worknode)}
+    problems = []
+    for path in sorted(writes):
+        if not path.endswith(".rs") or (base / path).is_file():
+            continue
+        parent, reason = module_parent(path, base, writes)
+        if reason:
+            problems.append(f"{path} is not in the base, and {reason}")
+        elif parent is None or parent in writes:
+            continue
+        elif parent not in registered:
+            problems.append(f"{path} is not in the base, and its parent module {parent} is in neither registers_in nor the "
+                            "write set")
+    return problems
+
+
+def stub_problems(worknode: dict[str, Any]) -> list[str]:
+    return [f"holds a {CLOCK_SEAM_STUB} assumption; the seam's uses entry replaces it before dispatch"
+            for assumption in worknode.get("assumptions", []) if assumption["key"] == CLOCK_SEAM_STUB]
 
 
 def skeleton_wake(blockers: list[str], findings: list[dict[str, Any]]) -> list[dict[str, str]]:
@@ -3674,13 +3927,23 @@ def clock_scan(worknode: dict[str, Any], checkout: Path) -> tuple[list[str], lis
 def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, require_filled: bool,
                    max_items: int = 8, notes: list[str] | None = None, graph: WorkGraph | None = None,
                    for_dispatch: bool = False, hosts: HostNames | None = None,
-                   skip_registers_in: bool = False) -> list[str]:
+                   skip_registers_in: bool = False, base_root: Path | None = None,
+                   decision_store: Path | None = None) -> list[str]:
     notes = [] if notes is None else notes
     require_filled = require_filled or for_dispatch
     hosts = hosts or HostNames()
     canonical = canonical_request_validator(index.root)
     envelope = envelope_validator(schema_path)
-    problems: list[str] = [hosts.error] if hosts.error else []
+    store = DecisionStore(decision_store or schema_path.parent / DECISION_STORE_NAME, schema_path)
+    problems: list[str] = ([hosts.error] if hosts.error else []) + store.problems
+    if for_dispatch and base_root is not None and not base_root.is_dir():
+        problems.append(f"base root {base_root} is not a folder, so the parent-module check could not run")
+        base_root = None
+    if graph is not None:
+        notes.extend(f"compile receipt {receipt} was made with --skip-registers-in {'on' if state else 'off'}, and this check "
+                     f"runs with it {'on' if skip_registers_in else 'off'}"
+                     for receipt, state in graph.skip_registers_in.items() if state != skip_registers_in)
+    unbased: list[str] = []
     files: dict[str, dict[str, Any]] = {}
     amended: set[str] = set()
     registered: dict[str, set[str]] = {}
@@ -3806,13 +4069,28 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         if gated_format:
             problems.extend(f"{tag}: {problem}" for problem in format_problems(worknode))
         gated_amendment = compiled_from(worknode, AMENDMENT_CHECKS_FROM)
+        gated_round4 = compiled_from(worknode, ROUND4_CHECKS_FROM)
         files[worknode_id] = worknode
         if gated_amendment:
             amended.add(worknode_id)
         (problems if gated_amendment else notes).extend(f"{tag}: {problem}" for problem in (
-            feature_problems(worknode) + design_problems(worknode) + host_problems(worknode, hosts) + speed_problems(worknode)
+            feature_problems(worknode) + design_problems(worknode) + host_problems(worknode, hosts)
+            + (speed_problems(worknode) if gated_amendment and not gated_round4 else [])
             + journey_problems(worknode) + registration_problems(worknode)))
         (problems if gated_amendment or for_dispatch else notes).extend(f"{tag}: {problem}" for problem in wake_problems(worknode))
+        (problems if gated_round4 else notes).extend(f"{tag}: {problem}" for problem in (
+            gap_problems(worknode, store, require_filled) + speed_rule_problems(worknode)))
+        (problems if gated_round4 or for_dispatch else notes).extend(
+            f"{tag}: {problem}" for problem in row_limit_problems(worknode, path.parent))
+        if for_dispatch:
+            problems.extend(f"{tag}: {problem}" for problem in stub_problems(worknode))
+            if not gated_amendment:
+                problems.extend(f"{tag}: registers_in {file} is also in write_set_candidates"
+                                for file, _ in registrations(worknode) if file in worknode["request"]["write_set_candidates"])
+            if base_root is not None:
+                problems.extend(f"{tag}: {problem}" for problem in parent_module_problems(worknode, base_root))
+            elif any(entry.endswith(".rs") for entry in worknode["request"]["write_set_candidates"]):
+                unbased.append(worknode_id)
         if require_filled:
             missing, unnamed, weakened = never_drop_trace(index, worknode, sources, parts)
             reported = {record["acceptance_unit_id"] for unit_id in sources if unit_id in index.units
@@ -3889,6 +4167,9 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
             reach[node] = found
         return reach[node]
 
+    if unbased:
+        problems.append(f"{', '.join(unbased)}: --for-dispatch has no --base-root, so the parent-module check of the .rs "
+                        "files in their write sets could not run")
     ids = sorted(write_sets)
     for position, left in enumerate(ids):
         for right in ids[position + 1:]:
@@ -4274,6 +4555,95 @@ def lookup_text(index: PlanIndex, ids: list[str], pattern: str | None, doc: str 
     return "\n".join(out)
 
 
+ANY_VERSION: tuple[int, ...] = ()
+CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str], ...] = (
+    ("envelope", ANY_VERSION, "", "the WorkNode validates against the WorkNode schema (gaps may stay unfilled without --filled)"),
+    ("canonical-request", ANY_VERSION, "", "request validates against the canonical worknode_request"),
+    ("criteria-rendered", ANY_VERSION, "", "with --filled: the saved acceptance_criteria equal the acceptance items"),
+    ("unfilled", ANY_VERSION, "", "with --filled: no __fill__ gap remains"),
+    ("unit-parts", ANY_VERSION, "", "unit_parts name exactly the source units"),
+    ("unit-held-once", ANY_VERSION, "", "no source unit is held whole by two WorkNodes"),
+    ("product-unit", ANY_VERSION, "", "every source unit exists and is a product unit"),
+    ("native-adoption", ANY_VERSION, "", "native criteria wait blocked on producer adoption in a ticket that maps them and "
+                                         "writes no static checker; a script ticket builds the rest"),
+    ("contract-only", ANY_VERSION, "", "a contract-only unit is carried as context, never as a source unit"),
+    ("check-only", ANY_VERSION, "", "a check-only unit writes only its static checker"),
+    ("item-cap", ANY_VERSION, "", "acceptance items stay within --max-items"),
+    ("built-and-left-over", ANY_VERSION, "", "an acceptance unit is not built here and left over in "
+                                             "left_acceptance_unit_ids or in an entry with no what"),
+    ("acceptance-unit-item", ANY_VERSION, "", "every live acceptance unit has an item or a leftover"),
+    ("item-fields", ANY_VERSION, "", "each item has a source acceptance unit and no migration boilerplate, its second look "
+                                     "differs from its action (--filled), and it cites only listed decisions"),
+    ("exact-tokens", ANY_VERSION, "", "with --filled: chat., bundle. and pm. exact tokens appear in an item or the objective"),
+    ("deferred-blocked", ANY_VERSION, "", "deferred units without passing criteria are blocked on dac- refs"),
+    ("fixtures", ANY_VERSION, "", "every fixture an item lists exists with its recorded sha256"),
+    ("assumption-key", ANY_VERSION, "", "every assumption key has a name"),
+    ("stamped-text", ANY_VERSION, "", "with --filled: no item text is stamped in more than two places"),
+    ("write-set-order", ANY_VERSION, "", "WorkNodes that write one path are ordered"),
+    ("weakened-terms", "note", "", "a criterion's numbers, must, shall, never and quoted cases are carried by its items "
+                                   "(always a note)"),
+    ("host-table", ANY_VERSION, "", "the host table given with --host-table can be read"),
+    ("gap-at-checked", FORMAT_CHECKS_FROM, "", "open_gap, owner_question and card_for_jared are refused at checked and accepted"),
+    ("managing-decision-id", FORMAT_CHECKS_FROM, "", "a managing_decision finding names a decision_id"),
+    ("creative", FORMAT_CHECKS_FROM, "", "creative is present, with creative_reason when it differs from creative_prefill"),
+    ("screen-creative", FORMAT_CHECKS_FROM, "", "kind screen is creative gui or creative"),
+    ("trace-missing", FORMAT_CHECKS_FROM, "any version", "with --filled: every acceptance unit is traced to an item or "
+                                                         "left over"),
+    ("trace-unnamed", FORMAT_CHECKS_FROM, "any version", "with --filled: a leftover names a later WorkNode id"),
+    ("leftover-target", AMENDMENT_CHECKS_FROM, "any version", "a leftover's WorkNode is in the set or the WorkGraph, is not "
+                                                              "itself, holds the id, and its chain ends at a check"),
+    ("regrouping", AMENDMENT_CHECKS_FROM, "", "skeleton --update-leftovers moves an entry naming a regrouped WorkNode, and "
+                                              "the receipt lists the ones it cannot"),
+    ("prerequisites", AMENDMENT_CHECKS_FROM, "", "prerequisites follow the WorkGraph order and depends_outside_ids, and "
+                                                 "record what each provides as its file does"),
+    ("features", AMENDMENT_CHECKS_FROM, "", "a checked set P or L WorkNode has features"),
+    ("design-source", AMENDMENT_CHECKS_FROM, "", "gui only with design_source, whose screen is context.screen's"),
+    ("host-names", AMENDMENT_CHECKS_FROM, "", "no fleet host name in a field the drafter writes"),
+    ("speed-runs-0.6", AMENDMENT_CHECKS_FROM, "", "0.6.x only (round 3's reading): runs is present and at its floor unless "
+                                                  "the quoted source gives a count"),
+    ("wake", AMENDMENT_CHECKS_FROM, "any version", "a blocked WorkNode's last state_history entry is that blocked entry "
+                                                   "with its wake, with a deferred_criteria wake for each dac- blocker"),
+    ("journey-owner", AMENDMENT_CHECKS_FROM, "", "a journey does not list its owner in worknode_ids"),
+    ("registers-in-form", AMENDMENT_CHECKS_FROM, "", "each registers_in line is mod x;, pub mod x; or pub(crate) mod x;, "
+                                                     "optionally after one #[cfg(test)] line"),
+    ("registers-in-both", AMENDMENT_CHECKS_FROM, "any version", "a registers_in file is not also in write_set_candidates"),
+    ("registers-in-order", AMENDMENT_CHECKS_FROM, "", "registers_in counts as the write set in the order check, unless "
+                                                      "--skip-registers-in"),
+    ("clock-scan", ANY_VERSION, "", "clock-scan: no Instant::now, SystemTime::now or thread::sleep in test code outside a "
+                                    "speed check's test"),
+    ("gap-reading", ROUND4_CHECKS_FROM, "", "a reading: assumption names a managing decision listed in decision_records in "
+                                            "its source_ref"),
+    ("gap-decision-store", ROUND4_CHECKS_FROM, "", "a managing_decision finding's decision_id is in the store and is listed "
+                                                   "in decision_records with source managing_decision"),
+    ("gap-any-status", ROUND4_CHECKS_FROM, "", "with --filled (handed to the gate): open_gap, owner_question and "
+                                               "card_for_jared are refused whatever the status"),
+    ("gap-key-unique", ROUND4_CHECKS_FROM, "", "the store: every line validates, and gap keys are unique among decided "
+                                               "records"),
+    ("row-max-seconds", ROUND4_CHECKS_FROM, "any version", "every generated_inputs row of a fixture a check lists carries "
+                                                           "max_seconds"),
+    ("parent-module", ROUND4_CHECKS_FROM, "only, any version", "with --base-root: every .rs file of the write set the base "
+                                                               "lacks has its parent module file in registers_in or the "
+                                                               "write set; a new folder's module file is in the write set"),
+    ("speed-bound", ROUND4_CHECKS_FROM, "", "a speed check has bound at_most or at_least; at_least refuses max and a pN "
+                                            "with N over 50"),
+    ("speed-runs", ROUND4_CHECKS_FROM, "", "runs is present and at its floor (median, mean 5; max, min 20; pN the larger of "
+                                           "100/(100-N) and 5, at_least pN of 100/N and 5), unless source.text gives that "
+                                           "number"),
+    ("clock-seam-stub", ROUND4_CHECKS_FROM, "only, any version", f"no {CLOCK_SEAM_STUB} assumption"),
+)
+
+
+def list_checks() -> str:
+    def cut(version: tuple[int, ...] | str) -> str:
+        return version if isinstance(version, str) else ".".join(map(str, version)) if version else "any"
+
+    rows = [("binds from", "--for-dispatch", "check", "what it holds")] + [
+        (cut(version), dispatch or "as cut-off", name, text) for name, version, dispatch, text in CHECK_LIST]
+    widths = [max(len(row[column]) for row in rows) for column in range(3)]
+    return "\n".join(f"{row[0]:<{widths[0]}}  {row[1]:<{widths[1]}}  {row[2]:<{widths[2]}}  {row[3]}" for row in rows) + (
+        f"\ncompiler {COMPILER_VERSION}; {len(CHECK_LIST)} checks")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Compile WorkNode skeletons from the plan index, check them, and render builder briefs.")
     parser.add_argument("--root", type=Path, default=ROOT, help="repository root holding Plans/")
@@ -4297,9 +4667,17 @@ def main(argv: list[str] | None = None) -> int:
     skeleton.add_argument("--update-leftovers", type=Path, nargs="+", default=[],
                           help="WorkNode files whose leftover entries naming a regrouped WorkNode of this set are updated in "
                                "place")
+    skeleton.add_argument("--skip-registers-in", action="store_true",
+                          help="the landing tool writes registration lines; recorded in the compile receipt")
     check = commands.add_parser("check", help="run the free checks on WorkNode files")
-    check.add_argument("paths", type=Path, nargs="+")
-    check.add_argument("--schema", type=Path, required=True)
+    check.add_argument("paths", type=Path, nargs="*")
+    check.add_argument("--schema", type=Path, default=None)
+    check.add_argument("--list-checks", action="store_true", help="print every check with its cut-off version and exit")
+    check.add_argument("--base-root", type=Path, default=None,
+                       help="with --for-dispatch: the base checkout; every .rs file of a write set that it lacks needs its "
+                            "parent module file in registers_in or in the write set")
+    check.add_argument("--decision-store", type=Path, default=None,
+                       help=f"managing decision records (JSONL); default {DECISION_STORE_NAME} beside the schema")
     check.add_argument("--filled", action="store_true", help="also require every gap to be filled")
     check.add_argument("--max-items", type=int, default=8, help="acceptance items one WorkNode may carry (0: no cap)")
     check.add_argument("--workgraph", type=Path, action="append", default=[],
@@ -4345,6 +4723,11 @@ def main(argv: list[str] | None = None) -> int:
     lookup.add_argument("--doc", default=None, help="limit the search to one owner doc")
     lookup.add_argument("--limit", type=int, default=40)
     args = parser.parse_args(argv)
+    if args.command == "check" and args.list_checks:
+        print(list_checks())
+        return 0
+    if args.command == "check" and (not args.paths or args.schema is None):
+        check.error("check needs WorkNode paths and --schema, unless --list-checks is given")
     if args.command == "scout-diff":
         print(json.dumps(scout_diff(args.left, args.right), indent=1))
         return 0
@@ -4373,18 +4756,21 @@ def main(argv: list[str] | None = None) -> int:
         receipt = compile_scope(index, scope, args.out,
                                 catalogue=ScreenCatalogue(args.screen_catalogue) if args.screen_catalogue else None,
                                 graph=WorkGraph(args.workgraph) if args.workgraph else None, known_paths=args.worknodes,
-                                update_paths=args.update_leftovers, hosts=hosts)
+                                update_paths=args.update_leftovers, hosts=hosts,
+                                skip_registers_in=args.skip_registers_in)
         print(receipt["summary"])
         return 0
     if args.command == "check":
         notes: list[str] = []
         problems = check_worknodes(index, args.paths, args.schema, args.filled, args.max_items, notes,
                                    graph=WorkGraph(args.workgraph) if args.workgraph else None,
-                                   for_dispatch=args.for_dispatch, hosts=hosts, skip_registers_in=args.skip_registers_in)
+                                   for_dispatch=args.for_dispatch, hosts=hosts, skip_registers_in=args.skip_registers_in,
+                                   base_root=args.base_root, decision_store=args.decision_store)
         for note in notes:
             print(f"note: {note}")
         for problem in problems:
             print(problem)
+        print(f"registers_in {'skipped (--skip-registers-in on)' if args.skip_registers_in else 'counted (--skip-registers-in off)'}")
         print(f"{len(notes)} notes")
         print(f"{len(problems)} problems in {len(args.paths)} WorkNodes")
         return 2 if problems else 0

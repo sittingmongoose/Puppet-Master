@@ -3,8 +3,12 @@ from __future__ import annotations
 
 import argparse
 import collections
+import contextlib
 import copy
+import hashlib
 import importlib.util
+import io
+import inspect
 import json
 import tempfile
 from pathlib import Path
@@ -25,8 +29,10 @@ DESCRIPTION = (
     "checks for WorkNodes this compiler made, that an acceptance unit both built and left over passes only in a "
     "leftover entry whose what names the part left, that creative is pre-filled from the GUI flag or a screen, that the "
     "0.6.0 checks hold (leftover targets, regrouping, prerequisites, features, design_source, host names, speed runs, "
-    "wake, journey owner, registers_in and --for-dispatch), and that clock-scan reports real-clock calls in test code, "
-    "and print the verdicts as JSON. Exit 0 when every case passes, 1 otherwise.")
+    "wake, journey owner, registers_in and --for-dispatch), that clock-scan reports real-clock calls in test code, that "
+    "the 0.7.0 checks hold (the four gap checks, max_seconds on generated_inputs rows, parent modules against the base "
+    "checkout, the speed bound, the runs floor with its mirror, the clock-seam stub, registers_in in both lists at "
+    "dispatch, and check --list-checks), and print the verdicts as JSON. Exit 0 when every case passes, 1 otherwise.")
 
 FIXTURES = {
     'filemanager_dl180': (
@@ -1754,6 +1760,40 @@ ZETA_WRITES = {"WN-P-001": "crates/zeta/src/store.rs", "WN-P-002": "crates/zeta/
 ZETA_LIB = "crates/zeta/src/lib.rs"
 ZETA_SPEED = "zeta_store_open_speed"
 REGISTRATION_HINT = "(mod x;, pub mod x; or pub(crate) mod x;, optionally after one #[cfg(test)] line)"
+ROUND3 = "0.6.0"
+MANAGING_RECORD = {"type": "object", "required": ["decision_id", "gap_key", "status"],
+                   "properties": {"status": {"enum": ["decided", "superseded"]}}}
+ZETA_GAP_KEY = "ZE-001|contract_gap|store order"
+ZETA_ROWS = "fixtures/zeta_rows.json"
+ZETA_BASE = ["crates/zeta/Cargo.toml", "crates/zeta/src/lib.rs", "crates/zeta/src/store.rs", "crates/zeta/src/sweep/mod.rs",
+             "crates/zeta/tests/zeta/main.rs"]
+PARENT_WRITES = ["crates/zeta/src/purge.rs", "crates/zeta/src/store/cache.rs", "crates/zeta/src/sweep/timer.rs",
+                 "crates/zeta/src/report/mod.rs", "crates/zeta/src/report/line.rs", "crates/zeta/tests/zeta/purge_checks.rs",
+                 "crates/zeta/tests/purge.rs"]
+PARENT_REGISTERS = [(ZETA_LIB, "pub mod purge;"), (ZETA_LIB, "mod report;"), ("crates/zeta/src/store.rs", "mod cache;"),
+                    ("crates/zeta/src/sweep/mod.rs", "mod timer;"), ("crates/zeta/tests/zeta/main.rs",
+                                                                       "#[cfg(test)]\nmod purge_checks;")]
+CLOCK_STUB = {"key": "stub:clock-seam", "kind": "stub", "value": "The sweep waits through the clock seam.",
+              "source_ref": "FORMAT section 3"}
+AT_LEAST_TEXT = "The status screen pans at 60 fps or more."
+SPEED_VARIANTS = [
+    ("bound_min", "min_of_repeated_runs", 20, AT_LEAST_TEXT, "at_least"),
+    ("bound_p95", "p95_of_repeated_runs", 20, "Opening a store takes under 1 s at p95.", "at_most"),
+    ("bound_none", "max_of_repeated_runs", 20, "Opening a store takes under 1 s.", None),
+    ("bound_max", "max_of_repeated_runs", 20, AT_LEAST_TEXT, "at_least"),
+    ("bound_p95_least", "p95_of_repeated_runs", 20, AT_LEAST_TEXT, "at_least"),
+    ("runs_p50", "p50_of_repeated_runs", 5, "Opening a store takes under 1 s at p50.", "at_most"),
+    ("runs_given", "median_of_repeated_runs", 3, "The median of 3 runs stays under 1 s.", "at_most"),
+    ("runs_missing", "median_of_repeated_runs", None, "The median of 7 runs stays under 1 s.", "at_most"),
+    ("runs_p50_low", "p50_of_repeated_runs", 4, "Opening a store takes under 1 s at p50.", "at_most"),
+    ("runs_other_number", "median_of_repeated_runs", 3, "The median of 30 runs stays under 1.3 s.", "at_most"),
+    ("mirror_p05", "p05_of_repeated_runs", 20, AT_LEAST_TEXT, "at_least"),
+    ("mirror_p01", "p01_of_repeated_runs", 100, AT_LEAST_TEXT, "at_least"),
+    ("mirror_p05_low", "p05_of_repeated_runs", 5, AT_LEAST_TEXT, "at_least"),
+    ("mirror_p01_low", "p01_of_repeated_runs", 50, AT_LEAST_TEXT, "at_least"),
+]
+ROUND4_CHECKS = ("gap-reading", "gap-decision-store", "gap-any-status", "gap-key-unique", "row-max-seconds", "parent-module",
+                 "speed-bound", "speed-runs", "clock-seam-stub")
 CLOCK_TEST = (
     "use std::time::Instant;\n"
     "use std::thread;\n"
@@ -1866,6 +1906,9 @@ def zeta_check(module: ModuleType, index: Any, root: Path, name: str, worknodes:
                **options: Any) -> tuple[list[str], list[str]]:
     folder = root / "checks" / name
     folder.mkdir(parents=True)
+    for relative, content in options.pop("extra", {}).items():
+        (folder / relative).parent.mkdir(parents=True, exist_ok=True)
+        (folder / relative).write_text(content, encoding="utf-8")
     paths = []
     for worknode in worknodes:
         worknode["request"]["acceptance_criteria"] = module.render_criteria(worknode)
@@ -1873,7 +1916,9 @@ def zeta_check(module: ModuleType, index: Any, root: Path, name: str, worknodes:
         path.write_text(json.dumps(worknode), encoding="utf-8")
         paths.append(path)
     notes: list[str] = []
-    problems = module.check_worknodes(index, paths, root / "worknode.schema.json", True, 0, notes, **options)
+    accepted = inspect.signature(module.check_worknodes).parameters
+    problems = module.check_worknodes(index, paths, root / "worknode.schema.json", True, 0, notes,
+                                      **{key: value for key, value in options.items() if key in accepted})
     return problems, notes
 
 
@@ -1885,12 +1930,15 @@ def zeta_fixture(module: ModuleType) -> dict[str, Any]:
         paths = zeta_root(root)
         (root / "Plans/plans_to_code_handoff.schema.json").write_text(json.dumps({"$defs": {"worknode_request": {}}}),
                                                                        encoding="utf-8")
-        (root / "worknode.schema.json").write_text("{}", encoding="utf-8")
+        (root / "worknode.schema.json").write_text(json.dumps({"$defs": {"managing_decision_record": MANAGING_RECORD}}),
+                                                   encoding="utf-8")
         index = module.PlanIndex(root, None)
         hosts = module.HostNames(paths["hosts"])
         found["receipt_a"] = module.compile_scope(index, zeta_scope(), root / "a", catalogue=module.ScreenCatalogue(
             paths["catalogue"]), known_paths=[paths["known_planned"]], update_paths=[paths["regroup"]], hosts=hosts)
-        found["receipt_b"] = module.compile_scope(index, zeta_scope(), root / "b", known_paths=[paths["known_landed"]])
+        switch = {"skip_registers_in": True} if "skip_registers_in" in inspect.signature(module.compile_scope).parameters else {}
+        found["receipt_b"] = module.compile_scope(index, zeta_scope(), root / "b", known_paths=[paths["known_landed"]],
+                                                  **switch)
         found["regrouped"] = json.loads(paths["regroup"].read_text(encoding="utf-8"))
         graph = module.WorkGraph([root / "a/compile-receipt.json"])
         found["regroup_targets"] = module.leftover_target_problems(found["regrouped"], {}, graph)
@@ -1955,24 +2003,31 @@ def zeta_fixture(module: ModuleType) -> dict[str, Any]:
         checks["hosts_unreadable"] = zeta_check(module, index, root, "hosts_unreadable", [fresh("WN-P-001")],
                                                 hosts=module.HostNames(root / "fleet/missing.json"))
 
-        def timed(method: str, runs: int | None, text: str) -> dict[str, Any]:
+        def timed(method: str, runs: int | None, text: str, bound: str | None = None,
+                  version: str | None = None) -> dict[str, Any]:
             worknode = fresh("WN-P-001")
             check = worknode["acceptance_items"][0]["check"]
             check["check_id"] = ZETA_SPEED
             check["speed"] = {"value": 1, "unit": "s", "source": {"ref": "ZE-001", "text": text}, "method": method,
                               "host_class": "quiet"}
+            if bound is not None:
+                check["speed"]["bound"] = bound
             if runs is not None:
                 check["speed"]["runs"] = runs
+            if version is not None:
+                worknode["provenance"]["compiler_version"] = version
             return worknode
 
         checks["speed_pass"] = zeta_check(module, index, root, "speed_pass", [
-            timed("p95_of_repeated_runs", 20, "Opening a store takes under 1 s.")])
+            timed("p95_of_repeated_runs", 20, "Opening a store takes under 1 s.", version=ROUND3)])
         checks["speed_counted"] = zeta_check(module, index, root, "speed_counted", [
-            timed("median_of_repeated_runs", None, "The median of 7 runs stays under 1 s.")])
+            timed("median_of_repeated_runs", None, "The median of 7 runs stays under 1 s.", version=ROUND3)])
         checks["speed_few"] = zeta_check(module, index, root, "speed_few", [
-            timed("p99_of_repeated_runs", 50, "Opening a store takes under 1 s at p99.")])
+            timed("p99_of_repeated_runs", 50, "Opening a store takes under 1 s at p99.", version=ROUND3)])
         checks["speed_none"] = zeta_check(module, index, root, "speed_none", [
-            timed("median_of_repeated_runs", None, "Opening a store takes under 1 s.")])
+            timed("median_of_repeated_runs", None, "Opening a store takes under 1 s.", version=ROUND3)])
+        for name, method, runs, text, bound in SPEED_VARIANTS:
+            checks[name] = zeta_check(module, index, root, name, [timed(method, runs, text, bound)])
         checks["wake_pass"] = zeta_check(module, index, root, "wake_pass", [fresh("WN-P-004")])
         unwoken = fresh("WN-P-004")
         unwoken.pop("state_history", None)
@@ -2023,9 +2078,142 @@ def zeta_fixture(module: ModuleType) -> dict[str, Any]:
                                                                                       copy.deepcopy(unnamed)])
         checks["dispatch_refused"] = zeta_check(module, index, root, "dispatch_refused", [stuck, unnamed],
                                                 for_dispatch=True)
+        round4_variants(module, index, root, fresh, older, graph, checks)
         found["checks"] = checks
+        found["listing"] = cli_runs(module, [["check", "--list-checks"]])[0]
+        found["usage"] = cli_runs(module, [["check"], ["check", "--schema", str(root / "worknode.schema.json")]])
         found["clock"] = clock_runs(module, root, found["a"]["WN-P-001"])
     return found
+
+
+def decision(decision_id: str, gap_key: str, status: str = "decided") -> dict[str, Any]:
+    return {"decision_id": decision_id, "gap_key": gap_key, "plan_unit_ids": ["ZE-001"], "question": "Which order?",
+            "answer": "Arrival order.", "tier": "safest_reading", "evidence": [{"ref": ZETA_DOC, "text": "The store keeps records."}],
+            "status": status, "decided_by": [{"model": "opus", "run_id": "run-1"}], "decided_at": "2026-12-05T00:00:00Z",
+            "supersedes": None}
+
+
+def rows_fixture(bare: bool) -> str:
+    rows = [{"id": f"wide-{number}", "bytes": 1024, "sha256": "cd" * 32, "fnv1a64": "0" * 16, "max_seconds": 30}
+            for number in (1, 2)]
+    if bare:
+        del rows[1]["max_seconds"]
+    return json.dumps({"fixture_id": "zeta-rows", "cases": [], "generated_inputs": rows})
+
+
+def cli_runs(module: ModuleType, calls: list[list[str]]) -> list[tuple[Any, list[str]]]:
+    runs = []
+    for argv in calls:
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            try:
+                code: Any = module.main(argv)
+            except SystemExit as stop:
+                code = stop.code
+        runs.append((code, output.getvalue().splitlines()))
+    return runs
+
+
+def round4_variants(module: ModuleType, index: Any, root: Path, fresh: Any, older: Any, graph: Any,
+                    checks: dict[str, tuple[list[str], list[str]]]) -> None:
+    stores = root / "stores"
+    stores.mkdir()
+    (stores / "good.jsonl").write_text("".join(json.dumps(record) + "\n" for record in (
+        decision("MD-ZE-000", ZETA_GAP_KEY, "superseded"), decision("MD-ZE-001", ZETA_GAP_KEY))), encoding="utf-8")
+    (stores / "twice.jsonl").write_text("".join(json.dumps(record) + "\n" for record in (
+        decision("MD-ZE-001", ZETA_GAP_KEY), decision("MD-ZE-002", ZETA_GAP_KEY))), encoding="utf-8")
+
+    def settled(worknode_id: str, source_ref: str = "MD-ZE-001", decision_id: str = "MD-ZE-001") -> dict[str, Any]:
+        worknode = fresh(worknode_id)
+        worknode["decision_records"].append({"decision_id": "MD-ZE-001", "source": "managing_decision",
+                                             "plan_unit_ids": ["ZE-001"], "overrides_text": False, "tier": "safest_reading",
+                                             "evidence": [{"ref": ZETA_DOC, "text": "The store keeps records."}]})
+        worknode["assumptions"].append({"key": "reading:store-order", "kind": "reading", "value": "Arrival order.",
+                                        "source_ref": source_ref})
+        worknode["findings"].append({"finding_id": "F-ZE-001-order", "kind": "contract_gap", "plan_unit_id": "ZE-001",
+                                     "text": "The store order is unstated.", "disposition": "managing_decision",
+                                     "decision_id": decision_id, "severity": "medium"})
+        return worknode
+
+    good, twice = stores / "good.jsonl", stores / "twice.jsonl"
+    checks["gap_pass"] = zeta_check(module, index, root, "gap_pass", [settled("WN-P-004")], decision_store=good)
+    checks["gap_reading"] = zeta_check(module, index, root, "gap_reading", [settled("WN-P-001", source_ref="ZE-001")],
+                                       decision_store=good)
+    checks["gap_unknown"] = zeta_check(module, index, root, "gap_unknown", [settled("WN-P-001", decision_id="MD-ZE-404")],
+                                       decision_store=good)
+    gapped = settled("WN-P-004")
+    gapped["findings"].append({"finding_id": "F-ZE-004-open", "kind": "contract_gap", "plan_unit_id": "ZE-004",
+                               "text": "The sweep interval is unstated.", "disposition": "open_gap", "severity": "medium"})
+    checks["gap_blocked"] = zeta_check(module, index, root, "gap_blocked", [gapped], decision_store=good)
+    checks["gap_keys"] = zeta_check(module, index, root, "gap_keys", [settled("WN-P-001")], decision_store=twice)
+
+    def rowed(worknode: dict[str, Any], bare: bool) -> tuple[dict[str, Any], dict[str, str]]:
+        content = rows_fixture(bare)
+        worknode["acceptance_items"][0]["check"]["fixtures"] = [
+            {"path": ZETA_ROWS, "sha256": hashlib.sha256(content.encode("utf-8")).hexdigest()}]
+        return worknode, {ZETA_ROWS: content}
+
+    for name, worknode, bare, dispatch in (("rows_pass", fresh("WN-P-001"), False, False),
+                                           ("rows_older_plain", older(fresh("WN-P-001")), True, False),
+                                           ("rows_bare", fresh("WN-P-001"), True, False),
+                                           ("rows_older_dispatch", older(fresh("WN-P-001")), True, True)):
+        made, extra = rowed(worknode, bare)
+        checks[name] = zeta_check(module, index, root, name, [made], extra=extra, for_dispatch=dispatch)
+
+    base = root / "base"
+    for relative in ZETA_BASE:
+        (base / relative).parent.mkdir(parents=True, exist_ok=True)
+        (base / relative).write_text("", encoding="utf-8")
+
+    def parented(writes: list[str], registers: list[tuple[str, str]]) -> dict[str, Any]:
+        worknode = older(fresh("WN-P-005"))
+        worknode["request"]["write_set_candidates"] = writes
+        worknode["registers_in"] = [{"file": file, "line": line} for file, line in registers]
+        return worknode
+
+    checks["parents_pass"] = zeta_check(module, index, root, "parents_pass", [parented(PARENT_WRITES, PARENT_REGISTERS)],
+                                        graph=graph, for_dispatch=True, base_root=base)
+    checks["parents_refused"] = zeta_check(module, index, root, "parents_refused", [parented(
+        ["crates/zeta/src/purge.rs", "crates/zeta/src/store/cache.rs", "crates/zeta/src/report/line.rs"],
+        [("crates/zeta/src/store/mod.rs", "mod cache;")])], graph=graph, for_dispatch=True, base_root=base)
+    checks["parents_unbased"] = zeta_check(module, index, root, "parents_unbased", [parented(
+        PARENT_WRITES, PARENT_REGISTERS)], graph=graph, for_dispatch=True)
+    both = [("crates/zeta/src/lib.rs", "pub mod purge;")]
+    checks["both_plain"] = zeta_check(module, index, root, "both_plain", [parented(
+        ["crates/zeta/src/purge.rs", ZETA_LIB], both)], graph=graph)
+    checks["both_dispatch"] = zeta_check(module, index, root, "both_dispatch", [parented(
+        ["crates/zeta/src/purge.rs", ZETA_LIB], both)], graph=graph, for_dispatch=True, base_root=base)
+
+    stubbed = fresh("WN-P-001")
+    stubbed["assumptions"].append(dict(CLOCK_STUB))
+    checks["stub_plain"] = zeta_check(module, index, root, "stub_plain", [stubbed])
+    held = older(fresh("WN-P-005"))
+    held["assumptions"].append(dict(CLOCK_STUB))
+    checks["stub_dispatch"] = zeta_check(module, index, root, "stub_dispatch", [held], graph=graph, for_dispatch=True)
+
+
+def skip_recorded(found: dict[str, Any]) -> list[str]:
+    states = (found["receipt_a"].get("skip_registers_in"), found["receipt_b"].get("skip_registers_in"))
+    return [] if states == (False, True) else [f"compile receipts record skip_registers_in {states!r}, expected (False, True)"]
+
+
+def listing_complete(found: dict[str, Any]) -> list[str]:
+    code, lines = found["listing"]
+    problems = [] if code == 0 else [f"check --list-checks exits {code!r}"]
+    for name in ROUND4_CHECKS:
+        if not any(line.split()[:1] == ["0.7.0"] and name in line.split() for line in lines):
+            problems.append(f"check --list-checks has no 0.7.0 line for {name}")
+    for version, name in (("0.5.0", "managing-decision-id"), ("0.6.0", "leftover-target"), ("any", "envelope")):
+        if not any(line.split()[:1] == [version] and name in line.split() for line in lines):
+            problems.append(f"check --list-checks has no {version} line for {name}")
+    if not lines or lines[-1].split(";")[0] != "compiler 0.7.0":
+        problems.append(f"check --list-checks ends {lines[-1:]!r}, not with compiler 0.7.0")
+    return problems
+
+
+def usage_refused(found: dict[str, Any]) -> list[str]:
+    return [f"check {argv} exits {code!r}, not 2" for argv, (code, _) in zip(("with no paths", "with --schema and no paths"),
+                                                                              found["usage"]) if code != 2]
 
 
 def clock_runs(module: ModuleType, root: Path, skeleton: dict[str, Any]) -> dict[str, tuple[int, list[str]]]:
@@ -2079,6 +2267,9 @@ def amendment_judge(case: dict[str, Any], found: dict[str, Any]) -> list[str]:
     for name, fragment in case.get("problems_lack", []):
         if not lacks_any(checks[name][0], fragment):
             problems.append(f"{name}: problems hold {fragment!r}: {[line for line in checks[name][0] if fragment in line]!r}")
+    for name, fragment in case.get("problems_hold", []):
+        if lacks_any(checks[name][0], fragment):
+            problems.append(f"{name}: no problem holds {fragment!r}; problems {checks[name][0]!r}")
     for name, fragment in case.get("problems_lack_notes", []):
         if not lacks_any(checks[name][0] + checks[name][1], fragment):
             problems.append(f"{name}: problems or notes hold {fragment!r}")
@@ -2298,6 +2489,118 @@ AMENDMENT_CASES = [
      "clock": ("tokio", 0, [])},
 ]
 
+SPEED_OWNER = f"WN-P-001: WN-P-001-I01 speed check {ZETA_SPEED}"
+ROWS_BARE = f"WN-P-001: fixture {ZETA_ROWS}: 1 of 2 generated_inputs rows carry no max_seconds (wide-2)"
+BOTH_LISTS = f"WN-P-005: registers_in {ZETA_LIB} is also in write_set_candidates"
+ROUND4_CASES = [
+    {"id": "gap-checks-settled-reading-and-finding-pass",
+     "source": "fix round 4, item 1: a blocked WorkNode handed to the gate whose reading names a listed managing decision "
+               "and whose managing_decision finding names a record in the store, with no gap disposition, against a store "
+               "whose decided gap keys are unique (a superseded record may share one), passes",
+     "problems_lack": [("gap_pass", "managing decision"), ("gap_pass", "handed to the gate"), ("gap_pass", "gap_key")]},
+    {"id": "gap-checks-unsettled-reading-unknown-decision-open-gap-and-shared-key-are-refused",
+     "source": "fix round 4, item 1: a reading naming a unit id, a managing_decision finding whose decision_id is in no "
+               "store and no list, an open_gap on a blocked WorkNode handed to the gate, and two decided records with one "
+               "gap key are refused",
+     "problems_have": [("gap_reading", "WN-P-001: assumption reading:store-order names no managing decision listed in "
+                                       "decision_records in its source_ref ('ZE-001')"),
+                       ("gap_blocked", "WN-P-004: finding F-ZE-004-open is open_gap on a blocked WorkNode handed to the "
+                                       "gate; gaps are settled before the gate, whatever its status")],
+     "problems_hold": [("gap_unknown", "WN-P-001: finding F-ZE-001-order names managing decision MD-ZE-404, which is not "
+                                       "in the store "),
+                       ("gap_unknown", "WN-P-001: finding F-ZE-001-order names managing decision MD-ZE-404, which "
+                                       "decision_records does not list with source managing_decision"),
+                       ("gap_keys", f"gap_key '{ZETA_GAP_KEY}' is held by 2 decided records (MD-ZE-001, MD-ZE-002); gap "
+                                    "keys are unique among decided records")]},
+    {"id": "row-limits-on-every-row-pass-and-an-older-bare-row-is-a-note",
+     "source": "fix round 4, item 2: a fixture whose generated_inputs rows all carry max_seconds passes, and a bare row "
+               "on an older WorkNode is a note in a plain check",
+     "problems_lack": [("rows_pass", "max_seconds"), ("rows_older_plain", "max_seconds")],
+     "notes_have": [("rows_older_plain", ROWS_BARE)]},
+    {"id": "row-without-max-seconds-is-refused-from-0-7-0-and-at-dispatch",
+     "source": "fix round 4, item 2: a generated_inputs row without max_seconds is refused from 0.7.0, and under "
+               "--for-dispatch whatever version compiled the WorkNode",
+     "problems_have": [("rows_bare", ROWS_BARE), ("rows_older_dispatch", ROWS_BARE)]},
+    {"id": "parent-modules-named-in-the-base-style-pass-and-the-receipt-records-the-switch",
+     "source": "fix round 4, item 3: under --for-dispatch with --base-root, new files whose parents (lib.rs, a <dir>.rs "
+               "and a <dir>/mod.rs the base uses, a new folder's own mod.rs in the write set, a test program's main.rs) "
+               "sit in registers_in or the write set pass, a test root needs none, and each compile receipt records "
+               "--skip-registers-in",
+     "problems_lack": [("parents_pass", "not in the base"), ("parents_pass", "base-root"),
+                       ("parents_pass", "write_set_candidates")], "compiled": skip_recorded},
+    {"id": "parent-modules-missing-wrong-style-new-folder-or-no-base-are-refused",
+     "source": "fix round 4, item 3: a new file whose parent is in neither list, one that names <dir>/mod.rs where the "
+               "base uses <dir>.rs, a file in a new folder without its module file in the write set, and --for-dispatch "
+               "without --base-root are refused",
+     "problems_have": [("parents_refused", "WN-P-005: crates/zeta/src/purge.rs is not in the base, and its parent module "
+                                           "crates/zeta/src/lib.rs is in neither registers_in nor the write set"),
+                       ("parents_refused", "WN-P-005: crates/zeta/src/store/cache.rs is not in the base, and its parent "
+                                           "module crates/zeta/src/store.rs is in neither registers_in nor the write set"),
+                       ("parents_refused", "WN-P-005: crates/zeta/src/report/line.rs is not in the base, and its folder "
+                                           "crates/zeta/src/report is new, so its module file (crates/zeta/src/report/mod.rs "
+                                           "or crates/zeta/src/report.rs) must be in the write set"),
+                       ("parents_unbased", "WN-P-005: --for-dispatch has no --base-root, so the parent-module check of the "
+                                           ".rs files in their write sets could not run")]},
+    {"id": "registers-in-also-in-the-write-set-is-a-note-on-an-older-worknode-in-a-plain-check",
+     "source": "lead's round 4 steer point 2: without --for-dispatch, an older WorkNode with a registers_in file also in "
+               "write_set_candidates keeps it as a note",
+     "notes_have": [("both_plain", BOTH_LISTS)], "problems_lack": [("both_plain", "also in write_set_candidates")]},
+    {"id": "registers-in-also-in-the-write-set-is-refused-at-dispatch-whatever-the-version",
+     "source": "lead's round 4 steer point 2: under --for-dispatch, a registers_in file also in write_set_candidates is "
+               "refused whatever version compiled the WorkNode",
+     "problems_have": [("both_dispatch", BOTH_LISTS)]},
+    {"id": "speed-bound-present-with-a-matching-statistic-passes",
+     "source": "fix round 4, item 4: an at_least check with min_of_repeated_runs (the method pattern accepts min) and an "
+               "at_most check with p95 pass",
+     "problems_lack": [("bound_min", "speed check"), ("bound_p95", "speed check")]},
+    {"id": "speed-bound-missing-or-at-least-with-max-or-a-high-percentile-is-refused",
+     "source": "fix round 4, item 4: a speed check with no bound, and an at_least check with max or p95, are refused",
+     "problems_have": [("bound_none", f"{SPEED_OWNER} has no bound (at_most or at_least)"),
+                       ("bound_max", f"{SPEED_OWNER} is at_least with max_of_repeated_runs, its best run; an at-least "
+                                     "budget takes min, or a pN with N at most 50, mirrored (p05 for 95% of runs)"),
+                       ("bound_p95_least", f"{SPEED_OWNER} is at_least with p95_of_repeated_runs; an at-least percentile "
+                                           "is mirrored, N at most 50 (p05 for 95% of runs)")]},
+    {"id": "speed-runs-at-the-floor-or-given-by-the-source-pass",
+     "source": "fix round 4, item 5: p50 with 5 runs (the floor of 5 over 100 / (100 - N)), and a median with 3 runs whose "
+               "source.text gives 3, pass",
+     "problems_lack": [("runs_p50", "speed check"), ("runs_given", "speed check")]},
+    {"id": "speed-runs-missing-under-the-floor-or-not-in-the-source-are-refused",
+     "source": "fix round 4, item 5: runs missing though the source gives a count, p50 with 4 runs, and a median with 3 "
+               "runs whose source gives 30 and 1.3 but not 3, are refused",
+     "problems_have": [("runs_missing", f"{SPEED_OWNER} has no runs"),
+                       ("runs_p50_low", f"{SPEED_OWNER} has 4 runs, under the 5 that p50_of_repeated_runs needs, and its "
+                                        "quoted source does not give 4"),
+                       ("runs_other_number", f"{SPEED_OWNER} has 3 runs, under the 5 that median_of_repeated_runs needs, "
+                                             "and its quoted source does not give 3")]},
+    {"id": "speed-runs-at-the-mirrored-floor-pass",
+     "source": "lead's round 4 steer point 1: an at_least p05 check with 20 runs and an at_least p01 check with 100 runs "
+               "meet the floor of their mirrors p95 and p99",
+     "problems_lack": [("mirror_p05", "speed check"), ("mirror_p01", "speed check")]},
+    {"id": "speed-runs-under-the-mirrored-floor-are-refused",
+     "source": "lead's round 4 steer point 1: an at_least p05 check with 5 runs and an at_least p01 check with 50 runs "
+               "are under the floor of their mirrors",
+     "problems_have": [("mirror_p05_low", f"{SPEED_OWNER} has 5 runs, under the 20 that p05_of_repeated_runs needs, and "
+                                          "its quoted source does not give 5"),
+                       ("mirror_p01_low", f"{SPEED_OWNER} has 50 runs, under the 100 that p01_of_repeated_runs needs, and "
+                                          "its quoted source does not give 50")]},
+    {"id": "clock-seam-stub-passes-outside-dispatch-and-dispatch-passes-without-it",
+     "source": "fix round 4, item 6: a stub:clock-seam assumption passes a plain check, and --for-dispatch passes a "
+               "WorkNode without one",
+     "problems_lack": [("stub_plain", "stub:clock-seam"), ("dispatch_pass", "stub:clock-seam")]},
+    {"id": "clock-seam-stub-is-refused-at-dispatch-whatever-the-version",
+     "source": "fix round 4, item 6: --for-dispatch refuses an older WorkNode that still holds a stub:clock-seam assumption",
+     "problems_have": [("stub_dispatch", "WN-P-005: holds a stub:clock-seam assumption; the seam's uses entry replaces it "
+                                         "before dispatch")]},
+    {"id": "list-checks-prints-every-check-with-its-cut-off",
+     "source": "fix round 4, item 7: check --list-checks exits 0 and prints the 0.7.0 checks, the 0.5.0 and 0.6.0 ones and "
+               "the ones at any version, each with its cut-off, ending with the compiler version",
+     "compiled": listing_complete},
+    {"id": "check-without-list-checks-still-needs-paths-and-a-schema",
+     "source": "fix round 4, item 7: with --list-checks optional, check with no paths, or with --schema and no paths, is "
+               "still refused with a usage error (exit 2)",
+     "compiled": usage_refused},
+]
+
 
 def load(path: Path) -> ModuleType:
     spec = importlib.util.spec_from_file_location("pm_worknode_compile_under_test", path)
@@ -2399,7 +2702,7 @@ def run(compiler: Path) -> dict[str, Any]:
         found = zeta_fixture(module)
     except (KeyError, TypeError, AttributeError, StopIteration, IndexError, ValueError) as error:
         found = {"error": f"{type(error).__name__} {error}"}
-    for case in AMENDMENT_CASES:
+    for case in AMENDMENT_CASES + ROUND4_CASES:
         try:
             problems = amendment_judge(case, found)
         except (KeyError, TypeError, AttributeError, StopIteration, IndexError) as error:
