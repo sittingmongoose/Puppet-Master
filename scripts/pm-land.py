@@ -3227,12 +3227,18 @@ class BatchEvidence:
         return sorted(hits)
 
     def snapshot_key_excused(self, key: str, previous: bool = False) -> bool:
-        if not self.snapshot_key_in_export(key, previous=previous):
+        if not self.snapshot_key_matches_export(key, previous=previous):
             return False
         opposite = self.export_failures("validate-plan-migration", previous=not previous)
-        return opposite is None or not self.snapshot_key_in_export(key, previous=not previous)
+        if opposite is not None and self.snapshot_key_matches_export(key, previous=not previous):
+            return False
+        parsed = split_batch_key(key)
+        if parsed is not None and SNAPSHOT_EXACT_RE.match(parsed[2] or ""):
+            claimed = self._cache.setdefault(("snapshot_exact_claimed", previous), {})
+            return claimed.setdefault((parsed[2], parsed[3]), key) == key
+        return True
 
-    def snapshot_key_in_export(self, key: str, previous: bool = False) -> bool:
+    def snapshot_key_matches_export(self, key: str, previous: bool = False) -> bool:
         parsed = split_batch_key(key)
         if parsed is None or CURRENT_RUN_POINTER in self.own or not self.touches_snapshot_doc():
             return False
@@ -3266,10 +3272,7 @@ class BatchEvidence:
                 return False
             by_direct = len(direct) == 1 and export_failure_key(check, subcheck, direct[0]) == key
             by_terminal = terminal == 1 and key.rpartition("|")[2] == "-"
-            if not (by_direct or by_terminal):
-                return False
-            claimed = self._cache.setdefault(("snapshot_exact_claimed", previous), {})
-            return claimed.setdefault((error, path), key) == key
+            return by_direct or by_terminal
         return False
 
 
