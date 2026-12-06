@@ -5005,6 +5005,14 @@ def plan_only_problems(worknode: dict[str, Any]) -> list[str]:
     return problems
 
 
+def plan_dispatch_problems(worknode: dict[str, Any]) -> list[str]:
+    named = [f"{owner} {check.get('check_id')}" for owner, check in plan_text_checks(worknode)]
+    if not named:
+        return []
+    return [f"has plan_text checks ({', '.join(named)}): a plan-only WorkNode is never dispatched: the managing step "
+            "keeps it"]
+
+
 def plan_write_problems(worknode: dict[str, Any]) -> list[str]:
     writes = [str(path) for path in worknode["request"].get("write_set_candidates") or []
               if path != FILL and str(path).removeprefix("./").startswith("Plans/")]
@@ -6691,6 +6699,7 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
             f"{tag}: {problem}" for problem in deferral_criteria_problems(worknode))
         if for_dispatch:
             problems.extend(f"{tag}: {problem}" for problem in split_dispatch_problems(worknode, index, known, graph))
+            problems.extend(f"{tag}: {problem}" for problem in plan_dispatch_problems(worknode))
         plan_bound, plan_notes = plan_text_findings(worknode, index.root, index)
         problems.extend(f"{tag}: {problem}" for problem in plan_bound + plan_write_problems(worknode))
         notes.extend(f"{tag}: {note}" for note in plan_notes)
@@ -8975,6 +8984,9 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
                                                             " path"),
     ("plan-only", ROUND10_CHECKS_FROM, EVERY_RUN, "", "a WorkNode with a plan_text check has every check plan_text "
                                                       "and an empty write set"),
+    ("plan-dispatch", ANY_VERSION, DISPATCH, DISPATCH, "from compiler 0.13.0: a WorkNode with any plan_text check is "
+                                                       "refused; a plan-only WorkNode is never dispatched: the "
+                                                       "managing step keeps it"),
     ("plan-text-form", ROUND10_CHECKS_FROM, EVERY_RUN, "", "a plan_text check's doc is under Plans/ with no .. part, "
                                                            "it has holds or lacks, and its anchor is found at --root"),
     ("fixture-source", ROUND10_CHECKS_FROM, EVERY_RUN, "", "a fixture with source is pinned at the WorkNode's "

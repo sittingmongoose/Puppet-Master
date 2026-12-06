@@ -4722,6 +4722,12 @@ def round10_variants(module: ModuleType, index: Any, root: Path, paths: dict[str
             checks[f"r10_plan_{name}"] = zeta_check(module, index, root, f"r10_plan_{name}", [worknode])
         checks["r10_plan_mixed_old"] = zeta_check(module, index, root, "r10_plan_mixed_old", [
             stamped(copy.deepcopy(variants["mixed"]), ROUND9)])
+        checks["r10_plan_dispatch"] = zeta_check(module, index, root, "r10_plan_dispatch", [
+            planned(copy.deepcopy(keeps))], **dispatch)
+        checks["r10_plan_dispatch_old"] = zeta_check(module, index, root, "r10_plan_dispatch_old", [
+            stamped(planned(copy.deepcopy(keeps)), ROUND9)], **dispatch)
+        checks["r10_plan_dispatch_clean"] = zeta_check(module, index, root, "r10_plan_dispatch_clean", [
+            fresh("WN-P-002")], **dispatch)
 
         def pathed(version: str | None = None) -> dict[str, Any]:
             worknode = fresh("WN-P-002")
@@ -6572,7 +6578,8 @@ def r10_listing(found: dict[str, Any]) -> list[str]:
 
 
 R10_NEW_CHECKS = ["split-dispatch", "reuse-command", "reaches-form", "reaches-listed", "deferral-criteria", "plan-text",
-                  "plan-write", "plan-paths", "plan-only", "plan-text-form", "fixture-source", "compile-journeys", "plan-check"]
+                  "plan-write", "plan-paths", "plan-only", "plan-dispatch", "plan-text-form", "fixture-source",
+                  "compile-journeys", "plan-check"]
 R10_CHANGED_CHECKS = ["unblock", "bind", "design-manifest", "journey-phase", "share-chain", "features", "ui-wiring",
                       "wiring-resolve"]
 R10_ROW_INEXACT = ("WN-P-003: wiring row 1 (Commands manager: Create command): ui_element_id 'Commands manager: Create "
@@ -6581,6 +6588,8 @@ R10_ROW_INEXACT = ("WN-P-003: wiring row 1 (Commands manager: Create command): u
 R10_REUSE_WRONG = f"reuses {R8_REUSED}, so its completion_command is `{R8_REUSED_COMMAND}`, not `{R7_JOURNEY_COMMAND}`"
 R10_LOOK = "context.screen names the catalogued screen scr-zeta-status with no look, and there is no design_source"
 R10_UNMAPPED = "only a faithful copy of a pinned design is gui"
+R10_PLAN_DISPATCH = ("has plan_text checks (WN-P-001-I01 zeta_plan_keeps_once): a plan-only WorkNode is never "
+                     "dispatched: the managing step keeps it")
 R10_KEYED = "is known only from a WorkGraph receipt that records no traced shares: give the carrier's file or a current"
 ROUND10_CASES = [
     {"id": "r10-gate-receipts-at-x-unblock-to-y-and-dispatch-at-y-pass",
@@ -6722,6 +6731,13 @@ ROUND10_CASES = [
                        ("r10_plan_mixed", "has plan_text checks and checks of other oracles"),
                        ("r10_plan_writing", "a plan-only WorkNode's write set is empty")],
      "notes_hold": [("r10_plan_mixed_old", "has plan_text checks and checks of other oracles")]},
+    {"id": "r10-plan-dispatch-refuses-a-plan-only-worknode",
+     "source": "round 10 follow-up (reading 12, R68): check --for-dispatch refuses a WorkNode with any plan_text check "
+               "whatever version compiled it; a WorkNode without one is not refused by it, and an ordinary run does "
+               "not apply it",
+     "problems_hold": [("r10_plan_dispatch", R10_PLAN_DISPATCH), ("r10_plan_dispatch_old", R10_PLAN_DISPATCH)],
+     "problems_lack_notes": [("r10_plan_dispatch_clean", "never dispatched"),
+                             ("r10_plan_stays_pass", "never dispatched")]},
     {"id": "r10-plan-paths-and-plan-write",
      "source": "round 10, item 14 (R68): a check naming a Plans/ path is refused from 0.13.0, a note on an older ordinary "
                "run and refused on its hand-off run; a Plans/ write set is refused whatever the version",
