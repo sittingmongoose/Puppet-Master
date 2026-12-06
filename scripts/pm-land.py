@@ -3500,6 +3500,8 @@ def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], p
             closure_error = "audit_closure_reopened_rows_present"
             changed_closure = {a_key for a_key in set(gone) | set(added)
                                if (split_batch_key(a_key) or (None, None, "", None))[2] == closure_error}
+            exports_bound = (batch_evidence.export_failures("validate-audit-closure", previous=True) is not None
+                             and batch_evidence.export_failures("validate-audit-closure", previous=False) is not None)
             if changed_closure:
                 old_export_key = batch_evidence.closure_aggregate_key(check, subcheck, previous=True)
                 now_export_key = batch_evidence.closure_aggregate_key(check, subcheck, previous=False)
@@ -3507,9 +3509,10 @@ def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], p
                                        if (split_batch_key(a_key) or (None, None, "", None))[2] == closure_error})
                 now_closure = Counter({a_key: count for a_key, count in now_keys.items()
                                        if (split_batch_key(a_key) or (None, None, "", None))[2] == closure_error})
-                closure_consistent = (old_export_key != now_export_key
+                closure_consistent = (not exports_bound or (old_export_key is None and now_export_key is None)
+                                      or (old_export_key != now_export_key
                                       and old_closure == (Counter({old_export_key: 1}) if old_export_key else Counter())
-                                      and now_closure == (Counter({now_export_key: 1}) if now_export_key else Counter()))
+                                      and now_closure == (Counter({now_export_key: 1}) if now_export_key else Counter())))
                 if not closure_consistent:
                     differences.append(("batch_rows_differ",
                                         f"{name}'s row report contradicts the bound validate-audit-closure export: "
