@@ -58,7 +58,7 @@ TABLE_PHASES = (
     'tr_gate_passed_a', 'tr_gate_passed_b', 'tr_requirements', 'tr_background', 'denial', 'tr_tool_denied',
     'tr_tool_completed', 'tr_tool_started', 'tr_tool_invoked', 'tr_usage_a', 'tr_usage_b',
     'usage_values_a', 'usage_values_b', 'tr_worktree_created', 'tr_worktree_deleted_a', 'tr_worktree_deleted_b',
-    'batch_parent', 'batch_child', 'batch_success', 'source_codec', 'accounting', 'schema_verdict', 'references',
+    'batch_parent', 'batch_child', 'batch_child_route', 'batch_success', 'source_codec', 'accounting', 'schema_verdict', 'references',
     'retention', 'projection_retention',
 )
 _TABLE_ROWS = {}
@@ -950,20 +950,26 @@ def source_valid(c, prepared, completed, event, schemas, resolved_payload=None, 
 PM_NATIVE_EXECUTION_PATHS = ('pm_site_reader', 'pm_fetch_fallback')
 
 
-def batch_steps(parent, children):
+def batch_steps(parent, children, attempt_facts=()):
     p = parent['event']['payload']; pm = p['meta']
     declared = pm['child_tool_use_ids']
     yield 'batch_parent', {'parent_role': pm.get('batch_role'), 'child_count': len(children),
                            'declared_child_ids': declared, 'child_ids': [v['event']['payload']['tool_use_id'] for v in children],
                            'distinct_declared': len(set(declared)),
                            'nonbool_success': [i for i, child in enumerate(children) if type(child['event']['payload']['success']) is not bool]}
-    facts = {k: [] for k in ['role_bad', 'batch_id_bad', 'parent_tool_bad', 'parent_event_bad', 'attempt_ref_missing', 'attempt_ref_forbidden', 'attempt_ref_malformed', 'tool_reused', 'envelope_bad']}
+    facts = {k: [] for k in ['role_bad', 'batch_id_bad', 'parent_tool_bad', 'parent_event_bad', 'attempt_ref_missing', 'attempt_ref_forbidden', 'attempt_ref_malformed', 'attempt_ref_unjoined', 'tool_reused', 'envelope_bad']}
+    route_facts = {'route_missing': []}
     for index, child in enumerate(children):
         e = child['event']; q = e['payload']; cm = q['meta']
+        supplied = q.get('provider_attempt_ref') if isinstance(q.get('provider_attempt_ref'), str) and q.get('provider_attempt_ref') else None
+        joined = {fact['provider_attempt_ref'] for fact in attempt_facts
+                  if fact['tool_use_id'] == q['tool_use_id'] and fact['url'] == cm.get('url')}
+        unjoined = bool(cm.get('execution_path')) and cm.get('cache_state') != 'hit' and (
+            (supplied is None and bool(joined)) or (supplied is not None and supplied not in joined))
         for key, bad in [('role_bad', cm.get('batch_role') != 'child'), ('batch_id_bad', cm['batch_id'] != pm['batch_id']),
                          ('parent_tool_bad', cm['parent_tool_use_id'] != p['tool_use_id']),
                          ('parent_event_bad', e['parent_event_id'] != parent['event']['event_id']),
-                         ('attempt_ref_missing', cm.get('cache_state') in ('miss', 'bypassed')
+                         ('attempt_ref_missing', cm.get('cache_state') not in (None, 'hit')
                           and bool(cm.get('execution_path'))
                           and cm.get('execution_path') not in PM_NATIVE_EXECUTION_PATHS
                           and not q.get('provider_attempt_ref')),
@@ -971,17 +977,21 @@ def batch_steps(parent, children):
                           and (cm.get('cache_state') == 'hit' or not cm.get('execution_path'))),
                          ('attempt_ref_malformed', 'provider_attempt_ref' in q
                           and not (isinstance(q['provider_attempt_ref'], str) and 1 <= len(q['provider_attempt_ref']) <= 256)),
+                         ('attempt_ref_unjoined', unjoined),
                          ('tool_reused', q['tool_use_id'] == p['tool_use_id']),
                          ('envelope_bad', any(e[k] != parent['event'][k] for k in ['run_id', 'attempt_id', 'project_id', 'scope_kind']))]:
             if bad:
                 facts[key].append(index)
+        if 'status' in cm and not cm.get('execution_path') and cm.get('batch_role') != 'parent':
+            route_facts['route_missing'].append(index)
     yield 'batch_child', facts
+    yield 'batch_child_route', route_facts
     yield 'batch_success', {'parent_success': p['success'], 'any_child_succeeded': any(v['event']['payload']['success'] is True for v in children), 'all_children_succeeded': all(v['event']['payload']['success'] is True for v in children)}
 
 
-def batch_join(parent, children):
+def batch_join(parent, children, attempt_facts=()):
     try:
-        run_steps(batch_steps(parent, children))
+        run_steps(batch_steps(parent, children, attempt_facts))
     except TableRefusal:
         return False
     return True
@@ -1910,7 +1920,7 @@ def round6_corpus(c, f, schemas):
                     for observation in [record['event']['payload']['meta'], record['completed']['payload']['meta'], record['completed']['owner_result']['meta']]:
                         observation['error_code'] = 'fixture-batch-failure'
                 assert source_valid(c, record['prepared'], record['completed'], record['event'], schemas) == 'accepted'
-            assert batch_join(parent, children)
+            assert batch_join(parent, children, [{'tool_use_id': 'tool-url-1', 'url': 'https://example.com/1', 'provider_attempt_ref': 'provider-attempt-url-1'}])
             # This helper consumes event observations only; pass no stale
             # unused source snapshots alongside the one-field type defect.
             parent = {'event': parent['event']}; children = [{'event': v['event']} for v in children]
@@ -2049,7 +2059,7 @@ def table_witness_checks(c, f, schemas, check):
     if name == 'tool.invoked':
         parent = copy.deepcopy(next(v for v in f['positive_variants'] if v['case'] == 'batch_parent'))
         children = [copy.deepcopy(next(v for v in f['positive_variants'] if v['case'] == label)) for label in ['batch_url_1', 'batch_url_2']]
-        check(batch_join(parent, children), name + ': table batch control')
+        check(batch_join(parent, children, [{'tool_use_id': 'tool-url-1', 'url': 'https://example.com/1', 'provider_attempt_ref': 'provider-attempt-url-1'}]), name + ': table batch control')
         empty = copy.deepcopy(parent); empty['event']['payload']['meta']['child_tool_use_ids'] = []
         check(not batch_join(empty, []), name + ': table BJ02 parent with no children')
         twice = copy.deepcopy(parent); twice['event']['payload']['meta']['child_tool_use_ids'] = [children[0]['event']['payload']['tool_use_id']] * 2
@@ -2752,8 +2762,11 @@ def shared_checks(inputs, check, block=None):
                 target = parent if change['target'] == 'parent' else children[change['target']]
                 for field in change['path'][:-1]:
                     target = target[field]
-                target[change['path'][-1]] = change['value']
-            check(batch_join(parent, children) == case['expected'], 'tool.invoked batch: ' + case['case'])
+                if 'value' in change:
+                    target[change['path'][-1]] = change['value']
+                else:
+                    del target[change['path'][-1]]
+            check(batch_join(parent, children, case.get('attempt_facts', [])) == case['expected'], 'tool.invoked batch: ' + case['case'])
     if block in (None, 'usage.event'):
         usage = fixtures['usage.event']
         for case in usage['accounting_cases']:

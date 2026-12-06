@@ -64566,11 +64566,11 @@ split_recommended: false
 depends_on: [T-038, T-148, CV-103, CV-112, CV-114, CV-613, SP-162, SP-163, SP-210, SP-211, SP-593]
 unblocks: []
 acceptance_criteria:
-- "Every web result, tool.invoked metadata and stored web metadata for which a route ran or a cache hit served content carries execution_path, and one with no route and no cached content omits it."
+- "Except on batch parents, every web result, tool.invoked metadata and stored web metadata carries execution_path if a route ran or cached content was served, and one with no route and no cached content omits it. A batch parent omits it even when a provider-native batch route ran."
 - "A batch parent carries no execution_path, and each per-URL item carries its own only when a route ran or a cache hit served it."
 - "A batch child carries provider_attempt_ref only when that URL made a provider attempt; a cache-hit child and a child where no route ran omit it."
 - "A web cache entry stores the route that fetched its content, and a hit copies it onto the result and event metadata without recording a new provider attempt."
-- "The tool_invoked, tool_invoked_source and tool_invoked_application_source schemas require execution_path only on a non-parent cache hit and a successful non-parent web invoke, forbid it on a batch parent, and no tool.denied record carries it."
+- "The tool_invoked, tool_invoked_source and tool_invoked_application_source schemas require execution_path only on a non-parent cache hit, a successful non-parent web invoke and a non-parent read carrying an HTTP response status, forbid it on a batch parent, and no tool.denied record carries it."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-dt-event-contracts.py

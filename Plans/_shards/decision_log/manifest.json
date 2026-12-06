@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-05T23:48:20Z",
+  "generated_at_utc": "2026-12-06T01:35:02Z",
   "index_path": "Plans/_shards/decision_log/00-index.md",
-  "index_sha256": "e1b3d238299aefdf6767c789b527638f6961a14b60b1c21becbd788fa39ca495",
+  "index_sha256": "6a2c5aaaa728106459c3335e2175fddd73882bb4435631653cc51703a35bb7d7",
   "manifest_path": "Plans/_shards/decision_log/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/decision_log/001-preamble.md",
-      "sha256": "f3664d15a87df8ac20639eab58b1e8ff9e28422d24daf5cc6ed2ed4a4b20540b",
+      "sha256": "0ff585c1ce1bdd22f89fe141c86d0a0affb7b5460a0bc2334ecf4440dc471238",
       "shard_id": "001",
       "source_line_end": 4,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Purpose",
       "path": "Plans/_shards/decision_log/002-purpose.md",
-      "sha256": "8344e995d6b46800ea389c3d6aa79be1b42205988915cd5fc69c414e714a9557",
+      "sha256": "0dc2abfc96ddd97c81e67fb0e809ea300e48c2518b0ef0251cb97fe9facfb4bc",
       "shard_id": "002",
       "source_line_end": 11,
       "source_line_start": 6,
@@ -26,7 +26,7 @@
     {
       "heading": "Entries",
       "path": "Plans/_shards/decision_log/003-entries.md",
-      "sha256": "a5f1ad260e731aac63917ca064f31085762a0fdf8cb29bec42c12162fbd4a079",
+      "sha256": "2c8c941c2c68531aa8c7150491b38aef48fbbf8b0af98c72d2f18df7c335a71a",
       "shard_id": "003",
       "source_line_end": 6215,
       "source_line_start": 13,
@@ -35,7 +35,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/decision_log/004-owner-consumer-map.md",
-      "sha256": "e66cfc89f68e744ec1f08550a68958c6d47a34afa62eeb222b435058236cdf8d",
+      "sha256": "e45f18813a87fa9e263d6aba77aa7e1dbdcdf4bab5149773071c9bd2a592deae",
       "shard_id": "004",
       "source_line_end": 6221,
       "source_line_start": 6217,
@@ -44,7 +44,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/decision_log/005-planunits.md",
-      "sha256": "b0f48e6946f0730446103828978f08341efe57582a898b78008cbde79889b8c7",
+      "sha256": "f02ec3a4f13fd658e7c1095e8575ae1aa4cf963d82a0b64d1a4008955288ef9a",
       "shard_id": "005",
       "source_line_end": 23675,
       "source_line_start": 6223,
@@ -53,7 +53,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/decision_log/006-migration-coverage.md",
-      "sha256": "823e2aa0c5e47eddb239fb943a4fe1851e3135bdccd481a8adbbaec717b6ae6f",
+      "sha256": "1dac31ccf7bcee40d8308f27a451d1374549e6a55a81fc6597659d157c5f15c0",
       "shard_id": "006",
       "source_line_end": 23687,
       "source_line_start": 23677,
@@ -62,7 +62,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/decision_log/007-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "63417be7604c701ca22b7c0c024f6d8c6df8a9600fc1811b125dc6615ecbfbb7",
+      "sha256": "d266807afc380443b0e70f18362dd78524253cf3ee2469c94a0d9f9a2e7af0b5",
       "shard_id": "007",
       "source_line_end": 23696,
       "source_line_start": 23689,
@@ -71,7 +71,7 @@
     {
       "heading": "FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)",
       "path": "Plans/_shards/decision_log/008-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md",
-      "sha256": "a39e54d8937c7f693e0331382c65fe86c5e09331963f0821b655521e40956dbe",
+      "sha256": "e2fb628e88a348ecd009e37a923efb8806eaf065fc7effdef14ac84d7dcadf60",
       "shard_id": "008",
       "source_line_end": 27781,
       "source_line_start": 23697,
@@ -80,7 +80,7 @@
     {
       "heading": "QA round 2 \u2014 NieR is the fifth theme family (Jared, 2026-10-30, Q22)",
       "path": "Plans/_shards/decision_log/009-qa-round-2-nier-is-the-fifth-theme-family-jared-2026-10-30-q22.md",
-      "sha256": "6e0a63837cc12d0a10f57aae5ea96d0e328f2ad7614a553e3cb2e26c021c011c",
+      "sha256": "d799ff79b6c0c9c80fa8bd0c759661c2eb404ad65c376f187f95994582d3300d",
       "shard_id": "009",
       "source_line_end": 28579,
       "source_line_start": 27786,
@@ -89,7 +89,7 @@
     {
       "heading": "DL-260 \u2014 Product canon excludes prototype mechanics (Jared, 2026-10-31, Q3 B)",
       "path": "Plans/_shards/decision_log/010-dl-260-product-canon-excludes-prototype-mechanics-jared-2026-10-.md",
-      "sha256": "402183188daaecca361d68e984f3a5956bcab849654c59306f1f73789764034f",
+      "sha256": "7a831c0263d1d5fdc49871bea2edf566697ed1e2f807659725793ff5f5a8c94f",
       "shard_id": "010",
       "source_line_end": 28745,
       "source_line_start": 28581,
@@ -98,7 +98,7 @@
     {
       "heading": "DL-271 \u2014 Onboarding credential, recovery and pairing feedback",
       "path": "Plans/_shards/decision_log/011-dl-271-onboarding-credential-recovery-and-pairing-feedback.md",
-      "sha256": "9b3e91ba418376b504146ff0873a6cda366d947b5bd2e9027bc4ee0317e23e30",
+      "sha256": "9f20752e09406e9b5e81c3dd3ba93dc2d8c98de9318140a46361d9366b17b771",
       "shard_id": "011",
       "source_line_end": 64650,
       "source_line_start": 28747,
@@ -108,6 +108,6 @@
   "source": {
     "line_count": 64650,
     "path": "Plans/Decision_Log.md",
-    "sha256": "ca29911aa85fbc34aa26d75a4b0c186db3ed7eecb78103cc9e6389178930e261"
+    "sha256": "07af45913dd096e1cf90906cf7f342698086d2e319675adb3f71fa3bb328801b"
   }
 }

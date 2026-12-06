@@ -4,7 +4,7 @@ Source: `Plans/Tools.md`
 
 Source lines: L2627-L11171
 
-Source SHA256: `dd47906a110079ba77bf9c145f18aaf9c07d5774838bd7867656127ac50de81b`
+Source SHA256: `aa5f20410ea61bd65af37823a07febf377359e9307d86f4fc59767cf1ee03248`
 
 ---
 
@@ -1983,7 +1983,7 @@ plan_unit_id: T-038
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Tools.md
-canonical_text: Web outputs share conditionally present execution-path (DL-2620, present when a route ran or a cache hit served content, absent otherwise), cache, common envelope, operation-specific result fields, citation
+canonical_text: Web outputs share conditionally present execution-path (DL-2620; except on batch parents, present when a route ran or a cache hit served content and absent otherwise; a batch parent omits it even when a provider-native batch route ran), cache, common envelope, operation-specific result fields, citation
   provenance, semantic audit values, default limits, and child payload refs.
 gui_related: false
 gui_classification_reason: This PlanUnit does not primarily concern GUI, UI, layout, styling, or visual presentation.
@@ -1993,7 +1993,7 @@ depends_on:
 - T-031
 unblocks: []
 acceptance_criteria:
-- TTL defaults and `cache_state` remain preserved, and `execution_path` remains preserved when a route ran or a cache hit served content and absent otherwise (DL-2620).
+- TTL defaults and `cache_state` remain preserved, and, except on batch parents, `execution_path` remains preserved when a route ran or a cache hit served content and absent otherwise; a batch parent omits it even when a provider-native batch route ran (DL-2620).
 - The common result envelope and operation-specific extensions remain preserved.
 - Semantic audit `read` maps to the canonical `webfetch` tool.
 - '`operation_input` is the canonical structured routing/audit input; legacy `web_input` normalizes to it.'

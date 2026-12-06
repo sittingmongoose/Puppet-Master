@@ -4,7 +4,7 @@ Source: `Plans/Contracts_V0.md`
 
 Source lines: L8836-L22824
 
-Source SHA256: `3f3b2729ebacacae3036ce9dedc4c0c03301eaec79f22bfee3edcdd7c304baa2`
+Source SHA256: `27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2`
 
 ---
 
@@ -4666,7 +4666,7 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
   Common web payloads carry provenance, provider, adapter, cache/rate-limit,
-  support metadata, and execution_path facts when a route ran or a cache hit served content (absent otherwise, DL-2620) so routing and audit consumers can
+  support metadata, and, except on batch parents, execution_path facts when a route ran or a cache hit served content (absent otherwise; a batch parent omits it even when a provider-native batch route ran; DL-2620) so routing and audit consumers can
   distinguish provider and PM execution paths without inferring execution from
   display labels.
 gui_related: true
@@ -4677,7 +4677,7 @@ unblocks: [CV-104, CV-105, CV-111]
 acceptance_criteria:
   - source_refs[], citation_refs[], provenance_refs[], requested_provider, effective_provider, adapter_id, provider_attempt_ref?, cache_state, and rate_limit_state are preserved.
   - /batch, anti-bot, and /stability support metadata are preserved when providers expose those facts.
-  - "execution_path?: string is present when a route ran or a cache hit served content and absent otherwise, preserving the listed provider and PM execution paths (DL-2620)."
+  - "Except on batch parents, execution_path?: string is present when a route ran or a cache hit served content and absent otherwise, preserving the listed provider and PM execution paths; a batch parent omits it even when a provider-native batch route ran (DL-2620)."
   - Routing and audit consumers do not infer execution from display labels.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -5137,7 +5137,7 @@ split_recommended: true
 depends_on: [CV-105, CV-111]
 unblocks: [CV-113, CV-114]
 acceptance_criteria:
-  - tool.invoked.payload.meta preserves common web fields including web_operation, tool_id, operation_input_ref, operation_input_preview, invocation_source, support_tier, execution_path when a route ran or a cache hit served content (absent otherwise, including on a batch parent; DL-2620), adapter IDs, projection state, fallback flags, counts, quality hints, warnings, and error_code.
+  - tool.invoked.payload.meta preserves common web fields including web_operation, tool_id, operation_input_ref, operation_input_preview, invocation_source, support_tier, execution_path when a route ran or a cache hit served content (except on batch parents; absent otherwise, and a batch parent omits it even when a provider-native batch route ran; DL-2620), adapter IDs, projection state, fallback flags, counts, quality hints, warnings, and error_code.
   - Operation-specific hints are preserved for websearch, webfetch/read, webextract, webresearch/deep_research, webcrawl, and webmap.
   - tool.denied.payload.meta preserves web operation, input preview, requested adapter, projection, denial_reason_code, allowed_action_ids[]?, and headless_denied?.
 validation_surfaces:

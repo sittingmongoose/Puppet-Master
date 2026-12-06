@@ -2479,7 +2479,7 @@
         "wonderer_grilling_contract_coverage",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "e0dd726d9c7644b0cac4478d7ef86db4b8eaeda67036b412d090bb2071af5545",
+      "sha256": "7c45a30aee81139dc0a836d4875a44805e9128ffc0589863586c4fc5f9e49a9d",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 207,
@@ -6469,7 +6469,7 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "3f3b2729ebacacae3036ce9dedc4c0c03301eaec79f22bfee3edcdd7c304baa2",
+      "sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 769,
@@ -8467,7 +8467,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "ca29911aa85fbc34aa26d75a4b0c186db3ed7eecb78103cc9e6389178930e261",
+      "sha256": "07af45913dd096e1cf90906cf7f342698086d2e319675adb3f71fa3bb328801b",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1023
@@ -22726,7 +22726,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "8ce37870ff943a7cd744f4182b3b4d26a85785cbad53ae1461cf59c4209c9d1d",
+      "sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 783,
@@ -23730,7 +23730,7 @@
         "workflow_local_tool_registry_drift",
         "write_atomicity_drift"
       ],
-      "sha256": "dd47906a110079ba77bf9c145f18aaf9c07d5774838bd7867656127ac50de81b",
+      "sha256": "aa5f20410ea61bd65af37823a07febf377359e9307d86f4fc59767cf1ee03248",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 190,
@@ -25360,7 +25360,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-06T00:11:29Z",
+  "generated_at_utc": "2026-12-06T01:35:58Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

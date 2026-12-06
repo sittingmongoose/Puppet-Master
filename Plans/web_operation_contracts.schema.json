@@ -380,6 +380,10 @@
         {
           "if": {"required": ["permission"], "properties": {"permission": {"required": ["decision"], "properties": {"decision": {"const": "deny"}}}}},
           "then": {"not": {"required": ["execution_path"]}}
+        },
+        {
+          "if": {"required": ["success"], "properties": {"success": {"const": true}}},
+          "then": {"required": ["execution_path"]}
         }
       ],
       "required": ["web_operation", "tool_id", "invocation", "operation_input", "success", "provider_fallback_occurred"],
@@ -390,7 +394,7 @@
         "operation_input": {"$ref": "#/$defs/WebActionInput"},
         "success": {"type": "boolean"},
         "support_tier": {"$ref": "#/$defs/ProviderSupportTier"},
-        "execution_path": {"type": "string"},
+        "execution_path": {"type": "string", "minLength": 1},
         "requested_adapter_id": {"type": "string"},
         "effective_adapter_id": {"type": "string"},
         "adapter_selection_reason": {"type": "string"},

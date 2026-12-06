@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L2838-L16284
 
-Source SHA256: `8ce37870ff943a7cd744f4182b3b4d26a85785cbad53ae1461cf59c4209c9d1d`
+Source SHA256: `f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff`
 
 ---
 
@@ -10042,7 +10042,7 @@ plan_unit_id: SP-162
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Web-operation storage splits inline activity payload fields from ref/blob payloads, uses blob-ref naming and payload.meta child fields for replay/audit joins, binds cache storage to the web content cache and TTL table, and preserves common and per-tool child fields without duplicating full result bodies; execution_path is among those fields only when a route ran or a cache hit served content (DL-2620).
+canonical_text: Web-operation storage splits inline activity payload fields from ref/blob payloads, uses blob-ref naming and payload.meta child fields for replay/audit joins, binds cache storage to the web content cache and TTL table, and preserves common and per-tool child fields without duplicating full result bodies; except on batch parents, execution_path is among those fields only when a route ran or a cache hit served content, and a batch parent omits it even when a provider-native batch route ran (DL-2620).
 gui_related: false
 gui_classification_reason: This unit preserves backend web-operation payload storage, blob refs, and replay/audit joins.
 split_recommended: false
@@ -10128,7 +10128,7 @@ plan_unit_id: SP-163
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Web activity storage preserves execution_path when present under DL-2620 (a route ran or a cache hit served content) and provider_fallback_summary so replay, history, audit, compact cards, result cards, and provider-named labels agree on the route used without forking runtime identity names.
+canonical_text: Web activity storage preserves execution_path when present under DL-2620 (except on batch parents, a route ran or a cache hit served content; a batch parent omits it even when a provider-native batch route ran) and provider_fallback_summary so replay, history, audit, compact cards, result cards, and provider-named labels agree on the route used without forking runtime identity names.
 gui_related: true
 gui_classification_reason: This unit preserves visible web activity labels and backend route/fallback replay boundaries.
 split_recommended: false
