@@ -1920,6 +1920,14 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
         self.assertEqual(land.closure_inputs(text),
                          {"Plans/.audits/a\u2028b.bin", "Plans/.audits/owner.bin", "Plans/.audits/next.bin"})
 
+    def test_an_input_first_bound_by_lf_only_rows_names_the_receipt_compatibility_boundary(self):
+        text = json.dumps({"closure_evidence": ["Plans/.audits/a\u2028b.bin"]}, ensure_ascii=False) + "\n"
+        self.assertEqual(land.closure_inputs_legacy(text), set())
+        self.assertEqual(land.closure_inputs(text), {"Plans/.audits/a\u2028b.bin"})
+        with self.assertRaisesRegex(land.Refusal, "predates the LF-only closure-registry input binding.*needs a new check"):
+            land.require_same_inputs({}, {"Plans/.audits/a\u2028b.bin": "0" * 64}, "fixture",
+                                     lf_only_inputs={"Plans/.audits/a\u2028b.bin"})
+
     def test_counted_gui_fixture_membership_covers_other_extensions(self):
         self.put(self.shared, ".git/info/exclude", "/tests/fixtures/usage_gui/\n/tests/fixtures/pm7_shared/\n")
         names = ("tests/fixtures/usage_gui/cases/extra.bin", "tests/fixtures/pm7_shared/extra.bin")

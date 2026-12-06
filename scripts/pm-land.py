@@ -206,6 +206,27 @@ def declared_refs(text):
     return content if isinstance(content, dict) else {}
 
 
+def closure_inputs_legacy(text):
+    refs = set()
+    for line in text.splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(row, dict):
+            continue
+        hashes = row.get("hashes")
+        if isinstance(hashes, dict):
+            for key in ("owner_evidence_hashes", "closure_evidence_hashes"):
+                group = hashes.get(key)
+                if isinstance(group, dict):
+                    refs.update(group)
+        evidence = row.get("closure_evidence")
+        if isinstance(evidence, list):
+            refs.update(ref for ref in evidence if isinstance(ref, str))
+    return {ref.split("#", 1)[0].split(":", 1)[0] for ref in refs}
+
+
 def closure_inputs(text):
     """The registry names decision inputs through whole-file and anchored references."""
     refs = set()
@@ -383,10 +404,23 @@ def guarded_input_manifest(root, candidate):
     raise Refusal("shared publication ignored inputs changed during the re-scan: " + ", ".join(changed))
 
 
-def require_same_inputs(expected, actual, label):
+def lf_only_input_names(root, worktree, tracked, commit):
+    text = tracked_text(worktree, "Plans/.audits/_semantic_closure_registry.jsonl", tracked, commit)
+    refs = closure_inputs(text) - closure_inputs_legacy(text)
+    refs = {name for name in refs if name and not PurePosixPath(name).is_absolute()
+            and ".." not in PurePosixPath(name).parts and PurePosixPath(name).as_posix() == name
+            and (root / name).is_file()}
+    return ignored_reference_paths(root, refs)
+
+
+def require_same_inputs(expected, actual, label, *, lf_only_inputs=()):
     changed = [name for name in sorted(expected.keys() | actual.keys())
                if expected.get(name) != actual.get(name)]
     if changed:
+        added = set(actual) - set(expected)
+        if added and added <= set(lf_only_inputs) and set(changed) == added:
+            raise Refusal(f"{label} ignored input mismatch: " + ", ".join(changed) +
+                          "; the receipt predates the LF-only closure-registry input binding and needs a new check")
         raise Refusal(f"{label} ignored input mismatch: " + ", ".join(changed))
 
 
@@ -857,7 +891,8 @@ def publication_preflight(root, base, candidate, expected_inputs):
                              "-z", "--", *sorted(present)).stdout.split("\0")
             if any(collisions):
                 raise Refusal("candidate would overwrite ignored files: " + ", ".join(sorted(filter(None, collisions))))
-    require_same_inputs(expected_inputs, guarded_input_manifest(root, candidate), "shared publication")
+    require_same_inputs(expected_inputs, guarded_input_manifest(root, candidate), "shared publication",
+                        lf_only_inputs=lf_only_input_names(root, root, tracklist(root, candidate), candidate))
     require_clean_shared_index(root)
     require_clean_shared_checkout(root, touched, gui_rules)
 
@@ -1373,7 +1408,8 @@ def remote_check(folder, host, ref, head, tree, base, main=None, rows=False, *,
             os.environ["PM_LAND_RUN_ID"] = previous_run_id
     ended = now()
     require_clean_full(root, head, tree)
-    require_same_inputs(inputs, guarded_input_manifest(root, head), "remote checkout after the check")
+    require_same_inputs(inputs, guarded_input_manifest(root, head), "remote checkout after the check",
+                        lf_only_inputs=lf_only_input_names(root, root, tracklist(root, head), head))
     require_clean_full(root, head, tree)
 
     path = folder / "record.json"
@@ -1573,7 +1609,8 @@ def remote_verify(folder, digest):
     if os.path.lexists(root):
         require_owned_worktree(root, folder)
         require_clean_full(root, record["head"], record["tree"])
-        require_same_inputs(record["ignored_inputs"], guarded_input_manifest(root, record["head"]), "remote checkout")
+        require_same_inputs(record["ignored_inputs"], guarded_input_manifest(root, record["head"]), "remote checkout",
+                            lf_only_inputs=lf_only_input_names(root, root, tracklist(root, record["head"]), record["head"]))
         require_clean_full(root, record["head"], record["tree"])
 
 
