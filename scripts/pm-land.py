@@ -3530,11 +3530,16 @@ class BatchEvidence:
                     if not isinstance(ref, str) or not isinstance(recorded, str):
                         continue
                     path = evidence_file_path(ref)
-                    if path not in self.own:
+                    if path not in self.own or path == CLOSURE_REGISTRY:
                         continue
                     if scope == anchor_scope and "#" not in ref and re.search(r":\d+(?:-\d+)?$", ref):
                         continue
                     if scope is None or "#" not in ref:
+                        entries = self.committed_tree_entries(self.head, [path])
+                        entry = (entries or {}).get(path)
+                        if (entries is None or entry is None or entry[1] != "blob"
+                                or any(mode == "120000" for mode, _ in entries.values())):
+                            continue
                         blob = git_bytes_at(self.shared, self.head, path)
                         if blob is not None and hashlib.sha256(blob).hexdigest() != recorded:
                             hits.add(path)
@@ -3543,8 +3548,6 @@ class BatchEvidence:
                         resolver = git_anchor_resolver(self.shared, self.head)
                         resolver_ready = True
                     if resolver is None:
-                        continue
-                    if path == CLOSURE_REGISTRY:
                         continue
                     try:
                         current = resolver.sha256(ref)
