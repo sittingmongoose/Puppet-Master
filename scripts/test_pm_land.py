@@ -4948,6 +4948,39 @@ class BatchClassRuleTests(BatchFixture):
             with self.subTest(name=name):
                 self.assertIsNone(broken(name))
 
+    def test_a_standalone_pm_land_copy_carries_the_successor_edge_implementation(self):
+        copy = self.root / "alone" / "pm-land.py"
+        copy.parent.mkdir()
+        copy.write_bytes((Path(__file__).with_name("pm-land.py")).read_bytes())
+        spec = importlib.util.spec_from_file_location("pm_land_alone", copy)
+        alone = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(alone)
+        module = alone.load_audit_closure_module()
+        self.assertIsNotNone(module)
+        target = {"closure_id": "old-closure", "finding_key": "finding", "closure_status": "reopened"}
+        leaf = {"closure_id": "leaf-closure", "finding_key": "finding", "closure_status": "repaired"}
+        row_digest = module.sha256_text(json.dumps(target, separators=(",", ":")))
+        recheck = self.rev("HEAD")
+        dependency = "Plans/A.md#section=A"
+        record = {"schema_id": module.REAUDIT_RECORD_SCHEMA, "reaudit_id": "fixture-reaudit",
+                  "closure_id": "old-closure", "line": 1, "row_sha256": row_digest,
+                  "recheck_commit": recheck, "verdict": "resolved_differently", "status_now": "repaired",
+                  "claim": "fixture claim", "rationale": "fixture rationale", "dependencies": [dependency],
+                  "dependency_hashes_at_recheck": {dependency: "0" * 64}, "evidence": [],
+                  "stale_hashes_at_recheck": [], "stale_ref_dispositions": [], "reviews": {}}
+        leaf["supersedes"] = {"closure_id": "old-closure", "line": 1, "row_sha256": row_digest}
+        leaf["reaudit"] = {"reaudit_id": "fixture-reaudit", "record": self.REAUDIT_RECORDS,
+                           "record_sha256": module.reaudit_record_sha256(record),
+                           "recheck_commit": recheck, "outcome": "resolved_differently"}
+        leaf["closed_by_audit_id"] = "fixture-reaudit"
+        leaf["hashes"] = {"hash_scope": module.ANCHOR_SCOPE}
+        self.put(self.REAUDIT_RECORDS, json.dumps(record) + "\n")
+        self.write_registry([target, leaf])
+        head = self.commit("standalone successor edge")
+        evidence = alone.BatchEvidence(self.shared, head, head, (), [], [])
+        self.assertEqual((evidence.verified_successor_leaf(evidence.registry_rows(head)[0]) or {}).get("closure_id"),
+                         "leaf-closure")
+
     def write_registry(self, rows):
         self.put(land.CLOSURE_REGISTRY, "".join(json.dumps(row, separators=(",", ":")) + "\n" for row in rows))
 

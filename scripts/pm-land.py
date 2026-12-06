@@ -2683,14 +2683,76 @@ def export_document_command(entry: dict[str, Any]) -> str:
     return Path(entry.get("path") or "").stem
 
 
+def fallback_plain_json(value):
+    if value is None or isinstance(value, (bool, str, int)):
+        return value
+    if isinstance(value, float):
+        if math.isnan(value) or math.isinf(value):
+            raise ValueError("non-finite number")
+        return value
+    if isinstance(value, (list, tuple)):
+        return [fallback_plain_json(item) for item in value]
+    if isinstance(value, dict):
+        return {key: fallback_plain_json(item) for key, item in value.items()}
+    raise ValueError(f"unsupported value type {type(value).__name__}")
+
+
+def fallback_sha256_text(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def fallback_reaudit_record_sha256(record):
+    return fallback_sha256_text(json.dumps(fallback_plain_json(record), sort_keys=True, separators=(",", ":"),
+                                           ensure_ascii=False))
+
+
+def fallback_reaudit_record_shape_problems(record):
+    if not isinstance(record, dict):
+        return ["a re-audit record must be an object"]
+    out = []
+    for field in ("schema_id", "reaudit_id", "closure_id", "row_sha256", "recheck_commit", "verdict", "claim", "rationale"):
+        if not isinstance(record.get(field), str):
+            out.append(f"record.{field} must be a string")
+    if type(record.get("line")) is not int:
+        out.append("record.line must be an integer")
+    dependencies = record.get("dependencies")
+    if (not isinstance(dependencies, list) or not dependencies
+            or not all(isinstance(item, str) for item in dependencies) or len(set(dependencies)) != len(dependencies)):
+        out.append("record.dependencies must be a non-empty list of distinct strings")
+    for field in ("evidence", "stale_hashes_at_recheck", "stale_ref_dispositions"):
+        if not isinstance(record.get(field), list):
+            out.append(f"record.{field} must be a list")
+    if not isinstance(record.get("dependency_hashes_at_recheck"), dict):
+        out.append("record.dependency_hashes_at_recheck must be an object")
+    if not isinstance(record.get("reviews"), dict):
+        out.append("record.reviews must be an object")
+    return out
+
+
+def fallback_audit_closure_module():
+    module = type("FallbackAuditClosure", (), {})()
+    module.ANCHOR_SCOPE = "anchor.v1"
+    module.OPEN_STATUSES = {"blocked_requires_user_decision", "reopened"}
+    module.ALLOWED_STATUSES = {"repaired", "false_positive", "explicitly_deferred", "source_lineage_only",
+                               "not_for_plan", "stale_retired", "blocked_requires_user_decision", "reopened"}
+    module.REAUDIT_RECORD_SCHEMA = "pm.audit_closure.reaudit_record.v1"
+    module.REAUDIT_VERDICTS = {"supported", "resolved_differently", "superseded_by_later_closure", "not_supported"}
+    module.REGISTRY_SELF_ANCHOR_SCOPE = "exclude_self.v1"
+    module.sha256_text = fallback_sha256_text
+    module.reaudit_record_sha256 = fallback_reaudit_record_sha256
+    module.reaudit_record_shape_problems = fallback_reaudit_record_shape_problems
+    module.strict_json_loads = json.loads
+    return module
+
+
 def load_audit_closure_module() -> Optional[Any]:
     global _AUDIT_CLOSURE_MODULE
     if _AUDIT_CLOSURE_MODULE is not False:
         return _AUDIT_CLOSURE_MODULE
     path = Path(__file__).with_name("pm-audit-closure.py")
     if not path.is_file():
-        _AUDIT_CLOSURE_MODULE = None
-        return None
+        _AUDIT_CLOSURE_MODULE = fallback_audit_closure_module()
+        return _AUDIT_CLOSURE_MODULE
     spec = importlib.util.spec_from_file_location("pm_audit_closure_for_land", path)
     if spec is None or spec.loader is None:
         _AUDIT_CLOSURE_MODULE = None
@@ -2712,7 +2774,7 @@ def load_audit_closure_module() -> Optional[Any]:
 
 def git_anchor_resolver(root: Path, commit: str) -> Optional[Any]:
     module = load_audit_closure_module()
-    if module is None:
+    if module is None or not hasattr(module, "AnchorResolver"):
         return None
 
     class GitAnchorResolver(module.AnchorResolver):
