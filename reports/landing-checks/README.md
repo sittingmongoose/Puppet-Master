@@ -1291,11 +1291,19 @@ or a drop); whenever the opposite side carries a `validate-plan-migration` expor
 distinguishes `present`, `absent` and `ambiguous` (including multiple occurrences in either form, or an
 unreadable export), and an excuse is allowed only when absence on the opposite side is established — a
 key that is present or ambiguous there excuses neither an addition nor a drop. An opposite export
-proves absence only when it is readable as the migration producer's failure list: `failures` is a
-list of objects, every failure's `error` is a string, every historical-successor row carries a
-non-empty string `terminal_run_id`, and every `terminal_failure_errors` field read for the current
-terminal run is itself a list of strings. A well-formed export with no occurrence is valid absence
-proof; a non-object failure or a malformed terminal-error list is ambiguous. They are safe to excuse
+proves absence only when `strict_migration_export_failures` accepts the whole bound document as the
+migration producer's shape: `argv` is the five-string `validate-plan-migration --run-dir <run>
+--subcheck-timeout-seconds <seconds>` command, `error` is present and null, `timed_out` is false,
+`elapsed_seconds` is a number, `report` is a `pm.plan_migration.validation_report.v1` object whose
+`status` is `pass` exactly when its `failures` list is empty, the full-report `run_id` and `checks`
+pair is either present as a non-empty string and an object or absent together on the missing-artifact
+report, every failure is an object with a non-empty string `path` and `error`, and every
+`historical_successor_terminal_current_snapshot_invalid` row carries non-empty string
+`historical_run_id` and `terminal_run_id`, a non-negative integer `terminal_failure_count`, and a
+sorted, duplicate-free `terminal_failure_errors` list of non-empty strings; unknown extra keys are
+allowed in the envelope, the report and failure rows because the export binder ignores envelope and
+report extras while the row normalizer fingerprints failure extras. A well-formed export with no
+occurrence is valid absence proof; anything else is ambiguous. They are safe to excuse
 inside a batch because the batch closes with `snapshot-current` (`verify --batch-close` refuses a close of a batch
 that changed `Plans/` unless it changes `current_run.json`): on any landing that touches a
 `Plans/.plan_migration/` path or `reports/landing-checks/baseline.json`, which is every follow-up's

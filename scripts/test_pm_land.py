@@ -4656,7 +4656,15 @@ class BatchCheckTests(BatchFixture):
 
 class BatchClassRuleTests(BatchFixture):
     def export_doc(self, command, failures, **report_fields):
-        return {"argv": [command], "report": {"failures": failures, **report_fields}, "error": None, "timed_out": False}
+        argv = [command]
+        report = {"failures": failures, **report_fields}
+        if command == "validate-plan-migration":
+            run = "pds-20260611-002-atomize-planunits"
+            argv = [command, "--run-dir", f"Plans/.plan_migration/{run}", "--subcheck-timeout-seconds", "1800"]
+            report = {"schema_id": "pm.plan_migration.validation_report.v1", "run_id": run,
+                      "status": "pass" if not failures else "fail", "failures": failures, "checks": {},
+                      **report_fields}
+        return {"argv": argv, "report": report, "error": None, "timed_out": False, "elapsed_seconds": 0.1}
 
     def export_entry(self, command, failures, **report_fields):
         return {"path": f"{command}.json", "sha256": "0" * 64,
@@ -4682,7 +4690,8 @@ class BatchClassRuleTests(BatchFixture):
         predecessor, member, run = self.prepare_snapshot_commits(touched)
         path = "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json"
         error = "historical_successor_terminal_current_snapshot_invalid"
-        old_failure = {"error": error, "path": path, "terminal_run_id": terminal_run or run, "terminal_failure_count": 10,
+        old_failure = {"error": error, "path": path, "historical_run_id": "pds-20260611-002-atomize-planunits",
+                       "terminal_run_id": terminal_run or run, "terminal_failure_count": 10,
                        "terminal_failure_errors": []}
         new_failure = {**old_failure, "terminal_failure_count": 11}
         old_key = land.export_failure_key("audit-governance", "plan_migration", old_failure)
@@ -4711,7 +4720,8 @@ class BatchClassRuleTests(BatchFixture):
         exact_path = f"Plans/.plan_migration/{exact_run or run}/pilot_report.json"
         exact_bucket = f"plan-migration-validate||{exact_error}|{exact_path}"
         exact_key = f"{exact_bucket}|-"
-        old_failure = {"error": error, "path": path, "terminal_run_id": terminal_run or run, "terminal_failure_count": 10,
+        old_failure = {"error": error, "path": path, "historical_run_id": "pds-20260611-002-atomize-planunits",
+                       "terminal_run_id": terminal_run or run, "terminal_failure_count": 10,
                        "terminal_failure_errors": []}
         new_failure = dict(old_failure) if same_hist else {**old_failure, "terminal_failure_count": 11}
         old_key = land.export_failure_key("audit-governance", "plan_migration", old_failure)
@@ -4789,6 +4799,7 @@ class BatchClassRuleTests(BatchFixture):
                           "expected_sha256": "a" * 64, "actual_sha256": "b" * 64}
         hist_failure = {"error": "historical_successor_terminal_current_snapshot_invalid",
                         "path": "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json",
+                        "historical_run_id": "pds-20260611-002-atomize-planunits",
                         "terminal_run_id": run, "terminal_failure_count": 1,
                         "terminal_failure_errors": [exact_error]}
         direct_key = land.export_failure_key("plan-migration-validate", "", direct_failure)
@@ -4852,6 +4863,7 @@ class BatchClassRuleTests(BatchFixture):
         direct_key = land.export_failure_key("plan-migration-validate", "", direct_failure)
         hist_failure = {"error": "historical_successor_terminal_current_snapshot_invalid",
                         "path": "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json",
+                        "historical_run_id": "pds-20260611-002-atomize-planunits",
                         "terminal_run_id": run, "terminal_failure_count": 1,
                         "terminal_failure_errors": [exact_error]}
         hist_bucket = ("audit-governance|plan_migration|historical_successor_terminal_current_snapshot_invalid|"
@@ -6208,7 +6220,8 @@ class BatchClassRuleTests(BatchFixture):
         path = "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json"
         error = "historical_successor_terminal_current_snapshot_invalid"
         bucket = f"audit-governance|plan_migration|{error}|{path}"
-        row_failure = {"error": error, "path": path, "terminal_run_id": "other-run", "terminal_failure_count": 3,
+        row_failure = {"error": error, "path": path, "historical_run_id": "pds-20260611-002-atomize-planunits",
+                       "terminal_run_id": "other-run", "terminal_failure_count": 3,
                        "terminal_failure_errors": []}
         export_failure = {**row_failure, "terminal_run_id": run}
         key = land.export_failure_key("audit-governance", "plan_migration", row_failure)
@@ -6250,8 +6263,8 @@ class BatchClassRuleTests(BatchFixture):
         self.assertIsNotNone(refusal)
         self.assertIn(key, refusal)
 
-    def snapshot_exact_shape_receipt(self, name, direction, opposite_shape):
-        predecessor, member, run = self.prepare_snapshot_commits(checker=True)
+    def snapshot_exact_shape_receipt(self, name, direction, opposite_shape, opposite_document=None, commits=None):
+        predecessor, member, run = commits or self.prepare_snapshot_commits(checker=True)
         command = "validate-plan-migration"
         exact_error = "current_snapshot_inventory_json_exact_mismatch"
         exact_path = f"Plans/.plan_migration/{run}/inventory.json"
@@ -6260,6 +6273,7 @@ class BatchClassRuleTests(BatchFixture):
         direct = {"error": exact_error, "path": exact_path}
         historical = {"error": "historical_successor_terminal_current_snapshot_invalid",
                       "path": "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json",
+                      "historical_run_id": "pds-20260611-002-atomize-planunits",
                       "terminal_run_id": run, "terminal_failure_count": 1,
                       "terminal_failure_errors": [exact_error]}
         present = [direct, historical]
@@ -6275,23 +6289,43 @@ class BatchClassRuleTests(BatchFixture):
             opposite = [{**historical, "terminal_run_id": [run]}]
         elif opposite_shape == "non-object-failure":
             opposite = [None]
+        elif opposite_shape == "list-typed-path":
+            opposite = [{"error": exact_error, "path": [exact_path]}]
         elif opposite_shape == "terminal-list-covers":
             opposite = [historical]
         else:
             opposite = []
+        if opposite_document is None:
+            opposite_document = self.export_doc(command, opposite)
+            if opposite_shape == "timed-out-with-report":
+                opposite_document["timed_out"] = True
+            elif opposite_shape == "error-with-report":
+                opposite_document["error"] = "boom"
         dropped = direction == "dropped"
         previous_failures, now_failures = (present, opposite) if dropped else (opposite, present)
         previous_rows = [exact_key] if dropped else []
         now_rows = [] if dropped else [exact_key]
 
         def one_side(side, head, failures, rows):
-            return self.member(f"{side}-{name}-{direction}-{opposite_shape}", head=head,
-                               totals={"plan-migration-validate/": len(rows)},
-                               counts={bucket: len(rows)} if rows else {},
-                               subchecks={"plan-migration-validate/": {
-                                   "reported": len(rows), "complete": True,
-                                   "rows": [self.row(key) for key in rows]}},
-                               bound_exports={f"{command}.json": self.export_doc(command, failures)})
+            document = opposite_document if failures is opposite else self.export_doc(command, failures)
+            folder = Path(tempfile.mkdtemp(prefix=f"{side}-{name}-{direction}-{opposite_shape}-", dir=self.root))
+            record = self.member(f"{side}-{name}-{direction}-{opposite_shape}", head=head,
+                                 totals={"plan-migration-validate/": len(rows)},
+                                 counts={bucket: len(rows)} if rows else {},
+                                 subchecks={"plan-migration-validate/": {
+                                     "reported": len(rows), "complete": True,
+                                     "rows": [self.row(key) for key in rows]}},
+                                 bound_exports={f"{command}.json": document}, folder=folder)
+            record_path = Path(record)
+            receipt_document = json.loads(record_path.read_text(encoding="utf-8"))
+            for entry in receipt_document.get("export_reports", []):
+                source = Path(entry["path"])
+                target = source.with_name(f"{command}.json")
+                if source != target:
+                    source.rename(target)
+                    entry["path"] = str(target)
+            record_path.write_text(json.dumps(receipt_document), encoding="utf-8")
+            return record
 
         m1 = one_side("m1", predecessor, previous_failures, previous_rows)
         self.holder(start=self.base, rows=[f"fix/a {predecessor} {m1}"])
@@ -6375,6 +6409,109 @@ class BatchClassRuleTests(BatchFixture):
     def test_a_covering_terminal_kind_list_refuses_a_dropped_snapshot_absence_on_both_routes(self):
         self.assert_snapshot_exact_shape_rejected("terminal-list-covers", "dropped")
 
+    def wrong_json_values(self, correct):
+        values = (("null", None), ("boolean", True), ("number", 1), ("string", "wrong"), ("array", []), ("object", {}))
+        return [(kind, value) for kind, value in values if kind != correct]
+
+    def mutate_json_value(self, document, path, replacement, remove=False):
+        changed = json.loads(json.dumps(document))
+        target = changed
+        for part in path[:-1]:
+            target = target[part]
+        if remove:
+            target.pop(path[-1])
+        else:
+            target[path[-1]] = replacement
+        return changed
+
+    def test_every_strict_migration_export_shape_mutation_is_judged_alone(self):
+        predecessor, member, run = self.prepare_snapshot_commits(checker=True)
+        command = "validate-plan-migration"
+        target_error = "current_snapshot_inventory_json_exact_mismatch"
+        other_error = "current_snapshot_pilot_report_json_exact_mismatch"
+        other_path = f"Plans/.plan_migration/{run}/pilot_report.json"
+        other_direct = {"error": other_error, "path": other_path}
+        historical = {"error": "historical_successor_terminal_current_snapshot_invalid",
+                      "path": "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json",
+                      "historical_run_id": "pds-20260611-002-atomize-planunits",
+                      "terminal_run_id": "other-run", "terminal_failure_count": 1,
+                      "terminal_failure_errors": ["other_kind"]}
+        genuine = self.export_doc(command, [other_direct, historical])
+        for direction in ("added", "dropped"):
+            for layout in ("adjacent", "standalone"):
+                with self.subTest(control=True, direction=direction, layout=layout):
+                    m2, predecessor, member, exact_key = self.snapshot_exact_shape_receipt(
+                        "strict-control", direction, "custom", genuine, (predecessor, member, run))
+                    if layout == "adjacent":
+                        result = self.both_routes(m2, predecessor, member)
+                    else:
+                        result = self.standalone_both_routes(self.standalone_land(), m2, predecessor, member)
+                    code, out, refusal = result
+                    self.assertEqual(code, 0, out)
+                    self.assertIn(f"excused by the snapshot-lag rule: {exact_key}", out)
+                    self.assertIsNone(refusal)
+        fields = [
+            (("argv",), "array", True),
+            (("argv", 0), "string", True), (("argv", 1), "string", True), (("argv", 2), "string", True),
+            (("argv", 3), "string", True), (("argv", 4), "string", True),
+            (("timed_out",), "boolean", True), (("error",), "null", True),
+            (("elapsed_seconds",), "number", True), (("report",), "object", True),
+            (("report", "schema_id"), "string", True), (("report", "run_id"), "string", True),
+            (("report", "status"), "string", True), (("report", "failures"), "array", True),
+            (("report", "checks"), "object", True),
+            (("report", "failures", 0), "object", False),
+            (("report", "failures", 0, "path"), "string", True),
+            (("report", "failures", 0, "error"), "string", True),
+            (("report", "failures", 1, "historical_run_id"), "string", True),
+            (("report", "failures", 1, "terminal_run_id"), "string", True),
+            (("report", "failures", 1, "terminal_failure_count"), "number", True),
+            (("report", "failures", 1, "terminal_failure_errors"), "array", True),
+            (("report", "failures", 1, "terminal_failure_errors", 0), "string", False),
+        ]
+        cases = []
+        for path, correct, removable in fields:
+            for wrong_kind, value in self.wrong_json_values(correct):
+                cases.append(("type", path, wrong_kind, value, False))
+            if removable:
+                cases.append(("remove", path, "missing", None, True))
+        cases += [
+            ("value", ("timed_out",), "true", True, False),
+            ("value", ("argv", 0), "wrong-command", "validate-audit-closure", False),
+            ("value", ("report", "schema_id"), "wrong-schema", "wrong", False),
+            ("value", ("report", "status"), "wrong-status", "unknown", False),
+            ("value", ("report", "failures", 0, "path"), "empty", "", False),
+            ("value", ("report", "failures", 0, "error"), "empty", "", False),
+            ("value", ("report", "failures", 1, "terminal_run_id"), "empty", "", False),
+            ("value", ("report", "failures", 1, "terminal_failure_count"), "float", 1.5, False),
+            ("value", ("report", "failures", 1, "terminal_failure_count"), "negative", -1, False),
+            ("value", ("report", "failures", 1, "terminal_failure_errors"), "unsorted", ["z", "a"], False),
+            ("value", ("report", "failures", 1, "terminal_failure_errors"), "duplicate", ["a", "a"], False),
+        ]
+        for index, (mode, path, label, value, remove) in enumerate(cases):
+            with self.subTest(mode=mode, path=path, label=label):
+                mutated = self.mutate_json_value(genuine, path, value, remove)
+                m2, predecessor, member, exact_key = self.snapshot_exact_shape_receipt(
+                    f"strict-mutant-{index}", "added", "custom", mutated, (predecessor, member, run))
+                self.assert_snapshot_exact_shape_rejection(self.both_routes(m2, predecessor, member), exact_key)
+
+    def test_a_timed_out_opposite_snapshot_export_with_a_report_proves_no_added_absence(self):
+        self.assert_snapshot_exact_shape_rejected("timed-out-with-report", "added")
+
+    def test_a_timed_out_opposite_snapshot_export_with_a_report_proves_no_dropped_absence(self):
+        self.assert_snapshot_exact_shape_rejected("timed-out-with-report", "dropped")
+
+    def test_an_errored_opposite_snapshot_export_with_a_report_proves_no_added_absence(self):
+        self.assert_snapshot_exact_shape_rejected("error-with-report", "added")
+
+    def test_an_errored_opposite_snapshot_export_with_a_report_proves_no_dropped_absence(self):
+        self.assert_snapshot_exact_shape_rejected("error-with-report", "dropped")
+
+    def test_a_list_typed_exact_failure_path_proves_no_added_absence_in_either_runner_layout(self):
+        self.assert_snapshot_exact_shape_rejected("list-typed-path", "added")
+
+    def test_a_list_typed_exact_failure_path_proves_no_dropped_absence_in_either_runner_layout(self):
+        self.assert_snapshot_exact_shape_rejected("list-typed-path", "dropped")
+
     def test_an_exact_mismatch_row_is_excused_only_on_its_kinds_own_artifact(self):
         predecessor, member, run = self.prepare_snapshot_commits(True)
         own = set(land.changed_paths(self.shared, predecessor, member))
@@ -6398,7 +6535,9 @@ class BatchClassRuleTests(BatchFixture):
 
         def historical(*kinds, terminal_run=None):
             return {"error": "historical_successor_terminal_current_snapshot_invalid", "path": hist_path,
-                    "terminal_run_id": terminal_run or run, "terminal_failure_errors": list(kinds)}
+                    "historical_run_id": "pds-20260611-002-atomize-planunits",
+                    "terminal_run_id": terminal_run or run, "terminal_failure_count": len(kinds),
+                    "terminal_failure_errors": list(kinds)}
 
         direct = {"error": error, "path": path}
         cases = (
@@ -6426,7 +6565,8 @@ class BatchClassRuleTests(BatchFixture):
         other = f"plan-migration-validate||{error}|{path}|deadbeef1234"
         hist = {"error": "historical_successor_terminal_current_snapshot_invalid",
                 "path": "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json",
-                "terminal_run_id": run, "terminal_failure_errors": [error]}
+                "historical_run_id": "pds-20260611-002-atomize-planunits",
+                "terminal_run_id": run, "terminal_failure_count": 1, "terminal_failure_errors": [error]}
         detailed = {"error": error, "path": path, "expected_sha256": "a" * 64}
         detailed_key = land.export_failure_key("plan-migration-validate", "", detailed)
         evidence = self.evidence([self.export_entry("validate-plan-migration", [hist])], [], member, predecessor, own)
@@ -6461,7 +6601,8 @@ class BatchClassRuleTests(BatchFixture):
             ("one carried, one added through the terminal list", [dash], [dash, other],
              [{"error": "historical_successor_terminal_current_snapshot_invalid",
                "path": "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json",
-               "terminal_run_id": run, "terminal_failure_errors": [error]}]),
+               "historical_run_id": "pds-20260611-002-atomize-planunits",
+               "terminal_run_id": run, "terminal_failure_count": 1, "terminal_failure_errors": [error]}]),
             ("two added on one direct row", [], [dash, other], [{"error": error, "path": path}]),
         )
         for name, old_rows, new_rows, failures in cases:
@@ -7353,9 +7494,15 @@ class BatchVerifyTests(unittest.TestCase):
             exports = self.folder / "subchecks" / "exports"
             exports.mkdir(parents=True, exist_ok=True)
             export = exports / "validate-plan-migration.json"
-            export.write_text(json.dumps({"argv": ["validate-plan-migration"], "report": {"failures": [
-                {"error": "current_snapshot_pilot_report_json_exact_mismatch", "path": exact_path}]},
-                "error": None, "timed_out": False}), encoding="utf-8")
+            export.write_text(json.dumps({"argv": ["validate-plan-migration", "--run-dir",
+                                                   "Plans/.plan_migration/pds-20260611-002-atomize-planunits",
+                                                   "--subcheck-timeout-seconds", "1800"],
+                                          "report": {"schema_id": "pm.plan_migration.validation_report.v1",
+                                                     "run_id": "pds-20260611-002-atomize-planunits", "status": "fail",
+                                                     "failures": [{"error": "current_snapshot_pilot_report_json_exact_mismatch",
+                                                                   "path": exact_path}],
+                                                     "checks": {}},
+                                          "error": None, "timed_out": False, "elapsed_seconds": 0.1}), encoding="utf-8")
             record["export_reports"] = [{"path": str(export), "sha256": land.file_hash(export)}]
             land.write_json(self.path, record)
             land.receipt_witness(self.folder).write_text(land.file_hash(self.path) + "\n", encoding="ascii")
