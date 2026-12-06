@@ -2743,6 +2743,14 @@ def fallback_reaudit_record_sha256(record):
                                            ensure_ascii=False))
 
 
+def fallback_is_int(value):
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def fallback_str_list(value):
+    return isinstance(value, list) and all(isinstance(item, str) for item in value)
+
+
 def fallback_reaudit_record_shape_problems(record):
     if not isinstance(record, dict):
         return ["a re-audit record must be an object"]
@@ -2750,20 +2758,77 @@ def fallback_reaudit_record_shape_problems(record):
     for field in ("schema_id", "reaudit_id", "closure_id", "row_sha256", "recheck_commit", "verdict", "claim", "rationale"):
         if not isinstance(record.get(field), str):
             out.append(f"record.{field} must be a string")
-    if type(record.get("line")) is not int:
+    if not fallback_is_int(record.get("line")):
         out.append("record.line must be an integer")
+    for field in ("status_now", "later_closure_id"):
+        if record.get(field) is not None and not isinstance(record.get(field), str):
+            out.append(f"record.{field} must be a string or null")
+    fix = record.get("fix")
+    if fix is not None and (not isinstance(fix, dict) or ("description" in fix and not isinstance(fix["description"], str))):
+        out.append("record.fix must be null or an object whose description is a string")
     dependencies = record.get("dependencies")
-    if (not isinstance(dependencies, list) or not dependencies
-            or not all(isinstance(item, str) for item in dependencies) or len(set(dependencies)) != len(dependencies)):
+    if (not fallback_str_list(dependencies) or not dependencies
+            or len(set(dependencies)) != len(dependencies)):
         out.append("record.dependencies must be a non-empty list of distinct strings")
-    for field in ("evidence", "stale_hashes_at_recheck", "stale_ref_dispositions"):
-        if not isinstance(record.get(field), list):
-            out.append(f"record.{field} must be a list")
-    if not isinstance(record.get("dependency_hashes_at_recheck"), dict):
-        out.append("record.dependency_hashes_at_recheck must be an object")
-    if not isinstance(record.get("reviews"), dict):
-        out.append("record.reviews must be an object")
+    snapshot = record.get("dependency_hashes_at_recheck")
+    if not isinstance(snapshot, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in snapshot.items()):
+        out.append("record.dependency_hashes_at_recheck must map strings to strings")
+    evidence = record.get("evidence")
+    if not isinstance(evidence, list) or not all(
+        isinstance(item, dict) and isinstance(item.get("ref"), str)
+        and (("quote" in item) != ("absent" in item))
+        and all(isinstance(item[k], str) for k in ("quote", "absent") if k in item)
+        for item in evidence
+    ):
+        out.append("record.evidence must be a list of objects with a string ref and exactly one string quote or absent")
+    stale = record.get("stale_hashes_at_recheck")
+    if not isinstance(stale, list) or not all(
+        isinstance(item, dict) and all(isinstance(item.get(k), str) for k in ("group", "ref", "stored")) for item in stale
+    ):
+        out.append("record.stale_hashes_at_recheck must be a list of objects with string group, ref and stored")
+    dispositions = record.get("stale_ref_dispositions")
+    if not isinstance(dispositions, list) or not all(
+        isinstance(item, dict) and isinstance(item.get("ref"), str) and isinstance(item.get("disposition"), str)
+        and ("anchors" not in item or fallback_str_list(item["anchors"]))
+        and ("note" not in item or isinstance(item["note"], str))
+        for item in dispositions
+    ):
+        out.append("record.stale_ref_dispositions must be a list of objects with string ref, disposition, note and string-list anchors")
+    reviews = record.get("reviews")
+    if not isinstance(reviews, dict) or not all(
+        isinstance(review, dict) and all(isinstance(v, str) for v in review.values())
+        for review in reviews.values()
+    ):
+        out.append("record.reviews must map reviewers to objects of strings")
+    if "owner_decision" in record:
+        decision = record["owner_decision"]
+        owner_decision_files = ("card", "answer", "key")
+        owner_decision_fields = ("rule", "card_id", "choice") + tuple(
+            f"{kind}_{field}" for kind in owner_decision_files for field in ("path", "sha256")
+        )
+        if not isinstance(decision, dict) or set(decision) != set(owner_decision_fields) or not all(
+            isinstance(value, str) and value.strip() for value in decision.values()
+        ):
+            out.append("record.owner_decision must contain exactly the rule, card_id, choice and three file paths and SHA-256 values")
     return out
+
+
+def fallback_reject_duplicate_pairs(pairs):
+    out = {}
+    for key, value in pairs:
+        if key in out:
+            raise ValueError(f"duplicate JSON object key {key!r}")
+        out[key] = value
+    return out
+
+
+def fallback_reject_json_constant(name):
+    raise ValueError(f"{name} is not JSON (non-finite numbers are a Python extension)")
+
+
+def fallback_strict_json_loads(text):
+    return json.loads(text, object_pairs_hook=fallback_reject_duplicate_pairs,
+                      parse_constant=fallback_reject_json_constant)
 
 
 def fallback_audit_closure_module():
@@ -2778,7 +2843,7 @@ def fallback_audit_closure_module():
     module.sha256_text = fallback_sha256_text
     module.reaudit_record_sha256 = fallback_reaudit_record_sha256
     module.reaudit_record_shape_problems = fallback_reaudit_record_shape_problems
-    module.strict_json_loads = json.loads
+    module.strict_json_loads = fallback_strict_json_loads
     return module
 
 
@@ -2941,6 +3006,10 @@ class BatchEvidence:
             return False
         verdict = record.get("verdict")
         commit = record.get("recheck_commit")
+        if (isinstance(commit, str) and re.fullmatch(r"[0-9a-f]{40}", commit)
+                and subprocess.run(["git", "--no-optional-locks", "-C", str(self.shared), "cat-file", "-e",
+                                    f"{commit}^{{commit}}"], capture_output=True, check=False).returncode != 0):
+            return False
         if (not isinstance(supersedes.get("closure_id"), str)
                 or record.get("schema_id") != module.REAUDIT_RECORD_SCHEMA
                 or record.get("reaudit_id") != reaudit_id
