@@ -271,7 +271,6 @@
     "1e89965ec8c7",
     "237c1953c9a7",
     "2583393f432e",
-    "27428420911e",
     "2a9afa12ee0a",
     "2f5d55a27d5f",
     "30211e1a7e33",
@@ -279,6 +278,7 @@
     "31cb07fddf06",
     "38b5411a13f7",
     "3a148e9930cd",
+    "3d973aee0092",
     "41f4e93fb130",
     "47b0783cbeb0",
     "4b4e99908cc0",
@@ -874,6 +874,26 @@
     "271f85538f3e"
    ],
    "path": "Plans/usage-feature.md",
+   "subcheck": "spec_lock"
+  },
+  {
+   "check": "audit-governance",
+   "count": 1,
+   "error": "stale_hash",
+   "fingerprints": [
+    "271f85538f3e"
+   ],
+   "path": "Plans/web_operation_contracts.schema.json",
+   "subcheck": "spec_lock"
+  },
+  {
+   "check": "audit-governance",
+   "count": 1,
+   "error": "stale_hash",
+   "fingerprints": [
+    "271f85538f3e"
+   ],
+   "path": "scripts/pm-plans-verify.py",
    "subcheck": "spec_lock"
   },
   {
@@ -1551,16 +1571,36 @@
    ],
    "path": "Plans/usage-feature.md",
    "subcheck": "verify_spec_lock"
+  },
+  {
+   "check": "run-gates",
+   "count": 1,
+   "error": "stale_hash",
+   "fingerprints": [
+    "271f85538f3e"
+   ],
+   "path": "Plans/web_operation_contracts.schema.json",
+   "subcheck": "verify_spec_lock"
+  },
+  {
+   "check": "run-gates",
+   "count": 1,
+   "error": "stale_hash",
+   "fingerprints": [
+    "271f85538f3e"
+   ],
+   "path": "scripts/pm-plans-verify.py",
+   "subcheck": "verify_spec_lock"
   }
  ],
  "checks": {
   "audit-governance": {
-   "failure_total": 9433,
+   "failure_total": 9456,
    "status": "fail",
    "subchecks": {
     "audit_closure": {
-     "exported": 540,
-     "reported": 540,
+     "exported": 542,
+     "reported": 542,
      "sampled": 100
     },
     "audit_status_index": {
@@ -1568,23 +1608,23 @@
      "sampled": 2
     },
     "evidence": {
-     "exported": 4357,
-     "reported": 4357,
+     "exported": 4365,
+     "reported": 4365,
      "sampled": 100
     },
     "implementation_readiness": {
-     "exported": 137,
-     "reported": 137,
+     "exported": 140,
+     "reported": 140,
      "sampled": 100
     },
     "plan_graph": {
-     "exported": 4357,
-     "reported": 4357,
+     "exported": 4365,
+     "reported": 4365,
      "sampled": 100
     },
     "spec_lock": {
-     "reported": 40,
-     "sampled": 40
+     "reported": 42,
+     "sampled": 42
     }
    }
   },
@@ -1599,12 +1639,12 @@
    }
   },
   "run-gates": {
-   "failure_total": 9433,
+   "failure_total": 9456,
    "status": "fail",
    "subchecks": {
     "validate_audit_closure": {
-     "exported": 540,
-     "reported": 540,
+     "exported": 542,
+     "reported": 542,
      "sampled": 50
     },
     "validate_audit_status_index": {
@@ -1612,28 +1652,28 @@
      "sampled": 2
     },
     "validate_evidence": {
-     "exported": 4357,
-     "reported": 4357,
+     "exported": 4365,
+     "reported": 4365,
      "sampled": 50
     },
     "validate_implementation_readiness": {
-     "exported": 137,
-     "reported": 137,
+     "exported": 140,
+     "reported": 140,
      "sampled": 50
     },
     "validate_plan_graph": {
-     "exported": 4357,
-     "reported": 4357,
+     "exported": 4365,
+     "reported": 4365,
      "sampled": 50
     },
     "verify_spec_lock": {
-     "reported": 40,
-     "sampled": 40
+     "reported": 42,
+     "sampled": 42
     }
    }
   }
  },
- "commit": "9c11f81826484342cf2cdea6cbca29a07ded2a59",
+ "commit": "0f0d5e8207cf32ad663946ffa03fa726813b91b2",
  "export_buckets": [
   {
    "check": "audit-governance",
@@ -1647,7 +1687,7 @@
   },
   {
    "check": "audit-governance",
-   "count": 539,
+   "count": 541,
    "error": "audit_closure_validator_error",
    "fingerprints": [
     "005245d6aa42",
@@ -2021,12 +2061,14 @@
     "b123739df606",
     "b130b630d5a7",
     "b132ae806dea",
+    "b177230f9be2",
     "b19636705e72",
     "b1a9843fc06b",
     "b2399d3a536b",
     "b244e3d0f5ad",
     "b31f1f0d910b",
     "b38734091984",
+    "b4657b114018",
     "b4ad15adb8f2",
     "b56603a9cdf9",
     "b5eb62a6b133",
@@ -2197,7 +2239,7 @@
   },
   {
    "check": "audit-governance",
-   "count": 4355,
+   "count": 4362,
    "error": "artifact_hash_stale",
    "fingerprints": [
     "000852a5b084",
@@ -2860,6 +2902,7 @@
     "26d3d092bfff",
     "26fb9176542e",
     "27004229d8dc",
+    "2715ac5455cf",
     "272b5d798b2a",
     "274d3383fd58",
     "275137118835",
@@ -3179,6 +3222,7 @@
     "384d1d8c70ce",
     "3879deb71303",
     "3889de36d490",
+    "389a068a7b79",
     "38a499754f8f",
     "38a6db58cc42",
     "38afac41455f",
@@ -4284,6 +4328,7 @@
     "78185e2f9994",
     "78409518c6d8",
     "784ab24433b4",
+    "78700313ed95",
     "7879e9972e0b",
     "7892c0e81933",
     "78d2cb90223f",
@@ -5131,6 +5176,7 @@
     "ac30aadf428b",
     "ac34eea87506",
     "ac358dead2f3",
+    "ac5f5002bf8a",
     "ac679cffb831",
     "ac6b922486e4",
     "ac8a61a283bf",
@@ -5814,6 +5860,7 @@
     "d2b0d863a635",
     "d2efcc9fec7a",
     "d3126384d520",
+    "d31b9c5cb20d",
     "d3329a8cd80d",
     "d3483ff96505",
     "d35a374e4fef",
@@ -6307,6 +6354,7 @@
     "f094212d2163",
     "f0ab62d93f7a",
     "f0c5522fa4d7",
+    "f0dd60892668",
     "f0e9b58c782c",
     "f0f2be440a6d",
     "f0f93672f55f",
@@ -6544,6 +6592,7 @@
     "ff10e34124f8",
     "ff1baf2a6459",
     "ff3ecd913fcc",
+    "ff45c2e69d6e",
     "ff60126d367a",
     "ff6bc59ca62a",
     "ff6e6e6db17a",
@@ -6561,10 +6610,11 @@
   },
   {
    "check": "audit-governance",
-   "count": 2,
+   "count": 3,
    "error": "missing_ref",
    "fingerprints": [
     "556281d1fd68",
+    "93173a261cdd",
     "b90e185d3245"
    ],
    "path": "Plans/.evidence/pm7-usage-recovery-plan-sharding-2026-08-29/evidence.json",
@@ -6655,7 +6705,7 @@
   },
   {
    "check": "audit-governance",
-   "count": 102,
+   "count": 105,
    "error": "event_authority_currentness_source_drift",
    "fingerprints": [
     "006050d34ec8",
@@ -6687,6 +6737,8 @@
     "31cb07fddf06",
     "38b5411a13f7",
     "3a148e9930cd",
+    "3c103394ee4b",
+    "3d973aee0092",
     "41f4e93fb130",
     "47b0783cbeb0",
     "48bc205c65de",
@@ -6757,6 +6809,7 @@
     "f4c4a5b757d9",
     "f560bd396037",
     "fb950887822e",
+    "fc5e3765508d",
     "fd82a957aafb",
     "fe9b3049d0f1",
     "ff5d538eeee6"
@@ -6905,7 +6958,7 @@
   },
   {
    "check": "audit-governance",
-   "count": 4355,
+   "count": 4362,
    "error": "artifact_hash_stale",
    "fingerprints": [
     "000852a5b084",
@@ -7568,6 +7621,7 @@
     "26d3d092bfff",
     "26fb9176542e",
     "27004229d8dc",
+    "2715ac5455cf",
     "272b5d798b2a",
     "274d3383fd58",
     "275137118835",
@@ -7887,6 +7941,7 @@
     "384d1d8c70ce",
     "3879deb71303",
     "3889de36d490",
+    "389a068a7b79",
     "38a499754f8f",
     "38a6db58cc42",
     "38afac41455f",
@@ -8992,6 +9047,7 @@
     "78185e2f9994",
     "78409518c6d8",
     "784ab24433b4",
+    "78700313ed95",
     "7879e9972e0b",
     "7892c0e81933",
     "78d2cb90223f",
@@ -9839,6 +9895,7 @@
     "ac30aadf428b",
     "ac34eea87506",
     "ac358dead2f3",
+    "ac5f5002bf8a",
     "ac679cffb831",
     "ac6b922486e4",
     "ac8a61a283bf",
@@ -10522,6 +10579,7 @@
     "d2b0d863a635",
     "d2efcc9fec7a",
     "d3126384d520",
+    "d31b9c5cb20d",
     "d3329a8cd80d",
     "d3483ff96505",
     "d35a374e4fef",
@@ -11015,6 +11073,7 @@
     "f094212d2163",
     "f0ab62d93f7a",
     "f0c5522fa4d7",
+    "f0dd60892668",
     "f0e9b58c782c",
     "f0f2be440a6d",
     "f0f93672f55f",
@@ -11252,6 +11311,7 @@
     "ff10e34124f8",
     "ff1baf2a6459",
     "ff3ecd913fcc",
+    "ff45c2e69d6e",
     "ff60126d367a",
     "ff6bc59ca62a",
     "ff6e6e6db17a",
@@ -11269,10 +11329,11 @@
   },
   {
    "check": "audit-governance",
-   "count": 2,
+   "count": 3,
    "error": "missing_ref",
    "fingerprints": [
     "556281d1fd68",
+    "93173a261cdd",
     "b90e185d3245"
    ],
    "path": "Plans/.evidence/pm7-usage-recovery-plan-sharding-2026-08-29/evidence.json",
@@ -11290,7 +11351,7 @@
   },
   {
    "check": "run-gates",
-   "count": 539,
+   "count": 541,
    "error": "audit_closure_validator_error",
    "fingerprints": [
     "005245d6aa42",
@@ -11664,12 +11725,14 @@
     "b123739df606",
     "b130b630d5a7",
     "b132ae806dea",
+    "b177230f9be2",
     "b19636705e72",
     "b1a9843fc06b",
     "b2399d3a536b",
     "b244e3d0f5ad",
     "b31f1f0d910b",
     "b38734091984",
+    "b4657b114018",
     "b4ad15adb8f2",
     "b56603a9cdf9",
     "b5eb62a6b133",
@@ -11840,7 +11903,7 @@
   },
   {
    "check": "run-gates",
-   "count": 4355,
+   "count": 4362,
    "error": "artifact_hash_stale",
    "fingerprints": [
     "000852a5b084",
@@ -12503,6 +12566,7 @@
     "26d3d092bfff",
     "26fb9176542e",
     "27004229d8dc",
+    "2715ac5455cf",
     "272b5d798b2a",
     "274d3383fd58",
     "275137118835",
@@ -12822,6 +12886,7 @@
     "384d1d8c70ce",
     "3879deb71303",
     "3889de36d490",
+    "389a068a7b79",
     "38a499754f8f",
     "38a6db58cc42",
     "38afac41455f",
@@ -13927,6 +13992,7 @@
     "78185e2f9994",
     "78409518c6d8",
     "784ab24433b4",
+    "78700313ed95",
     "7879e9972e0b",
     "7892c0e81933",
     "78d2cb90223f",
@@ -14774,6 +14840,7 @@
     "ac30aadf428b",
     "ac34eea87506",
     "ac358dead2f3",
+    "ac5f5002bf8a",
     "ac679cffb831",
     "ac6b922486e4",
     "ac8a61a283bf",
@@ -15457,6 +15524,7 @@
     "d2b0d863a635",
     "d2efcc9fec7a",
     "d3126384d520",
+    "d31b9c5cb20d",
     "d3329a8cd80d",
     "d3483ff96505",
     "d35a374e4fef",
@@ -15950,6 +16018,7 @@
     "f094212d2163",
     "f0ab62d93f7a",
     "f0c5522fa4d7",
+    "f0dd60892668",
     "f0e9b58c782c",
     "f0f2be440a6d",
     "f0f93672f55f",
@@ -16187,6 +16256,7 @@
     "ff10e34124f8",
     "ff1baf2a6459",
     "ff3ecd913fcc",
+    "ff45c2e69d6e",
     "ff60126d367a",
     "ff6bc59ca62a",
     "ff6e6e6db17a",
@@ -16204,10 +16274,11 @@
   },
   {
    "check": "run-gates",
-   "count": 2,
+   "count": 3,
    "error": "missing_ref",
    "fingerprints": [
     "556281d1fd68",
+    "93173a261cdd",
     "b90e185d3245"
    ],
    "path": "Plans/.evidence/pm7-usage-recovery-plan-sharding-2026-08-29/evidence.json",
@@ -16298,7 +16369,7 @@
   },
   {
    "check": "run-gates",
-   "count": 102,
+   "count": 105,
    "error": "event_authority_currentness_source_drift",
    "fingerprints": [
     "006050d34ec8",
@@ -16330,6 +16401,8 @@
     "31cb07fddf06",
     "38b5411a13f7",
     "3a148e9930cd",
+    "3c103394ee4b",
+    "3d973aee0092",
     "41f4e93fb130",
     "47b0783cbeb0",
     "48bc205c65de",
@@ -16400,6 +16473,7 @@
     "f4c4a5b757d9",
     "f560bd396037",
     "fb950887822e",
+    "fc5e3765508d",
     "fd82a957aafb",
     "fe9b3049d0f1",
     "ff5d538eeee6"
@@ -16548,7 +16622,7 @@
   },
   {
    "check": "run-gates",
-   "count": 4355,
+   "count": 4362,
    "error": "artifact_hash_stale",
    "fingerprints": [
     "000852a5b084",
@@ -17211,6 +17285,7 @@
     "26d3d092bfff",
     "26fb9176542e",
     "27004229d8dc",
+    "2715ac5455cf",
     "272b5d798b2a",
     "274d3383fd58",
     "275137118835",
@@ -17530,6 +17605,7 @@
     "384d1d8c70ce",
     "3879deb71303",
     "3889de36d490",
+    "389a068a7b79",
     "38a499754f8f",
     "38a6db58cc42",
     "38afac41455f",
@@ -18635,6 +18711,7 @@
     "78185e2f9994",
     "78409518c6d8",
     "784ab24433b4",
+    "78700313ed95",
     "7879e9972e0b",
     "7892c0e81933",
     "78d2cb90223f",
@@ -19482,6 +19559,7 @@
     "ac30aadf428b",
     "ac34eea87506",
     "ac358dead2f3",
+    "ac5f5002bf8a",
     "ac679cffb831",
     "ac6b922486e4",
     "ac8a61a283bf",
@@ -20165,6 +20243,7 @@
     "d2b0d863a635",
     "d2efcc9fec7a",
     "d3126384d520",
+    "d31b9c5cb20d",
     "d3329a8cd80d",
     "d3483ff96505",
     "d35a374e4fef",
@@ -20658,6 +20737,7 @@
     "f094212d2163",
     "f0ab62d93f7a",
     "f0c5522fa4d7",
+    "f0dd60892668",
     "f0e9b58c782c",
     "f0f2be440a6d",
     "f0f93672f55f",
@@ -20895,6 +20975,7 @@
     "ff10e34124f8",
     "ff1baf2a6459",
     "ff3ecd913fcc",
+    "ff45c2e69d6e",
     "ff60126d367a",
     "ff6bc59ca62a",
     "ff6e6e6db17a",
@@ -20912,10 +20993,11 @@
   },
   {
    "check": "run-gates",
-   "count": 2,
+   "count": 3,
    "error": "missing_ref",
    "fingerprints": [
     "556281d1fd68",
+    "93173a261cdd",
     "b90e185d3245"
    ],
    "path": "Plans/.evidence/pm7-usage-recovery-plan-sharding-2026-08-29/evidence.json",
@@ -20946,8 +21028,8 @@
   },
   "schema_id": "pm.landing_check.readiness_audit_inputs.v1"
  },
- "recorded_at_utc": "2026-12-06T00:02:21Z",
- "run_dir": "Plans/.plan_migration/pds-20261205-004-current-planunit-snapshot",
+ "recorded_at_utc": "2026-12-06T07:19:51Z",
+ "run_dir": "Plans/.plan_migration/pds-20261206-005-current-planunit-snapshot",
  "schema_id": "pm.landing_check.baseline.v1",
  "untracked_inputs": [
   "tests/agent_packet_restrictions"

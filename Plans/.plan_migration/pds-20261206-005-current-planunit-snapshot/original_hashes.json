@@ -38,10 +38,10 @@
       "sha256": "835cb07ff1dbeedcc2fcf220970bcd1f22d35712a3e5b9724ccede1ab2b7fe62"
     },
     {
-      "bytes": 1611806,
+      "bytes": 1612829,
       "line_count": 16632,
       "path": "Plans/Automated_Testing_System.md",
-      "sha256": "ed6ee2b0fe35d82c83dfdb8506c57834e2dfd2586000efcee9cdcf44e60e954e"
+      "sha256": "c30a88edfec78c67de5ba11a9c63c8e41ef24165373044eedb53f85b71ac7e88"
     },
     {
       "bytes": 41743,
@@ -116,10 +116,10 @@
       "sha256": "349375792092fdc3645c6d9891e423e7c3e66daad946fa930a3009d14379fa83"
     },
     {
-      "bytes": 5087271,
+      "bytes": 5089515,
       "line_count": 58212,
       "path": "Plans/Contracts_V0.md",
-      "sha256": "b427b94ce17be075cc317dd04e62dbc9e9730399b1b2b9f0a6f3f2be2d80f973"
+      "sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2"
     },
     {
       "bytes": 228136,
@@ -134,10 +134,10 @@
       "sha256": "59ff156cb3fc076e506f833e6100d34c2e8828cf53340a0c9169e8ac9b783981"
     },
     {
-      "bytes": 5783311,
-      "line_count": 64548,
+      "bytes": 5793007,
+      "line_count": 64656,
       "path": "Plans/Decision_Log.md",
-      "sha256": "ecc69cd62d98772efed04d98b6897ffc2e1473c8423981897423019b049c7eb9"
+      "sha256": "365fa79d86f4434f0ae46e8ee8cb45b0c0f4d1d707809ffd98b1a5bb8bf9a280"
     },
     {
       "bytes": 183651,
@@ -260,10 +260,10 @@
       "sha256": "7e80821630ab49cfd7cd5c1c6069e43bed3047b78c2fc32dde2cee97272f1252"
     },
     {
-      "bytes": 454985,
-      "line_count": 7474,
+      "bytes": 478667,
+      "line_count": 7557,
       "path": "Plans/LSPSupport.md",
-      "sha256": "db3f8306d1ccce921542bd8944ca232cace199d87022434db3d9f6789b1c2f58"
+      "sha256": "00f86016019bbdb432d2ab964d9d2d465043eb2a24b67bf972b0cf9a44895992"
     },
     {
       "bytes": 171864,
@@ -512,10 +512,10 @@
       "sha256": "77195f74237beab7a23ced03043386ec3322ea54f113b924462ce5597e1bd6ce"
     },
     {
-      "bytes": 8868345,
-      "line_count": 80070,
+      "bytes": 8872150,
+      "line_count": 80077,
       "path": "Plans/storage-plan.md",
-      "sha256": "0982151c021ec8101f53c6154056c9b2713c8422d8c5515e7fc3c0e46d241ff9"
+      "sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff"
     },
     {
       "bytes": 348738,
@@ -530,10 +530,10 @@
       "sha256": "bc87ee0f363b5b4faa2f62d8074b742a5a94ad31755eec4a2002e16dd7610825"
     },
     {
-      "bytes": 781871,
-      "line_count": 14098,
+      "bytes": 784336,
+      "line_count": 14099,
       "path": "Plans/Tools.md",
-      "sha256": "62bc5622bed1b88e9fd595eeb1027f98a79d46361c9f89b9aa15d9561bb2a677"
+      "sha256": "aa5f20410ea61bd65af37823a07febf377359e9307d86f4fc59767cf1ee03248"
     },
     {
       "bytes": 1746284,
@@ -578,9 +578,9 @@
       "sha256": "6a1581022976a8491e479cca06ba71124ca542cce1273804a5da04e18c0ed1dd"
     }
   ],
-  "generated_at_utc": "2026-12-05T20:14:49Z",
-  "plans_manifest_sha256": "f0d3b17dbb2ef4ea3bae1ae38b47df81ba27ac7ad8a10ea468865e71e8162989",
-  "run_id": "pds-20261205-003-current-planunit-snapshot",
+  "generated_at_utc": "2026-12-06T06:31:21Z",
+  "plans_manifest_sha256": "4c7f56677c66b5840b49c9f6d458b41c9a11e5889d0f51e8f352f42b2efcbc28",
+  "run_id": "pds-20261206-005-current-planunit-snapshot",
   "schema_id": "pm.plan_migration.original_hashes.v1",
   "scope": "exact current top-level Plans/*.md"
 }
