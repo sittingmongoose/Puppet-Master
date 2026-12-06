@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import datetime as datetime_module
 import fcntl
 import importlib.util
 from collections import Counter
@@ -2727,11 +2728,22 @@ def fallback_plain_json(value):
         if math.isnan(value) or math.isinf(value):
             raise ValueError("non-finite number")
         return value
+    if isinstance(value, (datetime_module.date, datetime_module.datetime)):
+        return str(value)
     if isinstance(value, (list, tuple)):
         return [fallback_plain_json(item) for item in value]
     if isinstance(value, dict):
-        return {key: fallback_plain_json(item) for key, item in value.items()}
+        out = {}
+        for key, item in value.items():
+            if not isinstance(key, str):
+                raise ValueError(f"non-string mapping key {key!r}")
+            out[key] = fallback_plain_json(item)
+        return out
     raise ValueError(f"unsupported value type {type(value).__name__}")
+
+
+def fallback_canonical_json(value):
+    return json.dumps(fallback_plain_json(value), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
 def fallback_sha256_text(text):
@@ -2939,6 +2951,258 @@ class FallbackReceiptLedger:
         return adding, None
 
 
+FALLBACK_ANCHOR_REF_RE = re.compile(r"^(?P<path>[^#\s]+)#(?P<kind>unit|section|json|jsonlset|jsonl|pydef)=(?P<value>.+)$")
+FALLBACK_LEGACY_LINE_REF_RE = re.compile(r":\d+(?:-\d+)?$")
+FALLBACK_PLAN_UNIT_FENCE_RE = re.compile(r"```yaml\n(.*?)\n```", re.DOTALL)
+FALLBACK_DERIVED_ANCHOR_PREFIXES = ("Plans/.plan_index/", "Plans/_shards/", "Plans/.evidence/")
+FALLBACK_WHOLE_FILE_ANCHOR_PREFIXES = ("Plans/.audits/",)
+_FALLBACK_YAML_LOADER = None
+_FALLBACK_MARKDOWN_HEADINGS: dict[str, list[dict[str, Any]]] = {}
+
+
+def fallback_parse_anchor_ref(ref):
+    if not isinstance(ref, str) or not ref.strip() or ref != ref.strip():
+        raise ValueError(f"anchored ref must be a non-blank string without surrounding space: {ref!r}")
+    match = FALLBACK_ANCHOR_REF_RE.match(ref)
+    if match:
+        return match.group("path"), match.group("kind"), match.group("value")
+    if "#" in ref:
+        raise ValueError(f"unknown anchor in {ref!r}")
+    if FALLBACK_LEGACY_LINE_REF_RE.search(ref):
+        raise ValueError(f"line-number ref {ref!r} is not allowed in anchor.v1 rows")
+    return ref, None, None
+
+
+def fallback_anchor_ref_problem(ref):
+    try:
+        path, kind, _value = fallback_parse_anchor_ref(ref)
+        fallback_canonical_rel_path(path)
+    except ValueError as exc:
+        return str(exc)
+    if path.startswith(FALLBACK_DERIVED_ANCHOR_PREFIXES):
+        return f"{ref} is a derived artifact; anchor the owner source it is generated from"
+    if kind is None and not path.startswith(FALLBACK_WHOLE_FILE_ANCHOR_PREFIXES):
+        return f"{ref} hashes a whole file; anchor.v1 rows hash a unit, section, pointer, row or definition"
+    return None
+
+
+def fallback_normalized_lines(data):
+    text = data.decode("utf-8")
+    if "\r" in text:
+        text = text.replace("\r\n", "\n").replace("\r", "\n")
+    lines = text.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    return text, lines
+
+
+def fallback_unique_yaml_loader():
+    global _FALLBACK_YAML_LOADER
+    if _FALLBACK_YAML_LOADER is not None:
+        return _FALLBACK_YAML_LOADER
+    import yaml
+
+    class UniqueKeySafeLoader(yaml.SafeLoader):
+        pass
+
+    def construct_mapping(loader, node, deep=False):
+        mapping = {}
+        for key_node, value_node in node.value:
+            key = loader.construct_object(key_node, deep=deep)
+            if key in mapping:
+                raise yaml.constructor.ConstructorError(
+                    "while constructing a mapping", node.start_mark, f"found duplicate key: {key}", key_node.start_mark)
+            mapping[key] = loader.construct_object(value_node, deep=deep)
+        return mapping
+
+    UniqueKeySafeLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, construct_mapping)
+    _FALLBACK_YAML_LOADER = UniqueKeySafeLoader
+    return _FALLBACK_YAML_LOADER
+
+
+def fallback_markdown_headings(lines):
+    try:
+        from markdown_it import MarkdownIt
+    except ImportError as exc:
+        raise ValueError("section anchors need markdown-it-py") from exc
+    source = "\n".join(lines) + "\n"
+    if source not in _FALLBACK_MARKDOWN_HEADINGS:
+        tokens = MarkdownIt("commonmark").parse(source)
+        headings = []
+        for position, token in enumerate(tokens):
+            if token.type == "heading_open" and token.level == 0 and token.map and token.markup.startswith("#"):
+                title = tokens[position + 1].content.strip() if position + 1 < len(tokens) else ""
+                headings.append({"index": token.map[0], "level": int(token.tag[1]), "title": title})
+        _FALLBACK_MARKDOWN_HEADINGS[source] = headings
+    return _FALLBACK_MARKDOWN_HEADINGS[source]
+
+
+def fallback_json_pointer(doc, pointer, ref):
+    if not pointer.startswith("/"):
+        raise ValueError(f"{ref}: a JSON pointer starts with '/'")
+    node = doc
+    for raw in pointer[1:].split("/"):
+        if re.search(r"~(?![01])", raw):
+            raise ValueError(f"{ref}: invalid '~' escape in pointer segment {raw!r}")
+        token = raw.replace("~1", "/").replace("~0", "~")
+        if isinstance(node, dict):
+            if token not in node:
+                raise ValueError(f"{ref}: JSON pointer segment {token!r} does not resolve")
+            node = node[token]
+        elif isinstance(node, list):
+            if not re.fullmatch(r"0|[1-9][0-9]*", token) or int(token) >= len(node):
+                raise ValueError(f"{ref}: array index {token!r} is not a valid index")
+            node = node[int(token)]
+        else:
+            raise ValueError(f"{ref}: JSON pointer segment {token!r} does not resolve")
+    return node
+
+
+class FallbackCommitAnchorResolver:
+    def __init__(self, root: Path, commit: str) -> None:
+        self.root = root
+        self.commit = commit
+        self._blobs: dict[str, bytes] = {}
+        self._text: dict[str, tuple[str, list[str]]] = {}
+        self._units: dict[str, dict[str, list[Any]]] = {}
+        self._json: dict[str, Any] = {}
+        self._jsonl: dict[str, list[dict[str, Any]]] = {}
+        self._headings: dict[str, list[dict[str, Any]]] = {}
+
+    def available(self):
+        return subprocess.run(["git", "--no-optional-locks", "-C", str(self.root), "cat-file", "-e",
+                               f"{self.commit}^{{commit}}"], capture_output=True, check=False).returncode == 0
+
+    def read_bytes(self, rel_path: str) -> bytes:
+        fallback_canonical_rel_path(rel_path)
+        if rel_path not in self._blobs:
+            listing = subprocess.run(["git", "--no-optional-locks", "-C", str(self.root),
+                                      "ls-tree", "-z", self.commit, "--", rel_path],
+                                     capture_output=True, check=False).stdout.split(b"\0")
+            entry = next((item for item in listing if item.endswith(b"\t" + rel_path.encode())), None)
+            if entry is None:
+                raise ValueError(f"{rel_path} does not exist at {self.commit[:12]}")
+            mode, kind, obj = entry.split(b"\t", 1)[0].split(b" ")
+            if kind != b"blob" or mode == b"120000":
+                raise ValueError(f"{rel_path} at {self.commit[:12]} is not a regular file")
+            proc = subprocess.run(["git", "--no-optional-locks", "-C", str(self.root),
+                                   "cat-file", "blob", obj.decode()], capture_output=True, check=False)
+            if proc.returncode != 0:
+                raise ValueError(f"{rel_path} cannot be read at {self.commit[:12]}")
+            self._blobs[rel_path] = proc.stdout
+        return self._blobs[rel_path]
+
+    def text_lines(self, rel_path: str) -> tuple[str, list[str]]:
+        if rel_path not in self._text:
+            self._text[rel_path] = fallback_normalized_lines(self.read_bytes(rel_path))
+        return self._text[rel_path]
+
+    def text(self, rel_path: str) -> str:
+        return self.text_lines(rel_path)[0]
+
+    def units(self, rel_path: str) -> dict[str, list[Any]]:
+        if rel_path not in self._units:
+            import yaml
+            found = {}
+            for match in FALLBACK_PLAN_UNIT_FENCE_RE.finditer(self.text(rel_path)):
+                block = match.group(1)
+                if "plan_unit_id:" not in block:
+                    continue
+                data = yaml.load(block, Loader=fallback_unique_yaml_loader())
+                if isinstance(data, dict) and data.get("plan_unit_id"):
+                    found.setdefault(str(data["plan_unit_id"]), []).append(data)
+            self._units[rel_path] = found
+        return self._units[rel_path]
+
+    def json_doc(self, rel_path: str):
+        if rel_path not in self._json:
+            self._json[rel_path] = fallback_strict_json_loads(self.text(rel_path))
+        return self._json[rel_path]
+
+    def jsonl_rows(self, rel_path: str) -> list[dict[str, Any]]:
+        if rel_path not in self._jsonl:
+            rows = []
+            for line in self.text_lines(rel_path)[1]:
+                if not line.strip():
+                    continue
+                row = fallback_strict_json_loads(line)
+                if isinstance(row, dict):
+                    rows.append(row)
+            self._jsonl[rel_path] = rows
+        return self._jsonl[rel_path]
+
+    def section(self, ref: str, rel_path: str, value: str) -> str:
+        lines = self.text_lines(rel_path)[1]
+        if rel_path not in self._headings:
+            self._headings[rel_path] = fallback_markdown_headings(lines)
+        headings = self._headings[rel_path]
+        path_titles = [part.strip() for part in value.split(" > ")]
+        if any(not part for part in path_titles):
+            raise ValueError(f"{ref}: blank heading title in section path")
+        candidates = list(range(len(headings)))
+        lower, upper = 0, len(lines)
+        chosen = None
+        for depth, title in enumerate(path_titles):
+            hits = [pos for pos in candidates
+                    if headings[pos]["title"] == title and lower <= headings[pos]["index"] < upper
+                    and (chosen is None or headings[pos]["level"] > headings[chosen]["level"])]
+            if len(hits) != 1:
+                raise ValueError(f"{ref}: heading {title!r} occurs {len(hits)} times in {rel_path}; expected exactly 1")
+            chosen = hits[0]
+            lower = headings[chosen]["index"]
+            level = headings[chosen]["level"]
+            upper = next((later["index"] for later in headings[chosen + 1:] if later["level"] <= level), len(lines))
+        block = list(lines[lower:upper])
+        while block and not block[-1].strip():
+            block.pop()
+        return "\n".join(block)
+
+    def content(self, ref: str) -> str:
+        rel_path, kind, value = fallback_parse_anchor_ref(ref)
+        if kind is None:
+            data = self.read_bytes(rel_path)
+            try:
+                return data.decode("utf-8")
+            except UnicodeDecodeError:
+                return ""
+        if kind == "unit":
+            matches = self.units(rel_path).get(value, [])
+            if len(matches) != 1:
+                raise ValueError(f"{ref}: PlanUnit {value} occurs {len(matches)} times in {rel_path}; expected exactly 1")
+            return fallback_canonical_json(matches[0])
+        if kind == "section":
+            return self.section(ref, rel_path, value)
+        if kind == "json":
+            return fallback_canonical_json(fallback_json_pointer(self.json_doc(rel_path), value, ref))
+        if kind == "jsonl":
+            field, sep, wanted = value.partition("=")
+            if not sep or not field:
+                raise ValueError(f"{ref}: jsonl anchors read jsonl=<field>=<value>")
+            hits = [row for row in self.jsonl_rows(rel_path) if field in row and str(row[field]) == wanted]
+            if len(hits) != 1:
+                raise ValueError(f"{ref}: {len(hits)} rows of {rel_path} have {field}={wanted}; expected exactly 1")
+            return fallback_canonical_json(hits[0])
+        if kind == "jsonlset":
+            field, sep, wanted = value.partition("=")
+            if not sep or not field:
+                raise ValueError(f"{ref}: jsonlset anchors read jsonlset=<field>=<value>")
+            hits = []
+            for row in self.jsonl_rows(rel_path):
+                got = row.get(field)
+                if ((isinstance(got, list) and wanted in [str(item) for item in got])
+                        or (field in row and not isinstance(got, (list, dict)) and str(got) == wanted)):
+                    hits.append(fallback_canonical_json(row))
+            hits.sort()
+            return "[" + ",".join(hits) + "]"
+        raise ValueError(f"{ref}: pydef anchors need pm-audit-closure.py")
+
+    def sha256(self, ref: str) -> str:
+        rel_path, kind, _value = fallback_parse_anchor_ref(ref)
+        if kind is None:
+            return hashlib.sha256(self.read_bytes(rel_path)).hexdigest()
+        return fallback_sha256_text(self.content(ref))
+
+
 def fallback_audit_closure_module():
     module = type("FallbackAuditClosure", (), {})()
     module.ANCHOR_SCOPE = "anchor.v1"
@@ -2986,9 +3250,10 @@ def load_audit_closure_module() -> Optional[Any]:
 
 def git_anchor_resolver(root: Path, commit: str) -> Optional[Any]:
     module = load_audit_closure_module()
-    if (module is None or not hasattr(module, "CommitResolver")
-            or not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit)):
+    if module is None or not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
         return None
+    if not hasattr(module, "CommitResolver"):
+        return FallbackCommitAnchorResolver(root, commit)
 
     class GitAnchorResolver(module.CommitResolver):
         def __init__(self) -> None:
@@ -3089,6 +3354,49 @@ class BatchEvidence:
             self._cache[key] = ledger_cls(self.shared, at=self.head) if ledger_cls is not None else None
         return self._cache[key]
 
+    def reaudit_dependency_snapshot_verified(self, successor: dict[str, Any], record: dict[str, Any],
+                                             commit: str, module: Any) -> bool:
+        deps = record.get("dependencies")
+        snapshot = record.get("dependency_hashes_at_recheck")
+        if (not isinstance(deps, list) or not deps or not all(isinstance(ref, str) for ref in deps)
+                or len(set(deps)) != len(deps) or not isinstance(snapshot, dict)
+                or set(snapshot) != set(deps)
+                or not all(isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value)
+                           for value in snapshot.values())):
+            return False
+        hashes = successor.get("hashes") if isinstance(successor.get("hashes"), dict) else {}
+        covered = set()
+        for group in ("owner_evidence_hashes", "closure_evidence_hashes"):
+            group_hashes = hashes.get(group)
+            if group_hashes is None:
+                continue
+            if not isinstance(group_hashes, dict):
+                return False
+            for ref, value in group_hashes.items():
+                if not isinstance(ref, str) or not isinstance(value, str) or snapshot.get(ref) != value:
+                    return False
+                covered.add(ref)
+        if covered != set(snapshot):
+            return False
+        resolver_key = ("reaudit_anchor_resolver", commit)
+        if resolver_key not in self._cache:
+            self._cache[resolver_key] = git_anchor_resolver(self.shared, commit)
+        resolver = self._cache[resolver_key]
+        if resolver is None or not resolver.available():
+            return False
+        anchor_problem = getattr(module, "anchor_ref_problem", None)
+        for ref in deps:
+            problem = anchor_problem(ref) if callable(anchor_problem) else fallback_anchor_ref_problem(ref)
+            if problem:
+                return False
+            try:
+                current = resolver.sha256(ref)
+            except Exception:
+                return False
+            if current != snapshot[ref]:
+                return False
+        return True
+
     def supersession_edge_verified(self, successor: dict[str, Any], target: dict[str, Any]) -> bool:
         module = load_audit_closure_module()
         if module is None:
@@ -3142,6 +3450,8 @@ class BatchEvidence:
             return False
         adding, problem = ledger.check(record_ref, commit)
         if adding is None or problem is not None:
+            return False
+        if not self.reaudit_dependency_snapshot_verified(successor, record, commit, module):
             return False
         status, old_status = successor.get("closure_status"), target.get("closure_status")
         if verdict == "supported":

@@ -3019,7 +3019,7 @@ class BatchFixture(unittest.TestCase):
         self.git(self.shared, "config", "user.name", "Batch fixture")
         self.git(self.shared, "config", "core.hooksPath", str(self.root / "no-hooks"))
         self.put("src/x.txt", "one\n")
-        self.put("Plans/A.md", "a\n")
+        self.put("Plans/A.md", "# A\nbase\n")
         self.commit("base")
         self.base = self.rev("HEAD")
         self.set_main(self.base)
@@ -5123,18 +5123,19 @@ class BatchClassRuleTests(BatchFixture):
         row_digest = module.sha256_text(json.dumps(target, separators=(",", ":")))
         recheck = self.rev("HEAD")
         dependency = "Plans/A.md#section=A"
+        stored = land.load_audit_closure_module().CommitResolver(self.shared, recheck).sha256(dependency)
         record = {"schema_id": module.REAUDIT_RECORD_SCHEMA, "reaudit_id": "fixture-reaudit",
                   "closure_id": "old-closure", "line": 1, "row_sha256": row_digest,
                   "recheck_commit": recheck, "verdict": "resolved_differently", "status_now": "repaired",
                   "claim": "fixture claim", "rationale": "fixture rationale", "dependencies": [dependency],
-                  "dependency_hashes_at_recheck": {dependency: "0" * 64}, "evidence": [],
+                  "dependency_hashes_at_recheck": {dependency: stored}, "evidence": [],
                   "stale_hashes_at_recheck": [], "stale_ref_dispositions": [], "reviews": {}}
         leaf["supersedes"] = {"closure_id": "old-closure", "line": 1, "row_sha256": row_digest}
         leaf["reaudit"] = {"reaudit_id": "fixture-reaudit", "record": self.REAUDIT_RECORDS,
                            "record_sha256": module.reaudit_record_sha256(record),
                            "recheck_commit": recheck, "outcome": "resolved_differently"}
         leaf["closed_by_audit_id"] = "fixture-reaudit"
-        leaf["hashes"] = {"hash_scope": module.ANCHOR_SCOPE}
+        leaf["hashes"] = {"hash_scope": module.ANCHOR_SCOPE, "owner_evidence_hashes": {dependency: stored}}
         self.put(self.REAUDIT_RECORDS, json.dumps(record) + "\n")
         self.write_registry([target, leaf])
         head = self.commit("standalone successor edge")
@@ -5152,12 +5153,20 @@ class BatchClassRuleTests(BatchFixture):
         module = land.load_audit_closure_module()
         row_digest = module.sha256_text(json.dumps(target, separators=(",", ":")))
         recheck = recheck or self.rev("HEAD")
-        dependency = "Plans/A.md#section=A"
+        successor_hashes = successor.get("hashes") if isinstance(successor.get("hashes"), dict) else {}
+        pins = successor_hashes.get("owner_evidence_hashes")
+        if isinstance(pins, dict) and len(pins) == 1:
+            dependency, stored = next(iter(pins.items()))
+        else:
+            dependency = "Plans/A.md#section=A"
+            stored = self.anchor_hash_at(dependency, recheck)
+            successor_hashes["owner_evidence_hashes"] = {dependency: stored}
+            successor["hashes"] = successor_hashes
         record = {"schema_id": module.REAUDIT_RECORD_SCHEMA, "reaudit_id": "fixture-reaudit",
                   "closure_id": target["closure_id"], "line": line, "row_sha256": row_digest,
                   "recheck_commit": recheck, "verdict": verdict, "status_now": status_now,
                   "claim": "fixture claim", "rationale": "fixture rationale", "dependencies": [dependency],
-                  "dependency_hashes_at_recheck": {dependency: "0" * 64}, "evidence": [],
+                  "dependency_hashes_at_recheck": {dependency: stored}, "evidence": [],
                   "stale_hashes_at_recheck": [], "stale_ref_dispositions": [], "reviews": {}}
         if record_update:
             record.update(record_update)
@@ -5173,6 +5182,13 @@ class BatchClassRuleTests(BatchFixture):
         self.put(self.REAUDIT_RECORDS, record_json + "\n")
         return record
 
+    def anchor_hash_at(self, ref, commit):
+        module = land.load_audit_closure_module()
+        try:
+            return module.CommitResolver(self.shared, commit).sha256(ref)
+        except Exception:
+            return "0" * 64
+
     def closure_fixture(self, leaf_ref, export_detail=True, predecessor_reopened=True, *,
                         predecessor_text=None, member_text="member edit\n", recorded_hash=None,
                         row_count=None, gone_from_member=False, pnc_pin_hash=None, edges=None,
@@ -5181,7 +5197,10 @@ class BatchClassRuleTests(BatchFixture):
         target_path = leaf_ref.split("#", 1)[0]
         if predecessor_text is not None:
             self.put(target_path, predecessor_text)
-        stored = recorded_hash if recorded_hash is not None else "0" * 64
+            recheck = recheck or self.commit("closure recheck anchor")
+        else:
+            recheck = recheck or self.rev("HEAD")
+        stored = recorded_hash if recorded_hash is not None else self.anchor_hash_at(leaf_ref, recheck)
         target = {"closure_id": "old-closure", "finding_key": "finding",
                   "closure_status": "reopened" if predecessor_reopened else "repaired",
                   "hashes": {"owner_evidence_hashes": {row_ref or leaf_ref: stored}}}
@@ -5297,7 +5316,8 @@ class BatchClassRuleTests(BatchFixture):
 
     def test_an_anchor_hash_alone_is_not_blob_staleness_fallback_evidence(self):
         predecessor, member, exports_list, previous_exports = self.closure_fixture(
-            "Plans/A.md#section=Evidence", export_detail=False)
+            "Plans/A.md#section=Evidence", export_detail=False,
+            predecessor_text="# Evidence\nold\n", member_text="member edit\n")
         evidence = self.evidence(exports_list, previous_exports, member, predecessor,
                                  set(land.changed_paths(self.shared, predecessor, member)))
         state, reasons = evidence.closure_comparison()
@@ -5510,6 +5530,36 @@ class BatchClassRuleTests(BatchFixture):
         self.assertEqual(moving, [])
         self.assertEqual(ls_tree_head, [])
         self.assertEqual(opened, [])
+
+    def closure_edge_dependency_fixture(self, name, correct):
+        dependency = "Plans/A.md#section=A"
+        self.put("Plans/A.md", "# A\nbase\n")
+        recheck = self.commit("recheck dependency snapshot")
+        stored = "0" * 64
+        if correct:
+            module = land.load_audit_closure_module()
+            stored = module.CommitResolver(self.shared, recheck).sha256(dependency)
+        receipt, predecessor, member = self.closure_edge_receipt(
+            name, leaf_ref=dependency, predecessor_text="# A\nold\n", member_text="# A\nnew\n",
+            recorded_hash=stored, recheck=recheck,
+            record_update={"dependency_hashes_at_recheck": {dependency: stored}})
+        return receipt, predecessor, member
+
+    def test_a_wrong_recheck_dependency_snapshot_cannot_lend_staleness_in_either_runner_layout(self):
+        receipt, predecessor, member = self.closure_edge_dependency_fixture("wrong-dependency-digest", correct=False)
+        self.assert_edge_rejected_in_both_layouts(receipt, predecessor, member)
+
+    def test_a_correct_recheck_dependency_snapshot_lends_staleness_in_either_runner_layout(self):
+        receipt, predecessor, member = self.closure_edge_dependency_fixture("correct-dependency-digest", correct=True)
+        code, out, refusal = self.both_routes(receipt, predecessor, member)
+        self.assertEqual(code, 0, out)
+        self.assertIn("excused by the reopened closure-row rule", out)
+        self.assertIsNone(refusal)
+        alone = self.standalone_land()
+        alone_code, alone_out, alone_refusal = self.standalone_both_routes(alone, receipt, predecessor, member)
+        self.assertEqual(alone_code, 0, alone_out)
+        self.assertIn("excused by the reopened closure-row rule", alone_out)
+        self.assertIsNone(alone_refusal)
 
     def test_an_absent_recheck_commit_cannot_lend_staleness_in_either_runner_layout(self):
         receipt, predecessor, member = self.closure_edge_receipt("absent-recheck", recheck="f" * 40)
@@ -5876,8 +5926,9 @@ class BatchClassRuleTests(BatchFixture):
         self.put("Plans/other.md", "other\n")
         target = {"closure_id": "old-closure", "finding_key": "finding", "closure_status": "reopened",
                   "hashes": {"owner_evidence_hashes": {"Plans/own.md": "0" * 64}}}
+        dependency = "Plans/A.md#section=A"
         leaf = {"closure_id": "leaf-closure", "finding_key": "finding", "closure_status": "repaired",
-                "hashes": {"owner_evidence_hashes": {"Plans/other.md": land.file_hash(self.shared / "Plans/other.md")}}}
+                "hashes": {"owner_evidence_hashes": {dependency: self.anchor_hash_at(dependency, self.rev("HEAD"))}}}
         self.verified_edge(target, leaf)
         self.write_registry([target, leaf])
         self.base = self.commit("closure batch-start")
@@ -5892,7 +5943,8 @@ class BatchClassRuleTests(BatchFixture):
 
     def test_a_closing_successor_whose_edge_does_not_verify_gives_no_own_edit_staleness(self):
         predecessor, member, exports_list, previous_exports = self.closure_fixture(
-            "Plans/A.md", row_ref="src/untouched.txt")
+            "Plans/A.md#section=A", row_ref="src/untouched.txt",
+            predecessor_text="# A\nold\n", member_text="# A\nnew\n")
         control = self.evidence(exports_list, previous_exports, member, predecessor,
                                 set(land.changed_paths(self.shared, predecessor, member)))
         self.assertEqual(control.closure_comparison(), ("excused", []))
