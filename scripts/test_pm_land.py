@@ -5370,6 +5370,29 @@ class BatchClassRuleTests(BatchFixture):
         evidence = self.evidence([], [], head, head, {land.CLOSURE_REGISTRY})
         self.assertEqual(evidence.registry_staleness_hits([row]), [])
 
+    def test_an_unknown_registry_hash_scope_gives_no_staleness_on_both_routes(self):
+        self.commit_marked_checker()
+        row = {"closure_id": "unknown-scope", "finding_key": "finding", "closure_status": "reopened",
+               "hashes": {"hash_scope": "bogus.v99", "owner_evidence_hashes": {"Plans/A.md": "0" * 64}}}
+        self.write_registry([row])
+        self.base = self.commit("unknown-scope batch-start")
+        predecessor = self.commit("unknown-scope predecessor")
+        self.set_main(predecessor)
+        self.put("Plans/A.md", "member edit\n")
+        member = self.commit("unknown-scope member")
+        aggregate = {"error": "audit_closure_reopened_rows_present", "path": land.CLOSURE_REGISTRY,
+                     "rows": [{"closure_id": "unknown-scope", "finding_key": "finding", "line": 1}], "row_count": 1}
+        key = land.export_failure_key("audit-governance", "audit_closure", aggregate)
+        bucket = f"audit-governance|audit_closure|audit_closure_reopened_rows_present|{land.CLOSURE_REGISTRY}"
+        m2 = self.closure_rows_pair("unknown-scope", predecessor, member, [], [aggregate],
+                                    new_rows=[key], new_counts={bucket: 1})
+        code, out, refusal = self.both_routes(m2, predecessor, member)
+        self.assertEqual(code, 1, out)
+        self.assertIn("stale on no file this landing touched", out)
+        self.assertNotIn("excused by the reopened closure-row rule", out)
+        self.assertIsNotNone(refusal)
+        self.assertIn("stale on no file this landing touched", refusal)
+
     def test_legacy_and_anchored_registry_pins_use_their_own_hash_scope(self):
         module = land.load_audit_closure_module()
         self.put("Plans/Legacy.json", json.dumps({"evidence": 1, "adjacent": 2}) + "\n")

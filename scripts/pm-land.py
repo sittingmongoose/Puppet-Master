@@ -3193,8 +3193,13 @@ class BatchEvidence:
         hits = set()
         resolver = None
         resolver_ready = False
+        module = load_audit_closure_module()
+        anchor_scope = getattr(module, "ANCHOR_SCOPE", "anchor.v1")
         for row in rows:
             hashes = row.get("hashes") if isinstance(row.get("hashes"), dict) else {}
+            scope = hashes.get("hash_scope")
+            if scope not in (None, anchor_scope):
+                continue
             for group in ("owner_evidence_hashes", "closure_evidence_hashes"):
                 values = hashes.get(group)
                 if not isinstance(values, dict):
@@ -3205,7 +3210,9 @@ class BatchEvidence:
                     path = evidence_file_path(ref)
                     if path not in self.own:
                         continue
-                    if hashes.get("hash_scope") is None or "#" not in ref:
+                    if scope == anchor_scope and "#" not in ref and re.search(r":\d+(?:-\d+)?$", ref):
+                        continue
+                    if scope is None or "#" not in ref:
                         blob = git_bytes_at(self.shared, self.head, path)
                         if blob is not None and hashlib.sha256(blob).hexdigest() != recorded:
                             hits.add(path)
@@ -3215,7 +3222,6 @@ class BatchEvidence:
                         resolver_ready = True
                     if resolver is None:
                         continue
-                    module = load_audit_closure_module()
                     try:
                         row_resolver = (module.registry_row_resolver(row, resolver, CLOSURE_REGISTRY)
                                         if module is not None else resolver)
