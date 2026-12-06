@@ -5201,8 +5201,12 @@ def holds_action(document: Any, file: str, list_name: str, action_id: str) -> bo
 
 
 REMOVAL_REMEDY = ("; a row whose action the plan at the WorkNode's head no longer holds resolves against the action's "
-                  "retired entry when the plan keeps one, and otherwise names prior_plan_head, a plans commit at which its "
-                  "contract_ref (or production-matrix key) still resolves")
+                  "complete retired entry when the plan keeps one, and otherwise names prior_plan_head, a plans commit at "
+                  "which its contract_ref (or production-matrix key) still resolves; a tombstone or retired list that "
+                  "holds only the action's id needs prior_plan_head too")
+ID_ONLY_REMEDY = ("which confirms the retirement but cannot check the row's other columns, so a removal row resolved "
+                  "through an id-only tombstone or retired list also names prior_plan_head, and its command, handler and "
+                  "consumer are checked against the complete prior row there")
 
 
 RETIRED_ROWS_FILE = "Plans/PMConcept7_Home_Workspace_Control_Reconciliation.json"
@@ -5251,14 +5255,17 @@ def command_row_problems(named: str, row: dict[str, Any], contracts: ContractLis
         return command_column_problems(named, row, before[element],
                                        f"the production matrix {PRODUCTION_MATRIX} at prior_plan_head {prior}")
     rows, families = retired_production_rows(contracts)
-    if element in rows or any(family.fullmatch(str(element)) for family in families):
-        return []
     where = (f"the production matrix {PRODUCTION_MATRIX} holds no entry {element!r}" if trouble is None
              else f"{trouble}, so the production matrix holds no entry {element!r}")
+    if element in rows or any(family.fullmatch(str(element)) for family in families):
+        return [f"{named}: {where} at --root {contracts.root}, and the retired-row list ({RETIRED_ROWS_FILE} "
+                f"control_census.retired_rows_*) names it only by its id ({'a row' if element in rows else 'a family'}), "
+                f"{ID_ONLY_REMEDY}; the row has no prior_plan_head"]
     return [f"{named}: {where} at --root {contracts.root}, the retired-row list ({RETIRED_ROWS_FILE} "
             "control_census.retired_rows_*) does not name it, and the row has no prior_plan_head; a command row resolves "
-            "in the live production matrix, and a removed one against the retired-row list or its whole prior entry at "
-            "prior_plan_head"]
+            "in the live production matrix, and a removed one against its whole prior entry at prior_plan_head, every "
+            "column checked (the retired-row list holds ids only, so it confirms a retirement but never stands in for "
+            "the prior row)"]
 
 
 def wiring_resolve_problems(worknode: dict[str, Any], contracts: ContractLists) -> list[str]:
@@ -5283,8 +5290,13 @@ def wiring_resolve_problems(worknode: dict[str, Any], contracts: ContractLists) 
         if trouble and not prior:
             problems.append(f"{named}: contract_ref {reference} names {trouble}" + REMOVAL_REMEDY)
             continue
-        if trouble or not holds_action(document, file, list_name, action_id):
+        id_only = not trouble and id_only_entry(document, file, list_name, action_id)
+        if trouble or id_only or not holds_action(document, file, list_name, action_id):
             if not prior:
+                if id_only:
+                    problems.append(f"{named}: contract_ref {reference}: {file}'s {list_name} entry for {action_id} holds "
+                                    f"only its id (no gui_consumer), {ID_ONLY_REMEDY}; the row has no prior_plan_head")
+                    continue
                 problems.extend(problem + REMOVAL_REMEDY
                                 for problem in local_action_problems(named, row, reference, file, list_name, action_id,
                                                                      document))
@@ -5298,9 +5310,23 @@ def wiring_resolve_problems(worknode: dict[str, Any], contracts: ContractLists) 
                                 f"there holds no {'row' if list_name == 'rows' else 'entry'} with action_id {action_id}; "
                                 "prior_plan_head names a plans commit at which the removed action's entry still resolves")
                 continue
+            if id_only_entry(document, file, list_name, action_id):
+                problems.append(f"{named}: contract_ref {reference}: at prior_plan_head {prior} {file}'s {list_name} "
+                                f"entry for {action_id} holds only its id too; prior_plan_head names a plans commit at "
+                                "which the removed action's complete entry still resolves")
+                continue
             reference = f"{reference} at prior_plan_head {prior}"
         problems.extend(local_action_problems(named, row, reference, file, list_name, action_id, document))
     return problems
+
+
+def id_only_entry(document: Any, file: str, list_name: str, action_id: str) -> bool:
+    if file == TOUCH_CLOSURE and list_name == "rows":
+        return False
+    entries = document.get(list_name) if isinstance(document, dict) else None
+    entry = next((item for item in entries if isinstance(item, dict) and item.get("action_id") == action_id), None) \
+        if isinstance(entries, list) else None
+    return entry is not None and not named_text(entry.get("gui_consumer"))
 
 
 def local_action_problems(named: str, row: dict[str, Any], reference: str, file: str, list_name: str, action_id: str,
@@ -7302,6 +7328,10 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
                         "decision_store": {"path": str(store.path), "sha256": sha256_file(store.path) if store.present
                                            else None},
                         "worknodes": [{"path": str(path), "sha256": sha256_file(path)} for path in paths]})
+    consumed: dict[str, list[dict[str, Any]]] | None = None
+    if receipt is not None and handing:
+        consumed = {"binding_receipts": [], "links": []}
+        receipt.update(consumed)
     if graph is not None:
         notes.extend(f"compile receipt {receipt} was made with --skip-registers-in {'on' if state else 'off'}, and this check "
                      f"runs with it {'on' if skip_registers_in else 'off'}"
@@ -7531,7 +7561,7 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
                                                              for problem in base_wording_problems(worknode))
         if handing:
             problems.extend(f"{tag}: {problem}" for problem in bind_receipt_problems(
-                worknode, bind_folder, for_dispatch, base_root, run))
+                worknode, bind_folder, for_dispatch, base_root, run, consumed))
         (problems if gated_round7 or for_dispatch else notes).extend(
             f"{tag}: {problem}" for problem in broken_copy_problems(worknode, not gated_round7))
         if for_dispatch:
@@ -8789,12 +8819,18 @@ def link_name(sha: str, generation: Any) -> str:
 
 
 def content_lineage(folders: list[Path] | Path | None, worknode_id: str, sha: str, generation: Any = 0) -> list[str]:
+    return lineage_chain(folders, worknode_id, sha, generation)[0]
+
+
+def lineage_chain(folders: list[Path] | Path | None, worknode_id: str, sha: str,
+                  generation: Any = 0) -> tuple[list[str], list[tuple[Path, str]]]:
     places = [folders] if isinstance(folders, Path) else list(folders or [])
     steps = [(sha, int(generation or 0))]
     seen = set(steps)
+    followed: list[tuple[Path, str]] = []
     while True:
         current, bound = steps[-1]
-        found: tuple[int, dict[str, Any]] | None = None
+        found: tuple[int, dict[str, Any], Path] | None = None
         for place in places:
             folder = place / worknode_id
             for path in sorted(folder.glob(f"{current}.g*.json")) if folder.is_dir() else []:
@@ -8806,14 +8842,15 @@ def content_lineage(folders: list[Path] | Path | None, worknode_id: str, sha: st
                 except (OSError, ValueError):
                     continue
                 if isinstance(record, dict) and isinstance(record.get("before"), str):
-                    found = (int(match["generation"]), record)
+                    found = (int(match["generation"]), record, path)
         if found is None:
-            return list(dict.fromkeys(value for value, _ in steps))
+            return list(dict.fromkeys(value for value, _ in steps)), followed
         step = (found[1]["before"], int(found[1].get("generation_before", found[0])))
         if step in seen:
-            return list(dict.fromkeys(value for value, _ in steps))
+            return list(dict.fromkeys(value for value, _ in steps)), followed
         seen.add(step)
         steps.append(step)
+        followed.append((found[2], step[0]))
 
 
 RECEIPT_NAME = re.compile(r"(?P<sha>[0-9a-f]{64})\.g(?P<generation>0|[1-9][0-9]*)\.(?P<base>gate|[0-9a-f]{40}|[0-9a-f]{64})"
@@ -9061,8 +9098,13 @@ def stale_reads(receipt: dict[str, Any]) -> list[str]:
     return stale
 
 
+def consumed_row(worknode_id: str, path: Path, role: str | None = None) -> dict[str, Any]:
+    return {"worknode_id": worknode_id, **({"role": role} if role else {}), "path": str(path),
+            "sha256": sha256_file(path) if path.is_file() else None}
+
+
 def fresh_receipt_problems(bind_folder: Path, worknode: dict[str, Any], commit: str | None, run: str,
-                           kind: str) -> list[str]:
+                           kind: str, consumed: dict[str, list[dict[str, Any]]] | None = None) -> list[str]:
     worknode_id = worknode["worknode_id"]
     sha, generation = content_sha256(worknode), worknode.get("generation", 0)
     folder = bind_folder / worknode_id
@@ -9074,6 +9116,8 @@ def fresh_receipt_problems(bind_folder: Path, worknode: dict[str, Any], commit: 
         return [f"{run}: no {kind} binding receipt {stem}.<n>.json for content_sha256 {sha[:12]} at generation "
                 f"{generation} at {folder}/; {remedy}"]
     path = rows[-1][2]
+    if consumed is not None:
+        consumed["binding_receipts"].append(consumed_row(worknode_id, path, kind))
     receipt, trouble = read_bind_receipt(path, worknode_id, sha, commit)
     if trouble:
         return [f"{run}: {trouble}; {remedy}"]
@@ -9093,16 +9137,23 @@ def fresh_receipt_problems(bind_folder: Path, worknode: dict[str, Any], commit: 
 
 
 def bind_receipt_problems(worknode: dict[str, Any], bind_folder: Path | None, for_dispatch: bool, base_root: Path | None,
-                          run: str) -> list[str]:
+                          run: str, consumed: dict[str, list[dict[str, Any]]] | None = None) -> list[str]:
     if bind_folder is None:
         return []
     worknode_id = worknode["worknode_id"]
     sha = content_sha256(worknode)
     if not for_dispatch:
-        return fresh_receipt_problems(bind_folder, worknode, None, run, "gate")
+        return fresh_receipt_problems(bind_folder, worknode, None, run, "gate", consumed)
     problems: list[str] = []
-    lineage = content_lineage(lineage_folders(bind_folder), worknode_id, sha, worknode.get("generation", 0))
+    lineage, followed = lineage_chain(lineage_folders(bind_folder), worknode_id, sha, worknode.get("generation", 0))
     path, receipt, trouble = newest_gate_receipt(bind_folder, worknode_id, lineage)
+    if consumed is not None:
+        target = receipt_sha(path) if path is not None else None
+        reached = 0 if target == sha else next((place + 1 for place, (_, before) in enumerate(followed) if before == target),
+                                               len(followed))
+        consumed["links"].extend(consumed_row(worknode_id, link) for link, _ in followed[:reached])
+        if path is not None:
+            consumed["binding_receipts"].append(consumed_row(worknode_id, path, "gate"))
     if path is None:
         problems.append(f"{run}: no gate binding receipt (<content_sha256>.g<generation>.gate.<n>.json) for content_sha256 "
                         f"{sha[:12]} or a content its links lead back from, at {bind_folder}/{worknode_id}/; a dispatch "
@@ -9120,7 +9171,12 @@ def bind_receipt_problems(worknode: dict[str, Any], bind_folder: Path | None, fo
         return problems + [f"--for-dispatch's base {base_root} has no git HEAD, so its dispatch binding receipt "
                            "(<content_sha256>.g<generation>.<base commit>.<n>.json) cannot be named; run bind on a "
                            "checkout with one"]
-    return problems + fresh_receipt_problems(bind_folder, worknode, commit, run, "dispatch")
+    return problems + fresh_receipt_problems(bind_folder, worknode, commit, run, "dispatch", consumed)
+
+
+def receipt_sha(path: Path) -> str | None:
+    match = RECEIPT_NAME.fullmatch(path.name)
+    return match["sha"] if match else None
 
 
 REUSED_ROOT = re.compile(r"crates/(?P<crate>[A-Za-z0-9_.-]+)/tests/(?:(?P<target>[A-Za-z0-9_-]+)\.rs|"
@@ -10937,7 +10993,9 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
                                                     "; amendment 17: every reader checks a receipt's payload "
                                                     "against its name and the exact checkout: its role (gate or "
                                                     "dispatch), generation and, for a dispatch receipt, its base "
-                                                    "commit, and a mismatch is refused"),
+                                                    "commit, and a mismatch is refused; the two hand-off runs name, "
+                                                    "in their run receipt (binding_receipts and links), the path and "
+                                                    "sha256 of each binding receipt and link they consumed"),
     ("unfilled", ANY_VERSION, FILLED, "", "no __fill__ gap remains"),
     ("unit-parts", ANY_VERSION, EVERY_RUN, "", "unit_parts name exactly the source units"),
     ("unit-held-once", ANY_VERSION, EVERY_RUN, "", "no source unit is held whole by two WorkNodes"),
@@ -11149,13 +11207,19 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
                                                           "column it names (ui_command_id, handler_location) "
                                                           "checked against the entry; a command row absent there "
                                                           "resolves through its whole prior entry at "
-                                                          "prior_plan_head, every column checked, or else the "
-                                                          "retired-row list "
+                                                          "prior_plan_head, every column checked; the retired-row list "
                                                           "(Plans/PMConcept7_Home_Workspace_Control_Reconciliation.json "
                                                           "control_census.retired_rows_*: rows, and families with "
-                                                          "<part> matching one dotted part); a local_action row "
-                                                          "whose file is gone resolves through prior_plan_head; "
-                                                          "any other absent row is refused, naming it"),
+                                                          "<part> matching one dotted part) holds ids only, so it "
+                                                          "confirms the retirement but cannot check the other "
+                                                          "columns, and a row it names also names prior_plan_head; "
+                                                          "likewise a local_action entry that holds only its "
+                                                          "action_id (no gui_consumer) resolves only through "
+                                                          "prior_plan_head, where the complete entry is checked; a "
+                                                          "local_action row whose file is gone resolves through "
+                                                          "prior_plan_head; any other absent row, and a row named "
+                                                          "only by an id-only tombstone or retired list without "
+                                                          "prior_plan_head, is refused, naming it"),
     ("ui-wiring", (0, 11, 0), HANDING, HANDING, "a UI-scoped WorkNode (kind screen, creative gui or creative, "
                                                 "request.capability_lane gui_frontend_worker, or a .slint file in "
                                                 "request.write_set_candidates) has the wiring field, an empty list "
@@ -11837,7 +11901,8 @@ def main(argv: list[str] | None = None) -> int:
                             "and --for-dispatch: <worknode_id>/<content_sha256>.g<generation>.gate.<n>.json gate "
                             "receipts and <worknode_id>/<content_sha256>.g<generation>.<base commit>.<n>.json dispatch "
                             "receipts, each payload's role, generation and base commit matching its name; links/ and "
-                            "unblock/ beside it hold <worknode_id>/<content_sha256>.g<generation>.json links")
+                            "unblock/ beside it hold <worknode_id>/<content_sha256>.g<generation>.json links; the "
+                            "run receipt names the path and sha256 of each binding receipt and link it consumed")
     check.add_argument("--skip-registers-in", action="store_true",
                        help="the landing tool is live: under --for-dispatch an entry's line may wait for landing, but "
                             "its file must be on the base; 0.6.x and 0.7.x registers_in leave the disjoint write-set "

@@ -2380,6 +2380,11 @@ def zeta_fixture(module: ModuleType) -> dict[str, Any]:
         except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError,
                 subprocess.CalledProcessError) as error:
             found["round10f_error"] = f"{found.get('round10f_error', '')} {type(error).__name__} {error}"
+        try:
+            r10g_section(module, root, index, fresh, checks, found)
+        except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError,
+                subprocess.CalledProcessError) as error:
+            found["round10g_error"] = f"{found.get('round10g_error', '')} {type(error).__name__} {error}"
         found["checks"] = checks
         found["listing"] = cli_runs(module, [["check", "--list-checks"]])[0]
         found["usage"] = cli_runs(module, [["check"], ["check", "--schema", str(root / "worknode.schema.json")]])
@@ -5675,9 +5680,10 @@ R8_PHASE = ("WN-P-001: journey J-zeta's owner is in build_phase core_runtime, ea
 R8_COMPLETION_CYCLE = "WN-P-001 completes after WN-P-003 (required_before_completion)"
 R8_RESOLVE_MISSING = (f"WN-P-003: wiring row 1 (status.close): contract_ref {ZETA_BINDINGS}#local_actions/act.missing: "
                       f"{ZETA_BINDINGS}'s local_actions holds no entry with action_id act.missing; a row whose action "
-                      "the plan at the WorkNode's head no longer holds resolves against the action's retired entry when "
-                      "the plan keeps one, and otherwise names prior_plan_head, a plans commit at which its contract_ref "
-                      "(or production-matrix key) still resolves")
+                      "the plan at the WorkNode's head no longer holds resolves against the action's complete retired "
+                      "entry when the plan keeps one, and otherwise names prior_plan_head, a plans commit at which its "
+                      "contract_ref (or production-matrix key) still resolves; a tombstone or retired list that holds "
+                      "only the action's id needs prior_plan_head too")
 R8_RESOLVE_CONSUMER = ("WN-P-003: wiring row 1 (status.other): ui_element_id status.other is not the typed action's "
                        f"gui_consumer 'status.close' in {ZETA_BINDINGS}#local_actions/act.close_details")
 R8_RESOLVE_FORM = f"WN-P-003: wiring row 1 (status.close): contract_ref {ZETA_BINDINGS}#act is not <file>#<list>/<action_id>"
@@ -10010,6 +10016,18 @@ def r10f_list_checks(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+R10G_TOMBSTONED = {"ui_element_id": "status.tombstoned", "ui_command_id": "cmd.zeta.tombstoned",
+                   "handler_location": "crates/zeta/src/purge.rs"}
+R10G_FAMILY = {"ui_element_id": "home.files.move.left", "ui_command_id": "cmd.workspace_layout.move_surface",
+               "handler_location": "crates/zeta/src/layout.rs"}
+R10G_DROPPED = {"action_id": "act.dropped", "gui_consumer": "status.dropped"}
+R10G_ID_ONLY = ("only by its id ({kind}), which confirms the retirement but cannot check the row's other columns, so a "
+                "removal row resolved through an id-only tombstone or retired list also names prior_plan_head")
+R10G_LOCAL_ID_ONLY = (f"wiring row 1 (status.dropped): contract_ref {ZETA_BINDINGS}#local_actions/act.dropped: "
+                      f"{ZETA_BINDINGS}'s local_actions entry for act.dropped holds only its id (no gui_consumer), which "
+                      "confirms the retirement but cannot check the row's other columns")
+
+
 R10F_CASES = [
     {"id": "r10f-surface-ref",
      "source": "round 10f, R107 (Sol H1): a surface_ref quoted verbatim from the surface unit passes and one that is not "
@@ -10104,11 +10122,11 @@ R10F_CASES = [
      "compiled": r10f_packed},
     {"id": "r10f-removal-rows",
      "source": "round 10f, R123 (Sol N9, Neon NM2): a command row is looked up in the live matrix, every column checked; "
-               "a removed one resolves through the retired-row list (rows and families) or its whole prior entry; one "
-               "with neither, or a wrong column at prior_plan_head, is refused; a local_action row whose file is gone "
-               "resolves through prior_plan_head",
-     "problems_lack": [(f"r10f_wiring_{name}", "wiring row 1") for name in (
-         "live", "tombstoned", "family", "prior", "local_prior")],
+               "a removed one resolves through its whole prior entry; one with neither, or a wrong column at "
+               "prior_plan_head, is refused; a local_action row whose file is gone resolves through prior_plan_head; "
+               "from 10g (R123 ruling) a row the id-only retired-row list names (a row or a family) without "
+               "prior_plan_head is refused",
+     "problems_lack": [(f"r10f_wiring_{name}", "wiring row 1") for name in ("live", "prior", "local_prior")],
      "problems_hold": [("r10f_wiring_live_wrong", "wiring row 1 (status.purge): handler_location "
                                                   "'crates/zeta/src/status.rs' is not the production matrix"),
                        ("r10f_wiring_absent", "wiring row 1 (status.removed): the production matrix "
@@ -10116,10 +10134,175 @@ R10F_CASES = [
                        ("r10f_wiring_prior_wrong", "wiring row 1 (status.removed): ui_command_id 'cmd.zeta.other' is "
                                                    "not the production matrix Plans/Wiring_Matrix.production.json at "
                                                    "prior_plan_head"),
-                       ("r10f_wiring_local_bare", "a row whose action the plan at the WorkNode's head no longer holds")]},
+                       ("r10f_wiring_local_bare", "a row whose action the plan at the WorkNode's head no longer holds"),
+                       ("r10f_wiring_tombstoned", R10G_ID_ONLY.format(kind="a row")),
+                       ("r10f_wiring_family", R10G_ID_ONLY.format(kind="a family"))]},
     {"id": "r10f-list-checks",
      "source": "round 10f: --list-checks carries the amendment 17 rules in the changed rows",
      "compiled": r10f_list_checks},
+]
+
+
+def r10g_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks: dict[str, tuple[list[str], list[str]]],
+                 found: dict[str, Any]) -> None:
+    kit = found["r10c_kit"]
+    rendered, base = kit["rendered"], kit["base"]
+    folder = root / "r10g"
+
+    def attempt(name: str, action: Any) -> None:
+        try:
+            action()
+        except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError,
+                subprocess.CalledProcessError) as error:
+            found["round10g_error"] = f"{found.get('round10g_error', '')} {name}: {type(error).__name__} {error};"
+
+    def run(argv: list[str]) -> tuple[Any, list[str]]:
+        return cli_runs(module, [["--root", str(root), *argv]])[0]
+
+    def wiring_part() -> None:
+        wiring = folder / "wiring"
+        shutil.copytree(root / "Plans", wiring / "Plans")
+        shutil.copy(root / "worknode.schema.json", wiring / "worknode.schema.json")
+        (wiring / R10F_RETIRED_FILE).write_text(json.dumps(R10F_RETIRED), encoding="utf-8")
+        (wiring / ZETA_MATRIX).write_text(json.dumps({"entries": dict(ZETA_MATRIX_ENTRIES, **{
+            row["ui_element_id"]: row for row in (R10G_TOMBSTONED, R10G_FAMILY)})}), encoding="utf-8")
+        (wiring / ZETA_BINDINGS).write_text(json.dumps({"commands": [], "local_actions": ZETA_LOCAL_ACTIONS + [
+            R10G_DROPPED]}), encoding="utf-8")
+        earlier = r10e_commit(wiring, "complete rows")
+        (wiring / ZETA_MATRIX).write_text(json.dumps({"entries": ZETA_MATRIX_ENTRIES}), encoding="utf-8")
+        (wiring / ZETA_BINDINGS).write_text(json.dumps({"commands": [], "local_actions": ZETA_LOCAL_ACTIONS + [
+            {"action_id": "act.dropped", "status": "retired"}]}), encoding="utf-8")
+        later = r10e_commit(wiring, "rows removed; act.dropped kept as an id-only tombstone")
+        found["r10g_wiring_heads"] = (earlier, later)
+        if not (earlier and later):
+            return
+        wiring_index = module.PlanIndex(wiring, None)
+        local = {"ui_element_id": "status.dropped", "ui_command_id": "act.dropped", "handler_location": None,
+                 "kind": "local_action", "sides": ["element", "command"],
+                 "contract_ref": f"{ZETA_BINDINGS}#local_actions/act.dropped"}
+        rows = {"tomb_prior": dict(R10G_TOMBSTONED, sides=["element"], prior_plan_head=earlier),
+                "family_prior": dict(R10G_FAMILY, sides=["element"], prior_plan_head=earlier),
+                "local_prior": dict(local, prior_plan_head=earlier),
+                "tomb_bare": dict(R10G_TOMBSTONED, sides=["element"]),
+                "family_bare": dict(R10G_FAMILY, sides=["element"]),
+                "local_bare": dict(local),
+                "tomb_prior_wrong": dict(R10G_TOMBSTONED, sides=["element"], handler_location="crates/zeta/src/status.rs",
+                                         prior_plan_head=earlier),
+                "local_prior_wrong": dict(local, ui_element_id="status.other", prior_plan_head=earlier)}
+        for name, row in rows.items():
+            worknode = fresh("WN-P-003")
+            worknode["wiring"] = [row]
+            checks[f"r10g_wiring_{name}"] = zeta_check(module, wiring_index, wiring, f"r10g_wiring_{name}", [worknode])
+
+    attempt("wiring", wiring_part)
+
+    def handoff_part() -> None:
+        place = folder / "handoff"
+        out = place / "bind"
+        graph_a = root / "a/compile-receipt.json"
+        known = {state: str(root / "known" / state / "WN-P-001.json") for state in ("planned", "landed")}
+        path = saved(place / "set", [rendered(fresh("WN-P-002"))])[0]
+        steps: dict[str, Any] = {"planned": run(["recompile", str(path), "--workgraph", str(graph_a), "--worknodes",
+                                                 known["planned"], "--bind", str(out)])}
+        gated = r10e_json(path)
+        steps["gate"] = run(["bind", str(path), "--out", str(out), "--base-root", str(base), "--workgraph", str(graph_a)])
+        gate_receipt: dict[str, Any] = {}
+        checks["r10g_handoff_gate"] = zeta_check(module, index, root, "r10g_handoff_gate", [copy.deepcopy(gated)],
+                                                 keep_binding=True, keep_criteria=True, bind_folder=out, base_root=base,
+                                                 for_gate=True, receipt=gate_receipt)
+        steps["refresh"] = run(["recompile", str(path), "--workgraph", str(graph_a), "--worknodes", known["landed"],
+                                "--bind", str(out)])
+        steps["dispatch"] = run(["bind", str(path), "--out", str(out), "--base-root", str(base), "--workgraph",
+                                 str(graph_a), "--landed", json.dumps({"WN-P-001": "f" * 40})])
+        dispatched = r10e_json(path)
+        dispatch_receipt: dict[str, Any] = {}
+        checks["r10g_handoff_dispatch"] = zeta_check(module, index, root, "r10g_handoff_dispatch",
+                                                     [copy.deepcopy(dispatched)], keep_binding=True, keep_criteria=True,
+                                                     bind_folder=out, base_root=base, for_dispatch=True,
+                                                     receipt=dispatch_receipt)
+        short = place / "short"
+        (short / "WN-P-002").mkdir(parents=True)
+        for receipt_path in r10e_receipts(out, "gate"):
+            shutil.copy(receipt_path, short / "WN-P-002" / receipt_path.name)
+        short_receipt: dict[str, Any] = {}
+        checks["r10g_handoff_short"] = zeta_check(module, index, root, "r10g_handoff_short", [copy.deepcopy(dispatched)],
+                                                  keep_binding=True, keep_criteria=True, bind_folder=short,
+                                                  base_root=base, for_dispatch=True, receipt=short_receipt)
+
+        def row(file: Path, role: str | None = None) -> dict[str, Any]:
+            return {"worknode_id": "WN-P-002", **({"role": role} if role else {}), "path": str(file),
+                    "sha256": hashlib.sha256(file.read_bytes()).hexdigest()}
+
+        gate_file = r10e_receipts(out, "gate")[-1]
+        links = sorted((place / "links/WN-P-002").glob("*.json"))
+        steps.update(gate_receipt=gate_receipt, dispatch_receipt=dispatch_receipt, short_receipt=short_receipt,
+                     wanted_gate=[row(gate_file, "gate")],
+                     wanted_dispatch=[row(gate_file, "gate"), row(r10e_receipts(out, "dispatch")[-1], "dispatch")],
+                     wanted_short=[row(short / "WN-P-002" / gate_file.name, "gate")],
+                     wanted_links=[row(link) for link in links], link_count=len(links),
+                     contents=(module.content_sha256(gated), module.content_sha256(dispatched)))
+        found["r10g_handoff"] = steps
+
+    attempt("handoff", handoff_part)
+
+
+def r10g_handoff_pass(found: dict[str, Any]) -> list[str]:
+    entry = found["r10g_handoff"]
+    gate, dispatch = entry["gate_receipt"], entry["dispatch_receipt"]
+    problems = []
+    if entry["link_count"] != 1 or entry["contents"][0] == entry["contents"][1]:
+        problems.append(f"the fixture's refresh wrote {entry['link_count']} links: {entry['refresh']!r}")
+    if (gate.get("binding_receipts"), gate.get("links")) != (entry["wanted_gate"], []):
+        problems.append(f"check --for-gate's run receipt names binding_receipts {gate.get('binding_receipts')!r} and links "
+                        f"{gate.get('links')!r}, not {entry['wanted_gate']!r} and []")
+    if (dispatch.get("binding_receipts"), dispatch.get("links")) != (entry["wanted_dispatch"], entry["wanted_links"]):
+        problems.append(f"check --for-dispatch's run receipt names binding_receipts {dispatch.get('binding_receipts')!r} "
+                        f"and links {dispatch.get('links')!r}, not {entry['wanted_dispatch']!r} and "
+                        f"{entry['wanted_links']!r}")
+    return problems
+
+
+def r10g_handoff_refused(found: dict[str, Any]) -> list[str]:
+    entry = found["r10g_handoff"]
+    short = entry["short_receipt"]
+    if (short.get("binding_receipts"), short.get("links")) != (entry["wanted_short"], entry["wanted_links"]):
+        return [f"a refused check --for-dispatch (no dispatch receipt) names binding_receipts "
+                f"{short.get('binding_receipts')!r} and links {short.get('links')!r}, not {entry['wanted_short']!r} and "
+                f"{entry['wanted_links']!r}"]
+    return []
+
+
+R10G_CASES = [
+    {"id": "r10g-id-only-tombstone-passes",
+     "source": "round 10g, R123 (lead's ruling): a removal row named by an id-only tombstone or retired list that also "
+               "names prior_plan_head resolves there, every column checked: a retired production row, a retired family, "
+               "and a local_action whose entry now holds only its action_id",
+     "problems_lack": [(f"r10g_wiring_{name}", "wiring row 1") for name in ("tomb_prior", "family_prior", "local_prior")]},
+    {"id": "r10g-id-only-tombstone-refused",
+     "source": "round 10g, R123 (lead's ruling): the same rows without prior_plan_head are refused, naming the row, and a "
+               "wrong column at prior_plan_head is refused",
+     "problems_hold": [("r10g_wiring_tomb_bare", "wiring row 1 (status.tombstoned): the production matrix "
+                                                 "Plans/Wiring_Matrix.production.json holds no entry 'status.tombstoned'"),
+                       ("r10g_wiring_tomb_bare", R10G_ID_ONLY.format(kind="a row")),
+                       ("r10g_wiring_family_bare", "wiring row 1 (home.files.move.left)"),
+                       ("r10g_wiring_family_bare", R10G_ID_ONLY.format(kind="a family")),
+                       ("r10g_wiring_local_bare", R10G_LOCAL_ID_ONLY),
+                       ("r10g_wiring_tomb_prior_wrong", "wiring row 1 (status.tombstoned): handler_location "
+                                                        "'crates/zeta/src/status.rs' is not the production matrix "
+                                                        "Plans/Wiring_Matrix.production.json at prior_plan_head"),
+                       ("r10g_wiring_local_prior_wrong", "wiring row 1 (status.other): ui_element_id status.other is not "
+                                                         "the typed action's gui_consumer 'status.dropped'")]},
+    {"id": "r10g-hand-off-record-passes",
+     "source": "round 10g, R113 hand-off record (lead's ruling): check --for-gate names in its run receipt the gate "
+               "receipt it consumed, and check --for-dispatch the gate receipt, the link back to its content and the "
+               "dispatch receipt, each with its path and sha256",
+     "problems_lack": [("r10g_handoff_gate", "binding receipt"), ("r10g_handoff_dispatch", "binding receipt")],
+     "compiled": r10g_handoff_pass},
+    {"id": "r10g-hand-off-record-refused",
+     "source": "round 10g, R113 hand-off record (lead's ruling): a check --for-dispatch refused for a missing dispatch "
+               "receipt still names the gate receipt and link it consumed, and no dispatch receipt",
+     "problems_hold": [("r10g_handoff_short", "no dispatch binding receipt")],
+     "compiled": r10g_handoff_refused},
 ]
 
 
@@ -12038,7 +12221,7 @@ def run(compiler: Path) -> dict[str, Any]:
     except (KeyError, TypeError, AttributeError, StopIteration, IndexError, ValueError) as error:
         found = {"error": f"{type(error).__name__} {error}"}
     for case in AMENDMENT_CASES + ROUND4_CASES + ROUND5_CASES + ROUND6_CASES + ROUND7_CASES + ROUND8_CASES + ROUND9_CASES + (
-            ROUND10_CASES + R10E_CASES + R10F_CASES) + (
+            ROUND10_CASES + R10E_CASES + R10F_CASES + R10G_CASES) + (
             CARGO_CASES + ROUND6_CARGO_CASES if shutil.which("cargo") else []):
         try:
             problems = amendment_judge(case, found)
@@ -12046,7 +12229,8 @@ def run(compiler: Path) -> dict[str, Any]:
             problems = [f"compiler lacks what this case needs: {type(error).__name__} {error}; {found.get('error', '')}"
                         f"{found.get('round5_error', '')}{found.get('round6_error', '')}{found.get('round7_error', '')}"
                         f"{found.get('round8_error', '')}{found.get('round9_error', '')}"
-                        f"{found.get('round10_error', '')}{found.get('round10f_error', '')}"]
+                        f"{found.get('round10_error', '')}{found.get('round10f_error', '')}"
+                        f"{found.get('round10g_error', '')}"]
         verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
                          "problems": problems})
     failed = [verdict["id"] for verdict in verdicts if verdict["status"] == "fail"]
