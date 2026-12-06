@@ -1232,21 +1232,30 @@ member commit, by the rules `pm-audit-closure.py` applies to a `supersedes` link
 comes after the row it supersedes; `supersedes.line` is that row's line as an exact integer and
 `supersedes.closure_id` its `closure_id`; both rows share the `finding_key`; `supersedes.row_sha256`
 is the SHA-256 of that row's raw LF-delimited line; `closed_by_audit_id` is `reaudit.reaudit_id`;
-`hashes.hash_scope` is the validator's anchored scope; `reaudit.record` is a file under
-`Plans/.audits/` at the member commit holding exactly one record for that `closure_id`, whose digest
+`hashes.hash_scope` is the validator's anchored scope; `reaudit.record` is a regular file under
+`Plans/.audits/` at the member commit, added by exactly one ordinary commit in the member commit's
+history with unchanged bytes strictly after the 40-hex `recheck_commit` it claims (`ReceiptLedger`
+provenance, read from pinned git objects at the member commit), holding exactly one record for that
+`closure_id` (parsed with strict JSON rejecting duplicate keys and non-finite constants), whose digest
 is `reaudit.record_sha256`; the record passes the validator's shape check, its `schema_id` and `reaudit_id` are the validator's schema and the row's re-audit, its `line` and `row_sha256` are the superseded row's, its 40-hex `recheck_commit` equals the row's and names a commit in the repository, and its verdict equals `reaudit.outcome`; and the record's verdict fits the new status (`supported` keeps the old
 status, `resolved_differently` moves to the record's `status_now`, a status the validator allows,
 not open and not the old one, and `not_supported` reopens; any other verdict does not verify). The
 chain follows a row only while it has exactly one verified successor, and an open leaf counts as no
 successor. The digests and status sets come from the `pm-audit-closure.py` beside `pm-land.py`,
 loaded without running its command line. A standalone `pm-land.py` carries the same audited
-edge-record constants, canonical digests and shape checks, so the reviewed runner layout is the
+edge-record constants, canonical digests, shape checks, strict JSON parser and pinned
+receipt-provenance check, so the reviewed runner layout is the
 script whether or not the helper was copied beside it; helper-only anchor resolution still fails
 closed without the helper. Even with the helper, fallback staleness never reconstructs a registry
-self-anchor or batch: a row carrying `registry_self_anchor` or `registry_batch_anchor`, and a reference
-whose file is the closure registry itself, gets no fallback staleness and relies on the bound validator
-export. Every other anchored reference is resolved only from git objects at the member commit, never
-from `HEAD`, a branch name or the working tree. The registry is read at the member commit with LF-only line numbers, as `pm-plans-verify.py` and
+self-anchor or batch: a row carrying `registry_self_anchor` or `registry_batch_anchor` gets no
+fallback staleness; a re-audit row (`reaudit` or `supersedes`) gets fallback staleness only when its
+bound committed records file is proven from pinned git objects at the member commit to be once-added
+with unchanged bytes, strictly parsed with distinct `closure_id`s, bound to the row's `record_sha256`,
+and free of closure-registry references, committed symlinks and non-`owner_decision` split packets
+across every record it holds; and any reference whose file is the closure registry itself (whole-file
+or anchored, in legacy or `anchor.v1` scope) or a committed symlink gets no fallback staleness and
+relies on the bound validator export. Every other whole-file or anchored reference is resolved only
+from git objects at the member commit, never from `HEAD`, a branch name or the working tree. The registry is read at the member commit with LF-only line numbers, as `pm-plans-verify.py` and
 `pm-audit-closure.py` read it, so a U+2028 or other separator inside a JSON string never splits a
 record. The row report must agree with those exports, not merely cite one side of them: when an aggregate key changes, the predecessor's complete closure keys must be exactly its export's one aggregate key (or none), this member's exactly its own, and the two export keys must differ. An unchanged export aggregate cannot excuse a dropped, kept or doubled row-report key. An exported reopened row whose `line` is not its registry row's line is not excused, and a
 stale-evidence failure in this member's export counts for a traced row only when its registry line
@@ -1273,9 +1282,11 @@ are listed by kind). More than one occurrence in either form excuses nothing. A 
 only the row key whose fingerprint is that failure's, its normalized key equal to the row key; an
 occurrence in a terminal list carries no fields, so it excuses only a key whose fingerprint is `-`.
 Once in each form counts as one export failure, and one export failure of a kind at a path excuses at
-most one row key on each side. A receipt without that bound export gets no snapshot-lag excuse for
-either kind, and a key still present in the opposite side's bound export excuses neither an
-addition nor a drop. They are safe to excuse inside a batch
+most one row key on each side. This member's receipt must bind that export for either kind (an addition
+or a drop); whenever the opposite side carries a `validate-plan-migration` export, the lookup
+distinguishes `present`, `absent` and `ambiguous` (including multiple occurrences in either form, or an
+unreadable export), and an excuse is allowed only when absence on the opposite side is established — a
+key that is present or ambiguous there excuses neither an addition nor a drop. They are safe to excuse inside a batch
 because the batch closes with `snapshot-current` (`verify --batch-close` refuses a close of a batch
 that changed `Plans/` unless it changes `current_run.json`): on any landing that touches a
 `Plans/.plan_migration/` path or `reports/landing-checks/baseline.json`, which is every follow-up's
@@ -1288,7 +1299,7 @@ names only the run the validator checks), is neither governance staleness nor pr
 whatever the baseline it carries says, so that landing's own check exits 2 while any such row
 survives. On such a landing a committed pointer that is absent, is not a JSON object, names no usable `run_id`,
 or names a `run_path` other than exactly `Plans/.plan_migration/<run_id>` (a trailing slash is not canonical) also exits 2, with a message to
-rewrite the pointer with `snapshot-current`, because the backstop cannot tell which run is current.
+rewrite the pointer with `snapshot-current` (written to stderr under `--json`, like the ordinary pointer verdict), because the backstop cannot tell which run is current.
 
 The one exception is a subcheck that is a permanent sample, and only when all of these hold: the
 producer positively identifies it (`no_export` with the validator's command named, so no complete
