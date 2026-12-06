@@ -2088,6 +2088,7 @@ def zeta_root(root: Path) -> dict[str, Path]:
     (root / "Plans/deferred_acceptance_criteria_registry.json").write_text(json.dumps({"items": [
         {"item_id": "dac-ZE-004", "plan_unit_id": "ZE-004", "state": "approved"}]}), encoding="utf-8")
     (root / ZETA_BINDINGS).write_text(json.dumps({"commands": [], "local_actions": ZETA_LOCAL_ACTIONS}), encoding="utf-8")
+    (root / ZETA_MATRIX).write_text(json.dumps({"entries": ZETA_MATRIX_ENTRIES}), encoding="utf-8")
     paths = {"catalogue": root / "catalogue/catalogue.json", "hosts": root / "fleet/hosts.json",
              "known_planned": root / "known/planned/WN-P-001.json", "known_landed": root / "known/landed/WN-P-001.json",
              "regroup": root / "drafted/WN-P-010.json", "old_graph": root / "old/compile-receipt.json"}
@@ -2374,6 +2375,11 @@ def zeta_fixture(module: ModuleType) -> dict[str, Any]:
         except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError,
                 subprocess.CalledProcessError) as error:
             found["round10_error"] = f"{found.get('round10_error', '')} fifth follow-up: {type(error).__name__} {error}"
+        try:
+            r10f_section(module, root, index, fresh, checks, found)
+        except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError,
+                subprocess.CalledProcessError) as error:
+            found["round10f_error"] = f"{found.get('round10f_error', '')} {type(error).__name__} {error}"
         found["checks"] = checks
         found["listing"] = cli_runs(module, [["check", "--list-checks"]])[0]
         found["usage"] = cli_runs(module, [["check"], ["check", "--schema", str(root / "worknode.schema.json")]])
@@ -4483,6 +4489,7 @@ def round8_variants(module: ModuleType, index: Any, root: Path, paths: dict[str,
                                                    catalogue=made["changed"][0], **dispatch)
         checks["r8_manifest_uncatalogued"] = zeta_check(module, index, root, "r8_manifest_uncatalogued", [manifested("full")],
                                                         **dispatch)
+        found["r8_manifest_kit"] = {"manifested": manifested, "made": made, "dispatch": dispatch}
 
     attempt("manifest", manifest_section)
 
@@ -4606,6 +4613,7 @@ def r8_unblock_section(module: ModuleType, root: Path, found: dict[str, Any]) ->
     handed = r8_unblock_set(module, root, "handed", {"ZE-004": False}, [["ZE-004"]], 4)
     (handed_id,) = handed["paths"]
     handed_path = handed["paths"][handed_id]
+    r8_bound(module, handed, [handed_id])
     document = json.loads(handed_path.read_text(encoding="utf-8"))
     document["state_history"] += [
         {"state": "intake_pending", "at": "2026-12-06T02:00:00Z", "generation": 0, "reason": "handed off"},
@@ -4613,7 +4621,6 @@ def r8_unblock_section(module: ModuleType, root: Path, found: dict[str, Any]) ->
          "wake": [{"kind": "deferred_criteria", "ref": "dac-ZE-004"}]}]
     handed_path.write_text(json.dumps(document, indent=1), encoding="utf-8")
     handed_sha = r8_content(module, handed_path)
-    r8_bound(module, handed, [handed_id])
     handed_gate = r8_gate(handed, "pass", [(handed_id, handed_sha, "pass")])
     handed_evidence = r8_evidence(module, handed, "complete", "completeness", "ZE-004", handed_sha)
     found["r8_handed_refused"] = r8_unblock(module, handed, [handed_id], [handed_gate], [handed_evidence])
@@ -4652,11 +4659,11 @@ def r9_files(made: dict[str, Any]) -> dict[str, str]:
 def r9_prepared(module: ModuleType, root: Path, name: str, deferred: dict[str, bool], parts: list[list[str]],
                 max_items: int, handed: bool) -> tuple[dict[str, Any], list[str], dict[str, str], Path]:
     made = r8_unblock_set(module, root, name, deferred, parts, max_items)
+    members = sorted(made["paths"])
+    r8_bound(module, made, members)
     if handed:
         r9_handed(made)
-    members = sorted(made["paths"])
     shas = {member: r8_content(module, made["paths"][member]) for member in members}
-    r8_bound(module, made, members)
     return made, members, shas, r8_gate(made, "pass", [(member, shas[member], "pass") for member in members])
 
 
@@ -4949,14 +4956,15 @@ def round10_variants(module: ModuleType, index: Any, root: Path, paths: dict[str
             gate, graph=module.WorkGraph([graph_only / "compile-receipt.json"])))
 
         folder = root / "r10b_reach_bind"
-        enforcer = fresh("WN-P-001")
-        enforcer["request"]["source_plan_unit_ids"] = ["BE-001"]
-        enforcer_file = saved(folder / "enforcer", [enforcer])[0]
         def traced(worknode: dict[str, Any]) -> dict[str, Any]:
             worknode["acceptance_items"][0]["source_acceptance_unit_ids"] = sorted({
                 record["acceptance_unit_id"] for unit_id in worknode["request"]["source_plan_unit_ids"]
                 for record in index.real_acceptance(unit_id)})
             return worknode
+
+        enforcer = fresh("WN-P-001")
+        enforcer["request"]["source_plan_unit_ids"] = ["BE-001"]
+        enforcer_file = saved(folder / "enforcer", [traced(enforcer)])[0]
 
         reader = rendered(traced(reaching("WN-P-002", ["AL-001"], outside("BE-001", ["AL-001"]))))
         lonely = rendered(traced(reaching("WN-P-003", ["AL-002"], outside("BE-001", ["AL-002"]))))
@@ -5559,6 +5567,9 @@ R7_JOURNEY_CHECK = "zeta_journey_store_read"
 R7_JOURNEY_SHOT = "target/zeta/journey.png"
 R7_JOURNEY_COMMAND = "cargo test -p zeta --test zeta journey -- --exact"
 ZETA_BINDINGS = "Plans/projects_refresh_command_bindings.json"
+ZETA_MATRIX = "Plans/Wiring_Matrix.production.json"
+ZETA_MATRIX_ENTRIES = {"status.purge": {"ui_element_id": "status.purge", "ui_command_id": "cmd.zeta.purge",
+                                        "handler_location": "crates/zeta/src/sweep.rs"}}
 ZETA_LOCAL_ACTIONS = [{"action_id": "act.open_details", "gui_consumer": "status.open"},
                       {"action_id": "act.close_details", "gui_consumer": "status.close"}]
 R7_CONTRACT = f"{ZETA_BINDINGS}#local_actions/act.open_details"
@@ -6253,7 +6264,7 @@ def r8_unblock_pass(found: dict[str, Any]) -> list[str]:
     if written.get("content_sha256_after") != result["content"][worknode_id] or written.get("generation_after") != 0 or \
             "deferred[ZE-004].gate_verdict" not in written.get("fields", []):
         problems.append(f"the unblock receipt's file entry is {written!r}")
-    if result["links"] != [f"{worknode_id}/{result['content'][worknode_id]}.json"]:
+    if result["links"] != [f"{worknode_id}/{result['content'][worknode_id]}.g0.json"]:
         problems.append(f"the unblock links are {result['links']!r}")
     return problems
 
@@ -6731,7 +6742,7 @@ def r9_again(found: dict[str, Any]) -> list[str]:
     receipt = again["receipt"] or {}
     entry = (receipt.get("files") or [{}])[0]
     if receipt.get("all_already_written") is not True or receipt.get("already_written") != [worknode_id] or \
-            not str(entry.get("already_written") or "").endswith(f"{worknode_id}/{again['content'][worknode_id]}.json"):
+            not str(entry.get("already_written") or "").endswith(f"{worknode_id}/{again['content'][worknode_id]}.g1.json"):
         problems.append(f"the rerun's receipt is {receipt!r}")
     if not any("every WorkNode is already written by this intent" in line for line in again["lines"]):
         problems.append(f"the rerun prints {again['lines']!r}")
@@ -7709,11 +7720,12 @@ def r10c_deferred(found: dict[str, Any]) -> list[str]:
     entry = found["r10c_bind"]
     problems = []
     waiting = [receipt.get("deferred_checks") for receipt in entry["waiting"]["receipts"]]
-    wanted = [[{"check_id": FILLED_CHECK_ID,
+    wanted = [[{"check_id": FILLED_CHECK_ID, "state": "waiting",
                 "reason": "an outside check of BE-001 rule criterion:BE-001-A001: the owner build of BE-001: WN-P-003 not "
                           "landed",
                 "waiting_on": [{"contract_unit_id": "BE-001", "missing_build": ["WN-P-003"]}]},
-               {"check_id": "nu_journey_check", "reason": "the check of journey J-r10c: WN-P-005 not landed",
+               {"check_id": "nu_journey_check", "state": "waiting", "reason": "the check of journey J-r10c: WN-P-005 not "
+                                                                             "landed",
                 "waiting_on": [{"journey_id": "J-r10c", "unlanded": ["WN-P-005"]}]}]]
     if entry["waiting"]["run"][0] != 0 or waiting != wanted:
         problems.append(f"bind --landed before the landings gives {entry['waiting']['run']!r}, deferred_checks {waiting!r}")
@@ -7889,8 +7901,8 @@ def r10d_attempt_refused(found: dict[str, Any]) -> list[str]:
     entry = r10d_brief_entry(found)
     problems = []
     for name, fragment in (
-            ("attempt_left", f"--bind-receipt {entry['paths']['waiting']} still lists deferred checks {FILLED_CHECK_ID}, "
-                             "nu_journey_check"),
+            ("attempt_left", f"--bind-receipt {entry['paths']['waiting']} still lists every deferred check as waiting, "
+                             f"none ready: {FILLED_CHECK_ID} ("),
             ("attempt_changed", f"WN-P-003's file {entry['claimant']} has sha256 ")):
         code, lines = entry["runs"][name]
         if code != 2 or entry["texts"][name] is not None or not any(
@@ -8510,8 +8522,9 @@ def r10e_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks:
         adoption = folder / "adoption"
         roots = {}
         for name, text in (("gated", THETA_UNITS["TH-002"][1]),
-                           ("adopted", "The Theta exports are built by the native writer. Native Theta export handling is "
-                                       "required and NOT_RUN.")):
+                           ("adopted", "The Theta exports are built by the native writer.\nCurrent selected assignment "
+                                       "(2026-12-06): theta.export@1.0.0 is registered for project_only. Native Theta "
+                                       "export handling is required and NOT_RUN.")):
             plans = adoption / f"plans-{name}"
             binding_root(plans)
             plan_root(plans, THETA_DOC, dict(THETA_UNITS, **{"TH-002": (THETA_UNITS["TH-002"][0], text,
@@ -8519,6 +8532,8 @@ def r10e_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks:
             roots[name] = (plans, r10e_commit(plans, f"theta {name}"))
         ticket = fresh("WN-P-004")
         ticket["status"] = "blocked"
+        ticket["state_history"] = [{"state": "checked", "at": "2026-12-06T10:00:00Z", "generation": 0},
+                                   {"state": "blocked", "at": "2026-12-06T10:05:00Z", "generation": 0}]
         ticket["request"]["blocker_refs"] = ["producer_adoption:TH-002"]
         ticket["findings"].append({"finding_id": "F-TH-002-adoption-gate", "kind": "unsettled_detail", "plan_unit_id": "TH-002",
                                    "disposition": "open_gap", "severity": "medium",
@@ -8605,7 +8620,7 @@ def r10e_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks:
         flow["gate"] = gate_bound(linked_file, lout)
         flow["refresh"] = recompiled_with(linked_file, "landed", lout)
         flow["after"] = module.content_sha256(r10e_json(linked_file))
-        flow["link"] = r10e_json(lineage / "links/WN-P-002" / f"{flow['after']}.json")
+        flow["link"] = r10e_json(lineage / "links/WN-P-002" / f"{flow['after']}.g0.json")
         flow["dispatch"] = dispatch_bound(linked_file, lout)
         check("r10e_link_dispatch", [r10e_json(linked_file)], keep_binding=True, keep_criteria=True, bind_folder=lout,
               base_root=base, for_dispatch=True)
@@ -8616,7 +8631,7 @@ def r10e_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks:
         edited_file.write_text(json.dumps(edited, indent=1), encoding="utf-8")
         flow["edited_refresh"] = recompiled_with(edited_file, "landed", eout)
         flow["edited_after"] = module.content_sha256(r10e_json(edited_file))
-        flow["edited_link"] = (lineage / "links/WN-P-002" / f"{flow['edited_after']}.json").exists()
+        flow["edited_link"] = (lineage / "links/WN-P-002" / f"{flow['edited_after']}.g0.json").exists()
         flow["edited_dispatch"] = dispatch_bound(edited_file, eout)
         check("r10e_link_edited_dispatch", [r10e_json(edited_file)], keep_binding=True, keep_criteria=True, bind_folder=eout,
               base_root=base, for_dispatch=True)
@@ -8633,7 +8648,7 @@ def r10e_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks:
             flow[name] = run(["link", str(saved(lineage / name, [document])[0]), "--before", str(linked_file), "--kind",
                               "duplicate_allowed", "--bind", str(lout)])
         flow["duplicated_sha"] = module.content_sha256(duplicated)
-        flow["duplicated_link"] = r10e_json(lineage / "links/WN-P-002" / f"{flow['duplicated_sha']}.json")
+        flow["duplicated_link"] = r10e_json(lineage / "links/WN-P-002" / f"{flow['duplicated_sha']}.g0.json")
 
         user = fresh("WN-P-002")
         user["uses"] = [{"name": "RecordId", "from": "zeta::store", "why": "reads the ids the store gives"}]
@@ -8868,8 +8883,9 @@ def r10e_adoption(found: dict[str, Any]) -> list[str]:
     request = after.get("request") or {}
     finding = next((item for item in after.get("findings") or [] if item.get("finding_id") == "F-TH-002-adoption-gate"), {})
     if adopted["code"] != 0 or (request.get("blocker_refs"), after.get("status"), request.get("status"),
-                                finding.get("disposition")) != ([], "accepted", "request_draft", "resolved") or \
-            f"Resolved at plans head {entry['head']}" not in str(finding.get("text")):
+                                finding.get("disposition")) != ([], "checked", "request_draft", "resolved") or \
+            f"Resolved at plans head {entry['head']}" not in str(finding.get("text")) or \
+            "current assignments" not in str(finding.get("text")):
         problems.append(f"unblock --adoption at a head where TH-002 is no longer gated gives {adopted['lines']!r}: "
                         f"blocker_refs {request.get('blocker_refs')!r}, status {after.get('status')!r}, finding {finding!r}")
     if len(entry["links"]) != 1:
@@ -8932,8 +8948,8 @@ def r10e_lineage(found: dict[str, Any]) -> list[str]:
         problems.append(f"the provider fixtures give gate {provider['gate']!r}, link {provider['link']!r}, same provider "
                         f"{provider['same']!r}")
     if provider["differ"][0] != 2 or not any(
-            "uses RecordId from zeta::store: the provider is WN-P-004 at dispatch, but the gate's binding receipt "
-            f"{provider['gate_name']} names WN-P-001" in line for line in provider["differ"][1]):
+            "uses RecordId from zeta::store (entry 1): the provider is WN-P-004 at dispatch, but the gate's binding receipt "
+            f"{provider['gate_name']} names WN-P-001 for that entry" in line for line in provider["differ"][1]):
         problems.append(f"a provider that differs from the gate receipt across a link gives {provider['differ']!r}")
     return problems
 
@@ -8972,7 +8988,9 @@ def r10e_late(found: dict[str, Any]) -> list[str]:
         problems.append(f"bind --since after a late held claim gives {entry['claimed']!r}, recheck "
                         f"{claimed.get('recheck')!r}, deferred {claimed.get('deferred_checks')!r}, since "
                         f"{claimed.get('since')!r}")
-    if entry["landed"][0] != 0 or landed.get("recheck") != recheck or landed.get("deferred_checks") != []:
+    if entry["landed"][0] != 0 or landed.get("recheck") != recheck or landed.get("deferred_checks") != [
+            {"check_id": check_id, "state": "ready", "reason": "every WorkNode in its waiting_on has landed",
+             "waiting_on": []}]:
         problems.append(f"bind --since once the claimant landed gives {entry['landed']!r}, recheck {landed.get('recheck')!r}, "
                         f"deferred {landed.get('deferred_checks')!r}")
     text = entry["text"] or ""
@@ -9055,7 +9073,8 @@ R10E_LISTED = {
                        "prior_plan_head"],
     "visual-artifact": ["names a required_artifact (not empty, not none), and the rendered binding lists it in "
                         "expected_artifacts"],
-    "link": ["link <WorkNode> --before <earlier file> --kind <kind> writes links/<worknode_id>/<new content_sha256>.json"],
+    "link": ["link <WorkNode> --before <earlier file> --kind <kind> writes links/<worknode_id>/<new "
+             "content_sha256>.g<generation>.json"],
     "brief-receipt": ["also renders each check the current receipt lists in recheck, with every enforcer's interface lines "
                       "and landed commit"]}
 
@@ -9117,7 +9136,8 @@ R10E_CASES = [
      "compiled": r10e_trace},
     {"id": "r10e-unblock-adoption",
      "source": "round 10e, item 4 (R95): unblock --adoption exits 3 with no change while the unit is gated, removes the "
-               "blocker, resolves the finding with the plans head and writes accepted once it is not, and refuses a "
+               "blocker, resolves the finding with the plans head and restores the state before the block once it is not "
+               "(R111: checked, short of the gate), and refuses a "
                "unit with no native ticket",
      "compiled": r10e_adoption},
     {"id": "r10e-numbered-receipts",
@@ -9185,6 +9205,921 @@ R10E_CASES = [
      "source": "round 10e, item 15: --list-checks has the visual-artifact row, the changed rows and the footer compiler "
                "0.13.0, and the usage names link",
      "compiled": r10e_list_checks},
+]
+
+
+R10F_REF = "record_id"
+R10F_REF_OTHER = "written_at"
+R10F_REF_ABSENT = "store_record"
+R10F_EVIDENCE = ["Plans/Beta.md#be-001"]
+R10F_ASSIGNED = "Current selected assignment (2026-12-06): theta.export@1.0.0 is registered for project_only."
+R10F_WAITING = "Current selected assignment (2026-12-06): theta.import@1.0.0 waits for producer adoption."
+R10F_NATIVE = "Native Theta export handling is required and NOT_RUN."
+R10F_NO_CODE = "No writer, handler or native availability follows from this preparation."
+R10F_THETA = {
+    "partial": (f"The Theta exports are built by the native writer.\n{R10F_ASSIGNED}\n{R10F_WAITING} {R10F_NATIVE}", {}),
+    "adopted": (f"The Theta exports are built by the native writer.\n{R10F_ASSIGNED} {R10F_NATIVE}", {}),
+    "prepared": (f"The Theta exports are prepared. {R10F_NO_CODE}\n{R10F_ASSIGNED} {R10F_NATIVE}",
+                 {"node_compile_hint": {"mode": "contract_only"}}),
+    "kept": (f"The Theta exports are built by the native writer.\n{R10F_ASSIGNED} {R10F_NATIVE}",
+             {"negative_constraints": ["No native writer follows from this unit."]}),
+}
+R10F_SMALL = "Plans/zeta-extra.schema.json"
+R10F_SMALL_DOCUMENT = {"type": "object", "properties": {"batch": {"type": "integer", "minimum": 1}}}
+R10F_GONE_BASE = {"crates/zeta/Cargo.toml": R10_USES_BASE["crates/zeta/Cargo.toml"], "crates/zeta/src/lib.rs": "pub mod reader;\n",
+                  "crates/zeta/src/reader.rs": "pub struct Reader;\n"}
+R10F_REMOVED = {"ui_element_id": "status.removed", "ui_command_id": "cmd.zeta.removed",
+                "handler_location": "crates/zeta/src/purge.rs"}
+R10F_RETIRED_FILE = "Plans/PMConcept7_Home_Workspace_Control_Reconciliation.json"
+R10F_RETIRED = {"control_census": {"retired_rows_2026_10_09": {"rows": ["status.tombstoned"]},
+                                   "retired_rows_2026_08_12": {"families": ["home.<surface>.move.<host>"]}}}
+R10F_PACKED_ID = "zeta_beta_mismatch_contract"
+R10F_WAITING_PREFIX = "still lists every deferred check as waiting, none ready: "
+R10F_BOTH_ROUTES = "both routes; the test calls each directly, and keeps the base route"
+R10F_BASE_ROUTE = ("While a rule's base route stands (base_module), its check also calls the base module's surface "
+                   "directly, as the base commit holds it, beside each enforcer's.")
+R10F_GONE = ("the base module is gone at dispatch, so bind --landed refuses: the managing step records its retirement by "
+             "rewriting the entry without base_module")
+R10F_FOREIGN = ("reaches ZE-001: a held entry whose rule criterion:ZE-001-A001 on surface ZE-002 names a surface that is "
+                "neither a source unit of this WorkNode nor a never-built unit; whatever the contract unit")
+R10F_SURFACE_NOTE = ("reaches-listed: never-built unit NU-002 [never built: contract only] rule criterion:NU-002-A001 on "
+                     "surface NU-003, listed by the outside entry of WN-N-004, is in no held entry in set N or the "
+                     "WorkGraph")
+R10F_LOOK_NOTE = "context.screen names the catalogued screen scr-zeta-status with no look, and there is no design_source"
+
+
+def r10f_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks: dict[str, tuple[list[str], list[str]]],
+                 found: dict[str, Any]) -> None:
+    kit = found["r10c_kit"]
+    entry, reaching, rendered, nu_node, nu_check = (kit[name] for name in (
+        "entry", "reaching", "rendered", "nu_node", "nu_check"))
+    base, shown = kit["base"], kit["shown"] / "compile-receipt.json"
+    claimant = json.loads(kit["claimant"].read_text(encoding="utf-8"))
+    claimant_file = str(kit["claimant"])
+    folder = root / "r10f"
+    landing = json.dumps({"WN-P-003": "a" * 40})
+    tags = module.T3Tags(root / "t3/t3-tags.json")
+    gate = {"for_gate": True, "t3_tags": tags, "t3_refs": module.T3Refs(root / "refs-full"),
+            "base_root": root / "base_targets"}
+
+    def attempt(name: str, action: Any) -> None:
+        try:
+            action()
+        except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError,
+                subprocess.CalledProcessError) as error:
+            found["round10f_error"] = f"{found.get('round10f_error', '')} {name}: {type(error).__name__} {error};"
+
+    def check(name: str, worknodes: list[dict[str, Any]], **options: Any) -> None:
+        checks[name] = zeta_check(module, index, root, name, worknodes, **options)
+
+    def run(argv: list[str]) -> tuple[Any, list[str]]:
+        return cli_runs(module, [["--root", str(root), *argv]])[0]
+
+    def ruled(key: str, checked: bool = True, **more: Any) -> dict[str, Any]:
+        return {"rule": key, "check_ids": ["OWN_CHECK"] if checked else [], **more}
+
+    def shaped(contract: str, via: list[str], side: str, *rules: dict[str, Any], **more: Any) -> dict[str, Any]:
+        return {"contract_unit_id": contract, "via": via, "side": side, "rules": list(rules), **more}
+
+    def consumer(*rules: dict[str, Any], **more: Any) -> dict[str, Any]:
+        return rendered(reaching(fresh("WN-P-002"), ["AL-001"], shaped("BE-001", ["AL-001"], "outside", *rules, **more)))
+
+    def newest(out: Path, kind: str) -> Any:
+        return r10e_json((r10e_receipts(out, kind) or [None])[-1])
+
+    def bound(path: Path, out: Path, *more: str, worknodes: tuple[str, ...] = (claimant_file,),
+              base_root: Path | None = None) -> tuple[Any, list[str]]:
+        return run(["bind", str(path), "--out", str(out), "--base-root", str(base_root or base), "--workgraph", str(shown),
+                    *(["--worknodes", *worknodes] if worknodes else []), *more])
+
+    def text_of(path: Path) -> str | None:
+        return path.read_text(encoding="utf-8") if path.exists() else None
+
+    def surfaces_part() -> None:
+        check("r10f_ref_verbatim", [consumer(ruled(R10E_KEY, surface_ref=R10F_REF))])
+        check("r10f_ref_absent", [consumer(ruled(R10E_KEY, surface_ref=R10F_REF_ABSENT))])
+
+        def two(first: str, second: str) -> dict[str, Any]:
+            return rendered(reaching(fresh("WN-P-002"), ["AL-001"],
+                                     shaped("BE-001", ["AL-001"], "outside", ruled(R10E_KEY, surface_ref=first)),
+                                     shaped("BE-001", ["AL-001"], "outside", ruled(R10E_KEY, surface_ref=second),
+                                            base_module="zeta::store")))
+
+        check("r10f_ref_two", [two(R10F_REF, R10F_REF_OTHER)])
+        check("r10f_ref_twice", [two(R10F_REF, R10F_REF)])
+        ref_claimant = copy.deepcopy(claimant)
+        ref_claimant["reaches"][0]["rules"][0]["surface_ref"] = R10F_REF
+        ref_file = str(saved(folder / "refs/claimant", [ref_claimant])[0])
+        rows = {}
+        for name, ref in (("same", R10F_REF), ("other", R10F_REF_OTHER)):
+            path = saved(folder / f"refs/{name}", [consumer(ruled(R10E_KEY, surface_ref=ref))])[0]
+            out = folder / f"refs/{name}-bind"
+            rows[name] = {"run": bound(path, out, worknodes=(ref_file,)), "receipt": newest(out, "gate")}
+        found["r10f_refs"] = rows
+
+    attempt("surfaces", surfaces_part)
+
+    def evidence_part() -> None:
+        named_gap = ruled(R10E_KEY, False, disposition="named_gap", evidence=R10F_EVIDENCE)
+        check("r10f_evidence_named_gap", [consumer(named_gap)])
+        check("r10f_evidence_human_only", [consumer(ruled(R10E_KEY, False, disposition="human_only",
+                                                          evidence=R10F_EVIDENCE))])
+        check("r10f_evidence_bare", [consumer(ruled(R10E_KEY, False))])
+        path = saved(folder / "evidence/set", [consumer(named_gap)])[0]
+        out = folder / "evidence/bind"
+        found["r10f_evidence"] = {"run": bound(path, out), "receipt": newest(out, "gate")}
+
+    attempt("evidence", evidence_part)
+
+    def trace_part() -> None:
+        traced = fresh("WN-P-005")
+        moved = traced["acceptance_items"].pop()
+        journey_check = dict(copy.deepcopy(moved["check"]), check_id="zeta_purge_journey_counts_records")
+        traced["journeys"] = [{"journey_id": "J-r10f-purge", "worknode_ids": ["WN-P-006"], "action": moved["action"],
+                               "result": moved["result"], "second_look": moved["second_look"], "check": journey_check,
+                               "source_acceptance_unit_ids": list(moved["source_acceptance_unit_ids"])}]
+        left = copy.deepcopy(traced)
+        left["unit_parts"][0].setdefault("leftovers", []).append({
+            "acceptance_unit_ids": list(moved["source_acceptance_unit_ids"]), "worknode_id": "WN-P-006",
+            "wake": [{"kind": "dependency_landed", "ref": "WN-P-006"}]})
+        found["r10f_trace_moved"] = list(moved["source_acceptance_unit_ids"])
+        check("r10f_trace_carried", [traced, fresh("WN-P-006")])
+        check("r10f_trace_left", [left, fresh("WN-P-006")])
+
+    attempt("trace", trace_part)
+
+    def ready_part() -> None:
+        ready = folder / "ready"
+        (root / R10F_SMALL).write_text(json.dumps(R10F_SMALL_DOCUMENT), encoding="utf-8")
+        journeyed = json.loads(kit["journeyed"].read_text(encoding="utf-8"))
+        journeyed["request"]["read_set"] = list(journeyed["request"].get("read_set") or []) + [R10F_SMALL]
+        journeyed = rendered(journeyed)
+        path = saved(ready / "set", [journeyed])[0]
+        out = ready / "bind"
+        runs: dict[str, Any] = {"gate": bound(path, out), "waiting": bound(path, out, "--landed", "{}")}
+        first = r10e_receipts(out, "dispatch")[-1]
+        runs["landed"] = bound(path, out, "--landed", landing, "--since", str(first))
+        second = r10e_receipts(out, "dispatch")[-1]
+        runs["brief"] = run(["brief", str(path), "--out", str(ready / "briefs/attempt.md"), "--checks-attempt", str(first),
+                             "--bind-receipt", str(second)])
+        runs["none"] = run(["brief", str(path), "--out", str(ready / "briefs/none.md"), "--checks-attempt", str(first),
+                            "--bind-receipt", str(first)])
+        runs.update(first=r10e_json(first), second=r10e_json(second), first_path=str(first),
+                    text=text_of(ready / "briefs/attempt.md"), none_written=(ready / "briefs/none.md").exists(),
+                    item_check=journeyed["acceptance_items"][0]["check"]["check_id"])
+        found["r10f_ready"] = runs
+
+    attempt("ready", ready_part)
+
+    def adoption_part() -> None:
+        adoption = folder / "adoption"
+        heads = {}
+        for name, (text, extra) in R10F_THETA.items():
+            plans = adoption / f"plans-{name}"
+            binding_root(plans)
+            title, _, criteria, hints = THETA_UNITS["TH-002"]
+            plan_root(plans, THETA_DOC, dict(THETA_UNITS, **{"TH-002": (title, text, criteria, dict(hints, **extra))}))
+            heads[name] = (plans, r10e_commit(plans, f"theta {name}"))
+        graph_file = adoption / "graph/compile-receipt.json"
+        graph_file.parent.mkdir(parents=True)
+        shutil.copy(root / "a/compile-receipt.json", graph_file)
+
+        def ticket(name: str, prior: str, unfilled: bool = False, gap: bool = False) -> Path:
+            document = fresh("WN-P-004")
+            document.update(status="blocked", state_history=[
+                {"state": prior, "at": "2026-12-06T10:00:00Z", "generation": 0},
+                {"state": "blocked", "at": "2026-12-06T10:05:00Z", "generation": 0}])
+            document["request"]["blocker_refs"] = ["producer_adoption:TH-002"]
+            document["findings"].append({"finding_id": "F-TH-002-adoption-gate", "kind": "unsettled_detail",
+                                         "plan_unit_id": "TH-002", "disposition": "open_gap", "severity": "medium",
+                                         "text": "TH-002's native work waits on producer adoption."})
+            if gap:
+                document["findings"].append({"finding_id": "F-WN-P-004-sweep-order", "kind": "unsettled_detail",
+                                             "plan_unit_id": "ZE-004", "disposition": "open_gap", "severity": "medium",
+                                             "text": "The sweep order is not settled."})
+            if unfilled:
+                document["title"] = module.FILL
+            return saved(adoption / name, [rendered(document)])[0]
+
+        def adopt(plans_name: str, path: Path, receipt: str, *more: str) -> dict[str, Any]:
+            before = path.read_bytes()
+            code, lines = cli_runs(module, [["--root", str(heads[plans_name][0]), "unblock", str(path), "--adoption",
+                                             "TH-002", "--workgraph", str(graph_file), "--receipt",
+                                             str(adoption / receipt), *more]])[0]
+            return {"code": code, "lines": lines, "changed": path.read_bytes() != before, "after": r10e_json(path),
+                    "receipt": r10e_json(adoption / receipt)}
+
+        if not all(head for _, head in heads.values()):
+            return
+        accepted = ticket("accepted", "accepted")
+        custom = adoption / "custom/bind"
+        bind_run = run(["bind", str(accepted), "--out", str(custom), "--base-root", str(base)])
+        gate_file = adoption / "gate.jsonl"
+        gate_file.write_text(json.dumps({"run": "gate", "set": "P"}) + "\n" + json.dumps({
+            "worknode_id": "WN-P-004", "verdict": "pass", "content_sha256": module.content_sha256(r10e_json(accepted))})
+            + "\n", encoding="utf-8")
+        results = {"partial": adopt("partial", ticket("partial", "checked"), "partial.json"),
+                   "ungated": adopt("adopted", ticket("ungated", "draft", unfilled=True, gap=True), "ungated.json"),
+                   "bind": bind_run,
+                   "accepted": adopt("adopted", accepted, "accepted.json", "--gate", str(gate_file), "--bind",
+                                     str(custom)),
+                   "rerun": adopt("adopted", accepted, "rerun.json", "--gate", str(gate_file), "--bind", str(custom)),
+                   "prepared": adopt("prepared", ticket("prepared", "checked"), "prepared.json"),
+                   "kept": adopt("kept", ticket("kept", "checked"), "kept.json"),
+                   "roles": {name: module.PlanIndex(plans, None).build_role("TH-002") for name, (plans, _) in heads.items()},
+                   "custom_links": sorted(path.relative_to(adoption).as_posix()
+                                          for path in (adoption / "custom").rglob("*.g*.json")
+                                          if "unblock" in path.parts),
+                   "head": heads["adopted"][1], "custom": str(custom)}
+        found["r10f_adoption"] = results
+
+    attempt("adoption", adoption_part)
+
+    def past_part() -> None:
+        past = folder / "past"
+        out = past / "bind"
+        start = rendered(fresh("WN-P-001"))
+        start["status"] = "checked"
+        start_file = saved(past / "start", [start])[0]
+        steps: dict[str, Any] = {"gate": run(["bind", str(start_file), "--out", str(out), "--base-root", str(base)])}
+        later = dict(copy.deepcopy(start), status="accepted", duplicate_allowed=[R10E_DUPLICATE])
+        later_file = saved(past / "later", [later])[0]
+        steps["link"] = run(["link", str(later_file), "--before", str(start_file), "--kind", "duplicate_allowed", "--bind",
+                             str(out)])
+        steps["tree"] = r8_tree(out)
+        steps["rebound"] = run(["bind", str(later_file), "--out", str(out), "--base-root", str(base)])
+        steps["after"] = r8_tree(out)
+        lone_file = saved(past / "lone", [dict(copy.deepcopy(start), status="accepted")])[0]
+        lone_out = past / "lone-bind"
+        steps["lone"] = run(["bind", str(lone_file), "--out", str(lone_out), "--base-root", str(base)])
+        steps["lone_tree"] = r8_tree(lone_out)
+        found["r10f_past"] = steps
+
+    attempt("past", past_part)
+
+    def receipts_part() -> None:
+        place = folder / "receipts"
+        reader = json.loads(kit["reader"].read_text(encoding="utf-8"))
+        reader_file = saved(place / "set", [reader])[0]
+        out = place / "bind"
+        runs: dict[str, Any] = {"gate": bound(reader_file, out), "dispatch": bound(reader_file, out, "--landed", landing)}
+        dispatch_path = r10e_receipts(out, "dispatch")[-1]
+        gate_path = r10e_receipts(out, "gate")[-1]
+        mislabeled = place / "mislabeled/WN-P-002"
+        mislabeled.mkdir(parents=True)
+        shutil.copy(dispatch_path, mislabeled / dispatch_path.name)
+        shutil.copy(dispatch_path, mislabeled / gate_path.name)
+        check("r10f_receipt_named", [copy.deepcopy(reader)], keep_binding=True, keep_criteria=True, bind_folder=out,
+              base_root=base, for_dispatch=True)
+        check("r10f_receipt_mislabeled", [copy.deepcopy(reader)], keep_binding=True, keep_criteria=True,
+              bind_folder=place / "mislabeled", base_root=base, for_dispatch=True)
+        moved = r10e_json(dispatch_path)
+        moved["base_commit"] = "f" * 40
+        moved_path = place / "moved" / dispatch_path.name
+        moved_path.parent.mkdir(parents=True)
+        moved_path.write_text(json.dumps(moved), encoding="utf-8")
+        runs["brief_named"] = run(["brief", str(reader_file), "--out", str(place / "briefs/named.md"), "--bind-receipt",
+                                   str(dispatch_path)])
+        runs["brief_moved"] = run(["brief", str(reader_file), "--out", str(place / "briefs/moved.md"), "--bind-receipt",
+                                   str(moved_path)])
+        runs["help"] = cli_runs(module, [["check", "--help"]])[0]
+        runs["moved_path"] = str(moved_path)
+        found["r10f_receipts"] = runs
+
+    attempt("receipts", receipts_part)
+
+    def links_part() -> None:
+        place = folder / "links"
+        bind_folder = place / "bind"
+        first = rendered(fresh("WN-P-002"))
+        first["prerequisites"] = [{"worknode_id": "WN-P-001", "state": "planned", "provides": []}]
+        second = copy.deepcopy(first)
+        second["prerequisites"][0]["state"] = "landed"
+        third = copy.deepcopy(second)
+        third["prerequisites"][0]["provides"] = ["zeta::store::RecordId"]
+        back = dict(copy.deepcopy(second), generation=1, status="reopened")
+        documents = {"first": first, "second": second, "third": third, "back": back}
+        files = {name: saved(place / name, [document])[0] for name, document in documents.items()}
+        steps: dict[str, Any] = {}
+        for name, target, before in (("second", "second", "first"), ("third", "third", "second"),
+                                     ("back", "back", "third"), ("again", "back", "third")):
+            steps[name] = run(["link", str(files[target]), "--before", str(files[before]), "--kind", "refresh", "--bind",
+                               str(bind_folder)])
+        shas = {name: module.content_sha256(document) for name, document in documents.items()}
+        steps["names"] = sorted(path.name for path in (place / "links/WN-P-002").glob("*.json"))
+        steps["shas"] = shas
+        steps["lineage"] = module.content_lineage([place / "links"], "WN-P-002", shas["back"], 1)
+        whole = fresh("WN-P-005")
+        what = "the purge's keep and count rules"
+        whole["unit_parts"][0]["leftovers"] = [{"acceptance_unit_ids": ["ZE-005-A002", "ZE-005-A003"], "what": what,
+                                                "worknode_id": "WN-P-006",
+                                                "wake": [{"kind": "dependency_landed", "ref": "WN-P-006"}]}]
+        split = copy.deepcopy(whole)
+        split["unit_parts"][0]["leftovers"] = [
+            {"acceptance_unit_ids": ["ZE-005-A002"], "what": what, "worknode_id": "WN-P-006",
+             "wake": [{"kind": "dependency_landed", "ref": "WN-P-006"}]},
+            {"acceptance_unit_ids": ["ZE-005-A003"], "what": what, "worknode_id": "WN-P-004",
+             "wake": [{"kind": "dependency_landed", "ref": "WN-P-004"}]}]
+        rewritten = copy.deepcopy(split)
+        rewritten["unit_parts"][0]["leftovers"][1]["what"] = "the purge's count rule only"
+        leftover_files = {name: saved(place / f"leftovers-{name}", [document])[0]
+                          for name, document in (("whole", whole), ("split", split), ("rewritten", rewritten))}
+        for name in ("split", "rewritten"):
+            steps[f"leftovers_{name}"] = run(["link", str(leftover_files[name]), "--before", str(leftover_files["whole"]),
+                                              "--kind", "leftovers", "--bind", str(place / f"leftovers-{name}-bind")])
+        found["r10f_links"] = steps
+
+    attempt("links", links_part)
+
+    def providers_part() -> None:
+        place = folder / "providers"
+        user = fresh("WN-P-002")
+        user["uses"] = [{"name": "Config", "from": "zeta::store", "why": "reads the store's settings"},
+                        {"name": "Config", "from": "zeta::sweep", "why": "reads the sweep's settings"}]
+        user["prerequisites"] = [{"worknode_id": "WN-P-001", "state": "planned", "provides": ["zeta::store::Config"]},
+                                 {"worknode_id": "WN-P-004", "state": "planned", "provides": ["zeta::sweep::Config"]}]
+        user_file = saved(place / "user", [rendered(user)])[0]
+        made = {}
+        for name, worknode_id, interface in (("store", "WN-P-001", ["pub struct Config;"]),
+                                             ("sweep", "WN-P-004", ["pub struct Config;"]),
+                                             ("plain", "WN-P-001", ["pub fn store(record: Record) -> RecordId"])):
+            document = fresh(worknode_id)
+            document["interface"] = interface
+            made[name] = str(saved(place / name, [document])[0])
+        out = place / "bind"
+        both = json.dumps({"WN-P-001": "f" * 40, "WN-P-004": "e" * 40})
+        common = ["bind", str(user_file), "--out", str(out), "--base-root", str(base)]
+        found["r10f_providers"] = {
+            "gate": run([*common, "--worknodes", made["store"], made["sweep"]]),
+            "same": run([*common, "--landed", both, "--worknodes", made["store"], made["sweep"]]),
+            "moved": run([*common, "--landed", both, "--worknodes", made["plain"], made["sweep"]]),
+            "gate_receipt": newest(out, "gate")}
+
+    attempt("providers", providers_part)
+
+    def enforcers_part() -> None:
+        place = folder / "enforcers"
+
+        def holder(traced: str) -> dict[str, Any]:
+            document = r10e_renamed(fresh("WN-P-001"), "WN-P-001", "WN-P-007", "P")
+            document["request"]["source_plan_unit_ids"] = ["BE-001"]
+            document["acceptance_items"][0]["source_acceptance_unit_ids"] = [traced]
+            document["reaches"] = [shaped("BE-001", ["BE-001"], "held")]
+            return document
+
+        carrier_file = str(saved(place / "carrier", [holder("BE-001-A001")])[0])
+        split_file = str(saved(place / "split", [holder("BE-001-A002")])[0])
+        reader_file = saved(place / "reader", [consumer(ruled(R10E_KEY))])[0]
+        results = {}
+        for name, files in (("both", (claimant_file, carrier_file)), ("split", (split_file,))):
+            out = place / f"{name}-bind"
+            results[name] = {"run": bound(reader_file, out, worknodes=files), "receipt": newest(out, "gate")}
+        found["r10f_enforcers"] = results
+        nu = root / "r10c"
+        graph_folder = place / "graph"
+        graph_folder.mkdir(parents=True)
+        receipt = json.loads((nu / "n/compile-receipt.json").read_text(encoding="utf-8"))
+        receipt["worknodes"] = list(receipt["worknodes"]) + [{"worknode_id": "WN-L-004"}]
+        (graph_folder / "compile-receipt.json").write_text(json.dumps(receipt), encoding="utf-8")
+        for path in (nu / "n").glob("WN-N-*.json"):
+            shutil.copy(path, graph_folder / path.name)
+        l_claimant = r10e_renamed(nu_node("WN-N-004", entry("NU-002", ["NU-006"], "held", "criterion:NU-002-A001")),
+                                  "WN-N-004", "WN-L-004", "L")
+        l_file = saved(place / "throwaway", [l_claimant])[0]
+        checks["r10f_unclaimed_l"] = nu_check("r10f_unclaimed_l", [nu_node("WN-N-001"), nu_node("WN-N-004")],
+                                              graph=module.WorkGraph([graph_folder / "compile-receipt.json"]),
+                                              prerequisite_paths=[l_file])
+        checks["r10f_unclaimed_own"] = nu_check("r10f_unclaimed_own", [nu_node("WN-N-001"), nu_node(
+            "WN-N-004", entry("NU-002", ["NU-006"], "held", "criterion:NU-002-A001"))], graph=kit["nu_graph"])
+        checks["r10f_unclaimed_surface"] = nu_check("r10f_unclaimed_surface", [
+            nu_node("WN-N-001", entry("NU-002", ["NU-001"], "held", "criterion:NU-002-A001")),
+            nu_node("WN-N-004", dict(entry("NU-002", ["NU-006"], "outside"), rules=[
+                {"rule": "criterion:NU-002-A001", "surface": "NU-003", "check_ids": ["OWN_CHECK"]}]))],
+            graph=kit["nu_graph"])
+
+    attempt("enforcers", enforcers_part)
+
+    def pinned_part() -> None:
+        place = folder / "pinned"
+        thrown = rendered(r10e_renamed(consumer(ruled(R10E_KEY)), "WN-P-002", "WN-L-002", "L"))
+        path = saved(place / "set", [thrown])[0]
+        out = place / "bind"
+        runs: dict[str, Any] = {"gate": bound(path, out), "off": bound(path, out, "--landed", "{}")}
+        runs["off_receipt"] = newest(out, "dispatch")
+        runs["on"] = bound(path, out, "--landed", landing)
+        runs["on_receipt"] = newest(out, "dispatch")
+        found["r10f_pinned"] = runs
+
+    attempt("pinned", pinned_part)
+
+    def base_part() -> None:
+        place = folder / "base"
+        moduled = consumer(ruled(R10E_KEY), base_module="zeta::store")
+        path = saved(place / "set", [moduled])[0]
+        out = place / "bind"
+        runs: dict[str, Any] = {"gate": bound(path, out, worknodes=()), "waiting": bound(path, out, "--landed", "{}")}
+        first = r10e_receipts(out, "dispatch")[-1]
+        runs["landed"] = bound(path, out, "--landed", landing, "--since", str(first))
+        second = r10e_receipts(out, "dispatch")[-1]
+        runs["brief"] = run(["brief", str(path), "--out", str(place / "briefs/attempt.md"), "--checks-attempt", str(first),
+                             "--bind-receipt", str(second)])
+        gone_base, _ = r8_git_base(root, "r10f_gone", R10F_GONE_BASE)
+        gone_out = place / "gone-bind"
+        runs["gone_gate"] = bound(path, gone_out, worknodes=())
+        runs["gone"] = bound(path, gone_out, "--landed", landing, base_root=gone_base)
+        runs.update(text=text_of(place / "briefs/attempt.md"), commit=found.get("r10c_commit"),
+                    gone_tree=sorted(r8_tree(gone_out)))
+        found["r10f_base"] = runs
+
+    attempt("base", base_part)
+
+    def held_part() -> None:
+        def held(surface: str) -> dict[str, Any]:
+            return reaching(fresh("WN-P-001"), None, shaped("ZE-001", ["ZE-001"], "held", ruled("criterion:ZE-001-A001",
+                                                                                                 surface=surface)))
+
+        check("r10f_held_foreign", [held("ZE-002")])
+        check("r10f_held_own", [held("ZE-001")])
+
+    attempt("held", held_part)
+
+    def design_part() -> None:
+        design = found["r8_manifest_kit"]
+        manifested, made, dispatch = design["manifested"], design["made"], design["dispatch"]
+
+        def creative(pinned: bool, version: str | None = None) -> dict[str, Any]:
+            worknode = manifested("full", pinned, version)
+            worknode.update(creative="creative", creative_reason="it adds a batch view beside the copied status screen, "
+                                                                 "which the catalogue's shots do not show")
+            return worknode
+
+        catalogue = made["full"][0]
+        check("r10f_creative_note", [creative(False, R7_VERSION)], catalogue=catalogue)
+        check("r10f_creative_dispatch", [creative(False, R7_VERSION)], catalogue=catalogue, **dispatch)
+        check("r10f_creative_pinned", [creative(True)], catalogue=catalogue, **dispatch)
+        check("r10f_creative_uncatalogued", [creative(True)], **dispatch)
+        lookless = creative(False)
+        lookless.pop("design_source", None)
+        lookless["context"]["screen"].pop("look", None)
+        check("r10f_creative_look", [copy.deepcopy(lookless)], catalogue=catalogue)
+        check("r10f_creative_look_gate", [copy.deepcopy(lookless)], catalogue=catalogue, **gate)
+
+    attempt("design", design_part)
+
+    def wiring_part() -> None:
+        wiring = folder / "wiring"
+        shutil.copytree(root / "Plans", wiring / "Plans")
+        shutil.copy(root / "worknode.schema.json", wiring / "worknode.schema.json")
+        (wiring / ZETA_BINDINGS).write_text(json.dumps({"commands": [], "local_actions": ZETA_LOCAL_ACTIONS}),
+                                            encoding="utf-8")
+        (wiring / ZETA_MATRIX).write_text(json.dumps({"entries": dict(ZETA_MATRIX_ENTRIES, **{
+            "status.removed": R10F_REMOVED})}), encoding="utf-8")
+        (wiring / R10F_RETIRED_FILE).write_text(json.dumps(R10F_RETIRED), encoding="utf-8")
+        earlier = r10e_commit(wiring, "plans with status.removed and the bindings file")
+        (wiring / ZETA_MATRIX).write_text(json.dumps({"entries": ZETA_MATRIX_ENTRIES}), encoding="utf-8")
+        (wiring / ZETA_BINDINGS).unlink()
+        later = r10e_commit(wiring, "status.removed and the bindings file gone")
+        found["r10f_wiring_heads"] = (earlier, later)
+        if not (earlier and later):
+            return
+        wiring_index = module.PlanIndex(wiring, None)
+        command = dict(R7_WIRING_GOOD[1])
+        removed = dict(command, **R10F_REMOVED)
+        rows = {"live": command, "live_wrong": dict(command, handler_location="crates/zeta/src/status.rs"),
+                "absent": removed, "tombstoned": dict(removed, ui_element_id="status.tombstoned"),
+                "family": dict(removed, ui_element_id="home.files.move.left"),
+                "prior": dict(removed, prior_plan_head=earlier),
+                "prior_wrong": dict(removed, ui_command_id="cmd.zeta.other", prior_plan_head=earlier),
+                "local_prior": dict(R7_WIRING_GOOD[0], prior_plan_head=earlier), "local_bare": dict(R7_WIRING_GOOD[0])}
+        for name, row in rows.items():
+            worknode = fresh("WN-P-003")
+            worknode["wiring"] = [row]
+            checks[f"r10f_wiring_{name}"] = zeta_check(module, wiring_index, wiring, f"r10f_wiring_{name}", [worknode])
+
+    attempt("wiring", wiring_part)
+
+    def packed_part() -> None:
+        place = folder / "packed"
+        packed = consumer(ruled(R10E_KEY), {"rule": "failure:beta_mismatch", "check_ids": [R10F_PACKED_ID]})
+        item = packed["acceptance_items"][0]
+        item["packed_checks"] = [dict(copy.deepcopy(item["check"]), check_id=R10F_PACKED_ID, level="contract",
+                                      completion_command=f"cargo test -p zeta --test zeta {R10F_PACKED_ID} -- --exact")]
+        packed = rendered(packed)
+        both_claimed = copy.deepcopy(claimant)
+        both_claimed["reaches"][0]["rules"].append({"rule": "failure:beta_mismatch", "check_ids": ["zeta_check"]})
+        both_file = str(saved(place / "claimant", [both_claimed])[0])
+        check("r10f_packed_outside", [copy.deepcopy(packed)])
+        stray = fresh("WN-P-001")
+        stray["acceptance_items"][0]["packed_checks"] = [dict(copy.deepcopy(stray["acceptance_items"][0]["check"]),
+                                                              check_id="zeta_store_packed_extra")]
+        check("r10f_packed_stray", [stray])
+        path = saved(place / "set", [packed])[0]
+        out = place / "bind"
+        runs: dict[str, Any] = {"gate": bound(path, out, worknodes=(both_file,)),
+                                "waiting": bound(path, out, "--landed", "{}", worknodes=(both_file,))}
+        first = r10e_receipts(out, "dispatch")[-1]
+        runs["landed"] = bound(path, out, "--landed", landing, "--since", str(first), worknodes=(both_file,))
+        second = r10e_receipts(out, "dispatch")[-1]
+        runs["brief"] = run(["brief", str(path), "--out", str(place / "briefs/attempt.md"), "--checks-attempt", str(first),
+                             "--bind-receipt", str(second)])
+        runs.update(binding=packed["request"]["test_binding"], criteria=packed["request"]["acceptance_criteria"],
+                    first=r10e_json(first), text=text_of(place / "briefs/attempt.md"), item_check=item["check"]["check_id"])
+        found["r10f_packed"] = runs
+
+    attempt("packed", packed_part)
+
+
+def r10f_rule_rows(receipt: Any) -> list[dict[str, Any]]:
+    return [row for row in (receipt or {}).get("surfaces") or [] if row.get("surface") == "reached_rule"]
+
+
+def r10f_enforcer_ids(row: dict[str, Any]) -> list[str]:
+    return [str(enforcer.get("worknode_id")) for enforcer in row.get("enforcers") or []]
+
+
+def r10f_refs(found: dict[str, Any]) -> list[str]:
+    entry = found["r10f_refs"]
+    problems = []
+    for name, ref, wanted in (("same", R10F_REF, ["WN-P-003"]), ("other", R10F_REF_OTHER, [])):
+        rows = r10f_rule_rows(entry[name]["receipt"])
+        if entry[name]["run"][0] != 0 or [(row.get("surface_ref"), r10f_enforcer_ids(row)) for row in rows] != [
+                (ref, wanted)]:
+            problems.append(f"bind with a held claim at surface_ref {R10F_REF!r} and an outside rule at {ref!r} gives "
+                            f"{entry[name]['run']!r}, rows {rows!r}")
+    return problems
+
+
+def r10f_evidence(found: dict[str, Any]) -> list[str]:
+    entry = found["r10f_evidence"]
+    receipt = entry["receipt"] or {}
+    rows = r10f_rule_rows(receipt)
+    if entry["run"][0] != 0 or receipt.get("verdict") != "bound" or [row.get("evidence_only") for row in rows] != [True] \
+            or any("no check of this WorkNode tests the rule" in str(gap.get("missing")) for gap in receipt.get("gaps") or []):
+        return [f"bind of an evidence-only named_gap gives {entry['run']!r}, verdict {receipt.get('verdict')!r}, rows "
+                f"{rows!r}, gaps {receipt.get('gaps')!r}"]
+    return []
+
+
+def r10f_trace(found: dict[str, Any]) -> list[str]:
+    moved = found["r10f_trace_moved"]
+    checks = found["checks"]
+    problems = []
+    for acceptance_id in moved:
+        wanted = (f"WN-P-005: acceptance unit {acceptance_id} is both built here and left over in an entry with no what "
+                  "naming the part left")
+        if wanted not in checks["r10f_trace_left"][0]:
+            problems.append(f"a journey carrying {acceptance_id} beside a leftover entry with no what gives "
+                            f"{checks['r10f_trace_left'][0]!r}")
+        if any(f"acceptance unit {acceptance_id} is both built here" in line for line in checks["r10f_trace_carried"][0]):
+            problems.append(f"a journey carrying {acceptance_id} with no leftover for it is refused")
+    return problems
+
+
+def r10f_ready(found: dict[str, Any]) -> list[str]:
+    entry = found["r10f_ready"]
+    item_check = entry["item_check"]
+    states = {row.get("check_id"): (row.get("state"), row.get("waiting_on"))
+              for row in (entry["second"] or {}).get("deferred_checks") or []}
+    first_states = {row.get("check_id"): row.get("state") for row in (entry["first"] or {}).get("deferred_checks") or []}
+    problems = []
+    if first_states != {item_check: "waiting", "nu_journey_check": "waiting"}:
+        problems.append(f"the first dispatch receipt marks {first_states!r}")
+    if states.get(item_check) != ("ready", []) or (states.get("nu_journey_check") or ("",))[0] != "waiting":
+        problems.append(f"the dispatch receipt after the enforcer landed marks {states!r}")
+    text = entry["text"] or ""
+    if entry["brief"][0] != 0 or not text:
+        problems.append(f"brief --checks-attempt for a ready subset gives {entry['brief']!r}")
+    for line in (f"### {item_check}", "Still waiting, for a later checks attempt, and not written now: nu_journey_check.",
+                 f"### {R10F_SMALL}"):
+        if line not in text and not (line.startswith("### " + item_check) and item_check in text):
+            problems.append(f"the ready-subset brief lacks {line!r}")
+    if "### J-r10c" in text:
+        problems.append("the ready-subset brief renders the waiting journey check")
+    if f"### {R10F_SMALL}\n```json\n{json.dumps(R10F_SMALL_DOCUMENT)}\n```" not in text:
+        problems.append(f"the ready-subset brief does not carry {R10F_SMALL}'s text itself")
+    code, lines = entry["none"]
+    if code != 2 or entry["none_written"] or not any(
+            line.startswith(f"brief refused: --bind-receipt {entry['first_path']} {R10F_WAITING_PREFIX}") for line in lines):
+        problems.append(f"brief --checks-attempt with none ready gives {code!r}: {lines!r}")
+    return problems
+
+
+def r10f_adoption(found: dict[str, Any]) -> list[str]:
+    if "r10f_adoption" not in found:
+        return ["git is missing, so the adoption fixtures have no plans head"]
+    entry = found["r10f_adoption"]
+    problems = []
+
+    def state(name: str) -> tuple[Any, Any, Any]:
+        after = entry[name]["after"] or {}
+        return entry[name]["code"], after.get("status"), (after.get("request") or {}).get("status")
+
+    partial = entry["partial"]
+    if partial["code"] != 3 or partial["changed"]:
+        problems.append(f"a head with one family adopted and one still gated gives {partial['code']!r}, changed "
+                        f"{partial['changed']!r}: {partial['lines']!r}")
+    if state("ungated") != (0, "draft", "request_draft"):
+        problems.append(f"an unfilled ticket with an open_gap, never gated, comes back as {state('ungated')!r}: "
+                        f"{entry['ungated']['lines']!r}")
+    accepted = entry["accepted"]
+    restored = next((row.get("restored") for row in (accepted["receipt"] or {}).get("files") or []
+                     if row.get("outcome") == "written"), None) or {}
+    if state("accepted") != (0, "accepted", "request_draft") or not str(restored.get("test_binding_receipt_ref", "")
+                                                                         ).startswith(entry["custom"]):
+        problems.append(f"a ticket accepted before the block, with a passing --gate line and a bound receipt in --bind, "
+                        f"comes back as {state('accepted')!r}, restored {restored!r}: {accepted['lines']!r}")
+    if len(entry["custom_links"]) != 1 or not entry["custom_links"][0].startswith("custom/unblock/WN-P-004/") or \
+            not entry["custom_links"][0].endswith(".g0.json"):
+        problems.append(f"unblock --bind wrote links {entry['custom_links']!r}")
+    rerun = entry["rerun"]
+    outcomes = [row.get("outcome") for row in (rerun["receipt"] or {}).get("files") or []]
+    if rerun["code"] != 0 or rerun["changed"] or outcomes != ["already_written"]:
+        problems.append(f"a retry after the adoption write gives {rerun['code']!r}, changed {rerun['changed']!r}, "
+                        f"outcomes {outcomes!r}: {rerun['lines']!r}")
+    if entry["roles"].get("prepared") != "build" or entry["roles"].get("kept") != "check":
+        problems.append(f"build roles at the adopted heads are {entry['roles']!r}")
+    if state("prepared") != (0, "checked", "request_draft"):
+        problems.append(f"a contract_only-mode unit whose only no-code sentence is the preparation's comes back as "
+                        f"{state('prepared')!r}: {entry['prepared']['lines']!r}")
+    kept = entry["kept"]
+    if kept["code"] != 2 or kept["changed"] or not any("its build role there is check, not build" in line
+                                                       for line in kept["lines"]):
+        problems.append(f"a unit still contract-only at the adopted head gives {kept['code']!r}: {kept['lines']!r}")
+    return problems
+
+
+def r10f_past(found: dict[str, Any]) -> list[str]:
+    entry = found["r10f_past"]
+    problems = []
+    if entry["gate"][0] != 0 or entry["link"][0] != 0 or entry["rebound"][0] != 0 or entry["after"] != entry["tree"] or \
+            not any("no gate receipt written: dispatch binds it" in line for line in entry["rebound"][1]):
+        problems.append(f"gate bind of a linked content past the gate gives {entry['rebound']!r}, tree before "
+                        f"{sorted(entry['tree'])!r}, after {sorted(entry['after'])!r}")
+    if entry["lone"][0] != 2 or entry["lone_tree"] or not any(
+            "bind writes no gate receipt past the gate, for any content" in line for line in entry["lone"][1]):
+        problems.append(f"gate bind past the gate with no gate receipt anywhere gives {entry['lone']!r}, tree "
+                        f"{sorted(entry['lone_tree'])!r}")
+    return problems
+
+
+def r10f_receipts(found: dict[str, Any]) -> list[str]:
+    entry = found["r10f_receipts"]
+    problems = []
+    if entry["brief_named"][0] != 0:
+        problems.append(f"brief --bind-receipt with the dispatch receipt as named gives {entry['brief_named']!r}")
+    if entry["brief_moved"][0] != 2 or not any(
+            f"is named for base commit {found['r10c_commit']}, but its payload records base_commit {'f' * 40}" in line
+            for line in entry["brief_moved"][1]):
+        problems.append(f"brief --bind-receipt with a payload base commit unlike its name gives {entry['brief_moved']!r}")
+    usage = "".join("".join(entry["help"][1]).split())
+    for name in ("<content_sha256>.g<generation>.gate.<n>.json", "<content_sha256>.g<generation>.<basecommit>.<n>.json"):
+        if name not in usage:
+            problems.append(f"check --help lacks {name!r}")
+    return problems
+
+
+def r10f_links(found: dict[str, Any]) -> list[str]:
+    entry = found["r10f_links"]
+    shas = entry["shas"]
+    problems = []
+    if [entry[name][0] for name in ("second", "third", "back", "again")] != [0, 0, 0, 0]:
+        problems.append("links A to B, B to C, C back to B at generation 1, and a retry give "
+                        + repr([entry[name] for name in ("second", "third", "back", "again")]))
+    wanted = sorted([f"{shas['second']}.g0.json", f"{shas['third']}.g0.json", f"{shas['second']}.g1.json"])
+    if entry["names"] != wanted:
+        problems.append(f"the links are {entry['names']!r}, not {wanted!r}")
+    if entry["lineage"] != [shas["second"], shas["third"], shas["first"]]:
+        problems.append(f"the lineage from B at generation 1 is {entry['lineage']!r}")
+    if entry["leftovers_split"][0] != 0:
+        problems.append(f"a leftover split by carrier only gives {entry['leftovers_split']!r}")
+    if entry["leftovers_rewritten"][0] != 2 or not any("unit_parts[0].leftovers" in line
+                                                       for line in entry["leftovers_rewritten"][1]):
+        problems.append(f"a leftover whose what changed gives {entry['leftovers_rewritten']!r}")
+    return problems
+
+
+def r10f_providers(found: dict[str, Any]) -> list[str]:
+    entry = found["r10f_providers"]
+    gated = [(use.get("name"), use.get("provider")) for use in (entry["gate_receipt"] or {}).get("uses") or []]
+    problems = []
+    if entry["gate"][0] != 0 or gated != [("Config", "WN-P-001"), ("Config", "WN-P-004")]:
+        problems.append(f"gate bind of two same-named uses gives {entry['gate']!r}, uses {gated!r}")
+    if entry["same"][0] != 0:
+        problems.append(f"dispatch with the same providers gives {entry['same']!r}")
+    if entry["moved"][0] != 2 or not any(
+            "uses Config from zeta::store (entry 1): the provider is WN-P-004 at dispatch" in line
+            for line in entry["moved"][1]):
+        problems.append(f"dispatch where the first Config's provider moved gives {entry['moved']!r}")
+    return problems
+
+
+def r10f_enforcers(found: dict[str, Any]) -> list[str]:
+    entry = found["r10f_enforcers"]
+    problems = []
+    for name, wanted in (("both", ["WN-P-003", "WN-P-007"]), ("split", [])):
+        rows = r10f_rule_rows(entry[name]["receipt"])
+        if entry[name]["run"][0] != 0 or [r10f_enforcer_ids(row) for row in rows] != [wanted]:
+            problems.append(f"bind ({name}) gives {entry[name]['run']!r}, enforcers "
+                            f"{[r10f_enforcer_ids(row) for row in rows]!r}, wanted {wanted!r}")
+    return problems
+
+
+def r10f_pinned(found: dict[str, Any]) -> list[str]:
+    entry = found["r10f_pinned"]
+    off, on = entry["off_receipt"] or {}, entry["on_receipt"] or {}
+    gaps = [(gap.get("reason"), gap.get("missing_build")) for gap in off.get("owner_build_gaps") or []]
+    problems = []
+    if entry["off"][0] != 0 or off.get("deferred_checks") != [] or gaps != [("not on L's pinned base", ["WN-P-003"])] or \
+            [row.get("not_on_pinned_base") for row in r10f_rule_rows(off)] != [["WN-P-003"]]:
+        problems.append(f"an L dispatch with the P enforcer not landed gives {entry['off']!r}, deferred "
+                        f"{off.get('deferred_checks')!r}, owner gaps {off.get('owner_build_gaps')!r}")
+    if entry["on"][0] != 0 or on.get("deferred_checks") != [] or on.get("owner_build_gaps") or [
+            row.get("enforcers") for row in r10f_rule_rows(on)] != [[{"worknode_id": "WN-P-003", "commit": "a" * 40}]]:
+        problems.append(f"an L dispatch with the P enforcer landed gives {entry['on']!r}, deferred "
+                        f"{on.get('deferred_checks')!r}, owner gaps {on.get('owner_build_gaps')!r}")
+    return problems
+
+
+def r10f_base(found: dict[str, Any]) -> list[str]:
+    entry = found["r10f_base"]
+    text = entry["text"] or ""
+    problems = []
+    if entry["brief"][0] != 0 or not text:
+        problems.append(f"brief --checks-attempt for a base_and_enforcer_builds rule gives {entry['brief']!r}; binds "
+                        f"{entry['gate']!r}, {entry['waiting']!r}, {entry['landed']!r}")
+    for line in (f"- BE-001 rule {R10E_KEY}: {R10F_BOTH_ROUTES}",
+                 f"  - the base at {entry['commit']}, base_module `zeta::store`, certified surface BE-001",
+                 f"  - WN-P-003 at {'a' * 40}, interface from", R10F_BASE_ROUTE):
+        if line not in text:
+            problems.append(f"the checks-attempt brief lacks {line!r}")
+    if entry["gone_gate"][0] != 0 or entry["gone"][0] != 2 or not any(R10F_GONE in line for line in entry["gone"][1]) or \
+            any(".gate." not in name for name in entry["gone_tree"]):
+        problems.append(f"dispatch on a base without the base module gives {entry['gone']!r}, tree {entry['gone_tree']!r}")
+    return problems
+
+
+def r10f_packed(found: dict[str, Any]) -> list[str]:
+    entry = found["r10f_packed"]
+    item_check = entry["item_check"]
+    problems = []
+    if entry["binding"].get("generated_test_ids") != [item_check, R10F_PACKED_ID]:
+        problems.append(f"the rendered binding lists {entry['binding'].get('generated_test_ids')!r}")
+    if not any(f"Check: {item_check} (" in line and f"; {R10F_PACKED_ID} (" in line for line in entry["criteria"]):
+        problems.append(f"the rendered criteria are {entry['criteria']!r}")
+    deferred = sorted(row.get("check_id") for row in (entry["first"] or {}).get("deferred_checks") or [])
+    if entry["gate"][0] != 0 or entry["waiting"][0] != 0 or deferred != sorted([item_check, R10F_PACKED_ID]):
+        problems.append(f"bind of a packed outside item gives {entry['gate']!r}, {entry['waiting']!r}, deferred "
+                        f"{deferred!r}")
+    text = entry["text"] or ""
+    if entry["brief"][0] != 0 or f"`{R10F_PACKED_ID}`" not in text and R10F_PACKED_ID not in text.split(
+            "## Where you write")[0]:
+        problems.append(f"the checks attempt for a packed item gives {entry['brief']!r}")
+    if f"## Outside checks ({item_check}, {R10F_PACKED_ID})" not in text:
+        problems.append("the checks-attempt brief lacks the outside heading naming both checks")
+    return problems
+
+
+R10F_LISTED = {
+    "reaches-form": ["amendment 17: a rule may name surface_ref, which occurs verbatim in its surface unit's text",
+                     "packed_checks is allowed only on an outside item"],
+    "bind": ["amendment 17: held claims match on rule, surface and surface_ref", "not on L's pinned base",
+             "a base module gone at dispatch is refused", "uses providers are compared with the gate receipt per "
+             "occurrence", "a WorkNode past the gate gets no gate receipt for any content"],
+    "bind-receipt": ["amendment 17: every reader checks a receipt's payload against its name and the exact checkout"],
+    "unblock": ["amendment 17: unblock --bind names the bind folder",
+                "unblock/<worknode_id>/<content after>.g<generation>.json"],
+    "wiring-resolve": ["amendment 17: every command row is looked up in the live production matrix"],
+    "design-source": ["amendment 17: the same holds for a creative WorkNode that builds a catalogue-covered screen"],
+    "built-and-left-over": ["amendment 17: built means carried by the one carrier trace"],
+    "reaches-listed": ["never a WorkNode of set L, C or D for another set"],
+    "brief-receipt": ["amendment 17: --checks-attempt renders the ready subset",
+                      "every small read_set schema file of the WorkNode is rendered"],
+    "link": ["links/<worknode_id>/<new content_sha256>.g<generation>.json, so a return to an earlier content at a new "
+             "generation is a new link"]}
+
+
+def r10f_list_checks(found: dict[str, Any]) -> list[str]:
+    code, lines = found["listing"]
+    problems = [] if code == 0 else [f"check --list-checks exits {code!r}"]
+    for name, phrases in R10F_LISTED.items():
+        row = next((line for line in lines if re.search(rf"\s{re.escape(name)}\s{{2,}}", line)), "")
+        flat = " ".join(row.split())
+        lacking = [phrase for phrase in phrases if phrase not in flat]
+        if lacking:
+            problems.append(f"the {name} row lacks {lacking!r}")
+    return problems
+
+
+R10F_CASES = [
+    {"id": "r10f-surface-ref",
+     "source": "round 10f, R107 (Sol H1): a surface_ref quoted verbatim from the surface unit passes and one that is not "
+               "is refused; one rule on one surface at two surface_refs passes, at one surface_ref twice is refused; "
+               "bind matches a held claim by surface_ref and carries it in the receipt",
+     "problems_lack": [("r10f_ref_verbatim", "surface_ref"), ("r10f_ref_two", "in 2 entries")],
+     "problems_hold": [("r10f_ref_absent", f"reaches BE-001 rule {R10E_KEY} at surface_ref {R10F_REF_ABSENT!r}: surface_ref "
+                                           f"{R10F_REF_ABSENT!r} does not occur verbatim in surface BE-001's text"),
+                       ("r10f_ref_twice", f"reaches BE-001 rule {R10E_KEY} at surface_ref {R10F_REF!r}: in 2 entries for "
+                                          "the contract")],
+     "compiled": r10f_refs},
+    {"id": "r10f-evidence-only-entries",
+     "source": "round 10f, R108 (Sol H2, Neon NH1): empty check_ids on evidence alone pass for named_gap and human_only "
+               "and bind as evidence_only with no test gap; empty check_ids with neither test_gaps nor evidence stay "
+               "refused",
+     "problems_lack": [("r10f_evidence_named_gap", "no check_ids"), ("r10f_evidence_human_only", "no check_ids")],
+     "problems_hold": [("r10f_evidence_bare", f"reaches BE-001 rule {R10E_KEY}: no check_ids and no test_gaps, and no "
+                                              "evidence")],
+     "compiled": r10f_evidence},
+    {"id": "r10f-one-carrier-trace",
+     "source": "round 10f, R109 (Sol H3): a criterion an owned journey carries and a leftover entry with no what leaves "
+               "over is refused as built and left over; the journey alone passes",
+     "compiled": r10f_trace},
+    {"id": "r10f-ready-subset",
+     "source": "round 10f, R110 (Sol H7, Neon NL5), Sol's case: one ready outside check and one journey check waiting on "
+               "an outside peer: the dispatch receipt marks each ready or waiting, the checks attempt renders the ready "
+               "one, names the waiting one and every small read_set file, and is refused only when none is ready",
+     "compiled": r10f_ready},
+    {"id": "r10f-adoption-unblock",
+     "source": "round 10f, R111 (Sol N1, Neon NH2, NH3): partial adoption exits 3 with no change; an unfilled, ungated "
+               "ticket with an open_gap goes back to draft; accepted needs the --gate line and a bound receipt in --bind; "
+               "a retry exits 0 and writes nothing; a contract_only-mode unit whose only no-code sentence is the "
+               "preparation's becomes build, and a unit still contract-only is refused with exit 2",
+     "compiled": r10f_adoption},
+    {"id": "r10f-no-gate-receipt-past-the-gate",
+     "source": "round 10f, R112 (Neon NH4): gate bind of a past-gate WorkNode at a linked content writes nothing and says "
+               "dispatch binds it; one with no gate receipt on its lineage is refused",
+     "compiled": r10f_past},
+    {"id": "r10f-receipt-payload",
+     "source": "round 10f, R113 (Sol N11, N12): a dispatch receipt under a gate name is refused at --for-dispatch, a "
+               "dispatch receipt whose payload base commit differs from its name is refused by brief, and check --help "
+               "names the numbered gate and dispatch receipts",
+     "problems_lack": [("r10f_receipt_named", "binding receipt")],
+     "problems_hold": [("r10f_receipt_mislabeled", "is named as a gate receipt, but its payload's dispatch is True")],
+     "compiled": r10f_receipts},
+    {"id": "r10f-links-by-transition",
+     "source": "round 10f, R114 (Sol N6, Neon NM1 parts 1 and 3): A to B, B to C and C back to B at a new generation each "
+               "write their own link, a retry writes nothing, and the lineage follows the chain; a leftover split by "
+               "carrier only is a leftovers link, a changed what is refused",
+     "compiled": r10f_links},
+    {"id": "r10f-uses-per-occurrence",
+     "source": "round 10f, R115 (Sol N2, Neon NM1 part 2): two uses named Config from two modules bind their own "
+               "providers; the same providers pass at dispatch and a moved provider of the first is refused",
+     "compiled": r10f_providers},
+    {"id": "r10f-enforcers-per-key-kind",
+     "source": "round 10f, R116 (Sol N3a, Neon NH5): a criterion's claimer and its carrier are both enforcers; a drafted "
+               "rules-[] split holder that does not carry it is none; a set L claimant never silences set N's unclaimed "
+               "note, and a claim on another surface leaves the outside rule's note",
+     "notes_hold": [("r10f_unclaimed_l", R10C_NU_UNCLAIMED), ("r10f_unclaimed_surface", R10F_SURFACE_NOTE)],
+     "problems_lack_notes": [("r10f_unclaimed_own", "never-built unit NU-002")],
+     "compiled": r10f_enforcers},
+    {"id": "r10f-pinned-base",
+     "source": "round 10f, R117 (Sol N3b): an L WorkNode whose P enforcer is not landed gets an owner-build gap 'not on "
+               "L's pinned base' and no deferred check; landed, it binds the enforcer",
+     "compiled": r10f_pinned},
+    {"id": "r10f-late-enforcer-keeps-base-route",
+     "source": "round 10f, R118 (Sol N4, Neon NM4): the checks attempt for a base_and_enforcer_builds rule renders both "
+               "routes with the base commit, base_module and certified surface; a base module gone at dispatch is "
+               "refused with its named reason",
+     "compiled": r10f_base},
+    {"id": "r10f-held-surface-validated",
+     "source": "round 10f, R119 (Neon NM5): a held rule on the WorkNode's own source unit names a surface another "
+               "WorkNode builds and is refused; on its own source unit it passes",
+     "problems_hold": [("r10f_held_foreign", R10F_FOREIGN)],
+     "problems_lack": [("r10f_held_own", "names a surface")]},
+    {"id": "r10f-creative-design-source",
+     "source": "round 10f, R120 (Sol N5, M10): a creative WorkNode with design_source and no manifest is a note on an "
+               "ordinary run and refused on --for-dispatch, passes with its manifest, and without --screen-catalogue is "
+               "refused as unchecked; with no design_source and no look on a catalogued screen it gets the look-fill "
+               "note, refused on --for-gate",
+     "notes_hold": [("r10f_creative_note", R8_MANIFEST_MISSING), ("r10f_creative_look", R10F_LOOK_NOTE)],
+     "problems_hold": [("r10f_creative_dispatch", R8_MANIFEST_MISSING),
+                       ("r10f_creative_uncatalogued", "cannot be checked: --for-dispatch has no --screen-catalogue"),
+                       ("r10f_creative_look_gate", R10F_LOOK_NOTE)],
+     "problems_lack": [("r10f_creative_pinned", "design_source has no manifest")]},
+    {"id": "r10f-packed-checks",
+     "source": "round 10f, R121 (Sol N7, Neon NL1): an outside item packs a second group in packed_checks; the binding "
+               "lists its check after the item's, bind defers it and the checks attempt renders it; packed_checks on an "
+               "item no outside rule uses is refused, naming the item",
+     "problems_lack": [("r10f_packed_outside", "packed")],
+     "problems_hold": [("r10f_packed_stray", "acceptance item WN-P-001-I01: packed_checks on an item whose check")],
+     "compiled": r10f_packed},
+    {"id": "r10f-removal-rows",
+     "source": "round 10f, R123 (Sol N9, Neon NM2): a command row is looked up in the live matrix, every column checked; "
+               "a removed one resolves through the retired-row list (rows and families) or its whole prior entry; one "
+               "with neither, or a wrong column at prior_plan_head, is refused; a local_action row whose file is gone "
+               "resolves through prior_plan_head",
+     "problems_lack": [(f"r10f_wiring_{name}", "wiring row 1") for name in (
+         "live", "tombstoned", "family", "prior", "local_prior")],
+     "problems_hold": [("r10f_wiring_live_wrong", "wiring row 1 (status.purge): handler_location "
+                                                  "'crates/zeta/src/status.rs' is not the production matrix"),
+                       ("r10f_wiring_absent", "wiring row 1 (status.removed): the production matrix "
+                                              "Plans/Wiring_Matrix.production.json holds no entry 'status.removed'"),
+                       ("r10f_wiring_prior_wrong", "wiring row 1 (status.removed): ui_command_id 'cmd.zeta.other' is "
+                                                   "not the production matrix Plans/Wiring_Matrix.production.json at "
+                                                   "prior_plan_head"),
+                       ("r10f_wiring_local_bare", "a row whose action the plan at the WorkNode's head no longer holds")]},
+    {"id": "r10f-list-checks",
+     "source": "round 10f: --list-checks carries the amendment 17 rules in the changed rows",
+     "compiled": r10f_list_checks},
 ]
 
 
@@ -11103,7 +12038,7 @@ def run(compiler: Path) -> dict[str, Any]:
     except (KeyError, TypeError, AttributeError, StopIteration, IndexError, ValueError) as error:
         found = {"error": f"{type(error).__name__} {error}"}
     for case in AMENDMENT_CASES + ROUND4_CASES + ROUND5_CASES + ROUND6_CASES + ROUND7_CASES + ROUND8_CASES + ROUND9_CASES + (
-            ROUND10_CASES + R10E_CASES) + (
+            ROUND10_CASES + R10E_CASES + R10F_CASES) + (
             CARGO_CASES + ROUND6_CARGO_CASES if shutil.which("cargo") else []):
         try:
             problems = amendment_judge(case, found)
@@ -11111,7 +12046,7 @@ def run(compiler: Path) -> dict[str, Any]:
             problems = [f"compiler lacks what this case needs: {type(error).__name__} {error}; {found.get('error', '')}"
                         f"{found.get('round5_error', '')}{found.get('round6_error', '')}{found.get('round7_error', '')}"
                         f"{found.get('round8_error', '')}{found.get('round9_error', '')}"
-                        f"{found.get('round10_error', '')}"]
+                        f"{found.get('round10_error', '')}{found.get('round10f_error', '')}"]
         verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
                          "problems": problems})
     failed = [verdict["id"] for verdict in verdicts if verdict["status"] == "fail"]
