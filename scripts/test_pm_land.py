@@ -6250,7 +6250,7 @@ class BatchClassRuleTests(BatchFixture):
         self.assertIsNotNone(refusal)
         self.assertIn(key, refusal)
 
-    def snapshot_exact_shape_pair(self, name, direction, opposite_shape):
+    def snapshot_exact_shape_receipt(self, name, direction, opposite_shape):
         predecessor, member, run = self.prepare_snapshot_commits(checker=True)
         command = "validate-plan-migration"
         exact_error = "current_snapshot_inventory_json_exact_mismatch"
@@ -6265,6 +6265,14 @@ class BatchClassRuleTests(BatchFixture):
         present = [direct, historical]
         if opposite_shape == "string-terminal-kinds":
             opposite = [{**historical, "terminal_failure_errors": exact_error}]
+        elif opposite_shape == "object-terminal-kinds":
+            opposite = [{**historical, "terminal_failure_errors": [{"error": exact_error}]}]
+        elif opposite_shape == "mixed-terminal-kinds":
+            opposite = [{**historical, "terminal_failure_errors": ["other_kind", [exact_error]]}]
+        elif opposite_shape == "missing-terminal-run":
+            opposite = [{key: value for key, value in historical.items() if key != "terminal_run_id"}]
+        elif opposite_shape == "list-terminal-run":
+            opposite = [{**historical, "terminal_run_id": [run]}]
         elif opposite_shape == "non-object-failure":
             opposite = [None]
         elif opposite_shape == "terminal-list-covers":
@@ -6288,16 +6296,30 @@ class BatchClassRuleTests(BatchFixture):
         m1 = one_side("m1", predecessor, previous_failures, previous_rows)
         self.holder(start=self.base, rows=[f"fix/a {predecessor} {m1}"])
         m2 = one_side("m2", member, now_failures, now_rows)
+        return m2, predecessor, member, exact_key
+
+    def snapshot_exact_shape_pair(self, name, direction, opposite_shape):
+        m2, predecessor, member, exact_key = self.snapshot_exact_shape_receipt(name, direction, opposite_shape)
         return self.both_routes(m2, predecessor, member), exact_key
 
-    def assert_snapshot_exact_shape_rejected(self, shape, direction):
-        (code, out, refusal), exact_key = self.snapshot_exact_shape_pair(f"r7a-{shape}", direction, shape)
+    def assert_snapshot_exact_shape_rejection(self, result, exact_key):
+        code, out, refusal = result
         self.assertEqual(code, 1, out)
         self.assertIn("TRIGGER batch_rows_differ", out)
         self.assertIn(exact_key, out)
         self.assertNotIn(f"excused by the snapshot-lag rule: {exact_key}", out)
         self.assertIsNotNone(refusal)
         self.assertIn(exact_key, refusal)
+
+    def assert_snapshot_exact_shape_rejected(self, shape, direction):
+        m2, predecessor, member, exact_key = self.snapshot_exact_shape_receipt(f"r7a-{shape}", direction, shape)
+        for layout in ("adjacent", "standalone"):
+            with self.subTest(layout=layout):
+                if layout == "adjacent":
+                    result = self.both_routes(m2, predecessor, member)
+                else:
+                    result = self.standalone_both_routes(self.standalone_land(), m2, predecessor, member)
+                self.assert_snapshot_exact_shape_rejection(result, exact_key)
 
     def assert_snapshot_exact_shape_allowed(self, shape, direction):
         (code, out, refusal), exact_key = self.snapshot_exact_shape_pair(f"r7a-{shape}", direction, shape)
@@ -6316,6 +6338,30 @@ class BatchClassRuleTests(BatchFixture):
 
     def test_a_non_object_snapshot_export_failure_proves_no_dropped_absence_on_both_routes(self):
         self.assert_snapshot_exact_shape_rejected("non-object-failure", "dropped")
+
+    def test_a_terminal_kind_list_of_objects_proves_no_added_absence_in_either_runner_layout(self):
+        self.assert_snapshot_exact_shape_rejected("object-terminal-kinds", "added")
+
+    def test_a_terminal_kind_list_of_objects_proves_no_dropped_absence_in_either_runner_layout(self):
+        self.assert_snapshot_exact_shape_rejected("object-terminal-kinds", "dropped")
+
+    def test_a_mixed_or_nested_terminal_kind_list_proves_no_added_absence_in_either_runner_layout(self):
+        self.assert_snapshot_exact_shape_rejected("mixed-terminal-kinds", "added")
+
+    def test_a_mixed_or_nested_terminal_kind_list_proves_no_dropped_absence_in_either_runner_layout(self):
+        self.assert_snapshot_exact_shape_rejected("mixed-terminal-kinds", "dropped")
+
+    def test_a_missing_terminal_run_id_proves_no_added_absence_in_either_runner_layout(self):
+        self.assert_snapshot_exact_shape_rejected("missing-terminal-run", "added")
+
+    def test_a_missing_terminal_run_id_proves_no_dropped_absence_in_either_runner_layout(self):
+        self.assert_snapshot_exact_shape_rejected("missing-terminal-run", "dropped")
+
+    def test_a_list_terminal_run_id_proves_no_added_absence_in_either_runner_layout(self):
+        self.assert_snapshot_exact_shape_rejected("list-terminal-run", "added")
+
+    def test_a_list_terminal_run_id_proves_no_dropped_absence_in_either_runner_layout(self):
+        self.assert_snapshot_exact_shape_rejected("list-terminal-run", "dropped")
 
     def test_a_genuinely_empty_opposite_snapshot_export_proves_an_added_absence_on_both_routes(self):
         self.assert_snapshot_exact_shape_allowed("empty-export", "added")
