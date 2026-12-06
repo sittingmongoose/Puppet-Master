@@ -4203,6 +4203,17 @@ class BatchCheckTests(BatchFixture):
                         for name in wanted if (curr_dir / "subchecks/exports" / name).is_file()}
         fixture = json.loads((Path(__file__).parent / "fixtures/pm-land-batch-classes.json").read_text(encoding="utf-8"))[fixture_key]
         self.git(self.shared, "reset", "--hard", self.member1)
+        try:
+            outer = Path(__file__).resolve().parents[1]
+            git_dir = subprocess.run(["git", "-C", str(outer), "rev-parse", "--git-common-dir"],
+                                     capture_output=True, text=True, check=True).stdout.strip()
+            objects = (outer / git_dir).resolve() / "objects"
+            if objects.is_dir():
+                info = self.shared / ".git" / "objects" / "info"
+                info.mkdir(parents=True, exist_ok=True)
+                (info / "alternates").write_text(str(objects) + "\n", encoding="utf-8")
+        except (OSError, subprocess.CalledProcessError):
+            pass
         registry_rows = {}
         for piece in fixture["added"]:
             for row in [piece.get("predecessor_row"), *(piece.get("member_chain") or [])]:
