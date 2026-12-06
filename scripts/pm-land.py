@@ -3365,6 +3365,148 @@ class BatchEvidence:
         return False, ("a closure row already reopened at the batch-start is stale on no file this landing touched: "
                        f"{export_row.get('closure_id')} {export_row.get('finding_key')}")
 
+    def committed_tree_entries(self, commit: str, paths: Collection[str]) -> Optional[dict[str, tuple[str, str]]]:
+        if not valid_full_sha(commit):
+            return None
+        by_depth: dict[int, set[str]] = {}
+        for path in paths:
+            parts = path.split("/")
+            for end in range(1, len(parts) + 1):
+                prefix = "/".join(parts[:end])
+                by_depth.setdefault(end - 1, set()).add(prefix)
+        entries: dict[str, tuple[str, str]] = {}
+        for depth in sorted(by_depth):
+            ordered = sorted(by_depth[depth])
+            for start in range(0, len(ordered), 200):
+                chunk = ordered[start:start + 200]
+                proc = subprocess.run(["git", "--no-optional-locks", "-C", str(self.shared),
+                                       "ls-tree", "-z", commit, "--", *chunk], capture_output=True, check=False)
+                if proc.returncode != 0:
+                    return None
+                for item in proc.stdout.split(b"\0"):
+                    if b"\t" not in item:
+                        continue
+                    meta, name = item.split(b"\t", 1)
+                    parts = meta.split(b" ")
+                    if len(parts) >= 2:
+                        entries[name.decode()] = (parts[0].decode(), parts[1].decode())
+        return entries
+
+    def reaudit_records_free_of_registry_semantics(self, record_ref: str,
+                                                   module: Any) -> Optional[dict[str, dict[str, Any]]]:
+        key = ("reaudit_registry_free_records", self.head, record_ref)
+        if key in self._cache:
+            return self._cache[key]
+        result: Optional[dict[str, dict[str, Any]]] = None
+        ledger = self.receipt_ledger(module)
+        if ledger is not None:
+            adding, problem = ledger.added(record_ref)
+            if adding is not None and problem is None and valid_full_sha(adding):
+                raw = git_bytes_at(self.shared, adding, record_ref)
+                if raw is not None:
+                    try:
+                        text = raw.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+                    except UnicodeDecodeError:
+                        text = None
+                    if text is not None:
+                        records: dict[str, dict[str, Any]] = {}
+                        dep_paths: set[str] = {CLOSURE_REGISTRY}
+                        ok = True
+                        for line in text.split("\n"):
+                            if not line.strip():
+                                continue
+                            try:
+                                record = module.strict_json_loads(line)
+                            except Exception:
+                                ok = False
+                                break
+                            if not isinstance(record, dict):
+                                ok = False
+                                break
+                            closure_id = str(record.get("closure_id", ""))
+                            if closure_id in records:
+                                ok = False
+                                break
+                            records[closure_id] = record
+                            deps = record.get("dependencies")
+                            snap = record.get("dependency_hashes_at_recheck")
+                            if (not isinstance(deps, list) or not all(isinstance(item, str) for item in deps)
+                                    or not isinstance(snap, dict)
+                                    or not all(isinstance(k, str) and isinstance(v, str) for k, v in snap.items())):
+                                ok = False
+                                break
+                            for ref in (*deps, *snap.keys()):
+                                dep_path = evidence_file_path(ref)
+                                try:
+                                    module.canonical_rel_path(dep_path)
+                                except Exception:
+                                    ok = False
+                                    break
+                                if dep_path == CLOSURE_REGISTRY or re.search(r":\d+(?:-\d+)?$", dep_path):
+                                    ok = False
+                                    break
+                                dep_paths.add(dep_path)
+                            if not ok:
+                                break
+                            if "owner_decision" not in record:
+                                reviews = record.get("reviews")
+                                if not isinstance(reviews, dict):
+                                    ok = False
+                                    break
+                                for who in ("sol", "astra"):
+                                    review = reviews.get(who)
+                                    if review is not None and (
+                                            not isinstance(review, dict)
+                                            or bool({"split_packet_path", "split_packet_sha256"} & set(review))):
+                                        ok = False
+                                        break
+                                if not ok:
+                                    break
+                        if ok:
+                            head_entries = self.committed_tree_entries(self.head, dep_paths)
+                            adding_entries = (head_entries if adding == self.head
+                                              else self.committed_tree_entries(adding, dep_paths))
+                            reg_entry = (head_entries or {}).get(CLOSURE_REGISTRY)
+                            if (head_entries is not None and adding_entries is not None
+                                    and reg_entry is not None and reg_entry[0] != "120000" and reg_entry[1] == "blob"
+                                    and all(mode != "120000" for mode, _ in head_entries.values())
+                                    and all(mode != "120000" for mode, _ in adding_entries.values())):
+                                result = records
+        self._cache[key] = result
+        return result
+
+    def reaudit_free_of_registry_semantics(self, row: dict[str, Any], module: Any) -> bool:
+        if module is None or not valid_full_sha(self.head):
+            return False
+        reaudit = row.get("reaudit")
+        supersedes = row.get("supersedes")
+        if not isinstance(reaudit, dict) or not isinstance(supersedes, dict):
+            return False
+        record_ref = reaudit.get("record")
+        target_id = supersedes.get("closure_id")
+        if (not isinstance(record_ref, str) or not record_ref.startswith("Plans/.audits/")
+                or not isinstance(target_id, str)):
+            return False
+        try:
+            module.canonical_rel_path(record_ref)
+        except Exception:
+            return False
+        hashes = row.get("hashes") if isinstance(row.get("hashes"), dict) else {}
+        for group in ("owner_evidence_hashes", "closure_evidence_hashes"):
+            values = hashes.get(group)
+            if isinstance(values, dict) and any(evidence_file_path(ref) == CLOSURE_REGISTRY for ref in values):
+                return False
+        records = self.reaudit_records_free_of_registry_semantics(record_ref, module)
+        if records is None:
+            return False
+        record = records.get(target_id)
+        if record is None:
+            return False
+        try:
+            return module.reaudit_record_sha256(record) == reaudit.get("record_sha256")
+        except Exception:
+            return False
+
     def registry_staleness_hits(self, rows: Sequence[dict[str, Any]]) -> list[str]:
         hits = set()
         resolver = None
@@ -3377,6 +3519,8 @@ class BatchEvidence:
             if scope not in (None, anchor_scope):
                 continue
             if "registry_self_anchor" in hashes or "registry_batch_anchor" in hashes:
+                continue
+            if ("reaudit" in row or "supersedes" in row) and not self.reaudit_free_of_registry_semantics(row, module):
                 continue
             for group in ("owner_evidence_hashes", "closure_evidence_hashes"):
                 values = hashes.get(group)
