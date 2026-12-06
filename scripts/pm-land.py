@@ -2876,30 +2876,13 @@ def load_audit_closure_module() -> Optional[Any]:
 
 def git_anchor_resolver(root: Path, commit: str) -> Optional[Any]:
     module = load_audit_closure_module()
-    if module is None or not hasattr(module, "AnchorResolver"):
+    if (module is None or not hasattr(module, "CommitResolver")
+            or not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit)):
         return None
 
-    class GitAnchorResolver(module.AnchorResolver):
+    class GitAnchorResolver(module.CommitResolver):
         def __init__(self) -> None:
-            super().__init__(root)
-
-        def path(self, rel_path: str) -> Path:
-            raise module.AnchorError(f"{rel_path}: working-tree access is disabled")
-
-        def read_bytes(self, rel_path: str) -> bytes:
-            data = git_bytes_at(root, commit, rel_path)
-            if data is None:
-                raise module.AnchorError(f"{rel_path}: not present at {commit}")
-            return data
-
-        def is_dir(self, rel_path: str) -> bool:
-            result = subprocess.run(["git", "--no-optional-locks", "-C", str(root), "cat-file", "-e",
-                                     f"{commit}:{rel_path}"], capture_output=True, check=False)
-            if result.returncode != 0:
-                return False
-            kind = subprocess.run(["git", "--no-optional-locks", "-C", str(root), "cat-file", "-t",
-                                   f"{commit}:{rel_path}"], capture_output=True, text=True, check=False)
-            return kind.stdout.strip() == "tree"
+            super().__init__(root, commit)
 
     return GitAnchorResolver()
 
@@ -3269,6 +3252,8 @@ class BatchEvidence:
             scope = hashes.get("hash_scope")
             if scope not in (None, anchor_scope):
                 continue
+            if "registry_self_anchor" in hashes or "registry_batch_anchor" in hashes:
+                continue
             for group in ("owner_evidence_hashes", "closure_evidence_hashes"):
                 values = hashes.get(group)
                 if not isinstance(values, dict):
@@ -3291,10 +3276,10 @@ class BatchEvidence:
                         resolver_ready = True
                     if resolver is None:
                         continue
+                    if path == CLOSURE_REGISTRY:
+                        continue
                     try:
-                        row_resolver = (module.registry_row_resolver(row, resolver, CLOSURE_REGISTRY)
-                                        if module is not None else resolver)
-                        current = row_resolver.sha256(ref)
+                        current = resolver.sha256(ref)
                     except Exception:
                         continue
                     if current != recorded:

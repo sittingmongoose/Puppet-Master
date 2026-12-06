@@ -5345,8 +5345,10 @@ class BatchClassRuleTests(BatchFixture):
         return code, out.getvalue() + err.getvalue(), refusal
 
     def closure_edge_receipt(self, name, **fixture_kwargs):
+        self.commit_marked_checker()
+        leaf_ref = fixture_kwargs.pop("leaf_ref", "Plans/A.md")
         predecessor, member, _exports_list, _previous_exports = self.closure_fixture(
-            "Plans/A.md", export_detail=False, row_ref="Plans/Missing.md", base_after_registry=True, **fixture_kwargs)
+            leaf_ref, export_detail=False, row_ref="Plans/Missing.md", base_after_registry=True, **fixture_kwargs)
         aggregate = {"error": "audit_closure_reopened_rows_present", "path": land.CLOSURE_REGISTRY,
                      "rows": [{"closure_id": "old-closure", "finding_key": "finding", "line": 1}], "row_count": 1}
         bucket = f"audit-governance|audit_closure|audit_closure_reopened_rows_present|{land.CLOSURE_REGISTRY}"
@@ -5367,6 +5369,56 @@ class BatchClassRuleTests(BatchFixture):
         self.assertIn("TRIGGER batch_rows_differ", alone_out)
         self.assertNotIn("excused by the reopened closure-row rule", alone_out)
         self.assertIsNotNone(alone_refusal)
+
+    def test_anchor_fallback_reads_only_the_member_commit_on_both_routes(self):
+        receipt, predecessor, member = self.closure_edge_receipt(
+            "pinned-anchor-reads", leaf_ref="Plans/A.md#section=A",
+            predecessor_text="# A\nold\n", member_text="# A\nnew\n")
+        self.put(self.REAUDIT_RECORDS, '{"dirty":true}\n')
+        real_run = subprocess.run
+        real_read_bytes = Path.read_bytes
+        real_read_text = Path.read_text
+        real_open = Path.open
+        calls = []
+        opened = []
+        root = self.shared.resolve()
+
+        def record_run(argv, *args, **kwargs):
+            calls.append([str(part) for part in argv])
+            return real_run(argv, *args, **kwargs)
+
+        def record_path(path):
+            try:
+                Path(path).resolve().relative_to(root)
+            except (ValueError, OSError):
+                return
+            opened.append(str(path))
+
+        def read_bytes(path, *args, **kwargs):
+            record_path(path)
+            return real_read_bytes(path, *args, **kwargs)
+
+        def read_text(path, *args, **kwargs):
+            record_path(path)
+            return real_read_text(path, *args, **kwargs)
+
+        def open_path(path, *args, **kwargs):
+            record_path(path)
+            return real_open(path, *args, **kwargs)
+
+        with patch.object(subprocess, "run", record_run), patch.object(Path, "read_bytes", read_bytes), \
+                patch.object(Path, "read_text", read_text), patch.object(Path, "open", open_path):
+            code, out, refusal = self.both_routes(receipt, predecessor, member)
+        self.assertEqual(code, 0, out)
+        self.assertIn("excused by the reopened closure-row rule", out)
+        self.assertIsNone(refusal)
+        git_calls = [argv for argv in calls if argv and argv[0] == "git"]
+        moving = [argv for argv in git_calls if any(part == "HEAD" or part.startswith("HEAD^{") or part == "main"
+                                                   or part.startswith("main^{") for part in argv)]
+        ls_tree_head = [argv for argv in git_calls if "ls-tree" in argv and "HEAD" in argv]
+        self.assertEqual(moving, [])
+        self.assertEqual(ls_tree_head, [])
+        self.assertEqual(opened, [])
 
     def test_an_absent_recheck_commit_cannot_lend_staleness_in_either_runner_layout(self):
         receipt, predecessor, member = self.closure_edge_receipt("absent-recheck", recheck="f" * 40)
@@ -5485,6 +5537,43 @@ class BatchClassRuleTests(BatchFixture):
                           "owner_evidence_hashes": {ref: module.sha256_text("[]")}}}
         self.write_registry([row])
         head = self.commit("self anchor fixture")
+        evidence = self.evidence([], [], head, head, {land.CLOSURE_REGISTRY})
+        self.assertEqual(evidence.registry_staleness_hits([row]), [])
+
+    def test_a_registry_self_marked_row_gets_no_staleness_fallback_on_both_routes(self):
+        self.commit_marked_checker()
+        self.put("Plans/A.md", "# A\nold\n")
+        module = land.load_audit_closure_module()
+        row = {"closure_id": "self-marked", "finding_key": "finding", "closure_status": "reopened", "reaudit": {},
+               "hashes": {"hash_scope": module.ANCHOR_SCOPE,
+                          "registry_self_anchor": {"path": land.CLOSURE_REGISTRY, "scope": module.REGISTRY_SELF_ANCHOR_SCOPE},
+                          "owner_evidence_hashes": {"Plans/A.md#section=A": "0" * 64}}}
+        self.write_registry([row])
+        self.base = self.commit("self-marked batch-start")
+        predecessor = self.commit("self-marked predecessor")
+        self.set_main(predecessor)
+        self.put("Plans/A.md", "# A\nnew\n")
+        member = self.commit("self-marked member")
+        aggregate = {"error": "audit_closure_reopened_rows_present", "path": land.CLOSURE_REGISTRY,
+                     "rows": [{"closure_id": "self-marked", "finding_key": "finding", "line": 1}], "row_count": 1}
+        key = land.export_failure_key("audit-governance", "audit_closure", aggregate)
+        bucket = f"audit-governance|audit_closure|audit_closure_reopened_rows_present|{land.CLOSURE_REGISTRY}"
+        m2 = self.closure_rows_pair("self-marked", predecessor, member, [], [aggregate],
+                                    new_rows=[key], new_counts={bucket: 1})
+        code, out, refusal = self.both_routes(m2, predecessor, member)
+        self.assertEqual(code, 1, out)
+        self.assertIn("stale on no file this landing touched", out)
+        self.assertNotIn("excused by the reopened closure-row rule", out)
+        self.assertIsNotNone(refusal)
+        self.assertIn("stale on no file this landing touched", refusal)
+
+    def test_a_registry_file_anchor_gets_no_staleness_fallback(self):
+        module = land.load_audit_closure_module()
+        ref = f"{land.CLOSURE_REGISTRY}#jsonlset=finding_key=finding"
+        row = {"closure_id": "registry-ref", "finding_key": "finding", "closure_status": "reopened",
+               "hashes": {"hash_scope": module.ANCHOR_SCOPE, "owner_evidence_hashes": {ref: "0" * 64}}}
+        self.write_registry([row])
+        head = self.commit("registry anchor fixture")
         evidence = self.evidence([], [], head, head, {land.CLOSURE_REGISTRY})
         self.assertEqual(evidence.registry_staleness_hits([row]), [])
 
