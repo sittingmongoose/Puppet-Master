@@ -64570,7 +64570,7 @@ acceptance_criteria:
 - "A batch parent carries no execution_path, and each per-URL item carries its own only when a route ran or a cache hit served it."
 - "A batch child carries provider_attempt_ref only when that URL made a provider attempt; a cache-hit child and a child where no route ran omit it."
 - "A web cache entry stores the route that fetched its content, and a hit copies it onto the result and event metadata without recording a new provider attempt."
-- "The tool_invoked, tool_invoked_source and tool_invoked_application_source schemas require execution_path only on a non-parent cache hit, a successful non-parent web invoke and a non-parent read carrying an HTTP response status, forbid it on a batch parent, and no tool.denied record carries it."
+- "The tool_invoked, tool_invoked_source and tool_invoked_application_source schemas require execution_path only on a non-parent cache hit, a successful non-parent web invoke and a non-parent read that received a response (one carrying an HTTP response status, or carrying error_code content_not_found, which covers HTTP 404 or equivalent not-found URL responses under CV-122, with or without a status), forbid it on a batch parent, and no tool.denied record carries it."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-dt-event-contracts.py
