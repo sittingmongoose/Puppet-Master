@@ -2353,6 +2353,11 @@ def zeta_fixture(module: ModuleType) -> dict[str, Any]:
         except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError,
                 subprocess.CalledProcessError) as error:
             found["round10_error"] = f"{found.get('round10_error', '')} unblock: {type(error).__name__} {error}"
+        try:
+            r10b_unblock_section(module, root, found)
+        except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError,
+                subprocess.CalledProcessError) as error:
+            found["round10_error"] = f"{found.get('round10_error', '')} unblock 10b: {type(error).__name__} {error}"
         found["checks"] = checks
         found["listing"] = cli_runs(module, [["check", "--list-checks"]])[0]
         found["usage"] = cli_runs(module, [["check"], ["check", "--schema", str(root / "worknode.schema.json")]])
@@ -3835,6 +3840,10 @@ def round8_variants(module: ModuleType, index: Any, root: Path, paths: dict[str,
         user["prerequisites"] = [{"worknode_id": "WN-P-001", "state": "planned", "provides": ["zeta::store::RecordId"]}]
         user["acceptance_items"][0]["check"].update(reuses_test_id=R8_REUSED, completion_command=R8_REUSED_COMMAND)
         user = rendered(user)
+        provider = fresh("WN-P-001")
+        provider["interface"] = list(provider.get("interface") or []) + ["pub struct RecordId(u64)"]
+        provider_file = saved(folder / "providers", [provider])[0]
+        given = ["--worknodes", str(provider_file)]
         lost = rendered(copy.deepcopy(user))
         lost["acceptance_items"][0]["check"].update(reuses_test_id=R8_REUSED.replace("keeps_records", "drops_records"),
                                                     completion_command=R8_REUSED_COMMAND.replace("keeps", "drops"))
@@ -3845,12 +3854,12 @@ def round8_variants(module: ModuleType, index: Any, root: Path, paths: dict[str,
         landed = json.dumps({"WN-P-001": "f" * 40})
         runs = cli_runs(module, [
             ["--root", str(root), "bind", str(user_file), "--out", str(dispatch_out), "--base-root", str(base),
-             "--landed", "{}"],
+             "--landed", "{}", *given],
             ["--root", str(root), "bind", str(lost_file), "--out", str(folder / "bind-lost"), "--base-root", str(base),
-             "--landed", landed],
+             "--landed", landed, *given],
             ["--root", str(root), "bind", str(user_file), "--out", str(dispatch_out), "--base-root", str(base), "--landed",
-             landed],
-            ["--root", str(root), "bind", str(user_file), "--out", str(dispatch_out), "--base-root", str(base)]])
+             landed, *given],
+            ["--root", str(root), "bind", str(user_file), "--out", str(dispatch_out), "--base-root", str(base), *given]])
         found["r8_bind_dispatch"] = {"unlanded": runs[0], "lost": runs[1], "landed": runs[2], "tree": r8_tree(dispatch_out),
                                      "lost_tree": r8_tree(folder / "bind-lost"), "content": module.content_sha256(user),
                                      "receipts": {path.name: json.loads(path.read_text(encoding="utf-8"))
@@ -3858,7 +3867,28 @@ def round8_variants(module: ModuleType, index: Any, root: Path, paths: dict[str,
         checks["r8_dispatch_bound"] = zeta_check(module, index, root, "r8_dispatch_bound", [copy.deepcopy(user)],
                                                  keep_binding=True, bind_folder=dispatch_out, base_root=base, **dispatch)
         unbased = folder / "bind-gate-only"
-        cli_runs(module, [["--root", str(root), "bind", str(user_file), "--out", str(unbased), "--base-root", str(base)]])
+        cli_runs(module, [["--root", str(root), "bind", str(user_file), "--out", str(unbased), "--base-root", str(base),
+                           *given]])
+        twice = rendered(copy.deepcopy(user))
+        twice["prerequisites"].append({"worknode_id": "WN-P-004", "state": "planned", "provides": []})
+        twice = rendered(twice)
+        twice_file = saved(folder / "twice", [twice])[0]
+        sweeper = fresh("WN-P-004")
+        sweeper["interface"] = ["pub struct RecordId(u64)"]
+        sweeper_file = saved(folder / "sweeper", [sweeper])[0]
+        plain = fresh("WN-P-001")
+        plain["interface"] = ["pub fn store(record: Record) -> RecordId"]
+        plain_file = saved(folder / "plain", [plain])[0]
+        differ_out = folder / "bind-differ-provider"
+        gate_run, dispatch_run = cli_runs(module, [
+            ["--root", str(root), "bind", str(twice_file), "--out", str(differ_out), "--base-root", str(base), *given],
+            ["--root", str(root), "bind", str(twice_file), "--out", str(differ_out), "--base-root", str(base), "--landed",
+             json.dumps({"WN-P-001": "f" * 40, "WN-P-004": "e" * 40}), "--worknodes", str(plain_file), "--worknodes",
+             str(sweeper_file)]])
+        found["r10b_uses_differ"] = {
+            "gate": gate_run, "dispatch": dispatch_run,
+            "gate_receipts": [json.loads(path.read_text(encoding="utf-8")) for path in differ_out.rglob("*.json")],
+            "dispatch_tree": sorted(path.name for path in differ_out.rglob("*.json") if path.name.count(".") == 2)}
         checks["r8_dispatch_unbound"] = zeta_check(module, index, root, "r8_dispatch_unbound", [copy.deepcopy(user)],
                                                    keep_binding=True, bind_folder=unbased, base_root=base, **dispatch)
 
@@ -4344,6 +4374,13 @@ R10_REUSE_REFUSED = {"crates/zeta/tests/store.rs::keeps_records": "holds no #[te
                      "crates/zeta/tests/files.rs::inner::keeps_records": "holds no #[test] function keeps_records",
                      "crates/zeta/tests/files.rs::pathed::hidden": "with #[path], which bind cannot resolve",
                      "crates/zeta/tests/files.rs::missing::hidden": "declares no module missing"}
+R10B_PROVIDERS = [("WN-P-001", ["pub fn store(record: Record) -> RecordId", "pub struct RecordId(u64)"],
+                   ["crates/zeta/src/store.rs"]),
+                  ("WN-P-004", ["pub struct RecordId(u64)"], ["crates/zeta/src/sweep.rs"]),
+                  ("WN-P-005", ["pub use crate::store::RecordId"], ["crates/zeta/src/purge.rs"]),
+                  ("WN-P-006", ["pub use crate::inner::Handle as Grip"], ["crates/zeta/src/grip.rs"]),
+                  ("WN-P-007", ["pub(crate) const fn open_store() -> Store"], ["crates/zeta/src/open.rs"]),
+                  ("WN-P-008", ["pub fn store(record: Record) -> RecordId"], ["crates/zeta/src/listed.rs"])]
 R10_USES_BASE = {"crates/zeta/Cargo.toml": "[package]\nname = \"zeta\"\nversion = \"0.1.0\"\n",
                  "crates/zeta/src/lib.rs": "pub mod store;\n",
                  "crates/zeta/src/store.rs": "pub struct RecordId(u64);\npub use crate::inner::Handle as StoreHandle;\n"}
@@ -4415,78 +4452,180 @@ def round10_variants(module: ModuleType, index: Any, root: Path, paths: dict[str
 
     def uses_section() -> None:
         base = module.BaseView(made_base(root, "r10_uses_base", R10_USES_BASE))
-        store = {"worknode_id": "WN-P-001", "state": "planned", "provides": ["zeta::store::RecordId"]}
-        sweep = {"worknode_id": "WN-P-004", "state": "planned", "provides": ["zeta::sweep::RecordId"]}
-        cases = {"prerequisite": ([store], {"name": "RecordId", "from": "zeta::store"}),
+        files = {worknode_id: {"worknode_id": worknode_id, "interface": interface,
+                               "request": {"write_set_candidates": writes}}
+                 for worknode_id, interface, writes in R10B_PROVIDERS}
+
+        def listed(*ids: str) -> list[dict[str, Any]]:
+            return [{"worknode_id": worknode_id, "state": "planned", "provides": ["zeta::store::RecordId"]}
+                    for worknode_id in ids]
+
+        cases = {"pub_fn": (listed("WN-P-007"), {"name": "open_store", "from": "zeta::open"}),
+                 "pub_use": (listed("WN-P-005"), {"name": "RecordId", "from": "zeta::purge"}),
+                 "as_alias": (listed("WN-P-006"), {"name": "Grip", "from": "zeta::grip"}),
+                 "prerequisite": (listed("WN-P-001"), {"name": "RecordId", "from": "zeta::store"}),
+                 "told_apart": (listed("WN-P-001", "WN-P-004"), {"name": "RecordId", "from": "zeta::sweep"}),
+                 "not_told_apart": (listed("WN-P-001", "WN-P-004"), {"name": "RecordId", "from": "zeta::other"}),
+                 "worknode_id_from": (listed("WN-P-001", "WN-P-004"), {"name": "RecordId", "from": "WN-P-004"}),
+                 "provides_only": (listed("WN-P-008"), {"name": "RecordId", "from": "zeta::store"}),
                  "base": ([], {"name": "RecordId", "from": "zeta::store"}),
                  "base_alias": ([], {"name": "StoreHandle", "from": "zeta::store"}),
                  "neither": ([], {"name": "Missing", "from": "zeta::store"}),
-                 "told_apart": ([store, sweep], {"name": "RecordId", "from": "zeta::sweep"}),
-                 "not_told_apart": ([store, sweep], {"name": "RecordId", "from": "zeta::other"}),
-                 "worknode_id_from": ([store, sweep], {"name": "RecordId", "from": "WN-P-004"})}
-        found["r10_uses"] = {name: list(module.uses_provider(dict(entry, why="made up"), {"prerequisites": listed}, {}, base))
-                             for name, (listed, entry) in cases.items()}
+                 "unread": (listed("WN-P-404"), {"name": "Missing", "from": "zeta::store"})}
+        found["r10_uses"] = {name: list(module.uses_provider(dict(entry, why="made up"), {"prerequisites": prerequisites},
+                                                             files, base))
+                             for name, (prerequisites, entry) in cases.items()}
 
     attempt("uses", uses_section)
 
     def reaches_section() -> None:
-        def reaching(rule: dict[str, Any] | None = None, via: list[str] | None = None) -> dict[str, Any]:
-            worknode = fresh("WN-P-002")
-            own_check = worknode["acceptance_items"][0]["check"]["check_id"]
-            worknode["reaches"] = [{"contract_unit_id": "ZE-001", "edge": "owner_reference", "via": via or ["ZE-002"],
-                                    "rules": [dict({"rule": "criterion:ZE-001-A001", "owner": "WN-P-001",
-                                                    "check_ids": [own_check]}, **(rule or {}))]}]
+        def reaching(worknode_id: str, sources: list[str], *entries: dict[str, Any], loop: str = "stays") -> dict[str, Any]:
+            worknode = fresh(worknode_id)
+            worknode["request"]["source_plan_unit_ids"] = list(sources)
+            check = worknode["acceptance_items"][0]["check"]
+            check["loop_kind"] = loop
+            worknode["reaches"] = [json.loads(json.dumps(entry).replace("OWN_CHECK", check["check_id"]))
+                                   for entry in entries]
             return worknode
 
-        checks["r10_reach_good"] = zeta_check(module, index, root, "r10_reach_good", [reaching(), fresh("WN-P-001")])
-        checks["r10_reach_via"] = zeta_check(module, index, root, "r10_reach_via", [reaching(via=["ZE-009"]),
-                                                                                     fresh("WN-P-001")])
-        checks["r10_reach_foreign"] = zeta_check(module, index, root, "r10_reach_foreign", [
-            reaching({"check_ids": ["zeta_not_a_check"]}), fresh("WN-P-001")])
-        reused = reaching()
+        def held(contract: str, via: list[str], key: str = "failure:store_full", **extra: Any) -> dict[str, Any]:
+            return dict({"contract_unit_id": contract, "via": via, "side": "held",
+                         "rules": [{"rule": key, "check_ids": ["OWN_CHECK"]}]}, **extra)
+
+        def outside(contract: str, via: list[str], checks: list[str] | None = None, **extra: Any) -> dict[str, Any]:
+            return dict({"contract_unit_id": contract, "via": via, "side": "outside",
+                         "rules": [{"rule": f"criterion:{contract}-A001",
+                                    "check_ids": ["OWN_CHECK"] if checks is None else checks}]}, **extra)
+
+        def unreached(contract: str, via: list[str]) -> dict[str, Any]:
+            return {"contract_unit_id": contract, "via": via, "not_reached": "named only as a heading; no rule is reached"}
+
+        variants = {
+            "held_source": [reaching("WN-P-001", ["ZE-001"], held("ZE-001", ["ZE-001"]))],
+            "held_other": [reaching("WN-P-002", ["ZE-002"], held("ZE-001", ["ZE-002"])), fresh("WN-P-001")],
+            "outside_source": [reaching("WN-P-002", ["ZE-002"], outside("ZE-001", ["ZE-002"])), fresh("WN-P-001")],
+            "outside_claimed": [reaching("WN-P-002", ["AL-001"], outside("BE-001", ["AL-001"])),
+                                reaching("WN-P-001", ["ZE-001"], held("BE-001", ["ZE-001"]))],
+            "twice_held": [reaching("WN-P-001", ["ZE-001"], held("ZE-001", ["ZE-001"])),
+                           reaching("WN-P-002", ["ZE-002", "ZE-001"], held("ZE-001", ["ZE-001"]))],
+            "outside_changes": [reaching("WN-P-001", ["AL-001"], outside("BE-001", ["AL-001"]), loop="changes")],
+            "outside_good": [reaching("WN-P-001", ["AL-001"], outside("BE-001", ["AL-001"]))],
+            "not_reached": [reaching("WN-P-001", ["AL-001"], unreached("BE-001", ["AL-001"]))],
+            "module_held": [reaching("WN-P-001", ["ZE-001"], held("ZE-001", ["ZE-001"], base_module="zeta::store"))],
+            "key_encoded": [reaching("WN-P-001", ["ZE-001"], held("ZE-001", ["ZE-001"],
+                                                                  key="schema:Plans/zeta%20rows.schema.json#/properties/id"))],
+            "key_space": [reaching("WN-P-001", ["ZE-001"], held("ZE-001", ["ZE-001"],
+                                                                key="schema:Plans/zeta rows.schema.json#/properties/id"))],
+            "key_hash": [reaching("WN-P-001", ["ZE-001"], held("ZE-001", ["ZE-001"],
+                                                               key="schema:Plans/zeta.schema.json#/properties/a#b"))],
+            "key_hash_encoded": [reaching("WN-P-001", ["ZE-001"], held("ZE-001", ["ZE-001"],
+                                                                       key="schema:Plans/zeta.schema.json#/properties/a%23b"))],
+            "key_outside_plans": [reaching("WN-P-001", ["ZE-001"], held("ZE-001", ["ZE-001"],
+                                                                        key="schema:zeta.schema.json#/properties/id"))],
+            "via": [reaching("WN-P-002", ["ZE-002"], unreached("ZE-001", ["ZE-009"])), fresh("WN-P-001")],
+            "foreign": [reaching("WN-P-001", ["ZE-001"], dict(held("ZE-001", ["ZE-001"]), rules=[
+                {"rule": "failure:store_full", "check_ids": ["zeta_not_a_check"]}]))],
+            "sideless": [reaching("WN-P-001", ["ZE-001"], {"contract_unit_id": "ZE-001", "via": ["ZE-001"],
+                                                          "edge": "owner_reference", "rules": []})],
+        }
+        reused = reaching("WN-P-001", ["AL-001"], outside("BE-001", ["AL-001"]))
         reused["acceptance_items"][0]["check"].update(reuses_test_id=R8_REUSED, completion_command=R8_REUSED_COMMAND)
-        checks["r10_reach_reused"] = zeta_check(module, index, root, "r10_reach_reused", [reused, fresh("WN-P-001")])
-        checks["r10_reach_owner"] = zeta_check(module, index, root, "r10_reach_owner", [
-            reaching({"owner": "WN-P-404"}), fresh("WN-P-001")])
-        checks["r10_reach_old"] = zeta_check(module, index, root, "r10_reach_old", [
-            stamped(reaching(via=["ZE-009"]), ROUND9), fresh("WN-P-001")])
+        variants["reused"] = [reused]
+        for name, worknodes in variants.items():
+            checks[f"r10b_reach_{name}"] = zeta_check(module, index, root, f"r10b_reach_{name}", worknodes)
+        checks["r10b_reach_old"] = zeta_check(module, index, root, "r10b_reach_old", [
+            stamped(reaching("WN-P-002", ["ZE-002"], unreached("ZE-001", ["ZE-009"])), ROUND9), fresh("WN-P-001")])
+        eta = root / "r10b_eta"
+        binding_root(eta)
+        plan_root(eta, ETA_DOC, ETA_UNITS)
+        eta_index = module.PlanIndex(eta, None)
+        own = fresh("WN-P-001")["acceptance_items"][0]["check"]["check_id"]
 
-        def outside(listed: bool) -> dict[str, Any]:
+        def eta_holding(contract: str) -> dict[str, Any]:
             worknode = fresh("WN-P-001")
-            worknode["request"]["source_plan_unit_ids"] = ["AL-001"]
-            if listed:
-                own_check = worknode["acceptance_items"][0]["check"]["check_id"]
-                worknode["reaches"] = [{"contract_unit_id": "BE-001", "edge": "owner_reference", "via": ["AL-001"],
-                                        "rules": [{"rule": "criterion:BE-001-A001", "owner": "base",
-                                                   "check_ids": [own_check]}]}]
+            worknode["request"]["source_plan_unit_ids"] = ["ET-001"]
+            worknode["reaches"] = [{"contract_unit_id": contract, "via": ["ET-001"], "side": "held",
+                                    "rules": [{"rule": f"criterion:{contract}-A001", "check_ids": [own]}]}]
             return worknode
 
-        checks["r10_listed_note"] = zeta_check(module, index, root, "r10_listed_note", [outside(False)])
-        checks["r10_listed_gate"] = zeta_check(module, index, root, "r10_listed_gate", [stamped(outside(False), ROUND9)],
-                                               **gate)
-        checks["r10_listed_pass"] = zeta_check(module, index, root, "r10_listed_pass", [outside(True)], **gate)
-        folder = root / "r10_reach_bind"
-        unchecked = rendered(reaching({"check_ids": []}))
-        checked = rendered(reaching())
-        unchecked_file = saved(folder / "unchecked", [unchecked])[0]
-        checked_file = saved(folder / "checked", [checked])[0]
-        base, commit = r8_git_base(root, "r10_reach_base", {"README.md": "base\n"})
-        found["r10_reach_commit"] = commit
-        runs = cli_runs(module, [
-            ["--root", str(root), "bind", str(unchecked_file), "--out", str(folder / "bind-gap")],
-            ["--root", str(root), "bind", str(checked_file), "--out", str(folder / "bind-unlanded"), "--base-root",
-             str(base), "--landed", "{}"],
-            ["--root", str(root), "bind", str(checked_file), "--out", str(folder / "bind-landed"), "--base-root",
-             str(base), "--landed", json.dumps({"WN-P-001": "e" * 40})]])
-        found["r10_reach_bind"] = {"gap": runs[0], "unlanded": runs[1], "landed": runs[2],
-                                   "gap_receipts": [json.loads(path.read_text(encoding="utf-8"))
-                                                    for path in (folder / "bind-gap").rglob("*.json")],
-                                   "landed_receipts": [json.loads(path.read_text(encoding="utf-8"))
-                                                       for path in (folder / "bind-landed").rglob("*.json")]}
-        checks["r10_reach_gap_gate"] = zeta_check(module, index, root, "r10_reach_gap_gate", [copy.deepcopy(unchecked)],
-                                                  keep_binding=True, bind_folder=folder / "bind-gap", **gate)
-        edge = reaching({"owner": "WN-P-004"})
-        found["r10_rc_reach"] = recompiled(module, root / "recompile/r10_reach", [rendered(edge)], [])
+        found["r10b_eta"] = {"context_only": eta_index.context_only("ET-002"),
+                             "held_context_only": module.reaches_form_problems(eta_holding("ET-002"), eta_index),
+                             "held_built": module.reaches_form_problems(eta_holding("ET-003"), eta_index)}
+
+        def listed_set(*worknodes: dict[str, Any], **options: Any) -> tuple[list[str], list[str]]:
+            name = f"r10b_listed_{len(checks)}"
+            return zeta_check(module, index, root, name, list(worknodes), **options)
+
+        checks["r10b_listed_outside"] = listed_set(reaching("WN-P-001", ["AL-001"]))
+        checks["r10b_listed_outside_gate"] = listed_set(stamped(reaching("WN-P-001", ["AL-001"]), ROUND9), **gate)
+        checks["r10b_listed_held"] = listed_set(reaching("WN-P-001", ["BE-001"]), reaching("WN-P-002", ["AL-001"]))
+        checks["r10b_listed_held_gate"] = listed_set(stamped(reaching("WN-P-001", ["BE-001"]), ROUND9),
+                                                     stamped(reaching("WN-P-002", ["AL-001"]), ROUND9), **gate)
+        checks["r10b_listed_unreached"] = listed_set(reaching("WN-P-001", ["BE-001"], unreached("BE-001", ["BE-001"])),
+                                                     reaching("WN-P-002", ["AL-001"]))
+        graph_only = root / "r10b_graph_only"
+        graph_only.mkdir(parents=True, exist_ok=True)
+        shutil.copy(root / "a/compile-receipt.json", graph_only / "compile-receipt.json")
+        checks["r10b_listed_unread_gate"] = listed_set(stamped(reaching("WN-P-001", ["ZE-001"]), ROUND9), **dict(
+            gate, graph=module.WorkGraph([graph_only / "compile-receipt.json"])))
+
+        folder = root / "r10b_reach_bind"
+        enforcer = fresh("WN-P-001")
+        enforcer["request"]["source_plan_unit_ids"] = ["BE-001"]
+        enforcer_file = saved(folder / "enforcer", [enforcer])[0]
+        def traced(worknode: dict[str, Any]) -> dict[str, Any]:
+            worknode["acceptance_items"][0]["source_acceptance_unit_ids"] = sorted({
+                record["acceptance_unit_id"] for unit_id in worknode["request"]["source_plan_unit_ids"]
+                for record in index.real_acceptance(unit_id)})
+            return worknode
+
+        reader = rendered(traced(reaching("WN-P-002", ["AL-001"], outside("BE-001", ["AL-001"]))))
+        lonely = rendered(traced(reaching("WN-P-003", ["AL-002"], outside("BE-001", ["AL-002"]))))
+        moduled = rendered(reaching("WN-P-004", ["AL-003"], outside("BE-002", ["AL-003"], base_module="zeta::store")))
+        missing = rendered(reaching("WN-P-004", ["AL-003"], outside("BE-002", ["AL-003"], base_module="zeta::absent")))
+        claimed = rendered(reaching("WN-P-002", ["AL-001"], outside("BE-001", ["AL-001"], base_module="zeta::store")))
+        unchecked = rendered(reaching("WN-P-001", ["ZE-001"], dict(held("ZE-001", ["ZE-001"]), rules=[
+            {"rule": "failure:store_full", "check_ids": []}])))
+        files = {name: saved(folder / name, [document])[0] for name, document in (
+            ("reader", reader), ("lonely", lonely), ("moduled", moduled), ("missing", missing), ("claimed", claimed),
+            ("unchecked", unchecked))}
+        base, commit = r8_git_base(root, "r10b_reach_base", R10_USES_BASE)
+        found["r10b_reach_commit"] = commit
+        known = ["--worknodes", str(enforcer_file)]
+        calls = {
+            "landed": ["bind", str(files["reader"]), "--out", str(folder / "out-landed"), "--base-root", str(base),
+                       "--landed", json.dumps({"WN-P-001": "e" * 40}), *known],
+            "unlanded": ["bind", str(files["reader"]), "--out", str(folder / "out-unlanded"), "--base-root", str(base),
+                         "--landed", "{}", *known],
+            "lonely": ["bind", str(files["lonely"]), "--out", str(folder / "out-lonely"), "--base-root", str(base),
+                       "--landed", "{}"],
+            "moduled": ["bind", str(files["moduled"]), "--out", str(folder / "out-moduled"), "--base-root", str(base)],
+            "missing": ["bind", str(files["missing"]), "--out", str(folder / "out-missing"), "--base-root", str(base)],
+            "claimed": ["bind", str(files["claimed"]), "--out", str(folder / "out-claimed"), "--base-root", str(base),
+                        *known],
+            "unchecked": ["bind", str(files["unchecked"]), "--out", str(folder / "out-unchecked")]}
+        runs = dict(zip(calls, cli_runs(module, [["--root", str(root), *argv] for argv in calls.values()])))
+        found["r10b_reach_bind"] = {name: {"run": runs[name], "receipts": [
+            json.loads(path.read_text(encoding="utf-8")) for path in sorted((folder / f"out-{name}").rglob("*.json"))]}
+            for name in calls}
+        for name, document in (("unlanded", reader), ("lonely", lonely)):
+            out = folder / f"out-{name}"
+            cli_runs(module, [["--root", str(root), "bind", str(files[name if name == "lonely" else "reader"]), "--out",
+                               str(out), "--base-root", str(base), *(known if name == "unlanded" else [])]])
+            checks[f"r10b_owner_gate_{name}"] = zeta_check(module, index, root, f"r10b_owner_gate_{name}",
+                                                           [copy.deepcopy(document)], keep_binding=True, bind_folder=out,
+                                                           **gate)
+            checks[f"r10b_owner_dispatch_{name}"] = zeta_check(module, index, root, f"r10b_owner_dispatch_{name}",
+                                                               [copy.deepcopy(document)], keep_binding=True,
+                                                               bind_folder=out, base_root=base, **dispatch)
+        checks["r10b_unchecked_gate"] = zeta_check(module, index, root, "r10b_unchecked_gate", [copy.deepcopy(unchecked)],
+                                                   keep_binding=True, bind_folder=folder / "out-unchecked", **gate)
+        elsewhere = json.loads(json.dumps(reaching("WN-P-002", ["BE-001"], outside("AL-001", ["BE-001"])))
+                               .replace("WN-P-002", "WN-L-001").replace("wn_p_002", "wn_l_001"))
+        elsewhere["set"] = "L"
+        mutual = [rendered(reaching("WN-P-001", ["AL-001"], outside("BE-001", ["AL-001"]))), rendered(elsewhere)]
+        found["r10b_rc_reach"] = recompiled(module, root / "recompile/r10b_reach", mutual, [])
+        checks["r10b_mutual"] = zeta_check(module, index, root, "r10b_mutual", [copy.deepcopy(document) for document in mutual])
 
     attempt("reaches", reaches_section)
 
@@ -4560,6 +4699,21 @@ def round10_variants(module: ModuleType, index: Any, root: Path, paths: dict[str
         later_path.write_text(json.dumps(later), encoding="utf-8")
         found["r10_compile_later"] = module.compile_scope(index, zeta_scope(), root / "r10_compile_later",
                                                           known_paths=[later_path])
+        scope_path = root / "r10b/scope.json"
+        scope_path.parent.mkdir(parents=True, exist_ok=True)
+        scope_path.write_text(json.dumps(zeta_scope()), encoding="utf-8")
+        skeleton_out = root / "r10b_skeleton_phase"
+        found["r10b_skeleton_phase"] = {
+            "run": cli_runs(module, [["--root", str(root), "skeleton", "--out", str(skeleton_out), str(scope_path),
+                                      "--worknodes", str(owner_path)]])[0],
+            "files": sorted(path.name for path in skeleton_out.rglob("*") if path.is_file()) if skeleton_out.exists() else []}
+        late_owner = fresh("WN-P-001")
+        late_owner["request"]["ordering"]["build_phase"] = "core_runtime"
+        late_owner["journeys"] = [{"journey_id": "J-late", "worknode_ids": ["WN-P-003"], "plan_unit_ids": ["ZE-003"]}]
+        late_peer = fresh("WN-P-003")
+        late_peer["request"]["ordering"]["build_phase"] = "gui_shell"
+        found["r10b_recompile_phase"] = recompiled(module, root / "recompile/r10b_phase",
+                                                   [rendered(late_owner), rendered(late_peer)], [])
 
     attempt("journeys", journey_section)
 
@@ -4905,6 +5059,86 @@ def r10_unblock_section(module: ModuleType, root: Path, found: dict[str, Any]) -
     two = listed([1, 2])
     found["r10_criteria_both"] = r8_unblock(module, made, [criteria_id], [r8_gate(made, "both", [(criteria_id, two, "pass")])],
                                             [complete_for(two, "complete-both")])
+
+
+def r10b_rewritten(module: ModuleType, made: dict[str, Any], worknode_id: str, criteria: list[str],
+                   positions: list[int] | None) -> str:
+    path = made["paths"][worknode_id]
+    document = json.loads(path.read_text(encoding="utf-8"))
+    for entry in document.get("deferred") or []:
+        entry["criteria"] = list(criteria)
+    for item in document["acceptance_items"]:
+        if item.get("deferral_item_id"):
+            if positions is None:
+                item.pop("deferral_criteria", None)
+            else:
+                item["deferral_criteria"] = positions
+    index = module.PlanIndex(made["root"], None)
+    document["request"]["acceptance_criteria"] = module.render_criteria(document)
+    document["request"]["test_binding"] = module.render_test_binding(document, index)
+    r10_write_doc(path, document)
+    return module.content_sha256(document)
+
+
+def r10b_evidence(module: ModuleType, made: dict[str, Any], name: str, unit_id: str, sha: str, criteria: list[str]) -> Path:
+    path = made["folder"] / "evidence" / f"{name}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"kind": "completeness", "plan_unit_id": unit_id, "criteria_sha256": module.criteria_sha256(criteria),
+                                "content_sha256": sha, "verdict": "pass", "run_id": name}), encoding="utf-8")
+    return path
+
+
+def r10b_unblock_section(module: ModuleType, root: Path, found: dict[str, Any]) -> None:
+    schema = root / "worknode.schema.json"
+    chain, (chain_id,), chain_shas, chain_gate = r9_prepared(module, root, "r10b-chain", {"ZE-004": False, "ZE-005": False},
+                                                             [["ZE-004", "ZE-005"]], 6, False)
+    found["r10b_chain_id"] = chain_id
+    found["r10b_none"] = r8_unblock(module, chain, [chain_id], [chain_gate], [])
+    sweep = r8_evidence(module, chain, "complete-sweep", "completeness", "ZE-004", chain_shas[chain_id])
+    found["r10b_one"] = r8_unblock(module, chain, [chain_id], [chain_gate], [sweep])
+
+    pair, pair_ids, pair_shas, pair_gate = r9_prepared(module, root, "r10b-pair", {"ZE-004": False, "ZE-005": False},
+                                                       [["ZE-004"], ["ZE-005"]], 4, False)
+    holder = {unit_id: worknode_id for worknode_id, path in pair["paths"].items()
+              for unit_id in json.loads(path.read_text(encoding="utf-8"))["request"]["source_plan_unit_ids"]}
+    found["r10b_pair_holder"] = holder
+    found["r10b_pair"] = r8_unblock(module, pair, pair_ids, [pair_gate], [
+        r8_evidence(module, pair, "complete-sweep", "completeness", "ZE-004", pair_shas[holder["ZE-004"]])])
+
+    both = [R8_CRITERIA["ZE-005"], R10_SECOND_CRITERION]
+    differ = r8_unblock_set(module, root, "r10b-differ", {"ZE-005": False}, [["ZE-005"]], 2)
+    members = sorted(differ["paths"])
+    found["r10b_differ_members"] = members
+    r10b_rewritten(module, differ, members[1], both, [1, 2])
+    criteria_of = {members[0]: [R8_CRITERIA["ZE-005"]], members[1]: both}
+    shas = {member: r8_content(module, differ["paths"][member]) for member in members}
+    r8_bound(module, differ, members)
+    differ_gate = r8_gate(differ, "pass", [(member, shas[member], "pass") for member in members])
+    differ_evidence = [r10b_evidence(module, differ, f"complete-{member}", "ZE-005", shas[member], criteria_of[member])
+                       for member in members]
+    found["r10b_differ"] = r8_unblock(module, differ, members, [differ_gate], differ_evidence)
+    differ_index = module.PlanIndex(differ["root"], None)
+    found["r10b_differ_check"] = module.check_worknodes(differ_index, [differ["paths"][members[0]]], schema, True, 0, [],
+                                                        graph=module.WorkGraph([differ["receipt"]]))
+    found["r10b_differ_alone"] = module.check_worknodes(differ_index, [differ["paths"][members[0]]], schema, True, 0, [])
+
+    two = r8_unblock_set(module, root, "r10b-two", {"ZE-005": False}, [["ZE-005"]], 2)
+    pair_members = sorted(two["paths"])
+    found["r10b_two_members"] = pair_members
+
+    def named_round(name: str, positions: dict[str, list[int]]) -> dict[str, Any]:
+        contents = {member: r10b_rewritten(module, two, member, both, positions[member]) for member in pair_members}
+        bound = r8_bound(module, two, pair_members)
+        gate_path = r8_gate(two, name, [(member, contents[member], "pass") for member in pair_members])
+        evidence = [r10b_evidence(module, two, f"{name}-{member}", "ZE-005", contents[member], both)
+                    for member in pair_members]
+        receipts = {member: [json.loads(path.read_text(encoding="utf-8"))
+                             for path in (two["folder"] / "bind" / member).glob(f"{contents[member]}*.json")]
+                    for member in pair_members}
+        return {"bound": bound, "receipts": receipts, "unblock": r8_unblock(module, two, pair_members, [gate_path], evidence)}
+
+    found["r10b_two_unnamed"] = named_round("unnamed", {member: [1] for member in pair_members})
+    found["r10b_two_named"] = named_round("named", {pair_members[0]: [1], pair_members[1]: [2]})
 
 
 def own_catalogue(path: Path, manifest: dict[str, Any]) -> None:
@@ -6156,7 +6390,7 @@ def r9_second(found: dict[str, Any]) -> list[str]:
     if first["code"] != 3 or r9_state(first, worknode_id) != (1, "blocked", "blocked", ["dac-ZE-005"]):
         problems.append(f"the first run gives {first['lines']!r}")
         return problems
-    if rerun["code"] != 0 or rerun["changed"] or r9_state(rerun, worknode_id) != (1, "blocked", "blocked", ["dac-ZE-005"]):
+    if rerun["code"] != 3 or rerun["changed"] or r9_state(rerun, worknode_id) != (1, "blocked", "blocked", ["dac-ZE-005"]):
         problems.append(f"the rerun with the old from-generation, after dac-ZE-005 gained evidence, gives "
                         f"{rerun['lines']!r}: {r9_state(rerun, worknode_id)!r}")
     if following["code"] != 0 or r9_state(following, worknode_id) != (2, "ready", "intake_pending", []):
@@ -6204,9 +6438,8 @@ def r9_listing(found: dict[str, Any]) -> list[str]:
 
 
 R9_UNBLOCK_LISTED = ("from 0.12.0 --handed-off needs --from-generation for each WorkNode, a WorkNode whose link already "
-                     "leads from that generation to its current content is left alone (exit 0 when all are), any other "
-                     "state is refused, and a split-group member already cleared with matching references counts as "
-                     "cleared")
+                     "leads from that generation to its current content is left alone, any other state is refused, and a "
+                     "split-group member already cleared with matching references counts as cleared")
 ROUND9_CASES = [
     {"id": "handed-off-unblock-needs-from-generation",
      "source": "round 9, item 1: --handed-off without --from-generation exits 2 and writes nothing; with it the WorkNode "
@@ -6226,7 +6459,8 @@ ROUND9_CASES = [
      "compiled": r9_crash_stale},
     {"id": "a-rerun-leaves-a-second-blocker-for-the-next-intent",
      "source": "round 9, item 3: a second dac- item that gains evidence after the first run is left alone by the rerun "
-               "with the old from-generation, generation staying 1; the next intent, from generation 1, clears it",
+               "with the old from-generation, generation staying 1 (exit 3 from the 0.13.0 follow-up, R75: the unit still "
+               "waits); the next intent, from generation 1, clears it",
      "compiled": r9_second},
     {"id": "a-wrong-or-missing-generation-is-refused-naming-the-worknode",
      "source": "round 9, item 1: a generation the WorkNode is not at and no link leads from is refused naming the "
@@ -6439,37 +6673,101 @@ def r10_reuse(found: dict[str, Any]) -> list[str]:
 
 def r10_uses(found: dict[str, Any]) -> list[str]:
     got = found["r10_uses"]
-    wanted = {"prerequisite": "WN-P-001", "base": "base", "base_alias": "base", "told_apart": "WN-P-004"}
+    wanted = {"pub_fn": "WN-P-007", "pub_use": "WN-P-005", "as_alias": "WN-P-006", "prerequisite": "WN-P-001",
+              "told_apart": "WN-P-004", "provides_only": "base", "base": "base", "base_alias": "base"}
     problems = [f"uses {name} resolves to {got[name]!r}, not {provider}" for name, provider in wanted.items()
                 if got[name] != [provider, None]]
     for name, fragment in (("neither", "no prerequisite provides it and the base does not have it"),
-                           ("not_told_apart", "does not tell them apart"), ("worknode_id_from", "does not tell them apart")):
+                           ("not_told_apart", "each declare it public in their interface, and none of them hold"),
+                           ("worknode_id_from", "each declare it public in their interface, and none of them hold"),
+                           ("unread", "prerequisite files not read: WN-P-404")):
         if got[name][0] is not None or fragment not in str(got[name][1]):
             problems.append(f"uses {name} gives {got[name]!r}")
     return problems
 
 
-def r10_reach_bind(found: dict[str, Any]) -> list[str]:
-    entry = found["r10_reach_bind"]
+def r10b_uses_differ(found: dict[str, Any]) -> list[str]:
+    if found.get("r8_bind_commit") is None:
+        return []
+    entry = found["r10b_uses_differ"]
     problems = []
-    gaps = [gap for receipt in entry["gap_receipts"] for gap in receipt.get("gaps", [])]
-    if entry["gap"][0] != 0 or [receipt.get("verdict") for receipt in entry["gap_receipts"]] != ["gap"] or not any(
-            "no check of this WorkNode tests the rule" in str(gap.get("missing")) for gap in gaps):
-        problems.append(f"bind of a rule with no check gives {entry['gap']!r}, gaps {gaps!r}")
-    if found.get("r10_reach_commit"):
-        if entry["unlanded"][0] != 2 or not any("owned by WN-P-001, which has not landed" in line
-                                                for line in entry["unlanded"][1]):
-            problems.append(f"bind at dispatch with the owner unlanded gives {entry['unlanded']!r}")
-        rules = [surface for receipt in entry["landed_receipts"] for surface in receipt.get("surfaces", [])
-                 if surface.get("surface") == "reached_rule"]
-        if entry["landed"][0] != 0 or [(rule.get("owner"), rule.get("commit")) for rule in rules] != [("WN-P-001", "e" * 40)]:
-            problems.append(f"bind at dispatch with the owner landed gives {entry['landed']!r}, rules {rules!r}")
-    result = found["r10_rc_reach"]
-    after = result["after"].get("WN-P-002", {})
-    if result["code"] != 0 or "WN-P-004" not in after.get("request", {}).get("ordering", {}).get("depends_on", []) or \
-            (result["receipt"] or {}).get("reaches_edges_added") != [{"worknode_id": "WN-P-002", "depends_on": "WN-P-004"}]:
-        problems.append(f"recompile with a reaches owner gives {result['lines']!r}, receipt "
-                        f"{(result['receipt'] or {}).get('reaches_edges_added')!r}")
+    gate = [use.get("provider") for receipt in entry["gate_receipts"] for use in receipt.get("uses", [])]
+    if entry["gate"][0] != 0 or gate != ["WN-P-001"]:
+        problems.append(f"bind before the gate gives {entry['gate']!r}, providers {gate!r}")
+    if entry["dispatch"][0] != 2 or entry["dispatch_tree"] or not any(
+            "the provider is WN-P-004 at dispatch, but the gate's binding receipt" in line and "names WN-P-001" in line
+            for line in entry["dispatch"][1]):
+        problems.append(f"bind at dispatch with another provider gives {entry['dispatch']!r}, wrote "
+                        f"{entry['dispatch_tree']!r}")
+    return problems
+
+
+def r10b_eta(found: dict[str, Any]) -> list[str]:
+    entry = found["r10b_eta"]
+    problems = []
+    if not entry["context_only"]:
+        problems.append("ET-002 is not context-only in the Eta index")
+    if entry["held_context_only"]:
+        problems.append(f"a held entry on the context-only ET-002 gives {entry['held_context_only']!r}")
+    if not any("a held entry, but ET-003 is neither a source unit" in line for line in entry["held_built"]):
+        problems.append(f"a held entry on the built ET-003 gives {entry['held_built']!r}")
+    return problems
+
+
+def r10b_reach_bind(found: dict[str, Any]) -> list[str]:
+    if found.get("r10b_reach_commit") is None:
+        return ["git is missing, so the reaches bind fixtures have no base commit"]
+    entry, commit = found["r10b_reach_bind"], found["r10b_reach_commit"]
+    problems = []
+
+    def rules(name: str) -> list[dict[str, Any]]:
+        return [surface for receipt in entry[name]["receipts"] for surface in receipt.get("surfaces", [])
+                if surface.get("surface") == "reached_rule"]
+
+    def owner_gaps(name: str) -> list[Any]:
+        return [gap.get("missing_build") for receipt in entry[name]["receipts"]
+                for gap in receipt.get("owner_build_gaps") or []]
+
+    landed = rules("landed")
+    if entry["landed"]["run"][0] != 0 or [rule.get("enforcers") for rule in landed] != [
+            [{"worknode_id": "WN-P-001", "commit": "e" * 40}]] or owner_gaps("landed"):
+        problems.append(f"bind with the enforcer landed gives {entry['landed']['run']!r}, rules {landed!r}")
+    verdicts = {name: [receipt.get("verdict") for receipt in entry[name]["receipts"]] for name in ("unlanded", "lonely")}
+    if entry["unlanded"]["run"][0] != 0 or owner_gaps("unlanded")[:1] != [["WN-P-001"]] or "gap" in verdicts["unlanded"]:
+        problems.append(f"bind with the enforcer not landed gives {entry['unlanded']['run']!r}, owner-build gaps "
+                        f"{owner_gaps('unlanded')!r}, verdicts {verdicts['unlanded']!r}, test gaps "
+                        f"{[receipt.get('gaps') for receipt in entry['unlanded']['receipts']]!r}")
+    if entry["lonely"]["run"][0] != 0 or "gap" in verdicts["lonely"] or \
+            owner_gaps("lonely")[:1] != ["no enforcer in the WorkGraph or the files given"]:
+        problems.append(f"bind with no enforcer gives {entry['lonely']['run']!r}, owner-build gaps {owner_gaps('lonely')!r}")
+    moduled = rules("moduled")
+    if entry["moduled"]["run"][0] != 0 or [(rule.get("route"), rule.get("commit")) for rule in moduled] != [("base", commit)]:
+        problems.append(f"bind with a resolving base_module gives {entry['moduled']['run']!r}, rules {moduled!r}")
+    if entry["missing"]["run"][0] != 2 or entry["missing"]["receipts"] or not any(
+            "base_module zeta::absent: the base has neither crates/zeta/src/absent.rs" in line
+            for line in entry["missing"]["run"][1]):
+        problems.append(f"bind with a missing base_module gives {entry['missing']['run']!r}")
+    if entry["claimed"]["run"][0] != 2 or entry["claimed"]["receipts"] or not any(
+            "base_module zeta::store, while WN-P-001 enforces the contract (in the WorkGraph or the files given)" in line
+            for line in entry["claimed"]["run"][1]):
+        problems.append(f"bind with base_module beside an enforcer gives {entry['claimed']['run']!r}")
+    gaps = [gap for receipt in entry["unchecked"]["receipts"] for gap in receipt.get("gaps", [])]
+    if entry["unchecked"]["run"][0] != 0 or [receipt.get("verdict") for receipt in entry["unchecked"]["receipts"]] != [
+            "gap"] or not any("no check of this WorkNode tests the rule" in str(gap.get("missing")) for gap in gaps):
+        problems.append(f"bind of a held rule with no check gives {entry['unchecked']['run']!r}, gaps {gaps!r}")
+    return problems
+
+
+def r10b_no_edge(found: dict[str, Any]) -> list[str]:
+    result = found["r10b_rc_reach"]
+    problems = []
+    if result["code"] != 0 or "reaches_edges_added" in (result["receipt"] or {}):
+        problems.append(f"recompile of two WorkNodes reaching each other gives {result['lines']!r}")
+    for worknode_id, document in result["after"].items():
+        before = result["before"][worknode_id]["request"]["ordering"].get("depends_on")
+        if document["request"]["ordering"].get("depends_on") != before:
+            problems.append(f"recompile changed {worknode_id}'s depends_on from {before!r} to "
+                            f"{document['request']['ordering'].get('depends_on')!r}")
     return problems
 
 
@@ -6500,6 +6798,116 @@ def r10_journeys(found: dict[str, Any]) -> list[str]:
     files = ((found["r7_rc_binding"]["receipt"] or {}).get("files") or [{}])
     if "build_phase" not in files[0]:
         problems.append(f"the recompile receipt's file entry lacks build_phase: {files[0]!r}")
+    return problems
+
+
+def r10b_rows(result: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    return {f"{entry['worknode_id']} {row['plan_unit_id']}": row for entry in (result["receipt"] or {}).get("outcomes") or []
+            for row in entry.get("units") or []}
+
+
+def r10b_unblock_units(found: dict[str, Any]) -> list[str]:
+    chain_id = found["r10b_chain_id"]
+    problems = []
+    none = found["r10b_none"]
+    rows = r10b_rows(none)
+    if none["code"] != 3 or none["changed"] or none["links"] or {key: row["state"] for key, row in rows.items()} != {
+            f"{chain_id} ZE-004": "waiting", f"{chain_id} ZE-005": "waiting"}:
+        problems.append(f"a WorkNode with no unit cleared gives exit {none['code']!r}, changed {none['changed']!r}, units "
+                        f"{rows!r}")
+    one = found["r10b_one"]
+    rows = r10b_rows(one)
+    cleared, waiting = rows.get(f"{chain_id} ZE-004") or {}, rows.get(f"{chain_id} ZE-005") or {}
+    if one["code"] != 3 or one["changed"] != [chain_id] or cleared.get("state") != "cleared" or cleared.get("when") != "now" \
+            or waiting.get("state") != "waiting" or not all(reason.get("member") and reason.get("reason")
+                                                            for reason in waiting.get("waiting") or [{}]):
+        problems.append(f"one unit cleared and one waiting gives exit {one['code']!r}, changed {one['changed']!r}, units "
+                        f"{rows!r}")
+    if not any("a deferred unit still waits" in line and f"{chain_id} ZE-005" in line and "(exit 3)" in line
+               for line in one["lines"]):
+        problems.append(f"the waiting run prints {one['lines']!r}")
+    after = one["after"][chain_id]
+    if after["request"]["blocker_refs"] != ["dac-ZE-005"] or after["status"] == "accepted":
+        problems.append(f"after one unit cleared the WorkNode is {after['status']!r} with {after['request']['blocker_refs']!r}")
+    holder = found["r10b_pair_holder"]
+    pair = found["r10b_pair"]
+    rows = r10b_rows(pair)
+    written, held = holder.get("ZE-004"), holder.get("ZE-005")
+    if pair["code"] != 3 or pair["changed"] != [written] or rows.get(f"{written} ZE-004", {}).get("state") != "cleared" \
+            or rows.get(f"{held} ZE-005", {}).get("state") != "waiting":
+        problems.append(f"one WorkNode cleared and written while another waits gives exit {pair['code']!r}, changed "
+                        f"{pair['changed']!r}, units {rows!r}")
+    elif pair["after"][written]["status"] != "accepted":
+        problems.append(f"the WorkNode whose every unit cleared is {pair['after'][written]['status']!r}, not accepted")
+    if (pair["receipt"] or {}).get("exit") != 3:
+        problems.append(f"the receipt's exit is {(pair['receipt'] or {}).get('exit')!r}")
+    return problems
+
+
+def r10b_unblock_criteria(found: dict[str, Any]) -> list[str]:
+    members = found["r10b_differ_members"]
+    differ = found["r10b_differ"]
+    problems = []
+    text = " ".join(differ["lines"])
+    if len(members) != 2 or differ["code"] != 2 or differ["changed"] or differ["links"] or not all(
+            part in text for part in (f"split group {', '.join(members)} of ZE-005", "hold different criteria",
+                                      "no file changed")):
+        problems.append(f"split members with different criteria give exit {differ['code']!r}, changed "
+                        f"{differ['changed']!r}: {differ['lines']!r}")
+    if (differ["receipt"] or {}).get("exit") != 2 or "hold different criteria" not in str((differ["receipt"] or {}).get(
+            "refused")):
+        problems.append(f"the refusal's receipt is {differ['receipt']!r}")
+    wanted = f"{members[0]}: deferred ZE-005: its criteria"
+    if not any(wanted in problem and members[1] in problem and "every member's entry holds the unit's whole criteria"
+               in problem for problem in found["r10b_differ_check"]):
+        problems.append(f"deferral-criteria with the set's files gives {found['r10b_differ_check']!r}")
+    if any("differ from the entries of split members" in problem for problem in found["r10b_differ_alone"]):
+        problems.append(f"deferral-criteria without the set's files gives {found['r10b_differ_alone']!r}")
+    pair = found["r10b_two_members"]
+    unnamed = found["r10b_two_unnamed"]
+    result = unnamed["unblock"]
+    rows = r10b_rows(result)
+    reasons = [reason for row in rows.values() for reason in row.get("waiting") or []]
+    if result["code"] != 3 or result["changed"] or not any(
+            reason.get("criterion") == 2 and "criterion 2 (The sweep logs each removal.) is named by no member's "
+            "deferral_criteria" in reason.get("reason", "") and reason.get("member") == ", ".join(pair) for reason in reasons):
+        problems.append(f"a criterion no member names gives exit {result['code']!r}, changed {result['changed']!r}, "
+                        f"waits {reasons!r}")
+    for name in ("r10b_two_unnamed", "r10b_two_named"):
+        bound = found[name]["bound"]
+        if bound[0] != 0:
+            problems.append(f"{name}: bind on the split members exits {bound[0]!r}: {bound[1]!r}")
+        for member, receipts in found[name]["receipts"].items():
+            surfaces = [surface for receipt in receipts for surface in receipt.get("surfaces") or []
+                        if surface.get("surface") == "deferred"]
+            gaps = [gap for receipt in receipts for gap in receipt.get("gaps") or [] if "criterion" in str(gap.get("surface"))]
+            if not surfaces or any(surface.get("split_group") != pair for surface in surfaces) or gaps:
+                problems.append(f"{name}: {member}'s binding receipts give surfaces {surfaces!r}, criterion gaps {gaps!r}")
+    named = found["r10b_two_named"]
+    found_named = {member: [surface.get("named_criteria") for receipt in receipts for surface in receipt.get("surfaces") or []
+                            if surface.get("surface") == "deferred"] for member, receipts in named["receipts"].items()}
+    if found_named != {pair[0]: [[1]], pair[1]: [[2]]}:
+        problems.append(f"the bind receipts record named_criteria {found_named!r}")
+    result = named["unblock"]
+    if result["code"] != 0 or result["changed"] != pair or any(row["state"] != "cleared" for row in r10b_rows(result).values()):
+        problems.append(f"each criterion named by some member gives exit {result['code']!r}, changed {result['changed']!r}: "
+                        f"{result['lines']!r}")
+    return problems
+
+
+def r10b_journeys(found: dict[str, Any]) -> list[str]:
+    problems = []
+    skeleton = found["r10b_skeleton_phase"]
+    if skeleton["run"][0] != 2 or skeleton["files"] or not any(
+            "skeleton refused" in line and "journey J-k" in line and "no file is written" in line
+            for line in skeleton["run"][1]):
+        problems.append(f"skeleton with a phase-breaking journey gives {skeleton['run']!r}, files {skeleton['files']!r}")
+    result = found["r10b_recompile_phase"]
+    if result["code"] != 2 or not result["unchanged"] or result["receipt"] is not None or not any(
+            "recompile refused" in line and "journey J-late" in line and "no file changed" in line
+            for line in result["lines"]):
+        problems.append(f"recompile with a phase-breaking journey gives {result['code']!r} {result['lines']!r}, unchanged "
+                        f"{result['unchanged']!r}")
     return problems
 
 
@@ -6577,6 +6985,48 @@ def r10_listing(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+def r10b_listing(found: dict[str, Any]) -> list[str]:
+    code, lines = found["listing"]
+    problems = [] if code == 0 else [f"check --list-checks exits {code!r}"]
+    for name, phrases in R10B_LISTED.items():
+        row = next((line for line in lines if re.search(rf"\s{re.escape(name)}\s{{2,}}", line)), "")
+        flat = " ".join(row.split())
+        lacking = [phrase for phrase in phrases if phrase not in flat]
+        if lacking:
+            problems.append(f"the {name} row lacks {lacking!r}: {flat!r}")
+    if "reaches rule's owner WorkNode to request.ordering.depends_on" in " ".join(" ".join(lines).split()):
+        problems.append("the recompile-order row keeps its withdrawn 0.13.0 clause")
+    if not lines or lines[-1].split(";")[0] != f"compiler {ROUND10}":
+        problems.append(f"check --list-checks ends {lines[-1:]!r}")
+    return problems
+
+
+R10B_LISTED = {
+    "reaches-form": ["side held or side outside with rules, or not_reached with a reason",
+                     "schema:Plans/<path>#<JSON pointer> (a # inside the pointer percent-encoded as %23)",
+                     "a held entry names a source unit of the WorkNode or a context-only unit",
+                     "an outside rule's checks are stays checks", "base_module sits only on an outside entry",
+                     "one rule held by two WorkNodes of the set, naming both"],
+    "reaches-listed": ["that no WorkNode of the set enforces (outside)", "reaches (held)", "the walks are cached",
+                       "a WorkNode of the set whose file is not given is refused too, naming it"],
+    "bind": ["or a pub use whose last segment, braced member or as alias is the name",
+             "the one whose write set holds the module file from names", "provides is never read as names",
+             "a provider that differs from the gate's receipt for the same content_sha256 is refused",
+             "is an owner-build gap (block_completion", "never making the verdict gap",
+             "a not_reached entry is recorded with its reason and binds nothing",
+             "a criterion with none a test gap unless the entry's unit is in a split group"],
+    "bind-receipt": ["owner-build gaps, listed apart, never refuse either run"],
+    "recompile-order": ["reaches adds no edge and no cycle check counts it"],
+    "unblock": ["a WorkNode none of whose units cleared is not written, and one that cleared a unit is written even while "
+                "another waits",
+                "exits 0 only when every deferred unit of the intent's WorkNodes is cleared (now or before), 3 when any "
+                "unit waits, even when every WorkNode that cleared a unit was written",
+                "the run receipt recording the refusal", "as cleared (now or before) or waiting, with member and reason",
+                "split members whose deferred entries hold different criteria are refused",
+                "a criterion is named by no member's deferral_criteria, naming it"],
+    "deferral-criteria": ["split members whose deferred entries for one unit hold different criteria are refused"],
+    "fixture-source": ["whatever source.plan_head and provenance.plan_head say",
+                       "a changed file is refused, naming the fixture and both hashes"]}
 R10_NEW_CHECKS = ["split-dispatch", "reuse-command", "reaches-form", "reaches-listed", "deferral-criteria", "plan-text",
                   "plan-write", "plan-paths", "plan-only", "plan-dispatch", "plan-text-form", "fixture-source",
                   "compile-journeys", "plan-check"]
@@ -6630,31 +7080,88 @@ ROUND10_CASES = [
      "problems_hold": [("r10_reuse_wrong", R10_REUSE_WRONG), ("r10_reuse_wrong_old_gate", R10_REUSE_WRONG)],
      "notes_hold": [("r10_reuse_wrong_old", R10_REUSE_WRONG)]},
     {"id": "r10-uses-providers-by-name",
-     "source": "round 10, item 4 (R52): a prerequisite provider, a base provider (an item or a pub use alias), neither "
-               "(refused), two prerequisites told apart by from, and from never matched against a WorkNode id",
+     "source": "round 10, item 4 (R52), and the follow-up's item 5 (R73): a provider found in its prerequisite's "
+               "interface by a pub(crate) const fn line, a pub use re-export and an as alias; two prerequisites told "
+               "apart by the module file from names in their write sets; a prerequisite whose provides lists the name "
+               "but whose interface does not declare it is no provider (base then is); a base provider (an item or a pub "
+               "use alias); neither, and an unread prerequisite file, refused; from never matched against a WorkNode id",
      "compiled": r10_uses},
     {"id": "r10-uses-unlanded-provider-at-dispatch",
      "source": "round 10, item 4 (R52): bind at dispatch refuses a provider that has not landed",
      "compiled": r8_bind_dispatch},
-    {"id": "r10-reaches-form",
-     "source": "round 10, item 5 (R53): a good entry passes; a via outside the sources, a foreign check id, a check that "
-               "reuses a test and an unknown owner are refused from 0.13.0, a note on an older WorkNode",
-     "problems_lack": [("r10_reach_good", "reaches ZE-001")],
-     "problems_hold": [("r10_reach_via", "via names ZE-009"), ("r10_reach_foreign", "is not a check of this WorkNode"),
-                       ("r10_reach_reused", "reuses a test"), ("r10_reach_owner", "owner WN-P-404 is neither base")],
-     "notes_hold": [("r10_reach_old", "via names ZE-009")]},
-    {"id": "r10-reaches-listed",
-     "source": "round 10, item 5 (R53): a contract the context packet reaches outside the write scope with no reaches "
-               "entry is a note on an ordinary run and refused on a hand-off run whatever the version; listed, it passes",
-     "notes_hold": [("r10_listed_note", "reaches has no entry for 1 contracts")],
-     "problems_hold": [("r10_listed_gate", "BE-001")],
-     "problems_lack_notes": [("r10_listed_pass", "reaches has no entry")]},
-    {"id": "r10-reaches-bind-gap-dispatch-and-recompile-edge",
-     "source": "round 10, item 5 (R53): bind records a rule with no check as a test gap and --for-gate refuses it; at "
-               "dispatch an owner not landed is refused and a landed one gives its commit; recompile adds the owner to "
-               "depends_on",
-     "problems_hold": [("r10_reach_gap_gate", "test gaps (test_gap_policy")],
-     "compiled": r10_reach_bind},
+    {"id": "r10b-uses-provider-differs-at-dispatch",
+     "source": "round 10 follow-up, item 5 (R73): bind at dispatch refuses a provider that differs from the gate's binding "
+               "receipt for the same content_sha256",
+     "compiled": r10b_uses_differ},
+    {"id": "r10b-reaches-form-entry-forms",
+     "source": "round 10 follow-up, item 1 (R72): a held entry on a source unit, an outside entry with a stays check, a "
+               "not_reached entry, a percent-encoded key and a %23 inside a pointer pass; a held entry on another WorkNode's "
+               "source unit, an outside rule with a changes check, base_module on a held entry, a raw space in a key, a "
+               "raw # inside a pointer, a schema path outside Plans/, a via outside the "
+               "sources, a foreign check, a check that reuses a test and an entry with no side are refused from 0.13.0, "
+               "a note on an older WorkNode",
+     "problems_lack": [("r10b_reach_held_source", "reaches ZE-001"), ("r10b_reach_outside_good", "reaches BE-001"),
+                       ("r10b_reach_not_reached", "reaches BE-001"), ("r10b_reach_key_encoded", "reaches ZE-001"),
+                       ("r10b_reach_key_hash_encoded", "reaches ZE-001")],
+     "problems_hold": [("r10b_reach_held_other", "a held entry, but ZE-001 is neither a source unit of this WorkNode nor "
+                                                 "a context-only unit"),
+                       ("r10b_reach_outside_changes", "is a changes check; an outside rule's checks are stays checks"),
+                       ("r10b_reach_module_held", "base_module on a held entry"),
+                       ("r10b_reach_key_space", "rule key 'schema:Plans/zeta rows.schema.json#/properties/id' is not "
+                                                "schema:Plans/<schema file path>#<JSON pointer>"),
+                       ("r10b_reach_key_hash", "rule key 'schema:Plans/zeta.schema.json#/properties/a#b' is not "
+                                               "schema:Plans/<schema file path>#<JSON pointer>"),
+                       ("r10b_reach_key_outside_plans", "rule key 'schema:zeta.schema.json#/properties/id' is not "
+                                                        "schema:Plans/<schema file path>#<JSON pointer>"),
+                       ("r10b_reach_via", "via names ZE-009"),
+                       ("r10b_reach_foreign", "check zeta_not_a_check is not a check of this WorkNode"),
+                       ("r10b_reach_reused", "reuses a test"),
+                       ("r10b_reach_sideless", "the entry has neither side held, side outside nor not_reached")],
+     "notes_hold": [("r10b_reach_old", "via names ZE-009")]},
+    {"id": "r10b-reaches-form-held-context-only",
+     "source": "round 10 follow-up, item 1 (R72): a held entry on a context-only unit passes; on a built unit that is not "
+               "a source unit it is refused",
+     "compiled": r10b_eta},
+    {"id": "r10b-reaches-form-with-the-set",
+     "source": "round 10 follow-up, item 1 (R72): with the set's files, an outside entry for a contract a WorkNode of the "
+               "set holds as a source unit, or claims held, is refused; one rule held by two WorkNodes of the set is "
+               "refused, naming both",
+     "problems_hold": [("r10b_reach_outside_source", "WN-P-002: reaches ZE-001: an outside entry, but WN-P-001 of set P "
+                                                     "enforces it"),
+                       ("r10b_reach_outside_claimed", "WN-P-002: reaches BE-001: an outside entry, but WN-P-001 of set P "
+                                                      "enforces it"),
+                       ("r10b_reach_twice_held", "WN-P-002: reaches ZE-001 rule failure:store_full: held by both WN-P-002 "
+                                                 "and WN-P-001 of set P"),
+                       ("r10b_reach_twice_held", "WN-P-001: reaches ZE-001 rule failure:store_full: held by both WN-P-001 "
+                                                 "and WN-P-002 of set P")]},
+    {"id": "r10b-reaches-listed-outside-and-held",
+     "source": "round 10 follow-up, item 2 (R72): a missing outside entry and a missing held entry for a unit a peer's "
+               "walk reaches are notes on an ordinary run and refused on a hand-off run; a not_reached entry satisfies "
+               "it; on a hand-off run a set WorkNode whose file is not given is refused, naming it",
+     "notes_hold": [("r10b_listed_outside", "reaches has no entry for 1 outside contracts"),
+                    ("r10b_listed_held", "WN-P-001: reaches has no entry for 1 held source units that the same walk "
+                                         "reaches from another source unit of set P (a held entry, or not_reached): "
+                                         "BE-001 (from AL-001)")],
+     "problems_hold": [("r10b_listed_outside_gate", "reaches has no entry for 1 outside contracts"),
+                       ("r10b_listed_held_gate", "1 held source units"),
+                       ("r10b_listed_unread_gate", "reaches-listed cannot read WN-P-002, WN-P-003, WN-P-004, WN-P-005, "
+                                                   "WN-P-006 of set P")],
+     "problems_lack_notes": [("r10b_listed_unreached", "reaches has no entry"),
+                             ("r10b_listed_held", "WN-P-002: reaches has no entry")]},
+    {"id": "r10b-reaches-bind-enforcers-and-owner-build-gaps",
+     "source": "round 10 follow-up, item 3 (R72): bind names a landed enforcer's commit; an enforcer not landed and no "
+               "enforcer at all are owner-build gaps (block_completion) that leave the verdict bound and pass --for-gate "
+               "and --for-dispatch; base_module resolves to the base commit, and is refused when missing or while a "
+               "WorkGraph WorkNode enforces the contract; a held rule with no check is a test gap that --for-gate refuses",
+     "problems_lack": [("r10b_owner_gate_unlanded", "binding receipt"), ("r10b_owner_dispatch_unlanded", "binding receipt"),
+                       ("r10b_owner_gate_lonely", "binding receipt"), ("r10b_owner_dispatch_lonely", "binding receipt")],
+     "problems_hold": [("r10b_unchecked_gate", "test gaps (test_gap_policy")],
+     "compiled": r10b_reach_bind},
+    {"id": "r10b-reaches-adds-no-ordering-edge",
+     "source": "round 10 follow-up, item 4 (R72): recompile adds no depends_on for reaches, and two WorkNodes reaching each "
+               "other's contracts pass every cycle check",
+     "problems_lack": [("r10b_mutual", "cycle"), ("r10b_mutual", "reaches")],
+     "compiled": r10b_no_edge},
     {"id": "r10-deferral-criteria-check",
      "source": "round 10, item 6 (R54): both criteria named and one criterion without the field pass; an entry of two "
                "criteria without the field, a position outside, and the field without deferral_item_id are refused from "
@@ -6747,11 +7254,32 @@ ROUND10_CASES = [
      "notes_hold": [("r10_paths_old", "names a Plans/ path in surface")],
      "problems_lack_notes": [("r10_paths_clean", "Plans/ path"), ("r10_paths_clean", "under Plans/")]},
     {"id": "r10-fixture-source",
-     "source": "round 10, item 14 (R68): a fixture source at the WorkNode's plan head with the plan file's sha256 passes; "
-               "another head or sha256 is refused",
-     "problems_lack_notes": [("r10_source_pass", "source Plans/Zeta.md")],
-     "problems_hold": [("r10_source_head", "is pinned at plans head 1111"),
-                       ("r10_source_sha", "does not match its sha256 000000000000 at --root")]},
+     "source": "round 10, item 14 (R68), and the follow-up's item 7 (R77, L7): a fixture source whose plan file's sha256 "
+               "matches passes at the WorkNode's plan head and at a new head; a changed file is refused, naming both "
+               "hashes",
+     "problems_lack_notes": [("r10_source_pass", "source Plans/Zeta.md"), ("r10_source_head", "source Plans/Zeta.md")],
+     "problems_hold": [("r10_source_sha", "not its source.sha256 0000000000000000000000000000000000000000000000000000000000000000:"
+                                          " the plan file changed")]},
+    {"id": "r10b-unblock-writes-a-worknode-with-a-cleared-unit-and-exits-3-while-one-waits",
+     "source": "round 10 follow-up, item 6 (R75): a WorkNode with one unit cleared and one waiting is written and exits 3, "
+               "both listed; one with no unit cleared is not written (exit 3); a WorkNode whose every unit cleared is "
+               "written while another WorkNode waits, and the run exits 3",
+     "compiled": r10b_unblock_units},
+    {"id": "r10b-unblock-split-members-and-their-criteria",
+     "source": "round 10 follow-up, item 6 (R76): split members with different criteria are refused (exit 2, no file "
+               "written, the refusal in the receipt) and deferral-criteria refuses them with the set's files; a criterion "
+               "no member names waits (exit 3, named); bind records each split entry's named criteria with no criterion "
+               "gap; each criterion named by some member clears",
+     "compiled": r10b_unblock_criteria},
+    {"id": "r10b-list-checks-prints-the-follow-up-rows",
+     "source": "round 10 follow-up, item 9: the reaches-form, reaches-listed, bind, bind-receipt, recompile-order, unblock, "
+               "deferral-criteria and fixture-source rows say what the follow-up changed, and the footer stays compiler "
+               "0.13.0",
+     "compiled": r10b_listing},
+    {"id": "r10b-skeleton-and-recompile-refuse-a-phase-breaking-journey",
+     "source": "round 10 follow-up, item 8 (R77, L4): skeleton and recompile exit 2, naming the journey, and write no "
+               "file when journey-phase fails on the graph they build",
+     "compiled": r10b_journeys},
     {"id": "r10-plan-check-command",
      "source": "round 10, item 14 (R68): plan-check writes plan-check/<id>/<content>@<head>.json and exits 0 when all "
                "pass, 3 when one fails, 2 refused with no receipt",
