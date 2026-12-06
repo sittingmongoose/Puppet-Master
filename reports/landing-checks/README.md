@@ -1234,7 +1234,7 @@ comes after the row it supersedes; `supersedes.line` is that row's line as an ex
 is the SHA-256 of that row's raw LF-delimited line; `closed_by_audit_id` is `reaudit.reaudit_id`;
 `hashes.hash_scope` is the validator's anchored scope; `reaudit.record` is a file under
 `Plans/.audits/` at the member commit holding exactly one record for that `closure_id`, whose digest
-is `reaudit.record_sha256`; the record passes the validator's shape check, its `schema_id` and `reaudit_id` are the validator's schema and the row's re-audit, its `line` and `row_sha256` are the superseded row's, its 40-hex `recheck_commit` equals the row's, and its verdict equals `reaudit.outcome`; and the record's verdict fits the new status (`supported` keeps the old
+is `reaudit.record_sha256`; the record passes the validator's shape check, its `schema_id` and `reaudit_id` are the validator's schema and the row's re-audit, its `line` and `row_sha256` are the superseded row's, its 40-hex `recheck_commit` equals the row's and names a commit in the repository, and its verdict equals `reaudit.outcome`; and the record's verdict fits the new status (`supported` keeps the old
 status, `resolved_differently` moves to the record's `status_now`, a status the validator allows,
 not open and not the old one, and `not_supported` reopens; any other verdict does not verify). The
 chain follows a row only while it has exactly one verified successor, and an open leaf counts as no
@@ -1242,7 +1242,11 @@ successor. The digests and status sets come from the `pm-audit-closure.py` besid
 loaded without running its command line. A standalone `pm-land.py` carries the same audited
 edge-record constants, canonical digests and shape checks, so the reviewed runner layout is the
 script whether or not the helper was copied beside it; helper-only anchor resolution still fails
-closed without the helper. The registry is read at the member commit with LF-only line numbers, as `pm-plans-verify.py` and
+closed without the helper. Even with the helper, fallback staleness never reconstructs a registry
+self-anchor or batch: a row carrying `registry_self_anchor` or `registry_batch_anchor`, and a reference
+whose file is the closure registry itself, gets no fallback staleness and relies on the bound validator
+export. Every other anchored reference is resolved only from git objects at the member commit, never
+from `HEAD`, a branch name or the working tree. The registry is read at the member commit with LF-only line numbers, as `pm-plans-verify.py` and
 `pm-audit-closure.py` read it, so a U+2028 or other separator inside a JSON string never splits a
 record. The row report must agree with those exports, not merely cite one side of them: when an aggregate key changes, the predecessor's complete closure keys must be exactly its export's one aggregate key (or none), this member's exactly its own, and the two export keys must differ. An unchanged export aggregate cannot excuse a dropped, kept or doubled row-report key. An exported reopened row whose `line` is not its registry row's line is not excused, and a
 stale-evidence failure in this member's export counts for a traced row only when its registry line
