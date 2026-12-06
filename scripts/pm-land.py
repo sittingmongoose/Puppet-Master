@@ -3303,11 +3303,20 @@ class BatchEvidence:
         report = self.export_report("validate-plan-migration", previous=previous)
         raw = report.get("failures") if report is not None else None
         failures = raw if isinstance(raw, list) and all(isinstance(row, dict) for row in raw) else None
+        if failures is not None and any(not isinstance(row.get("error"), str) for row in failures):
+            failures = None
         if failures is not None:
             for row in failures:
-                if (row.get("error") == "historical_successor_terminal_current_snapshot_invalid"
-                        and row.get("terminal_run_id") == run
-                        and not isinstance(row.get("terminal_failure_errors"), list)):
+                if row.get("error") != "historical_successor_terminal_current_snapshot_invalid":
+                    continue
+                terminal_run = row.get("terminal_run_id")
+                if not isinstance(terminal_run, str) or not terminal_run:
+                    failures = None
+                    break
+                terminal_errors = row.get("terminal_failure_errors")
+                if (terminal_run == run
+                        and (not isinstance(terminal_errors, list)
+                             or any(not isinstance(error, str) for error in terminal_errors))):
                     failures = None
                     break
         self._cache[key] = failures

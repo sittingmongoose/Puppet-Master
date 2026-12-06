@@ -1292,10 +1292,11 @@ distinguishes `present`, `absent` and `ambiguous` (including multiple occurrence
 unreadable export), and an excuse is allowed only when absence on the opposite side is established — a
 key that is present or ambiguous there excuses neither an addition nor a drop. An opposite export
 proves absence only when it is readable as the migration producer's failure list: `failures` is a
-list of objects, and every `terminal_failure_errors` field read for the current terminal run is
-itself a list. A well-formed export with no occurrence is valid absence proof; a non-object failure
-or a string-typed terminal-error list is ambiguous. They are safe to excuse inside a batch
-because the batch closes with `snapshot-current` (`verify --batch-close` refuses a close of a batch
+list of objects, every failure's `error` is a string, every historical-successor row carries a
+non-empty string `terminal_run_id`, and every `terminal_failure_errors` field read for the current
+terminal run is itself a list of strings. A well-formed export with no occurrence is valid absence
+proof; a non-object failure or a malformed terminal-error list is ambiguous. They are safe to excuse
+inside a batch because the batch closes with `snapshot-current` (`verify --batch-close` refuses a close of a batch
 that changed `Plans/` unless it changes `current_run.json`): on any landing that touches a
 `Plans/.plan_migration/` path or `reports/landing-checks/baseline.json`, which is every follow-up's
 shape, a baseline-only one included, a `current_snapshot_<artifact>_exact_mismatch` row naming a file
