@@ -5672,6 +5672,119 @@ class BatchClassRuleTests(BatchFixture):
         self.assertIsNotNone(refusal)
         self.assertIn("stale on no file this landing touched", refusal)
 
+    def test_unmarked_registry_batch_successors_get_no_staleness_fallback_on_both_routes(self):
+        self.commit_marked_checker()
+        self.put("Plans/A.md", "# A\nold\n")
+        module = land.load_audit_closure_module()
+        t1 = {"closure_id": "CL-1", "finding_key": "f1", "closure_status": "reopened",
+              "hashes": {"owner_evidence_hashes": {"Plans/Untouched.md": "0" * 64}}}
+        t2 = {"closure_id": "CL-X", "finding_key": "f1", "closure_status": "reopened",
+              "hashes": {"owner_evidence_hashes": {"Plans/Untouched.md": "0" * 64}}}
+        self.write_registry([t1, t2])
+        self.base = self.commit("unmarked batch start")
+        predecessor = self.commit("unmarked batch predecessor")
+        self.set_main(predecessor)
+        recheck = predecessor
+        reg_ref = f"{land.CLOSURE_REGISTRY}#jsonlset=finding_key=f1"
+        sec_ref = "Plans/A.md#section=A"
+        records = []
+        successors = []
+        for idx, (target, cid) in enumerate(((t1, "CL-2"), (t2, "CL-3")), 1):
+            row_digest = module.sha256_text(json.dumps(target, separators=(",", ":")))
+            deps = [reg_ref, sec_ref] if idx == 1 else [sec_ref]
+            snap = {ref: "0" * 64 for ref in deps}
+            record = {"schema_id": module.REAUDIT_RECORD_SCHEMA, "reaudit_id": "batch-reaudit",
+                      "closure_id": target["closure_id"], "line": idx, "row_sha256": row_digest,
+                      "recheck_commit": recheck, "verdict": "resolved_differently", "status_now": "repaired",
+                      "claim": "batch claim", "rationale": "batch rationale", "dependencies": deps,
+                      "dependency_hashes_at_recheck": snap, "evidence": [],
+                      "stale_hashes_at_recheck": [], "stale_ref_dispositions": [], "reviews": {}}
+            records.append(record)
+            successors.append({
+                "closure_id": cid, "finding_key": "f1", "closure_status": "repaired",
+                "closed_by_audit_id": "batch-reaudit",
+                "supersedes": {"closure_id": target["closure_id"], "line": idx, "row_sha256": row_digest},
+                "reaudit": {"reaudit_id": "batch-reaudit", "record": self.REAUDIT_RECORDS,
+                            "record_sha256": module.reaudit_record_sha256(record),
+                            "recheck_commit": recheck, "outcome": "resolved_differently"},
+                "hashes": {"hash_scope": module.ANCHOR_SCOPE, "owner_evidence_hashes": snap},
+            })
+        self.put(self.REAUDIT_RECORDS, "".join(json.dumps(rec) + "\n" for rec in records))
+        self.write_registry([t1, t2, *successors])
+        self.put("Plans/A.md", "# A\nnew\n")
+        member = self.commit("unmarked batch member")
+        bucket = f"audit-governance|audit_closure|audit_closure_reopened_rows_present|{land.CLOSURE_REGISTRY}"
+        for slug, target_id, line in (("direct-reg-pin", "CL-1", 1), ("sibling-reg-pin", "CL-X", 2)):
+            with self.subTest(case=slug):
+                aggregate = {"error": "audit_closure_reopened_rows_present", "path": land.CLOSURE_REGISTRY,
+                             "rows": [{"closure_id": target_id, "finding_key": "f1", "line": line}], "row_count": 1}
+                key = land.export_failure_key("audit-governance", "audit_closure", aggregate)
+                m2 = self.closure_rows_pair(f"unmarked-batch-{slug}", predecessor, member, [], [aggregate],
+                                            new_rows=[key], new_counts={bucket: 1})
+                for checkout in (predecessor, member):
+                    self.git(self.shared, "checkout", "-q", checkout)
+                    code, out, refusal = self.both_routes(m2, predecessor, member)
+                    self.assertEqual(code, 1, out)
+                    self.assertIn("stale on no file this landing touched", out)
+                    self.assertNotIn("excused by the reopened closure-row rule", out)
+                    self.assertIsNotNone(refusal)
+                    self.assertIn("stale on no file this landing touched", refusal)
+        self.git(self.shared, "checkout", "-q", "main")
+
+    def test_unmarked_reopened_registry_batch_row_without_successor_knocks_out_on_both_routes(self):
+        self.commit_marked_checker()
+        self.put("Plans/A.md", "# A\nold\n")
+        module = land.load_audit_closure_module()
+        t1 = {"closure_id": "CL-0A", "finding_key": "f1", "closure_status": "repaired",
+              "hashes": {"owner_evidence_hashes": {"Plans/Untouched.md": "0" * 64}}}
+        t2 = {"closure_id": "CL-0B", "finding_key": "f1", "closure_status": "repaired",
+              "hashes": {"owner_evidence_hashes": {"Plans/Untouched.md": "0" * 64}}}
+        self.write_registry([t1, t2])
+        recheck = self.commit("unmarked control recheck")
+        reg_ref = f"{land.CLOSURE_REGISTRY}#jsonlset=finding_key=f1"
+        sec_ref = "Plans/A.md#section=A"
+        records = []
+        reopened = []
+        for idx, (target, cid) in enumerate(((t1, "CL-1"), (t2, "CL-2")), 1):
+            row_digest = module.sha256_text(json.dumps(target, separators=(",", ":")))
+            deps = [reg_ref, sec_ref]
+            snap = {ref: "0" * 64 for ref in deps}
+            record = {"schema_id": module.REAUDIT_RECORD_SCHEMA, "reaudit_id": "control-reaudit",
+                      "closure_id": target["closure_id"], "line": idx, "row_sha256": row_digest,
+                      "recheck_commit": recheck, "verdict": "not_supported", "status_now": None,
+                      "fix": {"description": "reopen"}, "claim": "control claim", "rationale": "control rationale",
+                      "dependencies": deps, "dependency_hashes_at_recheck": snap, "evidence": [],
+                      "stale_hashes_at_recheck": [], "stale_ref_dispositions": [], "reviews": {}}
+            records.append(record)
+            reopened.append({
+                "closure_id": cid, "finding_key": "f1", "closure_status": "reopened",
+                "closed_by_audit_id": "control-reaudit",
+                "supersedes": {"closure_id": target["closure_id"], "line": idx, "row_sha256": row_digest},
+                "reaudit": {"reaudit_id": "control-reaudit", "record": self.REAUDIT_RECORDS,
+                            "record_sha256": module.reaudit_record_sha256(record),
+                            "recheck_commit": recheck, "outcome": "not_supported"},
+                "hashes": {"hash_scope": module.ANCHOR_SCOPE, "owner_evidence_hashes": snap},
+            })
+        self.put(self.REAUDIT_RECORDS, "".join(json.dumps(rec) + "\n" for rec in records))
+        self.write_registry([t1, t2, *reopened])
+        self.base = self.commit("unmarked control batch-start")
+        predecessor = self.commit("unmarked control predecessor")
+        self.set_main(predecessor)
+        self.put("Plans/A.md", "# A\nnew\n")
+        member = self.commit("unmarked control member")
+        aggregate = {"error": "audit_closure_reopened_rows_present", "path": land.CLOSURE_REGISTRY,
+                     "rows": [{"closure_id": "CL-1", "finding_key": "f1", "line": 3}], "row_count": 1}
+        key = land.export_failure_key("audit-governance", "audit_closure", aggregate)
+        bucket = f"audit-governance|audit_closure|audit_closure_reopened_rows_present|{land.CLOSURE_REGISTRY}"
+        m2 = self.closure_rows_pair("unmarked-control", predecessor, member, [], [aggregate],
+                                    new_rows=[key], new_counts={bucket: 1})
+        code, out, refusal = self.both_routes(m2, predecessor, member)
+        self.assertEqual(code, 1, out)
+        self.assertIn("stale on no file this landing touched", out)
+        self.assertNotIn("excused by the reopened closure-row rule", out)
+        self.assertIsNotNone(refusal)
+        self.assertIn("stale on no file this landing touched", refusal)
+
     def test_a_registry_file_anchor_gets_no_staleness_fallback(self):
         module = land.load_audit_closure_module()
         ref = f"{land.CLOSURE_REGISTRY}#jsonlset=finding_key=finding"
