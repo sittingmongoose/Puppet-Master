@@ -1282,9 +1282,11 @@ and likewise for the nine artifacts `pm-plan-migration.py` compares exactly). It
 the bound export in both forms: the direct failures of that kind, and its occurrences across every
 `terminal_failure_errors` list of a historical-successor row whose terminal run is the current run
 (the bound export being the historical run's validation, in which the current run's exact failures
-are listed by kind). More than one occurrence in either form excuses nothing. A direct failure excuses
-only the row key whose fingerprint is that failure's, its normalized key equal to the row key; an
-occurrence in a terminal list carries no fields, so it excuses only a key whose fingerprint is `-`.
+are listed by kind). More than one occurrence in either form excuses nothing. A direct failure is the
+producer's exact `path`/`error` row, so it excuses only the row key whose fingerprint is `-`, its
+normalized key equal to the row key; a key with another fingerprint is ambiguous, as is any direct row
+of that kind that carries another field or another path. An occurrence in a terminal list carries no
+fields, so it excuses only a key whose fingerprint is `-`.
 Once in each form counts as one export failure, and one export failure of a kind at a path excuses at
 most one row key on each side. This member's receipt must bind that export for either kind (an addition
 or a drop); whenever the opposite side carries a `validate-plan-migration` export, the lookup
@@ -1297,11 +1299,12 @@ migration producer's shape: `argv` is the five-string `validate-plan-migration -
 `elapsed_seconds` is a number, `report` is a `pm.plan_migration.validation_report.v1` object whose
 `status` is `pass` exactly when its `failures` list is empty, the full-report `run_id` and `checks`
 pair is either present (the former whatever JSON value the inventory carried, the latter an object)
-or absent together on the missing-artifact report, every failure is an object with a non-empty string `path` and `error`, and every
+or absent together on the missing-artifact report, every failure is an object with a non-empty string `path` and `error`, every
+`current_snapshot_<artifact>_exact_mismatch` row has exactly those two fields, and every
 `historical_successor_terminal_current_snapshot_invalid` row carries non-empty string
 `historical_run_id` and `terminal_run_id`, a non-negative integer `terminal_failure_count`, and a
 sorted, duplicate-free `terminal_failure_errors` list of non-empty strings; unknown extra keys are
-allowed in the envelope, the report and failure rows because the export binder ignores envelope and
+allowed in the envelope, the report and non-exact failure rows because the export binder ignores envelope and
 report extras while the row normalizer fingerprints failure extras. A well-formed export with no
 occurrence is valid absence proof; anything else is ambiguous. They are safe to excuse
 inside a batch because the batch closes with `snapshot-current` (`verify --batch-close` refuses a close of a batch
