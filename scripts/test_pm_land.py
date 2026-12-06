@@ -4797,6 +4797,61 @@ class BatchClassRuleTests(BatchFixture):
         self.assertIsNotNone(refusal)
         self.assertIn(direct_key, refusal)
 
+    def test_a_duplicated_opposite_snapshot_key_knocks_out_for_dropped_and_added_on_both_routes(self):
+        predecessor, member, run = self.prepare_snapshot_commits(checker=True)
+        exact_error = "current_snapshot_inventory_json_exact_mismatch"
+        exact_path = f"Plans/.plan_migration/{run}/inventory.json"
+        bucket = f"plan-migration-validate||{exact_error}|{exact_path}"
+        direct_failure = {"error": exact_error, "path": exact_path,
+                          "expected_sha256": "a" * 64, "actual_sha256": "b" * 64}
+        direct_key = land.export_failure_key("plan-migration-validate", "", direct_failure)
+        hist_failure = {"error": "historical_successor_terminal_current_snapshot_invalid",
+                        "path": "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json",
+                        "terminal_run_id": run, "terminal_failure_count": 1,
+                        "terminal_failure_errors": [exact_error]}
+        hist_bucket = ("audit-governance|plan_migration|historical_successor_terminal_current_snapshot_invalid|"
+                       "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json")
+        hist_key = land.export_failure_key("audit-governance", "plan_migration", hist_failure)
+        terminal_key = f"{bucket}|-"
+        cases = (
+            ("dropped-direct", "plan-migration-validate/-", bucket, direct_key,
+             [direct_failure], [direct_failure, direct_failure], [direct_key], []),
+            ("added-direct", "plan-migration-validate/-", bucket, direct_key,
+             [direct_failure, direct_failure], [direct_failure], [], [direct_key]),
+            ("dropped-terminal-exact", "plan-migration-validate/-", bucket, terminal_key,
+             [hist_failure], [hist_failure, hist_failure], [terminal_key], []),
+            ("added-terminal-exact", "plan-migration-validate/-", bucket, terminal_key,
+             [hist_failure, hist_failure], [hist_failure], [], [terminal_key]),
+            ("dropped-historical", "audit-governance/plan_migration", hist_bucket, hist_key,
+             [hist_failure], [hist_failure, hist_failure], [hist_key], []),
+            ("added-historical", "audit-governance/plan_migration", hist_bucket, hist_key,
+             [hist_failure, hist_failure], [hist_failure], [], [hist_key]),
+        )
+        for slug, subcheck, row_bucket, key, prev_failures, now_failures, prev_rows, now_rows in cases:
+            with self.subTest(case=slug):
+                prev_docs = {"validate-plan-migration.json": self.export_doc("validate-plan-migration", prev_failures)}
+                now_docs = {"validate-plan-migration.json": self.export_doc("validate-plan-migration", now_failures)}
+                m1 = self.member(f"m1-dup-{slug}", head=predecessor,
+                                 totals={subcheck: len(prev_rows)},
+                                 counts={row_bucket: len(prev_rows)} if prev_rows else {},
+                                 subchecks={subcheck: {"reported": len(prev_rows), "complete": True,
+                                                       "rows": [self.row(item) for item in prev_rows]}},
+                                 bound_exports=prev_docs)
+                self.holder(start=self.base, rows=[f"fix/a {predecessor} {m1}"])
+                m2 = self.member(f"m2-dup-{slug}", head=member,
+                                 totals={subcheck: len(now_rows)},
+                                 counts={row_bucket: len(now_rows)} if now_rows else {},
+                                 subchecks={subcheck: {"reported": len(now_rows), "complete": True,
+                                                       "rows": [self.row(item) for item in now_rows]}},
+                                 bound_exports=now_docs)
+                code, out, refusal = self.both_routes(m2, predecessor, member)
+                self.assertEqual(code, 1, out)
+                self.assertIn("TRIGGER batch_rows_differ", out)
+                self.assertIn(key, out)
+                self.assertNotIn(f"excused by the snapshot-lag rule: {key}", out)
+                self.assertIsNotNone(refusal)
+                self.assertIn(key, refusal)
+
     def test_snapshot_lag_rows_are_excused_when_the_member_touched_a_covered_plan(self):
         (code, out), old_key, new_key, exact_key = self.run_snapshot_batch_check("snap-ok")
         self.assertEqual(code, 0, out)

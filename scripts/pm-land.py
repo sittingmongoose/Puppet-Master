@@ -3286,56 +3286,61 @@ class BatchEvidence:
                         hits.add(path)
         return sorted(hits)
 
-    def snapshot_key_excused(self, key: str, previous: bool = False) -> bool:
-        if self.export_failures("validate-plan-migration", previous=False) is None:
-            return False
-        if not self.snapshot_key_matches_export(key, previous=previous):
-            return False
-        opposite = self.export_failures("validate-plan-migration", previous=not previous)
-        if opposite is not None and self.snapshot_key_matches_export(key, previous=not previous):
-            return False
-        parsed = split_batch_key(key)
-        if parsed is not None and SNAPSHOT_EXACT_RE.match(parsed[2] or ""):
-            claimed = self._cache.setdefault(("snapshot_exact_claimed", previous), {})
-            return claimed.setdefault((parsed[2], parsed[3]), key) == key
-        return True
+    def has_export_command(self, command: str, previous: bool = False) -> bool:
+        return any(export_document_command(entry) == command
+                   for entry in (self.previous_exports if previous else self.exports))
 
-    def snapshot_key_matches_export(self, key: str, previous: bool = False) -> bool:
+    def snapshot_key_export_state(self, key: str, previous: bool = False) -> str:
         parsed = split_batch_key(key)
         if parsed is None or CURRENT_RUN_POINTER in self.own or not self.touches_snapshot_doc():
-            return False
+            return "ambiguous"
         check, subcheck, error, path = parsed
         run = self.current_run_id()
         if not run:
-            return False
+            return "ambiguous"
+        failures = self.export_failures("validate-plan-migration", previous=previous)
+        if failures is None:
+            return "ambiguous"
         if error == "historical_successor_terminal_current_snapshot_invalid":
             if (check, subcheck) not in HISTORICAL_SNAPSHOT_SUBCHECKS:
-                return False
-            failures = self.export_failures("validate-plan-migration", previous=previous)
-            if failures is None:
-                return False
+                return "ambiguous"
             matches = [row for row in failures if export_failure_key(check, subcheck, row) == key]
-            return len(matches) == 1 and matches[0].get("terminal_run_id") == run
+            if not matches:
+                return "absent"
+            if len(matches) == 1 and matches[0].get("terminal_run_id") == run:
+                return "present"
+            return "ambiguous"
         if SNAPSHOT_EXACT_RE.match(error or ""):
             if check != "plan-migration-validate" or subcheck != "":
-                return False
+                return "ambiguous"
             artifact = SNAPSHOT_EXACT_ARTIFACTS.get(error)
             if artifact is None or path != f"Plans/.plan_migration/{run}/{artifact}":
-                return False
-            failures = self.export_failures("validate-plan-migration", previous=previous)
-            if failures is None:
-                return False
+                return "ambiguous"
             direct = [row for row in failures if row.get("error") == error]
             terminal = sum(row["terminal_failure_errors"].count(error) for row in failures
                            if row.get("error") == "historical_successor_terminal_current_snapshot_invalid"
                            and row.get("terminal_run_id") == run
                            and isinstance(row.get("terminal_failure_errors"), list))
             if len(direct) > 1 or terminal > 1:
-                return False
+                return "ambiguous"
             by_direct = len(direct) == 1 and export_failure_key(check, subcheck, direct[0]) == key
             by_terminal = terminal == 1 and key.rpartition("|")[2] == "-"
-            return by_direct or by_terminal
-        return False
+            return "present" if (by_direct or by_terminal) else "absent"
+        return "ambiguous"
+
+    def snapshot_key_excused(self, key: str, previous: bool = False) -> bool:
+        if self.export_failures("validate-plan-migration", previous=False) is None:
+            return False
+        if self.snapshot_key_export_state(key, previous=previous) != "present":
+            return False
+        if (self.has_export_command("validate-plan-migration", previous=not previous)
+                and self.snapshot_key_export_state(key, previous=not previous) != "absent"):
+            return False
+        parsed = split_batch_key(key)
+        if parsed is not None and SNAPSHOT_EXACT_RE.match(parsed[2] or ""):
+            claimed = self._cache.setdefault(("snapshot_exact_claimed", previous), {})
+            return claimed.setdefault((parsed[2], parsed[3]), key) == key
+        return True
 
 
 def reopened_export_rows(failures: list[dict[str, Any]],
