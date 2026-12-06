@@ -1400,7 +1400,8 @@ BINDING_CASES = [
         "source": "context follow-up 2026-12-06: a unit id named in the text brings the owner unit's exact text and every "
                   "acceptance criterion, never a heading, even past the cross-plan context budget",
         "unit": "AL-001", "budget": 40000, "context_budget": 200,
-        "context_has": ["### BE-001 (Beta.md, requirement, criteria real)\nBE-001 - Beta store contract\n\n"
+        "context_has": ["### BE-001 (Beta.md, requirement, criteria real) [buildable: no WorkNode yet]\n"
+                        "BE-001 - Beta store contract\n\n"
                         "Every stored beta record carries record_id, written_at and a SHA-256 checksum.\nAcceptance criteria:\n"
                         "- A stored beta record carries record_id, written_at and checksum.\n"
                         "- A beta record whose checksum does not match is refused on read."],
@@ -2358,11 +2359,198 @@ def zeta_fixture(module: ModuleType) -> dict[str, Any]:
         except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError,
                 subprocess.CalledProcessError) as error:
             found["round10_error"] = f"{found.get('round10_error', '')} unblock 10b: {type(error).__name__} {error}"
+        try:
+            r10c_section(module, root, index, fresh, checks, found)
+        except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError,
+                subprocess.CalledProcessError) as error:
+            found["round10_error"] = f"{found.get('round10_error', '')} third follow-up: {type(error).__name__} {error}"
         found["checks"] = checks
         found["listing"] = cli_runs(module, [["check", "--list-checks"]])[0]
         found["usage"] = cli_runs(module, [["check"], ["check", "--schema", str(root / "worknode.schema.json")]])
         found["clock"] = clock_runs(module, root, found["a"]["WN-P-001"])
     return found
+
+
+def r10c_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks: dict[str, tuple[list[str], list[str]]],
+                 found: dict[str, Any]) -> None:
+    tags = module.T3Tags(root / "t3/t3-tags.json")
+    gate = {"for_gate": True, "t3_tags": tags, "t3_refs": module.T3Refs(root / "refs-full"),
+            "base_root": root / "base_targets"}
+    for relative, document in R10C_ZETA_SCHEMAS.items():
+        (root / relative).write_text(json.dumps(document), encoding="utf-8")
+
+    def stamped(worknode: dict[str, Any], version: str) -> dict[str, Any]:
+        worknode["provenance"]["compiler_version"] = version
+        return worknode
+
+    def rendered(worknode: dict[str, Any]) -> dict[str, Any]:
+        worknode["request"]["acceptance_criteria"] = module.render_criteria(worknode)
+        worknode["request"]["test_binding"] = module.render_test_binding(worknode, index)
+        return worknode
+
+    def entry(contract: str, via: list[str], side: str, *keys: str) -> dict[str, Any]:
+        return {"contract_unit_id": contract, "via": via, "side": side,
+                "rules": [{"rule": key, "check_ids": ["OWN_CHECK"]} for key in keys]}
+
+    def reaching(worknode: dict[str, Any], sources: list[str] | None, *entries: dict[str, Any]) -> dict[str, Any]:
+        check = worknode["acceptance_items"][0]["check"]
+        check["loop_kind"] = "stays"
+        if sources is not None:
+            worknode["request"]["source_plan_unit_ids"] = list(sources)
+            worknode["acceptance_items"][0]["source_acceptance_unit_ids"] = sorted({
+                record["acceptance_unit_id"] for unit_id in sources for record in index.real_acceptance(unit_id)})
+        worknode["reaches"] = [json.loads(json.dumps(item).replace("OWN_CHECK", check["check_id"])) for item in entries]
+        return worknode
+
+    keys = {**R10C_KEYS_PASS, **{name: key for name, (key, _) in R10C_KEYS_REFUSED.items()}}
+    for name, key in keys.items():
+        checks[f"r10c_key_{name}"] = zeta_check(module, index, root, f"r10c_key_{name}", [
+            reaching(fresh("WN-P-001"), None, entry("ZE-001", ["ZE-001"], "held", key))])
+    old = stamped(fresh("WN-P-002"), ROUND9)
+    old["reaches"] = [{"contract_unit_id": "ZE-001", "via": ["ZE-009"], "not_reached": "named only as a heading"}]
+    checks["r10c_reach_old_gate"] = zeta_check(module, index, root, "r10c_reach_old_gate", [old, fresh("WN-P-001")],
+                                               **gate)
+
+    sentence = fresh("WN-P-001")
+    sentence["interface"] = [R10C_INTERFACE_REFUSED[1]]
+    checks["r10c_interface_new"] = zeta_check(module, index, root, "r10c_interface_new", [copy.deepcopy(sentence)])
+    checks["r10c_interface_old"] = zeta_check(module, index, root, "r10c_interface_old", [
+        stamped(copy.deepcopy(sentence), ROUND9)])
+    checks["r10c_interface_old_gate"] = zeta_check(module, index, root, "r10c_interface_old_gate", [
+        stamped(copy.deepcopy(sentence), ROUND9)], **gate)
+
+    nu = root / "r10c"
+    binding_root(nu)
+    plan_root(nu, NU_DOC, NU_UNITS)
+    plan_root(nu, NU_GLOSSARY_DOC, NU_GLOSSARY)
+    (nu / "Plans/plans_to_code_handoff.schema.json").write_text(json.dumps({"$defs": {
+        "worknode_request": {}, "build_phase": {"enum": BUILD_PHASES}}}), encoding="utf-8")
+    (nu / "worknode.schema.json").write_text(json.dumps({
+        "$defs": dict(R10C_REACH_DEFS, managing_decision_record=MANAGING_RECORD),
+        "properties": {"reaches": {"type": "array", "items": {"$ref": "#/$defs/reach"}}}}), encoding="utf-8")
+    nu_index = module.PlanIndex(nu, None)
+    receipt = module.compile_scope(nu_index, NU_SCOPE, nu / "n")
+    made = {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in sorted((nu / "n").glob("WN-*.json"))}
+
+    def old_render(worknode_id: str) -> str:
+        worknode = stamped(copy.deepcopy(made[worknode_id]), ROUND9)
+        group = worknode["request"]["source_plan_unit_ids"]
+        return module.render_context(nu_index, worknode, receipt["coverage"], 100000,
+                                     module.context_for(nu_index, group, 40)["binding"])[0]
+
+    graph = module.WorkGraph([nu / "n/compile-receipt.json"])
+
+    def nu_node(worknode_id: str, *entries: dict[str, Any]) -> dict[str, Any]:
+        worknode = filled(module, copy.deepcopy(made[worknode_id]))
+        check = worknode["acceptance_items"][0]["check"]
+        check["loop_kind"] = "stays"
+        worknode["reaches"] = [json.loads(json.dumps(item).replace("OWN_CHECK", check["check_id"])) for item in entries]
+        return worknode
+
+    def nu_check(name: str, worknodes: list[dict[str, Any]], **options: Any) -> tuple[list[str], list[str]]:
+        return zeta_check(module, nu_index, nu, name, worknodes, **options)
+
+    checks["r10c_held_never_built"] = nu_check("r10c_held_never_built", [nu_node(
+        "WN-N-001", entry("NU-002", ["NU-001"], "held", "criterion:NU-002-A001"),
+        entry("NU-003", ["NU-001"], "held", "criterion:NU-003-A001"),
+        entry("GL-001", ["NU-001"], "held", "criterion:GL-001-A001"),
+        entry("NU-005", ["NU-001"], "held", "failure:nu_store_full"))])
+    checks["r10c_unclaimed"] = nu_check("r10c_unclaimed", [nu_node("WN-N-001"), nu_node("WN-N-004")], graph=graph)
+    checks["r10c_unclaimed_bare"] = nu_check("r10c_unclaimed_bare", [nu_node("WN-N-001"), nu_node("WN-N-004")])
+    checks["r10c_unclaimed_gate"] = nu_check("r10c_unclaimed_gate", [nu_node("WN-N-001"), nu_node("WN-N-004")],
+                                             graph=graph, **gate)
+    checks["r10c_claimed"] = nu_check("r10c_claimed", [nu_node("WN-N-001"), nu_node(
+        "WN-N-004", entry("NU-002", ["NU-006"], "held", "criterion:NU-002-A001"))], graph=graph)
+    checks["r10c_side_by_side"] = nu_check("r10c_side_by_side", [
+        nu_node("WN-N-001", entry("NU-002", ["NU-001"], "held", "criterion:NU-002-A001")),
+        nu_node("WN-N-004", entry("NU-002", ["NU-006"], "outside", "failure:nu_payload_empty"))])
+    store = nu_node("WN-N-003")
+    checks["r10c_outside_whole"] = nu_check("r10c_outside_whole", [
+        nu_node("WN-N-002", entry("NU-005", ["NU-004"], "outside", "criterion:NU-005-A001")), copy.deepcopy(store)])
+    store["unit_parts"][0]["coverage"] = "part"
+    checks["r10c_outside_part"] = nu_check("r10c_outside_part", [
+        nu_node("WN-N-002", entry("NU-005", ["NU-004"], "outside", "criterion:NU-005-A001")), store])
+    checks["r10c_held_twice"] = nu_check("r10c_held_twice", [
+        nu_node("WN-N-001", entry("NU-002", ["NU-001"], "held", "criterion:NU-002-A001")),
+        nu_node("WN-N-004", entry("NU-002", ["NU-006"], "held", "criterion:NU-002-A001"))])
+    checks["r10c_held_empty"] = nu_check("r10c_held_empty", [nu_node("WN-N-001", entry("NU-002", ["NU-001"], "held"))])
+    checks["r10c_outside_empty"] = nu_check("r10c_outside_empty", [
+        nu_node("WN-N-004", entry("NU-002", ["NU-006"], "outside"))])
+
+    folder = root / "r10c_files"
+    shown = folder / "graph"
+    shown.mkdir(parents=True)
+    shutil.copy(root / "a/compile-receipt.json", shown / "compile-receipt.json")
+    for path in (root / "a").glob("WN-P-*.json"):
+        shutil.copy(path, shown / path.name)
+    skeleton = json.loads((shown / "WN-P-003.json").read_text(encoding="utf-8"))
+    skeleton["reaches"] = [{"contract_unit_id": "BE-001", "via": skeleton["request"]["source_plan_unit_ids"][:1],
+                            "side": "held", "rules": [{"rule": "criterion:BE-001-A001", "check_ids": ["zeta_check"]}]}]
+    skeleton["interface"] = ["pub struct RecordId(u64)"]
+    (shown / "WN-P-003.json").write_text(json.dumps(skeleton), encoding="utf-8")
+    bare = folder / "bare"
+    bare.mkdir()
+    graph_rows = json.loads((root / "a/compile-receipt.json").read_text(encoding="utf-8"))
+    graph_rows["worknodes"] = list(graph_rows["worknodes"]) + [{"worknode_id": "WN-P-007"}]
+    (bare / "compile-receipt.json").write_text(json.dumps(graph_rows), encoding="utf-8")
+    for path in (root / "a").glob("WN-P-*.json"):
+        shutil.copy(path, bare / path.name)
+    claimant = fresh("WN-P-003")
+    claimant["reaches"] = skeleton["reaches"]
+    claimant_file = saved(folder / "claimant", [claimant])[0]
+    reader = rendered(reaching(fresh("WN-P-002"), ["AL-001"], entry("BE-001", ["AL-001"], "outside",
+                                                                     "criterion:BE-001-A001", "failure:beta_mismatch")))
+    journeyed = reaching(fresh("WN-P-002"), ["AL-001"], entry("BE-001", ["AL-001"], "outside", "criterion:BE-001-A001"))
+    journey_check = dict(copy.deepcopy(journeyed["acceptance_items"][0]["check"]), check_id="nu_journey_check")
+    journeyed["journeys"] = [{"journey_id": "J-r10c", "worknode_ids": ["WN-P-005"],
+                              "action": "Write a beta record, then read it back.", "result": "The read record matches.",
+                              "second_look": "Read it again after a restart.", "check": journey_check}]
+    journeyed = rendered(journeyed)
+    files = {"reader": saved(folder / "reader", [reader])[0], "journeyed": saved(folder / "journeyed", [journeyed])[0]}
+    base, commit = r8_git_base(root, "r10c_base", R10_USES_BASE)
+    found["r10c_commit"] = commit
+    graph_of = {"shown": ["--workgraph", str(shown / "compile-receipt.json")],
+                "bare": ["--workgraph", str(bare / "compile-receipt.json")]}
+    landed_all = json.dumps({"WN-P-003": "a" * 40, "WN-P-005": "b" * 40})
+    calls = {
+        "skeleton": ["bind", str(files["reader"]), "--out", str(folder / "out-skeleton"), "--base-root", str(base),
+                     *graph_of["shown"]],
+        "file": ["bind", str(files["reader"]), "--out", str(folder / "out-file"), "--base-root", str(base),
+                 *graph_of["shown"], "--worknodes", str(claimant_file)],
+        "neither": ["bind", str(files["reader"]), "--out", str(folder / "out-neither"), "--base-root", str(base),
+                    *graph_of["bare"]],
+        "waiting": ["bind", str(files["journeyed"]), "--out", str(folder / "out-waiting"), "--base-root", str(base),
+                    "--landed", "{}", *graph_of["shown"], "--worknodes", str(claimant_file)],
+        "landed": ["bind", str(files["journeyed"]), "--out", str(folder / "out-landed"), "--base-root", str(base),
+                   "--landed", landed_all, *graph_of["shown"], "--worknodes", str(claimant_file)],
+        "gate": ["bind", str(files["journeyed"]), "--out", str(folder / "out-gate"), "--base-root", str(base),
+                 *graph_of["shown"], "--worknodes", str(claimant_file)]}
+    runs = dict(zip(calls, cli_runs(module, [["--root", str(root), *argv] for argv in calls.values()])))
+    found["r10c_bind"] = {name: {"run": runs[name], "receipts": [
+        json.loads(path.read_text(encoding="utf-8")) for path in sorted((folder / f"out-{name}").rglob("*.json"))]}
+        for name in calls}
+    found["r10c_bind"]["claimant_sha256"] = hashlib.sha256(claimant_file.read_bytes()).hexdigest()
+
+    for name, coverage in (("covered", {"BE-001": "WN-P-009"}), ("uncovered", {})):
+        target = folder / name / "compile-receipt.json"
+        target.parent.mkdir()
+        target.write_text(json.dumps({"stage": "workgraph_construction", "coverage": coverage,
+                                      "worknodes": [{"worknode_id": "WN-P-009"}]}), encoding="utf-8")
+        checks[f"r10c_units_{name}"] = zeta_check(module, index, root, f"r10c_units_{name}", [
+            reaching(fresh("WN-P-001"), ["AL-001"])], graph=module.WorkGraph([target]))
+
+    olds = {worknode_id: old_render(worknode_id) for worknode_id in made}
+    found["r10c_nu"] = {
+        "sources": {worknode_id: document["request"]["source_plan_unit_ids"] for worknode_id, document in made.items()},
+        "packets": {path.name.removesuffix(".context.md"): path.read_text(encoding="utf-8")
+                    for path in sorted((nu / "n").glob("WN-*.context.md"))},
+        "old_digests": {worknode_id: hashlib.sha256(text.encode("utf-8")).hexdigest() for worknode_id, text in olds.items()},
+        "old_marked": sorted(worknode_id for worknode_id, text in olds.items() if any(word in text for word in NU_MARK_WORDS)),
+        "rule_key": module.REACH_RULE_KEY.pattern}
+    found["r10c_nu"]["kinds"] = {unit_id: module.never_built_kind(nu_index, unit_id)
+                                 for unit_id in ("NU-002", "NU-003", "GL-001", "NU-005", "NU-007")}
+    found["r10c_interface"] = {line: module.interface_form_problems({"interface": [line]})
+                               for line in R10C_INTERFACE_PASS + R10C_INTERFACE_REFUSED}
 
 
 def decision(decision_id: str, gap_key: str, status: str = "decided") -> dict[str, Any]:
@@ -3879,11 +4067,15 @@ def round8_variants(module: ModuleType, index: Any, root: Path, paths: dict[str,
         plain = fresh("WN-P-001")
         plain["interface"] = ["pub fn store(record: Record) -> RecordId"]
         plain_file = saved(folder / "plain", [plain])[0]
+        quiet = fresh("WN-P-004")
+        quiet["interface"] = ["pub fn sweep()"]
+        quiet_file = saved(folder / "quiet", [quiet])[0]
         differ_out = folder / "bind-differ-provider"
         gate_run, dispatch_run = cli_runs(module, [
-            ["--root", str(root), "bind", str(twice_file), "--out", str(differ_out), "--base-root", str(base), *given],
+            ["--root", str(root), "bind", str(twice_file), "--out", str(differ_out), "--base-root", str(base), *given,
+             str(quiet_file)],
             ["--root", str(root), "bind", str(twice_file), "--out", str(differ_out), "--base-root", str(base), "--landed",
-             json.dumps({"WN-P-001": "f" * 40, "WN-P-004": "e" * 40}), "--worknodes", str(plain_file), "--worknodes",
+             json.dumps({"WN-P-001": "f" * 40, "WN-P-004": "e" * 40}), "--worknodes", str(plain_file),
              str(sweeper_file)]])
         found["r10b_uses_differ"] = {
             "gate": gate_run, "dispatch": dispatch_run,
@@ -4479,6 +4671,9 @@ def round10_variants(module: ModuleType, index: Any, root: Path, paths: dict[str
     attempt("uses", uses_section)
 
     def reaches_section() -> None:
+        for relative, document in R10C_ZETA_SCHEMAS.items():
+            (root / relative).write_text(json.dumps(document), encoding="utf-8")
+
         def reaching(worknode_id: str, sources: list[str], *entries: dict[str, Any], loop: str = "stays") -> dict[str, Any]:
             worknode = fresh(worknode_id)
             worknode["request"]["source_plan_unit_ids"] = list(sources)
@@ -4726,6 +4921,8 @@ def round10_variants(module: ModuleType, index: Any, root: Path, paths: dict[str
         receipt.write_text(json.dumps({"stage": "workgraph_construction", "coverage": {}, "worknodes": [
             {"worknode_id": "WN-C-040", "unit_ids": ["ZE-005"], "traced_acceptance_unit_ids": ids, "leftovers": []}]}),
             encoding="utf-8")
+        (receipt.parent / "WN-C-040.json").write_text(json.dumps({"worknode_id": "WN-C-040", "request": {
+            "source_plan_unit_ids": ["ZE-005"]}}), encoding="utf-8")
         old_trace = module.WorkGraph([receipt])
 
         def sent(keyed: bool) -> dict[str, Any]:
@@ -6680,7 +6877,8 @@ def r10_uses(found: dict[str, Any]) -> list[str]:
     for name, fragment in (("neither", "no prerequisite provides it and the base does not have it"),
                            ("not_told_apart", "each declare it public in their interface, and none of them hold"),
                            ("worknode_id_from", "each declare it public in their interface, and none of them hold"),
-                           ("unread", "prerequisite files not read: WN-P-404")):
+                           ("unread", "prerequisites WN-P-404 have neither a --worknodes file nor a skeleton beside "
+                                      "a WorkGraph receipt")):
         if got[name][0] is not None or fragment not in str(got[name][1]):
             problems.append(f"uses {name} gives {got[name]!r}")
     return problems
@@ -6748,7 +6946,8 @@ def r10b_reach_bind(found: dict[str, Any]) -> list[str]:
             for line in entry["missing"]["run"][1]):
         problems.append(f"bind with a missing base_module gives {entry['missing']['run']!r}")
     if entry["claimed"]["run"][0] != 2 or entry["claimed"]["receipts"] or not any(
-            "base_module zeta::store, while WN-P-001 enforces the contract (in the WorkGraph or the files given)" in line
+            "base_module zeta::store, while WorkNodes enforce rule criterion:BE-001-A001 by WN-P-001 (in the WorkGraph "
+            "or the files given)" in line
             for line in entry["claimed"]["run"][1]):
         problems.append(f"bind with base_module beside an enforcer gives {entry['claimed']['run']!r}")
     gaps = [gap for receipt in entry["unchecked"]["receipts"] for gap in receipt.get("gaps", [])]
@@ -7001,21 +7200,26 @@ def r10b_listing(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+R10C_ZETA_SCHEMAS = {"Plans/zeta.schema.json": {"properties": {"id": {"type": "string"}, "a#b": {"type": "string"},
+                                                                 "x/y": {"properties": {"t~n": {"type": "string"}}}}},
+                     "Plans/zeta rows.schema.json": {"properties": {"id": {"type": "string"}}}}
 R10B_LISTED = {
-    "reaches-form": ["side held or side outside with rules, or not_reached with a reason",
-                     "schema:Plans/<path>#<JSON pointer> (a # inside the pointer percent-encoded as %23)",
-                     "a held entry names a source unit of the WorkNode or a context-only unit",
+    "reaches-form": ["side held (its rules may be empty) or side outside with rules, or not_reached with a reason",
+                     "schema:Plans/<path>#<JSON pointer> with # raw only after the path and %23 anywhere else",
+                     "a held entry names a source unit of the WorkNode or a never-built unit",
                      "an outside rule's checks are stays checks", "base_module sits only on an outside entry",
-                     "one rule held by two WorkNodes of the set, naming both"],
-    "reaches-listed": ["that no WorkNode of the set enforces (outside)", "reaches (held)", "the walks are cached",
-                       "a WorkNode of the set whose file is not given is refused too, naming it"],
-    "bind": ["or a pub use whose last segment, braced member or as alias is the name",
+                     "one rule held by two WorkNodes of the set is refused, naming both"],
+    "reaches-listed": ["that is neither a source unit of a WorkNode of the set nor claimed by a held entry in the set "
+                       "(outside)", "reaches (held)", "the walks are cached",
+                       "a WorkGraph WorkNode with neither file is refused on the hand-off runs, naming it"],
+    "bind": ["the prerequisite whose file has an interface line declaring the name public as interface-form reads it",
              "the one whose write set holds the module file from names", "provides is never read as names",
              "a provider that differs from the gate's receipt for the same content_sha256 is refused",
-             "is an owner-build gap (block_completion", "never making the verdict gap",
+             "has an owner-build gap (block_completion", "never making the verdict gap",
              "a not_reached entry is recorded with its reason and binds nothing",
              "a criterion with none a test gap unless the entry's unit is in a split group"],
-    "bind-receipt": ["owner-build gaps, listed apart, never refuse either run"],
+    "bind-receipt": ["owner-build gaps, listed apart, and the deferred_checks a dispatch receipt lists never refuse "
+                     "either run"],
     "recompile-order": ["reaches adds no edge and no cycle check counts it"],
     "unblock": ["a WorkNode none of whose units cleared is not written, and one that cleared a unit is written even while "
                 "another waits",
@@ -7027,6 +7231,116 @@ R10B_LISTED = {
     "deferral-criteria": ["split members whose deferred entries for one unit hold different criteria are refused"],
     "fixture-source": ["whatever source.plan_head and provenance.plan_head say",
                        "a changed file is refused, naming the fixture and both hashes"]}
+R10C_RULE_KEY = ("^(schema:Plans/([A-Za-z0-9_./~:@$-]|%[0-9A-F]{2})+#(/([A-Za-z0-9_.~:@$-]|%[0-9A-F]{2})*)*"
+                 "|(failure|criterion):([A-Za-z0-9_./~:@$-]|%[0-9A-F]{2})+)(?!\\n)$")
+R10C_VIA = {"type": "array", "minItems": 1, "uniqueItems": True, "items": {"$ref": "#/$defs/unit_id"}}
+R10C_REACH_DEFS = {
+    "unit_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*-[0-9A-Za-z]+(?!\\n)$"},
+    "reach": {"type": "object", "oneOf": [
+        {"type": "object", "additionalProperties": False, "required": ["contract_unit_id", "via", "side", "rules"],
+         "properties": {"contract_unit_id": {"$ref": "#/$defs/unit_id"}, "via": R10C_VIA, "side": {"const": "held"},
+                        "rules": {"type": "array", "items": {"$ref": "#/$defs/reach_rule"}}}},
+        {"type": "object", "additionalProperties": False, "required": ["contract_unit_id", "via", "side", "rules"],
+         "properties": {"contract_unit_id": {"$ref": "#/$defs/unit_id"}, "via": R10C_VIA, "side": {"const": "outside"},
+                        "rules": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/reach_rule"}},
+                        "base_module": {"type": "string",
+                                        "pattern": "^[a-z_][a-z0-9_]*(::[a-z_][a-z0-9_]*)*(?!\\n)$"}}},
+        {"type": "object", "additionalProperties": False, "required": ["contract_unit_id", "via", "not_reached"],
+         "properties": {"contract_unit_id": {"$ref": "#/$defs/unit_id"}, "via": R10C_VIA,
+                        "not_reached": {"type": "string", "minLength": 1}}}]},
+    "reach_rule": {"type": "object", "additionalProperties": False, "required": ["rule", "check_ids"],
+                   "properties": {"rule": {"type": "string", "pattern": R10C_RULE_KEY},
+                                  "check_ids": {"type": "array", "uniqueItems": True,
+                                                "items": {"type": "string", "pattern": "^[a-z0-9_]+(?!\\n)$"}}}}}
+NU_DOC = "Plans/Nu.md"
+NU_UNITS = {
+    "NU-001": ("Nu panel", "The Nu panel follows NU-002, keeps NU-003 answered and uses the GL-001 term.",
+               ["The Nu panel opens on a click."], {}),
+    "NU-002": ("Nu payload", "The Nu payload fixes what a click carries.", ["A Nu payload holds one record id."],
+               {"node_compile_hint": {"mode": "payload_definition"}}),
+    "NU-003": ("Nu old route", "The old Nu route stays answered for old links.", ["An old Nu link still opens the Nu panel."],
+               {"unit_type": "compatibility_disposition"}),
+    "NU-004": ("Nu export", "The Nu export writes the records NU-005 keeps.", ["A Nu export writes one file."], {}),
+    "NU-005": ("Nu store", "The Nu store keeps each record once.", ["A Nu record is stored once."], {}),
+    "NU-006": ("Nu reader", "The Nu reader reads through NU-002 and hands old records to NU-007.",
+               ["The Nu reader returns every record."], {}),
+    "NU-007": ("Nu archive", "The Nu archive keeps old records.", ["The Nu archive keeps a record for a year."], {}),
+}
+NU_GLOSSARY_DOC = "Plans/Glossary.md"
+NU_GLOSSARY = {"GL-001": ("Nu record", "A Nu record is one stored panel state.", ["The glossary defines a Nu record."], {})}
+NU_SCOPE = {"compile_id": "pc-nu", "set": "N", "layout": {}, "limits": {"max_items": 2},
+            "parts": [{"part_id": f"n{number}", "kind": "core", "one_group": True, "select": {"units": [unit_id]}}
+                      for number, unit_id in enumerate(["NU-001", "NU-002", "NU-004", "NU-005", "NU-006"], 1)]}
+NU_SOURCES = {"WN-N-001": ["NU-001"], "WN-N-002": ["NU-004"], "WN-N-003": ["NU-005"], "WN-N-004": ["NU-006"]}
+NU_MARKS = {
+    "WN-N-001": ["### GL-001 (Glossary.md, requirement, criteria real) [never built: governance document]",
+                 "### NU-002 (Nu.md, requirement, criteria real) [never built: contract only]",
+                 "### NU-003 (Nu.md, compatibility_disposition, criteria real) [never built: compatibility disposition]"],
+    "WN-N-002": ["### NU-005 (Nu.md, requirement, criteria real) [built by WN-N-003]"],
+    "WN-N-003": ["### NU-004 (Nu.md, requirement, criteria real) [built by WN-N-002]"],
+    "WN-N-004": ["### NU-002 (Nu.md, requirement, criteria real) [never built: contract only]",
+                 "### NU-007 (Nu.md, requirement, criteria real) [buildable: no WorkNode yet]"]}
+NU_OLD_DIGESTS = {"WN-N-001": "9fb55d8f8a66b3ed6f11e20840a8984404dbe740a03cf3e25e190a371fbd0b83",
+                  "WN-N-002": "85417866d20d7b407fa5d55f844ff9f3a3edd7e22cde0839bbe697aa4fef382e",
+                  "WN-N-003": "f866795e6324bf17c12675a6a3ebce6b153caf16086b3cdf7a97c97e6fcf4a2b",
+                  "WN-N-004": "10cfa02e9b324bfa03bfb94dac56d30eceb1244fe3e72a9c1547c21b89f0e705"}
+NU_MARK_WORDS = ("[never built:", "[buildable:")
+R10C_KEYS_PASS = {"resolves": "schema:Plans/zeta.schema.json#/properties/id",
+                  "hash_encoded": "schema:Plans/zeta.schema.json#/properties/a%23b",
+                  "escaped_tokens": "schema:Plans/zeta.schema.json#/properties/x~1y/properties/t~0n",
+                  "encoded_path": "schema:Plans/zeta%20rows.schema.json#/properties/id"}
+R10C_KEYS_REFUSED = {
+    "hash_raw": ("schema:Plans/zeta.schema.json#/properties/a#b", "is not schema:Plans/<schema file path>#<JSON pointer>"),
+    "lower_hex": ("failure:store%2ffull", "is not failure: or criterion: followed by"),
+    "bare_percent": ("failure:store_100%", "is not failure: or criterion: followed by"),
+    "missing_file": ("schema:Plans/absent.schema.json#/properties/id",
+                     "names Plans/absent.schema.json, which is not a file at --root"),
+    "dot_dot": ("schema:Plans/../zeta.schema.json#/properties/id",
+                "names Plans/../zeta.schema.json, which is not a file under Plans/ without a . or .. segment"),
+    "unresolved": ("schema:Plans/zeta.schema.json#/properties/absent",
+                   "has a pointer /properties/absent that does not resolve in Plans/zeta.schema.json (no 'absent' there)")}
+R10C_INTERFACE_PASS = [
+    "pub fn open_store() -> Store", "pub const fn limit() -> usize", "pub async fn sync_all()",
+    "pub unsafe fn raw_read(pointer: *const u8) -> u8", 'pub extern "C" fn nu_entry()', "pub(crate) fn helper()",
+    "pub(in crate::nu) fn scoped()", "pub struct Record { pub id: u64 }", "pub enum State { Open, Closed }",
+    "pub union Raw { a: u32, b: f32 }", "pub trait Reader { fn read(&self); }", "pub type RecordId = u64;",
+    "pub const LIMIT: usize = 8;", 'pub static NAME: &str = "nu";', "pub mod archive", "pub use crate::store::Record;",
+    "pub use crate::store::{Record, State};", "pub use crate::store::Record as Stored;",
+    "impl Store { pub fn open() -> Self }", "nu::store: pub fn keep(record: Record)"]
+R10C_INTERFACE_REFUSED = ["zeta::store::RecordId", "Stores each record once and returns its id."]
+R10C_INTERFACE_SENTENCE = "interface line 1 ('Stores each record once and returns its id.') holds no public declaration"
+R10C_NU_UNCLAIMED = ("reaches-listed: never-built unit NU-002 [never built: contract only] has 1 live criteria, and no held "
+                     "entry in set N or the WorkGraph claims it; reached by WN-N-001, WN-N-004; the WorkGraph receipt's "
+                     "context_only.NU-002.carried_by: WN-N-001, WN-N-004")
+R10C_NU_UNCLAIMED_BARE = ("reaches-listed: never-built unit NU-002 [never built: contract only] has 1 live criteria, and "
+                          "no held entry in set N or the WorkGraph claims it; reached by WN-N-001, WN-N-004; no "
+                          "--workgraph receipt is given, so its context_only.NU-002.carried_by is not read")
+R10C_COMPAT_UNCLAIMED = ("reaches-listed: never-built unit NU-003 [never built: compatibility disposition] has 1 live "
+                         "criteria, and no held entry in set N or the WorkGraph claims it; reached by WN-N-001")
+R10C_GLOSSARY_UNCLAIMED = ("reaches-listed: never-built unit GL-001 [never built: governance document] has 1 live "
+                           "criteria, and no held entry in set N or the WorkGraph claims it; reached by WN-N-001")
+R10C_LISTED = {
+    "reaches-form": ["a held entry names a source unit of the WorkNode or a never-built unit (a live unit no WorkNode "
+                     "builds: a contract-only unit, a compatibility disposition or a governance-document unit)",
+                     "a schema: key resolves at --root", "with no . or .. segment that parses as JSON",
+                     "an outside entry for a contract unit a WorkNode of the set holds whole as a source unit (unit_parts "
+                     "whole, read from its file) is refused, held and outside entries for one contract stand side by side"],
+    "reaches-listed": ["naming each unit's kind as the packet marks it (built by WN-..., buildable: no WorkNode yet, or "
+                       "never built: contract only, compatibility disposition or governance document)",
+                       "read from the --worknodes files first, else from the skeleton beside their WorkGraph receipt, "
+                       "which claims nothing",
+                       "every run notes, with the set's files, each reached never-built unit with live criteria that no "
+                       "held entry in the set or the WorkGraph claims",
+                       "the WorkGraph receipt's context_only.<unit>.carried_by"],
+    "interface-form": ["each interface line holds a public declaration as bind reads it",
+                       "a module path alone or a sentence is refused"],
+    "bind": ["an outside rule names its own enforcers, found per rule", "or whose held entry for the contract lists that "
+             "rule", "refused while a WorkNode enforces any rule of the entry",
+             "the receipt names each file a provider or enforcer was read from with its sha256 (read_files) and lists "
+             "the WorkNodes read as skeletons (skeletons)",
+             "with --landed it lists deferred_checks, each {check_id, reason, waiting_on}",
+             "without --landed no deferred_checks is written", "or reword the provider's interface line"],
+    "bind-receipt": ["the deferred_checks a dispatch receipt lists never refuse either run"]}
 R10_NEW_CHECKS = ["split-dispatch", "reuse-command", "reaches-form", "reaches-listed", "deferral-criteria", "plan-text",
                   "plan-write", "plan-paths", "plan-only", "plan-dispatch", "plan-text-form", "fixture-source",
                   "compile-journeys", "plan-check"]
@@ -7041,6 +7355,125 @@ R10_UNMAPPED = "only a faithful copy of a pinned design is gui"
 R10_PLAN_DISPATCH = ("has plan_text checks (WN-P-001-I01 zeta_plan_keeps_once): a plan-only WorkNode is never "
                      "dispatched: the managing step keeps it")
 R10_KEYED = "is known only from a WorkGraph receipt that records no traced shares: give the carrier's file or a current"
+def r10c_nu(found: dict[str, Any]) -> list[str]:
+    entry = found["r10c_nu"]
+    problems = []
+    if entry["sources"] != NU_SOURCES:
+        problems.append(f"the Nu compile made {entry['sources']!r}, not {NU_SOURCES!r}")
+    wanted = {"NU-002": "contract only", "NU-003": "compatibility disposition", "GL-001": "governance document",
+              "NU-005": None, "NU-007": None}
+    if entry["kinds"] != wanted:
+        problems.append(f"never-built kinds {entry['kinds']!r}, not {wanted!r}")
+    if entry["rule_key"] != R10C_RULE_KEY:
+        problems.append(f"the compiler's rule-key pattern {entry['rule_key']!r} differs from the schema's {R10C_RULE_KEY!r}")
+    return problems
+
+
+def r10c_marks(found: dict[str, Any]) -> list[str]:
+    entry = found["r10c_nu"]
+    problems = []
+    for worknode_id, headings in NU_MARKS.items():
+        lines = entry["packets"].get(worknode_id, "").split("\n")
+        problems.extend(f"the 0.13.0 packet of {worknode_id} lacks the heading {heading!r}" for heading in headings
+                        if heading not in lines)
+    if entry["old_digests"] != NU_OLD_DIGESTS:
+        problems.append(f"the 0.12.0 re-renders digest {entry['old_digests']!r}, not the earlier compiler's "
+                        f"{NU_OLD_DIGESTS!r}")
+    if entry["old_marked"]:
+        problems.append(f"the 0.12.0 re-renders of {entry['old_marked']!r} carry a never-built or buildable mark")
+    return problems
+
+
+def r10c_interface(found: dict[str, Any]) -> list[str]:
+    got = found["r10c_interface"]
+    problems = [f"interface line {line!r} gives {got[line]!r}" for line in R10C_INTERFACE_PASS if got[line]]
+    problems += [f"interface line {line!r} passes" for line in R10C_INTERFACE_REFUSED
+                 if not any("holds no public declaration as bind reads it" in text for text in got[line])]
+    remedy = str(found["r10_uses"]["neither"][1])
+    if "reword the provider's interface line" not in remedy or "adds the providing WorkNode to prerequisites" not in remedy:
+        problems.append(f"the uses problem names no third remedy: {remedy!r}")
+    return problems
+
+
+def r10c_files(found: dict[str, Any]) -> list[str]:
+    if found.get("r10c_commit") is None:
+        return ["git is missing, so the bind fixtures have no base commit"]
+    entry = found["r10c_bind"]
+    problems = []
+
+    def rules(name: str) -> dict[str, list[str]]:
+        return {surface.get("rule"): [row.get("worknode_id") for row in surface.get("enforcers") or []]
+                for receipt in entry[name]["receipts"] for surface in receipt.get("surfaces", [])
+                if surface.get("surface") == "reached_rule"}
+
+    def field(name: str, key: str) -> list[Any]:
+        return [value for receipt in entry[name]["receipts"] for value in receipt.get(key) or []]
+
+    skeletons = field("skeleton", "skeletons")
+    if entry["skeleton"]["run"][0] != 0 or rules("skeleton") != {"criterion:BE-001-A001": [], "failure:beta_mismatch": []} \
+            or "WN-P-003" not in skeletons or field("skeleton", "read_files"):
+        problems.append(f"bind with only the skeletons gives {entry['skeleton']['run']!r}, rules {rules('skeleton')!r}, "
+                        f"skeletons {skeletons!r}, read_files {field('skeleton', 'read_files')!r}")
+    read = field("file", "read_files")
+    if entry["file"]["run"][0] != 0 or rules("file") != {"criterion:BE-001-A001": ["WN-P-003"],
+                                                         "failure:beta_mismatch": []} \
+            or "WN-P-003" in field("file", "skeletons") or [(row.get("worknode_id"), row.get("read_as"), row.get("sha256"),
+                                                              row.get("roles")) for row in read] != [
+            ("WN-P-003", "file", entry["claimant_sha256"], ["enforcer"])]:
+        problems.append(f"bind with the claimant's file gives {entry['file']['run']!r}, rules {rules('file')!r}, "
+                        f"read_files {read!r}, skeletons {field('file', 'skeletons')!r}")
+    gaps = [(gap.get("surface"), gap.get("missing_build")) for gap in field("file", "owner_build_gaps")]
+    if gaps != [("reaches BE-001 rule failure:beta_mismatch", "no enforcer in the WorkGraph or the files given")]:
+        problems.append(f"per-rule owner-build gaps {gaps!r}")
+    if entry["neither"]["run"][0] != 2 or entry["neither"]["receipts"] or not any(
+            "reaches BE-001: WN-P-007 has neither a --worknodes file nor a skeleton beside a WorkGraph receipt" in line
+            for line in entry["neither"]["run"][1]):
+        problems.append(f"bind with a WorkGraph WorkNode that has neither file gives {entry['neither']['run']!r}")
+    return problems
+
+
+def r10c_deferred(found: dict[str, Any]) -> list[str]:
+    if found.get("r10c_commit") is None:
+        return ["git is missing, so the bind fixtures have no base commit"]
+    entry = found["r10c_bind"]
+    problems = []
+    waiting = [receipt.get("deferred_checks") for receipt in entry["waiting"]["receipts"]]
+    wanted = [[{"check_id": FILLED_CHECK_ID,
+                "reason": "an outside check of BE-001 rule criterion:BE-001-A001: the owner build of BE-001: WN-P-003 not "
+                          "landed",
+                "waiting_on": [{"contract_unit_id": "BE-001", "missing_build": ["WN-P-003"]}]},
+               {"check_id": "nu_journey_check", "reason": "the check of journey J-r10c: WN-P-005 not landed",
+                "waiting_on": [{"journey_id": "J-r10c", "unlanded": ["WN-P-005"]}]}]]
+    if entry["waiting"]["run"][0] != 0 or waiting != wanted:
+        problems.append(f"bind --landed before the landings gives {entry['waiting']['run']!r}, deferred_checks {waiting!r}")
+    landed = [receipt.get("deferred_checks") for receipt in entry["landed"]["receipts"]]
+    if entry["landed"]["run"][0] != 0 or landed != [[]]:
+        problems.append(f"bind --landed after the landings gives {entry['landed']['run']!r}, deferred_checks {landed!r}")
+    if entry["gate"]["run"][0] != 0 or not entry["gate"]["receipts"] or any(
+            "deferred_checks" in receipt for receipt in entry["gate"]["receipts"]):
+        problems.append(f"bind without --landed gives {entry['gate']['run']!r}, receipts "
+                        f"{[sorted(receipt) for receipt in entry['gate']['receipts']]!r}")
+    return problems
+
+
+def r10c_list_checks(found: dict[str, Any]) -> list[str]:
+    code, lines = found["listing"]
+    problems = [] if code == 0 else [f"check --list-checks exits {code!r}"]
+    for name, phrases in R10C_LISTED.items():
+        row = next((line for line in lines if re.search(rf"\s{re.escape(name)}\s{{2,}}", line)), "")
+        flat = " ".join(row.split())
+        lacking = [phrase for phrase in phrases if phrase not in flat]
+        if lacking:
+            problems.append(f"the {name} row lacks {lacking!r}: {flat!r}")
+    interface = " ".join(next((line for line in lines if re.search(r"\sinterface-form\s{2,}", line)), "").split())
+    if not interface.startswith(f"{ROUND10} every run --for-gate, --for-dispatch interface-form "):
+        problems.append(f"the interface-form row does not bind from {ROUND10} every run and on the hand-off runs whatever "
+                        f"version: {interface!r}")
+    if not lines or lines[-1].split(";")[0] != f"compiler {ROUND10}":
+        problems.append(f"check --list-checks ends {lines[-1:]!r}")
+    return problems
+
+
 ROUND10_CASES = [
     {"id": "r10-gate-receipts-at-x-unblock-to-y-and-dispatch-at-y-pass",
      "source": "round 10 proof, joined path (R48): gate, completeness, referee and binding receipts at content X; unblock "
@@ -7104,7 +7537,7 @@ ROUND10_CASES = [
                        ("r10b_reach_not_reached", "reaches BE-001"), ("r10b_reach_key_encoded", "reaches ZE-001"),
                        ("r10b_reach_key_hash_encoded", "reaches ZE-001")],
      "problems_hold": [("r10b_reach_held_other", "a held entry, but ZE-001 is neither a source unit of this WorkNode nor "
-                                                 "a context-only unit"),
+                                                 "a never-built unit"),
                        ("r10b_reach_outside_changes", "is a changes check; an outside rule's checks are stays checks"),
                        ("r10b_reach_module_held", "base_module on a held entry"),
                        ("r10b_reach_key_space", "rule key 'schema:Plans/zeta rows.schema.json#/properties/id' is not "
@@ -7123,13 +7556,13 @@ ROUND10_CASES = [
                "a source unit it is refused",
      "compiled": r10b_eta},
     {"id": "r10b-reaches-form-with-the-set",
-     "source": "round 10 follow-up, item 1 (R72): with the set's files, an outside entry for a contract a WorkNode of the "
-               "set holds as a source unit, or claims held, is refused; one rule held by two WorkNodes of the set is "
-               "refused, naming both",
+     "source": "round 10 follow-up, item 1 (R72), as the third follow-up's item 2 (R80) changes it: with the set's files, "
+               "an outside entry for a contract a WorkNode of the set holds whole as a source unit is refused, an outside "
+               "entry beside a set-mate's held entry for the same contract passes, and one rule held by two WorkNodes of "
+               "the set is refused, naming both",
+     "problems_lack": [("r10b_reach_outside_claimed", "WN-P-002: reaches BE-001: an outside entry")],
      "problems_hold": [("r10b_reach_outside_source", "WN-P-002: reaches ZE-001: an outside entry, but WN-P-001 of set P "
-                                                     "enforces it"),
-                       ("r10b_reach_outside_claimed", "WN-P-002: reaches BE-001: an outside entry, but WN-P-001 of set P "
-                                                      "enforces it"),
+                                                     "holds it whole as a source unit (unit_parts whole)"),
                        ("r10b_reach_twice_held", "WN-P-002: reaches ZE-001 rule failure:store_full: held by both WN-P-002 "
                                                  "and WN-P-001 of set P"),
                        ("r10b_reach_twice_held", "WN-P-001: reaches ZE-001 rule failure:store_full: held by both WN-P-001 "
@@ -7141,11 +7574,11 @@ ROUND10_CASES = [
      "notes_hold": [("r10b_listed_outside", "reaches has no entry for 1 outside contracts"),
                     ("r10b_listed_held", "WN-P-001: reaches has no entry for 1 held source units that the same walk "
                                          "reaches from another source unit of set P (a held entry, or not_reached): "
-                                         "BE-001 (from AL-001)")],
+                                         "BE-001 [built by WN-P-001] (from AL-001)")],
      "problems_hold": [("r10b_listed_outside_gate", "reaches has no entry for 1 outside contracts"),
                        ("r10b_listed_held_gate", "1 held source units"),
-                       ("r10b_listed_unread_gate", "reaches-listed cannot read WN-P-002, WN-P-003, WN-P-004, WN-P-005, "
-                                                   "WN-P-006 of set P")],
+                       ("r10b_listed_unread_gate", "WN-P-002, WN-P-003, WN-P-004, WN-P-005, WN-P-006 have neither a "
+                                                   "--worknodes file nor a skeleton beside a WorkGraph receipt")],
      "problems_lack_notes": [("r10b_listed_unreached", "reaches has no entry"),
                              ("r10b_listed_held", "WN-P-002: reaches has no entry")]},
     {"id": "r10b-reaches-bind-enforcers-and-owner-build-gaps",
@@ -7292,6 +7725,77 @@ ROUND10_CASES = [
      "source": "round 10, item 15: --list-checks has a row for each new check, the changed rows say what changes from "
                "0.13.0, share-chain prints its hand-off binding, and the footer is compiler 0.13.0",
      "compiled": r10_listing},
+    {"id": "r10c-never-built-held",
+     "source": "round 10 third follow-up, item 1 (R79): a held entry on a contract-only unit, a compatibility disposition "
+               "and a governance-document unit passes; one on a buildable unit another WorkNode holds is refused",
+     "problems_lack": [("r10c_held_never_built", "reaches NU-002: a held entry"),
+                       ("r10c_held_never_built", "reaches NU-003: a held entry"),
+                       ("r10c_held_never_built", "reaches GL-001: a held entry")],
+     "problems_hold": [("r10c_held_never_built", "WN-N-001: reaches NU-005: a held entry, but NU-005 is neither a source "
+                                                 "unit of this WorkNode nor a never-built unit")],
+     "compiled": r10c_nu},
+    {"id": "r10c-packet-marks",
+     "source": "round 10 third follow-up, item 1 (R79): a 0.13.0 packet marks each reached unit built by WN-..., "
+               "buildable: no WorkNode yet, or never built: contract only, compatibility disposition or governance "
+               "document; a WorkNode an earlier version compiled re-renders with the earlier compiler's digest",
+     "compiled": r10c_marks},
+    {"id": "r10c-unclaimed-never-built-note",
+     "source": "round 10 third follow-up, item 1 (R79): each reached never-built unit with live criteria that no held "
+               "entry claims is a reaches-listed note on every run, naming its reachers and, for a contract-only unit, "
+               "the receipt's context_only carried_by; a set-mate's held entry clears it",
+     "notes_hold": [("r10c_unclaimed", R10C_NU_UNCLAIMED), ("r10c_unclaimed", R10C_COMPAT_UNCLAIMED),
+                    ("r10c_unclaimed", R10C_GLOSSARY_UNCLAIMED), ("r10c_unclaimed_gate", R10C_NU_UNCLAIMED),
+                    ("r10c_unclaimed_bare", R10C_NU_UNCLAIMED_BARE),
+                    ("r10c_claimed", R10C_COMPAT_UNCLAIMED)],
+     "problems_lack_notes": [("r10c_claimed", "never-built unit NU-002")],
+     "problems_lack": [("r10c_unclaimed_gate", "never-built unit")]},
+    {"id": "r10c-reach-per-rule",
+     "source": "round 10 third follow-up, item 2 (R80): held and outside entries for one contract in two WorkNodes of the "
+               "set pass; outside for a set-mate's whole source unit is refused and for its part source unit passes; one "
+               "rule held twice is refused; an empty held rules list passes; an empty outside list is refused by the "
+               "schema",
+     "problems_lack": [("r10c_side_by_side", "reaches NU-002"), ("r10c_outside_part", "reaches NU-005: an outside entry"),
+                       ("r10c_held_empty", "reaches NU-002"), ("r10c_held_empty", "envelope reaches")],
+     "problems_hold": [("r10c_outside_whole", "WN-N-002: reaches NU-005: an outside entry, but WN-N-003 of set N holds it "
+                                              "whole as a source unit (unit_parts whole)"),
+                       ("r10c_held_twice", "WN-N-001: reaches NU-002 rule criterion:NU-002-A001: held by both WN-N-001 "
+                                           "and WN-N-004 of set N"),
+                       ("r10c_outside_empty", "WN-N-004: envelope reaches/0")]},
+    {"id": "r10c-rule-keys",
+     "source": "round 10 third follow-up, item 3 (R84): %23 inside a pointer, ~1 and ~0 tokens, an encoded path and a "
+               "resolving key pass; a raw # in the pointer, lower-case hex, a bare %, a missing file, a .. segment and a "
+               "pointer that does not resolve are refused; reaches-form refuses on a hand-off run for a WorkNode an "
+               "earlier version compiled",
+     "problems_lack": [(f"r10c_key_{name}", "rule key") for name in R10C_KEYS_PASS],
+     "problems_hold": [(f"r10c_key_{name}", f"reaches ZE-001: rule key {key!r} {fragment}")
+                       for name, (key, fragment) in R10C_KEYS_REFUSED.items()]
+                      + [("r10c_reach_old_gate", "WN-P-002: reaches ZE-001: via names ZE-009")]},
+    {"id": "r10c-set-files",
+     "source": "round 10 third follow-up, item 4 (R82): bind reads a WorkGraph WorkNode from its --worknodes file over "
+               "its skeleton and names the file and sha256; a skeleton claims nothing and is listed; a WorkNode with "
+               "neither is refused, naming it; enforcers are found per rule; source units come from the coverage map "
+               "when a receipt row has no unit_ids",
+     "notes_hold": [("r10c_units_uncovered", "reaches has no entry for 1 outside contracts"),
+                    ("r10c_units_covered", "WN-P-009 has neither a --worknodes file nor a skeleton")],
+     "problems_lack_notes": [("r10c_units_covered", "outside contracts")],
+     "compiled": r10c_files},
+    {"id": "r10c-deferred-checks",
+     "source": "round 10 third follow-up, item 5 (R78): bind --landed lists an outside check whose enforcer has not "
+               "landed and an owned journey's check with an unlanded WorkNode in deferred_checks; after the landings the "
+               "list is empty; without --landed there is no deferred_checks",
+     "compiled": r10c_deferred},
+    {"id": "r10c-interface-form",
+     "source": "round 10 third follow-up, item 6 (R81): each declaration kind passes; a module path alone and a sentence "
+               "are refused, from 0.13.0 on every run, a note on an earlier WorkNode's ordinary run and refused on its "
+               "hand-off run; the uses problem names the third remedy",
+     "problems_hold": [("r10c_interface_new", R10C_INTERFACE_SENTENCE),
+                       ("r10c_interface_old_gate", R10C_INTERFACE_SENTENCE)],
+     "notes_hold": [("r10c_interface_old", R10C_INTERFACE_SENTENCE)],
+     "compiled": r10c_interface},
+    {"id": "r10c-list-checks-prints-the-third-follow-up-rows",
+     "source": "round 10 third follow-up, item 7: the new interface-form row and the changed reaches-form, "
+               "reaches-listed, bind and bind-receipt rows, and the footer stays compiler 0.13.0",
+     "compiled": r10c_list_checks},
 ]
 
 
