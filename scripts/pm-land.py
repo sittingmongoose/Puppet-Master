@@ -2721,6 +2721,86 @@ def export_document_command(entry: dict[str, Any]) -> str:
     return Path(entry.get("path") or "").stem
 
 
+MIGRATION_EXPORT_COMMAND = "validate-plan-migration"
+MIGRATION_VALIDATION_REPORT_SCHEMA = "pm.plan_migration.validation_report.v1"
+MIGRATION_HISTORICAL_TERMINAL_ERROR = "historical_successor_terminal_current_snapshot_invalid"
+
+
+def strict_migration_export_failures(document: Any) -> Optional[list[dict[str, Any]]]:
+    if not isinstance(document, dict):
+        return None
+    argv = document.get("argv")
+    if (not isinstance(argv, list) or len(argv) != 5
+            or argv[0] != MIGRATION_EXPORT_COMMAND or argv[1] != "--run-dir"
+            or argv[3] != "--subcheck-timeout-seconds"
+            or any(not isinstance(arg, str) or not arg for arg in argv)):
+        return None
+    if document.get("timed_out") is not False:
+        return None
+    if "error" not in document or document.get("error") is not None:
+        return None
+    elapsed = document.get("elapsed_seconds")
+    if isinstance(elapsed, bool) or not isinstance(elapsed, (int, float)):
+        return None
+    report = document.get("report")
+    if not isinstance(report, dict):
+        return None
+    if report.get("schema_id") != MIGRATION_VALIDATION_REPORT_SCHEMA:
+        return None
+    status = report.get("status")
+    if not isinstance(status, str) or status not in {"pass", "fail"}:
+        return None
+    failures = report.get("failures")
+    if not isinstance(failures, list):
+        return None
+    if (status == "pass") != (not failures):
+        return None
+    has_run_id = "run_id" in report
+    has_checks = "checks" in report
+    if has_run_id != has_checks:
+        return None
+    if has_run_id and (not isinstance(report.get("run_id"), str) or not report["run_id"]):
+        return None
+    if has_checks and not isinstance(report.get("checks"), dict):
+        return None
+    for row in failures:
+        if not isinstance(row, dict):
+            return None
+        error = row.get("error")
+        path = row.get("path")
+        if not isinstance(error, str) or not error:
+            return None
+        if not isinstance(path, str) or not path:
+            return None
+        if error != MIGRATION_HISTORICAL_TERMINAL_ERROR:
+            continue
+        terminal_run = row.get("terminal_run_id")
+        historical_run = row.get("historical_run_id")
+        terminal_count = row.get("terminal_failure_count")
+        terminal_errors = row.get("terminal_failure_errors")
+        if not isinstance(historical_run, str) or not historical_run:
+            return None
+        if not isinstance(terminal_run, str) or not terminal_run:
+            return None
+        if type(terminal_count) is not int or terminal_count < 0:
+            return None
+        if (not isinstance(terminal_errors, list)
+                or any(not isinstance(item, str) or not item for item in terminal_errors)
+                or terminal_errors != sorted(set(terminal_errors))):
+            return None
+    if not has_run_id:
+        if not failures or any(row.get("error") != "missing_required_artifact" for row in failures):
+            return None
+    return failures
+
+
+def export_entry_binds_command(entry: dict[str, Any], command: str) -> bool:
+    stem = Path(entry.get("path") or "").stem
+    if stem == command or (stem.startswith(command + "-") and re.fullmatch(r"[0-9a-f]{8}", stem[len(command) + 1:])):
+        return True
+    return export_document_command(entry) == command
+
+
 def fallback_plain_json(value):
     if value is None or isinstance(value, (bool, str, int)):
         return value
@@ -3278,11 +3358,16 @@ class BatchEvidence:
     def export_report(self, command: str, previous: bool = False) -> Optional[dict[str, Any]]:
         matches = []
         for entry in (self.previous_exports if previous else self.exports):
-            if export_document_command(entry) == command:
+            if export_entry_binds_command(entry, command):
                 matches.append(entry.get("document") or {})
         if len(matches) != 1:
             return None
-        report = matches[0].get("report")
+        document = matches[0]
+        if document.get("timed_out") is True or document.get("error") is not None:
+            return None
+        if command == MIGRATION_EXPORT_COMMAND and strict_migration_export_failures(document) is None:
+            return None
+        report = document.get("report")
         return report if isinstance(report, dict) else None
 
     def export_failures(self, command: str, previous: bool = False) -> Optional[list[dict[str, Any]]]:
@@ -3300,25 +3385,9 @@ class BatchEvidence:
         key = ("migration_export", run, previous)
         if key in self._cache:
             return self._cache[key]
-        report = self.export_report("validate-plan-migration", previous=previous)
+        report = self.export_report(MIGRATION_EXPORT_COMMAND, previous=previous)
         raw = report.get("failures") if report is not None else None
-        failures = raw if isinstance(raw, list) and all(isinstance(row, dict) for row in raw) else None
-        if failures is not None and any(not isinstance(row.get("error"), str) for row in failures):
-            failures = None
-        if failures is not None:
-            for row in failures:
-                if row.get("error") != "historical_successor_terminal_current_snapshot_invalid":
-                    continue
-                terminal_run = row.get("terminal_run_id")
-                if not isinstance(terminal_run, str) or not terminal_run:
-                    failures = None
-                    break
-                terminal_errors = row.get("terminal_failure_errors")
-                if (terminal_run == run
-                        and (not isinstance(terminal_errors, list)
-                             or any(not isinstance(error, str) for error in terminal_errors))):
-                    failures = None
-                    break
+        failures = raw if isinstance(raw, list) else None
         self._cache[key] = failures
         return failures
 
@@ -3894,7 +3963,7 @@ class BatchEvidence:
         return sorted(hits)
 
     def has_export_command(self, command: str, previous: bool = False) -> bool:
-        return any(export_document_command(entry) == command
+        return any(export_entry_binds_command(entry, command)
                    for entry in (self.previous_exports if previous else self.exports))
 
     def snapshot_key_export_state(self, key: str, previous: bool = False) -> str:
