@@ -1296,8 +1296,8 @@ migration producer's shape: `argv` is the five-string `validate-plan-migration -
 --subcheck-timeout-seconds <seconds>` command, `error` is present and null, `timed_out` is false,
 `elapsed_seconds` is a number, `report` is a `pm.plan_migration.validation_report.v1` object whose
 `status` is `pass` exactly when its `failures` list is empty, the full-report `run_id` and `checks`
-pair is either present as a non-empty string and an object or absent together on the missing-artifact
-report, every failure is an object with a non-empty string `path` and `error`, and every
+pair is either present (the former whatever JSON value the inventory carried, the latter an object)
+or absent together on the missing-artifact report, every failure is an object with a non-empty string `path` and `error`, and every
 `historical_successor_terminal_current_snapshot_invalid` row carries non-empty string
 `historical_run_id` and `terminal_run_id`, a non-negative integer `terminal_failure_count`, and a
 sorted, duplicate-free `terminal_failure_errors` list of non-empty strings; unknown extra keys are

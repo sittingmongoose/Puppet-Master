@@ -2759,8 +2759,6 @@ def strict_migration_export_failures(document: Any) -> Optional[list[dict[str, A
     has_checks = "checks" in report
     if has_run_id != has_checks:
         return None
-    if has_run_id and (not isinstance(report.get("run_id"), str) or not report["run_id"]):
-        return None
     if has_checks and not isinstance(report.get("checks"), dict):
         return None
     for row in failures:
