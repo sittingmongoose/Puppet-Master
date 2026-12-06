@@ -4662,7 +4662,8 @@ class BatchClassRuleTests(BatchFixture):
         predecessor, member, run = self.prepare_snapshot_commits(touched)
         path = "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json"
         error = "historical_successor_terminal_current_snapshot_invalid"
-        old_failure = {"error": error, "path": path, "terminal_run_id": terminal_run or run, "terminal_failure_count": 10}
+        old_failure = {"error": error, "path": path, "terminal_run_id": terminal_run or run, "terminal_failure_count": 10,
+                       "terminal_failure_errors": []}
         new_failure = {**old_failure, "terminal_failure_count": 11}
         old_key = land.export_failure_key("audit-governance", "plan_migration", old_failure)
         new_key = land.export_failure_key("audit-governance", "plan_migration", new_failure)
@@ -4690,7 +4691,8 @@ class BatchClassRuleTests(BatchFixture):
         exact_path = f"Plans/.plan_migration/{exact_run or run}/pilot_report.json"
         exact_bucket = f"plan-migration-validate||{exact_error}|{exact_path}"
         exact_key = f"{exact_bucket}|-"
-        old_failure = {"error": error, "path": path, "terminal_run_id": terminal_run or run, "terminal_failure_count": 10}
+        old_failure = {"error": error, "path": path, "terminal_run_id": terminal_run or run, "terminal_failure_count": 10,
+                       "terminal_failure_errors": []}
         new_failure = dict(old_failure) if same_hist else {**old_failure, "terminal_failure_count": 11}
         old_key = land.export_failure_key("audit-governance", "plan_migration", old_failure)
         new_key = land.export_failure_key("audit-governance", "plan_migration", new_failure)
@@ -6134,7 +6136,8 @@ class BatchClassRuleTests(BatchFixture):
         path = "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json"
         error = "historical_successor_terminal_current_snapshot_invalid"
         bucket = f"audit-governance|plan_migration|{error}|{path}"
-        row_failure = {"error": error, "path": path, "terminal_run_id": "other-run", "terminal_failure_count": 3}
+        row_failure = {"error": error, "path": path, "terminal_run_id": "other-run", "terminal_failure_count": 3,
+                       "terminal_failure_errors": []}
         export_failure = {**row_failure, "terminal_run_id": run}
         key = land.export_failure_key("audit-governance", "plan_migration", row_failure)
         self.assertNotEqual(key, land.export_failure_key("audit-governance", "plan_migration", export_failure))
@@ -6174,6 +6177,85 @@ class BatchClassRuleTests(BatchFixture):
         self.assertNotIn("excused by the reopened closure-row rule", out)
         self.assertIsNotNone(refusal)
         self.assertIn(key, refusal)
+
+    def snapshot_exact_shape_pair(self, name, direction, opposite_shape):
+        predecessor, member, run = self.prepare_snapshot_commits(checker=True)
+        command = "validate-plan-migration"
+        exact_error = "current_snapshot_inventory_json_exact_mismatch"
+        exact_path = f"Plans/.plan_migration/{run}/inventory.json"
+        bucket = f"plan-migration-validate||{exact_error}|{exact_path}"
+        exact_key = f"{bucket}|-"
+        direct = {"error": exact_error, "path": exact_path}
+        historical = {"error": "historical_successor_terminal_current_snapshot_invalid",
+                      "path": "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json",
+                      "terminal_run_id": run, "terminal_failure_count": 1,
+                      "terminal_failure_errors": [exact_error]}
+        present = [direct, historical]
+        if opposite_shape == "string-terminal-kinds":
+            opposite = [{**historical, "terminal_failure_errors": exact_error}]
+        elif opposite_shape == "non-object-failure":
+            opposite = [None]
+        elif opposite_shape == "terminal-list-covers":
+            opposite = [historical]
+        else:
+            opposite = []
+        dropped = direction == "dropped"
+        previous_failures, now_failures = (present, opposite) if dropped else (opposite, present)
+        previous_rows = [exact_key] if dropped else []
+        now_rows = [] if dropped else [exact_key]
+
+        def one_side(side, head, failures, rows):
+            return self.member(f"{side}-{name}-{direction}-{opposite_shape}", head=head,
+                               totals={"plan-migration-validate/": len(rows)},
+                               counts={bucket: len(rows)} if rows else {},
+                               subchecks={"plan-migration-validate/": {
+                                   "reported": len(rows), "complete": True,
+                                   "rows": [self.row(key) for key in rows]}},
+                               bound_exports={f"{command}.json": self.export_doc(command, failures)})
+
+        m1 = one_side("m1", predecessor, previous_failures, previous_rows)
+        self.holder(start=self.base, rows=[f"fix/a {predecessor} {m1}"])
+        m2 = one_side("m2", member, now_failures, now_rows)
+        return self.both_routes(m2, predecessor, member), exact_key
+
+    def assert_snapshot_exact_shape_rejected(self, shape, direction):
+        (code, out, refusal), exact_key = self.snapshot_exact_shape_pair(f"r7a-{shape}", direction, shape)
+        self.assertEqual(code, 1, out)
+        self.assertIn("TRIGGER batch_rows_differ", out)
+        self.assertIn(exact_key, out)
+        self.assertNotIn(f"excused by the snapshot-lag rule: {exact_key}", out)
+        self.assertIsNotNone(refusal)
+        self.assertIn(exact_key, refusal)
+
+    def assert_snapshot_exact_shape_allowed(self, shape, direction):
+        (code, out, refusal), exact_key = self.snapshot_exact_shape_pair(f"r7a-{shape}", direction, shape)
+        self.assertEqual(code, 0, out)
+        self.assertIn(f"excused by the snapshot-lag rule: {exact_key}", out)
+        self.assertIsNone(refusal)
+
+    def test_a_string_typed_terminal_kind_list_proves_no_added_snapshot_absence_on_both_routes(self):
+        self.assert_snapshot_exact_shape_rejected("string-terminal-kinds", "added")
+
+    def test_a_string_typed_terminal_kind_list_proves_no_dropped_snapshot_absence_on_both_routes(self):
+        self.assert_snapshot_exact_shape_rejected("string-terminal-kinds", "dropped")
+
+    def test_a_non_object_snapshot_export_failure_proves_no_added_absence_on_both_routes(self):
+        self.assert_snapshot_exact_shape_rejected("non-object-failure", "added")
+
+    def test_a_non_object_snapshot_export_failure_proves_no_dropped_absence_on_both_routes(self):
+        self.assert_snapshot_exact_shape_rejected("non-object-failure", "dropped")
+
+    def test_a_genuinely_empty_opposite_snapshot_export_proves_an_added_absence_on_both_routes(self):
+        self.assert_snapshot_exact_shape_allowed("empty-export", "added")
+
+    def test_a_genuinely_empty_opposite_snapshot_export_proves_a_dropped_absence_on_both_routes(self):
+        self.assert_snapshot_exact_shape_allowed("empty-export", "dropped")
+
+    def test_a_covering_terminal_kind_list_refuses_an_added_snapshot_absence_on_both_routes(self):
+        self.assert_snapshot_exact_shape_rejected("terminal-list-covers", "added")
+
+    def test_a_covering_terminal_kind_list_refuses_a_dropped_snapshot_absence_on_both_routes(self):
+        self.assert_snapshot_exact_shape_rejected("terminal-list-covers", "dropped")
 
     def test_an_exact_mismatch_row_is_excused_only_on_its_kinds_own_artifact(self):
         predecessor, member, run = self.prepare_snapshot_commits(True)
