@@ -2682,7 +2682,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
                                             if path.startswith("Plans/.plan_migration/") or path == DEFAULT_BASELINE]
             early_pointer_message = snapshot_pointer_refusal(snapshot_pointer_problem, early_plan_migration_touched)
             if early_pointer_message:
-                print(early_pointer_message)
+                print(early_pointer_message, file=sys.stderr if args.json else sys.stdout)
                 return 2
         print(f"pm-landing-check: cannot resolve the plan-migration run: {run_target_problem}", file=sys.stderr)
         return 3

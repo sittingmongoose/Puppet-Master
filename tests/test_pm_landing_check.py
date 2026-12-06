@@ -1293,6 +1293,11 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(code, 2, out)
         self.assertIn("Plans/.plan_migration/current_run.json is absent", out)
         self.assertIn("rewrite the pointer with snapshot-current", out)
+        json_code, json_out = self.compare("--json")
+        self.assertEqual(json_code, 2, json_out + self.stderr)
+        self.assertEqual(json_out, "")
+        self.assertIn("Plans/.plan_migration/current_run.json is absent", self.stderr)
+        self.assertIn("rewrite the pointer with snapshot-current", self.stderr)
 
     def test_a_baseline_only_follow_up_with_a_surviving_carried_historical_successor_exits_two(self):
         self.start_at_pointer()
