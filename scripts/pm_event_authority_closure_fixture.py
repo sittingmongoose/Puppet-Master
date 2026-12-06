@@ -82,8 +82,8 @@ def _family(event_type: str) -> dict[str, Any]:
     }
 
 
-def _depth_row(family: dict[str, Any], criteria: tuple[str, ...]) -> dict[str, Any]:
-    cell = {"status": "PASS", "evidence": [{"path": EVENTS_DOC, "unit": "fixture"}]}
+def _depth_row(family: dict[str, Any], criteria: tuple[str, ...], citation: dict[str, Any]) -> dict[str, Any]:
+    cell = {"status": "PASS", "evidence": [citation]}
     return {**family, "cells": {name: json.loads(json.dumps(cell)) for name in criteria}}
 
 
@@ -184,9 +184,19 @@ def build(root: Path, helper: ModuleType, *, closed: bool) -> None:
         "pm.fx.recount_identifier": ("recount_outcome", "pm.fx.recount_identifier was excluded at recount; it emits nothing."),
     }
     window_docs = {"pm.fx.known_schema": helper.EVENT_FAMILY_REGISTRY_REL_PATH}
-    events_text = "# Fixture events\n\n" + "".join(f"The {name} event is appended.\n" for name in registered)
-    events_text += "".join(line + "\n" for _rule, line in non_events.values())
-    _write(root, EVENTS_DOC, events_text)
+    events_lines = ["# Fixture events", ""]
+    events_citations: dict[str, tuple[str, int, str]] = {}
+    for index, name in enumerate(registered):
+        sentence = f"The {name} event is appended."
+        events_lines += [f"## FXE-{index} - fixture family", ""]
+        events_citations[name] = (f"FXE-{index}", len(events_lines) + 1, sentence)
+        events_lines += [sentence, ""]
+    events_lines += [line for _rule, line in non_events.values()]
+    events_sha = _sha(_write(root, EVENTS_DOC, "".join(line + "\n" for line in events_lines)))
+    citations = {
+        name: {"path": EVENTS_DOC, "unit": unit, "line_start": line, "line_end": line, "quote": sentence, "file_sha256": events_sha}
+        for name, (unit, line, sentence) in events_citations.items()
+    }
     _write(root, "Plans/storage-plan.md", "# Storage\n\nEA-27 `{}` union `{}`; EA-29 `{}`.\n".format(
         helper.EA27_CANON_SHA256, helper.EA27_UNION_ROWS_CANON_SHA256, helper.EA29_CANON_SHA256))
     _write(root, "Plans/Plan_To_Node_Compilation.md", "# PNC\n\n- " + helper.EVENT_AUTHORITY_RUNTIME_BOUNDARY_BASIS_QUOTE + "\n")
@@ -261,8 +271,8 @@ def build(root: Path, helper: ModuleType, *, closed: bool) -> None:
     _write(root, helper.EA_FROZEN_RECEIPT_DIR_REL_PATH + "/event_authority_validator_receipt.json", "{}\n")
 
     by_name = {f["event_type"]: f for f in families}
-    _write(root, DEPTH_REGISTERED, {"rows": [_depth_row(by_name[n], criteria) for n in names["known"] + names["august"]]})
-    depth_admitted = _write(root, DEPTH_ADMITTED, {"rows": [_depth_row(by_name[n], criteria) for n in names["admitted"]]})
+    _write(root, DEPTH_REGISTERED, {"rows": [_depth_row(by_name[n], criteria, citations[n]) for n in names["known"] + names["august"]]})
+    depth_admitted = _write(root, DEPTH_ADMITTED, {"rows": [_depth_row(by_name[n], criteria, citations[n]) for n in names["admitted"]]})
     for name in names["admitted"]:
         _write(root, f"{helper.EA_ADMISSION_RECORD_DIR_REL_PATH}/{name}.json", {
             "event_type": name,
@@ -514,6 +524,22 @@ def _t_depth_cell_uncited(root: Path, h: ModuleType) -> None:
     def change(doc: dict[str, Any]) -> None:
         # an existing file outside Plans/: only the canonical-Plans rule refuses it
         doc["rows"][0]["cells"]["retention"]["evidence"] = [{"path": DEPTH_ADMITTED}]
+    _edit_json(root, DEPTH_REGISTERED, change)
+    reseal(root, h)
+
+
+def _t_depth_cell_other_family(root: Path, h: ModuleType) -> None:
+    def change(doc: dict[str, Any]) -> None:
+        doc["rows"][0]["cells"]["producer"]["evidence"] = json.loads(json.dumps(doc["rows"][1]["cells"]["producer"]["evidence"]))
+    _edit_json(root, DEPTH_REGISTERED, change)
+    reseal(root, h)
+
+
+def _t_depth_cell_window_moved(root: Path, h: ModuleType) -> None:
+    def change(doc: dict[str, Any]) -> None:
+        item = doc["rows"][0]["cells"]["owner_doc"]["evidence"][0]
+        item["line_start"] += 1
+        item["line_end"] += 1
     _edit_json(root, DEPTH_REGISTERED, change)
     reseal(root, h)
 
@@ -873,6 +899,8 @@ TAMPERS: dict[str, tuple[Callable[[Path, ModuleType], None], str, str]] = {
     "frozen_validator_drift": (_t_frozen_validator_drift, "event_authority_closure_frozen_validator_drift", "frozen_check"),
     "depth_cell_partial": (_t_depth_cell_partial, "event_authority_closure_depth_incomplete", "depth"),
     "depth_cell_uncited": (_t_depth_cell_uncited, "event_authority_closure_depth_incomplete", "depth"),
+    "depth_cell_other_family": (_t_depth_cell_other_family, "event_authority_closure_depth_incomplete", "depth"),
+    "depth_cell_window_moved": (_t_depth_cell_window_moved, "event_authority_closure_depth_incomplete", "depth"),
     "depth_row_missing": (_t_depth_row_missing, "event_authority_closure_depth_row_missing", "depth"),
     "depth_row_ambiguous": (_t_depth_row_ambiguous, "event_authority_closure_depth_row_ambiguous", "depth"),
     "successor_without_regrade": (_t_successor_without_regrade, "event_authority_closure_depth_row_missing", "depth"),
