@@ -2831,6 +2831,114 @@ def fallback_strict_json_loads(text):
                       parse_constant=fallback_reject_json_constant)
 
 
+def fallback_canonical_rel_path(value):
+    if not isinstance(value, str) or not value or value.startswith("/") or "\\" in value:
+        raise ValueError(f"path {value!r} must be repository-relative")
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in value):
+        raise ValueError(f"path {value!r} must not contain control characters")
+    if any(part in {"", ".", ".."} for part in value.split("/")):
+        raise ValueError(f"path {value!r} must not contain empty, '.' or '..' segments")
+    return value
+
+
+class FallbackReceiptLedger:
+    CHUNK = 200
+
+    def __init__(self, root: Path, at: str) -> None:
+        self.root = root
+        self.at = at
+        self._info: dict[str, dict[str, Any]] = {}
+        self._ancestor: dict[tuple[str, str], bool] = {}
+
+    def _git(self, *args: str, stdin: Optional[bytes] = None) -> Optional[bytes]:
+        proc = subprocess.run(["git", "--no-optional-locks", "-C", str(self.root), *args],
+                              capture_output=True, input=stdin, check=False)
+        return proc.stdout if proc.returncode == 0 else None
+
+    def prefetch(self, paths: Any) -> None:
+        todo = []
+        for path in sorted({path for path in paths if isinstance(path, str) and path not in self._info}):
+            try:
+                fallback_canonical_rel_path(path)
+                todo.append(path)
+            except ValueError:
+                self._info[path] = {"head_blob": None, "adders": [], "added_blob": None, "unsafe": True}
+        if not todo:
+            return
+        if not valid_full_sha(self.at):
+            for path in todo:
+                self._info[path] = {"head_blob": None, "adders": [], "added_blob": None}
+            return
+        head = self._git("rev-parse", "--verify", "-q", f"{self.at}^{{commit}}")
+        for start in range(0, len(todo), self.CHUNK):
+            chunk = todo[start:start + self.CHUNK]
+            blobs: dict[str, str] = {}
+            adders: dict[str, list[str]] = {path: [] for path in chunk}
+            added_blob: dict[str, Optional[str]] = {}
+            if head:
+                for entry in (self._git("ls-tree", "-z", self.at, "--", *chunk) or b"").split(b"\0"):
+                    if b"\t" not in entry:
+                        continue
+                    meta, name = entry.split(b"\t", 1)
+                    mode, kind, obj = meta.split(b" ")
+                    if kind == b"blob" and mode != b"120000":
+                        blobs[name.decode()] = obj.decode()
+                log = self._git("log", self.at, "--full-history", "--no-renames", "--diff-filter=A",
+                                "--format=%x01%H", "--name-only", "-z", "--", *chunk) or b""
+                for part in log.split(b"\x01"):
+                    fields = part.split(b"\0")
+                    commit_sha = fields[0].decode().strip()
+                    for name in fields[1:]:
+                        name_s = name.decode().lstrip("\n")
+                        if name_s in adders:
+                            adders[name_s].append(commit_sha)
+                queries = [(path, found[0]) for path, found in adders.items() if len(found) == 1]
+                if queries:
+                    out = self._git("cat-file", "--batch-check=%(objectname) %(objecttype)",
+                                    stdin="".join(f"{c}:{p}\n" for p, c in queries).encode()) or b""
+                    answers = out.decode().splitlines()
+                    if len(answers) == len(queries):
+                        for (path, _), line in zip(queries, answers):
+                            obj, _, kind = line.partition(" ")
+                            added_blob[path] = obj if kind == "blob" else None
+            for path in chunk:
+                self._info[path] = {"head_blob": blobs.get(path), "adders": adders[path],
+                                    "added_blob": added_blob.get(path)}
+
+    def is_strict_ancestor(self, older: str, newer: str) -> bool:
+        key = (older, newer)
+        if key not in self._ancestor:
+            self._ancestor[key] = (
+                valid_full_sha(older) and valid_full_sha(newer) and older != newer
+                and self._git("cat-file", "-e", f"{older}^{{commit}}") is not None
+                and self._git("merge-base", "--is-ancestor", older, newer) is not None
+            )
+        return self._ancestor[key]
+
+    def added(self, path: str) -> tuple[Optional[str], Optional[str]]:
+        self.prefetch([path])
+        info = self._info[path]
+        if info.get("unsafe"):
+            return None, f"receipt path {path!r} is not a safe repository-relative path"
+        blob = info["head_blob"]
+        if blob is None:
+            return None, f"receipt {path} is missing at {self.at[:12]}"
+        if len(info["adders"]) != 1:
+            return None, f"receipt {path} must be added by exactly one ordinary commit ({len(info['adders'])} add it)"
+        adding = info["adders"][0]
+        if info["added_blob"] != blob:
+            return adding, f"receipt {path} was changed after it was first committed"
+        return adding, None
+
+    def check(self, path: str, recheck_commit: str) -> tuple[Optional[str], Optional[str]]:
+        adding, problem = self.added(path)
+        if adding is None or problem:
+            return adding, problem
+        if not self.is_strict_ancestor(recheck_commit, adding):
+            return adding, f"receipt {path} was committed at or before the recheck commit {recheck_commit[:12]}"
+        return adding, None
+
+
 def fallback_audit_closure_module():
     module = type("FallbackAuditClosure", (), {})()
     module.ANCHOR_SCOPE = "anchor.v1"
@@ -2844,6 +2952,8 @@ def fallback_audit_closure_module():
     module.reaudit_record_sha256 = fallback_reaudit_record_sha256
     module.reaudit_record_shape_problems = fallback_reaudit_record_shape_problems
     module.strict_json_loads = fallback_strict_json_loads
+    module.canonical_rel_path = fallback_canonical_rel_path
+    module.ReceiptLedger = FallbackReceiptLedger
     return module
 
 
@@ -2953,6 +3063,15 @@ class BatchEvidence:
         found = (records or {}).get(closure_id) or []
         return found[0] if len(found) == 1 else None
 
+    def receipt_ledger(self, module: Any) -> Optional[Any]:
+        if not valid_full_sha(self.head):
+            return None
+        key = ("receipt_ledger", self.head)
+        if key not in self._cache:
+            ledger_cls = getattr(module, "ReceiptLedger", None)
+            self._cache[key] = ledger_cls(self.shared, at=self.head) if ledger_cls is not None else None
+        return self._cache[key]
+
     def supersession_edge_verified(self, successor: dict[str, Any], target: dict[str, Any]) -> bool:
         module = load_audit_closure_module()
         if module is None:
@@ -2989,10 +3108,6 @@ class BatchEvidence:
             return False
         verdict = record.get("verdict")
         commit = record.get("recheck_commit")
-        if (isinstance(commit, str) and re.fullmatch(r"[0-9a-f]{40}", commit)
-                and subprocess.run(["git", "--no-optional-locks", "-C", str(self.shared), "cat-file", "-e",
-                                    f"{commit}^{{commit}}"], capture_output=True, check=False).returncode != 0):
-            return False
         if (not isinstance(supersedes.get("closure_id"), str)
                 or record.get("schema_id") != module.REAUDIT_RECORD_SCHEMA
                 or record.get("reaudit_id") != reaudit_id
@@ -3001,6 +3116,15 @@ class BatchEvidence:
                 or not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit)
                 or reaudit.get("recheck_commit") != commit
                 or verdict not in module.REAUDIT_VERDICTS or reaudit.get("outcome") != verdict):
+            return False
+        if subprocess.run(["git", "--no-optional-locks", "-C", str(self.shared), "cat-file", "-e",
+                           f"{commit}^{{commit}}"], capture_output=True, check=False).returncode != 0:
+            return False
+        ledger = self.receipt_ledger(module)
+        if ledger is None:
+            return False
+        adding, problem = ledger.check(record_ref, commit)
+        if adding is None or problem is not None:
             return False
         status, old_status = successor.get("closure_status"), target.get("closure_status")
         if verdict == "supported":

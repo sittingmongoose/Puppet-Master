@@ -4203,8 +4203,9 @@ class BatchCheckTests(BatchFixture):
                         for name in wanted if (curr_dir / "subchecks/exports" / name).is_file()}
         fixture = json.loads((Path(__file__).parent / "fixtures/pm-land-batch-classes.json").read_text(encoding="utf-8"))[fixture_key]
         self.git(self.shared, "reset", "--hard", self.member1)
+        outer_head = None
+        outer = Path(__file__).resolve().parents[1]
         try:
-            outer = Path(__file__).resolve().parents[1]
             git_dir = subprocess.run(["git", "-C", str(outer), "rev-parse", "--git-common-dir"],
                                      capture_output=True, text=True, check=True).stdout.strip()
             objects = (outer / git_dir).resolve() / "objects"
@@ -4212,6 +4213,8 @@ class BatchCheckTests(BatchFixture):
                 info = self.shared / ".git" / "objects" / "info"
                 info.mkdir(parents=True, exist_ok=True)
                 (info / "alternates").write_text(str(objects) + "\n", encoding="utf-8")
+                outer_head = subprocess.run(["git", "-C", str(outer), "rev-parse", "--verify", "HEAD^{commit}"],
+                                            capture_output=True, text=True, check=True).stdout.strip()
         except (OSError, subprocess.CalledProcessError):
             pass
         registry_rows = {}
@@ -4226,9 +4229,22 @@ class BatchCheckTests(BatchFixture):
             copied = dict(row)
             registry_rows.setdefault(copied.pop("_line"), copied)
         raw_lines = {int(line): text for line, text in (fixture.get("raw_registry_lines") or {}).items()}
-        if verifiable_edges:
+        anchored_history = False
+        if verifiable_edges and (fixture.get("reaudit_records") or {}):
             for record_ref, texts in (fixture.get("reaudit_records") or {}).items():
-                self.put(record_ref, "".join(text + "\n" for text in texts))
+                committed = None
+                if outer_head:
+                    blob = subprocess.run(["git", "-C", str(outer), "cat-file", "blob", f"{outer_head}:{record_ref}"],
+                                          capture_output=True, check=False)
+                    if blob.returncode == 0:
+                        committed = blob.stdout
+                if committed is not None:
+                    target = self.shared / record_ref
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(committed)
+                    anchored_history = True
+                else:
+                    self.put(record_ref, "".join(text + "\n" for text in texts))
         width = max(registry_rows, default=0)
         registry = "".join((raw_lines[line] if line in raw_lines
                             else json.dumps(registry_rows.get(line), separators=(",", ":")) if line in registry_rows
@@ -4240,7 +4256,14 @@ class BatchCheckTests(BatchFixture):
         self.put(land.CURRENT_RUN_POINTER, json.dumps({"run_id": run, "run_path": f"Plans/.plan_migration/{run}"}) + "\n")
         self.put(f"Plans/.plan_migration/{run}/inventory.json",
                  json.dumps({"docs": [{"path": path} for path in fixture["inventory_docs"]]}) + "\n")
-        self.base = self.commit("archived batch-start state")
+        if anchored_history and outer_head:
+            self.git(self.shared, "add", "-A")
+            tree = self.git(self.shared, "write-tree").strip()
+            self.base = self.git(self.shared, "commit-tree", tree, "-p", outer_head,
+                                 "-m", "archived batch-start state").strip()
+            self.git(self.shared, "reset", "--soft", self.base)
+        else:
+            self.base = self.commit("archived batch-start state")
         predecessor = self.commit("archived predecessor state")
         self.set_main(predecessor)
         for rel in paths:
@@ -5488,6 +5511,22 @@ class BatchClassRuleTests(BatchFixture):
 
     def test_an_absent_recheck_commit_cannot_lend_staleness_in_either_runner_layout(self):
         receipt, predecessor, member = self.closure_edge_receipt("absent-recheck", recheck="f" * 40)
+        self.assert_edge_rejected_in_both_layouts(receipt, predecessor, member)
+
+    def test_an_unrelated_recheck_commit_cannot_lend_staleness_in_either_runner_layout(self):
+        root_commit = self.rev("HEAD")
+        self.git(self.shared, "checkout", "-q", "-b", "side-recheck", root_commit)
+        self.put("src/side.txt", "side branch commit\n")
+        side_recheck = self.commit("unrelated side-branch recheck")
+        self.git(self.shared, "checkout", "-q", "main")
+        receipt, predecessor, member = self.closure_edge_receipt("unrelated-recheck", recheck=side_recheck)
+        self.assert_edge_rejected_in_both_layouts(receipt, predecessor, member)
+
+    def test_a_modified_reaudit_record_cannot_lend_staleness_in_either_runner_layout(self):
+        self.put(self.REAUDIT_RECORDS, '{"placeholder":true}\n')
+        self.commit("initial records file before recheck")
+        recheck = self.rev("HEAD")
+        receipt, predecessor, member = self.closure_edge_receipt("modified-record", recheck=recheck)
         self.assert_edge_rejected_in_both_layouts(receipt, predecessor, member)
 
     def test_a_malformed_reaudit_record_is_rejected_in_either_runner_layout(self):
