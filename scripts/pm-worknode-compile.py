@@ -23,7 +23,7 @@ import jsonschema
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPILER_VERSION = "0.11.0"
+COMPILER_VERSION = "0.12.0"
 FORMAT_CHECKS_FROM = (0, 5, 0)
 AMENDMENT_CHECKS_FROM = (0, 6, 0)
 ROUND4_CHECKS_FROM = (0, 7, 0)
@@ -5622,19 +5622,42 @@ def deferred_evidence_problems(worknode: dict[str, Any], index: PlanIndex, folde
             written = entries[unit_id].get(field)
             if not named_text(written):
                 continue
-            match = EVIDENCE_REF.fullmatch(str(written))
-            if match is None:
-                problems.append(f"deferred unit {unit_id}'s {field} {written} is not <path>@<sha256>, as unblock writes it")
-                continue
-            target = Path(match["path"])
-            if not target.is_absolute() and folder is not None:
-                target = folder / target
-            if not target.is_file():
-                problems.append(f"deferred unit {unit_id}'s {field} names {match['path']}, which is missing")
-            elif sha256_file(target) != match["sha"]:
-                problems.append(f"deferred unit {unit_id}'s {field} names {match['path']}, which no longer matches its "
-                                f"sha256 {match['sha'][:12]}")
+            trouble = evidence_ref_trouble(str(written), folder)
+            if trouble is not None:
+                problems.append(f"deferred unit {unit_id}'s {field} {trouble}")
     return problems
+
+
+def evidence_ref_trouble(written: str, folder: Path | None) -> str | None:
+    match = EVIDENCE_REF.fullmatch(written)
+    if match is None:
+        return f"{written} is not <path>@<sha256>, as unblock writes it"
+    target = Path(match["path"])
+    if not target.is_absolute() and folder is not None:
+        target = folder / target
+    if not target.is_file():
+        return f"names {match['path']}, which is missing"
+    if sha256_file(target) != match["sha"]:
+        return f"names {match['path']}, which no longer matches its sha256 {match['sha'][:12]}"
+    return None
+
+
+def cleared_unit(document: dict[str, Any], unit_id: str, item_id: str, folder: Path) -> tuple[bool, list[str]]:
+    if item_id in ((document.get("request") or {}).get("blocker_refs") or []):
+        return False, []
+    entry = next((entry for entry in document.get("deferred") or []
+                  if isinstance(entry, dict) and entry.get("plan_unit_id") == unit_id), None)
+    if entry is None or entry.get("gate_verdict") != "pass":
+        return False, []
+    trouble = [f"lacks {field}" for field in deferred_evidence_missing(entry)]
+    for field in ("completeness_check_ref", "referee_check_ref", "test_binding_receipt_ref"):
+        written = entry.get(field)
+        if (field == "referee_check_ref" and not entry.get("risky")) or not named_text(written):
+            continue
+        found = evidence_ref_trouble(str(written), folder)
+        if found is not None:
+            trouble.append(f"its {field} {found}")
+    return True, trouble
 
 
 def stub_problems(worknode: dict[str, Any]) -> list[str]:
@@ -7895,8 +7918,31 @@ def write_together(documents: dict[Path, bytes]) -> None:
         os.replace(temporary, path)
 
 
+def from_generation_pairs(values: list[str]) -> dict[str, int]:
+    pairs: dict[str, int] = {}
+    for value in values:
+        worknode_id, separator, number = value.partition("=")
+        if not separator or not worknode_id or not re.fullmatch(r"[0-9]+", number):
+            raise UnblockRefused(f"--from-generation {value!r} is not <worknode_id>=<generation>")
+        if pairs.setdefault(worknode_id, int(number)) != int(number):
+            raise UnblockRefused(f"--from-generation gives {worknode_id} two generations ({pairs[worknode_id]} and {number})")
+    return pairs
+
+
+def read_unblock_link(path: Path) -> dict[str, Any] | None:
+    try:
+        link = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return link if isinstance(link, dict) else None
+
+
 def unblock(paths: list[Path], index: PlanIndex, gate_paths: list[Path], evidence_paths: list[Path], graph: WorkGraph,
-            known_paths: list[Path], handed_off: bool) -> tuple[dict[Path, dict[str, Any]], dict[Path, bytes], dict[str, Any]]:
+            known_paths: list[Path], handed_off: bool,
+            from_generations: dict[str, int]) -> tuple[dict[Path, dict[str, Any]], dict[Path, bytes], dict[str, Any]]:
+    if handed_off and not from_generations:
+        raise UnblockRefused("--handed-off needs --from-generation <worknode_id>=<generation> for each WorkNode of the "
+                             "intent, the generation the coordinator journalled before it ran unblock")
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     registry_sha = sha256_file(index.registry_path)
     folder = graph.paths[0].parent
@@ -7913,22 +7959,49 @@ def unblock(paths: list[Path], index: PlanIndex, gate_paths: list[Path], evidenc
                                  "plans")
         documents[path] = document
     by_id = {document["worknode_id"]: (path, document) for path, document in documents.items()}
+    if from_generations:
+        unnamed = sorted(set(by_id) - set(from_generations))
+        if unnamed:
+            raise UnblockRefused(f"{', '.join(unnamed)} given with no --from-generation while "
+                                 f"{', '.join(sorted(from_generations))} have one; an intent names each WorkNode's "
+                                 "generation before")
+        stray = sorted(set(from_generations) - set(by_id))
+        if stray:
+            raise UnblockRefused(f"--from-generation names {', '.join(stray)}, not given as a file")
     holders: dict[str, set[str]] = collections.defaultdict(set)
     for node_id, node in graph.nodes.items():
         for unit_id in node.get("unit_ids") or []:
             holders[unit_id].add(node_id)
+    others: dict[str, tuple[Path, dict[str, Any]]] = {}
     for known_path in known_paths:
         other = json.loads(known_path.read_text(encoding="utf-8"))
+        others.setdefault(other.get("worknode_id", known_path.stem), (known_path, other))
         for unit_id in (other.get("request") or {}).get("source_plan_unit_ids") or []:
             holders[unit_id].add(other.get("worknode_id", known_path.stem))
     for worknode_id, (_, document) in by_id.items():
         for unit_id in document["request"]["source_plan_unit_ids"]:
             holders[unit_id].add(worknode_id)
     before = {worknode_id: content_sha256(document) for worknode_id, (_, document) in by_id.items()}
+    written_earlier: dict[str, Path] = {}
+    for worknode_id, given in sorted(from_generations.items()):
+        path, document = by_id[worknode_id]
+        generation = document.get("generation", 0)
+        if generation == given:
+            continue
+        link_path = link_folder / worknode_id / f"{before[worknode_id]}.json"
+        link = read_unblock_link(link_path) if link_path.is_file() else None
+        if link is not None and link.get("generation_before") == given and link.get("after") == before[worknode_id]:
+            written_earlier[worknode_id] = link_path
+            continue
+        raise UnblockRefused(f"{path}: {worknode_id} is at generation {generation} with content_sha256 "
+                             f"{before[worknode_id]}, and --from-generation gives {given}; it is not at that generation, "
+                             "and no unblock link leads from that generation to this content")
     lineages = {worknode_id: content_lineage(link_folder, worknode_id, sha) for worknode_id, sha in before.items()}
     ready: dict[tuple[str, str], dict[str, str]] = {}
     waits: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
     for worknode_id, (_, document) in by_id.items():
+        if worknode_id in written_earlier:
+            continue
         deferred = {entry.get("plan_unit_id"): entry for entry in document.get("deferred") or [] if isinstance(entry, dict)}
         for unit_id in document["request"]["source_plan_unit_ids"]:
             if unit_id not in index.deferrals or index.deferrals[unit_id]["item_id"] not in document["request"].get(
@@ -7943,21 +8016,46 @@ def unblock(paths: list[Path], index: PlanIndex, gate_paths: list[Path], evidenc
                 ready[(worknode_id, unit_id)] = refs
     for (worknode_id, unit_id) in list(ready):
         group = sorted(holders[unit_id])
-        absent = [member for member in group if member not in by_id]
-        unready = [member for member in group if member in by_id and (member, unit_id) not in ready]
-        if absent or unready:
+        item_id = index.deferrals[unit_id]["item_id"]
+        absent, unready, alone, stale = [], [], [], []
+        for member in group:
+            if (member, unit_id) in ready:
+                continue
+            source = by_id.get(member) or others.get(member)
+            done, trouble = cleared_unit(source[1], unit_id, item_id, source[0].parent) if source else (False, [])
+            if done and not trouble:
+                continue
+            if done:
+                stale.append(f"{member} cleared earlier, but {'; '.join(trouble)}")
+            elif member not in by_id:
+                absent.append(member)
+            elif member in written_earlier:
+                alone.append(member)
+            else:
+                unready.append(member)
+        if absent or unready or alone or stale:
             del ready[(worknode_id, unit_id)]
-            waits[worknode_id].append({"plan_unit_id": unit_id, "deferral_item_id": index.deferrals[unit_id]["item_id"],
+            waits[worknode_id].append({"plan_unit_id": unit_id, "deferral_item_id": item_id,
                                        "missing": [f"split group {', '.join(group)}: "
                                                    + "; ".join(([f"{', '.join(absent)} not given as files"] if absent else [])
                                                                + ([f"{', '.join(unready)} without its evidence"]
-                                                                  if unready else []))]})
+                                                                  if unready else [])
+                                                               + ([f"{', '.join(alone)} left alone, already written by "
+                                                                   "this intent"] if alone else [])
+                                                               + stale)]})
     entries = []
     changed: dict[Path, bytes] = {}
     for worknode_id, (path, document) in by_id.items():
         request = document["request"]
-        cleared = sorted(unit_id for owner, unit_id in ready if owner == worknode_id)
         generation_before = document.get("generation", 0)
+        if worknode_id in written_earlier:
+            entries.append({"path": str(path), "worknode_id": worknode_id, "sha256_before": sha256_file(path),
+                            "content_sha256_before": before[worknode_id], "content_sha256_after": before[worknode_id],
+                            "generation_before": generation_before, "generation_after": generation_before,
+                            "removed": [], "still_waiting": [], "blocker_refs": list(request.get("blocker_refs", [])),
+                            "fields": [], "status_change": None, "already_written": str(written_earlier[worknode_id])})
+            continue
+        cleared = sorted(unit_id for owner, unit_id in ready if owner == worknode_id)
         handed = any(isinstance(entry, dict) and entry.get("state") == "intake_pending"
                      for entry in document.get("state_history") or [])
         fields: list[str] = []
@@ -8008,10 +8106,13 @@ def unblock(paths: list[Path], index: PlanIndex, gate_paths: list[Path], evidenc
                         "generation_before": generation_before, "generation_after": document.get("generation", 0),
                         "removed": removed, "still_waiting": waits.get(worknode_id, []),
                         "blocker_refs": list(request.get("blocker_refs", [])), "fields": list(dict.fromkeys(fields)),
-                        "status_change": status_change})
+                        "status_change": status_change, "already_written": None})
     receipt = {"command": "unblock", "compiler_version": COMPILER_VERSION, "at": stamp, "plan_root": str(index.root),
                "registry": {"path": str(index.registry_path), "sha256": registry_sha}, "gate": gate_inputs,
                "evidence": [ref for ref, _ in evidence], "workgraph_inputs": graph.inputs, "handed_off": handed_off,
+               "from_generation": dict(sorted(from_generations.items())),
+               "already_written": sorted(written_earlier),
+               "all_already_written": bool(by_id) and set(written_earlier) == set(by_id),
                "files": entries}
     return documents, changed, receipt
 
@@ -8372,7 +8473,11 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
                                                    "hand-off, or with --handed-off status ready, request status "
                                                    "intake_pending and generation plus one after it; all files or none, "
                                                    "a link unblock/<id>/<content after>.json per WorkNode changed, and a "
-                                                   "receipt"),
+                                                   "receipt; from 0.12.0 --handed-off needs --from-generation for each "
+                                                   "WorkNode, a WorkNode whose link already leads from that generation to "
+                                                   "its current content is left alone (exit 0 when all are), any other "
+                                                   "state is refused, and a split-group member already cleared with "
+                                                   "matching references counts as cleared"),
     ("bind", ROUND8_CHECKS_FROM, "bind", "", "bind refuses a WorkNode whose saved test_binding differs from a fresh render; "
                                              "it writes bind/<id>/<content_sha256>.json (with --base-root, "
                                              "<content_sha256>.<base commit>.json) with the binding, every surface (each "
@@ -8531,7 +8636,12 @@ def main(argv: list[str] | None = None) -> int:
     unblock_command.add_argument("--worknodes", type=Path, nargs="+", default=[],
                                  help="the set's other WorkNode files, read for the split groups")
     unblock_command.add_argument("--handed-off", action="store_true",
-                                 help="the coordinator's orchestrator runs it after hand-off, under its state lock")
+                                 help="the coordinator's orchestrator runs it after hand-off, under its state lock; needs "
+                                      "--from-generation for each WorkNode")
+    unblock_command.add_argument("--from-generation", action="append", default=[], metavar="WORKNODE_ID=GENERATION",
+                                 help="the generation the intent journalled for one WorkNode, repeatable, one per WorkNode "
+                                      "(required with --handed-off): a WorkNode at it is written, one whose unblock link "
+                                      "leads from it to its current content is left alone, and any other is refused")
     unblock_command.add_argument("--receipt", type=Path, default=None,
                                  help="where to write the receipt (default unblock-receipt.json beside the first file)")
     bind_command = commands.add_parser("bind", help="write each WorkNode's binding receipt: its content_sha256 and "
@@ -8647,7 +8757,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             documents, changed, receipt = unblock(args.paths, PlanIndex(args.root, args.decisions), args.gate,
                                                   args.evidence, WorkGraph(args.workgraph), args.worknodes,
-                                                  args.handed_off)
+                                                  args.handed_off, from_generation_pairs(args.from_generation))
             for target in changed:
                 target.parent.mkdir(parents=True, exist_ok=True)
             write_together(changed)
@@ -8659,12 +8769,17 @@ def main(argv: list[str] | None = None) -> int:
         target = args.receipt or args.paths[0].parent / "unblock-receipt.json"
         target.write_text(json.dumps(receipt, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         for entry in receipt["files"]:
+            if entry["already_written"]:
+                print(f"{entry['worknode_id']}: already written by this intent (link {entry['already_written']}); left alone")
+                continue
             done = ", ".join(item["deferral_item_id"] for item in entry["removed"]) or "nothing removed"
             waits = "; ".join(f"{item['deferral_item_id']} waits: {', '.join(item['missing'])}"
                               for item in entry["still_waiting"])
             print(f"{entry['worknode_id']}: {done}" + (f"; {waits}" if waits else "")
                   + (f"; status {' -> '.join(map(str, entry['status_change']['status']))}, request status "
                      f"{' -> '.join(map(str, entry['status_change']['request_status']))}" if entry["status_change"] else ""))
+        if receipt["all_already_written"]:
+            print("every WorkNode is already written by this intent; no file changed")
         print(f"unblock receipt: {target}")
         return 0
     if args.command == "bind":

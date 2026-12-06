@@ -2338,6 +2338,11 @@ def zeta_fixture(module: ModuleType) -> dict[str, Any]:
             round8_variants(module, index, root, paths, fresh, timed, graph, checks, found)
         except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError) as error:
             found["round8_error"] = f"{found.get('round8_error', '')} {type(error).__name__} {error}"
+        try:
+            r9_unblock_section(module, root, found)
+        except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError,
+                subprocess.CalledProcessError) as error:
+            found["round9_error"] = f"{type(error).__name__} {error}"
         found["checks"] = checks
         found["listing"] = cli_runs(module, [["check", "--list-checks"]])[0]
         found["usage"] = cli_runs(module, [["check"], ["check", "--schema", str(root / "worknode.schema.json")]])
@@ -3661,7 +3666,7 @@ def r8_evidence(module: ModuleType, made: dict[str, Any], name: str, kind: str, 
 
 
 def r8_unblock(module: ModuleType, made: dict[str, Any], ids: list[str], gates: list[Path], evidence: list[Path],
-               handed_off: bool = False) -> dict[str, Any]:
+               handed_off: bool = False, generations: dict[str, int] | None = None) -> dict[str, Any]:
     made["runs"] += 1
     receipt = made["folder"] / f"unblock-receipt-{made['runs']}.json"
     files = [made["paths"][worknode_id] for worknode_id in ids]
@@ -3670,6 +3675,8 @@ def r8_unblock(module: ModuleType, made: dict[str, Any], ids: list[str], gates: 
             "--receipt", str(receipt)]
     argv += [value for gate in gates for value in ("--gate", str(gate))]
     argv += [value for item in evidence for value in ("--evidence", str(item))]
+    argv += [value for worknode_id, generation in (generations or {}).items()
+             for value in ("--from-generation", f"{worknode_id}={generation}")]
     code, lines = cli_runs(module, [argv + (["--handed-off"] if handed_off else [])])[0]
     links = made["folder"] / "unblock"
     return {"code": code, "lines": lines,
@@ -4176,7 +4183,8 @@ def r8_unblock_section(module: ModuleType, root: Path, found: dict[str, Any]) ->
     handed_gate = r8_gate(handed, "pass", [(handed_id, handed_sha, "pass")])
     handed_evidence = r8_evidence(module, handed, "complete", "completeness", "ZE-004", handed_sha)
     found["r8_handed_refused"] = r8_unblock(module, handed, [handed_id], [handed_gate], [handed_evidence])
-    found["r8_handed_pass"] = r8_unblock(module, handed, [handed_id], [handed_gate], [handed_evidence], handed_off=True)
+    found["r8_handed_pass"] = r8_unblock(module, handed, [handed_id], [handed_gate], [handed_evidence], handed_off=True,
+                                         generations={handed_id: 0})
 
     chain = r8_unblock_set(module, root, "chain", {"ZE-004": False, "ZE-005": False}, [["ZE-004", "ZE-005"]], 6)
     (chain_id,) = chain["paths"]
@@ -4191,6 +4199,94 @@ def r8_unblock_section(module: ModuleType, root: Path, found: dict[str, Any]) ->
     chain_index = module.PlanIndex(chain["root"], None)
     found["r8_chain_gate"] = module.check_worknodes(chain_index, [chain["paths"][chain_id]], root / "worknode.schema.json",
                                                     True, 0, [], for_gate=True, graph=module.WorkGraph([chain["receipt"]]))
+
+
+def r9_handed(made: dict[str, Any]) -> None:
+    for path in made["paths"].values():
+        document = json.loads(path.read_text(encoding="utf-8"))
+        document["state_history"] += [
+            {"state": "intake_pending", "at": "2026-12-06T02:00:00Z", "generation": 0, "reason": "handed off"},
+            {"state": "blocked", "at": "2026-12-06T02:01:00Z", "generation": 0, "reason": "the coordinator holds the deferral",
+             "wake": [{"kind": "deferred_criteria", "ref": ref} for ref in document["request"]["blocker_refs"]]}]
+        path.write_text(json.dumps(document, indent=1), encoding="utf-8")
+
+
+def r9_files(made: dict[str, Any]) -> dict[str, str]:
+    return {name: sha for name, sha in r8_tree(made["folder"]).items() if not name.startswith("unblock-receipt-")}
+
+
+def r9_prepared(module: ModuleType, root: Path, name: str, deferred: dict[str, bool], parts: list[list[str]],
+                max_items: int, handed: bool) -> tuple[dict[str, Any], list[str], dict[str, str], Path]:
+    made = r8_unblock_set(module, root, name, deferred, parts, max_items)
+    if handed:
+        r9_handed(made)
+    members = sorted(made["paths"])
+    shas = {member: r8_content(module, made["paths"][member]) for member in members}
+    r8_bound(module, made, members)
+    return made, members, shas, r8_gate(made, "pass", [(member, shas[member], "pass") for member in members])
+
+
+def r9_unblock_section(module: ModuleType, root: Path, found: dict[str, Any]) -> None:
+    full, (full_id,), full_shas, full_gate = r9_prepared(module, root, "r9-full", {"ZE-004": False}, [["ZE-004"]], 4, True)
+    complete = r8_evidence(module, full, "complete", "completeness", "ZE-004", full_shas[full_id])
+    found["r9_full_id"] = full_id
+    found["r9_bare"] = r8_unblock(module, full, [full_id], [full_gate], [complete], handed_off=True)
+    found["r9_bare_files"] = r9_files(full)
+    found["r9_first"] = r8_unblock(module, full, [full_id], [full_gate], [complete], handed_off=True,
+                                   generations={full_id: 0})
+    written = r9_files(full)
+    found["r9_again"] = r8_unblock(module, full, [full_id], [full_gate], [complete], handed_off=True,
+                                   generations={full_id: 0})
+    found["r9_again_same"] = r9_files(full) == written
+    found["r9_wrong"] = r8_unblock(module, full, [full_id], [full_gate], [complete], handed_off=True,
+                                   generations={full_id: 5})
+    found["r9_wrong_same"] = r9_files(full) == written
+
+    split, members, split_shas, split_gate = r9_prepared(module, root, "r9-split", {"ZE-005": False}, [["ZE-005"]], 2, True)
+    evidence = {member: r8_evidence(module, split, f"complete-{member}", "completeness", "ZE-005", split_shas[member])
+                for member in members}
+    start = {member: 0 for member in members}
+    found["r9_split_members"] = members
+    found["r9_split_unnamed"] = r8_unblock(module, split, members, [split_gate], list(evidence.values()), handed_off=True,
+                                           generations={members[0]: 0})
+    found["r9_split_stray"] = r8_unblock(module, split, members[:1], [split_gate], list(evidence.values()),
+                                         handed_off=True, generations=start)
+    crashed = split["paths"][members[0]]
+    before_bytes = crashed.read_bytes()
+    found["r9_split_first"] = r8_unblock(module, split, members, [split_gate], list(evidence.values()), handed_off=True,
+                                         generations=start)
+    crashed.write_bytes(before_bytes)
+    moved = evidence[members[1]]
+    kept = moved.read_bytes()
+    moved.write_bytes(kept + b" ")
+    found["r9_split_stale"] = r8_unblock(module, split, members, [split_gate], list(evidence.values()), handed_off=True,
+                                         generations=start)
+    moved.write_bytes(kept)
+    found["r9_split_rerun"] = r8_unblock(module, split, members, [split_gate], list(evidence.values()), handed_off=True,
+                                         generations=start)
+
+    pair, (pair_id,), pair_shas, pair_gate = r9_prepared(module, root, "r9-second", {"ZE-004": False, "ZE-005": False},
+                                                         [["ZE-004", "ZE-005"]], 6, True)
+    sweep = r8_evidence(module, pair, "complete-sweep", "completeness", "ZE-004", pair_shas[pair_id])
+    found["r9_second_first"] = r8_unblock(module, pair, [pair_id], [pair_gate], [sweep], handed_off=True,
+                                          generations={pair_id: 0})
+    purge = r8_evidence(module, pair, "complete-purge", "completeness", "ZE-005", pair_shas[pair_id])
+    found["r9_second_rerun"] = r8_unblock(module, pair, [pair_id], [pair_gate], [sweep, purge], handed_off=True,
+                                          generations={pair_id: 0})
+    found["r9_second_next"] = r8_unblock(module, pair, [pair_id], [pair_gate], [sweep, purge], handed_off=True,
+                                         generations={pair_id: 1})
+
+    early, (early_id,), early_shas, early_gate = r9_prepared(module, root, "r9-early", {"ZE-004": False}, [["ZE-004"]], 4,
+                                                             False)
+    early_complete = r8_evidence(module, early, "complete", "completeness", "ZE-004", early_shas[early_id])
+    found["r9_early_wrong"] = r8_unblock(module, early, [early_id], [early_gate], [early_complete],
+                                         generations={early_id: 1})
+    found["r9_early_first"] = r8_unblock(module, early, [early_id], [early_gate], [early_complete],
+                                         generations={early_id: 0})
+    accepted = r9_files(early)
+    found["r9_early_again"] = r8_unblock(module, early, [early_id], [early_gate], [early_complete],
+                                         generations={early_id: 0})
+    found["r9_early_same"] = r9_files(early) == accepted
 
 
 def pinned_shots(folder: Path, manifest: dict[str, Any]) -> dict[str, Any]:
@@ -4209,6 +4305,7 @@ BUILD_PHASES = ["discovery", "source_control", "environment", "contracts_storage
                 "auditor_certification"]
 R7_VERSION = "0.10.0"
 ROUND8 = "0.11.0"
+ROUND9 = "0.12.0"
 R7_ITEM_CHECK = "zeta_store_keeps_records"
 R7_RETIRED_LABEL = "Historical (replaced by the purge log)"
 R7_UNNAMED_OLD = "WN-P-005: never-drop trace: acceptance unit ZE-005-A003 is left over without naming a later WorkNode id"
@@ -5343,6 +5440,182 @@ ROUND8_CASES = [
 ]
 
 
+def r9_refused(found: dict[str, Any], name: str, wanted: list[str]) -> list[str]:
+    result = found[name]
+    text = " ".join(result["lines"])
+    if result["code"] != 2 or result["changed"] or not all(part in text for part in wanted):
+        return [f"{name}: exit {result['code']!r}, changed {result['changed']!r}, expected a refusal naming {wanted!r}: "
+                f"{result['lines']!r}"]
+    return []
+
+
+def r9_state(result: dict[str, Any], worknode_id: str) -> tuple[Any, Any, Any, Any]:
+    after = result["after"][worknode_id]
+    return after.get("generation", 0), after["status"], after["request"]["status"], after["request"]["blocker_refs"]
+
+
+def r9_bare(found: dict[str, Any]) -> list[str]:
+    worknode_id = found["r9_full_id"]
+    problems = r9_refused(found, "r9_bare", ["--handed-off needs --from-generation", "no file changed"])
+    if found["r9_bare"]["links"]:
+        problems.append(f"the refused run left links {found['r9_bare']['links']!r}")
+    first = found["r9_first"]
+    if first["code"] != 0 or first["changed"] != [worknode_id] or r9_state(first, worknode_id) != (
+            1, "ready", "intake_pending", []):
+        problems.append(f"--handed-off with --from-generation gives {first['lines']!r}, state "
+                        f"{r9_state(first, worknode_id)!r}")
+    return problems
+
+
+def r9_again(found: dict[str, Any]) -> list[str]:
+    worknode_id = found["r9_full_id"]
+    again = found["r9_again"]
+    problems = []
+    if again["code"] != 0 or again["changed"] or not found["r9_again_same"]:
+        problems.append(f"the same command again exits {again['code']!r}, changed {again['changed']!r}, files the same: "
+                        f"{found['r9_again_same']!r}")
+    if r9_state(again, worknode_id) != (1, "ready", "intake_pending", []):
+        problems.append(f"after the rerun the WorkNode is {r9_state(again, worknode_id)!r}, not at generation 1 once")
+    receipt = again["receipt"] or {}
+    entry = (receipt.get("files") or [{}])[0]
+    if receipt.get("all_already_written") is not True or receipt.get("already_written") != [worknode_id] or \
+            not str(entry.get("already_written") or "").endswith(f"{worknode_id}/{again['content'][worknode_id]}.json"):
+        problems.append(f"the rerun's receipt is {receipt!r}")
+    if not any("every WorkNode is already written by this intent" in line for line in again["lines"]):
+        problems.append(f"the rerun prints {again['lines']!r}")
+    history = again["after"][worknode_id]["state_history"]
+    if [entry.get("state") for entry in history].count("ready") != 1:
+        problems.append(f"state_history holds {[entry.get('state') for entry in history]!r}")
+    return problems
+
+
+def r9_crash(found: dict[str, Any]) -> list[str]:
+    members = found["r9_split_members"]
+    first, rerun = found["r9_split_first"], found["r9_split_rerun"]
+    problems = [] if len(members) == 2 else [f"the split compile gave {members!r}"]
+    if first["code"] != 0 or first["changed"] != members:
+        problems.append(f"the first run gives {first['lines']!r}, changed {first['changed']!r}")
+    if rerun["code"] != 0 or rerun["changed"] != members[:1]:
+        problems.append(f"the rerun after the crash changed {rerun['changed']!r}, not only {members[0]}: {rerun['lines']!r}")
+    for member in members:
+        if r9_state(rerun, member) != (1, "ready", "intake_pending", []):
+            problems.append(f"after the rerun {member} is {r9_state(rerun, member)!r}, not at generation 1")
+    if rerun["content"][members[0]] != first["content"][members[0]]:
+        problems.append("the rerun wrote other content for the restored member than the first run did")
+    entries = {entry["worknode_id"]: entry for entry in (rerun["receipt"] or {}).get("files") or []}
+    if not entries.get(members[1], {}).get("already_written") or entries.get(members[0], {}).get("already_written"):
+        problems.append(f"the rerun's receipt entries are {entries!r}")
+    return problems
+
+
+def r9_crash_stale(found: dict[str, Any]) -> list[str]:
+    members = found["r9_split_members"]
+    stale = found["r9_split_stale"]
+    waits = [text for entry in (stale["receipt"] or {}).get("files") or [] for item in entry.get("still_waiting", [])
+             for text in item.get("missing", [])]
+    wanted = f"{members[1]} cleared earlier, but its completeness_check_ref names"
+    if stale["code"] != 0 or stale["changed"] or not any(wanted in text and "no longer matches" in text for text in waits):
+        return [f"a cleared member whose completeness file changed gives exit {stale['code']!r}, changed "
+                f"{stale['changed']!r}, waits {waits!r}"]
+    if stale["links"] != found["r9_split_first"]["links"]:
+        return [f"the waiting rerun changed the links: {stale['links']!r}"]
+    return []
+
+
+def r9_second(found: dict[str, Any]) -> list[str]:
+    first, rerun, following = found["r9_second_first"], found["r9_second_rerun"], found["r9_second_next"]
+    worknode_id = (first["changed"] or ["?"])[0]
+    problems = []
+    if first["code"] != 0 or r9_state(first, worknode_id) != (1, "blocked", "blocked", ["dac-ZE-005"]):
+        problems.append(f"the first run gives {first['lines']!r}")
+        return problems
+    if rerun["code"] != 0 or rerun["changed"] or r9_state(rerun, worknode_id) != (1, "blocked", "blocked", ["dac-ZE-005"]):
+        problems.append(f"the rerun with the old from-generation, after dac-ZE-005 gained evidence, gives "
+                        f"{rerun['lines']!r}: {r9_state(rerun, worknode_id)!r}")
+    if following["code"] != 0 or r9_state(following, worknode_id) != (2, "ready", "intake_pending", []):
+        problems.append(f"the next intent, from generation 1, gives {following['lines']!r}: "
+                        f"{r9_state(following, worknode_id)!r}")
+    return problems
+
+
+def r9_wrong(found: dict[str, Any]) -> list[str]:
+    worknode_id = found["r9_full_id"]
+    members = found["r9_split_members"]
+    problems = r9_refused(found, "r9_wrong", [worknode_id, "is at generation 1", "--from-generation gives 5"])
+    if not found["r9_wrong_same"]:
+        problems.append("a refused run changed a file")
+    problems += r9_refused(found, "r9_early_wrong", ["is at generation 0", "--from-generation gives 1"])
+    problems += r9_refused(found, "r9_split_unnamed", [f"{members[1]} given with no --from-generation"])
+    problems += r9_refused(found, "r9_split_stray", [f"--from-generation names {members[1]}, not given as a file"])
+    return problems
+
+
+def r9_early(found: dict[str, Any]) -> list[str]:
+    first, again = found["r9_early_first"], found["r9_early_again"]
+    worknode_id = (first["changed"] or ["?"])[0]
+    problems = []
+    if first["code"] != 0 or r9_state(first, worknode_id) != (0, "accepted", "request_draft", []):
+        problems.append(f"--from-generation before hand-off gives {first['lines']!r}")
+        return problems
+    if again["code"] != 0 or again["changed"] or not found["r9_early_same"]:
+        problems.append(f"the same command again gives {again['lines']!r}, changed {again['changed']!r}")
+    states = [entry.get("state") for entry in again["after"][worknode_id]["state_history"]]
+    if states.count("accepted") != 1:
+        problems.append(f"state_history holds {states!r}, not one accepted entry")
+    return problems
+
+
+def r9_listing(found: dict[str, Any]) -> list[str]:
+    code, lines = found["listing"]
+    row = next((line for line in lines if line.split()[3:4] == ["unblock"]), "")
+    problems = [] if code == 0 else [f"check --list-checks exits {code!r}"]
+    if R9_UNBLOCK_LISTED not in row:
+        problems.append(f"the unblock row is {row!r}")
+    if not lines or lines[-1].split(";")[0] != f"compiler {ROUND9}":
+        problems.append(f"check --list-checks ends {lines[-1:]!r}")
+    return problems
+
+
+R9_UNBLOCK_LISTED = ("from 0.12.0 --handed-off needs --from-generation for each WorkNode, a WorkNode whose link already "
+                     "leads from that generation to its current content is left alone (exit 0 when all are), any other "
+                     "state is refused, and a split-group member already cleared with matching references counts as "
+                     "cleared")
+ROUND9_CASES = [
+    {"id": "handed-off-unblock-needs-from-generation",
+     "source": "round 9, item 1: --handed-off without --from-generation exits 2 and writes nothing; with it the WorkNode "
+               "goes to ready at generation 1",
+     "compiled": r9_bare},
+    {"id": "a-rerun-of-a-handed-off-unblock-changes-nothing",
+     "source": "round 9, items 1 and 3: the same handed-off unblock run again exits 0, every file byte for byte the same, "
+               "generation 1 once, and its receipt says every WorkNode was already written",
+     "compiled": r9_again},
+    {"id": "a-rerun-after-a-crash-between-split-files-writes-only-the-restored-member",
+     "source": "round 9, item 2: a split pair cleared, then one member's file restored to its before bytes; the rerun "
+               "writes only that member, the other counts as cleared and is left alone, and each ends at generation 1",
+     "compiled": r9_crash},
+    {"id": "a-cleared-member-whose-evidence-changed-keeps-the-group-waiting",
+     "source": "round 9, item 2: the cleared member's completeness file changed, so the group waits, nothing is written, "
+               "and the receipt names that member",
+     "compiled": r9_crash_stale},
+    {"id": "a-rerun-leaves-a-second-blocker-for-the-next-intent",
+     "source": "round 9, item 3: a second dac- item that gains evidence after the first run is left alone by the rerun "
+               "with the old from-generation, generation staying 1; the next intent, from generation 1, clears it",
+     "compiled": r9_second},
+    {"id": "a-wrong-or-missing-generation-is-refused-naming-the-worknode",
+     "source": "round 9, item 1: a generation the WorkNode is not at and no link leads from is refused naming the "
+               "WorkNode, its generation and the one given, before and after hand-off; so are a WorkNode without "
+               "--from-generation while others have one, and a --from-generation for a WorkNode not given",
+     "compiled": r9_wrong},
+    {"id": "from-generation-before-hand-off-accepts-once",
+     "source": "round 9, item 1: before hand-off --from-generation means the same; the status goes to accepted once, and "
+               "the rerun changes nothing",
+     "compiled": r9_early},
+    {"id": "list-checks-prints-the-round-9-unblock-line",
+     "source": "round 9, item 4: the unblock row gains the 0.12.0 sentence, and the footer says compiler 0.12.0",
+     "compiled": r9_listing},
+]
+
+
 def skip_recorded(found: dict[str, Any]) -> list[str]:
     states = (found["receipt_a"].get("skip_registers_in"), found["receipt_b"].get("skip_registers_in"))
     return [] if states == (False, True) else [f"compile receipts record skip_registers_in {states!r}, expected (False, True)"]
@@ -5357,8 +5630,8 @@ def listing_complete(found: dict[str, Any]) -> list[str]:
     for version, name in (("0.5.0", "managing-decision-id"), ("0.6.0", "leftover-target"), ("any", "envelope")):
         if not any(line.split()[:1] == [version] and name in line.split() for line in lines):
             problems.append(f"check --list-checks has no {version} line for {name}")
-    if not lines or lines[-1].split(";")[0] != f"compiler {ROUND8}":
-        problems.append(f"check --list-checks ends {lines[-1:]!r}, not with compiler {ROUND8}")
+    if not lines or lines[-1].split(";")[0] != f"compiler {ROUND9}":
+        problems.append(f"check --list-checks ends {lines[-1:]!r}, not with compiler {ROUND9}")
     return problems
 
 
@@ -7331,14 +7604,14 @@ def run(compiler: Path) -> dict[str, Any]:
         found = zeta_fixture(module)
     except (KeyError, TypeError, AttributeError, StopIteration, IndexError, ValueError) as error:
         found = {"error": f"{type(error).__name__} {error}"}
-    for case in AMENDMENT_CASES + ROUND4_CASES + ROUND5_CASES + ROUND6_CASES + ROUND7_CASES + ROUND8_CASES + (
+    for case in AMENDMENT_CASES + ROUND4_CASES + ROUND5_CASES + ROUND6_CASES + ROUND7_CASES + ROUND8_CASES + ROUND9_CASES + (
             CARGO_CASES + ROUND6_CARGO_CASES if shutil.which("cargo") else []):
         try:
             problems = amendment_judge(case, found)
         except (KeyError, TypeError, AttributeError, StopIteration, IndexError, ValueError) as error:
             problems = [f"compiler lacks what this case needs: {type(error).__name__} {error}; {found.get('error', '')}"
                         f"{found.get('round5_error', '')}{found.get('round6_error', '')}{found.get('round7_error', '')}"
-                        f"{found.get('round8_error', '')}"]
+                        f"{found.get('round8_error', '')}{found.get('round9_error', '')}"]
         verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
                          "problems": problems})
     failed = [verdict["id"] for verdict in verdicts if verdict["status"] == "fail"]
