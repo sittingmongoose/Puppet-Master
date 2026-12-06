@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28747-L64654
+Source lines: L28747-L64656
 
-Source SHA256: `c8b33ae3935628f515a7fa6ce92eaedea8f459e73001b851169d537402488c61`
+Source SHA256: `365fa79d86f4434f0ae46e8ee8cb45b0c0f4d1d707809ffd98b1a5bb8bf9a280`
 
 ---
 
@@ -22204,6 +22204,8 @@ canonical_text: |-
   Depth: reports/event-authority-20261116/admission-merge-2/depth/runtime_artifact.api_web_call.json (SHA-256 bcfe995139ce75b4d154fcde0104d10d49449224144420c5bb43d39e637466c6) grades all twelve criteria PASS. Eleven are carried from the reviewed grade reports/event-authority-20261116/admission-merge-2/readiness-list.json (SHA-256 9662c60d40d2b247567d6007779c36ea6f450c77a2649f176ef42f62c028f792) with every cited quotation re-read at this commit's base, and membership_version is this registry row. Admission record: reports/event-authority-20260911/admission-records/runtime_artifact.api_web_call.json.
 
   Native execution stays NOT_RUN and every payload version's producer still requires owner adoption. This entry registers only `runtime_artifact.api_web_call`. It changes no other family, validator, seal condition, retention assignment or holding bucket, and it grants no producer adoption, native claim, readiness clearance or governance seal. It lands only with its merge, after the merge's review pair and the coordinator's landing go.
+
+  Amended in place 2026-12-06 under DL-2620: the `pm.runtime_artifact.api_web_call.schema.v1` payload at 1.0.0 (`$defs/ApiWebCallPayload`) was amended in place before any producer adoption; the prior bytes are at main 21a73ba3d4. The registry row, schema id and family revision are unchanged. Event Authority lead ruling (B), 2026-12-06, extended to this family: a pre-producer amendment, allowed while no producer, alias, legacy reader or persisted record exists for it.
 gui_related: false
 gui_classification_reason: Registers one event family in the Event Authority registry; no visual presentation changes.
 depends_on: [DL-039, DL-077, DL-078, DL-096, DL-400, DL-414]
