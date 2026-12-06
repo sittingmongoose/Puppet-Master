@@ -5383,6 +5383,35 @@ def cmd_validate_web_capability_contracts(args: argparse.Namespace) -> dict[str,
     if not validate_schema(evidence_mismatch_result, evidence_schema.get("$defs", {}).get("WebActionResult", {}), evidence_schema, "$.evidence_mismatch_result"):
         failures.append({"path": rel(evidence_schema_path), "definition": "WebActionResult", "error": "evidence_web_action_result_mismatch_unexpectedly_valid"})
 
+    web_read_miss_without_route = {
+        "web_operation": "read",
+        "tool_id": "webfetch",
+        "invocation": {"invocation_source": "nl_user"},
+        "operation_input": {"web_operation": "read", "tool_id": "webfetch", "url": "https://example.com"},
+        "success": True,
+        "provider_fallback_occurred": False,
+        "cache": {"cache_state": "miss"},
+    }
+    if not validate_schema(web_read_miss_without_route, web_defs.get("WebActionResult", {}), web_schema, "$.web_read_miss_without_route"):
+        failures.append({"path": rel(web_schema_path), "definition": "WebActionResult", "error": "web_action_result_successful_miss_without_route_unexpectedly_valid"})
+    for error in validate_schema({**web_read_miss_without_route, "execution_path": "pm_site_reader"}, web_defs.get("WebActionResult", {}), web_schema, "$.web_read_miss_with_route"):
+        failures.append({"path": rel(web_schema_path), "definition": "WebActionResult", "error": "web_action_result_successful_miss_with_route_rejected", "detail": error})
+
+    web_read_hit_with_empty_route = {
+        "web_operation": "read",
+        "tool_id": "webfetch",
+        "invocation": {"invocation_source": "nl_user"},
+        "operation_input": {"web_operation": "read", "tool_id": "webfetch", "url": "https://example.com"},
+        "success": True,
+        "provider_fallback_occurred": False,
+        "cache": {"cache_state": "hit"},
+        "execution_path": "",
+    }
+    if not validate_schema(web_read_hit_with_empty_route, web_defs.get("WebActionResult", {}), web_schema, "$.web_read_hit_with_empty_route"):
+        failures.append({"path": rel(web_schema_path), "definition": "WebActionResult", "error": "web_action_result_hit_with_empty_route_unexpectedly_valid"})
+    for error in validate_schema({**web_read_hit_with_empty_route, "execution_path": "pm_site_reader"}, web_defs.get("WebActionResult", {}), web_schema, "$.web_read_hit_with_route"):
+        failures.append({"path": rel(web_schema_path), "definition": "WebActionResult", "error": "web_action_result_hit_with_route_rejected", "detail": error})
+
     bad_prompt_injection_page = {
         "page_representation_id": "page:bad-prompt-injection",
         "url": "https://example.com",
@@ -5856,6 +5885,45 @@ def cmd_validate_web_capability_contracts(args: argparse.Namespace) -> dict[str,
     payload_consistency = api_payload.get("allOf", [])
     if not isinstance(payload_consistency, list) or not payload_consistency or "anyOf" not in payload_consistency[0]:
         failures.append({"path": rel(api_schema_path), "definition": "ApiWebCallPayload", "error": "api_web_call_missing_top_level_input_consistency_branches"})
+
+    api_read_miss_without_route = {
+        "source_system": "fixture",
+        "redacted_request_ref": "request:fixture",
+        "redacted_response_ref": "response:fixture",
+        "web_operation": "read",
+        "tool_id": "webfetch",
+        "operation_input": {"web_operation": "read", "tool_id": "webfetch", "url": "https://example.com"},
+        "invocation": {"invocation_source": "nl_user"},
+        "success": True,
+        "provider_fallback_occurred": False,
+        "content_ref": "content:fixture",
+        "read_receipt_refs": ["receipt:fixture"],
+        "cache_state": "miss",
+    }
+    if not validate_schema(api_read_miss_without_route, api_payload, api_schema, "$.api_read_miss_without_route"):
+        failures.append({"path": rel(api_schema_path), "definition": "ApiWebCallPayload", "error": "api_web_call_successful_miss_without_route_unexpectedly_valid"})
+    for error in validate_schema({**api_read_miss_without_route, "execution_path": "pm_site_reader"}, api_payload, api_schema, "$.api_read_miss_with_route"):
+        failures.append({"path": rel(api_schema_path), "definition": "ApiWebCallPayload", "error": "api_web_call_successful_miss_with_route_rejected", "detail": error})
+
+    api_read_hit_with_empty_route = {
+        "source_system": "fixture",
+        "redacted_request_ref": "request:fixture",
+        "redacted_response_ref": "response:fixture",
+        "web_operation": "read",
+        "tool_id": "webfetch",
+        "operation_input": {"web_operation": "read", "tool_id": "webfetch", "url": "https://example.com"},
+        "invocation": {"invocation_source": "nl_user"},
+        "success": True,
+        "provider_fallback_occurred": False,
+        "content_ref": "content:fixture",
+        "read_receipt_refs": ["receipt:fixture"],
+        "cache_state": "hit",
+        "execution_path": "",
+    }
+    if not validate_schema(api_read_hit_with_empty_route, api_payload, api_schema, "$.api_read_hit_with_empty_route"):
+        failures.append({"path": rel(api_schema_path), "definition": "ApiWebCallPayload", "error": "api_web_call_hit_with_empty_route_unexpectedly_valid"})
+    for error in validate_schema({**api_read_hit_with_empty_route, "execution_path": "pm_site_reader"}, api_payload, api_schema, "$.api_read_hit_with_route"):
+        failures.append({"path": rel(api_schema_path), "definition": "ApiWebCallPayload", "error": "api_web_call_hit_with_route_rejected", "detail": error})
 
     browser_payload = browser_schema.get("$defs", {}).get("BrowserRecordingPayload", {})
     browser_required = set(browser_payload.get("required", []))

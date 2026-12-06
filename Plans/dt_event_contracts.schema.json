@@ -5934,6 +5934,34 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "required": [
+              "tool_name"
+            ],
+            "properties": {
+              "tool_name": {
+                "const": "batch_webfetch"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "meta": {
+                "required": [
+                  "batch_role",
+                  "batch_id",
+                  "child_tool_use_ids"
+                ],
+                "properties": {
+                  "batch_role": {
+                    "const": "parent"
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     },
@@ -17813,6 +17841,34 @@
                       }
                     }
                   }
+                },
+                {
+                  "if": {
+                    "required": [
+                      "tool_name"
+                    ],
+                    "properties": {
+                      "tool_name": {
+                        "const": "batch_webfetch"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "meta": {
+                        "required": [
+                          "batch_role",
+                          "batch_id",
+                          "child_tool_use_ids"
+                        ],
+                        "properties": {
+                          "batch_role": {
+                            "const": "parent"
+                          }
+                        }
+                      }
+                    }
+                  }
                 }
               ]
             },
@@ -20892,6 +20948,34 @@
                           "required": [
                             "execution_path"
                           ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "required": [
+                        "tool_name"
+                      ],
+                      "properties": {
+                        "tool_name": {
+                          "const": "batch_webfetch"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "meta": {
+                          "required": [
+                            "batch_role",
+                            "batch_id",
+                            "child_tool_use_ids"
+                          ],
+                          "properties": {
+                            "batch_role": {
+                              "const": "parent"
+                            }
+                          }
                         }
                       }
                     }
@@ -31274,6 +31358,34 @@
                       }
                     }
                   }
+                },
+                {
+                  "if": {
+                    "required": [
+                      "tool_name"
+                    ],
+                    "properties": {
+                      "tool_name": {
+                        "const": "batch_webfetch"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "meta": {
+                        "required": [
+                          "batch_role",
+                          "batch_id",
+                          "child_tool_use_ids"
+                        ],
+                        "properties": {
+                          "batch_role": {
+                            "const": "parent"
+                          }
+                        }
+                      }
+                    }
+                  }
                 }
               ]
             },
@@ -34479,6 +34591,34 @@
                           "required": [
                             "execution_path"
                           ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "required": [
+                        "tool_name"
+                      ],
+                      "properties": {
+                        "tool_name": {
+                          "const": "batch_webfetch"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "meta": {
+                          "required": [
+                            "batch_role",
+                            "batch_id",
+                            "child_tool_use_ids"
+                          ],
+                          "properties": {
+                            "batch_role": {
+                              "const": "parent"
+                            }
+                          }
                         }
                       }
                     }

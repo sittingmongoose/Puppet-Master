@@ -964,8 +964,10 @@ def batch_steps(parent, children, attempt_facts=()):
         supplied = q.get('provider_attempt_ref') if isinstance(q.get('provider_attempt_ref'), str) and q.get('provider_attempt_ref') else None
         joined = {fact['provider_attempt_ref'] for fact in attempt_facts
                   if fact['tool_use_id'] == q['tool_use_id'] and fact['url'] == cm.get('url')}
-        unjoined = bool(cm.get('execution_path')) and cm.get('cache_state') != 'hit' and (
-            (supplied is None and bool(joined)) or (supplied is not None and supplied not in joined))
+        routed_not_hit = bool(cm.get('execution_path')) and cm.get('cache_state') != 'hit'
+        unjoined = (routed_not_hit and (
+            (supplied is None and bool(joined)) or (supplied is not None and supplied not in joined))) or (
+            not routed_not_hit and bool(joined))
         for key, bad in [('role_bad', cm.get('batch_role') != 'child'), ('batch_id_bad', cm['batch_id'] != pm['batch_id']),
                          ('parent_tool_bad', cm['parent_tool_use_id'] != p['tool_use_id']),
                          ('parent_event_bad', e['parent_event_id'] != parent['event']['event_id']),
