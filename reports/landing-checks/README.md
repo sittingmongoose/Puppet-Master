@@ -1163,10 +1163,10 @@ must agree in all of these:
 4. every subcheck's known or sampled status: a subcheck printed in full in one report and only
    sampled in the other is a difference, and so is a subcheck one report does not have at all.
 
-The allowed differences are printed in full in this member's report, and `batch-check` and
-`verify --batch-start` print each with the rule that excuses it (`own-file staleness`,
-`DRIFT-STANDING`, `reopened closure-row`, `snapshot-lag`; what they print is under "What the
-judgment prints" below). One is governance
+The full evidence for each allowed difference is in the corresponding bound row report, and
+`batch-check` and `verify --batch-start` print each with the rule that excuses it (`own-file
+staleness`, `DRIFT-STANDING`, `reopened closure-row`, `snapshot-lag`; what they print is under
+"What the judgment prints" below). One is governance
 staleness in buckets that name a file this member's own branch touched (the `own-file staleness`
 rule): the rows added, changed or gone between the two reports must all be stale rows (`stale`
 with `kind_stale`, the landing check's classification by error kind, or `grown_stale`, its
