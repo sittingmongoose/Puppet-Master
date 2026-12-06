@@ -4920,6 +4920,21 @@ class BatchClassRuleTests(BatchFixture):
                 self.put(self.REAUDIT_RECORDS, json.dumps(record) + "\n")
             elif name == "status":
                 leaf["closure_status"] = "verified"
+            elif name in {"record schema", "record reaudit", "record line", "record row digest", "record outcome", "record shape"}:
+                if name == "record schema":
+                    record["schema_id"] = "wrong"
+                elif name == "record reaudit":
+                    record["reaudit_id"] = "wrong"
+                elif name == "record line":
+                    record["line"] = 999
+                elif name == "record row digest":
+                    record["row_sha256"] = "0" * 64
+                elif name == "record outcome":
+                    leaf["reaudit"]["outcome"] = "not_supported"
+                elif name == "record shape":
+                    record.pop("schema_id")
+                leaf["reaudit"]["record_sha256"] = module.reaudit_record_sha256(record)
+                self.put(self.REAUDIT_RECORDS, json.dumps(record) + "\n")
             self.write_registry([target, leaf])
             head = self.commit(f"edge {name}")
             evidence = self.evidence([], [], head, head)
@@ -4928,7 +4943,8 @@ class BatchClassRuleTests(BatchFixture):
         self.assertEqual((broken("none") or {}).get("closure_id"), "leaf-closure")
         for name in ("string line", "boolean line", "row digest", "claimed closure_id", "finding identity",
                      "closed_by_audit_id", "hash scope", "record digest", "record outside Plans/.audits",
-                     "missing record", "verdict", "status"):
+                     "missing record", "verdict", "status", "record schema", "record reaudit", "record line",
+                     "record row digest", "record outcome", "record shape"):
             with self.subTest(name=name):
                 self.assertIsNone(broken(name))
 
@@ -4939,11 +4955,19 @@ class BatchClassRuleTests(BatchFixture):
 
     def verified_edge(self, target, successor, *, line=1, verdict="resolved_differently", status_now="repaired"):
         module = land.load_audit_closure_module()
-        record = {"closure_id": target["closure_id"], "verdict": verdict, "status_now": status_now}
-        successor["supersedes"] = {"closure_id": target["closure_id"], "line": line,
-                                   "row_sha256": module.sha256_text(json.dumps(target, separators=(",", ":")))}
+        row_digest = module.sha256_text(json.dumps(target, separators=(",", ":")))
+        recheck = self.rev("HEAD")
+        dependency = "Plans/A.md#section=A"
+        record = {"schema_id": module.REAUDIT_RECORD_SCHEMA, "reaudit_id": "fixture-reaudit",
+                  "closure_id": target["closure_id"], "line": line, "row_sha256": row_digest,
+                  "recheck_commit": recheck, "verdict": verdict, "status_now": status_now,
+                  "claim": "fixture claim", "rationale": "fixture rationale", "dependencies": [dependency],
+                  "dependency_hashes_at_recheck": {dependency: "0" * 64}, "evidence": [],
+                  "stale_hashes_at_recheck": [], "stale_ref_dispositions": [], "reviews": {}}
+        successor["supersedes"] = {"closure_id": target["closure_id"], "line": line, "row_sha256": row_digest}
         successor["reaudit"] = {"reaudit_id": "fixture-reaudit", "record": self.REAUDIT_RECORDS,
-                                "record_sha256": module.reaudit_record_sha256(record)}
+                                "record_sha256": module.reaudit_record_sha256(record),
+                                "recheck_commit": recheck, "outcome": verdict}
         successor["closed_by_audit_id"] = "fixture-reaudit"
         successor.setdefault("hashes", {})["hash_scope"] = module.ANCHOR_SCOPE
         self.put(self.REAUDIT_RECORDS, json.dumps(record) + "\n")
