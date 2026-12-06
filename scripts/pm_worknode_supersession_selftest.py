@@ -2364,6 +2364,11 @@ def zeta_fixture(module: ModuleType) -> dict[str, Any]:
         except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError,
                 subprocess.CalledProcessError) as error:
             found["round10_error"] = f"{found.get('round10_error', '')} third follow-up: {type(error).__name__} {error}"
+        try:
+            r10d_section(module, root, index, fresh, checks, found)
+        except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError,
+                subprocess.CalledProcessError) as error:
+            found["round10_error"] = f"{found.get('round10_error', '')} fourth follow-up: {type(error).__name__} {error}"
         found["checks"] = checks
         found["listing"] = cli_runs(module, [["check", "--list-checks"]])[0]
         found["usage"] = cli_runs(module, [["check"], ["check", "--schema", str(root / "worknode.schema.json")]])
@@ -2551,6 +2556,166 @@ def r10c_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks:
                                  for unit_id in ("NU-002", "NU-003", "GL-001", "NU-005", "NU-007")}
     found["r10c_interface"] = {line: module.interface_form_problems({"interface": [line]})
                                for line in R10C_INTERFACE_PASS + R10C_INTERFACE_REFUSED}
+    found["r10c_kit"] = {"entry": entry, "reaching": reaching, "rendered": rendered, "nu_node": nu_node,
+                         "nu_check": nu_check, "base": base, "shown": shown, "claimant": claimant_file,
+                         "reader": files["reader"], "journeyed": files["journeyed"], "nu_graph": graph}
+
+
+def r10d_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks: dict[str, tuple[list[str], list[str]]],
+                 found: dict[str, Any]) -> None:
+    kit = found["r10c_kit"]
+    entry, reaching, rendered, nu_node, nu_check = (kit[name] for name in (
+        "entry", "reaching", "rendered", "nu_node", "nu_check"))
+    folder = root / "r10d_files"
+    claimant = json.loads(kit["claimant"].read_text(encoding="utf-8"))
+    claimant["interface"] = list(R10D_INTERFACE)
+    claimant_file = saved(folder / "claimant", [claimant])[0]
+    attempted = json.loads(kit["journeyed"].read_text(encoding="utf-8"))
+    first_item = attempted["acceptance_items"][0]
+    first_item["check"]["completion_command"] = R10D_COMMANDS[FILLED_CHECK_ID]
+    kept = copy.deepcopy(first_item)
+    kept["item_id"] = first_item["item_id"][:-2] + "99"
+    kept["check"].update(check_id="zeta_reader_keeps_order", completion_command=R10D_COMMANDS["zeta_reader_keeps_order"])
+    attempted["acceptance_items"].append(kept)
+    attempted["journeys"][0]["check"].update(loop_kind="changes", completion_command=R10D_COMMANDS["nu_journey_check"])
+    attempted["request"]["write_set_candidates"] = [*attempted["request"]["write_set_candidates"], *R10D_TESTS]
+    attempted = rendered(attempted)
+    attempted_file = saved(folder / "attempted", [attempted])[0]
+    redrafted = copy.deepcopy(attempted)
+    redrafted["title"] += " (redrafted)"
+    redrafted_file = saved(folder / "redrafted", [redrafted])[0]
+    landed = {"WN-P-003": "a" * 40, "WN-P-005": "b" * 40}
+
+    def bind(name: str, landing: dict[str, str] | None, *more: str) -> list[str]:
+        return ["--root", str(root), "bind", str(attempted_file), "--out", str(folder / f"out-{name}"), "--base-root",
+                str(kit["base"]), *([] if landing is None else ["--landed", json.dumps(landing)]), "--workgraph",
+                str(kit["shown"] / "compile-receipt.json"), *(more or ("--worknodes", str(claimant_file)))]
+
+    binds = {"waiting": bind("waiting", {}), "landed": bind("landed", landed),
+             "rebuild": bind("rebuild", dict(landed, **{"WN-P-002": "c" * 40})), "gate": bind("gate", None)}
+    def guarded(calls: dict[str, list[str]]) -> dict[str, tuple[Any, list[str]]]:
+        outcome: dict[str, tuple[Any, list[str]]] = {}
+        for name, argv in calls.items():
+            try:
+                outcome[name] = cli_runs(module, [argv])[0]
+            except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
+                outcome[name] = (f"raised {type(error).__name__}", [str(error)])
+        return outcome
+
+    bound = guarded(binds)
+
+    def receipt_of(name: str) -> str:
+        return str(next(iter(sorted((folder / f"out-{name}").rglob("*.json"))), folder / f"out-{name}/absent.json"))
+
+    def brief(name: str, worknode_file: Path, *more: str) -> list[str]:
+        return ["--root", str(root), "brief", str(worknode_file), "--out", str(folder / "briefs" / f"{name}.md"), *more]
+
+    briefs = {"plain": brief("plain", attempted_file),
+              "deferred": brief("deferred", attempted_file, "--bind-receipt", receipt_of("waiting")),
+              "none": brief("none", attempted_file, "--bind-receipt", receipt_of("landed")),
+              "rebuild": brief("rebuild", attempted_file, "--bind-receipt", receipt_of("rebuild")),
+              "redrafted": brief("redrafted", redrafted_file, "--bind-receipt", receipt_of("waiting")),
+              "gate": brief("gate", attempted_file, "--bind-receipt", receipt_of("gate")),
+              "attempt": brief("attempt", attempted_file, "--checks-attempt", receipt_of("waiting"), "--bind-receipt",
+                               receipt_of("landed")),
+              "attempt_left": brief("attempt_left", attempted_file, "--checks-attempt", receipt_of("waiting"),
+                                    "--bind-receipt", receipt_of("waiting"))}
+    ran = guarded(briefs)
+    changed = dict(claimant, interface=[*R10D_INTERFACE, "pub fn checksum(record: &Record) -> u64"])
+    claimant_file.write_text(json.dumps(changed, indent=1), encoding="utf-8")
+    briefs["attempt_changed"] = brief("attempt_changed", attempted_file, "--checks-attempt", receipt_of("waiting"),
+                                      "--bind-receipt", receipt_of("landed"))
+    ran["attempt_changed"] = guarded({"attempt_changed": briefs["attempt_changed"]})["attempt_changed"]
+    claimant_file.write_text(json.dumps(claimant, indent=1), encoding="utf-8")
+
+    def text_of(name: str) -> str | None:
+        path = folder / "briefs" / f"{name}.md"
+        return path.read_text(encoding="utf-8") if path.exists() else None
+
+    def receipt_json(path: Path) -> Any:
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+    found["r10d_brief"] = {
+        "binds": {name: {"run": bound[name], "receipt": receipt_json(Path(receipt_of(name)))} for name in binds},
+        "runs": {name: ran[name] for name in briefs}, "texts": {name: text_of(name) for name in briefs},
+        "receipts": {name: receipt_json(folder / "briefs" / f"{name}.receipt.json") for name in briefs},
+        "paths": {name: receipt_of(name) for name in binds},
+        "sha256": {name: hashlib.sha256(Path(receipt_of(name)).read_bytes()).hexdigest()
+                   for name in binds if Path(receipt_of(name)).exists()},
+        "claimant": str(claimant_file),
+        "commands": {str(check.get("check_id")): check.get("completion_command")
+                     for check in [attempted["acceptance_items"][0]["check"], attempted["journeys"][0]["check"]]},
+        "kept": [str(item["check"].get("check_id")) for item in attempted["acceptance_items"][1:]],
+        "tests": [path for path in attempted["request"]["write_set_candidates"] if "tests" in Path(path).parts]}
+
+    def plan_side(worknode: dict[str, Any]) -> dict[str, Any]:
+        worknode["acceptance_items"][0]["check"] = r10_plan_check("zeta_plan_keeps_once", "stays", "ZE-001",
+                                                                  ["keeps each record\nonce"])
+        return worknode
+
+    holders = folder / "holders"
+    planned = plan_side(fresh("WN-P-004"))
+    planned["reaches"] = copy.deepcopy(claimant["reaches"])
+    coded = fresh("WN-P-004")
+    coded["reaches"] = copy.deepcopy(claimant["reaches"])
+    holder_files = {"planned": saved(holders / "planned", [rendered(planned)])[0],
+                    "coded": saved(holders / "coded", [rendered(coded)])[0]}
+    holder_calls = {name: ["--root", str(root), "bind", str(kit["reader"]), "--out", str(holders / f"out-{name}"),
+                           "--base-root", str(kit["base"]), "--workgraph", str(kit["shown"] / "compile-receipt.json"),
+                           "--worknodes", str(claimant_file), "--worknodes", str(path)]
+                    for name, path in holder_files.items()}
+    holder_runs = guarded(holder_calls)
+    found["r10d_holders"] = {name: {"run": holder_runs[name], "receipts": [
+        json.loads(path.read_text(encoding="utf-8")) for path in sorted((holders / f"out-{name}").rglob("*.json"))]}
+        for name in holder_calls}
+    checks["r10d_plan_entry"] = zeta_check(module, index, root, "r10d_plan_entry", [reaching(
+        plan_side(fresh("WN-P-001")), None, entry("ZE-001", ["ZE-001"], "held", "schema:Plans/zeta.schema.json#/properties/id"))])
+    checks["r10d_code_entry"] = zeta_check(module, index, root, "r10d_code_entry", [reaching(
+        fresh("WN-P-001"), None, entry("ZE-001", ["ZE-001"], "held", "schema:Plans/zeta.schema.json#/properties/id"))])
+    checks["r10d_plan_listed"] = zeta_check(module, index, root, "r10d_plan_listed", [
+        reaching(plan_side(fresh("WN-P-001")), ["AL-001"])])
+    checks["r10d_code_listed"] = zeta_check(module, index, root, "r10d_code_listed", [reaching(fresh("WN-P-001"), ["AL-001"])])
+
+    for name, entries in r10d_forms(entry).items():
+        checks[f"r10d_form_{name}"] = nu_check(f"r10d_form_{name}", [nu_node("WN-N-001", *entries)])
+    for name, key in {**R10D_KEYS_PASS, **{name: key for name, (key, _) in R10D_KEYS_REFUSED.items()}}.items():
+        checks[f"r10d_key_{name}"] = zeta_check(module, index, root, f"r10d_key_{name}", [
+            reaching(fresh("WN-P-001"), None, entry("ZE-001", ["ZE-001"], "held", key))])
+
+    checks["r10d_partial"] = nu_check("r10d_partial", [
+        nu_node("WN-N-001", entry("NU-002", ["NU-001"], "held", "criterion:NU-002-A001")),
+        nu_node("WN-N-004", entry("NU-002", ["NU-006"], "outside", "criterion:NU-002-A001", "failure:nu_payload_empty"))],
+        graph=kit["nu_graph"])
+    checks["r10d_unclaimed"] = nu_check("r10d_unclaimed", [nu_node("WN-N-001"), nu_node("WN-N-004")], graph=kit["nu_graph"])
+
+    sets = folder / "sets"
+    listed = saved(sets / "listed", [json.loads(path.read_text(encoding="utf-8"))
+                                     for path in sorted((kit["shown"]).glob("WN-P-005.json"))])[0]
+    gathered = sets / "folder"
+    gathered.mkdir()
+    shutil.copy(claimant_file, gathered / claimant_file.name)
+    shutil.copy(listed, gathered / listed.name)
+    (gathered / "notes.json").write_text("{", encoding="utf-8")
+    (gathered / "WN-P-003.context.md").write_text("not a WorkNode", encoding="utf-8")
+    (gathered / "WN-P-9.json").write_text("{", encoding="utf-8")
+    (gathered / "deeper").mkdir()
+    (gathered / "deeper/WN-P-006.json").write_text("{", encoding="utf-8")
+    (sets / "empty").mkdir()
+    (sets / "empty/notes.json").write_text("{}", encoding="utf-8")
+    set_calls = {"folder": bind("set-folder", landed, "--worknodes", str(gathered)),
+                 "twice": bind("set-twice", landed, "--worknodes", str(claimant_file), "--worknodes", str(listed)),
+                 "empty": bind("set-empty", landed, "--worknodes", str(sets / "empty")),
+                 "check": ["--root", str(root), "check", str(kit["reader"]), "--schema", str(root / "worknode.schema.json"),
+                           "--worknodes", str(gathered)],
+                 "check_empty": ["--root", str(root), "check", str(kit["reader"]), "--schema",
+                                 str(root / "worknode.schema.json"), "--worknodes", str(sets / "empty")]}
+    set_runs = guarded(set_calls)
+    found["r10d_sets"] = {name: {"run": set_runs[name], "receipt": receipt_json(Path(receipt_of(f"set-{name}")))}
+                          for name in set_calls}
+    found["r10d_sets"]["files"] = {"claimant": str(claimant_file), "listed": str(listed),
+                                   "folder_claimant": str(gathered / claimant_file.name),
+                                   "folder_listed": str(gathered / listed.name), "empty": str(sets / "empty")}
+    found["r10d_usage"] = guarded({"brief": ["brief", "--help"]})["brief"]
 
 
 def decision(decision_id: str, gap_key: str, status: str = "decided") -> dict[str, Any]:
@@ -7341,6 +7506,79 @@ R10C_LISTED = {
              "with --landed it lists deferred_checks, each {check_id, reason, waiting_on}",
              "without --landed no deferred_checks is written", "or reword the provider's interface line"],
     "bind-receipt": ["the deferred_checks a dispatch receipt lists never refuse either run"]}
+R10D_INTERFACE = ["pub struct Record { pub id: u64 }", "nu::store: pub fn keep(record: Record)"]
+R10D_COMMANDS = {FILLED_CHECK_ID: f"cargo test -p zeta --test beta_reader {FILLED_CHECK_ID} -- --exact",
+                 "zeta_reader_keeps_order": "cargo test -p zeta --test beta_reader zeta_reader_keeps_order -- --exact",
+                 "nu_journey_check": "cargo test -p zeta --test beta_journey nu_journey_check -- --exact"}
+R10D_TESTS = ["crates/zeta/tests/beta_reader.rs", "crates/zeta/tests/beta_journey.rs"]
+R10D_REBUILD = ("Your base already holds this WorkNode's earlier landing ({commit}): your first commit replaces your own "
+                "items with neutral stubs that compile, as a first build's checks commit does, so each `changes` check "
+                "fails there for its stated reason")
+R10D_NOT_IN_BUILD = "not in this build: written in a checks attempt"
+R10D_SKIP = "write no test for a check marked not in this build"
+R10D_NO_PRODUCT = ("No product code changes in this attempt: write only these test files and the patches under `.pmb/`, "
+                   "which never land")
+R10D_SETTLE = "; the managing step names its claimant, whose held entry is added by a redraft"
+R10D_PARTIAL = ("reaches-listed: never-built unit NU-002 [never built: contract only] rule failure:nu_payload_empty, listed "
+                "by the outside entry of WN-N-004, is in no held entry in set N or the WorkGraph, though held entries "
+                "claim other rules of it; reached by WN-N-001, WN-N-004; the WorkGraph receipt's "
+                "context_only.NU-002.carried_by: WN-N-001, WN-N-004" + R10D_SETTLE)
+R10D_FORM_RULE = "for one contract a WorkNode writes at most one entry of each form"
+R10D_LISTED = {
+    "reaches-form": ["a plan-only WorkNode (one whose file holds a plan_text check; a skeleton is not) has no reaches "
+                     "entry, each one refused, naming its contract unit",
+                     "a %XX whose byte is a letter, a digit or one of _./~:@$- is refused, naming the key and the "
+                     "character to write",
+                     "for one contract a WorkNode writes at most one held entry, one outside entry without base_module "
+                     "and one with it, a not_reached entry stands alone, and a rule key is in at most one of its entries"],
+    "reaches-listed": ["a plan-only WorkNode is asked for no entry",
+                       "for one some held entries claim, each rule an outside entry of the set lists that no held entry "
+                       "in the set or the WorkGraph lists",
+                       "saying the claimant's held entry is added by a redraft"],
+    "bind": ["never a plan-only WorkNode, one whose file holds a plan_text check",
+             "with --landed naming this WorkNode itself the receipt has rebuild_of, that landed commit, and otherwise none",
+             "at dispatch each owned journey's surface names its listed WorkNodes' landed commits and read_files names "
+             "their files (role listed)"],
+    "bind-receipt": ["brief --bind-receipt and --checks-attempt read only a dispatch receipt of this WorkNode's "
+                     "worknode_id and content_sha256"],
+    "brief-receipt": ["with --bind-receipt (the dispatch binding receipt, refused when it names another worknode_id or "
+                      "content_sha256 or is not a dispatch receipt)",
+                      "marked not in this build: written in a checks attempt",
+                      "while a receipt with neither renders the plain brief byte for byte",
+                      "with --checks-attempt (the dispatch receipt that deferred checks) and --bind-receipt (the current "
+                      "one, refused while it lists a deferred check)",
+                      "the brief receipt records each binding receipt's path and sha256"]}
+R10D_KEYS_PASS = {"space": "failure:store%20full", "hash": "failure:store%23full"}
+R10D_KEYS_REFUSED = {
+    "letter": ("failure:%61", "writes 'a' as %61; only a character other than a letter, a digit or one of _./~:@$- is "
+                              "written as %XX, so write it as 'a'"),
+    "slash": ("schema:Plans/zeta.schema.json#/properties%2Fid", "writes '/' as %2F; only a character other than a letter, "
+                                                                "a digit or one of _./~:@$- is written as %XX, so write it "
+                                                                "as '/'"),
+    "tilde": ("schema:Plans/zeta.schema.json#/properties/x~1y/properties/t%7E0n", "writes '~' as %7E; only a character "
+                                                                                  "other than a letter, a digit or one "
+                                                                                  "of _./~:@$- is written as %XX, so "
+                                                                                  "write it as '~'")}
+
+
+def r10d_forms(entry: Any) -> dict[str, list[dict[str, Any]]]:
+    def based(made: dict[str, Any]) -> dict[str, Any]:
+        return dict(made, base_module="nu::payload")
+
+    held = entry("NU-002", ["NU-001"], "held", "criterion:NU-002-A001")
+    return {"held_outside": [held, entry("NU-002", ["NU-001"], "outside", "failure:nu_payload_empty")],
+            "outside_both": [entry("NU-002", ["NU-001"], "outside", "criterion:NU-002-A001"),
+                             based(entry("NU-002", ["NU-001"], "outside", "failure:nu_payload_empty"))],
+            "held_twice": [held, entry("NU-002", ["NU-001"], "held", "failure:nu_payload_empty")],
+            "outside_twice": [entry("NU-002", ["NU-001"], "outside", "criterion:NU-002-A001"),
+                              entry("NU-002", ["NU-001"], "outside", "failure:nu_payload_empty")],
+            "based_twice": [based(entry("NU-002", ["NU-001"], "outside", "criterion:NU-002-A001")),
+                            based(entry("NU-002", ["NU-001"], "outside", "failure:nu_payload_empty"))],
+            "not_reached_beside": [held, {"contract_unit_id": "NU-002", "via": ["NU-001"],
+                                          "not_reached": "named only as a heading"}],
+            "key_twice": [held, entry("NU-002", ["NU-001"], "outside", "criterion:NU-002-A001")]}
+
+
 R10_NEW_CHECKS = ["split-dispatch", "reuse-command", "reaches-form", "reaches-listed", "deferral-criteria", "plan-text",
                   "plan-write", "plan-paths", "plan-only", "plan-dispatch", "plan-text-form", "fixture-source",
                   "compile-journeys", "plan-check"]
@@ -7472,6 +7710,215 @@ def r10c_list_checks(found: dict[str, Any]) -> list[str]:
     if not lines or lines[-1].split(";")[0] != f"compiler {ROUND10}":
         problems.append(f"check --list-checks ends {lines[-1:]!r}")
     return problems
+
+def r10d_brief_entry(found: dict[str, Any]) -> dict[str, Any]:
+    if found.get("r10c_commit") is None:
+        raise KeyError("git is missing, so the bind fixtures have no base commit")
+    return found["r10d_brief"]
+
+
+def deferred_ids(receipt: Any) -> list[str] | None:
+    if not isinstance(receipt, dict) or "deferred_checks" not in receipt:
+        return None
+    return [str(row.get("check_id")) for row in receipt["deferred_checks"]]
+
+
+def r10d_build_brief(found: dict[str, Any]) -> list[str]:
+    entry = r10d_brief_entry(found)
+    problems = []
+    waiting = entry["binds"]["waiting"]
+    if waiting["run"][0] != 0 or deferred_ids(waiting["receipt"]) != [FILLED_CHECK_ID, "nu_journey_check"]:
+        problems.append(f"bind --landed before the landings gives {waiting['run']!r}, deferred "
+                        f"{deferred_ids(waiting['receipt'])!r}")
+    code, lines = entry["runs"]["deferred"]
+    text = entry["texts"]["deferred"] or ""
+    if code != 0 or not text:
+        return problems + [f"brief --bind-receipt with two deferred checks gives {code!r}: {lines!r}"]
+    rows = text.split("\n")
+    for check_id in (FILLED_CHECK_ID, "nu_journey_check"):
+        if not any(row.startswith(f"Check `{check_id}` ") and row.endswith(f": {R10D_NOT_IN_BUILD}") for row in rows):
+            problems.append(f"the build-attempt brief does not mark {check_id} {R10D_NOT_IN_BUILD!r}")
+        if R10D_COMMANDS[check_id] in text:
+            problems.append(f"the build-attempt brief still names the deferred check's command {R10D_COMMANDS[check_id]!r}")
+    for reason in ("Deferred because: an outside check of BE-001 rule criterion:BE-001-A001: the owner build of BE-001: "
+                   "WN-P-003 not landed", "Waiting on: the owner build of BE-001: WN-P-003 not landed",
+                   "Deferred because: the check of journey J-r10c: WN-P-005 not landed",
+                   "Waiting on: journey J-r10c: WN-P-005 not landed"):
+        if reason not in rows:
+            problems.append(f"the build-attempt brief lacks the line {reason!r}")
+    commands = next((row for row in rows if row.startswith("Completion commands: ")), "")
+    if commands != f"Completion commands: {R10D_COMMANDS['zeta_reader_keeps_order']}":
+        problems.append(f"the build-attempt brief's completion commands are {commands!r}")
+    headers = [row for row in rows if row.startswith(("## Acceptance items", "## Journeys"))]
+    if len(headers) != 2 or not all(R10D_SKIP in row for row in headers):
+        problems.append(f"the build-attempt brief's headers still ask for every check's test: {headers!r}")
+    plain = entry["texts"]["plain"] or ""
+    if R10D_NOT_IN_BUILD in plain or R10D_SKIP in plain or not all(command in plain for command in R10D_COMMANDS.values()):
+        problems.append("the plain brief marks a check or lacks a completion command")
+    wanted = {"path": entry["paths"]["waiting"], "sha256": entry["sha256"].get("waiting")}
+    receipt = entry["receipts"]["deferred"] or {}
+    if receipt.get("bind_receipt") != wanted or "checks_attempt" in receipt:
+        problems.append(f"the build-attempt brief receipt records {receipt.get('bind_receipt')!r}, not {wanted!r}")
+    plain_receipt = entry["receipts"]["plain"] or {}
+    if not plain_receipt or "bind_receipt" in plain_receipt or "checks_attempt" in plain_receipt:
+        problems.append(f"the plain brief receipt is {sorted(plain_receipt)!r}")
+    return problems
+
+
+def r10d_plain_bound(found: dict[str, Any]) -> list[str]:
+    entry = r10d_brief_entry(found)
+    problems = []
+    landed = entry["binds"]["landed"]
+    if landed["run"][0] != 0 or deferred_ids(landed["receipt"]) != []:
+        problems.append(f"bind --landed after the landings gives {landed['run']!r}, deferred "
+                        f"{deferred_ids(landed['receipt'])!r}")
+    if entry["runs"]["none"][0] != 0 or entry["texts"]["none"] is None or entry["texts"]["none"] != entry["texts"]["plain"]:
+        problems.append(f"brief --bind-receipt with no deferred check and no rebuild_of gives {entry['runs']['none']!r} "
+                        "and differs from the plain brief")
+    wanted = {"path": entry["paths"]["landed"], "sha256": entry["sha256"].get("landed")}
+    if (entry["receipts"]["none"] or {}).get("bind_receipt") != wanted:
+        problems.append(f"that brief's receipt records {(entry['receipts']['none'] or {}).get('bind_receipt')!r}")
+    return problems
+
+
+def r10d_rebuild(found: dict[str, Any]) -> list[str]:
+    entry = r10d_brief_entry(found)
+    problems = []
+    rebuild = entry["binds"]["rebuild"]["receipt"] or {}
+    if rebuild.get("rebuild_of") != "c" * 40:
+        problems.append(f"bind --landed naming the WorkNode itself writes rebuild_of {rebuild.get('rebuild_of')!r}")
+    for name in ("landed", "waiting", "gate"):
+        receipt = entry["binds"][name]["receipt"] or {}
+        if not receipt or "rebuild_of" in receipt:
+            problems.append(f"the {name} receipt {'has rebuild_of' if receipt else 'is missing'}")
+    line = R10D_REBUILD.format(commit="c" * 40)
+    if entry["runs"]["rebuild"][0] != 0 or line not in (entry["texts"]["rebuild"] or ""):
+        problems.append(f"brief --bind-receipt with rebuild_of gives {entry['runs']['rebuild']!r} without the rebuild line")
+    if "earlier landing" in (entry["texts"]["plain"] or "") + (entry["texts"]["deferred"] or ""):
+        problems.append("a brief without rebuild_of has the rebuild line")
+    return problems
+
+
+def r10d_bind_refused(found: dict[str, Any]) -> list[str]:
+    entry = r10d_brief_entry(found)
+    problems = []
+    for name, fragment in (("redrafted", f"--bind-receipt {entry['paths']['waiting']} names content_sha256 "),
+                           ("gate", f"--bind-receipt {entry['paths']['gate']} is not a dispatch binding receipt (its "
+                                    "dispatch is not true)")):
+        code, lines = entry["runs"][name]
+        if code != 2 or entry["texts"][name] is not None or not any(
+                line.startswith(f"brief refused: {fragment}") for line in lines) or "nothing written" not in lines:
+            problems.append(f"brief --bind-receipt with the {name} receipt gives {code!r}: {lines!r}")
+    return problems
+
+
+def r10d_attempt(found: dict[str, Any]) -> list[str]:
+    entry = r10d_brief_entry(found)
+    code, lines = entry["runs"]["attempt"]
+    text = entry["texts"]["attempt"] or ""
+    if code != 0 or not text:
+        return [f"brief --checks-attempt gives {code!r}: {lines!r}"]
+    rows = text.split("\n")
+    problems = []
+    claimant = next((row["path"] for row in (entry["binds"]["landed"]["receipt"] or {}).get("read_files") or []
+                     if row.get("worknode_id") == "WN-P-003"), None)
+    wanted = ["### WN-P-002-I01 (from AL-001-A001)", "### J-r10c (WorkNodes WN-P-005)",
+              f"Check `{FILLED_CHECK_ID}` (unit, stays, oracle output) on Filled for the never-drop self-test.: "
+              f"`{R10D_COMMANDS[FILLED_CHECK_ID]}`",
+              "Check `nu_journey_check` (unit, changes, oracle output) on Filled for the never-drop self-test.: "
+              f"`{R10D_COMMANDS['nu_journey_check']}`",
+              "Broken copy it must fail: Filled for the never-drop self-test.",
+              "Fails on the base because: Filled for the never-drop self-test.",
+              f"  - WN-P-003 at {'a' * 40}, interface from {claimant}:",
+              *[f"    - `{line}`" for line in R10D_INTERFACE],
+              f"  - WN-P-005 at {'b' * 40}, read from its skeleton",
+              "Write only inside: " + ", ".join(R10D_TESTS), R10D_NO_PRODUCT + ".",
+              f"- `.pmb/broken/{FILLED_CHECK_ID}.patch`", "- `.pmb/broken/nu_journey_check.patch`",
+              "- `.pmb/stub.patch`: replaces this WorkNode's own product code with neutral stubs that compile",
+              "each `changes` check (nu_journey_check)", "## Runs the coordinator makes",
+              "On the base, which holds every needed landed commit: each check passes."]
+    problems += [f"the checks-attempt brief lacks {line!r}" for line in wanted if line not in text]
+    if "zeta_reader_keeps_order" in text:
+        problems.append("the checks-attempt brief renders the check that was not deferred")
+    if any("not in this build" in row for row in rows):
+        problems.append("the checks-attempt brief marks a check not in this build")
+    receipt = entry["receipts"]["attempt"] or {}
+    bound = {"bind_receipt": {"path": entry["paths"]["landed"], "sha256": entry["sha256"].get("landed")},
+             "checks_attempt": {"path": entry["paths"]["waiting"], "sha256": entry["sha256"].get("waiting")}}
+    if {key: receipt.get(key) for key in bound} != bound:
+        problems.append(f"the checks-attempt brief receipt records {[receipt.get(key) for key in bound]!r}")
+    return problems
+
+
+def r10d_attempt_refused(found: dict[str, Any]) -> list[str]:
+    entry = r10d_brief_entry(found)
+    problems = []
+    for name, fragment in (
+            ("attempt_left", f"--bind-receipt {entry['paths']['waiting']} still lists deferred checks {FILLED_CHECK_ID}, "
+                             "nu_journey_check"),
+            ("attempt_changed", f"WN-P-003's file {entry['claimant']} has sha256 ")):
+        code, lines = entry["runs"][name]
+        if code != 2 or entry["texts"][name] is not None or not any(
+                line.startswith(f"brief refused: {fragment}") for line in lines):
+            problems.append(f"brief --checks-attempt ({name}) gives {code!r}: {lines!r}")
+    return problems
+
+
+def r10d_plan_bind(found: dict[str, Any]) -> list[str]:
+    entry = found["r10d_holders"]
+    problems = []
+    for name, wanted in (("planned", ["WN-P-003"]), ("coded", ["WN-P-003", "WN-P-004"])):
+        enforcers = [[row.get("worknode_id") for row in surface.get("enforcers") or []]
+                     for receipt in entry[name]["receipts"] for surface in receipt.get("surfaces") or []
+                     if surface.get("rule") == "criterion:BE-001-A001"]
+        if entry[name]["run"][0] != 0 or enforcers != [wanted]:
+            problems.append(f"bind beside the {name} holder gives {entry[name]['run'][0]!r}, enforcers {enforcers!r}, "
+                            f"not {[wanted]!r}")
+    return problems
+
+
+def r10d_sets(found: dict[str, Any]) -> list[str]:
+    entry = found["r10d_sets"]
+    files = entry["files"]
+    problems = []
+
+    def read(name: str) -> list[tuple[Any, Any]]:
+        return [(row.get("path"), row.get("read_as")) for row in (entry[name]["receipt"] or {}).get("read_files") or []]
+
+    for name, wanted in (("folder", [(files["folder_claimant"], "file"), (files["folder_listed"], "file")]),
+                         ("twice", [(files["claimant"], "file"), (files["listed"], "file")])):
+        if entry[name]["run"][0] != 0 or read(name) != wanted:
+            problems.append(f"bind with --worknodes ({name}) gives {entry[name]['run']!r}, read_files {read(name)!r}")
+    refusal = (f"--worknodes {files['empty']} is a folder with no WorkNode file in it (a file named WN-<id>.json, read "
+               "from the folder itself, not its subfolders)")
+    for name, command in (("empty", "bind"), ("check_empty", "check")):
+        code, lines = entry[name]["run"]
+        if code != 2 or f"{command} refused: {refusal}" not in lines or entry[name]["receipt"] is not None:
+            problems.append(f"{command} with an empty --worknodes folder gives {code!r}: {lines!r}")
+    code, lines = entry["check"]["run"]
+    if any("refused" in line or "Traceback" in line for line in lines) or not lines or not re.fullmatch(
+            r"\d+ problems in 1 WorkNodes", lines[-1]):
+        problems.append(f"check with a --worknodes folder gives {code!r}: {lines[-3:]!r}")
+    return problems
+
+
+def r10d_list_checks(found: dict[str, Any]) -> list[str]:
+    code, lines = found["listing"]
+    problems = [] if code == 0 else [f"check --list-checks exits {code!r}"]
+    for name, phrases in R10D_LISTED.items():
+        row = next((line for line in lines if re.search(rf"\s{re.escape(name)}\s{{2,}}", line)), "")
+        flat = " ".join(row.split())
+        lacking = [phrase for phrase in phrases if phrase not in flat]
+        if lacking:
+            problems.append(f"the {name} row lacks {lacking!r}: {flat!r}")
+    if not lines or lines[-1].split(";")[0] != f"compiler {ROUND10}":
+        problems.append(f"check --list-checks ends {lines[-1:]!r}")
+    usage = " ".join(" ".join(found["r10d_usage"][1]).split())
+    for phrase in ("--bind-receipt BIND_RECEIPT", "--checks-attempt CHECKS_ATTEMPT", "needs --bind-receipt"):
+        if phrase not in usage:
+            problems.append(f"brief --help lacks {phrase!r}")
+    return problems
+
 
 
 ROUND10_CASES = [
@@ -7796,6 +8243,79 @@ ROUND10_CASES = [
      "source": "round 10 third follow-up, item 7: the new interface-form row and the changed reaches-form, "
                "reaches-listed, bind and bind-receipt rows, and the footer stays compiler 0.13.0",
      "compiled": r10c_list_checks},
+    {"id": "r10d-build-attempt-brief-marks-deferred-checks",
+     "source": "round 10 fourth follow-up, item 1 (R86): brief --bind-receipt marks a deferred item check and a deferred "
+               "journey check not in this build with their reasons, drops their completion commands, the headers no "
+               "longer ask for their tests, and the brief receipt records the binding receipt's path and sha256",
+     "compiled": r10d_build_brief},
+    {"id": "r10d-build-attempt-brief-plain-when-nothing-deferred",
+     "source": "round 10 fourth follow-up, item 1 (R86): a dispatch receipt with an empty deferred_checks and no "
+               "rebuild_of gives the plain brief byte for byte",
+     "compiled": r10d_plain_bound},
+    {"id": "r10d-rebuild-of",
+     "source": "round 10 fourth follow-up, items 1 and 2 (R86): bind --landed naming the WorkNode itself writes "
+               "rebuild_of, absent otherwise, and the brief adds the rebuild line",
+     "compiled": r10d_rebuild},
+    {"id": "r10d-bind-receipt-refused",
+     "source": "round 10 fourth follow-up, item 1 (R86): a binding receipt for another content_sha256 and the gate's "
+               "receipt (dispatch not true) are refused and nothing is written",
+     "compiled": r10d_bind_refused},
+    {"id": "r10d-checks-attempt-brief",
+     "source": "round 10 fourth follow-up, item 2 (R86, R87): the checks attempt renders only the deferred checks with "
+               "their lines, the enforcer's landed commit and interface lines, the listed WorkNode's landed commit, the "
+               "tests/ files, no product code change, the broken-copy patches, the stub patch for a changes check, the "
+               "coordinator's runs, and records both receipts",
+     "compiled": r10d_attempt},
+    {"id": "r10d-checks-attempt-refused",
+     "source": "round 10 fourth follow-up, item 2 (R86, R87): a current receipt still listing a deferred check and an "
+               "enforcer file whose sha256 changed are refused",
+     "compiled": r10d_attempt_refused},
+    {"id": "r10d-plan-only-worknodes",
+     "source": "round 10 fourth follow-up, item 3 (R90): bind never counts a plan-only holder as an enforcer, "
+               "reaches-form refuses an entry on a plan-only WorkNode naming the contract, and reaches-listed asks it "
+               "for none",
+     "problems_hold": [("r10d_plan_entry", "WN-P-001: reaches ZE-001: an entry on a plan-only WorkNode (it holds a "
+                                           "plan_text check)")],
+     "problems_lack": [("r10d_code_entry", "plan-only")],
+     "problems_lack_notes": [("r10d_plan_listed", "reaches has no entry")],
+     "notes_hold": [("r10d_code_listed", "reaches has no entry for 1 outside contracts")],
+     "compiled": r10d_plan_bind},
+    {"id": "r10d-entry-forms",
+     "source": "round 10 fourth follow-up, item 4 (R85): held with outside and outside with and without base_module pass; "
+               "two held, two plain outside, two outside with base_module, not_reached beside another entry and one rule "
+               "key in two entries are refused",
+     "problems_lack": [("r10d_form_held_outside", "reaches NU-002"), ("r10d_form_outside_both", "reaches NU-002")],
+     "problems_hold": [("r10d_form_held_twice", f"WN-N-001: reaches NU-002: 2 held entries; {R10D_FORM_RULE}"),
+                       ("r10d_form_outside_twice", f"WN-N-001: reaches NU-002: 2 outside entries without base_module; "
+                                                   f"{R10D_FORM_RULE}"),
+                       ("r10d_form_based_twice", f"WN-N-001: reaches NU-002: 2 outside entries with base_module; "
+                                                 f"{R10D_FORM_RULE}"),
+                       ("r10d_form_not_reached_beside", "WN-N-001: reaches NU-002: a not_reached entry beside 1 other "
+                                                        "entry for the contract; a not_reached entry stands alone"),
+                       ("r10d_form_key_twice", "WN-N-001: reaches NU-002 rule criterion:NU-002-A001: in 2 entries for "
+                                               "the contract; a rule key is in at most one of them")]},
+    {"id": "r10d-key-spelling",
+     "source": "round 10 fourth follow-up, item 5 (R91 L3): a %XX for a letter, a pointer / and a ~ is refused naming "
+               "the key and the character to write; %20 and %23 pass",
+     "problems_lack": [(f"r10d_key_{name}", "rule key") for name in R10D_KEYS_PASS],
+     "problems_hold": [(f"r10d_key_{name}", f"WN-P-001: reaches ZE-001: rule key {key!r} {fragment}")
+                       for name, (key, fragment) in R10D_KEYS_REFUSED.items()]},
+    {"id": "r10d-worknodes-folders",
+     "source": "round 10 fourth follow-up, item 6 (R91 L6): a --worknodes folder is read for its WN-<id>.json files "
+               "only, not recursively; a folder with none is refused in words; --worknodes given twice reads both",
+     "compiled": r10d_sets},
+    {"id": "r10d-unclaimed-rule-note",
+     "source": "round 10 fourth follow-up, item 7 (R91 L1, L2): with no claim the unit note; with a partial claim a note "
+               "for each outside rule no held entry lists and none for the held rule; each says the claimant's held "
+               "entry is added by a redraft",
+     "notes_hold": [("r10d_partial", R10D_PARTIAL), ("r10d_unclaimed", R10C_NU_UNCLAIMED + R10D_SETTLE)],
+     "problems_lack_notes": [("r10d_partial", "rule criterion:NU-002-A001, listed by"),
+                             ("r10d_partial", "NU-002 [never built: contract only] has 1 live criteria")]},
+    {"id": "r10d-list-checks-prints-the-fourth-follow-up-rows",
+     "source": "round 10 fourth follow-up, item 8: the changed reaches-form, reaches-listed, bind, bind-receipt and "
+               "brief-receipt rows, the brief usage for --bind-receipt and --checks-attempt, and the footer stays "
+               "compiler 0.13.0",
+     "compiled": r10d_list_checks},
 ]
 
 
