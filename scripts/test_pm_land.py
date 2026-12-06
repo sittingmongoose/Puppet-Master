@@ -4795,14 +4795,13 @@ class BatchClassRuleTests(BatchFixture):
         exact_error = "current_snapshot_inventory_json_exact_mismatch"
         exact_path = f"Plans/.plan_migration/{run}/inventory.json"
         bucket = f"plan-migration-validate||{exact_error}|{exact_path}"
-        direct_failure = {"error": exact_error, "path": exact_path,
-                          "expected_sha256": "a" * 64, "actual_sha256": "b" * 64}
+        direct_failure = {"error": exact_error, "path": exact_path}
         hist_failure = {"error": "historical_successor_terminal_current_snapshot_invalid",
                         "path": "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json",
                         "historical_run_id": "pds-20260611-002-atomize-planunits",
                         "terminal_run_id": run, "terminal_failure_count": 1,
                         "terminal_failure_errors": [exact_error]}
-        direct_key = land.export_failure_key("plan-migration-validate", "", direct_failure)
+        direct_key = f"{bucket}|deadbeef1234"
         terminal_key = f"{bucket}|-"
         prev_docs = {"validate-plan-migration.json": self.export_doc("validate-plan-migration", [direct_failure])}
         m1 = self.member("m1-exact-replacement", head=predecessor,
@@ -4822,7 +4821,7 @@ class BatchClassRuleTests(BatchFixture):
         self.assertEqual(code, 1, out)
         self.assertIn("TRIGGER batch_rows_differ", out)
         self.assertIn(direct_key, out)
-        self.assertIn(f"excused by the snapshot-lag rule: {terminal_key}", out)
+        self.assertNotIn(f"excused by the snapshot-lag rule: {terminal_key}", out)
         self.assertNotIn(f"excused by the snapshot-lag rule: {direct_key}", out)
         self.assertIsNotNone(refusal)
         self.assertIn(direct_key, refusal)
@@ -4832,8 +4831,7 @@ class BatchClassRuleTests(BatchFixture):
         exact_error = "current_snapshot_inventory_json_exact_mismatch"
         exact_path = f"Plans/.plan_migration/{run}/inventory.json"
         bucket = f"plan-migration-validate||{exact_error}|{exact_path}"
-        direct_failure = {"error": exact_error, "path": exact_path,
-                          "expected_sha256": "a" * 64, "actual_sha256": "b" * 64}
+        direct_failure = {"error": exact_error, "path": exact_path}
         direct_key = land.export_failure_key("plan-migration-validate", "", direct_failure)
         prev_docs = {"validate-plan-migration.json": self.export_doc("validate-plan-migration", [direct_failure])}
         m1 = self.member("m1-unbound-snapshot", head=predecessor,
@@ -4858,8 +4856,7 @@ class BatchClassRuleTests(BatchFixture):
         exact_error = "current_snapshot_inventory_json_exact_mismatch"
         exact_path = f"Plans/.plan_migration/{run}/inventory.json"
         bucket = f"plan-migration-validate||{exact_error}|{exact_path}"
-        direct_failure = {"error": exact_error, "path": exact_path,
-                          "expected_sha256": "a" * 64, "actual_sha256": "b" * 64}
+        direct_failure = {"error": exact_error, "path": exact_path}
         direct_key = land.export_failure_key("plan-migration-validate", "", direct_failure)
         hist_failure = {"error": "historical_successor_terminal_current_snapshot_invalid",
                         "path": "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json",
@@ -6291,6 +6288,15 @@ class BatchClassRuleTests(BatchFixture):
             opposite = [None]
         elif opposite_shape == "list-typed-path":
             opposite = [{"error": exact_error, "path": [exact_path]}]
+        elif opposite_shape == "detail-extra":
+            opposite = [{"error": exact_error, "path": exact_path, "detail": "x"}]
+        elif opposite_shape == "sha-extra":
+            opposite = [{"error": exact_error, "path": exact_path, "expected_sha256": "a" * 64}]
+        elif opposite_shape == "noncanonical-path":
+            opposite = [{"error": exact_error, "path": f"Plans/.plan_migration/{run}/./inventory.json"}]
+        elif opposite_shape == "volatile-extra":
+            opposite = [{"error": exact_error, "path": exact_path,
+                         "generated_at_utc": "2026-12-06T00:00:00Z"}]
         elif opposite_shape == "terminal-list-covers":
             opposite = [historical]
         else:
@@ -6513,6 +6519,30 @@ class BatchClassRuleTests(BatchFixture):
     def test_a_list_typed_exact_failure_path_proves_no_dropped_absence_in_either_runner_layout(self):
         self.assert_snapshot_exact_shape_rejected("list-typed-path", "dropped")
 
+    def test_a_detail_extra_on_an_exact_failure_proves_no_added_absence_in_either_runner_layout(self):
+        self.assert_snapshot_exact_shape_rejected("detail-extra", "added")
+
+    def test_a_detail_extra_on_an_exact_failure_proves_no_dropped_absence_in_either_runner_layout(self):
+        self.assert_snapshot_exact_shape_rejected("detail-extra", "dropped")
+
+    def test_a_sha_extra_on_an_exact_failure_proves_no_added_absence_in_either_runner_layout(self):
+        self.assert_snapshot_exact_shape_rejected("sha-extra", "added")
+
+    def test_a_sha_extra_on_an_exact_failure_proves_no_dropped_absence_in_either_runner_layout(self):
+        self.assert_snapshot_exact_shape_rejected("sha-extra", "dropped")
+
+    def test_a_noncanonical_exact_failure_path_proves_no_added_absence_in_either_runner_layout(self):
+        self.assert_snapshot_exact_shape_rejected("noncanonical-path", "added")
+
+    def test_a_noncanonical_exact_failure_path_proves_no_dropped_absence_in_either_runner_layout(self):
+        self.assert_snapshot_exact_shape_rejected("noncanonical-path", "dropped")
+
+    def test_a_volatile_extra_on_an_exact_failure_proves_no_added_absence_in_either_runner_layout(self):
+        self.assert_snapshot_exact_shape_rejected("volatile-extra", "added")
+
+    def test_a_volatile_extra_on_an_exact_failure_proves_no_dropped_absence_in_either_runner_layout(self):
+        self.assert_snapshot_exact_shape_rejected("volatile-extra", "dropped")
+
     def test_an_exact_mismatch_row_is_excused_only_on_its_kinds_own_artifact(self):
         predecessor, member, run = self.prepare_snapshot_commits(True)
         own = set(land.changed_paths(self.shared, predecessor, member))
@@ -6568,24 +6598,22 @@ class BatchClassRuleTests(BatchFixture):
                 "path": "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json",
                 "historical_run_id": "pds-20260611-002-atomize-planunits",
                 "terminal_run_id": run, "terminal_failure_count": 1, "terminal_failure_errors": [error]}
-        detailed = {"error": error, "path": path, "expected_sha256": "a" * 64}
-        detailed_key = land.export_failure_key("plan-migration-validate", "", detailed)
+        direct = {"error": error, "path": path}
         evidence = self.evidence([self.export_entry("validate-plan-migration", [hist])], [], member, predecessor, own)
         self.assertFalse(evidence.snapshot_key_excused(other))
         self.assertTrue(evidence.snapshot_key_excused(dash))
-        evidence = self.evidence([self.export_entry("validate-plan-migration", [{"error": error, "path": path}])], [],
+        evidence = self.evidence([self.export_entry("validate-plan-migration", [direct])], [],
                                  member, predecessor, own)
         self.assertFalse(evidence.snapshot_key_excused(other))
         self.assertTrue(evidence.snapshot_key_excused(dash))
-        evidence = self.evidence([self.export_entry("validate-plan-migration", [detailed])], [],
+        evidence = self.evidence([self.export_entry("validate-plan-migration", [direct, hist])], [],
+                                 member, predecessor, own)
+        self.assertFalse(evidence.snapshot_key_excused(other))
+        self.assertTrue(evidence.snapshot_key_excused(dash))
+        noncanonical = {"error": error, "path": f"Plans/.plan_migration/{run}/./inventory.json"}
+        evidence = self.evidence([self.export_entry("validate-plan-migration", [noncanonical])], [],
                                  member, predecessor, own)
         self.assertFalse(evidence.snapshot_key_excused(dash))
-        self.assertTrue(evidence.snapshot_key_excused(detailed_key))
-        evidence = self.evidence([self.export_entry("validate-plan-migration", [detailed, hist])], [],
-                                 member, predecessor, own)
-        self.assertTrue(evidence.snapshot_key_excused(dash))
-        self.assertTrue(evidence.snapshot_key_excused(dash))
-        self.assertFalse(evidence.snapshot_key_excused(detailed_key))
 
     def test_two_exact_mismatch_keys_on_one_export_row_knock_out_on_both_routes(self):
         self.commit_marked_checker()

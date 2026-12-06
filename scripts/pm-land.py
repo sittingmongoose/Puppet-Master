@@ -2770,6 +2770,8 @@ def strict_migration_export_failures(document: Any) -> Optional[list[dict[str, A
             return None
         if not isinstance(path, str) or not path:
             return None
+        if SNAPSHOT_EXACT_RE.match(error) and set(row) != {"path", "error"}:
+            return None
         if error != MIGRATION_HISTORICAL_TERMINAL_ERROR:
             continue
         terminal_run = row.get("terminal_run_id")
@@ -3991,6 +3993,9 @@ class BatchEvidence:
             if artifact is None or path != f"Plans/.plan_migration/{run}/{artifact}":
                 return "ambiguous"
             direct = [row for row in failures if row.get("error") == error]
+            if (key.rpartition("|")[2] != "-"
+                    or any(set(row) != {"path", "error"} or row.get("path") != path for row in direct)):
+                return "ambiguous"
             terminal = sum(row["terminal_failure_errors"].count(error) for row in failures
                            if row.get("error") == "historical_successor_terminal_current_snapshot_invalid"
                            and row.get("terminal_run_id") == run
