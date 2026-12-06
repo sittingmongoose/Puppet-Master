@@ -61,7 +61,7 @@ check host's independent receipt witness, which attests to a clean full remote c
 survives its removal. If the checkout was preserved, verification inspects it again. The shared
 checkout is for landing only. Verification names and refuses any tracked change or hidden index
 flag anywhere in the checkout. It also checks the full ignored inventory by path and SHA-256 and
-ignored collisions at newly tracked paths. File metadata changes during the
+ignored collisions at newly tracked paths. The closure registry's decision inputs are read with the validator's LF-only lines; a receipt written before that correction can omit an input first discovered inside a literal U+2028 or similar separator. That receipt is outside the compatibility boundary and is refused with a diagnostic naming the LF-only binding and requiring a new check; the input is never waived. File metadata changes during the
 inventory trigger one re-scan. Verification exits 0 when the receipt matches and reports the
 original checker exit. A mismatch is named and returns nonzero. The checker exit still governs
 the landing judgment.
@@ -1226,7 +1226,7 @@ this member changed whose recorded hash in
 `Plans/.implementation_readiness/pnc019_certification_receipt.json` at the member commit differs
 from that file's blob at the member commit (the member changed a pinned file without re-pinning
 it), or was already `closure_status: reopened` in the registry at the batch-start
-and is stale, itself or its closing successor leaf, on a path this member changed. A closing
+and is stale on a path this member changed, tracing its closing successor leaf when it has a verified one and itself only when it does not. A closing
 successor counts only through supersession edges that verify, in the registry committed at the
 member commit, by the rules `pm-audit-closure.py` applies to a `supersedes` link: the successor
 comes after the row it supersedes; `supersedes.line` is that row's line as an exact integer and
@@ -1234,14 +1234,17 @@ comes after the row it supersedes; `supersedes.line` is that row's line as an ex
 is the SHA-256 of that row's raw LF-delimited line; `closed_by_audit_id` is `reaudit.reaudit_id`;
 `hashes.hash_scope` is the validator's anchored scope; `reaudit.record` is a file under
 `Plans/.audits/` at the member commit holding exactly one record for that `closure_id`, whose digest
-is `reaudit.record_sha256`; and the record's verdict fits the new status (`supported` keeps the old
+is `reaudit.record_sha256`; the record passes the validator's shape check, its `schema_id` and `reaudit_id` are the validator's schema and the row's re-audit, its `line` and `row_sha256` are the superseded row's, its 40-hex `recheck_commit` equals the row's, and its verdict equals `reaudit.outcome`; and the record's verdict fits the new status (`supported` keeps the old
 status, `resolved_differently` moves to the record's `status_now`, a status the validator allows,
 not open and not the old one, and `not_supported` reopens; any other verdict does not verify). The
 chain follows a row only while it has exactly one verified successor, and an open leaf counts as no
 successor. The digests and status sets come from the `pm-audit-closure.py` beside `pm-land.py`,
-loaded without running its command line; without it no edge verifies. The registry is read at the member commit with LF-only line numbers, as `pm-plans-verify.py` and
+loaded without running its command line. A standalone `pm-land.py` carries the same audited
+edge-record constants, canonical digests and shape checks, so the reviewed runner layout is the
+script whether or not the helper was copied beside it; helper-only anchor resolution still fails
+closed without the helper. The registry is read at the member commit with LF-only line numbers, as `pm-plans-verify.py` and
 `pm-audit-closure.py` read it, so a U+2028 or other separator inside a JSON string never splits a
-record. An exported reopened row whose `line` is not its registry row's line is not excused, and a
+record. The row report must agree with those exports, not merely cite one side of them: when an aggregate key changes, the predecessor's complete closure keys must be exactly its export's one aggregate key (or none), this member's exactly its own, and the two export keys must differ. An unchanged export aggregate cannot excuse a dropped, kept or doubled row-report key. An exported reopened row whose `line` is not its registry row's line is not excused, and a
 stale-evidence failure in this member's export counts for a traced row only when its registry line
 is that row's line and the group and reference it names are pinned in that row's `hashes`.
 
@@ -1267,7 +1270,8 @@ only the row key whose fingerprint is that failure's, its normalized key equal t
 occurrence in a terminal list carries no fields, so it excuses only a key whose fingerprint is `-`.
 Once in each form counts as one export failure, and one export failure of a kind at a path excuses at
 most one row key on each side. A receipt without that bound export gets no snapshot-lag excuse for
-either kind. They are safe to excuse inside a batch
+either kind, and a key still present in the opposite side's bound export excuses neither an
+addition nor a drop. They are safe to excuse inside a batch
 because the batch closes with `snapshot-current` (`verify --batch-close` refuses a close of a batch
 that changed `Plans/` unless it changes `current_run.json`): on any landing that touches a
 `Plans/.plan_migration/` path or `reports/landing-checks/baseline.json`, which is every follow-up's
@@ -1278,8 +1282,8 @@ whose `terminal_run_id` is the current run (the run read from `run_id` in
 `Plans/.plan_migration/<run_id>`, never from the working tree and never from `--run-dir`, which
 names only the run the validator checks), is neither governance staleness nor pre-existing, whichever snapshot artifact the branch rewrote and
 whatever the baseline it carries says, so that landing's own check exits 2 while any such row
-survives. On such a landing a committed pointer that is not a JSON object, names no usable `run_id`,
-or names a `run_path` other than `Plans/.plan_migration/<run_id>` also exits 2, with a message to
+survives. On such a landing a committed pointer that is absent, is not a JSON object, names no usable `run_id`,
+or names a `run_path` other than exactly `Plans/.plan_migration/<run_id>` (a trailing slash is not canonical) also exits 2, with a message to
 rewrite the pointer with `snapshot-current`, because the backstop cannot tell which run is current.
 
 The one exception is a subcheck that is a permanent sample, and only when all of these hold: the
@@ -1309,7 +1313,7 @@ so a key counted twice prints twice; a reopened closure-row line carries the cou
 parentheses, as in `excused by the reopened closure-row rule (5 PNC-019, 7 own-edit staleness):
 <row key>`. The `own-file staleness` rule prints one line per bucket, `excused by the own-file
 staleness rule: <subcheck> bucket <bucket>: <count> rows naming <the member's files it names,
-comma-separated>`; the rows themselves are in the member's bound report.
+comma-separated>`. Added rows are authoritative in this member's bound row report and gone rows in the predecessor's; the bucket line is the member's summary, not a claim that the member's report carries rows already gone from it.
 
 On a pass, the verdict `no trigger: ...` follows the excused lines and names every rule it used, or
 none when the two reports agree outright; only the `judge first: ...` lines a landing still owes
