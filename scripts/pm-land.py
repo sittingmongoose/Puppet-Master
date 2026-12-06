@@ -3227,6 +3227,8 @@ class BatchEvidence:
         return sorted(hits)
 
     def snapshot_key_excused(self, key: str, previous: bool = False) -> bool:
+        if self.export_failures("validate-plan-migration", previous=False) is None:
+            return False
         if not self.snapshot_key_matches_export(key, previous=previous):
             return False
         opposite = self.export_failures("validate-plan-migration", previous=not previous)
