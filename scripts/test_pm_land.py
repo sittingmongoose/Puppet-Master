@@ -4231,6 +4231,26 @@ class BatchCheckTests(BatchFixture):
         raw_lines = {int(line): text for line, text in (fixture.get("raw_registry_lines") or {}).items()}
         anchored_history = False
         if verifiable_edges and (fixture.get("reaudit_records") or {}):
+            prefetched = set()
+            for texts in (fixture.get("reaudit_records") or {}).values():
+                for text in texts:
+                    try:
+                        record = json.loads(text)
+                    except ValueError:
+                        continue
+                    recheck = record.get("recheck_commit") if isinstance(record, dict) else None
+                    dependencies = record.get("dependencies") if isinstance(record, dict) else None
+                    if not isinstance(recheck, str) or not isinstance(dependencies, list):
+                        continue
+                    for ref in dependencies:
+                        if not isinstance(ref, str):
+                            continue
+                        path = ref.split("#", 1)[0]
+                        key = (recheck, path)
+                        if key not in prefetched:
+                            subprocess.run(["git", "-C", str(outer), "cat-file", "blob", f"{recheck}:{path}"],
+                                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+                            prefetched.add(key)
             for record_ref, texts in (fixture.get("reaudit_records") or {}).items():
                 committed = None
                 if outer_head:
