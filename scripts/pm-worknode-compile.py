@@ -22,12 +22,22 @@ import jsonschema
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPILER_VERSION = "0.9.0"
+COMPILER_VERSION = "0.10.0"
 FORMAT_CHECKS_FROM = (0, 5, 0)
 AMENDMENT_CHECKS_FROM = (0, 6, 0)
 ROUND4_CHECKS_FROM = (0, 7, 0)
 ROUND5_CHECKS_FROM = (0, 8, 0)
 ROUND6_CHECKS_FROM = (0, 9, 0)
+ROUND7_CHECKS_FROM = (0, 10, 0)
+COORDINATOR_STATES = ("ready", "started", "landed", "done", "reopened", "revoked", "blocked")
+FEATURE_STATES = ("checked", "accepted")
+LATER_FEATURE_STATES = ("leftover", "intake_pending", "ready", "started", "landed", "done", "reopened", "revoked")
+SCREEN_ROUTE = "gui_frontend_worker"
+UNNAMED_LEFTOVER_STEP = ("the managing step names the later WorkNode before the gate, and --for-gate and --for-dispatch "
+                         "refuse it unnamed")
+CFG_TEST_DECLARATION = re.compile(
+    r"#\s*\[\s*cfg\s*\(\s*test\s*\)\s*\]\s*(?:#\s*\[[^\]]*\]\s*)*(?:pub(?:\s*\([^)]*\))?\s+)?mod\s+(\w+)\s*;")
+MODULE_DECLARATION = re.compile(r"(?:#\s*\[[^\]]*\]\s*)*(?:pub(?:\s*\([^)]*\))?\s+)?\bmod\s+(\w+)\s*;")
 T3_SETTLED_STATE = "contract-only"
 T3_CONTRACT_ONLY = "no T3 overlap: contract code only"
 T3_REFS_ROOT = Path("/mnt/Cursor/PM-Experiments/build-coord")
@@ -292,6 +302,11 @@ KIND_PHASE = {
 }
 
 
+def jsonl_records(path: Path) -> list[tuple[int, str]]:
+    return [(number, line) for number, line in enumerate(path.read_bytes().decode("utf-8").split("\n"), 1)
+            if line.strip(" \t\r")]
+
+
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -420,15 +435,13 @@ class PlanIndex:
         self.acceptance_path = index_dir / "acceptance_units.jsonl"
         self.registry_path = root / "Plans/deferred_acceptance_criteria_registry.json"
         self.units: dict[str, dict[str, Any]] = {}
-        with self.units_path.open(encoding="utf-8") as handle:
-            for line in handle:
-                unit = json.loads(line)
-                self.units[unit["plan_unit_id"]] = unit
+        for _, line in jsonl_records(self.units_path):
+            unit = json.loads(line)
+            self.units[unit["plan_unit_id"]] = unit
         self.acceptance: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
-        with self.acceptance_path.open(encoding="utf-8") as handle:
-            for line in handle:
-                record = json.loads(line)
-                self.acceptance[record["plan_unit_id"]].append(record)
+        for _, line in jsonl_records(self.acceptance_path):
+            record = json.loads(line)
+            self.acceptance[record["plan_unit_id"]].append(record)
         registry = json.loads(self.registry_path.read_text(encoding="utf-8"))
         self.deferrals = {
             item["plan_unit_id"]: item for item in registry["items"] if item["state"] in ("approved", "criteria_added")
@@ -576,14 +589,11 @@ def load_decision_records(decision_dir: Path | None) -> dict[str, list[dict[str,
     if decision_dir is None or not decision_dir.exists():
         return by_unit
     for path in sorted(decision_dir.glob("*.jsonl")):
-        with path.open(encoding="utf-8") as handle:
-            for line in handle:
-                if not line.strip():
-                    continue
-                record = json.loads(line)
-                record["ref"] = f"{path.name}#{record['decision_id']}"
-                for unit_id in record["plan_unit_ids"]:
-                    by_unit[unit_id].append(record)
+        for _, line in jsonl_records(path):
+            record = json.loads(line)
+            record["ref"] = f"{path.name}#{record['decision_id']}"
+            for unit_id in record["plan_unit_ids"]:
+                by_unit[unit_id].append(record)
     return by_unit
 
 
@@ -1755,12 +1765,11 @@ class BindingReferences:
                 source = self.index.root / path
                 if not source.exists():
                     continue
-                with source.open(encoding="utf-8") as handle:
-                    for line in handle:
-                        row = json.loads(line)
-                        found = owners.get(row.get("span_id", ""))
-                        if found and row.get("heading_text") and row.get("source_path"):
-                            self.lineage[(row["source_path"], " ".join(row["heading_text"].lower().split()))] |= found
+                for _, line in jsonl_records(source):
+                    row = json.loads(line)
+                    found = owners.get(row.get("span_id", ""))
+                    if found and row.get("heading_text") and row.get("source_path"):
+                        self.lineage[(row["source_path"], " ".join(row["heading_text"].lower().split()))] |= found
         return sorted(self.lineage.get((doc, " ".join(title.lower().split())), ()), key=self.index.order.__getitem__)
 
     def lineage_place(self, ref: str) -> tuple[str, int, int, str] | None:
@@ -1773,11 +1782,10 @@ class BindingReferences:
                 if not source.exists():
                     continue
                 rows: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
-                with source.open(encoding="utf-8") as handle:
-                    for line in handle:
-                        row = json.loads(line)
-                        if row.get("source_path") and row.get("heading_text") and row.get("span_id"):
-                            rows[row["source_path"]].append(row)
+                for _, line in jsonl_records(source):
+                    row = json.loads(line)
+                    if row.get("source_path") and row.get("heading_text") and row.get("span_id"):
+                        rows[row["source_path"]].append(row)
                 for doc, found in rows.items():
                     heads = self.headings(doc)
                     positions: dict[str, list[int]] = collections.defaultdict(list)
@@ -2644,6 +2652,75 @@ def built_acceptance(index: PlanIndex, group: list[str], left: set[str]) -> list
             if record["acceptance_unit_id"] not in left and not historical_label(record["criterion"])]
 
 
+def skeleton_commands(index: PlanIndex, group: list[str], check_only: bool) -> list[str]:
+    if not check_only:
+        return []
+    return list(dict.fromkeys(command for unit_id in group if unit_id in index.units
+                              for command in index.checker_commands(unit_id)[1]))
+
+
+def skeleton_test_binding(kind: str, commands: list[str]) -> dict[str, Any]:
+    return {
+        "required_capability_refs": [],
+        "required_harnesses": ["slint_headless_screenshot"] if kind == "screen" else [],
+        "generated_test_ids": [],
+        "completion_commands": list(commands),
+        "browser_session_required": False,
+        "emulator_required": False,
+        "visual_evidence_required": kind == "screen",
+        "expected_artifacts": [],
+        "flake_policy": "no_flake_allowed",
+        "test_gap_policy": "block_completion",
+        "manual_only_acceptance_not_allowed": True,
+        "reused_test_ids": [],
+    }
+
+
+def owned_checks(worknode: dict[str, Any]) -> list[dict[str, Any]]:
+    return [check for _, check in worknode_checks(worknode) if isinstance(check, dict)]
+
+
+def render_test_binding(worknode: dict[str, Any], index: PlanIndex) -> dict[str, Any]:
+    request = worknode["request"]
+    kind = worknode.get("kind", "")
+    checks = owned_checks(worknode)
+    commands = skeleton_commands(index, list(request.get("source_plan_unit_ids") or []),
+                                 request.get("work_type") == "testing")
+    binding = skeleton_test_binding(kind, [])
+    binding["generated_test_ids"] = [str(check.get("check_id")) for check in checks]
+    binding["completion_commands"] = list(dict.fromkeys(
+        [str(check["completion_command"]) for check in checks if check.get("completion_command")] + commands))
+    binding["expected_artifacts"] = list(dict.fromkeys(
+        str(check["required_artifact"]) for check in checks
+        if check.get("required_artifact") and str(check["required_artifact"]).strip().lower() != "none"))
+    binding["visual_evidence_required"] = kind == "screen" or any(
+        check.get("level") == "visual" or check.get("oracle") == "screenshot" for check in checks)
+    return binding
+
+
+def binding_problems(worknode: dict[str, Any], fresh: dict[str, Any], handing: bool) -> tuple[list[str], list[str]]:
+    tag = worknode.get("worknode_id", "?")
+    saved = worknode["request"].get("test_binding")
+    if not isinstance(saved, dict):
+        if handing:
+            return [f"{tag}: saved request test_binding is missing; the hand-off runs refuse a WorkNode without it, and "
+                    "recompile renders it from the checks"], []
+        return [], [f"{tag}: saved request test_binding is missing; recompile renders it from the checks, and this check "
+                    "validates the request with it rendered"]
+    if not saved.get("generated_test_ids") and fresh["generated_test_ids"]:
+        if handing:
+            return [f"{tag}: saved request test_binding has no generated_test_ids while the WorkNode has checks; the "
+                    "hand-off runs refuse it, and recompile renders the test binding from the checks"], []
+        return [], [f"{tag}: saved request test_binding has no generated_test_ids while the WorkNode has checks; recompile "
+                    "renders the test binding from the checks, and this check validates the request with it rendered"]
+    if saved != fresh:
+        fields = sorted(key for key in set(saved) | set(fresh) if saved.get(key) != fresh.get(key))
+        text = (f"{tag}: saved request test_binding differs from the test binding as this compiler renders it from the "
+                f"checks ({', '.join(fields)}); the managing step's recompile renders it again")
+        return [text], []
+    return [], []
+
+
 def build_request(index: PlanIndex, group: list[str], kind: str, layout: dict[str, Any], is_risky: bool,
                   chars: int, blockers: list[str], context: dict[str, Any], write_folder: str | None,
                   left: set[str], check_scripts: list[str] | None = None) -> dict[str, Any]:
@@ -2684,21 +2761,7 @@ def build_request(index: PlanIndex, group: list[str], kind: str, layout: dict[st
         "authority_risk": "low",
         "user_visible_risk": "medium" if kind == "screen" else "low",
         "capability_lane": lane,
-        "test_binding": {
-            "required_capability_refs": [],
-            "required_harnesses": ["slint_headless_screenshot"] if kind == "screen" else [],
-            "generated_test_ids": [],
-            "completion_commands": list(dict.fromkeys(
-                command for unit_id in group for command in index.checker_commands(unit_id)[1])) if check_scripts else [],
-            "browser_session_required": False,
-            "emulator_required": False,
-            "visual_evidence_required": kind == "screen",
-            "expected_artifacts": [],
-            "flake_policy": "no_flake_allowed",
-            "test_gap_policy": "block_completion",
-            "manual_only_acceptance_not_allowed": True,
-            "reused_test_ids": [],
-        },
+        "test_binding": skeleton_test_binding(kind, skeleton_commands(index, group, bool(check_scripts))),
         "model_routing": {
             "source_plan_unit_ids": list(group),
             "requested_lane": lane,
@@ -2754,7 +2817,7 @@ def item_skeletons(index: PlanIndex, worknode_id: str, group: list[str], left: s
                 "still_works": FILL,
                 "check": {"check_id": FILL, "loop_kind": "changes", "level": "unit", "surface": FILL, "inputs": [],
                           "expected_result": FILL, "completion_command": FILL, "required_artifact": None,
-                          "oracle": "output", "fails_on_base_because": FILL, "fixtures": []},
+                          "oracle": "output", "fails_on_base_because": FILL, "broken_copy": FILL, "fixtures": []},
             }
             if state == "deferred":
                 item["deferral_item_id"] = index.deferrals[unit_id]["item_id"]
@@ -3288,7 +3351,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
             worknode["design_source"] = design
         if t3_tags is not None and t3_references is not None and t3_prefill(group, t3_tags, t3_references):
             worknode["t3_refs"] = t3_prefill(group, t3_tags, t3_references)
-            t3_waiting_entries += [dict(entry, worknode_id=worknode_id)
+            worknode["t3_refs_prefill"] = list(worknode["t3_refs"])
+            t3_waiting_entries +=[dict(entry, worknode_id=worknode_id)
                                    for entry in t3_waiting(group, t3_tags, t3_references)]
             t3_refused_entries += [dict(entry, worknode_id=worknode_id)
                                    for entry in t3_refused(group, t3_tags, t3_references)]
@@ -3732,7 +3796,7 @@ def weakened_terms(criterion: str, carried: str) -> list[str]:
 
 
 def never_drop_trace(index: PlanIndex, worknode: dict[str, Any], sources: list[str],
-                     parts: dict[str, dict[str, Any]]) -> tuple[list[str], list[str], list[str]]:
+                     parts: dict[str, dict[str, Any]]) -> tuple[list[str], list[str], list[str], list[str]]:
     traced: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
     for item in worknode["acceptance_items"]:
         for source in item["source_acceptance_unit_ids"]:
@@ -3745,6 +3809,7 @@ def never_drop_trace(index: PlanIndex, worknode: dict[str, Any], sources: list[s
         source for entry in entries for source in entry.get("acceptance_unit_ids", [])}
     missing: list[str] = []
     unnamed: list[str] = []
+    unrecorded: list[str] = []
     weakened: list[str] = []
     for unit_id in sources:
         if unit_id not in index.units:
@@ -3769,9 +3834,9 @@ def never_drop_trace(index: PlanIndex, worknode: dict[str, Any], sources: list[s
                    for finding in worknode["findings"]):
                 weakened.append(f"never-drop trace: {acceptance_id} is retired, labelled \"{label}\"")
             else:
-                unnamed.append(f"never-drop trace: {acceptance_id} labels itself \"{label}\" and maps to no item, and no "
-                               "finding names it, so its retirement is not recorded")
-    return missing, unnamed, weakened
+                unrecorded.append(f"never-drop trace: {acceptance_id} labels itself \"{label}\" and maps to no item, and no "
+                                  "finding names it, so its retirement is not recorded")
+    return missing, unnamed, unrecorded, weakened
 
 
 def format_problems(worknode: dict[str, Any]) -> list[str]:
@@ -3868,6 +3933,7 @@ class WorkGraph:
 class ScreenCatalogue:
     def __init__(self, path: Path) -> None:
         self.path = path
+        self.folder = path.parent
         self.sha256 = sha256_file(path)
         document = json.loads(path.read_text(encoding="utf-8"))
         self.shots: dict[str, dict[tuple[str, str], dict[str, str]]] = {}
@@ -3875,13 +3941,32 @@ class ScreenCatalogue:
             self.shots[screen["screen_id"]] = {(look_key(shot["look"]), shot["size"]): shot for shot in screen.get("shots", [])
                                                if shot.get("png") and shot.get("png_sha256")}
 
-    def design_source(self, screen: dict[str, Any] | None) -> dict[str, str] | None:
-        if not screen:
+    def manifest(self, screen_id: str) -> dict[str, str] | None:
+        relative = f"manifests/{screen_id}.json"
+        target = self.folder / relative
+        if not target.is_file():
             return None
-        shot = self.shots.get(screen.get("pm7_screen", ""), {}).get((look_key(screen.get("theme", "")), screen.get("window", "")))
+        return {"path": relative, "sha256": sha256_file(target)}
+
+    def maps(self, screen: dict[str, Any] | None) -> bool:
+        return self.design_source(screen) is not None
+
+    def design_source(self, screen: dict[str, Any] | None) -> dict[str, Any] | None:
+        if not isinstance(screen, dict) or not screen.get("look"):
+            return None
+        shot = self.shots.get(str(screen.get("pm7_screen", "")), {}).get(
+            (look_key(str(screen["look"])), str(screen.get("window", ""))))
         if not shot:
             return None
-        return {"catalogue_screen": screen["pm7_screen"], "path": shot["png"], "sha256": shot["png_sha256"]}
+        source: dict[str, Any] = {"catalogue_screen": screen["pm7_screen"], "path": shot["png"], "sha256": shot["png_sha256"]}
+        manifest = self.manifest(screen["pm7_screen"])
+        if manifest:
+            source["manifest"] = manifest
+        return source
+
+    def resolve(self, relative: str) -> Path:
+        target = Path(relative)
+        return target if target.is_absolute() else self.folder / target
 
 
 def look_key(text: str) -> str:
@@ -4011,22 +4096,102 @@ def prerequisite_problems(worknode: dict[str, Any], files: dict[str, dict[str, A
 
 
 def feature_problems(worknode: dict[str, Any]) -> list[str]:
-    if worknode.get("set") in FEATURE_SETS and worknode["status"] in GAP_REFUSED_STATUSES and not worknode.get("features"):
+    if (worknode.get("set") in FEATURE_SETS and worknode["status"] in FEATURE_STATES + LATER_FEATURE_STATES
+            and not worknode.get("features")):
         return [f"features is missing on a {worknode['status']} set {worknode['set']} WorkNode"]
     return []
 
 
-def design_problems(worknode: dict[str, Any]) -> list[str]:
+def status_state_problems(worknode: dict[str, Any]) -> list[str]:
+    history = worknode.get("state_history")
+    status = worknode.get("status")
+    if not history or status not in COORDINATOR_STATES:
+        return []
+    last = history[-1].get("state") if isinstance(history[-1], dict) else None
+    if status != last:
+        return [f"status is {status}, a coordinator state, but the last state_history entry's state is {last}; after "
+                "hand-off status is the coordinator's latest state, the same as that entry's"]
+    return []
+
+
+def named_text(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def broken_copy_problems(worknode: dict[str, Any], earlier: bool) -> list[str]:
+    return [f"{owner} check {check.get('check_id')} names no broken_copy: the plausible wrong build it must fail, in words"
+            for owner, check in worknode_checks(worknode)
+            if not named_text(check.get("broken_copy")) and not (
+                earlier and check.get("loop_kind") == "stays" and named_text(check.get("fails_on_base_because")))]
+
+
+def wiring_problems(worknode: dict[str, Any]) -> list[str]:
     problems = []
-    source = worknode.get("design_source")
-    screen = worknode.get("context", {}).get("screen") or {}
-    if source and source.get("catalogue_screen") != screen.get("pm7_screen"):
-        problems.append(f"design_source.catalogue_screen {source.get('catalogue_screen')} differs from context.screen.pm7_screen "
-                        f"{screen.get('pm7_screen')}")
-    if worknode.get("creative") == "gui" and not source:
-        problems.append("creative is gui without design_source; only a faithful copy of a pinned design is gui, so this "
-                        "WorkNode is creative")
+    for position, row in enumerate(worknode.get("wiring") or []):
+        if not isinstance(row, dict):
+            continue
+        named = f"wiring row {position + 1} ({row.get('ui_element_id')})"
+        if "side" in row and "sides" in row:
+            problems.append(f"{named} holds both side and sides; a row holds one of them")
+        if row.get("kind") == "local_action":
+            if not str(row.get("contract_ref") or "").strip():
+                problems.append(f"{named} is a local_action with no contract_ref naming the file and key that define the "
+                                "typed action")
+            if str(row.get("ui_command_id", "")).startswith("cmd."):
+                problems.append(f"{named} is a local_action whose ui_command_id {row.get('ui_command_id')} is a cmd. "
+                                "domain command; a typed local action never names a domain command")
     return problems
+
+
+def screen_route_problems(worknode: dict[str, Any]) -> list[str]:
+    if worknode.get("kind") == "screen":
+        return []
+    if worknode["request"].get("capability_lane") == SCREEN_ROUTE and worknode.get("creative") not in CREATIVE_SHOWN:
+        return [f"request.capability_lane is {SCREEN_ROUTE}, the screen route, which needs creative gui or creative, not "
+                f"{worknode.get('creative')}"]
+    return []
+
+
+def design_problems(worknode: dict[str, Any], catalogue: "ScreenCatalogue | None" = None,
+                    handing: bool = False) -> tuple[list[str], list[str], list[str]]:
+    bound: list[str] = []
+    notes: list[str] = []
+    refused: list[str] = []
+    source = worknode.get("design_source")
+    screen = (worknode.get("context") or {}).get("screen") or {}
+    if source and source.get("catalogue_screen") != screen.get("pm7_screen"):
+        bound.append(f"design_source.catalogue_screen {source.get('catalogue_screen')} differs from context.screen.pm7_screen "
+                     f"{screen.get('pm7_screen')}")
+    if worknode.get("creative") == "gui" and not source:
+        unmapped = ("creative is gui without design_source; only a faithful copy of a pinned design is gui, so this "
+                    "WorkNode is creative")
+        if handing:
+            refused.append("creative is gui without design_source; the hand-off runs refuse it: recompile "
+                           "--screen-catalogue writes design_source when the catalogue maps context.screen at its window "
+                           "size and look, and otherwise the WorkNode is creative")
+        elif catalogue is not None and not catalogue.maps(screen):
+            bound.append(unmapped)
+        else:
+            notes.append("creative is gui without design_source; recompile --screen-catalogue writes it when the catalogue "
+                         "maps context.screen at its window size and look, and the hand-off runs refuse a gui WorkNode "
+                         "without it")
+    return bound, notes, refused
+
+
+def design_manifest_problems(worknode: dict[str, Any], catalogue: "ScreenCatalogue | None") -> list[str]:
+    manifest = (worknode.get("design_source") or {}).get("manifest")
+    if not isinstance(manifest, dict):
+        return []
+    listed = str(manifest.get("path", ""))
+    target = Path(listed) if Path(listed).is_absolute() else catalogue.resolve(listed) if catalogue is not None else None
+    if target is None:
+        return [f"design_source.manifest {listed} cannot be checked: --for-dispatch has no --screen-catalogue to find it"]
+    if not target.is_file():
+        return [f"design_source.manifest {listed} is missing at {target}"]
+    if sha256_file(target) != manifest.get("sha256"):
+        return [f"design_source.manifest {listed} no longer matches its sha256 {str(manifest.get('sha256'))[:12]}: the "
+                "catalogue's manifest changed since recompile wrote it; recompile --screen-catalogue writes it again"]
+    return []
 
 
 def host_problems(worknode: dict[str, Any], hosts: HostNames) -> list[str]:
@@ -4154,6 +4319,43 @@ def journey_problems(worknode: dict[str, Any]) -> list[str]:
             for journey in journeys_of(worknode) if own in journey.get("worknode_ids", [])]
 
 
+def journey_target_problems(worknode: dict[str, Any], known_ids: set[str], graph: "WorkGraph | None") -> list[str]:
+    problems = []
+    for journey in journeys_of(worknode):
+        named = journey.get("journey_id", "?")
+        missing = [other for other in journey.get("worknode_ids") or []
+                   if other not in known_ids and not (graph is not None and other in graph.nodes)]
+        if missing:
+            problems.append(f"journey {named} lists {', '.join(missing)}, in neither the checked set (with --worknodes) nor "
+                            "the WorkGraph")
+        if not journey.get("source_acceptance_unit_ids") and not journey.get("plan_unit_ids"):
+            problems.append(f"journey {named} names neither source_acceptance_unit_ids nor plan_unit_ids, so it traces to "
+                            "no plan text")
+    return problems
+
+
+def journey_edges(documents: dict[str, dict[str, Any]]) -> dict[str, dict[str, list[str]]]:
+    found: dict[str, dict[str, list[str]]] = collections.defaultdict(lambda: collections.defaultdict(list))
+    for owner, document in documents.items():
+        for journey in journeys_of(document):
+            for listed in journey.get("worknode_ids") or []:
+                if listed != owner:
+                    found[owner][listed].append(str(journey.get("journey_id", "?")))
+    return found
+
+
+def journey_cycles(cycles: list[list[str]], journeys: dict[str, dict[str, list[str]]]) -> list[tuple[list[str], str]]:
+    named = []
+    for cycle in cycles:
+        through = [f"{left} owns journey {', '.join(journeys[left][right])} listing {right}"
+                   for left, right in zip(cycle, cycle[1:]) if right in journeys.get(left, {})]
+        if through:
+            named.append((cycle, f"the ordering cycles through journey edges, {' -> '.join(cycle)}: {'; '.join(through)}; a "
+                                 "journey's owner comes after each WorkNode it lists, so the managing step names another "
+                                 "owner or regroups"))
+    return named
+
+
 def registrations(worknode: dict[str, Any]) -> list[tuple[str, str | None]]:
     return [(entry, None) if isinstance(entry, str) else (entry.get("file", ""), entry.get("line"))
             for entry in worknode.get("registers_in") or []]
@@ -4179,7 +4381,7 @@ class DecisionStore:
             return
         try:
             defs = json.loads(schema_path.read_text(encoding="utf-8")).get("$defs", {})
-            lines = path.read_text(encoding="utf-8").splitlines()
+            lines = jsonl_records(path)
         except (OSError, ValueError) as error:
             self.problems.append(f"managing decision store {path} cannot be read: {type(error).__name__}: {error}")
             return
@@ -4189,9 +4391,7 @@ class DecisionStore:
             self.problems.append(f"managing decision store {path}: the schema {schema_path} has no "
                                  "$defs/managing_decision_record to validate it against")
         keys: dict[str, list[str]] = collections.defaultdict(list)
-        for number, line in enumerate(lines, 1):
-            if not line.strip():
-                continue
+        for number, line in lines:
             try:
                 record = json.loads(line)
             except ValueError as error:
@@ -4222,7 +4422,7 @@ def managing_listed(worknode: dict[str, Any]) -> set[str]:
     return {record["decision_id"] for record in worknode.get("decision_records", []) if record.get("source") == "managing_decision"}
 
 
-def decision_problems(worknode: dict[str, Any], store: DecisionStore) -> list[str]:
+def decision_problems(worknode: dict[str, Any], store: DecisionStore, decided: bool = False) -> list[str]:
     listed = managing_listed(worknode)
     problems = []
     for finding in worknode.get("findings", []):
@@ -4232,6 +4432,9 @@ def decision_problems(worknode: dict[str, Any], store: DecisionStore) -> list[st
         if decision_id not in store.records:
             problems.append(f"finding {finding['finding_id']} names managing decision {decision_id}, which is not in "
                             f"{store.where()}")
+        elif decided and store.records[decision_id].get("status") != "decided":
+            problems.append(f"finding {finding['finding_id']} names managing decision {decision_id}, whose status in "
+                            f"{store.where()} is {store.records[decision_id].get('status')}, not decided")
         if decision_id not in listed:
             problems.append(f"finding {finding['finding_id']} names managing decision {decision_id}, which decision_records "
                             "does not list with source managing_decision")
@@ -4671,29 +4874,37 @@ class T3Tags:
 def reference_files(folder: Path) -> tuple[list[tuple[str, Path]], str | None]:
     if folder.is_symlink():
         return [], f"{folder.name} is a symbolic link"
-    if not folder.is_dir():
+    if not folder.exists():
         return [], None
+    if not folder.is_dir():
+        return [], f"{folder.name} exists but is not a folder"
     found: list[tuple[str, Path]] = []
-    pending = [folder]
+    pending = [(folder, False)]
     while pending:
-        current = pending.pop()
+        current, hidden = pending.pop()
         try:
             entries = sorted(os.scandir(current), key=lambda entry: entry.name)
         except OSError as error:
-            return [], f"{current.relative_to(folder).as_posix()} cannot be read ({type(error).__name__})"
+            where = current.relative_to(folder).as_posix() if current != folder else folder.name
+            return [], f"{where} cannot be read ({type(error).__name__})"
         for entry in entries:
-            if entry.name.startswith("."):
-                continue
             path = Path(entry.path)
             relative = path.relative_to(folder).as_posix()
+            dotted = hidden or entry.name.startswith(".")
             if entry.is_symlink():
                 return [], f"{relative} is a symbolic link"
             if entry.is_dir(follow_symlinks=False):
-                pending.append(path)
-            elif entry.is_file(follow_symlinks=False):
-                found.append((relative, path))
-            else:
+                pending.append((path, dotted))
+            elif not entry.is_file(follow_symlinks=False):
                 return [], f"{relative} is not a regular file"
+            elif dotted:
+                try:
+                    with path.open("rb"):
+                        pass
+                except OSError as error:
+                    return [], f"{relative} cannot be read ({type(error).__name__})"
+            else:
+                found.append((relative, path))
     return sorted(found, key=lambda pair: pair[0].encode("utf-8")), None
 
 
@@ -4910,6 +5121,31 @@ def speed_at_most_problems(worknode: dict[str, Any]) -> list[str]:
         elif percentile and float(percentile.group(1)) < 50:
             problems.append(f"{named} is at_most with {method}; an at-most percentile has N at least 50 (p95 for 95% of "
                             "runs)")
+    return problems
+
+
+def deferred_evidence_missing(entry: dict[str, Any] | None) -> list[str]:
+    if not isinstance(entry, dict):
+        return ["no deferred entry"]
+    missing = [] if entry.get("gate_verdict") == "pass" else [f"gate_verdict {entry.get('gate_verdict')}, not pass"]
+    missing += [field for field in ("completeness_check_ref", "test_binding_receipt_ref")
+                if not str(entry.get(field) or "").strip()]
+    if entry.get("risky") and not str(entry.get("referee_check_ref") or "").strip():
+        missing.append("referee_check_ref (the unit is risky)")
+    return missing
+
+
+def deferred_evidence_problems(worknode: dict[str, Any], index: PlanIndex) -> list[str]:
+    blockers = set(worknode["request"].get("blocker_refs") or [])
+    entries = {entry.get("plan_unit_id"): entry for entry in worknode.get("deferred") or [] if isinstance(entry, dict)}
+    problems = []
+    for unit_id in worknode["request"]["source_plan_unit_ids"]:
+        if unit_id not in index.deferrals or index.deferrals[unit_id]["item_id"] in blockers:
+            continue
+        missing = deferred_evidence_missing(entries.get(unit_id))
+        if missing:
+            problems.append(f"deferred unit {unit_id}'s {index.deferrals[unit_id]['item_id']} is gone from blocker_refs, but "
+                            f"its deferred entry lacks the evidence unblock needs: {', '.join(missing)}")
     return problems
 
 
@@ -5199,6 +5435,32 @@ def excused_tests(code: str, relative: str, checkout: Path, named: list[dict[str
     return ranges
 
 
+def module_children(relative: str, name: str) -> list[str]:
+    folder, _, stem = relative.rpartition("/")
+    where = rust_file_module(relative)
+    under = folder if (where is not None and not where[2]) or stem == "mod.rs" else f"{folder}/{stem[:-3]}"
+    under = under.strip("/")
+    return [f"{under}/{name}.rs" if under else f"{name}.rs", f"{under}/{name}/mod.rs" if under else f"{name}/mod.rs"]
+
+
+def test_declared_files(worknode: dict[str, Any], codes: dict[str, str]) -> set[str]:
+    declared: set[str] = set()
+    for file, line in registrations(worknode):
+        parsed = parse_registration(line) if isinstance(line, str) else None
+        if parsed and parsed[0]:
+            declared.update(module_children(file, parsed[2]))
+    for relative, code in codes.items():
+        for match in CFG_TEST_DECLARATION.finditer(code):
+            declared.update(module_children(relative, match.group(1)))
+    tested = declared & set(codes)
+    while True:
+        grown = {child for relative in tested for match in MODULE_DECLARATION.finditer(codes[relative])
+                 for child in module_children(relative, match.group(1)) if child in codes} - tested
+        if not grown:
+            return tested
+        tested |= grown
+
+
 def clock_scan(worknode: dict[str, Any], checkout: Path) -> tuple[list[str], list[str]]:
     named = [entry for entry in (named_test(str(check.get("completion_command", "")))
                                  for _, check in worknode_checks(worknode) if check.get("speed")) if entry]
@@ -5215,12 +5477,14 @@ def clock_scan(worknode: dict[str, Any], checkout: Path) -> tuple[list[str], lis
                 files.append(target)
         else:
             absent.append(entry)
+    codes = {path.relative_to(checkout).as_posix(): rust_code_only(path.read_text(encoding="utf-8"))
+             for path in dict.fromkeys(files)}
+    declared_tests = test_declared_files(worknode, codes)
     hits: list[str] = []
     for path in dict.fromkeys(files):
-        text = path.read_text(encoding="utf-8")
-        code = rust_code_only(text)
         relative = path.relative_to(checkout).as_posix()
-        if "tests" in Path(relative).parts[:-1]:
+        code = codes[relative]
+        if "tests" in Path(relative).parts[:-1] or relative in declared_tests:
             regions = [(0, len(code))]
         else:
             regions = [(match.end() - 1, brace_end(code, match.end() - 1)) for match in CFG_TEST_MOD.finditer(code)]
@@ -5250,7 +5514,7 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
                    skip_registers_in: bool = False, base_root: Path | None = None,
                    decision_store: Path | None = None, for_gate: bool = False, t3_tags: T3Tags | None = None,
                    prerequisite_paths: list[Path] | None = None, receipt: dict[str, Any] | None = None,
-                   t3_refs: T3Refs | None = None) -> list[str]:
+                   t3_refs: T3Refs | None = None, catalogue: ScreenCatalogue | None = None) -> list[str]:
     notes = [] if notes is None else notes
     require_filled = require_filled or for_dispatch or for_gate
     handing = for_gate or for_dispatch
@@ -5308,7 +5572,9 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         for error in envelope.iter_errors(worknode if require_filled else with_placeholders(worknode)):
             problems.append(f"{tag}: envelope {'/'.join(map(str, error.path))}: {error.message[:160]}")
         saved_request = worknode["request"]
-        request = dict(saved_request, acceptance_criteria=render_criteria(worknode))
+        gated_round7 = compiled_from(worknode, ROUND7_CHECKS_FROM)
+        fresh_binding = render_test_binding(worknode, index)
+        request = dict(saved_request, acceptance_criteria=render_criteria(worknode), test_binding=fresh_binding)
         for error in canonical.iter_errors(request if require_filled else with_placeholders(request)):
             problems.append(f"{tag}: worknode_request {'/'.join(map(str, error.path))}: {error.message[:160]}")
         if not saved_request.get("acceptance_criteria"):
@@ -5321,6 +5587,9 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         elif saved_request["acceptance_criteria"] != request["acceptance_criteria"]:
             problems.append(f"{tag}: saved request acceptance_criteria differ from the acceptance items as this compiler "
                             "renders them; the managing step's recompile renders them again")
+        bound_binding, noted_binding = binding_problems(worknode, fresh_binding, handing)
+        problems.extend(bound_binding)
+        notes.extend(noted_binding)
         if require_filled and contains_fill(worknode):
             problems.append(f"{tag}: unfilled gaps remain")
         sources = request["source_plan_unit_ids"]
@@ -5437,14 +5706,27 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         if gated_amendment:
             amended.add(worknode_id)
         gated_round5 = compiled_from(worknode, ROUND5_CHECKS_FROM)
+        designed, design_notes, design_refused = design_problems(worknode, catalogue, handing)
         (problems if gated_amendment else notes).extend(f"{tag}: {problem}" for problem in (
-            feature_problems(worknode) + design_problems(worknode)
-            + (speed_problems(worknode) if gated_amendment and not gated_round4 else [])
+            designed + (speed_problems(worknode) if gated_amendment and not gated_round4 else [])
             + journey_problems(worknode) + registration_problems(worknode)))
+        notes.extend(f"{tag}: {note}" for note in design_notes)
+        problems.extend(f"{tag}: {problem}" for problem in design_refused)
+        (problems if gated_amendment and (worknode["status"] in FEATURE_STATES or gated_round7) else notes).extend(
+            f"{tag}: {problem}" for problem in feature_problems(worknode))
+        if for_dispatch:
+            problems.extend(f"{tag}: {problem}" for problem in design_manifest_problems(worknode, catalogue))
         (problems if gated_amendment or for_dispatch else notes).extend(
             f"{tag}: {problem}" for problem in host_problems(worknode, hosts) + wake_problems(worknode))
-        (problems if gated_round4 else notes).extend(f"{tag}: {problem}" for problem in (
-            decision_problems(worknode, store) + speed_rule_problems(worknode)))
+        (problems if gated_round4 or handing else notes).extend(f"{tag}: {problem}" for problem in decision_problems(
+            worknode, store, decided=gated_round7 or handing))
+        (problems if gated_round4 else notes).extend(f"{tag}: {problem}" for problem in speed_rule_problems(worknode))
+        (problems if gated_round7 else notes).extend(f"{tag}: {problem}" for problem in (
+            wiring_problems(worknode) + status_state_problems(worknode) + screen_route_problems(worknode)))
+        (problems if gated_round7 or for_dispatch else notes).extend(
+            f"{tag}: {problem}" for problem in broken_copy_problems(worknode, not gated_round7))
+        if for_dispatch:
+            problems.extend(f"{tag}: {problem}" for problem in deferred_evidence_problems(worknode, index))
         (problems if handing else notes).extend(f"{tag}: {problem}" for problem in hand_off_problems(worknode, store))
         (problems if gated_round5 else notes).extend(f"{tag}: {problem}" for problem in (
             speed_at_most_problems(worknode) + assumption_key_problems(worknode) + test_root_problems(worknode)))
@@ -5470,12 +5752,16 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
             elif any(entry.endswith(".rs") for entry in worknode["request"]["write_set_candidates"]):
                 unbased.append(worknode_id)
         if require_filled:
-            missing, unnamed, weakened = never_drop_trace(index, worknode, sources, parts)
+            missing, unnamed, unrecorded, weakened = never_drop_trace(index, worknode, sources, parts)
             reported = {record["acceptance_unit_id"] for unit_id in sources if unit_id in index.units
                         and index.criteria_state(unit_id) == "real" for record in index.real_acceptance(unit_id)}
             trace = [f"{tag}: never-drop trace: acceptance unit {acceptance_id} is neither traced to an item nor left over"
-                     for acceptance_id in missing if acceptance_id not in reported] + [f"{tag}: {text}" for text in unnamed]
+                     for acceptance_id in missing if acceptance_id not in reported] + [f"{tag}: {text}" for text in unrecorded]
             (problems if gated_format or for_dispatch else notes).extend(trace)
+            if gated_round7:
+                (problems if handing else notes).extend(f"{tag}: {text}; {UNNAMED_LEFTOVER_STEP}" for text in unnamed)
+            else:
+                (problems if gated_format or for_dispatch else notes).extend(f"{tag}: {text}" for text in unnamed)
             notes.extend(f"{tag}: {text}" for text in weakened)
         write_sets[worknode_id] = set(worknode["request"]["write_set_candidates"]) - {FILL}
         registered[worknode_id] = set() if gated_round5 else {file for file, _ in registrations(worknode)}
@@ -5490,8 +5776,11 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         return max(holders[unit_id]) if holders.get(unit_id) else None
 
     order = known_order(graph, known)
+    journeys = journey_edges(known)
     for worknode_id, worknode in files.items():
         gated_amendment = worknode_id in amended
+        (problems if compiled_from(worknode, ROUND7_CHECKS_FROM) or handing else notes).extend(
+            f"{worknode_id}: {problem}" for problem in journey_target_problems(worknode, set(known), graph))
         (problems if gated_amendment else notes).extend(
             f"{worknode_id}: {problem}" for problem in prerequisite_problems(worknode, known, unit_owner, order))
         (problems if gated_amendment or for_dispatch else notes).extend(
@@ -5532,6 +5821,20 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         worknode = json.loads(path.read_text(encoding="utf-8"))
         for target in worknode["request"]["ordering"]["depends_on"] + worknode["request"]["ordering"]["required_before_start"]:
             ordered[worknode["worknode_id"]].add(target)
+    for owner, listed in journeys.items():
+        ordered[owner] |= set(listed)
+    order_edges: dict[str, set[str]] = collections.defaultdict(set)
+    for node_id, node in (graph.nodes.items() if graph is not None else []):
+        order_edges[node_id] |= set(node.get("depends_on") or [])
+    for worknode_id, document in known.items():
+        ordering = document.get("request", {}).get("ordering", {})
+        order_edges[worknode_id] |= set(ordering.get("depends_on") or []) | set(ordering.get("required_before_start") or [])
+    for owner, listed in journeys.items():
+        order_edges[owner] |= set(listed)
+    for cycle, text in journey_cycles(find_cycles(order_edges), journeys):
+        owners = sorted({left for left, right in zip(cycle, cycle[1:]) if right in journeys.get(left, {})})
+        bound = handing or any(compiled_from(known[owner], ROUND7_CHECKS_FROM) for owner in owners if owner in known)
+        (problems if bound else notes).append(f"{', '.join(owners)}: {text}")
     reach: dict[str, set[str]] = {}
 
     def reachable(node: str) -> set[str]:
@@ -5625,6 +5928,8 @@ def clock_seam_use(worknode: dict[str, Any]) -> dict[str, Any] | None:
 
 def speed_line(speed: dict[str, Any]) -> str:
     bound = {"at_most": "at most", "at_least": "at least"}.get(str(speed.get("bound")), "bound not stated")
+    if speed.get("strict") is True:
+        bound += " (strict: the number itself fails)"
     statistic = str(speed.get("method", "")).removesuffix("_of_repeated_runs") or "statistic not stated"
     runs = f"{speed['runs']} runs" if speed.get("runs") else "repeated runs (count not stated)"
     source = speed.get("source") or {}
@@ -5641,6 +5946,8 @@ def check_lines(check: dict[str, Any]) -> list[str]:
         f"Expected result: {check['expected_result']}",
         f"Fails on the base because: {check['fails_on_base_because']}",
     ]
+    if check.get("broken_copy"):
+        lines.append(f"Broken copy it must fail: {check['broken_copy']}")
     if check.get("speed"):
         lines.append(speed_line(check["speed"]))
     if check["inputs"]:
@@ -5653,8 +5960,86 @@ def check_lines(check: dict[str, Any]) -> list[str]:
     return lines
 
 
+def wiring_lines(worknode: dict[str, Any]) -> list[str]:
+    rows = [row for row in worknode.get("wiring") or [] if isinstance(row, dict)]
+    if not rows:
+        return []
+    lines = ["", "## Wiring (each row this WorkNode wires; the other sides come from the WorkNodes named)"]
+    for row in rows:
+        kind = row.get("kind", "command")
+        built = row.get("sides") or ([row["side"]] if row.get("side") else [])
+        others = list(row.get("other_side_worknodes") or ([row["other_side_worknode"]] if row.get("other_side_worknode")
+                                                           else []))
+        lines.append(f"- `{row.get('ui_element_id')}` -> `{row.get('ui_command_id')}` -> `{row.get('handler_location')}` "
+                     f"({kind}" + (f", contract {row['contract_ref']}" if row.get("contract_ref") else "") + "); "
+                     f"this WorkNode builds: {', '.join(built) or 'not stated'}; the other sides come from: "
+                     f"{', '.join(others) or 'this WorkNode alone'}")
+    if any(row.get("kind") == "local_action" for row in rows):
+        lines.append("A local_action row is a typed local UI action: it resolves through its contract to the local route, "
+                     "never to a cmd. domain command or a domain handler.")
+    return lines
+
+
+def readable_beside(listed: str, folder: Path | None, catalogue: "ScreenCatalogue | None" = None) -> Path | None:
+    target = Path(listed)
+    candidates = [target] if target.is_absolute() else (
+        ([catalogue.resolve(listed)] if catalogue is not None else []) + ([folder / target] if folder is not None else []))
+    return next((candidate for candidate in candidates if candidate.is_file()), None)
+
+
+def design_lines(worknode: dict[str, Any], folder: Path | None, catalogue: "ScreenCatalogue | None") -> list[str]:
+    source = worknode.get("design_source")
+    if not isinstance(source, dict):
+        return []
+    lines = ["", "## Design source (a faithful copy of a pinned design; the gate measures the build against these shots)",
+             f"- Screen: {source.get('catalogue_screen')}; reference shot at this WorkNode's size and look: "
+             f"{source.get('path')} (sha256 {str(source.get('sha256'))[:12]})"]
+    manifest = source.get("manifest")
+    if not isinstance(manifest, dict):
+        lines.append("- Manifest: none written; the catalogue has no manifest for this screen yet")
+        return lines
+    lines.append(f"- Manifest: {manifest.get('path')} (sha256 {str(manifest.get('sha256'))[:12]})")
+    target = readable_beside(str(manifest.get("path", "")), folder, catalogue)
+    if target is None:
+        lines.append("  The manifest file is not beside this brief; read its shots and anchors from the catalogue.")
+        return lines
+    if sha256_file(target) != manifest.get("sha256"):
+        lines.append(f"  The manifest at {target} no longer matches its sha256; stop and report.")
+        return lines
+    document = json.loads(target.read_text(encoding="utf-8"))
+    for shot in document.get("shots") or []:
+        anchors = shot.get("anchors")
+        anchor_path = anchors.get("path") if isinstance(anchors, dict) else anchors
+        anchor_sha = anchors.get("sha256") if isinstance(anchors, dict) else shot.get("anchors_sha256")
+        lines.append(f"  - shot {shot.get('look')} {shot.get('size')}: {shot.get('png') or shot.get('path')} (sha256 "
+                     f"{str(shot.get('png_sha256') or shot.get('sha256'))[:12]}); anchors {anchor_path} (sha256 "
+                     f"{str(anchor_sha)[:12]})")
+    data = document.get("test_data")
+    if data:
+        entries = data if isinstance(data, list) else [data]
+        lines += [f"  - test data: {entry.get('path')} (sha256 {str(entry.get('sha256'))[:12]})" if isinstance(entry, dict)
+                  else f"  - test data: {entry}" for entry in entries]
+    return lines
+
+
+def design_brief_lines(worknode: dict[str, Any], folder: Path | None) -> list[str]:
+    design = worknode.get("design_brief")
+    if not isinstance(design, dict):
+        return []
+    lines = ["", f"## Design brief (by {design.get('author_model')}, run {design.get('run_id')})",
+             f"- Path: {design.get('path')} (sha256 {str(design.get('sha256'))[:12]})"]
+    target = readable_beside(str(design.get("path", "")), folder)
+    if target is None:
+        lines.append("The design brief file is not readable from here; stop and report.")
+    elif sha256_file(target) != design.get("sha256"):
+        lines.append(f"The design brief at {target} no longer matches its sha256; stop and report.")
+    else:
+        lines += ["", target.read_text(encoding="utf-8").strip()]
+    return lines
+
+
 def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str, folder: Path | None = None,
-                 fleet_build: str | None = None) -> str:
+                 fleet_build: str | None = None, catalogue: "ScreenCatalogue | None" = None) -> str:
     lines = [
         f"# Build {worknode['worknode_id']}: {worknode['title']}",
         "",
@@ -5738,7 +6123,9 @@ def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str, 
                   f"- Source page: {screen.get('source_page')}",
                   "- Screenshots: " + (", ".join(screen.get("screenshots") or []) or "none"),
                   f"- Theme: {screen.get('theme')}; window {screen.get('window')}",
+                  f"- Look: {screen.get('look') or 'not stated (the catalogue matches a shot by its look id)'}",
                   f"- Test data: {screen.get('test_data')}"]
+    lines += design_lines(worknode, folder, catalogue) + design_brief_lines(worknode, folder) + wiring_lines(worknode)
     guide = fixture_guide(folder, worknode) if folder else []
     if guide:
         lines += ["", "## Fixture guide"] + guide
@@ -5913,10 +6300,9 @@ def draw_sample(index: PlanIndex, size: int, seed: int, map_path: Path | None, b
                 threshold: float) -> tuple[dict[str, Any], dict[str, Any]]:
     mapped: dict[str, dict[str, Any]] = {}
     if map_path:
-        with map_path.open(encoding="utf-8") as handle:
-            for line in handle:
-                row = json.loads(line)
-                mapped[row["unit"]] = row
+        for _, line in jsonl_records(map_path):
+            row = json.loads(line)
+            mapped[row["unit"]] = row
     parts = product_parts(index, by, None)
     planned, _ = group_scope(index, {"set": "ALL", "parts": [
         {"part_id": "/".join(key), "kind": "core", "select": {"units": units}} for key, units in parts.items()],
@@ -6270,17 +6656,31 @@ def recompile_gap(document: dict[str, Any]) -> str | None:
     return f"{', '.join(wrong)} not a list" if wrong else None
 
 
-def t3_refresh(document: dict[str, Any], tags: T3Tags, refs: T3Refs) -> tuple[list[str], list[dict[str, str]]]:
+def key_areas(entries: list[Any]) -> set[str]:
+    return {match["area"] for match in (T3_KEY.fullmatch(str(entry)) for entry in entries) if match}
+
+
+def t3_refresh(document: dict[str, Any], tags: T3Tags,
+               refs: T3Refs) -> tuple[list[str], list[str], list[str], list[dict[str, str]]]:
     units = document["request"]["source_plan_unit_ids"]
-    keys, _ = t3_keys(document)
-    for area in sorted(set(keys) | set(t3_areas(t3_tagged(units, tags)))):
+    prefill = t3_prefill(units, tags, refs)
+    prefill_areas = key_areas(prefill)
+    keys, other = t3_keys(document)
+    old_prefill = document.get("t3_refs_prefill")
+    if isinstance(old_prefill, list):
+        old_areas = key_areas(old_prefill)
+        drafter_areas = [area for area in keys if area not in old_areas]
+        drafter_other = [entry for entry in other if entry not in old_prefill]
+        dropped = sorted(old_areas - prefill_areas - set(drafter_areas))
+    else:
+        drafter_areas, drafter_other, dropped = list(keys), list(other), []
+    for area in sorted(prefill_areas | set(drafter_areas)):
         if refs.trouble(area):
             raise RecompileRefused(f"{document['worknode_id']}: T3 area {area}'s reference at {refs.path(area).as_posix()}/ "
                                    f"is refused: {refs.trouble(area)}")
-    fresh = t3_prefill(units, tags, refs)
-    written = {match["area"] for match in map(T3_KEY.fullmatch, fresh) if match}
-    keys, other = t3_keys(document)
-    for area in keys:
+    fresh = list(prefill)
+    written = set(prefill_areas)
+    for area in drafter_areas:
         if area in written:
             continue
         if refs.digest(area) is None:
@@ -6288,9 +6688,30 @@ def t3_refresh(document: dict[str, Any], tags: T3Tags, refs: T3Refs) -> tuple[li
                                    f"reference at {refs.path(area).as_posix()}/")
         fresh.append(refs.key(area))
         written.add(area)
-    fresh += [entry for entry in other if entry not in fresh]
+    fresh += [entry for entry in drafter_other if entry not in fresh]
     waiting = [dict(entry, worknode_id=document["worknode_id"]) for entry in t3_waiting(units, tags, refs)]
-    return fresh, waiting
+    return fresh, prefill, dropped, waiting
+
+
+def t3_dropped_gaps(document: dict[str, Any], dropped: list[str], tags: T3Tags) -> list[tuple[dict[str, Any], str]]:
+    if contains_fill(document) or not dropped:
+        return []
+    units = document["request"]["source_plan_unit_ids"]
+    tagged = t3_tagged(units, tags)
+    gaps = []
+    for area in dropped:
+        in_area = [unit_id for unit_id, entry in sorted(tagged.items()) if area in (entry.get("areas") or [])]
+        holders = in_area or units[:1]
+        states = ", ".join(f"{unit_id} {tagged[unit_id].get('state')}" for unit_id in in_area) or "none"
+        gap_key = "|".join(sorted(holders) + ["unsettled_detail", f"t3 pre-fill key {area} dropped"])
+        gaps.append(({"finding_id": f"F-{document['worknode_id']}-t3-dropped-{area}", "kind": "unsettled_detail",
+                      "plan_unit_id": holders[0], "disposition": "open_gap", "severity": "medium",
+                      "text": f"The compiler's pre-fill key t3:{area} dropped out of t3_refs: no unit of this WorkNode is now "
+                              f"tagged in T3 area {area} in a state but contract-only (units tagged there now: {states}). "
+                              "The managing AI confirms whether that area's checks still belong, with a decide record; "
+                              f"gap key {gap_key}."},
+                     f"open_gap added for the dropped pre-fill key t3:{area}"))
+    return gaps
 
 
 def t3_digest_gaps(document: dict[str, Any], before: list[str], after: list[str],
@@ -6328,7 +6749,8 @@ def t3_digest_gaps(document: dict[str, Any], before: list[str], after: list[str]
 
 def recompile(paths: list[Path], graph: WorkGraph | None, known_paths: list[Path], clock_seam: str | None,
               clock_seam_worknode: str | None, index: PlanIndex | None = None, tags: T3Tags | None = None,
-              refs: T3Refs | None = None) -> tuple[dict[Path, dict[str, Any]], dict[str, Any]]:
+              refs: T3Refs | None = None,
+              catalogue: ScreenCatalogue | None = None) -> tuple[dict[Path, dict[str, Any]], dict[str, Any]]:
     if tags is not None and tags.error:
         raise RecompileRefused(tags.error)
     if tags is not None and refs is None:
@@ -6362,12 +6784,18 @@ def recompile(paths: list[Path], graph: WorkGraph | None, known_paths: list[Path
     for worknode_id, document in by_id.items():
         ordering = document["request"]["ordering"]
         edges[worknode_id] = set(ordering["depends_on"]) | set(ordering.get("required_before_start", []))
+    journeys = journey_edges(known)
+    for owner, listed in journeys.items():
+        edges[owner] |= set(listed)
     cycles = find_cycles(edges)
     if cycles:
-        raise RecompileRefused("the ordering already cycles: " + "; ".join(" -> ".join(cycle) for cycle in cycles))
+        named = journey_cycles(cycles, journeys)
+        raise RecompileRefused("; ".join(text for _, text in named) if named else
+                               "the ordering already cycles: " + "; ".join(" -> ".join(cycle) for cycle in cycles))
     changes: dict[str, list[str]] = collections.defaultdict(list)
     stubs: list[dict[str, Any]] = []
     t3_waiting_entries: list[dict[str, str]] = []
+    bindings: dict[str, dict[str, Any]] = {}
     if clock_seam:
         seam_from, seam_type = clock_seam.rsplit("::", 1)
         for worknode_id, document in by_id.items():
@@ -6423,7 +6851,9 @@ def recompile(paths: list[Path], graph: WorkGraph | None, known_paths: list[Path
             changes[later].append(reason)
     cycles = find_cycles(edges)
     if cycles:
-        raise RecompileRefused("ordering the write sets would cycle: " + "; ".join(" -> ".join(cycle) for cycle in cycles))
+        named = journey_cycles(cycles, journeys)
+        raise RecompileRefused("ordering the write sets would cycle: " + "; ".join(
+            [text for _, text in named] or [" -> ".join(cycle) for cycle in cycles]))
     order = graph_order(edges)
     holders: dict[str, list[str]] = collections.defaultdict(list)
     for worknode_id, document in known.items():
@@ -6445,21 +6875,42 @@ def recompile(paths: list[Path], graph: WorkGraph | None, known_paths: list[Path
         if document["request"].get("acceptance_criteria") != rendered:
             changes[worknode_id].append("saved criteria rendered again")
             document["request"]["acceptance_criteria"] = rendered
+        if index is not None:
+            binding = render_test_binding(document, index)
+            if document["request"].get("test_binding") != binding:
+                changes[worknode_id].append("test binding rendered again")
+                document["request"]["test_binding"] = binding
+            bindings[worknode_id] = binding
+        if catalogue is not None:
+            screen = (document.get("context") or {}).get("screen")
+            design = catalogue.design_source(screen) if isinstance(screen, dict) and not contains_fill(screen) else None
+            if design and document.get("design_source") != design:
+                changes[worknode_id].append(f"design_source written from the screen catalogue ({design['path']}"
+                                            + (f", manifest {design['manifest']['path']}" if design.get("manifest") else "")
+                                            + ")")
+                document["design_source"] = design
         if tags is not None and refs is not None:
-            fresh, waiting = t3_refresh(document, tags, refs)
+            fresh, prefill, dropped, waiting = t3_refresh(document, tags, refs)
             t3_waiting_entries.extend(waiting)
+            gaps = t3_dropped_gaps(document, dropped, tags)
             if fresh and document.get("t3_refs") != fresh:
-                gaps = t3_digest_gaps(document, list(document.get("t3_refs") or []), fresh, tags)
+                gaps = t3_digest_gaps(document, list(document.get("t3_refs") or []), fresh, tags) + gaps
                 changes[worknode_id].append("t3_refs refreshed")
                 document["t3_refs"] = fresh
-                held = {finding.get("finding_id") for finding in document.get("findings", [])}
-                for finding, note in gaps:
-                    if finding["finding_id"] not in held:
-                        document.setdefault("findings", []).append(finding)
-                        changes[worknode_id].append(note)
             elif not fresh and "t3_refs" in document:
                 changes[worknode_id].append("t3_refs removed: no T3-tagged unit and no key")
                 del document["t3_refs"]
+            if prefill and document.get("t3_refs_prefill") != prefill:
+                changes[worknode_id].append("t3_refs_prefill written")
+                document["t3_refs_prefill"] = prefill
+            elif not prefill and "t3_refs_prefill" in document:
+                changes[worknode_id].append("t3_refs_prefill removed: the compiler writes no key")
+                del document["t3_refs_prefill"]
+            held = {finding.get("finding_id") for finding in document.get("findings", [])}
+            for finding, note in gaps:
+                if finding["finding_id"] not in held:
+                    document.setdefault("findings", []).append(finding)
+                    changes[worknode_id].append(note)
     generations = []
     for path, document in documents.items():
         after = content_sha256(document)
@@ -6478,26 +6929,105 @@ def recompile(paths: list[Path], graph: WorkGraph | None, known_paths: list[Path
                "plan_root": str(index.root) if index is not None else None,
                "t3_tags": {"path": str(tags.path), "sha256": tags.sha256} if tags is not None else None,
                "t3_refs": refs.record() if refs is not None and tags is not None else None,
-               "t3_waiting": t3_waiting_entries, "generations": generations, "files": [{"path": str(path), "worknode_id": document["worknode_id"],
-                                                   "sha256_before": sha256_file(path),
-                                                   "changes": changes.get(document["worknode_id"], [])}
-                                                  for path, document in documents.items()]}
+               "screen_catalogue": {"path": str(catalogue.path), "sha256": catalogue.sha256} if catalogue is not None else None,
+               "t3_waiting": t3_waiting_entries, "generations": generations,
+               "files": [{"path": str(path), "worknode_id": document["worknode_id"], "sha256_before": sha256_file(path),
+                          "changes": changes.get(document["worknode_id"], []),
+                          "test_binding": bindings.get(document["worknode_id"])}
+                         for path, document in documents.items()]}
     return documents, receipt
 
+
+
+class UnblockRefused(Exception):
+    pass
+
+
+def unblock(paths: list[Path], index: PlanIndex) -> tuple[dict[Path, dict[str, Any]], dict[str, Any]]:
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    registry_sha = sha256_file(index.registry_path)
+    documents: dict[Path, dict[str, Any]] = {}
+    entries = []
+    for path in paths:
+        document = json.loads(path.read_text(encoding="utf-8"))
+        pinned = (document.get("provenance") or {}).get("registry_sha256")
+        if pinned != registry_sha:
+            raise UnblockRefused(f"{path}: its compile pinned the deferral registry at sha256 {pinned}, and --root's "
+                                 f"registry {index.registry_path} has {registry_sha}; unblock reads the compile's pinned "
+                                 "plans")
+        request = document["request"]
+        before = content_sha256(document)
+        blockers = list(request.get("blocker_refs") or [])
+        deferred = {entry.get("plan_unit_id"): entry for entry in document.get("deferred") or [] if isinstance(entry, dict)}
+        removed, waiting = [], []
+        for unit_id in request["source_plan_unit_ids"]:
+            if unit_id not in index.deferrals:
+                continue
+            item_id = index.deferrals[unit_id]["item_id"]
+            missing = deferred_evidence_missing(deferred.get(unit_id))
+            if missing:
+                waiting.append({"plan_unit_id": unit_id, "deferral_item_id": item_id, "missing": missing})
+            elif item_id in blockers:
+                blockers.remove(item_id)
+                entry = deferred[unit_id]
+                removed.append({"plan_unit_id": unit_id, "deferral_item_id": item_id,
+                                "completeness_check_ref": entry.get("completeness_check_ref"),
+                                "referee_check_ref": entry.get("referee_check_ref"),
+                                "test_binding_receipt_ref": entry.get("test_binding_receipt_ref")})
+        request["blocker_refs"] = blockers
+        status_change = None
+        if removed and not blockers:
+            old_status, old_request = document.get("status"), request.get("status")
+            request["status"] = "request_draft"
+            if old_status == "blocked":
+                document["status"] = "draft"
+                document.setdefault("state_history", []).append({
+                    "state": "draft", "at": stamp, "generation": document.get("generation", 0),
+                    "reason": "unblock: every deferred unit's criteria passed the checks and the gate ("
+                              + ", ".join(entry["deferral_item_id"] for entry in removed) + ")"})
+            status_change = {"status": [old_status, document.get("status")], "request_status": [old_request, "request_draft"]}
+        documents[path] = document
+        entries.append({"path": str(path), "worknode_id": document["worknode_id"], "sha256_before": sha256_file(path),
+                        "content_sha256_before": before, "content_sha256_after": content_sha256(document),
+                        "removed": removed, "still_waiting": waiting, "blocker_refs": blockers,
+                        "status_change": status_change})
+    receipt = {"command": "unblock", "compiler_version": COMPILER_VERSION, "at": stamp, "plan_root": str(index.root),
+               "registry": {"path": str(index.registry_path), "sha256": registry_sha}, "files": entries}
+    return documents, receipt
+
+
+def brief_receipt(worknode: dict[str, Any], brief_path: Path, text: str, context_path: Path) -> dict[str, Any]:
+    data = (text + "\n").encode("utf-8")
+    return {"command": "brief", "compiler_version": COMPILER_VERSION, "worknode_id": worknode["worknode_id"],
+            "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "brief": {"path": str(brief_path), "words": len(text.split()), "bytes": len(data), "sha256": sha256_bytes(data)},
+            "context": {"path": str(context_path), "bytes": context_path.stat().st_size if context_path.is_file() else None},
+            "content_sha256": content_sha256(worknode)}
 
 
 ANY_VERSION: tuple[int, ...] = ()
 EVERY_RUN, FILLED, GATE, DISPATCH, HANDING = "every run", "--filled", "--for-gate", "--for-dispatch", "--for-gate, --for-dispatch"
 KNOWN_RUNS = (EVERY_RUN, FILLED, GATE, DISPATCH, HANDING, "note", "skeleton", "setup", "recompile", "backport-check",
-              "clock-scan")
+              "clock-scan", "unblock", "brief")
 CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
     ("envelope", ANY_VERSION, EVERY_RUN, "", "the WorkNode validates against the WorkNode schema (gaps may stay unfilled "
                                              "without --filled)"),
-    ("canonical-request", ANY_VERSION, EVERY_RUN, "", "request, with its acceptance_criteria rendered fresh from the items, "
-                                                      "validates against the canonical worknode_request"),
+    ("canonical-request", ANY_VERSION, EVERY_RUN, "", "request, with its acceptance_criteria rendered fresh from the items "
+                                                      "and its test_binding rendered fresh from the checks, validates against "
+                                                      "the canonical worknode_request"),
     ("saved-criteria", ANY_VERSION, EVERY_RUN, HANDING, "saved acceptance_criteria that are there equal the acceptance items as "
                                                         "this compiler renders them, on every run; empty ones print one note "
                                                         "naming recompile, and the hand-off runs refuse them missing or "
+                                                        "different"),
+    ("saved-binding", ANY_VERSION, EVERY_RUN, HANDING, "the saved request test_binding equals the one this compiler "
+                                                        "renders: generated_test_ids the check ids of the items and owned "
+                                                        "journeys in order, completion_commands each check's command "
+                                                        "(first appearance kept) then the skeleton's own, "
+                                                        "expected_artifacts each required_artifact that is not none, "
+                                                        "visual_evidence_required true for a screen or a visual or "
+                                                        "screenshot check, the rest as the skeleton writes it; no "
+                                                        "generated_test_ids while the WorkNode has checks prints one note "
+                                                        "naming recompile, and the hand-off runs refuse it missing or "
                                                         "different"),
     ("unfilled", ANY_VERSION, FILLED, "", "no __fill__ gap remains"),
     ("unit-parts", ANY_VERSION, EVERY_RUN, "", "unit_parts name exactly the source units"),
@@ -6537,8 +7067,14 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
     ("creative", FORMAT_CHECKS_FROM, EVERY_RUN, "", "creative is present, with creative_reason when it differs from "
                                                     "creative_prefill"),
     ("screen-creative", FORMAT_CHECKS_FROM, EVERY_RUN, "", "kind screen is creative gui or creative"),
+    ("screen-route", ROUND7_CHECKS_FROM, EVERY_RUN, "", "request.capability_lane gui_frontend_worker, the screen route, is "
+                                                       "creative gui or creative"),
     ("trace-missing", FORMAT_CHECKS_FROM, FILLED, DISPATCH, "every acceptance unit is traced to an item or left over"),
-    ("trace-unnamed", FORMAT_CHECKS_FROM, FILLED, DISPATCH, "a leftover names a later WorkNode id"),
+    ("trace-unnamed", FORMAT_CHECKS_FROM, FILLED, DISPATCH, "a leftover names a later WorkNode id, and a criterion labelled "
+                                                            "historical that maps to no item has a finding recording its "
+                                                            "retirement; from 0.10.0 a leftover naming no later WorkNode is "
+                                                            "a note naming the managing step on --filled runs and binds on "
+                                                            "--for-gate and --for-dispatch"),
     ("leftover-target", AMENDMENT_CHECKS_FROM, EVERY_RUN, DISPATCH, "a leftover's WorkNode is in the set or the WorkGraph, "
                                                                     "is not itself, holds the id, and its chain ends at a "
                                                                     "check"),
@@ -6548,8 +7084,17 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
     ("prerequisites", AMENDMENT_CHECKS_FROM, EVERY_RUN, "", "prerequisites list the WorkGraph's order and depends_outside_ids, in "
                                                             "that order, and record what each provides as its file (in the set or "
                                                             "given with --worknodes) does"),
-    ("features", AMENDMENT_CHECKS_FROM, EVERY_RUN, "", "a checked set P or L WorkNode has features"),
-    ("design-source", AMENDMENT_CHECKS_FROM, EVERY_RUN, "", "gui only with design_source, whose screen is context.screen's"),
+    ("features", AMENDMENT_CHECKS_FROM, EVERY_RUN, "", "a set P or L WorkNode has features at checked and accepted; from "
+                                                       "0.10.0 at every later state too (leftover, intake_pending and the "
+                                                       "coordinator's states)"),
+    ("design-source", AMENDMENT_CHECKS_FROM, EVERY_RUN, HANDING, "design_source's screen is context.screen's; gui without "
+                                                                 "design_source prints a note naming recompile on an ordinary "
+                                                                 "run (a problem when --screen-catalogue maps no shot for "
+                                                                 "context.screen), and the hand-off runs refuse it; from "
+                                                                 "0.10.0 the catalogue matches a shot by context.screen.look "
+                                                                 "and window, never by theme"),
+    ("design-manifest", ANY_VERSION, DISPATCH, DISPATCH, "with --screen-catalogue: design_source.manifest's file still "
+                                                         "matches its sha256"),
     ("host-names", AMENDMENT_CHECKS_FROM, EVERY_RUN, DISPATCH, "no fleet host name in a field the drafter writes"),
     ("speed-runs-0.6", AMENDMENT_CHECKS_FROM, EVERY_RUN, "", "0.6.x only (round 3's reading): runs is present and at its "
                                                             "floor unless the quoted source gives a count"),
@@ -6557,6 +7102,24 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
                                                          "entry with its wake, with a deferred_criteria wake for each dac- "
                                                          "blocker"),
     ("journey-owner", AMENDMENT_CHECKS_FROM, EVERY_RUN, "", "a journey does not list its owner in worknode_ids"),
+    ("journey-targets", ROUND7_CHECKS_FROM, EVERY_RUN, HANDING, "every id in a journey's worknode_ids is in the checked set "
+                                                                "(with --worknodes) or the WorkGraph, and the journey names "
+                                                                "source_acceptance_unit_ids or plan_unit_ids"),
+    ("journey-cycle", ROUND7_CHECKS_FROM, EVERY_RUN, HANDING, "with each journey's owner ordered after every WorkNode it "
+                                                              "lists, the WorkGraph and the set's ordering hold no cycle; a "
+                                                              "cycle through a journey edge is refused and named"),
+    ("wiring-form", ROUND7_CHECKS_FROM, EVERY_RUN, "", "a local_action wiring row has contract_ref and a ui_command_id that "
+                                                       "does not start with cmd.; no row holds both side and sides"),
+    ("status-state", ROUND7_CHECKS_FROM, EVERY_RUN, "", "when state_history exists and status is a coordinator state (ready, "
+                                                        "started, landed, done, reopened, revoked, blocked), it equals the "
+                                                        "last state_history entry's state"),
+    ("broken-copy", ROUND7_CHECKS_FROM, EVERY_RUN, DISPATCH, "every check, items' and journeys' alike, has a non-empty "
+                                                             "broken_copy; on a WorkNode compiled before 0.10.0 a stays "
+                                                             "check's fails_on_base_because is read as its broken copy"),
+    ("deferred-evidence", ANY_VERSION, DISPATCH, DISPATCH, "a registry-deferred source unit whose dac- id is gone from "
+                                                           "blocker_refs has a deferred entry with gate_verdict pass, a "
+                                                           "completeness_check_ref, a referee_check_ref when risky, and a "
+                                                           "test_binding_receipt_ref"),
     ("registers-in-form", AMENDMENT_CHECKS_FROM, EVERY_RUN, "", "each registers_in line is mod x;, pub mod x; or "
                                                                 "pub(crate) mod x;, optionally after one #[cfg(test)] line"),
     ("registers-in-both", AMENDMENT_CHECKS_FROM, EVERY_RUN, HANDING, "a registers_in file is not also in "
@@ -6567,14 +7130,22 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
     ("clock-scan", ANY_VERSION, "clock-scan", "", "no Instant::now, SystemTime::now, thread::sleep, async_std sleep or "
                                                   "unpaused tokio timer in test code, glob imports and aliases resolved, "
                                                   "outside the one test a speed check's completion command names by its "
-                                                  "full path"),
+                                                  "full path; test code is a write-set file under tests/, a #[cfg(test)] "
+                                                  "module, and from 0.10.0 every write-set file a #[cfg(test)] "
+                                                  "registration line declares (in registers_in or a parent write-set file) "
+                                                  "and the modules it declares"),
     ("gap-reading", ANY_VERSION, HANDING, HANDING, "a reading: assumption names in its source_ref a managing decision listed "
                                                    "in decision_records and decided in the store; a note on other runs"),
     ("gap-any-status", ANY_VERSION, HANDING, HANDING, "open_gap, owner_question and card_for_jared are refused whatever "
                                                       "the status; a note on other runs"),
-    ("gap-decision-store", ROUND4_CHECKS_FROM, EVERY_RUN, "", "a managing_decision finding's decision_id is in the store "
-                                                              "and is listed in decision_records with source "
-                                                              "managing_decision"),
+    ("gap-decision-store", ROUND4_CHECKS_FROM, EVERY_RUN, HANDING, "a managing_decision finding's decision_id is in the "
+                                                                   "store and is listed in decision_records with source "
+                                                                   "managing_decision; from 0.10.0, and on the hand-off "
+                                                                   "runs whatever the version, the record's status is "
+                                                                   "decided"),
+    ("jsonl-lines", ANY_VERSION, EVERY_RUN, "", "every JSONL file the compiler reads (plan index, decision records, span "
+                                                "maps, the managing decision store, the build map) is split on \\n only, so "
+                                                "a raw U+2028 inside a value stays in its record"),
     ("gap-key-unique", ANY_VERSION, EVERY_RUN, "", "the store: gap keys are unique among decided records"),
     ("row-max-seconds", ROUND4_CHECKS_FROM, EVERY_RUN, DISPATCH, "every generated_inputs row of a fixture a check lists carries a "
                                                                  "finite, positive max_seconds"),
@@ -6598,12 +7169,15 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
     ("test-root-write", ROUND5_CHECKS_FROM, EVERY_RUN, "", "a test program's root, tests/<program>/main.rs, is never in a "
                                                            "write set; setup makes a missing one with its entries"),
     ("speed-bound", ROUND4_CHECKS_FROM, EVERY_RUN, "", "a speed check has bound at_most or at_least; at_least refuses max "
-                                                       "and a pN with N over 50"),
+                                                       "and a pN with N over 50, N read with its decimals (p99.9, p00.1); "
+                                                       "speed.strict is read and shown, and the gate judges it"),
     ("speed-runs", ROUND4_CHECKS_FROM, EVERY_RUN, "", "runs is present and at its floor (median, mean 5; max, min 20; pN "
-                                                      "the larger of 100/(100-N) and 5, at_least pN of 100/N and 5), unless "
+                                                      "the larger of 100/(100-N) and 5, at_least pN of 100/N and 5; N keeps "
+                                                      "its decimals, so p99.9 needs 1,000 and p99.99 10,000), unless "
                                                       "source.text gives that number"),
     ("clock-seam-stub", ANY_VERSION, DISPATCH, DISPATCH, f"no {CLOCK_SEAM_STUB} assumption"),
-    ("speed-at-most", ROUND5_CHECKS_FROM, EVERY_RUN, "", "at_most refuses min and a pN with N under 50"),
+    ("speed-at-most", ROUND5_CHECKS_FROM, EVERY_RUN, "", "at_most refuses min and a pN with N under 50, N read with its "
+                                                         "decimals"),
     ("assumption-key-unique", ROUND5_CHECKS_FROM, EVERY_RUN, "", "assumption keys are unique within a WorkNode"),
     ("t3-refs", ANY_VERSION, HANDING, HANDING, "with --t3-tags and --t3-refs-root (both required there): t3_refs holds "
                                                "t3:<AREA>@<digest> with its reference's live digest for each area of "
@@ -6613,14 +7187,18 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
                                                "reference is refused, and recompile refreshes the key; a note on other "
                                                "runs"),
     ("t3-reference-refused", ROUND6_CHECKS_FROM, EVERY_RUN, "", "with --t3-refs-root, a reference folder holding a symbolic link or an "
-                                                                "unreadable file is refused on every run (names starting with a dot are "
-                                                                "left out), and the compile receipt fails on it in any set"),
+                                                                "unreadable file or folder is refused on every run, and the compile "
+                                                                "receipt fails on it in any set; from 0.10.0 a reference root that "
+                                                                "exists but is not a folder is refused, and so is a link or an "
+                                                                "unreadable file or folder under a dot-name (dot-names stay out of "
+                                                                "the digest)"),
     ("t3-prefill", ROUND5_CHECKS_FROM, "skeleton", "", "skeleton --t3-tags writes t3_refs from the T3 tags, and a T3 areas "
                                                        "section in the context packet with each area's key, folder and digest; "
                                                        "from 0.9.0 each key carries its reference's digest: the sha256 of one "
                                                        "line per regular file under t3refs/<AREA>/ (path with /, a tab, its "
                                                        "lower-case sha256, a newline), sorted by the path's UTF-8 bytes, "
-                                                       "dot-names left out"),
+                                                       "dot-names left out; from 0.10.0 it also writes the keys it wrote to "
+                                                       "t3_refs_prefill"),
     ("t3-waiting", ROUND6_CHECKS_FROM, "skeleton", "", "in a built set (H, P, L, W, S<n>), a WorkNode holding a unit in any "
                                                        "state but contract-only whose area has no reference fails the compile "
                                                        "receipt, naming the WorkNode, unit and area; sets C and D get the key "
@@ -6640,17 +7218,42 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
                                               "folders' <dir>.rs files and a missing test program root, the same "
                                               "bytes on every run"),
     ("recompile-order", ANY_VERSION, "recompile", "", "recompile orders write sets that share a path, or hold a folder and a "
-                                                      "path inside it, and refuses a cycle"),
-    ("recompile-generation", ROUND6_CHECKS_FROM, "recompile", "", "recompile writes the saved criteria only, never status or "
-                                                                  "blocker_refs, and adds one to generation on a handed-off WorkNode "
-                                                                  "whose pinned content it changed, listed in its receipt"),
+                                                      "path inside it, and refuses a cycle; from 0.10.0 each journey edge "
+                                                      "counts (the owner after each WorkNode it lists), and a cycle through "
+                                                      "one is named"),
+    ("recompile-generation", ROUND6_CHECKS_FROM, "recompile", "", "recompile writes the saved criteria and the test binding "
+                                                                  "only, never status or blocker_refs, and adds one to "
+                                                                  "generation on a handed-off WorkNode whose pinned content it "
+                                                                  "changed, listed in its receipt; from 0.10.0 the receipt lists "
+                                                                  "each WorkNode's rendered test binding"),
+    ("recompile-design", ROUND7_CHECKS_FROM, "recompile", "", "with --screen-catalogue, recompile writes design_source for a "
+                                                              "filled context.screen the catalogue maps at its window size and "
+                                                              "look, with manifest (path and sha256) when the catalogue has "
+                                                              "manifests/<screen_id>.json"),
     ("recompile-t3", ROUND6_CHECKS_FROM, "recompile", "", "with --t3-tags, recompile rewrites t3_refs as skeleton writes it, "
                                                           "keeps each key the drafter added with its digest refreshed, refuses "
                                                           "one whose area has no reference and a reference holding a symbolic "
                                                           "link or an unreadable file, records the tags' sha256 and each "
                                                           "reference's digest, and on a filled WorkNode adds one open_gap "
                                                           "(unsettled_detail) per area whose digest is new or changed, its gap "
-                                                          "key stable"),
+                                                          "key stable; from 0.10.0 it writes t3_refs as the new pre-fill plus "
+                                                          "each key not in the old t3_refs_prefill (every key when the field "
+                                                          "is missing), digests refreshed, then the new t3_refs_prefill, and on "
+                                                          "a filled WorkNode adds one open_gap per pre-fill key that dropped "
+                                                          "out"),
+    ("unblock", ROUND7_CHECKS_FROM, "unblock", "", "unblock reads the compile's pinned registry (refused when --root's "
+                                                   "differs from provenance.registry_sha256), removes a deferred unit's dac- "
+                                                   "id from blocker_refs only with gate_verdict pass, completeness_check_ref, "
+                                                   "referee_check_ref when risky and test_binding_receipt_ref, and when no "
+                                                   "blocker is left writes status draft (from blocked, with a state_history "
+                                                   "entry) and the request's status request_draft together; it writes a "
+                                                   "receipt"),
+    ("brief-receipt", ROUND7_CHECKS_FROM, "brief", "", "brief renders the owned journeys with their checks and listed "
+                                                       "WorkNodes, the wiring rows with the WorkNodes that supply the other "
+                                                       "sides, design_source with its manifest's shots and anchors, and "
+                                                       "design_brief's path and text; with --out it writes the brief and a "
+                                                       "receipt beside it (words, bytes, the context packet's bytes, the "
+                                                       "WorkNode's content_sha256, the compiler version)"),
     ("backport-criteria", ANY_VERSION, "backport-check", "", "the pinned content_sha256 matches, and each deferred unit's written "
                                                              "criteria equal the plan text's (its owner document's YAML block at "
                                                              "--root), item for item; a plan index that disagrees with the plan text "
@@ -6738,6 +7341,10 @@ def main(argv: list[str] | None = None) -> int:
     check.add_argument("--worknodes", type=Path, nargs="+", default=[],
                        help="prerequisite WorkNode files; on --for-gate a file in a prerequisite's write set counts as on "
                             "the base")
+    check.add_argument("--screen-catalogue", type=Path, default=None,
+                       help="screen catalogue.json: a gui WorkNode without design_source is a problem only when the "
+                            "catalogue maps no shot for its context.screen, and --for-dispatch checks design_source.manifest "
+                            "against its sha256")
     check.add_argument("--skip-registers-in", action="store_true",
                        help="the landing tool is live: under --for-dispatch an entry's line may wait for landing, but "
                             "its file must be on the base; 0.6.x and 0.7.x registers_in leave the disjoint write-set "
@@ -6766,6 +7373,15 @@ def main(argv: list[str] | None = None) -> int:
                                    help=f"pm-build-coord's folder holding t3refs/<AREA>/ (default {T3_REFS_ROOT})")
     recompile_command.add_argument("--receipt", type=Path, default=None,
                                    help="where to write the receipt (default recompile-receipt.json beside the first file)")
+    recompile_command.add_argument("--screen-catalogue", type=Path, default=None,
+                                   help="screen catalogue.json: writes design_source, with its manifest, for a filled "
+                                        "context.screen the catalogue maps at its window size and look")
+    unblock_command = commands.add_parser("unblock", help="remove a deferred unit's dac- blocker once its deferred entry "
+                                                          "carries the passing evidence, and write status and the request's "
+                                                          "status together when no blocker is left; edits the files in place")
+    unblock_command.add_argument("paths", type=Path, nargs="+")
+    unblock_command.add_argument("--receipt", type=Path, default=None,
+                                 help="where to write the receipt (default unblock-receipt.json beside the first file)")
     backport = commands.add_parser("backport-check", help="check that a back-port wrote each pinned WorkNode's deferred "
                                                           "criteria into the plan; exit 2 on a mismatch")
     backport.add_argument("specs", nargs="+", help="WorkNode files, each as path or path@content_sha256")
@@ -6780,6 +7396,10 @@ def main(argv: list[str] | None = None) -> int:
     brief = commands.add_parser("brief", help="render the builder's brief for one WorkNode")
     brief.add_argument("worknode", type=Path)
     brief.add_argument("--fleet-build", default=None, help="the fleet build command; the brief names it")
+    brief.add_argument("--out", type=Path, default=None,
+                       help="write the brief here, and its receipt beside it as <name>.receipt.json")
+    brief.add_argument("--screen-catalogue", type=Path, default=None,
+                       help="screen catalogue.json, to read design_source.manifest's shots and anchors")
     diff = commands.add_parser("scout-diff", help="count WorkNodes that differ between two compiles")
     diff.add_argument("left", type=Path)
     diff.add_argument("right", type=Path)
@@ -6839,7 +7459,8 @@ def main(argv: list[str] | None = None) -> int:
                                            args.worknodes, args.clock_seam, args.clock_seam_worknode,
                                            index=PlanIndex(args.root, args.decisions),
                                            tags=T3Tags(args.t3_tags) if args.t3_tags else None,
-                                           refs=T3Refs(args.t3_refs_root) if args.t3_tags else None)
+                                           refs=T3Refs(args.t3_refs_root) if args.t3_tags else None,
+                                           catalogue=ScreenCatalogue(args.screen_catalogue) if args.screen_catalogue else None)
         except (RecompileRefused, ValueError, OSError) as error:
             print(f"recompile refused: {error}; no file changed")
             return 2
@@ -6854,6 +7475,27 @@ def main(argv: list[str] | None = None) -> int:
         for line in t3_waiting_lines({"t3_waiting": receipt["t3_waiting"], "t3_waiting_fails": False}):
             print(line)
         print(f"recompile receipt: {target}")
+        return 0
+    if args.command == "unblock":
+        try:
+            documents, receipt = unblock(args.paths, PlanIndex(args.root, args.decisions))
+        except (UnblockRefused, ValueError, OSError, KeyError) as error:
+            print(f"unblock refused: {error}; no file changed")
+            return 2
+        for path, document in documents.items():
+            path.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        for entry in receipt["files"]:
+            entry["sha256_after"] = sha256_file(Path(entry["path"]))
+        target = args.receipt or args.paths[0].parent / "unblock-receipt.json"
+        target.write_text(json.dumps(receipt, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        for entry in receipt["files"]:
+            done = ", ".join(item["deferral_item_id"] for item in entry["removed"]) or "nothing removed"
+            waits = "; ".join(f"{item['deferral_item_id']} waits: {', '.join(item['missing'])}"
+                              for item in entry["still_waiting"])
+            print(f"{entry['worknode_id']}: {done}" + (f"; {waits}" if waits else "")
+                  + (f"; status {' -> '.join(map(str, entry['status_change']['status']))}, request status "
+                     f"{' -> '.join(map(str, entry['status_change']['request_status']))}" if entry["status_change"] else ""))
+        print(f"unblock receipt: {target}")
         return 0
     if args.command == "backport-check":
         try:
@@ -6925,7 +7567,8 @@ def main(argv: list[str] | None = None) -> int:
                                    base_root=args.base_root, decision_store=args.decision_store, for_gate=args.for_gate,
                                    t3_tags=T3Tags(args.t3_tags) if args.t3_tags else None,
                                    prerequisite_paths=args.worknodes, receipt=receipt,
-                                   t3_refs=T3Refs(args.t3_refs_root) if args.t3_refs_root else None)
+                                   t3_refs=T3Refs(args.t3_refs_root) if args.t3_refs_root else None,
+                                   catalogue=ScreenCatalogue(args.screen_catalogue) if args.screen_catalogue else None)
         for note in notes:
             print(f"note: {note}")
         for problem in problems:
@@ -6957,9 +7600,19 @@ def main(argv: list[str] | None = None) -> int:
         worknode = json.loads(args.worknode.read_text(encoding="utf-8"))
         context_path = args.worknode.with_name(f"{worknode['worknode_id']}.context.md")
         context_text = context_path.read_text(encoding="utf-8") if context_path.exists() else ""
-        text = render_brief(index, worknode, context_text, args.worknode.parent, args.fleet_build)
-        print(text)
-        print(f"words: {len(text.split())}", file=sys.stderr)
+        catalogue = ScreenCatalogue(args.screen_catalogue) if args.screen_catalogue else None
+        text = render_brief(index, worknode, context_text, args.worknode.parent, args.fleet_build, catalogue)
+        if args.out is None:
+            print(text)
+            print(f"words: {len(text.split())}", file=sys.stderr)
+            return 0
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(text + "\n", encoding="utf-8")
+        receipt = brief_receipt(worknode, args.out, text, context_path)
+        receipt_path = args.out.with_name(f"{args.out.stem}.receipt.json")
+        receipt_path.write_text(json.dumps(receipt, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"brief {args.out}: {receipt['brief']['words']} words, {receipt['brief']['bytes']} bytes; context "
+              f"{receipt['context']['bytes']} bytes; receipt {receipt_path}")
         return 0
     return 1
 

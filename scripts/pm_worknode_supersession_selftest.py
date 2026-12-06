@@ -1661,6 +1661,7 @@ def check_variants(module: ModuleType, index: Any, root: Path, skeleton: dict[st
     later.write_text(json.dumps({"stage": "workgraph_construction", "coverage": {}, "worknodes": [
         {"worknode_id": "WN-T-002", "traced_acceptance_unit_ids": ["EPS-003-A002"], "leftovers": []}]}), encoding="utf-8")
     extra = {"graph": module.WorkGraph([later])} if hasattr(module, "WorkGraph") else {}
+    trace["provenance"]["compiler_version"] = "0.9.0"
     for name, worknode in {"unnamed": trace, "named": named, "old": old, "bad": bad, "bad_old": bad_old,
                            "unreasoned": unreasoned, "clean": clean, "explained": explained, "unexplained": unexplained,
                            "in_left_ids": in_left_ids}.items():
@@ -1785,7 +1786,7 @@ ZETA_UNITS = {
 }
 ZETA_DOC = "Plans/Zeta.md"
 ZETA_SCREEN = {"pm7_screen": "scr-zeta-status", "pm7_revision": "2c75c301ff", "source_page": "Concepts/PMConcept7.html",
-               "screenshots": [], "theme": "Basic Dark", "window": "1280x720", "test_data": "fixed"}
+               "screenshots": [], "theme": "Basic Dark", "look": "basic-dark", "window": "1280x720", "test_data": "fixed"}
 ZETA_SHOT = {"catalogue_screen": "scr-zeta-status", "path": "shots/scr-zeta-status__basic-dark__1280x720.png", "sha256": "ab" * 32}
 ZETA_INTERFACE = ["pub fn store(record: Record) -> RecordId"]
 ZETA_WRITES = {"WN-P-001": "crates/zeta/src/store.rs", "WN-P-002": "crates/zeta/src/reader.rs",
@@ -2125,9 +2126,12 @@ def zeta_check(module: ModuleType, index: Any, root: Path, name: str, worknodes:
         (folder / relative).write_text(content, encoding="utf-8")
     paths = []
     keep = options.pop("keep_criteria", False)
+    keep_binding = options.pop("keep_binding", False)
     for worknode in worknodes:
         if not keep:
             worknode["request"]["acceptance_criteria"] = module.render_criteria(worknode)
+        if not keep_binding and hasattr(module, "render_test_binding"):
+            worknode["request"]["test_binding"] = module.render_test_binding(worknode, index)
         path = folder / f"{worknode['worknode_id']}.json"
         path.write_text(json.dumps(worknode), encoding="utf-8")
         paths.append(path)
@@ -2205,7 +2209,9 @@ def zeta_fixture(module: ModuleType) -> dict[str, Any]:
         copied = fresh("WN-P-003", "b")
         copied["creative"] = "gui"
         copied["creative_reason"] = "a faithful copy"
-        checks["design_gui_bare"] = zeta_check(module, index, root, "design_gui_bare", [copied])
+        copied["context"]["screen"]["window"] = "800x600"
+        checks["design_gui_bare"] = zeta_check(module, index, root, "design_gui_bare", [copied],
+                                               catalogue=module.ScreenCatalogue(paths["catalogue"]))
         wrong = fresh("WN-P-003")
         wrong["design_source"] = dict(ZETA_SHOT, catalogue_screen="scr-other")
         checks["design_wrong_screen"] = zeta_check(module, index, root, "design_wrong_screen", [wrong])
@@ -2308,6 +2314,10 @@ def zeta_fixture(module: ModuleType) -> dict[str, Any]:
             round6_variants(module, index, root, paths, fresh, timed, graph, checks, found)
         except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError) as error:
             found["round6_error"] = f"{type(error).__name__} {error}"
+        try:
+            round7_variants(module, index, root, paths, fresh, timed, graph, checks, found)
+        except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError) as error:
+            found["round7_error"] = f"{type(error).__name__} {error}"
         found["checks"] = checks
         found["listing"] = cli_runs(module, [["check", "--list-checks"]])[0]
         found["usage"] = cli_runs(module, [["check"], ["check", "--schema", str(root / "worknode.schema.json")]])
@@ -2497,6 +2507,8 @@ def round5_variants(module: ModuleType, index: Any, root: Path, paths: dict[str,
 
     def rendered(worknode: dict[str, Any]) -> dict[str, Any]:
         worknode["request"]["acceptance_criteria"] = module.render_criteria(worknode)
+        if hasattr(module, "render_test_binding"):
+            worknode["request"]["test_binding"] = module.render_test_binding(worknode, index)
         return worknode
 
     def unsettled(worknode_id: str) -> dict[str, Any]:
@@ -2830,6 +2842,8 @@ def round6_variants(module: ModuleType, index: Any, root: Path, paths: dict[str,
 
     def rendered(worknode: dict[str, Any]) -> dict[str, Any]:
         worknode["request"]["acceptance_criteria"] = module.render_criteria(worknode)
+        if hasattr(module, "render_test_binding"):
+            worknode["request"]["test_binding"] = module.render_test_binding(worknode, index)
         return worknode
 
     def placed(worknode_id: str, writes: list[str], registers: list[tuple[str, str]],
@@ -3102,7 +3116,6 @@ def round6_variants(module: ModuleType, index: Any, root: Path, paths: dict[str,
     (area / ".DS_Store").write_bytes(b"\x00\x00\x00\x01Bud1")
     (area / ".git").mkdir()
     (area / ".git/HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
-    (area / ".link").symlink_to(area / "reference.md")
     dotted = module.T3Refs(recipe)
     found["r6_recipe"] = {"plain": plain_digest, "dotted": dotted.digest("T3ISO"), "key": dotted.key("T3ISO"),
                           "trouble": dotted.trouble("T3ISO")}
@@ -3171,6 +3184,981 @@ def round6_variants(module: ModuleType, index: Any, root: Path, paths: dict[str,
     checks["r6_both_older_gate"] = zeta_check(module, index, root, "r6_both_older_gate", [both], graph=graph, **gate)
 
 
+def unblocked(module: ModuleType, folder: Path, worknodes: list[dict[str, Any]], root: Path) -> dict[str, Any]:
+    files = saved(folder, worknodes)
+    sums = [hashlib.sha256(path.read_bytes()).hexdigest() for path in files]
+    code, lines = cli_runs(module, [["--root", str(root), "unblock", *map(str, files)]])[0]
+    receipt = folder / "unblock-receipt.json"
+    return {"code": code, "lines": lines,
+            "after": {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in files},
+            "unchanged": sums == [hashlib.sha256(path.read_bytes()).hexdigest() for path in files],
+            "receipt": json.loads(receipt.read_text(encoding="utf-8")) if receipt.exists() else None}
+
+
+def round7_variants(module: ModuleType, index: Any, root: Path, paths: dict[str, Path], fresh: Any, timed: Any,
+                    graph: Any, checks: dict[str, tuple[list[str], list[str]]], found: dict[str, Any]) -> None:
+    tags_path = root / "t3/t3-tags.json"
+    tags = module.T3Tags(tags_path)
+    full_root = root / "refs-full"
+    full = module.T3Refs(full_root)
+    gate = {"for_gate": True, "t3_tags": tags, "t3_refs": full, "base_root": root / "base_targets"}
+    dispatch = {"for_dispatch": True, "t3_tags": tags, "t3_refs": full}
+    old_graph = module.WorkGraph([paths["old_graph"]])
+    agent_key, storage_key = found["t3_keys"]["agent"], found["t3_keys"]["storage"]
+    stale_storage = "t3:storage@" + "0" * 16
+
+    def stamped(worknode: dict[str, Any], version: str) -> dict[str, Any]:
+        worknode["provenance"]["compiler_version"] = version
+        return worknode
+
+    def criteria_only(worknode: dict[str, Any]) -> dict[str, Any]:
+        worknode["request"]["acceptance_criteria"] = module.render_criteria(worknode)
+        return worknode
+
+    def rendered(worknode: dict[str, Any]) -> dict[str, Any]:
+        criteria_only(worknode)
+        if hasattr(module, "render_test_binding"):
+            worknode["request"]["test_binding"] = module.render_test_binding(worknode, index)
+        return worknode
+
+    def attempt(name: str, action: Any) -> None:
+        try:
+            action()
+        except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError) as error:
+            found["round7_error"] = f"{found.get('round7_error', '')} {name}: {type(error).__name__} {error};"
+
+    def journey_for(owner: dict[str, Any], listed: list[str], traced: bool = True) -> dict[str, Any]:
+        check = copy.deepcopy(owner["acceptance_items"][0]["check"])
+        check.update(check_id=R7_JOURNEY_CHECK, level="visual", oracle="screenshot", required_artifact=R7_JOURNEY_SHOT,
+                     completion_command=R7_JOURNEY_COMMAND, broken_copy="A reader that returns the record before the "
+                                                                        "store has written it.")
+        journey = {"journey_id": "J-zeta", "worknode_ids": listed, "action": "Store then read a record.",
+                   "result": "The read record equals the stored one.", "second_look": "Read it again from a new reader.",
+                   "check": check}
+        if traced:
+            journey["source_acceptance_unit_ids"] = list(owner["acceptance_items"][0]["source_acceptance_unit_ids"])
+        return journey
+
+    def owning(listed: list[str], traced: bool = True, worknode_id: str = "WN-P-001") -> dict[str, Any]:
+        owner = fresh(worknode_id)
+        owner["acceptance_items"][0]["check"]["check_id"] = R7_ITEM_CHECK
+        owner["journeys"] = [journey_for(owner, listed, traced)]
+        return owner
+
+    binder = owning(["WN-P-002"])
+    binder["acceptance_items"][0]["check"].update(check_id=R7_ITEM_CHECK, completion_command=R7_JOURNEY_COMMAND,
+                                                  required_artifact="none")
+    attempt("binding", lambda: found.update(r7_binding_render={
+        "worknode": copy.deepcopy(binder), "binding": module.render_test_binding(binder, index),
+        "skeleton": copy.deepcopy(fresh("WN-P-001")["request"]["test_binding"])}))
+    checks["r7_binding_empty"] = zeta_check(module, index, root, "r7_binding_empty", [fresh("WN-P-001")], keep_binding=True)
+    checks["r7_binding_empty_gate"] = zeta_check(module, index, root, "r7_binding_empty_gate", [fresh("WN-P-001")],
+                                                 keep_binding=True, **gate)
+    missing = fresh("WN-P-001")
+    del missing["request"]["test_binding"]
+    checks["r7_binding_missing_dispatch"] = zeta_check(module, index, root, "r7_binding_missing_dispatch", [missing],
+                                                       keep_binding=True, **dispatch)
+    for name, version in (("r7_binding_differ", None), ("r7_binding_differ_old", "0.3.0")):
+        differ = rendered(fresh("WN-P-001"))
+        differ["request"]["test_binding"]["expected_artifacts"] = ["target/zeta/other.png"]
+        checks[name] = zeta_check(module, index, root, name, [stamped(differ, version) if version else differ],
+                                  keep_binding=True)
+    checks["r7_binding_rendered"] = zeta_check(module, index, root, "r7_binding_rendered", [rendered(fresh("WN-P-001"))],
+                                               keep_binding=True)
+    found["r7_rc_binding"] = recompiled(module, root / "recompile/r7_binding", [criteria_only(copy.deepcopy(binder))], [])
+
+    second = fresh("WN-P-002")
+    checks["r7_journey_known"] = zeta_check(module, index, root, "r7_journey_known", [
+        owning(["WN-P-001"], worknode_id="WN-P-002"), fresh("WN-P-001")])
+    checks["r7_journey_graph"] = zeta_check(module, index, root, "r7_journey_graph", [owning(["WN-C-030"])], graph=old_graph)
+    checks["r7_journey_unknown"] = zeta_check(module, index, root, "r7_journey_unknown", [owning(["WN-P-404"])])
+    checks["r7_journey_untraced"] = zeta_check(module, index, root, "r7_journey_untraced", [
+        owning(["WN-P-002"], traced=False), copy.deepcopy(second)])
+    checks["r7_journey_old"] = zeta_check(module, index, root, "r7_journey_old", [stamped(owning(["WN-P-404"]), "0.9.0")])
+    checks["r7_journey_old_gate"] = zeta_check(module, index, root, "r7_journey_old_gate", [
+        stamped(owning(["WN-P-404"]), "0.9.0")], **gate)
+    after_owner = fresh("WN-P-002")
+    after_owner["request"]["ordering"]["depends_on"] = ["WN-P-001"]
+    checks["r7_journey_cycle"] = zeta_check(module, index, root, "r7_journey_cycle", [owning(["WN-P-002"]),
+                                                                                      copy.deepcopy(after_owner)])
+    found["r7_rc_journey_cycle"] = recompiled(module, root / "recompile/r7_journey_cycle", [
+        rendered(owning(["WN-P-002"])), rendered(copy.deepcopy(after_owner))], [])
+    sharing_owner = owning(["WN-P-003"])
+    sharing_owner["request"]["write_set_candidates"] = [SHARED_WRITE]
+    sharing_listed = fresh("WN-P-003")
+    sharing_listed["request"]["write_set_candidates"] = [SHARED_WRITE]
+    found["r7_rc_journey_order"] = recompiled(module, root / "recompile/r7_journey_order", [
+        rendered(sharing_owner), rendered(sharing_listed)], [])
+
+    def wired(rows: list[dict[str, Any]], version: str | None = None) -> dict[str, Any]:
+        worknode = fresh("WN-P-003")
+        worknode["wiring"] = rows
+        return stamped(worknode, version) if version else worknode
+
+    checks["r7_wiring_pass"] = zeta_check(module, index, root, "r7_wiring_pass", [wired(R7_WIRING_GOOD)])
+    checks["r7_wiring_refused"] = zeta_check(module, index, root, "r7_wiring_refused", [wired(R7_WIRING_BAD)])
+    checks["r7_wiring_old"] = zeta_check(module, index, root, "r7_wiring_old", [wired(R7_WIRING_BAD, "0.9.0")])
+
+    def evidenced(**fields: Any) -> dict[str, Any]:
+        worknode = rendered(fresh("WN-P-004"))
+        worknode["deferred"][0].update(gate_verdict="pass", criteria=["Expired records are removed by the sweep."],
+                                       completeness_check_ref="gate/WN-P-004/completeness.json",
+                                       test_binding_receipt_ref="recompile/recompile-receipt.json#WN-P-004")
+        worknode["deferred"][0].update(fields)
+        return worknode
+
+    found["r7_unblock_pass"] = unblocked(module, root / "unblock/pass", [evidenced()], root)
+    found["r7_unblock_missing"] = unblocked(module, root / "unblock/missing", [evidenced(test_binding_receipt_ref=None)],
+                                            root)
+    found["r7_unblock_risky"] = unblocked(module, root / "unblock/risky", [evidenced(risky=True)], root)
+    found["r7_unblock_refereed"] = unblocked(module, root / "unblock/refereed", [
+        evidenced(risky=True, referee_check_ref="gate/WN-P-004/referee.json")], root)
+    foreign = evidenced()
+    foreign["provenance"]["registry_sha256"] = "0" * 64
+    found["r7_unblock_registry"] = unblocked(module, root / "unblock/registry", [foreign], root)
+    released = found["r7_unblock_pass"]["after"].get("WN-P-004")
+    if released is not None:
+        checks["r7_evidence_ok"] = zeta_check(module, index, root, "r7_evidence_ok", [copy.deepcopy(released)], **dispatch)
+    bare = evidenced(test_binding_receipt_ref=None)
+    bare["request"].update(blocker_refs=[], status="request_draft")
+    bare["status"] = "draft"
+    bare["state_history"].append({"state": "draft", "at": "2026-12-06T00:00:00Z", "generation": 0,
+                                  "reason": "unblocked by hand"})
+    checks["r7_evidence_missing"] = zeta_check(module, index, root, "r7_evidence_missing", [copy.deepcopy(bare)], **dispatch)
+    checks["r7_evidence_old"] = zeta_check(module, index, root, "r7_evidence_old", [stamped(bare, "0.3.0")], **dispatch)
+
+    def routed(creative: str, version: str | None = None) -> dict[str, Any]:
+        worknode = fresh("WN-P-001")
+        worknode["request"]["capability_lane"] = "gui_frontend_worker"
+        worknode["creative"] = creative
+        if creative != "none":
+            worknode["creative_reason"] = "The status panel has no pinned design."
+        return stamped(worknode, version) if version else worknode
+
+    checks["r7_route_refused"] = zeta_check(module, index, root, "r7_route_refused", [routed("none")])
+    checks["r7_route_pass"] = zeta_check(module, index, root, "r7_route_pass", [routed("creative")])
+    checks["r7_route_old"] = zeta_check(module, index, root, "r7_route_old", [routed("none", "0.9.0")])
+
+    good = root / "stores/good.jsonl"
+
+    def managed(decision_id: str, version: str | None = None) -> dict[str, Any]:
+        worknode = fresh("WN-P-001")
+        worknode["decision_records"].append({"decision_id": decision_id, "source": "managing_decision",
+                                             "plan_unit_ids": ["ZE-001"], "overrides_text": False, "tier": "safest_reading",
+                                             "evidence": [{"ref": ZETA_DOC, "text": "The store keeps records."}]})
+        worknode["findings"].append({"finding_id": "F-ZE-001-order", "kind": "contract_gap", "plan_unit_id": "ZE-001",
+                                     "text": "The store order is unstated.", "disposition": "managing_decision",
+                                     "decision_id": decision_id, "severity": "medium"})
+        return stamped(worknode, version) if version else worknode
+
+    checks["r7_gap_superseded"] = zeta_check(module, index, root, "r7_gap_superseded", [managed("MD-ZE-000")],
+                                             decision_store=good)
+    checks["r7_gap_decided"] = zeta_check(module, index, root, "r7_gap_decided", [managed("MD-ZE-001")],
+                                          decision_store=good)
+    checks["r7_gap_old_plain"] = zeta_check(module, index, root, "r7_gap_old_plain", [managed("MD-ZE-000", "0.4.0")],
+                                            decision_store=good)
+    checks["r7_gap_old_gate"] = zeta_check(module, index, root, "r7_gap_old_gate", [managed("MD-ZE-000", "0.3.0")],
+                                           decision_store=good, **gate)
+
+    def prefilled(prefill: list[str] | None, refs: list[str]) -> dict[str, Any]:
+        worknode = rendered(fresh("WN-P-001", "t3f"))
+        worknode["t3_refs"] = refs
+        if prefill is None:
+            worknode.pop("t3_refs_prefill", None)
+        else:
+            worknode["t3_refs_prefill"] = prefill
+        return worknode
+
+    t3_options = ["--t3-tags", str(tags_path), "--t3-refs-root", str(full_root)]
+    found["r7_prefill_skeleton"] = {name: {"refs": document.get("t3_refs"), "prefill": document.get("t3_refs_prefill")}
+                                    for name, document in found["t3f"].items()}
+    found["r7_rc_prefill_dropped"] = recompiled(module, root / "recompile/r7_prefill_dropped", [
+        prefilled([agent_key, stale_storage], [agent_key, stale_storage])], t3_options)
+    dropped_after = list(found["r7_rc_prefill_dropped"]["after"].values())
+    found["r7_rc_prefill_again"] = recompiled(module, root / "recompile/r7_prefill_again",
+                                              copy.deepcopy(dropped_after), t3_options)
+    found["r7_rc_prefill_kept"] = recompiled(module, root / "recompile/r7_prefill_kept", [
+        prefilled([agent_key], [agent_key, stale_storage])], t3_options)
+    found["r7_rc_prefill_none"] = recompiled(module, root / "recompile/r7_prefill_none", [
+        prefilled(None, [agent_key, stale_storage])], t3_options)
+    found["r7_rc_prefill_skeleton"] = recompiled(module, root / "recompile/r7_prefill_skeleton", [
+        rendered(fresh("WN-P-001", "t3f"))], t3_options)
+
+    for name, method, runs, bound in (("r7_speed_p999", "p99.9_of_repeated_runs", 1000, "at_most"),
+                                      ("r7_speed_p999_short", "p99.9_of_repeated_runs", 999, "at_most"),
+                                      ("r7_speed_p9999", "p99.99_of_repeated_runs", 10000, "at_most"),
+                                      ("r7_speed_p9999_short", "p99.99_of_repeated_runs", 9999, "at_most"),
+                                      ("r7_speed_mirrored", "p00.1_of_repeated_runs", 1000, "at_least"),
+                                      ("r7_speed_mirrored_short", "p00.1_of_repeated_runs", 999, "at_least"),
+                                      ("r7_speed_low_at_most", "p49.9_of_repeated_runs", 1000, "at_most"),
+                                      ("r7_speed_high_at_least", "p50.1_of_repeated_runs", 1000, "at_least")):
+        worknode = timed(method, runs, "Opening a store takes under 1 s.", bound)
+        worknode["acceptance_items"][0]["check"]["speed"]["strict"] = True
+        checks[name] = zeta_check(module, index, root, name, [worknode])
+    strict = timed("p99.9_of_repeated_runs", 1000, "Opening a store takes under 1 s.", "at_most")
+    strict["acceptance_items"][0]["check"]["speed"]["strict"] = True
+    attempt("strict", lambda: found.update(r7_brief_strict=module.render_brief(index, strict, "", None)))
+
+    schema = root / "worknode.schema.json"
+    stores = root / "r7_stores"
+    stores.mkdir()
+    separated = dict(decision("MD-ZE-001", ZETA_GAP_KEY), answer="Arrival order. Then by key.")
+    (stores / "separator.jsonl").write_text(json.dumps(separated, ensure_ascii=False) + "\n", encoding="utf-8")
+    (stores / "carriage.jsonl").write_text(json.dumps(decision("MD-ZE-000", ZETA_GAP_KEY, "superseded")) + "\r"
+                                           + json.dumps(decision("MD-ZE-001", ZETA_GAP_KEY)) + "\n", encoding="utf-8")
+    found["r7_jsonl"] = {}
+    for name in ("separator", "carriage"):
+        store = module.DecisionStore(stores / f"{name}.jsonl", schema)
+        found["r7_jsonl"][name] = {"records": {key: value.get("answer") for key, value in store.records.items()},
+                                   "problems": list(store.problems)}
+    plans = root / "r7_jsonl_plans"
+    shutil.copytree(root / "Plans", plans / "Plans")
+    acceptance = plans / "Plans/.plan_index/acceptance_units.jsonl"
+    rows = [json.loads(line) for line in acceptance.read_text(encoding="utf-8").split("\n") if line.strip()]
+    for row in rows:
+        if row.get("acceptance_unit_id") == "ZE-004-A001":
+            row["criterion"] = row["criterion"] + " Swept records leave no trace."
+    acceptance.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
+    separated_index = module.PlanIndex(plans, None)
+    found["r7_jsonl"]["index"] = [record.get("criterion") for record in separated_index.acceptance.get("ZE-004", [])]
+
+    def stated(status: str, last: str, featured: bool = True) -> dict[str, Any]:
+        worknode = fresh("WN-P-001")
+        worknode["status"] = status
+        worknode["state_history"] = [{"state": "draft", "at": "2026-12-06T00:00:00Z", "generation": 0, "reason": "compiled"},
+                                     {"state": last, "at": "2026-12-06T01:00:00Z", "generation": 0, "reason": "handed off"}]
+        if featured:
+            worknode["features"] = [{"id": "feat-zeta-store", "name": "Zeta store", "journeys": [], "source": "hand"}]
+        return worknode
+
+    checks["r7_status_match"] = zeta_check(module, index, root, "r7_status_match", [stated("ready", "ready")])
+    checks["r7_status_differ"] = zeta_check(module, index, root, "r7_status_differ", [stated("ready", "started")])
+    checks["r7_features_later"] = zeta_check(module, index, root, "r7_features_later", [stated("ready", "ready", False)])
+
+    def copied(version: str | None = None, drop_item: bool = True, blank_journey: bool = True) -> dict[str, Any]:
+        worknode = owning(["WN-P-002"])
+        if drop_item:
+            worknode["acceptance_items"][0]["check"].pop("broken_copy", None)
+        if blank_journey:
+            worknode["journeys"][0]["check"]["broken_copy"] = "  "
+        return stamped(worknode, version) if version else worknode
+
+    checks["r7_broken_pass"] = zeta_check(module, index, root, "r7_broken_pass", [
+        copied(drop_item=False, blank_journey=False), copy.deepcopy(second)])
+    checks["r7_broken_missing"] = zeta_check(module, index, root, "r7_broken_missing", [copied(), copy.deepcopy(second)])
+    checks["r7_broken_old"] = zeta_check(module, index, root, "r7_broken_old", [copied("0.3.0"), copy.deepcopy(second)])
+    checks["r7_broken_old_dispatch"] = zeta_check(module, index, root, "r7_broken_old_dispatch", [
+        copied("0.3.0"), copy.deepcopy(second)], **dispatch)
+
+    def staying(version: str | None = None) -> dict[str, Any]:
+        worknode = copied(version, blank_journey=False)
+        worknode["acceptance_items"][0]["check"]["loop_kind"] = "stays"
+        return worknode
+
+    checks["r7_broken_stays_old"] = zeta_check(module, index, root, "r7_broken_stays_old", [
+        staying("0.9.0"), copy.deepcopy(second)], **dispatch)
+    checks["r7_broken_stays_new"] = zeta_check(module, index, root, "r7_broken_stays_new", [staying(), copy.deepcopy(second)])
+
+    catalogue_folder = root / "r7_catalogue"
+    shutil.copytree(paths["catalogue"].parent, catalogue_folder)
+    (catalogue_folder / "manifests").mkdir(exist_ok=True)
+    manifest_path = catalogue_folder / "manifests/scr-zeta-status.json"
+    manifest_path.write_text(json.dumps(R7_MANIFEST), encoding="utf-8")
+    manifest_sha = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+    catalogue = module.ScreenCatalogue(catalogue_folder / paths["catalogue"].name)
+    plain_catalogue = module.ScreenCatalogue(paths["catalogue"])
+    found["r7_catalogue"] = {"manifest_sha": manifest_sha, "matches": {
+        name: plain_catalogue.design_source(screen) for name, screen in (
+            ("look", ZETA_SCREEN), ("no_look", {key: value for key, value in ZETA_SCREEN.items() if key != "look"}),
+            ("theme_only", dict({key: value for key, value in ZETA_SCREEN.items() if key != "look"},
+                                theme="basic-dark")),
+            ("other_look", dict(ZETA_SCREEN, look="basic-light")),
+            ("token_theme", dict(ZETA_SCREEN, theme="tokens/theme.slint")))}}
+    undesigned = rendered(fresh("WN-P-003"))
+    undesigned.pop("design_source", None)
+    found["r7_rc_design"] = recompiled(module, root / "recompile/r7_design", [copy.deepcopy(undesigned)], [
+        "--screen-catalogue", str(catalogue.path)])
+    found["r7_rc_design_plain"] = recompiled(module, root / "recompile/r7_design_plain", [copy.deepcopy(undesigned)], [
+        "--screen-catalogue", str(plain_catalogue.path)])
+
+    def bare_gui(version: str | None = None) -> dict[str, Any]:
+        worknode = fresh("WN-P-003", "b")
+        worknode["creative"] = "gui"
+        worknode["creative_reason"] = "a faithful copy"
+        worknode.pop("design_source", None)
+        return stamped(worknode, version) if version else worknode
+
+    checks["r7_design_note"] = zeta_check(module, index, root, "r7_design_note", [bare_gui()], catalogue=plain_catalogue)
+    checks["r7_design_note_bare"] = zeta_check(module, index, root, "r7_design_note_bare", [bare_gui()])
+    checks["r7_design_gate"] = zeta_check(module, index, root, "r7_design_gate", [bare_gui("0.6.0")], **gate)
+    checks["r7_design_dispatch"] = zeta_check(module, index, root, "r7_design_dispatch", [bare_gui()], **dispatch)
+
+    def manifested(sha: str) -> dict[str, Any]:
+        worknode = fresh("WN-P-003")
+        worknode["design_source"] = dict(worknode["design_source"], manifest={"path": "manifests/scr-zeta-status.json",
+                                                                             "sha256": sha})
+        return worknode
+
+    checks["r7_manifest_ok"] = zeta_check(module, index, root, "r7_manifest_ok", [manifested(manifest_sha)],
+                                          catalogue=catalogue, **dispatch)
+    checks["r7_manifest_changed"] = zeta_check(module, index, root, "r7_manifest_changed", [manifested("0" * 64)],
+                                               catalogue=catalogue, **dispatch)
+    checks["r7_manifest_plain"] = zeta_check(module, index, root, "r7_manifest_plain", [manifested("0" * 64)],
+                                             catalogue=catalogue)
+
+    def digest_section() -> None:
+        worked = reference_folder(root / "r7_digest_worked", {"T3ISO": FABLE_FOLDER})
+        (worked / "t3refs/T3ISO/.DS_Store").write_bytes(b"\x00\x00\x00\x01Bud1")
+        digests: dict[str, Any] = {}
+
+        def digested(name: str, refs_root: Path) -> None:
+            refs = module.T3Refs(refs_root)
+            digests[name] = {"digest": refs.digest("T3ISO"), "trouble": refs.trouble("T3ISO"), "key": refs.key("T3ISO")}
+
+        digested("worked", worked)
+        as_file = root / "r7_digest_file"
+        (as_file / "t3refs").mkdir(parents=True)
+        (as_file / "t3refs/T3ISO").write_text("not a folder\n", encoding="utf-8")
+        digested("file", as_file)
+        linked = reference_folder(root / "r7_digest_dot_link", {"T3ISO": FABLE_FOLDER})
+        (linked / "t3refs/T3ISO/.git").mkdir()
+        (linked / "t3refs/T3ISO/.git/HEAD").symlink_to(linked / "t3refs/T3ISO/reference.md")
+        digested("dot_folder_link", linked)
+        dot_link = reference_folder(root / "r7_digest_dot_name_link", {"T3ISO": FABLE_FOLDER})
+        (dot_link / "t3refs/T3ISO/.link").symlink_to(dot_link / "t3refs/T3ISO/reference.md")
+        digested("dot_name_link", dot_link)
+        empty = root / "r7_digest_empty"
+        (empty / "t3refs/T3ISO").mkdir(parents=True)
+        digested("empty", empty)
+        locked_root = reference_folder(root / "r7_digest_locked", {"T3ISO": FABLE_FOLDER})
+        locked_file = locked_root / "t3refs/T3ISO/.secret"
+        locked_file.write_text("hidden\n", encoding="utf-8")
+        shut_root = reference_folder(root / "r7_digest_shut", {"T3ISO": FABLE_FOLDER})
+        shut_folder = shut_root / "t3refs/T3ISO/.cache"
+        shut_folder.mkdir()
+        locked_file.chmod(0)
+        shut_folder.chmod(0)
+        try:
+            digests["readable_as_locked"] = os.access(locked_file, os.R_OK) or os.access(shut_folder, os.R_OK)
+            digested("dot_file_unreadable", locked_root)
+            digested("dot_folder_unreadable", shut_root)
+        finally:
+            locked_file.chmod(0o644)
+            shut_folder.chmod(0o755)
+        found["r7_digest"] = digests
+
+    attempt("digest", digest_section)
+
+    def left_unnamed(version: str | None = None) -> dict[str, Any]:
+        worknode = fresh("WN-P-005")
+        del worknode["unit_parts"][0]["leftovers"]
+        worknode["unit_parts"][0]["left_acceptance_unit_ids"] = ["ZE-005-A003"]
+        return stamped(worknode, version) if version else worknode
+
+    checks["r7_trace_left_note"] = zeta_check(module, index, root, "r7_trace_left_note", [left_unnamed()])
+    checks["r7_trace_left_gate"] = zeta_check(module, index, root, "r7_trace_left_gate", [left_unnamed()], **gate)
+    checks["r7_trace_left_dispatch"] = zeta_check(module, index, root, "r7_trace_left_dispatch", [left_unnamed()],
+                                                  **dispatch)
+    checks["r7_trace_left_old"] = zeta_check(module, index, root, "r7_trace_left_old", [left_unnamed("0.9.0")])
+    retired_plans = root / "r7_retired_plans"
+    shutil.copytree(root / "Plans", retired_plans / "Plans")
+    retired_rows = retired_plans / "Plans/.plan_index/acceptance_units.jsonl"
+    rows = [json.loads(line) for line in retired_rows.read_text(encoding="utf-8").split("\n") if line.strip()]
+    for row in rows:
+        if row.get("acceptance_unit_id") == "ZE-005-A003":
+            row["criterion"] = f"{R7_RETIRED_LABEL}: {row['criterion']}"
+    retired_rows.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+    checks["r7_trace_retired"] = zeta_check(module, module.PlanIndex(retired_plans, None), root, "r7_trace_retired",
+                                            [fresh("WN-P-005")])
+    dotted_refs = reference_folder(root / "r7_refs_dot_link", T3_FULL)
+    (dotted_refs / "t3refs/storage/.git").mkdir()
+    (dotted_refs / "t3refs/storage/.git/link").symlink_to(dotted_refs / "t3refs/storage/README.md")
+    keyed = fresh("WN-P-002")
+    keyed["t3_refs"] = [agent_key, storage_key]
+    checks["r7_refs_dot_link"] = zeta_check(module, index, root, "r7_refs_dot_link", [keyed], t3_tags=tags,
+                                            t3_refs=module.T3Refs(dotted_refs))
+
+    def brief_section(briefed: dict[str, Any], catalogue: Any) -> None:
+        briefed["journeys"] = [journey_for(briefed, ["WN-P-002"])]
+        briefed["wiring"] = copy.deepcopy(R7_WIRING_GOOD)
+        brief_folder = root / "r7_brief"
+        (brief_folder / "design").mkdir(parents=True)
+        (brief_folder / "design/WN-P-003.brief.md").write_text(R7_DESIGN_BRIEF, encoding="utf-8")
+        briefed["design_brief"] = {"path": "design/WN-P-003.brief.md", "author_model": "claude-opus-5-5", "run_id": "run-r7",
+                                   "sha256": hashlib.sha256(R7_DESIGN_BRIEF.encode("utf-8")).hexdigest()}
+        context = (root / "a/WN-P-003.context.md").read_text(encoding="utf-8")
+        found["r7_brief"] = module.render_brief(index, briefed, context, brief_folder, None, catalogue)
+        drifted = copy.deepcopy(briefed)
+        drifted["design_brief"]["sha256"] = "0" * 64
+        drifted["design_source"]["manifest"]["sha256"] = "0" * 64
+        found["r7_brief_drifted"] = module.render_brief(index, drifted, context, brief_folder, None, catalogue)
+        brief_file = saved(brief_folder, [briefed])[0]
+        (brief_folder / "WN-P-003.context.md").write_text(context, encoding="utf-8")
+        out = brief_folder / "out/WN-P-003.brief.md"
+        found["r7_brief_cli"] = {"run": cli_runs(module, [["--root", str(root), "brief", str(brief_file), "--out", str(out),
+                                                           "--screen-catalogue", str(catalogue.path)]])[0],
+                                 "text": out.read_text(encoding="utf-8") if out.exists() else None,
+                                 "context_bytes": (brief_folder / "WN-P-003.context.md").stat().st_size,
+                                 "content_sha256": module.content_sha256(briefed)}
+        receipt_path = brief_folder / "out/WN-P-003.brief.receipt.json"
+        found["r7_brief_cli"]["receipt"] = json.loads(receipt_path.read_text(encoding="utf-8")) if receipt_path.exists() else None
+
+    attempt("brief", lambda: brief_section(manifested(manifest_sha), catalogue))
+
+
+R7_ITEM_CHECK = "zeta_store_keeps_records"
+R7_RETIRED_LABEL = "Historical (replaced by the purge log)"
+R7_UNNAMED_OLD = "WN-P-005: never-drop trace: acceptance unit ZE-005-A003 is left over without naming a later WorkNode id"
+R7_UNNAMED_STEP = (f"{R7_UNNAMED_OLD}; the managing step names the later WorkNode before the gate, and --for-gate and "
+                   "--for-dispatch refuse it unnamed")
+R7_JOURNEY_CHECK = "zeta_journey_store_read"
+R7_JOURNEY_SHOT = "target/zeta/journey.png"
+R7_JOURNEY_COMMAND = "cargo test -p zeta --test zeta journey -- --exact"
+R7_WIRING_GOOD = [{"ui_element_id": "status.open", "ui_command_id": "act.open_details",
+                   "handler_location": "crates/zeta/src/status.rs", "kind": "local_action",
+                   "contract_ref": "crates/zeta/src/actions.rs#open_details", "side": "all"},
+                  {"ui_element_id": "status.purge", "ui_command_id": "cmd.zeta.purge",
+                   "handler_location": "crates/zeta/src/sweep.rs", "sides": ["element"],
+                   "other_side_worknodes": ["WN-P-004"]}]
+R7_WIRING_BAD = [{"ui_element_id": "status.open", "ui_command_id": "cmd.zeta.open", "handler_location": "crates/zeta/src/status.rs",
+                  "kind": "local_action", "side": "all"},
+                 {"ui_element_id": "status.purge", "ui_command_id": "cmd.zeta.purge",
+                  "handler_location": "crates/zeta/src/sweep.rs", "side": "element", "sides": ["element"],
+                  "other_side_worknodes": ["WN-P-004"]}]
+R7_MANIFEST = {"screen_id": "scr-zeta-status", "shots": [
+    {"look": "basic-dark", "size": "1280x720", "png": "shots/scr-zeta-status__basic-dark__1280x720.png",
+     "png_sha256": "ab" * 32, "anchors": "anchors/scr-zeta-status__basic-dark__1280x720.json", "anchors_sha256": "cd" * 32},
+    {"look": "basic-dark", "size": "1920x1080", "png": "shots/scr-zeta-status__basic-dark__1920x1080.png",
+     "png_sha256": "ef" * 32, "anchors": "anchors/scr-zeta-status__basic-dark__1920x1080.json",
+     "anchors_sha256": "12" * 32}],
+    "test_data": {"path": "data/scr-zeta-status.json", "sha256": "34" * 32}}
+R7_DESIGN_BRIEF = "The status panel lists stored records newest first; the purge button sits at the panel's foot.\n"
+R7_DESIGN_NOTE = ("WN-P-003: creative is gui without design_source; recompile --screen-catalogue writes it when the catalogue "
+                  "maps context.screen at its window size and look, and the hand-off runs refuse a gui WorkNode without it")
+R7_DESIGN_REFUSED = ("WN-P-003: creative is gui without design_source; the hand-off runs refuse it: recompile "
+                     "--screen-catalogue writes design_source when the catalogue maps context.screen at its window size and "
+                     "look, and otherwise the WorkNode is creative")
+R7_BINDING_EMPTY = ("WN-P-001: saved request test_binding has no generated_test_ids while the WorkNode has checks; recompile "
+                    "renders the test binding from the checks, and this check validates the request with it rendered")
+R7_BINDING_EMPTY_HANDED = ("WN-P-001: saved request test_binding has no generated_test_ids while the WorkNode has checks; "
+                           "the hand-off runs refuse it, and recompile renders the test binding from the checks")
+R7_BINDING_MISSING = ("WN-P-001: saved request test_binding is missing; the hand-off runs refuse a WorkNode without it, and "
+                      "recompile renders it from the checks")
+R7_BINDING_DIFFER = ("WN-P-001: saved request test_binding differs from the test binding as this compiler renders it from "
+                     "the checks (expected_artifacts); the managing step's recompile renders it again")
+R7_JOURNEY_UNKNOWN = ("WN-P-001: journey J-zeta lists WN-P-404, in neither the checked set (with --worknodes) nor the "
+                      "WorkGraph")
+R7_JOURNEY_UNTRACED = ("WN-P-001: journey J-zeta names neither source_acceptance_unit_ids nor plan_unit_ids, so it traces to "
+                       "no plan text")
+R7_WIRING_PROBLEMS = [
+    "WN-P-003: wiring row 1 (status.open) is a local_action with no contract_ref naming the file and key that define the "
+    "typed action",
+    "WN-P-003: wiring row 1 (status.open) is a local_action whose ui_command_id cmd.zeta.open is a cmd. domain command; a "
+    "typed local action never names a domain command",
+    "WN-P-003: wiring row 2 (status.purge) holds both side and sides; a row holds one of them"]
+R7_EVIDENCE = ("WN-P-004: deferred unit ZE-004's dac-ZE-004 is gone from blocker_refs, but its deferred entry lacks the "
+               "evidence unblock needs: test_binding_receipt_ref")
+R7_ROUTE = ("WN-P-001: request.capability_lane is gui_frontend_worker, the screen route, which needs creative gui or "
+            "creative, not none")
+R7_STATUS = ("WN-P-001: status is ready, a coordinator state, but the last state_history entry's state is started; after "
+             "hand-off status is the coordinator's latest state, the same as that entry's")
+R7_BROKEN_ITEM = ("WN-P-001-I01 check zeta_store_keeps_records names no broken_copy: the plausible wrong build it must fail, "
+                  "in words")
+R7_BROKEN_JOURNEY = ("J-zeta check zeta_journey_store_read names no broken_copy: the plausible wrong build it must fail, in "
+                     "words")
+R7_DIGEST_TROUBLE = {"file": "T3ISO exists but is not a folder", "dot_folder_link": ".git/HEAD is a symbolic link",
+                     "dot_name_link": ".link is a symbolic link",
+                     "dot_file_unreadable": ".secret cannot be read (PermissionError)",
+                     "dot_folder_unreadable": ".cache cannot be read (PermissionError)"}
+CLOCK_DECLARED = ("use std::time::Instant;\n\n#[test]\nfn zeta_store_other() {\n    let started = Instant::now();\n"
+                  "    assert!(started.elapsed().as_secs() < 1);\n}\n")
+CLOCK_DECLARED_HIT = ["crates/zeta/src/store_clock.rs:5: Instant::now outside a speed check's test"]
+
+
+def r7_binding_render(found: dict[str, Any]) -> list[str]:
+    entry = found["r7_binding_render"]
+    worknode, binding, skeleton = entry["worknode"], entry["binding"], entry["skeleton"]
+    checks = [item["check"] for item in worknode["acceptance_items"]] + [journey["check"] for journey in worknode["journeys"]]
+    wanted = dict(skeleton, generated_test_ids=[check["check_id"] for check in checks],
+                  completion_commands=list(dict.fromkeys(check["completion_command"] for check in checks)),
+                  expected_artifacts=[R7_JOURNEY_SHOT], visual_evidence_required=True)
+    problems = [] if binding == wanted else [f"the rendered binding is {binding!r}, expected {wanted!r}"]
+    if wanted["generated_test_ids"][-1] != R7_JOURNEY_CHECK or wanted["completion_commands"] != [R7_JOURNEY_COMMAND]:
+        problems.append(f"the fixture does not exercise ordering and first appearance: {wanted!r}")
+    return problems
+
+
+def r7_rc_binding(found: dict[str, Any]) -> list[str]:
+    result = found["r7_rc_binding"]
+    if result["code"] != 0:
+        return [f"recompile exits {result['code']!r}: {result['lines']!r}"]
+    after = result["after"]["WN-P-001"]
+    saved_binding = after["request"]["test_binding"]
+    problems = []
+    if saved_binding["generated_test_ids"] != [R7_ITEM_CHECK, R7_JOURNEY_CHECK] or not saved_binding["visual_evidence_required"]:
+        problems.append(f"recompile saved {saved_binding!r}")
+    entry = next(iter((result["receipt"] or {}).get("files") or []), {})
+    if entry.get("test_binding") != saved_binding:
+        problems.append(f"the receipt lists {entry.get('test_binding')!r}, not the saved binding")
+    if "test binding rendered again" not in entry.get("changes", []):
+        problems.append(f"the receipt's changes are {entry.get('changes')!r}")
+    return problems
+
+
+def r7_rc_journey_cycle(found: dict[str, Any]) -> list[str]:
+    result = found["r7_rc_journey_cycle"]
+    named = [line for line in result["lines"] if "the ordering cycles through journey edges" in line
+             and "WN-P-001 owns journey J-zeta listing WN-P-002" in line]
+    if result["code"] != 2 or not result["unchanged"] or not named:
+        return [f"recompile exits {result['code']!r}, unchanged {result['unchanged']!r}: {result['lines']!r}"]
+    return []
+
+
+def r7_rc_journey_order(found: dict[str, Any]) -> list[str]:
+    result = found["r7_rc_journey_order"]
+    if result["code"] != 0:
+        return [f"recompile exits {result['code']!r}: {result['lines']!r}"]
+    listed = result["after"]["WN-P-003"]["request"]["ordering"]["depends_on"]
+    added = (result["receipt"] or {}).get("edges_added")
+    if "WN-P-001" in listed or added:
+        return [f"recompile ordered the listed WorkNode after its journey's owner: depends_on {listed!r}, added {added!r}"]
+    return []
+
+
+def r7_unblock_pass(found: dict[str, Any]) -> list[str]:
+    result = found["r7_unblock_pass"]
+    if result["code"] != 0:
+        return [f"unblock exits {result['code']!r}: {result['lines']!r}"]
+    after = result["after"]["WN-P-004"]
+    problems = []
+    if (after["request"]["blocker_refs"], after["request"]["status"], after["status"]) != ([], "request_draft", "draft"):
+        problems.append(f"unblock wrote blocker_refs {after['request']['blocker_refs']!r}, request status "
+                        f"{after['request']['status']!r}, status {after['status']!r}")
+    if after["state_history"][-1].get("state") != "draft":
+        problems.append(f"the last state_history entry is {after['state_history'][-1]!r}")
+    entry = next(iter((result["receipt"] or {}).get("files") or []), {})
+    if [item.get("deferral_item_id") for item in entry.get("removed", [])] != ["dac-ZE-004"] or not entry.get("status_change"):
+        problems.append(f"the unblock receipt is {result['receipt']!r}")
+    return problems
+
+
+def r7_unblock_waits(found: dict[str, Any], name: str, wanted: str) -> list[str]:
+    result = found[name]
+    after = result["after"]["WN-P-004"]
+    entry = next(iter((result["receipt"] or {}).get("files") or []), {})
+    waits = [item for waiting in entry.get("still_waiting", []) for item in waiting.get("missing", [])]
+    if result["code"] != 0 or after["request"]["blocker_refs"] != ["dac-ZE-004"] or after["status"] != "blocked" \
+            or wanted not in waits:
+        return [f"{name}: exit {result['code']!r}, blocker_refs {after['request']['blocker_refs']!r}, status "
+                f"{after['status']!r}, waiting on {waits!r}"]
+    return []
+
+
+def r7_unblock_refereed(found: dict[str, Any]) -> list[str]:
+    result = found["r7_unblock_refereed"]
+    after = result["after"]["WN-P-004"]
+    if result["code"] != 0 or after["request"]["blocker_refs"] or after["status"] != "draft":
+        return [f"a risky unit with its referee check stays blocked: {result['lines']!r}"]
+    return []
+
+
+def r7_unblock_registry(found: dict[str, Any]) -> list[str]:
+    result = found["r7_unblock_registry"]
+    if result["code"] != 2 or not result["unchanged"] or not any("unblock refused" in line for line in result["lines"]):
+        return [f"unblock exits {result['code']!r}, unchanged {result['unchanged']!r}: {result['lines']!r}"]
+    return []
+
+
+def r7_prefill_skeleton(found: dict[str, Any]) -> list[str]:
+    made = found["r7_prefill_skeleton"]
+    agent, storage = found["t3_keys"]["agent"], found["t3_keys"]["storage"]
+    wanted = {"WN-P-001": [agent], "WN-P-002": [agent, storage]}
+    problems = [f"{worknode_id}: t3_refs {made[worknode_id]['refs']!r}, t3_refs_prefill {made[worknode_id]['prefill']!r}, "
+                f"expected both {keys!r}" for worknode_id, keys in wanted.items()
+                if made[worknode_id]["refs"] != keys or made[worknode_id]["prefill"] != keys]
+    result = found["r7_rc_prefill_skeleton"]
+    if result["code"] != 0 or result["after"]["WN-P-001"].get("t3_refs_prefill") != [agent] \
+            or result["after"]["WN-P-001"].get("t3_refs") != [agent]:
+        problems.append(f"recompile of the skeleton's WN-P-001 gives {result['lines']!r}")
+    return problems
+
+
+def r7_prefill_dropped(found: dict[str, Any]) -> list[str]:
+    result = found["r7_rc_prefill_dropped"]
+    if result["code"] != 0:
+        return [f"recompile exits {result['code']!r}: {result['lines']!r}"]
+    agent = found["t3_keys"]["agent"]
+    after = result["after"]["WN-P-001"]
+    problems = []
+    if after.get("t3_refs") != [agent] or after.get("t3_refs_prefill") != [agent]:
+        problems.append(f"t3_refs {after.get('t3_refs')!r}, t3_refs_prefill {after.get('t3_refs_prefill')!r}")
+    gaps = {key: value for key, value in t3_gaps(after).items() if "-t3-dropped-" in key}
+    finding = gaps.get("F-WN-P-001-t3-dropped-storage") or {}
+    if sorted(gaps) != ["F-WN-P-001-t3-dropped-storage"] or (finding.get("kind"), finding.get("disposition")) != (
+            "unsettled_detail", "open_gap") or "gap key ZE-001|unsettled_detail|t3 pre-fill key storage dropped" not in \
+            finding.get("text", ""):
+        problems.append(f"the dropped key's gaps are {gaps!r}")
+    problems += gap_key_problems(gaps)
+    again = found["r7_rc_prefill_again"]
+    held = [key for key in t3_gaps(again["after"]["WN-P-001"]) if "-t3-dropped-" in key]
+    if again["code"] != 0 or held != ["F-WN-P-001-t3-dropped-storage"]:
+        problems.append(f"a second recompile holds {held!r}: {again['lines']!r}")
+    return problems
+
+
+def r7_prefill_kept(found: dict[str, Any], name: str) -> list[str]:
+    result = found[name]
+    if result["code"] != 0:
+        return [f"recompile exits {result['code']!r}: {result['lines']!r}"]
+    agent, storage = found["t3_keys"]["agent"], found["t3_keys"]["storage"]
+    after = result["after"]["WN-P-001"]
+    problems = []
+    if after.get("t3_refs") != [agent, storage] or after.get("t3_refs_prefill") != [agent]:
+        problems.append(f"t3_refs {after.get('t3_refs')!r}, t3_refs_prefill {after.get('t3_refs_prefill')!r}")
+    dropped = [key for key in t3_gaps(after) if "-t3-dropped-" in key]
+    if dropped:
+        problems.append(f"a drafter's key was counted as dropped: {dropped!r}")
+    return problems
+
+
+def r7_jsonl(found: dict[str, Any]) -> list[str]:
+    entry = found["r7_jsonl"]
+    problems = []
+    if entry["separator"] != {"records": {"MD-ZE-001": "Arrival order. Then by key."}, "problems": []}:
+        problems.append(f"a decision with a raw U+2028 loads as {entry['separator']!r}")
+    if not any(" Swept records leave no trace." in str(text) for text in entry["index"]):
+        problems.append(f"the plan index's criterion with a raw U+2028 loads as {entry['index']!r}")
+    return problems
+
+
+def r7_jsonl_carriage(found: dict[str, Any]) -> list[str]:
+    entry = found["r7_jsonl"]["carriage"]
+    if entry["records"] or not any("line 1 is not JSON" in problem for problem in entry["problems"]):
+        return [f"two records joined by a carriage return load as {entry!r}"]
+    return []
+
+
+def r7_brief(found: dict[str, Any]) -> list[str]:
+    text = found["r7_brief"]
+    wanted = ["### J-zeta (WorkNodes WN-P-002)", f"`{R7_JOURNEY_CHECK}`",
+              "- `status.open` -> `act.open_details` -> `crates/zeta/src/status.rs` (local_action, contract "
+              "crates/zeta/src/actions.rs#open_details); this WorkNode builds: all; the other sides come from: this WorkNode "
+              "alone",
+              "this WorkNode builds: element; the other sides come from: WN-P-004",
+              "- Manifest: manifests/scr-zeta-status.json",
+              "  - shot basic-dark 1280x720: shots/scr-zeta-status__basic-dark__1280x720.png (sha256 abababababab); anchors "
+              "anchors/scr-zeta-status__basic-dark__1280x720.json (sha256 cdcdcdcdcdcd)",
+              "  - shot basic-dark 1920x1080: shots/scr-zeta-status__basic-dark__1920x1080.png",
+              "  - test data: data/scr-zeta-status.json (sha256 343434343434)",
+              "## Design brief (by claude-opus-5-5, run run-r7)", "- Path: design/WN-P-003.brief.md", R7_DESIGN_BRIEF.strip(),
+              "- Look: basic-dark"]
+    return [f"the brief lacks {line!r}" for line in wanted if line not in text]
+
+
+def r7_brief_drifted(found: dict[str, Any]) -> list[str]:
+    text = found["r7_brief_drifted"]
+    problems = [f"the drifted brief lacks {line!r}" for line in (
+        "no longer matches its sha256; stop and report.",) if text.count(line) != 2]
+    if R7_DESIGN_BRIEF.strip() in text or "  - shot basic-dark" in text:
+        problems.append("the drifted brief still quotes the design brief or the manifest's shots")
+    return problems
+
+
+def r7_brief_cli(found: dict[str, Any]) -> list[str]:
+    entry = found["r7_brief_cli"]
+    code, lines = entry["run"]
+    receipt, text = entry["receipt"], entry["text"]
+    if code != 0 or receipt is None or text is None:
+        return [f"brief --out exits {code!r}: {lines!r}"]
+    problems = []
+    body = text.removesuffix("\n")
+    wanted = {"words": len(body.split()), "bytes": len(text.encode("utf-8"))}
+    if {key: receipt["brief"].get(key) for key in wanted} != wanted:
+        problems.append(f"the receipt's brief is {receipt['brief']!r}, expected {wanted!r}")
+    if receipt["context"].get("bytes") != entry["context_bytes"] or receipt.get("content_sha256") != entry["content_sha256"] \
+            or receipt.get("compiler_version") != "0.10.0":
+        problems.append(f"the receipt is {receipt!r}")
+    if "## Design brief (by claude-opus-5-5, run run-r7)" not in text:
+        problems.append("the written brief lacks the design brief")
+    return problems
+
+
+def r7_catalogue(found: dict[str, Any]) -> list[str]:
+    matches = found["r7_catalogue"]["matches"]
+    problems = []
+    if (matches["look"] or {}).get("catalogue_screen") != "scr-zeta-status" or \
+            (matches["token_theme"] or {}).get("path") != ZETA_SHOT["path"]:
+        problems.append(f"a screen with look basic-dark gives {matches['look']!r}, and with a token theme "
+                        f"{matches['token_theme']!r}")
+    problems += [f"{name} matches {matches[name]!r}" for name in ("no_look", "theme_only", "other_look") if matches[name]]
+    return problems
+
+
+def r7_rc_design(found: dict[str, Any]) -> list[str]:
+    result = found["r7_rc_design"]
+    if result["code"] != 0:
+        return [f"recompile exits {result['code']!r}: {result['lines']!r}"]
+    source = result["after"]["WN-P-003"].get("design_source") or {}
+    wanted = {"catalogue_screen": "scr-zeta-status", "path": ZETA_SHOT["path"], "sha256": ZETA_SHOT["sha256"],
+              "manifest": {"path": "manifests/scr-zeta-status.json", "sha256": found["r7_catalogue"]["manifest_sha"]}}
+    problems = [] if source == wanted else [f"recompile wrote design_source {source!r}, expected {wanted!r}"]
+    if not (result["receipt"] or {}).get("screen_catalogue"):
+        problems.append(f"the receipt has no screen_catalogue: {result['receipt']!r}")
+    plain = found["r7_rc_design_plain"]
+    if plain["code"] != 0 or "manifest" in (plain["after"]["WN-P-003"].get("design_source") or {"manifest": None}):
+        problems.append(f"without a manifest file recompile wrote {plain['after']['WN-P-003'].get('design_source')!r}")
+    return problems
+
+
+def r7_digest(found: dict[str, Any], names: tuple[str, ...]) -> list[str]:
+    digests = found["r7_digest"]
+    problems = []
+    for name in names:
+        if name.endswith("_unreadable") and digests["readable_as_locked"]:
+            continue
+        entry = digests[name]
+        if entry["trouble"] != R7_DIGEST_TROUBLE[name] or entry["digest"] is not None:
+            problems.append(f"{name}: digest {entry['digest']!r}, trouble {entry['trouble']!r}, expected "
+                            f"{R7_DIGEST_TROUBLE[name]!r}")
+    return problems
+
+
+def r7_digest_worked(found: dict[str, Any]) -> list[str]:
+    digests = found["r7_digest"]
+    problems = []
+    if (digests["worked"]["digest"], digests["worked"]["trouble"]) != (FABLE_DIGEST, None):
+        problems.append(f"the worked folder with a .DS_Store gives {digests['worked']!r}")
+    if (digests["empty"]["digest"], digests["empty"]["trouble"], digests["empty"]["key"]) != (None, None, "t3:T3ISO"):
+        problems.append(f"an empty folder gives {digests['empty']!r}")
+    return problems
+
+
+def r7_clock(found: dict[str, Any]) -> list[str]:
+    problems = []
+    for name, wanted in (("declared", (2, CLOCK_DECLARED_HIT)), ("registered", (2, CLOCK_DECLARED_HIT)),
+                         ("undeclared", (0, []))):
+        code, lines = found["clock"][name]
+        if (code, [line for line in lines if line.startswith("crates/")]) != wanted:
+            problems.append(f"clock scan {name}: exit {code} with {lines!r}, expected {wanted!r}")
+    return problems
+
+
+ROUND7_CASES = [
+    {"id": "binding-renders-ids-commands-artifacts-and-visual-from-the-checks",
+     "source": "round 7, item 1 (R1): generated_test_ids are the items' and owned journeys' check ids in order, completion "
+               "commands first appearance kept, artifacts not none, visual from a visual or screenshot check",
+     "compiled": r7_binding_render},
+    {"id": "binding-empty-is-a-note-naming-recompile",
+     "source": "round 7, item 1: an empty generated_test_ids while the WorkNode has checks prints one note on an ordinary run",
+     "notes_have": [("r7_binding_empty", R7_BINDING_EMPTY)], "problems_lack": [("r7_binding_empty", "test_binding")]},
+    {"id": "binding-empty-or-missing-is-refused-on-the-hand-off-runs",
+     "source": "round 7, item 1: the hand-off runs refuse an empty or missing saved test binding",
+     "problems_have": [("r7_binding_empty_gate", R7_BINDING_EMPTY_HANDED),
+                       ("r7_binding_missing_dispatch", R7_BINDING_MISSING)]},
+    {"id": "binding-that-differs-is-a-problem-on-every-run",
+     "source": "round 7, item 1: a saved test binding that differs from a fresh render is a problem on every run, whatever "
+               "version compiled the WorkNode",
+     "problems_have": [("r7_binding_differ", R7_BINDING_DIFFER), ("r7_binding_differ_old", R7_BINDING_DIFFER)]},
+    {"id": "binding-rendered-passes",
+     "source": "round 7, item 1: a saved test binding equal to the render prints nothing",
+     "problems_lack_notes": [("r7_binding_rendered", "test_binding")]},
+    {"id": "recompile-renders-the-binding-and-lists-it-in-the-receipt",
+     "source": "round 7, item 1: recompile writes the rendered test binding and its receipt lists it",
+     "compiled": r7_rc_binding},
+    {"id": "journey-targets-in-the-set-or-the-workgraph-pass",
+     "source": "round 7, item 2 (R4): a journey listing a WorkNode in the set that it already comes after, or one in the "
+               "WorkGraph, passes",
+     "problems_lack": [("r7_journey_known", "journey J-zeta"), ("r7_journey_graph", "journey J-zeta"),
+                       ("r7_journey_known", "cycles through journey edges")]},
+    {"id": "journey-target-outside-the-set-and-graph-or-untraced-is-refused",
+     "source": "round 7, item 2: a journey listing an unknown WorkNode, or with no trace source, is refused from 0.10.0",
+     "problems_have": [("r7_journey_unknown", R7_JOURNEY_UNKNOWN), ("r7_journey_untraced", R7_JOURNEY_UNTRACED)]},
+    {"id": "journey-targets-bind-on-hand-off-whatever-the-version",
+     "source": "round 7, item 2: before 0.10.0 an unknown journey target is a note on a plain run and refused on the gate",
+     "notes_have": [("r7_journey_old", R7_JOURNEY_UNKNOWN)], "problems_lack": [("r7_journey_old", "journey J-zeta")],
+     "problems_have": [("r7_journey_old_gate", R7_JOURNEY_UNKNOWN)]},
+    {"id": "journey-edge-cycle-is-refused-and-named",
+     "source": "round 7, item 2: an owner listing a WorkNode that depends on it cycles; check refuses it and names the "
+               "journey edge, whether the dependency is the compile's or the drafter's",
+     "problems_hold": [("r7_journey_cycle", "WN-P-001 owns journey J-zeta listing WN-P-002")]},
+    {"id": "recompile-refuses-a-journey-cycle-and-names-it",
+     "source": "round 7, item 2: recompile refuses an ordering that cycles through a journey edge and names it",
+     "compiled": r7_rc_journey_cycle},
+    {"id": "recompile-orders-a-journey-owner-after-the-worknodes-it-lists",
+     "source": "round 7, item 2: two WorkNodes sharing a write set are already ordered by the journey edge; recompile adds no "
+               "edge that would order the listed WorkNode after the owner",
+     "compiled": r7_rc_journey_order},
+    {"id": "wiring-local-action-with-a-contract-passes",
+     "source": "round 7, item 3 (R5): a local_action row with contract_ref and a typed id, and a domain row with sides, pass",
+     "problems_lack": [("r7_wiring_pass", "wiring row")]},
+    {"id": "wiring-local-action-without-contract-or-with-cmd-or-both-sides-is-refused",
+     "source": "round 7, item 3: a local_action row without contract_ref or naming cmd., and a row with side and sides, are "
+               "refused from 0.10.0; before it they are notes",
+     "problems_have": [("r7_wiring_refused", text) for text in R7_WIRING_PROBLEMS],
+     "notes_have": [("r7_wiring_old", text) for text in R7_WIRING_PROBLEMS],
+     "problems_lack": [("r7_wiring_old", "wiring row")]},
+    {"id": "unblock-removes-the-dac-blocker-and-writes-both-statuses",
+     "source": "round 7, item 4 (R7): with gate_verdict pass, completeness_check_ref and test_binding_receipt_ref, unblock "
+               "removes dac-ZE-004 and writes status draft with request status request_draft, and a receipt",
+     "compiled": r7_unblock_pass},
+    {"id": "unblock-keeps-the-blocker-without-the-binding-receipt",
+     "source": "round 7, item 4: without test_binding_receipt_ref the blocker stays",
+     "compiled": lambda found: r7_unblock_waits(found, "r7_unblock_missing", "test_binding_receipt_ref")},
+    {"id": "unblock-keeps-a-risky-units-blocker-without-its-referee",
+     "source": "round 7, item 4: a risky unit without referee_check_ref stays blocked; with it, it is unblocked",
+     "compiled": lambda found: r7_unblock_waits(found, "r7_unblock_risky", "referee_check_ref (the unit is risky)")
+     + r7_unblock_refereed(found)},
+    {"id": "unblock-refuses-a-registry-other-than-the-pinned-one",
+     "source": "round 7, item 4: unblock reads the compile's pinned registry and refuses another",
+     "compiled": r7_unblock_registry},
+    {"id": "deferred-evidence-passes-after-unblock",
+     "source": "round 7, item 4: --for-dispatch passes a WorkNode unblock released",
+     "problems_lack": [("r7_evidence_ok", "evidence unblock needs"), ("r7_evidence_ok", "deferred units")]},
+    {"id": "deferred-evidence-missing-is-refused-on-dispatch-whatever-the-version",
+     "source": "round 7, item 4: a dac- id gone without test_binding_receipt_ref is refused on --for-dispatch, also at 0.3.0",
+     "problems_have": [("r7_evidence_missing", R7_EVIDENCE), ("r7_evidence_old", R7_EVIDENCE)]},
+    {"id": "screen-route-needs-gui-or-creative",
+     "source": "round 7, item 5 (R10): request.capability_lane gui_frontend_worker with creative none is refused from 0.10.0; "
+               "with creative it passes; before 0.10.0 it is a note",
+     "problems_have": [("r7_route_refused", R7_ROUTE)], "problems_lack": [("r7_route_pass", "the screen route"),
+                                                                          ("r7_route_old", "the screen route")],
+     "notes_have": [("r7_route_old", R7_ROUTE)]},
+    {"id": "gap-decision-store-needs-a-decided-record",
+     "source": "round 7, item 5 (R10): from 0.10.0 a managing decision whose record is superseded is refused; a decided one "
+               "passes",
+     "problems_hold": [("r7_gap_superseded", "names managing decision MD-ZE-000, whose status in the store"),
+                       ("r7_gap_superseded", "is superseded, not decided")],
+     "problems_lack": [("r7_gap_decided", "not decided")]},
+    {"id": "gap-decision-store-binds-on-the-gate-whatever-the-version",
+     "source": "round 7, item 5: before 0.10.0 a superseded record passes a plain run and is refused on --for-gate",
+     "problems_lack": [("r7_gap_old_plain", "not decided")],
+     "problems_hold": [("r7_gap_old_gate", "is superseded, not decided")]},
+    {"id": "skeleton-writes-the-t3-pre-fill",
+     "source": "round 7, item 6 (R11): skeleton writes the keys it wrote to t3_refs_prefill, and recompile keeps it",
+     "compiled": r7_prefill_skeleton},
+    {"id": "recompile-drops-a-pre-fill-key-and-adds-one-open-gap",
+     "source": "round 7, item 6: a pre-fill key that dropped out leaves t3_refs with one open_gap under a stable gap key, "
+               "and a second recompile adds no second gap",
+     "compiled": r7_prefill_dropped},
+    {"id": "recompile-keeps-the-drafters-keys",
+     "source": "round 7, item 6: a key not in the old pre-fill is the drafter's and stays, its digest refreshed",
+     "compiled": lambda found: r7_prefill_kept(found, "r7_rc_prefill_kept")},
+    {"id": "recompile-counts-every-key-as-the-drafters-without-a-pre-fill",
+     "source": "round 7, item 6: a WorkNode with no t3_refs_prefill keeps every key it holds",
+     "compiled": lambda found: r7_prefill_kept(found, "r7_rc_prefill_none")},
+    {"id": "speed-decimal-percentiles-meet-their-floor",
+     "source": "round 7, item 7 (R12): p99.9 with 1,000 runs, p99.99 with 10,000, and a mirrored at-least p00.1 with 1,000 "
+               "pass",
+     "problems_lack": [(name, "runs, under the") for name in ("r7_speed_p999", "r7_speed_p9999", "r7_speed_mirrored")]},
+    {"id": "speed-decimal-percentiles-under-their-floor-are-refused",
+     "source": "round 7, item 7: one run fewer is refused, and decimals bound at-most and at-least the same way",
+     "problems_hold": [("r7_speed_p999_short", "has 999 runs, under the 1000 that p99.9_of_repeated_runs needs"),
+                       ("r7_speed_p9999_short", "has 9999 runs, under the 10000 that p99.99_of_repeated_runs needs"),
+                       ("r7_speed_mirrored_short", "has 999 runs, under the 1000 that p00.1_of_repeated_runs needs"),
+                       ("r7_speed_low_at_most", "is at_most with p49.9_of_repeated_runs"),
+                       ("r7_speed_high_at_least", "is at_least with p50.1_of_repeated_runs")]},
+    {"id": "speed-strict-is-read-into-the-brief",
+     "source": "round 7, item 7: speed.strict is read; the brief says the number itself fails",
+     "compiled": lambda found: [] if "(strict: the number itself fails)" in found["r7_brief_strict"] else [
+         "the brief does not say the speed check is strict"]},
+    {"id": "jsonl-splits-on-newline-only",
+     "source": "round 7, item 8 (R13): a decision with a raw U+2028 in its answer, and a plan index criterion with one, load "
+               "as one record",
+     "compiled": r7_jsonl},
+    {"id": "jsonl-carriage-return-is-not-a-line-break",
+     "source": "round 7, item 8: two records joined by a carriage return are one line, which is not JSON",
+     "compiled": r7_jsonl_carriage},
+    {"id": "status-equal-to-the-last-state-passes",
+     "source": "round 7, item 9 (R18): status ready with the last state_history entry ready, with features, passes",
+     "problems_lack": [("r7_status_match", "a coordinator state"), ("r7_status_match", "features is missing")]},
+    {"id": "status-other-than-the-last-state-is-refused",
+     "source": "round 7, item 9: status ready with the last state_history entry started is refused",
+     "problems_have": [("r7_status_differ", R7_STATUS)]},
+    {"id": "features-bind-at-every-later-state",
+     "source": "round 7, item 9: features missing on a ready set P WorkNode is refused",
+     "problems_have": [("r7_features_later", "WN-P-001: features is missing on a ready set P WorkNode")]},
+    {"id": "broken-copy-present-passes",
+     "source": "round 7, item 10 (R19): every item's and journey's check with a broken_copy passes",
+     "problems_lack": [("r7_broken_pass", "names no broken_copy")]},
+    {"id": "broken-copy-missing-is-refused",
+     "source": "round 7, item 10: an item's check without broken_copy and a journey's blank one are refused from 0.10.0",
+     "problems_have": [("r7_broken_missing", f"WN-P-001: {R7_BROKEN_ITEM}"),
+                       ("r7_broken_missing", f"WN-P-001: {R7_BROKEN_JOURNEY}")]},
+    {"id": "broken-copy-binds-on-dispatch-whatever-the-version",
+     "source": "round 7, item 10: at 0.3.0 a missing broken_copy is a note on a plain run and refused on --for-dispatch",
+     "notes_have": [("r7_broken_old", f"WN-P-001: {R7_BROKEN_ITEM}")],
+     "problems_lack": [("r7_broken_old", "names no broken_copy")],
+     "problems_have": [("r7_broken_old_dispatch", f"WN-P-001: {R7_BROKEN_ITEM}")]},
+    {"id": "broken-copy-of-an-earlier-stays-check-is-read-from-fails-on-base-because",
+     "source": "round 7, item 10, as amend-10 R19 reads earlier drafts: a 0.9.0 stays check names its broken copy in "
+               "fails_on_base_because and passes --for-dispatch; a 0.10.0 stays check without broken_copy is refused",
+     "problems_lack": [("r7_broken_stays_old", "names no broken_copy")],
+     "problems_have": [("r7_broken_stays_new", f"WN-P-001: {R7_BROKEN_ITEM}")]},
+    {"id": "brief-renders-journeys-wiring-manifest-and-design-brief",
+     "source": "round 7, item 11 (R15, R20): the brief renders the owned journeys, the wiring rows with their other sides, "
+               "the manifest's shots and anchors, and the design brief's path and text",
+     "compiled": r7_brief},
+    {"id": "brief-stops-on-a-changed-manifest-or-design-brief",
+     "source": "round 7, item 11: a manifest or design brief whose sha256 no longer matches is not quoted; the brief says stop",
+     "compiled": r7_brief_drifted},
+    {"id": "brief-out-writes-its-receipt",
+     "source": "round 7, item 11: brief --out writes the brief and a receipt with words, bytes, context bytes, "
+               "content_sha256 and the compiler version",
+     "compiled": r7_brief_cli},
+    {"id": "clock-scan-reads-cfg-test-declared-files",
+     "source": "round 7, item 12 (R22): a write-set file a #[cfg(test)] line declares, in a parent write-set file or in "
+               "registers_in, is test code; the same file declared without it is not",
+     "compiled": r7_clock},
+    {"id": "digest-worked-value-with-a-ds-store-and-an-empty-folder",
+     "source": "round 7, item 13 (R23): the worked folder with a .DS_Store gives Fable's value; an empty folder has no digest",
+     "compiled": r7_digest_worked},
+    {"id": "digest-refuses-a-file-root-and-links-or-unreadable-dot-names",
+     "source": "round 7, item 13: a root that is a file, a link under a dot-folder or with a dot-name, and an unreadable dot "
+               "file or folder are refused",
+     "compiled": lambda found: r7_digest(found, tuple(R7_DIGEST_TROUBLE)),
+     "problems_hold": [("r7_refs_dot_link", "WN-P-002: t3_refs: T3 area storage's reference at "),
+                       ("r7_refs_dot_link", ".git/link is a symbolic link")]},
+    {"id": "trace-unnamed-is-a-note-naming-the-managing-step-from-0-10-0",
+     "source": "round 7, item 15 (the lead's steer): a 0.10.0 WorkNode listing ZE-005-A003 in left_acceptance_unit_ids with "
+               "no leftovers entry naming a later WorkNode is a note naming the managing step on an ordinary --filled run",
+     "notes_have": [("r7_trace_left_note", R7_UNNAMED_STEP)],
+     "problems_lack": [("r7_trace_left_note", "without naming a later WorkNode id")]},
+    {"id": "trace-unnamed-is-refused-on-the-hand-off-runs-from-0-10-0",
+     "source": "round 7, item 15: the same WorkNode is refused on --for-gate and --for-dispatch",
+     "problems_have": [("r7_trace_left_gate", R7_UNNAMED_STEP), ("r7_trace_left_dispatch", R7_UNNAMED_STEP)]},
+    {"id": "trace-unnamed-on-a-0-9-0-worknode-keeps-todays-refusal",
+     "source": "round 7, item 15: a WorkNode compiled at 0.9.0 is still refused on an ordinary run, with today's text",
+     "problems_have": [("r7_trace_left_old", R7_UNNAMED_OLD)],
+     "problems_lack": [("r7_trace_left_old", "the managing step names")]},
+    {"id": "trace-unrecorded-retirement-keeps-todays-rule-at-0-10-0",
+     "source": "round 7, item 15: the retired-label kind is still refused on an ordinary run of a 0.10.0 WorkNode",
+     "problems_have": [("r7_trace_retired", f"WN-P-005: never-drop trace: ZE-005-A003 labels itself \"{R7_RETIRED_LABEL}\" "
+                                            "and maps to no item, and no finding names it, so its retirement is not "
+                                            "recorded")]},
+    {"id": "design-source-matches-by-look",
+     "source": "round 7, item 14 (R17): the catalogue matches context.screen.look; theme is the token path; with no look or "
+               "another look nothing matches",
+     "compiled": r7_catalogue},
+    {"id": "recompile-writes-design-source-with-its-manifest",
+     "source": "round 7, item 14: recompile --screen-catalogue writes design_source for a filled screen, with the manifest "
+               "when the catalogue has one",
+     "compiled": r7_rc_design},
+    {"id": "gui-without-design-source-is-a-note-on-the-drafters-run",
+     "source": "round 7, item 14: a gui WorkNode without design_source whose screen the catalogue maps prints a note naming "
+               "recompile, with or without --screen-catalogue",
+     "notes_have": [("r7_design_note", R7_DESIGN_NOTE), ("r7_design_note_bare", R7_DESIGN_NOTE)],
+     "problems_lack": [("r7_design_note", "without design_source"), ("r7_design_note_bare", "without design_source")]},
+    {"id": "gui-without-design-source-is-refused-on-the-hand-off-runs",
+     "source": "round 7, item 14: the gate and dispatch refuse a gui WorkNode without design_source, whatever the version",
+     "problems_have": [("r7_design_gate", R7_DESIGN_REFUSED), ("r7_design_dispatch", R7_DESIGN_REFUSED)]},
+    {"id": "dispatch-refuses-a-changed-manifest",
+     "source": "round 7, item 14: --for-dispatch refuses a design_source.manifest whose file no longer matches its sha256; a "
+               "matching one passes, and a plain run does not read it",
+     "problems_hold": [("r7_manifest_changed", "design_source.manifest manifests/scr-zeta-status.json no longer matches")],
+     "problems_lack": [("r7_manifest_ok", "design_source.manifest"), ("r7_manifest_plain", "design_source.manifest")]},
+]
+
+
 def skip_recorded(found: dict[str, Any]) -> list[str]:
     states = (found["receipt_a"].get("skip_registers_in"), found["receipt_b"].get("skip_registers_in"))
     return [] if states == (False, True) else [f"compile receipts record skip_registers_in {states!r}, expected (False, True)"]
@@ -3185,8 +4173,8 @@ def listing_complete(found: dict[str, Any]) -> list[str]:
     for version, name in (("0.5.0", "managing-decision-id"), ("0.6.0", "leftover-target"), ("any", "envelope")):
         if not any(line.split()[:1] == [version] and name in line.split() for line in lines):
             problems.append(f"check --list-checks has no {version} line for {name}")
-    if not lines or lines[-1].split(";")[0] != "compiler 0.9.0":
-        problems.append(f"check --list-checks ends {lines[-1:]!r}, not with compiler 0.9.0")
+    if not lines or lines[-1].split(";")[0] != "compiler 0.10.0":
+        problems.append(f"check --list-checks ends {lines[-1:]!r}, not with compiler 0.10.0")
     return problems
 
 
@@ -3210,14 +4198,25 @@ def clock_runs(module: ModuleType, root: Path, skeleton: dict[str, Any]) -> dict
         "shadow": {"crates/zeta/tests/zeta/store_checks.rs": CLOCK_SHADOW},
         "leaf": {"crates/zeta/tests/zeta/store_checks.rs": CLOCK_LEAF},
         "unpaused": {"crates/zeta/tests/zeta/store_checks.rs": CLOCK_UNPAUSED},
+        "declared": {ZETA_LIB: "pub mod store;\n\n#[cfg(test)]\nmod store_clock;\n",
+                     "crates/zeta/src/store_clock.rs": CLOCK_DECLARED},
+        "registered": {"crates/zeta/src/store_clock.rs": CLOCK_DECLARED},
+        "undeclared": {ZETA_LIB: "pub mod store;\n\nmod store_clock;\n",
+                       "crates/zeta/src/store_clock.rs": CLOCK_DECLARED},
     }
+    writes = {"declared": [ZETA_LIB, "crates/zeta/src/store_clock.rs"],
+              "registered": ["crates/zeta/src/store_clock.rs"],
+              "undeclared": [ZETA_LIB, "crates/zeta/src/store_clock.rs"]}
+    registers = {"registered": [{"file": ZETA_LIB, "line": "#[cfg(test)]\nmod store_clock;"}]}
     for name, files in layouts.items():
         checkout = root / "checkouts" / name
         for relative, text in files.items():
             (checkout / relative).parent.mkdir(parents=True, exist_ok=True)
             (checkout / relative).write_text(text, encoding="utf-8")
         worknode = copy.deepcopy(skeleton)
-        worknode["request"]["write_set_candidates"] = ["crates/zeta/tests/zeta", "crates/zeta/src/store.rs"]
+        worknode["request"]["write_set_candidates"] = writes.get(name, ["crates/zeta/tests/zeta", "crates/zeta/src/store.rs"])
+        if name in registers:
+            worknode["registers_in"] = registers[name]
         check = worknode["acceptance_items"][0]["check"]
         check.update(check_id=ZETA_SPEED, speed={"value": 1, "unit": "s", "source": {"ref": "ZE-001", "text": "under 1 s"},
                                                  "method": "max_of_repeated_runs", "runs": 20, "host_class": "quiet"},
@@ -5148,13 +6147,13 @@ def run(compiler: Path) -> dict[str, Any]:
         found = zeta_fixture(module)
     except (KeyError, TypeError, AttributeError, StopIteration, IndexError, ValueError) as error:
         found = {"error": f"{type(error).__name__} {error}"}
-    for case in AMENDMENT_CASES + ROUND4_CASES + ROUND5_CASES + ROUND6_CASES + (
+    for case in AMENDMENT_CASES + ROUND4_CASES + ROUND5_CASES + ROUND6_CASES + ROUND7_CASES + (
             CARGO_CASES + ROUND6_CARGO_CASES if shutil.which("cargo") else []):
         try:
             problems = amendment_judge(case, found)
         except (KeyError, TypeError, AttributeError, StopIteration, IndexError, ValueError) as error:
             problems = [f"compiler lacks what this case needs: {type(error).__name__} {error}; {found.get('error', '')}"
-                        f"{found.get('round5_error', '')}{found.get('round6_error', '')}"]
+                        f"{found.get('round5_error', '')}{found.get('round6_error', '')}{found.get('round7_error', '')}"]
         verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
                          "problems": problems})
     failed = [verdict["id"] for verdict in verdicts if verdict["status"] == "fail"]
