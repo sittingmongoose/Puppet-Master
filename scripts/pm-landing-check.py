@@ -2628,11 +2628,6 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
               file=sys.stderr)
         return 3
 
-    try:
-        run_dir = args.run_dir or current_run_dir(root)
-    except Exception as exc:  # noqa: BLE001
-        print(f"pm-landing-check: cannot resolve the plan-migration run: {exc}", file=sys.stderr)
-        return 3
     checked_commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True,
                                     text=True).stdout.strip()
     snapshot_run_dir = committed_snapshot_run_dir(root, checked_commit) if checked_commit else ""
@@ -2672,6 +2667,25 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
             return 3
         currency = baseline_currency(root, baseline.get("commit"), args.base)
         rename_context = RenameContext(root, args.base, touched)
+
+    run_dir = args.run_dir
+    run_target_problem = None
+    if run_dir is None:
+        try:
+            run_dir = current_run_dir(root)
+        except Exception as exc:  # noqa: BLE001
+            run_target_problem = str(exc)
+    if run_target_problem is not None:
+        if not args.record_baseline:
+            direct_touched, _derived_touched = split_touched(touched)
+            early_plan_migration_touched = [path for path in direct_touched
+                                            if path.startswith("Plans/.plan_migration/") or path == DEFAULT_BASELINE]
+            early_pointer_message = snapshot_pointer_refusal(snapshot_pointer_problem, early_plan_migration_touched)
+            if early_pointer_message:
+                print(early_pointer_message)
+                return 2
+        print(f"pm-landing-check: cannot resolve the plan-migration run: {run_target_problem}", file=sys.stderr)
+        return 3
 
     items: list[dict[str, Any]] = []
     counts: dict[str, dict[str, dict[str, int]]] = {}

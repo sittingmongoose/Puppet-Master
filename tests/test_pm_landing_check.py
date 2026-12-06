@@ -1277,6 +1277,23 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(code, 2, out)
         self.assertIn("Plans/.plan_migration/current_run.json is absent", out)
 
+    def test_a_deleted_committed_pointer_alone_stops_a_follow_up_without_a_run_dir(self):
+        real_current_run_dir = self.module.current_run_dir
+        self.start_at_pointer()
+        self.stub_checks([], [])
+        self.module.current_run_dir = real_current_run_dir
+        self.record()
+        self.touch_path(self.module.DEFAULT_BASELINE)
+        (self.repo / "Plans/.plan_migration/current_run.json").unlink()
+        self.git("add", "-A")
+        self.git("commit", "-qm", "delete current run pointer")
+        self.stub_checks([], [])
+        self.module.current_run_dir = real_current_run_dir
+        code, out = self.compare()
+        self.assertEqual(code, 2, out)
+        self.assertIn("Plans/.plan_migration/current_run.json is absent", out)
+        self.assertIn("rewrite the pointer with snapshot-current", out)
+
     def test_a_baseline_only_follow_up_with_a_surviving_carried_historical_successor_exits_two(self):
         self.start_at_pointer()
         self.stub_checks([self.HISTORICAL_LAG], [])
