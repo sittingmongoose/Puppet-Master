@@ -12,6 +12,7 @@ import io
 import inspect
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -1262,6 +1263,22 @@ BINDING_DOCS = {
         "### Ordering Rules for replays\n"
         "\n"
         "Replays keep commit order.\n"
+        "\n"
+        "## Checksum rules\n"
+        "\n"
+        "A stored beta record must keep its record_id, written_at and checksum unchanged once it is written.\n"
+        "\n"
+        "## Quota rules\n"
+        "\n"
+        "A beta account must stay under its storage quota.\n"
+        "\n"
+        "## Region rules\n"
+        "\n"
+        "Beta data must stay in the account's home region.\n"
+        "\n"
+        "## Audit rules\n"
+        "\n"
+        "Every beta deletion must be audited.\n"
     ),
     "Plans/Gamma.md": "# Gamma\n\n## 1. Delivery\n\nGamma delivers each record once.\n",
     "Plans/Delta.md": "# Delta\n\n## 1. Delivery\n\nDelta delivers each record twice.\n",
@@ -1371,8 +1388,9 @@ BINDING_MISSING = ('2 binding references resolve to nothing: BE-099: no such pla
 BINDING_RETRY_TEXT = ("A failed beta delivery retries three times with doubling delay, then parks the record in the "
                       "beta_dead_letter table.")
 BINDING_LEDGER_RULE = "Every alpha_ledger write is serialised per workspace"
-BINDING_DISPLACED = ("Context budget, for information only: 1 owner-rule passage picked by shared terms and displaced by "
-                     "the owner passages the source units name: Plans/Alpha.md:L5.")
+BINDING_DISPLACED = ("Context budget, for information only: 1 owner-rule passage picked by shared terms and left out by the "
+                     "250-character plan-wide rules budget, shared fairly across the source owners: Plans/Beta.md:L49.")
+BINDING_CHECKSUM_RULE = "A stored beta record must keep its record_id"
 BRIEF_STOP = "## Open points the plan does not settle (stop and report; never guess)"
 BRIEF_MANAGING = "## Open gaps for the managing AI (settled before the gate; not an instruction to the builder)"
 BRIEF_NOT_HERE = "## Not built here (other WorkNodes build it; do not start it)"
@@ -1417,25 +1435,30 @@ BINDING_CASES = [
     },
     {
         "id": "binding-displaced-shared-terms-rule-is-listed-without-stop-text",
-        "source": "fix round 1, ruling 1: an owner rule picked by shared terms and displaced by a named passage is listed by "
-                  "line under Not built here, is no gap, and never tells the builder to stop",
-        "unit": "AL-002", "budget": 300,
-        "context_has": [BINDING_RETRY_TEXT],
-        "context_lacks": [BINDING_LEDGER_RULE],
+        "source": "fix round 1, ruling 1, and round 6, M1: an owner rule picked by shared terms and left out by the plan-wide "
+                  "rules budget is listed by line under Not built here, is no gap, and never tells the builder to stop",
+        "unit": "AL-002+BE-001", "budget": 250,
+        "context_has": [BINDING_RETRY_TEXT, BINDING_LEDGER_RULE],
+        "context_lacks": [BINDING_CHECKSUM_RULE],
         "gap": None, "note": [BINDING_DISPLACED],
         "brief_has": [f"{BRIEF_NOT_HERE}\n- AL-002: {BINDING_DISPLACED}"],
         "brief_lacks": [BRIEF_STOP, BRIEF_MANAGING],
     },
     {
-        "id": "binding-named-passage-over-budget-is-an-open-gap-by-name",
-        "source": "context follow-up 2026-12-06 and fix round 1, ruling 1: a named passage larger than the whole owner budget "
-                  "is left out and named in the open_gap finding, never dropped silently",
+        "id": "binding-named-passage-over-budget-is-carried-whole",
+        "source": "round 6, M1 (refused before): a named passage larger than the whole owner-rules budget is binding text, "
+                  "carried whole, with no gap and no budget cut",
         "unit": "AL-002", "budget": 100,
-        "context_lacks": [BINDING_RETRY_TEXT],
-        "gap": [BINDING_GAP_LEAD + "1 named owner passage is larger than the 100-character owner budget and left out of "
-                'this packet: Plans/Beta.md:L5-L8 (named by AL-002 as "Beta.md §2.1").'],
-        "brief_has": [BRIEF_MANAGING],
+        "context_has": [BINDING_RETRY_TEXT],
+        "gap": None,
         "brief_lacks": [BRIEF_STOP],
+    },
+    {
+        "id": "binding-named-passage-never-spends-the-rules-budget",
+        "source": "round 6, M1: plan-wide rules get their own budget, so a named passage displaces no rule that fits it",
+        "unit": "AL-002", "budget": 300,
+        "context_has": [BINDING_RETRY_TEXT, BINDING_LEDGER_RULE],
+        "gap": None, "note": None,
     },
     {
         "id": "binding-anchor-id-heading-title-phrase-and-plan-list-resolve",
@@ -1566,7 +1589,8 @@ def binding_compile(module: ModuleType, settings: list[tuple[str, int, int, str]
             out = root / f"out-{number}"
             scope = {"compile_id": "pc-selftest", "set": "T", "layout": {}, "owner_rules_budget_chars": budget,
                      "context_budget_chars": context_budget,
-                     "parts": [{"part_id": "alpha", "kind": kind, "select": {"units": [unit_id]}, "write_folder": "src/alpha.rs"}]}
+                     "parts": [{"part_id": "alpha", "kind": kind, "one_group": True, "select": {"units": unit_id.split("+")},
+                                "write_folder": "src/alpha.rs"}]}
             module.compile_scope(index, scope, out)
             worknode = json.loads((out / "WN-T-001.json").read_text(encoding="utf-8"))
             context = (out / "WN-T-001.context.md").read_text(encoding="utf-8")
@@ -1893,10 +1917,148 @@ CLOCK_HITS = ["crates/zeta/tests/zeta/store_checks.rs:6: Instant::now outside a 
               "crates/zeta/src/store.rs:9: thread::sleep outside a speed check's test"]
 
 
+ETA_DOC = "Plans/Eta.md"
+ETA_UNITS = {
+    "ET-001": ("Eta panel", "The Eta panel opens on a click and follows the Eta panel payload.",
+               ["The Eta panel opens on a click."], {"depends_on": ["ET-002"]}),
+    "ET-002": ("Eta panel payload", "The Eta panel payload fixes what a click does.",
+               ["A second click on the Eta panel does nothing."], {"node_compile_hint": {"mode": "payload_definition"}}),
+    "ET-003": ("Eta export", "The Eta export writes one file per run.",
+               ["Historical preparation snapshot (2026-10-01): exports were queued for a nightly job.",
+                "An Eta export writes one file."], {}),
+}
+COLUMN_DOC = ("# Doc\n\n## Routes\n\n| Command | Meaning | Route |\n|---|---|---|\n"
+              "| `cmd.chat.open` | Open must show the chat | `route.open.v2` |\n\n## Commands\n\n"
+              "| Command | Meaning | Old route |\n|---|---|---|\n"
+              "| `cmd.chat.stop` | Stop must cancel the run | `route.stop.v1` |\n"
+              "| `cmd.chat.send` | Send must queue the draft | `route.send.v1` |\n\n"
+              "Per DL-333, the Old route column above is history; routes come from the router table.\n")
+AMENDED_DOC = ("# Doc\n\n## Rules\n\n- The drawer must keep one draft per thread.\n"
+               "- The drawer must route every alert through the legacy toast queue before it shows a banner.\n\n"
+               "Amended 2026-10-02 (DL-410) — the legacy toast queue no longer routes alerts; the banner row shows them "
+               "directly.\n")
+CLOCK_GLOB = "use std::thread::*;\n\n#[test]\nfn zeta_store_waits() {\n    sleep(std::time::Duration::ZERO);\n}\n"
+CLOCK_SHADOW = "use std::thread::*;\n\nfn sleep(_: u32) {}\n\n#[test]\nfn zeta_store_counts() {\n    sleep(1);\n}\n"
+CLOCK_LEAF = ("use std::time::Instant;\n\n#[test]\nfn zeta_store_open_speed() {\n    let started = Instant::now();\n"
+              "    assert!(started.elapsed().as_secs() < 5);\n}\n\nmod other {\n    #[test]\n    fn zeta_store_open_speed() {\n"
+              "        let started = std::time::Instant::now();\n        assert!(started.elapsed().as_secs() < 5);\n    }\n}\n")
+CLOCK_UNPAUSED = ("#[tokio::test]\nasync fn zeta_store_waits_for_real() {\n"
+                  "    tokio::time::sleep(std::time::Duration::from_millis(1)).await;\n}\n")
+FABLE_FOLDER = {"failure-cases.md": "F1: a second account never reads the first account token\n",
+                "reference.md": "T3 nightly 2026-12-05, commit 0123abc\nHow T3 keeps accounts apart.\n"}
+FABLE_DIGEST = "ea3da91ec5ad3a47a9792b535fda2daf4963e8dbc5e780b82e433748ed08411c"
+PENDING_TAGS = dict(T3_TAGS, units=dict(T3_TAGS["units"], **{
+    "ZE-003": {"areas": ["screens"], "judged": False, "reason": "made up", "state": "pending"}}))
+THETA_DOC = "Plans/Theta.md"
+THETA_UNITS = {
+    "TH-001": ("Theta rows", "The Theta row checker covers the Theta rows through scripts/pm-theta-rows-check.py. The Theta rows "
+               "wait for producer adoption. Native Theta row handling is required and NOT_RUN; static models do not prove it.",
+               ["The Theta rows hold one entry per key."],
+               {"node_compile_hint": {"mode": "payload_definition"},
+                "validation_surfaces": ["python3 scripts/pm-theta-rows-check.py"]}),
+    "TH-002": ("Theta exports", "The Theta exports wait for producer adoption. Native Theta export handling is required and "
+               "NOT_RUN.", ["A Theta export holds one file."],
+               {"node_compile_hint": {"mode": "payload_definition"},
+                "validation_surfaces": ["python3 scripts/pm-theta-exports-check.py"]}),
+}
+LAMBDA_DOC = "Plans/Lambda.md"
+LAMBDA_UNITS = {
+    "LA-001": ("Lambda census", "The Lambda panel keeps one command per control.\n\n**Retired Lambda mapping**\n\n"
+               "Every row below preserves historical command vocabulary only.\n\n| Old control | Old command |\n|---|---|\n"
+               "| Open | `cmd.lambda.open_old` |\n| Close | `cmd.lambda.close_old` |",
+               ["Each Lambda control has one command."], {}),
+    "LA-002": ("Lambda controls", "The Lambda panel maps its controls.\n\n| Control | Command |\n|---|---|\n"
+               "| Open | `cmd.lambda.open` |\n| Close | `cmd.lambda.close` |",
+               ["Each Lambda control opens its command."], {}),
+}
+KAPPA_DOC = "Plans/Kappa.md"
+KAPPA_UNITS = {"KA-001": ("Kappa panel", "The Kappa panel stops with `cmd.kappa.stop` and sends with `cmd.kappa.send`.",
+                          ["A Kappa stop cancels the run."], {})}
+KAPPA_DESIGN_DOC = "Plans/Kappa_Design.md"
+KAPPA_DESIGN_UNITS = {"KA-002": ("Kappa routes", "The router table owns each Kappa route.", ["Each Kappa route has one owner."],
+                                 {"preserved_exact_tokens": ["`cmd.kappa.stop`"]})}
+KAPPA_DESIGN_ENTRY = "\n- `cmd.kappa.stop`:\n  Stop routes to `route.stop.v2` and cancels the run.\n"
+KAPPA_CATALOG = ("# Kappa_Catalog\n\n## Commands\n\n| Command | Meaning | Old route |\n|---|---|---|\n"
+                 "| `cmd.kappa.stop` | Stop must cancel the run | `route.stop.v1` |\n"
+                 "| `cmd.kappa.send` | Send must queue the draft | `route.send.v1` |\n\n"
+                 "Per KA-002, the Old route column above is history; routes come from the router table.\n")
+
+
+def plan_root(root: Path, doc: str, table: dict[str, tuple[str, str, list[str], dict[str, Any]]]) -> None:
+    lines = [f"# {Path(doc).stem}", "", "## PlanUnits", ""]
+    for unit_id, (title, text, criteria, _) in table.items():
+        lines += [f"### {unit_id} - {title}", "", text, "", "```yaml", f"plan_unit_id: {unit_id}",
+                  "acceptance_criteria:" + ("".join(f"\n  - {json.dumps(item)}" for item in criteria) if criteria else " []"),
+                  "```", ""]
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    units, records = [], []
+    for unit_id, (title, text, criteria, extra) in table.items():
+        heading_line = lines.index(f"### {unit_id} - {title}") + 1
+        location = {"path": doc, "heading": f"{unit_id} - {title}", "heading_level": 3, "heading_line": heading_line,
+                    "line": heading_line + 2}
+        units.append({"plan_unit_id": unit_id, "owner_doc": doc, "canonical_text": text, "acceptance_criteria": criteria,
+                      "depends_on": [], "status": "accepted", "unit_type": "requirement", "context_scope": "eta",
+                      "reasoning_tier": "standard", "gui_related": False, "preserved_exact_tokens": [],
+                      "negative_constraints": [], "validation_surfaces": [], "implementation_surfaces": [doc],
+                      "source_lineage": [], "source_location": location, **extra})
+        records.extend({"acceptance_unit_id": f"{unit_id}-A{number:03d}", "plan_unit_id": unit_id, "criterion": criterion,
+                        "criterion_index": number, "owner_doc": doc, "gui_related": False, "source_location": location}
+                       for number, criterion in enumerate(criteria, 1))
+    with (root / "Plans/.plan_index/plan_units.jsonl").open("a", encoding="utf-8") as handle:
+        handle.write("".join(json.dumps(unit) + "\n" for unit in units))
+    with (root / "Plans/.plan_index/acceptance_units.jsonl").open("a", encoding="utf-8") as handle:
+        handle.write("".join(json.dumps(record) + "\n" for record in records))
+
+
+def body_plan_root(root: Path, doc: str, table: dict[str, tuple[str, str, list[str], dict[str, Any]]]) -> None:
+    lines = [f"# {Path(doc).stem}", "", "## PlanUnits", ""]
+    places = {}
+    for unit_id, (title, text, criteria, _) in table.items():
+        heading = len(lines) + 1
+        lines += [f"### {unit_id} - {title}", "", *text.split("\n"), ""]
+        places[unit_id] = (heading, len(lines) + 1)
+        lines += (["```yaml", f"plan_unit_id: {unit_id}", "acceptance_criteria:"]
+                  + [f"  - {json.dumps(item)}" for item in criteria] + ["```", ""])
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    units, records = [], []
+    for unit_id, (title, text, criteria, extra) in table.items():
+        heading, fence = places[unit_id]
+        location = {"path": doc, "heading": f"{unit_id} - {title}", "heading_level": 3, "heading_line": heading, "line": fence}
+        units.append({"plan_unit_id": unit_id, "owner_doc": doc, "canonical_text": text.split("\n")[0],
+                      "acceptance_criteria": criteria, "depends_on": [], "status": "accepted", "unit_type": "requirement",
+                      "context_scope": "eta", "reasoning_tier": "standard", "gui_related": False,
+                      "preserved_exact_tokens": [], "negative_constraints": [], "validation_surfaces": [],
+                      "implementation_surfaces": [doc], "source_lineage": [], "source_location": location, **extra})
+        records.extend({"acceptance_unit_id": f"{unit_id}-A{number:03d}", "plan_unit_id": unit_id, "criterion": criterion,
+                        "criterion_index": number, "owner_doc": doc, "gui_related": False, "source_location": location}
+                       for number, criterion in enumerate(criteria, 1))
+    with (root / "Plans/.plan_index/plan_units.jsonl").open("a", encoding="utf-8") as handle:
+        handle.write("".join(json.dumps(unit) + "\n" for unit in units))
+    with (root / "Plans/.plan_index/acceptance_units.jsonl").open("a", encoding="utf-8") as handle:
+        handle.write("".join(json.dumps(record) + "\n" for record in records))
+
+
+def eta_scope(units: list[str]) -> dict[str, Any]:
+    return {"compile_id": "pc-eta", "set": "E", "layout": {}, "limits": {"max_items": 2},
+            "parts": [{"part_id": f"e{number}", "kind": "core", "one_group": True, "select": {"units": [unit_id]}}
+                      for number, unit_id in enumerate(units, 1)]}
+
+
+def reference_folder(root: Path, areas: dict[str, dict[str, str]]) -> Path:
+    for area, files in areas.items():
+        for relative, text in files.items():
+            (root / "t3refs" / area / relative).parent.mkdir(parents=True, exist_ok=True)
+            (root / "t3refs" / area / relative).write_bytes(text.encode("utf-8"))
+    return root
+
+
 def zeta_root(root: Path) -> dict[str, Path]:
     lines = ["# Zeta", "", "## PlanUnits", ""]
     for unit_id, (title, _, _, _) in ZETA_UNITS.items():
-        lines += [f"### {unit_id} - {title}", "", "```yaml", f"plan_unit_id: {unit_id}", "```", ""]
+        criteria = ZETA_UNITS[unit_id][2]
+        lines += [f"### {unit_id} - {title}", "", "```yaml", f"plan_unit_id: {unit_id}",
+                  "acceptance_criteria:" + ("".join(f"\n  - {json.dumps(text)}" for text in criteria) if criteria else " []"),
+                  "```", ""]
     (root / ZETA_DOC).write_text("\n".join(lines), encoding="utf-8")
     units, records = [], []
     for unit_id, (title, text, criteria, extra) in ZETA_UNITS.items():
@@ -1920,7 +2082,7 @@ def zeta_root(root: Path) -> dict[str, Path]:
         {"item_id": "dac-ZE-004", "plan_unit_id": "ZE-004", "state": "approved"}]}), encoding="utf-8")
     paths = {"catalogue": root / "catalogue/catalogue.json", "hosts": root / "fleet/hosts.json",
              "known_planned": root / "known/planned/WN-P-001.json", "known_landed": root / "known/landed/WN-P-001.json",
-             "regroup": root / "drafted/WN-P-010.json"}
+             "regroup": root / "drafted/WN-P-010.json", "old_graph": root / "old/compile-receipt.json"}
     for path in paths.values():
         path.parent.mkdir(parents=True, exist_ok=True)
     paths["catalogue"].write_text(json.dumps({"screens": [{"screen_id": "scr-zeta-status", "shots": [
@@ -1936,7 +2098,14 @@ def zeta_root(root: Path) -> dict[str, Path]:
             {"acceptance_unit_ids": ["ZE-002-A001"], "what": "the reader's full read", "worknode_id": "WN-P-001",
              "wake": [{"kind": "dependency_landed", "ref": "WN-P-001"}]},
             {"acceptance_unit_ids": ["ZE-099-A001"], "what": "a retired read", "worknode_id": "WN-P-001",
-             "wake": [{"kind": "dependency_landed", "ref": "WN-P-001"}]}]}]}), encoding="utf-8")
+             "wake": [{"kind": "dependency_landed", "ref": "WN-P-001"}]},
+            {"acceptance_unit_ids": ["ZE-003-A001"], "what": "the status list", "worknode_id": "WN-C-030",
+             "wake": [{"kind": "dependency_landed", "ref": "WN-C-030"}]},
+            {"acceptance_unit_ids": ["ZE-005-A001"], "what": "the purge count", "worknode_id": "WN-P-777",
+             "wake": [{"kind": "dependency_landed", "ref": "WN-P-777"}]}]}]}), encoding="utf-8")
+    paths["old_graph"].write_text(json.dumps({"stage": "workgraph_construction", "coverage": {}, "worknodes": [
+        {"worknode_id": "WN-P-001", "unit_ids": ["ZE-001", "ZE-002"]},
+        {"worknode_id": "WN-C-030", "unit_ids": ["ZE-003"]}]}), encoding="utf-8")
     return paths
 
 
@@ -1955,8 +2124,10 @@ def zeta_check(module: ModuleType, index: Any, root: Path, name: str, worknodes:
         (folder / relative).parent.mkdir(parents=True, exist_ok=True)
         (folder / relative).write_text(content, encoding="utf-8")
     paths = []
+    keep = options.pop("keep_criteria", False)
     for worknode in worknodes:
-        worknode["request"]["acceptance_criteria"] = module.render_criteria(worknode)
+        if not keep:
+            worknode["request"]["acceptance_criteria"] = module.render_criteria(worknode)
         path = folder / f"{worknode['worknode_id']}.json"
         path.write_text(json.dumps(worknode), encoding="utf-8")
         paths.append(path)
@@ -1980,7 +2151,8 @@ def zeta_fixture(module: ModuleType) -> dict[str, Any]:
         index = module.PlanIndex(root, None)
         hosts = module.HostNames(paths["hosts"])
         found["receipt_a"] = module.compile_scope(index, zeta_scope(), root / "a", catalogue=module.ScreenCatalogue(
-            paths["catalogue"]), known_paths=[paths["known_planned"]], update_paths=[paths["regroup"]], hosts=hosts)
+            paths["catalogue"]), known_paths=[paths["known_planned"]], update_paths=[paths["regroup"]], hosts=hosts,
+            graph=module.WorkGraph([paths["old_graph"]]))
         switch = {"skip_registers_in": True} if "skip_registers_in" in inspect.signature(module.compile_scope).parameters else {}
         found["receipt_b"] = module.compile_scope(index, zeta_scope(), root / "b", known_paths=[paths["known_landed"]],
                                                   **switch)
@@ -2132,6 +2304,10 @@ def zeta_fixture(module: ModuleType) -> dict[str, Any]:
             round5_variants(module, index, root, paths, fresh, older, timed, graph, checks, found)
         except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError) as error:
             found["round5_error"] = f"{type(error).__name__} {error}"
+        try:
+            round6_variants(module, index, root, paths, fresh, timed, graph, checks, found)
+        except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError) as error:
+            found["round6_error"] = f"{type(error).__name__} {error}"
         found["checks"] = checks
         found["listing"] = cli_runs(module, [["check", "--list-checks"]])[0]
         found["usage"] = cli_runs(module, [["check"], ["check", "--schema", str(root / "worknode.schema.json")]])
@@ -2280,7 +2456,7 @@ def recompiled(module: ModuleType, folder: Path, worknodes: list[dict[str, Any]]
     files = saved(folder, worknodes)
     before = {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in files}
     sums = [hashlib.sha256(path.read_bytes()).hexdigest() for path in files]
-    code, lines = cli_runs(module, [["recompile", *map(str, files), *options]])[0]
+    code, lines = cli_runs(module, [["--root", str(folder.parent.parent), "recompile", *map(str, files), *options]])[0]
     receipt = folder / "recompile-receipt.json"
     return {"code": code, "lines": lines, "before": before,
             "after": {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in files},
@@ -2294,6 +2470,19 @@ def round5_variants(module: ModuleType, index: Any, root: Path, paths: dict[str,
     tags_path.parent.mkdir(parents=True, exist_ok=True)
     tags_path.write_text(json.dumps(T3_TAGS), encoding="utf-8")
     tags = module.T3Tags(tags_path)
+    for area, files in (("agent-runtime", {"reference.md": "made up\n"}),):
+        for relative, text in files.items():
+            (root / "t3refs" / area / relative).parent.mkdir(parents=True, exist_ok=True)
+            (root / "t3refs" / area / relative).write_text(text, encoding="utf-8")
+    (root / "t3refs/storage").mkdir(parents=True, exist_ok=True)
+    full_root = root / "refs-full"
+    for area, files in T3_FULL.items():
+        for relative, text in files.items():
+            (full_root / "t3refs" / area / relative).parent.mkdir(parents=True, exist_ok=True)
+            (full_root / "t3refs" / area / relative).write_text(text, encoding="utf-8")
+    refs = module.T3Refs(root)
+    full = module.T3Refs(full_root)
+    found["full_root"] = full_root.as_posix()
     hosts = module.HostNames(paths["hosts"])
     good = root / "stores/good.jsonl"
     schema = root / "worknode.schema.json"
@@ -2339,7 +2528,7 @@ def round5_variants(module: ModuleType, index: Any, root: Path, paths: dict[str,
     dispatched = saved(root / "dispatch_cli", [rendered(older(fresh("WN-P-005")))])[0]
     found["dispatch_cli"] = cli_runs(module, [
         ["--root", str(root), "--host-table", str(paths["hosts"]), "check", str(dispatched), "--schema", str(schema),
-         "--for-dispatch", "--t3-tags", str(tags_path)],
+         "--for-dispatch", "--t3-tags", str(tags_path), "--t3-refs-root", str(full_root)],
         ["--root", str(root), "check", str(dispatched), "--schema", str(schema), "--for-dispatch"],
         ["--root", str(root), "check", str(dispatched), "--schema", str(schema), "--for-gate"]])
     loud = older(fresh("WN-P-001"))
@@ -2398,6 +2587,10 @@ def round5_variants(module: ModuleType, index: Any, root: Path, paths: dict[str,
                    [("crates/zeta/src/report/mod.rs", "mod line;")])
     checks["mod_rs_gate"] = zeta_check(module, index, root, "mod_rs_gate", [copy.deepcopy(moded)], graph=graph,
                                        for_gate=True, base_root=targets, t3_tags=tags)
+    checks["mod_rs_older"] = zeta_check(module, index, root, "mod_rs_older", [stamped(copy.deepcopy(moded), "0.7.0")],
+                                        graph=graph)
+    checks["mod_rs_older_gate"] = zeta_check(module, index, root, "mod_rs_older_gate", [
+        stamped(copy.deepcopy(moded), "0.7.0")], graph=graph, for_gate=True, base_root=targets, t3_tags=tags)
     checks["mod_rs_plain"] = zeta_check(module, index, root, "mod_rs_plain", [moded], graph=graph)
     legacy = made_base(root, "base_legacy", dict(zeta_files, **{"crates/zeta/src/store/mod.rs": ""}))
     checks["mod_rs_on_base"] = zeta_check(module, index, root, "mod_rs_on_base", [placed(
@@ -2418,9 +2611,14 @@ def round5_variants(module: ModuleType, index: Any, root: Path, paths: dict[str,
                                         t3_tags=tags)
     found["targets"] = str(targets)
     found["gate_cli"] = cli_runs(module, [
-        ["--root", str(root), "check", str(dispatched), "--schema", str(schema), "--for-gate", "--t3-tags", str(tags_path)],
         ["--root", str(root), "check", str(dispatched), "--schema", str(schema), "--for-gate", "--t3-tags", str(tags_path),
-         "--base-root", str(targets)]])
+         "--t3-refs-root", str(full_root)],
+        ["--root", str(root), "check", str(dispatched), "--schema", str(schema), "--for-gate", "--t3-tags", str(tags_path),
+         "--t3-refs-root", str(full_root), "--base-root", str(targets)],
+        ["--root", str(root), "check", str(dispatched), "--schema", str(schema), "--for-gate", "--t3-tags", str(tags_path),
+         "--base-root", str(targets)],
+        ["--root", str(root), "check", str(dispatched), "--schema", str(schema), "--for-dispatch", "--t3-tags",
+         str(tags_path)]])
     checks["root_written"] = zeta_check(module, index, root, "root_written", [placed(
         "WN-P-005", ["crates/zeta/tests/zeta/main.rs", "crates/zeta/tests/zeta/purge_checks.rs"], [])], graph=graph)
     checks["root_written_older"] = zeta_check(module, index, root, "root_written_older", [placed(
@@ -2458,7 +2656,7 @@ def round5_variants(module: ModuleType, index: Any, root: Path, paths: dict[str,
     reporting = placed("WN-P-006", ["crates/zeta/src/report/line.rs", "crates/zeta/src/report/line_tests.rs",
                                     "crates/zeta/src/purge.rs"],
                        [("crates/zeta/src/report.rs", "pub(crate) mod line;"),
-                        ("crates/zeta/src/report.rs", "#[cfg(test)]\nmod line_tests;"), (ZETA_LIB, "pub mod purge;")])
+                        ("crates/zeta/src/report.rs", "#[cfg(test)]\nmod line_tests;")])
     feeding = placed("WN-P-003", ["crates/zeta/src/feed/parts/slot.rs"], [("crates/zeta/src/feed/parts.rs", "pub mod slot;")])
     rooted = placed("WN-P-004", ["crates/zeta/tests/fresh/sweep_checks.rs"],
                     [("crates/zeta/tests/fresh/main.rs", "mod sweep_checks;")])
@@ -2549,25 +2747,26 @@ def round5_variants(module: ModuleType, index: Any, root: Path, paths: dict[str,
         worknode["t3_refs"] = refs
         return worknode
 
+    agent_key, storage_key = t3_key(full_root, "agent-runtime"), t3_key(full_root, "storage")
+    found["t3_keys"] = {"agent": agent_key, "storage": storage_key, "partial_agent": t3_key(root, "agent-runtime"),
+                        "agent_digest": t3_digest(root / "t3refs/agent-runtime")}
     checks["t3_pass"] = zeta_check(module, index, root, "t3_pass", [
-        tagged("WN-P-001", ["t3:agent-runtime"]), tagged("WN-P-002", ["t3:agent-runtime", "t3:storage/reference.md"]),
-        tagged("WN-P-004", [T3_CONTRACT_ONLY])], for_gate=True, t3_tags=tags, base_root=targets)
-    refused_tags = [tagged("WN-P-002", ["t3:agent-runtime"]), tagged("WN-P-004", ["no overlap, checked nightly-2026-12-05"])]
+        tagged("WN-P-001", [agent_key]), tagged("WN-P-002", [agent_key, storage_key]),
+        tagged("WN-P-004", [T3_CONTRACT_ONLY])], for_gate=True, t3_tags=tags, base_root=targets, t3_refs=full)
+    refused_tags = [tagged("WN-P-002", [agent_key]), tagged("WN-P-004", ["no overlap, checked nightly-2026-12-05"])]
     checks["t3_refused"] = zeta_check(module, index, root, "t3_refused", copy.deepcopy(refused_tags), for_gate=True,
-                                      t3_tags=tags, base_root=targets)
+                                      t3_tags=tags, base_root=targets, t3_refs=full)
     checks["t3_plain"] = zeta_check(module, index, root, "t3_plain", refused_tags, t3_tags=tags)
-    refs_root = root / "t3refs"
-    (refs_root / "agent-runtime").mkdir(parents=True)
-    (refs_root / "agent-runtime/reference.md").write_text("made up\n", encoding="utf-8")
-    (refs_root / "storage").mkdir()
-    found["t3_refs_root"] = refs_root.as_posix()
-    found["receipt_t3"] = module.compile_scope(index, zeta_scope(), root / "t3c", t3_tags=tags, t3_refs_root=refs_root)
+    found["t3_refs_root"] = (root / "t3refs").as_posix()
+    found["receipt_t3"] = module.compile_scope(index, zeta_scope(), root / "t3c", t3_tags=tags, t3_refs_root=root)
     found["t3c"] = {item.stem: json.loads(item.read_text(encoding="utf-8")) for item in sorted((root / "t3c").glob("WN-*.json"))}
     found["t3c_context"] = {item.name.split(".")[0]: item.read_text(encoding="utf-8")
                             for item in sorted((root / "t3c").glob("WN-*.context.md"))}
+    module.compile_scope(index, zeta_scope(), root / "t3f", t3_tags=tags, t3_refs_root=full_root)
+    found["t3f"] = {item.stem: json.loads(item.read_text(encoding="utf-8")) for item in sorted((root / "t3f").glob("WN-*.json"))}
     checks["t3_prefilled_gate"] = zeta_check(module, index, root, "t3_prefilled_gate", [
-        fresh(worknode_id, "t3c") for worknode_id in ("WN-P-001", "WN-P-002", "WN-P-004")], for_gate=True, t3_tags=tags,
-        base_root=targets)
+        fresh(worknode_id, "t3f") for worknode_id in ("WN-P-001", "WN-P-002", "WN-P-004")], for_gate=True, t3_tags=tags,
+        base_root=targets, t3_refs=full)
 
     deferred = fresh("WN-P-004")
     deferred["deferred"][0]["criteria"] = ["Expired  records are removed\nby the sweep."]
@@ -2612,6 +2811,366 @@ def round5_variants(module: ModuleType, index: Any, root: Path, paths: dict[str,
         found["listing_bad"] = str(error)
 
 
+def round6_variants(module: ModuleType, index: Any, root: Path, paths: dict[str, Path], fresh: Any, timed: Any,
+                    graph: Any, checks: dict[str, tuple[list[str], list[str]]], found: dict[str, Any]) -> None:
+    tags_path = root / "t3/t3-tags.json"
+    tags = module.T3Tags(tags_path)
+    full_root = root / "refs-full"
+    full = module.T3Refs(full_root)
+    targets = root / "base_targets"
+    schema = root / "worknode.schema.json"
+    receipt_a = root / "a/compile-receipt.json"
+    gate = {"for_gate": True, "t3_tags": tags, "t3_refs": full, "base_root": targets}
+    zeta_files = {relative: "" for relative in ZETA_BASE}
+    agent_key, storage_key = found["t3_keys"]["agent"], found["t3_keys"]["storage"]
+
+    def stamped(worknode: dict[str, Any], version: str) -> dict[str, Any]:
+        worknode["provenance"]["compiler_version"] = version
+        return worknode
+
+    def rendered(worknode: dict[str, Any]) -> dict[str, Any]:
+        worknode["request"]["acceptance_criteria"] = module.render_criteria(worknode)
+        return worknode
+
+    def placed(worknode_id: str, writes: list[str], registers: list[tuple[str, str]],
+               version: str | None = None) -> dict[str, Any]:
+        worknode = fresh(worknode_id)
+        worknode["request"]["write_set_candidates"] = writes
+        worknode["registers_in"] = [{"file": file, "line": line} for file, line in registers]
+        return stamped(worknode, version) if version else worknode
+
+    def keyed(worknode_id: str, refs: list[str], source: str = "a") -> dict[str, Any]:
+        worknode = fresh(worknode_id, source)
+        worknode["t3_refs"] = refs
+        return worknode
+
+    def set_up(name: str, files: dict[str, str], worknodes: list[dict[str, Any]]) -> dict[str, Any]:
+        base = made_base(root, f"r6_setup_{name}", files)
+        before = written_tree(base)
+        listed = saved(root / f"r6_setup_{name}_wn", worknodes)
+        run = cli_runs(module, [["setup", "--base-root", str(base), *map(str, listed)]])[0]
+        return {"run": run, "tree": written_tree(base), "unchanged": written_tree(base) == before, "base": base}
+
+    eta = root / "eta"
+    binding_root(eta)
+    plan_root(eta, ETA_DOC, ETA_UNITS)
+    plan_root(eta, THETA_DOC, THETA_UNITS)
+    plan_root(eta, KAPPA_DOC, KAPPA_UNITS)
+    plan_root(eta, KAPPA_DESIGN_DOC, KAPPA_DESIGN_UNITS)
+    body_plan_root(eta, LAMBDA_DOC, LAMBDA_UNITS)
+    with (eta / KAPPA_DESIGN_DOC).open("a", encoding="utf-8") as handle:
+        handle.write(KAPPA_DESIGN_ENTRY)
+    (eta / "Plans/Kappa_Catalog.md").write_text(KAPPA_CATALOG, encoding="utf-8")
+    eta_index = module.PlanIndex(eta, None)
+    found["eta"] = {}
+    for name, units, pinned in (("carried", ["ET-001", "ET-002"], []), ("bare", ["ET-002"], []),
+                                ("pinned", ["ET-002"], ["carried"]), ("historical", ["ET-003"], []),
+                                ("shares", ["TH-001", "TH-002"], []), ("pointer", ["KA-001"], []),
+                                ("body", ["LA-001", "LA-002"], [])):
+        known = [path for other in pinned for path in sorted((eta / other).glob("WN-*.json"))]
+        receipt = module.compile_scope(eta_index, eta_scope(units), eta / name, known_paths=known)
+        found["eta"][name] = {"receipt": receipt, "made": {path.stem: json.loads(path.read_text(encoding="utf-8"))
+                                                           for path in sorted((eta / name).glob("WN-*.json"))},
+                              "packets": {path.name.removesuffix(".context.md"): path.read_text(encoding="utf-8")
+                                          for path in sorted((eta / name).glob("WN-*.context.md"))}}
+    (eta / "scope-bare.json").write_text(json.dumps(eta_scope(["ET-002"])), encoding="utf-8")
+    found["eta_cli"] = {"run": cli_runs(module, [["--root", str(eta), "skeleton", str(eta / "scope-bare.json"), "--out",
+                                                  str(eta / "cli-bare")]])[0],
+                        "written": (eta / "cli-bare/compile-receipt.json").is_file()}
+    found["eta_lookup"] = cli_runs(module, [["--root", str(eta), "lookup", "ET-003"]])[0]
+    found["column"] = handled(module, COLUMN_DOC)
+    found["amended"] = handled(module, AMENDED_DOC)
+
+    first = fresh("WN-P-001")
+    first["interface"] = list(ZETA_INTERFACE)
+    middle = fresh("WN-P-005")
+    middle["request"]["ordering"]["depends_on"] = ["WN-P-001"]
+    known_files = {"WN-P-001": first, "WN-P-005": middle}
+    middle["prerequisites"] = [module.prerequisite_entry("WN-P-001", known_files)]
+
+    def chained(order: list[str]) -> dict[str, Any]:
+        last = fresh("WN-P-006")
+        last["request"]["ordering"]["depends_on"] = ["WN-P-001", "WN-P-005"]
+        last["prerequisites"] = [module.prerequisite_entry(other, known_files) for other in order]
+        return last
+
+    checks["r6_prereq_ordered"] = zeta_check(module, index, root, "r6_prereq_ordered", [
+        copy.deepcopy(first), copy.deepcopy(middle), chained(["WN-P-001", "WN-P-005"])])
+    checks["r6_prereq_reversed"] = zeta_check(module, index, root, "r6_prereq_reversed", [
+        copy.deepcopy(first), copy.deepcopy(middle), chained(["WN-P-005", "WN-P-001"])])
+    provider = saved(root / "r6_provider", [copy.deepcopy(first)])
+
+    def told(provides: list[str]) -> dict[str, Any]:
+        worknode = fresh("WN-P-002")
+        worknode["prerequisites"] = [{"worknode_id": "WN-P-001", "state": "planned", "provides": provides}]
+        return worknode
+
+    checks["r6_provides_right"] = zeta_check(module, index, root, "r6_provides_right", [told(list(ZETA_INTERFACE))],
+                                             prerequisite_paths=provider)
+    checks["r6_provides_wrong"] = zeta_check(module, index, root, "r6_provides_wrong", [told(["pub fn absent()"])],
+                                             prerequisite_paths=provider)
+
+    holder = fresh("WN-P-001")
+    holder["request"]["write_set_candidates"] = ["crates/zeta/src/store"]
+    inner = fresh("WN-P-003")
+    inner["request"]["write_set_candidates"] = ["crates/zeta/src/store/cache.rs"]
+    later = fresh("WN-P-002")
+    later["request"]["write_set_candidates"] = ["crates/zeta/src/store/cache.rs"]
+    checks["r6_overlap_unordered"] = zeta_check(module, index, root, "r6_overlap_unordered", [
+        copy.deepcopy(holder), copy.deepcopy(inner)])
+    checks["r6_overlap_ordered"] = zeta_check(module, index, root, "r6_overlap_ordered", [copy.deepcopy(holder), later])
+    found["r6_overlap_recompile"] = recompiled(module, root / "recompile/r6_overlap", [
+        rendered(copy.deepcopy(holder)), rendered(inner)], ["--workgraph", str(receipt_a)])
+
+    regroup = root / "r6_regroup/WN-P-010.json"
+    regroup.parent.mkdir(parents=True, exist_ok=True)
+    regroup.write_text(json.dumps({"worknode_id": "WN-P-010", "status": "landed", "findings": [], "unit_parts": [
+        {"plan_unit_id": "ZE-009", "leftovers": [{"acceptance_unit_ids": ["ZE-003-A001"], "what": "the status list",
+                                                  "worknode_id": "WN-C-030",
+                                                  "wake": [{"kind": "dependency_landed", "ref": "WN-C-030"}]}]}]}),
+                       encoding="utf-8")
+    scope_path = root / "r6_scope.json"
+    scope_path.write_text(json.dumps(zeta_scope()), encoding="utf-8")
+    found["r6_regroup_cli"] = cli_runs(module, [["--root", str(root), "skeleton", str(scope_path), "--out",
+                                                 str(root / "r6_regroup_cli"), "--update-leftovers", str(regroup)]])[0]
+    found["r6_regroup"] = module.compile_scope(index, zeta_scope(), root / "r6_regroup_out", update_paths=[regroup],
+                                               graph=module.WorkGraph([paths["old_graph"]]))
+    found["r6_regroup_file"] = json.loads(regroup.read_text(encoding="utf-8"))
+
+    child = placed("WN-P-005", ["crates/zeta/src/child.rs"], [(ZETA_LIB, "mod child;")], "0.3.0")
+    for name, lib in (("r6_entry_exact", "pub mod store;\nmod child;\n"),
+                      ("r6_entry_cfg", "pub mod store;\n#[cfg(test)]\nmod child;\n"),
+                      ("r6_entry_nested", "pub mod store;\nmod outer {\n    mod child;\n}\n")):
+        base = made_base(root, f"base_{name}", dict(zeta_files, **{ZETA_LIB: lib}))
+        checks[name] = zeta_check(module, index, root, name, [copy.deepcopy(child)], graph=graph, for_dispatch=True,
+                                  base_root=base, t3_tags=tags, t3_refs=full)
+    found["r6_setup_child"] = set_up("child", dict(SETUP_BASE, **{ZETA_LIB: SETUP_BASE[ZETA_LIB] + "pub mod child;\n"}), [
+        placed("WN-P-005", ["crates/zeta/src/child.rs"], [(ZETA_LIB, "pub mod child;")])])
+    found["r6_setup_form"] = set_up("form", dict(SETUP_BASE, **{ZETA_LIB: SETUP_BASE[ZETA_LIB] + "#[cfg(test)]\nmod child;\n"}),
+                                    [placed("WN-P-005", ["crates/zeta/src/child.rs"], [(ZETA_LIB, "mod child;")])])
+    found["r6_setup_paths"] = set_up("paths", SETUP_BASE, [
+        placed("WN-P-005", [ZETA_LIB, "crates/zeta/src/child.rs"], [(ZETA_LIB, "mod child;")]),
+        placed("WN-P-004", ["crates/zeta/tests/all/main.rs"], [])])
+    user = placed("WN-P-002", ["crates/zeta/src/alpha.rs"], [])
+    user["prerequisites"] = [{"worknode_id": "WN-P-001", "state": "planned", "provides": []}]
+    found["r6_setup_chain"] = set_up("chain", SETUP_BASE, [
+        placed("WN-P-001", ["crates/zeta/src/alpha.rs"], [(ZETA_LIB, "pub mod alpha;")]), user])
+    found["r6_setup_attr"] = set_up("attr", dict(SETUP_BASE, **{
+        ZETA_LIB: "#![forbid(unsafe_code)]\n\n#[cfg(any())]\nmod z;\npub mod store;\npub mod sweep;\n"}), [
+        placed("WN-P-005", ["crates/zeta/src/a.rs"], [(ZETA_LIB, "mod a;")])])
+    if shutil.which("cargo"):
+        cargo = subprocess.run(["cargo", "check", "--offline", "--quiet", "--all-targets", "--manifest-path",
+                                str(found["r6_setup_attr"]["base"] / "crates/zeta/Cargo.toml")], capture_output=True,
+                               text=True, timeout=900, env=dict(os.environ, CARGO_TARGET_DIR=str(root / "cargo-target")))
+        found["r6_setup_attr_cargo"] = (cargo.returncode, cargo.stderr[-3000:])
+
+    gated = fresh("WN-P-002", "t3f")
+    contract = fresh("WN-P-004", "t3f")
+    contract["prerequisites"] = [{"worknode_id": "WN-P-001", "state": "planned", "provides": list(ZETA_INTERFACE)}]
+    packets = {name: (root / "t3f" / f"{name}.context.md").read_text(encoding="utf-8") for name in ("WN-P-002", "WN-P-004")}
+    found["r6_packet_gated"] = packets["WN-P-002"]
+    found["r6_brief_gated"] = module.render_brief(index, gated, packets["WN-P-002"], None)
+    found["r6_brief_contract"] = module.render_brief(index, contract, packets["WN-P-004"], None)
+    found["r6_brief_screen"] = module.render_brief(index, fresh("WN-P-003"),
+                                                   (root / "a/WN-P-003.context.md").read_text(encoding="utf-8"), None)
+    speedy = timed("max_of_repeated_runs", 20, "Opening a store takes under 1 s.", "at_most")
+    speedy["journeys"] = [{"journey_id": "J-zeta", "worknode_ids": ["WN-P-002"], "action": "Store then read a record.",
+                           "result": "The read record equals the stored one.",
+                           "second_look": "Read it again from a new reader.",
+                           "check": copy.deepcopy(speedy["acceptance_items"][0]["check"])}]
+    found["r6_brief_speed"] = module.render_brief(index, speedy, "", None)
+    plain = fresh("WN-P-005")
+    found["r6_plain_prerequisites"] = plain.get("prerequisites") or []
+    found["r6_brief_plain"] = module.render_brief(index, plain, (root / "a/WN-P-005.context.md").read_text(encoding="utf-8"),
+                                                  None)
+
+    stale_root = root / "r6_stale"
+    shutil.copytree(root / "Plans", stale_root / "Plans")
+    widened = ["Expired records are removed by the sweep within 1 day."]
+    for name, key in (("plan_units.jsonl", "acceptance_criteria"), ("acceptance_units.jsonl", "criterion")):
+        index_path = stale_root / "Plans/.plan_index" / name
+        rows = [json.loads(line) for line in index_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        for row in rows:
+            if row.get("plan_unit_id") == "ZE-004":
+                row[key] = list(widened) if key == "acceptance_criteria" else widened[0]
+        index_path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+    stale = fresh("WN-P-004")
+    stale["deferred"][0]["criteria"] = list(widened)
+    stale_file = saved(root / "r6_stale_wn", [stale])[0]
+    found["r6_backport_stale"] = cli_runs(module, [["backport-check", "--root", str(stale_root),
+                                                    f"{stale_file}@{module.content_sha256(stale)}"]])[0]
+
+    rows = rows_fixture(False)
+    right = hashlib.sha256(rows.encode("utf-8")).hexdigest()
+
+    def journeyed(sha: str) -> dict[str, Any]:
+        owner = fresh("WN-P-001")
+        check = copy.deepcopy(owner["acceptance_items"][0]["check"])
+        check["fixtures"] = [{"path": ZETA_ROWS, "sha256": sha}]
+        owner["journeys"] = [{"journey_id": "J-zeta", "worknode_ids": ["WN-P-002"], "action": "Store then read a record.",
+                              "result": "The read record equals the stored one.",
+                              "second_look": "Read it again from a new reader.", "check": check}]
+        return owner
+
+    checks["r6_journey_fixture_right"] = zeta_check(module, index, root, "r6_journey_fixture_right", [journeyed(right)],
+                                                    extra={ZETA_ROWS: rows})
+    checks["r6_journey_fixture_wrong"] = zeta_check(module, index, root, "r6_journey_fixture_wrong", [journeyed("0" * 64)],
+                                                    extra={ZETA_ROWS: rows})
+    checks["r6_journey_fixture_missing"] = zeta_check(module, index, root, "r6_journey_fixture_missing", [journeyed(right)])
+
+    foreign = fresh("WN-P-001")
+    foreign["acceptance_items"][0]["source_acceptance_unit_ids"] = ["ZE-005-A001"]
+    checks["r6_cited_foreign"] = zeta_check(module, index, root, "r6_cited_foreign", [foreign])
+    checks["r6_cited_own"] = zeta_check(module, index, root, "r6_cited_own", [fresh("WN-P-001")])
+
+    def released(verdict: str | None) -> dict[str, Any]:
+        worknode = fresh("WN-P-004")
+        if verdict is None:
+            worknode["deferred"] = []
+        else:
+            worknode["deferred"][0].update(gate_verdict=verdict, criteria=["Expired records are removed by the sweep."])
+        worknode["request"]["blocker_refs"] = []
+        worknode["request"]["status"] = "request_draft"
+        worknode["status"] = "draft"
+        return worknode
+
+    checks["r6_deferred_cleared"] = zeta_check(module, index, root, "r6_deferred_cleared", [released(None)])
+    checks["r6_deferred_passed"] = zeta_check(module, index, root, "r6_deferred_passed", [released("pass")])
+
+    refused_scope = dict(zeta_scope(), first_number=995)
+    try:
+        module.compile_scope(index, refused_scope, root / "r6_numbers_refused")
+        found["r6_numbers"] = None
+    except Exception as error:
+        found["r6_numbers"] = f"{type(error).__name__}: {error}"
+    found["r6_numbers_written"] = (root / "r6_numbers_refused").exists()
+    module.compile_scope(index, dict(zeta_scope(), first_number=994), root / "r6_numbers_fit")
+    found["r6_numbers_fit"] = sorted(path.stem for path in (root / "r6_numbers_fit").glob("WN-*.json"))
+    big_path = root / "r6_numbers_scope.json"
+    big_path.write_text(json.dumps(refused_scope), encoding="utf-8")
+    found["r6_numbers_cli"] = cli_runs(module, [["--root", str(root), "skeleton", str(big_path), "--out",
+                                                 str(root / "r6_numbers_cli")]])[0]
+
+    def limited(value: str) -> tuple[dict[str, Any], dict[str, str]]:
+        content = rows_fixture(False).replace('"max_seconds": 30}]', f'"max_seconds": {value}}}]')
+        worknode = fresh("WN-P-001")
+        worknode["acceptance_items"][0]["check"]["fixtures"] = [
+            {"path": ZETA_ROWS, "sha256": hashlib.sha256(content.encode("utf-8")).hexdigest()}]
+        return worknode, {ZETA_ROWS: content}
+
+    for name, value in (("r6_rows_finite", "0.5"), ("r6_rows_infinite", "1e999")):
+        made, extra = limited(value)
+        checks[name] = zeta_check(module, index, root, name, [made], extra=extra)
+
+    checks["r6_t3_stale"] = zeta_check(module, index, root, "r6_t3_stale", [
+        keyed("WN-P-001", ["t3:agent-runtime@" + "0" * 16])], **gate)
+    checks["r6_t3_bare"] = zeta_check(module, index, root, "r6_t3_bare", [keyed("WN-P-001", ["t3:agent-runtime"])], **gate)
+    checks["r6_t3_absent"] = zeta_check(module, index, root, "r6_t3_absent", [
+        keyed("WN-P-001", [agent_key, "t3:sweep@0123456789abcdef"])], **gate)
+    checks["r6_t3_plain"] = zeta_check(module, index, root, "r6_t3_plain", [
+        keyed("WN-P-001", ["t3:agent-runtime@" + "0" * 16])], t3_tags=tags, t3_refs=full)
+    t3_file = saved(root / "r6_gate_t3", [rendered(fresh("WN-P-002", "t3f"))])[0]
+    found["r6_gate_t3"] = cli_runs(module, [["--root", str(root), "check", str(t3_file), "--schema", str(schema), "--for-gate",
+                                             "--t3-tags", str(tags_path), "--t3-refs-root", str(full_root), "--base-root",
+                                             str(targets)]])[0]
+    skeletons: dict[str, Any] = {}
+    for name in ("P", "C", "S4"):
+        scope_file = root / f"r6_t3_scope_{name}.json"
+        scope_file.write_text(json.dumps(dict(zeta_scope(), set=name)), encoding="utf-8")
+        out = root / f"r6_t3_{name}"
+        run = cli_runs(module, [["--root", str(root), "skeleton", str(scope_file), "--out", str(out), "--t3-tags",
+                                 str(tags_path), "--t3-refs-root", str(root)]])[0]
+        receipt_path = out / "compile-receipt.json"
+        skeletons[name] = {"run": run, "written": sorted(item.name for item in out.glob("*")) if out.exists() else [],
+                           "receipt": json.loads(receipt_path.read_text(encoding="utf-8")) if receipt_path.exists() else None}
+    found["r6_t3_skeleton"] = skeletons
+
+    pending_path = root / "t3/t3-tags-pending.json"
+    pending_path.write_text(json.dumps(PENDING_TAGS), encoding="utf-8")
+    pending_tags = module.T3Tags(pending_path)
+    screens_root = reference_folder(root / "refs-screens", dict(T3_FULL, screens={"README.md": "Screens reference.\n"}))
+    found["r6_pending"] = {"screens_key": t3_key(screens_root, "screens")}
+    for name, refs_root, scope_set in (("waiting", full_root, "P"), ("early", full_root, "C"), ("ready", screens_root, "P")):
+        receipt = module.compile_scope(index, dict(zeta_scope(), set=scope_set), root / f"r6_pending_{name}",
+                                       t3_tags=pending_tags, t3_refs_root=refs_root)
+        made = json.loads((root / f"r6_pending_{name}" / f"WN-{scope_set}-003.json").read_text(encoding="utf-8"))
+        found["r6_pending"][name] = {"receipt": receipt, "refs": made.get("t3_refs")}
+
+    recipe = reference_folder(root / "r6_recipe", {"T3ISO": FABLE_FOLDER})
+    area = recipe / "t3refs/T3ISO"
+    plain_digest = module.T3Refs(recipe).digest("T3ISO")
+    (area / ".DS_Store").write_bytes(b"\x00\x00\x00\x01Bud1")
+    (area / ".git").mkdir()
+    (area / ".git/HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
+    (area / ".link").symlink_to(area / "reference.md")
+    dotted = module.T3Refs(recipe)
+    found["r6_recipe"] = {"plain": plain_digest, "dotted": dotted.digest("T3ISO"), "key": dotted.key("T3ISO"),
+                          "trouble": dotted.trouble("T3ISO")}
+    (area / "cases").mkdir()
+    (area / "cases/second.md").write_text("F2: a reader never sees a half-written token\n", encoding="utf-8")
+    found["r6_recipe"].update(nested=module.T3Refs(recipe).digest("T3ISO"), nested_wanted=t3_digest(area))
+
+    linked_root = reference_folder(root / "refs-linked", T3_FULL)
+    (linked_root / "t3refs/storage/link.md").symlink_to(linked_root / "t3refs/storage/README.md")
+    unreadable_root = reference_folder(root / "refs-unreadable", T3_FULL)
+    locked = unreadable_root / "t3refs/storage/cases/expiry.md"
+    locked.chmod(0)
+    found["r6_refused_refs"] = {"readable_as_locked": os.access(locked, os.R_OK)}
+    try:
+        for name, refs_root in (("linked", linked_root), ("unreadable", unreadable_root)):
+            receipt = module.compile_scope(index, dict(zeta_scope(), set="C"), root / f"r6_refused_{name}", t3_tags=tags,
+                                           t3_refs_root=refs_root)
+            checks[f"r6_refused_{name}"] = zeta_check(module, index, root, f"r6_refused_{name}", [
+                keyed("WN-P-002", [agent_key, storage_key])], t3_tags=tags, t3_refs=module.T3Refs(refs_root))
+            refusal = recompiled(module, root / f"recompile/r6_refused_{name}", [rendered(fresh("WN-P-002", "t3f"))], [
+                "--t3-tags", str(tags_path), "--t3-refs-root", str(refs_root)])
+            found["r6_refused_refs"][name] = {"receipt": receipt, "recompile": refusal}
+    finally:
+        locked.chmod(0o644)
+
+    t3_options = ["--t3-tags", str(tags_path), "--t3-refs-root", str(full_root)]
+    refreshing = [rendered(fresh("WN-P-002", "t3f")), rendered(fresh("WN-P-001", "t3f"))]
+    refreshing[0]["t3_refs"] = ["t3:agent-runtime", "t3:storage@" + "0" * 16]
+    refreshing[1]["t3_refs"] = [agent_key, "t3:storage"]
+    found["r6_rc_t3"] = recompiled(module, root / "recompile/r6_t3", refreshing, t3_options)
+    found["r6_rc_t3_again"] = recompiled(module, root / "recompile/r6_t3_again",
+                                         copy.deepcopy(list(found["r6_rc_t3"]["after"].values())), t3_options)
+    drafter = rendered(fresh("WN-P-001", "t3f"))
+    drafter["t3_refs"] = [agent_key, "t3:sweep@0123456789abcdef"]
+    found["r6_rc_t3_refused"] = recompiled(module, root / "recompile/r6_t3_refused", [drafter], t3_options)
+    early = rendered(fresh("WN-P-001", "t3f"))
+    early.pop("t3_refs", None)
+    early["provenance"]["compiler_version"] = "0.3.0"
+    found["r6_rc_t3_early"] = recompiled(module, root / "recompile/r6_t3_early", [early], t3_options)
+    untouched = rendered(fresh("WN-P-004"))
+    untouched["request"].update(acceptance_criteria=[], status="request_draft", blocker_refs=[])
+    found["r6_rc_criteria_only"] = recompiled(module, root / "recompile/r6_criteria_only", [untouched], [])
+    handed = rendered(fresh("WN-P-001"))
+    handed.update(status="intake_pending", generation=2)
+    handed["request"]["acceptance_criteria"] = []
+    settled = rendered(fresh("WN-P-003"))
+    settled.update(status="intake_pending", generation=2)
+    drafted = rendered(fresh("WN-P-005"))
+    drafted["request"]["acceptance_criteria"] = []
+    found["r6_rc_generation"] = recompiled(module, root / "recompile/r6_generation", [handed, settled, drafted], [])
+
+    empty = fresh("WN-P-001")
+    empty["request"]["acceptance_criteria"] = []
+    checks["r6_criteria_empty"] = zeta_check(module, index, root, "r6_criteria_empty", [copy.deepcopy(empty)],
+                                             keep_criteria=True)
+    checks["r6_criteria_empty_gate"] = zeta_check(module, index, root, "r6_criteria_empty_gate", [copy.deepcopy(empty)],
+                                                  keep_criteria=True, **gate)
+    checks["r6_criteria_empty_dispatch"] = zeta_check(module, index, root, "r6_criteria_empty_dispatch", [empty],
+                                                      keep_criteria=True, for_dispatch=True, t3_tags=tags, t3_refs=full)
+    differ = stamped(fresh("WN-P-001"), "0.3.0")
+    differ["request"]["acceptance_criteria"] = ["A criterion written before the items changed."]
+    checks["r6_criteria_differ_old"] = zeta_check(module, index, root, "r6_criteria_differ_old", [differ], keep_criteria=True)
+
+    both = placed("WN-P-005", [ZETA_LIB, "crates/zeta/src/purge.rs"], [(ZETA_LIB, "pub mod purge;")], "0.5.0")
+    checks["r6_both_older_plain"] = zeta_check(module, index, root, "r6_both_older_plain", [copy.deepcopy(both)])
+    checks["r6_both_older_gate"] = zeta_check(module, index, root, "r6_both_older_gate", [both], graph=graph, **gate)
+
+
 def skip_recorded(found: dict[str, Any]) -> list[str]:
     states = (found["receipt_a"].get("skip_registers_in"), found["receipt_b"].get("skip_registers_in"))
     return [] if states == (False, True) else [f"compile receipts record skip_registers_in {states!r}, expected (False, True)"]
@@ -2626,8 +3185,8 @@ def listing_complete(found: dict[str, Any]) -> list[str]:
     for version, name in (("0.5.0", "managing-decision-id"), ("0.6.0", "leftover-target"), ("any", "envelope")):
         if not any(line.split()[:1] == [version] and name in line.split() for line in lines):
             problems.append(f"check --list-checks has no {version} line for {name}")
-    if not lines or lines[-1].split(";")[0] != "compiler 0.8.0":
-        problems.append(f"check --list-checks ends {lines[-1:]!r}, not with compiler 0.8.0")
+    if not lines or lines[-1].split(";")[0] != "compiler 0.9.0":
+        problems.append(f"check --list-checks ends {lines[-1:]!r}, not with compiler 0.9.0")
     return problems
 
 
@@ -2647,6 +3206,10 @@ def clock_runs(module: ModuleType, root: Path, skeleton: dict[str, Any]) -> dict
         "speed": {"crates/zeta/tests/zeta/store_checks.rs": CLOCK_TEST.split("#[test]\nfn zeta_store_reads_back")[0]
                   + CLOCK_TEST.split("}\n\n", 1)[1]},
         "tokio": {"crates/zeta/tests/zeta/store_checks.rs": CLOCK_TOKIO},
+        "glob": {"crates/zeta/tests/zeta/store_checks.rs": CLOCK_GLOB},
+        "shadow": {"crates/zeta/tests/zeta/store_checks.rs": CLOCK_SHADOW},
+        "leaf": {"crates/zeta/tests/zeta/store_checks.rs": CLOCK_LEAF},
+        "unpaused": {"crates/zeta/tests/zeta/store_checks.rs": CLOCK_UNPAUSED},
     }
     for name, files in layouts.items():
         checkout = root / "checkouts" / name
@@ -2657,7 +3220,8 @@ def clock_runs(module: ModuleType, root: Path, skeleton: dict[str, Any]) -> dict
         worknode["request"]["write_set_candidates"] = ["crates/zeta/tests/zeta", "crates/zeta/src/store.rs"]
         check = worknode["acceptance_items"][0]["check"]
         check.update(check_id=ZETA_SPEED, speed={"value": 1, "unit": "s", "source": {"ref": "ZE-001", "text": "under 1 s"},
-                                                 "method": "max_of_repeated_runs", "runs": 20, "host_class": "quiet"})
+                                                 "method": "max_of_repeated_runs", "runs": 20, "host_class": "quiet"},
+                     completion_command=f"cargo test -p zeta --test zeta store_checks::{ZETA_SPEED} -- --exact")
         path = checkout / "WN-P-001.json"
         path.write_text(json.dumps(worknode), encoding="utf-8")
         output = io.StringIO()
@@ -2716,7 +3280,7 @@ def regroup_pass(found: dict[str, Any]) -> list[str]:
     if found["regrouped"].get("generation") != 1:
         problems.append(f"the landed file's generation is {found['regrouped'].get('generation')!r}, not 1")
     if [(update["acceptance_unit_ids"], update["from"], update["to"]) for update in found["receipt_a"]["leftover_updates"]] != [
-            (["ZE-002-A001"], "WN-P-001", "WN-P-002")]:
+            (["ZE-002-A001"], "WN-P-001", "WN-P-002"), (["ZE-003-A001"], "WN-C-030", "WN-P-003")]:
         problems.append(f"receipt leftover_updates {found['receipt_a']['leftover_updates']!r}")
     return problems
 
@@ -2915,7 +3479,7 @@ AMENDMENT_CASES = [
 ]
 
 SPEED_OWNER = f"WN-P-001: WN-P-001-I01 speed check {ZETA_SPEED}"
-ROWS_BARE = f"WN-P-001: fixture {ZETA_ROWS}: 1 of 2 generated_inputs rows carry no max_seconds (wide-2)"
+ROWS_BARE = f"WN-P-001: fixture {ZETA_ROWS}: 1 of 2 generated_inputs rows carry no finite, positive max_seconds (wide-2)"
 BOTH_LISTS = f"WN-P-005: registers_in {ZETA_LIB} is also in write_set_candidates"
 ROUND4_CASES = [
     {"id": "gap-checks-settled-reading-and-finding-pass",
@@ -3069,17 +3633,20 @@ def gate_with_base(found: dict[str, Any]) -> list[str]:
 
 def t3_prefilled(found: dict[str, Any]) -> list[str]:
     made, context = found.get("t3c") or {}, found.get("t3c_context") or {}
-    wanted = {"WN-P-001": ["t3:agent-runtime"], "WN-P-002": ["t3:agent-runtime", "t3:storage"], "WN-P-003": None,
+    partial = found["t3_keys"]["partial_agent"]
+    wanted = {"WN-P-001": [partial], "WN-P-002": [partial, "t3:storage"], "WN-P-003": None,
               "WN-P-004": [T3_CONTRACT_ONLY], "WN-P-005": None, "WN-P-006": None}
     problems = [f"skeleton --t3-tags wrote t3_refs {made.get(worknode_id, {}).get('t3_refs')!r} in {worknode_id}, expected "
                 f"{refs!r}" for worknode_id, refs in wanted.items() if made.get(worknode_id, {}).get("t3_refs") != refs]
     refs_root = found["t3_refs_root"]
-    fragments = {"WN-P-002": [f"## 7. T3 areas (pm-build-coord's T3 tags, sha256 {found['hashes']['tags']})",
+    agent_digest = found["t3_keys"]["agent_digest"]
+    fragments = {"WN-P-002": [f"## 7. T3 areas (pm-build-coord's T3 tags, sha256 {found['hashes']['tags']}; references "
+                              f"under {refs_root}/)",
                               "- ZE-002: contract-candidate, agent-runtime, storage",
-                              f"- t3:agent-runtime: {refs_root}/agent-runtime/reference.md",
-                              f"- t3:storage: no reference yet; {refs_root}/storage/ holds no file",
-                              't3_refs as the compiler wrote it: ["t3:agent-runtime", "t3:storage"]'],
-                 "WN-P-004": ["- ZE-004: contract-only, sweep", f"- t3:sweep: no reference yet; {refs_root}/sweep/ holds no file",
+                              f"- `{partial}`: {refs_root}/agent-runtime/, digest {agent_digest}; files: reference.md",
+                              f"- `t3:storage`: no reference yet; {refs_root}/storage/ holds no file",
+                              f't3_refs as the compiler wrote it: ["{partial}", "t3:storage"]'],
+                 "WN-P-004": ["- ZE-004: contract-only, sweep", f"- `t3:sweep`: no reference yet; {refs_root}/sweep/ holds no file",
                               f't3_refs as the compiler wrote it: ["{T3_CONTRACT_ONLY}"]']}
     problems += [f"{worknode_id}'s context lacks {fragment!r}" for worknode_id, wanted_lines in fragments.items()
                  for fragment in wanted_lines if fragment not in context.get(worknode_id, "")]
@@ -3087,8 +3654,13 @@ def t3_prefilled(found: dict[str, Any]) -> list[str]:
         problems.append("a context packet has a T3 areas section for an untagged WorkNode or without --t3-tags")
     if any("t3_refs" in worknode for worknode in found["a"].values()):
         problems.append("skeleton without --t3-tags wrote t3_refs")
-    if (found.get("receipt_t3") or {}).get("t3_tags", {}).get("sha256") != found["hashes"]["tags"]:
-        problems.append(f"the compile receipt's t3_tags is {(found.get('receipt_t3') or {}).get('t3_tags')!r}")
+    receipt = found.get("receipt_t3") or {}
+    if receipt.get("t3_tags", {}).get("sha256") != found["hashes"]["tags"]:
+        problems.append(f"the compile receipt's t3_tags is {receipt.get('t3_tags')!r}")
+    recorded = (receipt.get("t3_refs") or {}).get("areas", {})
+    if (recorded.get("agent-runtime") or {}).get("digest") != agent_digest or (recorded.get("storage") or {}).get(
+            "digest", "absent") is not None:
+        problems.append(f"the compile receipt's t3_refs areas are {recorded!r}")
     return problems
 
 
@@ -3343,8 +3915,30 @@ NOT_ON_BASE = ("is not on the base; the set's setup commit puts every entry ther
 AT_MOST_MIN = (f"{SPEED_OWNER} is at_most with min_of_repeated_runs, its best run; an at-most budget takes max, or a pN with "
                "N at least 50")
 KEY_TWICE = "WN-P-001: assumption key default:batch-size appears 2 times; keys are unique in a WorkNode"
-T3_MISSING = "WN-P-002: t3_refs holds no key starting t3:storage, for ZE-002 contract-candidate in pm-build-coord's T3 tags"
+T3_MISSING_PLAIN = "WN-P-002: t3_refs holds no key t3:storage, for ZE-002 contract-candidate in pm-build-coord's T3 tags"
 T3_CONTRACT_ONLY = "no T3 overlap: contract code only"
+T3_FULL = {"agent-runtime": {"reference.md": "made up\n"},
+           "storage": {"README.md": "Storage reference.\n", "cases/expiry.md": "An expired record is removed.\n"}}
+
+
+def t3_digest(folder: Path) -> str:
+    files = sorted(((item.relative_to(folder).as_posix(), item) for item in folder.rglob("*")
+                    if item.is_file() and not item.is_symlink()
+                    and not any(part.startswith(".") for part in item.relative_to(folder).parts)),
+                   key=lambda pair: pair[0].encode("utf-8"))
+    lines = "".join(f"{name}\t{hashlib.sha256(item.read_bytes()).hexdigest()}\n" for name, item in files)
+    return hashlib.sha256(lines.encode("utf-8")).hexdigest()
+
+
+def t3_key(root: Path, area: str) -> str:
+    return f"t3:{area}@{t3_digest(root / 't3refs' / area)[:16]}"
+
+
+def t3_missing(found: dict[str, Any]) -> list[str]:
+    wanted = (f"WN-P-002: t3_refs holds no key {found['t3_keys']['storage']}, for ZE-002 contract-candidate in "
+              "pm-build-coord's T3 tags")
+    held = found["checks"]["t3_refused"][0]
+    return [] if wanted in held else [f"t3_refused: problems lack {wanted!r}; problems {held!r}"]
 T3_PLACEHOLDER = ('WN-P-004: its T3-tagged units (ZE-004) are all contract-only, and t3_refs does not say "no T3 overlap: '
                   'contract code only", the T3 tags\' own wording')
 LANDING_LIVE = ("WN-P-005: registers_in crates/zeta/src/report.rs is not on the base; while the landing tool is live "
@@ -3470,13 +4064,21 @@ ROUND5_CASES = [
                        ("gate_unbased", "WN-P-005: --for-gate has no --base-root, so the parent-module check of the .rs "
                                         "files in their write sets could not run")],
      "problems_hold": [("gate_unprereq", "WN-P-002: crates/omega/src/feed.rs is not in the base")]},
-    {"id": "mod-rs-in-the-write-set-or-registers-in-is-a-note-on-the-drafter-run",
-     "source": "the lead's round 5 steer point 1: a mod.rs in the write set (tests/common/mod.rs) or as a registers_in "
-               "file prints as a note on a plain run",
-     "notes_have": [("mod_rs_plain", f"WN-P-005: crates/zeta/tests/common/mod.rs is a mod.rs file in the write set; "
-                                     f"{MOD_RS_STYLE}"),
-                    ("mod_rs_plain", f"WN-P-005: registers_in crates/zeta/src/report/mod.rs is a mod.rs file; {MOD_RS_STYLE}")],
-     "problems_lack": [("mod_rs_plain", "mod.rs file")]},
+    {"id": "mod-rs-is-a-problem-on-every-run-from-0.8.0",
+     "source": "round 6, M8, and the round 6 steer, item 6: from 0.8.0 a mod.rs in the write set (tests/common/mod.rs) "
+               "or as a registers_in file is a problem on a plain run too",
+     "problems_have": [("mod_rs_plain", f"WN-P-005: crates/zeta/tests/common/mod.rs is a mod.rs file in the write set; "
+                                        f"{MOD_RS_STYLE}"),
+                       ("mod_rs_plain", f"WN-P-005: registers_in crates/zeta/src/report/mod.rs is a mod.rs file; "
+                                        f"{MOD_RS_STYLE}")]},
+    {"id": "mod-rs-on-an-earlier-file-is-a-note-on-a-plain-run-and-refused-on-the-gate",
+     "source": "round 6, M8 (refused side): a 0.7.0 file's mod.rs prints as a note on a plain run, and --for-gate refuses "
+               "it whatever version compiled it",
+     "notes_have": [("mod_rs_older", f"WN-P-005: crates/zeta/tests/common/mod.rs is a mod.rs file in the write set; "
+                                     f"{MOD_RS_STYLE}")],
+     "problems_lack": [("mod_rs_older", "mod.rs file")],
+     "problems_have": [("mod_rs_older_gate", f"WN-P-005: registers_in crates/zeta/src/report/mod.rs is a mod.rs file; "
+                                             f"{MOD_RS_STYLE}")]},
     {"id": "mod-rs-in-the-write-set-or-registers-in-is-refused-on-the-gate",
      "source": "the lead's round 5 steer point 1: on --for-gate, any mod.rs file in the write set, tests/common/mod.rs "
                "included, and any mod.rs registers_in file are refused with a message naming the workspace style",
@@ -3550,9 +4152,9 @@ ROUND5_CASES = [
      "source": "fix round 5, item 6, with amend-6 U1: a missing area, and round 5's first wording \"no overlap, checked "
                "<nightly>\" in place of the tags' own, are refused on --for-gate and are notes on a plain run, and "
                "--for-gate or --for-dispatch without --t3-tags is a usage error",
-     "problems_have": [("t3_refused", T3_MISSING), ("t3_refused", T3_PLACEHOLDER)],
-     "notes_have": [("t3_plain", T3_MISSING), ("t3_plain", T3_PLACEHOLDER)], "problems_lack": [("t3_plain", "t3_refs")],
-     "compiled": untagged_refused},
+     "problems_have": [("t3_refused", T3_PLACEHOLDER)],
+     "notes_have": [("t3_plain", T3_MISSING_PLAIN), ("t3_plain", T3_PLACEHOLDER)], "problems_lack": [("t3_plain", "t3_refs")],
+     "compiled": lambda found: untagged_refused(found) + t3_missing(found)},
     {"id": "backport-check-passes-a-pinned-file-whose-criteria-the-plan-carries",
      "source": "fix round 5, item 7: the pin (FORMAT section 8's content_sha256, by path@pin and by --pins) matches, and "
                "the plan's acceptance criteria equal the deferred criteria item for item, whitespace normalized",
@@ -3598,6 +4200,859 @@ def load(path: Path) -> ModuleType:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+PREREQ_REVERSED = ("WN-P-006: prerequisites ['WN-P-005', 'WN-P-001'] differ from the WorkGraph's order and "
+                   "context.depends_outside_ids, which give ['WN-P-001', 'WN-P-005']")
+PROVIDES_WRONG = ("WN-P-002: prerequisite WN-P-001 is recorded planned providing ['pub fn absent()'], but its file gives "
+                  "planned providing ['pub fn store(record: Record) -> RecordId']")
+OVERLAP_HELD = "write ['crates/zeta/src/store (holding crates/zeta/src/store/cache.rs)'] with no order between them"
+CHILD_NOT_ON_BASE = f"WN-P-005: registers_in {ZETA_LIB}: 'mod child;' {NOT_ON_BASE}"
+JOURNEY_CHANGED = f"WN-P-001: J-zeta fixture {ZETA_ROWS} changed since the WorkNode was made"
+JOURNEY_MISSING = f"WN-P-001: J-zeta fixture {ZETA_ROWS} is missing"
+NOT_CITABLE = "which is neither an indexed acceptance id of its source units nor the synthetic <unit>-A000 id"
+CITED_FOREIGN = f"WN-P-001: WN-P-001-I01 cites ZE-005-A001, {NOT_CITABLE} of a source unit with none"
+DEFERRED_STATUS = "WN-P-004: deferred units ['ZE-004'] without passing criteria but status draft"
+DEFERRED_REFS = "WN-P-004: deferred units without their dac- blocker refs from the pinned deferral registry: ZE-004 (dac-ZE-004)"
+EMPTY_NOTE = ("WN-P-001: saved request acceptance_criteria are empty; recompile writes them from the items, and this check "
+              "validates the request with them rendered")
+EMPTY_REFUSED = ("WN-P-001: saved request acceptance_criteria are empty; the hand-off runs refuse a WorkNode without them, "
+                 "and recompile writes them from the items")
+CRITERIA_DIFFER = ("WN-P-001: saved request acceptance_criteria differ from the acceptance items as this compiler renders "
+                   "them; the managing step's recompile renders them again")
+GAP_KEY_SCHEMA = r"^[^|\r\n]+(\|[^|\r\n]+){2,}(?!\n)$"
+
+
+def r6_carried(found: dict[str, Any]) -> list[str]:
+    problems = []
+    for name, status in (("carried", "carried"), ("pinned", "carried_by_pinned_worknode")):
+        receipt = found["eta"][name]["receipt"]
+        entry = (receipt.get("context_only") or {}).get("ET-002", {})
+        if receipt.get("status") != "pass" or entry.get("status") != status:
+            problems.append(f"{name}: receipt {receipt.get('status')!r} with ET-002 {entry.get('status')!r}, expected pass "
+                            f"with {status}")
+    pinned = found["eta"]["pinned"]["receipt"]["context_only"]["ET-002"].get("carried_by_pinned_worknodes") or []
+    if [entry.get("worknode_id") for entry in pinned] != ["WN-E-001"] or not all(entry.get("content_sha256") for entry in pinned):
+        problems.append(f"the pinned carrier is not recorded with its content_sha256: {pinned!r}")
+    return problems
+
+
+def r6_uncarried(found: dict[str, Any]) -> list[str]:
+    receipt = found["eta"]["bare"]["receipt"]
+    problems = []
+    if receipt.get("status") != "fail" or receipt.get("uncovered_requirements") != ["ET-002"]:
+        problems.append(f"receipt {receipt.get('status')!r} with uncovered {receipt.get('uncovered_requirements')!r}, "
+                        "expected fail with ET-002")
+    code, lines = found["eta_cli"]["run"]
+    if code != 2 or not found["eta_cli"]["written"]:
+        problems.append(f"skeleton exits {code!r} with its receipt written {found['eta_cli']['written']!r}, expected 2 and True")
+    if not any(line.startswith("uncovered: ET-002 has live requirements (Plans/Eta.md:L") and "ET-001" in line for line in lines):
+        problems.append(f"skeleton prints no uncovered line naming ET-002's live requirement and ET-001: {lines[-3:]!r}")
+    return problems
+
+
+def eta_historical(found: dict[str, Any]) -> tuple[list[str], list[dict[str, Any]]]:
+    made = found["eta"]["historical"]["made"]["WN-E-001"]
+    return [unit for item in made["acceptance_items"] for unit in item["source_acceptance_unit_ids"]], made["findings"]
+
+
+def r6_historical(found: dict[str, Any]) -> list[str]:
+    cited, findings = eta_historical(found)
+    gap = [finding for finding in findings if finding["finding_id"] == "F-WN-E-001-retired-ET-003-A001"]
+    problems = ["the historical criterion ET-003-A001 became an item"] if "ET-003-A001" in cited else []
+    if [(finding.get("kind"), finding.get("disposition")) for finding in gap] != [("unsettled_detail", "open_gap")]:
+        problems.append(f"no open_gap lists the historical criterion ET-003-A001: {findings!r}")
+    return problems
+
+
+def r6_live_criterion(found: dict[str, Any]) -> list[str]:
+    cited, _ = eta_historical(found)
+    return [] if "ET-003-A002" in cited else [f"the live criterion ET-003-A002 maps to no item: {cited!r}"]
+
+
+def shares_holding(found: dict[str, Any], unit_id: str) -> dict[str, dict[str, Any]]:
+    return {worknode_id: made for worknode_id, made in found["eta"]["shares"]["made"].items()
+            if any(source.startswith(f"{unit_id}-A") for item in made["acceptance_items"]
+                   for source in item["source_acceptance_unit_ids"])}
+
+
+def r6_shares_named(found: dict[str, Any]) -> list[str]:
+    holding = shares_holding(found, "TH-001")
+    actions = [item["action"] for made in holding.values() for item in made["acceptance_items"]]
+    problems = [] if len(holding) == 2 else [f"TH-001 is held by {sorted(holding)}, not a static and a native WorkNode"]
+    wanted = {"static": "The Theta row checker covers the Theta rows through scripts/pm-theta-rows-check.py.",
+              "native": "Native Theta row handling is required and NOT_RUN; static models do not prove it."}
+    for role, share in wanted.items():
+        if not any(f"builds the {role} share of TH-001-A001, as Plans/Theta.md:L" in action and share in action
+                   for action in actions):
+            problems.append(f"no item names TH-001's {role} share from its own text: {actions!r}")
+    gaps = [finding["finding_id"] for made in holding.values() for finding in made["findings"]
+            if "-shares-TH-001" in finding["finding_id"]]
+    return problems + ([f"named shares still raised a gap: {gaps!r}"] if gaps else [])
+
+
+def r6_shares_unnamed(found: dict[str, Any]) -> list[str]:
+    holding = shares_holding(found, "TH-002")
+    problems = [] if len(holding) == 2 else [f"TH-002 is held by {sorted(holding)}, not a static and a native WorkNode"]
+    for worknode_id, made in sorted(holding.items()):
+        gaps = [(finding["kind"], finding["disposition"]) for finding in made["findings"]
+                if finding["finding_id"] == f"F-{worknode_id}-shares-TH-002"
+                and finding["text"].startswith("Split without named shares: TH-002")]
+        if gaps != [("unsettled_detail", "open_gap")]:
+            problems.append(f"{worknode_id} raises no open_gap for TH-002's unnamed shares: {made['findings']!r}")
+        guessed = [item["action"] for item in made["acceptance_items"] if "share of TH-002" in item["action"]]
+        if guessed:
+            problems.append(f"{worknode_id} guesses a split for TH-002: {guessed!r}")
+    return problems
+
+
+def pointer_packet(found: dict[str, Any]) -> tuple[str, list[dict[str, Any]]]:
+    made = found["eta"]["pointer"]["made"]["WN-E-001"]
+    return found["eta"]["pointer"]["packets"]["WN-E-001"], made["findings"]
+
+
+def r6_pointer_current(found: dict[str, Any]) -> list[str]:
+    packet, findings = pointer_packet(found)
+    problems = []
+    if "| `cmd.kappa.stop` | Stop must cancel the run | `route.stop.v1` |" not in packet:
+        problems.append("the pointed cmd.kappa.stop row is cut from the packet")
+    if ("Current owner text for `cmd.kappa.stop`, where Plans/Kappa_Catalog.md:L10 leads through KA-002: KA-002, "
+            "Plans/Kappa_Design.md:L") not in packet or "Stop routes to `route.stop.v2` and cancels the run." not in packet:
+        problems.append("the cmd.kappa.stop row shows no current owner text from KA-002")
+    gaps = [finding["text"] for finding in findings if "Named owner text marked as history: Plans/Kappa_Catalog.md:L7" in
+            finding["text"]]
+    return problems + ([f"a resolved pointer still raised a gap: {gaps!r}"] if gaps else [])
+
+
+def r6_pointer_unresolved(found: dict[str, Any]) -> list[str]:
+    packet, findings = pointer_packet(found)
+    problems = []
+    if "| `cmd.kappa.send` | Send must queue the draft | `route.send.v1` |" not in packet:
+        problems.append("the unresolved cmd.kappa.send row is cut from the packet")
+    if "No current owner text: the compiler cannot resolve where that note leads for L8; an open_gap asks" not in packet:
+        problems.append("the cmd.kappa.send row has no unresolved-pointer marker")
+    gaps = [(finding["kind"], finding["disposition"]) for finding in findings
+            if finding["text"].startswith("Named owner text marked as history: Plans/Kappa_Catalog.md:L8 ")]
+    if gaps != [("unsettled_detail", "open_gap")]:
+        problems.append(f"no open_gap names the unresolved row L8: {findings!r}")
+    return problems
+
+
+def body_packet(found: dict[str, Any], unit_id: str) -> tuple[str, list[dict[str, Any]]]:
+    compiled = found["eta"]["body"]
+    for worknode_id, packet in compiled["packets"].items():
+        if f"### {unit_id} (" in packet:
+            return packet, compiled["made"][worknode_id]["findings"]
+    return "", []
+
+
+def r6_body_marked(found: dict[str, Any]) -> list[str]:
+    packet, findings = body_packet(found, "LA-001")
+    problems = [f"no marked row: {row}" for row in ("[history] | Open | `cmd.lambda.open_old` |",
+                                                   "[history] | Close | `cmd.lambda.close_old` |") if row not in packet]
+    if "History, not binding, marked in place with [history]: Plans/Lambda.md:L15-L16, retired by a nearby note" not in packet:
+        problems.append("the retired rows of LA-001's own text carry no history line naming them")
+    if "No current owner text: the compiler cannot resolve where that note leads for L15" not in packet:
+        problems.append("the retired row L15 shows no unresolved-pointer marker")
+    gaps = [(finding["kind"], finding["disposition"]) for finding in findings
+            if finding["text"].startswith("Lineage mark: LA-001 has text marked in place as history, with nothing cut:")
+            and "Plans/Lambda.md:L15-L16" in finding["text"]]
+    if gaps != [("unsettled_detail", "open_gap")]:
+        problems.append(f"no open_gap names LA-001's marked rows: {findings!r}")
+    return problems
+
+
+def r6_body_live(found: dict[str, Any]) -> list[str]:
+    packet, findings = body_packet(found, "LA-002")
+    problems = [] if "| Open | `cmd.lambda.open` |\n| Close | `cmd.lambda.close` |" in packet else [
+        "LA-002's live table is not shown whole"]
+    block = packet.split("### LA-002 (", 1)[-1].split("\n### ", 1)[0]
+    if "[history]" in block or "History, not binding" in block:
+        problems.append("LA-002's live table is marked as history")
+    gaps = [finding["text"] for finding in findings if "LA-002" in finding["text"] and "Lineage" in finding["text"]]
+    return problems + ([f"a live table raised a lineage gap: {gaps!r}"] if gaps else [])
+
+
+def r6_lookup(found: dict[str, Any]) -> list[str]:
+    code, lines = found["eta_lookup"]
+    wanted = ["- ET-003-A001 (retired): Historical preparation snapshot (2026-10-01): exports were queued for a nightly job.",
+              "- ET-003-A002: An Eta export writes one file."]
+    return [f"lookup ET-003 lacks {line!r}: {lines!r}" for line in wanted if line not in lines] + (
+        [] if code == 0 else [f"lookup exits {code!r}"])
+
+
+def classified(results: list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]],
+               start: str) -> list[tuple[str, str | None, list[str]]]:
+    return [(raw, kept, marks) for raw, kept, marks, _, _ in results if raw.startswith(start)]
+
+
+def r6_column_history(found: dict[str, Any]) -> list[str]:
+    problems = []
+    for command in ("cmd.chat.stop", "cmd.chat.send"):
+        rows = classified(found["column"], f"| Command | Meaning | Old route | | `{command}`")
+        if len(rows) != 1:
+            problems.append(f"{len(rows)} rows for {command}")
+            continue
+        raw, kept, marks = rows[0]
+        if kept != raw:
+            problems.append(f"the {command} row is cut: {kept!r}")
+        if not any("Old route column is history under" in mark and "DL-333" in mark for mark in marks):
+            problems.append(f"the {command} row is not marked as history: {marks!r}")
+    return problems
+
+
+def r6_column_live(found: dict[str, Any]) -> list[str]:
+    rows = classified(found["column"], "| Command | Meaning | Route | | `cmd.chat.open`")
+    if len(rows) != 1:
+        return [f"{len(rows)} rows for cmd.chat.open"]
+    raw, kept, marks = rows[0]
+    return [] if kept == raw and not marks else [f"the live cmd.chat.open row is cut or marked: {kept!r} {marks!r}"]
+
+
+def r6_amended(found: dict[str, Any]) -> list[str]:
+    rows = classified(found["amended"], "- The drawer must route every alert")
+    if len(rows) != 1:
+        return [f"{len(rows)} passages for the routed rule"]
+    raw, kept, marks = rows[0]
+    problems = [] if kept == raw else [f"the amended rule is cut: {kept!r}"]
+    if not any(mark.startswith("Marked as history in place by") and "DL-410" in mark for mark in marks):
+        problems.append(f"the amended rule is not marked as history: {marks!r}")
+    return problems
+
+
+def r6_amended_live(found: dict[str, Any]) -> list[str]:
+    rows = classified(found["amended"], "- The drawer must keep one draft")
+    if len(rows) != 1:
+        return [f"{len(rows)} passages for the draft rule"]
+    raw, kept, marks = rows[0]
+    return [] if kept == raw and not marks else [f"the live draft rule is cut or marked: {kept!r} {marks!r}"]
+
+
+def r6_overlap_edge(found: dict[str, Any]) -> list[str]:
+    result = found["r6_overlap_recompile"]
+    if result["code"] != 0:
+        return [f"recompile exits {result['code']!r}: {result['lines']!r}"]
+    edges = [(edge["worknode_id"], edge["depends_on"]) for edge in result["receipt"]["edges_added"]]
+    return [] if edges == [("WN-P-003", "WN-P-001")] else [f"recompile added edges {edges!r}, expected WN-P-003 after WN-P-001"]
+
+
+def r6_regroup_fits(found: dict[str, Any]) -> list[str]:
+    receipt = found["r6_regroup"]
+    entry = found["r6_regroup_file"]["unit_parts"][0]["leftovers"][0]
+    problems = []
+    if receipt.get("status") != "pass" or receipt.get("leftover_unresolved"):
+        problems.append(f"receipt {receipt.get('status')!r} with unresolved {receipt.get('leftover_unresolved')!r}")
+    if (entry["worknode_id"], entry["wake"]) != ("WN-P-003", [{"kind": "dependency_landed", "ref": "WN-P-003"}]):
+        problems.append(f"the WN-C-030 entry was not moved to WN-P-003: {entry!r}")
+    return problems
+
+
+def r6_regroup_dangling(found: dict[str, Any]) -> list[str]:
+    receipt = found["receipt_a"]
+    problems = []
+    if receipt.get("status") != "fail" or [entry["acceptance_unit_id"] for entry in receipt.get("leftover_unresolved", [])] != [
+            "ZE-099-A001"]:
+        problems.append(f"receipt {receipt.get('status')!r} with unresolved {receipt.get('leftover_unresolved')!r}, expected "
+                        "fail on ZE-099-A001")
+    code, lines = found["r6_regroup_cli"]
+    if code != 1 or not any("--update-leftovers needs --workgraph" in line for line in lines):
+        problems.append(f"skeleton --update-leftovers without --workgraph exits {code!r}: {lines[-2:]!r}")
+    return problems
+
+
+def r6_setup_child(found: dict[str, Any]) -> list[str]:
+    result = found["r6_setup_child"]
+    code, lines = result["run"]
+    if code != 0 or result["tree"].get("crates/zeta/src/child.rs") != "":
+        return [f"setup exits {code!r} and child.rs is {result['tree'].get('crates/zeta/src/child.rs')!r}: {lines!r}"]
+    return []
+
+
+def r6_setup_form(found: dict[str, Any]) -> list[str]:
+    result = found["r6_setup_form"]
+    code, lines = result["run"]
+    if code != 2 or not result["unchanged"] or not any("declares module child in another form" in line for line in lines):
+        return [f"setup exits {code!r}, base unchanged {result['unchanged']!r}: {lines!r}"]
+    return []
+
+
+def r6_setup_chain(found: dict[str, Any]) -> list[str]:
+    result = found["r6_setup_chain"]
+    code, lines = result["run"]
+    if code != 0 or "pub mod alpha;" not in result["tree"].get(ZETA_LIB, ""):
+        return [f"setup exits {code!r} with lib.rs {result['tree'].get(ZETA_LIB)!r}: {lines!r}"]
+    return []
+
+
+def r6_setup_paths(found: dict[str, Any]) -> list[str]:
+    result = found["r6_setup_paths"]
+    code, lines = result["run"]
+    problems = [] if code == 2 and result["unchanged"] else [f"setup exits {code!r}, base unchanged {result['unchanged']!r}"]
+    for text in (BOTH_LISTS, "WN-P-004: crates/zeta/tests/all/main.rs is a test program's root"):
+        if not any(line.startswith(text) for line in lines):
+            problems.append(f"setup prints no line starting {text!r}: {lines!r}")
+    return problems
+
+
+def r6_setup_attr(found: dict[str, Any]) -> list[str]:
+    result = found["r6_setup_attr"]
+    code, lines = result["run"]
+    lib = result["tree"].get(ZETA_LIB, "")
+    if code != 0 or "#[cfg(any())]\nmod z;\n" not in lib or "mod a;\n" not in lib or "crates/zeta/src/a.rs" not in result["tree"]:
+        return [f"setup exits {code!r} with lib.rs {lib!r}: {lines!r}"]
+    return []
+
+
+def r6_setup_attr_cargo(found: dict[str, Any]) -> list[str]:
+    code, stderr = found.get("r6_setup_attr_cargo", (None, "cargo check did not run"))
+    return [] if code == 0 else [f"cargo check of the set-up base exits {code!r}: {stderr}"]
+
+
+def brief_lacks(brief: str, texts: list[str], name: str) -> list[str]:
+    return [f"the {name} brief lacks {text!r}" for text in texts if text not in brief]
+
+
+def r6_brief_gated(found: dict[str, Any]) -> list[str]:
+    agent, storage = found["t3_keys"]["agent"], found["t3_keys"]["storage"]
+    return brief_lacks(found["r6_brief_gated"], [
+        "## 6. Prerequisites: what earlier WorkNodes provide", "- WN-P-001 (planned; its interface is not drafted yet)",
+        "## 7. T3 areas (pm-build-coord's T3 tags, sha256", "## T3 references (t3_refs)", f"- `{agent}`", f"- `{storage}`",
+        "Each key names a T3 reference by its area and digest", "Cover each failure case a reference lists"], "gated")
+
+
+def r6_brief_contract(found: dict[str, Any]) -> list[str]:
+    return brief_lacks(found["r6_brief_contract"], [
+        "## 6. Prerequisites", "- WN-P-001 (planned; its interface: pub fn store(record: Record) -> RecordId)",
+        "## 7. T3 areas", f"- `{T3_CONTRACT_ONLY}`",
+        "Every T3-tagged unit here is contract-only: this WorkNode writes contract code only, so no T3 reference applies."],
+        "contract-only")
+
+
+def r6_brief_details(found: dict[str, Any]) -> list[str]:
+    return brief_lacks(found["r6_brief_screen"], [
+        "## Screen (pmconcept7)", "- Screen: scr-zeta-status, concept revision 2c75c301ff",
+        "- Source page: Concepts/PMConcept7.html", "- Theme: Basic Dark; window 1280x720", "- Test data: fixed"], "screen") + \
+        brief_lacks(found["r6_brief_speed"], [
+            'Speed budget: 1 s, at most, by the max of 20 runs on a quiet host; source ZE-001: "Opening a store takes under 1 s."',
+            "## Journeys (whole flows across WorkNodes; write each check first, as for an item)",
+            "### J-zeta (WorkNodes WN-P-002)"], "speed")
+
+
+def r6_brief_leaves_out(found: dict[str, Any]) -> list[str]:
+    problems = [] if "## 5. Exact tokens" in found["r6_packet_gated"] else ["the gated packet has no section 5 to leave out"]
+    for name in ("r6_brief_gated", "r6_brief_contract", "r6_brief_plain"):
+        if "## 5. Exact tokens" in found[name]:
+            problems.append(f"{name} carries the packet's section 5")
+    plain = found["r6_brief_plain"]
+    for heading in ("## T3 references", "## Screen (pmconcept7)", "## Journeys"):
+        if heading in plain:
+            problems.append(f"the plain brief shows an empty {heading!r} section")
+    if not found["r6_plain_prerequisites"] and "## 6. Prerequisites" in plain:
+        problems.append("the plain brief shows a prerequisites section with no prerequisite")
+    return problems
+
+
+def r6_backport_current(found: dict[str, Any]) -> list[str]:
+    return [f"backport-check exits {code!r} or names a stale index: {lines!r}" for code, lines in found["bp_pass"]["runs"]
+            if code != 0 or any("disagrees with the plan text" in line for line in lines)]
+
+
+def r6_backport_stale(found: dict[str, Any]) -> list[str]:
+    code, lines = found["r6_backport_stale"]
+    if code != 2 or not any(line.startswith("WN-P-004: ZE-004: the plan index disagrees with the plan text at "
+                                            "Plans/Zeta.md:L") for line in lines):
+        return [f"backport-check on a stale index exits {code!r}: {lines!r}"]
+    return []
+
+
+def r6_numbers_fit(found: dict[str, Any]) -> list[str]:
+    wanted = [f"WN-P-{number}" for number in range(994, 1000)]
+    return [] if found["r6_numbers_fit"] == wanted else [f"wrote {found['r6_numbers_fit']!r}, expected {wanted!r}"]
+
+
+def r6_numbers_refused(found: dict[str, Any]) -> list[str]:
+    problems = []
+    text = found["r6_numbers"] or ""
+    if "set P would get 6 WorkNodes, numbered up to 1000" not in text or "no file was written" not in text:
+        problems.append(f"a set numbered past 999 is not refused: {found['r6_numbers']!r}")
+    if found["r6_numbers_written"]:
+        problems.append("the refused scope wrote its out folder")
+    code, lines = found["r6_numbers_cli"]
+    if code != 2 or not any(line.startswith("skeleton refused: set P would get 6 WorkNodes") for line in lines):
+        problems.append(f"skeleton exits {code!r} on a set past 999: {lines[-2:]!r}")
+    return problems
+
+
+def r6_t3_gate_pass(found: dict[str, Any]) -> list[str]:
+    code, lines = found["r6_gate_t3"]
+    receipt = receipt_line(lines, "gate receipt") or {}
+    areas = (receipt.get("t3_refs") or {}).get("areas", {})
+    problems = [f"the gate refuses a live key: {line!r}" for line in lines if line.startswith("WN-P-002: t3_refs")]
+    for area, key in (("agent-runtime", found["t3_keys"]["agent"]), ("storage", found["t3_keys"]["storage"])):
+        if ((areas.get(area) or {}).get("digest") or "")[:16] != key.split("@")[1]:
+            problems.append(f"the gate receipt records {area} as {areas.get(area)!r}, expected the digest of {key}")
+    return problems
+
+
+def r6_t3_gate_refused(found: dict[str, Any]) -> list[str]:
+    checks = found["checks"]
+    digest = found["t3_keys"]["agent"].split("@")[1]
+    wanted = [("r6_t3_stale", f"WN-P-001: t3_refs key t3:agent-runtime@{'0' * 16} no longer matches its reference "),
+              ("r6_t3_bare", f"WN-P-001: t3_refs key t3:agent-runtime carries no digest; its reference's is {digest}, and "
+                             "recompile refreshes the key"),
+              ("r6_t3_absent", "WN-P-001: t3_refs key t3:sweep@0123456789abcdef names T3 area sweep, which has no reference at ")]
+    problems = [f"{name}: no problem starts {text!r}: {checks[name][0]!r}" for name, text in wanted
+                if not any(line.startswith(text) for line in checks[name][0])]
+    plain_problems, plain_notes = checks["r6_t3_plain"]
+    if any("t3_refs" in line for line in plain_problems) or not any("no longer matches its reference" in line
+                                                                    for line in plain_notes):
+        problems.append(f"a plain run does not print a stale key as a note: {plain_problems!r} {plain_notes!r}")
+    for run, (code, lines) in zip(("--for-gate", "--for-dispatch"), found["gate_cli"][2:4]):
+        if code != 2 or not any("need --t3-refs-root" in line for line in lines):
+            problems.append(f"check {run} without --t3-refs-root exits {code!r}: {lines[-1:]!r}")
+    return problems
+
+
+def r6_t3_skeleton_waits(found: dict[str, Any]) -> list[str]:
+    problems = []
+    for name in ("P", "S4"):
+        entry = found["r6_t3_skeleton"][name]
+        code, lines = entry["run"]
+        worknode = f"WN-{name}-002"
+        if code != 2 or "compile-receipt.json" not in entry["written"] or f"{worknode}.json" not in entry["written"]:
+            problems.append(f"set {name}: skeleton exits {code!r} and writes {entry['written']!r}")
+        if (entry["receipt"] or {}).get("status") != "fail":
+            problems.append(f"set {name}: receipt {(entry['receipt'] or {}).get('status')!r}, expected fail")
+        if not any(line.startswith(f"{worknode}: ZE-002 is contract-candidate in T3 area storage, which has no reference at")
+                   and "built set" in line for line in lines):
+            problems.append(f"set {name}: skeleton names no waiting unit: {lines[-3:]!r}")
+    return problems
+
+
+def r6_t3_skeleton_early(found: dict[str, Any]) -> list[str]:
+    entry = found["r6_t3_skeleton"]["C"]
+    code, lines = entry["run"]
+    problems = [] if code == 0 and (entry["receipt"] or {}).get("status") == "pass" else [
+        f"set C: skeleton exits {code!r} with receipt {(entry['receipt'] or {}).get('status')!r}"]
+    if not any(line.startswith("note: WN-C-002: ZE-002 is contract-candidate in T3 area storage")
+               and "its key is t3:storage with no digest until the reference exists" in line for line in lines):
+        problems.append(f"set C: skeleton prints no note for the waiting unit: {lines[-3:]!r}")
+    return problems
+
+
+def r6_pending_ready(found: dict[str, Any]) -> list[str]:
+    entry = found["r6_pending"]["ready"]
+    wanted = [found["r6_pending"]["screens_key"]]
+    if entry["receipt"].get("status") != "pass" or entry["refs"] != wanted:
+        return [f"a pending unit with its reference: receipt {entry['receipt'].get('status')!r}, t3_refs {entry['refs']!r}, "
+                f"expected pass and {wanted!r}"]
+    return []
+
+
+def r6_pending_waits(found: dict[str, Any]) -> list[str]:
+    problems = []
+    for name, status in (("waiting", "fail"), ("early", "pass")):
+        entry = found["r6_pending"][name]
+        waits = [(item["unit_id"], item["state"], item["area"]) for item in entry["receipt"].get("t3_waiting") or []]
+        if entry["receipt"].get("status") != status or ("ZE-003", "pending", "screens") not in waits or entry["refs"] != [
+                "t3:screens"]:
+            problems.append(f"{name}: receipt {entry['receipt'].get('status')!r}, waiting {waits!r}, t3_refs {entry['refs']!r}; "
+                            f"expected {status}, ZE-003 pending in screens, and t3:screens")
+    return problems
+
+
+def r6_recipe(found: dict[str, Any]) -> list[str]:
+    recipe = found["r6_recipe"]
+    problems = [f"the {name} folder's digest is {recipe[name]!r}, not {FABLE_DIGEST}" for name in ("plain", "dotted")
+                if recipe[name] != FABLE_DIGEST]
+    if recipe["key"] != "t3:T3ISO@ea3da91ec5ad3a47" or recipe["trouble"]:
+        problems.append(f"the key is {recipe['key']!r} with trouble {recipe['trouble']!r}")
+    if recipe["nested"] in (FABLE_DIGEST, None) or recipe["nested"] != recipe["nested_wanted"]:
+        problems.append(f"a file in a subfolder gives {recipe['nested']!r}, expected {recipe['nested_wanted']!r}")
+    return problems
+
+
+def refused_reference(found: dict[str, Any], name: str, why: str) -> list[str]:
+    entry = found["r6_refused_refs"][name]
+    receipt = entry["receipt"]
+    problems = []
+    if receipt.get("status") != "fail" or not any(item.get("area") == "storage" and why in (item.get("why") or "")
+                                                  for item in receipt.get("t3_refused") or []):
+        problems.append(f"{name}: the set C receipt is {receipt.get('status')!r} with t3_refused {receipt.get('t3_refused')!r}")
+    held = found["checks"][f"r6_refused_{name}"][0]
+    if not any(line.startswith("WN-P-002: t3_refs: T3 area storage's reference at ") and why in line for line in held):
+        problems.append(f"{name}: a plain check does not refuse the key: {held!r}")
+    refusal = entry["recompile"]
+    if refusal["code"] != 2 or not refusal["unchanged"] or not any(why in line for line in refusal["lines"]):
+        problems.append(f"{name}: recompile exits {refusal['code']!r}: {refusal['lines']!r}")
+    return problems
+
+
+def r6_refs_linked(found: dict[str, Any]) -> list[str]:
+    return refused_reference(found, "linked", "link.md is a symbolic link")
+
+
+def r6_refs_unreadable(found: dict[str, Any]) -> list[str]:
+    if found["r6_refused_refs"]["readable_as_locked"]:
+        return ["this user can read a file with mode 000 (root?), so the unreadable reference cannot be made"]
+    return refused_reference(found, "unreadable", "cases/expiry.md cannot be read (PermissionError)")
+
+
+def t3_gaps(document: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    prefix = f"F-{document['worknode_id']}-t3-"
+    return {finding["finding_id"]: finding for finding in document.get("findings", []) if finding["finding_id"].startswith(prefix)}
+
+
+def r6_rc_t3(found: dict[str, Any]) -> list[str]:
+    result = found["r6_rc_t3"]
+    if result["code"] != 0:
+        return [f"recompile exits {result['code']!r}: {result['lines']!r}"]
+    agent, storage = found["t3_keys"]["agent"], found["t3_keys"]["storage"]
+    agent_digest, storage_digest = agent.split("@")[1], storage.split("@")[1]
+    after = result["after"]
+    problems = [f"{worknode_id} t3_refs {after[worknode_id].get('t3_refs')!r}, expected {[agent, storage]!r}"
+                for worknode_id in ("WN-P-002", "WN-P-001") if after[worknode_id].get("t3_refs") != [agent, storage]]
+    wanted = {"WN-P-002": {f"F-WN-P-002-t3-agent-runtime-{agent_digest}": ("ZE-002", "before: none"),
+                           f"F-WN-P-002-t3-storage-{storage_digest}": ("ZE-002", f"before: {'0' * 16}")},
+              "WN-P-001": {f"F-WN-P-001-t3-storage-{storage_digest}": ("ZE-001", "before: none")}}
+    for worknode_id, gaps in wanted.items():
+        held = t3_gaps(after[worknode_id])
+        if sorted(held) != sorted(gaps):
+            problems.append(f"{worknode_id} T3 gaps {sorted(held)!r}, expected {sorted(gaps)!r}")
+            continue
+        for finding_id, (unit_id, before) in gaps.items():
+            finding = held[finding_id]
+            if (finding["kind"], finding["disposition"], finding["plan_unit_id"]) != ("unsettled_detail", "open_gap", unit_id) \
+                    or before not in finding["text"] or "gap key " not in finding["text"]:
+                problems.append(f"{finding_id}: {finding!r}")
+    problems += [problem for worknode_id in wanted for problem in gap_key_problems(t3_gaps(after[worknode_id]))]
+    receipt = result["receipt"] or {}
+    if (receipt.get("t3_tags") or {}).get("sha256") != found["hashes"]["tags"]:
+        problems.append(f"the recompile receipt's t3_tags is {receipt.get('t3_tags')!r}")
+    areas = (receipt.get("t3_refs") or {}).get("areas", {})
+    if ((areas.get("storage") or {}).get("digest") or "")[:16] != storage_digest:
+        problems.append(f"the recompile receipt's t3_refs is {receipt.get('t3_refs')!r}")
+    return problems
+
+
+def gap_key_problems(findings: dict[str, dict[str, Any]]) -> list[str]:
+    problems = []
+    for finding_id, finding in sorted(findings.items()):
+        key = finding["text"].split("gap key ", 1)[-1].removesuffix(".")
+        if "gap key " not in finding["text"] or not re.search(GAP_KEY_SCHEMA, key):
+            problems.append(f"{finding_id}: gap key {key!r} does not match the schema's gap_key pattern")
+    return problems
+
+
+def r6_rc_t3_early(found: dict[str, Any]) -> list[str]:
+    result = found["r6_rc_t3_early"]
+    if result["code"] != 0:
+        return [f"recompile exits {result['code']!r}: {result['lines']!r}"]
+    agent = found["t3_keys"]["agent"]
+    after = result["after"]["WN-P-001"]
+    problems = [] if after.get("t3_refs") == [agent] else [f"t3_refs {after.get('t3_refs')!r}, expected {[agent]!r}"]
+    held = t3_gaps(after)
+    wanted = f"F-WN-P-001-t3-agent-runtime-{agent.split('@')[1]}"
+    if sorted(held) != [wanted]:
+        return problems + [f"T3 gaps {sorted(held)!r}, expected {[wanted]!r}"]
+    finding = held[wanted]
+    if (finding["kind"], finding["disposition"], finding["plan_unit_id"]) != ("unsettled_detail", "open_gap", "ZE-001") \
+            or "(before: none)" not in finding["text"]:
+        problems.append(f"{wanted}: {finding!r}")
+    return problems + gap_key_problems(held)
+
+
+def r6_rc_t3_again(found: dict[str, Any]) -> list[str]:
+    result = found["r6_rc_t3_again"]
+    if result["code"] != 0 or result["after"] != result["before"] or any(
+            entry["changes"] for entry in (result["receipt"] or {}).get("files", [])):
+        return [f"a second recompile with no digest moved exits {result['code']!r}: {result['lines']!r}"]
+    return []
+
+
+def r6_rc_t3_refused(found: dict[str, Any]) -> list[str]:
+    result = found["r6_rc_t3_refused"]
+    if result["code"] != 2 or not result["unchanged"] or not any(
+            "recompile refused: WN-P-001: t3_refs key t3:sweep names T3 area sweep, which has no reference at" in line
+            for line in result["lines"]):
+        return [f"recompile with a key lacking its reference exits {result['code']!r}: {result['lines']!r}"]
+    return []
+
+
+def r6_rc_criteria_only(found: dict[str, Any]) -> list[str]:
+    result = found["r6_rc_criteria_only"]
+    if result["code"] != 0:
+        return [f"recompile exits {result['code']!r}: {result['lines']!r}"]
+    request = result["after"]["WN-P-004"]["request"]
+    problems = [] if (request["status"], request["blocker_refs"]) == ("request_draft", []) else [
+        f"recompile wrote status {request['status']!r} and blocker_refs {request['blocker_refs']!r}"]
+    if not request["acceptance_criteria"]:
+        problems.append("recompile left the saved criteria empty")
+    changes = result["receipt"]["files"][0]["changes"]
+    if changes != ["saved criteria rendered again"]:
+        problems.append(f"recompile changes {changes!r}")
+    return problems
+
+
+def r6_rc_generation(found: dict[str, Any]) -> list[str]:
+    result = found["r6_rc_generation"]
+    if result["code"] != 0:
+        return [f"recompile exits {result['code']!r}: {result['lines']!r}"]
+    after = result["after"]
+    problems = []
+    for worknode_id, generation in (("WN-P-001", 3), ("WN-P-003", 2), ("WN-P-005", None)):
+        if after[worknode_id].get("generation") != generation:
+            problems.append(f"{worknode_id} generation {after[worknode_id].get('generation')!r}, expected {generation!r}")
+    moved = [(entry["worknode_id"], entry["from"], entry["to"]) for entry in result["receipt"].get("generations") or []]
+    if moved != [("WN-P-001", 2, 3)]:
+        problems.append(f"the receipt lists generations {moved!r}")
+    return problems
+
+
+ROUND6_CASES = [
+    {"id": "context-only-unit-carried-by-a-scope-worknode-or-a-pinned-one-passes",
+     "source": "round 6, H1: a context-only unit with live requirements passes when a WorkNode of the scope renders it, or a "
+               "WorkNode given with --worknodes carries it in its packet (pinned by content_sha256)",
+     "compiled": r6_carried},
+    {"id": "context-only-unit-with-only-a-related-unit-outside-the-scope-fails-and-exits-2",
+     "source": "round 6, H1 (refused before): a related build unit outside the selection is no carrier; the receipt fails, "
+               "skeleton prints the live requirement's line and exits 2 with its outputs written",
+     "compiled": r6_uncarried},
+    {"id": "historical-criterion-becomes-no-item-and-an-open-gap",
+     "source": "round 6, H2, and steer 1, item 7: a criterion labelled historical maps to no item and is listed as an "
+               "open_gap for the managing AI to confirm",
+     "compiled": r6_historical},
+    {"id": "live-criterion-beside-a-historical-one-stays-an-item",
+     "source": "round 6, H2: the unit's live criterion still gets its item",
+     "compiled": r6_live_criterion},
+    {"id": "lookup-marks-a-retired-criterion-and-leaves-a-live-one-plain",
+     "source": "round 6, steer 2, item 6 (W7): lookup prints (retired) beside a criterion the compiler retires",
+     "compiled": r6_lookup},
+    {"id": "column-pointer-marks-each-row-of-the-table-above-and-cuts-nothing",
+     "source": "round 6, H3: \"the Old route column above is history\" marks every row of the table above as history in "
+               "place, and cuts nothing",
+     "compiled": r6_column_history},
+    {"id": "column-pointer-leaves-a-table-in-another-section-unmarked",
+     "source": "round 6, H3: a table in another section stays live",
+     "compiled": r6_column_live},
+    {"id": "amended-no-longer-headline-marks-the-old-rule-in-place",
+     "source": "round 6, H4: \"Amended ... the legacy toast queue no longer routes alerts\" marks the rule it withdraws, "
+               "in place",
+     "compiled": r6_amended},
+    {"id": "rule-the-amendment-does-not-name-stays-unmarked",
+     "source": "round 6, H4: a rule the amendment does not touch stays live and unmarked",
+     "compiled": r6_amended_live},
+    {"id": "split-unit-with-named-shares-gives-each-worknode-its-share",
+     "source": "round 6, H2 (F-150-A001): a unit built by a static checker WorkNode and an adoption-gated native WorkNode "
+               "whose own text names both shares gives each item its share, quoted from the text, and no gap",
+     "compiled": r6_shares_named},
+    {"id": "split-unit-with-no-named-shares-raises-an-open-gap-and-guesses-nothing",
+     "source": "round 6, H2 (refused side): where the unit's text names no shares, each WorkNode holding it gets an open_gap "
+               "and no item claims a share",
+     "compiled": r6_shares_unnamed},
+    {"id": "pointed-row-renders-marked-with-the-current-owner-text",
+     "source": "round 6, H3 (WN-D-154): a row a column pointer marks stays in the packet, marked, with the current owner text "
+               "the pointer leads to (KA-002, as ACD-639 through UCC-230), and no gap",
+     "compiled": r6_pointer_current},
+    {"id": "retired-rows-in-a-units-own-text-are-marked-in-place-with-an-open-gap",
+     "source": "round 6, H3, found by the class measure (UCC-170, UI_Command_Catalog.md:L17657-L17667): rows the passage "
+               "classifier retires inside a source unit's own section text are marked [history] in place, cut nothing, show "
+               "the pointer's current owner or its unresolved marker, and raise a lineage open_gap",
+     "compiled": r6_body_marked},
+    {"id": "live-table-in-a-units-own-text-stays-unmarked",
+     "source": "round 6, H3 control: a live table in a unit's own section text is shown whole, with no mark and no gap",
+     "compiled": r6_body_live},
+    {"id": "unresolved-pointer-row-gets-the-marker-and-an-open-gap",
+     "source": "round 6, H3 (refused side): a row whose pointer the compiler cannot resolve keeps the marker, shows no "
+               "current owner text and gets an open_gap, never the old row as binding text",
+     "compiled": r6_pointer_unresolved},
+    {"id": "prerequisites-in-the-workgraph-order-pass",
+     "source": "round 6, M2: prerequisites listed in the order the files' ordering gives pass",
+     "problems_lack": [("r6_prereq_ordered", "differ from the WorkGraph's order")]},
+    {"id": "prerequisites-out-of-order-are-refused",
+     "source": "round 6, M2: the same prerequisites reversed are refused (order, not a set)",
+     "problems_have": [("r6_prereq_reversed", PREREQ_REVERSED)]},
+    {"id": "provides-matching-a-worknodes-file-passes",
+     "source": "round 6, M2: a prerequisite given with --worknodes whose interface the entry records passes",
+     "problems_lack": [("r6_provides_right", "prerequisite WN-P-001 is recorded")]},
+    {"id": "provides-differing-from-a-worknodes-file-is-refused",
+     "source": "round 6, M2: provides that differ from the --worknodes file's interface are refused",
+     "problems_have": [("r6_provides_wrong", PROVIDES_WRONG)]},
+    {"id": "folder-and-a-file-inside-it-ordered-pass",
+     "source": "round 6, M3: a folder and a file inside it, written by ordered WorkNodes, pass",
+     "problems_lack": [("r6_overlap_ordered", "no order between them")]},
+    {"id": "folder-and-a-file-inside-it-unordered-are-refused-and-recompile-orders-them",
+     "source": "round 6, M3: a folder and a file inside it overlap by path components; unordered they are refused, and "
+               "recompile adds the edge",
+     "problems_hold": [("r6_overlap_unordered", OVERLAP_HELD)], "compiled": r6_overlap_edge},
+    {"id": "regroup-of-an-old-graph-id-updates-it-and-passes",
+     "source": "round 6, M4: a leftover naming WN-C-030, which the old WorkGraph regrouped, moves to WN-P-003 and the "
+               "receipt passes",
+     "compiled": r6_regroup_fits},
+    {"id": "regroup-left-dangling-fails-the-receipt-and-needs-the-workgraph",
+     "source": "round 6, M4: a leftover the regroup leaves dangling fails the receipt, and --update-leftovers without "
+               "--workgraph exits 1",
+     "compiled": r6_regroup_dangling},
+    {"id": "registers-in-base-exact-entry-passes-and-setup-makes-its-module-file",
+     "source": "round 6, M5: the whole top-level declaration on the base passes dispatch, and setup creates the declared "
+               "module file the base lacks",
+     "problems_lack": [("r6_entry_exact", "'mod child;' is not on the base")], "compiled": r6_setup_child},
+    {"id": "registers-in-base-other-declaration-is-refused-by-dispatch-and-setup",
+     "source": "round 6, M5: #[cfg(test)] mod child; or an indented mod child; inside an inline module is not the entry "
+               "mod child;",
+     "problems_have": [("r6_entry_cfg", CHILD_NOT_ON_BASE), ("r6_entry_nested", CHILD_NOT_ON_BASE)],
+     "compiled": r6_setup_form},
+    {"id": "setup-accepts-a-path-a-prerequisite-adds",
+     "source": "round 6, M6: B writes the file its prerequisite A adds and registers; setup counts A's path, as the gate does",
+     "compiled": r6_setup_chain},
+    {"id": "setup-refuses-both-lists-and-a-test-root-before-writing",
+     "source": "round 6, M6: setup runs the gate's both-lists and test-root checks, and writes nothing",
+     "compiled": r6_setup_paths},
+    {"id": "setup-keeps-an-attribute-with-its-declaration",
+     "source": "round 6, M7: setup never inserts between #[cfg(any())] and mod z;",
+     "compiled": r6_setup_attr},
+    {"id": "brief-renders-prerequisites-and-t3-sections-for-a-gated-worknode",
+     "source": "round 6, M9, and steer 1, item 5 (Fable's WN-C-003 case): the brief keeps the packet's sections 6 and 7 "
+               "and renders t3_refs",
+     "compiled": r6_brief_gated},
+    {"id": "brief-renders-prerequisites-and-the-contract-only-line",
+     "source": "round 6, M9, and steer 1, item 5 (Fable's WN-P-011 case): a contract-only WorkNode with a prerequisite gets "
+               "section 6 from its field and the contract-only line",
+     "compiled": r6_brief_contract},
+    {"id": "brief-renders-screen-speed-and-journeys",
+     "source": "round 6, M9: context.screen, the structured speed budget and journeys are in the brief",
+     "compiled": r6_brief_details},
+    {"id": "brief-leaves-out-section-5-and-empty-sections",
+     "source": "round 6, M9: the packet's section 5 stays out of the brief, and an untagged WorkNode with no screen gets no "
+               "empty section",
+     "compiled": r6_brief_leaves_out},
+    {"id": "clock-scan-resolves-a-glob-import",
+     "source": "round 6, M10: use std::thread::*; then sleep(...) is a real-clock call",
+     "clock": ("glob", 2, ["crates/zeta/tests/zeta/store_checks.rs:5: thread::sleep outside a speed check's test"])},
+    {"id": "clock-scan-lets-a-local-function-shadow-a-glob",
+     "source": "round 6, M10: a local fn sleep shadows the glob import",
+     "clock": ("shadow", 0, [])},
+    {"id": "clock-scan-excuses-only-the-test-the-completion-command-names",
+     "source": "round 6, M10: the speed check's command names store_checks::zeta_store_open_speed; other::zeta_store_open_speed "
+               "is not excused",
+     "clock": ("leaf", 2, ["crates/zeta/tests/zeta/store_checks.rs:12: Instant::now outside a speed check's test"])},
+    {"id": "clock-scan-flags-an-unpaused-tokio-timer",
+     "source": "round 6, M10: tokio::time::sleep in a #[tokio::test] without paused time is a real-clock call",
+     "clock": ("unpaused", 2, ["crates/zeta/tests/zeta/store_checks.rs:3: tokio::time::sleep without paused time outside a "
+                               "speed check's test"])},
+    {"id": "backport-check-passes-when-index-and-plan-text-agree",
+     "source": "round 6, M11: the plan text is read; an index that agrees with it passes",
+     "compiled": r6_backport_current},
+    {"id": "backport-check-refuses-a-stale-index",
+     "source": "round 6, M11: an index whose criteria differ from the plan text is a mismatch, even when the WorkNode "
+               "matches the index",
+     "compiled": r6_backport_stale},
+    {"id": "journey-fixture-with-its-sha-passes",
+     "source": "round 6, M12: a journey's fixture with its recorded sha256 passes",
+     "problems_lack": [("r6_journey_fixture_right", "J-zeta fixture")]},
+    {"id": "journey-fixture-changed-or-missing-is-refused",
+     "source": "round 6, M12: a journey's fixture is hash-checked like an item's",
+     "problems_have": [("r6_journey_fixture_wrong", JOURNEY_CHANGED), ("r6_journey_fixture_missing", JOURNEY_MISSING)]},
+    {"id": "cited-ids-of-the-source-units-pass",
+     "source": "round 6, M13: an item citing its source unit's indexed acceptance id passes",
+     "problems_lack": [("r6_cited_own", NOT_CITABLE)]},
+    {"id": "cited-id-of-another-unit-is-refused",
+     "source": "round 6, M13: an item citing ZE-005-A001 on a ZE-001 WorkNode is refused",
+     "problems_have": [("r6_cited_foreign", CITED_FOREIGN)]},
+    {"id": "deferred-unit-with-a-passing-entry-may-leave-blocked",
+     "source": "round 6, M14: a registry-deferred unit whose deferred entry passed may be draft with no dac- ref",
+     "problems_lack": [("r6_deferred_passed", "deferred units")]},
+    {"id": "deferred-cleared-in-the-file-is-still-refused",
+     "source": "round 6, M14: clearing deferred and the dac- refs does not clear the pinned registry's deferral",
+     "problems_have": [("r6_deferred_cleared", DEFERRED_STATUS), ("r6_deferred_cleared", DEFERRED_REFS)]},
+    {"id": "set-numbered-up-to-999-is-written",
+     "source": "round 6, M15: a scope whose last WorkNode is WN-P-999 is written",
+     "compiled": r6_numbers_fit},
+    {"id": "set-past-999-is-refused-before-writing",
+     "source": "round 6, M15: a scope that would write WN-P-1000 is refused, nothing is written, and skeleton exits 2",
+     "compiled": r6_numbers_refused},
+    {"id": "finite-row-limit-passes",
+     "source": "round 6, L1: a finite, positive max_seconds passes",
+     "problems_lack": [("r6_rows_finite", "max_seconds")]},
+    {"id": "infinite-row-limit-is-refused",
+     "source": "round 6, L1: max_seconds 1e999 decodes to infinity and is refused",
+     "problems_have": [("r6_rows_infinite", ROWS_BARE)]},
+    {"id": "t3-keys-with-live-digests-pass-the-gate-and-the-receipt-records-them",
+     "source": "round 6, steer 1, item 2: keys carrying their reference's live digest pass --for-gate, and the gate receipt "
+               "records each digest",
+     "compiled": r6_t3_gate_pass},
+    {"id": "t3-stale-bare-or-referenceless-keys-are-refused-on-the-gate-and-notes-elsewhere",
+     "source": "round 6, steer 1, item 2: a changed digest, a key with no digest and a key whose area has no reference are "
+               "refused on --for-gate, a note on a plain run; the hand-off runs need --t3-refs-root",
+     "compiled": r6_t3_gate_refused},
+    {"id": "built-set-worknode-waiting-for-a-reference-fails-the-receipt-and-exits-2",
+     "source": "round 6, steer 1, item 2: in sets P and S4 a WorkNode with a unit whose area has no reference fails the "
+               "receipt; skeleton writes its outputs and exits 2",
+     "compiled": r6_t3_skeleton_waits},
+    {"id": "set-c-worknode-gets-the-key-without-a-digest-and-a-note",
+     "source": "round 6, steer 1, item 2: set C gets t3:<AREA> with no digest, and a note",
+     "compiled": r6_t3_skeleton_early},
+    {"id": "pending-unit-with-its-reference-gets-a-digest-key",
+     "source": "round 6, steer 2, item 1 (W1): a pending unit's area gets a key with its reference's digest",
+     "compiled": r6_pending_ready},
+    {"id": "pending-unit-waits-for-its-reference",
+     "source": "round 6, steer 2, item 1 (W1): a unit in any state but contract-only waits; set P fails, set C notes",
+     "compiled": r6_pending_waits},
+    {"id": "digest-recipe-gives-fables-worked-value-and-leaves-dot-names-out",
+     "source": "round 6, steer 2, item 4 (W4): Fable's worked folder gives ea3da91e..., also with .DS_Store, a .git folder "
+               "and a dot-named link beside it; a file in a subfolder counts",
+     "compiled": r6_recipe},
+    {"id": "reference-with-a-symbolic-link-is-refused",
+     "source": "round 6, steer 2, item 4 as pm-build-coord changed it: a symbolic link in a reference folder fails the "
+               "receipt in any set, and check and recompile refuse the key",
+     "compiled": r6_refs_linked},
+    {"id": "reference-with-an-unreadable-file-is-refused",
+     "source": "round 6, steer 2, item 4 as pm-build-coord changed it: an unreadable file in a reference folder fails the "
+               "receipt in any set, and check and recompile refuse the key",
+     "compiled": r6_refs_unreadable},
+    {"id": "recompile-refreshes-t3-keys-and-adds-one-open-gap-per-moved-digest",
+     "source": "round 6, steer 1, item 3, and steer 2, item 2 (W2): recompile writes each key with its live digest, keeps "
+               "the drafter's key, and on a filled WorkNode adds one open_gap per area whose digest is new or changed",
+     "compiled": r6_rc_t3},
+    {"id": "second-recompile-with-no-digest-moved-adds-nothing",
+     "source": "round 6, steer 2, item 2 (W2): the gap key is stable; a second recompile changes nothing",
+     "compiled": r6_rc_t3_again},
+    {"id": "recompile-refuses-a-key-without-a-reference",
+     "source": "round 6, steer 1, item 3: recompile refuses a drafter key whose area has no reference, and changes nothing",
+     "compiled": r6_rc_t3_refused},
+    {"id": "recompile-gives-an-early-draft-with-no-t3-refs-field-its-key-and-an-open-gap",
+     "source": "round 6, steer 3, item 2: a filled 0.3.0 draft with no t3_refs field gets its key with the digest and the "
+               "steer 2.2 open_gap with before: none; its gap key matches the schema's gap_key pattern (steer 3, item 3)",
+     "compiled": r6_rc_t3_early},
+    {"id": "recompile-writes-criteria-only-and-leaves-status-and-blocker-refs",
+     "source": "round 6, steer 2, item 3 (W3): recompile writes the saved criteria only, never status or blocker_refs",
+     "compiled": r6_rc_criteria_only},
+    {"id": "recompile-adds-one-generation-to-a-changed-handed-off-worknode",
+     "source": "round 6, steer 2, item 5 (W5): an intake_pending WorkNode whose content recompile changed goes from "
+               "generation 2 to 3, listed in the receipt; an unchanged one and a draft keep theirs",
+     "compiled": r6_rc_generation},
+    {"id": "empty-saved-criteria-are-a-note-on-a-plain-run-and-the-request-validates-rendered",
+     "source": "round 6, steer 2, item 3 (W3): empty saved criteria print one note naming recompile, and the request is "
+               "validated with them rendered, so no status or blocker_refs problem follows",
+     "notes_have": [("r6_criteria_empty", EMPTY_NOTE)],
+     "problems_lack": [("r6_criteria_empty", "acceptance_criteria"), ("r6_criteria_empty", "worknode_request")]},
+    {"id": "empty-criteria-refused-on-the-hand-off-runs-and-different-ones-on-every-run",
+     "source": "round 6, steer 2, item 3 (W3): --for-gate and --for-dispatch refuse empty saved criteria, and criteria "
+               "that differ are a problem on a plain run of a 0.3.0 file",
+     "problems_have": [("r6_criteria_empty_gate", EMPTY_REFUSED), ("r6_criteria_empty_dispatch", EMPTY_REFUSED),
+                       ("r6_criteria_differ_old", CRITERIA_DIFFER)]},
+    {"id": "registers-in-both-on-an-older-file-passes-a-plain-run",
+     "source": "round 6, steer 1, item 6: a 0.5.0 file with a registers_in file in its write set passes a plain run",
+     "problems_lack": [("r6_both_older_plain", "is also in write_set_candidates")]},
+    {"id": "registers-in-both-binds-on-the-gate-at-any-version",
+     "source": "round 6, steer 1, item 6: the same 0.5.0 file is refused on --for-gate",
+     "problems_have": [("r6_both_older_gate", BOTH_LISTS)]},
+]
+ROUND6_CARGO_CASES = [
+    {"id": "setup-output-with-a-cfg-any-module-passes-cargo-check",
+     "source": "round 6, M7: after setup adds mod a; beside #[cfg(any())] mod z;, cargo check --all-targets passes",
+     "compiled": r6_setup_attr_cargo},
+]
 
 
 def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]:
@@ -3693,12 +5148,13 @@ def run(compiler: Path) -> dict[str, Any]:
         found = zeta_fixture(module)
     except (KeyError, TypeError, AttributeError, StopIteration, IndexError, ValueError) as error:
         found = {"error": f"{type(error).__name__} {error}"}
-    for case in AMENDMENT_CASES + ROUND4_CASES + ROUND5_CASES + (CARGO_CASES if shutil.which("cargo") else []):
+    for case in AMENDMENT_CASES + ROUND4_CASES + ROUND5_CASES + ROUND6_CASES + (
+            CARGO_CASES + ROUND6_CARGO_CASES if shutil.which("cargo") else []):
         try:
             problems = amendment_judge(case, found)
         except (KeyError, TypeError, AttributeError, StopIteration, IndexError, ValueError) as error:
             problems = [f"compiler lacks what this case needs: {type(error).__name__} {error}; {found.get('error', '')}"
-                        f"{found.get('round5_error', '')}"]
+                        f"{found.get('round5_error', '')}{found.get('round6_error', '')}"]
         verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
                          "problems": problems})
     failed = [verdict["id"] for verdict in verdicts if verdict["status"] == "fail"]

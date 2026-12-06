@@ -9,24 +9,31 @@ import hashlib
 import itertools
 import json
 import math
+import os
 import random
 import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
 import jsonschema
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPILER_VERSION = "0.8.0"
+COMPILER_VERSION = "0.9.0"
 FORMAT_CHECKS_FROM = (0, 5, 0)
 AMENDMENT_CHECKS_FROM = (0, 6, 0)
 ROUND4_CHECKS_FROM = (0, 7, 0)
 ROUND5_CHECKS_FROM = (0, 8, 0)
-T3_REF_STATES = ("gated", "contract-candidate")
+ROUND6_CHECKS_FROM = (0, 9, 0)
+T3_SETTLED_STATE = "contract-only"
 T3_CONTRACT_ONLY = "no T3 overlap: contract code only"
-T3_REFS_ROOT = Path("/mnt/Cursor/PM-Experiments/build-coord/t3refs")
+T3_REFS_ROOT = Path("/mnt/Cursor/PM-Experiments/build-coord")
+T3_KEY = re.compile(r"t3:(?P<area>[A-Za-z0-9][A-Za-z0-9_-]*)(?:@(?P<digest>[0-9a-f]{16}))?")
+BUILT_SET = re.compile(r"H|P|L|W|S[1-9][0-9]*")
+SET_NUMBERS = 999
 DECISION_STORE_NAME = "managing-decisions.jsonl"
 SPEED_BOUNDS = ("at_most", "at_least")
 CLOCK_SEAM_STUB = "stub:clock-seam"
@@ -46,6 +53,7 @@ LINEAGE_CUT_REASONS = {
     "lineage_block": "a lineage block", "self_retired": "retired by its own note", "pointed": "retired by a nearby note",
     "retraction": "a retirement note", "amended": "superseded by an amendment", "lineage_section": "a section marked lineage",
     "retired_heading": "under a retired heading", "retired_in_part": "retired in part, the rest shown",
+    "marked": "marked in place by a retirement note, nothing cut",
 }
 GAP_REFUSED_STATUSES = ("checked", "accepted")
 CREATIVE_SHOWN = ("gui", "creative")
@@ -61,6 +69,7 @@ GOVERNANCE_DOCS = frozenset({
 PLAN_WIDE_RULE_DOCS = ("Plans/DRY_Rules.md", "Plans/Architecture_Invariants.md")
 DECISION_DOC = "Plans/Decision_Log.md"
 OWNER_RULES_BUDGET = 40000
+SIZE_FLAG_RANGES = 20
 CONTEXT_SIZE_FLAG = 200000
 MANAGING_GAP_DISPOSITIONS = ("open_gap", "owner_question", "card_for_jared")
 OWNER_RULE_MAX_CHARS = 2400
@@ -124,6 +133,20 @@ POINTER = re.compile(
     r"\b(?P<noun>paragraphs?|composition|text|passages?|prose|dispositions|rules|units|fields|keys|accounting|tables?|rows?|"
     r"diagrams?|sketch|tree|matrix|matrices|block|lists?|bullets|items|entries|sentence|wording|clause|rule|line|signature|"
     r"example|statement)\s+(?P<dir>above|below)\b(?!\s+(?:on|about|for|that|which|of)\b)", re.I)
+COLUMN_POINTER = re.compile(
+    r"\bthe\s+(?P<column>(?:[\w`/-]+\s+){1,4}?)columns?\s+(?P<dir>above|below)\s+(?:is|are)\s+(?:now\s+)?"
+    r"(?:history|historical|lineage|retired|superseded)\b", re.I)
+TEXT_NOUN_WORDS = r"(?:sentences?|statements?|clauses?|wording|rules?|claims?|lines?)"
+WORDED_RETIRED = re.compile(
+    r"\b(?:the|its|their)\s+(?:(?:\d{4}-\d{2}-\d{2}|earlier|prior|former|original|old|previous)\s+)*" + TEXT_NOUN_WORDS +
+    r"\s+(?:here\s+)?that\s+(?P<what>[^;]+?)(?:,\s+and\s+(?P<more>[^;]+?),)?\s+(?:is|are|was|were)\s+(?:now\s+)?"
+    r"(?:retired|superseded|withdrawn)\b", re.I)
+WORDED_DESCRIPTOR = re.compile(
+    r"^(?:the|its|their)\s+(?P<desc>[\w`-]+(?:\s+[\w`-]+){0,3}?)\s+(?P<noun>" + TEXT_NOUN_WORDS + r")\s+(?P<dir>above|below)$",
+    re.I)
+NO_LONGER_HEADLINE = re.compile(
+    r"^[\"'>*\s-]*(?:Amended|Updated|Revised)\b[^\u2014:\n]*(?:\u2014|--|:)\s*(?P<subject>(?:the|its|their)\s+[\w`-]+"
+    r"(?:\s+[\w`-]+){0,3}?)\s+no longer\s+(?P<verb>[a-z]+)\b", re.I)
 PRESERVED_THERE = re.compile(r"\b(?:is|are) (?:preserved|kept|retained) (?P<dir>above|below)\b", re.I)
 LINEAGE_LABEL = re.compile(
     r"^(?![^:]*[.;]\s)(?=.{0,120}$)[>*\s-]*(?:(?![^:]*\b(?:must|shall|required|requires|never)\b)[^:]*\b(?:source|import|compatibility)[-/ ]lineage\b[^:]*|"
@@ -285,6 +308,37 @@ def criterion_text(criterion: Any) -> str:
 
 def plain_text(value: Any) -> str:
     return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, sort_keys=True)
+
+
+HISTORICAL_LABEL = re.compile(r"^\s*(Historical\b[^():«»\"“”\n]{0,80}?\s*\([^()\n]*\))\s*:")
+HISTORICAL_CLAUSE = re.compile(r"(?<=[;.])\s+(Historical\b[^():«»\"“”\n]{0,80}?\s*\([^()\n]*\))\s*:")
+
+
+def outside_quotes(text: str, position: int) -> bool:
+    before = text[:position]
+    return (before.count("«") == before.count("»") and before.count("“") == before.count("”")
+            and before.count('"') % 2 == 0)
+
+
+def historical_label(criterion: Any) -> str | None:
+    match = HISTORICAL_LABEL.match(criterion_text(criterion))
+    return " ".join(match.group(1).split()) if match else None
+
+
+def historical_clauses(criterion: Any) -> list[str]:
+    text = criterion_text(criterion)
+    return [" ".join(match.group(1).split()) for match in HISTORICAL_CLAUSE.finditer(text) if outside_quotes(text, match.start(1))]
+
+
+def shown_criterion(criterion: str) -> str:
+    label = historical_label(criterion)
+    if label:
+        return f"{criterion} [retired: it labels itself \"{label}\", so it is history and maps to no item]"
+    clauses = historical_clauses(criterion)
+    if clauses:
+        return (f"{criterion} [marked: its clause labelled " + ", ".join(f'"{clause}"' for clause in clauses)
+                + " is history kept in place; the rest is live]")
+    return criterion
 
 
 def is_boilerplate(text: str) -> bool:
@@ -490,7 +544,16 @@ class PlanIndex:
         return sorted((other for other in linked if other != unit_id and self.built(other)), key=self.order.__getitem__)
 
     def real_acceptance(self, unit_id: str) -> list[dict[str, Any]]:
-        return [record for record in self.acceptance[unit_id] if not is_boilerplate(record["criterion"])]
+        return [record for record in self.acceptance[unit_id]
+                if not is_boilerplate(record["criterion"]) and not historical_label(record["criterion"])]
+
+    def retired_acceptance(self, unit_id: str) -> list[tuple[dict[str, Any], str]]:
+        return [(record, label) for record in self.acceptance[unit_id]
+                for label in [historical_label(record["criterion"])] if label]
+
+    def marked_acceptance(self, unit_id: str) -> list[tuple[dict[str, Any], list[str]]]:
+        return [(record, clauses) for record in self.real_acceptance(unit_id)
+                for clauses in [historical_clauses(record["criterion"])] if clauses]
 
     def not_built_statement(self, unit_id: str) -> str | None:
         unit = self.units[unit_id]
@@ -755,9 +818,76 @@ def add_mark(item: dict[str, Any], mark: dict[str, Any]) -> None:
         marks.append(mark)
 
 
+def plain_words(text: str) -> set[str]:
+    return {word for word in re.split(r"[^a-z0-9_]+", text.lower().replace("`", "")) if word} - STOP_TERMS
+
+
+def verb_stem(verb: str) -> str:
+    stem = verb.lower()[:-1] if verb.lower().endswith("s") else verb.lower()
+    return stem[:-2] if stem.endswith("ie") else stem
+
+
+def worded_retirements(text: str) -> list[dict[str, Any]]:
+    flat = " ".join(text.split())
+    found: list[dict[str, Any]] = []
+    headline = NO_LONGER_HEADLINE.match(flat)
+    if headline:
+        subject = plain_words(re.sub(r"^(?:the|its|their)\s+", "", headline.group("subject"), flags=re.I))
+        if subject:
+            found.append({"form": "no_longer", "phrase": f"{headline.group('subject')} no longer {headline.group('verb')}",
+                          "words": subject, "stem": verb_stem(headline.group("verb")), "step": -1, "all": True})
+    for clause in CLAUSE_END.split(flat):
+        for match in WORDED_RETIRED.finditer(clause):
+            what = re.sub(r"^(?:the|its|their)\s+", "", match.group("what").strip(), flags=re.I)
+            terms = content_terms(what)
+            if len(terms) >= 2:
+                found.append({"form": "described", "phrase": what, "terms": terms, "step": -1, "all": True})
+            more = WORDED_DESCRIPTOR.match((match.group("more") or "").strip())
+            if more:
+                found.append({"form": "descriptor", "phrase": more.group(0), "words": plain_words(more.group("desc")),
+                              "step": 1 if more.group("dir").lower() == "below" else -1,
+                              "all": more.group("noun").lower().endswith("s")})
+    return found
+
+
+def worded_match(sentence: str, retirement: dict[str, Any]) -> bool:
+    if retirement["form"] == "described":
+        return retirement["terms"] <= content_terms(sentence)
+    words = plain_words(sentence)
+    if not retirement["words"] or not retirement["words"] <= words:
+        return False
+    return retirement["form"] == "descriptor" or any(word.startswith(retirement["stem"]) for word in words)
+
+
+def add_worded(item: dict[str, Any], note: dict[str, Any], sentences: list[str]) -> None:
+    mark = dict(note_mark(note), sentences=[], worded=True)
+    marks = item.setdefault("retired_by", [])
+    existing = next((entry for entry in marks if entry["ref"] == mark["ref"]), None)
+    if existing is None:
+        marks.append(mark)
+        existing = mark
+    existing.setdefault("sentences", [])
+    existing["worded"] = True
+    existing["sentences"] += [sentence for sentence in sentences if sentence not in existing["sentences"]]
+
+
+def add_pointer(item: dict[str, Any], note: dict[str, Any], column: str | None = None) -> None:
+    mark = dict(note_mark(note), column=column) if column else note_mark(note)
+    notes = item.setdefault("columns_by" if column else "pointed_by", [])
+    if all(existing["ref"] != mark["ref"] for existing in notes):
+        notes.append(mark)
+
+
+def worded_line(mark: dict[str, Any]) -> str:
+    return (f"Marked as history in place by {mark['ref']}, a retirement in words matched by paraphrase, so nothing is cut: "
+            + " ".join(f"\u00ab{sentence}\u00bb" for sentence in mark["sentences"]) + f" The note: {mark['text']}")
+
+
 def retirement_lines(passage: dict[str, Any]) -> list[str]:
-    return [f"This passage is {'retired' if mark['whole'] else 'retired in part'} by {mark['ref']}: {mark['text']}"
-            for mark in passage.get("retired_by", [])]
+    return [worded_line(mark) if mark.get("worded") else
+            f"This passage is {'retired' if mark['whole'] else 'retired in part'} by {mark['ref']}: {mark['text']}"
+            for mark in passage.get("retired_by", [])] + [
+        f"This row's {mark['column']} column is history under {mark['ref']}: {mark['text']}" for mark in passage.get("columns_by", [])]
 
 
 def unresolved_retirement(mark: dict[str, Any], passage: dict[str, Any] | None, unit: str | None,
@@ -788,6 +918,7 @@ class OwnerRules:
         self.classified: dict[tuple[str, str], list[dict[str, Any]]] = {}
         self.weights: dict[str, dict[str, float]] = {}
         self.unresolved: dict[str, list[dict[str, Any]]] = {}
+        self.kept_history: dict[str, dict[int, dict[str, Any]]] = {}
 
     def unit_spans(self, doc: str, lines: list[str]) -> list[str | None]:
         heads = [(number, len(match.group(1))) for number, line in enumerate(lines, 1)
@@ -929,6 +1060,9 @@ class OwnerRules:
                 else:
                     span, named = "run", None
                 found.append((span, 1 if match.group("dir").lower() == "below" else -1, named))
+            for match in COLUMN_POINTER.finditer(clause):
+                found.append(("column", 1 if match.group("dir").lower() == "below" else -1,
+                              " ".join(match.group("column").replace("`", "").split())))
             there = PRESERVED_THERE.search(clause)
             if there and re.search(r"\b(?:retired|superseded|lineage)\b", clause, re.I):
                 found.append(("whole", 1 if there.group("dir").lower() == "below" else -1, None))
@@ -1098,6 +1232,7 @@ class OwnerRules:
             if not passage.get("stale") and not STILL_CURRENT.search(passage["text"]):
                 for step, subjects in amended_subjects(passage["text"]):
                     self.resolve_amendment(found, position, step, subjects)
+                self.mark_worded(found, position)
                 for step, terms, whole in unreadable_retirements(passage["text"]):
                     nearest = next((item for item in self.scope_run(found, position, step) if not item.get("stale")), None)
                     if nearest is not None and terms & content_terms(nearest["text"]):
@@ -1128,9 +1263,14 @@ class OwnerRules:
                     run = run[:1]
                 elif span == "list":
                     run = run[:1] if run and (run[0]["listed"] or run[0]["block"]) else []
-                elif span == "run":
+                elif span in ("run", "column"):
                     run = list(itertools.takewhile(lambda item: item["block"], itertools.dropwhile(
                         lambda item: not item["block"], run)))
+                if span == "column":
+                    for item in run:
+                        if item["lines"][0].lstrip().startswith("|"):
+                            add_pointer(item, passage, named)
+                    continue
                 elif span == "named":
                     wanted = " ".join(named.split())
                     for item in run:
@@ -1139,13 +1279,36 @@ class OwnerRules:
                             item["text"] = re.sub(r"[^.]*" + re.escape(wanted) + r"[^.]*\.?\s*", "", flat, count=1).strip()
                             if not item["text"]:
                                 item["stale"] = "pointed"
+                            add_pointer(item, passage)
                             break
                     run = []
                 for item in run:
                     item.setdefault("stale", "pointed")
+                    add_pointer(item, passage)
             if (lead or marks) and not self.states_current(text):
                 passage["stale"] = "retraction"
         return sections
+
+    def mark_worded(self, found: list[dict[str, Any]], position: int) -> None:
+        passage = found[position]
+        for retirement in worded_retirements(passage["text"]):
+            hits = 0
+            for item in self.scope_run(found, position, retirement["step"]):
+                if item.get("stale"):
+                    continue
+                sentences = [sentence for sentence in SENTENCE_END.split(" ".join(item["text"].split()))
+                             if sentence and worded_match(sentence, retirement)]
+                if not retirement["all"]:
+                    sentences = sentences[-1:] if retirement["step"] < 0 else sentences[:1]
+                if sentences:
+                    add_worded(item, passage, sentences)
+                    hits += 1
+                    if not retirement["all"]:
+                        break
+            if not hits:
+                nearest = next((item for item in self.scope_run(found, position, retirement["step"]) if not item.get("stale")),
+                               None)
+                passage.setdefault("unmatched", []).append((note_mark(passage), nearest, retirement["step"]))
 
     @staticmethod
     def kept_out(sections: set[tuple[str, str | None]], passage: dict[str, Any]) -> str | None:
@@ -1166,7 +1329,8 @@ class OwnerRules:
                 raw = "\n".join(passage["lines"]).strip()
                 owned[passage["unit"]].append({"start": passage["start"], "end": passage["end"], "block": passage["block"],
                                                "out": self.kept_out(sections, passage),
-                                               "text": None if passage["text"] == raw else passage["text"]})
+                                               "text": None if passage["text"] == raw else passage["text"],
+                                               "marks": passage.get("retired_by") or []})
         return owned
 
     def unit_passages(self, doc: str, unit_id: str, wanted: set[str]) -> list[dict[str, Any]]:
@@ -1190,6 +1354,7 @@ class OwnerRules:
         kept = []
         sections = self.mark_stale(found)
         self.owned[doc] = self.compact(found, sections)
+        self.kept_history[doc] = self.line_history(found, sections)
         seen: set[str] = set()
         settled: set[int] = set()
         for origin, passage in [(passage, piece) for passage in found for piece in (
@@ -1223,7 +1388,8 @@ class OwnerRules:
         self.by_doc[doc] = kept
         return kept
 
-    def select(self, group: list[str], shown: set[str], budget: int) -> list[dict[str, Any]]:
+    def select(self, group: list[str], shown: set[str], budget: int,
+               held: dict[str, set[int]] | None = None) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         query: set[str] = set()
         for unit_id in group:
             unit = self.index.units[unit_id]
@@ -1239,6 +1405,8 @@ class OwnerRules:
             for passage in passages:
                 if passage["unit"] in shown:
                     continue
+                if held and set(range(passage["start"], passage["end"] + 1)) <= held.get(passage["doc"], set()):
+                    continue
                 shared = {term for term in passage["terms"] & query if weights[term]}
                 score = sum(weights[term] for term in shared) / math.sqrt(max(len(passage["terms"]), 8))
                 score *= 2.0 if passage["document_level"] else (1.5 if passage["front"] else 1.0)
@@ -1249,24 +1417,53 @@ class OwnerRules:
         taken: set[int] = set()
         used = 0
 
-        def take(entries: list[tuple[bool, float, int, int, dict[str, Any]]], cap: int) -> int:
+        def take(entries: list[tuple[bool, float, int, int, dict[str, Any]]], cap: int,
+                 into: list[dict[str, Any]], seen: set[int]) -> int:
             spent = 0
             for entry in entries:
                 passage = entry[-1]
                 cost = len(passage["text"]) + len(passage["heading"]) + len(passage["unit"] or "") + 32
-                if id(passage) in taken or spent + cost > cap:
+                if id(passage) in seen or spent + cost > cap:
                     continue
-                chosen.append(passage)
-                taken.add(id(passage))
+                into.append(passage)
+                seen.add(id(passage))
                 spent += cost
             return spent
 
         share = budget // max(len(docs), 1)
         for doc in docs:
-            used += take(ranked_by_doc[doc], share)
+            used += take(ranked_by_doc[doc], share, chosen, taken)
         used += take(sorted((entry for doc in docs for entry in ranked_by_doc[doc]), key=lambda entry: entry[:4]),
-                     budget - used)
-        return sorted(chosen, key=lambda passage: (passage["doc"], passage["start"]))
+                     budget - used, chosen, taken)
+        alone: list[dict[str, Any]] = []
+        for doc in docs:
+            take(ranked_by_doc[doc], budget, alone, set())
+        displaced = [passage for passage in dict((id(passage), passage) for passage in alone).values() if id(passage) not in taken]
+        order = lambda passage: (passage["doc"], passage["start"])
+        return sorted(chosen, key=order), sorted(displaced, key=order)
+
+    def line_history(self, found: list[dict[str, Any]], sections: set[tuple[str, str | None]]) -> dict[int, dict[str, Any]]:
+        lines: dict[int, dict[str, Any]] = {}
+        for passage in found:
+            reason = self.kept_out(sections, passage)
+            columns = passage.get("columns_by") or []
+            if reason:
+                entry = {"out": reason, "notes": (passage.get("pointed_by") or []) + columns}
+            elif columns:
+                entry = {"out": "column", "notes": columns}
+            elif passage.get("retired_by"):
+                entry = {"out": "marked", "notes": passage["retired_by"]}
+            elif passage["text"] != "\n".join(passage["lines"]).strip():
+                entry = {"out": "retired_in_part", "notes": [], "live": passage["text"]}
+            else:
+                continue
+            for number in passage["numbers"]:
+                lines.setdefault(number, {**entry, "start": passage["start"], "end": passage["end"]})
+        return lines
+
+    def history(self, doc: str) -> dict[int, dict[str, Any]]:
+        self.passages(doc)
+        return self.kept_history[doc]
 
     def retirement_findings(self, doc: str) -> list[dict[str, Any]]:
         self.passages(doc)
@@ -1295,7 +1492,124 @@ def section_title_number(title: str) -> str | None:
 
 
 def passage_cost(passage: dict[str, Any]) -> int:
-    return len(passage["text"]) + len(passage["heading"]) + len(passage.get("owner") or "") + 32
+    return len(passage["text"]) + len(passage["heading"]) + len(passage.get("owner") or "") + 32 + sum(
+        len(entry["current"]["text"]) + 160 for _, entry in passage.get("history") or [] if entry.get("current"))
+
+
+def line_spans(numbers: list[int]) -> list[tuple[int, int]]:
+    spans: list[tuple[int, int]] = []
+    for number in sorted(set(numbers)):
+        if spans and number == spans[-1][1] + 1:
+            spans[-1] = (spans[-1][0], number)
+        else:
+            spans.append((number, number))
+    return spans
+
+
+def span_names(doc: str, numbers: list[int]) -> str:
+    return f"{doc}:" + ",".join(f"L{start}" + (f"-L{end}" if end > start else "") for start, end in line_spans(numbers))
+
+
+def history_reason(entry: dict[str, Any]) -> str:
+    reason = {"marked": "marked by an unclear retirement note",
+              "column": "one column retired by a column pointer"}.get(entry["out"]) or LINEAGE_CUT_REASONS[entry["out"]]
+    return reason + "".join((f", its {note['column']} column under " if note.get("column") else ", ")
+                            + f"{note['ref']}: \"{note['text']}\"" for note in entry.get("notes") or [])
+
+
+LIVE_MARKS = ("marked", "column")
+
+
+def current_lines(number: int, current: dict[str, Any] | None) -> list[str]:
+    if current:
+        return [f"Current owner text for `{current['key']}`, where {current['note']} leads through {current['via']}: "
+                f"{current['unit']}, {current['doc']}:L{current['start']}-L{current['end']}:", f"```\n{current['text']}\n```"]
+    return [f"No current owner text: the compiler cannot resolve where that note leads for L{number}; "
+            "an open_gap asks the managing AI."]
+
+
+def history_text(passage: dict[str, Any]) -> list[str]:
+    marked = dict(passage["history"])
+    out: list[str] = []
+    grouped = lambda numbers: itertools.groupby(sorted(numbers), key=lambda number: history_reason(marked[number]))
+    if passage.get("rows"):
+        rows = dict(zip(passage["rows"], passage["text"].split("\n")[1:]))
+        gone = [number for number in passage["rows"] if number in marked and marked[number]["out"] not in LIVE_MARKS]
+        live = [number for number in passage["rows"] if number not in gone]
+        if live:
+            out.append("\n".join([passage["head"]] + [rows[number] for number in live]))
+        for reason, numbers in grouped([number for number in live if number in marked]):
+            numbers = list(numbers)
+            out.append(f"Live, with a mark: {span_names(passage['doc'], numbers)}, {reason}.")
+            for number in numbers:
+                if marked[number]["out"] == "column":
+                    out.extend(current_lines(number, marked[number].get("current")))
+        for reason, numbers in grouped(gone):
+            numbers = list(numbers)
+            out.append(f"History, not binding: {span_names(passage['doc'], numbers)}, {reason}.")
+            out.extend(f"[history] {line}" for line in [passage["head"]] + [rows[number] for number in numbers])
+            for number in numbers:
+                out.extend(current_lines(number, marked[number].get("current")))
+        return out
+    text_lines = passage["text"].split("\n")
+    cursor = 0
+    for number in sorted(marked):
+        wanted = marked[number]["line"].strip()
+        if not wanted or marked[number]["out"] in LIVE_MARKS:
+            continue
+        for position in range(cursor, len(text_lines)):
+            if text_lines[position].strip() == wanted:
+                text_lines[position] = f"[history] {text_lines[position]}"
+                cursor = position + 1
+                break
+    out.append("\n".join(text_lines))
+    for reason, numbers in grouped(marked):
+        numbers = list(numbers)
+        entry = marked[numbers[0]]
+        if entry["out"] in LIVE_MARKS:
+            out.append(f"Live, with a mark: {span_names(passage['doc'], numbers)}.")
+            out.extend(worded_line(note) if note.get("worded") else f"Marked by {note['ref']}: {note['text']}"
+                       for note in entry.get("notes") or [])
+            continue
+        out.append(f"History, not binding, marked in place with [history]: {span_names(passage['doc'], numbers)}, {reason}.")
+        live = list(dict.fromkeys(marked[number].get("live") for number in numbers if marked[number].get("live")))
+        out.extend(f"Live text of those lines, as the plan's own amendment leaves it: {text}" for text in live)
+    return out
+
+
+def marked_rule_findings(index: PlanIndex, worknode_id: str, refs: list[str]) -> list[dict[str, Any]]:
+    findings = []
+    for ref in refs:
+        passage = None if ref in index.units else index.owner_rules.lookup(ref)
+        if not passage or not passage.get("retired_by"):
+            continue
+        notes = "; ".join(f"{mark['ref']}" + (f" (sentences: {' '.join(chr(171) + s + chr(187) for s in mark['sentences'])})"
+                                              if mark.get("sentences") else "") for mark in passage["retired_by"])
+        findings.append({
+            "finding_id": f"F-{worknode_id}-marked-{doc_slug(passage['doc'])}-L{passage['start']}", "kind": "unsettled_detail",
+            "plan_unit_id": passage["unit"] or passage["doc"],
+            "text": f"Plan-wide rule text marked as history in place: {passage_ref(passage)}, by {notes}. The packet shows it "
+                    f"whole with the mark, and cuts nothing. {LINEAGE_QUESTION}",
+            "disposition": "open_gap", "severity": "medium"})
+    return findings
+
+
+def history_findings(worknode_id: str, binding: dict[str, Any]) -> list[dict[str, Any]]:
+    findings = []
+    for passage in binding["passages"]:
+        open_lines = [number for number, entry in passage.get("history") or [] if not entry.get("current")]
+        if not open_lines:
+            continue
+        marked = dict(passage["history"])
+        reasons = list(dict.fromkeys(history_reason(marked[number]) for number in open_lines))
+        findings.append({
+            "finding_id": f"F-{worknode_id}-history-{doc_slug(passage['doc'])}-L{min(open_lines)}",
+            "kind": "unsettled_detail", "plan_unit_id": passage["named_by"][0],
+            "text": f"Named owner text marked as history: {span_names(passage['doc'], open_lines)} (named by "
+                    f"{', '.join(passage['named_by'])} as \"{passage['written']}\"), {'; '.join(reasons)}. The packet marks "
+                    f"these lines in place and shows no current owner text for them. {LINEAGE_QUESTION}",
+            "disposition": "open_gap", "severity": "medium"})
+    return findings
 
 
 def binding_passage_ref(passage: dict[str, Any]) -> str:
@@ -1347,6 +1661,7 @@ class BindingReferences:
         self.prose: dict[str, tuple[str, list[tuple[str, int, int, str]]]] = {}
         self.with_prose: dict[str, set[str]] = {}
         self.cache: dict[str, list[dict[str, Any]]] = {}
+        self.bodies: dict[str, list[tuple[int, dict[str, Any]]]] = {}
 
     def find_doc(self, written: str | None) -> str | None:
         return self.docs.get(doc_key(written)) if written else None
@@ -1518,6 +1833,25 @@ class BindingReferences:
             self.with_prose[doc] = {unit_id for _, unit_id in self.unit_heads.get(doc, []) if self.prose_region(unit_id)[1]}
         return self.with_prose[doc]
 
+    def body_history(self, unit_id: str) -> list[tuple[int, dict[str, Any]]]:
+        if unit_id in self.bodies:
+            return self.bodies[unit_id]
+        self.bodies[unit_id] = []
+        location = self.index.units[unit_id].get("source_location") or {}
+        doc = location.get("path", "")
+        if unit_id not in self.index.section_bodies or unit_id not in self.index.section_starts or not doc.endswith(".md"):
+            return self.bodies[unit_id]
+        kept = self.index.owner_rules.history(doc)
+        lines = self.doc_lines(doc)
+        for number in range(self.index.section_starts[unit_id] + 1, min(location.get("line", 0), len(lines) + 1)):
+            if number not in kept:
+                continue
+            entry = dict(kept[number], line=lines[number - 1])
+            if entry["line"].lstrip().startswith("|") and entry["out"] in ("pointed", "column"):
+                entry["current"] = self.current_owner(doc, number, entry["notes"])
+            self.bodies[unit_id].append((number, entry))
+        return self.bodies[unit_id]
+
     def unit_prose(self, unit_id: str) -> tuple[str, list[tuple[str, int, int, str]]]:
         if unit_id in self.prose:
             return self.prose[unit_id]
@@ -1565,6 +1899,9 @@ class BindingReferences:
                     written.add(id(passage))
                     kept.append(passage["text"])
                     cut.append((doc, passage["start"], passage["end"], "retired_in_part"))
+                if not reason and passage and passage.get("marks") and number == passage["end"]:
+                    kept.extend(f"[history] {line}" for line in retirement_lines({"retired_by": passage["marks"]}))
+                    cut.append((doc, passage["start"], passage["end"], "marked"))
         merged: list[tuple[str, int, int, str]] = []
         for entry in cut:
             if merged and merged[-1][3] == entry[3] and all(
@@ -1592,6 +1929,68 @@ class BindingReferences:
         if owner and self.index.kind(owner) == "retired":
             return
         self.rows[key].append({"doc": doc, "heading": " > ".join(title for _, title in path), "owner": owner, **passage})
+
+    def entry_block(self, doc: str, first: int, last: int, pattern: re.Pattern[str]) -> tuple[int, int, str] | None:
+        lines = self.doc_lines(doc)
+        start = next((number for number in range(first, min(last, len(lines)) + 1) if pattern.match(lines[number - 1])), None)
+        if start is None:
+            return None
+        indent = len(lines[start - 1]) - len(lines[start - 1].lstrip())
+        end = start
+        for number in range(start + 1, min(last, len(lines)) + 1):
+            line = lines[number - 1]
+            if line.strip().startswith("```"):
+                break
+            if line.strip() and len(line) - len(line.lstrip()) <= indent:
+                break
+            if line.strip():
+                end = number
+        return start, end, "\n".join(lines[start - 1:end])
+
+    def current_owner(self, doc: str, line: int, notes: list[dict[str, Any]]) -> dict[str, Any] | None:
+        key = self.doc_lines(doc)[line - 1].strip().strip("|").split("|", 1)[0].strip().strip("`").strip()
+        if not TABLE_KEY.match(key):
+            return None
+        found = [current for note in notes for current in [self.pointer_home(doc, key, note)] if current]
+        return found[0] if len({(current["unit"], current["start"]) for current in found}) == 1 else None
+
+    def pointer_home(self, doc: str, key: str, note: dict[str, Any]) -> dict[str, Any] | None:
+        named = [unit_id for unit_id in dict.fromkeys(UNIT_ID.findall(note["text"]))
+                 if unit_id in self.index.units and self.index.units[unit_id]["owner_doc"] != DECISION_DOC]
+        homes: dict[str, str] = {}
+        for via in named:
+            for unit_id in sorted({via} | self.index.mentions[via] | self.index.consumers[via]):
+                unit = self.index.units[unit_id]
+                tokens = {plain_text(token).strip("`") for token in unit.get("preserved_exact_tokens") or []}
+                if key in tokens and unit["owner_doc"] != doc and self.index.kind(unit_id) != "retired":
+                    homes.setdefault(unit_id, via)
+        if len(homes) != 1:
+            return None
+        (unit_id, via), = homes.items()
+        location = self.index.units[unit_id]["source_location"]
+        home = location["path"]
+        first, last, _ = self.span(home, location["heading_line"])
+        found = self.entry_block(home, first, last, re.compile(
+            rf"^\s*(?:-\s+)?(?:[\w-]+:\s*)?[\"'`]?{re.escape(key)}[\"'`]?:?\s*$"))
+        found = found or self.entry_block(home, first, last, re.compile(r"^\s*canonical_text:"))
+        if found is None:
+            return None
+        start, end, text = found
+        return {"key": key, "unit": unit_id, "via": via, "note": note["ref"], "doc": home, "start": start, "end": end,
+                "text": text}
+
+    def history_of(self, passage: dict[str, Any]) -> list[tuple[int, dict[str, Any]]]:
+        kept = self.index.owner_rules.history(passage["doc"])
+        numbers = passage.get("rows") or range(passage["start"], passage["end"] + 1)
+        marked = []
+        for number in numbers:
+            if number not in kept:
+                continue
+            entry = dict(kept[number], line=self.doc_lines(passage["doc"])[number - 1])
+            if passage.get("rows") and entry["out"] in ("pointed", "column"):
+                entry["current"] = self.current_owner(passage["doc"], number, entry["notes"])
+            marked.append((number, entry))
+        return marked
 
     def doc_definitions(self, doc: str) -> None:
         lines = self.doc_lines(doc)
@@ -1976,7 +2375,9 @@ class BindingReferences:
                          "text": "\n".join([entry["head"]] + [entry["rows"][number] for number in numbers])}
             else:
                 entry = {**entry, "rows": []}
-            passages.append({**entry, "written": ", ".join(entry["written"])})
+            entry = {**entry, "written": ", ".join(entry["written"])}
+            entry["history"] = self.history_of(entry)
+            passages.append(entry)
         return {"refs": refs, "units": units, "passages": passages}
 
 
@@ -2087,17 +2488,12 @@ def context_for(index: PlanIndex, group: list[str], consumer_cap: int,
     owner_contracts = [unit_id for unit_id in live(mentioned) if unit_id not in decisions and unit_id not in plan_wide]
     depends = [unit_id for unit_id in live(depends_outside) if unit_id not in decisions and unit_id not in plan_wide]
     shown = inside | set(depends) | set(owner_contracts)
-    whole = [passage for passage in binding["passages"] if passage_cost(passage) <= owner_rules_budget]
-    oversized = [passage for passage in binding["passages"] if passage_cost(passage) > owner_rules_budget]
-    spent = sum(passage_cost(passage) for passage in whole)
+    whole = list(binding["passages"])
     held: dict[str, set[int]] = collections.defaultdict(set)
     for item in whole:
         held[item["doc"]] |= binding_lines(item)
-    covered = lambda passage: set(range(passage["start"], passage["end"] + 1)) <= held[passage["doc"]]
-    owner_rules = [passage["ref"] for passage in index.owner_rules.select(group, shown, max(owner_rules_budget - spent, 0))
-                   if not covered(passage)]
-    unbound = [passage["ref"] for passage in index.owner_rules.select(group, shown, owner_rules_budget)
-               if not covered(passage)]
+    chosen, displaced = index.owner_rules.select(group, shown, owner_rules_budget, held)
+    owner_rules = [passage["ref"] for passage in chosen]
     return {
         "source_unit_ids": list(group),
         "depends_outside_ids": depends,
@@ -2106,11 +2502,67 @@ def context_for(index: PlanIndex, group: list[str], consumer_cap: int,
         "plan_wide_rule_ids": plan_wide + owner_rules,
         "decision_log_ids": decisions,
         "screen": None,
-        "binding": {"refs": binding["refs"], "passages": whole, "oversized": oversized,
-                    "cut_rules": [ref for ref in unbound if ref not in owner_rules],
+        "binding": {"refs": binding["refs"], "passages": whole,
+                    "cut_rules": [passage["ref"] for passage in displaced],
                     "named": sorted(named & set(depends + owner_contracts + plan_wide + decisions), key=index.order.__getitem__),
                     "budget": owner_rules_budget},
     }
+
+
+RENDERED_UNIT = re.compile(r"^### ([A-Z0-9]+-[0-9]+[a-z]?) \(([^\n]*)$", re.M)
+
+
+def rendered_unit_ids(text: str) -> set[str]:
+    return {match.group(1) for match in RENDERED_UNIT.finditer(text) if "[heading only" not in match.group(2)}
+
+
+def live_requirements(index: "PlanIndex", unit_id: str) -> list[str]:
+    return [record["criterion"] for record in index.real_acceptance(unit_id)]
+
+
+def carries_unit(text: str, unit_id: str, criteria: list[str]) -> bool:
+    return unit_id in rendered_unit_ids(text) and all(f"- {criterion}" in text for criterion in criteria)
+
+
+def criterion_line(index: "PlanIndex", unit_id: str, criterion: str) -> int | None:
+    unit = index.units[unit_id]
+    lines = index.references.doc_lines(unit["owner_doc"])
+    start = unit["source_location"].get("heading_line") or unit["source_location"]["line"]
+    probe = " ".join(criterion.split())[:48]
+    for number in range(max(start, 1), len(lines) + 1):
+        if probe and probe in " ".join(lines[number - 1].split()):
+            return number
+    return None
+
+
+def uncovered_entry(index: "PlanIndex", unit_id: str, entry: dict[str, Any]) -> dict[str, Any]:
+    doc = index.units[unit_id]["owner_doc"]
+    related = entry["related_build_units_outside_scope"]
+    return {
+        "unit_id": unit_id,
+        "live_requirements": [{"criterion": criterion, "doc": doc, "line": criterion_line(index, unit_id, criterion)}
+                              for criterion in entry["live_requirements"]],
+        "ways_out": [
+            "add a carrier unit to the scope, so its WorkNode renders this unit's live passage"
+            + (f" (related build units outside the selection: {', '.join(related)})" if related else ""),
+            "or pass the carrier's WorkNode file with --worknodes, its context packet beside it holding this unit's live "
+            "passage; the receipt pins it by content_sha256"],
+    }
+
+
+def dangling_lines(receipt: dict[str, Any]) -> list[str]:
+    return [f"dangling leftover: {entry['worknode_id']} ({entry['file']}) leaves {entry['acceptance_unit_id']} over to "
+            f"{entry['names']}, which this regroup moved, and {entry['why']}" for entry in receipt.get("leftover_unresolved", [])]
+
+
+def uncovered_lines(receipt: dict[str, Any]) -> list[str]:
+    lines = []
+    for entry in receipt.get("uncovered_detail", []):
+        where = ", ".join(f"{item['doc']}:L{item['line']}" if item["line"] else item["doc"]
+                          for item in entry["live_requirements"])
+        lines.append(f"uncovered: {entry['unit_id']} has live requirements ({where}) that no WorkNode's context carries; "
+                     + "; ".join(entry["ways_out"]))
+    return lines
 
 
 def context_open_gap(binding: dict[str, Any]) -> tuple[str | None, str | None]:
@@ -2122,15 +2574,10 @@ def context_open_gap(binding: dict[str, Any]) -> tuple[str | None, str | None]:
         parts.append(f"{counted(heading_only)} only to a heading: " + "; ".join(binding_ref_name(ref) for ref in heading_only))
     if missing:
         parts.append(f"{counted(missing)} to nothing: " + "; ".join(binding_ref_name(ref) for ref in missing))
-    if binding["oversized"]:
-        parts.append(f"{len(binding['oversized'])} named owner passage{'s are' if len(binding['oversized']) > 1 else ' is'} "
-                     f"larger than the {binding['budget']}-character owner budget and left out of this packet: " + "; ".join(
-                         f"{binding_passage_ref(passage)} (named by {', '.join(passage['named_by'])} as "
-                         f"\"{passage['written']}\")" for passage in binding["oversized"]))
     if not parts:
         return None, None
     flagged = heading_only + missing
-    unit = flagged[0]["named_by"][0] if flagged else binding["oversized"][0]["named_by"][0]
+    unit = flagged[0]["named_by"][0]
     return "Context incomplete: owner text the source units bind to is not in this packet. " + ". ".join(parts) + ".", unit
 
 
@@ -2144,7 +2591,8 @@ def context_budget_note(binding: dict[str, Any], truncated: list[str], prose_cut
                      "their YAML block: " + ", ".join(prose_cut))
     if binding["cut_rules"]:
         parts.append(f"{len(binding['cut_rules'])} owner-rule passage{'s' if len(binding['cut_rules']) > 1 else ''} picked by "
-                     "shared terms and displaced by the owner passages the source units name: " + ", ".join(binding["cut_rules"]))
+                     f"shared terms and left out by the {binding['budget']:,}-character plan-wide rules budget, shared fairly "
+                     "across the source owners: " + ", ".join(binding["cut_rules"]))
     if not parts:
         return None
     return "Context budget, for information only: " + "; ".join(parts) + "."
@@ -2153,12 +2601,18 @@ def context_budget_note(binding: dict[str, Any], truncated: list[str], prose_cut
 def lineage_open_gap(index: PlanIndex, unit_id: str, shown: dict[str, set[int]]) -> str | None:
     parts = [f"{span['doc']}:L{span['start']}-L{span['end']} ({span['title']}: its source lineage)"
              for span in index.references.lineage_spans(unit_id) if not set(span["body"]) <= shown.get(span["doc"], set())]
+    prose = index.references.unit_prose(unit_id)[1]
     parts += [f"{doc}:L{start}" + (f"-L{end}" if end > start else "") + f" ({LINEAGE_CUT_REASONS[reason]} in its own section)"
-              for doc, start, end, reason in index.references.unit_prose(unit_id)[1]]
-    if not parts:
+              for doc, start, end, reason in prose if reason != "marked"]
+    marked = [f"{doc}:L{start}" + (f"-L{end}" if end > start else "") for doc, start, end, reason in prose if reason == "marked"]
+    body = [number for number, _ in index.references.body_history(unit_id)]
+    marked += [f"{index.units[unit_id]['source_location']['path']}:L{start}" + (f"-L{end}" if end > start else "")
+               for start, end in line_spans(body)]
+    if not parts and not marked:
         return None
-    return (f"Lineage cut: {unit_id} lost text that this packet leaves out as lineage or retired: " + "; ".join(parts)
-            + f". {LINEAGE_QUESTION}")
+    lost = (f"{unit_id} lost text that this packet leaves out as lineage or retired: " + "; ".join(parts) + ". ") if parts else ""
+    held = (f"{unit_id} has text marked in place as history, with nothing cut: " + "; ".join(marked) + ". ") if marked else ""
+    return f"Lineage {'cut' if parts else 'mark'}: {lost}{held}{LINEAGE_QUESTION}"
 
 
 def creative_prefill(index: PlanIndex, group: list[str], kind: str) -> str:
@@ -2168,10 +2622,12 @@ def creative_prefill(index: PlanIndex, group: list[str], kind: str) -> str:
 def context_size_flag(text: str, named_sizes: list[tuple[str, int]], limit: int) -> str | None:
     if len(text) <= limit:
         return None
-    largest = sorted(named_sizes, key=lambda entry: -entry[1])[:3]
+    largest = sorted(named_sizes, key=lambda entry: -entry[1])
+    shown = largest[:SIZE_FLAG_RANGES]
+    more = f"; and {len(largest) - len(shown)} smaller" if len(largest) > len(shown) else ""
     return (f"Context packet is {len(text):,} characters, over the {limit:,}-character size flag; the named owner text "
-            "stays whole, and the managing AI may split or merge this WorkNode. Largest named sources: "
-            + ("; ".join(f"{name} ({size:,} characters)" for name, size in largest) or "none") + ".")
+            "stays whole, and the managing AI splits this WorkNode (FORMAT section 1's cap). Largest named sources: "
+            + ("; ".join(f"{name} ({size:,} characters)" for name, size in shown) or "none") + more + ".")
 
 
 def risky(index: PlanIndex, group: list[str]) -> bool:
@@ -2184,7 +2640,8 @@ def max_tier(index: PlanIndex, group: list[str]) -> str:
 
 
 def built_acceptance(index: PlanIndex, group: list[str], left: set[str]) -> list[dict[str, Any]]:
-    return [record for unit_id in group for record in index.acceptance[unit_id] if record["acceptance_unit_id"] not in left]
+    return [record for unit_id in group for record in index.acceptance[unit_id]
+            if record["acceptance_unit_id"] not in left and not historical_label(record["criterion"])]
 
 
 def build_request(index: PlanIndex, group: list[str], kind: str, layout: dict[str, Any], is_risky: bool,
@@ -2285,7 +2742,8 @@ def item_skeletons(index: PlanIndex, worknode_id: str, group: list[str], left: s
             sources = [[record["acceptance_unit_id"]] for record in index.real_acceptance(unit_id)
                        if record["acceptance_unit_id"] not in left]
         else:
-            sources = [[record["acceptance_unit_id"] for record in index.acceptance[unit_id]] or [f"{unit_id}-A000"]]
+            sources = [[record["acceptance_unit_id"] for record in index.acceptance[unit_id]
+                        if not historical_label(record["criterion"])] or [f"{unit_id}-A000"]]
         for source in sources:
             item = {
                 "item_id": f"{worknode_id}-I{len(items) + 1:02d}",
@@ -2301,6 +2759,25 @@ def item_skeletons(index: PlanIndex, worknode_id: str, group: list[str], left: s
             if state == "deferred":
                 item["deferral_item_id"] = index.deferrals[unit_id]["item_id"]
             items.append(item)
+    return items
+
+
+def shared_items(index: PlanIndex, items: list[dict[str, Any]], group: list[str], role: str | None,
+                 native_home: dict[str, str], static_home: dict[str, str]) -> list[dict[str, Any]]:
+    if role is None:
+        return items
+    for unit_id in group:
+        if unit_id not in native_home or unit_id not in static_home:
+            continue
+        shares = unit_shares(index, unit_id)
+        if not shares:
+            continue
+        prefix = f"{unit_id}-A"
+        for item in items:
+            if any(source.startswith(prefix) for source in item["source_acceptance_unit_ids"]):
+                item["action"] = (f"{FILL} This WorkNode builds the {role} share of "
+                                  f"{', '.join(item['source_acceptance_unit_ids'])}, as {shares['where']} names it: "
+                                  f"{shares[role]}")
     return items
 
 
@@ -2339,10 +2816,58 @@ def deferred_entries(index: PlanIndex, group: list[str], is_risky: bool) -> list
     return entries
 
 
+def retirement_label_findings(index: PlanIndex, worknode_id: str, group: list[str]) -> list[dict[str, Any]]:
+    findings = []
+    for unit_id in group:
+        for record, label in index.retired_acceptance(unit_id):
+            findings.append({
+                "finding_id": f"F-{worknode_id}-retired-{record['acceptance_unit_id']}", "kind": "unsettled_detail",
+                "plan_unit_id": unit_id,
+                "text": f"Retired acceptance: {record['acceptance_unit_id']} labels itself \"{label}\", so the never-drop "
+                        "trace records it as history and it maps to no item. If the label does not retire it, give it an "
+                        f"item. Its text: {record['criterion']}",
+                "disposition": "open_gap", "severity": "medium"})
+        for record, clauses in index.marked_acceptance(unit_id):
+            findings.append({
+                "finding_id": f"F-{worknode_id}-marked-{record['acceptance_unit_id']}", "kind": "unsettled_detail",
+                "plan_unit_id": unit_id,
+                "text": f"Marked acceptance: {record['acceptance_unit_id']} stays active, and its clause labelled "
+                        + ", ".join(f'"{clause}"' for clause in clauses) + " is history, marked in place and never cut. "
+                        f"Settle whether that clause binds. Its text: {record['criterion']}",
+                "disposition": "open_gap", "severity": "medium"})
+    return findings
+
+
+def unit_shares(index: PlanIndex, unit_id: str) -> dict[str, Any] | None:
+    sentences = [re.sub(r"^\*\*[^*]+\*\*\s*", "", " ".join(sentence.split()))
+                 for sentence in re.split(r"(?<=[.])\s+", index.text(unit_id))]
+    scripts = index.checker_commands(unit_id)[0]
+    static = [sentence for sentence in sentences if re.search(r"\bcovers?\b", sentence) and (
+        any(script in sentence for script in scripts) or re.search(r"\bPlans/[\w.-]+fixtures?[\w.-]*\.json\b", sentence))]
+    native = index.native_obligations(unit_id)
+    if not static or not native:
+        return None
+    doc = index.units[unit_id]["owner_doc"]
+    found = [criterion_line(index, unit_id, sentence) for sentence in static + native]
+    lines = [line for line in found if line]
+    where = f"{doc}:L{min(lines)}-L{max(lines)}" if lines else doc
+    return {"static": " ".join(static), "native": " ".join(native), "where": where}
+
+
+def share_findings(index: PlanIndex, worknode_id: str, unit_id: str, static_id: str, native_id: str) -> list[dict[str, Any]]:
+    return [{
+        "finding_id": f"F-{worknode_id}-shares-{unit_id}", "kind": "unsettled_detail", "plan_unit_id": unit_id,
+        "text": f"Split without named shares: {unit_id} is built by a static checker WorkNode ({static_id}) and an "
+                f"adoption-gated native WorkNode ({native_id}), and its own text names no static share (what its "
+                "fixtures and script cover) and native share (what is required and NOT_RUN) to split its criteria by. "
+                "Settle which part of each criterion each WorkNode builds; never guess a split.",
+        "disposition": "open_gap", "severity": "medium"}]
+
+
 def findings_for(index: PlanIndex, group: list[str]) -> list[dict[str, Any]]:
     findings = []
     for unit_id in group:
-        if index.criteria_state(unit_id) == "placeholder_only":
+        if index.criteria_state(unit_id) == "placeholder_only" and not index.retired_acceptance(unit_id):
             findings.append({
                 "finding_id": f"F-{unit_id}-placeholder",
                 "kind": "missing_owner_surface",
@@ -2589,6 +3114,10 @@ def find_cycles(edges: dict[Any, set[Any]]) -> list[list[Any]]:
     return cycles
 
 
+class ScopeRefused(Exception):
+    pass
+
+
 def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalogue: ScreenCatalogue | None = None,
                   graph: WorkGraph | None = None, known_paths: list[Path] | None = None,
                   update_paths: list[Path] | None = None, hosts: HostNames | None = None,
@@ -2596,20 +3125,32 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                   t3_refs_root: Path = T3_REFS_ROOT) -> dict[str, Any]:
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     hosts = hosts or HostNames()
+    t3_references = T3Refs(t3_refs_root) if t3_tags is not None else None
+    t3_waiting_entries: list[dict[str, str]] = []
+    t3_refused_entries: list[dict[str, str]] = []
     known = {}
     known_inputs = []
+    external_packets: dict[str, tuple[Path, str]] = {}
     for path in known_paths or []:
         document = json.loads(path.read_text(encoding="utf-8"))
         known[document["worknode_id"]] = document
         known_inputs.append({"path": str(path), "sha256": sha256_file(path)})
+        packet = path.parent / f"{path.stem}.context.md"
+        if packet.is_file():
+            external_packets[document["worknode_id"]] = (path, packet.read_text(encoding="utf-8"))
     layout = scope.get("layout", {})
     head = git_head(index.root)
     compile_id = scope["compile_id"]
     variant = scope.get("variant", "with_scout")
     budget = scope.get("context_budget_chars", 100000)
     size_flag = scope.get("context_size_flag_chars", CONTEXT_SIZE_FLAG)
-    out_dir.mkdir(parents=True, exist_ok=True)
     planned, coverage = group_scope(index, scope)
+    numbers = [int(plan["worknode_id"].rsplit("-", 1)[1]) for plan in planned]
+    if numbers and max(numbers) > SET_NUMBERS:
+        raise ScopeRefused(f"set {scope['set']} would get {len(planned)} WorkNodes, numbered up to {max(numbers)}; a set's "
+                           f"WorkNode ids hold three digits, so it holds at most {SET_NUMBERS}. Compile the scope as sets "
+                           "S1..Sn of fewer than 1,000 WorkNodes each; no file was written")
+    out_dir.mkdir(parents=True, exist_ok=True)
     edges = workgraph_edges(index, planned, coverage)
     shared_folders: dict[tuple[str, str], list[str]] = collections.defaultdict(list)
     for plan in planned:
@@ -2638,6 +3179,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
             unblocks[target].add(source)
     worknodes = []
     carried: dict[str, list[str]] = collections.defaultdict(list)
+    context_only_ids = {unit_id for unit_id, value in coverage.items() if value == "excluded:contract_only"}
     native_home = {unit_id: plan["worknode_id"] for plan in planned if plan.get("native_gate") for unit_id in plan["units"]}
     static_home = {unit_id: plan["worknode_id"] for plan in planned if plan.get("check_scripts") for unit_id in plan["units"]}
     carriers = {acceptance_id: plan["worknode_id"] for plan in planned for acceptance_id in plan.get("acceptance") or []}
@@ -2709,7 +3251,9 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
             "creative": prefill,
             "creative_prefill": prefill,
             "request": request,
-            "acceptance_items": item_skeletons(index, worknode_id, group, left),
+            "acceptance_items": shared_items(index, item_skeletons(index, worknode_id, group, left), group,
+                                             "native" if gated else "static" if plan.get("check_scripts") else None,
+                                             native_home, static_home),
             "unit_parts": [unit_part(unit_id, declared_parts) for unit_id in group],
             "assumptions": [],
             "decision_records": decision_refs(index, group, context),
@@ -2742,18 +3286,29 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
             worknode["context"]["screen"] = part.get("screen")
         if design:
             worknode["design_source"] = design
-        if t3_tags is not None and t3_prefill(group, t3_tags):
-            worknode["t3_refs"] = t3_prefill(group, t3_tags)
+        if t3_tags is not None and t3_references is not None and t3_prefill(group, t3_tags, t3_references):
+            worknode["t3_refs"] = t3_prefill(group, t3_tags, t3_references)
+            t3_waiting_entries += [dict(entry, worknode_id=worknode_id)
+                                   for entry in t3_waiting(group, t3_tags, t3_references)]
+            t3_refused_entries += [dict(entry, worknode_id=worknode_id)
+                                   for entry in t3_refused(group, t3_tags, t3_references)]
         worknode["prerequisites"] = [prerequisite_entry(other, known) for other in sorted(
             expected_prerequisites(worknode, unit_owner), key=lambda other: (order.get(other, len(order)), other))]
         for item in worknode["acceptance_items"]:
             for source in item["source_acceptance_unit_ids"]:
                 holds.setdefault(source, worknode_id)
+        worknode["findings"] += retirement_label_findings(index, worknode_id, group)
+        for unit_id in group:
+            if unit_id in native_home and unit_id in static_home and not unit_shares(index, unit_id):
+                worknode["findings"] += share_findings(index, worknode_id, unit_id, static_home[unit_id], native_home[unit_id])
         binding = context["binding"]
         text, truncated, named_sizes, prose_cut = render_context(index, worknode, coverage, budget, binding)
-        t3_section = t3_context(group, t3_tags, t3_refs_root) if t3_tags is not None else None
+        t3_section = (t3_context(group, t3_tags, t3_references) if t3_tags is not None and t3_references is not None
+                      else None)
         if t3_section:
             text = "\n".join([text, t3_section])
+        worknode["findings"] += history_findings(worknode_id, binding)
+        worknode["findings"] += marked_rule_findings(index, worknode_id, context["plan_wide_rule_ids"])
         gap, gap_unit = context_open_gap(binding)
         if gap:
             worknode["findings"].append({
@@ -2790,13 +3345,15 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
         (out_dir / f"{worknode_id}.json").write_text(json.dumps(worknode, indent=1, ensure_ascii=False) + "\n",
                                                       encoding="utf-8")
         (out_dir / f"{worknode_id}.context.md").write_text(text, encoding="utf-8")
-        for unit_id in context["depends_outside_ids"] + context["owner_contract_ids"] + context["plan_wide_rule_ids"]:
-            if coverage.get(unit_id) == "excluded:contract_only" and unit_id not in truncated:
+        for unit_id in rendered_unit_ids(text) & context_only_ids:
+            if carries_unit(text, unit_id, live_requirements(index, unit_id)):
                 carried[unit_id].append(worknode_id)
         statuses = collections.Counter(ref["status"] for ref in binding["refs"])
         worknodes.append({"worknode_id": worknode_id, "kind": kind, "creative_prefill": worknode["creative_prefill"],
                           "design_source": worknode.get("design_source"), "unit_ids": list(group),
                           "traced_acceptance_unit_ids": sorted(worknode_trace(worknode)[0]),
+                          "retired_acceptance": [{"acceptance_unit_id": record["acceptance_unit_id"], "label": label}
+                                                 for unit_id in group for record, label in index.retired_acceptance(unit_id)],
                           "leftovers": leftover_entries(worknode),
                           "prerequisites": [entry["worknode_id"] for entry in worknode["prerequisites"]],
                           "wake": worknode.get("state_history", [{}])[-1].get("wake", []),
@@ -2808,28 +3365,33 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                               "resolved": statuses["resolved"], "heading_only": statuses["heading_only"],
                               "missing": statuses["missing"], "owner_passages": len(binding["passages"]),
                               "owner_passage_chars": sum(passage_cost(passage) for passage in binding["passages"]),
-                              "cut_by_budget": len(truncated) + len(binding["oversized"]) + len(binding["cut_rules"]),
+                              "cut_by_budget": len(truncated) + len(binding["cut_rules"]),
                               "flagged": [{"status": ref["status"], "kind": ref["kind"], "written": ref["written"],
                                            "target": ref["target"], "named_by": ref["named_by"]}
                                           for ref in binding["refs"] if ref["status"] != "resolved"],
-                              "cut": truncated + [binding_passage_ref(passage) for passage in binding["oversized"]]
-                                     + binding["cut_rules"], "prose_cut": prose_cut, "lineage_flagged": lineage_flagged,
+                              "cut": truncated + binding["cut_rules"], "prose_cut": prose_cut, "lineage_flagged": lineage_flagged,
                               "open_gap": bool(gap), "budget_note": bool(note), "size_flag": bool(oversize)}})
     context_only: dict[str, dict[str, Any]] = {}
     for unit_id, value in coverage.items():
         if value != "excluded:contract_only":
             continue
         outside = [other for other in index.context_carriers(unit_id) if not coverage.get(other, "").startswith("WN-")]
-        live = [record["criterion"] for record in index.real_acceptance(unit_id)]
+        live = live_requirements(index, unit_id)
         not_built = index.not_built_statement(unit_id)
-        status = ("carried" if carried.get(unit_id) else "carrier_outside_scope" if outside
+        external = [{"worknode_id": other, "path": str(path), "content_sha256": content_sha256(known[other]),
+                     "context_sha256": sha256_bytes(packet.encode("utf-8"))}
+                    for other, (path, packet) in sorted(external_packets.items())
+                    if carries_unit(packet, unit_id, live)]
+        status = ("carried" if carried.get(unit_id) else "carried_by_pinned_worknode" if external
                   else "no_live_requirements" if not live or not_built else "no_carrier")
         context_only[unit_id] = {"status": status, "carried_by": carried.get(unit_id, []),
-                                 "carriers_outside_scope": outside, "live_requirements": live}
+                                 "carried_by_pinned_worknodes": external, "related_build_units_outside_scope": outside,
+                                 "live_requirements": live}
         if not_built:
             context_only[unit_id]["not_built"] = not_built
     uncovered = sorted((unit_id for unit_id, entry in context_only.items() if entry["status"] == "no_carrier"),
                        key=index.order.__getitem__)
+    uncovered_detail = [uncovered_entry(index, unit_id, context_only[unit_id]) for unit_id in uncovered]
     retirement_findings = [finding for doc in sorted(index.owner_rules.by_doc)
                            for finding in index.owner_rules.retirement_findings(doc)]
     states = collections.Counter(entry["status"] for entry in context_only.values())
@@ -2838,19 +3400,21 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
     marked = {key: sum(entry["binding_references"][key] for entry in worknodes) for key in ("open_gap", "budget_note", "size_flag")}
     lineage_units = sum(len(entry["binding_references"]["lineage_flagged"]) for entry in worknodes)
     lineage_worknodes = sum(1 for entry in worknodes if entry["binding_references"]["lineage_flagged"])
-    updates, unresolved = regroup_leftovers(list(update_paths or []), holds, f"WN-{scope['set']}-")
+    updates, unresolved = regroup_leftovers(list(update_paths or []), holds, regrouped_ids(graph, coverage))
     host_fields = hosts.receipt()
+    t3_waiting_fails = bool(t3_waiting_entries) and bool(BUILT_SET.fullmatch(str(scope["set"])))
     receipt = {
         "receipt_id": f"{compile_id}:workgraph_construction",
         "compile_id": compile_id,
         "stage": "workgraph_construction",
-        "status": "fail" if cycles or uncovered else "pass",
+        "status": "fail" if cycles or uncovered or unresolved or t3_waiting_fails or t3_refused_entries else "pass",
         "summary": f"{len(worknodes)} WorkNodes from {sum(1 for value in coverage.values() if value.startswith('WN-'))} "
                    f"product units; {sum(1 for value in coverage.values() if value.startswith('excluded'))} excluded; "
                    f"{sum(len(targets) for targets in edges.values())} edges; {len(cycles)} cycles; "
-                   f"{len(context_only)} context-only ({states['carried']} carried, {states['carrier_outside_scope']} "
-                   f"carrier outside scope, {states['no_live_requirements']} no live requirements, "
-                   f"{states['no_carrier']} with no carrier anywhere); {len(retirement_findings)} unresolved retirement notes; "
+                   f"{len(context_only)} context-only ({states['carried']} carried, "
+                   f"{states['carried_by_pinned_worknode']} carried by a pinned WorkNode outside the compile, "
+                   f"{states['no_live_requirements']} no live requirements, "
+                   f"{states['no_carrier']} with no carrier: the receipt fails on them); {len(retirement_findings)} unresolved retirement notes; "
                    f"{gaps['resolved']} binding references resolved, {gaps['heading_only']} heading only, "
                    f"{gaps['missing']} resolving to nothing, {gaps['cut_by_budget']} cut by budget; "
                    f"{marked['open_gap']} WorkNodes with an open context gap, {marked['budget_note']} with a budget note, "
@@ -2872,6 +3436,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
         "coverage": coverage,
         "context_only": context_only,
         "uncovered_requirements": uncovered,
+        "uncovered_detail": uncovered_detail,
         "findings": retirement_findings,
         "rebatched_to_break_cycles": [{"worknode_id": plan["worknode_id"], "split_from": plan["split_from"],
                                        "would_cycle_with": plan["split_toward"], "units": plan["units"]}
@@ -2883,6 +3448,10 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
         "skip_registers_in": skip_registers_in,
         "t3_tags": {"path": str(t3_tags.path), "sha256": t3_tags.sha256} if t3_tags is not None else None,
         "t3_refs_root": str(t3_refs_root) if t3_tags is not None else None,
+        "t3_refs": t3_references.record() if t3_references is not None else None,
+        "t3_waiting": t3_waiting_entries,
+        "t3_waiting_fails": t3_waiting_fails,
+        "t3_refused": t3_refused_entries,
         "screen_catalogue": {"path": str(catalogue.path), "sha256": catalogue.sha256} if catalogue is not None else None,
         "workgraph_inputs": graph.inputs if graph is not None else [],
         "worknode_inputs": known_inputs,
@@ -2926,7 +3495,15 @@ class ContextRenderer:
         lines = [self.heading(unit_id, note)]
         if head is None:
             self.heads.append(unit_id)
-            lines.append(self.index.text(unit_id))
+            marked = self.index.references.body_history(unit_id)
+            if marked:
+                doc = unit["source_location"]["path"]
+                lines.extend(history_text({"doc": doc, "history": marked, "text": self.index.text(unit_id), "rows": []}))
+                for number, entry in marked:
+                    if entry["line"].lstrip().startswith("|") and entry["out"] in ("pointed", "column"):
+                        lines.extend(current_lines(number, entry.get("current")))
+            else:
+                lines.append(self.index.text(unit_id))
         else:
             lines.append(f"Same text as {head}, except:")
             lines.extend(f"- `{old}` -> `{new}`" for old, new in self.index.text_cost.changes(head, unit_id))
@@ -2934,7 +3511,7 @@ class ContextRenderer:
             lines += [f"Text of {unit_id} after its YAML block:", prose]
         if criteria:
             lines.append("Acceptance criteria:")
-            lines.extend(f"- {item}" for item in criteria)
+            lines.extend(f"- {shown_criterion(item)}" for item in criteria)
         self.used += cost + len(prose) + criteria_chars
         return "\n".join(lines) + "\n"
 
@@ -2961,12 +3538,14 @@ def render_owner_passages(index: PlanIndex, binding: dict[str, Any],
         owners = [unit_id for unit_id in [passage.get("owner")] + passage.get("lineage", []) if unit_id]
         where = f"{passage['doc'].removeprefix('Plans/')} > {passage['heading']} [{binding_passage_ref(passage)}]"
         header = f"#### {where}" + (f" (owner {', '.join(owners)})" if owners else " (no owning unit)") + "\n"
-        lines = [f"Named by {', '.join(passage['named_by'])} as \"{passage['written']}\".", passage["text"]]
+        lines = [f"Named by {', '.join(passage['named_by'])} as \"{passage['written']}\"."] + (
+            history_text(passage) if passage.get("history") else [passage["text"]])
         for unit_id in owners:
             if unit_id in whole_units or unit_id in criteria_shown:
                 continue
             criteria_shown.add(unit_id)
-            criteria = [record["criterion"] for record in index.real_acceptance(unit_id)]
+            criteria = [shown_criterion(record["criterion"]) for record in index.acceptance[unit_id]
+                        if not is_boilerplate(record["criterion"])]
             if criteria:
                 lines.append(f"Acceptance criteria of {unit_id} ({index.units[unit_id]['owner_doc']}):")
                 lines.extend(f"- {item}" for item in criteria)
@@ -3041,16 +3620,41 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
     sections.append("## 5. Exact tokens and negative constraints\n")
     sections.append("Exact tokens: " + ", ".join(f"`{token}`" for token in worknode["exact_tokens"]) + "\n")
     sections.extend(f"- {item['plan_unit_id']}: {item['text']}\n" for item in worknode["negative_constraints"])
-    if worknode.get("prerequisites"):
-        sections.append("## 6. Prerequisites: what earlier WorkNodes provide (reuse it through uses; build none of it)\n")
-        for entry in worknode["prerequisites"]:
-            if entry["state"] == "landed":
-                provided = ("landed; its paths: " + ", ".join(entry["provides"])) if entry["provides"] else "landed"
-            else:
-                provided = (("planned; its interface: " + "; ".join(entry["provides"])) if entry["provides"]
-                            else "planned; its interface is not drafted yet")
-            sections.append(f"- {entry['worknode_id']} ({provided})\n")
+    sections += prerequisites_section(worknode)
     return "\n".join(sections), renderer.truncated, named_sizes, renderer.prose_cut
+
+
+PACKET_EXACT_HEADING = "## 5. Exact tokens and negative constraints\n"
+PACKET_PREREQUISITES_HEADING = ("## 6. Prerequisites: what earlier WorkNodes provide (reuse it through uses; build none "
+                                "of it)\n")
+
+
+def prerequisites_section(worknode: dict[str, Any]) -> list[str]:
+    if not worknode.get("prerequisites"):
+        return []
+    sections = [PACKET_PREREQUISITES_HEADING]
+    for entry in worknode["prerequisites"]:
+        if entry["state"] == "landed":
+            provided = ("landed; its paths: " + ", ".join(entry["provides"])) if entry["provides"] else "landed"
+        else:
+            provided = (("planned; its interface: " + "; ".join(entry["provides"])) if entry["provides"]
+                        else "planned; its interface is not drafted yet")
+        sections.append(f"- {entry['worknode_id']} ({provided})\n")
+    return sections
+
+
+def brief_context(context_text: str, worknode: dict[str, Any]) -> str:
+    cut = context_text.rfind(PACKET_EXACT_HEADING)
+    head, tail = context_text, ""
+    if cut >= 0:
+        head, tail = context_text[:cut], context_text[cut + len(PACKET_EXACT_HEADING):]
+        later = re.search(r"(?m)^## (?:[6-9]|[1-9][0-9]+)\. ", tail)
+        tail = tail[later.start():] if later else ""
+        if tail.startswith(PACKET_PREREQUISITES_HEADING):
+            after = re.search(r"(?m)^## (?:[7-9]|[1-9][0-9]+)\. ", tail)
+            tail = tail[after.start():] if after else ""
+    parts = [head.rstrip(), "\n".join(prerequisites_section(worknode)).rstrip(), tail.rstrip()]
+    return "\n\n".join(part for part in parts if part)
 
 
 def canonical_request_validator(root: Path) -> jsonschema.Draft202012Validator:
@@ -3157,6 +3761,16 @@ def never_drop_trace(index: PlanIndex, worknode: dict[str, Any], sources: list[s
                                "WorkNode id")
             elif acceptance_id not in named:
                 missing.append(acceptance_id)
+        for record, label in index.retired_acceptance(unit_id):
+            acceptance_id = record["acceptance_unit_id"]
+            if acceptance_id in traced:
+                continue
+            if any(acceptance_id in finding.get("text", "") or acceptance_id in finding.get("finding_id", "")
+                   for finding in worknode["findings"]):
+                weakened.append(f"never-drop trace: {acceptance_id} is retired, labelled \"{label}\"")
+            else:
+                unnamed.append(f"never-drop trace: {acceptance_id} labels itself \"{label}\" and maps to no item, and no "
+                               "finding names it, so its retirement is not recorded")
     return missing, unnamed, weakened
 
 
@@ -3362,15 +3976,30 @@ def graph_order(edges: dict[str, set[str]]) -> dict[str, int]:
     return {node: position for position, node in enumerate(order)}
 
 
-def prerequisite_problems(worknode: dict[str, Any], files: dict[str, dict[str, Any]], unit_owner: Any) -> list[str]:
+def known_order(graph: "WorkGraph | None", known: dict[str, dict[str, Any]]) -> dict[str, int]:
+    edges: dict[str, set[str]] = collections.defaultdict(set)
+    for node_id, node in (graph.nodes.items() if graph is not None else []):
+        edges[node_id] |= set(node.get("depends_on") or [])
+    for worknode_id, document in known.items():
+        edges[worknode_id] |= set(document.get("request", {}).get("ordering", {}).get("depends_on") or [])
+    for targets in list(edges.values()):
+        for target in targets:
+            edges.setdefault(target, set())
+    return graph_order(edges)
+
+
+def prerequisite_problems(worknode: dict[str, Any], files: dict[str, dict[str, Any]], unit_owner: Any,
+                          order: dict[str, int] | None = None) -> list[str]:
     if "prerequisites" not in worknode:
         return ["prerequisites is missing"]
     actual = [entry["worknode_id"] for entry in worknode["prerequisites"]]
     expected = expected_prerequisites(worknode, unit_owner)
+    order = order or {}
+    wanted = sorted(expected, key=lambda other: (order.get(other, len(order)), other))
     problems = []
-    if set(actual) != expected or len(actual) != len(set(actual)):
+    if actual != wanted:
         problems.append(f"prerequisites {actual} differ from the WorkGraph's order and context.depends_outside_ids, "
-                        f"which give {sorted(expected)}")
+                        f"which give {wanted}")
     for entry in worknode["prerequisites"]:
         if entry["worknode_id"] not in files:
             continue
@@ -3537,9 +4166,7 @@ def registration_problems(worknode: dict[str, Any]) -> list[str]:
         if not isinstance(line, str) or not REGISTRATION_LINE.fullmatch(line):
             problems.append(f"registers_in {file}: {line!r} is not a registration line (mod x;, pub mod x; or "
                             "pub(crate) mod x;, optionally after one #[cfg(test)] line)")
-        if file in writes:
-            problems.append(f"registers_in {file} is also in write_set_candidates")
-    return problems
+    return problems + both_lists_problems(worknode)
 
 
 class DecisionStore:
@@ -3650,8 +4277,6 @@ def row_limit_problems(worknode: dict[str, Any], folder: Path) -> list[str]:
             seen.add(listed)
             target = (folder / listed).resolve()
             if not target.is_file():
-                if owner not in {item["item_id"] for item in worknode.get("acceptance_items", [])}:
-                    problems.append(f"{owner} fixture {listed} is missing, so its generated_inputs rows cannot be checked")
                 continue
             if target.suffix != ".json":
                 continue
@@ -3666,9 +4291,10 @@ def row_limit_problems(worknode: dict[str, Any], folder: Path) -> list[str]:
                 continue
             bare = [str(row.get("id", f"#{number}")) if isinstance(row, dict) else f"#{number}"
                     for number, row in enumerate(rows) if not isinstance(row, dict) or isinstance(row.get("max_seconds"), bool)
-                    or not isinstance(row.get("max_seconds"), (int, float)) or row["max_seconds"] <= 0]
+                    or not isinstance(row.get("max_seconds"), (int, float)) or not math.isfinite(row["max_seconds"])
+                    or row["max_seconds"] <= 0]
             if bare:
-                problems.append(f"fixture {listed}: {len(bare)} of {len(rows)} generated_inputs rows carry no max_seconds "
+                problems.append(f"fixture {listed}: {len(bare)} of {len(rows)} generated_inputs rows carry no finite, positive max_seconds "
                                 f"({', '.join(bare)})")
     return problems
 
@@ -3724,8 +4350,131 @@ def joined(*parts: str) -> str:
     return "/".join(part for part in parts if part)
 
 
+MOD_ITEM = re.compile(r"^(?P<body>(?:pub(?:\s*\([^)]*\))?\s+)?mod\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*;)\s*(?://.*)?$")
+RAW_STRING = re.compile(r'r(#*)"')
+
+
+def rust_line_states(text: str) -> list[tuple[int, bool]]:
+    states: list[tuple[int, bool]] = [(0, False)]
+    depth = block = 0
+    closing: str | None = None
+    position = 0
+    while position < len(text):
+        char = text[position]
+        if char == "\n":
+            states.append((depth, bool(block or closing)))
+            position += 1
+            continue
+        if block:
+            if text.startswith("/*", position):
+                block += 1
+                position += 2
+            elif text.startswith("*/", position):
+                block -= 1
+                position += 2
+            else:
+                position += 1
+            continue
+        if closing is not None:
+            if closing == '"' and char == "\\":
+                position += 2
+            elif text.startswith(closing, position):
+                position += len(closing)
+                closing = None
+            else:
+                position += 1
+            continue
+        if text.startswith("//", position):
+            end = text.find("\n", position)
+            position = len(text) if end < 0 else end
+            continue
+        if text.startswith("/*", position):
+            block = 1
+            position += 2
+            continue
+        raw = RAW_STRING.match(text, position) if char == "r" and (position == 0 or not (
+            text[position - 1].isalnum() or text[position - 1] == "_")) else None
+        if raw:
+            closing = '"' + raw.group(1)
+            position = raw.end()
+            continue
+        if char == '"':
+            closing = '"'
+            position += 1
+            continue
+        if char == "'":
+            literal = re.match(r"'(?:\\.[^']*|[^\\'\n])'", text[position:position + 12])
+            position += literal.end() if literal else 1
+            continue
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+        position += 1
+    return states
+
+
+def attribute_end(lines: list[str], start: int) -> tuple[int, str]:
+    balance = 0
+    for number in range(start, len(lines)):
+        line = lines[number]
+        for offset, char in enumerate(line):
+            if char == "[":
+                balance += 1
+            elif char == "]":
+                balance -= 1
+                if balance == 0:
+                    return number, line[offset + 1:].strip()
+    return len(lines) - 1, ""
+
+
+def top_declarations(text: str) -> list[dict[str, Any]]:
+    lines = [line.rstrip("\r") for line in text.split("\n")]
+    states = rust_line_states(text)
+    found: list[dict[str, Any]] = []
+    pending: list[tuple[int, str]] = []
+    number = 0
+    while number < len(lines):
+        depth, inside = states[number] if number < len(states) else (0, False)
+        stripped = lines[number].strip()
+        if inside or depth != 0:
+            pending = []
+            number += 1
+            continue
+        if not stripped or (stripped.startswith("//") and not stripped.startswith(("///", "//!"))):
+            number += 1
+            continue
+        if stripped.startswith("///"):
+            pending.append((number, stripped))
+            number += 1
+            continue
+        if stripped.startswith("#[") or stripped.startswith("#!["):
+            end, rest = attribute_end(lines, number)
+            whole = " ".join(" ".join(line.strip() for line in lines[number:end + 1]).split())
+            attribute = whole[:len(whole) - len(rest)].strip() if rest else whole
+            if not stripped.startswith("#!["):
+                pending.append((number, attribute))
+            if not rest:
+                number = end + 1
+                continue
+            stripped = rest
+        item = MOD_ITEM.match(stripped)
+        if item:
+            found.append({"start": pending[0][0] if pending else number, "line": number, "name": item.group("name"),
+                          "attributes": tuple(attribute for _, attribute in pending),
+                          "body": " ".join(item.group("body").split())})
+        pending = []
+        number += 1
+    return found
+
+
+def entry_declaration(line: str) -> tuple[tuple[str, ...], str]:
+    parts = [" ".join(part.split()) for part in line.split("\n") if part.strip()]
+    return tuple(parts[:-1]), (parts[-1] if parts else "")
+
+
 def module_declared(text: str, name: str) -> bool:
-    return re.search(r"(?m)^\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+" + re.escape(name) + r"\s*;", text) is not None
+    return any(declaration["name"] == name for declaration in top_declarations(text))
 
 
 def registration_module(line: str) -> str | None:
@@ -3857,9 +4606,9 @@ def on_base(file: str, line: str, base: BaseView) -> bool:
     text = base.text(file)
     if text is None:
         return False
-    wanted = [part.strip() for part in line.split("\n")]
-    have = [row.strip() for row in text.splitlines()]
-    return any(have[start:start + len(wanted)] == wanted for start in range(len(have) - len(wanted) + 1))
+    attributes, body = entry_declaration(line)
+    return any((declaration["attributes"], declaration["body"]) == (attributes, body)
+               for declaration in top_declarations(text))
 
 
 def registers_base_problems(worknode: dict[str, Any], base: BaseView, landing_live: bool = False) -> list[str]:
@@ -3882,6 +4631,16 @@ def test_root_problems(worknode: dict[str, Any]) -> list[str]:
     return [f"{path} is a test program's root, which is never in a write set: it takes the registers_in entries of the "
             "modules under it, and setup makes it when the base lacks it"
             for path in sorted(set(worknode["request"]["write_set_candidates"]) - {FILL}) if is_test_program_root(path)]
+
+
+def both_lists_problems(worknode: dict[str, Any]) -> list[str]:
+    writes = set(worknode["request"]["write_set_candidates"])
+    return [f"registers_in {file} is also in write_set_candidates" for file, _ in registrations(worknode) if file in writes]
+
+
+def handoff_path_problems(worknode: dict[str, Any], base_root: Path, known: dict[str, dict[str, Any]]) -> list[str]:
+    return (both_lists_problems(worknode) + test_root_problems(worknode) + mod_rs_problems(worknode)
+            + parent_module_problems(worknode, BaseView(base_root, prerequisite_writes(worknode, known))))
 
 
 def prerequisite_writes(worknode: dict[str, Any], known: dict[str, dict[str, Any]]) -> set[str]:
@@ -3909,6 +4668,81 @@ class T3Tags:
             self.error = f"T3 tags {path} cannot be read: {type(error).__name__}: {error}"
 
 
+def reference_files(folder: Path) -> tuple[list[tuple[str, Path]], str | None]:
+    if folder.is_symlink():
+        return [], f"{folder.name} is a symbolic link"
+    if not folder.is_dir():
+        return [], None
+    found: list[tuple[str, Path]] = []
+    pending = [folder]
+    while pending:
+        current = pending.pop()
+        try:
+            entries = sorted(os.scandir(current), key=lambda entry: entry.name)
+        except OSError as error:
+            return [], f"{current.relative_to(folder).as_posix()} cannot be read ({type(error).__name__})"
+        for entry in entries:
+            if entry.name.startswith("."):
+                continue
+            path = Path(entry.path)
+            relative = path.relative_to(folder).as_posix()
+            if entry.is_symlink():
+                return [], f"{relative} is a symbolic link"
+            if entry.is_dir(follow_symlinks=False):
+                pending.append(path)
+            elif entry.is_file(follow_symlinks=False):
+                found.append((relative, path))
+            else:
+                return [], f"{relative} is not a regular file"
+    return sorted(found, key=lambda pair: pair[0].encode("utf-8")), None
+
+
+class T3Refs:
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        self.folder = root / "t3refs"
+        self.digests: dict[str, str | None] = {}
+        self.troubles: dict[str, str] = {}
+        self.names: dict[str, list[str]] = {}
+
+    def path(self, area: str) -> Path:
+        return self.folder / area
+
+    def digest(self, area: str) -> str | None:
+        if area not in self.digests:
+            files, trouble = reference_files(self.path(area)) if T3_KEY.fullmatch(f"t3:{area}") else ([], None)
+            lines = []
+            for name, item in files:
+                try:
+                    lines.append(f"{name}\t{sha256_file(item)}\n")
+                except OSError as error:
+                    trouble = f"{name} cannot be read ({type(error).__name__})"
+                    break
+            if trouble:
+                self.troubles[area] = trouble
+            self.names[area] = [] if trouble else [name for name, _ in files]
+            self.digests[area] = hashlib.sha256("".join(lines).encode("utf-8")).hexdigest() if lines and not trouble else None
+        return self.digests[area]
+
+    def trouble(self, area: str) -> str | None:
+        self.digest(area)
+        return self.troubles.get(area)
+
+    def files(self, area: str) -> list[str]:
+        self.digest(area)
+        return self.names.get(area, [])
+
+    def key(self, area: str) -> str:
+        digest = self.digest(area)
+        return f"t3:{area}@{digest[:16]}" if digest else f"t3:{area}"
+
+    def record(self) -> dict[str, Any]:
+        return {"root": str(self.root), "areas": {
+            area: {"path": self.path(area).as_posix(), "digest": digest,
+                   **({"refused": self.troubles[area]} if area in self.troubles else {})}
+            for area, digest in sorted(self.digests.items())}}
+
+
 def t3_tagged(unit_ids: list[str], tags: T3Tags) -> dict[str, dict[str, Any]]:
     return {unit_id: tags.units[unit_id] for unit_id in unit_ids if unit_id in tags.units}
 
@@ -3916,7 +4750,7 @@ def t3_tagged(unit_ids: list[str], tags: T3Tags) -> dict[str, dict[str, Any]]:
 def t3_areas(tagged: dict[str, dict[str, Any]]) -> dict[str, list[str]]:
     areas: dict[str, list[str]] = collections.defaultdict(list)
     for unit_id, entry in sorted(tagged.items()):
-        if entry.get("state") in T3_REF_STATES:
+        if entry.get("state") != T3_SETTLED_STATE:
             for area in entry.get("areas") or []:
                 areas[area].append(f"{unit_id} {entry['state']}")
     return dict(sorted(areas.items()))
@@ -3926,44 +4760,138 @@ def t3_contract_only(tagged: dict[str, dict[str, Any]]) -> bool:
     return bool(tagged) and all(entry.get("state") == "contract-only" for entry in tagged.values())
 
 
-def t3_prefill(unit_ids: list[str], tags: T3Tags) -> list[str]:
+def t3_prefill(unit_ids: list[str], tags: T3Tags, refs: T3Refs | None = None) -> list[str]:
     tagged = t3_tagged(unit_ids, tags)
     if t3_contract_only(tagged):
         return [T3_CONTRACT_ONLY]
-    return [f"t3:{area}" for area in t3_areas(tagged)]
+    return [refs.key(area) if refs is not None else f"t3:{area}" for area in t3_areas(tagged)]
 
 
-def t3_context(unit_ids: list[str], tags: T3Tags, refs_root: Path) -> str | None:
+def t3_waiting(unit_ids: list[str], tags: T3Tags, refs: T3Refs) -> list[dict[str, str]]:
+    tagged = t3_tagged(unit_ids, tags)
+    if t3_contract_only(tagged):
+        return []
+    return [{"unit_id": unit_id, "state": entry.get("state"), "area": area, "reference": refs.path(area).as_posix()}
+            for unit_id, entry in sorted(tagged.items()) if entry.get("state") != T3_SETTLED_STATE
+            for area in entry.get("areas") or [] if refs.digest(area) is None and refs.trouble(area) is None]
+
+
+def t3_refused(unit_ids: list[str], tags: T3Tags, refs: T3Refs) -> list[dict[str, str]]:
+    tagged = t3_tagged(unit_ids, tags)
+    if t3_contract_only(tagged):
+        return []
+    return [{"unit_id": unit_id, "state": entry.get("state"), "area": area, "reference": refs.path(area).as_posix(),
+             "why": refs.trouble(area)}
+            for unit_id, entry in sorted(tagged.items()) if entry.get("state") != T3_SETTLED_STATE
+            for area in entry.get("areas") or [] if refs.trouble(area)]
+
+
+def t3_refused_lines(receipt: dict[str, Any]) -> list[str]:
+    return [f"{entry['worknode_id']}: {entry['unit_id']} is {entry['state']} in T3 area {entry['area']}, whose reference "
+            f"at {entry['reference']}/ is refused: {entry['why']}; a reference holds regular files only, with no symbolic "
+            "link and nothing unreadable" for entry in receipt.get("t3_refused") or []]
+
+
+def t3_waiting_lines(receipt: dict[str, Any]) -> list[str]:
+    fails = receipt.get("t3_waiting_fails")
+    return [f"{'' if fails else 'note: '}{entry['worknode_id']}: {entry['unit_id']} is {entry['state']} in T3 area "
+            f"{entry['area']}, which has no reference at {entry['reference']}/; "
+            + ("a built set's WorkNode holding a waiting unit fails the compile; pm-build-coord's scopes leave the unit "
+               "out until its reference exists" if fails
+               else f"its key is t3:{entry['area']} with no digest until the reference exists")
+            for entry in receipt.get("t3_waiting") or []]
+
+
+def t3_context(unit_ids: list[str], tags: T3Tags, refs: T3Refs) -> str | None:
     tagged = t3_tagged(unit_ids, tags)
     if not tagged:
         return None
-    lines = [f"## 7. T3 areas (pm-build-coord's T3 tags, sha256 {tags.sha256})", "",
+    lines = [f"## 7. T3 areas (pm-build-coord's T3 tags, sha256 {tags.sha256}; references under "
+             f"{refs.folder.as_posix()}/)", "",
              "This WorkNode's units that the T3 tags name, with their state and areas:", ""]
     lines += [f"- {unit_id}: {entry.get('state')}, {', '.join(entry.get('areas') or []) or 'no area'}"
               for unit_id, entry in sorted(tagged.items())]
-    lines += ["", "Each area's T3 reference, by its t3_refs key:", ""]
+    lines += ["", "Each area's T3 reference, by its t3_refs key, its folder and its digest:", ""]
     for area in sorted({area for entry in tagged.values() for area in entry.get("areas") or []}):
-        folder = refs_root / area
-        held = sorted(item.as_posix() for item in folder.iterdir() if item.is_file()) if folder.is_dir() else []
-        lines.append(f"- t3:{area}: {', '.join(held)}" if held else f"- t3:{area}: no reference yet; {folder.as_posix()}/ "
-                                                                     "holds no file")
-    lines += ["", f"t3_refs as the compiler wrote it: {json.dumps(t3_prefill(unit_ids, tags), ensure_ascii=False)}. Keep "
-              "it as it is; when you follow a T3 reference named above, its t3: key is there already. Never remove an "
-              "entry."]
+        folder = refs.path(area)
+        digest = refs.digest(area)
+        if digest:
+            lines.append(f"- `{refs.key(area)}`: {folder.as_posix()}/, digest {digest}; files: {', '.join(refs.files(area))}")
+        elif refs.trouble(area):
+            lines.append(f"- `{refs.key(area)}`: refused; {folder.as_posix()}/: {refs.trouble(area)}")
+        else:
+            lines.append(f"- `{refs.key(area)}`: no reference yet; {folder.as_posix()}/ holds no file")
+    prefill = t3_prefill(unit_ids, tags, refs)
+    if prefill == [T3_CONTRACT_ONLY]:
+        lines += ["", f"t3_refs as the compiler wrote it: {json.dumps(prefill, ensure_ascii=False)}. Every T3-tagged unit "
+                  "here is contract-only, so the field holds those words, not a key. Keep it as it is. When you follow a "
+                  "reference named above, add its key exactly as written above. Never remove an entry."]
+    else:
+        lines += ["", f"t3_refs as the compiler wrote it: {json.dumps(prefill, ensure_ascii=False)}. Keep it as it is. "
+                  "When you follow a reference named above whose key is not in the field, add its key exactly as written "
+                  "above. Never remove an entry."]
+    lines.append("Cover each failure case a reference lists for these units with a check, unless the reference says "
+                 "PuppetMaster does it differently. T3's tests are scenarios to translate, not answers. Code translated "
+                 "from T3 keeps T3's license notice.")
     return "\n".join(lines) + "\n"
 
 
-def t3_problems(worknode: dict[str, Any], tags: T3Tags) -> list[str]:
-    tagged = t3_tagged(worknode["request"]["source_plan_unit_ids"], tags)
-    if not tagged:
-        return []
-    refs = [str(ref) for ref in worknode.get("t3_refs") or []]
-    problems = [f"t3_refs holds no key starting t3:{area}, for {', '.join(units)} in pm-build-coord's T3 tags"
-                for area, units in t3_areas(tagged).items() if not any(ref.startswith(f"t3:{area}") for ref in refs)]
-    if t3_contract_only(tagged) and T3_CONTRACT_ONLY not in refs:
+def t3_keys(worknode: dict[str, Any]) -> tuple[dict[str, list[str | None]], list[str]]:
+    keys: dict[str, list[str | None]] = collections.defaultdict(list)
+    other: list[str] = []
+    for ref in worknode.get("t3_refs") or []:
+        match = T3_KEY.fullmatch(str(ref))
+        if match:
+            keys[match["area"]].append(match["digest"])
+        elif ref != T3_CONTRACT_ONLY:
+            other.append(str(ref))
+    return dict(keys), other
+
+
+def t3_problems(worknode: dict[str, Any], tags: T3Tags | None, refs: T3Refs | None = None) -> list[str]:
+    held = [str(ref) for ref in worknode.get("t3_refs") or []]
+    keys, other = t3_keys(worknode)
+    problems = []
+    tagged = t3_tagged(worknode["request"]["source_plan_unit_ids"], tags) if tags is not None else {}
+    for area, units in t3_areas(tagged).items():
+        if area not in keys and not (refs is not None and refs.trouble(area)):
+            wanted = refs.key(area) if refs is not None else f"t3:{area}"
+            problems.append(f"t3_refs holds no key {wanted}, for {', '.join(units)} in pm-build-coord's T3 tags")
+    if t3_contract_only(tagged) and T3_CONTRACT_ONLY not in held:
         problems.append(f"its T3-tagged units ({', '.join(sorted(tagged))}) are all contract-only, and t3_refs does not "
                         f"say \"{T3_CONTRACT_ONLY}\", the T3 tags' own wording")
+    if refs is None:
+        return problems
+    problems += [f"t3_refs entry {entry!r} is neither a t3:<AREA>@<digest> key nor \"{T3_CONTRACT_ONLY}\""
+                 for entry in other]
+    for area, digests in sorted(keys.items()):
+        live = refs.digest(area)
+        if refs.trouble(area):
+            continue
+        for digest in digests:
+            key = f"t3:{area}@{digest}" if digest else f"t3:{area}"
+            if live is None:
+                problems.append(f"t3_refs key {key} names T3 area {area}, which has no reference at "
+                                f"{refs.path(area).as_posix()}/; the WorkNode waits for it, and recompile refreshes the "
+                                "key once it exists")
+            elif digest is None:
+                problems.append(f"t3_refs key {key} carries no digest; its reference's is {live[:16]}, and recompile "
+                                "refreshes the key")
+            elif digest != live[:16]:
+                problems.append(f"t3_refs key {key} no longer matches its reference {refs.path(area).as_posix()}/, whose "
+                                f"digest is now {live[:16]}: the reference changed, and recompile refreshes the key")
     return problems
+
+
+def t3_refused_problems(worknode: dict[str, Any], tags: T3Tags | None, refs: T3Refs | None) -> list[str]:
+    if refs is None:
+        return []
+    keys, _ = t3_keys(worknode)
+    tagged = t3_tagged(worknode["request"]["source_plan_unit_ids"], tags) if tags is not None else {}
+    areas = sorted(set(keys) | set(t3_areas(tagged)))
+    return [f"t3_refs: T3 area {area}'s reference at {refs.path(area).as_posix()}/ is refused: {refs.trouble(area)}; a "
+            "reference holds regular files only, with no symbolic link and nothing unreadable"
+            for area in areas if refs.trouble(area)]
 
 
 def speed_at_most_problems(worknode: dict[str, Any]) -> list[str]:
@@ -4000,7 +4928,14 @@ def skeleton_wake(blockers: list[str], findings: list[dict[str, Any]]) -> list[d
     return wake or [{"kind": "decision_record", "ref": "managing step"}]
 
 
-def regroup_leftovers(paths: list[Path], holds: dict[str, str], prefix: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+def regrouped_ids(graph: "WorkGraph | None", coverage: dict[str, str]) -> set[str]:
+    compiled = {unit_id for unit_id, value in coverage.items() if value.startswith("WN-")}
+    return {node_id for node_id, node in (graph.nodes.items() if graph is not None else [])
+            if set(node.get("unit_ids") or []) & compiled}
+
+
+def regroup_leftovers(paths: list[Path], holds: dict[str, str],
+                      regrouped: set[str]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     updates: list[dict[str, Any]] = []
     unresolved: list[dict[str, Any]] = []
     for path in paths:
@@ -4017,7 +4952,7 @@ def regroup_leftovers(paths: list[Path], holds: dict[str, str], prefix: str) -> 
                 moved: dict[str, list[str]] = collections.defaultdict(list)
                 for acceptance_id in entry.get("acceptance_unit_ids", []):
                     now = holds.get(acceptance_id)
-                    if not target.startswith(prefix) or now == target:
+                    if target not in regrouped or now == target:
                         moved[target].append(acceptance_id)
                     elif now is None or now == own:
                         moved[target].append(acceptance_id)
@@ -4135,7 +5070,10 @@ def use_bindings(code: str) -> dict[str, list[list[str]]]:
         path = prefix + [part for part in re.split(r"\s*::\s*", tree.strip()) if part]
         if path and path[-1] == "self":
             path = path[:-1]
-        if not path or path[-1] == "*":
+        if path and path[-1] == "*":
+            bindings["*"].append(path[:-1])
+            return
+        if not path:
             return
         bindings[(alias or path[-1]).strip()].append(path)
 
@@ -4144,20 +5082,126 @@ def use_bindings(code: str) -> dict[str, list[list[str]]]:
     return bindings
 
 
-def clock_hit(segments: list[str], bindings: dict[str, list[list[str]]]) -> str | None:
-    candidates = [path + segments[1:] for path in bindings.get(segments[0], [])] or [segments]
+TOKIO_TIMERS = (["sleep"], ["sleep_until"], ["interval"], ["interval_at"], ["timeout"], ["timeout_at"], ["Instant", "now"])
+
+
+def clock_hit(segments: list[str], bindings: dict[str, list[list[str]]], local: set[str] | None = None,
+              paused: bool = False) -> str | None:
+    candidates = [path + segments[1:] for path in bindings.get(segments[0], [])]
+    if not candidates:
+        candidates = [segments]
+        if not (local and segments[0] in local and len(segments) == 1):
+            candidates += [prefix + segments for prefix in bindings.get("*", [])]
     hits = []
     for path in candidates:
+        if path[:2] == ["tokio", "time"]:
+            if not paused and path[2:] in TOKIO_TIMERS:
+                hits.append("::".join(path) + " without paused time")
+            continue
         if path[0] == "tokio":
             continue
-        if path[-2:] in (["Instant", "now"], ["SystemTime", "now"], ["thread", "sleep"]):
+        if path[:3] == ["async_std", "task", "sleep"]:
+            hits.append("async_std::task::sleep")
+        elif path[-2:] in (["Instant", "now"], ["SystemTime", "now"], ["thread", "sleep"]):
             hits.append("::".join(path[-2:]))
     return hits[0] if hits else None
 
 
+CARGO_VALUE_OPTIONS = ("-p", "--package", "--test", "--bench", "--bin", "--example", "--features", "-F", "--target",
+                       "--manifest-path", "-j", "--jobs", "--profile", "--target-dir", "--color", "--config", "-Z")
+
+
+def named_test(command: str) -> dict[str, Any] | None:
+    try:
+        words = shlex.split(command)
+    except ValueError:
+        return None
+    if "test" not in words:
+        return None
+    named: dict[str, Any] = {"package": None, "target": None, "filter": None}
+    position = words.index("test") + 1
+    while position < len(words):
+        word = words[position]
+        if word == "--":
+            break
+        if word in CARGO_VALUE_OPTIONS:
+            value = words[position + 1] if position + 1 < len(words) else None
+            if word in ("-p", "--package"):
+                named["package"] = value
+            elif word == "--test":
+                named["target"] = value
+            position += 2
+            continue
+        if word.startswith(("--package=", "--test=")):
+            named["package" if word.startswith("--package=") else "target"] = word.split("=", 1)[1]
+        elif not word.startswith("-") and named["filter"] is None:
+            named["filter"] = word
+        position += 1
+    return named if named["filter"] else None
+
+
+def rust_file_module(relative: str) -> tuple[str, str | None, list[str]] | None:
+    parts = relative.split("/")
+    for position, part in enumerate(parts[:-1]):
+        if part in ("src", "tests"):
+            crate, area, inner = "/".join(parts[:position]), part, parts[position + 1:]
+            break
+    else:
+        return None
+    stem, folders = inner[-1].removesuffix(".rs"), inner[:-1]
+    if area == "tests":
+        if not folders:
+            return crate, stem, []
+        return crate, folders[0], folders[1:] + ([] if stem in ("main", "mod") else [stem])
+    if not folders and stem in ("lib", "main"):
+        return crate, None, []
+    return crate, None, folders + ([] if stem == "mod" else [stem])
+
+
+def crate_package(checkout: Path, crate: str) -> str:
+    manifest = checkout / crate / "Cargo.toml"
+    if manifest.is_file():
+        found = re.search(r'(?ms)^\s*\[package\][^\[]*?^\s*name\s*=\s*"([^"]+)"', manifest.read_text(encoding="utf-8"))
+        if found:
+            return found.group(1)
+    return crate.rsplit("/", 1)[-1]
+
+
+def test_functions(code: str, relative: str) -> list[tuple[str, int, int, str]]:
+    where = rust_file_module(relative)
+    modules = where[2] if where else []
+    inline = [(match.group(1), match.end() - 1, brace_end(code, match.end() - 1))
+              for match in re.finditer(r"\bmod\s+(\w+)\s*\{", code)]
+    found = []
+    for match in re.finditer(r"\bfn\s+(\w+)\b[^{;]*\{", code):
+        start = match.end() - 1
+        nesting = [name for name, low, high in sorted(inline, key=lambda entry: entry[1]) if low < match.start() < high]
+        lead = code[max(code.rfind("}", 0, match.start()), code.rfind(";", 0, match.start()), 0):match.start()]
+        found.append(("::".join(modules + nesting + [match.group(1)]), start, brace_end(code, start), lead))
+    return found
+
+
+def excused_tests(code: str, relative: str, checkout: Path, named: list[dict[str, Any]]) -> list[tuple[int, int]]:
+    where = rust_file_module(relative)
+    if where is None or not named:
+        return []
+    crate, program, _ = where
+    package = crate_package(checkout, crate)
+    ranges = []
+    for path, start, end, _ in test_functions(code, relative):
+        for entry in named:
+            if entry["package"] not in (None, package) or entry["filter"] != path:
+                continue
+            if (program is None and entry["target"] is not None) or (
+                    program is not None and entry["target"] not in (None, program)):
+                continue
+            ranges.append((start, end))
+    return ranges
+
+
 def clock_scan(worknode: dict[str, Any], checkout: Path) -> tuple[list[str], list[str]]:
-    speed_tests = {check["check_id"] for check in [item["check"] for item in worknode.get("acceptance_items", [])] + [
-        journey["check"] for journey in journeys_of(worknode) if journey.get("check")] if check.get("speed")}
+    named = [entry for entry in (named_test(str(check.get("completion_command", "")))
+                                 for _, check in worknode_checks(worknode) if check.get("speed")) if entry]
     files: list[Path] = []
     absent: list[str] = []
     for entry in worknode["request"]["write_set_candidates"]:
@@ -4182,15 +5226,19 @@ def clock_scan(worknode: dict[str, Any], checkout: Path) -> tuple[list[str], lis
             regions = [(match.end() - 1, brace_end(code, match.end() - 1)) for match in CFG_TEST_MOD.finditer(code)]
         if not regions:
             continue
-        excused = [(match.end() - 1, brace_end(code, match.end() - 1)) for name in speed_tests
-                   for match in re.finditer(r"\bfn\s+" + re.escape(name) + r"\b[^{;]*\{", code)]
+        excused = excused_tests(code, relative, checkout, named)
+        functions = test_functions(code, relative)
+        local = {path.rsplit("::", 1)[-1] for path, _, _, _ in functions}
         bindings = use_bindings(code)
         for match in CLOCK_CALL.finditer(code):
             start = match.start()
             if not any(low <= start <= high for low, high in regions) or any(low <= start <= high for low, high in excused):
                 continue
             segments = [part for part in re.split(r"\s*::\s*", match.group(1).strip()) if part]
-            called = clock_hit(segments, bindings)
+            enclosing = [entry for entry in functions if entry[1] <= start <= entry[2]]
+            paused = any(re.search(r"start_paused\s*=\s*true", lead) or re.search(r"\bpause\s*\(", code[low:high])
+                         for _, low, high, lead in enclosing)
+            called = clock_hit(segments, bindings, local, paused)
             if called:
                 hits.append(f"{relative}:{code.count(chr(10), 0, start) + 1}: {called} outside a speed check's test")
     return hits, absent
@@ -4201,7 +5249,8 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
                    for_dispatch: bool = False, hosts: HostNames | None = None,
                    skip_registers_in: bool = False, base_root: Path | None = None,
                    decision_store: Path | None = None, for_gate: bool = False, t3_tags: T3Tags | None = None,
-                   prerequisite_paths: list[Path] | None = None, receipt: dict[str, Any] | None = None) -> list[str]:
+                   prerequisite_paths: list[Path] | None = None, receipt: dict[str, Any] | None = None,
+                   t3_refs: T3Refs | None = None) -> list[str]:
     notes = [] if notes is None else notes
     require_filled = require_filled or for_dispatch or for_gate
     handing = for_gate or for_dispatch
@@ -4218,6 +5267,10 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         problems.append(t3_tags.error)
     elif handing and t3_tags is None:
         problems.append(f"{run} has no --t3-tags, so the t3_refs check could not run")
+    if handing and t3_refs is None:
+        problems.append(f"{run} has no --t3-refs-root, so the t3_refs digests could not be checked")
+    elif handing and t3_refs is not None and not t3_refs.folder.is_dir():
+        problems.append(f"{run}: --t3-refs-root {t3_refs.root} holds no t3refs folder, so no T3 reference can be read")
     known: dict[str, dict[str, Any]] = {}
     for known_path in list(prerequisite_paths or []) + list(paths):
         document = json.loads(known_path.read_text(encoding="utf-8"))
@@ -4254,14 +5307,20 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         tag = worknode_id
         for error in envelope.iter_errors(worknode if require_filled else with_placeholders(worknode)):
             problems.append(f"{tag}: envelope {'/'.join(map(str, error.path))}: {error.message[:160]}")
-        request = dict(worknode["request"])
-        if not require_filled:
-            request["acceptance_criteria"] = render_criteria(worknode)
+        saved_request = worknode["request"]
+        request = dict(saved_request, acceptance_criteria=render_criteria(worknode))
         for error in canonical.iter_errors(request if require_filled else with_placeholders(request)):
             problems.append(f"{tag}: worknode_request {'/'.join(map(str, error.path))}: {error.message[:160]}")
-        if require_filled and request.get("acceptance_criteria") != render_criteria(worknode):
-            problems.append(f"{tag}: saved request acceptance_criteria differ from the acceptance items; rewrite them with "
-                            "python3 scripts/pm-worknode-hand-fill.py")
+        if not saved_request.get("acceptance_criteria"):
+            if handing:
+                problems.append(f"{tag}: saved request acceptance_criteria are empty; the hand-off runs refuse a WorkNode "
+                                "without them, and recompile writes them from the items")
+            else:
+                notes.append(f"{tag}: saved request acceptance_criteria are empty; recompile writes them from the items, "
+                             "and this check validates the request with them rendered")
+        elif saved_request["acceptance_criteria"] != request["acceptance_criteria"]:
+            problems.append(f"{tag}: saved request acceptance_criteria differ from the acceptance items as this compiler "
+                            "renders them; the managing step's recompile renders them again")
         if require_filled and contains_fill(worknode):
             problems.append(f"{tag}: unfilled gaps remain")
         sources = request["source_plan_unit_ids"]
@@ -4322,9 +5381,18 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
                     if record["acceptance_unit_id"] not in mapped | left:
                         problems.append(f"{tag}: acceptance unit {record['acceptance_unit_id']} has no item")
         allowed = {ref["decision_id"] for ref in worknode["decision_records"]}
+        citable = {record["acceptance_unit_id"] for unit_id in sources for record in index.acceptance.get(unit_id, [])}
+        synthetic = {f"{unit_id}-A000" for unit_id in sources if unit_id in index.units
+                     and index.criteria_state(unit_id) != "real"
+                     and not [record for record in index.acceptance.get(unit_id, [])
+                              if not historical_label(record["criterion"])]}
         for item in worknode["acceptance_items"]:
             if not item["source_acceptance_unit_ids"]:
                 problems.append(f"{tag}: {item['item_id']} has no source acceptance unit")
+            foreign = [cited for cited in item["source_acceptance_unit_ids"] if cited not in citable | synthetic]
+            if foreign:
+                problems.append(f"{tag}: {item['item_id']} cites {', '.join(foreign)}, which is neither an indexed acceptance "
+                                f"id of its source units nor the synthetic <unit>-A000 id of a source unit with none")
             for line in ("action", "result", "second_look"):
                 text = item[line]
                 if is_boilerplate(text):
@@ -4341,20 +5409,22 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
             if require_filled and token.startswith(("chat.", "bundle.", "pm.")) and token not in joined and token not in worknode[
                     "request"]["objective"]:
                 problems.append(f"{tag}: exact token {token} appears in no item or objective")
-        blockers = [ref for ref in worknode["request"].get("blocker_refs", []) if ref.startswith("dac-")]
-        deferred_units = [unit_id for unit_id in sources if unit_id in index.deferrals]
-        if deferred_units and worknode["status"] not in ("blocked", "leftover") and any(
-                entry["gate_verdict"] != "pass" for entry in worknode["deferred"]):
-            problems.append(f"{tag}: deferred units {deferred_units} without passing criteria but status {worknode['status']}")
-        if deferred_units and not blockers and any(entry["gate_verdict"] != "pass" for entry in worknode["deferred"]):
-            problems.append(f"{tag}: deferred units without dac- blocker refs")
-        for item in worknode["acceptance_items"]:
-            for fixture in item["check"].get("fixtures", []):
+        verdicts = {entry.get("plan_unit_id"): entry.get("gate_verdict") for entry in worknode.get("deferred") or []}
+        waiting = [unit_id for unit_id in sources if unit_id in index.deferrals and verdicts.get(unit_id) != "pass"]
+        if waiting and worknode["status"] not in ("blocked", "leftover"):
+            problems.append(f"{tag}: deferred units {waiting} without passing criteria but status {worknode['status']}")
+        unblocked = [f"{unit_id} ({index.deferrals[unit_id]['item_id']})" for unit_id in waiting
+                     if index.deferrals[unit_id]["item_id"] not in saved_request.get("blocker_refs", [])]
+        if unblocked:
+            problems.append(f"{tag}: deferred units without their dac- blocker refs from the pinned deferral registry: "
+                            f"{', '.join(unblocked)}")
+        for owner, check in worknode_checks(worknode):
+            for fixture in check.get("fixtures", []):
                 fixture_path = (path.parent / fixture["path"]).resolve()
                 if not fixture_path.exists():
-                    problems.append(f"{tag}: {item['item_id']} fixture {fixture['path']} is missing")
+                    problems.append(f"{tag}: {owner} fixture {fixture['path']} is missing")
                 elif sha256_file(fixture_path) != fixture["sha256"]:
-                    problems.append(f"{tag}: {item['item_id']} fixture {fixture['path']} changed since the WorkNode was made")
+                    problems.append(f"{tag}: {owner} fixture {fixture['path']} changed since the WorkNode was made")
         for assumption in worknode["assumptions"]:
             if not assumption["key"].split(":", 1)[1]:
                 problems.append(f"{tag}: assumption without a key")
@@ -4380,17 +5450,19 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
             speed_at_most_problems(worknode) + assumption_key_problems(worknode) + test_root_problems(worknode)))
         (problems if gated_round4 or for_dispatch else notes).extend(
             f"{tag}: {problem}" for problem in row_limit_problems(worknode, path.parent))
-        if t3_tags is not None and not t3_tags.error:
-            (problems if handing else notes).extend(f"{tag}: {problem}" for problem in t3_problems(worknode, t3_tags))
+        readable_tags = t3_tags if t3_tags is not None and not t3_tags.error else None
+        if readable_tags is not None or t3_refs is not None:
+            (problems if handing else notes).extend(f"{tag}: {problem}" for problem in t3_problems(
+                worknode, readable_tags, t3_refs))
+            problems.extend(f"{tag}: {problem}" for problem in t3_refused_problems(worknode, readable_tags, t3_refs))
         if for_dispatch:
             problems.extend(f"{tag}: {problem}" for problem in stub_problems(worknode))
-            if not gated_amendment:
-                problems.extend(f"{tag}: registers_in {file} is also in write_set_candidates"
-                                for file, _ in registrations(worknode) if file in worknode["request"]["write_set_candidates"])
-            if base_root is not None:
-                problems.extend(f"{tag}: {problem}" for problem in registers_base_problems(
-                    worknode, BaseView(base_root), skip_registers_in))
-        (problems if handing else notes).extend(f"{tag}: {problem}" for problem in mod_rs_problems(worknode))
+        if handing and not gated_amendment:
+            problems.extend(f"{tag}: {problem}" for problem in both_lists_problems(worknode))
+        if for_dispatch and base_root is not None:
+            problems.extend(f"{tag}: {problem}" for problem in registers_base_problems(
+                worknode, BaseView(base_root), skip_registers_in))
+        (problems if handing or gated_round5 else notes).extend(f"{tag}: {problem}" for problem in mod_rs_problems(worknode))
         if handing:
             if base_root is not None:
                 extra = prerequisite_writes(worknode, known) if for_gate and not for_dispatch else set()
@@ -4417,10 +5489,11 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
             return graph.coverage[unit_id]
         return max(holders[unit_id]) if holders.get(unit_id) else None
 
+    order = known_order(graph, known)
     for worknode_id, worknode in files.items():
         gated_amendment = worknode_id in amended
         (problems if gated_amendment else notes).extend(
-            f"{worknode_id}: {problem}" for problem in prerequisite_problems(worknode, files, unit_owner))
+            f"{worknode_id}: {problem}" for problem in prerequisite_problems(worknode, known, unit_owner, order))
         (problems if gated_amendment or for_dispatch else notes).extend(
             f"{worknode_id}: {problem}" for problem in leftover_target_problems(worknode, files, graph))
     if require_filled:
@@ -4479,23 +5552,43 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
     ids = sorted(write_sets)
     for position, left in enumerate(ids):
         for right in ids[position + 1:]:
-            shared = write_sets[left] & write_sets[right]
-            through = set() if skip_registers_in else (
-                (write_sets[left] | registered[left]) & (write_sets[right] | registered[right])) - shared
+            shared = overlapping_paths(write_sets[left], write_sets[right])
+            through = set() if skip_registers_in else set(overlapping_paths(
+                write_sets[left] | registered[left], write_sets[right] | registered[right])) - set(shared)
             if not (shared or through) or right in reachable(left) or left in reachable(right):
                 continue
             if shared:
-                problems.append(f"{left} and {right} write {sorted(shared)} with no order between them")
+                problems.append(f"{left} and {right} write {shared} with no order between them")
             if through:
                 (problems if left in amended or right in amended else notes).append(
                     f"{left} and {right} write or register in {sorted(through)} with no order between them; registers_in "
                     "counts as the write set until the landing tool writes registration lines")
+    if receipt is not None:
+        receipt["t3_refs"] = t3_refs.record() if t3_refs is not None else None
     return problems
+
+
+def path_parts(path: str) -> tuple[str, ...]:
+    return tuple(part for part in path.strip().split("/") if part and part != ".")
+
+
+def overlapping_paths(left: set[str], right: set[str]) -> list[str]:
+    found: set[str] = set()
+    for one in left:
+        first = path_parts(one)
+        for other in right:
+            second = path_parts(other)
+            if first == second:
+                found.add(one)
+            elif first[:len(second)] == second or second[:len(first)] == first:
+                outer, inner = (one, other) if len(first) < len(second) else (other, one)
+                found.add(f"{outer} (holding {inner})")
+    return sorted(found)
 
 
 def fixture_guide(folder: Path, worknode: dict[str, Any]) -> list[str]:
     lines: list[str] = []
-    paths = sorted({fixture["path"] for item in worknode["acceptance_items"] for fixture in item["check"]["fixtures"]})
+    paths = sorted({fixture["path"] for _, check in worknode_checks(worknode) for fixture in check.get("fixtures", [])})
     for path in paths:
         source = folder / path
         if not source.exists():
@@ -4530,6 +5623,36 @@ def clock_seam_use(worknode: dict[str, Any]) -> dict[str, Any] | None:
     return None
 
 
+def speed_line(speed: dict[str, Any]) -> str:
+    bound = {"at_most": "at most", "at_least": "at least"}.get(str(speed.get("bound")), "bound not stated")
+    statistic = str(speed.get("method", "")).removesuffix("_of_repeated_runs") or "statistic not stated"
+    runs = f"{speed['runs']} runs" if speed.get("runs") else "repeated runs (count not stated)"
+    source = speed.get("source") or {}
+    return (f"Speed budget: {speed.get('value')} {speed.get('unit')}, {bound}, by the {statistic} of {runs} on a "
+            f"{speed.get('host_class')} host; source {source.get('ref')}: \"{source.get('text')}\"")
+
+
+def check_lines(check: dict[str, Any]) -> list[str]:
+    lines = [
+        f"Check `{check['check_id']}` ({check['level']}, {check['loop_kind']}, oracle {check['oracle']}) on "
+        f"{check['surface']}: `{check['completion_command']}`",
+        "One-test rule: this command must run exactly one test. The test is a root-level function (not inside "
+        "`mod tests`) or is run by its fully qualified name.",
+        f"Expected result: {check['expected_result']}",
+        f"Fails on the base because: {check['fails_on_base_because']}",
+    ]
+    if check.get("speed"):
+        lines.append(speed_line(check["speed"]))
+    if check["inputs"]:
+        lines.append("Inputs: " + "; ".join(check["inputs"]))
+    if check["fixtures"]:
+        lines.append("Fixtures: " + ", ".join(f"{fixture['path']} (sha256 {fixture['sha256'][:12]})"
+                                              for fixture in check["fixtures"]))
+    if check["required_artifact"]:
+        lines.append(f"Required artifact: {check['required_artifact']}")
+    return lines
+
+
 def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str, folder: Path | None = None,
                  fleet_build: str | None = None) -> str:
     lines = [
@@ -4548,27 +5671,23 @@ def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str, 
         "## Acceptance items (write each check first as a test function named exactly as its check id; show it failing on the base for the stated reason)",
     ]
     for item in worknode["acceptance_items"]:
-        check = item["check"]
         lines += [
             f"### {item['item_id']} (from {', '.join(item['source_acceptance_unit_ids'])})",
             f"Action: {item['action']}",
             f"Result: {item['result']}",
             f"Second look: {item['second_look']}",
             f"Still works: {item['still_works']}",
-            f"Check `{check['check_id']}` ({check['level']}, {check['loop_kind']}, oracle {check['oracle']}) on "
-            f"{check['surface']}: `{check['completion_command']}`",
-            "One-test rule: this command must run exactly one test. The test is a root-level function (not inside "
-            "`mod tests`) or is run by its fully qualified name.",
-            f"Expected result: {check['expected_result']}",
-            f"Fails on the base because: {check['fails_on_base_because']}",
-        ]
-        if check["inputs"]:
-            lines.append("Inputs: " + "; ".join(check["inputs"]))
-        if check["fixtures"]:
-            lines.append("Fixtures: " + ", ".join(f"{fixture['path']} (sha256 {fixture['sha256'][:12]})"
-                                                  for fixture in check["fixtures"]))
-        if check["required_artifact"]:
-            lines.append(f"Required artifact: {check['required_artifact']}")
+        ] + check_lines(item["check"])
+    journeys = journeys_of(worknode)
+    if journeys:
+        lines += ["", "## Journeys (whole flows across WorkNodes; write each check first, as for an item)"]
+        for journey in journeys:
+            lines += [f"### {journey.get('journey_id')} (WorkNodes {', '.join(journey.get('worknode_ids') or [])})",
+                      f"Action: {journey.get('action')}",
+                      f"Result: {journey.get('result')}",
+                      f"Second look: {journey.get('second_look')}"]
+            if journey.get("check"):
+                lines += check_lines(journey["check"])
     request = worknode["request"]
     lines += [
         "",
@@ -4589,7 +5708,7 @@ def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str, 
                   "base before you start. You change nothing in these files; the gate fails any change to one."]
         for file, line in entries:
             lines += [f"- `{file}`:", "```rust", str(line), "```"]
-    fixtures = sorted({fixture["path"] for item in worknode["acceptance_items"] for fixture in item["check"]["fixtures"]})
+    fixtures = sorted({fixture["path"] for _, check in worknode_checks(worknode) for fixture in check.get("fixtures", [])})
     if fixtures:
         lines.append("Copy each fixture byte for byte from the WorkNode's folder into the matching tests/fixtures path "
                      "of the write set, and never edit one: " + ", ".join(fixtures) + ".")
@@ -4601,6 +5720,25 @@ def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str, 
                   "Import each name by its name or an alias, never by a glob (`use path::*`)."]
         lines += [f"- `{entry['name']}`" + (f" from `{entry['from']}`" if entry.get("from") else "") + f": {entry['why']}"
                   for entry in worknode["uses"]]
+    if worknode.get("t3_refs"):
+        lines += ["", "## T3 references (t3_refs)"]
+        lines += [f"- `{ref}`" for ref in worknode["t3_refs"]]
+        if worknode["t3_refs"] == [T3_CONTRACT_ONLY]:
+            lines.append("Every T3-tagged unit here is contract-only: this WorkNode writes contract code only, so no T3 "
+                         "reference applies.")
+        else:
+            lines.append("Each key names a T3 reference by its area and digest; the context's T3 areas section gives its "
+                         "folder. Cover each failure case a reference lists for your units with a check, unless the "
+                         "reference says PuppetMaster does it differently. T3's tests are scenarios to translate, not "
+                         "answers. Code translated from T3 keeps T3's license notice.")
+    screen = (worknode.get("context") or {}).get("screen")
+    if isinstance(screen, dict):
+        lines += ["", "## Screen (pmconcept7)",
+                  f"- Screen: {screen.get('pm7_screen')}, concept revision {screen.get('pm7_revision')}",
+                  f"- Source page: {screen.get('source_page')}",
+                  "- Screenshots: " + (", ".join(screen.get("screenshots") or []) or "none"),
+                  f"- Theme: {screen.get('theme')}; window {screen.get('window')}",
+                  f"- Test data: {screen.get('test_data')}"]
     guide = fixture_guide(folder, worknode) if folder else []
     if guide:
         lines += ["", "## Fixture guide"] + guide
@@ -4643,7 +5781,7 @@ def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str, 
     if gaps:
         lines += ["", "## Open gaps for the managing AI (settled before the gate; not an instruction to the builder)"]
         lines += [f"- {finding['plan_unit_id']}: {finding['text']}" for finding in gaps]
-    lines += ["", context_text.split("## 5. Exact tokens and negative constraints")[0].rstrip()]
+    lines += ["", brief_context(context_text, worknode)]
     return "\n".join(lines)
 
 
@@ -4865,7 +6003,8 @@ def lookup_text(index: PlanIndex, ids: list[str], pattern: str | None, doc: str 
                    f"{index.kind(wanted)}, criteria {index.criteria_state(wanted)})")
         out.append(index.text(wanted).strip())
         out.append("Acceptance units:")
-        out.extend(f"- {record['acceptance_unit_id']}{' (boilerplate)' if is_boilerplate(record['criterion']) else ''}: "
+        out.extend(f"- {record['acceptance_unit_id']}{' (boilerplate)' if is_boilerplate(record['criterion']) else ''}"
+                   f"{' (retired)' if historical_label(record['criterion']) else ''}: "
                    f"{record['criterion']}" for record in index.acceptance[wanted])
         if wanted in index.deferrals:
             out.append(f"Deferral item: {index.deferrals[wanted]['item_id']}")
@@ -4917,13 +6056,8 @@ def declared_module_file(entry_file: str, name: str, rule: ParentRule) -> list[s
 
 
 def registration_blocks(lines: list[str]) -> list[tuple[int, int, str]]:
-    blocks = []
-    for number, line in enumerate(lines):
-        match = REGISTRATION_BODY.fullmatch(line.rstrip())
-        if match and line == line.lstrip():
-            start = number - 1 if number and lines[number - 1].strip() == "#[cfg(test)]" else number
-            blocks.append((start, number, match.group(2)))
-    return blocks
+    return [(declaration["start"], declaration["line"], declaration["name"])
+            for declaration in top_declarations("\n".join(lines))]
 
 
 def insert_registrations(original: str, entries: list[tuple[str, str]]) -> str:
@@ -4952,12 +6086,12 @@ def insert_registrations(original: str, entries: list[tuple[str, str]]) -> str:
 def setup_checkout(base_root: Path, paths: list[Path]) -> tuple[list[str], dict[str, Any]]:
     base = BaseView(base_root)
     documents = [(path, json.loads(path.read_text(encoding="utf-8"))) for path in paths]
+    known = {worknode.get("worknode_id", path.stem): worknode for path, worknode in documents}
     problems: list[str] = []
     wanted: dict[str, dict[str, tuple[str, list[str]]]] = collections.defaultdict(dict)
     for path, worknode in documents:
         worknode_id = worknode.get("worknode_id", path.stem)
-        problems += [f"{worknode_id}: {problem}" for problem in mod_rs_problems(worknode) + parent_module_problems(
-            worknode, base)]
+        problems += [f"{worknode_id}: {problem}" for problem in handoff_path_problems(worknode, base_root, known)]
         writes = set(worknode["request"]["write_set_candidates"]) - {FILL}
         rule = ParentRule(base, writes)
         for file, line in registrations(worknode):
@@ -5024,10 +6158,9 @@ def setup_checkout(base_root: Path, paths: list[Path]) -> tuple[list[str], dict[
         except UnicodeDecodeError:
             return [f"setup: {file} on the base is not UTF-8, so setup cannot add its lines byte for byte"], {}
         missing = [(name, line) for name, line in entries.items() if original is None or not on_base(file, line, base)]
-        if original is not None and not missing:
-            continue
-        contents[file] = insert_registrations(original or "", missing)
-        for name, _ in missing:
+        if original is None or missing:
+            contents[file] = insert_registrations(original or "", missing)
+        for name in entries:
             options = declared_module_file(file, name, rule)
             if not any(base.has(option) or option in wanted or option in derived for option in options):
                 contents.setdefault(options[0], "")
@@ -5049,6 +6182,31 @@ def content_sha256(document: dict[str, Any]) -> str:
     pinned = {key: value for key, value in document.items() if key not in ("status", "generation", "state_history")}
     text = json.dumps(pinned, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+UNIT_YAML = re.compile(r"(?ms)^```ya?ml[ \t]*\n(.*?)^```")
+
+
+def plan_text_criteria(root: Path, unit: dict[str, Any] | None, unit_id: str) -> tuple[list[str] | None, str]:
+    location = (unit or {}).get("source_location") or {}
+    docs = [location.get("path") or (unit or {}).get("owner_doc")] if unit else sorted(
+        path.relative_to(root).as_posix() for path in (root / "Plans").rglob("*.md"))
+    claim = re.compile(rf"(?m)^plan_unit_id:\s*['\"]?{re.escape(unit_id)}['\"]?\s*$")
+    for doc in docs:
+        if not doc or not (root / doc).is_file():
+            continue
+        text = (root / doc).read_text(encoding="utf-8")
+        for block in UNIT_YAML.finditer(text):
+            if not claim.search(block.group(1)):
+                continue
+            where = f"{doc}:L{text.count(chr(10), 0, block.start()) + 1}"
+            try:
+                data = yaml.safe_load(block.group(1))
+            except yaml.YAMLError as error:
+                return None, f"{where}: its YAML block cannot be read ({type(error).__name__})"
+            criteria = data.get("acceptance_criteria") if isinstance(data, dict) else None
+            return [str(text) for text in criteria or []], where
+    return None, f"no YAML block for {unit_id} in {', '.join(doc for doc in docs if doc) or 'Plans/'} at {root}"
 
 
 def backport_check(root: Path, specs: list[str], pins: dict[str, str]) -> tuple[list[str], list[dict[str, Any]]]:
@@ -5076,10 +6234,16 @@ def backport_check(root: Path, specs: list[str], pins: dict[str, str]) -> tuple[
             unit_id = deferred["plan_unit_id"]
             entry["units"].append(unit_id)
             unit = index.units.get(unit_id)
-            if unit is None:
-                problems.append(f"{worknode_id}: {unit_id} is not a plan unit at {root}")
+            text_criteria, where = plan_text_criteria(root, unit, unit_id)
+            if text_criteria is None:
+                problems.append(f"{worknode_id}: {unit_id}: {where}, so its criteria cannot be read from the plan text")
                 continue
-            plan = [" ".join(str(text).split()) for text in unit.get("acceptance_criteria") or []]
+            plan = [" ".join(text.split()) for text in text_criteria]
+            if unit is None:
+                problems.append(f"{worknode_id}: {unit_id} is in the plan text at {where} but not in the plan index at {root}")
+            elif [" ".join(str(text).split()) for text in unit.get("acceptance_criteria") or []] != plan:
+                problems.append(f"{worknode_id}: {unit_id}: the plan index disagrees with the plan text at {where}; the "
+                                "plan text is the source, so the index is stale")
             for number in range(max(len(plan), len(written))):
                 left = plan[number] if number < len(plan) else None
                 right = written[number] if number < len(written) else None
@@ -5106,19 +6270,82 @@ def recompile_gap(document: dict[str, Any]) -> str | None:
     return f"{', '.join(wrong)} not a list" if wrong else None
 
 
+def t3_refresh(document: dict[str, Any], tags: T3Tags, refs: T3Refs) -> tuple[list[str], list[dict[str, str]]]:
+    units = document["request"]["source_plan_unit_ids"]
+    keys, _ = t3_keys(document)
+    for area in sorted(set(keys) | set(t3_areas(t3_tagged(units, tags)))):
+        if refs.trouble(area):
+            raise RecompileRefused(f"{document['worknode_id']}: T3 area {area}'s reference at {refs.path(area).as_posix()}/ "
+                                   f"is refused: {refs.trouble(area)}")
+    fresh = t3_prefill(units, tags, refs)
+    written = {match["area"] for match in map(T3_KEY.fullmatch, fresh) if match}
+    keys, other = t3_keys(document)
+    for area in keys:
+        if area in written:
+            continue
+        if refs.digest(area) is None:
+            raise RecompileRefused(f"{document['worknode_id']}: t3_refs key t3:{area} names T3 area {area}, which has no "
+                                   f"reference at {refs.path(area).as_posix()}/")
+        fresh.append(refs.key(area))
+        written.add(area)
+    fresh += [entry for entry in other if entry not in fresh]
+    waiting = [dict(entry, worknode_id=document["worknode_id"]) for entry in t3_waiting(units, tags, refs)]
+    return fresh, waiting
+
+
+def t3_digest_gaps(document: dict[str, Any], before: list[str], after: list[str],
+                   tags: T3Tags) -> list[tuple[dict[str, Any], str]]:
+    if contains_fill(document):
+        return []
+    old: dict[str, set[str | None]] = collections.defaultdict(set)
+    for ref in before:
+        match = T3_KEY.fullmatch(str(ref))
+        if match:
+            old[match["area"]].add(match["digest"])
+    units = document["request"]["source_plan_unit_ids"]
+    tagged = t3_tagged(units, tags)
+    gaps = []
+    for ref in after:
+        match = T3_KEY.fullmatch(ref)
+        if not match or not match["digest"] or old.get(match["area"]) == {match["digest"]}:
+            continue
+        area, digest = match["area"], match["digest"]
+        in_area = [unit_id for unit_id, entry in sorted(tagged.items()) if area in (entry.get("areas") or [])]
+        holders = in_area or units[:1]
+        previous = ", ".join(sorted(value for value in old.get(area, set()) if value)) or "none"
+        gap_key = "|".join(sorted(holders) + ["unsettled_detail", f"t3 reference {area}@{digest}"])
+        finding = {"finding_id": f"F-{document['worknode_id']}-t3-{area}-{digest}", "kind": "unsettled_detail",
+                   "plan_unit_id": holders[0], "disposition": "open_gap", "severity": "medium",
+                   "text": f"T3 area {area}'s reference now has digest {digest} (before: {previous}); this WorkNode's units "
+                           f"tagged in the area: {', '.join(in_area) or 'none (the key was added by hand)'}. Read the "
+                           "reference against the checks: each failure case it lists for these units has a check, or "
+                           "the reference sets it aside, or the WorkNode goes back to its drafter for the missing check "
+                           "or finding. The managing AI settles this with a decide record that quotes the reference; "
+                           f"gap key {gap_key}."}
+        gaps.append((finding, f"open_gap added for T3 area {area}: digest {previous} -> {digest}"))
+    return gaps
+
+
 def recompile(paths: list[Path], graph: WorkGraph | None, known_paths: list[Path], clock_seam: str | None,
-              clock_seam_worknode: str | None) -> tuple[dict[Path, dict[str, Any]], dict[str, Any]]:
+              clock_seam_worknode: str | None, index: PlanIndex | None = None, tags: T3Tags | None = None,
+              refs: T3Refs | None = None) -> tuple[dict[Path, dict[str, Any]], dict[str, Any]]:
+    if tags is not None and tags.error:
+        raise RecompileRefused(tags.error)
+    if tags is not None and refs is None:
+        raise RecompileRefused("--t3-tags needs --t3-refs-root, so each t3_refs key carries its reference's digest")
     if clock_seam_worknode and not clock_seam:
         raise RecompileRefused("--clock-seam-worknode needs --clock-seam")
     if clock_seam and not CLOCK_SEAM_NAME.fullmatch(clock_seam):
         raise RecompileRefused(f"--clock-seam {clock_seam!r} is not <crate path>::<Type>")
     documents: dict[Path, dict[str, Any]] = {}
+    pins: dict[Path, str] = {}
     for path in paths:
         document = json.loads(path.read_text(encoding="utf-8"))
         gap = recompile_gap(document)
         if gap:
             raise RecompileRefused(f"{path} cannot be recompiled: {gap}")
         documents[path] = document
+        pins[path] = content_sha256(document)
     by_id = {document["worknode_id"]: document for document in documents.values()}
     known = {}
     for path in known_paths:
@@ -5140,6 +6367,7 @@ def recompile(paths: list[Path], graph: WorkGraph | None, known_paths: list[Path
         raise RecompileRefused("the ordering already cycles: " + "; ".join(" -> ".join(cycle) for cycle in cycles))
     changes: dict[str, list[str]] = collections.defaultdict(list)
     stubs: list[dict[str, Any]] = []
+    t3_waiting_entries: list[dict[str, str]] = []
     if clock_seam:
         seam_from, seam_type = clock_seam.rsplit("::", 1)
         for worknode_id, document in by_id.items():
@@ -5180,8 +6408,8 @@ def recompile(paths: list[Path], graph: WorkGraph | None, known_paths: list[Path
     ids = sorted(by_id, key=lambda item: (order.get(item, len(order)), item))
     for position, earlier in enumerate(ids):
         for later in ids[position + 1:]:
-            shared = sorted((set(by_id[earlier]["request"]["write_set_candidates"])
-                             & set(by_id[later]["request"]["write_set_candidates"])) - {FILL})
+            shared = overlapping_paths(set(by_id[earlier]["request"]["write_set_candidates"]) - {FILL},
+                                       set(by_id[later]["request"]["write_set_candidates"]) - {FILL})
             if not shared or reaches(later, earlier) or reaches(earlier, later):
                 continue
             ordering = by_id[later]["request"]["ordering"]
@@ -5217,12 +6445,40 @@ def recompile(paths: list[Path], graph: WorkGraph | None, known_paths: list[Path
         if document["request"].get("acceptance_criteria") != rendered:
             changes[worknode_id].append("saved criteria rendered again")
             document["request"]["acceptance_criteria"] = rendered
+        if tags is not None and refs is not None:
+            fresh, waiting = t3_refresh(document, tags, refs)
+            t3_waiting_entries.extend(waiting)
+            if fresh and document.get("t3_refs") != fresh:
+                gaps = t3_digest_gaps(document, list(document.get("t3_refs") or []), fresh, tags)
+                changes[worknode_id].append("t3_refs refreshed")
+                document["t3_refs"] = fresh
+                held = {finding.get("finding_id") for finding in document.get("findings", [])}
+                for finding, note in gaps:
+                    if finding["finding_id"] not in held:
+                        document.setdefault("findings", []).append(finding)
+                        changes[worknode_id].append(note)
+            elif not fresh and "t3_refs" in document:
+                changes[worknode_id].append("t3_refs removed: no T3-tagged unit and no key")
+                del document["t3_refs"]
+    generations = []
+    for path, document in documents.items():
+        after = content_sha256(document)
+        if document.get("status") in HANDED_OFF_STATES and after != pins[path]:
+            before = document.get("generation", 0)
+            document["generation"] = before + 1
+            generations.append({"worknode_id": document["worknode_id"], "status": document["status"], "from": before,
+                                "to": before + 1, "content_sha256_before": pins[path], "content_sha256_after": after})
+            changes[document["worknode_id"]].append(f"generation {before} -> {before + 1}: handed-off content changed")
     receipt = {"command": "recompile", "compiler_version": COMPILER_VERSION,
                "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                "workgraph_inputs": graph.inputs if graph is not None else [],
                "worknode_inputs": [{"path": str(path), "sha256": sha256_file(path)} for path in known_paths],
                "clock_seam": clock_seam, "clock_seam_worknode": clock_seam_worknode, "edges_added": added,
-               "stubs_replaced": stubs, "files": [{"path": str(path), "worknode_id": document["worknode_id"],
+               "stubs_replaced": stubs,
+               "plan_root": str(index.root) if index is not None else None,
+               "t3_tags": {"path": str(tags.path), "sha256": tags.sha256} if tags is not None else None,
+               "t3_refs": refs.record() if refs is not None and tags is not None else None,
+               "t3_waiting": t3_waiting_entries, "generations": generations, "files": [{"path": str(path), "worknode_id": document["worknode_id"],
                                                    "sha256_before": sha256_file(path),
                                                    "changes": changes.get(document["worknode_id"], [])}
                                                   for path, document in documents.items()]}
@@ -5237,8 +6493,12 @@ KNOWN_RUNS = (EVERY_RUN, FILLED, GATE, DISPATCH, HANDING, "note", "skeleton", "s
 CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
     ("envelope", ANY_VERSION, EVERY_RUN, "", "the WorkNode validates against the WorkNode schema (gaps may stay unfilled "
                                              "without --filled)"),
-    ("canonical-request", ANY_VERSION, EVERY_RUN, "", "request validates against the canonical worknode_request"),
-    ("criteria-rendered", ANY_VERSION, FILLED, "", "the saved acceptance_criteria equal the acceptance items"),
+    ("canonical-request", ANY_VERSION, EVERY_RUN, "", "request, with its acceptance_criteria rendered fresh from the items, "
+                                                      "validates against the canonical worknode_request"),
+    ("saved-criteria", ANY_VERSION, EVERY_RUN, HANDING, "saved acceptance_criteria that are there equal the acceptance items as "
+                                                        "this compiler renders them, on every run; empty ones print one note "
+                                                        "naming recompile, and the hand-off runs refuse them missing or "
+                                                        "different"),
     ("unfilled", ANY_VERSION, FILLED, "", "no __fill__ gap remains"),
     ("unit-parts", ANY_VERSION, EVERY_RUN, "", "unit_parts name exactly the source units"),
     ("unit-held-once", ANY_VERSION, EVERY_RUN, "", "no source unit is held whole by two WorkNodes"),
@@ -5251,15 +6511,21 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
     ("built-and-left-over", ANY_VERSION, EVERY_RUN, "", "an acceptance unit is not built here and left over in "
                                                         "left_acceptance_unit_ids or in an entry with no what"),
     ("acceptance-unit-item", ANY_VERSION, EVERY_RUN, "", "every live acceptance unit has an item or a leftover"),
-    ("item-fields", ANY_VERSION, EVERY_RUN, "", "each item has a source acceptance unit and no migration boilerplate, its "
-                                                "second look differs from its action (--filled), and it cites only listed "
-                                                "decisions"),
+    ("item-fields", ANY_VERSION, EVERY_RUN, "", "each item has a source acceptance unit and no migration boilerplate, "
+                                                "its second look differs from its action (--filled), it cites only "
+                                                "listed decisions, and each cited acceptance id is an indexed "
+                                                "acceptance id of a source unit or the synthetic <unit>-A000 id of a "
+                                                "source unit with none"),
     ("exact-tokens", ANY_VERSION, FILLED, "", "chat., bundle. and pm. exact tokens appear in an item or the objective"),
-    ("deferred-blocked", ANY_VERSION, EVERY_RUN, "", "deferred units without passing criteria are blocked on dac- refs"),
-    ("fixtures", ANY_VERSION, EVERY_RUN, "", "every fixture an item lists exists with its recorded sha256"),
+    ("deferred-blocked", ANY_VERSION, EVERY_RUN, "", "a source unit the pinned deferral registry defers, with no passing "
+                                                     "deferred entry for it, keeps the WorkNode blocked with that unit's "
+                                                     "dac- id in blocker_refs; clearing deferred does not clear it"),
+    ("fixtures", ANY_VERSION, EVERY_RUN, "", "every fixture an item's or a journey's check lists exists with its "
+                                             "recorded sha256"),
     ("assumption-key", ANY_VERSION, EVERY_RUN, "", "every assumption key has a name"),
     ("stamped-text", ANY_VERSION, FILLED, "", "no item text is stamped in more than two places"),
-    ("write-set-order", ANY_VERSION, EVERY_RUN, "", "WorkNodes that write one path are ordered"),
+    ("write-set-order", ANY_VERSION, EVERY_RUN, "", "WorkNodes that write one path, or a folder and a path inside it, are "
+                                                    "ordered"),
     ("weakened-terms", "note", "note", "", "a criterion's numbers, must, shall, never and quoted cases are carried by its "
                                           "items (always a note)"),
     ("host-table", ANY_VERSION, EVERY_RUN, "", "the host table given with --host-table can be read"),
@@ -5276,11 +6542,12 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
     ("leftover-target", AMENDMENT_CHECKS_FROM, EVERY_RUN, DISPATCH, "a leftover's WorkNode is in the set or the WorkGraph, "
                                                                     "is not itself, holds the id, and its chain ends at a "
                                                                     "check"),
-    ("regrouping", AMENDMENT_CHECKS_FROM, "skeleton", "", "skeleton --update-leftovers moves an entry naming a regrouped "
-                                                          "WorkNode, and the receipt lists the ones it cannot"),
-    ("prerequisites", AMENDMENT_CHECKS_FROM, EVERY_RUN, "", "prerequisites follow the WorkGraph order and "
-                                                            "depends_outside_ids, and record what each provides as its "
-                                                            "file does"),
+    ("regrouping", AMENDMENT_CHECKS_FROM, "skeleton", "", "skeleton --update-leftovers (needs --workgraph) moves an entry naming "
+                                                          "a WorkNode the old WorkGraph regrouped, and the receipt fails on an "
+                                                          "entry left dangling"),
+    ("prerequisites", AMENDMENT_CHECKS_FROM, EVERY_RUN, "", "prerequisites list the WorkGraph's order and depends_outside_ids, in "
+                                                            "that order, and record what each provides as its file (in the set or "
+                                                            "given with --worknodes) does"),
     ("features", AMENDMENT_CHECKS_FROM, EVERY_RUN, "", "a checked set P or L WorkNode has features"),
     ("design-source", AMENDMENT_CHECKS_FROM, EVERY_RUN, "", "gui only with design_source, whose screen is context.screen's"),
     ("host-names", AMENDMENT_CHECKS_FROM, EVERY_RUN, DISPATCH, "no fleet host name in a field the drafter writes"),
@@ -5292,13 +6559,15 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
     ("journey-owner", AMENDMENT_CHECKS_FROM, EVERY_RUN, "", "a journey does not list its owner in worknode_ids"),
     ("registers-in-form", AMENDMENT_CHECKS_FROM, EVERY_RUN, "", "each registers_in line is mod x;, pub mod x; or "
                                                                 "pub(crate) mod x;, optionally after one #[cfg(test)] line"),
-    ("registers-in-both", AMENDMENT_CHECKS_FROM, EVERY_RUN, DISPATCH, "a registers_in file is not also in "
-                                                                      "write_set_candidates"),
+    ("registers-in-both", AMENDMENT_CHECKS_FROM, EVERY_RUN, HANDING, "a registers_in file is not also in "
+                                                                     "write_set_candidates; setup refuses it too"),
     ("registers-in-order", AMENDMENT_CHECKS_FROM, EVERY_RUN, "", "0.6.x and 0.7.x only: registers_in counts as the write "
                                                                  "set in the order check, unless --skip-registers-in; "
                                                                  "from 0.8.0 it never counts"),
-    ("clock-scan", ANY_VERSION, "clock-scan", "", "no Instant::now, SystemTime::now or thread::sleep in test code outside "
-                                                  "a speed check's test"),
+    ("clock-scan", ANY_VERSION, "clock-scan", "", "no Instant::now, SystemTime::now, thread::sleep, async_std sleep or "
+                                                  "unpaused tokio timer in test code, glob imports and aliases resolved, "
+                                                  "outside the one test a speed check's completion command names by its "
+                                                  "full path"),
     ("gap-reading", ANY_VERSION, HANDING, HANDING, "a reading: assumption names in its source_ref a managing decision listed "
                                                    "in decision_records and decided in the store; a note on other runs"),
     ("gap-any-status", ANY_VERSION, HANDING, HANDING, "open_gap, owner_question and card_for_jared are refused whatever "
@@ -5307,19 +6576,21 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
                                                               "and is listed in decision_records with source "
                                                               "managing_decision"),
     ("gap-key-unique", ANY_VERSION, EVERY_RUN, "", "the store: gap keys are unique among decided records"),
-    ("row-max-seconds", ROUND4_CHECKS_FROM, EVERY_RUN, DISPATCH, "every generated_inputs row of a fixture a check lists "
-                                                                 "carries max_seconds"),
+    ("row-max-seconds", ROUND4_CHECKS_FROM, EVERY_RUN, DISPATCH, "every generated_inputs row of a fixture a check lists carries a "
+                                                                 "finite, positive max_seconds"),
     ("parent-module", ANY_VERSION, HANDING, HANDING, "with --base-root: every .rs file of the write set the base lacks, "
                                                      "except a target root, has its parent module file in registers_in or "
                                                      "the write set; a parent the base lacks is a new folder's <dir>.rs, or a "
                                                      "test program's root, which setup makes; on --for-gate a prerequisite's "
                                                      "write set counts as on the base"),
-    ("mod-rs", ANY_VERSION, HANDING, HANDING, "no mod.rs file in the write set or registers_in (clippy's mod_module_files "
-                                              "is denied; shared test code is a sibling of tests/<program>/main.rs); a "
-                                              "note on other runs"),
-    ("registers-in-base", ANY_VERSION, DISPATCH, DISPATCH, "with --base-root: every registers_in entry is already on the "
-                                                           "base; with --skip-registers-in (the landing tool is live) its "
-                                                           "line may wait for landing, but its file must be on the base"),
+    ("mod-rs", ROUND5_CHECKS_FROM, EVERY_RUN, HANDING, "no mod.rs file in the write set or registers_in (clippy's "
+                                                       "mod_module_files is denied; shared test code is a sibling of "
+                                                       "tests/<program>/main.rs); a note on an earlier-compiled file's "
+                                                       "ordinary run; setup refuses it too"),
+    ("registers-in-base", ANY_VERSION, DISPATCH, DISPATCH, "with --base-root: every registers_in entry is already on the base as "
+                                                           "the whole top-level declaration, its attributes included; with "
+                                                           "--skip-registers-in (the landing tool is live) its line may wait for "
+                                                           "landing, but its file must be on the base"),
     ("entry-tied", ANY_VERSION, HANDING, HANDING, "with --base-root, and in setup: an added non-root .rs file whose parent "
                                                   "is not in the write set has exactly one registers_in entry there, and "
                                                   "each entry declares a file of the write set by its name, not one the "
@@ -5334,19 +6605,57 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
     ("clock-seam-stub", ANY_VERSION, DISPATCH, DISPATCH, f"no {CLOCK_SEAM_STUB} assumption"),
     ("speed-at-most", ROUND5_CHECKS_FROM, EVERY_RUN, "", "at_most refuses min and a pN with N under 50"),
     ("assumption-key-unique", ROUND5_CHECKS_FROM, EVERY_RUN, "", "assumption keys are unique within a WorkNode"),
-    ("t3-refs", ANY_VERSION, HANDING, HANDING, "with --t3-tags (required there): t3_refs holds a key starting t3:<area> "
-                                               "for each area of its gated or contract-candidate units, or \"no T3 overlap: "
-                                               "contract code only\" when all are contract-only; a note on other runs"),
+    ("t3-refs", ANY_VERSION, HANDING, HANDING, "with --t3-tags and --t3-refs-root (both required there): t3_refs holds "
+                                               "t3:<AREA>@<digest> with its reference's live digest for each area of "
+                                               "its units in any state but contract-only, or \"no T3 overlap: contract "
+                                               "code only\" when all are contract-only, and every key in the field "
+                                               "names an existing reference with its live digest; a missing or changed "
+                                               "reference is refused, and recompile refreshes the key; a note on other "
+                                               "runs"),
+    ("t3-reference-refused", ROUND6_CHECKS_FROM, EVERY_RUN, "", "with --t3-refs-root, a reference folder holding a symbolic link or an "
+                                                                "unreadable file is refused on every run (names starting with a dot are "
+                                                                "left out), and the compile receipt fails on it in any set"),
     ("t3-prefill", ROUND5_CHECKS_FROM, "skeleton", "", "skeleton --t3-tags writes t3_refs from the T3 tags, and a T3 areas "
-                                                       "section in the context packet with each area's reference under "
-                                                       "--t3-refs-root"),
-    ("setup-lines", ANY_VERSION, "setup", "", "setup refuses two different lines for one module and any path the parent "
-                                              "rule refuses, and writes only registers_in lines, empty declared module "
-                                              "files, new folders' <dir>.rs files and a missing test program root, the "
-                                              "same bytes on every run"),
-    ("recompile-order", ANY_VERSION, "recompile", "", "recompile orders overlapping write sets and refuses a cycle"),
-    ("backport-criteria", ANY_VERSION, "backport-check", "", "the pinned content_sha256 matches, and each deferred unit's "
-                                                             "written criteria equal the plan's, item for item"),
+                                                       "section in the context packet with each area's key, folder and digest; "
+                                                       "from 0.9.0 each key carries its reference's digest: the sha256 of one "
+                                                       "line per regular file under t3refs/<AREA>/ (path with /, a tab, its "
+                                                       "lower-case sha256, a newline), sorted by the path's UTF-8 bytes, "
+                                                       "dot-names left out"),
+    ("t3-waiting", ROUND6_CHECKS_FROM, "skeleton", "", "in a built set (H, P, L, W, S<n>), a WorkNode holding a unit in any "
+                                                       "state but contract-only whose area has no reference fails the compile "
+                                                       "receipt, naming the WorkNode, unit and area; sets C and D get the key "
+                                                       "without a digest and a note"),
+    ("set-numbers", ROUND6_CHECKS_FROM, "skeleton", "", "a scope that would give a set more than 999 WorkNodes is refused "
+                                                        "before any file is written"),
+    ("context-only-carried", ROUND6_CHECKS_FROM, "skeleton", "", "a context-only unit with live requirements is carried by a WorkNode of "
+                                                                 "the scope or a pinned one (--worknodes); otherwise the receipt fails "
+                                                                 "and skeleton exits 2"),
+    ("historical-criteria", ROUND6_CHECKS_FROM, "skeleton", "", "a criterion the plan labels historical becomes no item; each one is "
+                                                                "listed with an open_gap for the managing AI to confirm the label"),
+    ("setup-lines", ANY_VERSION, "setup", "", "setup runs the gate's both-lists, test-root and prerequisite-aware "
+                                              "parent checks before it writes, refuses two different lines for one "
+                                              "module, matches an entry only by the whole top-level declaration with "
+                                              "its attributes, never inserts between an attribute and its item, and "
+                                              "writes only registers_in lines, missing declared module files, new "
+                                              "folders' <dir>.rs files and a missing test program root, the same "
+                                              "bytes on every run"),
+    ("recompile-order", ANY_VERSION, "recompile", "", "recompile orders write sets that share a path, or hold a folder and a "
+                                                      "path inside it, and refuses a cycle"),
+    ("recompile-generation", ROUND6_CHECKS_FROM, "recompile", "", "recompile writes the saved criteria only, never status or "
+                                                                  "blocker_refs, and adds one to generation on a handed-off WorkNode "
+                                                                  "whose pinned content it changed, listed in its receipt"),
+    ("recompile-t3", ROUND6_CHECKS_FROM, "recompile", "", "with --t3-tags, recompile rewrites t3_refs as skeleton writes it, "
+                                                          "keeps each key the drafter added with its digest refreshed, refuses "
+                                                          "one whose area has no reference and a reference holding a symbolic "
+                                                          "link or an unreadable file, records the tags' sha256 and each "
+                                                          "reference's digest, and on a filled WorkNode adds one open_gap "
+                                                          "(unsettled_detail) per area whose digest is new or changed, its gap "
+                                                          "key stable"),
+    ("backport-criteria", ANY_VERSION, "backport-check", "", "the pinned content_sha256 matches, and each deferred unit's written "
+                                                             "criteria equal the plan text's (its owner document's YAML block at "
+                                                             "--root), item for item; a plan index that disagrees with the plan text "
+                                                             "is a mismatch"),
+
 )
 
 
@@ -5394,7 +6703,8 @@ def main(argv: list[str] | None = None) -> int:
                           help="pm-build-coord's T3 tags file (map/out/t3-tags.json), read only: fills t3_refs and the "
                                "context packet's T3 areas; its sha256 goes in the compile receipt")
     skeleton.add_argument("--t3-refs-root", type=Path, default=T3_REFS_ROOT,
-                          help=f"the folder of T3 references, one folder per area (default {T3_REFS_ROOT})")
+                          help=f"pm-build-coord's folder; an area's T3 reference is its t3refs/<AREA>/ folder, and each "
+                               f"t3_refs key carries that folder's digest (default {T3_REFS_ROOT})")
     check = commands.add_parser("check", help="run the free checks on WorkNode files")
     check.add_argument("paths", type=Path, nargs="*")
     check.add_argument("--schema", type=Path, default=None)
@@ -5421,6 +6731,10 @@ def main(argv: list[str] | None = None) -> int:
     check.add_argument("--t3-tags", type=Path, default=None,
                        help="pm-build-coord's T3 tags file (map/out/t3-tags.json), read only; required with --for-gate and "
                             "--for-dispatch")
+    check.add_argument("--t3-refs-root", type=Path, default=None,
+                       help=f"pm-build-coord's folder, whose t3refs/<AREA>/ folders are the T3 references (such as "
+                            f"{T3_REFS_ROOT}); every t3_refs key must carry its reference's live digest; required with "
+                            "--for-gate and --for-dispatch")
     check.add_argument("--worknodes", type=Path, nargs="+", default=[],
                        help="prerequisite WorkNode files; on --for-gate a file in a prerequisite's write set counts as on "
                             "the base")
@@ -5434,7 +6748,8 @@ def main(argv: list[str] | None = None) -> int:
     setup.add_argument("--base-root", type=Path, required=True, help="the checkout the set's setup commit is made in")
     recompile_command = commands.add_parser("recompile", help="the managing step's recompile: order overlapping write "
                                                               "sets, replace the clock-seam stub, refresh prerequisites, "
-                                                              "render the saved criteria; edits the files in place")
+                                                              "refresh t3_refs (with --t3-tags), render the canonical "
+                                                              "request and its saved criteria; edits the files in place")
     recompile_command.add_argument("paths", type=Path, nargs="+")
     recompile_command.add_argument("--workgraph", type=Path, action="append", default=[],
                                    help="compile receipt (workgraph_construction) giving the WorkGraph order (repeatable)")
@@ -5443,6 +6758,12 @@ def main(argv: list[str] | None = None) -> int:
     recompile_command.add_argument("--clock-seam", default=None, help="the seam as <crate path>::<Type>")
     recompile_command.add_argument("--clock-seam-worknode", default=None,
                                    help="the planned WorkNode that builds the seam; adds the prerequisite and the edge")
+    recompile_command.add_argument("--t3-tags", type=Path, default=None,
+                                   help="pm-build-coord's T3 tags file (map/out/t3-tags.json), read only: rewrites t3_refs "
+                                        "as skeleton writes it, keeping each key the drafter added with its digest "
+                                        "refreshed")
+    recompile_command.add_argument("--t3-refs-root", type=Path, default=T3_REFS_ROOT,
+                                   help=f"pm-build-coord's folder holding t3refs/<AREA>/ (default {T3_REFS_ROOT})")
     recompile_command.add_argument("--receipt", type=Path, default=None,
                                    help="where to write the receipt (default recompile-receipt.json beside the first file)")
     backport = commands.add_parser("backport-check", help="check that a back-port wrote each pinned WorkNode's deferred "
@@ -5494,6 +6815,8 @@ def main(argv: list[str] | None = None) -> int:
         check.error("check needs WorkNode paths and --schema, unless --list-checks is given")
     if args.command == "check" and (args.for_gate or args.for_dispatch) and args.t3_tags is None:
         check.error("--for-gate and --for-dispatch need --t3-tags (pm-build-coord's map/out/t3-tags.json)")
+    if args.command == "check" and (args.for_gate or args.for_dispatch) and args.t3_refs_root is None:
+        check.error("--for-gate and --for-dispatch need --t3-refs-root (pm-build-coord's folder holding t3refs/<AREA>/)")
     if args.command == "check" and args.for_gate and args.base_root is None:
         check.error("--for-gate needs --base-root (the set's base checkout), so the parent-module check runs")
     if args.command == "setup":
@@ -5513,7 +6836,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "recompile":
         try:
             documents, receipt = recompile(args.paths, WorkGraph(args.workgraph) if args.workgraph else None,
-                                           args.worknodes, args.clock_seam, args.clock_seam_worknode)
+                                           args.worknodes, args.clock_seam, args.clock_seam_worknode,
+                                           index=PlanIndex(args.root, args.decisions),
+                                           tags=T3Tags(args.t3_tags) if args.t3_tags else None,
+                                           refs=T3Refs(args.t3_refs_root) if args.t3_tags else None)
         except (RecompileRefused, ValueError, OSError) as error:
             print(f"recompile refused: {error}; no file changed")
             return 2
@@ -5525,6 +6851,8 @@ def main(argv: list[str] | None = None) -> int:
         target.write_text(json.dumps(receipt, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         for entry in receipt["files"]:
             print(f"{entry['worknode_id']}: {'; '.join(entry['changes']) or 'unchanged'}")
+        for line in t3_waiting_lines({"t3_waiting": receipt["t3_waiting"], "t3_waiting_fails": False}):
+            print(line)
         print(f"recompile receipt: {target}")
         return 0
     if args.command == "backport-check":
@@ -5568,12 +6896,25 @@ def main(argv: list[str] | None = None) -> int:
         if tags is not None and tags.error:
             print(tags.error, file=sys.stderr)
             return 1
-        receipt = compile_scope(index, scope, args.out,
-                                catalogue=ScreenCatalogue(args.screen_catalogue) if args.screen_catalogue else None,
-                                graph=WorkGraph(args.workgraph) if args.workgraph else None, known_paths=args.worknodes,
-                                update_paths=args.update_leftovers, hosts=hosts,
-                                skip_registers_in=args.skip_registers_in, t3_tags=tags, t3_refs_root=args.t3_refs_root)
+        if args.update_leftovers and not args.workgraph:
+            print("skeleton --update-leftovers needs --workgraph: the old WorkGraph names the regrouped WorkNode ids",
+                  file=sys.stderr)
+            return 1
+        try:
+            receipt = compile_scope(index, scope, args.out,
+                                    catalogue=ScreenCatalogue(args.screen_catalogue) if args.screen_catalogue else None,
+                                    graph=WorkGraph(args.workgraph) if args.workgraph else None, known_paths=args.worknodes,
+                                    update_paths=args.update_leftovers, hosts=hosts,
+                                    skip_registers_in=args.skip_registers_in, t3_tags=tags, t3_refs_root=args.t3_refs_root)
+        except ScopeRefused as error:
+            print(f"skeleton refused: {error}", file=sys.stderr)
+            return 2
         print(receipt["summary"])
+        for line in uncovered_lines(receipt) + dangling_lines(receipt) + t3_waiting_lines(receipt) + t3_refused_lines(receipt):
+            print(line)
+        if receipt["status"] == "fail":
+            print(f"compile receipt {args.out / 'compile-receipt.json'} says fail; its outputs are written", file=sys.stderr)
+            return 2
         return 0
     if args.command == "check":
         notes: list[str] = []
@@ -5583,7 +6924,8 @@ def main(argv: list[str] | None = None) -> int:
                                    for_dispatch=args.for_dispatch, hosts=hosts, skip_registers_in=args.skip_registers_in,
                                    base_root=args.base_root, decision_store=args.decision_store, for_gate=args.for_gate,
                                    t3_tags=T3Tags(args.t3_tags) if args.t3_tags else None,
-                                   prerequisite_paths=args.worknodes, receipt=receipt)
+                                   prerequisite_paths=args.worknodes, receipt=receipt,
+                                   t3_refs=T3Refs(args.t3_refs_root) if args.t3_refs_root else None)
         for note in notes:
             print(f"note: {note}")
         for problem in problems:
