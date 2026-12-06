@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28747-L64650
+Source lines: L28747-L64654
 
-Source SHA256: `dd332588db636759c4bddaf0dc2270b6acd454cf4155aab2dbb4f26e3081e62f`
+Source SHA256: `c8b33ae3935628f515a7fa6ce92eaedea8f459e73001b851169d537402488c61`
 
 ---
 
@@ -24404,6 +24404,8 @@ canonical_text: |-
   Depth: reports/event-authority-20261116/admission-merge-2/depth/tool.denied.json (SHA-256 08cd7301f50b06c8ae81328f74449c7541ef6b097c00b56a53aa93364d16a59a) grades all twelve criteria PASS. Eleven are carried from the reviewed grade reports/event-authority-20261116/admission-merge-2/readiness-list.json (SHA-256 9662c60d40d2b247567d6007779c36ea6f450c77a2649f176ef42f62c028f792) with every cited quotation re-read at this commit's base, and membership_version is this registry row. Admission record: reports/event-authority-20260911/admission-records/tool.denied.json.
 
   Native execution stays NOT_RUN and every payload version's producer still requires owner adoption. This entry registers only `tool.denied`. It changes no other family, validator, seal condition, retention assignment or holding bucket, and it grants no producer adoption, native claim, readiness clearance or governance seal. It lands only with its merge, after the merge's review pair and the coordinator's landing go.
+
+  Amended in place 2026-12-06 under DL-2620: the `pm.event_payload.tool_denied.v1` payload at 1.0.0 was amended in place before any producer adoption, together with its source definitions `tool_denied_source` and `tool_denied_application_source` and their storage mirrors `dt_tool_denied_source` and `dt_tool_denied_application_source`; the prior bytes are at main 21a73ba3d4. The registry row, schema id and family revision are unchanged. Event Authority lead ruling (B), 2026-12-06: a pre-producer amendment, allowed while every payload version still requires owner adoption with no aliases, legacy readers or persisted records.
 gui_related: false
 gui_classification_reason: Registers one event family in the Event Authority registry; no visual presentation changes.
 depends_on: [DL-039, DL-077, DL-078, DL-096, DL-400, DL-414]
@@ -24536,6 +24538,8 @@ canonical_text: |-
   Depth: reports/event-authority-20261116/admission-merge-2/depth/tool.invoked.json (SHA-256 3b864f17a0936b9cb3acd7c166b65e714c3f3289f1319ec0b94781b539e2ef60) grades all twelve criteria PASS. Eleven are carried from the reviewed grade reports/event-authority-20261116/admission-merge-2/readiness-list.json (SHA-256 9662c60d40d2b247567d6007779c36ea6f450c77a2649f176ef42f62c028f792) with every cited quotation re-read at this commit's base, and membership_version is this registry row. Admission record: reports/event-authority-20260911/admission-records/tool.invoked.json.
 
   Native execution stays NOT_RUN and every payload version's producer still requires owner adoption. This entry registers only `tool.invoked`. It changes no other family, validator, seal condition, retention assignment or holding bucket, and it grants no producer adoption, native claim, readiness clearance or governance seal. It lands only with its merge, after the merge's review pair and the coordinator's landing go.
+
+  Amended in place 2026-12-06 under DL-2620: the `pm.event_payload.tool_invoked.v1` payload at 1.0.0 was amended in place before any producer adoption, together with its source definitions `tool_invoked_source` and `tool_invoked_application_source` and their storage mirrors `dt_tool_invoked_source` and `dt_tool_invoked_application_source`; the prior bytes are at main 21a73ba3d4. The registry row, schema id and family revision are unchanged. Event Authority lead ruling (B), 2026-12-06: a pre-producer amendment, allowed while every payload version still requires owner adoption with no aliases, legacy readers or persisted records.
 gui_related: false
 gui_classification_reason: Registers one event family in the Event Authority registry; no visual presentation changes.
 depends_on: [DL-039, DL-077, DL-078, DL-096, DL-400, DL-414]

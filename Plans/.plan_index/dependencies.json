@@ -165987,7 +165987,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-06T04:01:22Z",
+  "generated_at_utc": "2026-12-06T05:10:51Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -216438,8 +216438,8 @@
       "source_location": {
         "heading": "DL-2426: Event Authority registers tool.execution_completed (admission merge 2)",
         "heading_level": 3,
-        "heading_line": 53172,
-        "line": 53174,
+        "heading_line": 53174,
+        "line": 53176,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216455,8 +216455,8 @@
       "source_location": {
         "heading": "DL-2427: Event Authority registers tool.execution_started (admission merge 2)",
         "heading_level": 3,
-        "heading_line": 53216,
-        "line": 53218,
+        "heading_line": 53218,
+        "line": 53220,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216472,8 +216472,8 @@
       "source_location": {
         "heading": "DL-2428: Event Authority registers tool.invoked (admission merge 2)",
         "heading_level": 3,
-        "heading_line": 53260,
-        "line": 53262,
+        "heading_line": 53262,
+        "line": 53264,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216489,8 +216489,8 @@
       "source_location": {
         "heading": "DL-2429: Event Authority registers wizard.blocked (admission merge 2)",
         "heading_level": 3,
-        "heading_line": 53304,
-        "line": 53306,
+        "heading_line": 53308,
+        "line": 53310,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216523,8 +216523,8 @@
       "source_location": {
         "heading": "DL-2430: Event Authority registers wizard.deferred_payload.loaded (admission merge 2)",
         "heading_level": 3,
-        "heading_line": 53348,
-        "line": 53350,
+        "heading_line": 53352,
+        "line": 53354,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216540,8 +216540,8 @@
       "source_location": {
         "heading": "DL-2431: Event Authority registers wizard.opened (admission merge 2)",
         "heading_level": 3,
-        "heading_line": 53392,
-        "line": 53394,
+        "heading_line": 53396,
+        "line": 53398,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216557,8 +216557,8 @@
       "source_location": {
         "heading": "DL-2432: Event Authority registers wizard.unblocked (admission merge 2)",
         "heading_level": 3,
-        "heading_line": 53436,
-        "line": 53438,
+        "heading_line": 53440,
+        "line": 53442,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216574,8 +216574,8 @@
       "source_location": {
         "heading": "DL-2433: Event Authority registers worktree.created (admission merge 2)",
         "heading_level": 3,
-        "heading_line": 53480,
-        "line": 53482,
+        "heading_line": 53484,
+        "line": 53486,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216591,8 +216591,8 @@
       "source_location": {
         "heading": "DL-2434: Event Authority registers worktree.deleted (admission merge 2)",
         "heading_level": 3,
-        "heading_line": 53524,
-        "line": 53526,
+        "heading_line": 53528,
+        "line": 53530,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216608,8 +216608,8 @@
       "source_location": {
         "heading": "DL-2435: Event Authority revises goal.blocked (S5b)",
         "heading_level": 3,
-        "heading_line": 53568,
-        "line": 53570,
+        "heading_line": 53572,
+        "line": 53574,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216625,8 +216625,8 @@
       "source_location": {
         "heading": "DL-2436: Event Authority revises goal.completed (S5b)",
         "heading_level": 3,
-        "heading_line": 53618,
-        "line": 53620,
+        "heading_line": 53622,
+        "line": 53624,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216642,8 +216642,8 @@
       "source_location": {
         "heading": "DL-2437: Event Authority revises goal_run.stopped (S5b)",
         "heading_level": 3,
-        "heading_line": 53669,
-        "line": 53671,
+        "heading_line": 53673,
+        "line": 53675,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216659,8 +216659,8 @@
       "source_location": {
         "heading": "DL-2438: Event Authority revises goal_run.blocked (S5b)",
         "heading_level": 3,
-        "heading_line": 53720,
-        "line": 53722,
+        "heading_line": 53724,
+        "line": 53726,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216676,8 +216676,8 @@
       "source_location": {
         "heading": "DL-2439: Event Authority revises goal_run.replanned (S5b)",
         "heading_level": 3,
-        "heading_line": 53771,
-        "line": 53773,
+        "heading_line": 53775,
+        "line": 53777,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216710,8 +216710,8 @@
       "source_location": {
         "heading": "DL-2440: Event Authority revises goal.evidence_captured (S5b)",
         "heading_level": 3,
-        "heading_line": 53822,
-        "line": 53824,
+        "heading_line": 53826,
+        "line": 53828,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216727,8 +216727,8 @@
       "source_location": {
         "heading": "DL-2441: Event Authority revises goal.receipt_recorded (S5b)",
         "heading_level": 3,
-        "heading_line": 53873,
-        "line": 53875,
+        "heading_line": 53877,
+        "line": 53879,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216744,8 +216744,8 @@
       "source_location": {
         "heading": "DL-2442: Event Authority revises goal.tool_check_recorded (S5b)",
         "heading_level": 3,
-        "heading_line": 53924,
-        "line": 53926,
+        "heading_line": 53928,
+        "line": 53930,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216761,8 +216761,8 @@
       "source_location": {
         "heading": "DL-2443: Event Authority defers five Goal definition confirmations to merge 3",
         "heading_level": 3,
-        "heading_line": 53975,
-        "line": 53977,
+        "heading_line": 53979,
+        "line": 53981,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216778,8 +216778,8 @@
       "source_location": {
         "heading": "DL-2444: Event Authority registers usage.event (admission merge 2)",
         "heading_level": 3,
-        "heading_line": 54036,
-        "line": 54038,
+        "heading_line": 54040,
+        "line": 54042,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216812,8 +216812,8 @@
       "source_location": {
         "heading": "DL-2450: FileSafe policy degradation has its own Application count bucket",
         "heading_level": 3,
-        "heading_line": 54080,
-        "line": 54082,
+        "heading_line": 54084,
+        "line": 54086,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216829,8 +216829,8 @@
       "source_location": {
         "heading": "DL-2451: Event Authority corrects auth.github.authenticated (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 54127,
-        "line": 54129,
+        "heading_line": 54131,
+        "line": 54133,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216846,8 +216846,8 @@
       "source_location": {
         "heading": "DL-2452: Event Authority corrects auth.github.device_code.issued (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 54188,
-        "line": 54190,
+        "heading_line": 54192,
+        "line": 54194,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216863,8 +216863,8 @@
       "source_location": {
         "heading": "DL-2453: Event Authority corrects auth.github.disconnected (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 54250,
-        "line": 54252,
+        "heading_line": 54254,
+        "line": 54256,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216880,8 +216880,8 @@
       "source_location": {
         "heading": "DL-2454: Event Authority corrects auth.github.failed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 54311,
-        "line": 54313,
+        "heading_line": 54315,
+        "line": 54317,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216897,8 +216897,8 @@
       "source_location": {
         "heading": "DL-2455: Event Authority corrects auth.github.token.polling (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 54372,
-        "line": 54374,
+        "heading_line": 54376,
+        "line": 54378,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216914,8 +216914,8 @@
       "source_location": {
         "heading": "DL-2456: Event Authority corrects backup.destination_changed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 54433,
-        "line": 54435,
+        "heading_line": 54437,
+        "line": 54439,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216931,8 +216931,8 @@
       "source_location": {
         "heading": "DL-2457: Event Authority corrects backup.state_changed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 54494,
-        "line": 54496,
+        "heading_line": 54498,
+        "line": 54500,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216948,8 +216948,8 @@
       "source_location": {
         "heading": "DL-2458: Event Authority corrects browser.context_captured (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 54556,
-        "line": 54558,
+        "heading_line": 54560,
+        "line": 54562,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216965,8 +216965,8 @@
       "source_location": {
         "heading": "DL-2459: Event Authority corrects browser.context_share_revoked (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 54618,
-        "line": 54620,
+        "heading_line": 54622,
+        "line": 54624,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -216999,8 +216999,8 @@
       "source_location": {
         "heading": "DL-2460: Event Authority corrects browser.context_shared (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 54680,
-        "line": 54682,
+        "heading_line": 54684,
+        "line": 54686,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217016,8 +217016,8 @@
       "source_location": {
         "heading": "DL-2461: Event Authority corrects bundle.annotation_state_changed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 54742,
-        "line": 54744,
+        "heading_line": 54746,
+        "line": 54748,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217033,8 +217033,8 @@
       "source_location": {
         "heading": "DL-2462: Event Authority corrects bundle.note_created (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 54804,
-        "line": 54806,
+        "heading_line": 54808,
+        "line": 54810,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217050,8 +217050,8 @@
       "source_location": {
         "heading": "DL-2463: Event Authority corrects bundle.note_status_changed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 54865,
-        "line": 54867,
+        "heading_line": 54869,
+        "line": 54871,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217067,8 +217067,8 @@
       "source_location": {
         "heading": "DL-2464: Event Authority corrects bundle.revision_completed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 54926,
-        "line": 54928,
+        "heading_line": 54930,
+        "line": 54932,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217084,8 +217084,8 @@
       "source_location": {
         "heading": "DL-2465: Event Authority corrects bundle.revision_interrupted (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 54987,
-        "line": 54989,
+        "heading_line": 54991,
+        "line": 54993,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217101,8 +217101,8 @@
       "source_location": {
         "heading": "DL-2466: Event Authority corrects bundle.revision_requested (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 55048,
-        "line": 55050,
+        "heading_line": 55052,
+        "line": 55054,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217118,8 +217118,8 @@
       "source_location": {
         "heading": "DL-2467: Event Authority corrects bundle.revision_started (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 55109,
-        "line": 55111,
+        "heading_line": 55113,
+        "line": 55115,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217135,8 +217135,8 @@
       "source_location": {
         "heading": "DL-2468: Event Authority corrects bundle.selection_forward_blocked (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 55170,
-        "line": 55172,
+        "heading_line": 55174,
+        "line": 55176,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217152,8 +217152,8 @@
       "source_location": {
         "heading": "DL-2469: Event Authority corrects bundle.selection_sent_to_chat (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 55233,
-        "line": 55235,
+        "heading_line": 55237,
+        "line": 55239,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217186,8 +217186,8 @@
       "source_location": {
         "heading": "DL-2470: Event Authority corrects catalog.install.completed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 55295,
-        "line": 55297,
+        "heading_line": 55299,
+        "line": 55301,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217203,8 +217203,8 @@
       "source_location": {
         "heading": "DL-2471: Event Authority corrects catalog.install.started (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 55357,
-        "line": 55359,
+        "heading_line": 55361,
+        "line": 55363,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217220,8 +217220,8 @@
       "source_location": {
         "heading": "DL-2472: Event Authority corrects catalog.remove.completed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 55419,
-        "line": 55421,
+        "heading_line": 55423,
+        "line": 55425,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217237,8 +217237,8 @@
       "source_location": {
         "heading": "DL-2473: Event Authority corrects catalog.remove.started (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 55481,
-        "line": 55483,
+        "heading_line": 55485,
+        "line": 55487,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217254,8 +217254,8 @@
       "source_location": {
         "heading": "DL-2474: Event Authority corrects catalog.update.completed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 55543,
-        "line": 55545,
+        "heading_line": 55547,
+        "line": 55549,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217271,8 +217271,8 @@
       "source_location": {
         "heading": "DL-2475: Event Authority corrects catalog.update.started (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 55605,
-        "line": 55607,
+        "heading_line": 55609,
+        "line": 55611,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217288,8 +217288,8 @@
       "source_location": {
         "heading": "DL-2476: Event Authority corrects chat.message (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 55667,
-        "line": 55669,
+        "heading_line": 55671,
+        "line": 55673,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217305,8 +217305,8 @@
       "source_location": {
         "heading": "DL-2477: Event Authority corrects chat.response_stop_requested (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 55729,
-        "line": 55731,
+        "heading_line": 55733,
+        "line": 55735,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217322,8 +217322,8 @@
       "source_location": {
         "heading": "DL-2478: Event Authority corrects chat.thread_archived (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 55790,
-        "line": 55792,
+        "heading_line": 55794,
+        "line": 55796,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217339,8 +217339,8 @@
       "source_location": {
         "heading": "DL-2479: Event Authority corrects chat.thread_created (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 55852,
-        "line": 55854,
+        "heading_line": 55856,
+        "line": 55858,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217373,8 +217373,8 @@
       "source_location": {
         "heading": "DL-2480: Event Authority corrects chat.thread_deleted (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 55914,
-        "line": 55916,
+        "heading_line": 55918,
+        "line": 55920,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217390,8 +217390,8 @@
       "source_location": {
         "heading": "DL-2481: Event Authority corrects chat.thread_worktree_bound (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 55976,
-        "line": 55978,
+        "heading_line": 55980,
+        "line": 55982,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217407,8 +217407,8 @@
       "source_location": {
         "heading": "DL-2482: Event Authority corrects chat.thread_worktree_create_failed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 56038,
-        "line": 56040,
+        "heading_line": 56042,
+        "line": 56044,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217424,8 +217424,8 @@
       "source_location": {
         "heading": "DL-2483: Event Authority corrects chat.thread_worktree_merge_failed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 56101,
-        "line": 56103,
+        "heading_line": 56105,
+        "line": 56107,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217441,8 +217441,8 @@
       "source_location": {
         "heading": "DL-2484: Event Authority corrects chat.thread_worktree_merged (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 56164,
-        "line": 56166,
+        "heading_line": 56168,
+        "line": 56170,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217458,8 +217458,8 @@
       "source_location": {
         "heading": "DL-2485: Event Authority corrects chat.thread_worktree_pr_created (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 56226,
-        "line": 56228,
+        "heading_line": 56230,
+        "line": 56232,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217475,8 +217475,8 @@
       "source_location": {
         "heading": "DL-2486: Event Authority corrects chat.thread_worktree_pr_failed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 56289,
-        "line": 56291,
+        "heading_line": 56293,
+        "line": 56295,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217492,8 +217492,8 @@
       "source_location": {
         "heading": "DL-2487: Event Authority corrects chat.thread_worktree_pre_merge_test_failed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 56352,
-        "line": 56354,
+        "heading_line": 56356,
+        "line": 56358,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217509,8 +217509,8 @@
       "source_location": {
         "heading": "DL-2488: Event Authority corrects chat.thread_worktree_pre_merge_test_passed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 56415,
-        "line": 56417,
+        "heading_line": 56419,
+        "line": 56421,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217526,8 +217526,8 @@
       "source_location": {
         "heading": "DL-2489: Event Authority corrects chat.thread_worktree_pre_merge_test_started (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 56478,
-        "line": 56480,
+        "heading_line": 56482,
+        "line": 56484,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217560,8 +217560,8 @@
       "source_location": {
         "heading": "DL-2490: Event Authority corrects chat.thread_worktree_renamed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 56541,
-        "line": 56543,
+        "heading_line": 56545,
+        "line": 56547,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217577,8 +217577,8 @@
       "source_location": {
         "heading": "DL-2491: Event Authority corrects chat.thread_worktree_unbound (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 56603,
-        "line": 56605,
+        "heading_line": 56607,
+        "line": 56609,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217594,8 +217594,8 @@
       "source_location": {
         "heading": "DL-2492: Event Authority corrects concern.assigned (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 56665,
-        "line": 56667,
+        "heading_line": 56669,
+        "line": 56671,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217611,8 +217611,8 @@
       "source_location": {
         "heading": "DL-2493: Event Authority corrects concern.created (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 56726,
-        "line": 56728,
+        "heading_line": 56730,
+        "line": 56732,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217628,8 +217628,8 @@
       "source_location": {
         "heading": "DL-2494: Event Authority corrects concern.evidence_linked (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 56787,
-        "line": 56789,
+        "heading_line": 56791,
+        "line": 56793,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217645,8 +217645,8 @@
       "source_location": {
         "heading": "DL-2495: Event Authority corrects concern.promoted (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 56848,
-        "line": 56850,
+        "heading_line": 56852,
+        "line": 56854,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217662,8 +217662,8 @@
       "source_location": {
         "heading": "DL-2496: Event Authority corrects concern.reopened (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 56909,
-        "line": 56911,
+        "heading_line": 56913,
+        "line": 56915,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217679,8 +217679,8 @@
       "source_location": {
         "heading": "DL-2497: Event Authority corrects concern.resolved (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 56970,
-        "line": 56972,
+        "heading_line": 56974,
+        "line": 56976,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217696,8 +217696,8 @@
       "source_location": {
         "heading": "DL-2498: Event Authority corrects concern.updated (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 57031,
-        "line": 57033,
+        "heading_line": 57035,
+        "line": 57037,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217713,8 +217713,8 @@
       "source_location": {
         "heading": "DL-2499: Event Authority corrects config.migrated (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 57092,
-        "line": 57094,
+        "heading_line": 57096,
+        "line": 57098,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217747,8 +217747,8 @@
       "source_location": {
         "heading": "DL-2500: Event Authority corrects config.validation.failed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 57153,
-        "line": 57155,
+        "heading_line": 57157,
+        "line": 57159,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217764,8 +217764,8 @@
       "source_location": {
         "heading": "DL-2501: Event Authority corrects crew.board_message_posted (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 57214,
-        "line": 57216,
+        "heading_line": 57218,
+        "line": 57220,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217781,8 +217781,8 @@
       "source_location": {
         "heading": "DL-2502: Event Authority corrects crew.board_message_read (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 57276,
-        "line": 57278,
+        "heading_line": 57280,
+        "line": 57282,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217798,8 +217798,8 @@
       "source_location": {
         "heading": "DL-2503: Event Authority corrects crew.board_messages_archived (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 57338,
-        "line": 57340,
+        "heading_line": 57342,
+        "line": 57344,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217815,8 +217815,8 @@
       "source_location": {
         "heading": "DL-2504: Event Authority corrects debug.investigation.context_item_added (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 57400,
-        "line": 57402,
+        "heading_line": 57404,
+        "line": 57406,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217832,8 +217832,8 @@
       "source_location": {
         "heading": "DL-2505: Event Authority corrects debug.investigation.context_item_state_changed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 57462,
-        "line": 57464,
+        "heading_line": 57466,
+        "line": 57468,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217849,8 +217849,8 @@
       "source_location": {
         "heading": "DL-2506: Event Authority corrects debug.investigation.exported (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 57524,
-        "line": 57526,
+        "heading_line": 57528,
+        "line": 57530,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217866,8 +217866,8 @@
       "source_location": {
         "heading": "DL-2507: Event Authority corrects debug.investigation.imported (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 57585,
-        "line": 57587,
+        "heading_line": 57589,
+        "line": 57591,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217883,8 +217883,8 @@
       "source_location": {
         "heading": "DL-2508: Event Authority corrects debug.investigation.started (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 57646,
-        "line": 57648,
+        "heading_line": 57650,
+        "line": 57652,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217900,8 +217900,8 @@
       "source_location": {
         "heading": "DL-2509: Event Authority corrects debug.investigation.target_bound (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 57707,
-        "line": 57709,
+        "heading_line": 57711,
+        "line": 57713,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217934,8 +217934,8 @@
       "source_location": {
         "heading": "DL-2510: Event Authority corrects debug.investigation.verification_recorded (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 57769,
-        "line": 57771,
+        "heading_line": 57773,
+        "line": 57775,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217951,8 +217951,8 @@
       "source_location": {
         "heading": "DL-2511: Event Authority corrects dev.session.restarting (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 57831,
-        "line": 57833,
+        "heading_line": 57835,
+        "line": 57837,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217968,8 +217968,8 @@
       "source_location": {
         "heading": "DL-2512: Event Authority corrects dev.session.started (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 57892,
-        "line": 57894,
+        "heading_line": 57896,
+        "line": 57898,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -217985,8 +217985,8 @@
       "source_location": {
         "heading": "DL-2513: Event Authority corrects dev.session.stopped (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 57953,
-        "line": 57955,
+        "heading_line": 57957,
+        "line": 57959,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218002,8 +218002,8 @@
       "source_location": {
         "heading": "DL-2514: Event Authority corrects dev.session.stopping (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 58014,
-        "line": 58016,
+        "heading_line": 58018,
+        "line": 58020,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218019,8 +218019,8 @@
       "source_location": {
         "heading": "DL-2515: Event Authority corrects doctor.custom_headless.checked (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 58075,
-        "line": 58077,
+        "heading_line": 58079,
+        "line": 58081,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218036,8 +218036,8 @@
       "source_location": {
         "heading": "DL-2516: Event Authority corrects filesafe.command_denied (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 58137,
-        "line": 58139,
+        "heading_line": 58141,
+        "line": 58143,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218053,8 +218053,8 @@
       "source_location": {
         "heading": "DL-2517: Event Authority corrects filesafe.destructive_override_denied (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 58199,
-        "line": 58201,
+        "heading_line": 58203,
+        "line": 58205,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218070,8 +218070,8 @@
       "source_location": {
         "heading": "DL-2518: Event Authority corrects filesafe.destructive_override_requested (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 58262,
-        "line": 58264,
+        "heading_line": 58266,
+        "line": 58268,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218087,8 +218087,8 @@
       "source_location": {
         "heading": "DL-2519: Event Authority corrects filesafe.guard_init_failed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 58325,
-        "line": 58327,
+        "heading_line": 58329,
+        "line": 58331,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218121,8 +218121,8 @@
       "source_location": {
         "heading": "DL-2520: Event Authority corrects filesafe.path_denied (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 58387,
-        "line": 58389,
+        "heading_line": 58391,
+        "line": 58393,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218138,8 +218138,8 @@
       "source_location": {
         "heading": "DL-2521: Event Authority corrects filesafe.policy_degraded (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 58449,
-        "line": 58451,
+        "heading_line": 58453,
+        "line": 58455,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218155,8 +218155,8 @@
       "source_location": {
         "heading": "DL-2522: Event Authority corrects live.artifact.created (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 58512,
-        "line": 58514,
+        "heading_line": 58516,
+        "line": 58518,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218172,8 +218172,8 @@
       "source_location": {
         "heading": "DL-2523: Event Authority corrects live.session.completed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 58573,
-        "line": 58575,
+        "heading_line": 58577,
+        "line": 58579,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218189,8 +218189,8 @@
       "source_location": {
         "heading": "DL-2524: Event Authority corrects live.session.degraded (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 58634,
-        "line": 58636,
+        "heading_line": 58638,
+        "line": 58640,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218206,8 +218206,8 @@
       "source_location": {
         "heading": "DL-2525: Event Authority corrects live.session.started (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 58695,
-        "line": 58697,
+        "heading_line": 58699,
+        "line": 58701,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218223,8 +218223,8 @@
       "source_location": {
         "heading": "DL-2526: Event Authority corrects live.step.updated (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 58756,
-        "line": 58758,
+        "heading_line": 58760,
+        "line": 58762,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218240,8 +218240,8 @@
       "source_location": {
         "heading": "DL-2527: Event Authority corrects model.catalog_refreshed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 58817,
-        "line": 58819,
+        "heading_line": 58821,
+        "line": 58823,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218257,8 +218257,8 @@
       "source_location": {
         "heading": "DL-2528: Event Authority corrects panel.redocked (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 58879,
-        "line": 58881,
+        "heading_line": 58883,
+        "line": 58885,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218274,8 +218274,8 @@
       "source_location": {
         "heading": "DL-2529: Event Authority corrects panel.undocked (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 58940,
-        "line": 58942,
+        "heading_line": 58944,
+        "line": 58946,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218308,8 +218308,8 @@
       "source_location": {
         "heading": "DL-2530: Event Authority corrects parser.error (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 59001,
-        "line": 59003,
+        "heading_line": 59005,
+        "line": 59007,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218325,8 +218325,8 @@
       "source_location": {
         "heading": "DL-2531: Event Authority corrects persona.created (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 59062,
-        "line": 59064,
+        "heading_line": 59066,
+        "line": 59068,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218342,8 +218342,8 @@
       "source_location": {
         "heading": "DL-2532: Event Authority corrects persona.deleted (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 59124,
-        "line": 59126,
+        "heading_line": 59128,
+        "line": 59130,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218359,8 +218359,8 @@
       "source_location": {
         "heading": "DL-2533: Event Authority corrects persona.exported (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 59186,
-        "line": 59188,
+        "heading_line": 59190,
+        "line": 59192,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218376,8 +218376,8 @@
       "source_location": {
         "heading": "DL-2534: Event Authority corrects persona.imported (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 59248,
-        "line": 59250,
+        "heading_line": 59252,
+        "line": 59254,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218393,8 +218393,8 @@
       "source_location": {
         "heading": "DL-2535: Event Authority corrects persona.selected (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 59310,
-        "line": 59312,
+        "heading_line": 59314,
+        "line": 59316,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218410,8 +218410,8 @@
       "source_location": {
         "heading": "DL-2536: Event Authority corrects persona.updated (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 59372,
-        "line": 59374,
+        "heading_line": 59376,
+        "line": 59378,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218427,8 +218427,8 @@
       "source_location": {
         "heading": "DL-2537: Event Authority corrects phase.force_completed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 59434,
-        "line": 59436,
+        "heading_line": 59438,
+        "line": 59440,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218444,8 +218444,8 @@
       "source_location": {
         "heading": "DL-2538: Event Authority corrects plugin.hook.blocked (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 59495,
-        "line": 59497,
+        "heading_line": 59499,
+        "line": 59501,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218461,8 +218461,8 @@
       "source_location": {
         "heading": "DL-2539: Event Authority corrects plugin.hook.error (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 59557,
-        "line": 59559,
+        "heading_line": 59561,
+        "line": 59563,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218495,8 +218495,8 @@
       "source_location": {
         "heading": "DL-2540: Event Authority corrects plugin.hook.invoked (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 59619,
-        "line": 59621,
+        "heading_line": 59623,
+        "line": 59625,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218512,8 +218512,8 @@
       "source_location": {
         "heading": "DL-2541: Event Authority corrects plugin.load_failed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 59681,
-        "line": 59683,
+        "heading_line": 59685,
+        "line": 59687,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218529,8 +218529,8 @@
       "source_location": {
         "heading": "DL-2542: Event Authority corrects plugin.loaded (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 59743,
-        "line": 59745,
+        "heading_line": 59747,
+        "line": 59749,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218546,8 +218546,8 @@
       "source_location": {
         "heading": "DL-2543: Event Authority corrects plugin.permission.override (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 59805,
-        "line": 59807,
+        "heading_line": 59809,
+        "line": 59811,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218563,8 +218563,8 @@
       "source_location": {
         "heading": "DL-2544: Event Authority corrects plugin.tool.collision (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 59867,
-        "line": 59869,
+        "heading_line": 59871,
+        "line": 59873,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218580,8 +218580,8 @@
       "source_location": {
         "heading": "DL-2545: Event Authority corrects plugin.tool.registered (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 59929,
-        "line": 59931,
+        "heading_line": 59933,
+        "line": 59935,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218597,8 +218597,8 @@
       "source_location": {
         "heading": "DL-2546: Event Authority corrects preview.session.refreshed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 59991,
-        "line": 59993,
+        "heading_line": 59995,
+        "line": 59997,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218614,8 +218614,8 @@
       "source_location": {
         "heading": "DL-2547: Event Authority corrects preview.session.started (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 60052,
-        "line": 60054,
+        "heading_line": 60056,
+        "line": 60058,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218631,8 +218631,8 @@
       "source_location": {
         "heading": "DL-2548: Event Authority corrects preview.session.stopped (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 60113,
-        "line": 60115,
+        "heading_line": 60117,
+        "line": 60119,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218648,8 +218648,8 @@
       "source_location": {
         "heading": "DL-2549: Event Authority corrects remote_access.private_endpoint_state_changed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 60174,
-        "line": 60176,
+        "heading_line": 60178,
+        "line": 60180,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218682,8 +218682,8 @@
       "source_location": {
         "heading": "DL-2550: Event Authority corrects remote_access.proxy_state_changed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 60236,
-        "line": 60238,
+        "heading_line": 60240,
+        "line": 60242,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218699,8 +218699,8 @@
       "source_location": {
         "heading": "DL-2551: Event Authority corrects remote_access.public_security_violation_detected (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 60298,
-        "line": 60300,
+        "heading_line": 60302,
+        "line": 60304,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218716,8 +218716,8 @@
       "source_location": {
         "heading": "DL-2552: Event Authority corrects remote_access.remote_link_state_changed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 60360,
-        "line": 60362,
+        "heading_line": 60364,
+        "line": 60366,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218733,8 +218733,8 @@
       "source_location": {
         "heading": "DL-2553: Event Authority corrects remote_access.route_migration_state_changed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 60422,
-        "line": 60424,
+        "heading_line": 60426,
+        "line": 60428,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218750,8 +218750,8 @@
       "source_location": {
         "heading": "DL-2554: Event Authority corrects remote_access.route_preference_changed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 60484,
-        "line": 60486,
+        "heading_line": 60488,
+        "line": 60490,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218767,8 +218767,8 @@
       "source_location": {
         "heading": "DL-2555: Event Authority corrects remote_access.route_state_changed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 60546,
-        "line": 60548,
+        "heading_line": 60550,
+        "line": 60552,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218784,8 +218784,8 @@
       "source_location": {
         "heading": "DL-2556: Event Authority corrects remote_access.route_test_completed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 60608,
-        "line": 60610,
+        "heading_line": 60612,
+        "line": 60614,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218801,8 +218801,8 @@
       "source_location": {
         "heading": "DL-2557: Event Authority corrects restore.state_changed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 60670,
-        "line": 60672,
+        "heading_line": 60674,
+        "line": 60676,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218818,8 +218818,8 @@
       "source_location": {
         "heading": "DL-2558: Event Authority corrects run.background_enqueued (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 60732,
-        "line": 60734,
+        "heading_line": 60736,
+        "line": 60738,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218835,8 +218835,8 @@
       "source_location": {
         "heading": "DL-2559: Event Authority corrects server.catalog_changed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 60794,
-        "line": 60796,
+        "heading_line": 60798,
+        "line": 60800,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218869,8 +218869,8 @@
       "source_location": {
         "heading": "DL-2560: Event Authority corrects server.client_pairing_state_changed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 60855,
-        "line": 60857,
+        "heading_line": 60859,
+        "line": 60861,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218886,8 +218886,8 @@
       "source_location": {
         "heading": "DL-2561: Event Authority corrects server.client_revoked (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 60917,
-        "line": 60919,
+        "heading_line": 60921,
+        "line": 60923,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218903,8 +218903,8 @@
       "source_location": {
         "heading": "DL-2562: Event Authority corrects server.client_trust_changed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 60978,
-        "line": 60980,
+        "heading_line": 60982,
+        "line": 60984,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218920,8 +218920,8 @@
       "source_location": {
         "heading": "DL-2563: Event Authority corrects server.connection_state_changed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 61039,
-        "line": 61041,
+        "heading_line": 61043,
+        "line": 61045,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218937,8 +218937,8 @@
       "source_location": {
         "heading": "DL-2564: Event Authority corrects server.discovery_expired (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 61101,
-        "line": 61103,
+        "heading_line": 61105,
+        "line": 61107,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218954,8 +218954,8 @@
       "source_location": {
         "heading": "DL-2565: Event Authority corrects server.discovery_observed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 61162,
-        "line": 61164,
+        "heading_line": 61166,
+        "line": 61168,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218971,8 +218971,8 @@
       "source_location": {
         "heading": "DL-2566: Event Authority corrects server.endpoint_changed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 61223,
-        "line": 61225,
+        "heading_line": 61227,
+        "line": 61229,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -218988,8 +218988,8 @@
       "source_location": {
         "heading": "DL-2567: Event Authority corrects server.identity_mismatch_detected (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 61284,
-        "line": 61286,
+        "heading_line": 61288,
+        "line": 61290,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219005,8 +219005,8 @@
       "source_location": {
         "heading": "DL-2568: Event Authority corrects subagent.budget_warning (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 61346,
-        "line": 61348,
+        "heading_line": 61350,
+        "line": 61352,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219022,8 +219022,8 @@
       "source_location": {
         "heading": "DL-2569: Event Authority corrects subagent.cancelled (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 61408,
-        "line": 61410,
+        "heading_line": 61412,
+        "line": 61414,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219056,8 +219056,8 @@
       "source_location": {
         "heading": "DL-2570: Event Authority corrects subagent.completed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 61470,
-        "line": 61472,
+        "heading_line": 61474,
+        "line": 61476,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219073,8 +219073,8 @@
       "source_location": {
         "heading": "DL-2571: Event Authority corrects subagent.context_warning (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 61532,
-        "line": 61534,
+        "heading_line": 61536,
+        "line": 61538,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219090,8 +219090,8 @@
       "source_location": {
         "heading": "DL-2572: Event Authority corrects subagent.escalated (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 61594,
-        "line": 61596,
+        "heading_line": 61598,
+        "line": 61600,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219107,8 +219107,8 @@
       "source_location": {
         "heading": "DL-2573: Event Authority corrects subagent.failed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 61656,
-        "line": 61658,
+        "heading_line": 61660,
+        "line": 61662,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219124,8 +219124,8 @@
       "source_location": {
         "heading": "DL-2574: Event Authority corrects subagent.message_received (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 61718,
-        "line": 61720,
+        "heading_line": 61722,
+        "line": 61724,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219141,8 +219141,8 @@
       "source_location": {
         "heading": "DL-2575: Event Authority corrects subagent.message_sent (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 61780,
-        "line": 61782,
+        "heading_line": 61784,
+        "line": 61786,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219158,8 +219158,8 @@
       "source_location": {
         "heading": "DL-2576: Event Authority corrects subagent.model_switched (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 61842,
-        "line": 61844,
+        "heading_line": 61846,
+        "line": 61848,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219175,8 +219175,8 @@
       "source_location": {
         "heading": "DL-2577: Event Authority corrects subagent.output_truncated (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 61904,
-        "line": 61906,
+        "heading_line": 61908,
+        "line": 61910,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219192,8 +219192,8 @@
       "source_location": {
         "heading": "DL-2578: Event Authority corrects subagent.paused (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 61966,
-        "line": 61968,
+        "heading_line": 61970,
+        "line": 61972,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219209,8 +219209,8 @@
       "source_location": {
         "heading": "DL-2579: Event Authority corrects subagent.progress (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 62028,
-        "line": 62030,
+        "heading_line": 62032,
+        "line": 62034,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219243,8 +219243,8 @@
       "source_location": {
         "heading": "DL-2580: Event Authority corrects subagent.resumed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 62090,
-        "line": 62092,
+        "heading_line": 62094,
+        "line": 62096,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219260,8 +219260,8 @@
       "source_location": {
         "heading": "DL-2581: Event Authority corrects subagent.retried (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 62152,
-        "line": 62154,
+        "heading_line": 62156,
+        "line": 62158,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219277,8 +219277,8 @@
       "source_location": {
         "heading": "DL-2582: Event Authority corrects subagent.spawned (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 62214,
-        "line": 62216,
+        "heading_line": 62218,
+        "line": 62220,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219294,8 +219294,8 @@
       "source_location": {
         "heading": "DL-2583: Event Authority corrects subagent.started (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 62276,
-        "line": 62278,
+        "heading_line": 62280,
+        "line": 62282,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219311,8 +219311,8 @@
       "source_location": {
         "heading": "DL-2584: Event Authority corrects subagent.timeout (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 62338,
-        "line": 62340,
+        "heading_line": 62342,
+        "line": 62344,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219328,8 +219328,8 @@
       "source_location": {
         "heading": "DL-2585: Event Authority corrects subagent.tool_called (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 62400,
-        "line": 62402,
+        "heading_line": 62404,
+        "line": 62406,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219345,8 +219345,8 @@
       "source_location": {
         "heading": "DL-2586: Event Authority corrects subagent.tool_completed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 62462,
-        "line": 62464,
+        "heading_line": 62466,
+        "line": 62468,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219362,8 +219362,8 @@
       "source_location": {
         "heading": "DL-2587: Event Authority corrects tool.denied (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 62524,
-        "line": 62526,
+        "heading_line": 62528,
+        "line": 62530,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219379,8 +219379,8 @@
       "source_location": {
         "heading": "DL-2588: Event Authority corrects tool.execution_completed (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 62585,
-        "line": 62587,
+        "heading_line": 62589,
+        "line": 62591,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219396,8 +219396,8 @@
       "source_location": {
         "heading": "DL-2589: Event Authority corrects tool.execution_started (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 62647,
-        "line": 62649,
+        "heading_line": 62651,
+        "line": 62653,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219430,8 +219430,8 @@
       "source_location": {
         "heading": "DL-2590: Event Authority corrects tool.invoked (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 62709,
-        "line": 62711,
+        "heading_line": 62713,
+        "line": 62715,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219447,8 +219447,8 @@
       "source_location": {
         "heading": "DL-2591: Event Authority corrects usage.event (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 62770,
-        "line": 62772,
+        "heading_line": 62774,
+        "line": 62776,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219464,8 +219464,8 @@
       "source_location": {
         "heading": "DL-2592: Event Authority corrects wizard.blocked (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 62831,
-        "line": 62833,
+        "heading_line": 62835,
+        "line": 62837,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219481,8 +219481,8 @@
       "source_location": {
         "heading": "DL-2593: Event Authority corrects wizard.deferred_payload.loaded (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 62892,
-        "line": 62894,
+        "heading_line": 62896,
+        "line": 62898,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219498,8 +219498,8 @@
       "source_location": {
         "heading": "DL-2594: Event Authority corrects wizard.opened (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 62954,
-        "line": 62956,
+        "heading_line": 62958,
+        "line": 62960,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219515,8 +219515,8 @@
       "source_location": {
         "heading": "DL-2595: Event Authority corrects wizard.unblocked (merge 3 post-landing)",
         "heading_level": 3,
-        "heading_line": 63015,
-        "line": 63017,
+        "heading_line": 63019,
+        "line": 63021,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219532,8 +219532,8 @@
       "source_location": {
         "heading": "DL-2596: Event Authority corrects the retained Goal created coverage citation",
         "heading_level": 3,
-        "heading_line": 63076,
-        "line": 63078,
+        "heading_line": 63080,
+        "line": 63082,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219549,8 +219549,8 @@
       "source_location": {
         "heading": "DL-2597: Queue and tool histories outside a Project have separate Application counts",
         "heading_level": 3,
-        "heading_line": 63121,
-        "line": 63123,
+        "heading_line": 63125,
+        "line": 63127,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219566,8 +219566,8 @@
       "source_location": {
         "heading": "DL-2598: Event Authority cites the approved safe_point.created count",
         "heading_level": 3,
-        "heading_line": 63168,
-        "line": 63170,
+        "heading_line": 63172,
+        "line": 63174,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219583,8 +219583,8 @@
       "source_location": {
         "heading": "DL-2599: Event Authority cites the approved safe_point.restored count",
         "heading_level": 3,
-        "heading_line": 63229,
-        "line": 63231,
+        "heading_line": 63233,
+        "line": 63235,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219617,8 +219617,8 @@
       "source_location": {
         "heading": "DL-2600: Event Authority records a documented gap for goal.cancelled's schema-roots row",
         "heading_level": 3,
-        "heading_line": 63290,
-        "line": 63292,
+        "heading_line": 63294,
+        "line": 63296,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219634,8 +219634,8 @@
       "source_location": {
         "heading": "DL-2601 - Rust Markdown Pipeline, Streaming Correctness, Sanitization, Math, Previews, And Testing Gates",
         "heading_level": 3,
-        "heading_line": 63355,
-        "line": 63357,
+        "heading_line": 63359,
+        "line": 63361,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219651,8 +219651,8 @@
       "source_location": {
         "heading": "DL-2602 - C-FIX79: Jared takes the recommended answers to eleven closure plan questions",
         "heading_level": 3,
-        "heading_line": 63475,
-        "line": 63477,
+        "heading_line": 63479,
+        "line": 63481,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219668,8 +219668,8 @@
       "source_location": {
         "heading": "DL-2603 - C-FIX79: how DL-2602 answer 9 (Free Models top-10) is applied",
         "heading_level": 3,
-        "heading_line": 63570,
-        "line": 63572,
+        "heading_line": 63574,
+        "line": 63576,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219685,8 +219685,8 @@
       "source_location": {
         "heading": "DL-2604 - C-FIX79B: Jared takes the recommended answers to three more closure plan questions",
         "heading_level": 3,
-        "heading_line": 63619,
-        "line": 63621,
+        "heading_line": 63623,
+        "line": 63625,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219702,8 +219702,8 @@
       "source_location": {
         "heading": "DL-2605 - Wizard gaps: Jared approves 1,594 deferred acceptance criteria by name and ends the review loop",
         "heading_level": 3,
-        "heading_line": 63764,
-        "line": 63766,
+        "heading_line": 63768,
+        "line": 63770,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219719,8 +219719,8 @@
       "source_location": {
         "heading": "DL-2606 - C-FIX79D: the requested model after an auto-pick finds no match",
         "heading_level": 3,
-        "heading_line": 63810,
-        "line": 63812,
+        "heading_line": 63814,
+        "line": 63816,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219736,8 +219736,8 @@
       "source_location": {
         "heading": "DL-2607 - C-1467: custom themes removed, and concern acknowledge and dismiss commands",
         "heading_level": 3,
-        "heading_line": 63862,
-        "line": 63864,
+        "heading_line": 63866,
+        "line": 63868,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219753,8 +219753,8 @@
       "source_location": {
         "heading": "DL-2608 - C-CENSUS: a sensitive file read during an interview is approved once, and both interview settings are retired",
         "heading_level": 3,
-        "heading_line": 63937,
-        "line": 63939,
+        "heading_line": 63941,
+        "line": 63943,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219770,8 +219770,8 @@
       "source_location": {
         "heading": "DL-2609 - C-CENSUS: the opt-in whole-server encrypted secrets file stays, and the one-place secrets rule names it",
         "heading_level": 3,
-        "heading_line": 64015,
-        "line": 64017,
+        "heading_line": 64019,
+        "line": 64021,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219787,8 +219787,8 @@
       "source_location": {
         "heading": "DL-2610 - C-CENSUS: a project is described with the doing-words, and the summary-words retire",
         "heading_level": 3,
-        "heading_line": 64091,
-        "line": 64093,
+        "heading_line": 64095,
+        "line": 64097,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219804,8 +219804,8 @@
       "source_location": {
         "heading": "DL-2611 - C-CENSUS: a template that needs review is recorded in the local copy, and only the publish waits",
         "heading_level": 3,
-        "heading_line": 64181,
-        "line": 64183,
+        "heading_line": 64185,
+        "line": 64187,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219821,8 +219821,8 @@
       "source_location": {
         "heading": "DL-2612 - FileSafe destructive commands and yolo, promoted MVP features, and provider default accounts",
         "heading_level": 3,
-        "heading_line": 64248,
-        "line": 64250,
+        "heading_line": 64252,
+        "line": 64254,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219838,8 +219838,8 @@
       "source_location": {
         "heading": "DL-2613 - Versioned Auto Computer Choice (DL-473 follow-up, 2026-12-02)",
         "heading_level": 3,
-        "heading_line": 64311,
-        "line": 64313,
+        "heading_line": 64315,
+        "line": 64317,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219855,8 +219855,8 @@
       "source_location": {
         "heading": "DL-2614 - Docker Desktop engine detection and bind-mount preflight under the Docker/Compose row",
         "heading_level": 3,
-        "heading_line": 64350,
-        "line": 64352,
+        "heading_line": 64354,
+        "line": 64356,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219872,8 +219872,8 @@
       "source_location": {
         "heading": "DL-2618 - Thin-spec K4: real acceptance criteria for the risky boilerplate requirements",
         "heading_level": 3,
-        "heading_line": 64430,
-        "line": 64432,
+        "heading_line": 64434,
+        "line": 64436,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219889,8 +219889,8 @@
       "source_location": {
         "heading": "DL-2619 - Thin-spec carriers: a build requirement for required-subagent criticality, and real criteria for 15 placeholder requirements",
         "heading_level": 3,
-        "heading_line": 64494,
-        "line": 64496,
+        "heading_line": 64498,
+        "line": 64500,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219906,8 +219906,8 @@
       "source_location": {
         "heading": "DL-2620 - Web tool records name the route only when one ran",
         "heading_level": 3,
-        "heading_line": 64550,
-        "line": 64552,
+        "heading_line": 64554,
+        "line": 64556,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -219923,8 +219923,8 @@
       "source_location": {
         "heading": "DL-2621 - The LSP diagnostics check is one quality-gate criterion at package, seam and lane gates",
         "heading_level": 3,
-        "heading_line": 64604,
-        "line": 64606,
+        "heading_line": 64608,
+        "line": 64610,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -225108,8 +225108,8 @@
       "source_location": {
         "heading": "DL-696: Event Authority certifies PNC-019 with the remaining Goal-five rows named at certification and proved afterwards",
         "heading_level": 3,
-        "heading_line": 63680,
-        "line": 63682,
+        "heading_line": 63684,
+        "line": 63686,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",

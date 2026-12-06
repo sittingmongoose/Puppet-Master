@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-06T04:03:49Z",
+  "generated_at_utc": "2026-12-06T05:13:18Z",
   "gui_related_units": {
     "count": 3956,
     "units": [
@@ -12617,8 +12617,8 @@
         "source_location": {
           "heading": "DL-2601 - Rust Markdown Pipeline, Streaming Correctness, Sanitization, Math, Previews, And Testing Gates",
           "heading_level": 3,
-          "heading_line": 63355,
-          "line": 63357,
+          "heading_line": 63359,
+          "line": 63361,
           "path": "Plans/Decision_Log.md"
         }
       },
@@ -12628,8 +12628,8 @@
         "source_location": {
           "heading": "DL-2602 - C-FIX79: Jared takes the recommended answers to eleven closure plan questions",
           "heading_level": 3,
-          "heading_line": 63475,
-          "line": 63477,
+          "heading_line": 63479,
+          "line": 63481,
           "path": "Plans/Decision_Log.md"
         }
       },
@@ -12639,8 +12639,8 @@
         "source_location": {
           "heading": "DL-2603 - C-FIX79: how DL-2602 answer 9 (Free Models top-10) is applied",
           "heading_level": 3,
-          "heading_line": 63570,
-          "line": 63572,
+          "heading_line": 63574,
+          "line": 63576,
           "path": "Plans/Decision_Log.md"
         }
       },
@@ -12650,8 +12650,8 @@
         "source_location": {
           "heading": "DL-2604 - C-FIX79B: Jared takes the recommended answers to three more closure plan questions",
           "heading_level": 3,
-          "heading_line": 63619,
-          "line": 63621,
+          "heading_line": 63623,
+          "line": 63625,
           "path": "Plans/Decision_Log.md"
         }
       },
@@ -12661,8 +12661,8 @@
         "source_location": {
           "heading": "DL-2607 - C-1467: custom themes removed, and concern acknowledge and dismiss commands",
           "heading_level": 3,
-          "heading_line": 63862,
-          "line": 63864,
+          "heading_line": 63866,
+          "line": 63868,
           "path": "Plans/Decision_Log.md"
         }
       },
@@ -12672,8 +12672,8 @@
         "source_location": {
           "heading": "DL-2608 - C-CENSUS: a sensitive file read during an interview is approved once, and both interview settings are retired",
           "heading_level": 3,
-          "heading_line": 63937,
-          "line": 63939,
+          "heading_line": 63941,
+          "line": 63943,
           "path": "Plans/Decision_Log.md"
         }
       },
@@ -12683,8 +12683,8 @@
         "source_location": {
           "heading": "DL-2609 - C-CENSUS: the opt-in whole-server encrypted secrets file stays, and the one-place secrets rule names it",
           "heading_level": 3,
-          "heading_line": 64015,
-          "line": 64017,
+          "heading_line": 64019,
+          "line": 64021,
           "path": "Plans/Decision_Log.md"
         }
       },
@@ -12694,8 +12694,8 @@
         "source_location": {
           "heading": "DL-2610 - C-CENSUS: a project is described with the doing-words, and the summary-words retire",
           "heading_level": 3,
-          "heading_line": 64091,
-          "line": 64093,
+          "heading_line": 64095,
+          "line": 64097,
           "path": "Plans/Decision_Log.md"
         }
       },
@@ -12705,8 +12705,8 @@
         "source_location": {
           "heading": "DL-2611 - C-CENSUS: a template that needs review is recorded in the local copy, and only the publish waits",
           "heading_level": 3,
-          "heading_line": 64181,
-          "line": 64183,
+          "heading_line": 64185,
+          "line": 64187,
           "path": "Plans/Decision_Log.md"
         }
       },
@@ -12716,8 +12716,8 @@
         "source_location": {
           "heading": "DL-2612 - FileSafe destructive commands and yolo, promoted MVP features, and provider default accounts",
           "heading_level": 3,
-          "heading_line": 64248,
-          "line": 64250,
+          "heading_line": 64252,
+          "line": 64254,
           "path": "Plans/Decision_Log.md"
         }
       },
@@ -12727,8 +12727,8 @@
         "source_location": {
           "heading": "DL-2613 - Versioned Auto Computer Choice (DL-473 follow-up, 2026-12-02)",
           "heading_level": 3,
-          "heading_line": 64311,
-          "line": 64313,
+          "heading_line": 64315,
+          "line": 64317,
           "path": "Plans/Decision_Log.md"
         }
       },
@@ -12738,8 +12738,8 @@
         "source_location": {
           "heading": "DL-2614 - Docker Desktop engine detection and bind-mount preflight under the Docker/Compose row",
           "heading_level": 3,
-          "heading_line": 64350,
-          "line": 64352,
+          "heading_line": 64354,
+          "line": 64356,
           "path": "Plans/Decision_Log.md"
         }
       },
@@ -12749,8 +12749,8 @@
         "source_location": {
           "heading": "DL-2621 - The LSP diagnostics check is one quality-gate criterion at package, seam and lane gates",
           "heading_level": 3,
-          "heading_line": 64604,
-          "line": 64606,
+          "heading_line": 64608,
+          "line": 64610,
           "path": "Plans/Decision_Log.md"
         }
       },
@@ -48443,7 +48443,7 @@
       {
         "edition_sha256": "900d3d28035a07d069bc185b7fbb72a87e63c5a767bd60996a37483e96775e85",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "1ec021c8915fcfde05e8c558e9a7d2b456ed22bb41ca0beb20d153d1b810b3b1"
+        "recomputed_sha256": "79c87c74b54ca9b6dd86e66281766346c7f731d9ac569f2c82c06e4c6247d0b7"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
