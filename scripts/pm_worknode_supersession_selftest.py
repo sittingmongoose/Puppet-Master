@@ -5,11 +5,15 @@ import argparse
 import collections
 import contextlib
 import copy
+import difflib
 import hashlib
 import importlib.util
 import io
 import inspect
 import json
+import os
+import shutil
+import subprocess
 import tempfile
 from pathlib import Path
 from types import ModuleType
@@ -32,7 +36,13 @@ DESCRIPTION = (
     "wake, journey owner, registers_in and --for-dispatch), that clock-scan reports real-clock calls in test code, that "
     "the 0.7.0 checks hold (the four gap checks, max_seconds on generated_inputs rows, parent modules against the base "
     "checkout, the speed bound, the runs floor with its mirror, the clock-seam stub, registers_in in both lists at "
-    "dispatch, and check --list-checks), and print the verdicts as JSON. Exit 0 when every case passes, 1 otherwise.")
+    "dispatch, and check --list-checks), that the 0.8.0 rules hold (check --for-gate, the dispatch additions and its "
+    "receipt, registers_in out of the disjoint check, registers-in-base, the parent rule with target roots, shared test "
+    "files and prerequisites, setup, recompile, the builder's brief, the t3_refs check, backport-check, the at-most speed "
+    "refusals, unique assumption keys, the mod.rs refusal, setup's same bytes on every run, amend-6's t3_refs pre-fill, "
+    "landing-live base files, --for-gate's base, the test program root and entries tied to files, and the runs column "
+    "of --list-checks), and print the "
+    "verdicts as JSON. Exit 0 when every case passes, 1 otherwise.")
 
 FIXTURES = {
     'filemanager_dl180': (
@@ -1761,17 +1771,18 @@ ZETA_LIB = "crates/zeta/src/lib.rs"
 ZETA_SPEED = "zeta_store_open_speed"
 REGISTRATION_HINT = "(mod x;, pub mod x; or pub(crate) mod x;, optionally after one #[cfg(test)] line)"
 ROUND3 = "0.6.0"
+ROUND4 = "0.7.0"
 MANAGING_RECORD = {"type": "object", "required": ["decision_id", "gap_key", "status"],
                    "properties": {"status": {"enum": ["decided", "superseded"]}}}
 ZETA_GAP_KEY = "ZE-001|contract_gap|store order"
 ZETA_ROWS = "fixtures/zeta_rows.json"
-ZETA_BASE = ["crates/zeta/Cargo.toml", "crates/zeta/src/lib.rs", "crates/zeta/src/store.rs", "crates/zeta/src/sweep/mod.rs",
+ZETA_BASE = ["crates/zeta/Cargo.toml", "crates/zeta/src/lib.rs", "crates/zeta/src/store.rs", "crates/zeta/src/sweep.rs",
              "crates/zeta/tests/zeta/main.rs"]
 PARENT_WRITES = ["crates/zeta/src/purge.rs", "crates/zeta/src/store/cache.rs", "crates/zeta/src/sweep/timer.rs",
-                 "crates/zeta/src/report/mod.rs", "crates/zeta/src/report/line.rs", "crates/zeta/tests/zeta/purge_checks.rs",
-                 "crates/zeta/tests/purge.rs"]
-PARENT_REGISTERS = [(ZETA_LIB, "pub mod purge;"), (ZETA_LIB, "mod report;"), ("crates/zeta/src/store.rs", "mod cache;"),
-                    ("crates/zeta/src/sweep/mod.rs", "mod timer;"), ("crates/zeta/tests/zeta/main.rs",
+                 "crates/zeta/src/report/line.rs", "crates/zeta/tests/zeta/purge_checks.rs", "crates/zeta/tests/purge.rs"]
+PARENT_REGISTERS = [(ZETA_LIB, "pub mod purge;"), ("crates/zeta/src/report.rs", "mod line;"),
+                    ("crates/zeta/src/store.rs", "mod cache;"),
+                    ("crates/zeta/src/sweep.rs", "mod timer;"), ("crates/zeta/tests/zeta/main.rs",
                                                                        "#[cfg(test)]\nmod purge_checks;")]
 CLOCK_STUB = {"key": "stub:clock-seam", "kind": "stub", "value": "The sweep waits through the clock seam.",
               "source_ref": "FORMAT section 3"}
@@ -1794,6 +1805,40 @@ SPEED_VARIANTS = [
 ]
 ROUND4_CHECKS = ("gap-reading", "gap-decision-store", "gap-any-status", "gap-key-unique", "row-max-seconds", "parent-module",
                  "speed-bound", "speed-runs", "clock-seam-stub")
+T3_TAGS = {"rule": "made up for the self-test", "source": {"screenedContractOnly": ["ZE-004"]}, "states": {}, "areas": {},
+           "parts": {}, "units": {
+               "ZE-001": {"areas": ["agent-runtime"], "judged": True, "reason": "made up", "state": "gated"},
+               "ZE-002": {"areas": ["agent-runtime", "storage"], "judged": True, "reason": "made up",
+                          "state": "contract-candidate"},
+               "ZE-004": {"areas": ["sweep"], "judged": True, "reason": "made up", "state": "contract-only"}}}
+SEAM = "zeta_clock::Clock"
+SEAM_USE = {"name": "Clock", "from": "zeta_clock", "why": "time through the clock seam"}
+FLEET = "pm-fleet build"
+SHARED_WRITE = "crates/zeta/src/shared.rs"
+MOD_RS_STYLE = ("the workspace names a folder's module file <dir>.rs beside the folder and denies mod.rs files (clippy's "
+                "mod_module_files), and shared test code is a sibling module of tests/<program>/main.rs, registered there")
+CHECKS_MAIN = "crates/zeta/tests/checks/main.rs"
+SETUP_BASE = {"crates/zeta/Cargo.toml": '[package]\nname = "zeta"\nversion = "0.1.0"\nedition = "2021"\n\n[workspace]\n',
+              ZETA_LIB: "#![forbid(unsafe_code)]\n\npub mod store;\npub mod sweep;\n",
+              "crates/zeta/src/store.rs": "pub fn store() {}\n", "crates/zeta/src/sweep.rs": "pub fn sweep() {}\n",
+              CHECKS_MAIN: "#[test]\nfn zeta_root() {}\n"}
+REPRO_BASE = dict(SETUP_BASE, **{"crates/zeta/src/store.rs": "pub fn store() {}\r\n",
+                                 CHECKS_MAIN: "#[test]\nfn zeta_root() {}"})
+REPRO_WRITTEN = {"crates/zeta/src/store.rs": "mod cache;\r\npub fn store() {}\r\n",
+                 CHECKS_MAIN: "#[cfg(test)]\nmod purge_checks;\n#[test]\nfn zeta_root() {}",
+                 "crates/zeta/src/report.rs": "pub(crate) mod line;\n#[cfg(test)]\nmod line_tests;\n"}
+SETUP_WRITTEN = {
+    ZETA_LIB: "#![forbid(unsafe_code)]\n\npub mod feed;\npub mod purge;\npub(crate) mod report;\npub mod store;\npub mod sweep;\n",
+    "crates/zeta/src/report.rs": "pub(crate) mod line;\n#[cfg(test)]\nmod line_tests;\n",
+    "crates/zeta/src/feed.rs": "pub mod parts;\n", "crates/zeta/src/feed/parts.rs": "pub mod slot;\n",
+    "crates/zeta/src/sweep.rs": "mod timer;\npub fn sweep() {}\n",
+    CHECKS_MAIN: "#[cfg(test)]\nmod purge_checks;\n#[test]\nfn zeta_root() {}\n",
+    "crates/zeta/src/purge.rs": "", "crates/zeta/src/report/line.rs": "", "crates/zeta/src/report/line_tests.rs": "",
+    "crates/zeta/src/feed/parts/slot.rs": "", "crates/zeta/src/sweep/timer.rs": "",
+    "crates/zeta/tests/checks/purge_checks.rs": "", "crates/zeta/tests/fresh/main.rs": "mod sweep_checks;\n",
+    "crates/zeta/tests/fresh/sweep_checks.rs": ""}
+ROUND4_LISTED = {"gap-reading": "any", "gap-any-status": "any", "gap-key-unique": "any", "parent-module": "any",
+                 "clock-seam-stub": "any"}
 CLOCK_TEST = (
     "use std::time::Instant;\n"
     "use std::thread;\n"
@@ -2046,18 +2091,22 @@ def zeta_fixture(module: ModuleType) -> dict[str, Any]:
         selfish["journeys"] = [dict(journey, worknode_ids=["WN-P-001", "WN-P-002"])]
         checks["journey_self"] = zeta_check(module, index, root, "journey_self", [selfish])
 
-        def registering(worknode_id: str, line: str, file: str = ZETA_LIB) -> dict[str, Any]:
+        def registering(worknode_id: str, line: str, file: str = ZETA_LIB, version: str | None = None) -> dict[str, Any]:
             worknode = fresh(worknode_id)
             worknode["registers_in"] = [{"file": file, "line": line}]
+            if version is not None:
+                worknode["provenance"]["compiler_version"] = version
             return worknode
 
         checks["registers_ordered"] = zeta_check(module, index, root, "registers_ordered", [
-            registering("WN-P-001", "pub mod store;"), registering("WN-P-002", "#[cfg(test)]\nmod reader_tests;")])
+            registering("WN-P-001", "pub mod store;", version=ROUND4),
+            registering("WN-P-002", "#[cfg(test)]\nmod reader_tests;", version=ROUND4)])
         checks["registers_skipped"] = zeta_check(module, index, root, "registers_skipped", [
-            registering("WN-P-001", "pub mod store;"), registering("WN-P-003", "pub(crate) mod status;")],
-            skip_registers_in=True)
+            registering("WN-P-001", "pub mod store;", version=ROUND4),
+            registering("WN-P-003", "pub(crate) mod status;", version=ROUND4)], skip_registers_in=True)
         checks["registers_unordered"] = zeta_check(module, index, root, "registers_unordered", [
-            registering("WN-P-001", "pub mod store;"), registering("WN-P-003", "pub(crate) mod status;")])
+            registering("WN-P-001", "pub mod store;", version=ROUND4),
+            registering("WN-P-003", "pub(crate) mod status;", version=ROUND4)])
         checks["registers_form"] = zeta_check(module, index, root, "registers_form", [
             registering("WN-P-001", "pub use store::Store;")])
         checks["registers_written"] = zeta_check(module, index, root, "registers_written", [
@@ -2079,6 +2128,10 @@ def zeta_fixture(module: ModuleType) -> dict[str, Any]:
         checks["dispatch_refused"] = zeta_check(module, index, root, "dispatch_refused", [stuck, unnamed],
                                                 for_dispatch=True)
         round4_variants(module, index, root, fresh, older, graph, checks)
+        try:
+            round5_variants(module, index, root, paths, fresh, older, timed, graph, checks, found)
+        except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError) as error:
+            found["round5_error"] = f"{type(error).__name__} {error}"
         found["checks"] = checks
         found["listing"] = cli_runs(module, [["check", "--list-checks"]])[0]
         found["usage"] = cli_runs(module, [["check"], ["check", "--schema", str(root / "worknode.schema.json")]])
@@ -2136,15 +2189,16 @@ def round4_variants(module: ModuleType, index: Any, root: Path, fresh: Any, olde
         return worknode
 
     good, twice = stores / "good.jsonl", stores / "twice.jsonl"
-    checks["gap_pass"] = zeta_check(module, index, root, "gap_pass", [settled("WN-P-004")], decision_store=good)
+    checks["gap_pass"] = zeta_check(module, index, root, "gap_pass", [settled("WN-P-004")], decision_store=good,
+                                    for_gate=True)
     checks["gap_reading"] = zeta_check(module, index, root, "gap_reading", [settled("WN-P-001", source_ref="ZE-001")],
-                                       decision_store=good)
+                                       decision_store=good, for_gate=True)
     checks["gap_unknown"] = zeta_check(module, index, root, "gap_unknown", [settled("WN-P-001", decision_id="MD-ZE-404")],
                                        decision_store=good)
     gapped = settled("WN-P-004")
     gapped["findings"].append({"finding_id": "F-ZE-004-open", "kind": "contract_gap", "plan_unit_id": "ZE-004",
                                "text": "The sweep interval is unstated.", "disposition": "open_gap", "severity": "medium"})
-    checks["gap_blocked"] = zeta_check(module, index, root, "gap_blocked", [gapped], decision_store=good)
+    checks["gap_blocked"] = zeta_check(module, index, root, "gap_blocked", [gapped], decision_store=good, for_gate=True)
     checks["gap_keys"] = zeta_check(module, index, root, "gap_keys", [settled("WN-P-001")], decision_store=twice)
 
     def rowed(worknode: dict[str, Any], bare: bool) -> tuple[dict[str, Any], dict[str, str]]:
@@ -2192,6 +2246,372 @@ def round4_variants(module: ModuleType, index: Any, root: Path, fresh: Any, olde
     checks["stub_dispatch"] = zeta_check(module, index, root, "stub_dispatch", [held], graph=graph, for_dispatch=True)
 
 
+def written_tree(base: Path) -> dict[str, str]:
+    return {item.relative_to(base).as_posix(): item.read_text(encoding="utf-8") for item in sorted(base.rglob("*"))
+            if item.is_file() and ".git" not in item.relative_to(base).parts}
+
+
+def made_base(root: Path, name: str, files: dict[str, str]) -> Path:
+    base = root / name
+    for relative, content in files.items():
+        (base / relative).parent.mkdir(parents=True, exist_ok=True)
+        (base / relative).write_text(content, encoding="utf-8")
+    return base
+
+
+def saved(folder: Path, worknodes: list[dict[str, Any]]) -> list[Path]:
+    folder.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for worknode in worknodes:
+        path = folder / f"{worknode['worknode_id']}.json"
+        path.write_text(json.dumps(worknode, indent=1), encoding="utf-8")
+        paths.append(path)
+    return paths
+
+
+def changed_paths(before: Any, after: Any, prefix: str = "") -> list[str]:
+    if isinstance(before, dict) and isinstance(after, dict):
+        return [found for key in sorted(set(before) | set(after))
+                for found in changed_paths(before.get(key), after.get(key), f"{prefix}/{key}")]
+    return [] if before == after else [prefix or "/"]
+
+
+def recompiled(module: ModuleType, folder: Path, worknodes: list[dict[str, Any]], options: list[str]) -> dict[str, Any]:
+    files = saved(folder, worknodes)
+    before = {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in files}
+    sums = [hashlib.sha256(path.read_bytes()).hexdigest() for path in files]
+    code, lines = cli_runs(module, [["recompile", *map(str, files), *options]])[0]
+    receipt = folder / "recompile-receipt.json"
+    return {"code": code, "lines": lines, "before": before,
+            "after": {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in files},
+            "unchanged": sums == [hashlib.sha256(path.read_bytes()).hexdigest() for path in files],
+            "receipt": json.loads(receipt.read_text(encoding="utf-8")) if receipt.exists() else None}
+
+
+def round5_variants(module: ModuleType, index: Any, root: Path, paths: dict[str, Path], fresh: Any, older: Any, timed: Any,
+                    graph: Any, checks: dict[str, tuple[list[str], list[str]]], found: dict[str, Any]) -> None:
+    tags_path = root / "t3/t3-tags.json"
+    tags_path.parent.mkdir(parents=True, exist_ok=True)
+    tags_path.write_text(json.dumps(T3_TAGS), encoding="utf-8")
+    tags = module.T3Tags(tags_path)
+    hosts = module.HostNames(paths["hosts"])
+    good = root / "stores/good.jsonl"
+    schema = root / "worknode.schema.json"
+    receipt_a = root / "a/compile-receipt.json"
+    found["store_where"] = f"the store {good}"
+    found["hashes"] = {"hosts": hashlib.sha256(paths["hosts"].read_bytes()).hexdigest(),
+                       "tags": hashlib.sha256(tags_path.read_bytes()).hexdigest()}
+
+    def stamped(worknode: dict[str, Any], version: str) -> dict[str, Any]:
+        worknode["provenance"]["compiler_version"] = version
+        return worknode
+
+    def rendered(worknode: dict[str, Any]) -> dict[str, Any]:
+        worknode["request"]["acceptance_criteria"] = module.render_criteria(worknode)
+        return worknode
+
+    def unsettled(worknode_id: str) -> dict[str, Any]:
+        worknode = fresh(worknode_id)
+        worknode["assumptions"].append({"key": "reading:sweep-interval", "kind": "reading", "value": "Every minute.",
+                                        "source_ref": "ZE-004"})
+        worknode["findings"].append({"finding_id": "F-ZE-001-open", "kind": "contract_gap", "plan_unit_id": "ZE-001",
+                                     "text": "The store order is unstated.", "disposition": "open_gap", "severity": "medium"})
+        return worknode
+
+    checks["drafter_gaps"] = zeta_check(module, index, root, "drafter_gaps", [unsettled("WN-P-001")], decision_store=good)
+    checks["gate_gaps"] = zeta_check(module, index, root, "gate_gaps", [unsettled("WN-P-001")], decision_store=good,
+                                     for_gate=True, t3_tags=tags)
+
+    def reading(decision_id: str) -> dict[str, Any]:
+        worknode = fresh("WN-P-001")
+        worknode["decision_records"].append({"decision_id": decision_id, "source": "managing_decision",
+                                             "plan_unit_ids": ["ZE-001"], "overrides_text": False, "tier": "safest_reading",
+                                             "evidence": [{"ref": ZETA_DOC, "text": "The store keeps records."}]})
+        worknode["assumptions"].append({"key": "reading:store-order", "kind": "reading", "value": "Arrival order.",
+                                        "source_ref": f"managing decision {decision_id}"})
+        return worknode
+
+    checks["reading_decided"] = zeta_check(module, index, root, "reading_decided", [reading("MD-ZE-001")],
+                                           decision_store=good, for_gate=True, t3_tags=tags)
+    checks["reading_superseded"] = zeta_check(module, index, root, "reading_superseded", [reading("MD-ZE-000")],
+                                              decision_store=good, for_gate=True, t3_tags=tags)
+
+    dispatched = saved(root / "dispatch_cli", [rendered(older(fresh("WN-P-005")))])[0]
+    found["dispatch_cli"] = cli_runs(module, [
+        ["--root", str(root), "--host-table", str(paths["hosts"]), "check", str(dispatched), "--schema", str(schema),
+         "--for-dispatch", "--t3-tags", str(tags_path)],
+        ["--root", str(root), "check", str(dispatched), "--schema", str(schema), "--for-dispatch"],
+        ["--root", str(root), "check", str(dispatched), "--schema", str(schema), "--for-gate"]])
+    loud = older(fresh("WN-P-001"))
+    loud["acceptance_items"][0]["check"]["completion_command"] = "ssh NAS1 cargo test -p zeta"
+    checks["hosts_older_plain"] = zeta_check(module, index, root, "hosts_older_plain", [copy.deepcopy(loud)], hosts=hosts)
+    checks["hosts_older_dispatch"] = zeta_check(module, index, root, "hosts_older_dispatch", [loud], hosts=hosts,
+                                                for_dispatch=True, t3_tags=tags)
+    checked = older(fresh("WN-P-001"))
+    checked["status"] = "checked"
+    checked["findings"].append({"finding_id": "F-ZE-001-open", "kind": "contract_gap", "plan_unit_id": "ZE-001",
+                                "text": "The store order is unstated.", "disposition": "open_gap", "severity": "medium"})
+    checks["gap_checked_plain"] = zeta_check(module, index, root, "gap_checked_plain", [copy.deepcopy(checked)])
+    checks["gap_checked_dispatch"] = zeta_check(module, index, root, "gap_checked_dispatch", [checked], for_dispatch=True,
+                                                t3_tags=tags)
+
+    def registering(worknode_id: str, line: str, version: str | None = None) -> dict[str, Any]:
+        worknode = fresh(worknode_id)
+        worknode["registers_in"] = [{"file": ZETA_LIB, "line": line}]
+        return stamped(worknode, version) if version else worknode
+
+    checks["disjoint_080"] = zeta_check(module, index, root, "disjoint_080", [
+        registering("WN-P-001", "pub mod store;"), registering("WN-P-003", "pub(crate) mod status;")])
+    checks["disjoint_070"] = zeta_check(module, index, root, "disjoint_070", [
+        registering("WN-P-001", "pub mod store;", ROUND4), registering("WN-P-003", "pub(crate) mod status;", ROUND4)])
+
+    def placed(worknode_id: str, writes: list[str], registers: list[tuple[str, str]], version: str | None = None) -> dict[str, Any]:
+        worknode = fresh(worknode_id)
+        worknode["request"]["write_set_candidates"] = writes
+        worknode["registers_in"] = [{"file": file, "line": line} for file, line in registers]
+        return stamped(worknode, version) if version else worknode
+
+    zeta_files = {relative: "" for relative in ZETA_BASE}
+    purge_lines = [(ZETA_LIB, "pub mod purge;"), ("crates/zeta/tests/zeta/main.rs", "#[cfg(test)]\nmod purge_checks;")]
+    purge_writes = ["crates/zeta/src/purge.rs", "crates/zeta/tests/zeta/purge_checks.rs"]
+    lined = made_base(root, "base_lines", dict(zeta_files, **{ZETA_LIB: "pub mod store;\npub mod purge;\n",
+                                                             "crates/zeta/tests/zeta/main.rs": "#[cfg(test)]\nmod purge_checks;\n"}))
+    split = made_base(root, "base_split", dict(zeta_files, **{"crates/zeta/tests/zeta/main.rs": "mod purge_checks;\n"}))
+    checks["based_pass"] = zeta_check(module, index, root, "based_pass", [
+        placed("WN-P-005", purge_writes, purge_lines, "0.3.0")], graph=graph, for_dispatch=True, base_root=lined, t3_tags=tags)
+    checks["based_refused"] = zeta_check(module, index, root, "based_refused", [
+        placed("WN-P-005", purge_writes, purge_lines, "0.3.0")], graph=graph, for_dispatch=True, base_root=split, t3_tags=tags)
+    checks["based_skipped"] = zeta_check(module, index, root, "based_skipped", [
+        placed("WN-P-005", purge_writes, purge_lines, "0.3.0")], graph=graph, for_dispatch=True, base_root=split, t3_tags=tags,
+        skip_registers_in=True)
+    checks["based_live_refused"] = zeta_check(module, index, root, "based_live_refused", [
+        placed("WN-P-005", ["crates/zeta/src/report/line.rs"], [("crates/zeta/src/report.rs", "mod line;")], "0.3.0")],
+        graph=graph, for_dispatch=True, base_root=split, t3_tags=tags, skip_registers_in=True)
+
+    targets = made_base(root, "base_targets", dict(zeta_files, **{"crates/zeta/src/main.rs": "",
+                                                                 "crates/zeta/tests/purge.rs": ""}))
+    checks["targets_pass"] = zeta_check(module, index, root, "targets_pass", [placed(
+        "WN-P-005", ["crates/zeta/build.rs", "crates/zeta/tests/zeta/common.rs", "crates/zeta/src/cli.rs"],
+        [("crates/zeta/src/main.rs", "mod cli;"), ("crates/zeta/tests/zeta/main.rs", "mod common;")])],
+        graph=graph, for_gate=True, base_root=targets, t3_tags=tags)
+    moded = placed("WN-P-005", ["crates/zeta/tests/common/mod.rs", "crates/zeta/src/report/line.rs"],
+                   [("crates/zeta/src/report/mod.rs", "mod line;")])
+    checks["mod_rs_gate"] = zeta_check(module, index, root, "mod_rs_gate", [copy.deepcopy(moded)], graph=graph,
+                                       for_gate=True, base_root=targets, t3_tags=tags)
+    checks["mod_rs_plain"] = zeta_check(module, index, root, "mod_rs_plain", [moded], graph=graph)
+    legacy = made_base(root, "base_legacy", dict(zeta_files, **{"crates/zeta/src/store/mod.rs": ""}))
+    checks["mod_rs_on_base"] = zeta_check(module, index, root, "mod_rs_on_base", [placed(
+        "WN-P-005", ["crates/zeta/src/store/cache.rs"], [("crates/zeta/src/store.rs", "mod cache;")])], graph=graph,
+        for_gate=True, base_root=legacy, t3_tags=tags)
+    prerequisite = saved(root / "prereq", [{"worknode_id": "WN-P-001", "status": "draft", "interface": ZETA_INTERFACE,
+                                            "request": {"write_set_candidates": ["crates/omega/Cargo.toml",
+                                                                                 "crates/omega/src/lib.rs"]}}])
+    omega = placed("WN-P-002", ["crates/omega/src/feed.rs"], [("crates/omega/src/lib.rs", "pub mod feed;")])
+    checks["gate_prereq"] = zeta_check(module, index, root, "gate_prereq", [copy.deepcopy(omega)], graph=graph, for_gate=True,
+                                       base_root=targets, t3_tags=tags, prerequisite_paths=prerequisite)
+    checks["gate_unprereq"] = zeta_check(module, index, root, "gate_unprereq", [omega], graph=graph, for_gate=True,
+                                         base_root=targets, t3_tags=tags)
+    styled = placed("WN-P-005", ["crates/zeta/src/report/line.rs"], [("crates/zeta/src/report/mod.rs", "mod line;")])
+    checks["gate_wrong_style"] = zeta_check(module, index, root, "gate_wrong_style", [copy.deepcopy(styled)], graph=graph,
+                                            for_gate=True, base_root=targets, t3_tags=tags)
+    checks["gate_unbased"] = zeta_check(module, index, root, "gate_unbased", [styled], graph=graph, for_gate=True,
+                                        t3_tags=tags)
+    found["targets"] = str(targets)
+    found["gate_cli"] = cli_runs(module, [
+        ["--root", str(root), "check", str(dispatched), "--schema", str(schema), "--for-gate", "--t3-tags", str(tags_path)],
+        ["--root", str(root), "check", str(dispatched), "--schema", str(schema), "--for-gate", "--t3-tags", str(tags_path),
+         "--base-root", str(targets)]])
+    checks["root_written"] = zeta_check(module, index, root, "root_written", [placed(
+        "WN-P-005", ["crates/zeta/tests/zeta/main.rs", "crates/zeta/tests/zeta/purge_checks.rs"], [])], graph=graph)
+    checks["root_written_older"] = zeta_check(module, index, root, "root_written_older", [placed(
+        "WN-P-005", ["crates/zeta/tests/zeta/main.rs", "crates/zeta/tests/zeta/purge_checks.rs"], [], ROUND4)], graph=graph)
+    checks["root_made_gate"] = zeta_check(module, index, root, "root_made_gate", [placed(
+        "WN-P-005", ["crates/zeta/tests/fresh/sweep_checks.rs", "crates/zeta/tests/fresh/store/slow.rs"],
+        [("crates/zeta/tests/fresh/main.rs", "mod sweep_checks;"), ("crates/zeta/tests/fresh/store.rs", "mod slow;")])],
+        graph=graph, for_gate=True, base_root=targets, t3_tags=tags)
+    report_rs = "crates/zeta/src/report.rs"
+    ties = {"tie_wrong_name": placed("WN-P-005", ["crates/zeta/src/report/line.rs"], [(report_rs, "mod lines;")]),
+            "tie_two_files": placed("WN-P-005", ["crates/zeta/src/report/line.rs", "crates/zeta/src/report/page.rs"],
+                                    [(report_rs, "mod line;")]),
+            "tie_no_module": placed("WN-P-005", ["crates/zeta/src/report/line.rs"],
+                                    [(report_rs, "mod line;"), (report_rs, "mod ghost;")]),
+            "tie_no_added": placed("WN-P-005", ["crates/zeta/src/store.rs"], [(ZETA_LIB, "mod store;")]),
+            "tie_twice": placed("WN-P-005", ["crates/zeta/src/report/line.rs"],
+                                [(report_rs, "mod line;"), (report_rs, "pub mod line;")]),
+            "tie_pass": placed("WN-P-005", ["crates/zeta/src/report/line.rs", "crates/zeta/src/report/page.rs"],
+                               [(report_rs, "mod line;"), (report_rs, "pub mod page;")])}
+    for name, record in ties.items():
+        checks[name] = zeta_check(module, index, root, name, [record], graph=graph, for_gate=True, base_root=targets,
+                                  t3_tags=tags)
+
+    setup_base = made_base(root, "setup_base", SETUP_BASE)
+    if shutil.which("git"):
+        for argv in (["init", "-q"], ["add", "--", "crates"],
+                     ["-c", "user.name=selftest", "-c", "user.email=selftest@example.invalid", "commit", "-qm", "base"]):
+            subprocess.run(["git", *argv], cwd=setup_base, check=True, capture_output=True)
+        found["setup_head"] = subprocess.run(["git", "rev-parse", "HEAD"], cwd=setup_base, check=True, capture_output=True,
+                                             text=True).stdout.strip()
+    purging = placed("WN-P-005", ["crates/zeta/src/purge.rs", "crates/zeta/tests/checks/purge_checks.rs",
+                                  "crates/zeta/src/sweep/timer.rs"],
+                     [(ZETA_LIB, "pub mod purge;"), (CHECKS_MAIN, "#[cfg(test)]\nmod purge_checks;"),
+                      ("crates/zeta/src/sweep.rs", "mod timer;")])
+    reporting = placed("WN-P-006", ["crates/zeta/src/report/line.rs", "crates/zeta/src/report/line_tests.rs",
+                                    "crates/zeta/src/purge.rs"],
+                       [("crates/zeta/src/report.rs", "pub(crate) mod line;"),
+                        ("crates/zeta/src/report.rs", "#[cfg(test)]\nmod line_tests;"), (ZETA_LIB, "pub mod purge;")])
+    feeding = placed("WN-P-003", ["crates/zeta/src/feed/parts/slot.rs"], [("crates/zeta/src/feed/parts.rs", "pub mod slot;")])
+    rooted = placed("WN-P-004", ["crates/zeta/tests/fresh/sweep_checks.rs"],
+                    [("crates/zeta/tests/fresh/main.rs", "mod sweep_checks;")])
+    setup_files = saved(root / "setup_wn", [purging, reporting, feeding, rooted])
+    runs = cli_runs(module, [["setup", "--base-root", str(setup_base), *map(str, setup_files)]] * 2)
+    found["setup_pass"] = {"runs": runs, "tree": written_tree(setup_base),
+                           "sums": {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in setup_files}}
+    if shutil.which("cargo"):
+        cargo = subprocess.run(["cargo", "check", "--offline", "--quiet", "--all-targets", "--manifest-path",
+                                str(setup_base / "crates/zeta/Cargo.toml")], capture_output=True, text=True, timeout=900,
+                               env=dict(os.environ, CARGO_TARGET_DIR=str(root / "cargo-target")))
+        found["setup_cargo"] = (cargo.returncode, cargo.stderr[-3000:])
+    refused_base = made_base(root, "setup_refused_base", SETUP_BASE)
+    before = written_tree(refused_base)
+    refused_files = saved(root / "setup_refused_wn", [
+        purging, placed("WN-P-004", ["crates/zeta/src/purge.rs"], [(ZETA_LIB, "mod purge;")]),
+        placed("WN-P-006", ["crates/zeta/src/report/line.rs"], [("crates/zeta/src/report/mod.rs", "mod line;")]),
+        placed("WN-P-002", ["crates/zeta/src/store.rs"], [(ZETA_LIB, "mod store;")]),
+        placed("WN-P-001", ["crates/zeta/src/report/page.rs"], [("crates/zeta/src/report.rs", "mod pages;")])])
+    found["setup_refused"] = {"run": cli_runs(module, [["setup", "--base-root", str(refused_base),
+                                                         *map(str, refused_files)]])[0],
+                              "unchanged": written_tree(refused_base) == before}
+    repro_files = saved(root / "setup_repro_wn", [
+        placed("WN-P-005", ["crates/zeta/src/store/cache.rs", "crates/zeta/tests/checks/purge_checks.rs"],
+               [("crates/zeta/src/store.rs", "mod cache;"), (CHECKS_MAIN, "#[cfg(test)]\nmod purge_checks;")]),
+        placed("WN-P-006", ["crates/zeta/src/report/line.rs"], [("crates/zeta/src/report.rs", "pub(crate) mod line;")]),
+        placed("WN-P-003", ["crates/zeta/src/report/line_tests.rs"],
+               [("crates/zeta/src/report.rs", "#[cfg(test)]\nmod line_tests;")])])
+    repro = {}
+    for name, order in (("forward", repro_files), ("backward", list(reversed(repro_files)))):
+        made = made_base(root, f"setup_repro_{name}", {})
+        for relative, content in REPRO_BASE.items():
+            (made / relative).parent.mkdir(parents=True, exist_ok=True)
+            (made / relative).write_bytes(content.encode("utf-8"))
+        repro[name] = {"run": cli_runs(module, [["setup", "--base-root", str(made), *map(str, order)]])[0],
+                       "bytes": {item.relative_to(made).as_posix(): item.read_bytes() for item in sorted(made.rglob("*"))
+                                 if item.is_file()}}
+    found["setup_repro"] = repro
+    latin = made_base(root, "setup_latin_base", {})
+    for relative, content in SETUP_BASE.items():
+        (latin / relative).parent.mkdir(parents=True, exist_ok=True)
+        (latin / relative).write_bytes(content.encode("utf-8"))
+    (latin / ZETA_LIB).write_bytes("#![doc = \"caf\u00e9\"]\npub mod store;\npub mod sweep;\n".encode("latin-1"))
+    latin_before = {item: item.read_bytes() for item in sorted(latin.rglob("*")) if item.is_file()}
+    found["setup_latin"] = {"run": cli_runs(module, [["setup", "--base-root", str(latin), *map(str, repro_files)]])[0],
+                            "unchanged": latin_before == {item: item.read_bytes() for item in sorted(latin.rglob("*"))
+                                                          if item.is_file()}}
+
+    order_pair = [rendered(fresh("WN-P-001")), rendered(fresh("WN-P-003"))]
+    for worknode in order_pair:
+        worknode["request"]["write_set_candidates"].append(SHARED_WRITE)
+    found["rc_order"] = recompiled(module, root / "recompile/order", order_pair, ["--workgraph", str(receipt_a)])
+    checks["rc_order_checked"] = zeta_check(module, index, root, "rc_order_checked", list(found["rc_order"]["after"].values()))
+    looped = copy.deepcopy(order_pair)
+    looped[0]["request"]["ordering"]["depends_on"] = ["WN-P-003"]
+    looped[1]["request"]["ordering"]["depends_on"] = ["WN-P-001"]
+    found["rc_cycle"] = recompiled(module, root / "recompile/cycle", looped, ["--workgraph", str(receipt_a)])
+    stubbed = rendered(fresh("WN-P-004"))
+    stubbed["assumptions"].append(dict(CLOCK_STUB))
+    found["rc_seam"] = recompiled(module, root / "recompile/seam", [copy.deepcopy(stubbed)], [
+        "--workgraph", str(receipt_a), "--clock-seam", SEAM, "--clock-seam-worknode", "WN-P-006"])
+    found["rc_seam_refused"] = [
+        recompiled(module, root / "recompile/seam_bare", [copy.deepcopy(stubbed)], ["--clock-seam", "Clock"]),
+        recompiled(module, root / "recompile/seam_unknown", [copy.deepcopy(stubbed)], [
+            "--clock-seam", SEAM, "--clock-seam-worknode", "WN-P-999"])]
+    orphan = rendered(fresh("WN-P-002"))
+    orphan["prerequisites"] = []
+    found["rc_prereq"] = recompiled(module, root / "recompile/prereq", [copy.deepcopy(orphan)], [
+        "--workgraph", str(receipt_a), "--worknodes", str(paths["known_planned"])])
+    found["rc_prereq_refused"] = recompiled(module, root / "recompile/prereq_bad", [orphan], [
+        "--workgraph", str(paths["hosts"])])
+    stale = rendered(fresh("WN-P-001"))
+    stale["request"]["acceptance_criteria"] = ["A criterion written before the items changed."]
+    found["rc_criteria"] = recompiled(module, root / "recompile/criteria", [stale], [])
+    broken = rendered(fresh("WN-P-001"))
+    del broken["acceptance_items"][0]["result"]
+    found["rc_criteria_refused"] = recompiled(module, root / "recompile/criteria_bad", [broken], [])
+
+    briefed = fresh("WN-P-004")
+    briefed["registers_in"] = [{"file": "crates/zeta/src/sweep.rs", "line": "#[cfg(test)]\nmod sweep_tests;"}]
+    briefed["uses"] = [dict(SEAM_USE)]
+    brief_path = saved(root / "briefs", [briefed])[0]
+    found["brief_full"] = cli_runs(module, [["--root", str(root), "brief", str(brief_path), "--fleet-build", FLEET]])[0]
+    found["brief_plain"] = module.render_brief(index, fresh("WN-P-004"), "", None)
+
+    def tagged(worknode_id: str, refs: list[str]) -> dict[str, Any]:
+        worknode = fresh(worknode_id)
+        worknode["t3_refs"] = refs
+        return worknode
+
+    checks["t3_pass"] = zeta_check(module, index, root, "t3_pass", [
+        tagged("WN-P-001", ["t3:agent-runtime"]), tagged("WN-P-002", ["t3:agent-runtime", "t3:storage/reference.md"]),
+        tagged("WN-P-004", [T3_CONTRACT_ONLY])], for_gate=True, t3_tags=tags, base_root=targets)
+    refused_tags = [tagged("WN-P-002", ["t3:agent-runtime"]), tagged("WN-P-004", ["no overlap, checked nightly-2026-12-05"])]
+    checks["t3_refused"] = zeta_check(module, index, root, "t3_refused", copy.deepcopy(refused_tags), for_gate=True,
+                                      t3_tags=tags, base_root=targets)
+    checks["t3_plain"] = zeta_check(module, index, root, "t3_plain", refused_tags, t3_tags=tags)
+    refs_root = root / "t3refs"
+    (refs_root / "agent-runtime").mkdir(parents=True)
+    (refs_root / "agent-runtime/reference.md").write_text("made up\n", encoding="utf-8")
+    (refs_root / "storage").mkdir()
+    found["t3_refs_root"] = refs_root.as_posix()
+    found["receipt_t3"] = module.compile_scope(index, zeta_scope(), root / "t3c", t3_tags=tags, t3_refs_root=refs_root)
+    found["t3c"] = {item.stem: json.loads(item.read_text(encoding="utf-8")) for item in sorted((root / "t3c").glob("WN-*.json"))}
+    found["t3c_context"] = {item.name.split(".")[0]: item.read_text(encoding="utf-8")
+                            for item in sorted((root / "t3c").glob("WN-*.context.md"))}
+    checks["t3_prefilled_gate"] = zeta_check(module, index, root, "t3_prefilled_gate", [
+        fresh(worknode_id, "t3c") for worknode_id in ("WN-P-001", "WN-P-002", "WN-P-004")], for_gate=True, t3_tags=tags,
+        base_root=targets)
+
+    deferred = fresh("WN-P-004")
+    deferred["deferred"][0]["criteria"] = ["Expired  records are removed\nby the sweep."]
+    good_file = saved(root / "backport/good", [deferred])[0]
+    pin = module.content_sha256(deferred)
+    pinned = {key: value for key, value in deferred.items() if key not in ("status", "generation", "state_history")}
+    recipe = hashlib.sha256(json.dumps(pinned, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+    pins = root / "backport/pins.json"
+    pins.write_text(json.dumps({"WN-P-004": pin}), encoding="utf-8")
+    widened = copy.deepcopy(deferred)
+    widened["deferred"][0]["criteria"] = ["Expired records are removed by the sweep within 60 s."]
+    bad_file = saved(root / "backport/bad", [widened])[0]
+    found["bp_pass"] = {"runs": cli_runs(module, [["backport-check", "--root", str(root), f"{good_file}@{pin}"],
+                                                  ["backport-check", "--root", str(root), "--pins", str(pins),
+                                                   str(good_file)]]),
+                        "recipe": pin == recipe.hexdigest(), "pin": pin}
+    found["bp_refused"] = {"runs": cli_runs(module, [
+        ["backport-check", "--root", str(root), f"{bad_file}@{module.content_sha256(widened)}"],
+        ["backport-check", "--root", str(root), f"{good_file}@{'0' * 64}"]]), "pin": pin}
+
+    for name, method, version in (("at_most_max", "max_of_repeated_runs", None), ("at_most_min", "min_of_repeated_runs", None),
+                                  ("at_most_p05", "p05_of_repeated_runs", None),
+                                  ("at_most_min_older", "min_of_repeated_runs", ROUND4)):
+        checks[name] = zeta_check(module, index, root, name, [
+            timed(method, 20, "Opening a store takes under 1 s.", "at_most", version)])
+
+    def keyed(second: str, version: str | None = None) -> dict[str, Any]:
+        worknode = fresh("WN-P-001")
+        worknode["assumptions"] += [{"key": "default:batch-size", "kind": "default_answer", "value": "100",
+                                     "source_ref": "ZE-001"},
+                                    {"key": second, "kind": "default_answer", "value": "200", "source_ref": "ZE-001"}]
+        return stamped(worknode, version) if version else worknode
+
+    checks["keys_unique"] = zeta_check(module, index, root, "keys_unique", [keyed("default:batch-wait")])
+    checks["keys_twice"] = zeta_check(module, index, root, "keys_twice", [keyed("default:batch-size")])
+    checks["keys_twice_older"] = zeta_check(module, index, root, "keys_twice_older", [keyed("default:batch-size", ROUND4)])
+
+    try:
+        module.list_checks(module.CHECK_LIST + (("made-up-check", (), "--for-lunch", "", "a run that does not exist"),))
+        found["listing_bad"] = None
+    except ValueError as error:
+        found["listing_bad"] = str(error)
+
+
 def skip_recorded(found: dict[str, Any]) -> list[str]:
     states = (found["receipt_a"].get("skip_registers_in"), found["receipt_b"].get("skip_registers_in"))
     return [] if states == (False, True) else [f"compile receipts record skip_registers_in {states!r}, expected (False, True)"]
@@ -2201,13 +2621,13 @@ def listing_complete(found: dict[str, Any]) -> list[str]:
     code, lines = found["listing"]
     problems = [] if code == 0 else [f"check --list-checks exits {code!r}"]
     for name in ROUND4_CHECKS:
-        if not any(line.split()[:1] == ["0.7.0"] and name in line.split() for line in lines):
-            problems.append(f"check --list-checks has no 0.7.0 line for {name}")
+        if not any(line.split()[:1] == [ROUND4_LISTED.get(name, ROUND4)] and name in line.split() for line in lines):
+            problems.append(f"check --list-checks has no {ROUND4_LISTED.get(name, ROUND4)} line for {name}")
     for version, name in (("0.5.0", "managing-decision-id"), ("0.6.0", "leftover-target"), ("any", "envelope")):
         if not any(line.split()[:1] == [version] and name in line.split() for line in lines):
             problems.append(f"check --list-checks has no {version} line for {name}")
-    if not lines or lines[-1].split(";")[0] != "compiler 0.7.0":
-        problems.append(f"check --list-checks ends {lines[-1:]!r}, not with compiler 0.7.0")
+    if not lines or lines[-1].split(";")[0] != "compiler 0.8.0":
+        problems.append(f"check --list-checks ends {lines[-1:]!r}, not with compiler 0.8.0")
     return problems
 
 
@@ -2270,6 +2690,9 @@ def amendment_judge(case: dict[str, Any], found: dict[str, Any]) -> list[str]:
     for name, fragment in case.get("problems_hold", []):
         if lacks_any(checks[name][0], fragment):
             problems.append(f"{name}: no problem holds {fragment!r}; problems {checks[name][0]!r}")
+    for name, fragment in case.get("notes_hold", []):
+        if lacks_any(checks[name][1], fragment):
+            problems.append(f"{name}: no note holds {fragment!r}; notes {checks[name][1]!r}")
     for name, fragment in case.get("problems_lack_notes", []):
         if not lacks_any(checks[name][0] + checks[name][1], fragment):
             problems.append(f"{name}: problems or notes hold {fragment!r}")
@@ -2450,11 +2873,13 @@ AMENDMENT_CASES = [
      "problems_have": [("journey_self", "WN-P-001: journey J-zeta lists its owner WN-P-001 in worknode_ids")]},
     {"id": "registers-in-ordered-or-skipped-passes",
      "source": "fix round 3, item 10, and the lead's steer point 1: registration lines in the accepted forms in a file two "
-               "ordered WorkNodes share pass, and with the landing-tool switch on an unordered share passes",
+               "ordered WorkNodes share pass, and with the landing-tool switch on an unordered share passes (0.7.0 "
+               "WorkNodes since round 5: from 0.8.0 registers_in leaves the disjoint check)",
      "problems_lack": [("registers_ordered", "register"), ("registers_skipped", "register")]},
     {"id": "registers-in-unordered-wrong-form-or-in-the-write-set-is-refused",
      "source": "fix round 3, item 10, and the lead's steer point 1: two unordered WorkNodes registering in one file, a line "
-               "in another form, and a file also in write_set_candidates are refused",
+               "in another form, and a file also in write_set_candidates are refused (the unordered pair is 0.7.0 since "
+               "round 5: from 0.8.0 registers_in leaves the disjoint check)",
      "problems_have": [("registers_unordered", f"WN-P-001 and WN-P-003 write or register in ['{ZETA_LIB}'] with no order "
                                               "between them; registers_in counts as the write set until the landing tool "
                                               "writes registration lines"),
@@ -2496,12 +2921,13 @@ ROUND4_CASES = [
     {"id": "gap-checks-settled-reading-and-finding-pass",
      "source": "fix round 4, item 1: a blocked WorkNode handed to the gate whose reading names a listed managing decision "
                "and whose managing_decision finding names a record in the store, with no gap disposition, against a store "
-               "whose decided gap keys are unique (a superseded record may share one), passes",
+               "whose decided gap keys are unique (a superseded record may share one), passes (run with --for-gate "
+               "since round 5, where the reading and gap checks bind)",
      "problems_lack": [("gap_pass", "managing decision"), ("gap_pass", "handed to the gate"), ("gap_pass", "gap_key")]},
     {"id": "gap-checks-unsettled-reading-unknown-decision-open-gap-and-shared-key-are-refused",
      "source": "fix round 4, item 1: a reading naming a unit id, a managing_decision finding whose decision_id is in no "
                "store and no list, an open_gap on a blocked WorkNode handed to the gate, and two decided records with one "
-               "gap key are refused",
+               "gap key are refused (the reading and the open_gap under --for-gate since round 5)",
      "problems_have": [("gap_reading", "WN-P-001: assumption reading:store-order names no managing decision listed in "
                                        "decision_records in its source_ref ('ZE-001')"),
                        ("gap_blocked", "WN-P-004: finding F-ZE-004-open is open_gap on a blocked WorkNode handed to the "
@@ -2523,22 +2949,22 @@ ROUND4_CASES = [
      "problems_have": [("rows_bare", ROWS_BARE), ("rows_older_dispatch", ROWS_BARE)]},
     {"id": "parent-modules-named-in-the-base-style-pass-and-the-receipt-records-the-switch",
      "source": "fix round 4, item 3: under --for-dispatch with --base-root, new files whose parents (lib.rs, a <dir>.rs "
-               "and a <dir>/mod.rs the base uses, a new folder's own mod.rs in the write set, a test program's main.rs) "
-               "sit in registers_in or the write set pass, a test root needs none, and each compile receipt records "
-               "--skip-registers-in",
+               "on the base, a new folder's <dir>.rs in registers_in (amend-5's style; round 4 had the new folder's own "
+               "mod.rs in the write set, and a <dir>/mod.rs on the base, which the lead's round 5 steer retires), a test "
+               "program's main.rs) sit in registers_in or the write set pass, a test root needs none, and each compile "
+               "receipt records --skip-registers-in",
      "problems_lack": [("parents_pass", "not in the base"), ("parents_pass", "base-root"),
                        ("parents_pass", "write_set_candidates")], "compiled": skip_recorded},
     {"id": "parent-modules-missing-wrong-style-new-folder-or-no-base-are-refused",
      "source": "fix round 4, item 3: a new file whose parent is in neither list, one that names <dir>/mod.rs where the "
-               "base uses <dir>.rs, a file in a new folder without its module file in the write set, and --for-dispatch "
-               "without --base-root are refused",
+               "base uses <dir>.rs, a file in a new folder whose <dir>.rs is in neither list (amend-5's style; round 4 "
+               "asked for the folder's module file in the write set), and --for-dispatch without --base-root are refused",
      "problems_have": [("parents_refused", "WN-P-005: crates/zeta/src/purge.rs is not in the base, and its parent module "
                                            "crates/zeta/src/lib.rs is in neither registers_in nor the write set"),
                        ("parents_refused", "WN-P-005: crates/zeta/src/store/cache.rs is not in the base, and its parent "
                                            "module crates/zeta/src/store.rs is in neither registers_in nor the write set"),
-                       ("parents_refused", "WN-P-005: crates/zeta/src/report/line.rs is not in the base, and its folder "
-                                           "crates/zeta/src/report is new, so its module file (crates/zeta/src/report/mod.rs "
-                                           "or crates/zeta/src/report.rs) must be in the write set"),
+                       ("parents_refused", "WN-P-005: crates/zeta/src/report/line.rs is not in the base, and its parent "
+                                           "module crates/zeta/src/report.rs is in neither registers_in nor the write set"),
                        ("parents_unbased", "WN-P-005: --for-dispatch has no --base-root, so the parent-module check of the "
                                            ".rs files in their write sets could not run")]},
     {"id": "registers-in-also-in-the-write-set-is-a-note-on-an-older-worknode-in-a-plain-check",
@@ -2592,8 +3018,10 @@ ROUND4_CASES = [
      "problems_have": [("stub_dispatch", "WN-P-005: holds a stub:clock-seam assumption; the seam's uses entry replaces it "
                                          "before dispatch")]},
     {"id": "list-checks-prints-every-check-with-its-cut-off",
-     "source": "fix round 4, item 7: check --list-checks exits 0 and prints the 0.7.0 checks, the 0.5.0 and 0.6.0 ones and "
-               "the ones at any version, each with its cut-off, ending with the compiler version",
+     "source": "fix round 4, item 7: check --list-checks exits 0 and prints round 4's checks (the gap-reading, "
+               "gap-any-status, parent-module and clock-seam-stub checks at any version on the hand-off runs, and the "
+               "store's gap-key check at any version, since round 5), the 0.5.0 and 0.6.0 ones and the ones at any "
+               "version, each with its cut-off, ending with the compiler version",
      "compiled": listing_complete},
     {"id": "check-without-list-checks-still-needs-paths-and-a-schema",
      "source": "fix round 4, item 7: with --list-checks optional, check with no paths, or with --schema and no paths, is "
@@ -2601,6 +3029,569 @@ ROUND4_CASES = [
      "compiled": usage_refused},
 ]
 
+
+def receipt_line(lines: list[str], label: str) -> dict[str, Any] | None:
+    held = [line[len(label) + 2:] for line in lines if line.startswith(f"{label}: ")]
+    return json.loads(held[-1]) if held else None
+
+
+def dispatch_receipt(found: dict[str, Any]) -> list[str]:
+    code, lines = found["dispatch_cli"][0]
+    receipt = receipt_line(lines, "dispatch receipt")
+    if receipt is None:
+        return [f"check --for-dispatch printed no dispatch receipt line (exit {code!r}): {lines[-4:]!r}"]
+    wanted = {"run": "--for-dispatch", "host_table": found["hashes"]["hosts"], "skip_registers_in": False,
+              "t3_tags": found["hashes"]["tags"]}
+    return [f"dispatch receipt {key} is {receipt.get(key)!r}, expected {value!r}" for key, value in wanted.items()
+            if receipt.get(key) != value]
+
+
+def untagged_refused(found: dict[str, Any]) -> list[str]:
+    return [f"check {run} without --t3-tags exits {code!r}, not 2"
+            for run, (code, _) in zip(("--for-dispatch", "--for-gate"), found["dispatch_cli"][1:]) if code != 2]
+
+
+def gate_needs_base(found: dict[str, Any]) -> list[str]:
+    code, lines = found["gate_cli"][0]
+    problems = [] if code == 2 else [f"check --for-gate without --base-root exits {code!r}, not 2"]
+    if not any("--for-gate needs --base-root" in line for line in lines):
+        problems.append(f"check --for-gate without --base-root does not say it needs one: {lines[-3:]!r}")
+    return problems
+
+
+def gate_with_base(found: dict[str, Any]) -> list[str]:
+    code, lines = found["gate_cli"][1]
+    receipt = receipt_line(lines, "gate receipt")
+    if receipt is None:
+        return [f"check --for-gate with --base-root printed no gate receipt (exit {code!r}): {lines[-3:]!r}"]
+    return [] if receipt.get("base_root") == found["targets"] else [f"gate receipt base_root {receipt.get('base_root')!r}"]
+
+
+def t3_prefilled(found: dict[str, Any]) -> list[str]:
+    made, context = found.get("t3c") or {}, found.get("t3c_context") or {}
+    wanted = {"WN-P-001": ["t3:agent-runtime"], "WN-P-002": ["t3:agent-runtime", "t3:storage"], "WN-P-003": None,
+              "WN-P-004": [T3_CONTRACT_ONLY], "WN-P-005": None, "WN-P-006": None}
+    problems = [f"skeleton --t3-tags wrote t3_refs {made.get(worknode_id, {}).get('t3_refs')!r} in {worknode_id}, expected "
+                f"{refs!r}" for worknode_id, refs in wanted.items() if made.get(worknode_id, {}).get("t3_refs") != refs]
+    refs_root = found["t3_refs_root"]
+    fragments = {"WN-P-002": [f"## 7. T3 areas (pm-build-coord's T3 tags, sha256 {found['hashes']['tags']})",
+                              "- ZE-002: contract-candidate, agent-runtime, storage",
+                              f"- t3:agent-runtime: {refs_root}/agent-runtime/reference.md",
+                              f"- t3:storage: no reference yet; {refs_root}/storage/ holds no file",
+                              't3_refs as the compiler wrote it: ["t3:agent-runtime", "t3:storage"]'],
+                 "WN-P-004": ["- ZE-004: contract-only, sweep", f"- t3:sweep: no reference yet; {refs_root}/sweep/ holds no file",
+                              f't3_refs as the compiler wrote it: ["{T3_CONTRACT_ONLY}"]']}
+    problems += [f"{worknode_id}'s context lacks {fragment!r}" for worknode_id, wanted_lines in fragments.items()
+                 for fragment in wanted_lines if fragment not in context.get(worknode_id, "")]
+    if "## 7. T3 areas" in context.get("WN-P-003", "") or "## 7. T3 areas" in found["context_a_002"]:
+        problems.append("a context packet has a T3 areas section for an untagged WorkNode or without --t3-tags")
+    if any("t3_refs" in worknode for worknode in found["a"].values()):
+        problems.append("skeleton without --t3-tags wrote t3_refs")
+    if (found.get("receipt_t3") or {}).get("t3_tags", {}).get("sha256") != found["hashes"]["tags"]:
+        problems.append(f"the compile receipt's t3_tags is {(found.get('receipt_t3') or {}).get('t3_tags')!r}")
+    return problems
+
+
+def setup_written(found: dict[str, Any]) -> list[str]:
+    runs, tree = found["setup_pass"]["runs"], found["setup_pass"]["tree"]
+    (first_code, first), (second_code, second) = runs
+    problems = []
+    receipt = receipt_line(first, "setup receipt")
+    if first_code != 0 or receipt is None:
+        return [f"setup exits {first_code!r} with {first[-6:]!r}"]
+    for relative, content in SETUP_WRITTEN.items():
+        if tree.get(relative) != content:
+            problems.append(f"setup wrote {relative} as {tree.get(relative)!r}, expected {content!r}")
+    for relative in ("crates/zeta/src/store.rs", "crates/zeta/Cargo.toml"):
+        if tree.get(relative) != SETUP_BASE[relative]:
+            problems.append(f"setup changed {relative}, which needed nothing")
+    if sorted(entry["path"] for entry in receipt["written"]) != sorted(SETUP_WRITTEN):
+        problems.append(f"setup receipt lists {sorted(entry['path'] for entry in receipt['written'])!r}")
+    if any(entry["sha256"] != hashlib.sha256(tree[entry["path"]].encode("utf-8")).hexdigest() for entry in receipt["written"]):
+        problems.append("a written file's sha256 in the setup receipt differs from the file")
+    if {entry["path"]: entry["sha256"] for entry in receipt["worknodes"]} != found["setup_pass"]["sums"]:
+        problems.append(f"setup receipt worknodes {receipt['worknodes']!r}")
+    if found.get("setup_head") and receipt.get("base_commit") != found["setup_head"]:
+        problems.append(f"setup receipt base_commit {receipt.get('base_commit')!r}, expected {found['setup_head']!r}")
+    again = receipt_line(second, "setup receipt")
+    if second_code != 0 or again is None or again["written"]:
+        problems.append(f"a second setup run is not idempotent: exit {second_code!r}, written "
+                        f"{(again or {}).get('written')!r}")
+    return problems
+
+
+def setup_refused(found: dict[str, Any]) -> list[str]:
+    code, lines = found["setup_refused"]["run"]
+    problems = [] if code == 2 else [f"setup exits {code!r}, not 2"]
+    for wanted in ("registers_in crates/zeta/src/lib.rs: two lines for module purge: 'pub mod purge;' from WN-P-005 and "
+                   "'mod purge;' from WN-P-004",
+                   "WN-P-006: crates/zeta/src/report/line.rs is not in the base, and its parent module "
+                   "crates/zeta/src/report.rs is in neither registers_in nor the write set",
+                   "registers_in crates/zeta/src/lib.rs: WN-P-002 wants 'mod store;', but the base declares module store "
+                   "in another form", f"WN-P-006: registers_in crates/zeta/src/report/mod.rs is a mod.rs file; {MOD_RS_STYLE}",
+                   "WN-P-002: registers_in crates/zeta/src/lib.rs: 'mod store;' declares crates/zeta/src/store.rs, which the "
+                   "base already has, so the entry adds no file",
+                   f"WN-P-001: registers_in crates/zeta/src/report.rs: 'mod pages;' declares crates/zeta/src/report/pages.rs, "
+                   f"{NOT_ADDED}",
+                   no_entry("crates/zeta/src/report/page.rs", "crates/zeta/src/report.rs", "page").replace(
+                       "WN-P-005", "WN-P-001")):
+        if wanted not in lines:
+            problems.append(f"setup output lacks {wanted!r}: {lines!r}")
+    if not found["setup_refused"]["unchanged"]:
+        problems.append("a refused setup changed the base")
+    return problems
+
+
+REGISTRATION_TEXT = ("#[cfg(test)]", "mod ", "pub mod ", "pub(crate) mod ")
+
+
+def only_registrations(before: str, after: str) -> list[str]:
+    old, new = before.splitlines(keepends=True), after.splitlines(keepends=True)
+    problems = []
+    matcher = difflib.SequenceMatcher(None, old, new, autojunk=False)
+    for tag, start, end, new_start, new_end in matcher.get_opcodes():
+        if tag == "equal":
+            continue
+        if tag != "insert":
+            problems.append(f"changed existing lines {old[start:end]!r} into {new[new_start:new_end]!r}")
+            continue
+        problems += [f"inserted {line!r}, which is no registration line" for line in new[new_start:new_end]
+                     if not line.rstrip("\r\n").startswith(REGISTRATION_TEXT) or not line.rstrip("\r\n").endswith((";", "]"))]
+    return problems
+
+
+def setup_reproducible(found: dict[str, Any]) -> list[str]:
+    forward, backward = found["setup_repro"]["forward"], found["setup_repro"]["backward"]
+    problems = [f"setup {name} exits {result['run'][0]!r}: {result['run'][1][-4:]!r}" for name, result in
+                (("forward", forward), ("backward", backward)) if result["run"][0] != 0]
+    if forward["bytes"] != backward["bytes"]:
+        differing = sorted(path for path in set(forward["bytes"]) | set(backward["bytes"])
+                           if forward["bytes"].get(path) != backward["bytes"].get(path))
+        problems.append(f"setup on the same base and WorkNodes in another order wrote different bytes in {differing}")
+    for relative, content in REPRO_WRITTEN.items():
+        if forward["bytes"].get(relative) != content.encode("utf-8"):
+            problems.append(f"setup wrote {relative} as {forward['bytes'].get(relative)!r}, expected {content!r}")
+    for relative, data in forward["bytes"].items():
+        before = REPRO_BASE.get(relative)
+        text = data.decode("utf-8")
+        if before is None:
+            problems += [f"new file {relative}: {problem}" for problem in only_registrations("", text)]
+        else:
+            problems += [f"{relative}: {problem}" for problem in only_registrations(before, text)]
+    return problems
+
+
+def setup_not_utf8(found: dict[str, Any]) -> list[str]:
+    code, lines = found["setup_latin"]["run"]
+    problems = [] if code == 2 else [f"setup on a base file that is not UTF-8 exits {code!r}"]
+    if not any(f"setup: {ZETA_LIB} on the base is not UTF-8" in line for line in lines):
+        problems.append(f"setup output does not name the file that is not UTF-8: {lines!r}")
+    return problems + ([] if found["setup_latin"]["unchanged"] else ["a refused setup changed the base"])
+
+
+def setup_cargo(found: dict[str, Any]) -> list[str]:
+    code, errors = found["setup_cargo"]
+    return [] if code == 0 else [f"cargo check on the crate setup wrote exits {code}: {errors}"]
+
+
+def refused_run(result: dict[str, Any], fragment: str) -> list[str]:
+    problems = []
+    if result["code"] != 2:
+        problems.append(f"recompile exits {result['code']!r}, not 2: {result['lines']!r}")
+    if not any(line.startswith("recompile refused: ") and fragment in line for line in result["lines"]):
+        problems.append(f"recompile output lacks a refusal holding {fragment!r}: {result['lines']!r}")
+    if not result["unchanged"] or result["receipt"] is not None:
+        problems.append("a refused recompile changed a file or wrote a receipt")
+    return problems
+
+
+def only_changed(result: dict[str, Any], allowed: dict[str, set[str]]) -> list[str]:
+    problems = []
+    for worknode_id, before in result["before"].items():
+        changed = set(changed_paths(before, result["after"][worknode_id]))
+        if changed - allowed.get(worknode_id, set()):
+            problems.append(f"recompile changed {sorted(changed - allowed.get(worknode_id, set()))} in {worknode_id}")
+    return problems
+
+
+def rc_order(found: dict[str, Any]) -> list[str]:
+    result = found["rc_order"]
+    if result["code"] != 0:
+        return [f"recompile exits {result['code']!r}: {result['lines']!r}"]
+    later = result["after"]["WN-P-003"]["request"]["ordering"]
+    problems = [] if "WN-P-001" in later["depends_on"] else [f"WN-P-003 depends_on {later['depends_on']!r}"]
+    if not later["ordering_reason"].endswith(f"ordered after WN-P-001: both write {SHARED_WRITE}"):
+        problems.append(f"WN-P-003 ordering_reason {later['ordering_reason']!r}")
+    if [(edge["worknode_id"], edge["depends_on"]) for edge in result["receipt"]["edges_added"]] != [("WN-P-003", "WN-P-001")]:
+        problems.append(f"receipt edges_added {result['receipt']['edges_added']!r}")
+    problems += only_changed(result, {
+        "WN-P-001": {"/request/ordering/unblocks"},
+        "WN-P-003": {"/request/ordering/depends_on", "/request/ordering/ordering_reason", "/prerequisites"}})
+    return problems + [line for line in found["checks"]["rc_order_checked"][0] if "no order between them" in line]
+
+
+def rc_seam(found: dict[str, Any]) -> list[str]:
+    result = found["rc_seam"]
+    if result["code"] != 0:
+        return [f"recompile exits {result['code']!r}: {result['lines']!r}"]
+    after = result["after"]["WN-P-004"]
+    problems = []
+    if [(entry["name"], entry.get("from")) for entry in after.get("uses", [])] != [("Clock", "zeta_clock")]:
+        problems.append(f"uses {after.get('uses')!r}")
+    if any(assumption["key"] == CLOCK_STUB["key"] for assumption in after["assumptions"]):
+        problems.append("the stub:clock-seam assumption is still there")
+    if "WN-P-006" not in after["request"]["ordering"]["depends_on"]:
+        problems.append(f"depends_on {after['request']['ordering']['depends_on']!r} lacks the seam's WorkNode")
+    if "WN-P-006" not in [entry["worknode_id"] for entry in after["prerequisites"]]:
+        problems.append(f"prerequisites {after['prerequisites']!r} lack the seam's WorkNode")
+    return problems + only_changed(result, {"WN-P-004": {"/assumptions", "/uses", "/request/ordering/depends_on",
+                                                         "/prerequisites"}})
+
+
+def rc_prereq(found: dict[str, Any]) -> list[str]:
+    result = found["rc_prereq"]
+    if result["code"] != 0:
+        return [f"recompile exits {result['code']!r}: {result['lines']!r}"]
+    wanted = [{"worknode_id": "WN-P-001", "state": "planned", "provides": ZETA_INTERFACE}]
+    problems = [] if result["after"]["WN-P-002"]["prerequisites"] == wanted else [
+        f"prerequisites {result['after']['WN-P-002']['prerequisites']!r}, expected {wanted!r}"]
+    return problems + only_changed(result, {"WN-P-002": {"/prerequisites"}})
+
+
+def rc_criteria(found: dict[str, Any], module_render: Any = None) -> list[str]:
+    result = found["rc_criteria"]
+    if result["code"] != 0:
+        return [f"recompile exits {result['code']!r}: {result['lines']!r}"]
+    after = result["after"]["WN-P-001"]
+    items = after["acceptance_items"]
+    wanted = [f"{item['item_id']} Action: {item['action']} Result: {item['result']} Second look: {item['second_look']} "
+              f"Still works: {item['still_works']} Check: {item['check']['check_id']} ({item['check']['completion_command']})"
+              for item in items]
+    problems = [] if after["request"]["acceptance_criteria"] == wanted else [
+        f"acceptance_criteria {after['request']['acceptance_criteria']!r}"]
+    return problems + only_changed(result, {"WN-P-001": {"/request/acceptance_criteria"}})
+
+
+def brief_full(found: dict[str, Any]) -> list[str]:
+    code, lines = found["brief_full"]
+    text = "\n".join(lines)
+    wanted = ["## Registration lines (registers_in)", "- `crates/zeta/src/sweep.rs`:\n```rust\n#[cfg(test)]\nmod sweep_tests;\n```",
+              "You change nothing in these files", "## Uses (call these; never write them again)",
+              "Import each name by its name or an alias, never by a glob", "- `Clock` from `zeta_clock`: time through the clock seam",
+              "A test takes time through the clock seam `zeta_clock::Clock`, never a wall-clock budget",
+              "no `Instant::now`, `SystemTime::now`, real sleep or unpaused async timer",
+              f"through the fleet build command `{FLEET}`", "CARGO_TARGET_DIR"]
+    return ([] if code == 0 else [f"brief exits {code!r}"]) + [f"the brief lacks {part!r}" for part in wanted if part not in text]
+
+
+def brief_plain(found: dict[str, Any]) -> list[str]:
+    text = found["brief_plain"]
+    problems = [f"the brief lacks {part!r}" for part in (
+        "runs through the fleet build command, never on a host you pick",
+        "A test takes time through the injectable clock, a clock seam or virtual time") if part not in text]
+    return problems + [f"the brief holds {part!r} with nothing to show" for part in ("## Registration lines", "## Uses")
+                       if part in text]
+
+
+def backport_pass(found: dict[str, Any]) -> list[str]:
+    problems = [] if found["bp_pass"]["recipe"] else ["content_sha256 differs from FORMAT section 8's recipe"]
+    return problems + [f"backport-check {how} exits {code!r}: {lines!r}" for how, (code, lines) in zip(
+        ("with path@pin", "with --pins"), found["bp_pass"]["runs"]) if code != 0]
+
+
+def backport_refused(found: dict[str, Any]) -> list[str]:
+    (code, lines), (pin_code, pin_lines) = found["bp_refused"]["runs"]
+    problems = [] if code == 2 else [f"backport-check on a widened criterion exits {code!r}"]
+    wanted = ("WN-P-004: ZE-004 criterion 1: the plan has 'Expired records are removed by the sweep.', the WorkNode wrote "
+              "'Expired records are removed by the sweep within 60 s.'")
+    if wanted not in lines:
+        problems.append(f"backport-check output lacks {wanted!r}: {lines!r}")
+    pinned = f"WN-P-004: content_sha256 {found['bp_refused']['pin']} differs from the pin {'0' * 64}; this is not the pinned file"
+    if pin_code != 2 or pinned not in pin_lines:
+        problems.append(f"backport-check on a wrong pin exits {pin_code!r} with {pin_lines!r}")
+    return problems
+
+
+def listing_runs(found: dict[str, Any]) -> list[str]:
+    code, lines = found["listing"]
+    problems = [] if code == 0 and lines and lines[0].split()[:5] == ["binds", "from", "binds", "on", "any"] else [
+        f"check --list-checks header {lines[:1]!r}"]
+    for name, runs in (("envelope", "every run"), ("unfilled", "--filled"), ("gap-reading", "--for-gate, --for-dispatch"),
+                       ("parent-module", "--for-gate, --for-dispatch"), ("t3-refs", "--for-gate, --for-dispatch"),
+                       ("registers-in-base", "--for-dispatch"), ("assumption-key-unique", "every run"),
+                       ("mod-rs", "--for-gate, --for-dispatch"),
+                       ("speed-at-most", "every run")):
+        if not any(name in line.split() and f"  {runs}  " in line for line in lines):
+            problems.append(f"check --list-checks has no {name} line binding on {runs}")
+    return problems
+
+
+def listing_refused(found: dict[str, Any]) -> list[str]:
+    error = found["listing_bad"]
+    return [] if error and "made-up-check" in error else [f"a check naming an unknown run is listed: {error!r}"]
+
+
+GATE_READING = ("WN-P-001: assumption reading:sweep-interval names no managing decision listed in decision_records in its "
+                "source_ref ('ZE-004')")
+GATE_OPEN = ("WN-P-001: finding F-ZE-001-open is open_gap on a draft WorkNode handed to the gate; gaps are settled before "
+             "the gate, whatever its status")
+CHECKED_OPEN = ("WN-P-001: finding F-ZE-001-open is open_gap on a checked WorkNode handed to the gate; gaps are settled "
+                "before the gate, whatever its status")
+HOST_NAMED = "WN-P-001: names host NAS1 in acceptance_items/0/check/completion_command"
+NOT_ON_BASE = ("is not on the base; the set's setup commit puts every entry there before dispatch while the landing tool is "
+               "not live (--skip-registers-in off)")
+AT_MOST_MIN = (f"{SPEED_OWNER} is at_most with min_of_repeated_runs, its best run; an at-most budget takes max, or a pN with "
+               "N at least 50")
+KEY_TWICE = "WN-P-001: assumption key default:batch-size appears 2 times; keys are unique in a WorkNode"
+T3_MISSING = "WN-P-002: t3_refs holds no key starting t3:storage, for ZE-002 contract-candidate in pm-build-coord's T3 tags"
+T3_CONTRACT_ONLY = "no T3 overlap: contract code only"
+T3_PLACEHOLDER = ('WN-P-004: its T3-tagged units (ZE-004) are all contract-only, and t3_refs does not say "no T3 overlap: '
+                  'contract code only", the T3 tags\' own wording')
+LANDING_LIVE = ("WN-P-005: registers_in crates/zeta/src/report.rs is not on the base; while the landing tool is live "
+                "(--skip-registers-in on) an entry's line may wait for landing, but its file must be on the base, so a setup "
+                "commit makes it first")
+ROOT_WRITTEN = ("WN-P-005: crates/zeta/tests/zeta/main.rs is a test program's root, which is never in a write set: it takes "
+                "the registers_in entries of the modules under it, and setup makes it when the base lacks it")
+NOT_ADDED = "which is not in the write set; each entry declares a file this WorkNode adds, by the file's name"
+
+
+def no_entry(path: str, parent: str, name: str, count: str = "no") -> str:
+    verb = "entries" if count not in ("no", "1") else "entry"
+    return (f"WN-P-005: {path} is not in the base, and {count} registers_in {verb} in {parent} "
+            f"{'declare' if verb == 'entries' else 'declares'} it (mod {name};); an added file has exactly one entry in "
+            "its parent")
+ROUND5_CASES = [
+    {"id": "drafter-run-with-an-open-gap-and-an-unsettled-reading-prints-notes",
+     "source": "fix round 5, item 1 (amend-5 T1): on the drafter's --filled run an open_gap finding and a reading naming "
+               "no managing decision print as notes, never as problems",
+     "notes_have": [("drafter_gaps", GATE_READING), ("drafter_gaps", GATE_OPEN)],
+     "problems_lack": [("drafter_gaps", "names no managing decision"), ("drafter_gaps", "handed to the gate")]},
+    {"id": "for-gate-refuses-an-open-gap-and-an-unsettled-reading",
+     "source": "fix round 5, item 1: check --for-gate binds gap-reading and gap-any-status as problems",
+     "problems_have": [("gate_gaps", GATE_READING), ("gate_gaps", GATE_OPEN)]},
+    {"id": "gate-reading-decided-in-the-store-passes",
+     "source": "lead's round 5 steer: a reading whose source_ref names a managing decision listed in decision_records and "
+               "decided in the store passes --for-gate",
+     "problems_lack": [("reading_decided", "reading:store-order")]},
+    {"id": "gate-reading-superseded-in-the-store-is-refused",
+     "source": "lead's round 5 steer: a reading whose decision is listed in decision_records but only superseded in the "
+               "store is refused on --for-gate",
+     "compiled": lambda found: [] if ("WN-P-001: assumption reading:store-order names managing decision MD-ZE-000, which "
+                                      f"is not in {found['store_where']} with status decided") in found["checks"][
+         "reading_superseded"][0] else [f"reading_superseded problems {found['checks']['reading_superseded'][0]!r}"]},
+    {"id": "for-dispatch-prints-its-receipt-and-an-older-host-name-is-a-plain-note",
+     "source": "fix round 5, item 2: check --for-dispatch prints a dispatch receipt line with the host table's sha256, "
+               "the --skip-registers-in state and the T3 tags' sha256; a plain check keeps an older file's host name a note",
+     "compiled": dispatch_receipt, "notes_have": [("hosts_older_plain", HOST_NAMED)],
+     "problems_lack": [("hosts_older_plain", "names host")]},
+    {"id": "for-dispatch-refuses-older-host-names-and-gaps-at-checked",
+     "source": "fix round 5, item 2: whatever version compiled the WorkNode, --for-dispatch refuses a host name and an "
+               "open_gap on a checked WorkNode, which a plain check leaves as notes",
+     "problems_have": [("hosts_older_dispatch", HOST_NAMED), ("gap_checked_dispatch", CHECKED_OPEN)],
+     "notes_have": [("gap_checked_plain", CHECKED_OPEN)], "problems_lack": [("gap_checked_plain", "open_gap")]},
+    {"id": "registers-in-shared-by-unordered-0-8-0-worknodes-passes",
+     "source": "fix round 5, item 3.1: from 0.8.0, registers_in never counts in the disjoint write-set check",
+     "problems_lack_notes": [("disjoint_080", "write or register in")]},
+    {"id": "registers-in-shared-by-unordered-0-7-0-worknodes-is-refused",
+     "source": "fix round 5, item 3.1: on 0.6.x and 0.7.x WorkNodes registers-in-order stays",
+     "problems_have": [("disjoint_070", f"WN-P-001 and WN-P-003 write or register in ['{ZETA_LIB}'] with no order between "
+                                        "them; registers_in counts as the write set until the landing tool writes "
+                                        "registration lines")]},
+    {"id": "registers-in-base-entries-on-the-base-or-landing-tool-live-pass",
+     "source": "fix round 5, item 3.2: under --for-dispatch with --base-root, entries already on the base (a #[cfg(test)] "
+               "pair as a pair) pass, and with --skip-registers-in (the landing tool is live) missing ones pass too",
+     "problems_lack": [("based_pass", "is not on the base"), ("based_skipped", "is not on the base")]},
+    {"id": "registers-in-base-with-the-landing-tool-live-refuses-a-file-the-base-lacks",
+     "source": "the lead's amend-6 steer point 2 (U2): with --skip-registers-in on, an entry's line may be missing from "
+               "the base, but a registers_in file the base lacks is refused, since a setup commit must come first",
+     "problems_have": [("based_live_refused", LANDING_LIVE)]},
+    {"id": "for-gate-with-base-root-runs-and-records-the-base",
+     "source": "the lead's amend-6 steer point 3 (U3): check --for-gate with --t3-tags and --base-root runs and prints "
+               "its gate receipt with the base",
+     "compiled": gate_with_base},
+    {"id": "for-gate-without-base-root-refuses-to-run",
+     "source": "the lead's amend-6 steer point 3 (U3): check --for-gate without --base-root is a usage error, as without "
+               "--t3-tags",
+     "compiled": gate_needs_base},
+    {"id": "test-program-root-only-in-registers-in-passes-the-gate",
+     "source": "the lead's amend-6 steer point 4 (U5): a test program root the base lacks, named only as a registers_in "
+               "file, with a new folder under it, passes the gate's parent check; setup makes it (see the setup case)",
+     "problems_lack": [("root_made_gate", "crates/zeta/tests/fresh")]},
+    {"id": "test-program-root-in-a-write-set-is-refused-from-0-8-0",
+     "source": "the lead's amend-6 steer point 4 (U5): tests/<program>/main.rs in write_set_candidates is refused from "
+               "0.8.0 and a note before",
+     "problems_have": [("root_written", ROOT_WRITTEN)], "notes_have": [("root_written_older", ROOT_WRITTEN)],
+     "problems_lack": [("root_written_older", "test program's root")]},
+    {"id": "entries-tied-to-their-added-files-pass",
+     "source": "the lead's amend-6 steer point 5 (U6): each added file with exactly one entry in its parent, and each "
+               "entry declaring a file of the write set by its name, pass the gate",
+     "problems_lack": [("tie_pass", "declare"), ("tie_pass", "is not in the base"), ("targets_pass", "declare")]},
+    {"id": "entries-not-tied-to-their-added-files-are-refused",
+     "source": "the lead's amend-6 steer point 5 (U6): a wrong module name, two added files with one entry, an entry for "
+               "a module no file has, an entry with no added file, and two entries for one file are refused at the gate",
+     "problems_have": [("tie_wrong_name", no_entry("crates/zeta/src/report/line.rs", "crates/zeta/src/report.rs", "line")),
+                       ("tie_wrong_name", "WN-P-005: registers_in crates/zeta/src/report.rs: 'mod lines;' declares "
+                                          f"crates/zeta/src/report/lines.rs, {NOT_ADDED}"),
+                       ("tie_two_files", no_entry("crates/zeta/src/report/page.rs", "crates/zeta/src/report.rs", "page")),
+                       ("tie_no_module", "WN-P-005: registers_in crates/zeta/src/report.rs: 'mod ghost;' declares "
+                                         f"crates/zeta/src/report/ghost.rs, {NOT_ADDED}"),
+                       ("tie_no_added", "WN-P-005: registers_in crates/zeta/src/lib.rs: 'mod store;' declares "
+                                        "crates/zeta/src/store.rs, which the base already has, so the entry adds no file"),
+                       ("tie_twice", no_entry("crates/zeta/src/report/line.rs", "crates/zeta/src/report.rs", "line", "2"))]},
+    {"id": "skeleton-t3-tags-prefills-t3-refs-and-the-context-names-each-area",
+     "source": "the lead's amend-6 steer point 1 (U1): skeleton --t3-tags writes t3_refs (the contract-only wording, or "
+               "t3:<area> per gated or contract-candidate area), a T3 areas section naming each area's reference under "
+               "--t3-refs-root when its folder holds a file, and the tags' sha256 in the compile receipt; without "
+               "--t3-tags nothing changes",
+     "compiled": t3_prefilled},
+    {"id": "skeleton-t3-prefill-passes-the-gate-t3-check",
+     "source": "the lead's amend-6 steer point 1 (U1): the WorkNodes skeleton --t3-tags wrote pass --for-gate's t3_refs "
+               "check as the skeleton left them",
+     "problems_lack": [("t3_prefilled_gate", "t3_refs")]},
+    {"id": "registers-in-base-entry-missing-or-split-is-refused",
+     "source": "fix round 5, item 3.2: an entry not on the base, and a #[cfg(test)] pair whose mod line is there alone, "
+               "are refused at dispatch at any version",
+     "problems_have": [("based_refused", f"WN-P-005: registers_in {ZETA_LIB}: 'pub mod purge;' {NOT_ON_BASE}"),
+                       ("based_refused", "WN-P-005: registers_in crates/zeta/tests/zeta/main.rs: "
+                                         f"'#[cfg(test)]\\nmod purge_checks;' {NOT_ON_BASE}")]},
+    {"id": "parent-module-on-the-gate-passes-target-roots-sibling-test-modules-main-and-prerequisites",
+     "source": "fix round 5, item 3.3, and the lead's round 5 steer point 1: on --for-gate with --base-root, build.rs, "
+               "shared test code as a sibling module registered in tests/<program>/main.rs, a module in main.rs where "
+               "lib.rs exists, and a file whose parent a prerequisite's write set adds (--worknodes) pass",
+     "problems_lack": [("targets_pass", "is not in the base"), ("targets_pass", "mod.rs"), ("gate_prereq", "is not in the base")]},
+    {"id": "parent-module-on-the-gate-refuses-wrong-style-a-base-mod-rs-unprovided-and-no-base",
+     "source": "fix round 5, item 3.3, and the lead's round 5 steer point 1: on --for-gate, a new folder's <dir>/mod.rs, "
+               "a base that holds a <dir>/mod.rs, a crate root no prerequisite provides, and a run without --base-root are "
+               "refused",
+     "problems_have": [("gate_wrong_style", "WN-P-005: crates/zeta/src/report/line.rs is not in the base, and its parent "
+                                            "module crates/zeta/src/report.rs is in neither registers_in nor the write set"),
+                       ("mod_rs_on_base", "WN-P-005: crates/zeta/src/store/cache.rs is not in the base, and the base holds "
+                                          f"crates/zeta/src/store/mod.rs; {MOD_RS_STYLE}"),
+                       ("gate_unbased", "WN-P-005: --for-gate has no --base-root, so the parent-module check of the .rs "
+                                        "files in their write sets could not run")],
+     "problems_hold": [("gate_unprereq", "WN-P-002: crates/omega/src/feed.rs is not in the base")]},
+    {"id": "mod-rs-in-the-write-set-or-registers-in-is-a-note-on-the-drafter-run",
+     "source": "the lead's round 5 steer point 1: a mod.rs in the write set (tests/common/mod.rs) or as a registers_in "
+               "file prints as a note on a plain run",
+     "notes_have": [("mod_rs_plain", f"WN-P-005: crates/zeta/tests/common/mod.rs is a mod.rs file in the write set; "
+                                     f"{MOD_RS_STYLE}"),
+                    ("mod_rs_plain", f"WN-P-005: registers_in crates/zeta/src/report/mod.rs is a mod.rs file; {MOD_RS_STYLE}")],
+     "problems_lack": [("mod_rs_plain", "mod.rs file")]},
+    {"id": "mod-rs-in-the-write-set-or-registers-in-is-refused-on-the-gate",
+     "source": "the lead's round 5 steer point 1: on --for-gate, any mod.rs file in the write set, tests/common/mod.rs "
+               "included, and any mod.rs registers_in file are refused with a message naming the workspace style",
+     "problems_have": [("mod_rs_gate", f"WN-P-005: crates/zeta/tests/common/mod.rs is a mod.rs file in the write set; "
+                                       f"{MOD_RS_STYLE}"),
+                       ("mod_rs_gate", f"WN-P-005: registers_in crates/zeta/src/report/mod.rs is a mod.rs file; "
+                                       f"{MOD_RS_STYLE}")]},
+    {"id": "setup-writes-entries-module-files-and-new-folders-idempotently-with-a-receipt",
+     "source": "fix round 5, item 3.4: setup writes each entry sorted by module name with #[cfg(test)] kept, an empty file "
+               "per declared module, each new folder's <dir>.rs with its line in its parent (widest visibility, "
+               "#[cfg(test)] only when all have it; two levels deep), a receipt with sha256s and the base commit, and a "
+               "second run writes nothing",
+     "compiled": setup_written},
+    {"id": "setup-refuses-two-lines-for-one-module-a-refused-path-and-another-form-and-writes-nothing",
+     "source": "fix round 5, item 3.4: setup refuses two different lines for one module naming the WorkNodes, a path the "
+               "parent rule refuses, and a line the base declares in another form, and leaves the base untouched",
+     "compiled": setup_refused},
+    {"id": "setup-writes-the-same-bytes-and-only-the-three-kinds-of-change",
+     "source": "the lead's round 5 steer point 3: setup on the same base and WorkNodes, given in another order, writes "
+               "the same bytes; a CRLF file keeps CRLF, a file without a final line break keeps it so, and the diff holds "
+               "only registers_in lines, empty declared module files and new folders' <dir>.rs files",
+     "compiled": setup_reproducible},
+    {"id": "setup-refuses-a-base-file-it-cannot-keep-byte-for-byte",
+     "source": "the lead's round 5 steer point 3: a registers_in file on the base that is not UTF-8 is refused, naming "
+               "it, and the base stays untouched",
+     "compiled": setup_not_utf8},
+    {"id": "recompile-orders-overlapping-write-sets",
+     "source": "fix round 5, item 4: the later WorkNode in the WorkGraph's order depends on the earlier, ordering_reason "
+               "says why, the receipt lists the edge, nothing else changes, and the disjoint check passes",
+     "compiled": rc_order},
+    {"id": "recompile-refuses-a-cycle",
+     "source": "fix round 5, item 4: recompile refuses an ordering that cycles and changes no file",
+     "compiled": lambda found: refused_run(found["rc_cycle"], "the ordering already cycles: WN-P-001 -> WN-P-003 -> WN-P-001")},
+    {"id": "recompile-replaces-the-clock-seam-stub",
+     "source": "fix round 5, item 4: --clock-seam replaces stub:clock-seam with the seam's uses entry, and "
+               "--clock-seam-worknode adds the prerequisite and the edge",
+     "compiled": rc_seam},
+    {"id": "recompile-refuses-a-malformed-seam-or-an-unknown-seam-worknode",
+     "source": "fix round 5, item 4: a --clock-seam without <crate path>::<Type>, and a --clock-seam-worknode in no file, "
+               "--worknodes or WorkGraph, are refused",
+     "compiled": lambda found: refused_run(found["rc_seam_refused"][0], "--clock-seam 'Clock' is not <crate path>::<Type>")
+     + refused_run(found["rc_seam_refused"][1], "--clock-seam-worknode WN-P-999 is in neither")},
+    {"id": "recompile-refreshes-prerequisites",
+     "source": "fix round 5, item 4: recompile writes prerequisites as skeleton does, from the WorkGraph and --worknodes",
+     "compiled": rc_prereq},
+    {"id": "recompile-refuses-a-file-that-is-not-a-workgraph",
+     "source": "fix round 5, item 4: a --workgraph that is not a workgraph_construction receipt is refused before any file "
+               "changes",
+     "compiled": lambda found: refused_run(found["rc_prereq_refused"], "is not a workgraph_construction compile receipt")},
+    {"id": "recompile-renders-the-saved-criteria-again",
+     "source": "fix round 5, item 4: stale saved acceptance_criteria are rendered again from the items, and nothing else "
+               "changes",
+     "compiled": rc_criteria},
+    {"id": "recompile-refuses-an-item-it-cannot-render",
+     "source": "fix round 5, item 4: an acceptance item missing a field the criteria render from is refused, all or nothing",
+     "compiled": lambda found: refused_run(found["rc_criteria_refused"], "cannot be recompiled: KeyError 'result'")},
+    {"id": "brief-renders-registers-in-uses-the-time-rule-and-the-fleet-build-command",
+     "source": "fix round 5, item 5: brief --fleet-build renders registers_in with its exact lines and the coordinator's "
+               "sentence, uses with no globs, the time rule naming the seam from its uses entry, the fleet build command "
+               "and the CARGO_TARGET_DIR line",
+     "compiled": brief_full},
+    {"id": "brief-without-fleet-build-or-seam-says-both-in-words",
+     "source": "fix round 5, item 5: without --fleet-build and without a seam uses entry the brief says the fleet rule and "
+               "the time rule in words, and shows no empty registers_in or uses section",
+     "compiled": brief_plain},
+    {"id": "t3-refs-naming-each-area-or-the-contract-only-wording-pass",
+     "source": "fix round 5, item 6, with amend-6 U1: on --for-gate, keys starting t3:<area> for every gated and "
+               "contract-candidate area, and \"no T3 overlap: contract code only\" for an all contract-only WorkNode, pass",
+     "problems_lack": [("t3_pass", "t3_refs")]},
+    {"id": "t3-refs-missing-an-area-or-the-contract-only-wording-are-refused-and-gate-needs-the-tags",
+     "source": "fix round 5, item 6, with amend-6 U1: a missing area, and round 5's first wording \"no overlap, checked "
+               "<nightly>\" in place of the tags' own, are refused on --for-gate and are notes on a plain run, and "
+               "--for-gate or --for-dispatch without --t3-tags is a usage error",
+     "problems_have": [("t3_refused", T3_MISSING), ("t3_refused", T3_PLACEHOLDER)],
+     "notes_have": [("t3_plain", T3_MISSING), ("t3_plain", T3_PLACEHOLDER)], "problems_lack": [("t3_plain", "t3_refs")],
+     "compiled": untagged_refused},
+    {"id": "backport-check-passes-a-pinned-file-whose-criteria-the-plan-carries",
+     "source": "fix round 5, item 7: the pin (FORMAT section 8's content_sha256, by path@pin and by --pins) matches, and "
+               "the plan's acceptance criteria equal the deferred criteria item for item, whitespace normalized",
+     "compiled": backport_pass},
+    {"id": "backport-check-refuses-a-changed-criterion-and-a-wrong-pin",
+     "source": "fix round 5, item 7: a criterion the plan does not carry, and a file whose content_sha256 differs from the "
+               "pin, exit 2 naming the unit and the item",
+     "compiled": backport_refused},
+    {"id": "speed-at-most-with-max-or-a-high-percentile-passes-and-older-min-is-a-note",
+     "source": "fix round 5, item 8: at_most with max or p95 passes, and an at_most min on a 0.7.0 WorkNode is a note",
+     "problems_lack": [("at_most_max", "is at_most with"), ("bound_p95", "is at_most with"),
+                       ("at_most_min_older", "is at_most with")],
+     "notes_have": [("at_most_min_older", AT_MOST_MIN)]},
+    {"id": "speed-at-most-with-min-or-a-low-percentile-is-refused",
+     "source": "fix round 5, item 8: from 0.8.0, at_most with min or with a pN under 50 is refused",
+     "problems_have": [("at_most_min", AT_MOST_MIN),
+                       ("at_most_p05", f"{SPEED_OWNER} is at_most with p05_of_repeated_runs; an at-most percentile has N "
+                                       "at least 50 (p95 for 95% of runs)")]},
+    {"id": "assumption-keys-unique-pass-and-an-older-duplicate-is-a-note",
+     "source": "fix round 5, item 9: distinct assumption keys pass, and a duplicate on a 0.7.0 WorkNode is a note",
+     "problems_lack": [("keys_unique", "appears"), ("keys_twice_older", "appears")],
+     "notes_have": [("keys_twice_older", KEY_TWICE)]},
+    {"id": "assumption-key-twice-is-refused-from-0-8-0",
+     "source": "fix round 5, item 9: a key held twice in one 0.8.0 WorkNode is refused",
+     "problems_have": [("keys_twice", KEY_TWICE)]},
+    {"id": "list-checks-names-the-runs-each-check-binds-on",
+     "source": "fix round 5, item 11: check --list-checks has a binds-on column naming every run, --filled, --for-gate or "
+               "--for-dispatch",
+     "compiled": listing_runs},
+    {"id": "list-checks-refuses-a-check-naming-an-unknown-run",
+     "source": "fix round 5, item 11: a registry row whose run is none of the known runs is refused, naming the check",
+     "compiled": listing_refused},
+]
+CARGO_CASES = [
+    {"id": "setup-output-builds-under-cargo-check",
+     "source": "fix round 5, item 3.4: cargo check --all-targets passes on the scratch crate setup wrote (only when cargo "
+               "is on PATH)",
+     "compiled": setup_cargo},
+]
 
 def load(path: Path) -> ModuleType:
     spec = importlib.util.spec_from_file_location("pm_worknode_compile_under_test", path)
@@ -2702,11 +3693,12 @@ def run(compiler: Path) -> dict[str, Any]:
         found = zeta_fixture(module)
     except (KeyError, TypeError, AttributeError, StopIteration, IndexError, ValueError) as error:
         found = {"error": f"{type(error).__name__} {error}"}
-    for case in AMENDMENT_CASES + ROUND4_CASES:
+    for case in AMENDMENT_CASES + ROUND4_CASES + ROUND5_CASES + (CARGO_CASES if shutil.which("cargo") else []):
         try:
             problems = amendment_judge(case, found)
-        except (KeyError, TypeError, AttributeError, StopIteration, IndexError) as error:
-            problems = [f"compiler lacks what this case needs: {type(error).__name__} {error}; {found.get('error', '')}"]
+        except (KeyError, TypeError, AttributeError, StopIteration, IndexError, ValueError) as error:
+            problems = [f"compiler lacks what this case needs: {type(error).__name__} {error}; {found.get('error', '')}"
+                        f"{found.get('round5_error', '')}"]
         verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
                          "problems": problems})
     failed = [verdict["id"] for verdict in verdicts if verdict["status"] == "fail"]

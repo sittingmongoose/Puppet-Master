@@ -19,10 +19,14 @@ from typing import Any
 import jsonschema
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPILER_VERSION = "0.7.0"
+COMPILER_VERSION = "0.8.0"
 FORMAT_CHECKS_FROM = (0, 5, 0)
 AMENDMENT_CHECKS_FROM = (0, 6, 0)
 ROUND4_CHECKS_FROM = (0, 7, 0)
+ROUND5_CHECKS_FROM = (0, 8, 0)
+T3_REF_STATES = ("gated", "contract-candidate")
+T3_CONTRACT_ONLY = "no T3 overlap: contract code only"
+T3_REFS_ROOT = Path("/mnt/Cursor/PM-Experiments/build-coord/t3refs")
 DECISION_STORE_NAME = "managing-decisions.jsonl"
 SPEED_BOUNDS = ("at_most", "at_least")
 CLOCK_SEAM_STUB = "stub:clock-seam"
@@ -2588,7 +2592,8 @@ def find_cycles(edges: dict[Any, set[Any]]) -> list[list[Any]]:
 def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalogue: ScreenCatalogue | None = None,
                   graph: WorkGraph | None = None, known_paths: list[Path] | None = None,
                   update_paths: list[Path] | None = None, hosts: HostNames | None = None,
-                  skip_registers_in: bool = False) -> dict[str, Any]:
+                  skip_registers_in: bool = False, t3_tags: T3Tags | None = None,
+                  t3_refs_root: Path = T3_REFS_ROOT) -> dict[str, Any]:
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     hosts = hosts or HostNames()
     known = {}
@@ -2737,6 +2742,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
             worknode["context"]["screen"] = part.get("screen")
         if design:
             worknode["design_source"] = design
+        if t3_tags is not None and t3_prefill(group, t3_tags):
+            worknode["t3_refs"] = t3_prefill(group, t3_tags)
         worknode["prerequisites"] = [prerequisite_entry(other, known) for other in sorted(
             expected_prerequisites(worknode, unit_owner), key=lambda other: (order.get(other, len(order)), other))]
         for item in worknode["acceptance_items"]:
@@ -2744,6 +2751,9 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                 holds.setdefault(source, worknode_id)
         binding = context["binding"]
         text, truncated, named_sizes, prose_cut = render_context(index, worknode, coverage, budget, binding)
+        t3_section = t3_context(group, t3_tags, t3_refs_root) if t3_tags is not None else None
+        if t3_section:
+            text = "\n".join([text, t3_section])
         gap, gap_unit = context_open_gap(binding)
         if gap:
             worknode["findings"].append({
@@ -2871,6 +2881,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                          for unit_id, worknode_id in native_home.items()},
         **host_fields,
         "skip_registers_in": skip_registers_in,
+        "t3_tags": {"path": str(t3_tags.path), "sha256": t3_tags.sha256} if t3_tags is not None else None,
+        "t3_refs_root": str(t3_refs_root) if t3_tags is not None else None,
         "screen_catalogue": {"path": str(catalogue.path), "sha256": catalogue.sha256} if catalogue is not None else None,
         "workgraph_inputs": graph.inputs if graph is not None else [],
         "worknode_inputs": known_inputs,
@@ -3579,12 +3591,13 @@ def names_decision(text: str, decision_ids: set[str]) -> bool:
     return any(re.search(r"(?<![\w-])" + re.escape(decision_id) + r"(?![\w-])", text) for decision_id in decision_ids)
 
 
-def gap_problems(worknode: dict[str, Any], store: DecisionStore, handed: bool) -> list[str]:
-    listed = {record["decision_id"] for record in worknode.get("decision_records", [])
-              if record.get("source") == "managing_decision"}
-    problems = [f"assumption {assumption['key']} names no managing decision listed in decision_records in its source_ref "
-                f"({str(assumption.get('source_ref', ''))[:80]!r})" for assumption in worknode.get("assumptions", [])
-                if assumption["key"].startswith("reading:") and not names_decision(str(assumption.get("source_ref", "")), listed)]
+def managing_listed(worknode: dict[str, Any]) -> set[str]:
+    return {record["decision_id"] for record in worknode.get("decision_records", []) if record.get("source") == "managing_decision"}
+
+
+def decision_problems(worknode: dict[str, Any], store: DecisionStore) -> list[str]:
+    listed = managing_listed(worknode)
+    problems = []
     for finding in worknode.get("findings", []):
         decision_id = finding.get("decision_id")
         if finding["disposition"] != "managing_decision" or not decision_id:
@@ -3595,13 +3608,35 @@ def gap_problems(worknode: dict[str, Any], store: DecisionStore, handed: bool) -
         if decision_id not in listed:
             problems.append(f"finding {finding['finding_id']} names managing decision {decision_id}, which decision_records "
                             "does not list with source managing_decision")
-    if handed:
-        settled_already = compiled_from(worknode, FORMAT_CHECKS_FROM) and worknode["status"] in GAP_REFUSED_STATUSES
-        problems += [f"finding {finding['finding_id']} is {finding['disposition']} on a {worknode['status']} WorkNode handed "
-                     "to the gate; gaps are settled before the gate, whatever its status"
-                     for finding in worknode.get("findings", [])
-                     if finding["disposition"] in MANAGING_GAP_DISPOSITIONS and not settled_already]
     return problems
+
+
+def hand_off_problems(worknode: dict[str, Any], store: DecisionStore) -> list[str]:
+    listed = managing_listed(worknode)
+    problems = []
+    for assumption in worknode.get("assumptions", []):
+        if not assumption["key"].startswith("reading:"):
+            continue
+        source_ref = str(assumption.get("source_ref", ""))
+        named = sorted(decision_id for decision_id in listed if names_decision(source_ref, {decision_id}))
+        if not named:
+            problems.append(f"assumption {assumption['key']} names no managing decision listed in decision_records in its "
+                            f"source_ref ({source_ref[:80]!r})")
+        elif not any(store.records.get(decision_id, {}).get("status") == "decided" for decision_id in named):
+            problems.append(f"assumption {assumption['key']} names managing decision {', '.join(named)}, which is not in "
+                            f"{store.where()} with status decided")
+    settled_already = compiled_from(worknode, FORMAT_CHECKS_FROM) and worknode["status"] in GAP_REFUSED_STATUSES
+    problems += [f"finding {finding['finding_id']} is {finding['disposition']} on a {worknode['status']} WorkNode handed "
+                 "to the gate; gaps are settled before the gate, whatever its status"
+                 for finding in worknode.get("findings", [])
+                 if finding["disposition"] in MANAGING_GAP_DISPOSITIONS and not settled_already]
+    return problems
+
+
+def assumption_key_problems(worknode: dict[str, Any]) -> list[str]:
+    counts = collections.Counter(assumption["key"] for assumption in worknode.get("assumptions", []))
+    return [f"assumption key {key} appears {count} times; keys are unique in a WorkNode"
+            for key, count in sorted(counts.items()) if count > 1]
 
 
 def row_limit_problems(worknode: dict[str, Any], folder: Path) -> list[str]:
@@ -3638,78 +3673,315 @@ def row_limit_problems(worknode: dict[str, Any], folder: Path) -> list[str]:
     return problems
 
 
-def rust_layout(path: str, base: Path, writes: set[str]) -> tuple[str, str, list[str]] | None:
+MOD_RS_STYLE = ("the workspace names a folder's module file <dir>.rs beside the folder and denies mod.rs files (clippy's "
+                "mod_module_files), and shared test code is a sibling module of tests/<program>/main.rs, registered there")
+
+
+def is_mod_rs(path: str) -> bool:
+    return path.rsplit("/", 1)[-1] == "mod.rs"
+
+
+def mod_rs_problems(worknode: dict[str, Any]) -> list[str]:
+    writes = sorted(set(worknode["request"]["write_set_candidates"]) - {FILL})
+    return ([f"{path} is a mod.rs file in the write set; {MOD_RS_STYLE}" for path in writes if is_mod_rs(path)]
+            + [f"registers_in {file} is a mod.rs file; {MOD_RS_STYLE}"
+               for file in sorted({file for file, _ in registrations(worknode)}) if is_mod_rs(file)])
+
+
+class BaseView:
+    def __init__(self, root: Path, extra: set[str] | None = None) -> None:
+        self.root = root
+        self.extra = set(extra or ())
+
+    def has(self, path: str) -> bool:
+        return path in self.extra or (self.root / path).is_file()
+
+    def text(self, path: str) -> str | None:
+        target = self.root / path
+        return target.read_text(encoding="utf-8", errors="replace") if target.is_file() else None
+
+    def exact(self, path: str) -> str | None:
+        target = self.root / path
+        return target.read_bytes().decode("utf-8") if target.is_file() else None
+
+    def commit(self) -> str | None:
+        return git_head(self.root) if (self.root / ".git").exists() else None
+
+
+def rust_layout(path: str, base: BaseView, writes: set[str]) -> tuple[str, str, list[str]] | None:
     parts = path.split("/")
     areas = [position for position in range(len(parts) - 1) if parts[position] in RUST_AREAS]
     for position in reversed(areas):
         manifest = "/".join(parts[:position] + ["Cargo.toml"])
-        if (base / manifest).is_file() or manifest in writes:
+        if base.has(manifest) or manifest in writes:
             return "/".join(parts[:position]), parts[position], parts[position + 1:]
     if not areas:
         return None
     return "/".join(parts[:areas[0]]), parts[areas[0]], parts[areas[0] + 1:]
 
 
-def module_file(folder: list[str], program: str, roots: list[str], base: Path, writes: set[str]) -> tuple[str | None, str | None]:
-    if not folder:
-        for root in roots:
-            if (base / f"{program}/{root}").is_file() or f"{program}/{root}" in writes:
-                return f"{program}/{root}", None
-        return None, (f"its program root {' or '.join(f'{program}/{root}' for root in roots)} is in neither the base nor the "
-                      "write set")
-    inner = "/".join([program] + folder) + "/mod.rs"
-    outer = "/".join([program] + folder) + ".rs"
-    for style in (inner, outer):
-        if (base / style).is_file():
-            return style, None
-    for style in (inner, outer):
-        if style in writes:
-            return style, None
-    return None, (f"its folder {'/'.join([program] + folder)} is new, so its module file ({inner} or {outer}) must be in the "
-                  "write set")
+def joined(*parts: str) -> str:
+    return "/".join(part for part in parts if part)
 
 
-def module_parent(path: str, base: Path, writes: set[str]) -> tuple[str | None, str | None]:
-    layout = rust_layout(path, base, writes)
-    if layout is None:
-        return None, "it sits under no src, tests, benches or examples folder, so Rust's module rule names no parent"
-    crate, area, rest = layout
-    top = f"{crate}/{area}" if crate else area
-    if area == "src" and rest in (["lib.rs"], ["main.rs"]):
-        return None, None
-    if area == "src" and rest[0] == "bin":
-        if len(rest) == 2 or (len(rest) == 3 and rest[2] == "main.rs"):
-            return None, None
-        program, roots, inside = f"{top}/bin/{rest[1]}", ["main.rs"], rest[2:]
-    elif area == "src":
-        program, roots, inside = top, ["lib.rs", "main.rs"], rest
-    else:
+def module_declared(text: str, name: str) -> bool:
+    return re.search(r"(?m)^\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+" + re.escape(name) + r"\s*;", text) is not None
+
+
+def registration_module(line: str) -> str | None:
+    match = re.search(r"\bmod ([A-Za-z_][A-Za-z0-9_]*);", line or "")
+    return match.group(1) if match else None
+
+
+class ParentRule:
+    def __init__(self, base: BaseView, writes: set[str]) -> None:
+        self.base = base
+        self.writes = writes
+
+    def present(self, path: str) -> bool:
+        return self.base.has(path) or path in self.writes
+
+    def place(self, path: str) -> dict[str, Any]:
+        parts = path.split("/")
+        if parts[-1] == "build.rs" and not any(part in RUST_AREAS for part in parts[:-1]):
+            return {"root": True}
+        layout = rust_layout(path, self.base, self.writes)
+        if layout is None:
+            return {"reason": "it sits under no src, tests, benches or examples folder, so Rust's module rule names no parent"}
+        crate, area, rest = layout
+        top = joined(crate, area)
+        if area == "src":
+            if rest in (["lib.rs"], ["main.rs"]):
+                return {"root": True}
+            if rest[0] == "bin":
+                if len(rest) == 2 or (len(rest) == 3 and rest[2] == "main.rs"):
+                    return {"root": True}
+                return {"program": f"{top}/bin/{rest[1]}", "roots": ["main.rs"], "inside": rest[2:]}
+            return {"program": top, "roots": ["lib.rs", "main.rs"], "inside": rest}
         if len(rest) == 1 or (len(rest) == 2 and rest[1] == "main.rs"):
-            return None, None
-        program, roots, inside = f"{top}/{rest[0]}", ["main.rs"], rest[1:]
-    folder = inside[:-1]
-    if inside[-1] == "mod.rs":
+            return {"root": True}
+        return {"program": f"{top}/{rest[0]}", "roots": ["main.rs"], "inside": rest[1:], "made_by_setup": True}
+
+    def folder_file(self, program: str, roots: list[str], folder: list[str],
+                    made_by_setup: bool = False) -> tuple[list[str], str | None]:
         if not folder:
-            return None, f"a mod.rs at {program} is no module Rust's rule reaches"
-        folder = folder[:-1]
-    return module_file(folder, program, roots, base, writes)
+            found = [f"{program}/{root}" for root in roots if self.present(f"{program}/{root}")]
+            if found:
+                return found, None
+            if made_by_setup:
+                return [f"{program}/{roots[0]}"], None
+            return [], (f"its program root {' or '.join(f'{program}/{root}' for root in roots)} is in neither the base nor "
+                        "the write set")
+        inner = "/".join([program] + folder) + "/mod.rs"
+        if self.base.has(inner):
+            return [], f"the base holds {inner}; {MOD_RS_STYLE}"
+        return ["/".join([program] + folder) + ".rs"], None
 
-
-def parent_module_problems(worknode: dict[str, Any], base: Path) -> list[str]:
-    writes = set(worknode["request"]["write_set_candidates"]) - {FILL}
-    registered = {file for file, _ in registrations(worknode)}
-    problems = []
-    for path in sorted(writes):
-        if not path.endswith(".rs") or (base / path).is_file():
-            continue
-        parent, reason = module_parent(path, base, writes)
+    def parent(self, path: str) -> dict[str, Any]:
+        place = self.place(path)
+        if "program" not in place:
+            return place
+        candidates, reason = self.folder_file(place["program"], place["roots"], place["inside"][:-1],
+                                              place.get("made_by_setup", False))
         if reason:
-            problems.append(f"{path} is not in the base, and {reason}")
-        elif parent is None or parent in writes:
+            return {"reason": reason}
+        return {"candidates": candidates}
+
+    def chain(self, parent: str) -> str | None:
+        seen: set[str] = set()
+        current = parent
+        while not self.present(current):
+            if is_test_program_root(current):
+                return None
+            if not current.endswith(".rs") or current.endswith("/mod.rs") or current.endswith(("/lib.rs", "/main.rs")):
+                return f"its parent module {current} is not in the base, and only a new folder's <dir>.rs may be"
+            if current in seen:
+                return f"its parent chain loops at {current}"
+            seen.add(current)
+            above = self.parent(current)
+            if above.get("reason"):
+                return f"its parent module {parent} is a new folder's module file, and {above['reason']}"
+            if above.get("root"):
+                return None
+            current = above["candidates"][0]
+        return None
+
+
+
+def parent_module_problems(worknode: dict[str, Any], base: BaseView) -> list[str]:
+    writes = set(worknode["request"]["write_set_candidates"]) - {FILL}
+    entries = registrations(worknode)
+    registered = {file for file, _ in entries}
+    rule = ParentRule(base, writes)
+    problems = []
+    for file, line in entries:
+        name = registration_module(line or "")
+        if name is None or is_mod_rs(file):
             continue
-        elif parent not in registered:
-            problems.append(f"{path} is not in the base, and its parent module {parent} is in neither registers_in nor the "
-                            "write set")
+        declared = declared_module_file(file, name, rule)[0]
+        if declared not in writes:
+            problems.append(f"registers_in {file}: {line!r} declares {declared}, which is not in the write set; each entry "
+                            "declares a file this WorkNode adds, by the file's name")
+        elif base.has(declared) and not on_base(file, line or "", base):
+            problems.append(f"registers_in {file}: {line!r} declares {declared}, which the base already has, so the entry "
+                            "adds no file")
+    for path in sorted(writes):
+        if not path.endswith(".rs") or is_mod_rs(path) or base.has(path):
+            continue
+        found = rule.parent(path)
+        if found.get("reason"):
+            problems.append(f"{path} is not in the base, and {found['reason']}")
+        elif found.get("candidates"):
+            candidates = found["candidates"]
+            if not any(candidate in registered or candidate in writes for candidate in candidates):
+                problems.append(f"{path} is not in the base, and its parent module {' or '.join(candidates)} is in neither "
+                                "registers_in nor the write set")
+                continue
+            chosen = next(candidate for candidate in candidates if candidate in registered or candidate in writes)
+            if chosen not in writes:
+                trouble = rule.chain(chosen)
+                if trouble:
+                    problems.append(f"{path} is not in the base, and {trouble}")
+            if not any(candidate in writes for candidate in candidates):
+                stem = path.rsplit("/", 1)[-1][:-3]
+                count = sum(1 for file, line in entries if file in candidates and registration_module(line or "") == stem)
+                if count != 1:
+                    problems.append(f"{path} is not in the base, and {'no' if not count else count} registers_in "
+                                    f"{'entry' if count < 2 else 'entries'} in {' or '.join(candidates)} "
+                                    f"{'declares' if count < 2 else 'declare'} it (mod {stem};); an added file has "
+                                    "exactly one entry in its parent")
+    return problems
+
+
+def on_base(file: str, line: str, base: BaseView) -> bool:
+    text = base.text(file)
+    if text is None:
+        return False
+    wanted = [part.strip() for part in line.split("\n")]
+    have = [row.strip() for row in text.splitlines()]
+    return any(have[start:start + len(wanted)] == wanted for start in range(len(have) - len(wanted) + 1))
+
+
+def registers_base_problems(worknode: dict[str, Any], base: BaseView, landing_live: bool = False) -> list[str]:
+    if landing_live:
+        return [f"registers_in {file} is not on the base; while the landing tool is live (--skip-registers-in on) an "
+                "entry's line may wait for landing, but its file must be on the base, so a setup commit makes it first"
+                for file in sorted({file for file, _ in registrations(worknode)}) if not base.has(file)]
+    return [f"registers_in {file}: {line!r} is not on the base; the set's setup commit puts every entry there before "
+            "dispatch while the landing tool is not live (--skip-registers-in off)"
+            for file, line in registrations(worknode) if not on_base(file, line or "", base)]
+
+
+def is_test_program_root(path: str) -> bool:
+    parts = path.split("/")
+    return (len(parts) >= 3 and parts[-1] == "main.rs" and parts[-3] == "tests"
+            and not any(part in RUST_AREAS for part in parts[:-3]))
+
+
+def test_root_problems(worknode: dict[str, Any]) -> list[str]:
+    return [f"{path} is a test program's root, which is never in a write set: it takes the registers_in entries of the "
+            "modules under it, and setup makes it when the base lacks it"
+            for path in sorted(set(worknode["request"]["write_set_candidates"]) - {FILL}) if is_test_program_root(path)]
+
+
+def prerequisite_writes(worknode: dict[str, Any], known: dict[str, dict[str, Any]]) -> set[str]:
+    added: set[str] = set()
+    for entry in worknode.get("prerequisites") or []:
+        other = known.get(entry.get("worknode_id"))
+        if other is not None:
+            added |= set(other.get("request", {}).get("write_set_candidates", [])) - {FILL}
+        if entry.get("state") == "landed":
+            added |= {path for path in entry.get("provides", []) if isinstance(path, str)}
+    return added
+
+
+class T3Tags:
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self.error: str | None = None
+        self.sha256: str | None = None
+        self.units: dict[str, dict[str, Any]] = {}
+        try:
+            document = json.loads(path.read_text(encoding="utf-8"))
+            self.units = dict(document["units"])
+            self.sha256 = sha256_file(path)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            self.error = f"T3 tags {path} cannot be read: {type(error).__name__}: {error}"
+
+
+def t3_tagged(unit_ids: list[str], tags: T3Tags) -> dict[str, dict[str, Any]]:
+    return {unit_id: tags.units[unit_id] for unit_id in unit_ids if unit_id in tags.units}
+
+
+def t3_areas(tagged: dict[str, dict[str, Any]]) -> dict[str, list[str]]:
+    areas: dict[str, list[str]] = collections.defaultdict(list)
+    for unit_id, entry in sorted(tagged.items()):
+        if entry.get("state") in T3_REF_STATES:
+            for area in entry.get("areas") or []:
+                areas[area].append(f"{unit_id} {entry['state']}")
+    return dict(sorted(areas.items()))
+
+
+def t3_contract_only(tagged: dict[str, dict[str, Any]]) -> bool:
+    return bool(tagged) and all(entry.get("state") == "contract-only" for entry in tagged.values())
+
+
+def t3_prefill(unit_ids: list[str], tags: T3Tags) -> list[str]:
+    tagged = t3_tagged(unit_ids, tags)
+    if t3_contract_only(tagged):
+        return [T3_CONTRACT_ONLY]
+    return [f"t3:{area}" for area in t3_areas(tagged)]
+
+
+def t3_context(unit_ids: list[str], tags: T3Tags, refs_root: Path) -> str | None:
+    tagged = t3_tagged(unit_ids, tags)
+    if not tagged:
+        return None
+    lines = [f"## 7. T3 areas (pm-build-coord's T3 tags, sha256 {tags.sha256})", "",
+             "This WorkNode's units that the T3 tags name, with their state and areas:", ""]
+    lines += [f"- {unit_id}: {entry.get('state')}, {', '.join(entry.get('areas') or []) or 'no area'}"
+              for unit_id, entry in sorted(tagged.items())]
+    lines += ["", "Each area's T3 reference, by its t3_refs key:", ""]
+    for area in sorted({area for entry in tagged.values() for area in entry.get("areas") or []}):
+        folder = refs_root / area
+        held = sorted(item.as_posix() for item in folder.iterdir() if item.is_file()) if folder.is_dir() else []
+        lines.append(f"- t3:{area}: {', '.join(held)}" if held else f"- t3:{area}: no reference yet; {folder.as_posix()}/ "
+                                                                     "holds no file")
+    lines += ["", f"t3_refs as the compiler wrote it: {json.dumps(t3_prefill(unit_ids, tags), ensure_ascii=False)}. Keep "
+              "it as it is; when you follow a T3 reference named above, its t3: key is there already. Never remove an "
+              "entry."]
+    return "\n".join(lines) + "\n"
+
+
+def t3_problems(worknode: dict[str, Any], tags: T3Tags) -> list[str]:
+    tagged = t3_tagged(worknode["request"]["source_plan_unit_ids"], tags)
+    if not tagged:
+        return []
+    refs = [str(ref) for ref in worknode.get("t3_refs") or []]
+    problems = [f"t3_refs holds no key starting t3:{area}, for {', '.join(units)} in pm-build-coord's T3 tags"
+                for area, units in t3_areas(tagged).items() if not any(ref.startswith(f"t3:{area}") for ref in refs)]
+    if t3_contract_only(tagged) and T3_CONTRACT_ONLY not in refs:
+        problems.append(f"its T3-tagged units ({', '.join(sorted(tagged))}) are all contract-only, and t3_refs does not "
+                        f"say \"{T3_CONTRACT_ONLY}\", the T3 tags' own wording")
+    return problems
+
+
+def speed_at_most_problems(worknode: dict[str, Any]) -> list[str]:
+    problems = []
+    for owner, check in worknode_checks(worknode):
+        speed = check.get("speed")
+        if not speed or speed.get("bound") != "at_most":
+            continue
+        method = str(speed.get("method", ""))
+        statistic = method.removesuffix("_of_repeated_runs")
+        percentile = re.fullmatch(r"p(\d+(?:\.\d+)?)", statistic)
+        named = f"{owner} speed check {check.get('check_id')}"
+        if statistic == "min":
+            problems.append(f"{named} is at_most with {method}, its best run; an at-most budget takes max, or a pN with N "
+                            "at least 50")
+        elif percentile and float(percentile.group(1)) < 50:
+            problems.append(f"{named} is at_most with {method}; an at-most percentile has N at least 50 (p95 for 95% of "
+                            "runs)")
     return problems
 
 
@@ -3928,17 +4200,38 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
                    max_items: int = 8, notes: list[str] | None = None, graph: WorkGraph | None = None,
                    for_dispatch: bool = False, hosts: HostNames | None = None,
                    skip_registers_in: bool = False, base_root: Path | None = None,
-                   decision_store: Path | None = None) -> list[str]:
+                   decision_store: Path | None = None, for_gate: bool = False, t3_tags: T3Tags | None = None,
+                   prerequisite_paths: list[Path] | None = None, receipt: dict[str, Any] | None = None) -> list[str]:
     notes = [] if notes is None else notes
-    require_filled = require_filled or for_dispatch
+    require_filled = require_filled or for_dispatch or for_gate
+    handing = for_gate or for_dispatch
+    run = "--for-dispatch" if for_dispatch else "--for-gate"
     hosts = hosts or HostNames()
     canonical = canonical_request_validator(index.root)
     envelope = envelope_validator(schema_path)
     store = DecisionStore(decision_store or schema_path.parent / DECISION_STORE_NAME, schema_path)
     problems: list[str] = ([hosts.error] if hosts.error else []) + store.problems
-    if for_dispatch and base_root is not None and not base_root.is_dir():
+    if handing and base_root is not None and not base_root.is_dir():
         problems.append(f"base root {base_root} is not a folder, so the parent-module check could not run")
         base_root = None
+    if t3_tags is not None and t3_tags.error:
+        problems.append(t3_tags.error)
+    elif handing and t3_tags is None:
+        problems.append(f"{run} has no --t3-tags, so the t3_refs check could not run")
+    known: dict[str, dict[str, Any]] = {}
+    for known_path in list(prerequisite_paths or []) + list(paths):
+        document = json.loads(known_path.read_text(encoding="utf-8"))
+        known[document.get("worknode_id", known_path.stem)] = document
+    if receipt is not None:
+        receipt.update({"run": run if handing else "check", "compiler_version": COMPILER_VERSION,
+                        "host_table": hosts.sha256 if hosts.table is not None else "builtin",
+                        "skip_registers_in": skip_registers_in,
+                        "t3_tags": t3_tags.sha256 if t3_tags is not None else None,
+                        "base_root": str(base_root) if base_root is not None else None,
+                        "base_commit": BaseView(base_root).commit() if base_root is not None else None,
+                        "decision_store": {"path": str(store.path), "sha256": sha256_file(store.path) if store.present
+                                           else None},
+                        "worknodes": [{"path": str(path), "sha256": sha256_file(path)} for path in paths]})
     if graph is not None:
         notes.extend(f"compile receipt {receipt} was made with --skip-registers-in {'on' if state else 'off'}, and this check "
                      f"runs with it {'on' if skip_registers_in else 'off'}"
@@ -4073,22 +4366,35 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         files[worknode_id] = worknode
         if gated_amendment:
             amended.add(worknode_id)
+        gated_round5 = compiled_from(worknode, ROUND5_CHECKS_FROM)
         (problems if gated_amendment else notes).extend(f"{tag}: {problem}" for problem in (
-            feature_problems(worknode) + design_problems(worknode) + host_problems(worknode, hosts)
+            feature_problems(worknode) + design_problems(worknode)
             + (speed_problems(worknode) if gated_amendment and not gated_round4 else [])
             + journey_problems(worknode) + registration_problems(worknode)))
-        (problems if gated_amendment or for_dispatch else notes).extend(f"{tag}: {problem}" for problem in wake_problems(worknode))
+        (problems if gated_amendment or for_dispatch else notes).extend(
+            f"{tag}: {problem}" for problem in host_problems(worknode, hosts) + wake_problems(worknode))
         (problems if gated_round4 else notes).extend(f"{tag}: {problem}" for problem in (
-            gap_problems(worknode, store, require_filled) + speed_rule_problems(worknode)))
+            decision_problems(worknode, store) + speed_rule_problems(worknode)))
+        (problems if handing else notes).extend(f"{tag}: {problem}" for problem in hand_off_problems(worknode, store))
+        (problems if gated_round5 else notes).extend(f"{tag}: {problem}" for problem in (
+            speed_at_most_problems(worknode) + assumption_key_problems(worknode) + test_root_problems(worknode)))
         (problems if gated_round4 or for_dispatch else notes).extend(
             f"{tag}: {problem}" for problem in row_limit_problems(worknode, path.parent))
+        if t3_tags is not None and not t3_tags.error:
+            (problems if handing else notes).extend(f"{tag}: {problem}" for problem in t3_problems(worknode, t3_tags))
         if for_dispatch:
             problems.extend(f"{tag}: {problem}" for problem in stub_problems(worknode))
             if not gated_amendment:
                 problems.extend(f"{tag}: registers_in {file} is also in write_set_candidates"
                                 for file, _ in registrations(worknode) if file in worknode["request"]["write_set_candidates"])
             if base_root is not None:
-                problems.extend(f"{tag}: {problem}" for problem in parent_module_problems(worknode, base_root))
+                problems.extend(f"{tag}: {problem}" for problem in registers_base_problems(
+                    worknode, BaseView(base_root), skip_registers_in))
+        (problems if handing else notes).extend(f"{tag}: {problem}" for problem in mod_rs_problems(worknode))
+        if handing:
+            if base_root is not None:
+                extra = prerequisite_writes(worknode, known) if for_gate and not for_dispatch else set()
+                problems.extend(f"{tag}: {problem}" for problem in parent_module_problems(worknode, BaseView(base_root, extra)))
             elif any(entry.endswith(".rs") for entry in worknode["request"]["write_set_candidates"]):
                 unbased.append(worknode_id)
         if require_filled:
@@ -4100,7 +4406,7 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
             (problems if gated_format or for_dispatch else notes).extend(trace)
             notes.extend(f"{tag}: {text}" for text in weakened)
         write_sets[worknode_id] = set(worknode["request"]["write_set_candidates"]) - {FILL}
-        registered[worknode_id] = {file for file, _ in registrations(worknode)}
+        registered[worknode_id] = set() if gated_round5 else {file for file, _ in registrations(worknode)}
     holders: dict[str, list[str]] = collections.defaultdict(list)
     for worknode_id, worknode in files.items():
         for unit_id in worknode["request"]["source_plan_unit_ids"]:
@@ -4168,7 +4474,7 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         return reach[node]
 
     if unbased:
-        problems.append(f"{', '.join(unbased)}: --for-dispatch has no --base-root, so the parent-module check of the .rs "
+        problems.append(f"{', '.join(unbased)}: {run} has no --base-root, so the parent-module check of the .rs "
                         "files in their write sets could not run")
     ids = sorted(write_sets)
     for position, left in enumerate(ids):
@@ -4216,7 +4522,16 @@ def fixture_guide(folder: Path, worknode: dict[str, Any]) -> list[str]:
     return lines
 
 
-def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str, folder: Path | None = None) -> str:
+def clock_seam_use(worknode: dict[str, Any]) -> dict[str, Any] | None:
+    for entry in worknode.get("uses") or []:
+        if re.search(r"clock[ -]seam", str(entry.get("why", "")), re.IGNORECASE) or re.fullmatch(
+                r"\w*Clock", str(entry.get("name", ""))):
+            return entry
+    return None
+
+
+def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str, folder: Path | None = None,
+                 fleet_build: str | None = None) -> str:
     lines = [
         f"# Build {worknode['worknode_id']}: {worknode['title']}",
         "",
@@ -4260,7 +4575,20 @@ def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str, 
         "## Where you write",
         "Write only inside: " + ", ".join(request["write_set_candidates"]),
         "Completion commands: " + "; ".join(request["test_binding"]["completion_commands"]),
+        (f"Fleet build: run every build and test command, these completion commands included, through the fleet build "
+         f"command `{fleet_build}`, and name no host." if fleet_build else
+         "Fleet build: every build and test command, these completion commands included, runs through the fleet build "
+         "command, never on a host you pick; name no host."),
+        "Build with this WorkNode's own CARGO_TARGET_DIR: a target folder shared with another worktree reuses another "
+        "WorkNode's library and gives false results both ways.",
     ]
+    entries = registrations(worknode)
+    if entries:
+        lines += ["", "## Registration lines (registers_in)",
+                  "The coordinator's commits (the set's setup commit, or the dispatch commit) put these exact lines on the "
+                  "base before you start. You change nothing in these files; the gate fails any change to one."]
+        for file, line in entries:
+            lines += [f"- `{file}`:", "```rust", str(line), "```"]
     fixtures = sorted({fixture["path"] for item in worknode["acceptance_items"] for fixture in item["check"]["fixtures"]})
     if fixtures:
         lines.append("Copy each fixture byte for byte from the WorkNode's folder into the matching tests/fixtures path "
@@ -4268,6 +4596,11 @@ def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str, 
     if worknode.get("interface"):
         lines += ["", "## Interface (exact names and signatures; other WorkNodes call them)"]
         lines += [f"- `{entry}`" for entry in worknode["interface"]]
+    if worknode.get("uses"):
+        lines += ["", "## Uses (call these; never write them again)",
+                  "Import each name by its name or an alias, never by a glob (`use path::*`)."]
+        lines += [f"- `{entry['name']}`" + (f" from `{entry['from']}`" if entry.get("from") else "") + f": {entry['why']}"
+                  for entry in worknode["uses"]]
     guide = fixture_guide(folder, worknode) if folder else []
     if guide:
         lines += ["", "## Fixture guide"] + guide
@@ -4276,6 +4609,14 @@ def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str, 
         if worknode["exact_tokens"]:
             lines.append("Exact: " + ", ".join(f"`{token}`" for token in worknode["exact_tokens"]))
         lines += [f"- Never: {item['text']} ({item['plan_unit_id']})" for item in worknode["negative_constraints"]]
+    seam = clock_seam_use(worknode)
+    seam_name = (f"the clock seam `{seam['from']}::{seam['name']}`" if seam and seam.get("from")
+                 else f"the clock seam `{seam['name']}`" if seam else "the injectable clock, a clock seam or virtual time")
+    speed_tests = sorted({check.get("check_id") for _, check in worknode_checks(worknode) if check.get("speed")})
+    lines += ["", "## Time in tests",
+              f"A test takes time through {seam_name}, never a wall-clock budget. Outside a speed check's test, no test "
+              "reads a real clock: no `Instant::now`, `SystemTime::now`, real sleep or unpaused async timer."
+              + (f" The speed checks' own tests: {', '.join(f'`{name}`' for name in speed_tests)}." if speed_tests else "")]
     lines += [
         "",
         "## Assumptions",
@@ -4338,13 +4679,6 @@ def assumption_index(paths: list[Path]) -> dict[str, list[str]]:
     keys: dict[str, list[str]] = collections.defaultdict(list)
     for path in paths:
         worknode = json.loads(path.read_text(encoding="utf-8"))
-        for item in worknode["acceptance_items"]:
-            for fixture in item["check"].get("fixtures", []):
-                fixture_path = (path.parent / fixture["path"]).resolve()
-                if not fixture_path.exists():
-                    problems.append(f"{tag}: {item['item_id']} fixture {fixture['path']} is missing")
-                elif sha256_file(fixture_path) != fixture["sha256"]:
-                    problems.append(f"{tag}: {item['item_id']} fixture {fixture['path']} changed since the WorkNode was made")
         for assumption in worknode["assumptions"]:
             keys[assumption["key"]].append(worknode["worknode_id"])
         for ref in worknode["decision_records"]:
@@ -4555,93 +4889,479 @@ def lookup_text(index: PlanIndex, ids: list[str], pattern: str | None, doc: str 
     return "\n".join(out)
 
 
+REGISTRATION_BODY = re.compile(r"(pub(?:\(crate\))? )?mod ([A-Za-z_][A-Za-z0-9_]*);")
+VISIBILITY_RANK = {"": 0, "pub(crate)": 1, "pub": 2}
+CLOCK_SEAM_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)+")
+
+
+def parse_registration(line: str) -> tuple[bool, str, str] | None:
+    if not isinstance(line, str) or not REGISTRATION_LINE.fullmatch(line):
+        return None
+    tested = line.startswith("#[cfg(test)]\n")
+    match = REGISTRATION_BODY.fullmatch(line.split("\n")[-1])
+    return (tested, (match.group(1) or "").strip(), match.group(2)) if match else None
+
+
+def registration_text(tested: bool, visibility: str, name: str) -> str:
+    return ("#[cfg(test)]\n" if tested else "") + (f"{visibility} " if visibility else "") + f"mod {name};"
+
+
+def declared_module_file(entry_file: str, name: str, rule: ParentRule) -> list[str]:
+    folder = str(Path(entry_file).parent.as_posix())
+    stem = Path(entry_file).name
+    if rule.place(entry_file).get("root"):
+        under = folder
+    else:
+        under = f"{folder}/{stem[:-3]}"
+    return [f"{under}/{name}.rs", f"{under}/{name}/mod.rs"]
+
+
+def registration_blocks(lines: list[str]) -> list[tuple[int, int, str]]:
+    blocks = []
+    for number, line in enumerate(lines):
+        match = REGISTRATION_BODY.fullmatch(line.rstrip())
+        if match and line == line.lstrip():
+            start = number - 1 if number and lines[number - 1].strip() == "#[cfg(test)]" else number
+            blocks.append((start, number, match.group(2)))
+    return blocks
+
+
+def insert_registrations(original: str, entries: list[tuple[str, str]]) -> str:
+    newline = "\r\n" if "\r\n" in original else "\n"
+    kept = re.findall(r"[^\n]*\n|[^\n]+\Z", original)
+    lines = [line.rstrip("\r\n") for line in kept]
+    for name, line in sorted(entries):
+        blocks = registration_blocks(lines)
+        later = [start for start, _, other in blocks if other > name]
+        if later:
+            position = later[0]
+        elif blocks:
+            position = blocks[-1][1] + 1
+        else:
+            position = 0
+            while position < len(lines) and (lines[position].startswith(("#![", "//!")) or (
+                    position and not lines[position].strip() and lines[position - 1].startswith(("#![", "//!")))):
+                position += 1
+        if position == len(kept) and kept and not kept[-1].endswith("\n"):
+            kept[-1] += newline
+        lines[position:position] = line.split("\n")
+        kept[position:position] = [part + newline for part in line.split("\n")]
+    return "".join(kept)
+
+
+def setup_checkout(base_root: Path, paths: list[Path]) -> tuple[list[str], dict[str, Any]]:
+    base = BaseView(base_root)
+    documents = [(path, json.loads(path.read_text(encoding="utf-8"))) for path in paths]
+    problems: list[str] = []
+    wanted: dict[str, dict[str, tuple[str, list[str]]]] = collections.defaultdict(dict)
+    for path, worknode in documents:
+        worknode_id = worknode.get("worknode_id", path.stem)
+        problems += [f"{worknode_id}: {problem}" for problem in mod_rs_problems(worknode) + parent_module_problems(
+            worknode, base)]
+        writes = set(worknode["request"]["write_set_candidates"]) - {FILL}
+        rule = ParentRule(base, writes)
+        for file, line in registrations(worknode):
+            parsed = parse_registration(line or "")
+            if parsed is None:
+                problems.append(f"{worknode_id}: registers_in {file}: {line!r} is not a registration line")
+                continue
+            if not base.has(file) and file not in writes:
+                trouble = rule.chain(file)
+                if trouble:
+                    problems.append(f"{worknode_id}: registers_in {file}: {trouble.removeprefix('its parent module ')}")
+                    continue
+            name = parsed[2]
+            held = wanted[file].get(name)
+            if held is None:
+                wanted[file][name] = (line, [worknode_id])
+            elif held[0] != line:
+                problems.append(f"registers_in {file}: two lines for module {name}: {held[0]!r} from {', '.join(held[1])} "
+                                f"and {line!r} from {worknode_id}")
+            else:
+                held[1].append(worknode_id)
+    rule = ParentRule(base, set())
+    for file, modules in wanted.items():
+        text = base.text(file)
+        for name, (line, owners) in modules.items():
+            if text is not None and module_declared(text, name) and not on_base(file, line, base):
+                problems.append(f"registers_in {file}: {', '.join(owners)} {'want' if len(owners) > 1 else 'wants'} "
+                                f"{line!r}, but the base declares module {name} in another form")
+    if problems:
+        return problems, {}
+    derived: dict[str, dict[str, str]] = collections.defaultdict(dict)
+
+    def depth_first(item: str) -> tuple[int, str]:
+        return -item.count("/"), item
+
+    pending = sorted({file for file in wanted if not base.has(file)}, key=depth_first)
+    while pending:
+        file = pending.pop(0)
+        lines = [line for line, _ in wanted[file].values()] + list(derived[file].values())
+        parsed = [parse_registration(line) for line in lines]
+        found = rule.parent(file)
+        if found.get("root") and is_test_program_root(file):
+            continue
+        parent = (found.get("candidates") or [None])[0]
+        if parent is None:
+            return [f"setup: the new module file {file} has no parent on the base ({found.get('reason', 'a target root')}); "
+                    "a new crate's root comes from its WorkNode, not from setup"], {}
+        name = Path(file).stem
+        if name in wanted.get(parent, {}) or (base.text(parent) is not None and module_declared(base.text(parent) or "", name)):
+            continue
+        widest = max((item[1] for item in parsed if item), key=VISIBILITY_RANK.__getitem__, default="")
+        tested = bool(parsed) and all(item and item[0] for item in parsed)
+        derived[parent][name] = registration_text(tested, widest, name)
+        if not base.has(parent) and parent not in wanted:
+            wanted[parent] = {}
+            pending = sorted(set(pending) | {parent}, key=depth_first)
+    written: list[dict[str, Any]] = []
+    contents: dict[str, str] = {}
+    for file in sorted(set(wanted) | set(derived)):
+        entries = {name: line for name, (line, _) in wanted.get(file, {}).items()}
+        entries.update({name: line for name, line in derived.get(file, {}).items() if name not in entries})
+        try:
+            original = base.exact(file)
+        except UnicodeDecodeError:
+            return [f"setup: {file} on the base is not UTF-8, so setup cannot add its lines byte for byte"], {}
+        missing = [(name, line) for name, line in entries.items() if original is None or not on_base(file, line, base)]
+        if original is not None and not missing:
+            continue
+        contents[file] = insert_registrations(original or "", missing)
+        for name, _ in missing:
+            options = declared_module_file(file, name, rule)
+            if not any(base.has(option) or option in wanted or option in derived for option in options):
+                contents.setdefault(options[0], "")
+    for file, content in sorted(contents.items()):
+        target = base_root / file
+        created = not target.exists()
+        if created or target.read_bytes() != content.encode("utf-8"):
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content.encode("utf-8"))
+            written.append({"path": file, "sha256": sha256_file(target), "created": created})
+    receipt = {"command": "setup", "compiler_version": COMPILER_VERSION, "base_root": str(base_root),
+               "base_commit": base.commit(), "worknodes": [{"path": str(path), "sha256": sha256_file(path)}
+                                                           for path in sorted({path for path, _ in documents})],
+               "written": written}
+    return [], receipt
+
+
+def content_sha256(document: dict[str, Any]) -> str:
+    pinned = {key: value for key, value in document.items() if key not in ("status", "generation", "state_history")}
+    text = json.dumps(pinned, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def backport_check(root: Path, specs: list[str], pins: dict[str, str]) -> tuple[list[str], list[dict[str, Any]]]:
+    index = PlanIndex(root, None)
+    problems: list[str] = []
+    report: list[dict[str, Any]] = []
+    for spec in specs:
+        file, _, inline = spec.partition("@")
+        document = json.loads(Path(file).read_text(encoding="utf-8"))
+        worknode_id = document.get("worknode_id", Path(file).stem)
+        actual = content_sha256(document)
+        pin = inline or pins.get(worknode_id)
+        entry = {"worknode_id": worknode_id, "path": file, "content_sha256": actual, "pin": pin or None, "units": []}
+        report.append(entry)
+        if not pin:
+            problems.append(f"{worknode_id}: no pin given (path@content_sha256 or --pins); its content_sha256 is {actual}")
+            continue
+        if pin != actual:
+            problems.append(f"{worknode_id}: content_sha256 {actual} differs from the pin {pin}; this is not the pinned file")
+            continue
+        for deferred in document.get("deferred", []):
+            written = [" ".join(str(text).split()) for text in deferred.get("criteria") or []]
+            if not written:
+                continue
+            unit_id = deferred["plan_unit_id"]
+            entry["units"].append(unit_id)
+            unit = index.units.get(unit_id)
+            if unit is None:
+                problems.append(f"{worknode_id}: {unit_id} is not a plan unit at {root}")
+                continue
+            plan = [" ".join(str(text).split()) for text in unit.get("acceptance_criteria") or []]
+            for number in range(max(len(plan), len(written))):
+                left = plan[number] if number < len(plan) else None
+                right = written[number] if number < len(written) else None
+                if left != right:
+                    problems.append(f"{worknode_id}: {unit_id} criterion {number + 1}: the plan has {left!r}, the WorkNode "
+                                    f"wrote {right!r}")
+    return problems, report
+
+
+class RecompileRefused(Exception):
+    pass
+
+
+def recompile_gap(document: dict[str, Any]) -> str | None:
+    try:
+        lists = {"request.ordering.depends_on": document["request"]["ordering"]["depends_on"],
+                 "request.write_set_candidates": document["request"]["write_set_candidates"],
+                 "context.depends_outside_ids": document["context"]["depends_outside_ids"],
+                 "assumptions": document["assumptions"]}
+        render_criteria(document)
+    except (KeyError, TypeError) as error:
+        return f"{type(error).__name__} {error}"
+    wrong = [name for name, value in lists.items() if not isinstance(value, list)]
+    return f"{', '.join(wrong)} not a list" if wrong else None
+
+
+def recompile(paths: list[Path], graph: WorkGraph | None, known_paths: list[Path], clock_seam: str | None,
+              clock_seam_worknode: str | None) -> tuple[dict[Path, dict[str, Any]], dict[str, Any]]:
+    if clock_seam_worknode and not clock_seam:
+        raise RecompileRefused("--clock-seam-worknode needs --clock-seam")
+    if clock_seam and not CLOCK_SEAM_NAME.fullmatch(clock_seam):
+        raise RecompileRefused(f"--clock-seam {clock_seam!r} is not <crate path>::<Type>")
+    documents: dict[Path, dict[str, Any]] = {}
+    for path in paths:
+        document = json.loads(path.read_text(encoding="utf-8"))
+        gap = recompile_gap(document)
+        if gap:
+            raise RecompileRefused(f"{path} cannot be recompiled: {gap}")
+        documents[path] = document
+    by_id = {document["worknode_id"]: document for document in documents.values()}
+    known = {}
+    for path in known_paths:
+        document = json.loads(path.read_text(encoding="utf-8"))
+        known[document["worknode_id"]] = document
+    known.update(by_id)
+    if clock_seam_worknode and clock_seam_worknode not in known and (graph is None or clock_seam_worknode not in graph.nodes):
+        raise RecompileRefused(f"--clock-seam-worknode {clock_seam_worknode} is in neither the files, --worknodes nor the "
+                               "WorkGraph")
+    edges: dict[str, set[str]] = collections.defaultdict(set)
+    if graph is not None:
+        for node_id, node in graph.nodes.items():
+            edges[node_id] |= set(node.get("depends_on", []))
+    for worknode_id, document in by_id.items():
+        ordering = document["request"]["ordering"]
+        edges[worknode_id] = set(ordering["depends_on"]) | set(ordering.get("required_before_start", []))
+    cycles = find_cycles(edges)
+    if cycles:
+        raise RecompileRefused("the ordering already cycles: " + "; ".join(" -> ".join(cycle) for cycle in cycles))
+    changes: dict[str, list[str]] = collections.defaultdict(list)
+    stubs: list[dict[str, Any]] = []
+    if clock_seam:
+        seam_from, seam_type = clock_seam.rsplit("::", 1)
+        for worknode_id, document in by_id.items():
+            held = [assumption for assumption in document["assumptions"] if assumption["key"] == CLOCK_SEAM_STUB]
+            if not held:
+                continue
+            document["assumptions"] = [assumption for assumption in document["assumptions"]
+                                       if assumption["key"] != CLOCK_SEAM_STUB]
+            uses = document.setdefault("uses", [])
+            if not any(entry.get("name") == seam_type and entry.get("from") == seam_from for entry in uses):
+                uses.append({"name": seam_type, "from": seam_from, "why": "time through the clock seam, never a real "
+                                                                          "clock (replaces stub:clock-seam)"})
+            changes[worknode_id].append(f"stub:clock-seam replaced by uses {seam_from}::{seam_type}")
+            stubs.append({"worknode_id": worknode_id, "uses": clock_seam, "worknode": clock_seam_worknode})
+            if clock_seam_worknode and clock_seam_worknode != worknode_id:
+                ordering = document["request"]["ordering"]
+                if clock_seam_worknode not in ordering["depends_on"]:
+                    ordering["depends_on"] = sorted(set(ordering["depends_on"]) | {clock_seam_worknode})
+                    edges[worknode_id].add(clock_seam_worknode)
+                    if clock_seam_worknode in by_id:
+                        seam_ordering = by_id[clock_seam_worknode]["request"]["ordering"]
+                        seam_ordering["unblocks"] = sorted(set(seam_ordering.get("unblocks", [])) | {worknode_id})
+                    changes[worknode_id].append(f"depends on the clock seam's WorkNode {clock_seam_worknode}")
+    order = graph_order(edges)
+
+    def reaches(start: str, goal: str) -> bool:
+        stack, seen = [start], set()
+        while stack:
+            node = stack.pop()
+            if node == goal:
+                return True
+            if node not in seen:
+                seen.add(node)
+                stack.extend(edges.get(node, ()))
+        return False
+
+    added: list[dict[str, Any]] = []
+    ids = sorted(by_id, key=lambda item: (order.get(item, len(order)), item))
+    for position, earlier in enumerate(ids):
+        for later in ids[position + 1:]:
+            shared = sorted((set(by_id[earlier]["request"]["write_set_candidates"])
+                             & set(by_id[later]["request"]["write_set_candidates"])) - {FILL})
+            if not shared or reaches(later, earlier) or reaches(earlier, later):
+                continue
+            ordering = by_id[later]["request"]["ordering"]
+            ordering["depends_on"] = sorted(set(ordering["depends_on"]) | {earlier})
+            reason = f"ordered after {earlier}: both write {', '.join(shared)}"
+            ordering["ordering_reason"] = f"{ordering['ordering_reason']}; {reason}" if ordering.get("ordering_reason") else reason
+            earlier_ordering = by_id[earlier]["request"]["ordering"]
+            earlier_ordering["unblocks"] = sorted(set(earlier_ordering.get("unblocks", [])) | {later})
+            edges[later].add(earlier)
+            added.append({"worknode_id": later, "depends_on": earlier, "paths": shared})
+            changes[later].append(reason)
+    cycles = find_cycles(edges)
+    if cycles:
+        raise RecompileRefused("ordering the write sets would cycle: " + "; ".join(" -> ".join(cycle) for cycle in cycles))
+    order = graph_order(edges)
+    holders: dict[str, list[str]] = collections.defaultdict(list)
+    for worknode_id, document in known.items():
+        for unit_id in document.get("request", {}).get("source_plan_unit_ids", []):
+            holders[unit_id].append(worknode_id)
+
+    def unit_owner(unit_id: str) -> str | None:
+        if graph is not None and unit_id in graph.coverage:
+            return graph.coverage[unit_id]
+        return max(holders[unit_id]) if holders.get(unit_id) else None
+
+    for worknode_id, document in by_id.items():
+        fresh = [prerequisite_entry(other, known) for other in sorted(
+            expected_prerequisites(document, unit_owner), key=lambda other: (order.get(other, len(order)), other))]
+        if document.get("prerequisites") != fresh:
+            changes[worknode_id].append("prerequisites refreshed")
+            document["prerequisites"] = fresh
+        rendered = render_criteria(document)
+        if document["request"].get("acceptance_criteria") != rendered:
+            changes[worknode_id].append("saved criteria rendered again")
+            document["request"]["acceptance_criteria"] = rendered
+    receipt = {"command": "recompile", "compiler_version": COMPILER_VERSION,
+               "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+               "workgraph_inputs": graph.inputs if graph is not None else [],
+               "worknode_inputs": [{"path": str(path), "sha256": sha256_file(path)} for path in known_paths],
+               "clock_seam": clock_seam, "clock_seam_worknode": clock_seam_worknode, "edges_added": added,
+               "stubs_replaced": stubs, "files": [{"path": str(path), "worknode_id": document["worknode_id"],
+                                                   "sha256_before": sha256_file(path),
+                                                   "changes": changes.get(document["worknode_id"], [])}
+                                                  for path, document in documents.items()]}
+    return documents, receipt
+
+
+
 ANY_VERSION: tuple[int, ...] = ()
-CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str], ...] = (
-    ("envelope", ANY_VERSION, "", "the WorkNode validates against the WorkNode schema (gaps may stay unfilled without --filled)"),
-    ("canonical-request", ANY_VERSION, "", "request validates against the canonical worknode_request"),
-    ("criteria-rendered", ANY_VERSION, "", "with --filled: the saved acceptance_criteria equal the acceptance items"),
-    ("unfilled", ANY_VERSION, "", "with --filled: no __fill__ gap remains"),
-    ("unit-parts", ANY_VERSION, "", "unit_parts name exactly the source units"),
-    ("unit-held-once", ANY_VERSION, "", "no source unit is held whole by two WorkNodes"),
-    ("product-unit", ANY_VERSION, "", "every source unit exists and is a product unit"),
-    ("native-adoption", ANY_VERSION, "", "native criteria wait blocked on producer adoption in a ticket that maps them and "
-                                         "writes no static checker; a script ticket builds the rest"),
-    ("contract-only", ANY_VERSION, "", "a contract-only unit is carried as context, never as a source unit"),
-    ("check-only", ANY_VERSION, "", "a check-only unit writes only its static checker"),
-    ("item-cap", ANY_VERSION, "", "acceptance items stay within --max-items"),
-    ("built-and-left-over", ANY_VERSION, "", "an acceptance unit is not built here and left over in "
-                                             "left_acceptance_unit_ids or in an entry with no what"),
-    ("acceptance-unit-item", ANY_VERSION, "", "every live acceptance unit has an item or a leftover"),
-    ("item-fields", ANY_VERSION, "", "each item has a source acceptance unit and no migration boilerplate, its second look "
-                                     "differs from its action (--filled), and it cites only listed decisions"),
-    ("exact-tokens", ANY_VERSION, "", "with --filled: chat., bundle. and pm. exact tokens appear in an item or the objective"),
-    ("deferred-blocked", ANY_VERSION, "", "deferred units without passing criteria are blocked on dac- refs"),
-    ("fixtures", ANY_VERSION, "", "every fixture an item lists exists with its recorded sha256"),
-    ("assumption-key", ANY_VERSION, "", "every assumption key has a name"),
-    ("stamped-text", ANY_VERSION, "", "with --filled: no item text is stamped in more than two places"),
-    ("write-set-order", ANY_VERSION, "", "WorkNodes that write one path are ordered"),
-    ("weakened-terms", "note", "", "a criterion's numbers, must, shall, never and quoted cases are carried by its items "
-                                   "(always a note)"),
-    ("host-table", ANY_VERSION, "", "the host table given with --host-table can be read"),
-    ("gap-at-checked", FORMAT_CHECKS_FROM, "", "open_gap, owner_question and card_for_jared are refused at checked and accepted"),
-    ("managing-decision-id", FORMAT_CHECKS_FROM, "", "a managing_decision finding names a decision_id"),
-    ("creative", FORMAT_CHECKS_FROM, "", "creative is present, with creative_reason when it differs from creative_prefill"),
-    ("screen-creative", FORMAT_CHECKS_FROM, "", "kind screen is creative gui or creative"),
-    ("trace-missing", FORMAT_CHECKS_FROM, "any version", "with --filled: every acceptance unit is traced to an item or "
-                                                         "left over"),
-    ("trace-unnamed", FORMAT_CHECKS_FROM, "any version", "with --filled: a leftover names a later WorkNode id"),
-    ("leftover-target", AMENDMENT_CHECKS_FROM, "any version", "a leftover's WorkNode is in the set or the WorkGraph, is not "
-                                                              "itself, holds the id, and its chain ends at a check"),
-    ("regrouping", AMENDMENT_CHECKS_FROM, "", "skeleton --update-leftovers moves an entry naming a regrouped WorkNode, and "
-                                              "the receipt lists the ones it cannot"),
-    ("prerequisites", AMENDMENT_CHECKS_FROM, "", "prerequisites follow the WorkGraph order and depends_outside_ids, and "
-                                                 "record what each provides as its file does"),
-    ("features", AMENDMENT_CHECKS_FROM, "", "a checked set P or L WorkNode has features"),
-    ("design-source", AMENDMENT_CHECKS_FROM, "", "gui only with design_source, whose screen is context.screen's"),
-    ("host-names", AMENDMENT_CHECKS_FROM, "", "no fleet host name in a field the drafter writes"),
-    ("speed-runs-0.6", AMENDMENT_CHECKS_FROM, "", "0.6.x only (round 3's reading): runs is present and at its floor unless "
-                                                  "the quoted source gives a count"),
-    ("wake", AMENDMENT_CHECKS_FROM, "any version", "a blocked WorkNode's last state_history entry is that blocked entry "
-                                                   "with its wake, with a deferred_criteria wake for each dac- blocker"),
-    ("journey-owner", AMENDMENT_CHECKS_FROM, "", "a journey does not list its owner in worknode_ids"),
-    ("registers-in-form", AMENDMENT_CHECKS_FROM, "", "each registers_in line is mod x;, pub mod x; or pub(crate) mod x;, "
-                                                     "optionally after one #[cfg(test)] line"),
-    ("registers-in-both", AMENDMENT_CHECKS_FROM, "any version", "a registers_in file is not also in write_set_candidates"),
-    ("registers-in-order", AMENDMENT_CHECKS_FROM, "", "registers_in counts as the write set in the order check, unless "
-                                                      "--skip-registers-in"),
-    ("clock-scan", ANY_VERSION, "", "clock-scan: no Instant::now, SystemTime::now or thread::sleep in test code outside a "
-                                    "speed check's test"),
-    ("gap-reading", ROUND4_CHECKS_FROM, "", "a reading: assumption names a managing decision listed in decision_records in "
-                                            "its source_ref"),
-    ("gap-decision-store", ROUND4_CHECKS_FROM, "", "a managing_decision finding's decision_id is in the store and is listed "
-                                                   "in decision_records with source managing_decision"),
-    ("gap-any-status", ROUND4_CHECKS_FROM, "", "with --filled (handed to the gate): open_gap, owner_question and "
-                                               "card_for_jared are refused whatever the status"),
-    ("gap-key-unique", ROUND4_CHECKS_FROM, "", "the store: every line validates, and gap keys are unique among decided "
-                                               "records"),
-    ("row-max-seconds", ROUND4_CHECKS_FROM, "any version", "every generated_inputs row of a fixture a check lists carries "
-                                                           "max_seconds"),
-    ("parent-module", ROUND4_CHECKS_FROM, "only, any version", "with --base-root: every .rs file of the write set the base "
-                                                               "lacks has its parent module file in registers_in or the "
-                                                               "write set; a new folder's module file is in the write set"),
-    ("speed-bound", ROUND4_CHECKS_FROM, "", "a speed check has bound at_most or at_least; at_least refuses max and a pN "
-                                            "with N over 50"),
-    ("speed-runs", ROUND4_CHECKS_FROM, "", "runs is present and at its floor (median, mean 5; max, min 20; pN the larger of "
-                                           "100/(100-N) and 5, at_least pN of 100/N and 5), unless source.text gives that "
-                                           "number"),
-    ("clock-seam-stub", ROUND4_CHECKS_FROM, "only, any version", f"no {CLOCK_SEAM_STUB} assumption"),
+EVERY_RUN, FILLED, GATE, DISPATCH, HANDING = "every run", "--filled", "--for-gate", "--for-dispatch", "--for-gate, --for-dispatch"
+KNOWN_RUNS = (EVERY_RUN, FILLED, GATE, DISPATCH, HANDING, "note", "skeleton", "setup", "recompile", "backport-check",
+              "clock-scan")
+CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
+    ("envelope", ANY_VERSION, EVERY_RUN, "", "the WorkNode validates against the WorkNode schema (gaps may stay unfilled "
+                                             "without --filled)"),
+    ("canonical-request", ANY_VERSION, EVERY_RUN, "", "request validates against the canonical worknode_request"),
+    ("criteria-rendered", ANY_VERSION, FILLED, "", "the saved acceptance_criteria equal the acceptance items"),
+    ("unfilled", ANY_VERSION, FILLED, "", "no __fill__ gap remains"),
+    ("unit-parts", ANY_VERSION, EVERY_RUN, "", "unit_parts name exactly the source units"),
+    ("unit-held-once", ANY_VERSION, EVERY_RUN, "", "no source unit is held whole by two WorkNodes"),
+    ("product-unit", ANY_VERSION, EVERY_RUN, "", "every source unit exists and is a product unit"),
+    ("native-adoption", ANY_VERSION, EVERY_RUN, "", "native criteria wait blocked on producer adoption in a ticket that "
+                                                    "maps them and writes no static checker; a script ticket builds the rest"),
+    ("contract-only", ANY_VERSION, EVERY_RUN, "", "a contract-only unit is carried as context, never as a source unit"),
+    ("check-only", ANY_VERSION, EVERY_RUN, "", "a check-only unit writes only its static checker"),
+    ("item-cap", ANY_VERSION, EVERY_RUN, "", "acceptance items stay within --max-items"),
+    ("built-and-left-over", ANY_VERSION, EVERY_RUN, "", "an acceptance unit is not built here and left over in "
+                                                        "left_acceptance_unit_ids or in an entry with no what"),
+    ("acceptance-unit-item", ANY_VERSION, EVERY_RUN, "", "every live acceptance unit has an item or a leftover"),
+    ("item-fields", ANY_VERSION, EVERY_RUN, "", "each item has a source acceptance unit and no migration boilerplate, its "
+                                                "second look differs from its action (--filled), and it cites only listed "
+                                                "decisions"),
+    ("exact-tokens", ANY_VERSION, FILLED, "", "chat., bundle. and pm. exact tokens appear in an item or the objective"),
+    ("deferred-blocked", ANY_VERSION, EVERY_RUN, "", "deferred units without passing criteria are blocked on dac- refs"),
+    ("fixtures", ANY_VERSION, EVERY_RUN, "", "every fixture an item lists exists with its recorded sha256"),
+    ("assumption-key", ANY_VERSION, EVERY_RUN, "", "every assumption key has a name"),
+    ("stamped-text", ANY_VERSION, FILLED, "", "no item text is stamped in more than two places"),
+    ("write-set-order", ANY_VERSION, EVERY_RUN, "", "WorkNodes that write one path are ordered"),
+    ("weakened-terms", "note", "note", "", "a criterion's numbers, must, shall, never and quoted cases are carried by its "
+                                          "items (always a note)"),
+    ("host-table", ANY_VERSION, EVERY_RUN, "", "the host table given with --host-table can be read"),
+    ("decision-store", ANY_VERSION, EVERY_RUN, "", "the managing decision store, when present, can be read and every line "
+                                                   "validates"),
+    ("gap-at-checked", FORMAT_CHECKS_FROM, EVERY_RUN, DISPATCH, "open_gap, owner_question and card_for_jared are refused at "
+                                                                "checked and accepted"),
+    ("managing-decision-id", FORMAT_CHECKS_FROM, EVERY_RUN, "", "a managing_decision finding names a decision_id"),
+    ("creative", FORMAT_CHECKS_FROM, EVERY_RUN, "", "creative is present, with creative_reason when it differs from "
+                                                    "creative_prefill"),
+    ("screen-creative", FORMAT_CHECKS_FROM, EVERY_RUN, "", "kind screen is creative gui or creative"),
+    ("trace-missing", FORMAT_CHECKS_FROM, FILLED, DISPATCH, "every acceptance unit is traced to an item or left over"),
+    ("trace-unnamed", FORMAT_CHECKS_FROM, FILLED, DISPATCH, "a leftover names a later WorkNode id"),
+    ("leftover-target", AMENDMENT_CHECKS_FROM, EVERY_RUN, DISPATCH, "a leftover's WorkNode is in the set or the WorkGraph, "
+                                                                    "is not itself, holds the id, and its chain ends at a "
+                                                                    "check"),
+    ("regrouping", AMENDMENT_CHECKS_FROM, "skeleton", "", "skeleton --update-leftovers moves an entry naming a regrouped "
+                                                          "WorkNode, and the receipt lists the ones it cannot"),
+    ("prerequisites", AMENDMENT_CHECKS_FROM, EVERY_RUN, "", "prerequisites follow the WorkGraph order and "
+                                                            "depends_outside_ids, and record what each provides as its "
+                                                            "file does"),
+    ("features", AMENDMENT_CHECKS_FROM, EVERY_RUN, "", "a checked set P or L WorkNode has features"),
+    ("design-source", AMENDMENT_CHECKS_FROM, EVERY_RUN, "", "gui only with design_source, whose screen is context.screen's"),
+    ("host-names", AMENDMENT_CHECKS_FROM, EVERY_RUN, DISPATCH, "no fleet host name in a field the drafter writes"),
+    ("speed-runs-0.6", AMENDMENT_CHECKS_FROM, EVERY_RUN, "", "0.6.x only (round 3's reading): runs is present and at its "
+                                                            "floor unless the quoted source gives a count"),
+    ("wake", AMENDMENT_CHECKS_FROM, EVERY_RUN, DISPATCH, "a blocked WorkNode's last state_history entry is that blocked "
+                                                         "entry with its wake, with a deferred_criteria wake for each dac- "
+                                                         "blocker"),
+    ("journey-owner", AMENDMENT_CHECKS_FROM, EVERY_RUN, "", "a journey does not list its owner in worknode_ids"),
+    ("registers-in-form", AMENDMENT_CHECKS_FROM, EVERY_RUN, "", "each registers_in line is mod x;, pub mod x; or "
+                                                                "pub(crate) mod x;, optionally after one #[cfg(test)] line"),
+    ("registers-in-both", AMENDMENT_CHECKS_FROM, EVERY_RUN, DISPATCH, "a registers_in file is not also in "
+                                                                      "write_set_candidates"),
+    ("registers-in-order", AMENDMENT_CHECKS_FROM, EVERY_RUN, "", "0.6.x and 0.7.x only: registers_in counts as the write "
+                                                                 "set in the order check, unless --skip-registers-in; "
+                                                                 "from 0.8.0 it never counts"),
+    ("clock-scan", ANY_VERSION, "clock-scan", "", "no Instant::now, SystemTime::now or thread::sleep in test code outside "
+                                                  "a speed check's test"),
+    ("gap-reading", ANY_VERSION, HANDING, HANDING, "a reading: assumption names in its source_ref a managing decision listed "
+                                                   "in decision_records and decided in the store; a note on other runs"),
+    ("gap-any-status", ANY_VERSION, HANDING, HANDING, "open_gap, owner_question and card_for_jared are refused whatever "
+                                                      "the status; a note on other runs"),
+    ("gap-decision-store", ROUND4_CHECKS_FROM, EVERY_RUN, "", "a managing_decision finding's decision_id is in the store "
+                                                              "and is listed in decision_records with source "
+                                                              "managing_decision"),
+    ("gap-key-unique", ANY_VERSION, EVERY_RUN, "", "the store: gap keys are unique among decided records"),
+    ("row-max-seconds", ROUND4_CHECKS_FROM, EVERY_RUN, DISPATCH, "every generated_inputs row of a fixture a check lists "
+                                                                 "carries max_seconds"),
+    ("parent-module", ANY_VERSION, HANDING, HANDING, "with --base-root: every .rs file of the write set the base lacks, "
+                                                     "except a target root, has its parent module file in registers_in or "
+                                                     "the write set; a parent the base lacks is a new folder's <dir>.rs, or a "
+                                                     "test program's root, which setup makes; on --for-gate a prerequisite's "
+                                                     "write set counts as on the base"),
+    ("mod-rs", ANY_VERSION, HANDING, HANDING, "no mod.rs file in the write set or registers_in (clippy's mod_module_files "
+                                              "is denied; shared test code is a sibling of tests/<program>/main.rs); a "
+                                              "note on other runs"),
+    ("registers-in-base", ANY_VERSION, DISPATCH, DISPATCH, "with --base-root: every registers_in entry is already on the "
+                                                           "base; with --skip-registers-in (the landing tool is live) its "
+                                                           "line may wait for landing, but its file must be on the base"),
+    ("entry-tied", ANY_VERSION, HANDING, HANDING, "with --base-root, and in setup: an added non-root .rs file whose parent "
+                                                  "is not in the write set has exactly one registers_in entry there, and "
+                                                  "each entry declares a file of the write set by its name, not one the "
+                                                  "base already has"),
+    ("test-root-write", ROUND5_CHECKS_FROM, EVERY_RUN, "", "a test program's root, tests/<program>/main.rs, is never in a "
+                                                           "write set; setup makes a missing one with its entries"),
+    ("speed-bound", ROUND4_CHECKS_FROM, EVERY_RUN, "", "a speed check has bound at_most or at_least; at_least refuses max "
+                                                       "and a pN with N over 50"),
+    ("speed-runs", ROUND4_CHECKS_FROM, EVERY_RUN, "", "runs is present and at its floor (median, mean 5; max, min 20; pN "
+                                                      "the larger of 100/(100-N) and 5, at_least pN of 100/N and 5), unless "
+                                                      "source.text gives that number"),
+    ("clock-seam-stub", ANY_VERSION, DISPATCH, DISPATCH, f"no {CLOCK_SEAM_STUB} assumption"),
+    ("speed-at-most", ROUND5_CHECKS_FROM, EVERY_RUN, "", "at_most refuses min and a pN with N under 50"),
+    ("assumption-key-unique", ROUND5_CHECKS_FROM, EVERY_RUN, "", "assumption keys are unique within a WorkNode"),
+    ("t3-refs", ANY_VERSION, HANDING, HANDING, "with --t3-tags (required there): t3_refs holds a key starting t3:<area> "
+                                               "for each area of its gated or contract-candidate units, or \"no T3 overlap: "
+                                               "contract code only\" when all are contract-only; a note on other runs"),
+    ("t3-prefill", ROUND5_CHECKS_FROM, "skeleton", "", "skeleton --t3-tags writes t3_refs from the T3 tags, and a T3 areas "
+                                                       "section in the context packet with each area's reference under "
+                                                       "--t3-refs-root"),
+    ("setup-lines", ANY_VERSION, "setup", "", "setup refuses two different lines for one module and any path the parent "
+                                              "rule refuses, and writes only registers_in lines, empty declared module "
+                                              "files, new folders' <dir>.rs files and a missing test program root, the "
+                                              "same bytes on every run"),
+    ("recompile-order", ANY_VERSION, "recompile", "", "recompile orders overlapping write sets and refuses a cycle"),
+    ("backport-criteria", ANY_VERSION, "backport-check", "", "the pinned content_sha256 matches, and each deferred unit's "
+                                                             "written criteria equal the plan's, item for item"),
 )
 
 
-def list_checks() -> str:
+def list_checks(registry: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = CHECK_LIST) -> str:
     def cut(version: tuple[int, ...] | str) -> str:
         return version if isinstance(version, str) else ".".join(map(str, version)) if version else "any"
 
-    rows = [("binds from", "--for-dispatch", "check", "what it holds")] + [
-        (cut(version), dispatch or "as cut-off", name, text) for name, version, dispatch, text in CHECK_LIST]
-    widths = [max(len(row[column]) for row in rows) for column in range(3)]
-    return "\n".join(f"{row[0]:<{widths[0]}}  {row[1]:<{widths[1]}}  {row[2]:<{widths[2]}}  {row[3]}" for row in rows) + (
-        f"\ncompiler {COMPILER_VERSION}; {len(CHECK_LIST)} checks")
+    unknown = [name for name, _, runs, anyway, _ in registry if runs not in KNOWN_RUNS or anyway not in ("",) + KNOWN_RUNS]
+    if unknown:
+        raise ValueError(f"checks {', '.join(unknown)} name a run that is none of {', '.join(KNOWN_RUNS)}")
+    rows = [("binds from", "binds on", "any version on", "check", "what it holds")] + [
+        (cut(version), runs, anyway or "-", name, holds) for name, version, runs, anyway, holds in registry]
+    widths = [max(len(row[column]) for row in rows) for column in range(4)]
+    return "\n".join("  ".join(f"{row[column]:<{widths[column]}}" for column in range(4)) + f"  {row[4]}"
+                     for row in rows) + f"\ncompiler {COMPILER_VERSION}; {len(registry)} checks"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -4668,14 +5388,22 @@ def main(argv: list[str] | None = None) -> int:
                           help="WorkNode files whose leftover entries naming a regrouped WorkNode of this set are updated in "
                                "place")
     skeleton.add_argument("--skip-registers-in", action="store_true",
-                          help="the landing tool writes registration lines; recorded in the compile receipt")
+                          help="the landing tool is live (it re-applies registration lines at landing); recorded in the "
+                               "compile receipt")
+    skeleton.add_argument("--t3-tags", type=Path, default=None,
+                          help="pm-build-coord's T3 tags file (map/out/t3-tags.json), read only: fills t3_refs and the "
+                               "context packet's T3 areas; its sha256 goes in the compile receipt")
+    skeleton.add_argument("--t3-refs-root", type=Path, default=T3_REFS_ROOT,
+                          help=f"the folder of T3 references, one folder per area (default {T3_REFS_ROOT})")
     check = commands.add_parser("check", help="run the free checks on WorkNode files")
     check.add_argument("paths", type=Path, nargs="*")
     check.add_argument("--schema", type=Path, default=None)
     check.add_argument("--list-checks", action="store_true", help="print every check with its cut-off version and exit")
     check.add_argument("--base-root", type=Path, default=None,
-                       help="with --for-dispatch: the base checkout; every .rs file of a write set that it lacks needs its "
-                            "parent module file in registers_in or in the write set")
+                       help="with --for-gate or --for-dispatch: the set's base checkout; every .rs file of a write set that "
+                            "it lacks needs its parent module file in registers_in or in the write set, and under "
+                            "--for-dispatch every registers_in entry must already be on it (with --skip-registers-in, "
+                            "its file); required with --for-gate")
     check.add_argument("--decision-store", type=Path, default=None,
                        help=f"managing decision records (JSONL); default {DECISION_STORE_NAME} beside the schema")
     check.add_argument("--filled", action="store_true", help="also require every gap to be filled")
@@ -4684,17 +5412,53 @@ def main(argv: list[str] | None = None) -> int:
                        help="compile receipt (workgraph_construction) read as the WorkGraph; without it, leftover targets "
                             "and prerequisites are checked against the checked set alone (repeatable)")
     check.add_argument("--for-dispatch", action="store_true",
-                       help="before a build: the trace, leftover-target and wake checks bind every WorkNode whatever its "
-                            "compiler version, as problems; implies --filled")
+                       help="before a build: the trace, leftover-target, wake, host-name, gap, row, parent and stub checks "
+                            "bind every WorkNode whatever its compiler version, as problems; needs --t3-tags; implies "
+                            "--filled")
+    check.add_argument("--for-gate", action="store_true",
+                       help="the managing step's hand-off run: the gap, reading, t3_refs and parent checks bind whatever "
+                            "the compiler version; needs --t3-tags and --base-root; implies --filled")
+    check.add_argument("--t3-tags", type=Path, default=None,
+                       help="pm-build-coord's T3 tags file (map/out/t3-tags.json), read only; required with --for-gate and "
+                            "--for-dispatch")
+    check.add_argument("--worknodes", type=Path, nargs="+", default=[],
+                       help="prerequisite WorkNode files; on --for-gate a file in a prerequisite's write set counts as on "
+                            "the base")
     check.add_argument("--skip-registers-in", action="store_true",
-                       help="leave registers_in out of the disjoint write-set check, once the landing tool writes "
-                            "registration lines")
+                       help="the landing tool is live: under --for-dispatch an entry's line may wait for landing, but "
+                            "its file must be on the base; 0.6.x and 0.7.x registers_in leave the disjoint write-set "
+                            "check; recorded in the receipt")
+    setup = commands.add_parser("setup", help="write the set's registration lines, empty module files and new folders' "
+                                              "module files into a base checkout; never commits")
+    setup.add_argument("paths", type=Path, nargs="+", help="gated WorkNode files")
+    setup.add_argument("--base-root", type=Path, required=True, help="the checkout the set's setup commit is made in")
+    recompile_command = commands.add_parser("recompile", help="the managing step's recompile: order overlapping write "
+                                                              "sets, replace the clock-seam stub, refresh prerequisites, "
+                                                              "render the saved criteria; edits the files in place")
+    recompile_command.add_argument("paths", type=Path, nargs="+")
+    recompile_command.add_argument("--workgraph", type=Path, action="append", default=[],
+                                   help="compile receipt (workgraph_construction) giving the WorkGraph order (repeatable)")
+    recompile_command.add_argument("--worknodes", type=Path, nargs="+", default=[],
+                                   help="other WorkNode files, read for what each prerequisite provides")
+    recompile_command.add_argument("--clock-seam", default=None, help="the seam as <crate path>::<Type>")
+    recompile_command.add_argument("--clock-seam-worknode", default=None,
+                                   help="the planned WorkNode that builds the seam; adds the prerequisite and the edge")
+    recompile_command.add_argument("--receipt", type=Path, default=None,
+                                   help="where to write the receipt (default recompile-receipt.json beside the first file)")
+    backport = commands.add_parser("backport-check", help="check that a back-port wrote each pinned WorkNode's deferred "
+                                                          "criteria into the plan; exit 2 on a mismatch")
+    backport.add_argument("specs", nargs="+", help="WorkNode files, each as path or path@content_sha256")
+    backport.add_argument("--root", dest="plans_root", type=Path, required=True,
+                          help="the plans checkout after the back-port")
+    backport.add_argument("--pins", type=Path, default=None, help="JSON object mapping worknode_id to its pinned "
+                                                                  "content_sha256")
     scan = commands.add_parser("clock-scan", help="report real-clock calls in a built WorkNode's test code; exit 0 when "
                                                   "clean, 2 on hits, 1 when the scan itself fails")
     scan.add_argument("worknode", type=Path)
     scan.add_argument("--checkout", type=Path, required=True, help="the build's checkout root")
     brief = commands.add_parser("brief", help="render the builder's brief for one WorkNode")
     brief.add_argument("worknode", type=Path)
+    brief.add_argument("--fleet-build", default=None, help="the fleet build command; the brief names it")
     diff = commands.add_parser("scout-diff", help="count WorkNodes that differ between two compiles")
     diff.add_argument("left", type=Path)
     diff.add_argument("right", type=Path)
@@ -4728,6 +5492,53 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "check" and (not args.paths or args.schema is None):
         check.error("check needs WorkNode paths and --schema, unless --list-checks is given")
+    if args.command == "check" and (args.for_gate or args.for_dispatch) and args.t3_tags is None:
+        check.error("--for-gate and --for-dispatch need --t3-tags (pm-build-coord's map/out/t3-tags.json)")
+    if args.command == "check" and args.for_gate and args.base_root is None:
+        check.error("--for-gate needs --base-root (the set's base checkout), so the parent-module check runs")
+    if args.command == "setup":
+        try:
+            problems, receipt = setup_checkout(args.base_root, args.paths)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            print(f"setup failed: {type(error).__name__}: {error}", file=sys.stderr)
+            return 1
+        for problem in problems:
+            print(problem)
+        if problems:
+            print(f"{len(problems)} problems; nothing written")
+            return 2
+        print(f"setup receipt: {json.dumps(receipt, ensure_ascii=False)}")
+        print(f"{len(receipt['written'])} files written")
+        return 0
+    if args.command == "recompile":
+        try:
+            documents, receipt = recompile(args.paths, WorkGraph(args.workgraph) if args.workgraph else None,
+                                           args.worknodes, args.clock_seam, args.clock_seam_worknode)
+        except (RecompileRefused, ValueError, OSError) as error:
+            print(f"recompile refused: {error}; no file changed")
+            return 2
+        for path, document in documents.items():
+            path.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        for entry in receipt["files"]:
+            entry["sha256_after"] = sha256_file(Path(entry["path"]))
+        target = args.receipt or args.paths[0].parent / "recompile-receipt.json"
+        target.write_text(json.dumps(receipt, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        for entry in receipt["files"]:
+            print(f"{entry['worknode_id']}: {'; '.join(entry['changes']) or 'unchanged'}")
+        print(f"recompile receipt: {target}")
+        return 0
+    if args.command == "backport-check":
+        try:
+            pins = json.loads(args.pins.read_text(encoding="utf-8")) if args.pins else {}
+            problems, report = backport_check(args.plans_root, args.specs, pins)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            print(f"backport-check failed: {type(error).__name__}: {error}", file=sys.stderr)
+            return 1
+        for problem in problems:
+            print(problem)
+        print(f"backport receipt: {json.dumps(report, ensure_ascii=False)}")
+        print(f"{len(problems)} problems in {len(report)} WorkNodes")
+        return 2 if problems else 0
     if args.command == "scout-diff":
         print(json.dumps(scout_diff(args.left, args.right), indent=1))
         return 0
@@ -4753,23 +5564,32 @@ def main(argv: list[str] | None = None) -> int:
             print(hosts.error, file=sys.stderr)
             return 1
         scope = json.loads(args.scope.read_text(encoding="utf-8"))
+        tags = T3Tags(args.t3_tags) if args.t3_tags else None
+        if tags is not None and tags.error:
+            print(tags.error, file=sys.stderr)
+            return 1
         receipt = compile_scope(index, scope, args.out,
                                 catalogue=ScreenCatalogue(args.screen_catalogue) if args.screen_catalogue else None,
                                 graph=WorkGraph(args.workgraph) if args.workgraph else None, known_paths=args.worknodes,
                                 update_paths=args.update_leftovers, hosts=hosts,
-                                skip_registers_in=args.skip_registers_in)
+                                skip_registers_in=args.skip_registers_in, t3_tags=tags, t3_refs_root=args.t3_refs_root)
         print(receipt["summary"])
         return 0
     if args.command == "check":
         notes: list[str] = []
+        receipt: dict[str, Any] = {}
         problems = check_worknodes(index, args.paths, args.schema, args.filled, args.max_items, notes,
                                    graph=WorkGraph(args.workgraph) if args.workgraph else None,
                                    for_dispatch=args.for_dispatch, hosts=hosts, skip_registers_in=args.skip_registers_in,
-                                   base_root=args.base_root, decision_store=args.decision_store)
+                                   base_root=args.base_root, decision_store=args.decision_store, for_gate=args.for_gate,
+                                   t3_tags=T3Tags(args.t3_tags) if args.t3_tags else None,
+                                   prerequisite_paths=args.worknodes, receipt=receipt)
         for note in notes:
             print(f"note: {note}")
         for problem in problems:
             print(problem)
+        label = "dispatch" if args.for_dispatch else "gate" if args.for_gate else "check"
+        print(f"{label} receipt: {json.dumps(receipt, ensure_ascii=False)}")
         print(f"registers_in {'skipped (--skip-registers-in on)' if args.skip_registers_in else 'counted (--skip-registers-in off)'}")
         print(f"{len(notes)} notes")
         print(f"{len(problems)} problems in {len(args.paths)} WorkNodes")
@@ -4795,7 +5615,7 @@ def main(argv: list[str] | None = None) -> int:
         worknode = json.loads(args.worknode.read_text(encoding="utf-8"))
         context_path = args.worknode.with_name(f"{worknode['worknode_id']}.context.md")
         context_text = context_path.read_text(encoding="utf-8") if context_path.exists() else ""
-        text = render_brief(index, worknode, context_text, args.worknode.parent)
+        text = render_brief(index, worknode, context_text, args.worknode.parent, args.fleet_build)
         print(text)
         print(f"words: {len(text.split())}", file=sys.stderr)
         return 0
