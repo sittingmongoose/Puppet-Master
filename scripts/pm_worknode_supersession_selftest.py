@@ -11370,6 +11370,50 @@ def r10h_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks:
 
     attempt("route", route_part)
 
+    def omitted_part() -> None:
+        place = folder / "omitted"
+        gone, gone_head = r8_git_base(root, "r10i_gone", R10F_GONE_BASE)
+        back = root / "r10i_back"
+        shutil.copytree(gone, back)
+        (back / "crates/zeta/src/store.rs").write_text(R10_USES_BASE["crates/zeta/src/store.rs"], encoding="utf-8")
+        (back / "crates/zeta/src/lib.rs").write_text("pub mod reader;\npub mod store;\n", encoding="utf-8")
+        runs: dict[str, Any] = {"gone_head": gone_head,
+                                "back_head": r10e_commit(back, "the store module restored at the same path")}
+        found["r10i_omitted"] = runs
+        if not (gone_head and runs["back_head"]):
+            return
+        on_pin = json.dumps({"WN-P-003": gone_head})
+
+        def at(out: Path, head: str) -> Path:
+            return next(path for path in r10e_receipts(out, "dispatch") if f".{head}." in path.name)
+
+        for name, document in (("p", consumer(ruled(R10E_KEY), base_module="zeta::store")),
+                               ("l", pinned(consumer(ruled(R10E_KEY), base_module="zeta::store")))):
+            path = saved(place / name, [document])[0]
+            out = place / f"{name}-bind"
+            steps: dict[str, Any] = {"check_id": document["acceptance_items"][0]["check"]["check_id"],
+                                     "gate": bound(path, out, worknodes=())}
+            steps["gone"] = bound(path, out, "--landed", on_pin, worknodes=(), base_root=gone)
+            first = at(out, gone_head)
+            steps["gone_receipt"] = r10e_json(first)
+            steps["still"] = bound(path, out, "--landed", on_pin, worknodes=(), base_root=gone)
+            steps["still_receipt"] = r10e_json(at(out, gone_head))
+            steps["back"] = bound(path, out, "--landed", on_pin, worknodes=(), base_root=back)
+            current = at(out, runs["back_head"])
+            steps["back_receipt"] = r10e_json(current)
+            steps["dispatch_names"] = [receipt.name for receipt in r10e_receipts(out, "dispatch")]
+            runs[name] = steps
+            briefs = place / f"{name}-briefs"
+            for step, more in (("a1", ()), ("again", ("--landed-attempt", str(briefs / "a1.receipt.json")))):
+                try:
+                    steps[step] = brief(path, briefs / f"{step}.md", "--checks-attempt", str(first), "--bind-receipt",
+                                        str(current), "--base-root", str(back), *more)
+                except OSError as error:
+                    steps[step] = {"run": (None, [f"brief crashed: {type(error).__name__} {error}"]), "text": None,
+                                   "receipt": None}
+
+    attempt("omitted", omitted_part)
+
     def screens_part() -> None:
         design = found["r8_manifest_kit"]
         place = folder / "screens"
@@ -11922,6 +11966,140 @@ R10H_CASES = [
      "problems_hold": [("r10f_creative_uncatalogued", "a gui WorkNode's manifest, or a creative one's with design_source, "
                                                       "is checked against the catalogue's shots before dispatch")],
      "compiled": r10h_help},
+]
+
+
+R10I_RETURNED = "the base holds the module again, or its enforcer has landed"
+R10I_REBIND = "the coordinator re-binds every WorkNode with deferred or omitted checks after each landing"
+
+
+def r10i_rows(receipt: Any, check_id: str) -> list[tuple[Any, ...]]:
+    return [(row.get("state"), row.get("reason"), bool(row.get("omitted_before")))
+            for row in (receipt or {}).get("deferred_checks") or [] if row.get("check_id") == check_id]
+
+
+def r10i_module_gaps(receipt: Any) -> list[tuple[Any, ...]]:
+    return [(gap.get("reason"), gap.get("gap_policy"), "repair" in gap)
+            for gap in (receipt or {}).get("owner_build_gaps") or [] if gap.get("missing_module") == "zeta::store"]
+
+
+def r10i_returns(found: dict[str, Any]) -> list[str]:
+    entry = found["r10i_omitted"]["p"]
+    check_id = entry["check_id"]
+    problems = []
+    back = entry["back_receipt"] or {}
+    if entry["back"][0] != 0 or r10i_rows(back, check_id) != [("ready", R10I_RETURNED, True)] or \
+            r10h_omitted(back, check_id) or r10i_module_gaps(back):
+        problems.append(f"a P rebind after the base module returned at the same path gives {entry['back']!r}: deferred "
+                        f"{back.get('deferred_checks')!r}, omitted {back.get('omitted_checks')!r}, module gaps "
+                        f"{r10i_module_gaps(back)!r}")
+    a1 = entry["a1"]
+    text = a1["text"] or ""
+    credits = [row.get("check_id") for row in ((a1["receipt"] or {}).get("checks_attempt") or {}).get("credits") or []]
+    wanted = [f"`{check_id}`", "Left out of an earlier build because: an outside check of BE-001",
+              f"ready now because: {R10I_RETURNED}"]
+    if a1["run"][0] != 0 or credits != [check_id] or any(line not in text for line in wanted):
+        problems.append(f"brief --checks-attempt after the return gives {a1['run']!r}, credits {credits!r}, lacking "
+                        f"{[line for line in wanted if line not in text]!r}")
+    return problems
+
+
+def r10i_returns_refused(found: dict[str, Any]) -> list[str]:
+    entry = found["r10i_omitted"]["p"]
+    again = entry["again"]
+    wanted = (f"brief refused: nothing is pending: every ready deferred check and recheck is {entry['check_id']} "
+              "credited by the landed checks attempt a1.receipt.json")
+    if again["run"][0] != 2 or again["text"] is not None or not any(line.startswith(wanted) for line in again["run"][1]):
+        return [f"brief --checks-attempt with the returned check's attempt landed gives {again['run']!r}"]
+    return []
+
+
+def r10i_pinned(found: dict[str, Any]) -> list[str]:
+    entry = found["r10i_omitted"]["l"]
+    check_id = entry["check_id"]
+    problems = []
+    for name in ("gone", "still", "back"):
+        receipt = entry[f"{name}_receipt"] or {}
+        if entry[name][0] != 0 or r10i_rows(receipt, check_id):
+            problems.append(f"the L {name} bind gives {entry[name]!r} and marks {receipt.get('deferred_checks')!r}")
+    if r10h_omitted(entry["gone_receipt"], check_id) != ["not on L's pinned base"] or \
+            r10h_omitted(entry["back_receipt"], check_id):
+        problems.append(f"the L binds omit {(entry['gone_receipt'] or {}).get('omitted_checks')!r} on the pin and "
+                        f"{(entry['back_receipt'] or {}).get('omitted_checks')!r} where the base holds the module")
+    return problems
+
+
+def r10i_pinned_refused(found: dict[str, Any]) -> list[str]:
+    entry = found["r10i_omitted"]["l"]
+    a1, again = entry["a1"], entry["again"]
+    problems = []
+    if a1["run"][0] != 2 or a1["text"] is not None or not any(
+            "lists no deferred check" in line and "so no checks attempt is due" in line for line in a1["run"][1]):
+        problems.append(f"brief --checks-attempt for an L WorkNode whose omitted check never returns gives {a1['run']!r}")
+    if again["run"][0] != 2 or again["text"] is not None or not any(
+            line.startswith("brief refused: --landed-attempt ") and "cannot be read as JSON (FileNotFoundError)" in line
+            for line in again["run"][1]):
+        problems.append(f"brief --landed-attempt naming the brief receipt that refused attempt never wrote gives "
+                        f"{again['run']!r}")
+    return problems
+
+
+def r10i_gap(found: dict[str, Any]) -> list[str]:
+    runs = found["r10i_omitted"]
+    problems = []
+    for side, wanted, reason in (("p", [("base module missing", "block_completion", True)], "base module missing"),
+                                 ("l", [("not on L's pinned base", "block_completion", False)], "not on L's pinned base")):
+        entry = runs[side]
+        for name in ("gone", "still"):
+            receipt = entry[f"{name}_receipt"] or {}
+            if entry[name][0] != 0 or r10i_module_gaps(receipt) != wanted or \
+                    r10h_omitted(receipt, entry["check_id"]) != [reason] or r10i_rows(receipt, entry["check_id"]):
+                problems.append(f"the {side.upper()} {name} bind while the check is omitted gives {entry[name]!r}: "
+                                f"module gaps {r10i_module_gaps(receipt)!r}, omitted {receipt.get('omitted_checks')!r}, "
+                                f"deferred {receipt.get('deferred_checks')!r}")
+        if len([name for name in entry["dispatch_names"] if f".{runs['gone_head']}." in name]) != 1:
+            problems.append(f"the {side.upper()} rebind on the same base wrote another receipt: {entry['dispatch_names']!r}")
+    return problems
+
+
+def r10i_wording(found: dict[str, Any]) -> list[str]:
+    code, lines = found["listing"]
+    problems = [] if code == 0 else [f"check --list-checks exits {code!r}"]
+    for name in ("bind-receipt", "bind", "brief-receipt"):
+        row = next((line for line in lines if re.search(rf"\s{re.escape(name)}\s{{2,}}", line)), "")
+        if R10I_REBIND not in " ".join(row.split()):
+            problems.append(f"the {name} row lacks {R10I_REBIND!r}")
+    for name in ("bind", "brief"):
+        if R10I_REBIND not in " ".join(" ".join(found["r10h_help"][name][1]).split()):
+            problems.append(f"{name} --help lacks {R10I_REBIND!r}")
+    return problems
+
+
+R10I_CASES = [
+    {"id": "r10i-omitted-returns-pass",
+     "source": "fix 10i (amendment 18, R135 addendum), self-test (a): a P WorkNode whose base module is missing at its "
+               "first dispatch has the check omitted; with the module restored at the same path in a scratch successor "
+               "base the rebind marks it ready, and brief --checks-attempt renders it",
+     "compiled": r10i_returns},
+    {"id": "r10i-omitted-returns-refused",
+     "source": "fix 10i, self-test (a): with that attempt's brief receipt passed as --landed-attempt nothing is pending, "
+               "so brief --checks-attempt exits 2",
+     "compiled": r10i_returns_refused},
+    {"id": "r10i-pinned-never-returns-pass",
+     "source": "fix 10i, self-test (b): an L WorkNode's pinned-base omitted check never becomes ready on a rebind, at "
+               "the pin or where the base holds the module",
+     "compiled": r10i_pinned},
+    {"id": "r10i-pinned-never-returns-refused",
+     "source": "fix 10i, self-test (b): no checks attempt is due for the L WorkNode, so brief --checks-attempt exits 2",
+     "compiled": r10i_pinned_refused},
+    {"id": "r10i-gap-while-omitted",
+     "source": "fix 10i, self-test (c): while the check stays omitted, each receipt carries its owner-build gap "
+               "(block_completion), and a rebind on the same base keeps it omitted",
+     "compiled": r10i_gap},
+    {"id": "r10i-rebind-wording",
+     "source": "fix 10i: --list-checks and the help say the coordinator re-binds every WorkNode with deferred or omitted "
+               "checks after each landing",
+     "compiled": r10i_wording},
 ]
 
 
@@ -13840,7 +14018,7 @@ def run(compiler: Path) -> dict[str, Any]:
     except (KeyError, TypeError, AttributeError, StopIteration, IndexError, ValueError) as error:
         found = {"error": f"{type(error).__name__} {error}"}
     for case in AMENDMENT_CASES + ROUND4_CASES + ROUND5_CASES + ROUND6_CASES + ROUND7_CASES + ROUND8_CASES + ROUND9_CASES + (
-            ROUND10_CASES + R10E_CASES + R10F_CASES + R10G_CASES + R10H_CASES) + (
+            ROUND10_CASES + R10E_CASES + R10F_CASES + R10G_CASES + R10H_CASES + R10I_CASES) + (
             CARGO_CASES + ROUND6_CARGO_CASES if shutil.which("cargo") else []):
         try:
             problems = amendment_judge(case, found)

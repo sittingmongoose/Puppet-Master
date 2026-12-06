@@ -8501,7 +8501,11 @@ def render_checks_attempt(worknode: dict[str, Any], first: dict[str, Any], curre
                  for entry in rechecks if str(entry.get("check_id")) not in owners]
     reasons: dict[str, list[str]] = {}
     for entry in listed:
-        if str(entry.get("check_id")) in owners:
+        if str(entry.get("check_id")) in owners and entry.get("omitted_before"):
+            reasons.setdefault(str(entry.get("check_id")), []).append(
+                f"Left out of an earlier build because: {entry['omitted_before']}; ready now because: "
+                f"{entry.get('reason')}")
+        elif str(entry.get("check_id")) in owners:
             reasons.setdefault(str(entry.get("check_id")), []).append(f"Deferred at dispatch because: {entry.get('reason')}")
     for entry in rechecks:
         if str(entry.get("check_id")) in owners:
@@ -10252,6 +10256,7 @@ def moved_module(module: str, base: BaseView) -> str | None:
                 return "::".join([crate] + parts)
     return None
 READY_REASON = "every WorkNode in its waiting_on has landed"
+RETURNED_REASON = "the base holds the module again, or its enforcer has landed"
 
 
 def deferred_ids(receipt: Any, state: str | None = None) -> list[str]:
@@ -10259,22 +10264,34 @@ def deferred_ids(receipt: Any, state: str | None = None) -> list[str]:
             if isinstance(row, dict) and (state is None or row.get("state", "waiting") == state)]
 
 
+def omitted_reasons(receipt: Any) -> dict[str, str]:
+    return {str(row.get("check_id")): str(row.get("reason")) for row in (receipt or {}).get("omitted_checks") or []
+            if isinstance(row, dict)}
+
+
 def mark_ready(receipt: dict[str, Any], worknode: dict[str, Any], folder: Path, lineage: Lineage,
                since: dict[str, Any] | None) -> None:
     earlier = set(deferred_ids(since))
+    omitted = omitted_reasons(since)
     for value, generation, _ in lineage.nodes:
         for _, _, path in numbered_receipts(folder, value, generation):
             if RECEIPT_NAME.fullmatch(path.name)["base"] != "gate":
                 try:
-                    earlier |= set(deferred_ids(json.loads(path.read_text(encoding="utf-8"))))
+                    loaded = json.loads(path.read_text(encoding="utf-8"))
                 except (OSError, ValueError):
                     continue
-    waiting = set(deferred_ids(receipt)) | {str(row.get("check_id")) for row in receipt.get("omitted_checks") or []
-                                            if isinstance(row, dict)}
+                earlier |= set(deferred_ids(loaded))
+                for check_id, reason in omitted_reasons(loaded).items():
+                    omitted.setdefault(check_id, reason)
+    waiting = set(deferred_ids(receipt)) | set(omitted_reasons(receipt))
     owned = set(check_owners(worknode))
+    if worknode_set(worknode.get("worknode_id")) == "L":
+        earlier, omitted = earlier - set(omitted), {}
     receipt["deferred_checks"] = sorted(receipt["deferred_checks"] + [
-        {"check_id": check_id, "state": "ready", "reason": READY_REASON, "waiting_on": []}
-        for check_id in sorted(earlier - waiting) if check_id in owned], key=lambda row: str(row.get("check_id")))
+        dict({"check_id": check_id, "state": "ready", "reason": READY_REASON if check_id in earlier else RETURNED_REASON,
+              "waiting_on": []}, **({"omitted_before": omitted[check_id]} if check_id in omitted else {}))
+        for check_id in sorted((earlier | set(omitted)) - waiting) if check_id in owned],
+        key=lambda row: str(row.get("check_id")))
 
 
 def split_group(unit_id: str, worknode_id: str, index: PlanIndex, known: dict[str, dict[str, Any]],
@@ -11426,7 +11443,8 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
                                                     "--base-root and reads the current dispatch receipt at that exact "
                                                     "base, earlier ones only as predecessors; --for-dispatch refuses "
                                                     "a dispatch receipt that lists not_runnable (exit 2), naming each "
-                                                    "provider and its landed commit"),
+                                                    "provider and its landed commit; the coordinator re-binds every "
+                                                    "WorkNode with deferred or omitted checks after each landing"),
     ("unfilled", ANY_VERSION, FILLED, "", "no __fill__ gap remains"),
     ("unit-parts", ANY_VERSION, EVERY_RUN, "", "unit_parts name exactly the source units"),
     ("unit-held-once", ANY_VERSION, EVERY_RUN, "", "no source unit is held whole by two WorkNodes"),
@@ -12194,7 +12212,17 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
                                              "is refused naming its new path, and a missing one is an owner-build gap "
                                              "with a named repair (in set L a pinned-base gap); the gate binds a "
                                              "base_module beside an enforcer while the base holds its surface; "
-                                             "--since takes a dispatch receipt only"),
+                                             "--since takes a dispatch receipt only; amendment 18 (R135 addendum): "
+                                             "an earlier dispatch receipt's omitted_checks along the lineage are "
+                                             "read as its deferred_checks are: outside set L, one the current bind "
+                                             "neither defers nor omits is marked ready (the base holds the module "
+                                             "again, or its enforcer has landed) with omitted_before, the reason it "
+                                             "was left out, and in set L an omitted check never returns, since set P "
+                                             "carries those units; until it is credited it blocks done, part done and "
+                                             "build done: while it stays omitted each receipt keeps its owner-build "
+                                             "gap (block_completion), and once ready its row waits for the landing "
+                                             "receipt of the checks attempt that writes it; the coordinator re-binds "
+                                             "every WorkNode with deferred or omitted checks after each landing"),
     ("link", ROUND10_CHECKS_FROM, "link", "", "link <WorkNode> --before <earlier file> --kind <kind> writes "
                                               "links/<worknode_id>/<new content_sha256>.g<generation>.json beside the bind folder, "
                                               "{before, kind, generation}, when every content difference belongs to "
@@ -12274,7 +12302,12 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
                                                        "landed_attempts (path and sha256), and with nothing pending "
                                                        "the brief is refused (exit 2); both briefs list every check's "
                                                        ".pmb/broken/<check id>.patch line, and the build brief is "
-                                                       "refused when its dispatch receipt records not_runnable"),
+                                                       "refused when its dispatch receipt records not_runnable"
+                                                       "; amendment 18 (R135 addendum): the coordinator re-binds "
+                                                       "every WorkNode with deferred or omitted checks after each "
+                                                       "landing, and a check left out of an earlier build that "
+                                                       "comes back ready is rendered in the checks attempt with the "
+                                                       "reason it was left out"),
     ("backport-criteria", ANY_VERSION, "backport-check", "", "the pinned content_sha256 matches, and each deferred unit's written "
                                                              "criteria equal the plan text's (its owner document's YAML block at "
                                                              "--root), item for item; a plan index that disagrees with the plan text "
@@ -12491,7 +12524,10 @@ def main(argv: list[str] | None = None) -> int:
     bind_command.add_argument("--landed", default=None,
                               help="marks a dispatch bind (needs --base-root and the gate's binding receipt for this "
                                    "content or a content its links lead back from): a JSON object (a file, or the text) "
-                                   "from WorkNode id to landed commit; the receipt is then named for the base commit")
+                                   "from WorkNode id to landed commit; the receipt is then named for the base commit and "
+                                   "lists deferred_checks and omitted_checks; the coordinator re-binds every WorkNode with "
+                                   "deferred or omitted checks after each landing, and outside set L an earlier omitted check "
+                                   "that this bind neither defers nor omits comes back ready")
     bind_command.add_argument("--since", type=Path, default=None,
                               help="with --landed: the dispatch binding receipt a check was written against, under its "
                                    "canonical name, for a (content, generation) on this WorkNode's lineage; each outside "
@@ -12545,7 +12581,8 @@ def main(argv: list[str] | None = None) -> int:
                             "the rebuild line when it has rebuild_of, and is refused when it records the WorkNode not "
                             "runnable at its pin; with --checks-attempt, the receipt that marks each deferred check ready "
                             "or waiting, and the attempt renders the pending subset (ready, and not credited by a "
-                            "--landed-attempt for the same final inputs), refused when nothing is pending")
+                            "--landed-attempt for the same final inputs), refused when nothing is pending; the "
+                            "coordinator re-binds every WorkNode with deferred or omitted checks after each landing")
     brief.add_argument("--base-root", type=Path, default=None,
                        help="the attempt's exact base checkout; needed with --bind-receipt, whose base commit must be "
                             "its HEAD")
@@ -12555,7 +12592,9 @@ def main(argv: list[str] | None = None) -> int:
                             "pending subset of the checks it deferred and the checks --bind-receipt lists in recheck, the "
                             "landed builds and interface lines they run against, their fixtures, time rule, exact names "
                             "and small files, the test files, the patches and the coordinator's runs); needs "
-                            "--bind-receipt")
+                            "--bind-receipt; the coordinator re-binds every WorkNode with deferred or omitted checks "
+                            "after each landing, and a check an earlier build left out that comes back ready is "
+                            "rendered too")
     brief.add_argument("--landed-attempt", type=Path, action="append", default=[],
                        help="with --checks-attempt: the brief receipt of an earlier checks attempt of this WorkNode that "
                             "landed; its checks are never rendered again (a changed input is a fresh run instead); "
@@ -12948,7 +12987,8 @@ def main(argv: list[str] | None = None) -> int:
                 refusals += trouble
                 if receipt is not None and not trouble:
                     landed.append((path, receipt))
-            bound["landed_attempts"] = [{"path": str(path), "sha256": sha256_file(path)} for path in args.landed_attempt]
+            bound["landed_attempts"] = [{"path": str(path), "sha256": sha256_file(path) if path.is_file() else None}
+                                        for path in args.landed_attempt]
         if not refusals and args.checks_attempt is not None:
             skip = credited_checks(read["--bind-receipt"], landed)
             left = deferred_ids(read["--bind-receipt"], "waiting")
