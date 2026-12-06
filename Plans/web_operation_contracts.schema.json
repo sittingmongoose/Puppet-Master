@@ -384,6 +384,10 @@
         {
           "if": {"required": ["success"], "properties": {"success": {"const": true}}},
           "then": {"required": ["execution_path"]}
+        },
+        {
+          "if": {"required": ["error_code"], "properties": {"error_code": {"const": "content_not_found"}}},
+          "then": {"required": ["execution_path"]}
         }
       ],
       "required": ["web_operation", "tool_id", "invocation", "operation_input", "success", "provider_fallback_occurred"],

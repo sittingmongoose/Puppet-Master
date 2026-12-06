@@ -179943,7 +179943,33 @@
                         "minLength": 1,
                         "maxLength": 256
                       }
-                    }
+                    },
+                    "allOf": [
+                      {
+                        "if": {
+                          "required": [
+                            "tool_id"
+                          ],
+                          "properties": {
+                            "tool_id": {
+                              "const": "batch_webfetch"
+                            }
+                          }
+                        },
+                        "then": {
+                          "required": [
+                            "batch_role",
+                            "batch_id",
+                            "child_tool_use_ids"
+                          ],
+                          "properties": {
+                            "batch_role": {
+                              "const": "parent"
+                            }
+                          }
+                        }
+                      }
+                    ]
                   },
                   {
                     "type": "null"
@@ -181230,8 +181256,22 @@
                         "if": {
                           "allOf": [
                             {
-                              "required": [
-                                "status"
+                              "anyOf": [
+                                {
+                                  "required": [
+                                    "status"
+                                  ]
+                                },
+                                {
+                                  "required": [
+                                    "error_code"
+                                  ],
+                                  "properties": {
+                                    "error_code": {
+                                      "const": "content_not_found"
+                                    }
+                                  }
+                                }
                               ]
                             },
                             {
@@ -182938,8 +182978,22 @@
                             "if": {
                               "allOf": [
                                 {
-                                  "required": [
-                                    "status"
+                                  "anyOf": [
+                                    {
+                                      "required": [
+                                        "status"
+                                      ]
+                                    },
+                                    {
+                                      "required": [
+                                        "error_code"
+                                      ],
+                                      "properties": {
+                                        "error_code": {
+                                          "const": "content_not_found"
+                                        }
+                                      }
+                                    }
                                   ]
                                 },
                                 {
@@ -184340,8 +184394,22 @@
                           "if": {
                             "allOf": [
                               {
-                                "required": [
-                                  "status"
+                                "anyOf": [
+                                  {
+                                    "required": [
+                                      "status"
+                                    ]
+                                  },
+                                  {
+                                    "required": [
+                                      "error_code"
+                                    ],
+                                    "properties": {
+                                      "error_code": {
+                                        "const": "content_not_found"
+                                      }
+                                    }
+                                  }
                                 ]
                               },
                               {
@@ -185778,8 +185846,22 @@
                               "if": {
                                 "allOf": [
                                   {
-                                    "required": [
-                                      "status"
+                                    "anyOf": [
+                                      {
+                                        "required": [
+                                          "status"
+                                        ]
+                                      },
+                                      {
+                                        "required": [
+                                          "error_code"
+                                        ],
+                                        "properties": {
+                                          "error_code": {
+                                            "const": "content_not_found"
+                                          }
+                                        }
+                                      }
                                     ]
                                   },
                                   {
@@ -194234,7 +194316,33 @@
                         "minLength": 1,
                         "maxLength": 256
                       }
-                    }
+                    },
+                    "allOf": [
+                      {
+                        "if": {
+                          "required": [
+                            "tool_id"
+                          ],
+                          "properties": {
+                            "tool_id": {
+                              "const": "batch_webfetch"
+                            }
+                          }
+                        },
+                        "then": {
+                          "required": [
+                            "batch_role",
+                            "batch_id",
+                            "child_tool_use_ids"
+                          ],
+                          "properties": {
+                            "batch_role": {
+                              "const": "parent"
+                            }
+                          }
+                        }
+                      }
+                    ]
                   },
                   {
                     "type": "null"
@@ -195521,8 +195629,22 @@
                         "if": {
                           "allOf": [
                             {
-                              "required": [
-                                "status"
+                              "anyOf": [
+                                {
+                                  "required": [
+                                    "status"
+                                  ]
+                                },
+                                {
+                                  "required": [
+                                    "error_code"
+                                  ],
+                                  "properties": {
+                                    "error_code": {
+                                      "const": "content_not_found"
+                                    }
+                                  }
+                                }
                               ]
                             },
                             {
@@ -197355,8 +197477,22 @@
                             "if": {
                               "allOf": [
                                 {
-                                  "required": [
-                                    "status"
+                                  "anyOf": [
+                                    {
+                                      "required": [
+                                        "status"
+                                      ]
+                                    },
+                                    {
+                                      "required": [
+                                        "error_code"
+                                      ],
+                                      "properties": {
+                                        "error_code": {
+                                          "const": "content_not_found"
+                                        }
+                                      }
+                                    }
                                   ]
                                 },
                                 {
@@ -198757,8 +198893,22 @@
                           "if": {
                             "allOf": [
                               {
-                                "required": [
-                                  "status"
+                                "anyOf": [
+                                  {
+                                    "required": [
+                                      "status"
+                                    ]
+                                  },
+                                  {
+                                    "required": [
+                                      "error_code"
+                                    ],
+                                    "properties": {
+                                      "error_code": {
+                                        "const": "content_not_found"
+                                      }
+                                    }
+                                  }
                                 ]
                               },
                               {
@@ -200195,8 +200345,22 @@
                               "if": {
                                 "allOf": [
                                   {
-                                    "required": [
-                                      "status"
+                                    "anyOf": [
+                                      {
+                                        "required": [
+                                          "status"
+                                        ]
+                                      },
+                                      {
+                                        "required": [
+                                          "error_code"
+                                        ],
+                                        "properties": {
+                                          "error_code": {
+                                            "const": "content_not_found"
+                                          }
+                                        }
+                                      }
                                     ]
                                   },
                                   {

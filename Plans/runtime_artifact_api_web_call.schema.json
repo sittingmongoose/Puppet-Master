@@ -879,6 +879,15 @@
             "required": ["success"]
           },
           "then": {"required": ["execution_path"]}
+        },
+        {
+          "if": {
+            "properties": {
+              "error_code": {"const": "content_not_found"}
+            },
+            "required": ["error_code"]
+          },
+          "then": {"required": ["execution_path"]}
         }
       ],
       "required": [

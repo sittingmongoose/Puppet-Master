@@ -48,7 +48,7 @@ def case(value):
         g.Guard('BJ07_batch_id', g.Invariant('/children/payload/meta/batch_id', 'equals the parent batch id'), 'batch_refused', BJ07_batch_id),
         g.Guard('BJ08_parent_tool', g.Invariant('/children/payload/meta/parent_tool_use_id', 'equals the parent tool_use_id'), 'batch_refused', BJ08_parent_tool),
         g.Guard('BJ09_parent_event', g.Invariant('/children/parent_event_id', 'equals the parent event id'), 'batch_refused', BJ09_parent_event),
-        g.Guard('BJ10_attempt_ref', g.Invariant('/children/payload/provider_attempt_ref', 'is present when a non-PM-native route ran and the cache state is not a hit, absent on a hit or where no route ran, when present a string of 1 to 256 characters, and joins the per-URL provider attempt fact for that child, with no per-URL provider attempt fact for a hit or where no route ran'), 'batch_refused', BJ10_attempt_ref),
+        g.Guard('BJ10_attempt_ref', g.Invariant('/children/payload/provider_attempt_ref', 'is present when a non-PM-native route ran and the cache state is not a hit, absent on a hit or where no route ran, when present a string of 1 to 256 characters, and equals one of the per-URL provider attempt facts for the child original event and URL, with a ref required when any such fact exists and no per-URL provider attempt fact for a hit or where no route ran'), 'batch_refused', BJ10_attempt_ref),
         g.Guard('BJ11_distinct_tool', g.Invariant('/children/payload/tool_use_id', 'differs from the parent tool_use_id'), 'batch_refused', BJ11_distinct_tool),
         g.Guard('BJ12_envelope', g.Invariant('/children', 'run, attempt, Project and scope equal the parent'), 'batch_refused', BJ12_envelope),
     ])

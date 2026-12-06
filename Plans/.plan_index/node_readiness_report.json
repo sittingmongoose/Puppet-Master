@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-06T02:20:21Z",
+  "generated_at_utc": "2026-12-06T03:21:54Z",
   "gui_related_units": {
     "count": 3956,
     "units": [
@@ -47963,7 +47963,7 @@
       {
         "actual": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940",
         "error": "pnc019_source_hash_stale",
-        "expected": "d3dc167921aff4bd59d6dd92e0fa6f38cc85586717215d8edc892dc74b3485ca",
+        "expected": "331a0946fe09c9e5fbea9ef807efd1b382c0daba49113137b1a658c4251751ef",
         "source_path": "Plans/storage_value_registry.json"
       },
       {
@@ -47999,7 +47999,7 @@
       {
         "actual": "c410594518918ec9cf51d83ec7baf4a6bfe99c3b1ffd1a495403e838e0e26635",
         "error": "pnc019_source_hash_stale",
-        "expected": "30554a77428a038753e6d0851d0fc9040a04bee76a690d6b4d7c72a3af10299b",
+        "expected": "c30a88edfec78c67de5ba11a9c63c8e41ef24165373044eedb53f85b71ac7e88",
         "source_path": "Plans/Automated_Testing_System.md"
       },
       {
@@ -48443,7 +48443,7 @@
       {
         "edition_sha256": "900d3d28035a07d069bc185b7fbb72a87e63c5a767bd60996a37483e96775e85",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "0faa51990049221974c1442d9b1d8bbe4a1829101bf10d7940e56375312a8939"
+        "recomputed_sha256": "21cb3ac9fb973aafd05c1c597b6b3e470483f8b6ef2de8a00cc64ad3c67552e7"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

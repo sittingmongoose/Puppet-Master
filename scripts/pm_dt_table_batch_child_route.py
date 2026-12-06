@@ -20,7 +20,7 @@ def BJ14_child_route(value, context):
 def case(value):
     context = None
     table = g.GuardTable([
-        g.Guard('BJ14_child_route', g.Invariant('/children/payload/meta/execution_path', 'is present on a child carrying an HTTP response status'), 'batch_refused', BJ14_child_route),
+        g.Guard('BJ14_child_route', g.Invariant('/children/payload/meta/execution_path', 'is present on a child carrying an HTTP response status or a content_not_found error'), 'batch_refused', BJ14_child_route),
     ])
 
     def check(value):
