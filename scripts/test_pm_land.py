@@ -5795,6 +5795,40 @@ class BatchClassRuleTests(BatchFixture):
         evidence = self.evidence([], [], head, head, {land.CLOSURE_REGISTRY})
         self.assertEqual(evidence.registry_staleness_hits([row]), [])
 
+    def test_a_whole_file_closure_registry_pin_gets_no_staleness_fallback_in_either_scope_on_both_routes(self):
+        module = land.load_audit_closure_module()
+        initial = self.rev("HEAD")
+        for label, hashes in (
+            ("legacy", {"owner_evidence_hashes": {land.CLOSURE_REGISTRY: "0" * 64}}),
+            ("anchor-v1", {"hash_scope": module.ANCHOR_SCOPE,
+                           "owner_evidence_hashes": {land.CLOSURE_REGISTRY: "0" * 64}}),
+        ):
+            with self.subTest(scope=label):
+                self.git(self.shared, "reset", "-q", "--hard", initial)
+                self.commit_marked_checker()
+                row = {"closure_id": f"reg-whole-{label}", "finding_key": "finding",
+                       "closure_status": "reopened", "hashes": hashes}
+                self.write_registry([row])
+                self.base = self.commit(f"reg whole {label} batch-start")
+                predecessor = self.commit(f"reg whole {label} predecessor")
+                self.set_main(predecessor)
+                extra = {"closure_id": f"reg-extra-{label}", "finding_key": "other", "closure_status": "repaired"}
+                self.write_registry([row, extra])
+                member = self.commit(f"reg whole {label} member")
+                aggregate = {"error": "audit_closure_reopened_rows_present", "path": land.CLOSURE_REGISTRY,
+                             "rows": [{"closure_id": row["closure_id"], "finding_key": "finding", "line": 1}],
+                             "row_count": 1}
+                key = land.export_failure_key("audit-governance", "audit_closure", aggregate)
+                bucket = f"audit-governance|audit_closure|audit_closure_reopened_rows_present|{land.CLOSURE_REGISTRY}"
+                m2 = self.closure_rows_pair(f"reg-whole-{label}", predecessor, member, [], [aggregate],
+                                            new_rows=[key], new_counts={bucket: 1})
+                code, out, refusal = self.both_routes(m2, predecessor, member)
+                self.assertEqual(code, 1, out)
+                self.assertIn("stale on no file this landing touched", out)
+                self.assertNotIn("excused by the reopened closure-row rule", out)
+                self.assertIsNotNone(refusal)
+                self.assertIn("stale on no file this landing touched", refusal)
+
     def test_an_unknown_registry_hash_scope_gives_no_staleness_on_both_routes(self):
         self.commit_marked_checker()
         row = {"closure_id": "unknown-scope", "finding_key": "finding", "closure_status": "reopened",
