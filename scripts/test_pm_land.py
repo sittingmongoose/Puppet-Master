@@ -5056,10 +5056,11 @@ class BatchClassRuleTests(BatchFixture):
 
     REAUDIT_RECORDS = "Plans/.audits/fixture-reaudit-records.jsonl"
 
-    def verified_edge(self, target, successor, *, line=1, verdict="resolved_differently", status_now="repaired"):
+    def verified_edge(self, target, successor, *, line=1, verdict="resolved_differently", status_now="repaired",
+                      recheck=None, record_update=None, duplicate_verdict=False):
         module = land.load_audit_closure_module()
         row_digest = module.sha256_text(json.dumps(target, separators=(",", ":")))
-        recheck = self.rev("HEAD")
+        recheck = recheck or self.rev("HEAD")
         dependency = "Plans/A.md#section=A"
         record = {"schema_id": module.REAUDIT_RECORD_SCHEMA, "reaudit_id": "fixture-reaudit",
                   "closure_id": target["closure_id"], "line": line, "row_sha256": row_digest,
@@ -5067,19 +5068,25 @@ class BatchClassRuleTests(BatchFixture):
                   "claim": "fixture claim", "rationale": "fixture rationale", "dependencies": [dependency],
                   "dependency_hashes_at_recheck": {dependency: "0" * 64}, "evidence": [],
                   "stale_hashes_at_recheck": [], "stale_ref_dispositions": [], "reviews": {}}
+        if record_update:
+            record.update(record_update)
         successor["supersedes"] = {"closure_id": target["closure_id"], "line": line, "row_sha256": row_digest}
         successor["reaudit"] = {"reaudit_id": "fixture-reaudit", "record": self.REAUDIT_RECORDS,
                                 "record_sha256": module.reaudit_record_sha256(record),
                                 "recheck_commit": recheck, "outcome": verdict}
         successor["closed_by_audit_id"] = "fixture-reaudit"
         successor.setdefault("hashes", {})["hash_scope"] = module.ANCHOR_SCOPE
-        self.put(self.REAUDIT_RECORDS, json.dumps(record) + "\n")
+        record_json = json.dumps(record)
+        if duplicate_verdict:
+            record_json = '{"verdict":"not_supported",' + record_json[1:]
+        self.put(self.REAUDIT_RECORDS, record_json + "\n")
         return record
 
     def closure_fixture(self, leaf_ref, export_detail=True, predecessor_reopened=True, *,
                         predecessor_text=None, member_text="member edit\n", recorded_hash=None,
                         row_count=None, gone_from_member=False, pnc_pin_hash=None, edges=None,
-                        leaf_finding_key="finding", row_ref=None):
+                        leaf_finding_key="finding", row_ref=None, recheck=None, record_update=None,
+                        duplicate_verdict=False, base_after_registry=False):
         target_path = leaf_ref.split("#", 1)[0]
         if predecessor_text is not None:
             self.put(target_path, predecessor_text)
@@ -5091,10 +5098,13 @@ class BatchClassRuleTests(BatchFixture):
                 "supersedes": {"closure_id": "old-closure", "line": 1},
                 "hashes": {"owner_evidence_hashes": {leaf_ref: stored}}}
         if edges is not False:
-            self.verified_edge(target, leaf)
+            self.verified_edge(target, leaf, recheck=recheck, record_update=record_update,
+                               duplicate_verdict=duplicate_verdict)
         self.write_registry([target, leaf])
         self.put(land.PNC019_RECEIPT, json.dumps(
             {"source_hashes": {"Plans/Pinned.md": pnc_pin_hash if pnc_pin_hash is not None else "1" * 64}}) + "\n")
+        if base_after_registry:
+            self.base = self.commit("closure batch-start")
         predecessor = self.commit("closure predecessor")
         self.set_main(predecessor)
         if not predecessor_reopened:
@@ -5310,6 +5320,114 @@ class BatchClassRuleTests(BatchFixture):
                            subchecks={subcheck: {"reported": len(new_rows), "complete": True,
                                                  "rows": [self.row(key) for key in new_rows]}},
                            bound_exports={f"{command}.json": self.export_doc(command, failures)})
+
+    def standalone_land(self):
+        copy = self.root / "pm-land-alone.py"
+        shutil.copyfile(Path(__file__).with_name("pm-land.py"), copy)
+        spec = importlib.util.spec_from_file_location("pm_land_alone_batch", copy)
+        alone = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(alone)
+        return alone
+
+    def standalone_both_routes(self, alone, receipt, predecessor, head):
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = alone.main(["batch-check", "--receipt", str(receipt), "--repo", str(self.shared),
+                               "--check-source", str(self.source_file()), "--lock-dir", str(self.lock)])
+        record = json.loads(Path(receipt).read_text(encoding="utf-8"))
+        refusal = None
+        try:
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                alone.require_verified_batch_member(self.shared, self.base, predecessor, head, record,
+                                                    alone.holder_verdict(self.lock), receipt_folder=Path(receipt).parent)
+        except alone.Refusal as exc:
+            refusal = str(exc)
+        return code, out.getvalue() + err.getvalue(), refusal
+
+    def closure_edge_receipt(self, name, **fixture_kwargs):
+        predecessor, member, _exports_list, _previous_exports = self.closure_fixture(
+            "Plans/A.md", export_detail=False, row_ref="Plans/Missing.md", base_after_registry=True, **fixture_kwargs)
+        aggregate = {"error": "audit_closure_reopened_rows_present", "path": land.CLOSURE_REGISTRY,
+                     "rows": [{"closure_id": "old-closure", "finding_key": "finding", "line": 1}], "row_count": 1}
+        bucket = f"audit-governance|audit_closure|audit_closure_reopened_rows_present|{land.CLOSURE_REGISTRY}"
+        key = land.export_failure_key("audit-governance", "audit_closure", aggregate)
+        receipt = self.closure_rows_pair(name, predecessor, member, [], [aggregate],
+                                         new_rows=[key], new_counts={bucket: 1})
+        return receipt, predecessor, member
+
+    def assert_edge_rejected_in_both_layouts(self, receipt, predecessor, member):
+        code, out, refusal = self.both_routes(receipt, predecessor, member)
+        self.assertEqual(code, 1, out)
+        self.assertIn("TRIGGER batch_rows_differ", out)
+        self.assertNotIn("excused by the reopened closure-row rule", out)
+        self.assertIsNotNone(refusal)
+        alone = self.standalone_land()
+        alone_code, alone_out, alone_refusal = self.standalone_both_routes(alone, receipt, predecessor, member)
+        self.assertEqual(alone_code, 1, alone_out)
+        self.assertIn("TRIGGER batch_rows_differ", alone_out)
+        self.assertNotIn("excused by the reopened closure-row rule", alone_out)
+        self.assertIsNotNone(alone_refusal)
+
+    def test_an_absent_recheck_commit_cannot_lend_staleness_in_either_runner_layout(self):
+        receipt, predecessor, member = self.closure_edge_receipt("absent-recheck", recheck="f" * 40)
+        self.assert_edge_rejected_in_both_layouts(receipt, predecessor, member)
+
+    def test_a_malformed_reaudit_record_is_rejected_in_either_runner_layout(self):
+        receipt, predecessor, member = self.closure_edge_receipt(
+            "malformed-record",
+            record_update={"fix": "not-an-object", "dependency_hashes_at_recheck": {"Plans/A.md#section=A": 123},
+                           "evidence": ["not-an-object"], "reviews": {"r1": "not-a-dict"}})
+        self.assert_edge_rejected_in_both_layouts(receipt, predecessor, member)
+
+    def test_a_duplicate_reaudit_record_key_is_rejected_in_either_runner_layout(self):
+        receipt, predecessor, member = self.closure_edge_receipt("duplicate-record-key", duplicate_verdict=True)
+        self.assert_edge_rejected_in_both_layouts(receipt, predecessor, member)
+
+    def test_the_standalone_record_shape_and_json_parser_match_the_validator(self):
+        real = land.load_audit_closure_module()
+        alone = self.standalone_land()
+        fallback = alone.load_audit_closure_module()
+        base = {"schema_id": real.REAUDIT_RECORD_SCHEMA, "reaudit_id": "audit", "closure_id": "closure",
+                "line": 1, "row_sha256": "0" * 64, "recheck_commit": "0" * 40,
+                "verdict": "resolved_differently", "status_now": "repaired", "claim": "claim",
+                "rationale": "rationale", "dependencies": ["Plans/A.md"],
+                "dependency_hashes_at_recheck": {"Plans/A.md": "0" * 64},
+                "evidence": [{"ref": "Plans/A.md", "quote": "twelve characters or more"}],
+                "stale_hashes_at_recheck": [{"group": "owner_evidence_hashes", "ref": "Plans/A.md", "stored": "0" * 64}],
+                "stale_ref_dispositions": [{"ref": "Plans/A.md", "disposition": "dependency",
+                                            "anchors": ["Plans/A.md"], "note": "note"}],
+                "reviews": {"worker": {"evidence_path": "Plans/evidence.json", "evidence_sha256": "0" * 64}}}
+        mutations = [
+            {"status_now": 42},
+            {"later_closure_id": 42},
+            {"fix": "not-an-object"},
+            {"fix": {"description": 42}},
+            {"dependency_hashes_at_recheck": {"Plans/A.md": 123}},
+            {"evidence": ["not-an-object"]},
+            {"evidence": [{"ref": "Plans/A.md"}]},
+            {"evidence": [{"ref": "Plans/A.md", "quote": 42}]},
+            {"stale_hashes_at_recheck": [{"group": "owner_evidence_hashes", "ref": "Plans/A.md"}]},
+            {"stale_ref_dispositions": [{"ref": "Plans/A.md", "disposition": 42}]},
+            {"stale_ref_dispositions": [{"ref": "Plans/A.md", "disposition": "dependency", "anchors": "Plans/A.md"}]},
+            {"reviews": {"worker": "not-an-object"}},
+            {"reviews": {"worker": {"evidence_path": 42}}},
+            {"owner_decision": {"rule": "split_majority_of_three"}},
+        ]
+        for mutation in mutations:
+            with self.subTest(mutation=mutation):
+                record = {**base, **mutation}
+                self.assertEqual(fallback.reaudit_record_shape_problems(record),
+                                 real.reaudit_record_shape_problems(record))
+                self.assertNotEqual(real.reaudit_record_shape_problems(record), [])
+        duplicate = '{"verdict":"not_supported","verdict":"resolved_differently"}'
+        with self.assertRaises(Exception):
+            fallback.strict_json_loads(duplicate)
+        with self.assertRaises(Exception):
+            real.strict_json_loads(duplicate)
+        with self.assertRaises(Exception):
+            fallback.strict_json_loads('{"value": NaN}')
+        with self.assertRaises(Exception):
+            real.strict_json_loads('{"value": NaN}')
 
     def test_a_u2028_registry_string_cannot_shift_a_reopened_row_onto_another_rows_staleness(self):
         self.commit_marked_checker()
