@@ -2385,6 +2385,11 @@ def zeta_fixture(module: ModuleType) -> dict[str, Any]:
         except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError,
                 subprocess.CalledProcessError) as error:
             found["round10g_error"] = f"{found.get('round10g_error', '')} {type(error).__name__} {error}"
+        try:
+            r10h_section(module, root, index, fresh, checks, found)
+        except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError,
+                subprocess.CalledProcessError) as error:
+            found["round10h_error"] = f"{found.get('round10h_error', '')} {type(error).__name__} {error}"
         found["checks"] = checks
         found["listing"] = cli_runs(module, [["check", "--list-checks"]])[0]
         found["usage"] = cli_runs(module, [["check"], ["check", "--schema", str(root / "worknode.schema.json")]])
@@ -2633,7 +2638,8 @@ def r10d_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks:
                         folder / f"out-{name}/absent.json"))
 
     def brief(name: str, worknode_file: Path, *more: str) -> list[str]:
-        return ["--root", str(root), "brief", str(worknode_file), "--out", str(folder / "briefs" / f"{name}.md"), *more]
+        return ["--root", str(root), "brief", str(worknode_file), "--out", str(folder / "briefs" / f"{name}.md"), *more,
+                *(["--base-root", str(kit["base"])] if "--bind-receipt" in more else [])]
 
     briefs = {"plain": brief("plain", attempted_file),
               "deferred": brief("deferred", attempted_file, "--bind-receipt", receipt_of("waiting")),
@@ -5575,7 +5581,7 @@ ZETA_BINDINGS = "Plans/projects_refresh_command_bindings.json"
 ZETA_MATRIX = "Plans/Wiring_Matrix.production.json"
 ZETA_MATRIX_ENTRIES = {"status.purge": {"ui_element_id": "status.purge", "ui_command_id": "cmd.zeta.purge",
                                         "handler_location": "crates/zeta/src/sweep.rs"}}
-ZETA_LOCAL_ACTIONS = [{"action_id": "act.open_details", "gui_consumer": "status.open"},
+ZETA_LOCAL_ACTIONS = [{"action_id": "act.open_details", "gui_consumer": "status.open", "handler": "crates/zeta/src/status.rs"},
                       {"action_id": "act.close_details", "gui_consumer": "status.close"}]
 R7_CONTRACT = f"{ZETA_BINDINGS}#local_actions/act.open_details"
 R7_WIRING_GOOD = [{"ui_element_id": "status.open", "ui_command_id": "act.open_details",
@@ -7156,11 +7162,13 @@ def r10b_reach_bind(found: dict[str, Any]) -> list[str]:
             "base_module zeta::absent: the base has neither crates/zeta/src/absent.rs" in line
             for line in entry["missing"]["run"][1]):
         problems.append(f"bind with a missing base_module gives {entry['missing']['run']!r}")
-    if entry["claimed"]["run"][0] != 2 or entry["claimed"]["receipts"] or not any(
-            "base_module zeta::store, while WorkNodes enforce rule criterion:BE-001-A001 by WN-P-001 (in the WorkGraph "
-            "or the files given)" in line
-            for line in entry["claimed"]["run"][1]):
-        problems.append(f"bind with base_module beside an enforcer gives {entry['claimed']['run']!r}")
+    claimed = [row for receipt in entry["claimed"]["receipts"] for row in receipt.get("surfaces", [])
+               if row.get("surface") == "reached_rule"]
+    if entry["claimed"]["run"][0] != 0 or [(row.get("route"), row.get("base_module"), [
+            enforcer.get("worknode_id") for enforcer in row.get("enforcers") or []]) for row in claimed] != [
+            ("base_and_enforcer_builds", "zeta::store", ["WN-P-001"])]:
+        problems.append(f"bind with base_module beside an enforcer, while the base holds the module, gives "
+                        f"{entry['claimed']['run']!r}, rules {claimed!r}")
     gaps = [gap for receipt in entry["unchecked"]["receipts"] for gap in receipt.get("gaps", [])]
     if entry["unchecked"]["run"][0] != 0 or [receipt.get("verdict") for receipt in entry["unchecked"]["receipts"]] != [
             "gap"] or not any("no check of this WorkNode tests the rule" in str(gap.get("missing")) for gap in gaps):
@@ -7898,8 +7906,12 @@ def r10d_attempt(found: dict[str, Any]) -> list[str]:
     receipt = entry["receipts"]["attempt"] or {}
     bound = {"bind_receipt": {"path": entry["paths"]["landed"], "sha256": entry["sha256"].get("landed")},
              "checks_attempt": {"path": entry["paths"]["waiting"], "sha256": entry["sha256"].get("waiting")}}
-    if {key: receipt.get(key) for key in bound} != bound:
-        problems.append(f"the checks-attempt brief receipt records {[receipt.get(key) for key in bound]!r}")
+    recorded = {key: {part: (receipt.get(key) or {}).get(part) for part in ("path", "sha256")} for key in bound}
+    if recorded != bound:
+        problems.append(f"the checks-attempt brief receipt records {recorded!r}")
+    credits = (receipt.get("checks_attempt") or {}).get("credits")
+    if not isinstance(credits, list) or not credits:
+        problems.append(f"the checks-attempt brief receipt names no checks_attempt.credits: {credits!r}")
     return problems
 
 
@@ -8528,9 +8540,8 @@ def r10e_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks:
         adoption = folder / "adoption"
         roots = {}
         for name, text in (("gated", THETA_UNITS["TH-002"][1]),
-                           ("adopted", "The Theta exports are built by the native writer.\nCurrent selected assignment "
-                                       "(2026-12-06): theta.export@1.0.0 is registered for project_only. Native Theta "
-                                       "export handling is required and NOT_RUN.")):
+                           ("adopted", f"The Theta exports are built by the native writer.\n{R10F_ASSIGNED} Native "
+                                       "Theta export handling is required and NOT_RUN.")):
             plans = adoption / f"plans-{name}"
             binding_root(plans)
             plan_root(plans, THETA_DOC, dict(THETA_UNITS, **{"TH-002": (THETA_UNITS["TH-002"][0], text,
@@ -8738,7 +8749,7 @@ def r10e_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks:
                                          str(first_receipt), "--worknodes", claimant_file, late_file))
         landed_receipt = r10e_receipts(late_out, "dispatch")[-1]
         stages["brief"] = run(["brief", str(reader_late), "--out", str(late_folder / "briefs/attempt.md"), "--checks-attempt",
-                               str(first_receipt), "--bind-receipt", str(landed_receipt)])
+                               str(first_receipt), "--bind-receipt", str(landed_receipt), "--base-root", str(base)])
         stages.update(first_path=str(first_receipt), first_sha=hashlib.sha256(first_receipt.read_bytes()).hexdigest(),
                       first_receipt=r10e_json(first_receipt), claimed_receipt=r10e_json(claimed_receipt),
                       landed_receipt=r10e_json(landed_receipt),
@@ -8790,7 +8801,8 @@ def r10e_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks:
         attempt_runs["landed"] = run(rich_bind("--landed", landing))
         landed_rich = r10e_receipts(rich_out, "dispatch")[-1] if r10e_receipts(rich_out, "dispatch") else None
         attempt_runs["brief"] = run(["brief", str(rich_file), "--out", str(rich_folder / "briefs/attempt.md"),
-                                     "--checks-attempt", str(waiting_receipt), "--bind-receipt", str(landed_rich)])
+                                     "--checks-attempt", str(waiting_receipt), "--bind-receipt", str(landed_rich),
+                                     "--base-root", str(rich_base)])
         attempt_runs["text"] = ((rich_folder / "briefs/attempt.md").read_text(encoding="utf-8")
                                 if (rich_folder / "briefs/attempt.md").exists() else None)
         attempt_runs["check_id"] = rich_check["check_id"]
@@ -8929,7 +8941,8 @@ def r10e_lineage(found: dict[str, Any]) -> list[str]:
     flow = found["r10e_lineage"]
     problems = []
     if flow["gate"][0] != 0 or flow["refresh"][0] != 0 or flow["link"] != {
-            "before": flow["before"], "kind": "refresh", "generation": 0}:
+            "before": {"content_sha256": flow["before"], "generation": 0},
+            "after": {"content_sha256": flow["after"], "generation": 0}, "kind": "refresh"}:
         problems.append(f"a refresh after the gate bind gives {flow['refresh']!r} and the link {flow['link']!r}")
     if flow["dispatch"][0] != 0:
         problems.append(f"bind --landed through the refresh link gives {flow['dispatch']!r}")
@@ -8941,8 +8954,9 @@ def r10e_lineage(found: dict[str, Any]) -> list[str]:
     if flow["edited_dispatch"][0] != 2 or not any("holds no gate binding receipt" in line
                                                   for line in flow["edited_dispatch"][1]):
         problems.append(f"bind --landed with no link back to the gate's content gives {flow['edited_dispatch']!r}")
-    if flow["duplicated"][0] != 0 or flow["duplicated_link"] != {"before": flow["after"], "kind": "duplicate_allowed",
-                                                                 "generation": 0}:
+    if flow["duplicated"][0] != 0 or (flow["duplicated_link"] or {}).get("before") != {
+            "content_sha256": flow["after"], "generation": 0} or (flow["duplicated_link"] or {}).get("kind") != \
+            "duplicate_allowed" or ((flow["duplicated_link"] or {}).get("after") or {}).get("generation") != 0:
         problems.append(f"link --kind duplicate_allowed with one added entry gives {flow['duplicated']!r}, link "
                         f"{flow['duplicated_link']!r}")
     if flow["reworded"][0] != 2 or not any(
@@ -9010,9 +9024,7 @@ def r10e_late(found: dict[str, Any]) -> list[str]:
     problems += [f"the checks-attempt brief for a recheck lacks {line!r}" for line in wanted if line not in text]
     moduled = entry["moduled_receipt"] or {}
     rules = [surface for surface in moduled.get("surfaces") or [] if surface.get("surface") == "reached_rule"]
-    if entry["moduled_gate"][0] != 0 or entry["moduled_claimed_gate"][0] != 2 or entry["moduled_claimed_tree"] or not any(
-            "in gate binding the base module stands in only when no WorkNode enforces the entry's rules" in line
-            for line in entry["moduled_claimed_gate"][1]):
+    if entry["moduled_gate"][0] != 0 or entry["moduled_claimed_gate"][0] != 0 or not entry["moduled_claimed_tree"]:
         problems.append(f"gate binding with base_module gives {entry['moduled_gate']!r} alone and "
                         f"{entry['moduled_claimed_gate']!r} beside a claimant")
     if entry["moduled_dispatch"][0] != 0 or [(rule.get("route"), rule.get("base_module"), rule.get("enforcers"))
@@ -9218,7 +9230,8 @@ R10F_REF = "record_id"
 R10F_REF_OTHER = "written_at"
 R10F_REF_ABSENT = "store_record"
 R10F_EVIDENCE = ["Plans/Beta.md#be-001"]
-R10F_ASSIGNED = "Current selected assignment (2026-12-06): theta.export@1.0.0 is registered for project_only."
+R10F_ASSIGNED = ("Current selected assignment (2026-12-06): theta.export@1.0.0 is registered for project_only; "
+                 "producer adoption is recorded under Plans/Decision_Log.md#DL-theta-export.")
 R10F_WAITING = "Current selected assignment (2026-12-06): theta.import@1.0.0 waits for producer adoption."
 R10F_NATIVE = "Native Theta export handling is required and NOT_RUN."
 R10F_NO_CODE = "No writer, handler or native availability follows from this preparation."
@@ -9244,8 +9257,6 @@ R10F_WAITING_PREFIX = "still lists every deferred check as waiting, none ready: 
 R10F_BOTH_ROUTES = "both routes; the test calls each directly, and keeps the base route"
 R10F_BASE_ROUTE = ("While a rule's base route stands (base_module), its check also calls the base module's surface "
                    "directly, as the base commit holds it, beside each enforcer's.")
-R10F_GONE = ("the base module is gone at dispatch, so bind --landed refuses: the managing step records its retirement by "
-             "rewriting the entry without base_module")
 R10F_FOREIGN = ("reaches ZE-001: a held entry whose rule criterion:ZE-001-A001 on surface ZE-002 names a surface that is "
                 "neither a source unit of this WorkNode nor a never-built unit; whatever the contract unit")
 R10F_SURFACE_NOTE = ("reaches-listed: never-built unit NU-002 [never built: contract only] rule criterion:NU-002-A001 on "
@@ -9367,9 +9378,9 @@ def r10f_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks:
         runs["landed"] = bound(path, out, "--landed", landing, "--since", str(first))
         second = r10e_receipts(out, "dispatch")[-1]
         runs["brief"] = run(["brief", str(path), "--out", str(ready / "briefs/attempt.md"), "--checks-attempt", str(first),
-                             "--bind-receipt", str(second)])
+                             "--bind-receipt", str(second), "--base-root", str(base)])
         runs["none"] = run(["brief", str(path), "--out", str(ready / "briefs/none.md"), "--checks-attempt", str(first),
-                            "--bind-receipt", str(first)])
+                            "--bind-receipt", str(first), "--base-root", str(base)])
         runs.update(first=r10e_json(first), second=r10e_json(second), first_path=str(first),
                     text=text_of(ready / "briefs/attempt.md"), none_written=(ready / "briefs/none.md").exists(),
                     item_check=journeyed["acceptance_items"][0]["check"]["check_id"])
@@ -9485,9 +9496,9 @@ def r10f_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks:
         moved_path.parent.mkdir(parents=True)
         moved_path.write_text(json.dumps(moved), encoding="utf-8")
         runs["brief_named"] = run(["brief", str(reader_file), "--out", str(place / "briefs/named.md"), "--bind-receipt",
-                                   str(dispatch_path)])
+                                   str(dispatch_path), "--base-root", str(base)])
         runs["brief_moved"] = run(["brief", str(reader_file), "--out", str(place / "briefs/moved.md"), "--bind-receipt",
-                                   str(moved_path)])
+                                   str(moved_path), "--base-root", str(base)])
         runs["help"] = cli_runs(module, [["check", "--help"]])[0]
         runs["moved_path"] = str(moved_path)
         found["r10f_receipts"] = runs
@@ -9612,8 +9623,9 @@ def r10f_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks:
         out = place / "bind"
         runs: dict[str, Any] = {"gate": bound(path, out), "off": bound(path, out, "--landed", "{}")}
         runs["off_receipt"] = newest(out, "dispatch")
-        runs["on"] = bound(path, out, "--landed", landing)
+        runs["on"] = bound(path, out, "--landed", json.dumps({"WN-P-003": found.get("r10c_commit")}))
         runs["on_receipt"] = newest(out, "dispatch")
+        runs["pin"] = found.get("r10c_commit")
         found["r10f_pinned"] = runs
 
     attempt("pinned", pinned_part)
@@ -9628,7 +9640,7 @@ def r10f_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks:
         runs["landed"] = bound(path, out, "--landed", landing, "--since", str(first))
         second = r10e_receipts(out, "dispatch")[-1]
         runs["brief"] = run(["brief", str(path), "--out", str(place / "briefs/attempt.md"), "--checks-attempt", str(first),
-                             "--bind-receipt", str(second)])
+                             "--bind-receipt", str(second), "--base-root", str(base)])
         gone_base, _ = r8_git_base(root, "r10f_gone", R10F_GONE_BASE)
         gone_out = place / "gone-bind"
         runs["gone_gate"] = bound(path, gone_out, worknodes=())
@@ -9727,7 +9739,7 @@ def r10f_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks:
         runs["landed"] = bound(path, out, "--landed", landing, "--since", str(first), worknodes=(both_file,))
         second = r10e_receipts(out, "dispatch")[-1]
         runs["brief"] = run(["brief", str(path), "--out", str(place / "briefs/attempt.md"), "--checks-attempt", str(first),
-                             "--bind-receipt", str(second)])
+                             "--bind-receipt", str(second), "--base-root", str(base)])
         runs.update(binding=packed["request"]["test_binding"], criteria=packed["request"]["acceptance_criteria"],
                     first=r10e_json(first), text=text_of(place / "briefs/attempt.md"), item_check=item["check"]["check_id"])
         found["r10f_packed"] = runs
@@ -9940,7 +9952,7 @@ def r10f_pinned(found: dict[str, Any]) -> list[str]:
         problems.append(f"an L dispatch with the P enforcer not landed gives {entry['off']!r}, deferred "
                         f"{off.get('deferred_checks')!r}, owner gaps {off.get('owner_build_gaps')!r}")
     if entry["on"][0] != 0 or on.get("deferred_checks") != [] or on.get("owner_build_gaps") or [
-            row.get("enforcers") for row in r10f_rule_rows(on)] != [[{"worknode_id": "WN-P-003", "commit": "a" * 40}]]:
+            row.get("enforcers") for row in r10f_rule_rows(on)] != [[{"worknode_id": "WN-P-003", "commit": entry["pin"]}]]:
         problems.append(f"an L dispatch with the P enforcer landed gives {entry['on']!r}, deferred "
                         f"{on.get('deferred_checks')!r}, owner gaps {on.get('owner_build_gaps')!r}")
     return problems
@@ -9958,8 +9970,9 @@ def r10f_base(found: dict[str, Any]) -> list[str]:
                  f"  - WN-P-003 at {'a' * 40}, interface from", R10F_BASE_ROUTE):
         if line not in text:
             problems.append(f"the checks-attempt brief lacks {line!r}")
-    if entry["gone_gate"][0] != 0 or entry["gone"][0] != 2 or not any(R10F_GONE in line for line in entry["gone"][1]) or \
-            any(".gate." not in name for name in entry["gone_tree"]):
+    if entry["gone_gate"][0] != 0 or entry["gone"][0] != 0 or not any(
+            "the base route of BE-001: base_module zeta::store: the base has neither" in line for line in entry["gone"][1]) or \
+            all(".gate." in name for name in entry["gone_tree"]):
         problems.append(f"dispatch on a base without the base module gives {entry['gone']!r}, tree {entry['gone_tree']!r}")
     return problems
 
@@ -10303,6 +10316,1612 @@ R10G_CASES = [
                "receipt still names the gate receipt and link it consumed, and no dispatch receipt",
      "problems_hold": [("r10g_handoff_short", "no dispatch binding receipt")],
      "compiled": r10g_handoff_refused},
+]
+
+
+R10H_SIX_BODY = {
+    'rehydrated': (
+        'subagent.context_rehydrated 1.0.0 — newly authored owner contract under DL-045.\nPrepared without adm'
+        'ission. Exact payload is Plans/event_payloads/subagent_context_rehydrated.schema.json (pm.event_payl'
+        'oad.subagent_context_rehydrated.v1); no sibling or legacy spelling is admitted. Scope is application'
+        '_or_project; project_id is a real immutable Project ID or, only for application scope, null; never a'
+        'n empty or sentinel Project. Payload project_id equals the envelope join. Existing CV-365 scope rule'
+        's remain mandatory. CV-366 child lineage joins remain mandatory. Optional envelope lineage comes fro'
+        'm the original operation, never ambient focus. Schema-only validity is insufficient. Context before_'
+        'revision and after_revision require after=before+1; payload.run_id and envelope.run_id identify the '
+        'parent and payload.child_run_id the exact child, joined to the original accepted child lineage.\nProd'
+        'ucer: effective-context runtime rehydration adapter. When an already supported rehydration restores '
+        'effective context, bind the original source refs and before/after effective-context revisions to the'
+        ' exact child identity. Source access/deletion checks precede restoration. No source history is rewri'
+        'tten, no missing source is fabricated, and replay never rehydrates or calls a provider.\nFreeze opera'
+        'tion_id from fresh entropy in the original owning operation before its effect; preserve it and all s'
+        'ource facts on retry/restart. Freeze the completion payload after owner success, before append. If t'
+        'he original operation cannot durably retain its intent/result, publication fails closed: never rerun'
+        ' the effect to reconstruct evidence. This contract creates no independent operation journal or store'
+        'd value. The owner retains its existing intent/result and source refs under its existing storage con'
+        'tract.\nAdopt SP-286 first-AppendReceipt custody and CV-339 full-value v2 successor by name, includin'
+        'g SP-336/SP-347 current group-commit rules. Validate admission before append; absent membership, unr'
+        'esolved retention or unavailable source custody prevents activation. Referenced bodies commit under '
+        'SP-337 before append. The first original AppendReceipt is exposed only after the durable group frame'
+        '; terminal event success publication follows that receipt. Lost acknowledgement returns that origina'
+        'l full stored result and receipt, never a second effect or new receipt; equal identity with differen'
+        't semantic digest is a conflict, not a retry.\nIdentity digest is SHA-256 of UTF-8 compact JSON array'
+        ' ["subagent.context_rehydrated", "1.0.0", storage_instance_id, payload.project_id, payload.operation'
+        '_id], with ensure_ascii=false, no whitespace and array order preserved. event_id="evt_"+digest; Proj'
+        'ect idempotency_key="subagent.context_rehydrated:"+digest; application idempotency_key=application@1'
+        ':{hex(server_id)}:{hex(owner_operation_id)} exactly under CV-366. For subagent.context_rehydrated, s'
+        'erver_id is the actual Server identity durably frozen by its original effective-context runtime rehy'
+        'dration adapter; owner_operation_id is that same original payload.operation_id. Encode each complete'
+        ' exact UTF-8 byte string as lowercase hexadecimal without hashing, trimming or normalization; absent'
+        ' original Server identity refuses publication. Never take Server identity from the retrying Client, '
+        'current focus or storage_instance_id; family_revision=1.0.0, replay_policy=dedupe_by_idempotency_key'
+        ', redaction_profile=secret_refs_only. Use Contracts_V0.md#EventRecord for the closed envelope, not a'
+        ' local field list. Envelope occurred_at_utc equals payload.occurred_at_utc byte-for-byte from the or'
+        'iginal accepted child-context rehydration operation; retry time is forbidden. Storage alone assigns '
+        'sequence_id, observed_at_utc and persisted_at_utc. Full producer semantic digest uses EventRecord an'
+        'd CV-339, not only the identity tuple.\nExact envelope joins for subagent.context_rehydrated: actor_r'
+        'ef is the non-empty non-secret actor reference retained by the original accepted child-context rehyd'
+        'ration operation for payload.agent_id and the exact payload.child_run_id. correlation_id is the non-'
+        'empty correlation_id frozen by that same original owner operation; payload.operation_id equals its i'
+        'mmutable operation_id. Never synthesize either required value as null. Scope/project and the entire '
+        'frozen payload must equal that original operation result. Envelope run_id equals payload.run_id and '
+        'the original parent run; the original source must also join payload.agent_id, child_run_id and befor'
+        'e/after revisions. Other nullable EventRecord lineage, account, causal and upstream-sequence joins c'
+        'opy the retained original operation facts, including required-present nulls only when that original '
+        'has no such join; they are never populated from ambient focus. For subagent.context_rehydrated, meas'
+        'ure the exact uncompressed canonical MessagePack logical body bytes under Case L-2. At most 16 KiB s'
+        'tays inline with payload_ref=null. Above 16 KiB, SP-337 owns the pack bytes/index: payload={} and pa'
+        'yload_ref is UTF-8 compact JSON with lexicographically sorted keys {"blake3_id":<lowercase BLAKE3 of'
+        ' those exact bytes>,"byte_size":<exact uncompressed byte count>,"media_type":"application/msgpack"},'
+        " no whitespace. This newly authored owner binding preserves EventRecord's existing string ref type a"
+        'nd the same exact closed logical payload schema after authorized resolution. In external mode every '
+        'payload field join and identity recipe in this unit refers to that resolved logical body; the stored'
+        ' inline map stays empty. Freeze body, descriptor and representation before append; pack bytes and in'
+        'dex must be durable before receipt issuance. Reject oversized inline bodies, inline/base64 duplicate'
+        's, missing or uncommitted pack/index, changed bytes/id/size/media type, unavailable permission/delet'
+        'ion/hold/source, and substituted refs. Do not hash payload-store bytes with SHA-256; CV-339 semantic'
+        '/full-value domains remain unchanged. Resolved logical payload joins the complete original result; i'
+        'mmutable replay returns the original stored representation and receipt. New-native migration fields '
+        'are null. Freeze all these producer values before append and resolve the complete original EventReco'
+        'rd through storage.first_append_receipt.resolve_full_value.v1 on receipt-dependent recovery. Require'
+        'd non-null fields retain their schema-required types.\nOperating consumer reader.context.rehydrated@1'
+        '.0.0 uses reader.storage.event_record_index@1.0.0 and projector.storage.event_record_index@1.0.0, ex'
+        'plicitly adopting SP-278. It reads this exact event_type/revision/scope only after the complete CURR'
+        'ENT-selected global frontier is verified. Its checkpoint is the existing checkpoints key event_recor'
+        'd_index_checkpoint.v1:{storage_instance_id}, value Plans/event_record_index_checkpoint.schema.json#/'
+        '$defs/checkpoint; no family-specific persisted cursor or projection is introduced. Generic rows and '
+        'frontier advance atomically by the existing SP-278 CAS; a failed CAS preserves the old publication a'
+        'nd is retried from a fresh snapshot. Operating reads are passive with no durable progress, so their '
+        'own checkpoint is explicitly none. Each read uses the exact live ten-field read_token in one real re'
+        'db snapshot; any stored read token must instead be the nine-field DL-076 durable token with redb_sna'
+        'pshot_id removed, never a persisted snapshot identity. Rebuild uses original retained seglog through'
+        ' SP-278, preserving identity and no side effects. Unauthorized, deleted, unsupported, stale or unres'
+        'olved source reads return unavailable; they cannot produce empty-success evidence.\nProfile rationale'
+        ' for subagent.context_rehydrated: source and effective-context bodies remain behind authorized refs;'
+        ' redaction_profile=secret_refs_only is an existing EventRecord value and does not grant source acces'
+        "s.\nCustody remains with effective-context runtime rehydration adapter and Storage's original seglog/"
+        'payload owners. Store only bounded metadata and opaque authorized source refs; no transcript, diff b'
+        'ody, secrets, provider response, private absolute path or credential content. Recheck current permis'
+        'sion, source deletion/tombstone and hold gates before each disclosure; a ref is not permission. Back'
+        'up captures coherent original events, refs and first-receipt custody under BRS-031; derived index is'
+        ' rebuildable, never backup authority. Restore verifies original identities and current source availa'
+        'bility; missing originals remain unavailable rather than reconstructed from an index.\nRetention poli'
+        'cy: RP-RUNTIME-365D. Runtime context events are Runtime/run/child attempt evidence under Storage Cas'
+        'e L-3, 365 days, subject to existing holds and source anchors. For a PENDING marker no class is sele'
+        'cted: candidate RP-RUNTIME-365D (runtime observation), RP-OPERATIONAL-2555D (operational diagnostic)'
+        ', or RP-AUTHORITY-INDEFINITE (audit/source lineage) per Case L-3; RT must settle the actual role. Ex'
+        'isting generic checkpoint/index retain RP-PROJECTION-3GEN and SP-278 source-coupled constraints; no '
+        'new stored derived record is owned here.\nCompatibility: only this exact 1.0.0 schema is a current wr'
+        'iter candidate. Historical names/bytes remain unchanged; unknown future revisions halt the consumer '
+        "before advance, never normalize by guessed payload. Withdrawal first disables the exact producer's a"
+        'dmission, drains/fences outstanding intents and prohibits append under stale admission. Then reader.'
+        'context.rehydrated@1.0.0 refuses disclosure and fences its in-memory token; generic global indexing '
+        'remains available for other families. Re-enable only after governed schema/admission validation and '
+        'verified SP-278 rebuild/currentness. No source deletion, history rewrite or zero-cursor substitution'
+        ' is authorized.\nExact-family oracle matrix for subagent.context_rehydrated: Plans/small_owner_event_'
+        'fixtures.json owns its full EventRecord, independent original owner operation/result, original eleve'
+        'n-field receipt and four-field append result, full-value commitment, and positive/negative vectors; '
+        'scripts/pm-small-owner-events.py validates them without registry admission. Positive append vectors '
+        'assume fixture-only resolved membership/retention; actual absent membership and PENDING_RETENTION_DE'
+        'CISION refuse activation. Every required envelope field, profile (including redacted_refs_only), act'
+        'or/correlation/time/payload/subject join and same-identity changed semantic value has a refusal vect'
+        'or. The admission matrix cuts missing membership/schema/retention/permission/dedupe/source/original '
+        'intent/original result/current owner acceptance/body commit/current lease/restore controls before ap'
+        'pend, then cuts uncommitted group, unsynced group, receipt exposure and terminal publication. A dura'
+        'ble commit with lost acknowledgement or lagging custody rows returns the same original result/receip'
+        't; no durable commit returns no receipt. The original owner acceptance freezes its admission epoch, '
+        'actual owner session and restore occurrence; seal compares all three to current owner/Storage contro'
+        'ls. Re-enable never relabels an old intent: fresh acceptance uses a different logical operation_id. '
+        'Recovery never reruns effective-context runtime rehydration adapter or reconstructs old owner admiss'
+        'ion. Withdrawal vectors fence pending/prepared and stale-epoch intents, preserve previously issued i'
+        'mmutable replay without effects, refuse the withdrawn operating reader, keep unrelated global indexi'
+        'ng, and require governed new admission plus verified SP-278 rebuild/currentness before fresh work. B'
+        'ackup/source-deletion/unsupported-version/read-token/CAS negatives refuse disclosure or preserve the'
+        ' old complete publication; they cannot fabricate missing originals. Native fsync, concurrent CAS, re'
+        'store authority and action-spy execution of these authored cases remain NOT_RUN.\nStatic schema and s'
+        'emantic oracles are Plans/small_owner_event_fixtures.json and scripts/pm-small-owner-events.py. Nati'
+        've append durability, crash cuts, backup/restore and live permission/CAS tests are authored obligati'
+        'ons, NOT_RUN. No writer, handler or native availability follows from this preparation.\nsubagent.cont'
+        'ext_rehydrated append and current retry reject replay_policy=projector_replay_only as replay_only_no'
+        't_appendable before semantic receipt resolution. That policy remains compatibility-reader-only; immu'
+        'table historical semantic/full-value reads retain their separate role and unchanged digest. Before t'
+        'erminal publication validate the delivered eleven-field first AppendReceipt against protected origin'
+        'al committed full-value custody and its exact EventRecord/result; a foreign, missing or mutated rece'
+        'ipt publishes no success and never undoes or duplicates the already durable frame. Each identifier/p'
+        'ath regex uses a full-match guard plus CR/LF refusal, with trailing-LF negatives. Its exact-family f'
+        'ixture matrix tests replay-only append/retry, every receipt-publication field, encoded project~ part'
+        'itions, the inline byte cap and (where reachable) 16383/16384/16385-byte and SP-337 external-body bo'
+        'undaries.\nCheckpoint identity for subagent.context_rehydrated: before atomic rebuild publication, va'
+        'lidate the nine-field durable token against the SP-278 read_token schema with redb_snapshot_id remov'
+        'ed and full-match identifier checks. Its storage_instance_id, source_selection.storage_instance_id a'
+        'nd event_record_index_checkpoint.v1:{storage_instance_id} key must identify the Storage instance of '
+        'this original event; its index_dataset_name must identify its generation_id. Match every durable fie'
+        'ld to the independently captured CURRENT-selected live token after removing only redb_snapshot_id, a'
+        'nd match the publication frontier_revision to that token. Missing, malformed, foreign, coherently su'
+        'bstituted, trailing-LF or stale tokens preserve the old rows and checkpoint without effects; never c'
+        'opy an unchecked proposed checkpoint. Passive reads validate the same Storage/key/generation joins b'
+        'efore comparing the exact selected live token. Each exact-family oracle includes these identity fail'
+        'ures, persisted-snapshot refusal and immutable-publication checks.\nHistorical operating reads and re'
+        "build for subagent.context_rehydrated authenticate the retained EventRecord against Storage's protec"
+        'ted original source and full-value commitment at the selected CURRENT frontier, including Storage-as'
+        'signed sequence_id, observed_at_utc and persisted_at_utc. A retained event valid when written remain'
+        's readable after live owner request/session/admission retirement, including compatibility-reader-onl'
+        'y projector_replay_only history; never rerun current-writer admission or require a transient old own'
+        'er request. Current reader withdrawal, permission, source presence/deletion/hold and supported-versi'
+        'on fences still apply. Forged bytes, foreign family/Storage/source selection or missing protected or'
+        'iginals refuse disclosure and preserve the old rebuild publication. Caller semantic retry continues '
+        'to exclude Storage-assigned metadata; append/current retry still refuse replay_only_not_appendable. '
+        'Check 11 isolation is exercised by the Method B guard tables in scripts/pm_small_owner_table_*.py un'
+        'der the gated scripts/pm_guard_isolation.py: each refusal witness starts from a valid case, changes '
+        'one semantic fact and keeps all Storage/source, generation/dataset and selected/durable observation '
+        'copies coherent. The tool cuts each guard row in turn; its witnesses must become accepted, unrelated'
+        ' witnesses must still reject, and the complete checker must fail. Identifier grammar failures are se'
+        'parate from valid-grammar identity mismatches; no production guard is weakened.\nSweep part 2A/2B num'
+        'bers for subagent.context_rehydrated: current input uses the shared CV-1100 calls (current_integer_t'
+        'oken/current_integer at every integer slot, producer_semantic_bytes/producer_semantic_digest over th'
+        'e unchanged full producer projection beside CV-317, storage_value_bytes with EVENT_VALUE beside SP-0'
+        '26/SP-236, and storage_uint64 beside SP-1100 at the Storage sequence joins); no lane-local integer c'
+        'ap, serializer or normalization remains. Retained originals verify under the write-time recipe named'
+        ' by the one write receipt Storage sealed with that exact original beside SP-1101/SP-286 (the frozen '
+        'dm-retained-producer-v1 recipe for originals the earlier writer wrote, the current CV-1100 producer '
+        'recipe for originals the current writer wrote), selected only through the protected original custody'
+        ', never by default and never through current request data; an original without that receipt, or with'
+        ' more than one, does not resolve; full Storage uint64, physical float bytes and signed zero are pres'
+        'erved. Current and retained timestamps are checked by the shared CV-1101 predicate pm_event_datetime'
+        '.date_time: occurred_at_utc and the family payload clock use the event_record profile, and Storage-a'
+        'ssigned observed_at_utc and persisted_at_utc use the storage_utc_z profile beside CV-253; the recipe'
+        ' that receipt selects beside SP-1101 selects those profiles (both DM recipes bind the same ones), an'
+        'd request data cannot select a profile.\n\nCurrent registration (2026-11-19): Plans/Decision_Log.md#DL'
+        '-550 registers only subagent.context_rehydrated; consult the exact live row and selected version in '
+        'Plans/event_family_registry.json. The preparation-time pending marker above does not fence an alread'
+        'y registered family whose retention is assigned. Absence, an unsupported selected version, missing r'
+        'equired producer adoption, authorization or original custody still refuses append/publication. Nativ'
+        'e execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or g'
+        'overnance seal.'),
+    'shrunk': (
+        'subagent.context_shrunk 1.0.0 — newly authored owner contract under DL-045.\nPrepared without admissi'
+        'on. Exact payload is Plans/event_payloads/subagent_context_shrunk.schema.json (pm.event_payload.suba'
+        'gent_context_shrunk.v1); no sibling or legacy spelling is admitted. Scope is application_or_project;'
+        ' project_id is a real immutable Project ID or, only for application scope, null; never an empty or s'
+        'entinel Project. Payload project_id equals the envelope join. Existing CV-365 scope rules remain man'
+        'datory. CV-366 child lineage joins remain mandatory. Optional envelope lineage comes from the origin'
+        'al operation, never ambient focus. Schema-only validity is insufficient. Context before_revision and'
+        ' after_revision require after=before+1; payload.run_id and envelope.run_id identify the parent and p'
+        'ayload.child_run_id the exact child, joined to the original accepted child lineage.\nProducer: effect'
+        'ive-context runtime shrinking adapter. When the existing effective-context shrinker commits a shorte'
+        'r replacement, preserve source refs and rehydration handles. Automatic default scope remains tool re'
+        'sults; optional retrieved/plan blocks require their existing configuration. Protected working-set, s'
+        'ystem/provider/persona/tool definitions remain immune. No original history is rewritten and replay n'
+        'ever shrinks or calls a provider.\nFreeze operation_id from fresh entropy in the original owning oper'
+        'ation before its effect; preserve it and all source facts on retry/restart. Freeze the completion pa'
+        'yload after owner success, before append. If the original operation cannot durably retain its intent'
+        '/result, publication fails closed: never rerun the effect to reconstruct evidence. This contract cre'
+        'ates no independent operation journal or stored value. The owner retains its existing intent/result '
+        'and source refs under its existing storage contract.\nAdopt SP-286 first-AppendReceipt custody and CV'
+        '-339 full-value v2 successor by name, including SP-336/SP-347 current group-commit rules. Validate a'
+        'dmission before append; absent membership, unresolved retention or unavailable source custody preven'
+        'ts activation. Referenced bodies commit under SP-337 before append. The first original AppendReceipt'
+        ' is exposed only after the durable group frame; terminal event success publication follows that rece'
+        'ipt. Lost acknowledgement returns that original full stored result and receipt, never a second effec'
+        't or new receipt; equal identity with different semantic digest is a conflict, not a retry.\nIdentity'
+        ' digest is SHA-256 of UTF-8 compact JSON array ["subagent.context_shrunk", "1.0.0", storage_instance'
+        '_id, payload.project_id, payload.operation_id], with ensure_ascii=false, no whitespace and array ord'
+        'er preserved. event_id="evt_"+digest; Project idempotency_key="subagent.context_shrunk:"+digest; app'
+        'lication idempotency_key=application@1:{hex(server_id)}:{hex(owner_operation_id)} exactly under CV-3'
+        '66. For subagent.context_shrunk, server_id is the actual Server identity durably frozen by its origi'
+        'nal effective-context runtime shrinking adapter; owner_operation_id is that same original payload.op'
+        'eration_id. Encode each complete exact UTF-8 byte string as lowercase hexadecimal without hashing, t'
+        'rimming or normalization; absent original Server identity refuses publication. Never take Server ide'
+        'ntity from the retrying Client, current focus or storage_instance_id; family_revision=1.0.0, replay_'
+        'policy=dedupe_by_idempotency_key, redaction_profile=secret_refs_only. Use Contracts_V0.md#EventRecor'
+        'd for the closed envelope, not a local field list. Envelope occurred_at_utc equals payload.occurred_'
+        'at_utc byte-for-byte from the original accepted child-context shrink operation; retry time is forbid'
+        'den. Storage alone assigns sequence_id, observed_at_utc and persisted_at_utc. Full producer semantic'
+        ' digest uses EventRecord and CV-339, not only the identity tuple.\nExact envelope joins for subagent.'
+        'context_shrunk: actor_ref is the non-empty non-secret actor reference retained by the original accep'
+        'ted child-context shrink operation for payload.agent_id and the exact payload.child_run_id. correlat'
+        'ion_id is the non-empty correlation_id frozen by that same original owner operation; payload.operati'
+        'on_id equals its immutable operation_id. Never synthesize either required value as null. Scope/proje'
+        'ct and the entire frozen payload must equal that original operation result. Envelope run_id equals p'
+        'ayload.run_id and the original parent run; the original source must also join payload.agent_id, chil'
+        'd_run_id and before/after revisions. Other nullable EventRecord lineage, account, causal and upstrea'
+        'm-sequence joins copy the retained original operation facts, including required-present nulls only w'
+        'hen that original has no such join; they are never populated from ambient focus. For subagent.contex'
+        't_shrunk, measure the exact uncompressed canonical MessagePack logical body bytes under Case L-2. At'
+        ' most 16 KiB stays inline with payload_ref=null. Above 16 KiB, SP-337 owns the pack bytes/index: pay'
+        'load={} and payload_ref is UTF-8 compact JSON with lexicographically sorted keys {"blake3_id":<lower'
+        'case BLAKE3 of those exact bytes>,"byte_size":<exact uncompressed byte count>,"media_type":"applicat'
+        'ion/msgpack"}, no whitespace. This newly authored owner binding preserves EventRecord\'s existing str'
+        'ing ref type and the same exact closed logical payload schema after authorized resolution. In extern'
+        'al mode every payload field join and identity recipe in this unit refers to that resolved logical bo'
+        'dy; the stored inline map stays empty. Freeze body, descriptor and representation before append; pac'
+        'k bytes and index must be durable before receipt issuance. Reject oversized inline bodies, inline/ba'
+        'se64 duplicates, missing or uncommitted pack/index, changed bytes/id/size/media type, unavailable pe'
+        'rmission/deletion/hold/source, and substituted refs. Do not hash payload-store bytes with SHA-256; C'
+        'V-339 semantic/full-value domains remain unchanged. Resolved logical payload joins the complete orig'
+        'inal result; immutable replay returns the original stored representation and receipt. New-native mig'
+        'ration fields are null. Freeze all these producer values before append and resolve the complete orig'
+        'inal EventRecord through storage.first_append_receipt.resolve_full_value.v1 on receipt-dependent rec'
+        'overy. Required non-null fields retain their schema-required types.\nOperating consumer reader.contex'
+        't.shrunk@1.0.0 uses reader.storage.event_record_index@1.0.0 and projector.storage.event_record_index'
+        '@1.0.0, explicitly adopting SP-278. It reads this exact event_type/revision/scope only after the com'
+        'plete CURRENT-selected global frontier is verified. Its checkpoint is the existing checkpoints key e'
+        'vent_record_index_checkpoint.v1:{storage_instance_id}, value Plans/event_record_index_checkpoint.sch'
+        'ema.json#/$defs/checkpoint; no family-specific persisted cursor or projection is introduced. Generic'
+        ' rows and frontier advance atomically by the existing SP-278 CAS; a failed CAS preserves the old pub'
+        'lication and is retried from a fresh snapshot. Operating reads are passive with no durable progress,'
+        ' so their own checkpoint is explicitly none. Each read uses the exact live ten-field read_token in o'
+        'ne real redb snapshot; any stored read token must instead be the nine-field DL-076 durable token wit'
+        'h redb_snapshot_id removed, never a persisted snapshot identity. Rebuild uses original retained segl'
+        'og through SP-278, preserving identity and no side effects. Unauthorized, deleted, unsupported, stal'
+        'e or unresolved source reads return unavailable; they cannot produce empty-success evidence.\nProfile'
+        ' rationale for subagent.context_shrunk: source and effective-context bodies remain behind authorized'
+        ' refs; redaction_profile=secret_refs_only is an existing EventRecord value and does not grant source'
+        " access.\nCustody remains with effective-context runtime shrinking adapter and Storage's original seg"
+        'log/payload owners. Store only bounded metadata and opaque authorized source refs; no transcript, di'
+        'ff body, secrets, provider response, private absolute path or credential content. Recheck current pe'
+        'rmission, source deletion/tombstone and hold gates before each disclosure; a ref is not permission. '
+        'Backup captures coherent original events, refs and first-receipt custody under BRS-031; derived inde'
+        'x is rebuildable, never backup authority. Restore verifies original identities and current source av'
+        'ailability; missing originals remain unavailable rather than reconstructed from an index.\nRetention '
+        'policy: RP-RUNTIME-365D. Runtime context events are Runtime/run/child attempt evidence under Storage'
+        ' Case L-3, 365 days, subject to existing holds and source anchors. For a PENDING marker no class is '
+        'selected: candidate RP-RUNTIME-365D (runtime observation), RP-OPERATIONAL-2555D (operational diagnos'
+        'tic), or RP-AUTHORITY-INDEFINITE (audit/source lineage) per Case L-3; RT must settle the actual role'
+        '. Existing generic checkpoint/index retain RP-PROJECTION-3GEN and SP-278 source-coupled constraints;'
+        ' no new stored derived record is owned here.\nCompatibility: only this exact 1.0.0 schema is a curren'
+        't writer candidate. Historical names/bytes remain unchanged; unknown future revisions halt the consu'
+        'mer before advance, never normalize by guessed payload. Withdrawal first disables the exact producer'
+        "'s admission, drains/fences outstanding intents and prohibits append under stale admission. Then rea"
+        'der.context.shrunk@1.0.0 refuses disclosure and fences its in-memory token; generic global indexing '
+        'remains available for other families. Re-enable only after governed schema/admission validation and '
+        'verified SP-278 rebuild/currentness. No source deletion, history rewrite or zero-cursor substitution'
+        ' is authorized.\nExact-family oracle matrix for subagent.context_shrunk: Plans/small_owner_event_fixt'
+        'ures.json owns its full EventRecord, independent original owner operation/result, original eleven-fi'
+        'eld receipt and four-field append result, full-value commitment, and positive/negative vectors; scri'
+        'pts/pm-small-owner-events.py validates them without registry admission. Positive append vectors assu'
+        'me fixture-only resolved membership/retention; actual absent membership and PENDING_RETENTION_DECISI'
+        'ON refuse activation. Every required envelope field, profile (including redacted_refs_only), actor/c'
+        'orrelation/time/payload/subject join and same-identity changed semantic value has a refusal vector. '
+        'The admission matrix cuts missing membership/schema/retention/permission/dedupe/source/original inte'
+        'nt/original result/current owner acceptance/body commit/current lease/restore controls before append'
+        ', then cuts uncommitted group, unsynced group, receipt exposure and terminal publication. A durable '
+        'commit with lost acknowledgement or lagging custody rows returns the same original result/receipt; n'
+        'o durable commit returns no receipt. The original owner acceptance freezes its admission epoch, actu'
+        'al owner session and restore occurrence; seal compares all three to current owner/Storage controls. '
+        'Re-enable never relabels an old intent: fresh acceptance uses a different logical operation_id. Reco'
+        'very never reruns effective-context runtime shrinking adapter or reconstructs old owner admission. W'
+        'ithdrawal vectors fence pending/prepared and stale-epoch intents, preserve previously issued immutab'
+        'le replay without effects, refuse the withdrawn operating reader, keep unrelated global indexing, an'
+        'd require governed new admission plus verified SP-278 rebuild/currentness before fresh work. Backup/'
+        'source-deletion/unsupported-version/read-token/CAS negatives refuse disclosure or preserve the old c'
+        'omplete publication; they cannot fabricate missing originals. Native fsync, concurrent CAS, restore '
+        'authority and action-spy execution of these authored cases remain NOT_RUN.\nStatic schema and semanti'
+        'c oracles are Plans/small_owner_event_fixtures.json and scripts/pm-small-owner-events.py. Native app'
+        'end durability, crash cuts, backup/restore and live permission/CAS tests are authored obligations, N'
+        'OT_RUN. No writer, handler or native availability follows from this preparation.\nsubagent.context_sh'
+        'runk append and current retry reject replay_policy=projector_replay_only as replay_only_not_appendab'
+        'le before semantic receipt resolution. That policy remains compatibility-reader-only; immutable hist'
+        'orical semantic/full-value reads retain their separate role and unchanged digest. Before terminal pu'
+        'blication validate the delivered eleven-field first AppendReceipt against protected original committ'
+        'ed full-value custody and its exact EventRecord/result; a foreign, missing or mutated receipt publis'
+        'hes no success and never undoes or duplicates the already durable frame. Each identifier/path regex '
+        'uses a full-match guard plus CR/LF refusal, with trailing-LF negatives. Its exact-family fixture mat'
+        'rix tests replay-only append/retry, every receipt-publication field, encoded project~ partitions, th'
+        'e inline byte cap and (where reachable) 16383/16384/16385-byte and SP-337 external-body boundaries.\n'
+        'Checkpoint identity for subagent.context_shrunk: before atomic rebuild publication, validate the nin'
+        'e-field durable token against the SP-278 read_token schema with redb_snapshot_id removed and full-ma'
+        'tch identifier checks. Its storage_instance_id, source_selection.storage_instance_id and event_recor'
+        'd_index_checkpoint.v1:{storage_instance_id} key must identify the Storage instance of this original '
+        'event; its index_dataset_name must identify its generation_id. Match every durable field to the inde'
+        'pendently captured CURRENT-selected live token after removing only redb_snapshot_id, and match the p'
+        'ublication frontier_revision to that token. Missing, malformed, foreign, coherently substituted, tra'
+        'iling-LF or stale tokens preserve the old rows and checkpoint without effects; never copy an uncheck'
+        'ed proposed checkpoint. Passive reads validate the same Storage/key/generation joins before comparin'
+        'g the exact selected live token. Each exact-family oracle includes these identity failures, persiste'
+        'd-snapshot refusal and immutable-publication checks.\nHistorical operating reads and rebuild for suba'
+        "gent.context_shrunk authenticate the retained EventRecord against Storage's protected original sourc"
+        'e and full-value commitment at the selected CURRENT frontier, including Storage-assigned sequence_id'
+        ', observed_at_utc and persisted_at_utc. A retained event valid when written remains readable after l'
+        'ive owner request/session/admission retirement, including compatibility-reader-only projector_replay'
+        '_only history; never rerun current-writer admission or require a transient old owner request. Curren'
+        't reader withdrawal, permission, source presence/deletion/hold and supported-version fences still ap'
+        'ply. Forged bytes, foreign family/Storage/source selection or missing protected originals refuse dis'
+        'closure and preserve the old rebuild publication. Caller semantic retry continues to exclude Storage'
+        '-assigned metadata; append/current retry still refuse replay_only_not_appendable. Check 11 isolation'
+        ' is exercised by the Method B guard tables in scripts/pm_small_owner_table_*.py under the gated scri'
+        'pts/pm_guard_isolation.py: each refusal witness starts from a valid case, changes one semantic fact '
+        'and keeps all Storage/source, generation/dataset and selected/durable observation copies coherent. T'
+        'he tool cuts each guard row in turn; its witnesses must become accepted, unrelated witnesses must st'
+        'ill reject, and the complete checker must fail. Identifier grammar failures are separate from valid-'
+        'grammar identity mismatches; no production guard is weakened.\nSweep part 2A/2B numbers for subagent.'
+        'context_shrunk: current input uses the shared CV-1100 calls (current_integer_token/current_integer a'
+        't every integer slot, producer_semantic_bytes/producer_semantic_digest over the unchanged full produ'
+        'cer projection beside CV-317, storage_value_bytes with EVENT_VALUE beside SP-026/SP-236, and storage'
+        '_uint64 beside SP-1100 at the Storage sequence joins); no lane-local integer cap, serializer or norm'
+        'alization remains. Retained originals verify under the write-time recipe named by the one write rece'
+        'ipt Storage sealed with that exact original beside SP-1101/SP-286 (the frozen dm-retained-producer-v'
+        '1 recipe for originals the earlier writer wrote, the current CV-1100 producer recipe for originals t'
+        'he current writer wrote), selected only through the protected original custody, never by default and'
+        ' never through current request data; an original without that receipt, or with more than one, does n'
+        'ot resolve; full Storage uint64, physical float bytes and signed zero are preserved. Current and ret'
+        'ained timestamps are checked by the shared CV-1101 predicate pm_event_datetime.date_time: occurred_a'
+        't_utc and the family payload clock use the event_record profile, and Storage-assigned observed_at_ut'
+        'c and persisted_at_utc use the storage_utc_z profile beside CV-253; the recipe that receipt selects '
+        'beside SP-1101 selects those profiles (both DM recipes bind the same ones), and request data cannot '
+        'select a profile.\n\nCurrent registration (2026-11-19): Plans/Decision_Log.md#DL-551 registers only su'
+        'bagent.context_shrunk; consult the exact live row and selected version in Plans/event_family_registr'
+        'y.json. The preparation-time pending marker above does not fence an already registered family whose '
+        'retention is assigned. Absence, an unsupported selected version, missing required producer adoption,'
+        ' authorization or original custody still refuses append/publication. Native execution remains NOT_RU'
+        'N; membership grants no owner adoption, effect, checkpoint permission or governance seal.'),
+}
+R10H_PP_TEXT = {
+    'PP-151': (
+        'subagent.context_rehydrated 1.0.0 — newly authored owner contract under DL-045.\nPrepared without adm'
+        'ission. Exact payload is Plans/event_payloads/subagent_context_rehydrated.schema.json (pm.event_payl'
+        'oad.subagent_context_rehydrated.v1); no sibling or legacy spelling is admitted. Scope is application'
+        '_or_project; project_id is a real immutable Project ID or, only for application scope, null; never a'
+        'n empty or sentinel Project. Payload project_id equals the envelope join. Existing CV-365 scope rule'
+        's remain mandatory. CV-366 child lineage joins remain mandatory. Optional envelope lineage comes fro'
+        'm the original operation, never ambient focus. Schema-only validity is insufficient. Context before_'
+        'revision and after_revision require after=before+1; payload.run_id and envelope.run_id identify the '
+        'parent and payload.child_run_id the exact child, joined to the original accepted child lineage.\nProd'
+        'ucer: effective-context runtime rehydration adapter. When an already supported rehydration restores '
+        'effective context, bind the original source refs and before/after effective-context revisions to the'
+        ' exact child identity. Source access/deletion checks precede restoration. No source history is rewri'
+        'tten, no missing source is fabricated, and replay never rehydrates or calls a provider.\nFreeze opera'
+        'tion_id from fresh entropy in the original owning operation before its effect; preserve it and all s'
+        'ource facts on retry/restart. Freeze the completion payload after owner success, before append. If t'
+        'he original operation cannot durably retain its intent/result, publication fails closed: never rerun'
+        ' the effect to reconstruct evidence. This contract creates no independent operation journal or store'
+        'd value. The owner retains its existing intent/result and source refs under its existing storage con'
+        'tract.\nAdopt SP-286 first-AppendReceipt custody and CV-339 full-value v2 successor by name, includin'
+        'g SP-336/SP-347 current group-commit rules. Validate admission before append; absent membership, unr'
+        'esolved retention or unavailable source custody prevents activation. Referenced bodies commit under '
+        'SP-337 before append. The first original AppendReceipt is exposed only after the durable group frame'
+        '; terminal event success publication follows that receipt. Lost acknowledgement returns that origina'
+        'l full stored result and receipt, never a second effect or new receipt; equal identity with differen'
+        't semantic digest is a conflict, not a retry.\nIdentity digest is SHA-256 of UTF-8 compact JSON array'
+        ' ["subagent.context_rehydrated", "1.0.0", storage_instance_id, payload.project_id, payload.operation'
+        '_id], with ensure_ascii=false, no whitespace and array order preserved. event_id="evt_"+digest; Proj'
+        'ect idempotency_key="subagent.context_rehydrated:"+digest; application idempotency_key=application@1'
+        ':{hex(server_id)}:{hex(owner_operation_id)} exactly under CV-366. For subagent.context_rehydrated, s'
+        'erver_id is the actual Server identity durably frozen by its original effective-context runtime rehy'
+        'dration adapter; owner_operation_id is that same original payload.operation_id. Encode each complete'
+        ' exact UTF-8 byte string as lowercase hexadecimal without hashing, trimming or normalization; absent'
+        ' original Server identity refuses publication. Never take Server identity from the retrying Client, '
+        'current focus or storage_instance_id; family_revision=1.0.0, replay_policy=dedupe_by_idempotency_key'
+        ', redaction_profile=secret_refs_only. Use Contracts_V0.md#EventRecord for the closed envelope, not a'
+        ' local field list. Envelope occurred_at_utc equals payload.occurred_at_utc byte-for-byte from the or'
+        'iginal accepted child-context rehydration operation; retry time is forbidden. Storage alone assigns '
+        'sequence_id, observed_at_utc and persisted_at_utc. Full producer semantic digest uses EventRecord an'
+        'd CV-339, not only the identity tuple.\nExact envelope joins for subagent.context_rehydrated: actor_r'
+        'ef is the non-empty non-secret actor reference retained by the original accepted child-context rehyd'
+        'ration operation for payload.agent_id and the exact payload.child_run_id. correlation_id is the non-'
+        'empty correlation_id frozen by that same original owner operation; payload.operation_id equals its i'
+        'mmutable operation_id. Never synthesize either required value as null. Scope/project and the entire '
+        'frozen payload must equal that original operation result. Envelope run_id equals payload.run_id and '
+        'the original parent run; the original source must also join payload.agent_id, child_run_id and befor'
+        'e/after revisions. Other nullable EventRecord lineage, account, causal and upstream-sequence joins c'
+        'opy the retained original operation facts, including required-present nulls only when that original '
+        'has no such join; they are never populated from ambient focus. For subagent.context_rehydrated, meas'
+        'ure the exact uncompressed canonical MessagePack logical body bytes under Case L-2. At most 16 KiB s'
+        'tays inline with payload_ref=null. Above 16 KiB, SP-337 owns the pack bytes/index: payload={} and pa'
+        'yload_ref is UTF-8 compact JSON with lexicographically sorted keys {"blake3_id":<lowercase BLAKE3 of'
+        ' those exact bytes>,"byte_size":<exact uncompressed byte count>,"media_type":"application/msgpack"},'
+        " no whitespace. This newly authored owner binding preserves EventRecord's existing string ref type a"
+        'nd the same exact closed logical payload schema after authorized resolution. In external mode every '
+        'payload field join and identity recipe in this unit refers to that resolved logical body; the stored'
+        ' inline map stays empty. Freeze body, descriptor and representation before append; pack bytes and in'
+        'dex must be durable before receipt issuance. Reject oversized inline bodies, inline/base64 duplicate'
+        's, missing or uncommitted pack/index, changed bytes/id/size/media type, unavailable permission/delet'
+        'ion/hold/source, and substituted refs. Do not hash payload-store bytes with SHA-256; CV-339 semantic'
+        '/full-value domains remain unchanged. Resolved logical payload joins the complete original result; i'
+        'mmutable replay returns the original stored representation and receipt. New-native migration fields '
+        'are null. Freeze all these producer values before append and resolve the complete original EventReco'
+        'rd through storage.first_append_receipt.resolve_full_value.v1 on receipt-dependent recovery. Require'
+        'd non-null fields retain their schema-required types.\nOperating consumer reader.context.rehydrated@1'
+        '.0.0 uses reader.storage.event_record_index@1.0.0 and projector.storage.event_record_index@1.0.0, ex'
+        'plicitly adopting SP-278. It reads this exact event_type/revision/scope only after the complete CURR'
+        'ENT-selected global frontier is verified. Its checkpoint is the existing checkpoints key event_recor'
+        'd_index_checkpoint.v1:{storage_instance_id}, value Plans/event_record_index_checkpoint.schema.json#/'
+        '$defs/checkpoint; no family-specific persisted cursor or projection is introduced. Generic rows and '
+        'frontier advance atomically by the existing SP-278 CAS; a failed CAS preserves the old publication a'
+        'nd is retried from a fresh snapshot. Operating reads are passive with no durable progress, so their '
+        'own checkpoint is explicitly none. Each read uses the exact live ten-field read_token in one real re'
+        'db snapshot; any stored read token must instead be the nine-field DL-076 durable token with redb_sna'
+        'pshot_id removed, never a persisted snapshot identity. Rebuild uses original retained seglog through'
+        ' SP-278, preserving identity and no side effects. Unauthorized, deleted, unsupported, stale or unres'
+        'olved source reads return unavailable; they cannot produce empty-success evidence.\nProfile rationale'
+        ' for subagent.context_rehydrated: source and effective-context bodies remain behind authorized refs;'
+        ' redaction_profile=secret_refs_only is an existing EventRecord value and does not grant source acces'
+        "s.\nCustody remains with effective-context runtime rehydration adapter and Storage's original seglog/"
+        'payload owners. Store only bounded metadata and opaque authorized source refs; no transcript, diff b'
+        'ody, secrets, provider response, private absolute path or credential content. Recheck current permis'
+        'sion, source deletion/tombstone and hold gates before each disclosure; a ref is not permission. Back'
+        'up captures coherent original events, refs and first-receipt custody under BRS-031; derived index is'
+        ' rebuildable, never backup authority. Restore verifies original identities and current source availa'
+        'bility; missing originals remain unavailable rather than reconstructed from an index.\nRetention poli'
+        'cy: RP-RUNTIME-365D. Runtime context events are Runtime/run/child attempt evidence under Storage Cas'
+        'e L-3, 365 days, subject to existing holds and source anchors. For a PENDING marker no class is sele'
+        'cted: candidate RP-RUNTIME-365D (runtime observation), RP-OPERATIONAL-2555D (operational diagnostic)'
+        ', or RP-AUTHORITY-INDEFINITE (audit/source lineage) per Case L-3; RT must settle the actual role. Ex'
+        'isting generic checkpoint/index retain RP-PROJECTION-3GEN and SP-278 source-coupled constraints; no '
+        'new stored derived record is owned here.\nCompatibility: only this exact 1.0.0 schema is a current wr'
+        'iter candidate. Historical names/bytes remain unchanged; unknown future revisions halt the consumer '
+        "before advance, never normalize by guessed payload. Withdrawal first disables the exact producer's a"
+        'dmission, drains/fences outstanding intents and prohibits append under stale admission. Then reader.'
+        'context.rehydrated@1.0.0 refuses disclosure and fences its in-memory token; generic global indexing '
+        'remains available for other families. Re-enable only after governed schema/admission validation and '
+        'verified SP-278 rebuild/currentness. No source deletion, history rewrite or zero-cursor substitution'
+        ' is authorized.\nExact-family oracle matrix for subagent.context_rehydrated: Plans/small_owner_event_'
+        'fixtures.json owns its full EventRecord, independent original owner operation/result, original eleve'
+        'n-field receipt and four-field append result, full-value commitment, and positive/negative vectors; '
+        'scripts/pm-small-owner-events.py validates them without registry admission. Positive append vectors '
+        'assume fixture-only resolved membership/retention; actual absent membership and PENDING_RETENTION_DE'
+        'CISION refuse activation. Every required envelope field, profile (including redacted_refs_only), act'
+        'or/correlation/time/payload/subject join and same-identity changed semantic value has a refusal vect'
+        'or. The admission matrix cuts missing membership/schema/retention/permission/dedupe/source/original '
+        'intent/original result/current owner acceptance/body commit/current lease/restore controls before ap'
+        'pend, then cuts uncommitted group, unsynced group, receipt exposure and terminal publication. A dura'
+        'ble commit with lost acknowledgement or lagging custody rows returns the same original result/receip'
+        't; no durable commit returns no receipt. The original owner acceptance freezes its admission epoch, '
+        'actual owner session and restore occurrence; seal compares all three to current owner/Storage contro'
+        'ls. Re-enable never relabels an old intent: fresh acceptance uses a different logical operation_id. '
+        'Recovery never reruns effective-context runtime rehydration adapter or reconstructs old owner admiss'
+        'ion. Withdrawal vectors fence pending/prepared and stale-epoch intents, preserve previously issued i'
+        'mmutable replay without effects, refuse the withdrawn operating reader, keep unrelated global indexi'
+        'ng, and require governed new admission plus verified SP-278 rebuild/currentness before fresh work. B'
+        'ackup/source-deletion/unsupported-version/read-token/CAS negatives refuse disclosure or preserve the'
+        ' old complete publication; they cannot fabricate missing originals. Native fsync, concurrent CAS, re'
+        'store authority and action-spy execution of these authored cases remain NOT_RUN.\nStatic schema and s'
+        'emantic oracles are Plans/small_owner_event_fixtures.json and scripts/pm-small-owner-events.py. Nati'
+        've append durability, crash cuts, backup/restore and live permission/CAS tests are authored obligati'
+        'ons, NOT_RUN. No writer, handler or native availability follows from this preparation.\nsubagent.cont'
+        'ext_rehydrated append and current retry reject replay_policy=projector_replay_only as replay_only_no'
+        't_appendable before semantic receipt resolution. That policy remains compatibility-reader-only; immu'
+        'table historical semantic/full-value reads retain their separate role and unchanged digest. Before t'
+        'erminal publication validate the delivered eleven-field first AppendReceipt against protected origin'
+        'al committed full-value custody and its exact EventRecord/result; a foreign, missing or mutated rece'
+        'ipt publishes no success and never undoes or duplicates the already durable frame. Each identifier/p'
+        'ath regex uses a full-match guard plus CR/LF refusal, with trailing-LF negatives. Its exact-family f'
+        'ixture matrix tests replay-only append/retry, every receipt-publication field, encoded project~ part'
+        'itions, the inline byte cap and (where reachable) 16383/16384/16385-byte and SP-337 external-body bo'
+        'undaries.\nCheckpoint identity for subagent.context_rehydrated: before atomic rebuild publication, va'
+        'lidate the nine-field durable token against the SP-278 read_token schema with redb_snapshot_id remov'
+        'ed and full-match identifier checks. Its storage_instance_id, source_selection.storage_instance_id a'
+        'nd event_record_index_checkpoint.v1:{storage_instance_id} key must identify the Storage instance of '
+        'this original event; its index_dataset_name must identify its generation_id. Match every durable fie'
+        'ld to the independently captured CURRENT-selected live token after removing only redb_snapshot_id, a'
+        'nd match the publication frontier_revision to that token. Missing, malformed, foreign, coherently su'
+        'bstituted, trailing-LF or stale tokens preserve the old rows and checkpoint without effects; never c'
+        'opy an unchecked proposed checkpoint. Passive reads validate the same Storage/key/generation joins b'
+        'efore comparing the exact selected live token. Each exact-family oracle includes these identity fail'
+        'ures, persisted-snapshot refusal and immutable-publication checks.\nHistorical operating reads and re'
+        "build for subagent.context_rehydrated authenticate the retained EventRecord against Storage's protec"
+        'ted original source and full-value commitment at the selected CURRENT frontier, including Storage-as'
+        'signed sequence_id, observed_at_utc and persisted_at_utc. A retained event valid when written remain'
+        's readable after live owner request/session/admission retirement, including compatibility-reader-onl'
+        'y projector_replay_only history; never rerun current-writer admission or require a transient old own'
+        'er request. Current reader withdrawal, permission, source presence/deletion/hold and supported-versi'
+        'on fences still apply. Forged bytes, foreign family/Storage/source selection or missing protected or'
+        'iginals refuse disclosure and preserve the old rebuild publication. Caller semantic retry continues '
+        'to exclude Storage-assigned metadata; append/current retry still refuse replay_only_not_appendable. '
+        'Check 11 isolation is exercised by scripts/pm-small-owner-guard-audit.py: each refusal witness start'
+        's from a valid case, changes one semantic fact and keeps all Storage/source, generation/dataset and '
+        'selected/durable observation copies coherent. Each enforcement rule is removed only in memory; its w'
+        'itnesses must become accepted, unrelated witnesses must still reject, and the complete checker must '
+        'fail. Identifier grammar failures are separate from valid-grammar identity mismatches; no production'
+        ' guard is weakened.\n\nCurrent registration (2026-11-19): Plans/Decision_Log.md#DL-550 registers only '
+        'subagent.context_rehydrated; consult the exact live row and selected version in Plans/event_family_r'
+        'egistry.json. The preparation-time pending marker above does not fence an already registered family '
+        'whose retention is assigned. Absence, an unsupported selected version, missing required producer ado'
+        'ption, authorization or original custody still refuses append/publication. Native execution remains '
+        'NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'),
+    'PP-152': (
+        'subagent.context_shrunk 1.0.0 — newly authored owner contract under DL-045.\nPrepared without admissi'
+        'on. Exact payload is Plans/event_payloads/subagent_context_shrunk.schema.json (pm.event_payload.suba'
+        'gent_context_shrunk.v1); no sibling or legacy spelling is admitted. Scope is application_or_project;'
+        ' project_id is a real immutable Project ID or, only for application scope, null; never an empty or s'
+        'entinel Project. Payload project_id equals the envelope join. Existing CV-365 scope rules remain man'
+        'datory. CV-366 child lineage joins remain mandatory. Optional envelope lineage comes from the origin'
+        'al operation, never ambient focus. Schema-only validity is insufficient. Context before_revision and'
+        ' after_revision require after=before+1; payload.run_id and envelope.run_id identify the parent and p'
+        'ayload.child_run_id the exact child, joined to the original accepted child lineage.\nProducer: effect'
+        'ive-context runtime shrinking adapter. When the existing effective-context shrinker commits a shorte'
+        'r replacement, preserve source refs and rehydration handles. Automatic default scope remains tool re'
+        'sults; optional retrieved/plan blocks require their existing configuration. Protected working-set, s'
+        'ystem/provider/persona/tool definitions remain immune. No original history is rewritten and replay n'
+        'ever shrinks or calls a provider.\nFreeze operation_id from fresh entropy in the original owning oper'
+        'ation before its effect; preserve it and all source facts on retry/restart. Freeze the completion pa'
+        'yload after owner success, before append. If the original operation cannot durably retain its intent'
+        '/result, publication fails closed: never rerun the effect to reconstruct evidence. This contract cre'
+        'ates no independent operation journal or stored value. The owner retains its existing intent/result '
+        'and source refs under its existing storage contract.\nAdopt SP-286 first-AppendReceipt custody and CV'
+        '-339 full-value v2 successor by name, including SP-336/SP-347 current group-commit rules. Validate a'
+        'dmission before append; absent membership, unresolved retention or unavailable source custody preven'
+        'ts activation. Referenced bodies commit under SP-337 before append. The first original AppendReceipt'
+        ' is exposed only after the durable group frame; terminal event success publication follows that rece'
+        'ipt. Lost acknowledgement returns that original full stored result and receipt, never a second effec'
+        't or new receipt; equal identity with different semantic digest is a conflict, not a retry.\nIdentity'
+        ' digest is SHA-256 of UTF-8 compact JSON array ["subagent.context_shrunk", "1.0.0", storage_instance'
+        '_id, payload.project_id, payload.operation_id], with ensure_ascii=false, no whitespace and array ord'
+        'er preserved. event_id="evt_"+digest; Project idempotency_key="subagent.context_shrunk:"+digest; app'
+        'lication idempotency_key=application@1:{hex(server_id)}:{hex(owner_operation_id)} exactly under CV-3'
+        '66. For subagent.context_shrunk, server_id is the actual Server identity durably frozen by its origi'
+        'nal effective-context runtime shrinking adapter; owner_operation_id is that same original payload.op'
+        'eration_id. Encode each complete exact UTF-8 byte string as lowercase hexadecimal without hashing, t'
+        'rimming or normalization; absent original Server identity refuses publication. Never take Server ide'
+        'ntity from the retrying Client, current focus or storage_instance_id; family_revision=1.0.0, replay_'
+        'policy=dedupe_by_idempotency_key, redaction_profile=secret_refs_only. Use Contracts_V0.md#EventRecor'
+        'd for the closed envelope, not a local field list. Envelope occurred_at_utc equals payload.occurred_'
+        'at_utc byte-for-byte from the original accepted child-context shrink operation; retry time is forbid'
+        'den. Storage alone assigns sequence_id, observed_at_utc and persisted_at_utc. Full producer semantic'
+        ' digest uses EventRecord and CV-339, not only the identity tuple.\nExact envelope joins for subagent.'
+        'context_shrunk: actor_ref is the non-empty non-secret actor reference retained by the original accep'
+        'ted child-context shrink operation for payload.agent_id and the exact payload.child_run_id. correlat'
+        'ion_id is the non-empty correlation_id frozen by that same original owner operation; payload.operati'
+        'on_id equals its immutable operation_id. Never synthesize either required value as null. Scope/proje'
+        'ct and the entire frozen payload must equal that original operation result. Envelope run_id equals p'
+        'ayload.run_id and the original parent run; the original source must also join payload.agent_id, chil'
+        'd_run_id and before/after revisions. Other nullable EventRecord lineage, account, causal and upstrea'
+        'm-sequence joins copy the retained original operation facts, including required-present nulls only w'
+        'hen that original has no such join; they are never populated from ambient focus. For subagent.contex'
+        't_shrunk, measure the exact uncompressed canonical MessagePack logical body bytes under Case L-2. At'
+        ' most 16 KiB stays inline with payload_ref=null. Above 16 KiB, SP-337 owns the pack bytes/index: pay'
+        'load={} and payload_ref is UTF-8 compact JSON with lexicographically sorted keys {"blake3_id":<lower'
+        'case BLAKE3 of those exact bytes>,"byte_size":<exact uncompressed byte count>,"media_type":"applicat'
+        'ion/msgpack"}, no whitespace. This newly authored owner binding preserves EventRecord\'s existing str'
+        'ing ref type and the same exact closed logical payload schema after authorized resolution. In extern'
+        'al mode every payload field join and identity recipe in this unit refers to that resolved logical bo'
+        'dy; the stored inline map stays empty. Freeze body, descriptor and representation before append; pac'
+        'k bytes and index must be durable before receipt issuance. Reject oversized inline bodies, inline/ba'
+        'se64 duplicates, missing or uncommitted pack/index, changed bytes/id/size/media type, unavailable pe'
+        'rmission/deletion/hold/source, and substituted refs. Do not hash payload-store bytes with SHA-256; C'
+        'V-339 semantic/full-value domains remain unchanged. Resolved logical payload joins the complete orig'
+        'inal result; immutable replay returns the original stored representation and receipt. New-native mig'
+        'ration fields are null. Freeze all these producer values before append and resolve the complete orig'
+        'inal EventRecord through storage.first_append_receipt.resolve_full_value.v1 on receipt-dependent rec'
+        'overy. Required non-null fields retain their schema-required types.\nOperating consumer reader.contex'
+        't.shrunk@1.0.0 uses reader.storage.event_record_index@1.0.0 and projector.storage.event_record_index'
+        '@1.0.0, explicitly adopting SP-278. It reads this exact event_type/revision/scope only after the com'
+        'plete CURRENT-selected global frontier is verified. Its checkpoint is the existing checkpoints key e'
+        'vent_record_index_checkpoint.v1:{storage_instance_id}, value Plans/event_record_index_checkpoint.sch'
+        'ema.json#/$defs/checkpoint; no family-specific persisted cursor or projection is introduced. Generic'
+        ' rows and frontier advance atomically by the existing SP-278 CAS; a failed CAS preserves the old pub'
+        'lication and is retried from a fresh snapshot. Operating reads are passive with no durable progress,'
+        ' so their own checkpoint is explicitly none. Each read uses the exact live ten-field read_token in o'
+        'ne real redb snapshot; any stored read token must instead be the nine-field DL-076 durable token wit'
+        'h redb_snapshot_id removed, never a persisted snapshot identity. Rebuild uses original retained segl'
+        'og through SP-278, preserving identity and no side effects. Unauthorized, deleted, unsupported, stal'
+        'e or unresolved source reads return unavailable; they cannot produce empty-success evidence.\nProfile'
+        ' rationale for subagent.context_shrunk: source and effective-context bodies remain behind authorized'
+        ' refs; redaction_profile=secret_refs_only is an existing EventRecord value and does not grant source'
+        " access.\nCustody remains with effective-context runtime shrinking adapter and Storage's original seg"
+        'log/payload owners. Store only bounded metadata and opaque authorized source refs; no transcript, di'
+        'ff body, secrets, provider response, private absolute path or credential content. Recheck current pe'
+        'rmission, source deletion/tombstone and hold gates before each disclosure; a ref is not permission. '
+        'Backup captures coherent original events, refs and first-receipt custody under BRS-031; derived inde'
+        'x is rebuildable, never backup authority. Restore verifies original identities and current source av'
+        'ailability; missing originals remain unavailable rather than reconstructed from an index.\nRetention '
+        'policy: RP-RUNTIME-365D. Runtime context events are Runtime/run/child attempt evidence under Storage'
+        ' Case L-3, 365 days, subject to existing holds and source anchors. For a PENDING marker no class is '
+        'selected: candidate RP-RUNTIME-365D (runtime observation), RP-OPERATIONAL-2555D (operational diagnos'
+        'tic), or RP-AUTHORITY-INDEFINITE (audit/source lineage) per Case L-3; RT must settle the actual role'
+        '. Existing generic checkpoint/index retain RP-PROJECTION-3GEN and SP-278 source-coupled constraints;'
+        ' no new stored derived record is owned here.\nCompatibility: only this exact 1.0.0 schema is a curren'
+        't writer candidate. Historical names/bytes remain unchanged; unknown future revisions halt the consu'
+        'mer before advance, never normalize by guessed payload. Withdrawal first disables the exact producer'
+        "'s admission, drains/fences outstanding intents and prohibits append under stale admission. Then rea"
+        'der.context.shrunk@1.0.0 refuses disclosure and fences its in-memory token; generic global indexing '
+        'remains available for other families. Re-enable only after governed schema/admission validation and '
+        'verified SP-278 rebuild/currentness. No source deletion, history rewrite or zero-cursor substitution'
+        ' is authorized.\nExact-family oracle matrix for subagent.context_shrunk: Plans/small_owner_event_fixt'
+        'ures.json owns its full EventRecord, independent original owner operation/result, original eleven-fi'
+        'eld receipt and four-field append result, full-value commitment, and positive/negative vectors; scri'
+        'pts/pm-small-owner-events.py validates them without registry admission. Positive append vectors assu'
+        'me fixture-only resolved membership/retention; actual absent membership and PENDING_RETENTION_DECISI'
+        'ON refuse activation. Every required envelope field, profile (including redacted_refs_only), actor/c'
+        'orrelation/time/payload/subject join and same-identity changed semantic value has a refusal vector. '
+        'The admission matrix cuts missing membership/schema/retention/permission/dedupe/source/original inte'
+        'nt/original result/current owner acceptance/body commit/current lease/restore controls before append'
+        ', then cuts uncommitted group, unsynced group, receipt exposure and terminal publication. A durable '
+        'commit with lost acknowledgement or lagging custody rows returns the same original result/receipt; n'
+        'o durable commit returns no receipt. The original owner acceptance freezes its admission epoch, actu'
+        'al owner session and restore occurrence; seal compares all three to current owner/Storage controls. '
+        'Re-enable never relabels an old intent: fresh acceptance uses a different logical operation_id. Reco'
+        'very never reruns effective-context runtime shrinking adapter or reconstructs old owner admission. W'
+        'ithdrawal vectors fence pending/prepared and stale-epoch intents, preserve previously issued immutab'
+        'le replay without effects, refuse the withdrawn operating reader, keep unrelated global indexing, an'
+        'd require governed new admission plus verified SP-278 rebuild/currentness before fresh work. Backup/'
+        'source-deletion/unsupported-version/read-token/CAS negatives refuse disclosure or preserve the old c'
+        'omplete publication; they cannot fabricate missing originals. Native fsync, concurrent CAS, restore '
+        'authority and action-spy execution of these authored cases remain NOT_RUN.\nStatic schema and semanti'
+        'c oracles are Plans/small_owner_event_fixtures.json and scripts/pm-small-owner-events.py. Native app'
+        'end durability, crash cuts, backup/restore and live permission/CAS tests are authored obligations, N'
+        'OT_RUN. No writer, handler or native availability follows from this preparation.\nsubagent.context_sh'
+        'runk append and current retry reject replay_policy=projector_replay_only as replay_only_not_appendab'
+        'le before semantic receipt resolution. That policy remains compatibility-reader-only; immutable hist'
+        'orical semantic/full-value reads retain their separate role and unchanged digest. Before terminal pu'
+        'blication validate the delivered eleven-field first AppendReceipt against protected original committ'
+        'ed full-value custody and its exact EventRecord/result; a foreign, missing or mutated receipt publis'
+        'hes no success and never undoes or duplicates the already durable frame. Each identifier/path regex '
+        'uses a full-match guard plus CR/LF refusal, with trailing-LF negatives. Its exact-family fixture mat'
+        'rix tests replay-only append/retry, every receipt-publication field, encoded project~ partitions, th'
+        'e inline byte cap and (where reachable) 16383/16384/16385-byte and SP-337 external-body boundaries.\n'
+        'Checkpoint identity for subagent.context_shrunk: before atomic rebuild publication, validate the nin'
+        'e-field durable token against the SP-278 read_token schema with redb_snapshot_id removed and full-ma'
+        'tch identifier checks. Its storage_instance_id, source_selection.storage_instance_id and event_recor'
+        'd_index_checkpoint.v1:{storage_instance_id} key must identify the Storage instance of this original '
+        'event; its index_dataset_name must identify its generation_id. Match every durable field to the inde'
+        'pendently captured CURRENT-selected live token after removing only redb_snapshot_id, and match the p'
+        'ublication frontier_revision to that token. Missing, malformed, foreign, coherently substituted, tra'
+        'iling-LF or stale tokens preserve the old rows and checkpoint without effects; never copy an uncheck'
+        'ed proposed checkpoint. Passive reads validate the same Storage/key/generation joins before comparin'
+        'g the exact selected live token. Each exact-family oracle includes these identity failures, persiste'
+        'd-snapshot refusal and immutable-publication checks.\nHistorical operating reads and rebuild for suba'
+        "gent.context_shrunk authenticate the retained EventRecord against Storage's protected original sourc"
+        'e and full-value commitment at the selected CURRENT frontier, including Storage-assigned sequence_id'
+        ', observed_at_utc and persisted_at_utc. A retained event valid when written remains readable after l'
+        'ive owner request/session/admission retirement, including compatibility-reader-only projector_replay'
+        '_only history; never rerun current-writer admission or require a transient old owner request. Curren'
+        't reader withdrawal, permission, source presence/deletion/hold and supported-version fences still ap'
+        'ply. Forged bytes, foreign family/Storage/source selection or missing protected originals refuse dis'
+        'closure and preserve the old rebuild publication. Caller semantic retry continues to exclude Storage'
+        '-assigned metadata; append/current retry still refuse replay_only_not_appendable. Check 11 isolation'
+        ' is exercised by scripts/pm-small-owner-guard-audit.py: each refusal witness starts from a valid cas'
+        'e, changes one semantic fact and keeps all Storage/source, generation/dataset and selected/durable o'
+        'bservation copies coherent. Each enforcement rule is removed only in memory; its witnesses must beco'
+        'me accepted, unrelated witnesses must still reject, and the complete checker must fail. Identifier g'
+        'rammar failures are separate from valid-grammar identity mismatches; no production guard is weakened'
+        '.\n\nCurrent registration (2026-11-19): Plans/Decision_Log.md#DL-551 registers only subagent.context_s'
+        'hrunk; consult the exact live row and selected version in Plans/event_family_registry.json. The prep'
+        'aration-time pending marker above does not fence an already registered family whose retention is ass'
+        'igned. Absence, an unsupported selected version, missing required producer adoption, authorization o'
+        'r original custody still refuses append/publication. Native execution remains NOT_RUN; membership gr'
+        'ants no owner adoption, effect, checkpoint permission or governance seal.'),
+}
+R10H_SIX = {
+    'CV-623': {
+        "doc": 'Plans/Contracts_V0.md',
+        "title": 'Event Authority subagent.context_rehydrated closed payload',
+        "head": 'subagent.context_rehydrated closed payload', "family": 'rehydrated',
+        "sha256": 'b204605e3a4439ae1a9d9a757453ecb31cdd0070ed5978e35d0ccbc75968f737'},
+    'CV-624': {
+        "doc": 'Plans/Contracts_V0.md',
+        "title": 'Event Authority subagent.context_shrunk closed payload',
+        "head": 'subagent.context_shrunk closed payload', "family": 'shrunk',
+        "sha256": '0c979c56b4bc505bf5b7c3438f28a6671314f475a46220813009ac6f445e15a9'},
+    'PP-151': {
+        "doc": 'Plans/Prompt_Pipeline.md',
+        "title": 'Event Authority subagent.context_rehydrated 1.0.0 — newly authored owner contract under DL-045.',
+        "head": None, "family": 'rehydrated',
+        "sha256": '22abfa168e13c2de2fda0677db44bb4baa234e016e311fada77ef884755e0b19'},
+    'PP-152': {
+        "doc": 'Plans/Prompt_Pipeline.md',
+        "title": 'Event Authority subagent.context_shrunk 1.0.0 — newly authored owner contract under DL-045.',
+        "head": None, "family": 'shrunk',
+        "sha256": 'e4ce9e28345f23474f0081f74ab25392a0d7b6c2fe3f421fa37f196a9edfdc32'},
+    'SP-603': {
+        "doc": 'Plans/storage-plan.md',
+        "title": 'Event Authority subagent.context_rehydrated persistence and passive reader',
+        "head": 'subagent.context_rehydrated persistence and passive reader', "family": 'rehydrated',
+        "sha256": 'b0a924560d653d43a8a7b6bbf1a23ce48259dd4ebece199b64f35450557cba93'},
+    'SP-604': {
+        "doc": 'Plans/storage-plan.md',
+        "title": 'Event Authority subagent.context_shrunk persistence and passive reader',
+        "head": 'subagent.context_shrunk persistence and passive reader', "family": 'shrunk',
+        "sha256": '5580ec2740825a1c8e563ed3aaf6302ecacd1ff8d03d1422ef94b6f0f83058bc'},
+}
+R10H_SIX_CRITERIA = [
+    'Exact family semantics, schema, identity, replay and withdrawal checks pass; no admission or native proof follows.'
+]
+R10H_SIX_EXTRA = {
+    'unit_type': 'event_contract',
+    'node_compile_hint': {'create_nodeseeds': False, 'create_worknodes': False, 'mode': 'contract_only'},
+    'negative_constraints': [
+        'No Event Authority admission, native readiness, retention choice or new user-visible behavior.'],
+    'validation_surfaces': ['python3 scripts/pm-small-owner-events.py'],
+    'risk_class': 'event_authority_binding_drift',
+    'context_scope': 'event_authority_DM_20261104',
+    'reasoning_tier': 'high',
+}
+
+
+R10H_REGISTERED = re.compile(
+    r"^(Current registration \(2026-11-19\): Plans/Decision_Log\.md#DL-55[01] registers only subagent\.context_\w+);",
+    re.M)
+R10H_ADOPTED = r"\1, and producer adoption is recorded under Plans/Decision_Log.md#DL-560;"
+R10H_VARIANTS = {
+    "pending": r"\1, and producer adoption remains pending;",
+    "contradictory": r"\1, and producer adoption is recorded under Plans/Decision_Log.md#DL-560, while producer adoption "
+                     r"remains pending for the native writer;"}
+R10H_REF_CLAIMED = "Nu store"
+R10H_REF_OTHER = "keeps each record"
+R10H_TICKET_UNIT = "CV-623"
+
+
+def r10h_six_texts() -> dict[str, str]:
+    return {unit_id: R10H_PP_TEXT[unit_id] if row["head"] is None else f"{row['head']}\n{R10H_SIX_BODY[row['family']]}"
+            for unit_id, row in R10H_SIX.items()}
+
+
+def r10h_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks: dict[str, tuple[list[str], list[str]]],
+                 found: dict[str, Any]) -> None:
+    kit = found["r10c_kit"]
+    reaching, rendered, nu_node, nu_check = (kit[name] for name in ("reaching", "rendered", "nu_node", "nu_check"))
+    base, shown = kit["base"], kit["shown"] / "compile-receipt.json"
+    claimant = json.loads(kit["claimant"].read_text(encoding="utf-8"))
+    claimant_file = str(kit["claimant"])
+    folder = root / "r10h"
+    landing = json.dumps({"WN-P-003": "a" * 40})
+
+    def attempt(name: str, action: Any) -> None:
+        try:
+            action()
+        except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError,
+                subprocess.CalledProcessError) as error:
+            found["round10h_error"] = f"{found.get('round10h_error', '')} {name}: {type(error).__name__} {error};"
+
+    def check(name: str, worknodes: list[dict[str, Any]], **options: Any) -> None:
+        checks[name] = zeta_check(module, index, root, name, worknodes, **options)
+
+    def run(argv: list[str]) -> tuple[Any, list[str]]:
+        return cli_runs(module, [["--root", str(root), *argv]])[0]
+
+    def ruled(key: str, checked: bool = True, **more: Any) -> dict[str, Any]:
+        return {"rule": key, "check_ids": ["OWN_CHECK"] if checked else [], **more}
+
+    def consumer(*rules: dict[str, Any], **more: Any) -> dict[str, Any]:
+        return rendered(reaching(fresh("WN-P-002"), ["AL-001"], {"contract_unit_id": "BE-001", "via": ["AL-001"],
+                                                                 "side": "outside", "rules": list(rules), **more}))
+
+    def pinned(document: dict[str, Any]) -> dict[str, Any]:
+        return rendered(r10e_renamed(document, "WN-P-002", "WN-L-002", "L"))
+
+    def newest(out: Path, kind: str) -> Any:
+        return r10e_json((r10e_receipts(out, kind) or [None])[-1])
+
+    def bound(path: Path, out: Path, *more: str, worknodes: tuple[str, ...] = (claimant_file,),
+              base_root: Path | None = None) -> tuple[Any, list[str]]:
+        return run(["bind", str(path), "--out", str(out), "--base-root", str(base_root or base), "--workgraph", str(shown),
+                    *(["--worknodes", *worknodes] if worknodes else []), *more])
+
+    def text_of(path: Path) -> str | None:
+        return path.read_text(encoding="utf-8") if path.exists() else None
+
+    def brief(path: Path, out: Path, *more: str) -> dict[str, Any]:
+        result = run(["brief", str(path), "--out", str(out), *more])
+        return {"run": result, "text": text_of(out), "receipt": r10e_json(out.with_name(f"{out.stem}.receipt.json"))}
+
+    def credit_part() -> None:
+        place = folder / "credit"
+        both = copy.deepcopy(claimant)
+        both["reaches"][0]["rules"].append({"rule": "failure:beta_mismatch", "check_ids": ["zeta_check"]})
+        both_file = str(saved(place / "claimant", [both])[0])
+        shadow = {"rule": "failure:beta_mismatch", "check_ids": ["OWN_CHECK"], "disposition": "shadowed",
+                  "evidence": R10F_EVIDENCE}
+        made = {"gap": consumer(ruled(R10E_KEY, disposition="named_gap", evidence=R10F_EVIDENCE)),
+                "human": consumer(ruled(R10E_KEY, disposition="human_only", evidence=R10F_EVIDENCE)),
+                "mixed": consumer(ruled(R10E_KEY), shadow)}
+        empty = copy.deepcopy(made["gap"])
+        empty["acceptance_items"][0]["check"]["broken_copy"] = ""
+        check("r10h_credit_gap_copy", [copy.deepcopy(made["gap"])])
+        check("r10h_credit_gap_empty", [empty])
+        runs: dict[str, Any] = {"check_id": made["gap"]["acceptance_items"][0]["check"]["check_id"]}
+        for name, document in made.items():
+            path = saved(place / name, [document])[0]
+            out = place / f"{name}-bind"
+            runs[name] = {"bind": bound(path, out, worknodes=(both_file,)), "receipt": newest(out, "gate"),
+                          "brief": brief(path, place / f"briefs/{name}.md")}
+        found["r10h_credit"] = runs
+
+    attempt("credit", credit_part)
+
+    def adoption_part() -> None:
+        place = folder / "adoption"
+        texts = r10h_six_texts()
+        adopted = {unit_id: R10H_REGISTERED.sub(R10H_ADOPTED, text, count=1) for unit_id, text in texts.items()}
+        results: dict[str, Any] = {"digests": {unit_id: hashlib.sha256(text.encode("utf-8")).hexdigest()
+                                               for unit_id, text in texts.items()},
+                                   "rewritten": sorted(unit_id for unit_id in texts if adopted[unit_id] != texts[unit_id])}
+
+        def stage(name: str, table: dict[str, str]) -> Path:
+            plans = place / f"stage-{name}"
+            binding_root(plans)
+            for doc in dict.fromkeys(row["doc"] for row in R10H_SIX.values()):
+                plan_root(plans, doc, {unit_id: (row["title"], table[unit_id], R10H_SIX_CRITERIA, R10H_SIX_EXTRA)
+                                       for unit_id, row in R10H_SIX.items() if row["doc"] == doc})
+            return plans
+
+        def roles(plans: Path) -> dict[str, tuple[bool, str]]:
+            read = module.PlanIndex(plans, None)
+            return {unit_id: (read.adoption_gated(unit_id), read.build_role(unit_id)) for unit_id in R10H_SIX}
+
+        repo = place / "plans"
+        shutil.copytree(stage("pinned", texts), repo)
+        results["pinned_head"] = r10e_commit(repo, "the six units as the pinned plans hold them")
+        if not results["pinned_head"]:
+            return
+        graph_file = place / "graph/compile-receipt.json"
+        graph_file.parent.mkdir(parents=True)
+        shutil.copy(root / "a/compile-receipt.json", graph_file)
+
+        def ticket(name: str, prior: str, handed: bool = False) -> Path:
+            document = fresh("WN-P-004")
+            history = [{"state": prior, "at": "2026-12-06T10:00:00Z", "generation": 0}]
+            if handed:
+                history.append({"state": "intake_pending", "at": "2026-12-06T10:02:00Z", "generation": 0})
+            history.append({"state": "blocked", "at": "2026-12-06T10:05:00Z", "generation": 0})
+            document.update(status="blocked", state_history=history)
+            document["request"]["blocker_refs"] = [f"producer_adoption:{R10H_TICKET_UNIT}"]
+            document["findings"].append({"finding_id": f"F-{R10H_TICKET_UNIT}-adoption-gate", "kind": "unsettled_detail",
+                                         "plan_unit_id": R10H_TICKET_UNIT, "disposition": "open_gap",
+                                         "severity": "medium",
+                                         "text": f"{R10H_TICKET_UNIT}'s native work waits on producer adoption."})
+            return saved(place / name, [rendered(document)])[0]
+
+        def adopt(path: Path, receipt: str, *more: str) -> dict[str, Any]:
+            before = path.read_bytes()
+            code, lines = cli_runs(module, [["--root", str(repo), "unblock", str(path), "--adoption", R10H_TICKET_UNIT,
+                                             "--workgraph", str(graph_file), "--receipt", str(place / receipt),
+                                             *more]])[0]
+            return {"code": code, "lines": lines, "changed": path.read_bytes() != before, "after": r10e_json(path)}
+
+        results["before"] = roles(repo)
+        results["pinned"] = adopt(ticket("pinned", "checked"), "pinned.json")
+        shutil.copytree(stage("successor", adopted), repo, dirs_exist_ok=True)
+        results["successor_head"] = r10e_commit(repo, "producer adoption recorded for the six units")
+        results["after"] = roles(repo)
+        accepted = ticket("accepted", "accepted")
+        custom = place / "custom/bind"
+        results["bind"] = run(["bind", str(accepted), "--out", str(custom), "--base-root", str(base)])
+        gate_file = place / "gate.jsonl"
+        gate_file.write_text(json.dumps({"run": "gate", "set": "P"}) + "\n" + json.dumps({
+            "worknode_id": "WN-P-004", "verdict": "pass", "content_sha256": module.content_sha256(r10e_json(accepted))})
+            + "\n", encoding="utf-8")
+        results["accepted"] = adopt(accepted, "accepted.json", "--gate", str(gate_file), "--bind", str(custom))
+        results["handed"] = adopt(ticket("handed", "checked", handed=True), "handed.json", "--handed-off",
+                                  "--from-generation", "WN-P-004=0")
+        results["checked"] = adopt(ticket("checked", "checked"), "checked.json")
+        read = module.PlanIndex(repo, None)
+        variants = {}
+        for name, replacement in R10H_VARIANTS.items():
+            read.units[R10H_TICKET_UNIT]["canonical_text"] = R10H_REGISTERED.sub(replacement, texts[R10H_TICKET_UNIT],
+                                                                                 count=1)
+            variants[name] = (read.adoption_gated(R10H_TICKET_UNIT), read.build_role(R10H_TICKET_UNIT))
+        results["variants"] = variants
+        found["r10h_adoption"] = results
+
+    attempt("adoption", adoption_part)
+
+    def callable_part() -> None:
+        claim = {"rule": "criterion:NU-005-A001", "surface_ref": R10H_REF_CLAIMED, "check_ids": ["OWN_CHECK"]}
+        every = {key: value for key, value in claim.items() if key != "surface_ref"}
+
+        def holder(rule: dict[str, Any]) -> dict[str, Any]:
+            return nu_node("WN-N-003", {"contract_unit_id": "NU-005", "via": ["NU-005"], "side": "held", "rules": [rule]})
+
+        def outside(ref: str) -> dict[str, Any]:
+            return nu_node("WN-N-002", {"contract_unit_id": "NU-005", "via": ["NU-004"], "side": "outside", "rules": [
+                {"rule": "criterion:NU-005-A001", "surface_ref": ref, "check_ids": ["OWN_CHECK"]}]})
+
+        checks["r10h_callable_other"] = nu_check("r10h_callable_other", [outside(R10H_REF_OTHER), holder(claim)])
+        checks["r10h_callable_same"] = nu_check("r10h_callable_same", [outside(R10H_REF_CLAIMED), holder(claim)])
+        checks["r10h_callable_every"] = nu_check("r10h_callable_every", [outside(R10H_REF_OTHER), holder(every)])
+
+    attempt("callable", callable_part)
+
+    def pending_part() -> None:
+        place = folder / "pending"
+        journeyed = json.loads(kit["journeyed"].read_text(encoding="utf-8"))
+        path = saved(place / "set", [journeyed])[0]
+        out = place / "bind"
+        runs: dict[str, Any] = {"gate": bound(path, out), "first": bound(path, out, "--landed", "{}")}
+        first = r10e_receipts(out, "dispatch")[-1]
+        runs["second"] = bound(path, out, "--landed", landing, "--since", str(first))
+        second = r10e_receipts(out, "dispatch")[-1]
+        briefs = place / "briefs"
+        runs["a1"] = brief(path, briefs / "a1.md", "--checks-attempt", str(first), "--bind-receipt", str(second),
+                           "--base-root", str(base))
+        runs["again"] = brief(path, briefs / "again.md", "--checks-attempt", str(first), "--bind-receipt", str(second),
+                              "--base-root", str(base), "--landed-attempt", str(briefs / "a1.receipt.json"))
+        later = dict(copy.deepcopy(journeyed), generation=1, status="accepted",
+                     prerequisites=[{"worknode_id": "WN-P-001", "state": "landed", "provides": []}])
+        later_path = saved(place / "later", [later])[0]
+        runs["link"] = run(["link", str(later_path), "--before", str(path), "--kind", "refresh", "--bind", str(out)])
+        runs["third"] = bound(later_path, out, "--landed", json.dumps({"WN-P-003": "a" * 40, "WN-P-005": "b" * 40}),
+                              "--since", str(second))
+        third = r10e_receipts(out, "dispatch")[-1]
+        runs["a2"] = brief(later_path, briefs / "a2.md", "--checks-attempt", str(first), "--bind-receipt", str(third),
+                           "--base-root", str(base), "--landed-attempt", str(briefs / "a1.receipt.json"))
+        runs["a3"] = brief(later_path, briefs / "a3.md", "--checks-attempt", str(first), "--bind-receipt", str(third),
+                           "--base-root", str(base), "--landed-attempt", str(briefs / "a1.receipt.json"),
+                           "--landed-attempt", str(briefs / "a2.receipt.json"))
+        runs.update(receipts={"second": r10e_json(second), "third": r10e_json(third)}, third_name=third.name,
+                    item_check=journeyed["acceptance_items"][0]["check"]["check_id"],
+                    a1_path=str(briefs / "a1.receipt.json"),
+                    contents=(module.content_sha256(journeyed), module.content_sha256(later)))
+        found["r10h_pending"] = runs
+
+    attempt("pending", pending_part)
+
+    def lineage_part() -> None:
+        place = folder / "lineage"
+        out = place / "bind"
+        first = rendered(fresh("WN-P-002"))
+        first.update(status="checked", prerequisites=[{"worknode_id": "WN-P-001", "state": "landed",
+                                                        "provides": ["zeta::store::RecordId"]}])
+        reopened = dict(copy.deepcopy(first), generation=1,
+                        prerequisites=[{"worknode_id": "WN-P-001", "state": "landed", "provides": []}])
+        back = dict(copy.deepcopy(first), generation=2, status="accepted")
+        files = {name: saved(place / name, [document])[0]
+                 for name, document in (("first", first), ("reopened", reopened), ("back", back))}
+        steps: dict[str, Any] = {"first": run(["bind", str(files["first"]), "--out", str(out), "--base-root", str(base)]),
+                                 "reopened": run(["bind", str(files["reopened"]), "--out", str(out), "--base-root",
+                                                  str(base)])}
+        steps["link"] = run(["link", str(files["back"]), "--before", str(files["reopened"]), "--kind", "refresh",
+                             "--bind", str(out)])
+        steps["dispatch"] = run(["bind", str(files["back"]), "--out", str(out), "--base-root", str(base), "--landed",
+                                 json.dumps({"WN-P-001": "f" * 40})])
+        dispatch_receipt: dict[str, Any] = {}
+        checks["r10h_lineage_dispatch"] = zeta_check(module, index, root, "r10h_lineage_dispatch",
+                                                     [copy.deepcopy(back)], keep_binding=True, keep_criteria=True,
+                                                     bind_folder=out, base_root=base, for_dispatch=True,
+                                                     receipt=dispatch_receipt)
+        shas = {name: module.content_sha256(document) for name, document in (("first", first), ("reopened", reopened))}
+        steps.update(dispatch_receipt=dispatch_receipt, shas=shas, tree=sorted(r8_tree(out)),
+                     links=sorted(path.name for path in (place / "links/WN-P-002").glob("*.json")))
+        reader = json.loads(kit["reader"].read_text(encoding="utf-8"))
+        reader_file = saved(place / "reader", [reader])[0]
+        reader_out = place / "reader-bind"
+        steps["reader_gate"] = bound(reader_file, reader_out)
+        steps["reader_dispatch"] = bound(reader_file, reader_out, "--landed", landing)
+        mislabeled = place / "mislabeled/WN-P-002"
+        mislabeled.mkdir(parents=True)
+        shutil.copy(r10e_receipts(reader_out, "dispatch")[-1], mislabeled / r10e_receipts(reader_out, "gate")[-1].name)
+        past_file = saved(place / "past", [dict(copy.deepcopy(reader), status="accepted")])[0]
+        steps["past"] = bound(past_file, place / "mislabeled")
+        steps["past_tree"] = sorted(r8_tree(place / "mislabeled"))
+        found["r10h_lineage"] = steps
+
+    attempt("lineage", lineage_part)
+
+    def pin_part() -> None:
+        place = folder / "pin"
+        user = fresh("WN-P-002")
+        user["uses"] = [{"name": "Config", "from": "zeta::store", "why": "reads the store's settings"}]
+        user["prerequisites"] = [{"worknode_id": "WN-P-001", "state": "planned", "provides": ["zeta::store::Config"]}]
+        user = pinned(user)
+        store = fresh("WN-P-001")
+        store["interface"] = ["pub struct Config;"]
+        store_file = str(saved(place / "store", [store])[0])
+        path = saved(place / "set", [user])[0]
+        runs: dict[str, Any] = {"pin": found.get("r10c_commit")}
+        for name, commit in (("off", "f" * 40), ("on", found.get("r10c_commit"))):
+            out = place / f"{name}-bind"
+            runs[f"{name}_gate"] = bound(path, out, worknodes=(store_file,))
+            runs[name] = bound(path, out, "--landed", json.dumps({"WN-P-001": commit}), worknodes=(store_file,))
+            dispatched = r10e_receipts(out, "dispatch")[-1]
+            runs[f"{name}_receipt"] = r10e_json(dispatched)
+            runs[f"{name}_brief"] = brief(path, place / f"briefs/{name}.md", "--bind-receipt", str(dispatched),
+                                          "--base-root", str(base))
+            check(f"r10h_pin_{name}", [r10e_json(path)], keep_binding=True, keep_criteria=True, bind_folder=out,
+                  base_root=base, for_dispatch=True)
+        thrown = pinned(consumer(ruled(R10E_KEY)))
+        thrown_path = saved(place / "outside", [thrown])[0]
+        out = place / "outside-bind"
+        runs["outside_gate"] = bound(thrown_path, out)
+        runs["outside"] = bound(thrown_path, out, "--landed", landing)
+        dispatched = r10e_receipts(out, "dispatch")[-1]
+        runs["outside_receipt"] = r10e_json(dispatched)
+        runs["outside_brief"] = brief(thrown_path, place / "briefs/outside.md", "--bind-receipt", str(dispatched),
+                                      "--base-root", str(base))
+        runs["check_id"] = thrown["acceptance_items"][0]["check"]["check_id"]
+        found["r10h_pin"] = runs
+
+    attempt("pin", pin_part)
+
+    def route_part() -> None:
+        place = folder / "route"
+        moduled = consumer(ruled(R10E_KEY), base_module="zeta::store")
+        path = saved(place / "set", [moduled])[0]
+        runs: dict[str, Any] = {"check_id": moduled["acceptance_items"][0]["check"]["check_id"]}
+        runs["gate"] = bound(path, place / "gate-bind")
+        runs["gate_receipt"] = newest(place / "gate-bind", "gate")
+        moved_base, _ = r8_git_base(root, "r10h_moved", R10_USES_BASE)
+        (moved_base / "crates/zeta/src/store.rs").unlink()
+        (moved_base / "crates/zeta/src/records.rs").write_text(R10_USES_BASE["crates/zeta/src/store.rs"], encoding="utf-8")
+        (moved_base / "crates/zeta/src/lib.rs").write_text("pub mod records;\n", encoding="utf-8")
+        runs["moved_head"] = r10e_commit(moved_base, "the store module moved to records")
+        runs["moved_gate"] = bound(path, place / "moved-bind", worknodes=())
+        runs["moved"] = bound(path, place / "moved-bind", "--landed", landing, worknodes=(), base_root=moved_base)
+        runs["moved_tree"] = sorted(r8_tree(place / "moved-bind"))
+        gone_base, _ = r8_git_base(root, "r10h_gone", R10F_GONE_BASE)
+        runs["gone_gate"] = bound(path, place / "gone-bind", worknodes=())
+        runs["gone"] = bound(path, place / "gone-bind", "--landed", landing, worknodes=(), base_root=gone_base)
+        runs["gone_receipt"] = newest(place / "gone-bind", "dispatch")
+        thrown_path = saved(place / "pinned", [pinned(consumer(ruled(R10E_KEY), base_module="zeta::store"))])[0]
+        runs["pinned_gate"] = bound(thrown_path, place / "pinned-bind", worknodes=())
+        runs["pinned"] = bound(thrown_path, place / "pinned-bind", "--landed", landing, worknodes=(), base_root=gone_base)
+        runs["pinned_receipt"] = newest(place / "pinned-bind", "dispatch")
+        found["r10h_route"] = runs
+
+    attempt("route", route_part)
+
+    def screens_part() -> None:
+        design = found["r8_manifest_kit"]
+        place = folder / "screens"
+        shutil.copytree(root / "r8_catalogue_full", place / "catalogue")
+        listing = place / "catalogue/catalogue.json"
+        document = json.loads(listing.read_text(encoding="utf-8"))
+        document["screens"] += [{"screen_id": "scr-zeta-status-busy", "kind": "state", "parent": "scr-zeta-status",
+                                 "shots": []},
+                                {"screen_id": "scr-zeta-other", "kind": "screen", "shots": []}]
+        listing.write_text(json.dumps(document), encoding="utf-8")
+        catalogue = module.ScreenCatalogue(listing)
+
+        def visual(surface: str) -> dict[str, Any]:
+            worknode = design["manifested"]("full")
+            worknode["acceptance_items"][0]["check"].update(level="visual", surface=surface)
+            return worknode
+
+        def creative(keep: bool) -> dict[str, Any]:
+            worknode = design["manifested"]("full", False, R7_VERSION)
+            worknode.update(creative="creative", creative_reason="it adds a batch view beside the copied status screen, "
+                                                                 "which the catalogue's shots do not show")
+            if not keep:
+                worknode.pop("design_source", None)
+            return worknode
+
+        check("r10h_screens_state", [visual("the busy state scr-zeta-status-busy of the status panel")],
+              catalogue=catalogue)
+        check("r10h_screens_two", [visual("the other panel scr-zeta-other")], catalogue=catalogue)
+        check("r10h_screens_creative_bare", [creative(False)], catalogue=catalogue, **design["dispatch"])
+        check("r10h_screens_creative_kept", [creative(True)], catalogue=catalogue, **design["dispatch"])
+
+    attempt("screens", screens_part)
+
+    def duplicate_part() -> None:
+        twice = fresh("WN-P-002")
+        item = twice["acceptance_items"][0]
+        twice["journeys"] = [{"journey_id": "J-r10h", "worknode_ids": ["WN-P-005"], "action": item["action"],
+                              "result": item["result"], "second_look": item["second_look"],
+                              "check": copy.deepcopy(item["check"])}]
+        once = copy.deepcopy(twice)
+        once["journeys"][0]["check"]["check_id"] = "zeta_r10h_journey_check"
+        found["r10h_duplicate_id"] = item["check"]["check_id"]
+        check("r10h_duplicate_twice", [twice])
+        check("r10h_duplicate_once", [once])
+
+    attempt("duplicate", duplicate_part)
+
+    def shadowed_part() -> None:
+        place = folder / "shadowed"
+        shadowed = consumer(ruled(R10E_KEY, False, disposition="shadowed", evidence=R10F_EVIDENCE))
+        check("r10h_shadowed_bare", [copy.deepcopy(shadowed)])
+        check("r10h_named_gap_bare", [consumer(ruled(R10E_KEY, False, disposition="named_gap", evidence=R10F_EVIDENCE))])
+        path = saved(place / "set", [shadowed])[0]
+        found["r10h_shadowed"] = {"bind": bound(path, place / "bind"), "receipt": newest(place / "bind", "gate")}
+
+    attempt("shadowed", shadowed_part)
+
+    def receipts_part() -> None:
+        place = folder / "receipts"
+        reader = json.loads(kit["reader"].read_text(encoding="utf-8"))
+        reader_file = saved(place / "set", [reader])[0]
+        out = place / "bind"
+        runs: dict[str, Any] = {"gate": bound(reader_file, out), "dispatch": bound(reader_file, out, "--landed", landing)}
+        dispatch_path = r10e_receipts(out, "dispatch")[-1]
+        gate_path = r10e_receipts(out, "gate")[-1]
+        plain = place / "plain/binding.json"
+        plain.parent.mkdir(parents=True)
+        shutil.copy(dispatch_path, plain)
+        other_base, _ = r8_git_base(root, "r10h_other", dict(R10_USES_BASE, **{"crates/zeta/src/extra.rs":
+                                                                              "pub struct Extra;\n"}))
+        briefs = place / "briefs"
+        runs["named"] = brief(reader_file, briefs / "named.md", "--bind-receipt", str(dispatch_path), "--base-root",
+                              str(base))
+        runs["plain"] = brief(reader_file, briefs / "plain.md", "--bind-receipt", str(plain), "--base-root", str(base))
+        runs["bare"] = brief(reader_file, briefs / "bare.md", "--bind-receipt", str(dispatch_path))
+        runs["other"] = brief(reader_file, briefs / "other.md", "--bind-receipt", str(dispatch_path), "--base-root",
+                              str(other_base))
+        runs["since_gate"] = bound(reader_file, out, "--landed", landing, "--since", str(gate_path))
+        runs["since_dispatch"] = bound(reader_file, out, "--landed", landing, "--since", str(dispatch_path))
+        runs.update(gate_path=str(gate_path), plain_path=str(plain))
+        found["r10h_receipts"] = runs
+
+    attempt("receipts", receipts_part)
+
+    def trace_part() -> None:
+        owner = fresh("WN-P-005")
+        moved = owner["acceptance_items"].pop()
+        ids = list(moved["source_acceptance_unit_ids"])
+        owner["unit_parts"][0].setdefault("leftovers", []).append({
+            "acceptance_unit_ids": ids, "worknode_id": "WN-P-006",
+            "wake": [{"kind": "dependency_landed", "ref": "WN-P-006"}]})
+
+        def carrier(carried: bool) -> dict[str, Any]:
+            document = fresh("WN-P-006")
+            journey = {"journey_id": "J-r10h-carry", "worknode_ids": ["WN-P-005"], "action": moved["action"],
+                       "result": moved["result"], "second_look": moved["second_look"],
+                       "check": dict(copy.deepcopy(moved["check"]), check_id="zeta_r10h_carried_journey")}
+            if carried:
+                journey["source_acceptance_unit_ids"] = ids
+            document["journeys"] = [journey]
+            return document
+
+        found["r10h_trace_ids"] = ids
+        check("r10h_trace_journey", [copy.deepcopy(owner), carrier(True)])
+        check("r10h_trace_none", [copy.deepcopy(owner), carrier(False)])
+
+    attempt("trace", trace_part)
+
+    def wiring_part() -> None:
+        wiring = folder / "wiring"
+        shutil.copytree(root / "Plans", wiring / "Plans")
+        shutil.copy(root / "worknode.schema.json", wiring / "worknode.schema.json")
+        (wiring / ZETA_BINDINGS).write_text(json.dumps({"commands": [], "local_actions": ZETA_LOCAL_ACTIONS}),
+                                            encoding="utf-8")
+        earlier = r10e_commit(wiring, "the bindings file with its local_actions list")
+        (wiring / ZETA_BINDINGS).write_text(json.dumps({"commands": []}), encoding="utf-8")
+        later = r10e_commit(wiring, "the local_actions list gone from the surviving bindings file")
+        found["r10h_wiring_heads"] = (earlier, later)
+        if not (earlier and later):
+            return
+        wiring_index = module.PlanIndex(wiring, None)
+        local = dict(R7_WIRING_GOOD[0])
+        for name, row, plans, read in (
+                ("listless_prior", dict(local, prior_plan_head=earlier), wiring, wiring_index),
+                ("listless_wrong", dict(local, handler_location="wrong::handler", prior_plan_head=earlier), wiring,
+                 wiring_index),
+                ("live", dict(local), root, index),
+                ("live_wrong", dict(local, handler_location="crates/zeta/src/sweep.rs"), root, index)):
+            worknode = fresh("WN-P-003")
+            worknode["wiring"] = [row]
+            checks[f"r10h_wiring_{name}"] = zeta_check(module, read, plans, f"r10h_wiring_{name}", [worknode])
+
+    attempt("wiring", wiring_part)
+    found["r10h_help"] = {name: cli_runs(module, [[name, "--help"]])[0] for name in ("brief", "bind")}
+
+
+def r10h_rule_rows(receipt: Any) -> list[dict[str, Any]]:
+    return [row for row in (receipt or {}).get("surfaces") or [] if row.get("surface") == "reached_rule"]
+
+
+def r10h_omitted(receipt: Any, check_id: str) -> list[Any]:
+    return sorted({str(missing.get("reason")) for row in (receipt or {}).get("omitted_checks") or []
+                   if row.get("check_id") == check_id for missing in row.get("missing") or []})
+
+
+def r10h_credit_pass(found: dict[str, Any]) -> list[str]:
+    entry = found["r10h_credit"]
+    check_id = entry["check_id"]
+    problems = []
+    for name in ("gap", "human"):
+        rows = r10h_rule_rows(entry[name]["receipt"])
+        if entry[name]["bind"][0] != 0 or [(row.get("credit"), row.get("no_single_rule_credit")) for row in rows] != [
+                ("no single-rule credit", [check_id])]:
+            problems.append(f"the {name} bind gives {entry[name]['bind']!r} with rows "
+                            f"{[(row.get('rule'), row.get('credit'), row.get('no_single_rule_credit')) for row in rows]!r}")
+    rows = r10h_rule_rows(entry["mixed"]["receipt"])
+    if entry["mixed"]["bind"][0] != 0 or len(rows) != 2 or any(
+            "credit" in row or "no_single_rule_credit" in row for row in rows):
+        problems.append(f"a check under one tests rule and one shadowed rule gives {entry['mixed']['bind']!r} with rows "
+                        f"{[(row.get('rule'), row.get('credit'), row.get('no_single_rule_credit')) for row in rows]!r}")
+    patch = f"- `.pmb/broken/{check_id}.patch`: the broken copy of `{check_id}` ("
+    wanted = {"gap": [patch, "); the check must fail on it.", f"`{check_id}` carries no single-rule credit (only named_gap "
+                      "rules list it): its broken copy breaks the outcome the check detects and is never a rule deletion",
+                      "the copy refuses that valid payload"],
+              "human": [patch, f"`{check_id}` carries no single-rule credit (only human_only rules list it)",
+                        "the copy breaks the permitted boundary or lifecycle step the check observes"],
+              "mixed": [patch, "); the check must fail on it."]}
+    for name, lines in wanted.items():
+        text = entry[name]["brief"]["text"] or ""
+        if entry[name]["brief"]["run"][0] != 0:
+            problems.append(f"the {name} build brief gives {entry[name]['brief']['run']!r}")
+        problems += [f"the {name} build brief lacks {line!r}" for line in lines if line not in text]
+    if "carries no single-rule credit" in (entry["mixed"]["brief"]["text"] or ""):
+        problems.append("the mixed build brief marks a check a tests rule credits")
+    return problems
+
+
+def r10h_adoption(found: dict[str, Any]) -> list[str]:
+    if "r10h_adoption" not in found:
+        return ["git is missing, so the adoption fixtures have no plans head"]
+    entry = found["r10h_adoption"]
+    problems = []
+    real = {unit_id: row["sha256"] for unit_id, row in R10H_SIX.items()}
+    if entry["digests"] != real or entry["rewritten"] != sorted(R10H_SIX):
+        problems.append(f"the six texts hash {entry['digests']!r}, not the pinned index's {real!r}, or the successor "
+                        f"rewrote only {entry['rewritten']!r}")
+    if entry["before"] != {unit_id: (True, "check") for unit_id in R10H_SIX}:
+        problems.append(f"at the pinned plans the six units read {entry['before']!r}")
+    if entry["after"] != {unit_id: (False, "build") for unit_id in R10H_SIX}:
+        problems.append(f"at the successor recording producer adoption the six units read {entry['after']!r}")
+    status = (entry["accepted"]["after"] or {}).get("status")
+    if entry["accepted"]["code"] != 0 or status != "accepted":
+        problems.append(f"unblock --adoption {R10H_TICKET_UNIT} of an accepted ticket with gate and binding evidence "
+                        f"gives {entry['accepted']['code']!r} ({status!r}): {entry['accepted']['lines']!r}")
+    status = (entry["checked"]["after"] or {}).get("status")
+    if entry["checked"]["code"] != 0 or status != "checked":
+        problems.append(f"unblock --adoption of a filled ticket without evidence gives {entry['checked']['code']!r} "
+                        f"({status!r}): {entry['checked']['lines']!r}")
+    return problems
+
+
+def r10h_adoption_refused(found: dict[str, Any]) -> list[str]:
+    if "r10h_adoption" not in found:
+        return ["git is missing, so the adoption fixtures have no plans head"]
+    entry = found["r10h_adoption"]
+    problems = []
+    if entry["pinned"]["code"] != 3 or entry["pinned"]["changed"]:
+        problems.append(f"unblock --adoption {R10H_TICKET_UNIT} at the pinned plans gives {entry['pinned']['code']!r}, "
+                        f"changed {entry['pinned']['changed']!r}: {entry['pinned']['lines']!r}")
+    handed = entry["handed"]
+    if handed["code"] != 2 or handed["changed"] or not any(
+            "is never moved back to draft; nothing written" in line for line in handed["lines"]):
+        problems.append(f"unblock --adoption of a handed-off ticket without evidence gives {handed['code']!r}, changed "
+                        f"{handed['changed']!r}: {handed['lines']!r}")
+    if entry["variants"] != {"pending": (True, "check"), "contradictory": (True, "check")}:
+        problems.append(f"a pending or contradictory registration line reads {entry['variants']!r}")
+    return problems
+
+
+def r10h_pending(found: dict[str, Any]) -> list[str]:
+    entry = found["r10h_pending"]
+    item_check = entry["item_check"]
+    problems = []
+    third = {row.get("check_id"): row.get("state") for row in entry["receipts"]["third"].get("deferred_checks") or []}
+    if entry["link"][0] != 0 or entry["contents"][0] == entry["contents"][1] or ".g1." not in entry["third_name"] or \
+            third != {item_check: "ready", "nu_journey_check": "ready"}:
+        problems.append(f"after a generation-bumping link the dispatch receipt {entry['third_name']} marks {third!r} "
+                        f"(link {entry['link']!r}, bind {entry['third']!r})")
+    a2 = entry["a2"]
+    text = a2["text"] or ""
+    if a2["run"][0] != 0 or "### J-r10c" not in text or f"### {item_check}" in text or \
+            f"Not written again: {item_check}" not in text:
+        problems.append(f"the second checks attempt gives {a2['run']!r} and renders "
+                        f"{[line for line in text.splitlines() if line.startswith(('### ', 'Not written'))]!r}")
+    attempt = (a2["receipt"] or {}).get("checks_attempt") or {}
+    if [row.get("check_id") for row in attempt.get("credits") or []] != ["nu_journey_check"] or [
+            row.get("check_id") for row in attempt.get("not_written_again") or []] != [item_check] or [
+            row.get("path") for row in (a2["receipt"] or {}).get("landed_attempts") or []] != [entry["a1_path"]]:
+        problems.append(f"the second checks attempt's receipt records {attempt!r} and "
+                        f"{(a2['receipt'] or {}).get('landed_attempts')!r}")
+    return problems
+
+
+def r10h_pending_refused(found: dict[str, Any]) -> list[str]:
+    entry = found["r10h_pending"]
+    problems = []
+    for name in ("again", "a3"):
+        result = entry[name]
+        if result["run"][0] != 2 or result["text"] is not None or not any(
+                line.startswith("brief refused: nothing is pending: every ready deferred check and recheck is ")
+                for line in result["run"][1]):
+            problems.append(f"brief --checks-attempt with every ready check credited ({name}) gives {result['run']!r}")
+    return problems
+
+
+def r10h_lineage(found: dict[str, Any]) -> list[str]:
+    entry = found["r10h_lineage"]
+    receipt = entry["dispatch_receipt"]
+    gate = [row for row in receipt.get("binding_receipts") or [] if row.get("role") == "gate"]
+    wanted = f"{entry['shas']['reopened']}.g1.gate.1.json"
+    problems = []
+    if entry["dispatch"][0] != 0 or [Path(row["path"]).name for row in gate] != [wanted]:
+        problems.append(f"bind --landed at A g2 after A g0 -> B g1 -> A g2 gives {entry['dispatch']!r}, and check "
+                        f"--for-dispatch consumes gate receipts {[row.get('path') for row in gate]!r}, not {wanted}")
+    if [Path(row["path"]).name for row in receipt.get("links") or []] != entry["links"] or len(entry["links"]) != 1:
+        problems.append(f"check --for-dispatch consumes links {receipt.get('links')!r}, not {entry['links']!r}")
+    return problems
+
+
+def r10h_lineage_refused(found: dict[str, Any]) -> list[str]:
+    entry = found["r10h_lineage"]
+    code, lines = entry["past"]
+    if code != 2 or not any("is past the gate (status accepted), and the gate binding receipt its lineage leads to is "
+                            "refused" in line for line in lines):
+        return [f"gate bind past the gate over a mislabeled gate receipt gives {code!r}: {lines!r}"]
+    return []
+
+
+def r10h_pin(found: dict[str, Any]) -> list[str]:
+    entry = found["r10h_pin"]
+    problems = []
+    on = entry["on_receipt"] or {}
+    if entry["on"][0] != 0 or on.get("not_runnable") or entry["on_brief"]["run"][0] != 0:
+        problems.append(f"an L dispatch with its provider landed on the pin gives {entry['on']!r}, not_runnable "
+                        f"{on.get('not_runnable')!r}, brief {entry['on_brief']['run']!r}")
+    outside = entry["outside_receipt"] or {}
+    check_id = entry["check_id"]
+    omitted = r10h_omitted(outside, check_id)
+    text = entry["outside_brief"]["text"] or ""
+    if entry["outside"][0] != 0 or omitted != ["not on L's pinned base"] or check_id in [
+            row.get("check_id") for row in outside.get("deferred_checks") or []] or \
+            entry["outside_brief"]["run"][0] != 0 or "not in this build: not on L's pinned base" not in text:
+        problems.append(f"an L dispatch with its enforcer off the pin gives {entry['outside']!r}, omitted {omitted!r}, "
+                        f"deferred {outside.get('deferred_checks')!r}, brief {entry['outside_brief']['run']!r}")
+    return problems
+
+
+def r10h_pin_refused(found: dict[str, Any]) -> list[str]:
+    entry = found["r10h_pin"]
+    off = entry["off_receipt"] or {}
+    named = f"uses Config from zeta::store: provider WN-P-001, landed at {'f' * 40}, not on L's pinned base"
+    problems = []
+    if entry["off"][0] != 0 or off.get("not_runnable") != [{"surface": "uses Config from zeta::store",
+                                                             "provider": "WN-P-001", "landed": "f" * 40,
+                                                             "reason": "not on L's pinned base"}]:
+        problems.append(f"an L dispatch with its provider off the pin gives {entry['off']!r}, not_runnable "
+                        f"{off.get('not_runnable')!r}")
+    result = entry["off_brief"]
+    if result["run"][0] != 2 or result["text"] is not None or not any(named in line for line in result["run"][1]):
+        problems.append(f"the build brief of a not-runnable L WorkNode gives {result['run']!r}")
+    return problems
+
+
+def r10h_route(found: dict[str, Any]) -> list[str]:
+    entry = found["r10h_route"]
+    check_id = entry["check_id"]
+    problems = []
+    rows = r10h_rule_rows(entry["gate_receipt"])
+    if entry["gate"][0] != 0 or [(row.get("route"), row.get("base_module")) for row in rows] != [
+            ("base_and_enforcer_builds", "zeta::store")]:
+        problems.append(f"gate bind of a base_module beside an enforcer gives {entry['gate']!r} with rows "
+                        f"{[(row.get('route'), row.get('base_module')) for row in rows]!r}")
+    gone = entry["gone_receipt"] or {}
+    gaps = [gap for gap in gone.get("owner_build_gaps") or [] if gap.get("missing_module") == "zeta::store"]
+    if entry["gone"][0] != 0 or [(gap.get("reason"), bool(gap.get("repair"))) for gap in gaps] != [
+            ("base module missing", True)] or r10h_omitted(gone, check_id) != ["base module missing"]:
+        problems.append(f"a P dispatch on a base without the base module gives {entry['gone']!r}, gaps {gaps!r}, "
+                        f"omitted {gone.get('omitted_checks')!r}")
+    held = entry["pinned_receipt"] or {}
+    gaps = [gap for gap in held.get("owner_build_gaps") or [] if gap.get("missing_module") == "zeta::store"]
+    if entry["pinned"][0] != 0 or [(gap.get("reason"), "repair" in gap) for gap in gaps] != [
+            ("not on L's pinned base", False)] or r10h_omitted(held, check_id) != ["not on L's pinned base"] or check_id in [
+            row.get("check_id") for row in held.get("deferred_checks") or []]:
+        problems.append(f"an L dispatch on a pin without the base module gives {entry['pinned']!r}, gaps {gaps!r}, "
+                        f"omitted {held.get('omitted_checks')!r}, deferred {held.get('deferred_checks')!r}")
+    return problems
+
+
+def r10h_route_refused(found: dict[str, Any]) -> list[str]:
+    entry = found["r10h_route"]
+    code, lines = entry["moved"]
+    if code != 2 or not any("the base module moved: the base holds the same surface at zeta::records, so bind "
+                            "--landed refuses" in line for line in lines) or not all(
+            ".gate." in name for name in entry["moved_tree"]):
+        return [f"a dispatch whose base module moved gives {code!r}: {lines!r}; tree {entry['moved_tree']!r}"]
+    return []
+
+
+def r10h_shadowed(found: dict[str, Any]) -> list[str]:
+    entry = found["r10h_shadowed"]
+    receipt = entry["receipt"] or {}
+    if receipt.get("verdict") == "bound" or not any(
+            "a shadowed rule binds its reachable cases" in str(gap.get("missing")) for gap in receipt.get("gaps") or []):
+        return [f"bind of an evidence-only shadowed rule gives {entry['bind']!r}, verdict {receipt.get('verdict')!r}, "
+                f"gaps {receipt.get('gaps')!r}"]
+    return []
+
+
+def r10h_receipts(found: dict[str, Any]) -> list[str]:
+    entry = found["r10h_receipts"]
+    problems = []
+    if entry["named"]["run"][0] != 0 or not entry["named"]["text"]:
+        problems.append(f"a build brief from the canonical dispatch receipt gives {entry['named']['run']!r}")
+    if entry["since_dispatch"][0] != 0:
+        problems.append(f"bind --landed --since the dispatch receipt gives {entry['since_dispatch']!r}")
+    return problems
+
+
+def r10h_receipts_refused(found: dict[str, Any]) -> list[str]:
+    entry = found["r10h_receipts"]
+    problems = []
+    for name, fragment in (("plain", "a binding receipt given by path keeps its canonical name"),
+                           ("bare", "--bind-receipt needs --base-root"),
+                           ("other", "not the attempt's exact base")):
+        result = entry[name]
+        if result["run"][0] != 2 or result["text"] is not None or not any(fragment in line
+                                                                          for line in result["run"][1]):
+            problems.append(f"brief ({name}) gives {result['run']!r}")
+    code, lines = entry["since_gate"]
+    if code != 2 or not any(f"--since {entry['gate_path']} is not a dispatch binding receipt" in line for line in lines):
+        problems.append(f"bind --landed --since a gate receipt gives {code!r}: {lines!r}")
+    return problems
+
+
+def r10h_help(found: dict[str, Any]) -> list[str]:
+    text = " ".join(" ".join(found["r10h_help"]["brief"][1]).split())
+    bind_text = " ".join(" ".join(found["r10h_help"]["bind"][1]).split())
+    problems = [f"brief --help lacks {fragment!r}" for fragment in (
+        "--landed-attempt", "--base-root", "the pending subset", "refused when nothing is pending",
+        "refused when it records the WorkNode not runnable at its pin") if fragment not in text]
+    problems += [f"bind --help lacks {fragment!r}" for fragment in ("dispatch",) if fragment not in bind_text]
+    return problems
+
+
+R10H_LISTED = {
+    "broken-copy": ["amendment 18: no check is exempt", "is never a rule deletion"],
+    "bind-receipt": ["exact (content, generation) nodes", "brief --bind-receipt needs --base-root",
+                     "refuses a dispatch receipt that lists not_runnable (exit 2), naming each provider and its landed "
+                     "commit"],
+    "reaches-form": ["decided per callable (contract, rule, surface, surface_ref)",
+                     "a duplicate refused naming both carriers", "a shadowed rule with no check_ids and no test_gaps"],
+    "leftover-target": ["the legacy bare-id branch follows the one carrier trace"],
+    "design-source": ["a second covered screen", "with no design_source whose context.screen the catalogue covers"],
+    "wiring-resolve": ["a local list missing from a surviving file falls back to prior_plan_head",
+                       "never has to resolve live"],
+    "unblock": ["a family counts as adopted only when its own line records producer adoption",
+                "is refused (exit 2), its file unchanged"],
+    "bind": ["\"no single-rule credit\" in the reached_rule row", "not_runnable with its landed commit",
+             "a moved base module is refused naming its new path", "--since takes a dispatch receipt only"],
+    "link": ["records both ends with their generations"],
+    "brief-receipt": ["--landed-attempt <brief receipt>", "checks_attempt.credits",
+                      "every check's .pmb/broken/<check id>.patch line"]}
+
+
+def r10h_list_checks(found: dict[str, Any]) -> list[str]:
+    code, lines = found["listing"]
+    problems = [] if code == 0 else [f"check --list-checks exits {code!r}"]
+    for name, phrases in R10H_LISTED.items():
+        row = next((line for line in lines if re.search(rf"\s{re.escape(name)}\s{{2,}}", line)), "")
+        flat = " ".join(row.split())
+        lacking = [phrase for phrase in phrases if phrase not in flat]
+        if lacking:
+            problems.append(f"the {name} row lacks {lacking!r}")
+    return problems
+
+
+R10H_CASES = [
+    {"id": "r10h-broken-copy-marker-pass",
+     "source": "fix 10h, R129 (revised by the lead): every check keeps its broken copy; a check only named_gap or "
+               "human_only rules list carries the no-single-rule-credit marker on its binding row and its build brief's "
+               "patch line says what its broken copy breaks; a check one tests rule and one shadowed rule list carries "
+               "no marker",
+     "problems_lack": [("r10h_credit_gap_copy", "names no broken_copy")],
+     "compiled": r10h_credit_pass},
+    {"id": "r10h-broken-copy-marker-refused",
+     "source": "fix 10h, R129 (revised by the lead): a named gap's passing payload with an empty broken_copy is refused "
+               "by broken-copy",
+     "problems_hold": [("r10h_credit_gap_empty", "names no broken_copy: the plausible wrong build it must fail")]},
+    {"id": "r10h-adoption-six-pass",
+     "source": "fix 10h, R130: the real text of CV-623, CV-624, PP-151, PP-152, SP-603 and SP-604 at a scratch "
+               "successor of the pinned plans that records producer adoption in each Current registration line: each "
+               "becomes build; the ticket goes to accepted with gate and binding evidence, and to checked without it",
+     "compiled": r10h_adoption},
+    {"id": "r10h-adoption-six-refused",
+     "source": "fix 10h, R130: at the pinned plans the six stay gated (unblock exits 3, nothing written); a pending or "
+               "contradictory registration line stays gated; a handed-off ticket without evidence is refused with exit 2 "
+               "and left unchanged",
+     "compiled": r10h_adoption_refused},
+    {"id": "r10h-callable-scope-pass",
+     "source": "fix 10h, R131: an outside entry for a callable of a unit a set-mate holds whole passes when the set-mate "
+               "enforces only another callable (its held claim names another surface_ref)",
+     "problems_lack": [("r10h_callable_other", "WN-N-002: reaches NU-005: an outside entry, but WN-N-003")]},
+    {"id": "r10h-callable-scope-refused",
+     "source": "fix 10h, R131: the outside entry is refused for the callable the set-mate claims, and for any callable "
+               "when the set-mate's claim names no surface_ref",
+     "problems_hold": [("r10h_callable_same", "WN-N-002: reaches NU-005: an outside entry, but WN-N-003 of set N holds "
+                                              "it whole as a source unit (unit_parts whole) and enforces"),
+                       ("r10h_callable_every", "WN-N-002: reaches NU-005: an outside entry, but WN-N-003 of set N holds "
+                                               "it whole as a source unit (unit_parts whole)")]},
+    {"id": "r10h-pending-subset-pass",
+     "source": "fix 10h, R132: ready status carries across a generation-bumping link, and a checks attempt given the "
+               "landed attempt's brief receipt renders only the checks it did not credit, recording its credits under "
+               "checks_attempt",
+     "compiled": r10h_pending},
+    {"id": "r10h-pending-subset-refused",
+     "source": "fix 10h, R132: with every ready check credited by a landed attempt, brief --checks-attempt is refused "
+               "with exit 2 and writes nothing",
+     "compiled": r10h_pending_refused},
+    {"id": "r10h-lineage-generations-pass",
+     "source": "fix 10h, R133: after A g0 -> reopened B g1 -> refreshed A g2, dispatch selects B's g1 gate receipt and "
+               "the hand-off record lists the link it consumed",
+     "compiled": r10h_lineage},
+    {"id": "r10h-lineage-generations-refused",
+     "source": "fix 10h, R133: gate bind past the gate reports a mislabeled gate receipt instead of ignoring it",
+     "compiled": r10h_lineage_refused},
+    {"id": "r10h-pinned-base-pass",
+     "source": "fix 10h, R134: an L WorkNode whose provider landed on its pin is runnable, and an outside check whose "
+               "enforcer is off the pin is left out of L's build, not deferred",
+     "problems_lack": [("r10h_pin_on", "not runnable at its pin")],
+     "compiled": r10h_pin},
+    {"id": "r10h-pinned-base-refused",
+     "source": "fix 10h, R134 (lead's ruling): a uses provider off L's pin goes to not_runnable with its landed commit; "
+               "check --for-dispatch and the build brief refuse with exit 2, naming the provider and its landed commit",
+     "problems_hold": [("r10h_pin_off", "records the WorkNode not runnable at its pin (uses Config from zeta::store: "
+                                        f"provider WN-P-001, landed at {'f' * 40}, not on L's pinned base)")],
+     "compiled": r10h_pin_refused},
+    {"id": "r10h-base-route-pass",
+     "source": "fix 10h, R135: gate bind binds a base_module beside an enforcer; a P dispatch on a base without the "
+               "module records a repair gap and leaves its checks out; in set L the lost base route is a pinned-base "
+               "gap, never deferred",
+     "compiled": r10h_route},
+    {"id": "r10h-base-route-refused",
+     "source": "fix 10h, R135: a dispatch whose base module moved is refused, naming the path the base now holds",
+     "compiled": r10h_route_refused},
+    {"id": "r10h-covered-screens-pass",
+     "source": "fix 10h, R136: a visual check on a state of the covered screen keeps one covered screen; a pre-0.13.0 "
+               "creative WorkNode with design_source passes dispatch",
+     "problems_lack": [("r10h_screens_state", "catalogue-covered screens"),
+                       ("r10h_screens_creative_kept", "compiled before 0.13.0, has no design_source")]},
+    {"id": "r10h-covered-screens-refused",
+     "source": "fix 10h, R136: with the catalogue, a second covered screen is refused, and a pre-0.13.0 creative "
+               "WorkNode without design_source whose context.screen is covered is refused at dispatch",
+     "problems_hold": [("r10h_screens_two", "it builds 2 catalogue-covered screens (scr-zeta-other: "),
+                       ("r10h_screens_creative_bare", "context.screen names the catalogue-covered screen scr-zeta-status, "
+                                                      "and this creative WorkNode, compiled before 0.13.0, has no "
+                                                      "design_source")]},
+    {"id": "r10h-check-ids-pass",
+     "source": "fix 10h, R137: an item check and a journey check with distinct ids pass",
+     "problems_lack": [("r10h_duplicate_once", "is carried by")]},
+    {"id": "r10h-check-ids-refused",
+     "source": "fix 10h, R137: one check id carried by an item and a journey is refused",
+     "problems_hold": [("r10h_duplicate_twice", "and journey J-r10h's check; every check id is distinct within a "
+                                                "WorkNode")]},
+    {"id": "r10h-shadowed-evidence-pass",
+     "source": "fix 10h, R138: an evidence-only named_gap rule passes reaches-form",
+     "problems_lack": [("r10h_named_gap_bare", "reaches BE-001")]},
+    {"id": "r10h-shadowed-evidence-refused",
+     "source": "fix 10h, R138: an evidence-only shadowed rule is refused by reaches-form and is a test gap in bind",
+     "problems_hold": [("r10h_shadowed_bare", "a shadowed rule with no check_ids and no test_gaps")],
+     "compiled": r10h_shadowed},
+    {"id": "r10h-receipt-reads-pass",
+     "source": "fix 10h, R139: the canonical dispatch receipt at the attempt's base renders the build brief, and bind "
+               "--since takes the dispatch receipt",
+     "compiled": r10h_receipts},
+    {"id": "r10h-receipt-reads-refused",
+     "source": "fix 10h, R139: a receipt named binding.json, a receipt without --base-root or at another base, and a "
+               "gate receipt given to bind --since are refused",
+     "compiled": r10h_receipts_refused},
+    {"id": "r10h-bare-leftover-pass",
+     "source": "fix 10h, R141: a bare-id leftover whose target carries the id in an owned journey resolves",
+     "problems_lack": [("r10h_trace_journey", "leftover ZE-005-A002 goes WN-P-005 -> WN-P-006")]},
+    {"id": "r10h-bare-leftover-refused",
+     "source": "fix 10h, R141: the same leftover is refused when the target's journey does not carry the id",
+     "problems_hold": [("r10h_trace_none", "WN-P-005: leftover ZE-005-A002 goes WN-P-005 -> WN-P-006")]},
+    {"id": "r10h-local-route-pass",
+     "source": "fix 10h, R142: a local_action removal row whose list is gone from the surviving file resolves at "
+               "prior_plan_head, and a live row naming its declared handler passes",
+     "problems_lack": [("r10h_wiring_listless_prior", "wiring row 1"), ("r10h_wiring_live", "is not the local route")]},
+    {"id": "r10h-local-route-refused",
+     "source": "fix 10h, R142: a wrong historical handler and a wrong live handler are refused against the declared "
+               "local route",
+     "problems_hold": [("r10h_wiring_listless_wrong", "handler_location 'wrong::handler' is not the local route"),
+                       ("r10h_wiring_live_wrong", "handler_location 'crates/zeta/src/sweep.rs' is not the local route")]},
+    {"id": "r10h-list-checks",
+     "source": "fix 10h: check --list-checks names amendment 18's rules on each row FORMAT lists them under",
+     "compiled": r10h_list_checks},
+    {"id": "r10h-help-text",
+     "source": "fix 10h, R143: brief's help names --landed-attempt, --base-root, the pending subset and the not-runnable "
+               "refusal, and design-manifest names a gui WorkNode's manifest, or a creative one's with design_source",
+     "problems_hold": [("r10f_creative_uncatalogued", "a gui WorkNode's manifest, or a creative one's with design_source, "
+                                                      "is checked against the catalogue's shots before dispatch")],
+     "compiled": r10h_help},
 ]
 
 
@@ -12221,7 +13840,7 @@ def run(compiler: Path) -> dict[str, Any]:
     except (KeyError, TypeError, AttributeError, StopIteration, IndexError, ValueError) as error:
         found = {"error": f"{type(error).__name__} {error}"}
     for case in AMENDMENT_CASES + ROUND4_CASES + ROUND5_CASES + ROUND6_CASES + ROUND7_CASES + ROUND8_CASES + ROUND9_CASES + (
-            ROUND10_CASES + R10E_CASES + R10F_CASES + R10G_CASES) + (
+            ROUND10_CASES + R10E_CASES + R10F_CASES + R10G_CASES + R10H_CASES) + (
             CARGO_CASES + ROUND6_CARGO_CASES if shutil.which("cargo") else []):
         try:
             problems = amendment_judge(case, found)
@@ -12230,7 +13849,7 @@ def run(compiler: Path) -> dict[str, Any]:
                         f"{found.get('round5_error', '')}{found.get('round6_error', '')}{found.get('round7_error', '')}"
                         f"{found.get('round8_error', '')}{found.get('round9_error', '')}"
                         f"{found.get('round10_error', '')}{found.get('round10f_error', '')}"
-                        f"{found.get('round10g_error', '')}"]
+                        f"{found.get('round10g_error', '')}{found.get('round10h_error', '')}"]
         verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
                          "problems": problems})
     failed = [verdict["id"] for verdict in verdicts if verdict["status"] == "fail"]
