@@ -140075,6 +140075,46 @@
           "expected": false
         },
         {
+          "case": "native_read_child_with_null_attempt_ref",
+          "parent_case": "batch_parent",
+          "child_cases": [
+            "batch_child_native_read",
+            "batch_url_2"
+          ],
+          "changes": [
+            {
+              "target": 0,
+              "path": [
+                "event",
+                "payload",
+                "provider_attempt_ref"
+              ],
+              "value": null
+            }
+          ],
+          "expected": false
+        },
+        {
+          "case": "native_read_child_with_empty_attempt_ref",
+          "parent_case": "batch_parent",
+          "child_cases": [
+            "batch_child_native_read",
+            "batch_url_2"
+          ],
+          "changes": [
+            {
+              "target": 0,
+              "path": [
+                "event",
+                "payload",
+                "provider_attempt_ref"
+              ],
+              "value": ""
+            }
+          ],
+          "expected": false
+        },
+        {
           "case": "all_failed_batch_with_successful_parent",
           "parent_case": "batch_parent_application",
           "child_cases": [

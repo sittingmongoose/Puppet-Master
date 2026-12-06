@@ -957,7 +957,7 @@ def batch_steps(parent, children):
                            'declared_child_ids': declared, 'child_ids': [v['event']['payload']['tool_use_id'] for v in children],
                            'distinct_declared': len(set(declared)),
                            'nonbool_success': [i for i, child in enumerate(children) if type(child['event']['payload']['success']) is not bool]}
-    facts = {k: [] for k in ['role_bad', 'batch_id_bad', 'parent_tool_bad', 'parent_event_bad', 'attempt_ref_missing', 'attempt_ref_forbidden', 'tool_reused', 'envelope_bad']}
+    facts = {k: [] for k in ['role_bad', 'batch_id_bad', 'parent_tool_bad', 'parent_event_bad', 'attempt_ref_missing', 'attempt_ref_forbidden', 'attempt_ref_malformed', 'tool_reused', 'envelope_bad']}
     for index, child in enumerate(children):
         e = child['event']; q = e['payload']; cm = q['meta']
         for key, bad in [('role_bad', cm.get('batch_role') != 'child'), ('batch_id_bad', cm['batch_id'] != pm['batch_id']),
@@ -969,6 +969,8 @@ def batch_steps(parent, children):
                           and not q.get('provider_attempt_ref')),
                          ('attempt_ref_forbidden', 'provider_attempt_ref' in q
                           and (cm.get('cache_state') == 'hit' or not cm.get('execution_path'))),
+                         ('attempt_ref_malformed', 'provider_attempt_ref' in q
+                          and not (isinstance(q['provider_attempt_ref'], str) and 1 <= len(q['provider_attempt_ref']) <= 256)),
                          ('tool_reused', q['tool_use_id'] == p['tool_use_id']),
                          ('envelope_bad', any(e[k] != parent['event'][k] for k in ['run_id', 'attempt_id', 'project_id', 'scope_kind']))]:
             if bad:
