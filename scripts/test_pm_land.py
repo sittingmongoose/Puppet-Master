@@ -4629,7 +4629,7 @@ class BatchClassRuleTests(BatchFixture):
         path = "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json"
         error = "historical_successor_terminal_current_snapshot_invalid"
         old_failure = {"error": error, "path": path, "terminal_run_id": terminal_run or run, "terminal_failure_count": 10}
-        new_failure = dict(old_failure) if same_hist else {**old_failure, "terminal_failure_count": 11}
+        new_failure = {**old_failure, "terminal_failure_count": 11}
         old_key = land.export_failure_key("audit-governance", "plan_migration", old_failure)
         new_key = land.export_failure_key("audit-governance", "plan_migration", new_failure)
         exact_error = "current_snapshot_inventory_json_exact_mismatch"
