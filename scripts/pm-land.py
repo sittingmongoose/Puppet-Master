@@ -2838,7 +2838,20 @@ class BatchEvidence:
                 return False
         except Exception:
             return False
-        verdict, status, old_status = record.get("verdict"), successor.get("closure_status"), target.get("closure_status")
+        if module.reaudit_record_shape_problems(record):
+            return False
+        verdict = record.get("verdict")
+        commit = record.get("recheck_commit")
+        if (not isinstance(supersedes.get("closure_id"), str)
+                or record.get("schema_id") != module.REAUDIT_RECORD_SCHEMA
+                or record.get("reaudit_id") != reaudit_id
+                or type(record.get("line")) is not int or record.get("line") != line
+                or record.get("row_sha256") != supersedes.get("row_sha256")
+                or not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit)
+                or reaudit.get("recheck_commit") != commit
+                or verdict not in module.REAUDIT_VERDICTS or reaudit.get("outcome") != verdict):
+            return False
+        status, old_status = successor.get("closure_status"), target.get("closure_status")
         if verdict == "supported":
             return status == old_status
         if verdict == "resolved_differently":
