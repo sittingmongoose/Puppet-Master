@@ -3031,6 +3031,23 @@ class BatchEvidence:
         self._cache[key] = failures
         return failures
 
+    def migration_export_failures(self, run: str, previous: bool = False) -> Optional[list[dict[str, Any]]]:
+        key = ("migration_export", run, previous)
+        if key in self._cache:
+            return self._cache[key]
+        report = self.export_report("validate-plan-migration", previous=previous)
+        raw = report.get("failures") if report is not None else None
+        failures = raw if isinstance(raw, list) and all(isinstance(row, dict) for row in raw) else None
+        if failures is not None:
+            for row in failures:
+                if (row.get("error") == "historical_successor_terminal_current_snapshot_invalid"
+                        and row.get("terminal_run_id") == run
+                        and not isinstance(row.get("terminal_failure_errors"), list)):
+                    failures = None
+                    break
+        self._cache[key] = failures
+        return failures
+
     def registry_raw_lines(self, commit: str) -> dict[int, str]:
         key = ("registry_raw", commit)
         if key not in self._cache:
@@ -3569,7 +3586,7 @@ class BatchEvidence:
         run = self.current_run_id()
         if not run:
             return "ambiguous"
-        failures = self.export_failures("validate-plan-migration", previous=previous)
+        failures = self.migration_export_failures(run, previous=previous)
         if failures is None:
             return "ambiguous"
         if error == "historical_successor_terminal_current_snapshot_invalid":
