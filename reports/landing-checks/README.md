@@ -1239,14 +1239,18 @@ provenance, read from pinned git objects at the member commit), holding exactly 
 `closure_id` (parsed with strict JSON rejecting duplicate keys and non-finite constants), whose digest
 is `reaudit.record_sha256`; the record passes the validator's shape check, its `schema_id` and `reaudit_id` are the validator's schema and the row's re-audit, its `line` and `row_sha256` are the superseded row's, its 40-hex `recheck_commit` equals the row's and names a commit in the repository, and its verdict equals `reaudit.outcome`; and the record's verdict fits the new status (`supported` keeps the old
 status, `resolved_differently` moves to the record's `status_now`, a status the validator allows,
-not open and not the old one, and `not_supported` reopens; any other verdict does not verify). The
-chain follows a row only while it has exactly one verified successor, and an open leaf counts as no
+not open and not the old one, and `not_supported` reopens; any other verdict does not verify). Its
+`dependency_hashes_at_recheck` must cover exactly its non-empty distinct `dependencies` with
+lowercase SHA-256 values, the successor's owner- and closure-evidence hash-group entries must each
+equal the snapshot entry they name while together covering exactly that snapshot, every dependency
+must pass the validator's anchor policy, and resolving each dependency from pinned git objects at
+that recheck commit must reproduce the recorded hash. The chain follows a row only while it has exactly one verified successor, and an open leaf counts as no
 successor. The digests and status sets come from the `pm-audit-closure.py` beside `pm-land.py`,
 loaded without running its command line. A standalone `pm-land.py` carries the same audited
-edge-record constants, canonical digests, shape checks, strict JSON parser and pinned
-receipt-provenance check, so the reviewed runner layout is the
-script whether or not the helper was copied beside it; helper-only anchor resolution still fails
-closed without the helper. Even with the helper, fallback staleness never reconstructs a registry
+edge-record constants, canonical digests, shape checks, strict JSON parser, pinned
+receipt-provenance check and pinned whole-file, unit, section, JSON, JSONL and JSONL-set anchor
+resolution, so the reviewed runner layout is the script whether or not the helper was copied beside
+it; a `pydef` dependency fails closed without the helper. Even with the helper, fallback staleness never reconstructs a registry
 self-anchor or batch: a row carrying `registry_self_anchor` or `registry_batch_anchor` gets no
 fallback staleness; a re-audit row (`reaudit` or `supersedes`) gets fallback staleness only when its
 bound committed records file is proven from pinned git objects at the member commit to be once-added
@@ -1286,7 +1290,11 @@ most one row key on each side. This member's receipt must bind that export for e
 or a drop); whenever the opposite side carries a `validate-plan-migration` export, the lookup
 distinguishes `present`, `absent` and `ambiguous` (including multiple occurrences in either form, or an
 unreadable export), and an excuse is allowed only when absence on the opposite side is established — a
-key that is present or ambiguous there excuses neither an addition nor a drop. They are safe to excuse inside a batch
+key that is present or ambiguous there excuses neither an addition nor a drop. An opposite export
+proves absence only when it is readable as the migration producer's failure list: `failures` is a
+list of objects, and every `terminal_failure_errors` field read for the current terminal run is
+itself a list. A well-formed export with no occurrence is valid absence proof; a non-object failure
+or a string-typed terminal-error list is ambiguous. They are safe to excuse inside a batch
 because the batch closes with `snapshot-current` (`verify --batch-close` refuses a close of a batch
 that changed `Plans/` unless it changes `current_run.json`): on any landing that touches a
 `Plans/.plan_migration/` path or `reports/landing-checks/baseline.json`, which is every follow-up's
