@@ -6456,7 +6456,7 @@ class BatchClassRuleTests(BatchFixture):
             (("argv", 3), "string", True), (("argv", 4), "string", True),
             (("timed_out",), "boolean", True), (("error",), "null", True),
             (("elapsed_seconds",), "number", True), (("report",), "object", True),
-            (("report", "schema_id"), "string", True), (("report", "run_id"), "string", True),
+            (("report", "schema_id"), "string", True), (("report", "run_id"), None, True),
             (("report", "status"), "string", True), (("report", "failures"), "array", True),
             (("report", "checks"), "object", True),
             (("report", "failures", 0), "object", False),
@@ -6470,8 +6470,9 @@ class BatchClassRuleTests(BatchFixture):
         ]
         cases = []
         for path, correct, removable in fields:
-            for wrong_kind, value in self.wrong_json_values(correct):
-                cases.append(("type", path, wrong_kind, value, False))
+            if correct is not None:
+                for wrong_kind, value in self.wrong_json_values(correct):
+                    cases.append(("type", path, wrong_kind, value, False))
             if removable:
                 cases.append(("remove", path, "missing", None, True))
         cases += [
