@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-07T14:06:22Z",
+  "generated_at_utc": "2026-12-07T16:03:14Z",
   "gui_related_units": {
     "count": 3956,
     "units": [
@@ -48489,92 +48489,6 @@
           "cmd.graph.select_node",
           "self.enabled",
           "self.require_current_override_receipt"
-        ]
-      },
-      {
-        "count": 5090,
-        "error": "event_authority_closure_token_ledger_stale",
-        "sample": [
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "active_generation.v1"
-          },
-          {
-            "detail": "stale pin: Plans/Provider_Stream_Mapping_External_Reference_A2A.md",
-            "exact_token": "actual.usages"
-          },
-          {
-            "detail": "stale pin: Plans/Goal_Runtime_System.md",
-            "exact_token": "affected_scope.scope_kind"
-          },
-          {
-            "detail": "stale pin: Plans/touch_closure.json",
-            "exact_token": "alias_bindings.exact_target"
-          },
-          {
-            "detail": "stale pin: Plans/Executor_Protocol.md",
-            "exact_token": "all_writers.stop_block.v1"
-          },
-          {
-            "detail": "stale pin: Plans/Automated_Testing_System.md",
-            "exact_token": "all_writers.v7"
-          },
-          {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "all_writers.v8"
-          },
-          {
-            "detail": "stale pin: Plans/Goal_Runtime_System.md",
-            "exact_token": "allowed_scope.write_allowed"
-          },
-          {
-            "detail": "stale pin: Plans/Automated_Testing_System.md",
-            "exact_token": "anchor.retained_event_count"
-          },
-          {
-            "detail": "stale pin: Plans/Planning_Ledger_System.md",
-            "exact_token": "anchor.v1"
-          },
-          {
-            "detail": "stale pin: Plans/agent-rules-context.md",
-            "exact_token": "app.agent_rules.application_markdown"
-          },
-          {
-            "detail": "stale pin: Plans/Settings_System.md",
-            "exact_token": "app.agent_rules.dry_method_default_guard"
-          },
-          {
-            "detail": "stale pin: Plans/orchestrator-subagent-integration.md",
-            "exact_token": "app.coordination_append.v1"
-          },
-          {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "app.coordination_append.v2"
-          },
-          {
-            "detail": "stale pin: Plans/Scheduling_and_Quota_Resume.md",
-            "exact_token": "app.schedule_dispatch.v1"
-          },
-          {
-            "detail": "stale pin: Plans/Executor_Protocol.md",
-            "exact_token": "append_original.v3"
-          },
-          {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "application.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "application_automation_pause.v1"
-          },
-          {
-            "detail": "stale pin: Plans/Automated_Testing_System.md",
-            "exact_token": "application_workflow_contracts.schema.json"
-          },
-          {
-            "detail": "stale pin: Plans/Executor_Protocol.md",
-            "exact_token": "apply_native.v3"
-          }
         ]
       },
       {
