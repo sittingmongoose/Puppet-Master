@@ -468,6 +468,29 @@ def load_section_bodies(root: Path, units: dict[str, dict[str, Any]], starts: di
     return bodies
 
 
+def anchor_or_blank(line: str) -> bool:
+    return not line.strip() or ANCHOR_ONLY.match(line) is not None
+
+
+def heading_top(lines: list[str], heading: int) -> int:
+    top = heading
+    number = heading - 1
+    while number >= 1 and anchor_or_blank(lines[number - 1]):
+        if lines[number - 1].strip():
+            top = number
+        number -= 1
+    return top
+
+
+def led_heading(lines: list[str], line: int) -> int | None:
+    if not 0 < line <= len(lines) or not ANCHOR_ONLY.match(lines[line - 1]):
+        return None
+    number = line + 1
+    while number <= len(lines) and anchor_or_blank(lines[number - 1]):
+        number += 1
+    return number if number <= len(lines) and HEADING.match(lines[number - 1]) else None
+
+
 class PlanIndex:
     def __init__(self, root: Path, decision_dir: Path | None) -> None:
         self.root = root
@@ -998,7 +1021,8 @@ class OwnerRules:
             sections[(location["heading_line"], location.get("heading_level", 3))].append((start, unit_id))
         spans = []
         for (heading_line, level), members in sections.items():
-            end = next((number - 1 for number, depth in heads if number > heading_line and depth <= level), len(lines))
+            end = next((heading_top(lines, number) - 1 for number, depth in heads if number > heading_line and depth <= level),
+                       len(lines))
             members.sort()
             for position, (start, unit_id) in enumerate(members):
                 stop = members[position + 1][0] - 1 if position + 1 < len(members) else end
@@ -1782,7 +1806,8 @@ class BindingReferences:
         heads = self.headings(doc)
         position = next(position for position, head in enumerate(heads) if head[0] == line)
         level, title = heads[position][1], heads[position][2]
-        end = next((head[0] - 1 for head in heads[position + 1:] if head[1] <= level), len(self.doc_lines(doc)))
+        lines = self.doc_lines(doc)
+        end = next((heading_top(lines, head[0]) - 1 for head in heads[position + 1:] if head[1] <= level), len(lines))
         return line, end, title
 
     def numbered(self, doc: str, number: str) -> int | None:
@@ -1799,6 +1824,9 @@ class BindingReferences:
             line = self.loose_anchors[doc].get(heading_slug(anchor))
         if line is None:
             return None
+        led = led_heading(self.doc_lines(doc), line)
+        if led is not None and any(number == led for number, _, _ in self.headings(doc)):
+            return led
         return max((number for number, _, _ in self.headings(doc) if number <= line), default=None)
 
     def units_within(self, doc: str, start: int, end: int) -> list[str]:
@@ -1855,7 +1883,8 @@ class BindingReferences:
                         if not matches:
                             continue
                         position = matches[min(nth, len(matches) - 1)]
-                        end = heads[position + 1][0] - 1 if position + 1 < len(heads) else len(self.doc_lines(doc))
+                        lines = self.doc_lines(doc)
+                        end = heading_top(lines, heads[position + 1][0]) - 1 if position + 1 < len(heads) else len(lines)
                         self.lineage_places[f"{span_map}:{row['span_id']}"] = (doc, heads[position][0], end,
                                                                                heads[position][2])
         return self.lineage_places.get(ref)
@@ -2117,7 +2146,8 @@ class BindingReferences:
     def section_passage(self, doc: str, start: int, end: int, title: str) -> tuple[str, list[str], dict[str, Any] | None]:
         lines = self.doc_lines(doc)
         units = self.units_within(doc, start, end)
-        stop = min(self.index.units[unit_id]["source_location"]["heading_line"] for unit_id in units) - 1 if units else end
+        stop = heading_top(lines, min(self.index.units[unit_id]["source_location"]["heading_line"]
+                                      for unit_id in units)) - 1 if units else end
         lead = [line for line in lines[start - 1:stop] if not ANCHOR_ONLY.match(line)]
         body = [line for line in lead[1:] if line.strip() and not HEADING.match(line) and not CONTRACT_REF_LINE.match(line)
                 and not line.strip().startswith("```")]
@@ -5890,7 +5920,8 @@ def heading_section(lines: list[str], anchor: str) -> tuple[str | None, str | No
     if len(hits) > 1:
         return None, f"{len(hits)} headings read {anchor!r}; the anchor names one"
     number, level = hits[0][0], hits[0][1]
-    end = next((heading[0] for heading in headings if heading[0] > number and heading[1] <= level), len(lines))
+    end = next((heading_top(lines, heading[0] + 1) - 1 for heading in headings if heading[0] > number and heading[1] <= level),
+               len(lines))
     return "\n".join(lines[number:end]), None
 
 
@@ -6792,7 +6823,12 @@ class T3Refs:
 
     def digest(self, area: str) -> str | None:
         if area not in self.digests:
-            files, trouble = reference_files(self.path(area)) if T3_KEY.fullmatch(f"t3:{area}") else ([], None)
+            if not T3_KEY.fullmatch(f"t3:{area}"):
+                files, trouble = [], None
+            elif self.folder.is_symlink():
+                files, trouble = [], f"{self.folder.name} is a symbolic link"
+            else:
+                files, trouble = reference_files(self.path(area))
             lines = []
             for name, item in files:
                 try:
@@ -11932,7 +11968,8 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
                                                                 "receipt fails on it in any set; from 0.10.0 a reference root that "
                                                                 "exists but is not a folder is refused, and so is a link or an "
                                                                 "unreadable file or folder under a dot-name (dot-names stay out of "
-                                                                "the digest)"),
+                                                                "the digest); a t3refs folder that is itself a symbolic link is "
+                                                                "refused for every area"),
     ("t3-prefill", ROUND5_CHECKS_FROM, "skeleton", "", "skeleton --t3-tags writes t3_refs from the T3 tags, and a T3 areas "
                                                        "section in the context packet with each area's key, folder and digest; "
                                                        "from 0.9.0 each key carries its reference's digest: the sha256 of one "

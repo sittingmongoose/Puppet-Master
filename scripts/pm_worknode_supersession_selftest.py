@@ -1323,8 +1323,53 @@ BINDING_DOCS = {
         "plan_unit_id: EPS-003\n"
         "```\n"
     ),
+    "Plans/Kappa.md": (
+        "# Kappa\n"
+        "\n"
+        "## Lease events\n"
+        "\n"
+        '<a id="kappa-lease-granted"></a>\n'
+        "### Lease granted\n"
+        "\n"
+        "A granted lease commits the holder, generation and epoch.\n"
+        "\n"
+        '<a id="kappa-lease-renewed"></a>\n'
+        "### Lease renewed\n"
+        "\n"
+        "A renewed lease keeps the holder and bumps the generation.\n"
+        "\n"
+        '<a id="kappa-lease-lost"></a>\n'
+        "\n"
+        '<a id="kappa-lease-lost-alias"></a>\n'
+        "### Lease lost\n"
+        "\n"
+        "A lost lease fences the old holder.\n"
+        "\n"
+        "## PlanUnits\n"
+        "\n"
+        "### KA-001 - Kappa lease keeper\n"
+        "\n"
+        "```yaml\n"
+        "plan_unit_id: KA-001\n"
+        "```\n"
+        "\n"
+        "Amended 2026-12-02: a lease keeper also records the lease epoch.\n"
+        "\n"
+        '<a id="kappa-lease-reader"></a>\n'
+        "### KA-002 - Kappa lease reader\n"
+        "\n"
+        "```yaml\n"
+        "plan_unit_id: KA-002\n"
+        "```\n"
+    ),
 }
-SPAN_MAP = "Plans/.plan_migration/selftest/span_map.jsonl"
+KAPPA_RENEWED = ('#### Kappa.md > Kappa > Lease events > Lease renewed [Plans/Kappa.md:L11-L14] (no owning unit)\n\n'
+                 'Named by KA-001 as "Kappa.md#kappa-lease-renewed".\n### Lease renewed\n\n'
+                 'A renewed lease keeps the holder and bumps the generation.')
+KAPPA_LOST = ('#### Kappa.md > Kappa > Lease events > Lease lost [Plans/Kappa.md:L18-L21] (no owning unit)\n\n'
+              'Named by KA-001 as "#kappa-lease-lost-alias".\n### Lease lost\n\nA lost lease fences the old holder.')
+KAPPA_PROSE = "Text of KA-001 after its YAML block:\nAmended 2026-12-02: a lease keeper also records the lease epoch."
+SPAN_MAP ="Plans/.plan_migration/selftest/span_map.jsonl"
 SPAN_ROWS = [("Epsilon-S0001", "Epsilon", 1), ("Epsilon-S0002", "7. Upload rules", 3), ("Epsilon-S0003", "8. Routing notes", 7)]
 ARCHIVE_SIZES = {"BE-002": 70000, "BE-003": 80000, "BE-004": 90000}
 BINDING_UNITS = {
@@ -1359,6 +1404,12 @@ BINDING_UNITS = {
     "EPS-003": ("Plans/Epsilon.md", "Epsilon purge", "The Epsilon purge removes sent files after the retention term.",
                 ["A purge must retry 5 times before it raises the `purge_stalled` alarm.",
                  "The purge report shows `stalled` when retries run out.", "A purge never deletes an unsent file."]),
+    "KA-001": ("Plans/Kappa.md", "Kappa lease keeper",
+               "The Kappa lease keeper renews a lease as Kappa.md#kappa-lease-renewed sets out and fences it as "
+               "`#kappa-lease-lost-alias` requires.",
+               ["A lease keeper renews only a lease it holds."]),
+    "KA-002": ("Plans/Kappa.md", "Kappa lease reader", "The Kappa lease reader reads the current lease holder.",
+               ["The lease reader returns the current holder."]),
 }
 UNIT_EXTRAS = {"EPS-001": {"source_lineage": [f"{SPAN_MAP}:Epsilon-S0002"]}, "EPS-002": {"gui_related": True}}
 LINEAGE_CUT = ("Lineage cut: EPS-001 lost text that this packet leaves out as lineage or retired: Plans/Epsilon.md:L3-L6 "
@@ -1481,6 +1532,15 @@ BINDING_CASES = [
         "context_lacks": ["[heading only"],
         "gap": None, "size_flag": True,
         "largest": ["BE-004", "BE-003", "BE-002"],
+    },
+    {
+        "id": "binding-anchor-line-before-a-heading-names-that-heading",
+        "source": "anchor fix 1 (2026-12-07): an anchor line with only blank or anchor lines before the next heading "
+                  "names that heading's section, and the section before it ends above the anchor line, for named "
+                  "passages and for the lines a unit owns",
+        "unit": "KA-001", "budget": 40000,
+        "context_has": [KAPPA_RENEWED, KAPPA_LOST, KAPPA_PROSE],
+        "context_lacks": ["A granted lease commits", '<a id="kappa-lease-reader"></a>'],
     },
 ]
 
@@ -3552,10 +3612,13 @@ def round6_variants(module: ModuleType, index: Any, root: Path, paths: dict[str,
     (linked_root / "t3refs/storage/link.md").symlink_to(linked_root / "t3refs/storage/README.md")
     unreadable_root = reference_folder(root / "refs-unreadable", T3_FULL)
     locked = unreadable_root / "t3refs/storage/cases/expiry.md"
+    root_linked = root / "refs-root-linked"
+    root_linked.mkdir()
+    (root_linked / "t3refs").symlink_to(reference_folder(root / "refs-root-target", T3_FULL) / "t3refs")
     locked.chmod(0)
     found["r6_refused_refs"] = {"readable_as_locked": os.access(locked, os.R_OK)}
     try:
-        for name, refs_root in (("linked", linked_root), ("unreadable", unreadable_root)):
+        for name, refs_root in (("linked", linked_root), ("unreadable", unreadable_root), ("root_linked", root_linked)):
             receipt = module.compile_scope(index, dict(zeta_scope(), set="C"), root / f"r6_refused_{name}", t3_tags=tags,
                                            t3_refs_root=refs_root)
             checks[f"r6_refused_{name}"] = zeta_check(module, index, root, f"r6_refused_{name}", [
@@ -5272,6 +5335,9 @@ def round10_variants(module: ModuleType, index: Any, root: Path, paths: dict[str
             "heading": planned(r10_plan_check("zeta_plan_reader_heading", "stays", "ZE-002 - Zeta reader",
                                               ["plan_unit_id: ZE-002"], ["plan_unit_id: ZE-003"])),
             "no_anchor": planned(r10_plan_check("zeta_plan_nowhere", "stays", "No such heading", ["anything"])),
+            "anchored": planned(r10_plan_check("zeta_plan_lease_renewed", "stays", "Lease renewed",
+                                               ["A renewed lease keeps the holder"], ["kappa-lease-lost"],
+                                               doc="Plans/Kappa.md")),
             "dotted": planned(r10_plan_check("zeta_plan_dotted", "stays", "ZE-001", ["keeps"], doc="Plans/../Plans/Zeta.md")),
             "mixed": planned(keeps, copy.deepcopy(fresh("WN-P-001")["acceptance_items"][0]["check"])),
             "writing": planned(keeps, writes=[ZETA_WRITES["WN-P-001"]]),
@@ -8174,6 +8240,10 @@ ROUND10_CASES = [
                        ("r10_plan_changes_pass", "is a changes check passing at --root")],
      "notes_hold": [("r10_plan_changes_fail", "is a changes check failing at --root")],
      "problems_lack": [("r10_plan_changes_fail", "plan_text check")]},
+    {"id": "r10-plan-text-section-ends-above-the-next-heading-anchor",
+     "source": "anchor fix 1 (2026-12-07): a plan_text heading's section ends above the anchor lines that lead the "
+               "next heading, so a lacks entry naming that next anchor still passes",
+     "problems_lack_notes": [("r10_plan_anchored", "plan_text check")]},
     {"id": "r10-plan-text-form-and-plan-only",
      "source": "round 10, item 14 (R68): an anchor not found and a doc with a .. part are refused; a plan_text check beside "
                "another oracle or with a write set is refused (a note on an older WorkNode)",
@@ -13556,6 +13626,10 @@ def r6_refs_linked(found: dict[str, Any]) -> list[str]:
     return refused_reference(found, "linked", "link.md is a symbolic link")
 
 
+def r6_refs_root_linked(found: dict[str, Any]) -> list[str]:
+    return refused_reference(found, "root_linked", "t3refs is a symbolic link")
+
+
 def r6_refs_unreadable(found: dict[str, Any]) -> list[str]:
     if found["r6_refused_refs"]["readable_as_locked"]:
         return ["this user can read a file with mode 000 (root?), so the unreadable reference cannot be made"]
@@ -13875,6 +13949,11 @@ ROUND6_CASES = [
      "source": "round 6, steer 2, item 4 as pm-build-coord changed it: a symbolic link in a reference folder fails the "
                "receipt in any set, and check and recompile refuse the key",
      "compiled": r6_refs_linked},
+    {"id": "reference-root-whose-t3refs-folder-is-a-symbolic-link-is-refused",
+     "source": "TOOL-ISSUES T3WAIT-R1-OPUS-20261207, finding 8: a t3refs folder that is itself a symbolic link under "
+               "--t3-refs-root is refused like a linked area folder: the receipt fails in any set, and check and "
+               "recompile refuse the key",
+     "compiled": r6_refs_root_linked},
     {"id": "reference-with-an-unreadable-file-is-refused",
      "source": "round 6, steer 2, item 4 as pm-build-coord changed it: an unreadable file in a reference folder fails the "
                "receipt in any set, and check and recompile refuse the key",
