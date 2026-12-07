@@ -1135,7 +1135,8 @@ def check_inventory(root=ROOT):
     counts = Counter(row.get("profile", "unclassified") for row in expected)
     wildcard_count = sum(row["classification"] == "wildcard_non_timestamp" for row in expected)
     role_count = sum(row["classification"] == "wildcard_non_timestamp_role" for row in expected)
-    return {"status": "fail" if errors else "pass", "nodes": len(actual),
+    outcome = {"status": "fail"} if errors else {"status": "pass"}
+    return {**outcome, "nodes": len(actual),
             "storage_nodes": counts["storage_utc_z"],
             "other_owner_nodes": counts["owner_schema"] - wildcard_count - role_count,
             "wildcard_non_timestamp_nodes": wildcard_count,

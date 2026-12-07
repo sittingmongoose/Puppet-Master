@@ -574,14 +574,11 @@
    "site:datetime_inventory:check_inventory:status_fail#1": {
     "witness": "check:datetime_unit_gate_invalid_inventory_fails"
    },
-   "site:datetime_inventory:check_inventory:status_fail#2": {
-    "witness": "check:datetime_unit_gate_unreadable_inventory_fails"
+   "site:datetime_inventory:check_inventory:scan_failed#1": {
+    "witness": "check:datetime_unit_gate_scan_exception_reports_inventory_too"
    },
-   "site:datetime_inventory:check_inventory:inventory_unreadable#1": {
+   "site:datetime_inventory:inventory_unreadable:inventory_unreadable#1": {
     "witness": "check:datetime_unit_gate_unreadable_inventory_fails"
-   },
-   "site:datetime_inventory:check_inventory:extend#1": {
-    "witness": "check:datetime_unit_gate_reports_scan_errors"
    },
    "site:datetime_inventory:check_inventory:unclassified_schema_node#1": {
     "witness": "check:datetime_unit_gate_unclassified_node"
@@ -633,6 +630,12 @@
    },
    "credit:datetime_inventory:scan:used:true excluded[file_key]['sha256'] == hashlib.sha256(text.encode()).hexdigest()#1": {
     "witness": "check:datetime_unit_scan_exclusion_pins_file_content"
+   },
+   "credit:datetime_inventory:scan:used:true inventory_exclusion is not None#1": {
+    "witness": "check:datetime_unit_snapshot_gate_reports_inventory_and_scan_failures"
+   },
+   "credit:datetime_inventory:scan:used:true path == INVENTORY#1": {
+    "witness": "check:datetime_unit_snapshot_gate_reports_inventory_and_scan_failures"
    },
    "boundary:datetime_inventory:validate_inventory:len(quote.split()) >= 2:0#1": {
     "witness": "check:datetime_unit_validate_citation_quote_two_words"
@@ -777,6 +780,9 @@
    },
    "data:walk_domain:datetime_inventory:validate_inventory:walk_first row['fields']#1": {
     "witness": "check:datetime_unit_validate_conflicting_field_profile_every_field"
+   },
+   "data:value_arithmetic:datetime_inventory:check_inventory:swap_op errors: inventory_errors + scan_errors#1": {
+    "witness": "check:datetime_unit_gate_clean_pass"
    },
    "data:walk_domain:datetime_inventory:check_inventory:walk_first sorted(actual_by_key.keys() - expected_by_key.keys())#1": {
     "witness": "check:datetime_unit_gate_every_unclassified_node"
@@ -3766,9 +3772,8 @@
    "rule": "The gate fails on an invalid or unreadable inventory, any scan error, an unclassified node, a missing node or a changed node.",
    "mutations": [
     "site:datetime_inventory:check_inventory:status_fail#1",
-    "site:datetime_inventory:check_inventory:status_fail#2",
-    "site:datetime_inventory:check_inventory:inventory_unreadable#1",
-    "site:datetime_inventory:check_inventory:extend#1",
+    "site:datetime_inventory:inventory_unreadable:inventory_unreadable#1",
+    "site:datetime_inventory:check_inventory:scan_failed#1",
     "site:datetime_inventory:check_inventory:unclassified_schema_node#1",
     "site:datetime_inventory:check_inventory:inventory_node_missing#1",
     "site:datetime_inventory:check_inventory:inventory_node_changed#1"

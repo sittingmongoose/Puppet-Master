@@ -1520,9 +1520,14 @@ def _gate(root):
     return inv.check_inventory(root)
 
 
+def _projected_gate_rows(context, *keys):
+    rows = [context.row(*key) for key in keys]
+    return _projected_rows(context, _inventory_root(context, rows), rows)
+
+
 @check("datetime_unit_gate_clean_pass")
 def _g_clean(context):
-    result = _gate(_gate_root(context, [context.row(*NAMED)]))
+    result = _gate(_gate_root(context, _projected_gate_rows(context, NAMED)))
     return result["status"] == "pass" and result["nodes"] == 1 and not result["failures"]
 
 
@@ -1545,14 +1550,14 @@ def _g_unreadable(context):
 
 @check("datetime_unit_gate_reports_scan_errors")
 def _g_scan(context):
-    root = _gate_root(context, [context.row(*NAMED)], files=[("Plans/a.txt", '{"observed_at_utc": ')])
+    root = _gate_root(context, _projected_gate_rows(context, NAMED), files=[("Plans/a.txt", '{"observed_at_utc": ')])
     result = _gate(root)
     return result["status"] == "fail" and _codes(result["failures"]) == {"unreadable_mentioning_container"}
 
 
 @check("datetime_unit_gate_unclassified_node")
 def _g_unclassified(context):
-    root = _gate_root(context, [context.row(*NAMED)], files=[("Plans/new.json", DECLARING)])
+    root = _gate_root(context, _projected_gate_rows(context, NAMED), files=[("Plans/new.json", DECLARING)])
     result = _gate(root)
     return (result["status"] == "fail" and _codes(result["failures"]) == {"unclassified_schema_node"} and
             result["unclassified_nodes"] == 1)
@@ -1626,8 +1631,8 @@ def _g_pin_value(context):
 def _cli(context):
     _, inv, _, _ = _mods()
     code = CODE.get("pm_event_datetime_inventory") or compile(Path(inv.__file__).read_text(), inv.__file__, "exec")
-    good = _gate_root(context, [context.row(*NAMED)])
-    bad = _gate_root(context, [context.row(*NAMED)], files=[("Plans/new.json", DECLARING)])
+    good = _gate_root(context, _projected_gate_rows(context, NAMED))
+    bad = _gate_root(context, _projected_gate_rows(context, NAMED), files=[("Plans/new.json", DECLARING)])
     statuses = []
     for root in (good, bad):
         argv = sys.argv
@@ -3028,7 +3033,7 @@ def _ex_id_base(context):
 
 @check("datetime_unit_gate_every_unclassified_node")
 def _g_unclassified_every(context):
-    root = _gate_root(context, [context.row(*NAMED)], files=[("Plans/new.json", DECLARING), ("Plans/new2.json", DECLARING)])
+    root = _gate_root(context, _projected_gate_rows(context, NAMED), files=[("Plans/new.json", DECLARING), ("Plans/new2.json", DECLARING)])
     result = _gate(root)
     return ([f["error"] for f in result["failures"]] == ["unclassified_schema_node"] * 2 and
             result["unclassified_nodes"] == 2)
