@@ -110,22 +110,22 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1320",
-       "line_start": 50422,
-       "line_end": 50426,
+       "line_start": 50437,
+       "line_end": 50441,
        "quote": "canonical_text: 'NEWLY AUTHORED exact payload for `testing.runtime_enabled_for_adapter@1.0.0`: schema_id `pm.event_payload.testing.runtime_enabled_for_adapter.v1`,\n  schema version 1.0.0; sole closed root at Plans/w3c_test_capture_event_contracts.schema.json#/$defs/testing_runtime_enabled_for_adapter.\n  Required properties are schema_id, schema_version, event_type, owner_operation_id, scope, source_record,\n  before_record, permission_snapshot_ref, adapter_id, project_id, capability_probe_ref, permission_snapshot_id,\n  enabled_at_utc, reason_code. All nested records are closed; extra keys refuse. Source record semantics and",
        "quote_check": "exact",
-       "quote_scope": "unit CV-1320, Plans/Contracts_V0.md:50415-50499",
-       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
+       "quote_scope": "unit CV-1320, Plans/Contracts_V0.md:50430-50514",
+       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1320",
-       "line_start": 50428,
-       "line_end": 50431,
+       "line_start": 50443,
+       "line_end": 50446,
        "quote": "  and CV-339, not a copied envelope. Scope is project_only; validate WorkflowScopeV2 from shared_integration_runtime.schema.json\n  and recompute the reversible Project partition. Whole-string and exact-type checks apply after resolving\n  every referenced schema, even unvisited branches; inherited pattern-only and format-only annotations never\n  suffice. Schema validation is necessary but owner source joins, current admission, custody, transition and",
        "quote_check": "exact",
-       "quote_scope": "unit CV-1320, Plans/Contracts_V0.md:50415-50499",
-       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
+       "quote_scope": "unit CV-1320, Plans/Contracts_V0.md:50430-50514",
+       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2"
       },
       {
        "path": "reports/event-authority-20261105/W3C-checks.json",

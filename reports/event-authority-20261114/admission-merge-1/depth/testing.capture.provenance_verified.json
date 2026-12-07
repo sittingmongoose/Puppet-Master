@@ -110,22 +110,22 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1311",
-       "line_start": 49576,
-       "line_end": 49580,
+       "line_start": 49591,
+       "line_end": 49595,
        "quote": "canonical_text: 'NEWLY AUTHORED exact payload for `testing.capture.provenance_verified@1.0.0`: schema_id `pm.event_payload.testing.capture.provenance_verified.v1`,\n  schema version 1.0.0; sole closed root at Plans/w3c_test_capture_event_contracts.schema.json#/$defs/testing_capture_provenance_verified.\n  Required properties are schema_id, schema_version, event_type, owner_operation_id, scope, source_record,\n  before_record, permission_snapshot_ref, selection_id, subject_ref, selected_capture_id. All nested records\n  are closed; extra keys refuse. Source record semantics and joins are owned by Plans/Test_Capture_and_Motion_Evidence.md#TCME-1311.",
        "quote_check": "exact",
-       "quote_scope": "unit CV-1311, Plans/Contracts_V0.md:49569-49662",
-       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
+       "quote_scope": "unit CV-1311, Plans/Contracts_V0.md:49584-49677",
+       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1311",
-       "line_start": 49600,
-       "line_end": 49605,
+       "line_start": 49615,
+       "line_end": 49620,
        "quote": "  Exact scope-edition selection: Project payload Plans/w3c_test_capture_event_contracts.schema.json#/$defs/testing_capture_provenance_verified\n  uses schema_id pm.event_payload.testing.capture.provenance_verified.v1 and application payload Plans/w3c_test_capture_event_contracts.schema.json#/$defs/testing_capture_provenance_verifiedApplicationV1\n  uses schema_id pm.event_payload.testing.capture.provenance_verified.application.v1. Each root enforces its\n  own scope_kind; select no mixed edition. Its operation/checkpoint application value roots have ApplicationV1\n  suffixes, logical IDs .application.v1, and distinct .application.v1: physical keys with app partition. Exact\n  prepared Storage rows list both editions; no Project resource is nulled or rewritten.",
        "quote_check": "exact",
-       "quote_scope": "unit CV-1311, Plans/Contracts_V0.md:49569-49662",
-       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
+       "quote_scope": "unit CV-1311, Plans/Contracts_V0.md:49584-49677",
+       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2"
       },
       {
        "path": "reports/event-authority-20261105/W3C-checks.json",

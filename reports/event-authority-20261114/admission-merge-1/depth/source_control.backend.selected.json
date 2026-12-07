@@ -187,14 +187,23 @@
        "quote_scope": "unit SP-1251, Plans/storage-plan.md:65860-65972"
       },
       {
-       "path": "Plans/Decision_Log.md",
+       "path": "Plans/Decision_Log.md@6709f667cbdadd3c570aabdb48f0fee6e55c3bd3",
        "unit": "DL-510",
        "line_start": 32532,
        "line_end": 32532,
        "quote": "His answer, verbatim: \"Same as the history\"",
        "quote_check": "exact",
        "file_sha256": "365fa79d86f4434f0ae46e8ee8cb45b0c0f4d1d707809ffd98b1a5bb8bf9a280",
-       "quote_scope": "unit DL-510, Plans/Decision_Log.md:32524-32563"
+       "quote_scope": "unit DL-510, Plans/Decision_Log.md:32524-32563",
+       "current_citation": {
+        "path": "Plans/Decision_Log.md",
+        "unit": "DL-510",
+        "line_start": 32532,
+        "line_end": 32532,
+        "quote": "His answer, verbatim: \"Same as the history\"",
+        "quote_scope": "unit DL-510, Plans/Decision_Log.md:32524-32563"
+       },
+       "source_commit": "6709f667cbdadd3c570aabdb48f0fee6e55c3bd3"
       }
      ],
      "carried_from": {

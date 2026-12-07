@@ -110,22 +110,22 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1303",
-       "line_start": 48823,
-       "line_end": 48827,
+       "line_start": 48838,
+       "line_end": 48842,
        "quote": "canonical_text: 'NEWLY AUTHORED exact payload for `testing.capture.bookmarked@1.0.0`: schema_id `pm.event_payload.testing.capture.bookmarked.v1`,\n  schema version 1.0.0; sole closed root at Plans/w3c_test_capture_event_contracts.schema.json#/$defs/testing_capture_bookmarked.\n  Required properties are schema_id, schema_version, event_type, owner_operation_id, scope, source_record,\n  before_record, permission_snapshot_ref, capture_session_id, bookmark_receipt_ref. All nested records are\n  closed; extra keys refuse. Source record semantics and joins are owned by Plans/Test_Capture_and_Motion_Evidence.md#TCME-1303.",
        "quote_check": "exact",
-       "quote_scope": "unit CV-1303, Plans/Contracts_V0.md:48816-48909",
-       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
+       "quote_scope": "unit CV-1303, Plans/Contracts_V0.md:48831-48924",
+       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1303",
-       "line_start": 48847,
-       "line_end": 48852,
+       "line_start": 48862,
+       "line_end": 48867,
        "quote": "  Exact scope-edition selection: Project payload Plans/w3c_test_capture_event_contracts.schema.json#/$defs/testing_capture_bookmarked\n  uses schema_id pm.event_payload.testing.capture.bookmarked.v1 and application payload Plans/w3c_test_capture_event_contracts.schema.json#/$defs/testing_capture_bookmarkedApplicationV1\n  uses schema_id pm.event_payload.testing.capture.bookmarked.application.v1. Each root enforces its own scope_kind;\n  select no mixed edition. Its operation/checkpoint application value roots have ApplicationV1 suffixes, logical\n  IDs .application.v1, and distinct .application.v1: physical keys with app partition. Exact prepared Storage\n  rows list both editions; no Project resource is nulled or rewritten.",
        "quote_check": "exact",
-       "quote_scope": "unit CV-1303, Plans/Contracts_V0.md:48816-48909",
-       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
+       "quote_scope": "unit CV-1303, Plans/Contracts_V0.md:48831-48924",
+       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2"
       },
       {
        "path": "reports/event-authority-20261105/W3C-checks.json",

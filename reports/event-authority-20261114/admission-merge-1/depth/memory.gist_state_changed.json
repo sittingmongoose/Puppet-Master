@@ -236,12 +236,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-765",
-       "line_start": 52852,
-       "line_end": 52852,
+       "line_start": 53459,
+       "line_end": 53459,
        "quote": "Under SP-1101 the recipe comes only from the one sealed receipt Storage wrote for that exact original (Store, scope, event type and event id): an original of a custody Store without one, or whose receipt is bound to another original, refuses as original_unavailable, more than one receipt refuses as recipe_ambiguous, and the Store never supplies a default recipe.",
        "quote_check": "exact",
-       "quote_scope": "unit SP-765, Plans/storage-plan.md:52764-52896",
-       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84"
+       "quote_scope": "unit SP-765, Plans/storage-plan.md:53371-53503",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff"
       }
      ],
      "carried_from": {
@@ -312,12 +312,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-765",
-       "line_start": 52852,
-       "line_end": 52852,
+       "line_start": 53459,
+       "line_end": 53459,
        "quote": "Under SP-1101 the recipe comes only from the one sealed receipt Storage wrote for that exact original (Store, scope, event type and event id): an original of a custody Store without one, or whose receipt is bound to another original, refuses as original_unavailable, more than one receipt refuses as recipe_ambiguous, and the Store never supplies a default recipe.",
        "quote_check": "exact",
-       "quote_scope": "unit SP-765, Plans/storage-plan.md:52764-52896",
-       "file_sha256": "65936dd353d86a26e667a4063504c452b7908a7f961b2fa9d87b42e1e4575b84"
+       "quote_scope": "unit SP-765, Plans/storage-plan.md:53371-53503",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff"
       },
       {
        "path": "Plans/card2_event_p2a_cases.json",
