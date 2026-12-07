@@ -465,7 +465,8 @@ def ignored_audit_files(root, files):
         listed = reader._git("ls-files", "-z", "--", AUDITS)
         if listed.returncode != 0:
             return frozenset()
-        done = reader._git("check-ignore", "--stdin", "-z", stdin=b"\0".join(spelled.values()) + b"\0")
+        done = reader._git("-c", "core.excludesFile=", "check-ignore", "--stdin", "-z",
+                           stdin=b"\0".join(sorted(set(spelled.values()))) + b"\0")
     except OSError:
         return frozenset()
     if done.returncode not in (0, 1):

@@ -986,6 +986,95 @@ def _scan_audits_without_git():
                 {"nodes": rows, "errors": failure_sites(errors)}, not rows and failure_sites(errors) == expected)
 
 
+class RecordedGit:
+    """Counts and keeps the payloads the scan sends to git check-ignore."""
+
+    def __init__(self):
+        self.original = inv.SnapshotHistory._git
+        self.calls = []
+
+    def __enter__(self):
+        def recorded(reader, *args, stdin=None):
+            self.calls.append((args, stdin))
+            return self.original(reader, *args, stdin=stdin)
+        inv.SnapshotHistory._git = recorded
+        self.installed = recorded
+        return self
+
+    def __exit__(self, *_):
+        if inv.SnapshotHistory._git is self.installed:
+            inv.SnapshotHistory._git = self.original
+        return False
+
+    def ignore_payloads(self):
+        return [stdin for args, stdin in self.calls if "check-ignore" in args]
+
+
+def spellings_sent(payload):
+    """The paths one check-ignore payload names, as sent."""
+    return [os.fsdecode(entry) for entry in payload.rstrip(b"\0").split(b"\0")]
+
+
+@standing("query_each_ignored_audit_symlink_once")
+def _query_each_ignored_audit_symlink_once():
+    root = new_root()
+    (root / ".gitignore").write_text(AUDIT_IGNORE + "Plans/.audits/link\n")
+    audits = root / "Plans" / ".audits"
+    audits.mkdir()
+    for name in ("ignored.jsonl", "kept.jsonl", "tracked.jsonl"):
+        (audits / name).write_text(AUDIT_ROW)
+    evidence = root / "evidence"
+    evidence.mkdir()
+    for name in ("EVENTS.jsonl", "MORE.jsonl", "THIRD.jsonl"):
+        (evidence / name).write_text(AUDIT_ROW)
+    (audits / "link").symlink_to(evidence, target_is_directory=True)
+    write_exclusions(root, [])
+    commit(root, "tracked audit evidence", paths=(".gitignore", "Plans/.audits/tracked.jsonl"))
+    report = {}
+    with RecordedGit() as recorded:
+        rows, errors = inv.scan(root, report)
+    expected = sorted([("Plans/.audits/" + name, "json", "unclassified_mentioning_container")
+                       for name in ("kept.jsonl", "tracked.jsonl")])
+    observed = {"errors": failure_sites(errors), "owner_judged": report.get("owner_judged"),
+                "check_ignore_payloads": [spellings_sent(payload) for payload
+                                          in recorded.ignore_payloads()]}
+    spellings = sorted("Plans/.audits/" + name for name in
+                       ("ignored.jsonl", "kept.jsonl", "link", "tracked.jsonl"))
+    return case("query_each_ignored_audit_symlink_once",
+                {"errors": expected, "owner_judged": {"ignored_audit_files": 4},
+                 "check_ignore_payloads": [spellings]},
+                observed,
+                not rows and failure_sites(errors) == expected
+                and report.get("owner_judged") == {"ignored_audit_files": 4}
+                and [spellings_sent(payload) for payload in recorded.ignore_payloads()]
+                == [spellings])
+
+
+@standing("ignore_only_the_repositorys_tracked_rules")
+def _ignore_only_tracked_rules():
+    root = new_root()
+    (root / ".gitignore").write_text(AUDIT_IGNORE)
+    audits = root / "Plans" / ".audits"
+    audits.mkdir()
+    for name in ("hostonly.jsonl", "ignored.jsonl", "kept.jsonl", "tracked.jsonl"):
+        (audits / name).write_text(AUDIT_ROW)
+    write_exclusions(root, [])
+    commit(root, "tracked audit evidence", paths=(".gitignore", "Plans/.audits/tracked.jsonl"))
+    host = Path(tempfile.mkdtemp(prefix="pm-dt-snapshot-selftest."))
+    _ROOTS.append(host)
+    (host / "excludes").write_text("Plans/.audits/hostonly.jsonl\n")
+    git(root, "config", "core.excludesFile", str(host / "excludes"))
+    report = {}
+    rows, errors = inv.scan(root, report)
+    expected = sorted([("Plans/.audits/" + name, "json", "unclassified_mentioning_container")
+                       for name in ("hostonly.jsonl", "kept.jsonl", "tracked.jsonl")])
+    return case("ignore_only_the_repositorys_tracked_rules",
+                {"errors": expected, "owner_judged": {"ignored_audit_files": 1}},
+                {"errors": failure_sites(errors), "owner_judged": report.get("owner_judged")},
+                not rows and failure_sites(errors) == expected
+                and report.get("owner_judged") == {"ignored_audit_files": 1})
+
+
 @standing("refuse_snapshot_owners_under_skipped_paths")
 def _refuse_snapshot_owners_under_skipped_paths():
     root = new_root()
