@@ -18,7 +18,7 @@
  "registry_row_sha256": "73c38865d14020006b71f598a3852ab896380f5db01078c61c404a6b6605f76c",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/source_control.remote.fetch_started.json",
-  "sha256": "a15db197e778d344deef1fa9e7067ad47956b72fd926e478f040cee43ada04ab"
+  "sha256": "497b6182181b5ca7fe3beb051952555e5b92a3482aa1b54062a5a0eda4f24e2c"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",

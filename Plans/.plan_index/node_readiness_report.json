@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-07T16:03:14Z",
+  "generated_at_utc": "2026-12-07T16:14:10Z",
   "gui_related_units": {
     "count": 3956,
     "units": [
@@ -48489,6 +48489,92 @@
           "cmd.graph.select_node",
           "self.enabled",
           "self.require_current_override_receipt"
+        ]
+      },
+      {
+        "count": 278,
+        "error": "event_authority_closure_token_ledger_stale",
+        "sample": [
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "browser.session.navigated"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "browser.session.resized"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "chat.message.submitted"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "chat.plan_todo_updated"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "chat.subagent_spawned"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "chat.thread.worktree_bound"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.disable"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.edit"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.restore"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.update"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.validate_schema"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.terminal.move_workgroup"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "context.compaction.failed"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "context.compaction.started"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "coordination.debug_mirror_exported"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "crew.completed"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "crew.coordination"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "crew.disbanded"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "crew.formed"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "crew.member_added"
+          }
         ]
       },
       {
