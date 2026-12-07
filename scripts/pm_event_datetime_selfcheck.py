@@ -5352,6 +5352,12 @@ SNAPSHOT_RULE_CASES = (
     "accept_span_at_byte_zero", "refuse_empty_span", "refuse_span_ending_on_uncovered_fence_line",
     "refuse_span_starting_on_uncovered_fence_close", "refuse_ephemeral_citation_of_migration_directory",
     "accept_history_under_git_hook_environment", "gate_reports_inventory_and_scan_failures",
+    "accept_plan_unit_fence_mentioning_fields", "plan_unit_declaration_is_a_node",
+    "plan_unit_embedded_schema_is_a_node", "plan_unit_declaration_is_not_excludable",
+    "only_builder_plan_unit_fences_are_readable", "accept_shards_proven_from_their_owners",
+    "refuse_shards_without_proof", "accept_index_rows_derived_from_their_owner",
+    "refuse_index_rows_that_differ_from_their_owner", "skip_gitignored_untracked_audit_files",
+    "scan_audit_files_without_a_git_repository",
 )
 
 

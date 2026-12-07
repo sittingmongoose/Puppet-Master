@@ -524,6 +524,264 @@ def _gate_reports_inventory_and_scan_failures():
 
 FENCE_SPAN_START = owner_doc(FENCE).index(b"## Records")
 
+PLAN_UNIT_A = ("plan_unit_id: PU-0001\nowner_doc: Plans/Owner.md\n"
+               "canonical_text: The service records observed_at_utc on every issued receipt.\n"
+               "acceptance_criteria:\n"
+               "- Given a receipt, observed_at_utc is present.\n")
+PLAN_UNIT_B = ("plan_unit_id: PU-0002\nowner_doc: Plans/Owner.md\n"
+               "canonical_text: Every audit trail row names persisted_at_utc.\n"
+               "acceptance_criteria:\n"
+               "- Given an audit row, persisted_at_utc is present.\n")
+PLAN_UNIT_DECLARING = ("plan_unit_id: PU-0003\ncontract:\n  properties:\n    observed_at_utc:\n      type: string\n"
+                       "required:\n    - persisted_at_utc\n")
+PLAN_UNIT_EMBEDDING = "plan_unit_id: PU-0004\ncontract: '{\"properties\": {\"observed_at_utc\": {\"type\": \"string\"}}}'\n"
+SHARD_FIRST_AND_LAST = "## A\n\n```json\n" + FENCE + "\n```\n"
+SHARD_SINGLE_LINE = '    {"observed_at_utc": 1\nplain\nplain\n'
+DECLARING_NODES = [("Plans/Owner.md", "fence:3", "", ["persisted_at_utc"]),
+                   ("Plans/Owner.md", "fence:3", "/contract", ["observed_at_utc"])]
+AUDIT_ROW = '{"context": "observed_at_utc is quoted in this evidence row"}\n'
+
+
+def plan_unit_fence(*units):
+    return "".join("```yaml\n" + unit + "```\n" for unit in units)
+
+
+def block_exclusions(path, text):
+    text = inv.decode_text(text) if isinstance(text, bytes) else text
+    return [{"path": path, "origin": origin, "sha256": hashlib.sha256(body.encode()).hexdigest(),
+             "reason": REASON, "citation": path}
+            for origin, body in inv._markdown_blocks(text) if inv.schema_candidate(body)]
+
+
+def failure_sites(errors):
+    return sorted((e["path"], e["origin"], e["error"]) for e in errors)
+
+
+@standing("accept_plan_unit_fence_mentioning_fields")
+def _accept_plan_unit_fence():
+    root = new_root()
+    write_exclusions(root, [])
+    (root / "Plans" / "Owner.md").write_text("# Owner\n\n" + plan_unit_fence(PLAN_UNIT_A, PLAN_UNIT_B))
+    rows, errors = inv.scan(root)
+    return case("accept_plan_unit_fence_mentioning_fields", {"rows": [], "errors": []},
+                {"rows": rows, "errors": errors}, not rows and not errors)
+
+
+@standing("plan_unit_declaration_is_a_node")
+def _plan_unit_declaration():
+    root = new_root()
+    write_exclusions(root, [])
+    (root / "Plans" / "Owner.md").write_text("# Owner\n\n" + plan_unit_fence(PLAN_UNIT_DECLARING))
+    rows, errors = inv.scan(root)
+    found = sorted((r["path"], r["origin"], r["pointer"], r["fields"]) for r in rows)
+    return case("plan_unit_declaration_is_a_node", {"nodes": DECLARING_NODES, "errors": []},
+                {"nodes": found, "errors": errors}, found == DECLARING_NODES and not errors)
+
+
+@standing("plan_unit_embedded_schema_is_a_node")
+def _plan_unit_embedded_schema():
+    root = new_root()
+    write_exclusions(root, [])
+    (root / "Plans" / "Owner.md").write_text("# Owner\n\n" + plan_unit_fence(PLAN_UNIT_EMBEDDING))
+    rows, errors = inv.scan(root)
+    found = [(r["path"], r["origin"], r["pointer"], r["fields"]) for r in rows]
+    expected = [("Plans/Owner.md", "fence:3:string:/contract", "", ["observed_at_utc"])]
+    return case("plan_unit_embedded_schema_is_a_node", {"nodes": expected, "errors": []},
+                {"nodes": found, "errors": errors}, found == expected and not errors)
+
+
+@standing("plan_unit_declaration_is_not_excludable")
+def _plan_unit_not_excludable():
+    root = new_root()
+    (root / "Plans" / "Owner.md").write_text("# Owner\n\n" + plan_unit_fence(PLAN_UNIT_DECLARING))
+    index = inv.generator("pm_plan_index")
+    parsed = index.yaml.load(PLAN_UNIT_DECLARING, Loader=index.UniqueKeySafeLoader)
+    write_exclusions(root, [{"path": "Plans/Owner.md", "origin": "fence:3",
+                             "sha256": hashlib.sha256(json.dumps(parsed).encode()).hexdigest(),
+                             "reason": REASON, "citation": "Plans/Owner.md"}])
+    rows, errors = inv.scan(root)
+    found = sorted((r["origin"], r["pointer"], r["fields"]) for r in rows)
+    expected = sorted((origin, pointer, fields) for _, origin, pointer, fields in DECLARING_NODES)
+    stale = [{"error": "stale_scan_exclusion", "path": "Plans/Owner.md", "origin": "fence:3"}]
+    return case("plan_unit_declaration_is_not_excludable", {"nodes": expected, "errors": stale},
+                {"nodes": found, "errors": errors}, found == expected and errors == stale)
+
+
+@standing("only_builder_plan_unit_fences_are_readable")
+def _only_builder_plan_units():
+    root = new_root()
+    write_exclusions(root, [])
+    (root / "Plans" / "nested").mkdir()
+    (root / "Plans" / "nested" / "Nested.md").write_text("# Nested\n\n" + plan_unit_fence(PLAN_UNIT_A))
+    (root / "Plans" / "Owner.md").write_text(
+        "# Owner\n\n```yaml\nnote: observed_at_utc is quoted here\n```\n\n```json\n" + PLAN_UNIT_B
+        + "```\n\n" + plan_unit_fence("plan_unit_id: [unterminated\nnote: observed_at_utc is quoted here\n"))
+    rows, errors = inv.scan(root)
+    expected = sorted([("Plans/Owner.md", origin, "unreadable_mentioning_container")
+                       for origin in ("fence:3", "fence:7", "fence:15")]
+                      + [("Plans/nested/Nested.md", "fence:3", "unreadable_mentioning_container")])
+    return case("only_builder_plan_unit_fences_are_readable", {"nodes": [], "errors": expected},
+                {"nodes": rows, "errors": failure_sites(errors)},
+                not rows and failure_sites(errors) == expected)
+
+
+def sharded_tree(root, owners, pins=None):
+    shard = inv.generator("pm_shard_plans")
+    saved, shard.ROOT = shard.ROOT, root
+    try:
+        for name, text in owners.items():
+            (root / "Plans" / name).write_bytes(text if isinstance(text, bytes) else text.encode())
+            shard.shard_source(root / "Plans" / name, root / "Plans" / "_shards", "2026-12-07T00:00:00Z",
+                               line_chunk_end_pins=(pins or {}).get(name))
+    finally:
+        shard.ROOT = saved
+
+
+@standing("accept_shards_proven_from_their_owners")
+def _accept_proven_shards():
+    root = new_root()
+    write_exclusions(root, [])
+    sharded_tree(root, {"Owner.md": SHARD_FIRST_AND_LAST, "Pinned.md": SHARD_SINGLE_LINE},
+                 pins={"Pinned.md": [1]})
+    write_exclusions(root, block_exclusions("Plans/Owner.md", SHARD_FIRST_AND_LAST)
+                     + block_exclusions("Plans/Pinned.md", SHARD_SINGLE_LINE))
+    report = {}
+    rows, errors = inv.scan(root, report)
+    return case("accept_shards_proven_from_their_owners", {"errors": [], "owner_judged": {"shard_files": 2}},
+                {"errors": failure_sites(errors), "owner_judged": report.get("owner_judged")},
+                not rows and not errors and report.get("owner_judged") == {"shard_files": 2})
+
+
+@standing("refuse_shards_without_proof")
+def _refuse_unproven_shards():
+    root = new_root()
+    owners = {name + ".md": owner_doc(FENCE, heading="## Records") for name in "ABCDEF"}
+    sharded_tree(root, owners)
+    write_exclusions(root, [entry for name, text in owners.items()
+                            for entry in block_exclusions("Plans/" + name, text)])
+    unproven = "Plans/_shards/{}/002-records.md"
+    (root / unproven.format("b")).write_bytes((root / unproven.format("b")).read_bytes().replace(
+        FENCE.encode(), b'{"note": "observed_at_utc was edited by hand"}'))
+    edited_shard = (root / unproven.format("c")).read_bytes().replace(
+        b"# Shard 002: Records", b"# Shard 002: Records, edited by hand")
+    (root / unproven.format("c")).write_bytes(edited_shard)
+    manifest_path = root / "Plans" / "_shards" / "c" / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["shards"][1]["sha256"] = hashlib.sha256(edited_shard).hexdigest()
+    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+    (root / "Plans" / "_shards" / "d" / "manifest.json").unlink()
+    (root / "Plans" / "E.md").write_bytes((root / "Plans" / "E.md").read_bytes() + b"\nAppended later.\n")
+    manifest_path = root / "Plans" / "_shards" / "f" / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["source"]["path"] = "Plans/Missing.md"
+    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+    rows, errors = inv.scan(root)
+    expected = sorted([(unproven.format(name), "fence:13", "unclassified_mentioning_container") for name in "bcdef"])
+    return case("refuse_shards_without_proof", {"nodes": [], "errors": expected},
+                {"nodes": rows, "errors": failure_sites(errors)}, not rows and failure_sites(errors) == expected)
+
+
+def indexed_tree(root, units):
+    index = inv.generator("pm_plan_index")
+    (root / "Plans" / "Owner.md").write_text("# Owner\n\n" + plan_unit_fence(*units))
+    saved = index.ROOT, index.PLANS
+    index.ROOT, index.PLANS = root, root / "Plans"
+    try:
+        extracted, _, _ = index.extract_plan_units()
+        accepts = index.acceptance_units(extracted)
+    finally:
+        index.ROOT, index.PLANS = saved
+    index.write_jsonl(root / inv.INDEX_UNITS, extracted)
+    index.write_jsonl(root / inv.INDEX_ACCEPTANCE, accepts)
+    return extracted, accepts
+
+
+def read_jsonl(path):
+    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def write_jsonl(path, rows):
+    path.write_text("".join(json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n" for row in rows))
+
+
+@standing("accept_index_rows_derived_from_their_owner")
+def _accept_derived_index_rows():
+    root = new_root()
+    write_exclusions(root, [])
+    units, accepts = indexed_tree(root, [PLAN_UNIT_A, PLAN_UNIT_B])
+    mentioning = sum(inv.mentions_field(json.dumps(row)) for row in units + accepts)
+    report = {}
+    rows, errors = inv.scan(root, report)
+    return case("accept_index_rows_derived_from_their_owner",
+                {"errors": [], "owner_judged": {"index_rows": mentioning}},
+                {"errors": failure_sites(errors), "owner_judged": report.get("owner_judged")},
+                not rows and not errors and report.get("owner_judged") == {"index_rows": mentioning})
+
+
+@standing("refuse_index_rows_that_differ_from_their_owner")
+def _refuse_differing_index_rows():
+    root = new_root()
+    write_exclusions(root, [])
+    units, accepts = indexed_tree(root, [PLAN_UNIT_A, PLAN_UNIT_B])
+    plan_rows, accept_rows = read_jsonl(root / inv.INDEX_UNITS), read_jsonl(root / inv.INDEX_ACCEPTANCE)
+    stale_unit = next(row for row in plan_rows if row["plan_unit_id"] == "PU-0002")
+    stale_unit["canonical_text"] += " Edited after the index was generated."
+    stale_criterion = next(row for row in accept_rows if row["plan_unit_id"] == "PU-0002")
+    stale_criterion["criterion"] += " Edited after the index was generated."
+    missing_owner = dict(next(row for row in plan_rows if row["plan_unit_id"] == "PU-0001"),
+                         owner_doc="Plans/Missing.md")
+    write_jsonl(root / inv.INDEX_UNITS, plan_rows + [missing_owner])
+    write_jsonl(root / inv.INDEX_ACCEPTANCE, accept_rows)
+    write_jsonl(root / "Plans" / "other.jsonl", plan_rows[:1])
+    rows, errors = inv.scan(root)
+    expected = sorted([(inv.INDEX_ACCEPTANCE, "jsonl:" + str(accept_rows.index(stale_criterion) + 1),
+                        "unclassified_mentioning_container"),
+                       (inv.INDEX_UNITS, "jsonl:" + str(plan_rows.index(stale_unit) + 1),
+                        "unclassified_mentioning_container"),
+                       (inv.INDEX_UNITS, "jsonl:" + str(len(plan_rows) + 1), "unclassified_mentioning_container"),
+                       ("Plans/other.jsonl", "json", "unclassified_mentioning_container")])
+    return case("refuse_index_rows_that_differ_from_their_owner", {"nodes": [], "errors": expected},
+                {"nodes": rows, "errors": failure_sites(errors)}, not rows and failure_sites(errors) == expected)
+
+
+def audit_tree(root):
+    (root / ".gitignore").write_text("Plans/.audits/ignored*\nPlans/.audits/link\n")
+    audits = root / "Plans" / ".audits"
+    audits.mkdir()
+    for name in ("ignored.jsonl", "kept.jsonl", "tracked.jsonl"):
+        (audits / name).write_text(AUDIT_ROW)
+    evidence = root / "evidence"
+    evidence.mkdir()
+    (evidence / "EVENTS.jsonl").write_text(AUDIT_ROW)
+    (audits / "link").symlink_to(evidence, target_is_directory=True)
+    write_exclusions(root, [])
+
+
+@standing("skip_gitignored_untracked_audit_files")
+def _skip_ignored_audits():
+    root = new_root()
+    audit_tree(root)
+    commit(root, "tracked audit evidence", paths=(".gitignore", "Plans/.audits/tracked.jsonl"))
+    report = {}
+    rows, errors = inv.scan(root, report)
+    expected = sorted([("Plans/.audits/" + name, "json", "unclassified_mentioning_container")
+                       for name in ("kept.jsonl", "tracked.jsonl")])
+    return case("skip_gitignored_untracked_audit_files", {"errors": expected, "owner_judged": {"ignored_audit_files": 2}},
+                {"errors": failure_sites(errors), "owner_judged": report.get("owner_judged")},
+                not rows and failure_sites(errors) == expected
+                and report.get("owner_judged") == {"ignored_audit_files": 2})
+
+
+@standing("scan_audit_files_without_a_git_repository")
+def _scan_audits_without_git():
+    root = new_root()
+    audit_tree(root)
+    rows, errors = inv.scan(root)
+    expected = sorted([("Plans/.audits/" + name, "json", "unclassified_mentioning_container")
+                       for name in ("ignored.jsonl", "kept.jsonl", "tracked.jsonl", "link/EVENTS.jsonl")])
+    return case("scan_audit_files_without_a_git_repository", {"nodes": [], "errors": expected},
+                {"nodes": rows, "errors": failure_sites(errors)}, not rows and failure_sites(errors) == expected)
+
 
 def run_cases():
     return [run_case(name) for name in CASES]

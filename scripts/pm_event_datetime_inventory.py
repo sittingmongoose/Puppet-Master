@@ -17,9 +17,14 @@ from pathlib import Path
 import posixpath
 import re
 import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 INVENTORY = "Plans/event_datetime_inventory.json"
+AUDITS = "Plans/.audits"
+SHARDS = "Plans/_shards"
+INDEX_UNITS = "Plans/.plan_index/plan_units.jsonl"
+INDEX_ACCEPTANCE = "Plans/.plan_index/acceptance_units.jsonl"
 FIELDS = frozenset(("observed_at_utc", "persisted_at_utc"))
 # CV-1101 source fields the enforced validator composes, by inventory classification (fix round 18). Every EventRecord
 # node is an envelope whose occurred_at_utc takes the broad EventRecord profile, retained and copied history included,
@@ -176,8 +181,9 @@ class SnapshotHistory:
         self.env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
         self.repository, self.runs, self.blobs, self.batch = None, {}, {}, None
 
-    def _git(self, *args):
-        return subprocess.run(["git", "-C", str(self.root), *args], env=self.env, stdin=subprocess.DEVNULL,
+    def _git(self, *args, stdin=None):
+        feed = {"input": stdin} if stdin is not None else {"stdin": subprocess.DEVNULL}
+        return subprocess.run(["git", "-C", str(self.root), *args], env=self.env, **feed,
                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=False)
 
     def _in_repository(self):
@@ -293,6 +299,156 @@ def adjudicate_snapshot_copy(root, path, value, coverage, listed, history):
         return "refused", fresh, None
     refusal = history.verify(run, value)
     return ("history", None, fresh) if refusal is None else ("refused", refusal, fresh)
+
+
+def generator(name):
+    import importlib.util
+    module = sys.modules.get(name)
+    if module is None:
+        spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(name.replace("_", "-") + ".py"))
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+    return module
+
+
+def plan_document(path, cache):
+    if path not in cache:
+        try:
+            doc = generator("pm_plan_index").cached_plan_doc(path)
+        except (OSError, ValueError):
+            doc = None
+        cache[path] = (doc, {} if doc is None else
+                       {doc.line_no_for_offset(match.start()): match.group(1) for match in
+                        generator("pm_plan_index").PLAN_UNIT_FENCE_PATTERN.finditer(doc.text)
+                        if "plan_unit_id:" in match.group(1)})
+    return cache[path]
+
+
+def plan_unit_fences(path, cache):
+    top_level_plan_doc = path.parent == path.parents[1] / "Plans" and path.suffix == ".md"
+    return plan_document(path, cache)[1] if top_level_plan_doc else {}
+
+
+def origin_line(origin):
+    try:
+        return int(origin.split(":")[1])
+    except (IndexError, ValueError):
+        return 0
+
+
+def shard_header(entry, source, start, end):
+    return (f"# Shard {entry.get('shard_id')}: {entry.get('heading')}\n\nSource: `{source['path']}`\n\n"
+            f"Source lines: L{start}-L{end}\n\nSource SHA256: `{source['sha256']}`\n\n---\n\n").encode()
+
+
+def shard_directory(root, directory, cache):
+    if directory not in cache:
+        cache[directory] = None
+        try:
+            manifest = json.loads((root / directory / "manifest.json").read_bytes(), object_pairs_hook=_unique_object)
+        except (OSError, ValueError):
+            return cache[directory]
+        source = manifest.get("source") if isinstance(manifest, dict) else None
+        owner = source.get("path") if isinstance(source, dict) else None
+        if (manifest.get("schema_id") != "pm.plan_shards.manifest.v1" or not isinstance(owner, str)
+                or not _canonical_owner_path(owner)):
+            return cache[directory]
+        try:
+            data = (root / owner).read_bytes()
+        except OSError:
+            return cache[directory]
+        lines = data.splitlines(keepends=True)
+        if source.get("sha256") == hashlib.sha256(data).hexdigest() and source.get("line_count") == len(lines):
+            cache[directory] = (manifest, lines)
+    return cache[directory]
+
+
+def shard_owner(root, path, data, cache):
+    parts = path.split("/")
+    if len(parts) != 4 or parts[:2] != ["Plans", "_shards"] or not path.endswith(".md") or parts[3] == "00-index.md":
+        return None
+    proven = shard_directory(root, "/".join(parts[:3]), cache)
+    if proven is None:
+        return None
+    manifest, lines = proven
+    shards = manifest.get("shards")
+    entry = (next((shard for shard in shards if isinstance(shard, dict) and shard.get("path") == path), None)
+             if isinstance(shards, list) else None)
+    if entry is None:
+        return None
+    start, end = entry.get("source_line_start"), entry.get("source_line_end")
+    if type(start) is not int or type(end) is not int or not 1 <= start <= end <= len(lines):
+        return None
+    source = manifest["source"]
+    if (entry.get("sha256") != hashlib.sha256(data).hexdigest()
+            or not data.startswith(shard_header(entry, source, start, end))
+            or generator("pm_shard_plans").extract_shard_body_bytes(data) != b"".join(lines[start - 1:end])):
+        return None
+    return source["path"]
+
+
+def canonical_json(value):
+    return json.dumps(value, sort_keys=True, ensure_ascii=False)
+
+
+def derived_index_rows(index, doc, line, block, units):
+    data = index.yaml.load(block, Loader=index.UniqueKeySafeLoader)
+    if not isinstance(data, dict) or not data.get("plan_unit_id"):
+        return ()
+    unit = index.normalize_unit(data, doc.path, line, doc.headings,
+                                index.adjacent_heading_before_line(doc.lines, line), source_doc_sha256=doc.sha256)
+    return [unit] if units else index.acceptance_units([unit])
+
+
+def index_row_derived(root, path, row, cache):
+    owner = row.get("owner_doc") if isinstance(row, dict) else None
+    location = row.get("source_location") if isinstance(row, dict) else None
+    line = location.get("line") if isinstance(location, dict) else None
+    if (type(line) is not int or not isinstance(owner, str) or not _canonical_owner_path(owner)
+            or owner.rsplit("/", 1)[0] != "Plans" or not owner.endswith(".md")):
+        return False
+    doc, fences = plan_document(root / owner, cache)
+    if doc is None or line not in fences:
+        return False
+    index = generator("pm_plan_index")
+    saved, index.ROOT = index.ROOT, Path(root).resolve()
+    try:
+        return any(canonical_json(row) == canonical_json(derived)
+                   for derived in derived_index_rows(index, doc, line, fences[line], path == INDEX_UNITS))
+    except Exception:
+        return False
+    finally:
+        index.ROOT = saved
+
+
+def _git_spelling(root, file):
+    parts = file.relative_to(root).parts
+    for depth in range(1, len(parts)):
+        if root.joinpath(*parts[:depth]).is_symlink():
+            return root.joinpath(*parts[:depth])
+    return file
+
+
+def ignored_audit_files(root, files):
+    audits = [file for file in files if file.relative_to(root).as_posix().startswith(AUDITS + "/")]
+    if not audits:
+        return frozenset()
+    spelled = {file: os.fsencode(_git_spelling(root, file).relative_to(root).as_posix()) for file in audits}
+    try:
+        reader = SnapshotHistory(root)
+        if not reader._in_repository():
+            return frozenset()
+        listed = reader._git("ls-files", "-z", "--", AUDITS)
+        if listed.returncode != 0:
+            return frozenset()
+        done = reader._git("check-ignore", "--stdin", "-z", stdin=b"\0".join(spelled.values()) + b"\0")
+    except OSError:
+        return frozenset()
+    if done.returncode not in (0, 1):
+        return frozenset()
+    tracked, ignored = set(listed.stdout.split(b"\0")), set(done.stdout.split(b"\0"))
+    return frozenset(file for file in audits if spelled[file] not in tracked and spelled[file] in ignored)
 
 
 def _unique_object(pairs):
@@ -624,6 +780,7 @@ def scan(root=ROOT, report=None, relaxed_inventory_exclusion=False):
     # coverage is complete only at the end), and the line-mapped container
     # coverage of every Markdown document the scan has looked at.
     snapshot_lines, md_coverage = [], {}
+    plan_docs, shard_dirs, ignored_audits, owner_judged = {}, {}, None, Counter()
     inventory_exclusion = None
     try:
         files = list(_files(root / "Plans"))
@@ -669,12 +826,13 @@ def scan(root=ROOT, report=None, relaxed_inventory_exclusion=False):
         else:
             errors.append({"path": path, "origin": origin, "error": reason, "sha256": pin})
 
-    def inspect(value, path, origin, depth=0):
+    def inspect(value, path, origin, depth=0, excludable=True):
         key = (path, origin)
-        pin = hashlib.sha256(json.dumps(value).encode()).hexdigest()
-        if key in excluded and excluded[key]["sha256"] == pin:
-            used.add(key)
-            return 0
+        if excludable:
+            pin = hashlib.sha256(json.dumps(value).encode()).hexdigest()
+            if key in excluded and excluded[key]["sha256"] == pin:
+                used.add(key)
+                return 0
         count = 0
         for pointer, node in walk(value):
             fields = declarations(node)
@@ -722,18 +880,30 @@ def scan(root=ROOT, report=None, relaxed_inventory_exclusion=False):
         return count
 
     def cover(path, origin, body, state):
-        try:
-            line_no = int(origin.split(":")[1])
-        except (IndexError, ValueError):
-            line_no = 0
+        line_no = origin_line(origin)
         md_coverage.setdefault(path, []).append((line_no, line_no + body.count("\n") + 1, state))
 
-    def container(path, origin, body):
+    def plan_unit_rows(path, origin, body, fences):
+        if origin.partition(":")[0] not in ("fence", "supplementary") or origin_line(origin) not in fences:
+            return None
+        index = generator("pm_plan_index")
+        try:
+            unit = index.yaml.load(body, Loader=index.UniqueKeySafeLoader)
+            readable = isinstance(unit, dict) and bool(unit.get("plan_unit_id"))
+            return inspect(unit, path, origin, excludable=False) if readable else None
+        except Exception:
+            return None
+
+    def container(path, origin, body, fences):
         if not schema_candidate(body):
             return
         try:
             documents = decoded_documents(body)
         except ValueError:
+            found = plan_unit_rows(path, origin, body, fences)
+            if found is not None:
+                cover(path, origin, body, "rows" if found else "clean")
+                return
             if schema_candidate(body):
                 unsupported(path, origin, body, "unreadable_mentioning_container")
             # An unreadable container is covered only by its pinned exclusion; otherwise the owner
@@ -762,6 +932,12 @@ def scan(root=ROOT, report=None, relaxed_inventory_exclusion=False):
             if path == INVENTORY and inventory_exclusion is not None:
                 used.add(inventory_exclusion)
                 continue
+            if path.startswith(AUDITS + "/"):
+                if ignored_audits is None:
+                    ignored_audits = ignored_audit_files(root, files)
+                if file in ignored_audits:
+                    owner_judged["ignored_audit_files"] += 1
+                    continue
             try:
                 data = file.read_bytes()
                 # A literal fast path is insufficient for escaped or wide UTF.
@@ -771,6 +947,9 @@ def scan(root=ROOT, report=None, relaxed_inventory_exclusion=False):
                 text = text_of(data)
                 if text is None or not schema_candidate(text):
                     continue
+                if shard_owner(root, path, data, shard_dirs) is not None:
+                    owner_judged["shard_files"] += 1
+                    continue
                 file_key = (path, "file")
                 if file_key in excluded and excluded[file_key]["sha256"] == hashlib.sha256(text.encode()).hexdigest():
                     used.add(file_key)
@@ -779,8 +958,9 @@ def scan(root=ROOT, report=None, relaxed_inventory_exclusion=False):
                     documents = decoded_documents(text)
                 except ValueError:
                     if file.suffix.lower() in (".md", ".mdx"):
+                        fences = plan_unit_fences(file, plan_docs)
                         for origin, body in _markdown_blocks(text):
-                            container(path, origin, body)
+                            container(path, origin, body, fences)
                     elif schema_candidate(text):
                         unsupported(path, "file", text, "unreadable_mentioning_container")
                 else:
@@ -791,6 +971,8 @@ def scan(root=ROOT, report=None, relaxed_inventory_exclusion=False):
                                 and mentions_field(json.dumps(value))):
                             if snapshot_run(path):
                                 snapshot_lines.append((path, origin, value))
+                            elif path in (INDEX_UNITS, INDEX_ACCEPTANCE) and index_row_derived(root, path, value, plan_docs):
+                                owner_judged["index_rows"] += 1
                             else:
                                 unsupported(path, origin, json.dumps(value), "unclassified_mentioning_container")
             except (ValueError, OSError, RecursionError, ImportError) as error:
@@ -812,6 +994,7 @@ def scan(root=ROOT, report=None, relaxed_inventory_exclusion=False):
             history.close()
     if report is not None:
         report["snapshot_copies"] = {run: copies[run] for run in sorted(copies)}
+        report["owner_judged"] = dict(owner_judged)
     for key in excluded.keys() - used:
         errors.append({"error": "stale_scan_exclusion", "path": key[0], "origin": key[1]})
     return rows, errors
