@@ -999,8 +999,6 @@ def _scan_audits_without_git():
 
 
 class RecordedGit:
-    """Counts and keeps the payloads the scan sends to git check-ignore."""
-
     def __init__(self):
         self.original = inv.SnapshotHistory._git
         self.calls = []
@@ -1023,7 +1021,6 @@ class RecordedGit:
 
 
 def spellings_sent(payload):
-    """The paths one check-ignore payload names, as sent."""
     return [os.fsdecode(entry) for entry in payload.rstrip(b"\0").split(b"\0")]
 
 
