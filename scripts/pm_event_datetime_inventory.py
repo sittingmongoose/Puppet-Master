@@ -22,7 +22,6 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 INVENTORY = "Plans/event_datetime_inventory.json"
 AUDITS = "Plans/.audits"
-SHARDS = "Plans/_shards"
 INDEX_UNITS = "Plans/.plan_index/plan_units.jsonl"
 INDEX_ACCEPTANCE = "Plans/.plan_index/acceptance_units.jsonl"
 FIELDS = frozenset(("observed_at_utc", "persisted_at_utc"))
@@ -351,8 +350,8 @@ def shard_directory(root, directory, cache):
             return cache[directory]
         source = manifest.get("source") if isinstance(manifest, dict) else None
         owner = source.get("path") if isinstance(source, dict) else None
-        if (manifest.get("schema_id") != "pm.plan_shards.manifest.v1" or not isinstance(owner, str)
-                or not _canonical_owner_path(owner)):
+        if (not isinstance(manifest, dict) or manifest.get("schema_id") != "pm.plan_shards.manifest.v1"
+                or not isinstance(owner, str) or not _canonical_owner_path(owner)):
             return cache[directory]
         try:
             data = (root / owner).read_bytes()

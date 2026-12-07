@@ -670,7 +670,7 @@ def _accept_proven_shards():
 @standing("refuse_shards_without_proof")
 def _refuse_unproven_shards():
     root = new_root()
-    owners = {name + ".md": owner_doc(FENCE, heading="## Records") for name in "ABCDEF"}
+    owners = {name + ".md": owner_doc(FENCE, heading="## Records") for name in "ABCDEFGH"}
     sharded_tree(root, owners)
     write_exclusions(root, [entry for name, text in owners.items()
                             for entry in block_exclusions("Plans/" + name, text)])
@@ -690,8 +690,10 @@ def _refuse_unproven_shards():
     manifest = json.loads(manifest_path.read_text())
     manifest["source"]["path"] = "Plans/Missing.md"
     manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+    (root / "Plans" / "_shards" / "g" / "manifest.json").write_text("[\n  \"not a manifest\"\n]\n")
+    (root / "Plans" / "_shards" / "h" / "manifest.json").write_text('{"schema_id": "pm.plan_shards.manifest.v1"\n')
     rows, errors = inv.scan(root)
-    expected = sorted([(unproven.format(name), "fence:13", "unclassified_mentioning_container") for name in "bcdef"])
+    expected = sorted([(unproven.format(name), "fence:13", "unclassified_mentioning_container") for name in "bcdefgh"])
     return case("refuse_shards_without_proof", {"nodes": [], "errors": expected},
                 {"nodes": rows, "errors": failure_sites(errors)}, not rows and failure_sites(errors) == expected)
 
