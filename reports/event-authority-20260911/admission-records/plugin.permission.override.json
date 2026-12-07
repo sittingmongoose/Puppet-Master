@@ -4,7 +4,7 @@
  "family_id": "event-family-plugin-permission-override",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2543",
- "decision_section_sha256": "8504ab772b5a973c4f35b5afaa5bd8d44c37dc5124b87ee3290dc7e0ff3e02d5",
+ "decision_section_sha256": "196a84cf0268753eac2d9b5498150eefba0d1ee889004a34be7bc9c7852b6a17",
  "registry_before": {
   "revision": "2026-11-16.216",
   "sha256": "310c968171ce9ad26d6d40bd11fde60ccfb1167e0f7c32a80fdde990b55108c4",

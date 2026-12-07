@@ -4,7 +4,7 @@
  "family_id": "event-family-auth-github-device-code-issued",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2452",
- "decision_section_sha256": "3788d3553ee659b6396aeca96fe9b8ca2388a77a0e6265bf1007ae2ed4ac6924",
+ "decision_section_sha256": "e3b90aedca2b01294e38b2c8076ed01d4b47b2309e8cd277fa31e55cb7941614",
  "registry_before": {
   "revision": "2026-11-16.9",
   "sha256": "da4339724d14b5d8b227933467f415a5d7ed6f848adada14a971a18f76b876f5",

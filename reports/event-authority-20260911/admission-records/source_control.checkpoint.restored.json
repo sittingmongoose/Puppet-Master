@@ -4,7 +4,7 @@
  "family_id": "event-family-source-control-checkpoint-restored",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-652",
- "decision_section_sha256": "f364e4f90b2c3b18e7f49d186b81eb27cee446c17d659928a7633eb48d84aee8",
+ "decision_section_sha256": "c365d6cd2d2f3934cf569d8fec65eb93fe1a5b645719e90e60a9a8b91c9ba42d",
  "registry_before": {
   "revision": "2026-11-15.132",
   "sha256": "1f60f4c3e7084d61838b8ab0017e498051cd80eddb3ae46dd7c3e144270cd9fb",

@@ -4,7 +4,7 @@
  "family_id": "event-family-auth-github-disconnected",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2453",
- "decision_section_sha256": "a1032c4ab7d93b08d1252de55bec79220585dbe9b932427b120d671a19053388",
+ "decision_section_sha256": "4e84383f26e3bc898f3c0e943c4bbf4374bee2243409d93cb5ce109bfd447005",
  "registry_before": {
   "revision": "2026-11-16.10",
   "sha256": "0c5977669441a847f20cac46f5ebb7266d07addc249c9de969061d41f84e0bd0",

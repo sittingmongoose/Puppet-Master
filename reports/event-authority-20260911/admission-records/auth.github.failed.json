@@ -4,7 +4,7 @@
  "family_id": "event-family-auth-github-failed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2454",
- "decision_section_sha256": "33f2e423d5b09bbb379701083be6a3282e6234bbd687fbd1ed24988b3df389d3",
+ "decision_section_sha256": "2d7b7d622a1bca585e8703a04945a07e4adafa5a39028845e90cabdcbae1d968",
  "registry_before": {
   "revision": "2026-11-16.11",
   "sha256": "8e33379963ef36eab321738cc63d1b8da69882db8ab203c8060fee085a455389",

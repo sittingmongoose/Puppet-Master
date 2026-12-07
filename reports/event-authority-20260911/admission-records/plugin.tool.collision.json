@@ -4,7 +4,7 @@
  "family_id": "event-family-plugin-tool-collision",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2544",
- "decision_section_sha256": "589fb491f759ee748518c8740b0cd58ee1192d0e990fa0f2ee38b1428cb2ea27",
+ "decision_section_sha256": "7ccb41b5344fc15fbca6fc91dfff3b527a73f0f98fe7050ad3798329f8fe9a44",
  "registry_before": {
   "revision": "2026-11-16.217",
   "sha256": "5a1950cdbbd93f3eaa196842240e2e1aa43889689faa658530c3df84a8ec6fe1",
