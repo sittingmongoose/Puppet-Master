@@ -323,7 +323,7 @@ BOILERPLATE = [re.compile(p) for p in (
     r"instead of (?:broad )?\S+(?: source-preserving)? coverage\.$",
     r"^This behavior is addressable through \S+ instead of broad \S+ source-preserving coverage\.$",
     r"^The covered behavior is addressable through this fine-grained PlanUnit instead of \S+\.$",
-    r"^\S+ remains addressable as a fine-grained [\w\s/&-]+ PlanUnit with source-span coverage\.$",
+    r"^.+ remains addressable as a fine-grained [\w\s/&-]+ PlanUnit(?: with source-span coverage)?\.$",
     r"^This [\w\s/-]+ PlanUnit remains addressable with source-span coverage for [^.]+\.$",
     r"^The covered [\w\s/-]+ (?:fact|requirement) (?:is|remains) represented by a fine-grained PlanUnit instead of "
     r"(?:only )?the (?:residual|retired) source-preserving bridge\.$",

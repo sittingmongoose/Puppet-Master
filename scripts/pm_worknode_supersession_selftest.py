@@ -2504,6 +2504,7 @@ def zeta_fixture(module: ModuleType) -> dict[str, Any]:
             r10n_section(module, root, found)
         except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError) as error:
             found["round10n_error"] = f"{type(error).__name__} {error}"
+        r10o_section(module, found)
         found["checks"] = checks
         found["listing"] = cli_runs(module, [["check", "--list-checks"]])[0]
         found["usage"] = cli_runs(module, [["check"], ["check", "--schema", str(root / "worknode.schema.json")]])
@@ -12582,6 +12583,48 @@ R10N_CASES = [
                "an unfilled block is not evaluated on an ordinary run",
      "compiled": r10n_listing},
 ]
+R10O_TITLE_LED = (
+    "Packaged Document Set Canonical Members And No Recursion remains addressable as a fine-grained Project Output "
+    "Artifacts PlanUnit.",
+    "Schema Alignment Exact Field Names remains addressable as a fine-grained Project Output Artifacts PlanUnit.",
+    "Platform And Project Contract Pack Index Layers remains addressable as a fine-grained Project Output Artifacts "
+    "PlanUnit.",
+    "DRY Graph And Acceptance Cross-References remains addressable as a fine-grained Project Output Artifacts PlanUnit.",
+)
+R10O_KEPT = {
+    "SP-029 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage.": True,
+    "Generated Document Set contents do not recursively become new packaging inputs.": False,
+    "A packaged member remains addressable by its canonical path after the set is rebuilt.": False,
+    "The store remains addressable as a fine-grained key space.": False,
+    "Schema Alignment Exact Field Names remains addressable as a fine-grained Project Output Artifacts PlanUnit, and "
+    "every field name matches the schema.": False,
+}
+
+
+def r10o_section(module: ModuleType, found: dict[str, Any]) -> None:
+    found["r10o"] = {text: module.is_boilerplate(text) for text in (*R10O_TITLE_LED, *R10O_KEPT)}
+
+
+def r10o_title_led(found: dict[str, Any]) -> list[str]:
+    return [f"not boilerplate: {text!r}" for text in R10O_TITLE_LED if not found["r10o"][text]]
+
+
+def r10o_kept(found: dict[str, Any]) -> list[str]:
+    return [f"boilerplate flag {found['r10o'][text]!r}, expected {wanted!r}: {text!r}"
+            for text, wanted in R10O_KEPT.items() if found["r10o"][text] != wanted]
+
+
+R10O_CASES = [
+    {"id": "r10o-title-led-addressable-criteria-are-boilerplate",
+     "source": "fix 10o: the migration sentence that leads with the unit's title and ends at PlanUnit, with no "
+               "source-span tail, is boilerplate: POA-012..015-A001 at Project_Output_Artifacts.md:1382, 1431, 1482 "
+               "and 1538",
+     "compiled": r10o_title_led},
+    {"id": "r10o-other-criteria-keep-their-boilerplate-flag",
+     "source": "fix 10o: the id-led sentence with source-span coverage stays boilerplate, and a real criterion, one "
+               "that only says remains addressable, and the sentence with a requirement added after it stay real",
+     "compiled": r10o_kept},
+]
 R10M_ORPHAN = ("WN-P-005: leftover ZE-005-A003#1 goes WN-P-005 -> WN-P-006, and WN-P-006 is in neither the checked set "
                "nor the WorkGraph")
 R10M_RUNS = ("gate", "dispatch")
@@ -14600,7 +14643,7 @@ def run(compiler: Path) -> dict[str, Any]:
         found = {"error": f"{type(error).__name__} {error}"}
     for case in AMENDMENT_CASES + ROUND4_CASES + ROUND5_CASES + ROUND6_CASES + ROUND7_CASES + ROUND8_CASES + ROUND9_CASES + (
             ROUND10_CASES + R10E_CASES + R10F_CASES + R10G_CASES + R10H_CASES + R10I_CASES + R10L_CASES + R10M_CASES
-            + R10N_CASES) + (
+            + R10N_CASES + R10O_CASES) + (
             CARGO_CASES + ROUND6_CARGO_CASES if shutil.which("cargo") else []):
         try:
             problems = amendment_judge(case, found)
