@@ -5355,7 +5355,8 @@ SNAPSHOT_RULE_CASES = (
     "accept_plan_unit_fence_mentioning_fields", "plan_unit_declaration_is_a_node",
     "plan_unit_embedded_schema_is_a_node", "plan_unit_declaration_is_not_excludable",
     "only_builder_plan_unit_fences_are_readable", "accept_shards_proven_from_their_owners",
-    "refuse_shards_without_proof", "accept_index_rows_derived_from_their_owner",
+    "refuse_shards_without_proof", "refuse_shards_whose_header_is_not_read_from_the_owner",
+    "accept_index_rows_derived_from_their_owner",
     "refuse_index_rows_that_differ_from_their_owner", "skip_gitignored_untracked_audit_files",
     "scan_audit_files_without_a_git_repository",
 )

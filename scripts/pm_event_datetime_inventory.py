@@ -341,6 +341,20 @@ def shard_header(entry, source, start, end):
             f"Source lines: L{start}-L{end}\n\nSource SHA256: `{source['sha256']}`\n\n---\n\n").encode()
 
 
+def shard_sections(root, owner, data):
+    try:
+        config = json.loads((root / "Plans" / "sharding_config.json").read_bytes())
+    except (OSError, ValueError):
+        config = None
+    pins = config.get("line_chunk_end_pins") if isinstance(config, dict) else None
+    try:
+        return generator("pm_shard_plans").split_markdown(
+            data.decode("utf-8", errors="replace").splitlines(keepends=True),
+            pins.get(owner) if isinstance(pins, dict) else None)
+    except (ValueError, TypeError):
+        return None
+
+
 def shard_directory(root, directory, cache):
     if directory not in cache:
         cache[directory] = None
@@ -359,7 +373,7 @@ def shard_directory(root, directory, cache):
             return cache[directory]
         lines = data.splitlines(keepends=True)
         if source.get("sha256") == hashlib.sha256(data).hexdigest() and source.get("line_count") == len(lines):
-            cache[directory] = (manifest, lines)
+            cache[directory] = (manifest, lines, shard_sections(root, owner, data))
     return cache[directory]
 
 
@@ -370,7 +384,7 @@ def shard_owner(root, path, data, cache):
     proven = shard_directory(root, "/".join(parts[:3]), cache)
     if proven is None:
         return None
-    manifest, lines = proven
+    manifest, lines, sections = proven
     shards = manifest.get("shards")
     entry = (next((shard for shard in shards if isinstance(shard, dict) and shard.get("path") == path), None)
              if isinstance(shards, list) else None)
@@ -378,6 +392,14 @@ def shard_owner(root, path, data, cache):
         return None
     start, end = entry.get("source_line_start"), entry.get("source_line_end")
     if type(start) is not int or type(end) is not int or not 1 <= start <= end <= len(lines):
+        return None
+    shard_id, heading = entry.get("shard_id"), entry.get("heading")
+    if (not isinstance(shard_id, str) or not shard_id.isdigit()
+            or not isinstance(heading, str) or "\n" in heading or "\r" in heading):
+        return None
+    if not any(f"{index:03d}" == shard_id and section.get("heading") == heading
+               and (section.get("start"), section.get("end")) == (start, end)
+               for index, section in enumerate(sections or (), 1)):
         return None
     source = manifest["source"]
     if (entry.get("sha256") != hashlib.sha256(data).hexdigest()

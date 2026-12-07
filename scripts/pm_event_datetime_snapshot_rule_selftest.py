@@ -650,6 +650,9 @@ def sharded_tree(root, owners, pins=None):
                                line_chunk_end_pins=(pins or {}).get(name))
     finally:
         shard.ROOT = saved
+    config = {"output_root": "Plans/_shards", "sources": ["Plans/" + name for name in owners],
+              "line_chunk_end_pins": {"Plans/" + name: ends for name, ends in (pins or {}).items()}}
+    (root / "Plans" / "sharding_config.json").write_text(json.dumps(config, indent=2, sort_keys=True) + "\n")
 
 
 @standing("accept_shards_proven_from_their_owners")
@@ -696,6 +699,52 @@ def _refuse_unproven_shards():
     expected = sorted([(unproven.format(name), "fence:13", "unclassified_mentioning_container") for name in "bcdefgh"])
     return case("refuse_shards_without_proof", {"nodes": [], "errors": expected},
                 {"nodes": rows, "errors": failure_sites(errors)}, not rows and failure_sites(errors) == expected)
+
+
+def retitle_shard(root, directory, heading=None, shard_id=None):
+    """Rewrite a generated shard's header and its manifest entry together, as a forged manifest would."""
+    manifest_path = root / "Plans" / "_shards" / directory / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    entry = next(shard for shard in manifest["shards"] if shard.get("path", "").endswith("001-a.md"))
+    if heading is not None:
+        entry["heading"] = heading
+    if shard_id is not None:
+        entry["shard_id"] = shard_id
+    shard_path = root / entry["path"]
+    body = generator("pm_shard_plans").extract_shard_body_bytes(shard_path.read_bytes())
+    shard_path.write_bytes(inv.shard_header(entry, manifest["source"], entry["source_line_start"],
+                                            entry["source_line_end"]) + body)
+    entry["sha256"] = hashlib.sha256(shard_path.read_bytes()).hexdigest()
+    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+
+
+@standing("refuse_shards_whose_header_is_not_read_from_the_owner")
+def _refuse_unverified_shard_headers():
+    root = new_root()
+    owners = {name + ".md": SHARD_FIRST_AND_LAST
+              for name in ("Genuine", "Fenced", "Inline", "Unnumbered")}
+    sharded_tree(root, owners)
+    write_exclusions(root, [entry for name, text in owners.items()
+                            for entry in block_exclusions("Plans/" + name, text)])
+    retitle_shard(root, "fenced", heading='Records\n\n```json\n{"propertyNames": true}\n```')
+    retitle_shard(root, "inline",
+                  heading='Records `{"patternProperties": {"^observed_": {"type": "string"}}}`')
+    retitle_shard(root, "unnumbered", shard_id="x1")
+    report = {}
+    rows, errors = inv.scan(root, report)
+    expected_nodes = [("Plans/_shards/fenced/001-a.md", "fence:3", ["observed_at_utc", "persisted_at_utc"]),
+                      ("Plans/_shards/inline/001-a.md", "code_inline:1:1", ["observed_at_utc"])]
+    expected_errors = [("Plans/_shards/fenced/001-a.md", "fence:17", "unclassified_mentioning_container"),
+                       ("Plans/_shards/inline/001-a.md", "fence:13", "unclassified_mentioning_container"),
+                       ("Plans/_shards/unnumbered/001-a.md", "fence:13", "unclassified_mentioning_container")]
+    found = sorted((row["path"], row["origin"], row["fields"]) for row in rows)
+    return case("refuse_shards_whose_header_is_not_read_from_the_owner",
+                {"nodes": expected_nodes, "errors": expected_errors,
+                 "owner_judged": {"shard_files": 1}},
+                {"nodes": found, "errors": failure_sites(errors),
+                 "owner_judged": report.get("owner_judged")},
+                found == expected_nodes and failure_sites(errors) == expected_errors
+                and report.get("owner_judged") == {"shard_files": 1})
 
 
 def indexed_tree(root, units):
