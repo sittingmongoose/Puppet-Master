@@ -18,7 +18,7 @@
  "registry_row_sha256": "d7fb61efd7acdbc940bd0e20d1c9e2571893a28e738e60b03aca542319f41f4f",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/notebook.checkpoint_failed.json",
-  "sha256": "189dd47451bbaba8d47da2f0c171d481dc190e2af54460012625f1ed3fa2c75b"
+  "sha256": "8e71b24e2926bdaa16deade46325870f81d0d0646d066bd5e79ec6d2a1b9d2a9"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",

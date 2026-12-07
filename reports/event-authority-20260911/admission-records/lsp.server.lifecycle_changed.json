@@ -18,7 +18,7 @@
  "registry_row_sha256": "e04114cc46980eb61993066e21f11f0ffd6bbb5d805b47278c06bde836eb5910",
  "depth_assessment": {
   "path": "reports/event-authority-20261116/admission-merge-2/depth/lsp.server.lifecycle_changed.json",
-  "sha256": "ad49c626914d2c873e9903f5752d32ab8ef769d25372f14cf22d12fbdd897481"
+  "sha256": "8c5ba6cd935927135949977bce7b9cca633ed4f927ab5de6773b41ad89710863"
  },
  "admission_landing": {
   "branch": "plans/ea-merge2-apply-20261116",

@@ -3,66 +3,66 @@
   "bucket": "confirmed_persisted_unregistered",
   "july_classification": "confirmed_persisted_unregistered",
   "disposition": "KEEP_REGISTERED",
-  "disposition_rationale": "Plans/Decision_Log.md#DL-039: genuine J248-VETO-BATCH-252 CONFIRM_ALL_QUARANTINE_NO_ADMIT, recorded by Jared 2026-09-11T00:49:25.665050+00:00, applied 2026-09-11T15:12:51.572607+00:00 to run.graph_integrity_failed. Interim KEEP_QUARANTINED: counted in the working denominator, not live-registered. Supersedes the forged 2026-08-12 application claim; retained evidence supplies no new authority or depth closure. This exact row remains for the owner-batched registered/excluded/decision-card campaign. Registered at registry revision 2026-11-15.25 in admission merge 1 under DL-078, DL-096 and DL-400 (decision Plans/Decision_Log.md#DL-544); DL-077 admission record reports/event-authority-20260911/admission-records/run.graph_integrity_failed.json. Disposition KEEP_QUARANTINED -> KEEP_REGISTERED, evidence cells membership_version, owner_doc, producer, closed_payload_schema, scope_identity, replay_idempotency, retention, redaction_custody, transitions, consumers_checkpoints, compatibility_withdrawal, positive_negative_oracles projected with twelve PASS cells from the family's admission depth assessment reports/event-authority-20261114/admission-merge-1/depth/run.graph_integrity_failed.json (sha256 7cf75b949067a381ec8c5baf41be2f38dc241e047c96aebb94b954ffe3f196be); bucket, cohort pins, July classification and every other field are unchanged; no seal or owner choice.",
+  "disposition_rationale": "Plans/Decision_Log.md#DL-039: genuine J248-VETO-BATCH-252 CONFIRM_ALL_QUARANTINE_NO_ADMIT, recorded by Jared 2026-09-11T00:49:25.665050+00:00, applied 2026-09-11T15:12:51.572607+00:00 to run.graph_integrity_failed. Interim KEEP_QUARANTINED: counted in the working denominator, not live-registered. Supersedes the forged 2026-08-12 application claim; retained evidence supplies no new authority or depth closure. This exact row remains for the owner-batched registered/excluded/decision-card campaign. Registered at registry revision 2026-11-15.25 in admission merge 1 under DL-078, DL-096 and DL-400 (decision Plans/Decision_Log.md#DL-544); DL-077 admission record reports/event-authority-20260911/admission-records/run.graph_integrity_failed.json. Disposition KEEP_QUARANTINED -> KEEP_REGISTERED, evidence cells membership_version, owner_doc, producer, closed_payload_schema, scope_identity, replay_idempotency, retention, redaction_custody, transitions, consumers_checkpoints, compatibility_withdrawal, positive_negative_oracles projected with twelve PASS cells from the family's admission depth assessment reports/event-authority-20261114/admission-merge-1/depth/run.graph_integrity_failed.json (sha256 77579b9146a94c067cc57a5996cc451d50c1729a593beac7ffd19318c012f979); bucket, cohort pins, July classification and every other field are unchanged; no seal or owner choice.",
   "evidence": {
     "owner_doc": {
       "status": "PASS",
-      "citation": "Plans/Contracts_V0.md:34995",
+      "citation": "Plans/Contracts_V0.md:40394",
       "note": "Independent EP/CV/SP units govern the prepared exact family version."
     },
     "producer": {
       "status": "PASS",
-      "citation": "Plans/Executor_Protocol.md:11688",
+      "citation": "Plans/Executor_Protocol.md:11977",
       "note": "Exact emitter and dependency/body/append/receipt/publication ordering explicitly adopt SP-286 full-value v2 and current durability amendments."
     },
     "membership_version": {
       "status": "PASS",
-      "citation": "Plans/event_family_registry.json:4740-4785",
+      "citation": "Plans/event_family_registry.json:4784-4829",
       "note": "Registered at registry revision 2026-11-15.25 as #/families/70 (canonical row SHA-256 e8276aee317a6205fb4ee8001447833bcf98744f00746171338ec9b57824c777); before this commit the family was absent."
     },
     "closed_payload_schema": {
       "status": "PASS",
-      "citation": "Plans/Contracts_V0.md:34995",
+      "citation": "Plans/Contracts_V0.md:40394",
       "note": "Separate exact-version closed root schema; current known enum domains are closed. Conditional owner/source constraints remain normative and are not all schema-only predicates."
     },
     "scope_identity": {
       "status": "PASS",
-      "citation": "Plans/Executor_Protocol.md:11708; Plans/Executor_Protocol.md:11721; Plans/storage-plan.md:38781",
+      "citation": "Plans/Executor_Protocol.md:11997; Plans/Executor_Protocol.md:12010; Plans/storage-plan.md:48518",
       "note": "EP-220 and SP-510 define this family's scope, hash preimage and source adapter. Complete original observations join immutable owner reads; F17 enforces primitive types at graph joins. Shared number/recipe adoption S-N1–S-N5 remains a sweep item."
     },
     "replay_idempotency": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:38764",
+      "citation": "Plans/storage-plan.md:48499",
       "note": "Exact family-local hash identity and same-identity digest conflict/replay rule; timestamp cannot mint a new identity."
     },
     "retention": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:38773",
+      "citation": "Plans/storage-plan.md:48510",
       "note": "Case L-3 explicitly covers runtime/run/node/attempt; source anchor, caps and holds preserved. Existing generic index/checkpoint keep their policies."
     },
     "redaction_custody": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:38775",
+      "citation": "Plans/storage-plan.md:48512",
       "note": "Exact source/first-receipt custody, coherent backup/restore, linked body independence and fresh permission/deletion checks defined."
     },
     "transitions": {
       "status": "PASS",
-      "citation": "Plans/Executor_Protocol.md:11723; Plans/Executor_Protocol.md:11733",
+      "citation": "Plans/Executor_Protocol.md:12012; Plans/Executor_Protocol.md:12022",
       "note": "EP-220 defines this family's exhaustive predecessor/discriminator/successor table, actual owner predicates, post-state revision/sequence and admission/dependency/body/append/first-receipt/CAS/publication barrier; static cases check the table and rejection fences."
     },
     "consumers_checkpoints": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:38769",
+      "citation": "Plans/storage-plan.md:48506",
       "note": "Exact read-only operating consumer explicitly adopts SP-278 using existing generic projector/checkpoint/schema, actual current frontier/CAS and nine-field token; no new stored value."
     },
     "compatibility_withdrawal": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:38777; Plans/storage-plan.md:38781",
+      "citation": "Plans/storage-plan.md:48514; Plans/storage-plan.md:48518",
       "note": "Own exact-version/alias dispatch and writer cutoff, original operation reconciliation, token invalidation and source-backed successor rebuild defined."
     },
     "positive_negative_oracles": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:38764; Plans/storage-plan.md:38766; Plans/Contracts_V0.md:34997; Plans/storage-plan.md:38775; Plans/executor_event_type_fixtures.json:36256; Plans/executor_event_semantic_fixtures.json:303752; Plans/storage-plan.md:38781; Plans/executor_event_type_fixtures.json:39012; Plans/Automated_Testing_System.md:9890; scripts/pm_executor_event_semantics.py:402; scripts/pm_executor_table_post_effects.py:53; scripts/pm_executor_event_semantics.py:123; scripts/pm_executor_event_semantics.py:1227; scripts/pm_executor_event_semantics.py:833; scripts/pm_executor_event_semantics.py:709; scripts/pm_executor_event_semantics.py:526; scripts/pm_executor_event_semantics.py:508; scripts/pm_executor_event_semantics.py:1167",
+      "citation": "Plans/storage-plan.md:48499; Plans/storage-plan.md:48503; Plans/Contracts_V0.md:40396; Plans/storage-plan.md:48512; Plans/executor_event_type_fixtures.json:36256; Plans/executor_event_semantic_fixtures.json:303752; Plans/storage-plan.md:48518; Plans/executor_event_type_fixtures.json:39012; Plans/Automated_Testing_System.md:9982; scripts/pm_executor_event_semantics.py:402; scripts/pm_executor_table_post_effects.py:53; scripts/pm_executor_event_semantics.py:123; scripts/pm_executor_event_semantics.py:1227; scripts/pm_executor_event_semantics.py:833; scripts/pm_executor_event_semantics.py:709; scripts/pm_executor_event_semantics.py:526; scripts/pm_executor_event_semantics.py:508; scripts/pm_executor_event_semantics.py:1167",
       "note": "Finite static oracles: every refusal of the DX checkers for this family is a named Method B guard-table row credited only by the gated shared tool; CV-1100/SP-1100/SP-1101 are adopted through the shared helper and the shared corpus runs through this family's complete routes; every timestamp field is checked by the shared CV-1101 date_time predicate with its owner profile (DX owner: storage_utc_z plus no second 60, uppercase T for backoff clock observations), and a retained original's frozen date-time edition is bound by SP-1101 dispatch. datetime_validator and the whole-Plans inventory gate run at batch-2 integration (lead addendum 2); native NOT_RUN."
     }
   },
