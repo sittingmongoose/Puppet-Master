@@ -1579,6 +1579,27 @@ def _g_changed(context):
             {f.get("field") for f in result["failures"]} >= {"resource_pointer"})
 
 
+@check("datetime_unit_gate_scan_exception_reports_inventory_too")
+def _g_scan_exception(context):
+    _, inv, _, _ = _mods()
+    row = context.row(*STORAGE)
+    rows = [row, dict(row)]
+    root = _gate_root(context, rows)
+    scan = inv.scan
+
+    def raising_scan(*args, **kwargs):
+        raise RuntimeError("scan boom")
+
+    inv.scan = raising_scan
+    try:
+        result = _gate(root)
+    finally:
+        inv.scan = scan
+    return ([failure["error"] for failure in result["failures"]] ==
+            ["duplicate_inventory_node", "inventory_node_missing", "scan_failed"] and
+            result["inventory_failures"] == 2 and result["scan_failures"] == 1)
+
+
 @check("datetime_unit_gate_inventory_pin_origin")
 def _g_pin_origin(context):
     _, inv, _, _ = _mods()
@@ -5325,7 +5346,7 @@ SNAPSHOT_RULE_CASES = (
     "refuse_fresh_uncovered_with_history_available", "declaring_snapshot_line_is_unclassified_node",
     "accept_span_at_byte_zero", "refuse_empty_span", "refuse_span_ending_on_uncovered_fence_line",
     "refuse_span_starting_on_uncovered_fence_close", "refuse_ephemeral_citation_of_migration_directory",
-    "accept_history_under_git_hook_environment",
+    "accept_history_under_git_hook_environment", "gate_reports_inventory_and_scan_failures",
 )
 
 

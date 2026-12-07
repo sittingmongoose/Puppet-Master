@@ -496,6 +496,32 @@ def _accept_history_under_hook_environment():
                 os.environ[name] = value
 
 
+@standing("gate_reports_inventory_and_scan_failures")
+def _gate_reports_inventory_and_scan_failures():
+    root = new_root()
+    schema = Path(inv.__file__).with_name("pm_event_datetime_inventory.schema.json")
+    (root / "scripts" / schema.name).write_bytes(schema.read_bytes())
+    inventory = {"schema_id": "pm.event_datetime_inventory.v1", "authority": "observed_at_utc",
+                 "reviewed_base": "selftest", "fingerprint_scope": "selftest", "nodes": []}
+    (root / inv.INVENTORY).write_text(json.dumps(inventory) + "\n")
+    rows = [
+        {"path": inv.INVENTORY, "origin": "json", "sha256": "0" * 64,
+         "reason": "Inventory evidence data", "citation": inv.INVENTORY_SCHEMA},
+        {"path": "Plans/stale.txt", "origin": "file", "sha256": "0" * 64,
+         "reason": "Stale example data", "citation": inv.INVENTORY_SCHEMA},
+    ]
+    (root / inv.EXCLUSIONS).write_text(json.dumps(rows, indent=2) + "\n")
+    result = inv.check_inventory(root)
+    expected = {"errors": ["inventory_schema", "stale_scan_exclusion"], "inventory_failures": 1,
+                "scan_failures": 1, "node_comparison": "run"}
+    observed = {"errors": [failure.get("error") for failure in result["failures"]],
+                "inventory_failures": result.get("inventory_failures"),
+                "scan_failures": result.get("scan_failures"),
+                "node_comparison": result.get("node_comparison")}
+    return case("gate_reports_inventory_and_scan_failures", expected, observed,
+                result["status"] == "fail" and observed == expected)
+
+
 FENCE_SPAN_START = owner_doc(FENCE).index(b"## Records")
 
 

@@ -599,7 +599,7 @@ def _exclusion_schema_paths(root, files):
     return loadable
 
 
-def scan(root=ROOT, report=None):
+def scan(root=ROOT, report=None, relaxed_inventory_exclusion=False):
     """Bounded universe: all Plans files; JSON/JSONL in UTF-8/16/32,
     Markdown/MDX CommonMark fences, indented code, HTML and inline code,
     plus recursively serialized JSON objects, arrays and strings, up to
@@ -624,6 +624,7 @@ def scan(root=ROOT, report=None):
     # coverage is complete only at the end), and the line-mapped container
     # coverage of every Markdown document the scan has looked at.
     snapshot_lines, md_coverage = [], {}
+    inventory_exclusion = None
     try:
         files = list(_files(root / "Plans"))
         exclusions = json.loads((root / EXCLUSIONS).read_text())
@@ -650,9 +651,12 @@ def scan(root=ROOT, report=None):
             if not citations or any(not (root / citation).is_file() for citation in citations):
                 raise ValueError("exclusion_purpose_citation_unreadable: " + r["path"])
             if r["path"] == INVENTORY:
-                inventory = json.loads((root / INVENTORY).read_text())
-                if r["origin"] != "json" or r["sha256"] != derived_inventory_pin(inventory, root):
-                    raise ValueError("inventory_derived_source_pin_changed")
+                if relaxed_inventory_exclusion:
+                    inventory_exclusion = (r["path"], r["origin"])
+                else:
+                    inventory = json.loads((root / INVENTORY).read_text())
+                    if r["origin"] != "json" or r["sha256"] != derived_inventory_pin(inventory, root):
+                        raise ValueError("inventory_derived_source_pin_changed")
     except (OSError, ValueError, KeyError, TypeError, RecursionError, ImportError) as error:
         return [], [{"error": "scan_exclusions_invalid", "detail": str(error)}]
 
@@ -755,6 +759,9 @@ def scan(root=ROOT, report=None):
     try:
         for file in files:
             path = file.relative_to(root).as_posix()
+            if path == INVENTORY and inventory_exclusion is not None:
+                used.add(inventory_exclusion)
+                continue
             try:
                 data = file.read_bytes()
                 # A literal fast path is insufficient for escaped or wide UTF.
@@ -1072,35 +1079,59 @@ def validate_inventory(inventory, root=ROOT):
     return errors
 
 
+def inventory_unreadable(error):
+    return {"error": "inventory_unreadable", "detail": str(error)}
+
+
 def check_inventory(root=ROOT):
     """Missing, stale, changed, duplicate or unclassified entries all fail."""
     root = Path(root)
+    inventory_errors = []
+    rows = []
+    bound = None
     try:
         inventory = json.loads((root / INVENTORY).read_text())
-        errors = validate_inventory(inventory, root)
-        expected = inventory.get("nodes", [])
-        if errors:
-            return {"status": "fail", "nodes": len(expected), "unclassified_nodes": 0,
-                    "storage_nodes": 0, "other_owner_nodes": 0, "failures": errors}
-        documents = {}
-        expected = [bind_nested_resource(row, _source_document(root, row, documents)) for row in expected]
-    except (OSError, ValueError, TypeError, KeyError, DatetimeAdmissionError) as error:
-        return {"status": "fail", "nodes": 0, "unclassified_nodes": 0,
-                "storage_nodes": 0, "other_owner_nodes": 0,
-                "failures": [{"error": "inventory_unreadable", "detail": str(error)}]}
+    except Exception as error:
+        inventory_errors.append(inventory_unreadable(error))
+    else:
+        try:
+            inventory_errors.extend(validate_inventory(inventory, root))
+        except Exception as error:
+            inventory_errors.append(inventory_unreadable(error))
+        rows = inventory.get("nodes", []) if isinstance(inventory, dict) else []
+        if isinstance(rows, list):
+            try:
+                documents = {}
+                bound = [bind_nested_resource(row, _source_document(root, row, documents)) for row in rows]
+            except Exception as error:
+                inventory_errors.append(inventory_unreadable(error))
     report = {}
-    actual, scan_errors = scan(root, report)
-    errors.extend(scan_errors)
-    actual_by_key = {node_key(row): row for row in actual}
-    expected_by_key = {node_key(row): row for row in expected}
-    for key in sorted(actual_by_key.keys() - expected_by_key.keys()):
-        errors.append({"error": "unclassified_schema_node", "node": actual_by_key[key]})
-    for key in sorted(expected_by_key.keys() - actual_by_key.keys()):
-        errors.append({"error": "inventory_node_missing", "node": list(key)})
-    for key in sorted(actual_by_key.keys() & expected_by_key.keys()):
-        for name, value in actual_by_key[key].items():
-            if expected_by_key[key].get(name) != value:
-                errors.append({"error": "inventory_node_changed", "node": list(key), "field": name})
+    try:
+        actual, scan_errors = scan(root, report, relaxed_inventory_exclusion=bool(inventory_errors))
+    except Exception as error:
+        actual, scan_errors = [], [{"error": "scan_failed", "detail": str(error)}]
+    comparison_errors = []
+    node_comparison = "not_run_inventory_rows_unbound"
+    if bound is not None:
+        node_comparison = "run"
+        actual_by_key = {node_key(row): row for row in actual}
+        expected_by_key = {node_key(row): row for row in bound}
+        for key in sorted(actual_by_key.keys() - expected_by_key.keys()):
+            comparison_errors.append({"error": "unclassified_schema_node", "node": actual_by_key[key]})
+        for key in sorted(expected_by_key.keys() - actual_by_key.keys()):
+            comparison_errors.append({"error": "inventory_node_missing", "node": list(key)})
+        for key in sorted(actual_by_key.keys() & expected_by_key.keys()):
+            for name, value in actual_by_key[key].items():
+                if expected_by_key[key].get(name) != value:
+                    comparison_errors.append({"error": "inventory_node_changed", "node": list(key), "field": name})
+    known = {json.dumps(error, sort_keys=True) for error in inventory_errors}
+    for error in comparison_errors:
+        marker = json.dumps(error, sort_keys=True)
+        if marker not in known:
+            inventory_errors.append(error)
+            known.add(marker)
+    expected = [] if bound is None else bound
+    errors = inventory_errors + scan_errors
     counts = Counter(row.get("profile", "unclassified") for row in expected)
     wildcard_count = sum(row["classification"] == "wildcard_non_timestamp" for row in expected)
     role_count = sum(row["classification"] == "wildcard_non_timestamp_role" for row in expected)
@@ -1109,8 +1140,9 @@ def check_inventory(root=ROOT):
             "other_owner_nodes": counts["owner_schema"] - wildcard_count - role_count,
             "wildcard_non_timestamp_nodes": wildcard_count,
             "wildcard_non_timestamp_role_nodes": role_count,
-            "unclassified_nodes": len(actual_by_key.keys() - expected_by_key.keys()),
-            "snapshot_copies": report.get("snapshot_copies", {}), "failures": errors}
+            "unclassified_nodes": 0 if bound is None else len({node_key(row) for row in actual} - {node_key(row) for row in expected}),
+            "snapshot_copies": report.get("snapshot_copies", {}), "node_comparison": node_comparison,
+            "inventory_failures": len(inventory_errors), "scan_failures": len(scan_errors), "failures": errors}
 
 
 from pm_event_numbers import Refusal
