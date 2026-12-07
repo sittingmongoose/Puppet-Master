@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-controller-lease-takeover-requested",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2162",
- "decision_section_sha256": "42d1eaeefd99ea158666985acd3f4b6506452613cb6a588e1b006f8660f3586e",
+ "decision_section_sha256": "9d51108466707a2672de6671d51bb5c80fc6ba55ee7449e2941f5ed61e7975e1",
  "registry_before": {
   "revision": "2026-11-16.25",
   "sha256": "987edec1d0b64ce7b1934001bfa6d963c89d68bce1f217ae259ed753bcfc56e4",

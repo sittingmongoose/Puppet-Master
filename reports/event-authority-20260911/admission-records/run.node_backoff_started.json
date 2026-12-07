@@ -4,7 +4,7 @@
  "family_id": "event-family-run-node-backoff-started",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-546",
- "decision_section_sha256": "24e43035a367c28cb2682f68d9f041a42ad825b241d3046a826a90533fe13c64",
+ "decision_section_sha256": "f6a16410222496d084525234688b3447ce14e5dfbcaa3790abea518636237014",
  "registry_before": {
   "revision": "2026-11-15.26",
   "sha256": "11426f26b5332db7e005c94186ce5911d7b64bb9962a7dc1ec84bbb6f03e3f3d",

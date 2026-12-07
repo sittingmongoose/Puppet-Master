@@ -4,7 +4,7 @@
  "family_id": "event-family-debug-investigation-verification-recorded",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2510",
- "decision_section_sha256": "814d110d38ec9fee6926cc2e59167f0a3edac7b22a2365a5c81e24a191bd118e",
+ "decision_section_sha256": "0f96e0b520ddc526e0dbee2f92b0d54c7d8dd0926832801a5754867c468ceaa8",
  "registry_before": {
   "revision": "2026-11-16.152",
   "sha256": "93667d7c3cce3b58b39ca8b8d48d8587a8857fa55d1e02789227b9f3ccd52b78",

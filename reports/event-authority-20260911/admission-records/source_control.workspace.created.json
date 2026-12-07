@@ -4,7 +4,7 @@
  "family_id": "event-family-source-control-workspace-created",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-662",
- "decision_section_sha256": "e5acb58b314390170c9261b5b772173ae6ac042076b2ba353a4a5a991a46b3cf",
+ "decision_section_sha256": "9f979f4d3406de636d8bb7df960f6737047497f9a3bb45fdc22e0d89922ce360",
  "registry_before": {
   "revision": "2026-11-15.142",
   "sha256": "1257b7b050f229392824e061003f1d443ffe082ef97346a545d30c2976e7cde8",

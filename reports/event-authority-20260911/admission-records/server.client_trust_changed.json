@@ -4,7 +4,7 @@
  "family_id": "event-family-server-client-trust-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2562",
- "decision_section_sha256": "28f72e4e1ca9ef019e6a0c30022208942909bd6d7f9aab0ffd755670420581c6",
+ "decision_section_sha256": "2fc70213b507b479a93b7872a9fb9fb9e81583e53a4a939f48b1e2060e58a56f",
  "registry_before": {
   "revision": "2026-11-16.262",
   "sha256": "b4fa63143234a384de21733f64564f5b9ea6ddab789b7bd1f44739c340091b3a",

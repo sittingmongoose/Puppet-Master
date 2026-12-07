@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-program-segment-timed-out",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2180",
- "decision_section_sha256": "b3ce040a6fa36fd1803ab1ec73ee67f183fa9fa5659d28e707147a0efff3b08e",
+ "decision_section_sha256": "e80c0973bb4eb2ca91c773a8e9c6e2a8ff74c559a55dada0ba031bc48471828d",
  "registry_before": {
   "revision": "2026-11-16.43",
   "sha256": "5c4b4411b243a8fe36e6dc6573020b85acef1b7d4c7c4a14c9b190b46d942b70",

@@ -4,7 +4,7 @@
  "family_id": "event-family-goal-paused",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-620",
- "decision_section_sha256": "ed222f32a21aa4b9494c101a924c7e3dc2a01fdd6175772e6d3a0301ad15e0ef",
+ "decision_section_sha256": "415effff15e3f30cfa9a61364b8b98a010f1fba3218ed23db7b3e772d04ce506",
  "registry_before": {
   "revision": "2026-11-15.100",
   "sha256": "3dec1a658cbfd91c56f3e205aa36021b867bd045def0842d3bdb4761bd528a81",

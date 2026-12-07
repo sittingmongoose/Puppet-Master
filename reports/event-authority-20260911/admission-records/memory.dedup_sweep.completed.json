@@ -4,7 +4,7 @@
  "family_id": "event-family-memory-dedup-sweep-completed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2325",
- "decision_section_sha256": "938893c57a3411a585ddfec7fe4bfac70dde8ff05ede0936b348afb27e0a6484",
+ "decision_section_sha256": "02e1228a5f1029f2f3583de9be9ff67ab4dbc408d27d9d15bc71f8692dbe294a",
  "registry_before": {
   "revision": "2026-11-16.188",
   "sha256": "25832fba956cded523c755637507a71f107ddfa11bc3202b8a9b6a4bdf942f02",

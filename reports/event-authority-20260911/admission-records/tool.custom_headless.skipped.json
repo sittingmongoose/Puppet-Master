@@ -4,7 +4,7 @@
  "family_id": "event-family-tool-custom-headless-skipped",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2424",
- "decision_section_sha256": "dc2f41f212b8df2e14f030406388b2bd0c05885c69a84ef618a3aab5b097128a",
+ "decision_section_sha256": "bb7d373238fbe4d87de2bc23c94bbdfe21e25f7f792caf865ec7ec1b6ae204de",
  "registry_before": {
   "revision": "2026-11-16.287",
   "sha256": "11cbbbb869333ca166f000b3d86fbb1b4d3b1915ba8d08f45003c075dd9e001e",

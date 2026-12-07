@@ -4,7 +4,7 @@
  "family_id": "event-family-external-research-job-terminal",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-581",
- "decision_section_sha256": "c7e879f449a350fd47c01b9c2e030acadae936fc0f4b07ee484a3fe1ece3d178",
+ "decision_section_sha256": "ce4abe4ad0cc04f37ead3e2422710c68032440e0129c5fe5c19a88da48dfac52",
  "registry_before": {
   "revision": "2026-11-15.61",
   "sha256": "d1ede4a0be08f21956b91b58407f8f1f31a787fdf0031089b182a57683f80cfc",

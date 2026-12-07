@@ -4,7 +4,7 @@
  "family_id": "event-family-runtime-artifact-restore-point",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2388",
- "decision_section_sha256": "e5850c11f15093213b11db57f89904d95617086a5786e87cc393bcbcc717ea48",
+ "decision_section_sha256": "d53c9ff549eac90ca3b41e19c223ad7d98c149004b07c4638dedbe45d6056515",
  "registry_before": {
   "revision": "2026-11-16.251",
   "sha256": "9c89cb3c9d4df7d6437a038d0a89857907e96b9a77c51fce8764ccd239136e16",

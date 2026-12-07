@@ -4,7 +4,7 @@
  "family_id": "event-family-bsd-finding-suppressed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2217",
- "decision_section_sha256": "d2110105270550d03e63a71e7f3a960d6781727cccadee8c4ae97c5db4f27a7c",
+ "decision_section_sha256": "5f2fd2f4e266eb4cb760415cd43befe79598941f289a5310450de2ffdea2ca5f",
  "registry_before": {
   "revision": "2026-11-16.80",
   "sha256": "2c7bd0700b31ece09b670f1fc2c1406dc31e208c0dd01ed90dab0a28f826ff2e",

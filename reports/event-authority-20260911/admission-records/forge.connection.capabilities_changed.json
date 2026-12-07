@@ -4,7 +4,7 @@
  "family_id": "event-family-forge-connection-capabilities-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-585",
- "decision_section_sha256": "14cf5fb0e4724d4743541a73787a8cb056c72356185073bcb3faaa7505d5aff8",
+ "decision_section_sha256": "05906746f136a92963f31d7cd28012c33f1a2bd71110c94996694de8eb18fa06",
  "registry_before": {
   "revision": "2026-11-15.65",
   "sha256": "a096f7d71134994be3437b68c610210a6e2af29719bc0c98b8e4168ad1d3fbf2",

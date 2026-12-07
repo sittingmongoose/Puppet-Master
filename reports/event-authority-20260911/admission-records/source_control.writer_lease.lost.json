@@ -4,7 +4,7 @@
  "family_id": "event-family-source-control-writer-lease-lost",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-667",
- "decision_section_sha256": "9824a4432d193b8a378c805f6ec578ad77e032366f3e73f58d95d57b6e218229",
+ "decision_section_sha256": "7629785b48988e2dfb5ef2b47be4fee9200187de564ac684ca31cb5747cf3a80",
  "registry_before": {
   "revision": "2026-11-15.147",
   "sha256": "4af9956a7a929f80b45277fc95f402ac132a82a63b2c3d638963c4ac537865e4",

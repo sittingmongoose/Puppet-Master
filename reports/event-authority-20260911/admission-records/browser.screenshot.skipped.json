@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-screenshot-skipped",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2202",
- "decision_section_sha256": "cbf503613fe5f9dbfd7c6ccb4d588c94e9d7b9c773f95a1113162c652b4c992c",
+ "decision_section_sha256": "210c15d1733135406d1a8351057aa80dba3af03366019707720616b021f8efa4",
  "registry_before": {
   "revision": "2026-11-16.65",
   "sha256": "8c89b99f3ddf6aee37a0c0097fc430f31943bd0bc69b5a10f2f216ba91e15419",

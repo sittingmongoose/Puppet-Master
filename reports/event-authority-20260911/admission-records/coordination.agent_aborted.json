@@ -4,7 +4,7 @@
  "family_id": "event-family-coordination-agent-aborted",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-527",
- "decision_section_sha256": "690380de0d89fad581ca449385f293ca45f818d88f508371ae5f1e929e16256f",
+ "decision_section_sha256": "54765556d39ea7c817d8cfd2cf083d50e7d702a9ba1635add6c135212f507063",
  "registry_before": {
   "revision": "2026-11-15.7",
   "sha256": "0721e542a00bdd414c5f83671f33e5f7eec4a4719b04e5de58d00e7f73be8a53",

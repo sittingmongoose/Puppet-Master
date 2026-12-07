@@ -4,7 +4,7 @@
  "family_id": "event-family-bundle-selection-sent-to-chat",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2469",
- "decision_section_sha256": "b98476ee89b2772e9bede10472d4df1f7e1f26d336a2f3b69ccc257ae0f03687",
+ "decision_section_sha256": "9290855694c35d1c983291d8d1fd270c0df785202c9a25e9a99ad74a3f43645c",
  "registry_before": {
   "revision": "2026-11-16.95",
   "sha256": "f2cb952f9930a5e1cce3ed684c42a9b2cf0f5ad2bc97327cd18c7ca885b36bc8",

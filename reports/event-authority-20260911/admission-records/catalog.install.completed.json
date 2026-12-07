@@ -4,7 +4,7 @@
  "family_id": "event-family-catalog-install-completed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2470",
- "decision_section_sha256": "11f297d5d3a39f59e5c7a9e02d17c079c860f5464fd05106d7d3a5f689517ab8",
+ "decision_section_sha256": "5c2d6a8fe2b08b3dbe0275ad12f855ad6553e85f59ddce587468c9236cb0f137",
  "registry_before": {
   "revision": "2026-11-16.96",
   "sha256": "cbc321e92528f9d9337b1b5532fa2eae98cf5a0c1fec6ef8982d4da15bb4ee67",

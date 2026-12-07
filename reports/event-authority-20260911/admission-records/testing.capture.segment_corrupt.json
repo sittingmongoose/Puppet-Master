@@ -4,7 +4,7 @@
  "family_id": "event-family-testing-capture-segment-corrupt",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-679",
- "decision_section_sha256": "539942f127eb959731c9b977775a1610f9a06c83354e8bcc0745764fa33693a2",
+ "decision_section_sha256": "43d318d214cad323d307fa5e4da70741cbe3a40d654ee01cca0009cd5b4632d9",
  "registry_before": {
   "revision": "2026-11-15.159",
   "sha256": "e13e14fc62f8e6aa9f31908ef3821c31b141433241b6a8d8e6f06ddcf13620d2",

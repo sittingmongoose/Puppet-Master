@@ -4,7 +4,7 @@
  "family_id": "event-family-notebook-checkpoint-failed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-629",
- "decision_section_sha256": "673440e98f6a41012a6c25ed3a51b43f94c5f456d7cd3a8dc6d647b9052ccbc1",
+ "decision_section_sha256": "10e1ada131ddeb68078363c481c237ff7f5f0bcaa602f1b770dbe18657d624cd",
  "registry_before": {
   "revision": "2026-11-15.109",
   "sha256": "f37dab13ca4a41e46448fe705c1504666b9cdae0cbd22af8c6b963416e57aa83",

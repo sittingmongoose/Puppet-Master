@@ -4,7 +4,7 @@
  "family_id": "event-family-subagent-context-rehydrated",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-550",
- "decision_section_sha256": "984a40a194e6be2016460a7eca0b767436a728039a8ad17f8501deb7dbaeec52",
+ "decision_section_sha256": "c68709a31e479bfe115ec57bc6e4d22f39837ec10e8d41b4b41e518ea22c15e0",
  "registry_before": {
   "revision": "2026-11-15.30",
   "sha256": "c82f0d724591aef661c1d7e24f3b4e0eb54e5bf55dc5aaa740dff4a9636a3e2a",

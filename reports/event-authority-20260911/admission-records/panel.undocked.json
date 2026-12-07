@@ -4,7 +4,7 @@
  "family_id": "event-family-panel-undocked",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2529",
- "decision_section_sha256": "05dc5ddafbed47095e436949db4c6e0d4733f661680797fed3bab86e2284c938",
+ "decision_section_sha256": "ad28db4ec12afb4235802a536aa9cdf7f770b18e138c9f66f7db7de02a99683c",
  "registry_before": {
   "revision": "2026-11-16.202",
   "sha256": "d1674a0facf6fc2eab938595386733802ba3c77af1f387bed8022d49ca72165e",

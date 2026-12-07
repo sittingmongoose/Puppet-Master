@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-program-segment-failed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2178",
- "decision_section_sha256": "997dd285850ac9689a50cc66a685b9d7c4ba1d01801e9b4e6c61723d51dcf1fe",
+ "decision_section_sha256": "3624c374af69de3670aaccff44b0b5c4e2859197f0d80e5fd634c53de8c32f13",
  "registry_before": {
   "revision": "2026-11-16.41",
   "sha256": "4e0c7ae99a2f53012e3fdfbafa168ad0fe6195d48076cc454c20d42a641676be",

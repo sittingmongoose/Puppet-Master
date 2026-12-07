@@ -4,7 +4,7 @@
  "family_id": "event-family-runtime-artifact-failed-attempts",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2384",
- "decision_section_sha256": "25684ce6b0b7c23424ce9daa94caeaa298b104f6d7b809c2c201a543462217c8",
+ "decision_section_sha256": "ddcd041a2353302725ff8e4dc1c4acfd355f4ff56a47065c53d65d5f1a145e0a",
  "registry_before": {
   "revision": "2026-11-16.247",
   "sha256": "79989aedb9fcafed4006626e7588ff4ab52a426b55a8e567389750ccd07622f9",

@@ -4,7 +4,7 @@
  "family_id": "event-family-chat-thread-created",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2479",
- "decision_section_sha256": "ddfe851caa45cc86a0fa3dd4128dc2c43c5bcc05241a1071783280aa7a461bdc",
+ "decision_section_sha256": "8b18a875db1f11c645848d66438151f9501b0223a227a839a3958f29724d3464",
  "registry_before": {
   "revision": "2026-11-16.105",
   "sha256": "8cfeba9b1f46a9408adb65e0a0d033c1c3ea2aea93de937e6b5cb78bc6eece14",

@@ -4,7 +4,7 @@
  "family_id": "event-family-bundle-selection-forward-blocked",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2468",
- "decision_section_sha256": "2bbf90394416e672cdb85fef0bd712d4477ea2dc6ae8d25fca7bd00d8416e6b7",
+ "decision_section_sha256": "bbcacc3d537259c3d6e7c92f59c0108895b813db017d9d5cb87bb7a25337b3e1",
  "registry_before": {
   "revision": "2026-11-16.94",
   "sha256": "075d46f4e58c0873b41850e29092af14776c0ebdcd6ab1d0ce19911b069337ba",

@@ -4,7 +4,7 @@
  "family_id": "event-family-forge-webhook-delivery-failed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-614",
- "decision_section_sha256": "56344acb56214cc1a030e2a8b9633233b56e07a3ccc3adc0072a114216f96852",
+ "decision_section_sha256": "9a672754ac0671a34f7dedb00a28f14d724be5cc515437f8ccc833bb0bc5b065",
  "registry_before": {
   "revision": "2026-11-15.94",
   "sha256": "f4a1a149c81fb1470c275ac2d226693c5aad4351778b421050c02d5db9b773ac",

@@ -4,7 +4,7 @@
  "family_id": "event-family-alert-rule-muted",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2139",
- "decision_section_sha256": "986966e240aeebf70d3876e745cf63dce94fe897c116dad08cdde3cc13ba84fa",
+ "decision_section_sha256": "186cd7aa7f0689efb019aaa0d1f97d14783483e9201973f5e640cad09c4c0106",
  "registry_before": {
   "revision": "2026-11-16.2",
   "sha256": "fb517e8051f1b8cfb1682488bed3b22d463bdfcf47d3c90960b74cec98a4a635",

@@ -4,7 +4,7 @@
  "family_id": "event-family-server-client-revoked",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2561",
- "decision_section_sha256": "0ee0e049143169cff8082bde02ff62f2f9c2123fad3d8f2fcc43740ad9ae98f3",
+ "decision_section_sha256": "ab8ddf0dce9f393fcabf2a1b17f390eb48f6e997fff46d5361cc2c1b86fb2632",
  "registry_before": {
   "revision": "2026-11-16.261",
   "sha256": "28114aec3ae5472f36cf40bf130394530a4bdda2374e7ba411614733e8fc7d65",

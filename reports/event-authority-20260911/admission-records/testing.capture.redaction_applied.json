@@ -4,7 +4,7 @@
  "family_id": "event-family-testing-capture-redaction-applied",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-677",
- "decision_section_sha256": "2f8e3a6d14ede2487415867148adc46731b94124c63af0134bb4e109942ab014",
+ "decision_section_sha256": "4261f9ff310a140db9bfbfe38da16a706834b154e2da3e23d9aaeb3a48ce66d9",
  "registry_before": {
   "revision": "2026-11-15.157",
   "sha256": "c8634908dba8a67129b134b9e053120e7b7989f9c801b582567138457210c2e1",

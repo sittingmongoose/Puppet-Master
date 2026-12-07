@@ -4,7 +4,7 @@
  "family_id": "event-family-todo-dependency-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-687",
- "decision_section_sha256": "6427357c918d475f18d90d5f19696fdafa9faf82bf2d932a1796cc5990a1e378",
+ "decision_section_sha256": "d239706e538cdd0e7c1cd93eb3780099c91a13eab2b34326470ade840bbd084b",
  "registry_before": {
   "revision": "2026-11-15.167",
   "sha256": "f8bdf7f5578e9cd0ca45d9bbe136eab7a6a4c5e7f8043db1afced8f7488dd7cc",

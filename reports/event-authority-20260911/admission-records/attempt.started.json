@@ -4,7 +4,7 @@
  "family_id": "event-family-attempt-started",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-521",
- "decision_section_sha256": "b28bcf7af7280070e312dae684ea0f300fe6fe0962a3708fcdd162031f15c5b1",
+ "decision_section_sha256": "8d1ce73609494efae722ca1fdea9fb7993024a9c8df175466d4ffe77ac1f1ec6",
  "registry_before": {
   "revision": "2026-11-15.1",
   "sha256": "188efecfb57dd7c2d9a2d9907be56806febc1f54464ead14bc1606acdfc94828",

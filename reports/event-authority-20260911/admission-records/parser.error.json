@@ -4,7 +4,7 @@
  "family_id": "event-family-parser-error",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2530",
- "decision_section_sha256": "d5ab30c20ec77a3960a89b4dc4def0b40c5163ced12e37f47b7d7cccc22f8387",
+ "decision_section_sha256": "ceff2c7dd99653ddf65b5850aaa696fe2a25a7a55efd63066b71b1d6898a7b3a",
  "registry_before": {
   "revision": "2026-11-16.203",
   "sha256": "ba1fd685b6fa785d4ae0a976b983a6129eb346cda97b79641a41704f4b171800",

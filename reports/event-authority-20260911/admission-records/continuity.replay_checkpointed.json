@@ -4,7 +4,7 @@
  "family_id": "event-family-continuity-replay-checkpointed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2279",
- "decision_section_sha256": "f82d4066712941c4088c3e66cc2a3f638d7333932aaa8c69621c1ccd3e2f5743",
+ "decision_section_sha256": "82cec2308053dfba65350bb58a13b8f16efac3c4cb21cfd0040bdcc5aedd3ea4",
  "registry_before": {
   "revision": "2026-11-16.142",
   "sha256": "fe3eecc18bd8a5e6efa8d5a9cb43dcd5fb782f0c300cd4ab9c63c2f85fc8a09c",

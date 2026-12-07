@@ -4,7 +4,7 @@
  "family_id": "event-family-bundle-annotation-state-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2461",
- "decision_section_sha256": "6f37abb366b44043e54f522ec0e7d6809e2b744cf9036055c21b6314e3f8026e",
+ "decision_section_sha256": "35a55138132e168ddb0c27befdffdd66d4c909dc57ab12fa2d021a94b607171f",
  "registry_before": {
   "revision": "2026-11-16.87",
   "sha256": "b890558c9fdcee820301a72364020f8a59bf3fbdfa794635e1ffa08b251cd511",

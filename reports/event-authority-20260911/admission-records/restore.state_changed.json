@@ -4,7 +4,7 @@
  "family_id": "event-family-restore-state-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2557",
- "decision_section_sha256": "e29a5ed88ce3bf2e20392ce50e866994e3a8e0d6c296f7f927482b41d8c39837",
+ "decision_section_sha256": "fb7e54cf921637f68307c2ef81ee4a93ed87cfd11bbed8271e9a904be04a91cd",
  "registry_before": {
   "revision": "2026-11-16.233",
   "sha256": "9c712be717d4c5d02dc6bbd1206e5ac6f2ddcaef9ac1b4197314cc3f8f0bf5c7",

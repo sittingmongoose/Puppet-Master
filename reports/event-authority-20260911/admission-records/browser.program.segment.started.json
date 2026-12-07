@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-program-segment-started",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2179",
- "decision_section_sha256": "563ffc13275da7f3f724811144ef6864533588f831ee9d9124c86bcd9102647e",
+ "decision_section_sha256": "88bb07749e0033cdf69559a296b1cd8d33a6893a6dbb2b391b42835b1bca271b",
  "registry_before": {
   "revision": "2026-11-16.42",
   "sha256": "0ad49f1ca44dd9edfe190842f4b9a95fc8355d230b4c75a9886a13dc9ed57851",

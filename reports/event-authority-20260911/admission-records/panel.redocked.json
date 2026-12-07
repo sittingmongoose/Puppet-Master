@@ -4,7 +4,7 @@
  "family_id": "event-family-panel-redocked",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2528",
- "decision_section_sha256": "ac6b9ab8ebca4b9ed9641337717a777395e8865645d0c5c2a4ba115cacc6b90c",
+ "decision_section_sha256": "862c9695ef8d29957feda1e53da1dcc2ed12fe8f162ec432a87b7c8382be2a64",
  "registry_before": {
   "revision": "2026-11-16.201",
   "sha256": "4acb8cf26b8e84ca4b61a033c288ae8d779f776fd1d809e841e1d208f31070d4",

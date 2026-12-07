@@ -4,7 +4,7 @@
  "family_id": "event-family-live-step-updated",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2526",
- "decision_section_sha256": "0b63d1ff3bbb6480bb598d4b818efa4abed371b52cbf02e8b1c0e731c2165b8e",
+ "decision_section_sha256": "974faa24433b439eceb2aaf10e648eed73a0d75ffd6360e064c6b637714b4335",
  "registry_before": {
   "revision": "2026-11-16.186",
   "sha256": "05e7c00788b54466b504773636fd331d2b8f17147dcdbc0e29cc9f153f144d11",

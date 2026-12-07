@@ -4,7 +4,7 @@
  "family_id": "event-family-file-deleted",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2297",
- "decision_section_sha256": "f6795925ebe9b19d24ec844c0113f0203476d1b396a82425a849841df99d588b",
+ "decision_section_sha256": "ae64a74f0e57e512ed3963588ebc1871b2cb51d3efb2f1b8396973256b6523c4",
  "registry_before": {
   "revision": "2026-11-16.160",
   "sha256": "541145873d475b7ded5ed6b80fd8b7329d729d5d83e4cf30c5a8e353d923e37d",

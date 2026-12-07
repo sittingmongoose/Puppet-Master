@@ -4,7 +4,7 @@
  "family_id": "event-family-remote-access-route-migration-state-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2553",
- "decision_section_sha256": "f50966aec7bb9a38213532ab1d9a44f8067519c0a22a640dc8721081146d8f9c",
+ "decision_section_sha256": "fadc52e4100e423cb5972e321c188e22903f1003c18126b04ebeef164d9e397f",
  "registry_before": {
   "revision": "2026-11-16.228",
   "sha256": "dd249beb82582c580dddf7ca1fd7b179d82bb6926b727ae9ff74ef78415386be",

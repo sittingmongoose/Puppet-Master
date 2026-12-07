@@ -4,7 +4,7 @@
  "family_id": "event-family-assistant-plan-completed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-557",
- "decision_section_sha256": "287a6df8e9933992d19a6623a7b511bd72909889ffc496e3bc2b79d590bd6005",
+ "decision_section_sha256": "a56cf0cf10adf67bc4c021c03d8751fad3d7f29646ece5cc516278637ddb2721",
  "registry_before": {
   "revision": "2026-11-15.37",
   "sha256": "b14f24a7c9d07fd08fac122d5583ca6c1666c17e02bded006dcffbbd5a08ddc1",

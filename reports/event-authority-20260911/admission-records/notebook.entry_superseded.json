@@ -4,7 +4,7 @@
  "family_id": "event-family-notebook-entry-superseded",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-631",
- "decision_section_sha256": "418a583269567916b399d4bde65884791fc7b3d16e6ed3f710d96f2e8b14ac63",
+ "decision_section_sha256": "c270312f74b28f4508bd9ca94b0b0345a04c62c3cc2bf6088d43feb981f07ed4",
  "registry_before": {
   "revision": "2026-11-15.111",
   "sha256": "43b671766e8595c6e4acba83929eb4333f56589b5cef3ac5e6550558f1f16f72",

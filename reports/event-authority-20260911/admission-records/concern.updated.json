@@ -4,7 +4,7 @@
  "family_id": "event-family-concern-updated",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2498",
- "decision_section_sha256": "45cb7e1771831dd4362aca721988bf053c1b63911c16a51b1d2510d9dd331942",
+ "decision_section_sha256": "4caf8547777ab5fef5cb19bb3bdc0f88eb6f7d32abe365b38315d267278032a7",
  "registry_before": {
   "revision": "2026-11-16.136",
   "sha256": "567b0568f71aa44749c8286bc82753b783def6ccc3a5e2910c7ee1889d3fffb9",

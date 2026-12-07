@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-program-timeout-stopped",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2184",
- "decision_section_sha256": "886abed032bdd4fc38644b2b9ceb45956fe9ab88aee472546ce65280cd9a246b",
+ "decision_section_sha256": "6e16dbae326cae7d89124665a307ec2b549062d2da8d53a9edff625dd31e5e0b",
  "registry_before": {
   "revision": "2026-11-16.47",
   "sha256": "57e7ad0485d3a89f5a499239944576d8c0b13423fe173864a758ac7b33261324",

@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-execution-strategy-fallback-selected",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2164",
- "decision_section_sha256": "4f0d26d7f6dcd072680711c66da533e4192579810989f98243eb6e09e26cfaad",
+ "decision_section_sha256": "98880dcdb9c35cefd818e14991509488bfc7e53b4639febb728996d36442b694",
  "registry_before": {
   "revision": "2026-11-16.27",
   "sha256": "df7383504f2c99d25049e512e9e3855532fed64aa382743655593c89084f5ec8",

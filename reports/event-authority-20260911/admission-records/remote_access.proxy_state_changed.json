@@ -4,7 +4,7 @@
  "family_id": "event-family-remote-access-proxy-state-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2550",
- "decision_section_sha256": "0d29bcd1aea49f0d5afaa8f8a2a5af9a4b1d8ee6726af8694b853e77f6b91d0c",
+ "decision_section_sha256": "eccddbe7693d4bc512c63996f1c76a7654255343def81d1e0ba8ae8e7d37872a",
  "registry_before": {
   "revision": "2026-11-16.225",
   "sha256": "e81e51faff696241375addd431e83ee553a17bd779fe8d1dfab7414da95bceef",

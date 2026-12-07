@@ -4,7 +4,7 @@
  "family_id": "event-family-notebook-transition-state-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-632",
- "decision_section_sha256": "c50ca7f3336fcf1bd9a1e5ffa14e21b7a2ac953179b032211643a4c42736fdae",
+ "decision_section_sha256": "0bf49dc27429ea12d0c6a375c9da8b4babdb5848e4ec16b53136731ba750d813",
  "registry_before": {
   "revision": "2026-11-15.112",
   "sha256": "ea1c755a300ed93b5c2d5e7998f9eec7515432e514d4166f28e4539dc881d797",

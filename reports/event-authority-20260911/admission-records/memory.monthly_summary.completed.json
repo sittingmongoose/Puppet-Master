@@ -4,7 +4,7 @@
  "family_id": "event-family-memory-monthly-summary-completed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2331",
- "decision_section_sha256": "b25b4ef16aae6ecf0b706b88fb5b135417a78c4d41c223acd2eeb2b35df78036",
+ "decision_section_sha256": "f2375571f3f0ff3401b5dc0da5c94b34a7a210d31475f763461182e6b53d3ec0",
  "registry_before": {
   "revision": "2026-11-16.194",
   "sha256": "9c55f96e71a31c8ed2227dc52d60bf5db0beff83764d3950e9c76970e9ec0938",

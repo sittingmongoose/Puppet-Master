@@ -4,7 +4,7 @@
  "family_id": "event-family-memory-verification-sweep-completed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2335",
- "decision_section_sha256": "b5e895165be96c37733e0eb8e69afcb3ce4e353dc651873c8f3325d60d88fd99",
+ "decision_section_sha256": "91c8555c03506f41f35ac4404338d2cafdf3519350cc71b026b8398f49c417eb",
  "registry_before": {
   "revision": "2026-11-16.198",
   "sha256": "4c762d619453c30535dceb398c3357686cc19a543238377ad916b7a582eac9dd",

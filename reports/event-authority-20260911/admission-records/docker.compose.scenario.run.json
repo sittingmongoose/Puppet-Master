@@ -4,7 +4,7 @@
  "family_id": "event-family-docker-compose-scenario-run",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-574",
- "decision_section_sha256": "2121312d6fd6beced1606591dce484d1fe984223536e8dbf3ea0cf5d8730936a",
+ "decision_section_sha256": "1629e4f192ae62f6b6ddd0315a0820b445640e06b3236b90fae1e7b079322616",
  "registry_before": {
   "revision": "2026-11-15.54",
   "sha256": "972603632030f68fbcc15aa26a84adc3214cd770eea42beb1be2c8f252641e72",

@@ -4,7 +4,7 @@
  "family_id": "event-family-brainstorm-proposal-added",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2153",
- "decision_section_sha256": "6ff360483f731033675b12540555a16d47a6abc1380bed0ea0ded10d6fcbfd11",
+ "decision_section_sha256": "387baf92fc3fe5430421d4f464e8108adf9f143e469b9ad91585af6fcff8b798",
  "registry_before": {
   "revision": "2026-11-16.16",
   "sha256": "1f5db77785207534a6ac3c7521780ad4160df170e3ffddc515616d263c7e9fc2",

@@ -4,7 +4,7 @@
  "family_id": "event-family-bsd-finding-held",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2215",
- "decision_section_sha256": "a148a0bdbc184e93b2f2bc22daaa3642ed1e6d34f2d24f4b071919c0e8177434",
+ "decision_section_sha256": "19337d3a864cbbaed2190c63bb171421e69258a208984070026d2e2f29e1b9de",
  "registry_before": {
   "revision": "2026-11-16.78",
   "sha256": "5def944c08b66d339adea7c97b503067cab7418e51652b8a6f6d7666914ae377",

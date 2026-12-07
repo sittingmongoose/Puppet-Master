@@ -4,7 +4,7 @@
  "family_id": "event-family-forge-api-compatibility-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-584",
- "decision_section_sha256": "34bd343b890f519b6c85b5ed2a5f7a1c7ebdb0d164263ec5ce589b1928a2c298",
+ "decision_section_sha256": "f3a00162109953aab5d2ddbaee235861b12b0c1259fe996f72f51bbdbe62b03e",
  "registry_before": {
   "revision": "2026-11-15.64",
   "sha256": "8edf4d8ab9cc54703ae7875471be08179f75bd8522be53af3218ee24534b33fc",

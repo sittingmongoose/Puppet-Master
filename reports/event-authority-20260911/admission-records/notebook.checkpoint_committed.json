@@ -4,7 +4,7 @@
  "family_id": "event-family-notebook-checkpoint-committed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-628",
- "decision_section_sha256": "3fef3c33458c301492cdce12191e102876710ba9ca40abe9528989d8c42d8f77",
+ "decision_section_sha256": "c51784a64b2d9b934bf9cd3f76f77f01718c03012fe4b8b74c8e9fcfb34a287e",
  "registry_before": {
   "revision": "2026-11-15.108",
   "sha256": "f48fc31ef8ed6aba810dd03550b62a6ccddb3424e833b3bcceb043958fac82ec",

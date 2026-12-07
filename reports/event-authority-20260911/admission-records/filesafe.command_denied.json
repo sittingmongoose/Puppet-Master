@@ -4,7 +4,7 @@
  "family_id": "event-family-filesafe-command-denied",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2516",
- "decision_section_sha256": "5aa6bd178cd60100db771ed46806e2c3d6cb9ed095718532f70a1d4782b0e19d",
+ "decision_section_sha256": "71c119e854d493d19de9d827a9afbf9deaa3abee4494ab455751f89d5fe20fcb",
  "registry_before": {
   "revision": "2026-11-16.164",
   "sha256": "530b40eb371b22585ece0efef4d31cbf961f746919cb9ebebee274a457de9b03",

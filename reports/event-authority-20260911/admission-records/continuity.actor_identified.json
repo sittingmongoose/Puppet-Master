@@ -4,7 +4,7 @@
  "family_id": "event-family-continuity-actor-identified",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2276",
- "decision_section_sha256": "0922c384635bd5ef3e0826d78be4775c5d499bc479db04a30b8648d2aaf006e2",
+ "decision_section_sha256": "24e1bdee57d2ff1082faf46583f3489541ad044904656c8bab31995c13212af5",
  "registry_before": {
   "revision": "2026-11-16.139",
   "sha256": "f7a95b2a5f161ea9f48a310dcbc891c7ef5e860567727e2cc277f88d8f067a8a",

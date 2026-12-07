@@ -4,7 +4,7 @@
  "family_id": "event-family-memory-index-semantic-rebuild-started",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2330",
- "decision_section_sha256": "66d1b574e1cd3ba19e0355049a7e8fee5940fb214486aa5ba44adfd04bdaff33",
+ "decision_section_sha256": "4fb2130e08d7fd170e5cc25ce536d56331da91886cd66315490e8fe9baf7d0dc",
  "registry_before": {
   "revision": "2026-11-16.193",
   "sha256": "810ed8ea5d99a1d08ca3164e4484a9e86989e54330bab2dcb7a563572a950580",

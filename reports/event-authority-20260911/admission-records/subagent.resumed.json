@@ -4,7 +4,7 @@
  "family_id": "event-family-subagent-resumed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2580",
- "decision_section_sha256": "d7b11d1df06f073d6e335509c50826677a7835869faae40149980a87d83b480b",
+ "decision_section_sha256": "ca392ef8074733c33fab9d30083df33007a0f56a91e590a6e7c26ebdbdb6755c",
  "registry_before": {
   "revision": "2026-11-16.280",
   "sha256": "6f29e8e5714a78b87b06780ab499047eff5553daf24a1184dfe7ea4ed74944ea",

@@ -4,7 +4,7 @@
  "family_id": "event-family-review-finding-added",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2372",
- "decision_section_sha256": "d22274ca8785d5661fc224ac71062d75bc7275669129932b0b68fb67020f7153",
+ "decision_section_sha256": "ebdaf4e23002c693526cc40a42ac58ad1517f2381283098c8ebd7d2ab8a1e1e0",
  "registry_before": {
   "revision": "2026-11-16.235",
   "sha256": "dc05bfed82d39969f9f8a46cce90479e0322ab3d010c06ae9831753adb1edec6",

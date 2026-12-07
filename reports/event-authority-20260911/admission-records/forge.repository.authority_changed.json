@@ -4,7 +4,7 @@
  "family_id": "event-family-forge-repository-authority-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-598",
- "decision_section_sha256": "459565bc740c696e17b856415086708fdefa6c453d9112567e004f730a91d1d3",
+ "decision_section_sha256": "38a170cfb6df3b390bfcca62116b0ee1ff781a89df75793b52e5ec6f3b5bf81e",
  "registry_before": {
   "revision": "2026-11-15.78",
   "sha256": "a6d8b862567136770822cde37132df99bc1b48b36baf4568b0d27ce31945e4de",

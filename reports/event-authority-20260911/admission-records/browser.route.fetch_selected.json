@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-route-fetch-selected",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2195",
- "decision_section_sha256": "3a5ea917ced1e808cf02f35b005d5abf62d53c9d1bb6debc3927d9b48f1d8ae2",
+ "decision_section_sha256": "d7dab612d303ad0f1e792b689049c08265fed249422e88e4fa52905d545c0dec",
  "registry_before": {
   "revision": "2026-11-16.58",
   "sha256": "207d04fd934de2d51b209e9c3d653233c7a9deaaa4b1f1d204bd482907dd2652",

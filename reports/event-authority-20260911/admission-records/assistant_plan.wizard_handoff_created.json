@@ -4,7 +4,7 @@
  "family_id": "event-family-assistant-plan-wizard-handoff-created",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-562",
- "decision_section_sha256": "55e40ce571854df48ba2d64d7bfb43b408fbb7f1c90b1a3692a7eb1c966fc08b",
+ "decision_section_sha256": "72f5dd72bd8cb07af92423a13752001ce09b46bd035cee34bdcbcb498d726510",
  "registry_before": {
   "revision": "2026-11-15.42",
   "sha256": "5f194445f75914a2bd23ed19daa582383563e118713127f40f5c65d0adbb8e1a",

@@ -4,7 +4,7 @@
  "family_id": "event-family-source-control-remote-fetch-started",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-654",
- "decision_section_sha256": "e8e664e556ceb4e063acd3481c9f4494b4b93b9cb4b4e0aab7fb9ac7ef8ecfd7",
+ "decision_section_sha256": "e24f4e5a2ce78f70a52f4f0bbd54185ee97c9329014136bd48b27cb8cf42f006",
  "registry_before": {
   "revision": "2026-11-15.134",
   "sha256": "d7147790dbd8b69fd2452cea2adcee6efe1030385bf5765cb5f3d20e76013ea1",

@@ -4,7 +4,7 @@
  "family_id": "event-family-runtime-artifact-code-diff",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2379",
- "decision_section_sha256": "570166b06f2db36acd21fe69ca833a6bd6b27076c8d4bbcf4091bf2b0a53d76e",
+ "decision_section_sha256": "d24ca347647e3e2ba86eb8fc2fc6a587d84bc43fc482d7c4252593cdefda0940",
  "registry_before": {
   "revision": "2026-11-16.242",
   "sha256": "87ebd2ea7fa02b24b997d91be78890377d5632a306ee4229d1f89adc7bee956c",

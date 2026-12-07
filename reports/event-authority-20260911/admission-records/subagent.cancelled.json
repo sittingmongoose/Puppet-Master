@@ -4,7 +4,7 @@
  "family_id": "event-family-subagent-cancelled",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2569",
- "decision_section_sha256": "d785427000c95e7eb6e3e474bc57aed37b3d28d16f28dac24b5247450126b2c5",
+ "decision_section_sha256": "7a80dbf77365676a1f464888270dbbbfe0e779bada1d70be61b5081076fd4975",
  "registry_before": {
   "revision": "2026-11-16.269",
   "sha256": "e1254dece5408810746b59fae602636985418a86d2836522378da76e84a2a18c",

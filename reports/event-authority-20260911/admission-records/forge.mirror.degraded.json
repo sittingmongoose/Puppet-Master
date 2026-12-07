@@ -4,7 +4,7 @@
  "family_id": "event-family-forge-mirror-degraded",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-589",
- "decision_section_sha256": "0632cac9308c41a05d3580cb40dd1718a5c4ad3e7e69910716c0a0f1ddb735c6",
+ "decision_section_sha256": "0748a38a1bd8023bb6f512e6d7ef12fe821522f2406f00f50d293174643ef215",
  "registry_before": {
   "revision": "2026-11-15.69",
   "sha256": "20a76fd1b787c04ebd586d46fcf38b47b73ac922d3510ecee68d28f220a8ab95",

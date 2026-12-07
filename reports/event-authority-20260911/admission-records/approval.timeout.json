@@ -4,7 +4,7 @@
  "family_id": "event-family-approval-timeout",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2144",
- "decision_section_sha256": "cdf06226b02e73982f84f955c53a84bc6aee7d1316302856e5ed00b93a317da1",
+ "decision_section_sha256": "98b316206a867ec572fbf36799e3aa6a16a32996f5fb101ef2a15534e539698a",
  "registry_before": {
   "revision": "2026-11-16.7",
   "sha256": "6be7c6179462e600ef0e49744f61a2bbe3de7ec6b1772bbf5ca1c0c0a8a91384",
