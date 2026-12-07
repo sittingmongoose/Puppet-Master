@@ -1308,6 +1308,10 @@ def check_inventory(root=ROOT):
         if isinstance(rows, list):
             try:
                 documents = {}
+                for index, row in enumerate(rows):
+                    if not isinstance(row, dict) or not all(
+                            isinstance(row.get(field), str) for field in ("path", "origin", "pointer")):
+                        raise ValueError(f"inventory row {index} lacks a string path, origin or pointer")
                 bound = [bind_nested_resource(row, _source_document(root, row, documents)) for row in rows]
             except Exception as error:
                 inventory_errors.append(inventory_unreadable(error))
@@ -1339,8 +1343,8 @@ def check_inventory(root=ROOT):
     expected = [] if bound is None else bound
     errors = inventory_errors + scan_errors
     counts = Counter(row.get("profile", "unclassified") for row in expected)
-    wildcard_count = sum(row["classification"] == "wildcard_non_timestamp" for row in expected)
-    role_count = sum(row["classification"] == "wildcard_non_timestamp_role" for row in expected)
+    wildcard_count = sum(row.get("classification") == "wildcard_non_timestamp" for row in expected)
+    role_count = sum(row.get("classification") == "wildcard_non_timestamp_role" for row in expected)
     outcome = {"status": "fail"} if errors else {"status": "pass"}
     return {**outcome, "nodes": len(actual),
             "storage_nodes": counts["storage_utc_z"],

@@ -524,6 +524,101 @@ def _gate_reports_inventory_and_scan_failures():
                 result["status"] == "fail" and observed == expected)
 
 
+def write_gate_inventory(root, nodes):
+    inventory = {"schema_id": "pm.event_datetime_inventory.v1", "authority": "observed_at_utc",
+                 "reviewed_base": "selftest", "fingerprint_scope": "selftest", "nodes": nodes}
+    (root / inv.INVENTORY).write_text(json.dumps(inventory) + "\n")
+
+
+def inventory_gate_tree(node=None):
+    root = new_root()
+    schema = Path(inv.__file__).with_name("pm_event_datetime_inventory.schema.json")
+    (root / "scripts" / schema.name).write_bytes(schema.read_bytes())
+    (root / "Plans" / "s.json").write_text(json.dumps(
+        {"title": "selftest schema", "properties": {"observed_at_utc": {"type": "string"}}}) + "\n")
+    rows = [
+        {"path": inv.INVENTORY, "origin": "json", "sha256": "0" * 64,
+         "reason": "Inventory evidence data", "citation": inv.INVENTORY_SCHEMA},
+        {"path": "Plans/stale.txt", "origin": "file", "sha256": "0" * 64,
+         "reason": "Stale example data", "citation": inv.INVENTORY_SCHEMA},
+    ]
+    (root / inv.EXCLUSIONS).write_text(json.dumps(rows, indent=2) + "\n")
+    write_gate_inventory(root, [] if node is None else [node])
+    return root
+
+
+def inventory_gate_row(**overrides):
+    row = {"path": "Plans/s.json", "origin": "json", "pointer": "", "resource_pointer": "",
+           "resource_id": None, "fields": ["observed_at_utc"], "resource_sha256": "0" * 64,
+           "node_sha256": "0" * 64, "profile": "owner_schema", "classification": "other_owner_observation",
+           "owner": "Plans/s.json",
+           "citation": [{"path": "Plans/s.json", "quote": "observed_at_utc is a string"}],
+           "role_evidence": {"resource_title": "selftest schema", "schema_identity": None, "required": []}}
+    return dict(row, **overrides)
+
+
+def inventory_gate_observation(root):
+    try:
+        result = inv.check_inventory(root)
+    except Exception as error:
+        return {"crashed": f"{type(error).__name__}: {error}"}
+    errors = [failure.get("error") for failure in result["failures"]]
+    return {"crashed": False, "status": result["status"],
+            "node_comparison": result.get("node_comparison"),
+            "errors": sorted({name for name in errors if name != "stale_scan_exclusion"}),
+            "schema_errors": errors.count("inventory_schema"),
+            "unreadable": errors.count("inventory_unreadable"),
+            "scan_errors": errors.count("stale_scan_exclusion")}
+
+
+@standing("gate_refuses_inventory_row_without_a_classification")
+def _gate_refuses_row_without_classification():
+    root = inventory_gate_tree({"path": "Plans/s.json", "origin": "json",
+                                "pointer": "", "resource_pointer": ""})
+    expected = {"crashed": False, "status": "fail", "node_comparison": "run",
+                "errors": ["inventory_node_changed", "inventory_schema"], "schema_errors": 9,
+                "unreadable": 0, "scan_errors": 1}
+    observed = inventory_gate_observation(root)
+    return case("gate_refuses_inventory_row_without_a_classification", expected, observed,
+                observed == expected)
+
+
+@standing("gate_refuses_inventory_row_with_a_non_string_pointer")
+def _gate_refuses_row_with_non_string_pointer():
+    root = inventory_gate_tree(inventory_gate_row(pointer=[]))
+    expected = {"crashed": False, "status": "fail", "node_comparison": "not_run_inventory_rows_unbound",
+                "errors": ["inventory_schema", "inventory_unreadable"], "schema_errors": 1,
+                "unreadable": 1, "scan_errors": 1}
+    observed = inventory_gate_observation(root)
+    return case("gate_refuses_inventory_row_with_a_non_string_pointer", expected, observed,
+                observed == expected)
+
+
+@standing("gate_binds_inventory_row_with_a_string_pointer")
+def _gate_binds_row_with_string_pointer():
+    root = inventory_gate_tree()
+    row = inventory_gate_row()
+    document = inv._source_document(root, row, {})
+    resource = inv.at(document, row["resource_pointer"])
+    node = inv.at(document, row["pointer"])
+    classification, citations = inv.source_owner_evidence(row, document, root, {})
+    row.update(classification=classification, citation=citations,
+               resource_sha256=inv.digest(resource), node_sha256=inv.digest(node),
+               role_evidence={"resource_title": resource.get("title"),
+                              "schema_identity": node.get("properties", {}).get("schema_id"),
+                              "required": node.get("required", [])})
+    write_gate_inventory(root, [row])
+    inventory = json.loads((root / inv.INVENTORY).read_text())
+    write_exclusions(root, [{"path": inv.INVENTORY, "origin": "json",
+                             "sha256": inv.derived_inventory_pin(inventory, root),
+                             "reason": "Inventory evidence data", "citation": inv.INVENTORY_SCHEMA}])
+    expected = {"crashed": False, "status": "pass", "node_comparison": "run",
+                "errors": [], "schema_errors": 0, "unreadable": 0, "scan_errors": 0}
+    observed = inventory_gate_observation(root)
+    return case("gate_binds_inventory_row_with_a_string_pointer", expected, observed,
+                observed == expected)
+
+
 FENCE_SPAN_START = owner_doc(FENCE).index(b"## Records")
 
 PLAN_UNIT_A = ("plan_unit_id: PU-0001\nowner_doc: Plans/Owner.md\n"
