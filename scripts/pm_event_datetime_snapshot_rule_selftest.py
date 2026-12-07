@@ -732,14 +732,15 @@ def _refuse_differing_index_rows():
                          owner_doc="Plans/Missing.md")
     write_jsonl(root / inv.INDEX_UNITS, plan_rows + [missing_owner])
     write_jsonl(root / inv.INDEX_ACCEPTANCE, accept_rows)
-    write_jsonl(root / "Plans" / "other.jsonl", plan_rows[:1])
+    write_jsonl(root / "Plans" / "other.jsonl", accept_rows[:1] + plan_rows[:1])
     rows, errors = inv.scan(root)
     expected = sorted([(inv.INDEX_ACCEPTANCE, "jsonl:" + str(accept_rows.index(stale_criterion) + 1),
                         "unclassified_mentioning_container"),
                        (inv.INDEX_UNITS, "jsonl:" + str(plan_rows.index(stale_unit) + 1),
                         "unclassified_mentioning_container"),
                        (inv.INDEX_UNITS, "jsonl:" + str(len(plan_rows) + 1), "unclassified_mentioning_container"),
-                       ("Plans/other.jsonl", "json", "unclassified_mentioning_container")])
+                       ("Plans/other.jsonl", "jsonl:1", "unclassified_mentioning_container"),
+                       ("Plans/other.jsonl", "jsonl:2", "unclassified_mentioning_container")])
     return case("refuse_index_rows_that_differ_from_their_owner", {"nodes": [], "errors": expected},
                 {"nodes": rows, "errors": failure_sites(errors)}, not rows and failure_sites(errors) == expected)
 

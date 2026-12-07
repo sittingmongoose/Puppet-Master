@@ -463,6 +463,12 @@
    "site:datetime_inventory:scan:unclassified_mentioning_container#1": {
     "witness": "check:datetime_unit_scan_unreadable_string_container"
    },
+   "predicate:site:datetime_inventory:scan:unclassified_mentioning_container#1:true path in (INDEX_UNITS, INDEX_ACCEPTANCE)#1": {
+    "witness": "check:datetime_unit_snapshot_refuse_index_rows_that_differ_from_their_owner"
+   },
+   "predicate:site:datetime_inventory:scan:unclassified_mentioning_container#1:true index_row_derived(root, path, value, plan_docs)#1": {
+    "witness": "check:datetime_unit_snapshot_refuse_index_rows_that_differ_from_their_owner"
+   },
    "site:datetime_inventory:scan:scan_read_failed#1": {
     "witness": "check:datetime_unit_scan_bad_regex_fails_closed"
    },
@@ -1923,6 +1929,15 @@
    },
    "boundary:datetime_inventory:scan.container:len(rows) > before:0#1": {
     "witness": "check:datetime_unit_snapshot_refuse_uncovered_owner_span"
+   },
+   "boundary:datetime_inventory:shard_owner:1 <= start <= end <= len(lines):0#1": {
+    "witness": "check:datetime_unit_snapshot_accept_shards_proven_from_their_owners"
+   },
+   "boundary:datetime_inventory:shard_owner:1 <= start <= end <= len(lines):1#1": {
+    "witness": "check:datetime_unit_snapshot_accept_shards_proven_from_their_owners"
+   },
+   "boundary:datetime_inventory:shard_owner:1 <= start <= end <= len(lines):2#1": {
+    "witness": "check:datetime_unit_snapshot_accept_shards_proven_from_their_owners"
    },
    "data:walk_domain:datetime_inventory:scan:walk_first snapshot_lines#1": {
     "witness": "check:datetime_unit_snapshot_refuse_unmapped_snapshot_line"
