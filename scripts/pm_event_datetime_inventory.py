@@ -326,8 +326,8 @@ def plan_document(path, cache):
     return cache[path]
 
 
-def plan_unit_fences(path, cache):
-    top_level_plan_doc = path.parent == path.parents[1] / "Plans" and path.suffix == ".md"
+def plan_unit_fences(path, cache, root):
+    top_level_plan_doc = path.parent == root / "Plans" and path.suffix == ".md"
     return plan_document(path, cache)[1] if top_level_plan_doc else {}
 
 
@@ -981,7 +981,7 @@ def scan(root=ROOT, report=None, relaxed_inventory_exclusion=False):
                     documents = decoded_documents(text)
                 except ValueError:
                     if file.suffix.lower() in (".md", ".mdx"):
-                        fences = plan_unit_fences(file, plan_docs)
+                        fences = plan_unit_fences(file, plan_docs, root)
                         for origin, body in _markdown_blocks(text):
                             container(path, origin, body, fences)
                     elif schema_candidate(text):

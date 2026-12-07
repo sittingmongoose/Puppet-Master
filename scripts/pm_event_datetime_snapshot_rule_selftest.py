@@ -645,6 +645,23 @@ def _only_builder_plan_units():
                 not rows and failure_sites(errors) == expected)
 
 
+@standing("only_direct_plans_children_are_plan_docs")
+def _only_direct_plans_children():
+    root = new_root()
+    write_exclusions(root, [])
+    (root / "Plans" / "nested" / "Plans").mkdir(parents=True)
+    for name in ("Plans/nested/Plans/Evil.md", "Plans/Owner.md"):
+        (root / name).write_text("# Doc\n\n" + plan_unit_fence(PLAN_UNIT_EMBEDDING))
+    rows, errors = inv.scan(root)
+    found = [(row["path"], row["origin"], row["pointer"], row["fields"]) for row in rows]
+    expected_nodes = [("Plans/Owner.md", "fence:3:string:/contract", "", ["observed_at_utc"])]
+    expected_errors = [("Plans/nested/Plans/Evil.md", "fence:3", "unreadable_mentioning_container")]
+    return case("only_direct_plans_children_are_plan_docs",
+                {"nodes": expected_nodes, "errors": expected_errors},
+                {"nodes": found, "errors": failure_sites(errors)},
+                found == expected_nodes and failure_sites(errors) == expected_errors)
+
+
 def sharded_tree(root, owners, pins=None):
     shard = generator("pm_shard_plans")
     saved, shard.ROOT = shard.ROOT, root
