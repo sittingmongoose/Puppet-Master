@@ -542,6 +542,11 @@ SHARD_SINGLE_LINE = '    {"observed_at_utc": 1\nplain\nplain\n'
 DECLARING_NODES = [("Plans/Owner.md", "fence:3", "", ["persisted_at_utc"]),
                    ("Plans/Owner.md", "fence:3", "/contract", ["observed_at_utc"])]
 AUDIT_ROW = '{"context": "observed_at_utc is quoted in this evidence row"}\n'
+AUDIT_IGNORE = "Plans/.audits/ignored*\n"
+SECRET_SHARD_DOC = "# Secret\n\n```json\n" + DECLARING + "\n```\n"
+SECRET_SHARD_PATH = "Plans/_shards/secret/001-lines-1-5.md"
+CLEAN_SHARD_DOC = "# Clean\n\nJust prose that names persisted_at_utc without declaring it.\n"
+EVIL_SPAN_DOC = "# Evil\n\n```json\n" + FENCE + "\n```\n"
 INDEX_UNITS = "Plans/.plan_index/plan_units.jsonl"
 INDEX_ACCEPTANCE = "Plans/.plan_index/acceptance_units.jsonl"
 
@@ -702,7 +707,6 @@ def _refuse_unproven_shards():
 
 
 def retitle_shard(root, directory, heading=None, shard_id=None):
-    """Rewrite a generated shard's header and its manifest entry together, as a forged manifest would."""
     manifest_path = root / "Plans" / "_shards" / directory / "manifest.json"
     manifest = json.loads(manifest_path.read_text())
     entry = next(shard for shard in manifest["shards"] if shard.get("path", "").endswith("001-a.md"))
@@ -745,6 +749,26 @@ def _refuse_unverified_shard_headers():
                  "owner_judged": report.get("owner_judged")},
                 found == expected_nodes and failure_sites(errors) == expected_errors
                 and report.get("owner_judged") == {"shard_files": 1})
+
+
+@standing("refuse_shard_owners_under_skipped_paths")
+def _refuse_shard_owners_under_skipped_paths():
+    root = new_root()
+    (root / "Plans" / ".audits" / "ignored").mkdir(parents=True)
+    sharded_tree(root, {".audits/ignored/secret.md": SECRET_SHARD_DOC, "Clean.md": CLEAN_SHARD_DOC})
+    write_exclusions(root, [])
+    (root / ".gitignore").write_text(AUDIT_IGNORE)
+    commit(root, "tracked shards, one derived from an ignored audit file", paths=(".gitignore", "Plans", "scripts"))
+    report = {}
+    rows, errors = inv.scan(root, report)
+    expected_nodes = [(SECRET_SHARD_PATH, "fence:13", ["observed_at_utc"])]
+    found = sorted((row["path"], row["origin"], row["fields"]) for row in rows)
+    return case("refuse_shard_owners_under_skipped_paths",
+                {"nodes": expected_nodes, "errors": [],
+                 "owner_judged": {"ignored_audit_files": 1, "shard_files": 1}},
+                {"nodes": found, "errors": failure_sites(errors), "owner_judged": report.get("owner_judged")},
+                found == expected_nodes and not errors
+                and report.get("owner_judged") == {"ignored_audit_files": 1, "shard_files": 1})
 
 
 def indexed_tree(root, units):
@@ -848,6 +872,34 @@ def _scan_audits_without_git():
                        for name in ("ignored.jsonl", "kept.jsonl", "tracked.jsonl", "link/EVENTS.jsonl")])
     return case("scan_audit_files_without_a_git_repository", {"nodes": [], "errors": expected},
                 {"nodes": rows, "errors": failure_sites(errors)}, not rows and failure_sites(errors) == expected)
+
+
+@standing("refuse_snapshot_owners_under_skipped_paths")
+def _refuse_snapshot_owners_under_skipped_paths():
+    root = new_root()
+    owner = owner_doc(FENCE)
+    (root / "Plans" / "Owner.md").write_bytes(owner)
+    sharded_tree(root, {"Owner.md": owner.decode()})
+    (root / "Plans" / ".audits" / "ignored").mkdir(parents=True)
+    evil = EVIL_SPAN_DOC.encode()
+    (root / "Plans" / ".audits" / "ignored" / "evil.md").write_bytes(evil)
+    shard_path = next(path for path in sorted((root / "Plans" / "_shards" / "owner").glob("*.md"))
+                      if b"## Records" in path.read_bytes())
+    shard = shard_path.read_bytes()
+    rows = [span_row(RUN, owner),
+            span_row(RUN, shard, source_path=shard_path.relative_to(root).as_posix(),
+                     byte_start=shard.index(b"## Records"), byte_end=len(shard)),
+            span_row(RUN, evil, source_path="Plans/.audits/ignored/evil.md",
+                     byte_start=evil.index(b"```json"), byte_end=len(evil))]
+    rows[1]["span_id"], rows[2]["span_id"] = "Shard-S0001", "Evil-S0001"
+    write_run(root, RUN, rows)
+    write_pointer(root, RUN)
+    write_exclusions(root, block_exclusions("Plans/Owner.md", owner))
+    (root / ".gitignore").write_text(AUDIT_IGNORE)
+    commit(root, "tracked snapshot rows naming skipped owners", paths=(".gitignore", "Plans", "scripts"))
+    return refusal_case("refuse_snapshot_owners_under_skipped_paths", root,
+                        [("snapshot_line_unmapped", None), ("snapshot_line_unmapped", None)],
+                        {RUN: tally(fresh=1, refused=2)})
 
 
 def run_cases():

@@ -22,6 +22,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 INVENTORY = "Plans/event_datetime_inventory.json"
 AUDITS = "Plans/.audits"
+SHARDS = "Plans/_shards"
 INDEX_UNITS = "Plans/.plan_index/plan_units.jsonl"
 INDEX_ACCEPTANCE = "Plans/.plan_index/acceptance_units.jsonl"
 FIELDS = frozenset(("observed_at_utc", "persisted_at_utc"))
@@ -99,6 +100,7 @@ def _canonical_owner_path(path):
     ("Plans/./Owner.md", "Plans/../scripts/x.md") would find no coverage and pass (c) vacuously.
     """
     return (path.startswith("Plans/") and posixpath.normpath(path) == path
+            and not path.startswith(AUDITS + "/") and not path.startswith(SHARDS + "/")
             and not any(ch in path for ch in "\n\r\x00") and not snapshot_run(path))
 
 
