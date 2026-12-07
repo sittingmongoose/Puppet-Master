@@ -2492,6 +2492,10 @@ def zeta_fixture(module: ModuleType) -> dict[str, Any]:
         except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError,
                 subprocess.CalledProcessError) as error:
             found["round10h_error"] = f"{found.get('round10h_error', '')} {type(error).__name__} {error}"
+        try:
+            r10l_section(module, root, found)
+        except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError) as error:
+            found["round10l_error"] = f"{type(error).__name__} {error}"
         found["checks"] = checks
         found["listing"] = cli_runs(module, [["check", "--list-checks"]])[0]
         found["usage"] = cli_runs(module, [["check"], ["check", "--schema", str(root / "worknode.schema.json")]])
@@ -12213,6 +12217,150 @@ R10I_CASES = [
                "checks after each landing",
      "compiled": r10i_wording},
 ]
+PROV_DOC = "Plans/Prov.md"
+PROV_UNITS = {
+    "PV-001": ("Prov writer", "The Prov writer stores each provenance record once.",
+               ["A stored provenance record is read back unchanged."], {}),
+    "PV-002": ("Prov schema", "The Prov schema names each provenance field.", [],
+               {"node_compile_hint": {"mode": "schema_only"}}),
+    "PV-003": ("Prov reader", "The Prov reader reads provenance records back.",
+               ["The reader returns every stored provenance record."], {}),
+    "PV-009": ("Prov audit", "The Prov audit lists provenance records by age.",
+               ["The audit lists every provenance record."], {}),
+}
+PROV_TAGS = {"rule": "made up for the self-test", "units": {
+    "PV-002": {"areas": ["T3PROV"], "judged": True, "reason": "made up", "state": "contract-candidate"},
+    "PV-003": {"areas": ["T3PROV"], "judged": True, "reason": "made up", "state": "gated"},
+    "PV-009": {"areas": ["T3OUT"], "judged": True, "reason": "made up", "state": "gated"}}}
+PROV_REFERENCES = {"T3PROV": {"reference.md": "Provenance reference.\n"}, "T3OUT": {"reference.md": "Audit reference.\n"}}
+
+
+def prov_root(root: Path) -> Path:
+    lines = ["# Prov", "", "## PlanUnits", ""]
+    for unit_id, (title, _, criteria, _) in PROV_UNITS.items():
+        lines += [f"### {unit_id} - {title}", "", "```yaml", f"plan_unit_id: {unit_id}",
+                  "acceptance_criteria:" + ("".join(f"\n  - {json.dumps(text)}" for text in criteria) if criteria else " []"),
+                  "```", ""]
+    (root / "Plans/.plan_index").mkdir(parents=True)
+    (root / PROV_DOC).write_text("\n".join(lines), encoding="utf-8")
+    units, records = [], []
+    for unit_id, (title, text, criteria, extra) in PROV_UNITS.items():
+        heading_line = lines.index(f"### {unit_id} - {title}") + 1
+        location = {"path": PROV_DOC, "heading": f"{unit_id} - {title}", "heading_level": 3, "heading_line": heading_line,
+                    "line": heading_line + 2}
+        units.append({"plan_unit_id": unit_id, "owner_doc": PROV_DOC, "canonical_text": text, "acceptance_criteria": criteria,
+                      "depends_on": [], "status": "accepted", "unit_type": "requirement", "context_scope": "prov",
+                      "reasoning_tier": "standard", "gui_related": False, "preserved_exact_tokens": [],
+                      "negative_constraints": [], "validation_surfaces": [], "implementation_surfaces": [PROV_DOC],
+                      "source_lineage": [], "source_location": location, **extra})
+        records.extend({"acceptance_unit_id": f"{unit_id}-A{number:03d}", "plan_unit_id": unit_id, "criterion": criterion,
+                        "criterion_index": number, "owner_doc": PROV_DOC, "gui_related": False, "source_location": location}
+                       for number, criterion in enumerate(criteria, 1))
+    (root / "Plans/.plan_index/plan_units.jsonl").write_text("".join(json.dumps(unit) + "\n" for unit in units),
+                                                             encoding="utf-8")
+    (root / "Plans/.plan_index/acceptance_units.jsonl").write_text(
+        "".join(json.dumps(record) + "\n" for record in records), encoding="utf-8")
+    (root / "Plans/deferred_acceptance_criteria_registry.json").write_text(json.dumps({"items": []}), encoding="utf-8")
+    return root
+
+
+def prov_scope(units: list[str], shown_not_built: list[str]) -> dict[str, Any]:
+    return {"compile_id": "pc-prov", "set": "S1", "layout": {}, "shown_not_built": shown_not_built,
+            "parts": [{"part_id": "prov", "kind": "core", "one_group": True, "select": {"units": units},
+                       "write_folder": "src/prov.rs"}]}
+
+
+def r10l_section(module: ModuleType, root: Path, found: dict[str, Any]) -> None:
+    folder = root / "r10l"
+    plans = prov_root(folder / "plans")
+    index = module.PlanIndex(plans, None)
+    tags_path = folder / "t3/t3-tags.json"
+    tags_path.parent.mkdir(parents=True)
+    tags_path.write_text(json.dumps(PROV_TAGS), encoding="utf-8")
+    tags = module.T3Tags(tags_path)
+    published = reference_folder(folder / "refs-published", PROV_REFERENCES)
+    empty = folder / "refs-empty"
+    (empty / "t3refs").mkdir(parents=True)
+    link = folder / "refs-link"
+    link.symlink_to(published, target_is_directory=True)
+    held = prov_scope(["PV-001", "PV-002", "PV-003"], ["PV-003"])
+    results: dict[str, Any] = {"published": published, "empty": empty, "link": link,
+                               "digest": t3_digest(published / "t3refs/T3PROV")}
+    for name, scope, refs_root in (("with_reference", held, published), ("without_reference", held, empty),
+                                   ("linked_root", held, link),
+                                   ("all_excluded", prov_scope(["PV-001", "PV-003"], ["PV-001", "PV-003"]), published)):
+        out = folder / name
+        receipt = module.compile_scope(index, copy.deepcopy(scope), out, t3_tags=tags, t3_refs_root=refs_root)
+        results[name] = {"receipt": receipt, "worknodes": {path.stem: json.loads(path.read_text(encoding="utf-8"))
+                                                          for path in sorted(out.glob("WN-*.json"))}}
+    found["r10l"] = results
+
+
+def r10l_with_reference(found: dict[str, Any]) -> list[str]:
+    result = found["r10l"]["with_reference"]
+    receipt = result["receipt"]
+    areas = (receipt.get("t3_refs") or {}).get("areas", {})
+    problems = []
+    if [unit_id for unit_id, value in receipt["coverage"].items() if value.startswith("WN-")] != ["PV-001"] or \
+            receipt["coverage"].get("PV-003") != "excluded:shown_not_built":
+        problems.append(f"coverage {receipt['coverage']!r}: PV-001 should be built, PV-002 held and PV-003 excluded")
+    if (areas.get("T3PROV") or {}).get("digest") != found["r10l"]["digest"]:
+        problems.append(f"the receipt's t3_refs area T3PROV is {areas.get('T3PROV')!r}, expected digest "
+                        f"{found['r10l']['digest']}")
+    if "T3OUT" in areas:
+        problems.append(f"the receipt lists T3OUT, tagged only on a unit outside the scope's parts: {areas['T3OUT']!r}")
+    if any("t3_refs" in worknode or "t3_refs_prefill" in worknode for worknode in result["worknodes"].values()):
+        problems.append("an emitted WorkNode whose units carry no T3 tag got t3_refs")
+    return problems
+
+
+def r10l_without_reference(found: dict[str, Any]) -> list[str]:
+    receipt = found["r10l"]["without_reference"]["receipt"]
+    entry = ((receipt.get("t3_refs") or {}).get("areas") or {}).get("T3PROV")
+    if not entry or entry.get("digest") is not None or "no reference" not in str(entry.get("refused") or ""):
+        return [f"the receipt's t3_refs area T3PROV is {entry!r}, expected a null digest with the refusal reason"]
+    return []
+
+
+def r10l_set(found: dict[str, Any]) -> list[str]:
+    result = found["r10l"]["all_excluded"]
+    receipt = result["receipt"]
+    problems = []
+    if result["worknodes"] or receipt.get("worknodes") or receipt.get("status") != "pass":
+        problems.append(f"the all-excluded compile wrote {sorted(result['worknodes'])} with status {receipt.get('status')!r}")
+    if receipt.get("set") != "S1":
+        problems.append(f"the receipt's set is {receipt.get('set')!r}, expected 'S1'")
+    return problems
+
+
+def r10l_resolved_root(found: dict[str, Any]) -> list[str]:
+    refs = found["r10l"]["linked_root"]["receipt"].get("t3_refs") or {}
+    wanted = (str(found["r10l"]["link"]), os.path.realpath(found["r10l"]["published"]))
+    if (refs.get("root"), refs.get("resolved_root")) != wanted:
+        return [f"t3_refs root {refs.get('root')!r} and resolved_root {refs.get('resolved_root')!r}, expected {wanted!r}"]
+    if ((refs.get("areas") or {}).get("T3PROV") or {}).get("digest") != found["r10l"]["digest"]:
+        return [f"through the linked root, T3PROV is {(refs.get('areas') or {}).get('T3PROV')!r}"]
+    return []
+
+
+R10L_CASES = [
+    {"id": "r10l-receipt-records-an-area-no-emitted-worknode-uses",
+     "source": "fix 10l: the receipt's t3_refs covers every T3 area tagged on a unit of the scope's parts; two units "
+               "of one part tagged T3PROV, one held (context-only) and one excluded, still give T3PROV's digest, and "
+               "an area tagged only outside the scope's parts stays out",
+     "compiled": r10l_with_reference},
+    {"id": "r10l-receipt-records-an-area-without-reference-as-null-with-reason",
+     "source": "fix 10l: an area of the scope with no usable reference is recorded with a null digest and the reason",
+     "compiled": r10l_without_reference},
+    {"id": "r10l-receipt-names-its-set",
+     "source": "fix 10l: a pass S1 compile whose scope units are all excluded emits no WorkNode, and its receipt "
+               "carries set S1 at its top level",
+     "compiled": r10l_set},
+    {"id": "r10l-receipt-records-the-resolved-reference-root",
+     "source": "fix 10l: with --t3-refs-root a symbolic link, t3_refs.root is the link as given and "
+               "t3_refs.resolved_root is the folder it points to",
+     "compiled": r10l_resolved_root},
+]
 
 
 def amendment_judge(case: dict[str, Any], found: dict[str, Any]) -> list[str]:
@@ -14139,7 +14287,7 @@ def run(compiler: Path) -> dict[str, Any]:
     except (KeyError, TypeError, AttributeError, StopIteration, IndexError, ValueError) as error:
         found = {"error": f"{type(error).__name__} {error}"}
     for case in AMENDMENT_CASES + ROUND4_CASES + ROUND5_CASES + ROUND6_CASES + ROUND7_CASES + ROUND8_CASES + ROUND9_CASES + (
-            ROUND10_CASES + R10E_CASES + R10F_CASES + R10G_CASES + R10H_CASES + R10I_CASES) + (
+            ROUND10_CASES + R10E_CASES + R10F_CASES + R10G_CASES + R10H_CASES + R10I_CASES + R10L_CASES) + (
             CARGO_CASES + ROUND6_CARGO_CASES if shutil.which("cargo") else []):
         try:
             problems = amendment_judge(case, found)
@@ -14148,7 +14296,8 @@ def run(compiler: Path) -> dict[str, Any]:
                         f"{found.get('round5_error', '')}{found.get('round6_error', '')}{found.get('round7_error', '')}"
                         f"{found.get('round8_error', '')}{found.get('round9_error', '')}"
                         f"{found.get('round10_error', '')}{found.get('round10f_error', '')}"
-                        f"{found.get('round10g_error', '')}{found.get('round10h_error', '')}"]
+                        f"{found.get('round10g_error', '')}{found.get('round10h_error', '')}"
+                        f"{found.get('round10l_error', '')}"]
         verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
                          "problems": problems})
     failed = [verdict["id"] for verdict in verdicts if verdict["status"] == "fail"]

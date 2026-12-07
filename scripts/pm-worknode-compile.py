@@ -4339,10 +4339,14 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                                                            link_folder)
     host_fields = hosts.receipt()
     t3_waiting_fails = bool(t3_waiting_entries) and bool(BUILT_SET.fullmatch(str(scope["set"])))
+    if t3_tags is not None and t3_references is not None:
+        for area in t3_scope_areas(scope_unit_ids(index, scope), t3_tags):
+            t3_references.digest(area)
     receipt = {
         "receipt_id": f"{compile_id}:workgraph_construction",
         "compile_id": compile_id,
         "stage": "workgraph_construction",
+        "set": scope["set"],
         "status": "fail" if cycles or uncovered or unresolved or t3_waiting_fails or t3_refused_entries else "pass",
         "summary": f"{len(worknodes)} WorkNodes from {sum(1 for value in coverage.values() if value.startswith('WN-'))} "
                    f"product units; {sum(1 for value in coverage.values() if value.startswith('excluded'))} excluded; "
@@ -6866,11 +6870,29 @@ class T3Refs:
         digest = self.digest(area)
         return f"t3:{area}@{digest[:16]}" if digest else f"t3:{area}"
 
+    def refusal(self, area: str) -> str | None:
+        if self.digest(area) is not None:
+            return None
+        if area in self.troubles:
+            return self.troubles[area]
+        if not T3_KEY.fullmatch(f"t3:{area}"):
+            return f"{area!r} is not a T3 area name"
+        return f"no reference: {self.path(area).as_posix()}/ holds no file"
+
     def record(self) -> dict[str, Any]:
-        return {"root": str(self.root), "areas": {
+        return {"root": str(self.root), "resolved_root": str(self.root.resolve()), "areas": {
             area: {"path": self.path(area).as_posix(), "digest": digest,
-                   **({"refused": self.troubles[area]} if area in self.troubles else {})}
+                   **({"refused": self.refusal(area)} if digest is None else {})}
             for area, digest in sorted(self.digests.items())}}
+
+
+def scope_unit_ids(index: PlanIndex, scope: dict[str, Any]) -> list[str]:
+    return list(dict.fromkeys(unit_id for part in scope["parts"]
+                              for unit_id in [*(part["select"].get("units") or []), *select_units(index, part["select"])]))
+
+
+def t3_scope_areas(unit_ids: list[str], tags: T3Tags) -> list[str]:
+    return sorted({area for unit_id in unit_ids for area in (tags.units.get(unit_id) or {}).get("areas") or []})
 
 
 def t3_tagged(unit_ids: list[str], tags: T3Tags) -> dict[str, dict[str, Any]]:
@@ -11989,7 +12011,11 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
                                                        "lower-case sha256, a newline), sorted by the path's UTF-8 bytes, "
                                                        "dot-names left out; from 0.10.0 it also writes the keys it wrote to "
                                                        "t3_refs_prefill; from 0.11.0 t3_refs_prefill is a list of {key, "
-                                                       "unit_ids}, the source units whose areas gave each key, sorted"),
+                                                       "unit_ids}, the source units whose areas gave each key, sorted; "
+                                                       "from 0.13.0 the compile receipt's t3_refs lists every area tagged "
+                                                       "on a unit of the scope's parts, emitted, held, excluded or omitted, "
+                                                       "with its digest, or null and the reason, beside root and its "
+                                                       "resolved_root, and every receipt names its set"),
     ("t3-waiting", ROUND6_CHECKS_FROM, "skeleton", "", "in a built set (H, P, L, W, S<n>), a WorkNode holding a unit in any "
                                                        "state but contract-only whose area has no reference fails the compile "
                                                        "receipt, naming the WorkNode, unit and area; sets C and D get the key "
