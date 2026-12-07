@@ -25,11 +25,13 @@ check datetime_unit_snapshot_<name>, the witness the committed mutation set
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 
 import pm_event_datetime_inventory as inv
@@ -540,6 +542,19 @@ SHARD_SINGLE_LINE = '    {"observed_at_utc": 1\nplain\nplain\n'
 DECLARING_NODES = [("Plans/Owner.md", "fence:3", "", ["persisted_at_utc"]),
                    ("Plans/Owner.md", "fence:3", "/contract", ["observed_at_utc"])]
 AUDIT_ROW = '{"context": "observed_at_utc is quoted in this evidence row"}\n'
+INDEX_UNITS = "Plans/.plan_index/plan_units.jsonl"
+INDEX_ACCEPTANCE = "Plans/.plan_index/acceptance_units.jsonl"
+
+
+def generator(name):
+    path = Path(inv.__file__).with_name(name.replace("_", "-") + ".py")
+    module = sys.modules.get(name)
+    if module is None or Path(module.__file__) != path:
+        spec = importlib.util.spec_from_file_location(name, path)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+    return module
 
 
 def plan_unit_fence(*units):
@@ -594,7 +609,7 @@ def _plan_unit_embedded_schema():
 def _plan_unit_not_excludable():
     root = new_root()
     (root / "Plans" / "Owner.md").write_text("# Owner\n\n" + plan_unit_fence(PLAN_UNIT_DECLARING))
-    index = inv.generator("pm_plan_index")
+    index = generator("pm_plan_index")
     parsed = index.yaml.load(PLAN_UNIT_DECLARING, Loader=index.UniqueKeySafeLoader)
     write_exclusions(root, [{"path": "Plans/Owner.md", "origin": "fence:3",
                              "sha256": hashlib.sha256(json.dumps(parsed).encode()).hexdigest(),
@@ -626,7 +641,7 @@ def _only_builder_plan_units():
 
 
 def sharded_tree(root, owners, pins=None):
-    shard = inv.generator("pm_shard_plans")
+    shard = generator("pm_shard_plans")
     saved, shard.ROOT = shard.ROOT, root
     try:
         for name, text in owners.items():
@@ -682,7 +697,7 @@ def _refuse_unproven_shards():
 
 
 def indexed_tree(root, units):
-    index = inv.generator("pm_plan_index")
+    index = generator("pm_plan_index")
     (root / "Plans" / "Owner.md").write_text("# Owner\n\n" + plan_unit_fence(*units))
     saved = index.ROOT, index.PLANS
     index.ROOT, index.PLANS = root, root / "Plans"
@@ -691,8 +706,8 @@ def indexed_tree(root, units):
         accepts = index.acceptance_units(extracted)
     finally:
         index.ROOT, index.PLANS = saved
-    index.write_jsonl(root / inv.INDEX_UNITS, extracted)
-    index.write_jsonl(root / inv.INDEX_ACCEPTANCE, accepts)
+    index.write_jsonl(root / INDEX_UNITS, extracted)
+    index.write_jsonl(root / INDEX_ACCEPTANCE, accepts)
     return extracted, accepts
 
 
@@ -723,22 +738,22 @@ def _refuse_differing_index_rows():
     root = new_root()
     write_exclusions(root, [])
     units, accepts = indexed_tree(root, [PLAN_UNIT_A, PLAN_UNIT_B])
-    plan_rows, accept_rows = read_jsonl(root / inv.INDEX_UNITS), read_jsonl(root / inv.INDEX_ACCEPTANCE)
+    plan_rows, accept_rows = read_jsonl(root / INDEX_UNITS), read_jsonl(root / INDEX_ACCEPTANCE)
     stale_unit = next(row for row in plan_rows if row["plan_unit_id"] == "PU-0002")
     stale_unit["canonical_text"] += " Edited after the index was generated."
     stale_criterion = next(row for row in accept_rows if row["plan_unit_id"] == "PU-0002")
     stale_criterion["criterion"] += " Edited after the index was generated."
     missing_owner = dict(next(row for row in plan_rows if row["plan_unit_id"] == "PU-0001"),
                          owner_doc="Plans/Missing.md")
-    write_jsonl(root / inv.INDEX_UNITS, plan_rows + [missing_owner])
-    write_jsonl(root / inv.INDEX_ACCEPTANCE, accept_rows)
+    write_jsonl(root / INDEX_UNITS, plan_rows + [missing_owner])
+    write_jsonl(root / INDEX_ACCEPTANCE, accept_rows)
     write_jsonl(root / "Plans" / "other.jsonl", accept_rows[:1] + plan_rows[:1])
     rows, errors = inv.scan(root)
-    expected = sorted([(inv.INDEX_ACCEPTANCE, "jsonl:" + str(accept_rows.index(stale_criterion) + 1),
+    expected = sorted([(INDEX_ACCEPTANCE, "jsonl:" + str(accept_rows.index(stale_criterion) + 1),
                         "unclassified_mentioning_container"),
-                       (inv.INDEX_UNITS, "jsonl:" + str(plan_rows.index(stale_unit) + 1),
+                       (INDEX_UNITS, "jsonl:" + str(plan_rows.index(stale_unit) + 1),
                         "unclassified_mentioning_container"),
-                       (inv.INDEX_UNITS, "jsonl:" + str(len(plan_rows) + 1), "unclassified_mentioning_container"),
+                       (INDEX_UNITS, "jsonl:" + str(len(plan_rows) + 1), "unclassified_mentioning_container"),
                        ("Plans/other.jsonl", "jsonl:1", "unclassified_mentioning_container"),
                        ("Plans/other.jsonl", "jsonl:2", "unclassified_mentioning_container")])
     return case("refuse_index_rows_that_differ_from_their_owner", {"nodes": [], "errors": expected},
