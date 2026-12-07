@@ -1362,6 +1362,32 @@ BINDING_DOCS = {
         "plan_unit_id: KA-002\n"
         "```\n"
     ),
+    "Plans/Lambda.md": (
+        "# Lambda\n"
+        "\n"
+        '<a id="lambda-writers-only-renew-held-leases"></a>\n'
+        "- A lambda writer renews a lease it holds and must refuse one it does not.\n"
+        "\n"
+        '<a id="lambda-epoch-precedence"></a>\n'
+        "A lambda epoch never goes backwards.\n"
+        "\n"
+        '<a id="lambda-default-lease-term-required"></a>\n'
+        "\n"
+        "A lambda lease term is set by the writer.\n"
+        "\n"
+        '<a id="lambda-lease-rules-must-hold"></a>\n'
+        "## Lambda lease rules\n"
+        "\n"
+        "A lambda writer must hold the lease before it writes.\n"
+        "\n"
+        "## PlanUnits\n"
+        "\n"
+        "### LA-001 - Lambda lease writer\n"
+        "\n"
+        "```yaml\n"
+        "plan_unit_id: LA-001\n"
+        "```\n"
+    ),
 }
 KAPPA_RENEWED = ('#### Kappa.md > Kappa > Lease events > Lease renewed [Plans/Kappa.md:L11-L14] (no owning unit)\n\n'
                  'Named by KA-001 as "Kappa.md#kappa-lease-renewed".\n### Lease renewed\n\n'
@@ -1369,6 +1395,9 @@ KAPPA_RENEWED = ('#### Kappa.md > Kappa > Lease events > Lease renewed [Plans/Ka
 KAPPA_LOST = ('#### Kappa.md > Kappa > Lease events > Lease lost [Plans/Kappa.md:L18-L21] (no owning unit)\n\n'
               'Named by KA-001 as "#kappa-lease-lost-alias".\n### Lease lost\n\nA lost lease fences the old holder.')
 KAPPA_PROSE = "Text of KA-001 after its YAML block:\nAmended 2026-12-02: a lease keeper also records the lease epoch."
+LAMBDA_ITEM = ('<a id="lambda-writers-only-renew-held-leases"></a>\n'
+               "- A lambda writer renews a lease it holds and must refuse one it does not. [L3]")
+LAMBDA_PARAGRAPH = '<a id="lambda-epoch-precedence"></a>\nA lambda epoch never goes backwards. [L6]'
 SPAN_MAP ="Plans/.plan_migration/selftest/span_map.jsonl"
 SPAN_ROWS = [("Epsilon-S0001", "Epsilon", 1), ("Epsilon-S0002", "7. Upload rules", 3), ("Epsilon-S0003", "8. Routing notes", 7)]
 ARCHIVE_SIZES = {"BE-002": 70000, "BE-003": 80000, "BE-004": 90000}
@@ -1410,6 +1439,8 @@ BINDING_UNITS = {
                ["A lease keeper renews only a lease it holds."]),
     "KA-002": ("Plans/Kappa.md", "Kappa lease reader", "The Kappa lease reader reads the current lease holder.",
                ["The lease reader returns the current holder."]),
+    "LA-001": ("Plans/Lambda.md", "Lambda lease writer", "The Lambda lease writer writes a lease only while it holds it.",
+               ["A lease writer refuses a lease it does not hold."]),
 }
 UNIT_EXTRAS = {"EPS-001": {"source_lineage": [f"{SPAN_MAP}:Epsilon-S0002"]}, "EPS-002": {"gui_related": True}}
 LINEAGE_CUT = ("Lineage cut: EPS-001 lost text that this packet leaves out as lineage or retired: Plans/Epsilon.md:L3-L6 "
@@ -1541,6 +1572,17 @@ BINDING_CASES = [
         "unit": "KA-001", "budget": 40000,
         "context_has": [KAPPA_RENEWED, KAPPA_LOST, KAPPA_PROSE],
         "context_lacks": ["A granted lease commits", '<a id="kappa-lease-reader"></a>'],
+    },
+    {
+        "id": "binding-bare-anchor-line-forms-no-owner-rule-passage",
+        "source": "anchor fix 2 (2026-12-07): an anchor line never forms an owner-rule passage of its own, so an id "
+                  "holding rule words is never picked alone; an anchor leading a heading goes with that heading's "
+                  "section, one followed by a blank line leads no passage, and one directly above a list item or a "
+                  "paragraph stays with the text it leads",
+        "unit": "LA-001", "budget": 40000,
+        "context_has": [LAMBDA_ITEM, LAMBDA_PARAGRAPH],
+        "context_lacks": ["</a> [L", "lambda-default-lease-term-required", "A lambda lease term is set",
+                          "lambda-lease-rules-must-hold"],
     },
 ]
 

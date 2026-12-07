@@ -1044,6 +1044,7 @@ class OwnerRules:
         current: dict[str, Any] | None = None
         table_head: str | None = None
         lead_in = False
+        anchors: list[tuple[int, str]] = []
 
         def close() -> None:
             nonlocal current
@@ -1055,13 +1056,15 @@ class OwnerRules:
 
         yaml_key: str | None = None
 
-        def begin(number: int, opening: list[str]) -> dict[str, Any]:
-            return {"start": number, "end": number, "lines": opening, "numbers": [number] * len(opening), "doc": doc,
-                    "unit": owners[number],
+        def begin(number: int, opening: list[str], led: list[tuple[int, str]] | None = None) -> dict[str, Any]:
+            first = led[0][0] if led else number
+            return {"start": first, "end": number, "lines": [anchor for _, anchor in led or []] + opening,
+                    "numbers": [anchor_line for anchor_line, _ in led or []] + [number] * len(opening), "doc": doc,
+                    "unit": owners[first],
                     "key": yaml_key if fenced else None,
                     "text_end": False, "listed": False, "titles": [title for _, title in path], "block": fenced,
-                    "heading": " > ".join(title for _, title in path), "front": number < first_unit,
-                    "document_level": number < first_unit and (
+                    "heading": " > ".join(title for _, title in path), "front": first < first_unit,
+                    "document_level": first < first_unit and (
                         len(path) < 2 or re.match(r"^[01](?:\.|\s|$)", path[1][1]) is not None)}
 
         for number, line in enumerate(lines, 1):
@@ -1070,6 +1073,7 @@ class OwnerRules:
                 fenced = not fenced
                 yaml_key = None
                 close()
+                anchors.clear()
                 continue
             if fenced:
                 key = YAML_KEY.match(line)
@@ -1090,15 +1094,21 @@ class OwnerRules:
             heading = HEADING.match(line)
             if heading:
                 close()
+                anchors.clear()
                 level = len(heading.group(1))
                 path = [entry for entry in path if entry[0] < level] + [(level, heading.group(2).strip())]
                 table_head, lead_in = None, False
                 continue
             if not stripped:
+                anchors.clear()
                 if current and not lead_in:
                     close()
                 continue
+            if ANCHOR_ONLY.match(line):
+                anchors.append((number, line))
+                continue
             if stripped.startswith("|"):
+                anchors.clear()
                 if TABLE_RULE.match(stripped):
                     continue
                 close()
@@ -1112,13 +1122,15 @@ class OwnerRules:
             table_head = None
             starts_item = bool(LIST_START.match(line))
             if current and (line[:1].isspace() or (lead_in and starts_item) or (not starts_item and not lead_in)):
-                current["lines"].append(line)
-                current["numbers"].append(number)
+                current["lines"] += [anchor for _, anchor in anchors] + [line]
+                current["numbers"] += [anchor_line for anchor_line, _ in anchors] + [number]
                 current["end"] = number
                 current["listed"] = current["listed"] or (lead_in and starts_item)
+                anchors.clear()
                 continue
             close()
-            current = begin(number, [line])
+            current = begin(number, [line], anchors[:])
+            anchors.clear()
             lead_in = stripped.endswith(":")
         close()
         return found
