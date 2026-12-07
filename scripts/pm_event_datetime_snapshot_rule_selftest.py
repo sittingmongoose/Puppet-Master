@@ -594,6 +594,18 @@ def _gate_refuses_row_with_non_string_pointer():
                 observed == expected)
 
 
+@standing("gate_refuses_a_malformed_row_after_the_first")
+def _gate_refuses_malformed_row_after_first():
+    root = inventory_gate_tree()
+    write_gate_inventory(root, [inventory_gate_row(), inventory_gate_row(pointer=[])])
+    expected = {"crashed": False, "status": "fail", "node_comparison": "not_run_inventory_rows_unbound",
+                "errors": ["inventory_schema", "inventory_unreadable"], "schema_errors": 1,
+                "unreadable": 1, "scan_errors": 1}
+    observed = inventory_gate_observation(root)
+    return case("gate_refuses_a_malformed_row_after_the_first", expected, observed,
+                observed == expected)
+
+
 @standing("gate_binds_inventory_row_with_a_string_pointer")
 def _gate_binds_row_with_string_pointer():
     root = inventory_gate_tree()

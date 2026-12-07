@@ -1941,6 +1941,27 @@
    },
    "data:walk_domain:datetime_inventory:scan:walk_first snapshot_lines#1": {
     "witness": "check:datetime_unit_snapshot_refuse_unmapped_snapshot_line"
+   },
+   "site:datetime_inventory:check_inventory:ValueError:inventory row#1": {
+    "witness": "check:datetime_unit_snapshot_gate_refuses_inventory_row_with_a_non_string_pointer"
+   },
+   "predicate:site:datetime_inventory:check_inventory:ValueError:inventory row#1:false not isinstance(row, dict)#1": {
+    "survives": "Equivalent. The guard's other predicate is not all(isinstance(row.get(field), str) for field in ('path', 'origin', 'pointer')), and a non-dict row has no get attribute, so that predicate raises AttributeError inside the same try block: bound stays None and the gate reports one inventory_unreadable failure, exactly as the disabled raise does."
+   },
+   "predicate:site:datetime_inventory:check_inventory:ValueError:inventory row#1:false not all((isinstance(row.get(field), str) for field in ('path', 'origin', 'pointer')))#1": {
+    "witness": "check:datetime_unit_snapshot_gate_refuses_inventory_row_with_a_non_string_pointer"
+   },
+   "predicate:site:datetime_inventory:check_inventory:ValueError:inventory row#1:drop 'path'#1": {
+    "survives": "Equivalent. _source_document reads row['path'] first and passes it to root / path: a row whose path is missing raises KeyError, and one whose path is not a usable filename raises TypeError, so the row list is abandoned inside the same try block with bound None and one inventory_unreadable failure, as the disabled predicate's raise does. A path that is a string satisfies the predicate either way."
+   },
+   "predicate:site:datetime_inventory:check_inventory:ValueError:inventory row#1:drop 'origin'#1": {
+    "survives": "Equivalent. _source_document reads row['origin'].split(':string:') before any document is bound: an origin without split raises AttributeError and an origin that is a string but names none of the document's own keys raises KeyError, inside the same try block, so bound stays None and the gate reports one inventory_unreadable failure, as the disabled predicate's raise does. An origin that is a string satisfies the predicate either way."
+   },
+   "predicate:site:datetime_inventory:check_inventory:ValueError:inventory row#1:drop 'pointer'#1": {
+    "witness": "check:datetime_unit_snapshot_gate_refuses_inventory_row_with_a_non_string_pointer"
+   },
+   "data:walk_domain:datetime_inventory:check_inventory:walk_first enumerate(rows)#1": {
+    "witness": "check:datetime_unit_snapshot_gate_refuses_a_malformed_row_after_the_first"
    }
   }
  },
