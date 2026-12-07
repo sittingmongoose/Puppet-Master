@@ -5,7 +5,7 @@
   "complete_denominator_known": false,
   "contract_depth_complete": false,
   "build_or_pnc019_authority": false,
-  "head": "92e57fab2182104d56239b228c0e46ae0e86ad2b",
+  "head": "57f7179cb7a7d6bb3d036f115086d0d775b73e50",
   "tokens": 6150,
   "occurrences": 40070,
   "counts_by_class": {
@@ -1537,7 +1537,7 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime_artifact.api_web_call.json",
-      "sha256": "2fa64de7d097391827a7195e91bd8f82ed230c78cabb76c65a795fba25176ea1"
+      "sha256": "3aa87e1f9849c0eeb9134b088eb22fc0af94c43f8507211ba2ce8f507fd270a3"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime_artifact.artifact_version.json",
