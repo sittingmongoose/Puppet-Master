@@ -2496,6 +2496,10 @@ def zeta_fixture(module: ModuleType) -> dict[str, Any]:
             r10l_section(module, root, found)
         except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError) as error:
             found["round10l_error"] = f"{type(error).__name__} {error}"
+        try:
+            r10m_section(module, root, index, fresh, checks, found)
+        except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError) as error:
+            found["round10m_error"] = f"{type(error).__name__} {error}"
         found["checks"] = checks
         found["listing"] = cli_runs(module, [["check", "--list-checks"]])[0]
         found["usage"] = cli_runs(module, [["check"], ["check", "--schema", str(root / "worknode.schema.json")]])
@@ -12343,6 +12347,79 @@ def r10l_resolved_root(found: dict[str, Any]) -> list[str]:
     return []
 
 
+R10M_ORPHAN = ("WN-P-005: leftover ZE-005-A003#1 goes WN-P-005 -> WN-P-006, and WN-P-006 is in neither the checked set "
+               "nor the WorkGraph")
+R10M_RUNS = ("gate", "dispatch")
+R10M_HANDOFF = ("leftover ZE-005-A003", "share ZE-005-A003#1", "in neither the checked set")
+
+
+def r10m_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks: dict[str, tuple[list[str], list[str]]],
+                 found: dict[str, Any]) -> None:
+    tags = module.T3Tags(root / "t3/t3-tags.json")
+    options = {"gate": {"for_gate": True, "t3_tags": tags, "t3_refs": module.T3Refs(root / "refs-full"),
+                        "base_root": root / "base_targets"},
+               "dispatch": {"for_dispatch": True, "t3_tags": tags, "t3_refs": module.T3Refs(root / "refs-full"),
+                            "base_root": root / "base_targets"}}
+    sender = fresh("WN-P-005")
+    entries = sender["unit_parts"][0]["leftovers"]
+    found["r10m_handoff"] = [(entry.get("acceptance_unit_ids"), entry.get("share_ids"), entry.get("worknode_id"))
+                             for entry in entries]
+    receiver = fresh("WN-P-006")
+    found["r10m_receiver_shares"] = sorted(share for item in receiver["acceptance_items"]
+                                           for share in item.get("share_ids") or [])
+    for run in R10M_RUNS:
+        checks[f"r10m_orphan_{run}"] = zeta_check(module, index, root, f"r10m_orphan_{run}", [fresh("WN-P-005")],
+                                                  **options[run])
+        checks[f"r10m_restored_{run}"] = zeta_check(module, index, root, f"r10m_restored_{run}",
+                                                    [fresh("WN-P-005"), fresh("WN-P-006")], **options[run])
+        unnamed = fresh("WN-P-005")
+        unnamed["unit_parts"][0]["leftovers"][0].update(worknode_id=None, wake=None)
+        checks[f"r10m_null_{run}"] = zeta_check(module, index, root, f"r10m_null_{run}", [unnamed], **options[run])
+
+
+def r10m_restored(found: dict[str, Any]) -> list[str]:
+    problems = []
+    for run in R10M_RUNS:
+        orphan, restored = found["checks"][f"r10m_orphan_{run}"][0], found["checks"][f"r10m_restored_{run}"][0]
+        sender_orphan = sorted(line for line in orphan if line.startswith("WN-P-005: "))
+        sender_restored = sorted(line for line in restored if line.startswith("WN-P-005: "))
+        if sender_restored != [line for line in sender_orphan if line != R10M_ORPHAN]:
+            problems.append(f"{run}: with WN-P-006 back, WN-P-005's problems are {sender_restored!r}; expected those "
+                            f"without it less the orphan refusal: {sender_orphan!r}")
+        problems += [f"{run}: a problem still names the hand-off: {line!r}" for line in restored
+                     if any(fragment in line for fragment in R10M_HANDOFF)]
+    return problems
+
+
+def r10m_graph(found: dict[str, Any]) -> list[str]:
+    problems = []
+    if found["r10m_handoff"] != [(["ZE-005-A003"], ["ZE-005-A003#1"], "WN-P-006")]:
+        problems.append(f"WN-P-005's leftover entries are {found['r10m_handoff']!r}, not one handing ZE-005-A003#1 to WN-P-006")
+    if found["r10m_receiver_shares"] != ["ZE-005-A003#1"]:
+        problems.append(f"WN-P-006 lists shares {found['r10m_receiver_shares']!r}, not the received ZE-005-A003#1")
+    return problems
+
+
+R10M_CASES = [
+    {"id": "r10m-handoff-graph-fixture",
+     "source": "fix 10m: WN-P-005 leaves ZE-005-A003 over to the later WorkNode WN-P-006 by share ZE-005-A003#1, and "
+               "WN-P-006 lists that share in an item",
+     "compiled": r10m_graph},
+    {"id": "r10m-orphaned-handoff-is-refused-at-the-gate-and-at-dispatch",
+     "source": "fix 10m (FORMAT, the requirement trace): with the receiving WorkNode removed, check --for-gate and "
+               "check --for-dispatch refuse the leftover, naming the share and the missing WorkNode",
+     "problems_have": [("r10m_orphan_gate", R10M_ORPHAN), ("r10m_orphan_dispatch", R10M_ORPHAN)]},
+    {"id": "r10m-restored-handoff-is-accepted-at-the-gate-and-at-dispatch",
+     "source": "fix 10m: with the receiving WorkNode back in the set, the hand-off is accepted: neither run reports "
+               "the leftover, its share or a missing WorkNode, and WN-P-005's problems are those without the receiver "
+               "less the orphan refusal",
+     "compiled": r10m_restored},
+    {"id": "r10m-unnamed-leftover-keeps-its-handling",
+     "source": "fix 10m: a leftover whose worknode_id is null is passed over by the hand-off check and keeps today's "
+               "refusal on --for-gate and --for-dispatch",
+     "problems_hold": [(f"r10m_null_{run}", R8_NULL_CARRIER) for run in R10M_RUNS],
+     "problems_lack": [(f"r10m_null_{run}", "goes WN-P-005 ->") for run in R10M_RUNS]},
+]
 R10L_CASES = [
     {"id": "r10l-receipt-records-an-area-no-emitted-worknode-uses",
      "source": "fix 10l: the receipt's t3_refs covers every T3 area tagged on a unit of the scope's parts; two units "
@@ -14287,7 +14364,7 @@ def run(compiler: Path) -> dict[str, Any]:
     except (KeyError, TypeError, AttributeError, StopIteration, IndexError, ValueError) as error:
         found = {"error": f"{type(error).__name__} {error}"}
     for case in AMENDMENT_CASES + ROUND4_CASES + ROUND5_CASES + ROUND6_CASES + ROUND7_CASES + ROUND8_CASES + ROUND9_CASES + (
-            ROUND10_CASES + R10E_CASES + R10F_CASES + R10G_CASES + R10H_CASES + R10I_CASES + R10L_CASES) + (
+            ROUND10_CASES + R10E_CASES + R10F_CASES + R10G_CASES + R10H_CASES + R10I_CASES + R10L_CASES + R10M_CASES) + (
             CARGO_CASES + ROUND6_CARGO_CASES if shutil.which("cargo") else []):
         try:
             problems = amendment_judge(case, found)
@@ -14297,7 +14374,7 @@ def run(compiler: Path) -> dict[str, Any]:
                         f"{found.get('round8_error', '')}{found.get('round9_error', '')}"
                         f"{found.get('round10_error', '')}{found.get('round10f_error', '')}"
                         f"{found.get('round10g_error', '')}{found.get('round10h_error', '')}"
-                        f"{found.get('round10l_error', '')}"]
+                        f"{found.get('round10l_error', '')}{found.get('round10m_error', '')}"]
         verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
                          "problems": problems})
     failed = [verdict["id"] for verdict in verdicts if verdict["status"] == "fail"]
