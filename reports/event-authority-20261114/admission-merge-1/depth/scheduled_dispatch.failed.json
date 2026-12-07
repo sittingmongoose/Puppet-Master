@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/168",
-       "line_start": 12045,
-       "line_end": 12129,
+       "line_start": 12089,
+       "line_end": 12173,
        "quote": "\"event_type\": \"scheduled_dispatch.failed\"",
-       "quote_line": 12048,
-       "file_sha256": "3176e0bf93883d628bad32f4171a7dce67c64ce1e38612048a3e777a11ae86e2",
+       "quote_line": 12092,
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
        "quote_check": "exact"
       }
      ]
@@ -44,12 +44,12 @@
       {
        "path": "Plans/Scheduling_and_Quota_Resume.md",
        "unit": "SQR-1572",
-       "line_start": 2820,
-       "line_end": 2820,
+       "line_start": 2861,
+       "line_end": 2861,
        "quote": "2. **Owner.** This unit owns the semantic fact: The server Scheduling owner records a genuine failed dispatch result with its original typed failure/reason. It never records ordinary hold as",
        "quote_check": "exact",
-       "quote_scope": "unit SQR-1572, Plans/Scheduling_and_Quota_Resume.md:2766-2833",
-       "file_sha256": "550b98edad01fbb2794612660be390ed68426818a9d1ad3b70193f1bed87f845"
+       "quote_scope": "unit SQR-1572, Plans/Scheduling_and_Quota_Resume.md:2804-2874",
+       "file_sha256": "1f11e923f88df369763af6cde201c81b50c91a1e8bfe3f9f1b917d03c2ab14b8"
       }
      ],
      "carried_from": {
@@ -67,32 +67,32 @@
       {
        "path": "Plans/Scheduling_and_Quota_Resume.md",
        "unit": "SQR-1572",
-       "line_start": 2821,
-       "line_end": 2821,
+       "line_start": 2862,
+       "line_end": 2862,
        "quote": "3. **Producer.** Sole producer `SchedulingService::scheduled_dispatch_failed` calls `storage.w3h.scheduled_dispatch_failed.append.v1@1.0.0`. Source is SQR-002/006/007 exact ScheduledMessageS",
        "quote_check": "exact",
-       "quote_scope": "unit SQR-1572, Plans/Scheduling_and_Quota_Resume.md:2766-2833",
-       "file_sha256": "550b98edad01fbb2794612660be390ed68426818a9d1ad3b70193f1bed87f845"
+       "quote_scope": "unit SQR-1572, Plans/Scheduling_and_Quota_Resume.md:2804-2874",
+       "file_sha256": "1f11e923f88df369763af6cde201c81b50c91a1e8bfe3f9f1b917d03c2ab14b8"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1572",
-       "line_start": 49876,
-       "line_end": 49876,
+       "line_start": 56295,
+       "line_end": 56295,
        "quote": "`scheduled_dispatch.failed` has closed required fields",
        "quote_check": "exact",
-       "quote_scope": "unit CV-1572, Plans/Contracts_V0.md:49826-49883",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f"
+       "quote_scope": "unit CV-1572, Plans/Contracts_V0.md:56243-56302",
+       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1572",
-       "line_start": 49876,
-       "line_end": 49876,
+       "line_start": 56295,
+       "line_end": 56295,
        "quote": "`scheduled_dispatch.failed` has closed required fields",
        "quote_check": "exact",
-       "quote_scope": "unit CV-1572, Plans/Contracts_V0.md:49826-49883",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f"
+       "quote_scope": "unit CV-1572, Plans/Contracts_V0.md:56243-56302",
+       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2"
       }
      ],
      "carried_from": {
@@ -110,12 +110,12 @@
       {
        "path": "Plans/Scheduling_and_Quota_Resume.md",
        "unit": "SQR-1572",
-       "line_start": 2822,
-       "line_end": 2822,
+       "line_start": 2863,
+       "line_end": 2863,
        "quote": "4. **Payload.** `Plans/event_payloads/w3h/scheduled_dispatch_failed.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original o",
        "quote_check": "exact",
-       "quote_scope": "unit SQR-1572, Plans/Scheduling_and_Quota_Resume.md:2766-2833",
-       "file_sha256": "550b98edad01fbb2794612660be390ed68426818a9d1ad3b70193f1bed87f845"
+       "quote_scope": "unit SQR-1572, Plans/Scheduling_and_Quota_Resume.md:2804-2874",
+       "file_sha256": "1f11e923f88df369763af6cde201c81b50c91a1e8bfe3f9f1b917d03c2ab14b8"
       },
       {
        "path": "Plans/event_payloads/w3h/scheduled_dispatch_failed.schema.json",
@@ -143,12 +143,12 @@
       {
        "path": "Plans/Scheduling_and_Quota_Resume.md",
        "unit": "SQR-1572",
-       "line_start": 2823,
-       "line_end": 2823,
+       "line_start": 2864,
+       "line_end": 2864,
        "quote": "5. **Scope/identity.** Scope is `application_or_project`. `project_id`, actual Server and thread match the original source and EventRecord; absent Project means explicit application only whe",
        "quote_check": "exact",
-       "quote_scope": "unit SQR-1572, Plans/Scheduling_and_Quota_Resume.md:2766-2833",
-       "file_sha256": "550b98edad01fbb2794612660be390ed68426818a9d1ad3b70193f1bed87f845"
+       "quote_scope": "unit SQR-1572, Plans/Scheduling_and_Quota_Resume.md:2804-2874",
+       "file_sha256": "1f11e923f88df369763af6cde201c81b50c91a1e8bfe3f9f1b917d03c2ab14b8"
       }
      ],
      "carried_from": {
@@ -166,12 +166,12 @@
       {
        "path": "Plans/Scheduling_and_Quota_Resume.md",
        "unit": "SQR-1572",
-       "line_start": 2824,
-       "line_end": 2824,
+       "line_start": 2865,
+       "line_end": 2865,
        "quote": "6. **Replay/idempotency.** Freeze `replay_policy=dedupe_by_idempotency_key` and Contracts’ exact producer-semantic digest over only its named caller fields. Current write/retry refuses `proj",
        "quote_check": "exact",
-       "quote_scope": "unit SQR-1572, Plans/Scheduling_and_Quota_Resume.md:2766-2833",
-       "file_sha256": "550b98edad01fbb2794612660be390ed68426818a9d1ad3b70193f1bed87f845"
+       "quote_scope": "unit SQR-1572, Plans/Scheduling_and_Quota_Resume.md:2804-2874",
+       "file_sha256": "1f11e923f88df369763af6cde201c81b50c91a1e8bfe3f9f1b917d03c2ab14b8"
       }
      ],
      "carried_from": {
@@ -189,32 +189,32 @@
       {
        "path": "Plans/Scheduling_and_Quota_Resume.md",
        "unit": "SQR-1572",
-       "line_start": 2825,
-       "line_end": 2825,
+       "line_start": 2866,
+       "line_end": 2866,
        "quote": "7. **Retention.** Bind this exact event to `RP-AUTHORITY-INDEFINITE@1.0.0`, approved deck-1 Card 1 `G18` (DL-401). No TTL or count cap. For Project entries only explicit Delete Puppet Master",
        "quote_check": "exact",
-       "quote_scope": "unit SQR-1572, Plans/Scheduling_and_Quota_Resume.md:2766-2833",
-       "file_sha256": "550b98edad01fbb2794612660be390ed68426818a9d1ad3b70193f1bed87f845"
+       "quote_scope": "unit SQR-1572, Plans/Scheduling_and_Quota_Resume.md:2804-2874",
+       "file_sha256": "1f11e923f88df369763af6cde201c81b50c91a1e8bfe3f9f1b917d03c2ab14b8"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1572",
-       "line_start": 64136,
-       "line_end": 64136,
+       "line_start": 77495,
+       "line_end": 77495,
        "quote": "| `ea_w3h_scheduled_dispatch_failed_publication` |",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1572, Plans/storage-plan.md:64082-64151",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-1572, Plans/storage-plan.md:77439-77510",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1572",
-       "line_start": 64136,
-       "line_end": 64136,
+       "line_start": 77495,
+       "line_end": 77495,
        "quote": "| `ea_w3h_scheduled_dispatch_failed_publication` |",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1572, Plans/storage-plan.md:64082-64151",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-1572, Plans/storage-plan.md:77439-77510",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff"
       }
      ],
      "carried_from": {
@@ -232,12 +232,12 @@
       {
        "path": "Plans/Scheduling_and_Quota_Resume.md",
        "unit": "SQR-1572",
-       "line_start": 2826,
-       "line_end": 2826,
+       "line_start": 2867,
+       "line_end": 2867,
        "quote": "8. **Redaction/custody.** Use `secret_refs_only` for current events; verify all refs with the original owner’s access and no-secret rules. The sole native adapter must prove actual original ",
        "quote_check": "exact",
-       "quote_scope": "unit SQR-1572, Plans/Scheduling_and_Quota_Resume.md:2766-2833",
-       "file_sha256": "550b98edad01fbb2794612660be390ed68426818a9d1ad3b70193f1bed87f845"
+       "quote_scope": "unit SQR-1572, Plans/Scheduling_and_Quota_Resume.md:2804-2874",
+       "file_sha256": "1f11e923f88df369763af6cde201c81b50c91a1e8bfe3f9f1b917d03c2ab14b8"
       }
      ],
      "carried_from": {
@@ -255,12 +255,12 @@
       {
        "path": "Plans/Scheduling_and_Quota_Resume.md",
        "unit": "SQR-1572",
-       "line_start": 2827,
-       "line_end": 2827,
+       "line_start": 2868,
+       "line_end": 2868,
        "quote": "9. **Transitions.** The server Scheduling owner records a genuine failed dispatch result with its original typed failure/reason. It never records ordinary hold as failure, success exit code ",
        "quote_check": "exact",
-       "quote_scope": "unit SQR-1572, Plans/Scheduling_and_Quota_Resume.md:2766-2833",
-       "file_sha256": "550b98edad01fbb2794612660be390ed68426818a9d1ad3b70193f1bed87f845"
+       "quote_scope": "unit SQR-1572, Plans/Scheduling_and_Quota_Resume.md:2804-2874",
+       "file_sha256": "1f11e923f88df369763af6cde201c81b50c91a1e8bfe3f9f1b917d03c2ab14b8"
       }
      ],
      "carried_from": {
@@ -278,12 +278,12 @@
       {
        "path": "Plans/Scheduling_and_Quota_Resume.md",
        "unit": "SQR-1572",
-       "line_start": 2828,
-       "line_end": 2828,
+       "line_start": 2869,
+       "line_end": 2869,
        "quote": "10. **Consumers/checkpoints.** The exact read-only operating consumer is `storage.w3h.scheduled_dispatch_failed.recovery_read.v1@1.0.0`, called by `SchedulingService` for existing original-r",
        "quote_check": "exact",
-       "quote_scope": "unit SQR-1572, Plans/Scheduling_and_Quota_Resume.md:2766-2833",
-       "file_sha256": "550b98edad01fbb2794612660be390ed68426818a9d1ad3b70193f1bed87f845"
+       "quote_scope": "unit SQR-1572, Plans/Scheduling_and_Quota_Resume.md:2804-2874",
+       "file_sha256": "1f11e923f88df369763af6cde201c81b50c91a1e8bfe3f9f1b917d03c2ab14b8"
       }
      ],
      "carried_from": {
@@ -301,12 +301,12 @@
       {
        "path": "Plans/Scheduling_and_Quota_Resume.md",
        "unit": "SQR-1572",
-       "line_start": 2829,
-       "line_end": 2829,
+       "line_start": 2870,
+       "line_end": 2870,
        "quote": "11. **Compatibility/withdrawal.** No alias, automatic legacy converter or historical emission is asserted for this newly prepared family. Preserve actual old admitted shapes and original rec",
        "quote_check": "exact",
-       "quote_scope": "unit SQR-1572, Plans/Scheduling_and_Quota_Resume.md:2766-2833",
-       "file_sha256": "550b98edad01fbb2794612660be390ed68426818a9d1ad3b70193f1bed87f845"
+       "quote_scope": "unit SQR-1572, Plans/Scheduling_and_Quota_Resume.md:2804-2874",
+       "file_sha256": "1f11e923f88df369763af6cde201c81b50c91a1e8bfe3f9f1b917d03c2ab14b8"
       }
      ],
      "carried_from": {
@@ -324,12 +324,12 @@
       {
        "path": "Plans/Automated_Testing_System.md",
        "unit": "ATS-1270",
-       "line_start": 13869,
-       "line_end": 13869,
+       "line_start": 15117,
+       "line_end": 15117,
        "quote": "Phase 2 (wave 3 phase 2, 2026-11-13) implements these plans as a static reference oracle. `scripts/pm_w3h_events.py` derives one boolean observation per guard row from the complete boundary input (pub",
        "quote_check": "exact",
-       "quote_scope": "unit ATS-1270, Plans/Automated_Testing_System.md:13750-13870",
-       "file_sha256": "a14faaeeff125d0ccc2775d3f1bcc4372b8ff689a01b632bcd508e52a2e5d14e"
+       "quote_scope": "unit ATS-1270, Plans/Automated_Testing_System.md:14998-15118",
+       "file_sha256": "c30a88edfec78c67de5ba11a9c63c8e41ef24165373044eedb53f85b71ac7e88"
       },
       {
        "path": "scripts/pm_w3h_events.py",

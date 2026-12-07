@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/54",
-       "line_start": 3901,
-       "line_end": 3956,
+       "line_start": 3945,
+       "line_end": 4000,
        "quote": "\"event_type\": \"coordination.agent_crashed\"",
-       "quote_line": 3904,
-       "file_sha256": "8c7bda4a6a64ddf0d170df32e735f4011c07135dae41ed1d31bedb24ac11c184",
+       "quote_line": 3948,
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
        "quote_check": "exact"
       }
      ]
@@ -44,13 +44,13 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-541",
-       "line_start": 28314,
-       "line_end": 28314,
+       "line_start": 33788,
+       "line_end": 33788,
        "quote": "This family's own prepared contract reuses OSI-438, CV-353 and SP-320 at payload 1.0.0, after the per-family current search in `reports/event-authority-20261104/DCO-search.json`. It is a new",
        "excerpt_sha256": "237f3f82d01c6c9da54a8afe00058da0fc50f627a20615c52637414dea73698d",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
        "quote_check": "exact",
-       "quote_scope": "unit SP-541, Plans/storage-plan.md:28312-28385"
+       "quote_scope": "unit SP-541, Plans/storage-plan.md:33786-33860"
       }
      ],
      "carried_from": {
@@ -68,24 +68,24 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-541",
-       "line_start": 28316,
-       "line_end": 28316,
+       "line_start": 33792,
+       "line_end": 33792,
        "quote": "**Producer and ordering.** `AgentCoordinator.record_crash(AgentCrashResolution)`: Only the scheduler or the crash detector, once, on direct crash evidence (process_exit, heartbeat_expired, p",
        "excerpt_sha256": "7377fcee17c8eed6268e574b9357e85f75321f5a8517f0852110d0406b76cea4",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
        "quote_check": "exact",
-       "quote_scope": "unit SP-541, Plans/storage-plan.md:28312-28385"
+       "quote_scope": "unit SP-541, Plans/storage-plan.md:33786-33860"
       },
       {
        "path": "Plans/orchestrator-subagent-integration.md",
        "unit": "OSI-650",
-       "line_start": 3968,
-       "line_end": 3968,
+       "line_start": 3995,
+       "line_end": 3995,
        "quote": "For `coordination.agent_crashed`, the Orchestrator runtime policy value `coordination_heartbeat_expiry_ms` is **300000** under Jared's DL-095 answer (recorded in the landed `Plans/Decision_L",
        "excerpt_sha256": "2c2dcf6f05878c0ab0e0e143b447dcb8e94bbd47b5375e5e69a7475d04cdf3c0",
-       "file_sha256": "fa6173a2d85cbb5e63635c4044e792a2db27ab19a1a592fb0ed47d0649fc2dd1",
+       "file_sha256": "7abfa3aceb89dc36e15511dc3821f8c59c3130a9b66baf1f03e331362fb30f83",
        "quote_check": "exact",
-       "quote_scope": "unit OSI-650, Plans/orchestrator-subagent-integration.md:3966-4353"
+       "quote_scope": "unit OSI-650, Plans/orchestrator-subagent-integration.md:3993-4380"
       }
      ],
      "carried_from": {
@@ -103,13 +103,13 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-541",
-       "line_start": 28318,
-       "line_end": 28318,
+       "line_start": 33794,
+       "line_end": 33794,
        "quote": "**Payload and scope.** The closed definition `Plans/coordination_event_payloads.schema.json#/$defs/agent_crashed` (schema ID `pm.coordination_event.agent_crashed.schema.v1`, version 1.0.0) i",
        "excerpt_sha256": "f8c025e361131196c265944b191385ce544a8d41c8bfe97ebdff0abc2cd63a66",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
        "quote_check": "exact",
-       "quote_scope": "unit SP-541, Plans/storage-plan.md:28312-28385"
+       "quote_scope": "unit SP-541, Plans/storage-plan.md:33786-33860"
       },
       {
        "path": "Plans/coordination_event_payloads.schema.json",
@@ -138,13 +138,13 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-541",
-       "line_start": 28320,
-       "line_end": 28320,
+       "line_start": 33796,
+       "line_end": 33796,
        "quote": "**Identity and retries.** This family explicitly adopts SP-320's `coordination:{event_type}:{project_id}:{agent_id}:{recovery_epoch}:{agent_revision}` idempotency key with event_type `coordi",
        "excerpt_sha256": "0caaff1a749c36c0364e00835bbb6ca1983b1af3506d75ed02614357c054b3ad",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
        "quote_check": "exact",
-       "quote_scope": "unit SP-541, Plans/storage-plan.md:28312-28385"
+       "quote_scope": "unit SP-541, Plans/storage-plan.md:33786-33860"
       }
      ],
      "carried_from": {
@@ -162,13 +162,13 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-541",
-       "line_start": 28320,
-       "line_end": 28320,
+       "line_start": 33796,
+       "line_end": 33796,
        "quote": "**Identity and retries.** This family explicitly adopts SP-320's `coordination:{event_type}:{project_id}:{agent_id}:{recovery_epoch}:{agent_revision}` idempotency key with event_type `coordi",
        "excerpt_sha256": "0caaff1a749c36c0364e00835bbb6ca1983b1af3506d75ed02614357c054b3ad",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
        "quote_check": "exact",
-       "quote_scope": "unit SP-541, Plans/storage-plan.md:28312-28385"
+       "quote_scope": "unit SP-541, Plans/storage-plan.md:33786-33860"
       }
      ],
      "carried_from": {
@@ -186,22 +186,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-541",
-       "line_start": 28326,
-       "line_end": 28326,
+       "line_start": 33802,
+       "line_end": 33802,
        "quote": "**Custody and retention.** This family explicitly adopts SP-320's canonical seglog and coherent mandatory backup/restore custody, source holds, no-secret/ref-only bounded payloads and curren",
        "excerpt_sha256": "833a8bc89788aa85dad4fba60bb2296294d2d47988e58fdc50fa9d2fd974a8b0",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
        "quote_check": "exact",
-       "quote_scope": "unit SP-541, Plans/storage-plan.md:28312-28385"
+       "quote_scope": "unit SP-541, Plans/storage-plan.md:33786-33860"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "Case L-3",
-       "line_start": 17558,
-       "line_end": 17558,
+       "line_start": 18477,
+       "line_end": 18477,
        "quote": "| Coordination | 180 days after run completion; 1,000,000/project | compact expired unheld rows |",
        "excerpt_sha256": "a3aad92a255adc65f89ce8a593f825d85911e9d886f4ad84527cb149cbbc12f6",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
        "quote_check": "exact",
        "quote_scope": "document"
       }
@@ -221,13 +221,13 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-541",
-       "line_start": 28326,
-       "line_end": 28326,
+       "line_start": 33802,
+       "line_end": 33802,
        "quote": "**Custody and retention.** This family explicitly adopts SP-320's canonical seglog and coherent mandatory backup/restore custody, source holds, no-secret/ref-only bounded payloads and curren",
        "excerpt_sha256": "833a8bc89788aa85dad4fba60bb2296294d2d47988e58fdc50fa9d2fd974a8b0",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
        "quote_check": "exact",
-       "quote_scope": "unit SP-541, Plans/storage-plan.md:28312-28385"
+       "quote_scope": "unit SP-541, Plans/storage-plan.md:33786-33860"
       }
      ],
      "carried_from": {
@@ -245,13 +245,13 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-541",
-       "line_start": 28322,
-       "line_end": 28322,
+       "line_start": 33798,
+       "line_end": 33798,
        "quote": "**Transition.** Terminal, as coordination.agent_unregistered, with agent status failed. The first terminal event to append wins; the other gets coordination_conflict and appends nothing. Hea",
        "excerpt_sha256": "bab22eb5d39afc3219db99845d262e17454f909a2400dad7850308022b2f666b",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
        "quote_check": "exact",
-       "quote_scope": "unit SP-541, Plans/storage-plan.md:28312-28385"
+       "quote_scope": "unit SP-541, Plans/storage-plan.md:33786-33860"
       }
      ],
      "carried_from": {
@@ -269,13 +269,13 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-541",
-       "line_start": 28324,
-       "line_end": 28324,
+       "line_start": 33800,
+       "line_end": 33800,
        "quote": "**Consumer and checkpoint.** This family explicitly adopts `storage.coordination_projector.v1@1.0.0` and SP-278, with `projector.checkpoint.coordination:{project_id}`, closed `pm.storage_val",
        "excerpt_sha256": "2750758dfddf81a3a46cfcb14997aa3dc14b5623027e0b057ce453f79538c253",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
        "quote_check": "exact",
-       "quote_scope": "unit SP-541, Plans/storage-plan.md:28312-28385"
+       "quote_scope": "unit SP-541, Plans/storage-plan.md:33786-33860"
       }
      ],
      "carried_from": {
@@ -293,13 +293,13 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-541",
-       "line_start": 28328,
-       "line_end": 28328,
+       "line_start": 33804,
+       "line_end": 33804,
        "quote": "**Compatibility and withdrawal.** Only this family's closed 1.0.0 definition dispatches; unsupported versions and legacy sketch extensions refuse. Withdrawal first cuts off this family's wri",
        "excerpt_sha256": "e4a80b291a39eab2d884851259e0770498e34cb27e289e46e752761f836fe077",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
        "quote_check": "exact",
-       "quote_scope": "unit SP-541, Plans/storage-plan.md:28312-28385"
+       "quote_scope": "unit SP-541, Plans/storage-plan.md:33786-33860"
       }
      ],
      "carried_from": {
@@ -317,13 +317,13 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-541",
-       "line_start": 28330,
-       "line_end": 28330,
+       "line_start": 33806,
+       "line_end": 33806,
        "quote": "**Oracles.** ATS-058 and this family's own `validation_case_ids` in `Plans/coordination_event_admission.json` bind its positive/negative payloads, EventRecord joins, identity vector, transit",
        "excerpt_sha256": "6e0c9415b6b77e005f69c054c2f6ef0633462effc79ef7c82ce66556b845c3ca",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
        "quote_check": "exact",
-       "quote_scope": "unit SP-541, Plans/storage-plan.md:28312-28385"
+       "quote_scope": "unit SP-541, Plans/storage-plan.md:33786-33860"
       }
      ],
      "carried_from": {

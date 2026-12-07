@@ -59,7 +59,7 @@
        "line_start": 990,
        "line_end": 990,
        "quote": "project.added 1.0.0 — newly authored owner contract under DL-045.",
-       "file_sha256": "c8facfcf3eb61859d4bd1d12cfbd3fe90283e84a7ae9335b26e208dec1a9eae4",
+       "file_sha256": "1ff7b2a02b35de7f469cda7236ffee94acd3ead7a28992bd1437c24570011019",
        "quote_check": "exact",
        "quote_scope": "unit PJCT-072, Plans/Project_System.md:990-1044",
        "source_citation": {
@@ -90,7 +90,7 @@
        "line_start": 1002,
        "line_end": 1002,
        "quote": "Adopt SP-286 first-AppendReceipt custody and CV-339 full-value v2 successor by name, including SP-336/SP-347 current group-commit rules. Validate admission before append; absent membership, unresolved",
-       "file_sha256": "c8facfcf3eb61859d4bd1d12cfbd3fe90283e84a7ae9335b26e208dec1a9eae4",
+       "file_sha256": "1ff7b2a02b35de7f469cda7236ffee94acd3ead7a28992bd1437c24570011019",
        "quote_check": "exact",
        "quote_scope": "unit PJCT-072, Plans/Project_System.md:990-1044",
        "source_citation": {
@@ -139,7 +139,7 @@
        "line_start": 1004,
        "line_end": 1004,
        "quote": "Exact envelope joins for project.added: actor_ref is the non-empty non-secret actor reference retained by the original completed Project existing-content registration from its accepted owner request, ",
-       "file_sha256": "c8facfcf3eb61859d4bd1d12cfbd3fe90283e84a7ae9335b26e208dec1a9eae4",
+       "file_sha256": "1ff7b2a02b35de7f469cda7236ffee94acd3ead7a28992bd1437c24570011019",
        "quote_check": "exact",
        "quote_scope": "unit PJCT-072, Plans/Project_System.md:990-1044",
        "source_citation": {
@@ -170,7 +170,7 @@
        "line_start": 1004,
        "line_end": 1004,
        "quote": "Exact envelope joins for project.added: actor_ref is the non-empty non-secret actor reference retained by the original completed Project existing-content registration from its accepted owner request, ",
-       "file_sha256": "c8facfcf3eb61859d4bd1d12cfbd3fe90283e84a7ae9335b26e208dec1a9eae4",
+       "file_sha256": "1ff7b2a02b35de7f469cda7236ffee94acd3ead7a28992bd1437c24570011019",
        "quote_check": "exact",
        "quote_scope": "unit PJCT-072, Plans/Project_System.md:990-1044",
        "source_citation": {
@@ -188,7 +188,7 @@
        "line_start": 1003,
        "line_end": 1003,
        "quote": "Identity digest is SHA-256 of UTF-8 compact JSON array [\"project.added\", \"1.0.0\", storage_instance_id, payload.project_id, payload.operation_id], with ensure_ascii=false, no whitespace and array order",
-       "file_sha256": "c8facfcf3eb61859d4bd1d12cfbd3fe90283e84a7ae9335b26e208dec1a9eae4",
+       "file_sha256": "1ff7b2a02b35de7f469cda7236ffee94acd3ead7a28992bd1437c24570011019",
        "quote_check": "exact",
        "quote_scope": "unit PJCT-072, Plans/Project_System.md:990-1044",
        "source_citation": {
@@ -219,7 +219,7 @@
        "line_start": 1003,
        "line_end": 1003,
        "quote": "Identity digest is SHA-256 of UTF-8 compact JSON array [\"project.added\", \"1.0.0\", storage_instance_id, payload.project_id, payload.operation_id], with ensure_ascii=false, no whitespace and array order",
-       "file_sha256": "c8facfcf3eb61859d4bd1d12cfbd3fe90283e84a7ae9335b26e208dec1a9eae4",
+       "file_sha256": "1ff7b2a02b35de7f469cda7236ffee94acd3ead7a28992bd1437c24570011019",
        "quote_check": "exact",
        "quote_scope": "unit PJCT-072, Plans/Project_System.md:990-1044",
        "source_citation": {
@@ -237,7 +237,7 @@
        "line_start": 1012,
        "line_end": 1012,
        "quote": "project.added append and current retry reject replay_policy=projector_replay_only as replay_only_not_appendable",
-       "file_sha256": "c8facfcf3eb61859d4bd1d12cfbd3fe90283e84a7ae9335b26e208dec1a9eae4",
+       "file_sha256": "1ff7b2a02b35de7f469cda7236ffee94acd3ead7a28992bd1437c24570011019",
        "quote_check": "exact",
        "quote_scope": "unit PJCT-072, Plans/Project_System.md:990-1044",
        "source_citation": {
@@ -265,12 +265,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-605",
-       "line_start": 53730,
-       "line_end": 53730,
+       "line_start": 54478,
+       "line_end": 54478,
        "quote": "  Current selected assignment (2026-11-19): project.added@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2359. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; Plans/storage-plan.md#SP-605 owns the event policy's existing anchors, counts, holds and deletion rules. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
        "quote_check": "exact",
-       "quote_scope": "unit SP-605, Plans/storage-plan.md:53693-53758",
-       "file_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+       "quote_scope": "unit SP-605, Plans/storage-plan.md:54441-54506",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-605",
@@ -314,7 +314,7 @@
        "line_start": 1006,
        "line_end": 1006,
        "quote": "Profile rationale for project.added: stable config and original registration result remain behind authorized refs; redaction_profile=secret_refs_only is an existing EventRecord value and does not gran",
-       "file_sha256": "c8facfcf3eb61859d4bd1d12cfbd3fe90283e84a7ae9335b26e208dec1a9eae4",
+       "file_sha256": "1ff7b2a02b35de7f469cda7236ffee94acd3ead7a28992bd1437c24570011019",
        "quote_check": "exact",
        "quote_scope": "unit PJCT-072, Plans/Project_System.md:990-1044",
        "source_citation": {
@@ -332,7 +332,7 @@
        "line_start": 1007,
        "line_end": 1007,
        "quote": "Custody remains with Project registration commit adapter and Storage's original seglog/payload owners. Store only bounded metadata and opaque authorized source refs; no transcript, diff body, secrets,",
-       "file_sha256": "c8facfcf3eb61859d4bd1d12cfbd3fe90283e84a7ae9335b26e208dec1a9eae4",
+       "file_sha256": "1ff7b2a02b35de7f469cda7236ffee94acd3ead7a28992bd1437c24570011019",
        "quote_check": "exact",
        "quote_scope": "unit PJCT-072, Plans/Project_System.md:990-1044",
        "source_citation": {
@@ -363,7 +363,7 @@
        "line_start": 1000,
        "line_end": 1000,
        "quote": "Producer: Project registration commit adapter. After cmd.project.add_existing completes atomic projects:v1 identity/config/permission/owner handoff and readback, record its existing-content registrati",
-       "file_sha256": "c8facfcf3eb61859d4bd1d12cfbd3fe90283e84a7ae9335b26e208dec1a9eae4",
+       "file_sha256": "1ff7b2a02b35de7f469cda7236ffee94acd3ead7a28992bd1437c24570011019",
        "quote_check": "exact",
        "quote_scope": "unit PJCT-072, Plans/Project_System.md:990-1044",
        "source_citation": {
@@ -394,7 +394,7 @@
        "line_start": 1005,
        "line_end": 1005,
        "quote": "Operating consumer reader.project.added@1.0.0 uses reader.storage.event_record_index@1.0.0 and projector.storage.event_record_index@1.0.0, explicitly adopting SP-278. It reads this exact event_type/re",
-       "file_sha256": "c8facfcf3eb61859d4bd1d12cfbd3fe90283e84a7ae9335b26e208dec1a9eae4",
+       "file_sha256": "1ff7b2a02b35de7f469cda7236ffee94acd3ead7a28992bd1437c24570011019",
        "quote_check": "exact",
        "quote_scope": "unit PJCT-072, Plans/Project_System.md:990-1044",
        "source_citation": {
@@ -412,7 +412,7 @@
        "line_start": 1013,
        "line_end": 1013,
        "quote": "Checkpoint identity for project.added: before atomic rebuild publication, validate the nine-field durable token",
-       "file_sha256": "c8facfcf3eb61859d4bd1d12cfbd3fe90283e84a7ae9335b26e208dec1a9eae4",
+       "file_sha256": "1ff7b2a02b35de7f469cda7236ffee94acd3ead7a28992bd1437c24570011019",
        "quote_check": "exact",
        "quote_scope": "unit PJCT-072, Plans/Project_System.md:990-1044",
        "source_citation": {
@@ -461,7 +461,7 @@
        "line_start": 1009,
        "line_end": 1009,
        "quote": "Compatibility: only this exact 1.0.0 schema is a current writer candidate. Historical names/bytes remain unchanged; unknown future revisions halt the consumer before advance, never normalize by guesse",
-       "file_sha256": "c8facfcf3eb61859d4bd1d12cfbd3fe90283e84a7ae9335b26e208dec1a9eae4",
+       "file_sha256": "1ff7b2a02b35de7f469cda7236ffee94acd3ead7a28992bd1437c24570011019",
        "quote_check": "exact",
        "quote_scope": "unit PJCT-072, Plans/Project_System.md:990-1044",
        "source_citation": {
@@ -492,7 +492,7 @@
        "line_start": 1010,
        "line_end": 1010,
        "quote": "Exact-family oracle matrix for project.added: Plans/small_owner_event_fixtures.json owns its full EventRecord, independent original owner operation/result, original eleven-field receipt and four-field",
-       "file_sha256": "c8facfcf3eb61859d4bd1d12cfbd3fe90283e84a7ae9335b26e208dec1a9eae4",
+       "file_sha256": "1ff7b2a02b35de7f469cda7236ffee94acd3ead7a28992bd1437c24570011019",
        "quote_check": "exact",
        "quote_scope": "unit PJCT-072, Plans/Project_System.md:990-1044",
        "source_citation": {
@@ -528,7 +528,7 @@
        "line_start": 1012,
        "line_end": 1012,
        "quote": "project.added append and current retry reject replay_policy=projector_replay_only as replay_only_not_appendable",
-       "file_sha256": "c8facfcf3eb61859d4bd1d12cfbd3fe90283e84a7ae9335b26e208dec1a9eae4",
+       "file_sha256": "1ff7b2a02b35de7f469cda7236ffee94acd3ead7a28992bd1437c24570011019",
        "quote_check": "exact",
        "quote_scope": "unit PJCT-072, Plans/Project_System.md:990-1044",
        "source_citation": {
@@ -546,7 +546,7 @@
        "line_start": 1013,
        "line_end": 1013,
        "quote": "Checkpoint identity for project.added: before atomic rebuild publication, validate the nine-field durable token",
-       "file_sha256": "c8facfcf3eb61859d4bd1d12cfbd3fe90283e84a7ae9335b26e208dec1a9eae4",
+       "file_sha256": "1ff7b2a02b35de7f469cda7236ffee94acd3ead7a28992bd1437c24570011019",
        "quote_check": "exact",
        "quote_scope": "unit PJCT-072, Plans/Project_System.md:990-1044",
        "source_citation": {

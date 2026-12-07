@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/153",
-       "line_start": 10842,
-       "line_end": 10885,
+       "line_start": 10886,
+       "line_end": 10929,
        "quote": "\"event_type\": \"named_plan.restored\"",
-       "quote_line": 10845,
-       "file_sha256": "f48fc31ef8ed6aba810dd03550b62a6ccddb3424e833b3bcceb043958fac82ec",
+       "quote_line": 10889,
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
        "quote_check": "exact"
       }
      ]
@@ -44,12 +44,12 @@
       {
        "path": "Plans/Named_Plan_System.md",
        "unit": "NPLAN-1564",
-       "line_start": 860,
-       "line_end": 860,
+       "line_start": 880,
+       "line_end": 880,
        "quote": "2. **Owner.** This unit owns the semantic fact: cmd.named_plan.restore commits archived to active and preserves every child owner’s state, current/historical refs and immutable identity. Ope",
        "quote_check": "exact",
-       "quote_scope": "unit NPLAN-1564, Plans/Named_Plan_System.md:808-873",
-       "file_sha256": "eea6ea90189ab543f93877934057d48fa1b02e7daf0f8a2088f73ddddd269887"
+       "quote_scope": "unit NPLAN-1564, Plans/Named_Plan_System.md:825-893",
+       "file_sha256": "3c7ed14715caa37868f93a70dbb2e15a52ca21c57716e3de1d8aa29e51625147"
       }
      ],
      "carried_from": {
@@ -67,32 +67,32 @@
       {
        "path": "Plans/Named_Plan_System.md",
        "unit": "NPLAN-1564",
-       "line_start": 861,
-       "line_end": 861,
+       "line_start": 881,
+       "line_end": 881,
        "quote": "3. **Producer.** Sole producer `NamedPlanOwner::restored` calls `storage.w3h.named_plan_restored.append.v1@1.0.0`. Source is NPLAN-001/002 NamedPlanRecord and original action receipt; NPLAN-",
        "quote_check": "exact",
-       "quote_scope": "unit NPLAN-1564, Plans/Named_Plan_System.md:808-873",
-       "file_sha256": "eea6ea90189ab543f93877934057d48fa1b02e7daf0f8a2088f73ddddd269887"
+       "quote_scope": "unit NPLAN-1564, Plans/Named_Plan_System.md:825-893",
+       "file_sha256": "3c7ed14715caa37868f93a70dbb2e15a52ca21c57716e3de1d8aa29e51625147"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1564",
-       "line_start": 49412,
-       "line_end": 49412,
+       "line_start": 55815,
+       "line_end": 55815,
        "quote": "`named_plan.restored` has closed required fields",
        "quote_check": "exact",
-       "quote_scope": "unit CV-1564, Plans/Contracts_V0.md:49362-49419",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f"
+       "quote_scope": "unit CV-1564, Plans/Contracts_V0.md:55763-55822",
+       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1564",
-       "line_start": 49412,
-       "line_end": 49412,
+       "line_start": 55815,
+       "line_end": 55815,
        "quote": "`named_plan.restored` has closed required fields",
        "quote_check": "exact",
-       "quote_scope": "unit CV-1564, Plans/Contracts_V0.md:49362-49419",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f"
+       "quote_scope": "unit CV-1564, Plans/Contracts_V0.md:55763-55822",
+       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2"
       }
      ],
      "carried_from": {
@@ -110,12 +110,12 @@
       {
        "path": "Plans/Named_Plan_System.md",
        "unit": "NPLAN-1564",
-       "line_start": 862,
-       "line_end": 862,
+       "line_start": 882,
+       "line_end": 882,
        "quote": "4. **Payload.** `Plans/event_payloads/w3h/named_plan_restored.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner r",
        "quote_check": "exact",
-       "quote_scope": "unit NPLAN-1564, Plans/Named_Plan_System.md:808-873",
-       "file_sha256": "eea6ea90189ab543f93877934057d48fa1b02e7daf0f8a2088f73ddddd269887"
+       "quote_scope": "unit NPLAN-1564, Plans/Named_Plan_System.md:825-893",
+       "file_sha256": "3c7ed14715caa37868f93a70dbb2e15a52ca21c57716e3de1d8aa29e51625147"
       },
       {
        "path": "Plans/event_payloads/w3h/named_plan_restored.schema.json",
@@ -143,12 +143,12 @@
       {
        "path": "Plans/Named_Plan_System.md",
        "unit": "NPLAN-1564",
-       "line_start": 863,
-       "line_end": 863,
+       "line_start": 883,
+       "line_end": 883,
        "quote": "5. **Scope/identity.** Scope is `project_only`. `project_id`, actual Server and thread match the original source and EventRecord; absent Project means explicit application only where an app ",
        "quote_check": "exact",
-       "quote_scope": "unit NPLAN-1564, Plans/Named_Plan_System.md:808-873",
-       "file_sha256": "eea6ea90189ab543f93877934057d48fa1b02e7daf0f8a2088f73ddddd269887"
+       "quote_scope": "unit NPLAN-1564, Plans/Named_Plan_System.md:825-893",
+       "file_sha256": "3c7ed14715caa37868f93a70dbb2e15a52ca21c57716e3de1d8aa29e51625147"
       }
      ],
      "carried_from": {
@@ -166,12 +166,12 @@
       {
        "path": "Plans/Named_Plan_System.md",
        "unit": "NPLAN-1564",
-       "line_start": 864,
-       "line_end": 864,
+       "line_start": 884,
+       "line_end": 884,
        "quote": "6. **Replay/idempotency.** Freeze `replay_policy=dedupe_by_idempotency_key` and Contracts’ exact producer-semantic digest over only its named caller fields. Current write/retry refuses `proj",
        "quote_check": "exact",
-       "quote_scope": "unit NPLAN-1564, Plans/Named_Plan_System.md:808-873",
-       "file_sha256": "eea6ea90189ab543f93877934057d48fa1b02e7daf0f8a2088f73ddddd269887"
+       "quote_scope": "unit NPLAN-1564, Plans/Named_Plan_System.md:825-893",
+       "file_sha256": "3c7ed14715caa37868f93a70dbb2e15a52ca21c57716e3de1d8aa29e51625147"
       }
      ],
      "carried_from": {
@@ -189,32 +189,32 @@
       {
        "path": "Plans/Named_Plan_System.md",
        "unit": "NPLAN-1564",
-       "line_start": 865,
-       "line_end": 865,
+       "line_start": 885,
+       "line_end": 885,
        "quote": "7. **Retention.** Bind this exact event to `RP-AUTHORITY-INDEFINITE@1.0.0`, approved deck-1 Card 1 `G19` (DL-401). No TTL or count cap. For Project entries only explicit Delete Puppet Master",
        "quote_check": "exact",
-       "quote_scope": "unit NPLAN-1564, Plans/Named_Plan_System.md:808-873",
-       "file_sha256": "eea6ea90189ab543f93877934057d48fa1b02e7daf0f8a2088f73ddddd269887"
+       "quote_scope": "unit NPLAN-1564, Plans/Named_Plan_System.md:825-893",
+       "file_sha256": "3c7ed14715caa37868f93a70dbb2e15a52ca21c57716e3de1d8aa29e51625147"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1564",
-       "line_start": 63576,
-       "line_end": 63576,
+       "line_start": 76919,
+       "line_end": 76919,
        "quote": "| `ea_w3h_named_plan_restored_publication` |",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1564, Plans/storage-plan.md:63522-63591",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-1564, Plans/storage-plan.md:76863-76934",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1564",
-       "line_start": 63576,
-       "line_end": 63576,
+       "line_start": 76919,
+       "line_end": 76919,
        "quote": "| `ea_w3h_named_plan_restored_publication` |",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1564, Plans/storage-plan.md:63522-63591",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-1564, Plans/storage-plan.md:76863-76934",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff"
       }
      ],
      "carried_from": {
@@ -232,12 +232,12 @@
       {
        "path": "Plans/Named_Plan_System.md",
        "unit": "NPLAN-1564",
-       "line_start": 866,
-       "line_end": 866,
+       "line_start": 886,
+       "line_end": 886,
        "quote": "8. **Redaction/custody.** Use `secret_refs_only` for current events; verify all refs with the original owner’s access and no-secret rules. The sole native adapter must prove actual original ",
        "quote_check": "exact",
-       "quote_scope": "unit NPLAN-1564, Plans/Named_Plan_System.md:808-873",
-       "file_sha256": "eea6ea90189ab543f93877934057d48fa1b02e7daf0f8a2088f73ddddd269887"
+       "quote_scope": "unit NPLAN-1564, Plans/Named_Plan_System.md:825-893",
+       "file_sha256": "3c7ed14715caa37868f93a70dbb2e15a52ca21c57716e3de1d8aa29e51625147"
       }
      ],
      "carried_from": {
@@ -255,12 +255,12 @@
       {
        "path": "Plans/Named_Plan_System.md",
        "unit": "NPLAN-1564",
-       "line_start": 867,
-       "line_end": 867,
+       "line_start": 887,
+       "line_end": 887,
        "quote": "9. **Transitions.** cmd.named_plan.restore commits archived to active and preserves every child owner’s state, current/historical refs and immutable identity. Opening an archived Plan does n",
        "quote_check": "exact",
-       "quote_scope": "unit NPLAN-1564, Plans/Named_Plan_System.md:808-873",
-       "file_sha256": "eea6ea90189ab543f93877934057d48fa1b02e7daf0f8a2088f73ddddd269887"
+       "quote_scope": "unit NPLAN-1564, Plans/Named_Plan_System.md:825-893",
+       "file_sha256": "3c7ed14715caa37868f93a70dbb2e15a52ca21c57716e3de1d8aa29e51625147"
       }
      ],
      "carried_from": {
@@ -278,12 +278,12 @@
       {
        "path": "Plans/Named_Plan_System.md",
        "unit": "NPLAN-1564",
-       "line_start": 868,
-       "line_end": 868,
+       "line_start": 888,
+       "line_end": 888,
        "quote": "10. **Consumers/checkpoints.** The exact read-only operating consumer is `storage.w3h.named_plan_restored.recovery_read.v1@1.0.0`, called by `NamedPlanOwner` for existing original-result/res",
        "quote_check": "exact",
-       "quote_scope": "unit NPLAN-1564, Plans/Named_Plan_System.md:808-873",
-       "file_sha256": "eea6ea90189ab543f93877934057d48fa1b02e7daf0f8a2088f73ddddd269887"
+       "quote_scope": "unit NPLAN-1564, Plans/Named_Plan_System.md:825-893",
+       "file_sha256": "3c7ed14715caa37868f93a70dbb2e15a52ca21c57716e3de1d8aa29e51625147"
       }
      ],
      "carried_from": {
@@ -301,12 +301,12 @@
       {
        "path": "Plans/Named_Plan_System.md",
        "unit": "NPLAN-1564",
-       "line_start": 869,
-       "line_end": 869,
+       "line_start": 889,
+       "line_end": 889,
        "quote": "11. **Compatibility/withdrawal.** No alias, automatic legacy converter or historical emission is asserted for this newly prepared family. Preserve actual old admitted shapes and original rec",
        "quote_check": "exact",
-       "quote_scope": "unit NPLAN-1564, Plans/Named_Plan_System.md:808-873",
-       "file_sha256": "eea6ea90189ab543f93877934057d48fa1b02e7daf0f8a2088f73ddddd269887"
+       "quote_scope": "unit NPLAN-1564, Plans/Named_Plan_System.md:825-893",
+       "file_sha256": "3c7ed14715caa37868f93a70dbb2e15a52ca21c57716e3de1d8aa29e51625147"
       }
      ],
      "carried_from": {
@@ -324,12 +324,12 @@
       {
        "path": "Plans/Automated_Testing_System.md",
        "unit": "ATS-1270",
-       "line_start": 13869,
-       "line_end": 13869,
+       "line_start": 15117,
+       "line_end": 15117,
        "quote": "Phase 2 (wave 3 phase 2, 2026-11-13) implements these plans as a static reference oracle. `scripts/pm_w3h_events.py` derives one boolean observation per guard row from the complete boundary input (pub",
        "quote_check": "exact",
-       "quote_scope": "unit ATS-1270, Plans/Automated_Testing_System.md:13750-13870",
-       "file_sha256": "a14faaeeff125d0ccc2775d3f1bcc4372b8ff689a01b632bcd508e52a2e5d14e"
+       "quote_scope": "unit ATS-1270, Plans/Automated_Testing_System.md:14998-15118",
+       "file_sha256": "c30a88edfec78c67de5ba11a9c63c8e41ef24165373044eedb53f85b71ac7e88"
       },
       {
        "path": "scripts/pm_w3h_events.py",

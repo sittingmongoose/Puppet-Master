@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/158",
-       "line_start": 11226,
-       "line_end": 11310,
+       "line_start": 11270,
+       "line_end": 11354,
        "quote": "\"event_type\": \"notebook.transition_state_changed\"",
-       "quote_line": 11229,
-       "file_sha256": "50c61a812202336f406aa6cf13b6564858f8fc4a627571637c76b8dfcec4eae1",
+       "quote_line": 11273,
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
        "quote_check": "exact"
       }
      ]
@@ -44,12 +44,12 @@
       {
        "path": "Plans/Working_Notebook.md",
        "unit": "WN-1518",
-       "line_start": 1142,
-       "line_end": 1142,
+       "line_start": 1146,
+       "line_end": 1146,
        "quote": "plan_unit_id: WN-1518",
        "quote_check": "exact",
-       "quote_scope": "unit WN-1518, Plans/Working_Notebook.md:1139-1198",
-       "file_sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+       "quote_scope": "unit WN-1518, Plans/Working_Notebook.md:1143-1202",
+       "file_sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
       }
      ],
      "carried_from": {
@@ -67,12 +67,12 @@
       {
        "path": "Plans/Working_Notebook.md",
        "unit": "WN-1518",
-       "line_start": 1187,
-       "line_end": 1187,
+       "line_start": 1191,
+       "line_end": 1191,
        "quote": "**Producer and original source.** SharedIntegrationRuntime context-transition lifecycle owner; Notebook supplies required content only. Reuse Prompt_Pipeline proactive fresh-window request/a",
        "quote_check": "exact",
-       "quote_scope": "unit WN-1518, Plans/Working_Notebook.md:1139-1198",
-       "file_sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+       "quote_scope": "unit WN-1518, Plans/Working_Notebook.md:1143-1202",
+       "file_sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
       }
      ],
      "carried_from": {
@@ -90,12 +90,12 @@
       {
        "path": "Plans/Working_Notebook.md",
        "unit": "WN-1518",
-       "line_start": 1189,
-       "line_end": 1189,
+       "line_start": 1193,
+       "line_end": 1193,
        "quote": "**Payload and scope.** CV-1518 selects `Plans/event_authority_w3g/payloads/notebook_transition_state_changed.schema.json` at each named closed selector in `Plans/event_authority_w3g/contract",
        "quote_check": "exact",
-       "quote_scope": "unit WN-1518, Plans/Working_Notebook.md:1139-1198",
-       "file_sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+       "quote_scope": "unit WN-1518, Plans/Working_Notebook.md:1143-1202",
+       "file_sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
       }
      ],
      "carried_from": {
@@ -113,12 +113,12 @@
       {
        "path": "Plans/Working_Notebook.md",
        "unit": "WN-1518",
-       "line_start": 1189,
-       "line_end": 1189,
+       "line_start": 1193,
+       "line_end": 1193,
        "quote": "**Payload and scope.** CV-1518 selects `Plans/event_authority_w3g/payloads/notebook_transition_state_changed.schema.json` at each named closed selector in `Plans/event_authority_w3g/contract",
        "quote_check": "exact",
-       "quote_scope": "unit WN-1518, Plans/Working_Notebook.md:1139-1198",
-       "file_sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+       "quote_scope": "unit WN-1518, Plans/Working_Notebook.md:1143-1202",
+       "file_sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
       }
      ],
      "carried_from": {
@@ -136,12 +136,12 @@
       {
        "path": "Plans/Working_Notebook.md",
        "unit": "WN-1518",
-       "line_start": 1191,
-       "line_end": 1191,
+       "line_start": 1195,
+       "line_end": 1195,
        "quote": "**Replay, consumer and checkpoints.** SP-1518 adopts SP-286/CV-339 strict stored-v2 first-receipt custody and `storage.first_append_receipt.resolve_full_value.v1`, preserving the original el",
        "quote_check": "exact",
-       "quote_scope": "unit WN-1518, Plans/Working_Notebook.md:1139-1198",
-       "file_sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+       "quote_scope": "unit WN-1518, Plans/Working_Notebook.md:1143-1202",
+       "file_sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
       }
      ],
      "carried_from": {
@@ -159,12 +159,12 @@
       {
        "path": "Plans/Working_Notebook.md",
        "unit": "WN-1518",
-       "line_start": 1193,
-       "line_end": 1193,
+       "line_start": 1197,
+       "line_end": 1197,
        "quote": "RP-RUNTIME-365D@1.0.0`. Case L-3 Runtime/run/node/attempt and SP-256 context_transition_record assignment; require the actual original run lineage/completion anchor, never window or provider",
        "quote_check": "exact",
-       "quote_scope": "unit WN-1518, Plans/Working_Notebook.md:1139-1198",
-       "file_sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+       "quote_scope": "unit WN-1518, Plans/Working_Notebook.md:1143-1202",
+       "file_sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
       }
      ],
      "carried_from": {
@@ -182,12 +182,12 @@
       {
        "path": "Plans/Working_Notebook.md",
        "unit": "WN-1518",
-       "line_start": 1193,
-       "line_end": 1193,
+       "line_start": 1197,
+       "line_end": 1197,
        "quote": "**Custody, retention and withdrawal.** Original custody means the genuine original owner-issued record/result and transaction, not an event-shaped caller object, digest alone, current cache ",
        "quote_check": "exact",
-       "quote_scope": "unit WN-1518, Plans/Working_Notebook.md:1139-1198",
-       "file_sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+       "quote_scope": "unit WN-1518, Plans/Working_Notebook.md:1143-1202",
+       "file_sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
       }
      ],
      "carried_from": {
@@ -205,12 +205,12 @@
       {
        "path": "Plans/Working_Notebook.md",
        "unit": "WN-1518",
-       "line_start": 1147,
-       "line_end": 1147,
+       "line_start": 1151,
+       "line_end": 1151,
        "quote": "Record an actual owner transition along requested -> preparing -> checkpointed ->",
        "quote_check": "exact",
-       "quote_scope": "unit WN-1518, Plans/Working_Notebook.md:1139-1198",
-       "file_sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+       "quote_scope": "unit WN-1518, Plans/Working_Notebook.md:1143-1202",
+       "file_sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
       }
      ],
      "carried_from": {
@@ -228,12 +228,12 @@
       {
        "path": "Plans/Working_Notebook.md",
        "unit": "WN-1518",
-       "line_start": 1191,
-       "line_end": 1191,
+       "line_start": 1195,
+       "line_end": 1195,
        "quote": "reader.notebook.transition_state_changed.history.v1@1.0.0` is the sole newly authored family history reader for Notebook/Context Details history; continuation still requires its native admis",
        "quote_check": "exact",
-       "quote_scope": "unit WN-1518, Plans/Working_Notebook.md:1139-1198",
-       "file_sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+       "quote_scope": "unit WN-1518, Plans/Working_Notebook.md:1143-1202",
+       "file_sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
       }
      ],
      "carried_from": {
@@ -251,12 +251,12 @@
       {
        "path": "Plans/Working_Notebook.md",
        "unit": "WN-1518",
-       "line_start": 1193,
-       "line_end": 1193,
+       "line_start": 1197,
+       "line_end": 1197,
        "quote": "Withdrawal first fences this exact producer/schema selector at append admission, drains or preserves original pending operations without undoing committed native effects, and records the cut",
        "quote_check": "exact",
-       "quote_scope": "unit WN-1518, Plans/Working_Notebook.md:1139-1198",
-       "file_sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+       "quote_scope": "unit WN-1518, Plans/Working_Notebook.md:1143-1202",
+       "file_sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
       }
      ],
      "carried_from": {
@@ -274,12 +274,12 @@
       {
        "path": "Plans/Working_Notebook.md",
        "unit": "WN-1518",
-       "line_start": 1195,
-       "line_end": 1195,
+       "line_start": 1199,
+       "line_end": 1199,
        "quote": "**Criterion 12.** `ATS-1263` and the `notebook.transition_state_changed` entry in `Plans/event_authority_w3g/oracle_plan.json` name each planned positive and single-defect negative. Executab",
        "quote_check": "exact",
-       "quote_scope": "unit WN-1518, Plans/Working_Notebook.md:1139-1198",
-       "file_sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+       "quote_scope": "unit WN-1518, Plans/Working_Notebook.md:1143-1202",
+       "file_sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
       }
      ],
      "carried_from": {

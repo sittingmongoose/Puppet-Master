@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/146",
-       "line_start": 10452,
-       "line_end": 10536,
+       "line_start": 10496,
+       "line_end": 10580,
        "quote": "\"event_type\": \"goal.paused\"",
-       "quote_line": 10455,
-       "file_sha256": "395cbecd3b3f679ca667dc26d2c387b580bdc3b753326f9dc7da8579396dec45",
+       "quote_line": 10499,
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
        "quote_check": "exact"
       }
      ]
@@ -49,7 +49,7 @@
        "quote": "plan_unit_id: GRS-1512",
        "quote_check": "exact",
        "quote_scope": "unit GRS-1512, Plans/Goal_Runtime_System.md:284-346",
-       "file_sha256": "7c5f108f750b470546632e08a20b98563509857f0d7d18a2b6cefeea28aec347"
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
       }
      ],
      "carried_from": {
@@ -72,7 +72,7 @@
        "quote": "**Exact control edition and fences.** Current Project writes/retries and their complete before/after control joins select Plans/goal_cancel_command_custody.schema.json#/$defs/StorageBodyControlV2",
        "quote_check": "exact",
        "quote_scope": "unit GRS-1512, Plans/Goal_Runtime_System.md:284-346",
-       "file_sha256": "7c5f108f750b470546632e08a20b98563509857f0d7d18a2b6cefeea28aec347"
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
       }
      ],
      "carried_from": {
@@ -95,7 +95,7 @@
        "quote": "**Payload and scope.** CV-1512 selects `Plans/event_authority_w3g/payloads/goal_paused.schema.json` at each named closed selector in `Plans/event_authority_w3g/contracts.json`. Project and a",
        "quote_check": "exact",
        "quote_scope": "unit GRS-1512, Plans/Goal_Runtime_System.md:284-346",
-       "file_sha256": "7c5f108f750b470546632e08a20b98563509857f0d7d18a2b6cefeea28aec347"
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
       }
      ],
      "carried_from": {
@@ -118,7 +118,7 @@
        "quote": "**Payload and scope.** CV-1512 selects `Plans/event_authority_w3g/payloads/goal_paused.schema.json` at each named closed selector in `Plans/event_authority_w3g/contracts.json`. Project and a",
        "quote_check": "exact",
        "quote_scope": "unit GRS-1512, Plans/Goal_Runtime_System.md:284-346",
-       "file_sha256": "7c5f108f750b470546632e08a20b98563509857f0d7d18a2b6cefeea28aec347"
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
       }
      ],
      "carried_from": {
@@ -141,7 +141,7 @@
        "quote": "**Replay, consumer and checkpoints.** SP-1512 adopts SP-286/CV-339 strict stored-v2 first-receipt custody and `storage.first_append_receipt.resolve_full_value.v1`, preserving the original el",
        "quote_check": "exact",
        "quote_scope": "unit GRS-1512, Plans/Goal_Runtime_System.md:284-346",
-       "file_sha256": "7c5f108f750b470546632e08a20b98563509857f0d7d18a2b6cefeea28aec347"
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
       }
      ],
      "carried_from": {
@@ -164,7 +164,7 @@
        "quote": "SP-1512 binds retention as `RP-AUTHORITY-INDEFINITE@1.0.0` in its Project and applicati",
        "quote_check": "exact",
        "quote_scope": "unit GRS-1512, Plans/Goal_Runtime_System.md:284-346",
-       "file_sha256": "7c5f108f750b470546632e08a20b98563509857f0d7d18a2b6cefeea28aec347"
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
       }
      ],
      "carried_from": {
@@ -187,7 +187,7 @@
        "quote": "**Exact control edition and fences.** Current Project writes/retries and their complete before/after control joins select Plans/goal_cancel_command_custody.schema.json#/$defs/StorageBodyControlV2",
        "quote_check": "exact",
        "quote_scope": "unit GRS-1512, Plans/Goal_Runtime_System.md:284-346",
-       "file_sha256": "7c5f108f750b470546632e08a20b98563509857f0d7d18a2b6cefeea28aec347"
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
       }
      ],
      "carried_from": {
@@ -210,7 +210,7 @@
        "quote": "An eligible nonterminal original Goal moves active or blocked to paused through the admitted lifecycle",
        "quote_check": "exact",
        "quote_scope": "unit GRS-1512, Plans/Goal_Runtime_System.md:284-346",
-       "file_sha256": "7c5f108f750b470546632e08a20b98563509857f0d7d18a2b6cefeea28aec347"
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
       }
      ],
      "carried_from": {
@@ -233,7 +233,7 @@
        "quote": "reader.goal.paused.history.v1@1.0.0` is the sole newly authored family history reader for Goal Activity history; current controls still reload native Goal/Stop state. It adopts SP-278's `pro",
        "quote_check": "exact",
        "quote_scope": "unit GRS-1512, Plans/Goal_Runtime_System.md:284-346",
-       "file_sha256": "7c5f108f750b470546632e08a20b98563509857f0d7d18a2b6cefeea28aec347"
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
       }
      ],
      "carried_from": {
@@ -256,7 +256,7 @@
        "quote": "Withdrawal first fences this exact producer/schema selector at append admission, drains or preserves original pending operations without undoing committed native effects, and records the cut",
        "quote_check": "exact",
        "quote_scope": "unit GRS-1512, Plans/Goal_Runtime_System.md:284-346",
-       "file_sha256": "7c5f108f750b470546632e08a20b98563509857f0d7d18a2b6cefeea28aec347"
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
       }
      ],
      "carried_from": {
@@ -279,7 +279,7 @@
        "quote": "**Criterion 12.** `ATS-1262` and the `goal.paused` entry in `Plans/event_authority_w3g/oracle_plan.json` name each planned positive and single-defect negative. Executable fixtures and shared",
        "quote_check": "exact",
        "quote_scope": "unit GRS-1512, Plans/Goal_Runtime_System.md:284-346",
-       "file_sha256": "7c5f108f750b470546632e08a20b98563509857f0d7d18a2b6cefeea28aec347"
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
       }
      ],
      "carried_from": {

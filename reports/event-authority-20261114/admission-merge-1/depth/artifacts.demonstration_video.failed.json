@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/80",
-       "line_start": 5372,
-       "line_end": 5453,
+       "line_start": 5416,
+       "line_end": 5497,
        "quote": "\"event_type\": \"artifacts.demonstration_video.failed\"",
-       "quote_line": 5375,
-       "file_sha256": "cf299a17916cde923214d18bcdbe94b49199d3ea855561846aa72ae0734b85fc",
+       "quote_line": 5419,
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
        "quote_check": "exact"
       }
      ]
@@ -47,7 +47,7 @@
        "line_start": 941,
        "line_end": 941,
        "quote": "canonical_text: 'NEWLY AUTHORED owner contract for `artifacts.demonstration_video.failed@1.0.0`, prepared without",
-       "file_sha256": "bcff977a43eeae404701f93a8816db5d94d1734ae0cc653210b99012476d223a",
+       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
        "quote_check": "exact",
        "quote_scope": "unit TCME-1302, Plans/Test_Capture_and_Motion_Evidence.md:934-1133"
       }
@@ -70,19 +70,19 @@
        "line_start": 977,
        "line_end": 977,
        "quote": "Producer ordering: validate admission, physical schema, scope, permission, resource, currentness and authoritative",
-       "file_sha256": "bcff977a43eeae404701f93a8816db5d94d1734ae0cc653210b99012476d223a",
+       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
        "quote_check": "exact",
        "quote_scope": "unit TCME-1302, Plans/Test_Capture_and_Motion_Evidence.md:934-1133"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1302",
-       "line_start": 55326,
-       "line_end": 55326,
+       "line_start": 68312,
+       "line_end": 68312,
        "quote": "Original producer preimage custody: intent is the immutable pre-effect request described by TCME-1302, not",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1302, Plans/storage-plan.md:55239-55396"
+       "quote_scope": "unit SP-1302, Plans/storage-plan.md:68225-68382"
       }
      ],
      "carried_from": {
@@ -100,12 +100,50 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1302",
-       "line_start": 42868,
-       "line_end": 42868,
+       "line_start": 48776,
+       "line_end": 48776,
        "quote": "Pre-effect request schema: project request Plans/w3c_test_capture_event_contracts.schema.json#/$defs/artifacts_demonstration_video_failed_request",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f",
+       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
        "quote_check": "exact",
-       "quote_scope": "unit CV-1302, Plans/Contracts_V0.md:42829-42922"
+       "quote_scope": "unit CV-1302, Plans/Contracts_V0.md:48737-48830"
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-1302",
+       "line_start": 48729,
+       "line_end": 48733,
+       "quote": "canonical_text: 'NEWLY AUTHORED exact payload for `artifacts.demonstration_video.failed@1.0.0`: schema_id `pm.event_payload.artifacts.demonstration_video.failed.v1`,\n  schema version 1.0.0; sole closed root at Plans/w3c_test_capture_event_contracts.schema.json#/$defs/artifacts_demonstration_video_failed.\n  Required properties are schema_id, schema_version, event_type, owner_operation_id, scope, source_record,\n  before_record, permission_snapshot_ref, command_instance_id, error_code, failure_receipt_ref. All nested\n  records are closed; extra keys refuse. Source record semantics and joins are owned by Plans/Test_Capture_and_Motion_Evidence.md#TCME-1302.",
+       "quote_check": "exact",
+       "quote_scope": "unit CV-1302, Plans/Contracts_V0.md:48722-48815",
+       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-1302",
+       "line_start": 48753,
+       "line_end": 48758,
+       "quote": "  Exact scope-edition selection: Project payload Plans/w3c_test_capture_event_contracts.schema.json#/$defs/artifacts_demonstration_video_failed\n  uses schema_id pm.event_payload.artifacts.demonstration_video.failed.v1 and application payload Plans/w3c_test_capture_event_contracts.schema.json#/$defs/artifacts_demonstration_video_failedApplicationV1\n  uses schema_id pm.event_payload.artifacts.demonstration_video.failed.application.v1. Each root enforces its\n  own scope_kind; select no mixed edition. Its operation/checkpoint application value roots have ApplicationV1\n  suffixes, logical IDs .application.v1, and distinct .application.v1: physical keys with app partition. Exact\n  prepared Storage rows list both editions; no Project resource is nulled or rewritten.",
+       "quote_check": "exact",
+       "quote_scope": "unit CV-1302, Plans/Contracts_V0.md:48722-48815",
+       "file_sha256": "c669ccfe8f595e20c08e448627340d43e27961b4fce5bc8766d27cca09b33a99"
+      },
+      {
+       "path": "reports/event-authority-20261105/W3C-checks.json",
+       "unit": "checks: B1-eager-references",
+       "line_start": 13,
+       "line_end": 21,
+       "quote": "      \"name\": \"B1-eager-references\",\n      \"command\": [\n        \"python3\",\n        \"/mnt/Cursor/PuppetMaster-Evidence/event-authority-20261104/drafts/W3C/p1fix1/eager-references.py\"\n      ],\n      \"exit_code\": 0,\n      \"available_gib_before\": 10,\n      \"seconds\": 32.79,\n      \"log\": \"/mnt/Cursor/PuppetMaster-Evidence/event-authority-20261104/drafts/W3C/p1fix1/B1-eager-references.log\",",
+       "quote_check": "exact",
+       "file_sha256": "9e6eab0438e2f03509a45cce5debc7aa3ed8050f16c4d668bbab14201d8f026e"
+      },
+      {
+       "path": "reports/event-authority-20261105/W3C.md",
+       "unit": "B1 fix record",
+       "line_start": 153,
+       "line_end": 153,
+       "quote": "**Fix:** All 290 original sites now select the registered absolute EventRecord ID, AppendReceipt ID or `https://puppetmaster.local/Plans/shared_integration_runtime.schema.json` alias. Six original ref/fragment forms are counted in `p1fix1/B1-replacements.json`. The unchanged `Corpus` offline registry resolves every reference in the entire two W3C resources and their complete reachable resources; no additional alias or shared resolver change. Final eager closure: 1557 refs in the two roots, 1987 refs across 6 documents, zero unresolved. Two additional schema-only controls each introduce one missing URI/fragment in an unvisited branch and are rejected by that same eager walker without running a fixture. The initial B1-only checkpoint resolved 1,311 root refs / 1,741 total refs; B2/B3 subsequently add valid refs.",
+       "quote_check": "exact",
+       "file_sha256": "d0fe2088cfdfbe30e5f09327356ecc3c9fa4b1d70276ecc71c1ec57885d7c941"
       }
      ],
      "carried_from": {
@@ -126,7 +164,7 @@
        "line_start": 1004,
        "line_end": 1004,
        "quote": "Identity and replay: adopt Contracts_V0.md#EventRecord, CV-317, CV-339 and CV-366 by name. Capture one owner_operation_id",
-       "file_sha256": "bcff977a43eeae404701f93a8816db5d94d1734ae0cc653210b99012476d223a",
+       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
        "quote_check": "exact",
        "quote_scope": "unit TCME-1302, Plans/Test_Capture_and_Motion_Evidence.md:934-1133"
       }
@@ -149,7 +187,7 @@
        "line_start": 1071,
        "line_end": 1071,
        "quote": "Phase-aware recovery: compare a retry with the complete original request and pre-effect inputs first, excluding",
-       "file_sha256": "bcff977a43eeae404701f93a8816db5d94d1734ae0cc653210b99012476d223a",
+       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
        "quote_check": "exact",
        "quote_scope": "unit TCME-1302, Plans/Test_Capture_and_Motion_Evidence.md:934-1133"
       }
@@ -172,7 +210,7 @@
        "line_start": 1020,
        "line_end": 1020,
        "quote": "Retention: history kept seven years / 220,752,000 seconds from the original saved change it records",
-       "file_sha256": "bcff977a43eeae404701f93a8816db5d94d1734ae0cc653210b99012476d223a",
+       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
        "quote_check": "exact",
        "quote_scope": "unit TCME-1302, Plans/Test_Capture_and_Motion_Evidence.md:934-1133"
       }
@@ -195,7 +233,7 @@
        "line_start": 1032,
        "line_end": 1032,
        "quote": "Custody: exact media bytes stay immutable under SP-343 and SP-337; metadata contains only bounded safe refs/IDs,",
-       "file_sha256": "bcff977a43eeae404701f93a8816db5d94d1734ae0cc653210b99012476d223a",
+       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
        "quote_check": "exact",
        "quote_scope": "unit TCME-1302, Plans/Test_Capture_and_Motion_Evidence.md:934-1133"
       }
@@ -218,19 +256,19 @@
        "line_start": 971,
        "line_end": 971,
        "quote": "Family-specific predicates: (1) The error belongs to cmd.artifacts.create_demonstration_video and this original",
-       "file_sha256": "bcff977a43eeae404701f93a8816db5d94d1734ae0cc653210b99012476d223a",
+       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
        "quote_check": "exact",
        "quote_scope": "unit TCME-1302, Plans/Test_Capture_and_Motion_Evidence.md:934-1133"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1302",
-       "line_start": 55326,
-       "line_end": 55326,
+       "line_start": 68312,
+       "line_end": 68312,
        "quote": "Original producer preimage custody: intent is the immutable pre-effect request described by TCME-1302, not",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1302, Plans/storage-plan.md:55239-55396"
+       "quote_scope": "unit SP-1302, Plans/storage-plan.md:68225-68382"
       }
      ],
      "carried_from": {
@@ -251,19 +289,19 @@
        "line_start": 1084,
        "line_end": 1084,
        "quote": "Empty-history checkpoint: use only the explicit {mode: empty} projection and paired null last-event cursors",
-       "file_sha256": "bcff977a43eeae404701f93a8816db5d94d1734ae0cc653210b99012476d223a",
+       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
        "quote_check": "exact",
        "quote_scope": "unit TCME-1302, Plans/Test_Capture_and_Motion_Evidence.md:934-1133"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1302",
-       "line_start": 55276,
-       "line_end": 55276,
+       "line_start": 68262,
+       "line_end": 68262,
        "quote": "with predecessor CAS only after all source proof is complete. Empty filtered history uses exactly projection={mode:",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1302, Plans/storage-plan.md:55239-55396"
+       "quote_scope": "unit SP-1302, Plans/storage-plan.md:68225-68382"
       }
      ],
      "carried_from": {
@@ -284,7 +322,7 @@
        "line_start": 1050,
        "line_end": 1050,
        "quote": "Compatibility and withdrawal: current proposed schema/reader version is 1.0.0 and no historical capture event",
-       "file_sha256": "bcff977a43eeae404701f93a8816db5d94d1734ae0cc653210b99012476d223a",
+       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
        "quote_check": "exact",
        "quote_scope": "unit TCME-1302, Plans/Test_Capture_and_Motion_Evidence.md:934-1133"
       }
@@ -304,12 +342,12 @@
       {
        "path": "Plans/Automated_Testing_System.md",
        "unit": "ATS-1221",
-       "line_start": 13199,
-       "line_end": 13199,
+       "line_start": 14446,
+       "line_end": 14446,
        "quote": "Phase 2 (2026-11-13, executable synthetic oracles). scripts/pm_w3c_event_oracles.py is the complete",
-       "file_sha256": "a14faaeeff125d0ccc2775d3f1bcc4372b8ff689a01b632bcd508e52a2e5d14e",
+       "file_sha256": "c30a88edfec78c67de5ba11a9c63c8e41ef24165373044eedb53f85b71ac7e88",
        "quote_check": "exact",
-       "quote_scope": "unit ATS-1221, Plans/Automated_Testing_System.md:13150-13261"
+       "quote_scope": "unit ATS-1221, Plans/Automated_Testing_System.md:14397-14508"
       }
      ],
      "carried_from": {

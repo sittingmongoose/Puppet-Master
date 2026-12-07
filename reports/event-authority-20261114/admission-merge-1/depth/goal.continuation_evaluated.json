@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/145",
-       "line_start": 10367,
-       "line_end": 10451,
+       "line_start": 10411,
+       "line_end": 10495,
        "quote": "\"event_type\": \"goal.continuation_evaluated\"",
-       "quote_line": 10370,
-       "file_sha256": "3dec1a658cbfd91c56f3e205aa36021b867bd045def0842d3bdb4761bd528a81",
+       "quote_line": 10414,
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
        "quote_check": "exact"
       }
      ]
@@ -44,12 +44,12 @@
       {
        "path": "Plans/Goal_Runtime_System.md",
        "unit": "GRS-1558",
-       "line_start": 9848,
-       "line_end": 9848,
+       "line_start": 10296,
+       "line_end": 10296,
        "quote": "2. **Owner.** This unit owns the semantic fact: One host evaluation at a continuation boundary records continue/complete/pause/blocked/cancelled, the exact Goal revision, owning run, next at",
        "quote_check": "exact",
-       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:9792-9861",
-       "file_sha256": "7c5f108f750b470546632e08a20b98563509857f0d7d18a2b6cefeea28aec347"
+       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:10238-10309",
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
       }
      ],
      "carried_from": {
@@ -67,32 +67,32 @@
       {
        "path": "Plans/Goal_Runtime_System.md",
        "unit": "GRS-1558",
-       "line_start": 9849,
-       "line_end": 9849,
+       "line_start": 10297,
+       "line_end": 10297,
        "quote": "3. **Producer.** Sole producer `GoalHost::evaluate_continuation` calls `storage.w3h.goal_continuation_evaluated.append.v1@1.0.0`. Source is GoalContinuationRecord pm.goal.continuation.v2, ca",
        "quote_check": "exact",
-       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:9792-9861",
-       "file_sha256": "7c5f108f750b470546632e08a20b98563509857f0d7d18a2b6cefeea28aec347"
+       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:10238-10309",
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1558",
-       "line_start": 49064,
-       "line_end": 49064,
+       "line_start": 55455,
+       "line_end": 55455,
        "quote": "`goal.continuation_evaluated` has closed required fields",
        "quote_check": "exact",
-       "quote_scope": "unit CV-1558, Plans/Contracts_V0.md:49014-49071",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f"
+       "quote_scope": "unit CV-1558, Plans/Contracts_V0.md:55403-55462",
+       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1558",
-       "line_start": 49064,
-       "line_end": 49064,
+       "line_start": 55455,
+       "line_end": 55455,
        "quote": "`goal.continuation_evaluated` has closed required fields",
        "quote_check": "exact",
-       "quote_scope": "unit CV-1558, Plans/Contracts_V0.md:49014-49071",
-       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f"
+       "quote_scope": "unit CV-1558, Plans/Contracts_V0.md:55403-55462",
+       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2"
       }
      ],
      "carried_from": {
@@ -110,12 +110,12 @@
       {
        "path": "Plans/Goal_Runtime_System.md",
        "unit": "GRS-1558",
-       "line_start": 9850,
-       "line_end": 9850,
+       "line_start": 10298,
+       "line_end": 10298,
        "quote": "4. **Payload.** `Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original",
        "quote_check": "exact",
-       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:9792-9861",
-       "file_sha256": "7c5f108f750b470546632e08a20b98563509857f0d7d18a2b6cefeea28aec347"
+       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:10238-10309",
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
       },
       {
        "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json",
@@ -143,12 +143,12 @@
       {
        "path": "Plans/Goal_Runtime_System.md",
        "unit": "GRS-1558",
-       "line_start": 9851,
-       "line_end": 9851,
+       "line_start": 10299,
+       "line_end": 10299,
        "quote": "5. **Scope/identity.** Scope is `application_or_project`. `project_id`, actual Server and thread match the original source and EventRecord; absent Project means explicit application only whe",
        "quote_check": "exact",
-       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:9792-9861",
-       "file_sha256": "7c5f108f750b470546632e08a20b98563509857f0d7d18a2b6cefeea28aec347"
+       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:10238-10309",
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
       }
      ],
      "carried_from": {
@@ -166,12 +166,12 @@
       {
        "path": "Plans/Goal_Runtime_System.md",
        "unit": "GRS-1558",
-       "line_start": 9852,
-       "line_end": 9852,
+       "line_start": 10300,
+       "line_end": 10300,
        "quote": "6. **Replay/idempotency.** Freeze `replay_policy=dedupe_by_idempotency_key` and Contracts’ exact producer-semantic digest over only its named caller fields. Current write/retry refuses `proj",
        "quote_check": "exact",
-       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:9792-9861",
-       "file_sha256": "7c5f108f750b470546632e08a20b98563509857f0d7d18a2b6cefeea28aec347"
+       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:10238-10309",
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
       }
      ],
      "carried_from": {
@@ -189,52 +189,52 @@
       {
        "path": "Plans/Goal_Runtime_System.md",
        "unit": "GRS-1558",
-       "line_start": 9853,
-       "line_end": 9853,
+       "line_start": 10301,
+       "line_end": 10301,
        "quote": "7. **Retention.** Bind this exact event to `RP-GOAL-THREAD-LIFETIME@1.0.0`, approved deck-1 Card 1 `G29` (DL-401). Reuse Storage’s existing Goal-thread policy without a count cap. Actual own",
        "quote_check": "exact",
-       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:9792-9861",
-       "file_sha256": "7c5f108f750b470546632e08a20b98563509857f0d7d18a2b6cefeea28aec347"
+       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:10238-10309",
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1558",
-       "line_start": 63162,
-       "line_end": 63162,
+       "line_start": 76493,
+       "line_end": 76493,
        "quote": "Bind this exact event to `RP-GOAL-THREAD-LIFETIME@1.0.0`, approved deck-1 Card 1 `G29` (DL-401).",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1558, Plans/storage-plan.md:63102-63171",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-1558, Plans/storage-plan.md:76431-76502",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1558",
-       "line_start": 63156,
-       "line_end": 63156,
+       "line_start": 76487,
+       "line_end": 76487,
        "quote": "| `ea_w3h_goal_continuation_evaluated_publication` |",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1558, Plans/storage-plan.md:63102-63171",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-1558, Plans/storage-plan.md:76431-76502",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1558",
-       "line_start": 63162,
-       "line_end": 63162,
+       "line_start": 76493,
+       "line_end": 76493,
        "quote": "Bind this exact event to `RP-GOAL-THREAD-LIFETIME@1.0.0`, approved deck-1 Card 1 `G29` (DL-401).",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1558, Plans/storage-plan.md:63102-63171",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-1558, Plans/storage-plan.md:76431-76502",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1558",
-       "line_start": 63156,
-       "line_end": 63156,
+       "line_start": 76487,
+       "line_end": 76487,
        "quote": "| `ea_w3h_goal_continuation_evaluated_publication` |",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1558, Plans/storage-plan.md:63102-63171",
-       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+       "quote_scope": "unit SP-1558, Plans/storage-plan.md:76431-76502",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff"
       }
      ],
      "carried_from": {
@@ -252,12 +252,12 @@
       {
        "path": "Plans/Goal_Runtime_System.md",
        "unit": "GRS-1558",
-       "line_start": 9854,
-       "line_end": 9854,
+       "line_start": 10302,
+       "line_end": 10302,
        "quote": "8. **Redaction/custody.** Use `secret_refs_only` for current events; verify all refs with the original owner’s access and no-secret rules. The sole native adapter must prove actual original ",
        "quote_check": "exact",
-       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:9792-9861",
-       "file_sha256": "7c5f108f750b470546632e08a20b98563509857f0d7d18a2b6cefeea28aec347"
+       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:10238-10309",
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
       }
      ],
      "carried_from": {
@@ -275,12 +275,12 @@
       {
        "path": "Plans/Goal_Runtime_System.md",
        "unit": "GRS-1558",
-       "line_start": 9855,
-       "line_end": 9855,
+       "line_start": 10303,
+       "line_end": 10303,
        "quote": "9. **Transitions.** One host evaluation at a continuation boundary records continue/complete/pause/blocked/cancelled, the exact Goal revision, owning run, next attempt and observed user_stop",
        "quote_check": "exact",
-       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:9792-9861",
-       "file_sha256": "7c5f108f750b470546632e08a20b98563509857f0d7d18a2b6cefeea28aec347"
+       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:10238-10309",
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
       }
      ],
      "carried_from": {
@@ -298,12 +298,12 @@
       {
        "path": "Plans/Goal_Runtime_System.md",
        "unit": "GRS-1558",
-       "line_start": 9856,
-       "line_end": 9856,
+       "line_start": 10304,
+       "line_end": 10304,
        "quote": "10. **Consumers/checkpoints.** The exact read-only operating consumer is `storage.w3h.goal_continuation_evaluated.recovery_read.v1@1.0.0`, called by `GoalHost` for existing original-result/r",
        "quote_check": "exact",
-       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:9792-9861",
-       "file_sha256": "7c5f108f750b470546632e08a20b98563509857f0d7d18a2b6cefeea28aec347"
+       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:10238-10309",
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
       }
      ],
      "carried_from": {
@@ -321,12 +321,12 @@
       {
        "path": "Plans/Goal_Runtime_System.md",
        "unit": "GRS-1558",
-       "line_start": 9857,
-       "line_end": 9857,
+       "line_start": 10305,
+       "line_end": 10305,
        "quote": "11. **Compatibility/withdrawal.** No alias, automatic legacy converter or historical emission is asserted for this newly prepared family. Preserve actual old admitted shapes and original rec",
        "quote_check": "exact",
-       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:9792-9861",
-       "file_sha256": "7c5f108f750b470546632e08a20b98563509857f0d7d18a2b6cefeea28aec347"
+       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:10238-10309",
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
       }
      ],
      "carried_from": {
@@ -344,12 +344,12 @@
       {
        "path": "Plans/Automated_Testing_System.md",
        "unit": "ATS-1270",
-       "line_start": 13869,
-       "line_end": 13869,
+       "line_start": 15117,
+       "line_end": 15117,
        "quote": "Phase 2 (wave 3 phase 2, 2026-11-13) implements these plans as a static reference oracle. `scripts/pm_w3h_events.py` derives one boolean observation per guard row from the complete boundary input (pub",
        "quote_check": "exact",
-       "quote_scope": "unit ATS-1270, Plans/Automated_Testing_System.md:13750-13870",
-       "file_sha256": "a14faaeeff125d0ccc2775d3f1bcc4372b8ff689a01b632bcd508e52a2e5d14e"
+       "quote_scope": "unit ATS-1270, Plans/Automated_Testing_System.md:14998-15118",
+       "file_sha256": "c30a88edfec78c67de5ba11a9c63c8e41ef24165373044eedb53f85b71ac7e88"
       },
       {
        "path": "scripts/pm_w3h_events.py",

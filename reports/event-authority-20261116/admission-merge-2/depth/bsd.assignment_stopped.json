@@ -61,7 +61,7 @@
        "quote": "2 owner: Back_Seat_Driver is the semantic owner; CV-1354 binds the closed payload/identity and SP-1354 binds proposed Storage values. Reuse BSD-013, BSD-014, BSD-020 rather than sibling definitions.",
        "quote_check": "exact",
        "quote_scope": "unit BSD-1354, Plans/Back_Seat_Driver.md:2925-2994",
-       "file_sha256": "4647b3698f1d7fe7616ff00de8f87078498a8433bd70d62f010312d3360c0bcf",
+       "file_sha256": "d6fcabffa3124722ea667d9ca9da1064cecbb6228e82e9cbef5cb31619ea955e",
        "source_citation": {
         "path": "Plans/Back_Seat_Driver.md",
         "unit": "BSD-1354",
@@ -92,7 +92,7 @@
        "quote": "adopt SP-286/CV-339 by name including full-value stored v2 original resolution and SP-336/SP-347 durability. This prepared family selects durability_class=barrier because its canonical lifecycle/contr",
        "quote_check": "exact",
        "quote_scope": "unit BSD-1354, Plans/Back_Seat_Driver.md:2925-2994",
-       "file_sha256": "4647b3698f1d7fe7616ff00de8f87078498a8433bd70d62f010312d3360c0bcf",
+       "file_sha256": "d6fcabffa3124722ea667d9ca9da1064cecbb6228e82e9cbef5cb31619ea955e",
        "source_citation": {
         "path": "Plans/Back_Seat_Driver.md",
         "unit": "BSD-1354",
@@ -105,12 +105,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1354",
-       "line_start": 77757,
-       "line_end": 77757,
+       "line_start": 78711,
+       "line_end": 78711,
        "quote": "It adopts SP-286/CV-339 first receipt/full-value v2 and SP-336/SP-347 durability explicitly. Coherent mandatory backup restores the operation, complete original source, receipt controls and payload pa",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1354, Plans/storage-plan.md:77748-77809",
-       "file_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+       "quote_scope": "unit SP-1354, Plans/storage-plan.md:78702-78765",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-1354",
@@ -177,7 +177,7 @@
        "quote": "4 payload: independently closed schema Plans/bsd_event_payloads.schema.json#/$defs/assignment_stopped, ref-only source bodies, exact tags, no raw protected content.",
        "quote_check": "exact",
        "quote_scope": "unit BSD-1354, Plans/Back_Seat_Driver.md:2925-2994",
-       "file_sha256": "4647b3698f1d7fe7616ff00de8f87078498a8433bd70d62f010312d3360c0bcf",
+       "file_sha256": "d6fcabffa3124722ea667d9ca9da1064cecbb6228e82e9cbef5cb31619ea955e",
        "source_citation": {
         "path": "Plans/Back_Seat_Driver.md",
         "unit": "BSD-1354",
@@ -190,12 +190,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1354",
-       "line_start": 56688,
-       "line_end": 56688,
+       "line_start": 57094,
+       "line_end": 57094,
        "quote": "This EventRecord 2.0.0 family keeps its closed payload inline (payload_ref null): only the EventRecord 3.0.0 successor materializes the SP-337 event-payload reference route and this family has not ado",
        "quote_check": "exact",
-       "quote_scope": "unit CV-1354, Plans/Contracts_V0.md:56678-56735",
-       "file_sha256": "287cb84653a613ea5b72b8d933972941df90e665fde3fd28c2a8adbff81bdb05",
+       "quote_scope": "unit CV-1354, Plans/Contracts_V0.md:57084-57143",
+       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-1354",
@@ -221,12 +221,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1354",
-       "line_start": 56687,
-       "line_end": 56687,
+       "line_start": 57093,
+       "line_end": 57093,
        "quote": "The canonical operation ID is bsd-op@1:<hex(original_source_id)>:<hex(transition_component)>:<hex(subject_id)>; every component is an exact string from the authentic original source, never a caller as",
        "quote_check": "exact",
-       "quote_scope": "unit CV-1354, Plans/Contracts_V0.md:56678-56735",
-       "file_sha256": "287cb84653a613ea5b72b8d933972941df90e665fde3fd28c2a8adbff81bdb05",
+       "quote_scope": "unit CV-1354, Plans/Contracts_V0.md:57084-57143",
+       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-1354",
@@ -239,12 +239,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1354",
-       "line_start": 56687,
-       "line_end": 56687,
+       "line_start": 57093,
+       "line_end": 57093,
        "quote": "This family adopts by name the shared CV-1100/SP-1100 number rules (current_integer, storage_uint64, producer_semantic_digest, qualified_jcs, storage_value_bytes and full_value_commitment), the CV-110",
        "quote_check": "exact",
-       "quote_scope": "unit CV-1354, Plans/Contracts_V0.md:56678-56735",
-       "file_sha256": "287cb84653a613ea5b72b8d933972941df90e665fde3fd28c2a8adbff81bdb05",
+       "quote_scope": "unit CV-1354, Plans/Contracts_V0.md:57084-57143",
+       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-1354",
@@ -293,7 +293,7 @@
        "quote": "6 replay/idempotency: same original identity and semantic bytes returns exactly the original result; a different semantic digest conflicts, missing tail-current authoritative dedupe is dedupe_unavaila",
        "quote_check": "exact",
        "quote_scope": "unit BSD-1354, Plans/Back_Seat_Driver.md:2925-2994",
-       "file_sha256": "4647b3698f1d7fe7616ff00de8f87078498a8433bd70d62f010312d3360c0bcf",
+       "file_sha256": "d6fcabffa3124722ea667d9ca9da1064cecbb6228e82e9cbef5cb31619ea955e",
        "source_citation": {
         "path": "Plans/Back_Seat_Driver.md",
         "unit": "BSD-1354",
@@ -360,7 +360,7 @@
        "quote": "policy_id: RP-RUNTIME-365D, policy_version: 1.0.0}. This exact family belongs to the actual primary_run_id from its assignment (BSD section 16); its recorded run completion starts the 365-day clock, w",
        "quote_check": "exact",
        "quote_scope": "unit BSD-1354, Plans/Back_Seat_Driver.md:2925-2994",
-       "file_sha256": "4647b3698f1d7fe7616ff00de8f87078498a8433bd70d62f010312d3360c0bcf",
+       "file_sha256": "d6fcabffa3124722ea667d9ca9da1064cecbb6228e82e9cbef5cb31619ea955e",
        "source_citation": {
         "path": "Plans/Back_Seat_Driver.md",
         "unit": "BSD-1354",
@@ -373,12 +373,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1354",
-       "line_start": 77758,
-       "line_end": 77758,
+       "line_start": 78712,
+       "line_end": 78712,
        "quote": "RP-RUNTIME-365D\", \"policy_version\": \"1.0.0\"}. A pending retention marker is never a valid production registry reference. Every complete encoded value must stay at or below 16 KiB; SP-337 externalizes ",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1354, Plans/storage-plan.md:77748-77809",
-       "file_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+       "quote_scope": "unit SP-1354, Plans/storage-plan.md:78702-78765",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-1354",
@@ -412,7 +412,7 @@
        "line_start": 2938,
        "line_end": 2938,
        "quote": "  5 scope/identity: project_only and exact original source/assignment/binding/run/epoch/generation/actor/account joins are defined independently for this event in CV-1354. Never borrow another family's recipe.",
-       "file_sha256": "4647b3698f1d7fe7616ff00de8f87078498a8433bd70d62f010312d3360c0bcf",
+       "file_sha256": "d6fcabffa3124722ea667d9ca9da1064cecbb6228e82e9cbef5cb31619ea955e",
        "quote_check": "exact",
        "quote_scope": "unit BSD-1354, Plans/Back_Seat_Driver.md:2925-2994",
        "source_citation": {
@@ -454,7 +454,7 @@
        "quote": "8 custody: the original BSD lifecycle source stays canonical under its pending physical family; the proposed operation stores only redacted refs, original identity, semantic commitment and exact first",
        "quote_check": "exact",
        "quote_scope": "unit BSD-1354, Plans/Back_Seat_Driver.md:2925-2994",
-       "file_sha256": "4647b3698f1d7fe7616ff00de8f87078498a8433bd70d62f010312d3360c0bcf",
+       "file_sha256": "d6fcabffa3124722ea667d9ca9da1064cecbb6228e82e9cbef5cb31619ea955e",
        "source_citation": {
         "path": "Plans/Back_Seat_Driver.md",
         "unit": "BSD-1354",
@@ -521,7 +521,7 @@
        "quote": "9 transitions: Records the actual terminal stop of one advisor assignment, preserving its final epoch/cursor and the original stop cause. The accepted assignment-stop source or primary lifecycle endin",
        "quote_check": "exact",
        "quote_scope": "unit BSD-1354, Plans/Back_Seat_Driver.md:2925-2994",
-       "file_sha256": "4647b3698f1d7fe7616ff00de8f87078498a8433bd70d62f010312d3360c0bcf",
+       "file_sha256": "d6fcabffa3124722ea667d9ca9da1064cecbb6228e82e9cbef5cb31619ea955e",
        "source_citation": {
         "path": "Plans/Back_Seat_Driver.md",
         "unit": "BSD-1354",
@@ -570,7 +570,7 @@
        "quote": "adopt SP-278 by name via SP-1354. They filter exactly bsd.assignment_stopped, the actual Project partition and exact supported payload/version. A derived projection references the authentic original e",
        "quote_check": "exact",
        "quote_scope": "unit BSD-1354, Plans/Back_Seat_Driver.md:2925-2994",
-       "file_sha256": "4647b3698f1d7fe7616ff00de8f87078498a8433bd70d62f010312d3360c0bcf",
+       "file_sha256": "d6fcabffa3124722ea667d9ca9da1064cecbb6228e82e9cbef5cb31619ea955e",
        "source_citation": {
         "path": "Plans/Back_Seat_Driver.md",
         "unit": "BSD-1354",
@@ -583,12 +583,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1354",
-       "line_start": 77759,
-       "line_end": 77759,
+       "line_start": 78713,
+       "line_end": 78713,
        "quote": "Inclusive restart rechecks the last exact event/frame/offset; replay produces no review, advice delivery, notification, Usage charge, canonical write or new event.",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1354, Plans/storage-plan.md:77748-77809",
-       "file_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+       "quote_scope": "unit SP-1354, Plans/storage-plan.md:78702-78765",
+       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-1354",
@@ -637,7 +637,7 @@
        "quote": "11 compatibility/withdrawal: There is no earlier admitted BSD event version to migrate or synthesize. The existing completed-review bsd_runtime_record is not this event and never expands into lifecycl",
        "quote_check": "exact",
        "quote_scope": "unit BSD-1354, Plans/Back_Seat_Driver.md:2925-2994",
-       "file_sha256": "4647b3698f1d7fe7616ff00de8f87078498a8433bd70d62f010312d3360c0bcf",
+       "file_sha256": "d6fcabffa3124722ea667d9ca9da1064cecbb6228e82e9cbef5cb31619ea955e",
        "source_citation": {
         "path": "Plans/Back_Seat_Driver.md",
         "unit": "BSD-1354",
@@ -704,7 +704,7 @@
        "quote": "and scripts/pm_w3d_bsd_events.py executes them (phase 2 and PNC-019 lane s4d, 2026-11-14). Every refusal is one named single-predicate row of a generated Method B guard table of at most eight rows (sc",
        "quote_check": "exact",
        "quote_scope": "unit BSD-1354, Plans/Back_Seat_Driver.md:2925-2994",
-       "file_sha256": "4647b3698f1d7fe7616ff00de8f87078498a8433bd70d62f010312d3360c0bcf",
+       "file_sha256": "d6fcabffa3124722ea667d9ca9da1064cecbb6228e82e9cbef5cb31619ea955e",
        "source_citation": {
         "path": "Plans/Back_Seat_Driver.md",
         "unit": "BSD-1354",

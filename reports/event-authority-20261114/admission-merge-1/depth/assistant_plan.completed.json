@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/83",
-       "line_start": 5624,
-       "line_end": 5708,
+       "line_start": 5668,
+       "line_end": 5752,
        "quote": "\"event_type\": \"assistant_plan.completed\"",
-       "quote_line": 5627,
-       "file_sha256": "964172b3efd463bf108c7b66b850e136254eee481ff54c9ec54f4bf188124f42",
+       "quote_line": 5671,
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
        "quote_check": "exact"
       }
      ]
@@ -44,12 +44,12 @@
       {
        "path": "Plans/Assistant_Plan_Runtime.md",
        "unit": "APR-1502",
-       "line_start": 1149,
-       "line_end": 1149,
+       "line_start": 1155,
+       "line_end": 1155,
        "quote": "plan_unit_id: APR-1502",
        "quote_check": "exact",
-       "quote_scope": "unit APR-1502, Plans/Assistant_Plan_Runtime.md:1146-1202",
-       "file_sha256": "193a9cfcb89a791de13e0b573c853f07d7c3fc0d7200bea90b930ffc1249c51c"
+       "quote_scope": "unit APR-1502, Plans/Assistant_Plan_Runtime.md:1152-1211",
+       "file_sha256": "835cb07ff1dbeedcc2fcf220970bcd1f22d35712a3e5b9724ccede1ab2b7fe62"
       }
      ],
      "carried_from": {
@@ -67,12 +67,12 @@
       {
        "path": "Plans/Assistant_Plan_Runtime.md",
        "unit": "APR-1502",
-       "line_start": 1191,
-       "line_end": 1191,
+       "line_start": 1200,
+       "line_end": 1200,
        "quote": "**Producer and original source.** AssistantPlanRuntime final Plan completion owner, never a provider callback acting alone. Reuse APR-008/010, PFAIL-003..009, PPROG-001..018, APR-073/074 ori",
        "quote_check": "exact",
-       "quote_scope": "unit APR-1502, Plans/Assistant_Plan_Runtime.md:1146-1202",
-       "file_sha256": "193a9cfcb89a791de13e0b573c853f07d7c3fc0d7200bea90b930ffc1249c51c"
+       "quote_scope": "unit APR-1502, Plans/Assistant_Plan_Runtime.md:1152-1211",
+       "file_sha256": "835cb07ff1dbeedcc2fcf220970bcd1f22d35712a3e5b9724ccede1ab2b7fe62"
       }
      ],
      "carried_from": {
@@ -90,12 +90,12 @@
       {
        "path": "Plans/Assistant_Plan_Runtime.md",
        "unit": "APR-1502",
-       "line_start": 1193,
-       "line_end": 1193,
+       "line_start": 1202,
+       "line_end": 1202,
        "quote": "**Payload and scope.** CV-1502 selects `Plans/event_authority_w3g/payloads/assistant_plan_completed.schema.json` at each named closed selector in `Plans/event_authority_w3g/contracts.json`. ",
        "quote_check": "exact",
-       "quote_scope": "unit APR-1502, Plans/Assistant_Plan_Runtime.md:1146-1202",
-       "file_sha256": "193a9cfcb89a791de13e0b573c853f07d7c3fc0d7200bea90b930ffc1249c51c"
+       "quote_scope": "unit APR-1502, Plans/Assistant_Plan_Runtime.md:1152-1211",
+       "file_sha256": "835cb07ff1dbeedcc2fcf220970bcd1f22d35712a3e5b9724ccede1ab2b7fe62"
       }
      ],
      "carried_from": {
@@ -113,12 +113,12 @@
       {
        "path": "Plans/Assistant_Plan_Runtime.md",
        "unit": "APR-1502",
-       "line_start": 1193,
-       "line_end": 1193,
+       "line_start": 1202,
+       "line_end": 1202,
        "quote": "**Payload and scope.** CV-1502 selects `Plans/event_authority_w3g/payloads/assistant_plan_completed.schema.json` at each named closed selector in `Plans/event_authority_w3g/contracts.json`. ",
        "quote_check": "exact",
-       "quote_scope": "unit APR-1502, Plans/Assistant_Plan_Runtime.md:1146-1202",
-       "file_sha256": "193a9cfcb89a791de13e0b573c853f07d7c3fc0d7200bea90b930ffc1249c51c"
+       "quote_scope": "unit APR-1502, Plans/Assistant_Plan_Runtime.md:1152-1211",
+       "file_sha256": "835cb07ff1dbeedcc2fcf220970bcd1f22d35712a3e5b9724ccede1ab2b7fe62"
       }
      ],
      "carried_from": {
@@ -136,12 +136,12 @@
       {
        "path": "Plans/Assistant_Plan_Runtime.md",
        "unit": "APR-1502",
-       "line_start": 1195,
-       "line_end": 1195,
+       "line_start": 1204,
+       "line_end": 1204,
        "quote": "**Replay, consumer and checkpoints.** SP-1502 adopts SP-286/CV-339 strict stored-v2 first-receipt custody and `storage.first_append_receipt.resolve_full_value.v1`, preserving the original el",
        "quote_check": "exact",
-       "quote_scope": "unit APR-1502, Plans/Assistant_Plan_Runtime.md:1146-1202",
-       "file_sha256": "193a9cfcb89a791de13e0b573c853f07d7c3fc0d7200bea90b930ffc1249c51c"
+       "quote_scope": "unit APR-1502, Plans/Assistant_Plan_Runtime.md:1152-1211",
+       "file_sha256": "835cb07ff1dbeedcc2fcf220970bcd1f22d35712a3e5b9724ccede1ab2b7fe62"
       }
      ],
      "carried_from": {
@@ -159,12 +159,12 @@
       {
        "path": "Plans/Assistant_Plan_Runtime.md",
        "unit": "APR-1502",
-       "line_start": 1197,
-       "line_end": 1197,
+       "line_start": 1206,
+       "line_end": 1206,
        "quote": "RP-RUNTIME-365D@1.0.0`. Case L-3 Runtime/run/node/attempt; the required real PlanRun terminal record supplies the original run-completion anchor. No reference extends the linked body's reten",
        "quote_check": "exact",
-       "quote_scope": "unit APR-1502, Plans/Assistant_Plan_Runtime.md:1146-1202",
-       "file_sha256": "193a9cfcb89a791de13e0b573c853f07d7c3fc0d7200bea90b930ffc1249c51c"
+       "quote_scope": "unit APR-1502, Plans/Assistant_Plan_Runtime.md:1152-1211",
+       "file_sha256": "835cb07ff1dbeedcc2fcf220970bcd1f22d35712a3e5b9724ccede1ab2b7fe62"
       }
      ],
      "carried_from": {
@@ -182,12 +182,12 @@
       {
        "path": "Plans/Assistant_Plan_Runtime.md",
        "unit": "APR-1502",
-       "line_start": 1197,
-       "line_end": 1197,
+       "line_start": 1206,
+       "line_end": 1206,
        "quote": "**Custody, retention and withdrawal.** Original custody means the genuine original owner-issued record/result and transaction, not an event-shaped caller object, digest alone, current cache ",
        "quote_check": "exact",
-       "quote_scope": "unit APR-1502, Plans/Assistant_Plan_Runtime.md:1146-1202",
-       "file_sha256": "193a9cfcb89a791de13e0b573c853f07d7c3fc0d7200bea90b930ffc1249c51c"
+       "quote_scope": "unit APR-1502, Plans/Assistant_Plan_Runtime.md:1152-1211",
+       "file_sha256": "835cb07ff1dbeedcc2fcf220970bcd1f22d35712a3e5b9724ccede1ab2b7fe62"
       }
      ],
      "carried_from": {
@@ -205,12 +205,12 @@
       {
        "path": "Plans/Assistant_Plan_Runtime.md",
        "unit": "APR-1502",
-       "line_start": 1154,
-       "line_end": 1154,
+       "line_start": 1161,
+       "line_end": 1161,
        "quote": "The original building control becomes completed only when the exact frozen Plan completion",
        "quote_check": "exact",
-       "quote_scope": "unit APR-1502, Plans/Assistant_Plan_Runtime.md:1146-1202",
-       "file_sha256": "193a9cfcb89a791de13e0b573c853f07d7c3fc0d7200bea90b930ffc1249c51c"
+       "quote_scope": "unit APR-1502, Plans/Assistant_Plan_Runtime.md:1152-1211",
+       "file_sha256": "835cb07ff1dbeedcc2fcf220970bcd1f22d35712a3e5b9724ccede1ab2b7fe62"
       }
      ],
      "carried_from": {
@@ -228,12 +228,12 @@
       {
        "path": "Plans/Assistant_Plan_Runtime.md",
        "unit": "APR-1502",
-       "line_start": 1195,
-       "line_end": 1195,
+       "line_start": 1204,
+       "line_end": 1204,
        "quote": "reader.assistant_plan.completed.history.v1@1.0.0` is the sole newly authored family history reader for Assistant Chat Plan history and exact-version details. It adopts SP-278's `projector.st",
        "quote_check": "exact",
-       "quote_scope": "unit APR-1502, Plans/Assistant_Plan_Runtime.md:1146-1202",
-       "file_sha256": "193a9cfcb89a791de13e0b573c853f07d7c3fc0d7200bea90b930ffc1249c51c"
+       "quote_scope": "unit APR-1502, Plans/Assistant_Plan_Runtime.md:1152-1211",
+       "file_sha256": "835cb07ff1dbeedcc2fcf220970bcd1f22d35712a3e5b9724ccede1ab2b7fe62"
       }
      ],
      "carried_from": {
@@ -251,12 +251,12 @@
       {
        "path": "Plans/Assistant_Plan_Runtime.md",
        "unit": "APR-1502",
-       "line_start": 1197,
-       "line_end": 1197,
+       "line_start": 1206,
+       "line_end": 1206,
        "quote": "Withdrawal first fences this exact producer/schema selector at append admission, drains or preserves original pending operations without undoing committed native effects, and records the cut",
        "quote_check": "exact",
-       "quote_scope": "unit APR-1502, Plans/Assistant_Plan_Runtime.md:1146-1202",
-       "file_sha256": "193a9cfcb89a791de13e0b573c853f07d7c3fc0d7200bea90b930ffc1249c51c"
+       "quote_scope": "unit APR-1502, Plans/Assistant_Plan_Runtime.md:1152-1211",
+       "file_sha256": "835cb07ff1dbeedcc2fcf220970bcd1f22d35712a3e5b9724ccede1ab2b7fe62"
       }
      ],
      "carried_from": {
@@ -274,12 +274,12 @@
       {
        "path": "Plans/Assistant_Plan_Runtime.md",
        "unit": "APR-1502",
-       "line_start": 1199,
-       "line_end": 1199,
-       "quote": "**Criterion 12.** `ATS-1260` and the `assistant_plan.completed` entry in `Plans/event_authority_w3g/oracle_plan.json` name each planned positive and single-defect negative. Executable fixtur",
+       "line_start": 1208,
+       "line_end": 1208,
+       "quote": "**Criterion 12.** `ATS-1260` and the `assistant_plan.completed` entry in `Plans/event_authority_w3g/oracle_plan.json` name each planned positive and single-defect negative. The phase-1 plan graded criterion 12 PARTIAL. The phase-2 executable fixtures and shared guard-isolation proof record a static PASS under ATS-1260. Native execution remains NOT_RUN.",
        "quote_check": "exact",
-       "quote_scope": "unit APR-1502, Plans/Assistant_Plan_Runtime.md:1146-1202",
-       "file_sha256": "193a9cfcb89a791de13e0b573c853f07d7c3fc0d7200bea90b930ffc1249c51c"
+       "quote_scope": "unit APR-1502, Plans/Assistant_Plan_Runtime.md:1152-1211",
+       "file_sha256": "835cb07ff1dbeedcc2fcf220970bcd1f22d35712a3e5b9724ccede1ab2b7fe62"
       }
      ],
      "carried_from": {
