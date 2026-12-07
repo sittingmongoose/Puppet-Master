@@ -2500,6 +2500,10 @@ def zeta_fixture(module: ModuleType) -> dict[str, Any]:
             r10m_section(module, root, index, fresh, checks, found)
         except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError) as error:
             found["round10m_error"] = f"{type(error).__name__} {error}"
+        try:
+            r10n_section(module, root, found)
+        except (AttributeError, TypeError, KeyError, ValueError, IndexError, StopIteration, OSError) as error:
+            found["round10n_error"] = f"{type(error).__name__} {error}"
         found["checks"] = checks
         found["listing"] = cli_runs(module, [["check", "--list-checks"]])[0]
         found["usage"] = cli_runs(module, [["check"], ["check", "--schema", str(root / "worknode.schema.json")]])
@@ -7697,8 +7701,8 @@ R10D_PARTIAL = ("reaches-listed: never-built unit NU-002 [never built: contract 
                 "context_only.NU-002.carried_by: WN-N-001, WN-N-004" + R10D_SETTLE)
 R10D_FORM_RULE = "for one contract a WorkNode writes at most one entry of each form"
 R10D_LISTED = {
-    "reaches-form": ["a plan-only WorkNode (one whose file holds a plan_text check; a skeleton is not) has no reaches "
-                     "entry, each one refused, naming its contract unit",
+    "reaches-form": ["a plan-only WorkNode (one whose file holds a plan_text check; a skeleton is one only when the "
+                     "compiler pre-filled it plan-only) has no reaches entry, each one refused, naming its contract unit",
                      "a %XX whose byte is a letter, a digit or one of _./~:@$- is refused, naming the key and the "
                      "character to write",
                      "for one contract a WorkNode writes at most one held entry, one outside entry without base_module "
@@ -12239,26 +12243,28 @@ PROV_TAGS = {"rule": "made up for the self-test", "units": {
 PROV_REFERENCES = {"T3PROV": {"reference.md": "Provenance reference.\n"}, "T3OUT": {"reference.md": "Audit reference.\n"}}
 
 
-def prov_root(root: Path) -> Path:
-    lines = ["# Prov", "", "## PlanUnits", ""]
-    for unit_id, (title, _, criteria, _) in PROV_UNITS.items():
+def prov_root(root: Path, doc: str = PROV_DOC, table: dict[str, tuple[str, str, list[str], dict[str, Any]]] | None = None,
+              preface: tuple[str, ...] = ()) -> Path:
+    table = PROV_UNITS if table is None else table
+    lines = [f"# {Path(doc).stem}", "", *preface, "## PlanUnits", ""]
+    for unit_id, (title, _, criteria, _) in table.items():
         lines += [f"### {unit_id} - {title}", "", "```yaml", f"plan_unit_id: {unit_id}",
                   "acceptance_criteria:" + ("".join(f"\n  - {json.dumps(text)}" for text in criteria) if criteria else " []"),
                   "```", ""]
     (root / "Plans/.plan_index").mkdir(parents=True)
-    (root / PROV_DOC).write_text("\n".join(lines), encoding="utf-8")
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
     units, records = [], []
-    for unit_id, (title, text, criteria, extra) in PROV_UNITS.items():
+    for unit_id, (title, text, criteria, extra) in table.items():
         heading_line = lines.index(f"### {unit_id} - {title}") + 1
-        location = {"path": PROV_DOC, "heading": f"{unit_id} - {title}", "heading_level": 3, "heading_line": heading_line,
+        location = {"path": doc, "heading": f"{unit_id} - {title}", "heading_level": 3, "heading_line": heading_line,
                     "line": heading_line + 2}
-        units.append({"plan_unit_id": unit_id, "owner_doc": PROV_DOC, "canonical_text": text, "acceptance_criteria": criteria,
+        units.append({"plan_unit_id": unit_id, "owner_doc": doc, "canonical_text": text, "acceptance_criteria": criteria,
                       "depends_on": [], "status": "accepted", "unit_type": "requirement", "context_scope": "prov",
                       "reasoning_tier": "standard", "gui_related": False, "preserved_exact_tokens": [],
-                      "negative_constraints": [], "validation_surfaces": [], "implementation_surfaces": [PROV_DOC],
+                      "negative_constraints": [], "validation_surfaces": [], "implementation_surfaces": [doc],
                       "source_lineage": [], "source_location": location, **extra})
         records.extend({"acceptance_unit_id": f"{unit_id}-A{number:03d}", "plan_unit_id": unit_id, "criterion": criterion,
-                        "criterion_index": number, "owner_doc": PROV_DOC, "gui_related": False, "source_location": location}
+                        "criterion_index": number, "owner_doc": doc, "gui_related": False, "source_location": location}
                        for number, criterion in enumerate(criteria, 1))
     (root / "Plans/.plan_index/plan_units.jsonl").write_text("".join(json.dumps(unit) + "\n" for unit in units),
                                                              encoding="utf-8")
@@ -12347,6 +12353,235 @@ def r10l_resolved_root(found: dict[str, Any]) -> list[str]:
     return []
 
 
+ANCHOR_DOC = "Plans/Anchor.md"
+ANCHOR_HEADING = "2.1 Anchor rules"
+ANCHOR_RULE_LINE = "Anchor rules start under this heading."
+ANCHOR_PREFACE = (f"## {ANCHOR_HEADING}", "", ANCHOR_RULE_LINE, "", "## 2.2 Anchor index", "", "Index rules start here.", "")
+ANCHOR_CODE_SURFACE = "crates/anchor/src/index.rs"
+ANCHOR_UNITS = {
+    "AN-001": ("Anchor store", "The Anchor store keeps each stored record once.",
+               ["A stored record is read back once."], {}),
+    "AN-002": ("Anchor rules boundary",
+               "The Anchor rules heading remains the canonical section boundary for the anchor rules.",
+               ["The Anchor rules heading stays where the anchor rules start."],
+               {"preserved_exact_tokens": [ANCHOR_HEADING, "anchor rules"]}),
+    "AN-003": ("Anchor index boundary", "The Anchor index heading remains the section boundary for the index rules.",
+               ["The index rules stay under the Anchor index heading."],
+               {"preserved_exact_tokens": ["2.2 Anchor index"],
+                "implementation_surfaces": [ANCHOR_DOC, ANCHOR_CODE_SURFACE]}),
+    "AN-004": ("Anchor notes boundary", "The Anchor notes section anchor is preserved as the owner location for notes.",
+               ["The Anchor notes section stays in the plan."], {}),
+}
+R10N_CODE_PREFILL = {"check_id": "__fill__", "loop_kind": "changes", "level": "unit", "surface": "__fill__", "inputs": [],
+                     "expected_result": "__fill__", "completion_command": "__fill__", "required_artifact": None,
+                     "oracle": "output", "fails_on_base_because": "__fill__", "broken_copy": "__fill__", "fixtures": []}
+R10N_PLAN_PREFILL = {"check_id": "__fill__", "loop_kind": "stays", "level": "contract", "surface": "__fill__", "inputs": [],
+                     "expected_result": "__fill__", "completion_command": None, "required_artifact": None,
+                     "oracle": "plan_text", "fails_on_base_because": "__fill__", "broken_copy": "__fill__", "fixtures": []}
+
+
+def anchor_scope(units: list[str], kind: str = "core") -> dict[str, Any]:
+    return {"compile_id": "pc-anchor", "set": "S1", "layout": {},
+            "parts": [{"part_id": "anchor", "kind": kind, "one_group": True, "select": {"units": units},
+                       "write_folder": "src/anchor.rs"}]}
+
+
+def r10n_compiled(module: ModuleType, index: Any, out: Path, scope: dict[str, Any]) -> dict[str, Any]:
+    receipt = module.compile_scope(index, scope, out)
+    return {"receipt": receipt, "worknodes": {path.stem: json.loads(path.read_text(encoding="utf-8"))
+                                              for path in sorted(out.glob("WN-*.json"))}}
+
+
+def r10n_section(module: ModuleType, root: Path, found: dict[str, Any]) -> None:
+    folder = root / "r10n"
+    plans = prov_root(folder / "plans", ANCHOR_DOC, ANCHOR_UNITS, ANCHOR_PREFACE)
+    index = module.PlanIndex(plans, None)
+    results = r10n_compiled(module, index, folder / "out", anchor_scope(list(ANCHOR_UNITS)))
+    results["screen"] = r10n_compiled(module, index, folder / "screen", anchor_scope(["AN-002"], "screen"))
+    broken = folder / "broken"
+    shutil.copytree(plans, broken)
+    text = (broken / ANCHOR_DOC).read_text(encoding="utf-8")
+    (broken / ANCHOR_DOC).write_text(text.replace(f"## {ANCHOR_HEADING}", "## 2.1 Anchor notes"), encoding="utf-8")
+    rules: dict[str, dict[str, Any]] = {}
+    for worknode_id, worknode in results["worknodes"].items():
+        checks = [(owner, check) for owner, check in module.worknode_checks(worknode) if check.get("oracle") == "plan_text"]
+        if not checks:
+            continue
+        filled = [(owner, {**check, "plan_text": {**check["plan_text"], "holds": [ANCHOR_RULE_LINE]}})
+                  for owner, check in checks if check["plan_text"]["anchor"] == ANCHOR_HEADING]
+        rules[worknode_id] = {
+            "only": module.plan_only_problems(worknode), "write": module.plan_write_problems(worknode),
+            "form": module.plan_text_form_problems(worknode, plans, index),
+            "findings": module.plan_text_findings(worknode, plans, index),
+            "unfilled": [module.plan_text_result(owner, check, plans, index)["passed"] for owner, check in checks],
+            "filled": [module.plan_text_result(owner, check, plans, index)["passed"] for owner, check in filled],
+            "broken": [module.plan_text_result(owner, check, broken, None)["trouble"] for owner, check in filled]}
+    results["rules"] = rules
+    found["r10n"] = results
+
+
+def r10n_holders(result: dict[str, Any], unit_id: str) -> list[str]:
+    return [worknode_id for worknode_id, worknode in result["worknodes"].items()
+            if unit_id in worknode["request"]["source_plan_unit_ids"]]
+
+
+def r10n_unit_checks(result: dict[str, Any], unit_id: str) -> list[dict[str, Any]]:
+    return [item["check"] for worknode in result["worknodes"].values() for item in worknode["acceptance_items"]
+            if any(source.startswith(f"{unit_id}-A") for source in item["source_acceptance_unit_ids"])]
+
+
+def r10n_plan_only(found: dict[str, Any]) -> list[str]:
+    result = found["r10n"]
+    holders, code = r10n_holders(result, "AN-002"), r10n_holders(result, "AN-001")
+    wanted = dict(R10N_PLAN_PREFILL, plan_text={"doc": ANCHOR_DOC, "anchor": ANCHOR_HEADING, "holds": ["__fill__"],
+                                                 "lacks": []})
+    checks = r10n_unit_checks(result, "AN-002")
+    problems = [f"AN-002's check is pre-filled {check!r}, expected the plan_text shape {wanted!r}"
+                for check in checks if check != wanted]
+    if len(checks) != 1:
+        problems.append(f"AN-002 has {len(checks)} items, expected one")
+    if len(holders) != 1 or set(holders) & set(code):
+        return problems + [f"AN-002, whose surfaces are all under Plans/ and whose text keeps a heading, is held by "
+                           f"{holders!r} and the code unit AN-001 by {code!r}; expected a plan-only WorkNode of its own"]
+    worknode = result["worknodes"][holders[0]]
+    request = worknode["request"]
+    if [check.get("oracle") for item in worknode["acceptance_items"] for check in [item["check"]]] != ["plan_text"] * len(
+            worknode["acceptance_items"]):
+        problems.append(f"{holders[0]} holds a check that is not plan_text")
+    if (request["write_set_candidates"], request["implementation_surfaces"], request["work_type"]) != (
+            [], [ANCHOR_DOC], "governance"):
+        problems.append(f"{holders[0]} has write set {request['write_set_candidates']!r}, surfaces "
+                        f"{request['implementation_surfaces']!r} and work type {request['work_type']!r}; expected an "
+                        f"empty write set, [{ANCHOR_DOC!r}] and governance")
+    entries = {entry["worknode_id"]: entry.get("plan_only") for entry in result["receipt"]["worknodes"]}
+    if entries != {worknode_id: worknode_id == holders[0] for worknode_id in result["worknodes"]}:
+        problems.append(f"the receipt marks plan_only {entries!r}, expected only {holders[0]}")
+    if result["receipt"]["coverage"].get("AN-002") != holders[0] or holders[0] != sorted(result["worknodes"])[-1]:
+        problems.append(f"AN-002 is covered by {result['receipt']['coverage'].get('AN-002')!r}; expected {holders[0]}, "
+                        "numbered after the code WorkNodes")
+    return problems
+
+
+def r10n_code_prefill(found: dict[str, Any]) -> list[str]:
+    result = found["r10n"]
+    checks = r10n_unit_checks(result, "AN-001")
+    problems = [f"the code unit AN-001's check is pre-filled {check!r}, expected today's {R10N_CODE_PREFILL!r}"
+                for check in checks if check != R10N_CODE_PREFILL]
+    if len(checks) != 1:
+        problems.append(f"AN-001 has {len(checks)} items, expected one")
+    for worknode_id in r10n_holders(result, "AN-001"):
+        request = result["worknodes"][worknode_id]["request"]
+        if (request["write_set_candidates"], request["work_type"]) != (["src/anchor.rs"], "schema"):
+            problems.append(f"{worknode_id} has write set {request['write_set_candidates']!r} and work type "
+                            f"{request['work_type']!r}; expected today's ['src/anchor.rs'] and schema")
+    return problems
+
+
+def r10n_outside_surface(found: dict[str, Any]) -> list[str]:
+    result = found["r10n"]
+    holders = r10n_holders(result, "AN-003")
+    problems = [f"AN-003, which names a surface outside Plans/, is pre-filled {check!r}, expected today's "
+                f"{R10N_CODE_PREFILL!r}" for check in r10n_unit_checks(result, "AN-003") if check != R10N_CODE_PREFILL]
+    if holders != r10n_holders(result, "AN-001"):
+        problems.append(f"AN-003 is held by {holders!r}, expected the code WorkNode that holds AN-001")
+    named = [finding for worknode_id in holders for finding in result["worknodes"][worknode_id]["findings"]
+             if finding["plan_unit_id"] == "AN-003" and finding["kind"] == "split_or_merge"]
+    if [(finding["disposition"], ANCHOR_CODE_SURFACE in finding["text"], "plan-only WorkNode" in finding["text"])
+            for finding in named] != [("open_gap", True, True)]:
+        problems.append(f"AN-003's split findings are {named!r}; expected one open gap naming {ANCHOR_CODE_SURFACE} and "
+                        "the plan-only WorkNode its plan part belongs in")
+    return problems
+
+
+def r10n_unit_anchor(found: dict[str, Any]) -> list[str]:
+    result = found["r10n"]
+    wanted = dict(R10N_PLAN_PREFILL, plan_text={"doc": ANCHOR_DOC, "anchor": "AN-004", "holds": ["__fill__"], "lacks": []})
+    checks = r10n_unit_checks(result, "AN-004")
+    problems = [f"AN-004, which names no heading token, is pre-filled {check!r}, expected {wanted!r}"
+                for check in checks if check != wanted]
+    if len(checks) != 1 or r10n_holders(result, "AN-004") != r10n_holders(result, "AN-002"):
+        problems.append(f"AN-004 has {len(checks)} items in {r10n_holders(result, 'AN-004')!r}; expected one, beside AN-002")
+    return problems
+
+
+def r10n_plan_rules(found: dict[str, Any]) -> list[str]:
+    rules = found["r10n"]["rules"]
+    if len(rules) != 1:
+        return [f"{len(rules)} compiled WorkNodes hold a plan_text check, expected one"]
+    worknode_id, got = next(iter(rules.items()))
+    problems = [f"{worknode_id}: {name} reports {got[name]!r} on the unfilled skeleton"
+                for name in ("only", "write", "form") if got[name]]
+    if got["findings"] != ([], []):
+        problems.append(f"{worknode_id}: an unfilled plan_text block is evaluated on an ordinary run: {got['findings']!r}")
+    if got["unfilled"] != [False, False]:
+        problems.append(f"{worknode_id}: the unfilled plan_text checks evaluate to {got['unfilled']!r}; neither may pass")
+    if got["filled"] != [True]:
+        problems.append(f"{worknode_id}: with holds filled from the section, the heading check evaluates to {got['filled']!r}")
+    if len(got["broken"]) != 1 or "no heading reads" not in str(got["broken"][0]):
+        problems.append(f"{worknode_id}: with the heading renamed, the filled check reports {got['broken']!r}, not a "
+                        "missing heading")
+    return problems
+
+
+def r10n_screen_part(found: dict[str, Any]) -> list[str]:
+    result = found["r10n"]["screen"]
+    if len(result["worknodes"]) != 1:
+        return [f"a screen part holding only AN-002 compiles to {sorted(result['worknodes'])!r}, expected one WorkNode"]
+    worknode = next(iter(result["worknodes"].values()))
+    binding = worknode["request"]["test_binding"]
+    got = (worknode["kind"], worknode["creative"], binding["required_harnesses"], binding["visual_evidence_required"],
+           worknode["request"]["capability_lane"])
+    if got != ("core", "none", [], False, "worker"):
+        return [f"a plan-only WorkNode from a screen part has kind, creative, harnesses, visual evidence and lane "
+                f"{got!r}; expected ('core', 'none', [], False, 'worker')"]
+    return []
+
+
+def r10n_listing(found: dict[str, Any]) -> list[str]:
+    code, lines = found["listing"]
+    row = next((line for line in lines if re.search(r"\splan-text-prefill\s{2,}", line)), "")
+    problems = [] if code == 0 else [f"check --list-checks exits {code!r}"]
+    if not re.match(r"0\.13\.0\s+skeleton\s", row) or any(fragment not in row for fragment in (
+            "all under Plans/", "plan-only WorkNode", "loop_kind stays", "holds carries the fill marker")):
+        problems.append(f"--list-checks has no 0.13.0 skeleton row for plan-text-prefill saying what it pre-fills: {row!r}")
+    plan_text = next((line for line in lines if re.search(r"\splan-text\s{2,}", line)), "")
+    if "still holds the skeleton's fill marker is not evaluated" not in plan_text:
+        problems.append(f"the plan-text row does not say an unfilled block is not evaluated: {plan_text!r}")
+    return problems
+
+
+R10N_CASES = [
+    {"id": "r10n-plan-text-unit-gets-a-plan-only-worknode",
+     "source": "fix 10n (FORMAT section 3, a rule about the plan text itself): a unit whose implementation surfaces "
+               "are all under Plans/ and whose text says a heading stays is compiled into a plan-only WorkNode of its "
+               "own, its item pre-filled as a stays plan_text check with doc and anchor from the unit, holds and lacks "
+               "left to the drafter, an empty write set, and numbered after the code WorkNodes",
+     "compiled": r10n_plan_only},
+    {"id": "r10n-code-unit-keeps-todays-prefill",
+     "source": "fix 10n: a code unit beside it keeps today's pre-fill (changes, unit, output) and its write set",
+     "compiled": r10n_code_prefill},
+    {"id": "r10n-surface-outside-plans-stays-code-with-an-open-gap",
+     "source": "fix 10n: a unit whose text says a heading stays but which names a surface outside Plans/ stays in "
+               "its code WorkNode with today's pre-fill, and an open gap names the split its plan part needs",
+     "compiled": r10n_outside_surface},
+    {"id": "r10n-anchor-falls-back-to-the-unit",
+     "source": "fix 10n: a plan-text unit with no preserved token that is one heading of its plan file gets its own "
+               "unit id as the anchor and its plan file as the doc",
+     "compiled": r10n_unit_anchor},
+    {"id": "r10n-plan-only-skeleton-passes-the-plan-rules-and-never-passes-unfilled",
+     "source": "fix 10n: the plan-only skeleton meets plan-only, plan-write and plan-text-form, an ordinary run does "
+               "not evaluate its unfilled block, the unfilled check never evaluates as passing, the filled check "
+               "passes, and it fails on a copy whose heading is renamed",
+     "compiled": r10n_plan_rules},
+    {"id": "r10n-plan-only-worknode-of-a-screen-part-is-core",
+     "source": "fix 10n: a plan-only WorkNode builds no screen, so one compiled from a screen part is kind core with "
+               "creative none and no screenshot harness",
+     "compiled": r10n_screen_part},
+    {"id": "r10n-list-checks-names-the-plan-text-prefill",
+     "source": "fix 10n: check --list-checks has a skeleton row for the plan_text pre-fill, and its plan-text row says "
+               "an unfilled block is not evaluated on an ordinary run",
+     "compiled": r10n_listing},
+]
 R10M_ORPHAN = ("WN-P-005: leftover ZE-005-A003#1 goes WN-P-005 -> WN-P-006, and WN-P-006 is in neither the checked set "
                "nor the WorkGraph")
 R10M_RUNS = ("gate", "dispatch")
@@ -14364,7 +14599,8 @@ def run(compiler: Path) -> dict[str, Any]:
     except (KeyError, TypeError, AttributeError, StopIteration, IndexError, ValueError) as error:
         found = {"error": f"{type(error).__name__} {error}"}
     for case in AMENDMENT_CASES + ROUND4_CASES + ROUND5_CASES + ROUND6_CASES + ROUND7_CASES + ROUND8_CASES + ROUND9_CASES + (
-            ROUND10_CASES + R10E_CASES + R10F_CASES + R10G_CASES + R10H_CASES + R10I_CASES + R10L_CASES + R10M_CASES) + (
+            ROUND10_CASES + R10E_CASES + R10F_CASES + R10G_CASES + R10H_CASES + R10I_CASES + R10L_CASES + R10M_CASES
+            + R10N_CASES) + (
             CARGO_CASES + ROUND6_CARGO_CASES if shutil.which("cargo") else []):
         try:
             problems = amendment_judge(case, found)
@@ -14374,7 +14610,8 @@ def run(compiler: Path) -> dict[str, Any]:
                         f"{found.get('round8_error', '')}{found.get('round9_error', '')}"
                         f"{found.get('round10_error', '')}{found.get('round10f_error', '')}"
                         f"{found.get('round10g_error', '')}{found.get('round10h_error', '')}"
-                        f"{found.get('round10l_error', '')}{found.get('round10m_error', '')}"]
+                        f"{found.get('round10l_error', '')}{found.get('round10m_error', '')}"
+                        f"{found.get('round10n_error', '')}"]
         verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
                          "problems": problems})
     failed = [verdict["id"] for verdict in verdicts if verdict["status"] == "fail"]

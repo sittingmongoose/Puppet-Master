@@ -59,6 +59,8 @@ BUILD_PHASE_SCHEMA = "Plans/plans_to_code_handoff.schema.json"
 EVIDENCE_REF = re.compile(r"(?P<path>.+)@(?P<sha>[0-9a-f]{64})")
 UNBLOCK_KINDS = ("completeness", "referee")
 PLAN_TEXT_ORACLE = "plan_text"
+PLAN_TEXT_KEPT = re.compile(
+    r"\b(?:heading|anchor|section boundary)(?:\s+and\s+[\w-]+)?\s+(?:remains?\b|(?:is|are)\s+(?:preserved|retained|kept)\b)")
 FEATURE_STATES = ("checked", "accepted")
 LATER_FEATURE_STATES = ("leftover", "intake_pending", "ready", "started", "landed", "done", "reopened", "revoked")
 SCREEN_ROUTE = "gui_frontend_worker"
@@ -534,6 +536,7 @@ class PlanIndex:
         )}
         self.owner_rules = OwnerRules(self)
         self.references = BindingReferences(self)
+        self.plan_text_rules: dict[str, dict[str, str] | None] = {}
 
     def text(self, unit_id: str) -> str:
         unit = self.units[unit_id]
@@ -660,6 +663,26 @@ class PlanIndex:
 
     def plan_paths(self, unit_id: str) -> set[str]:
         return {path for path in PLAN_PATH.findall(self.text(unit_id)) if (self.root / path).exists()}
+
+    def plan_text_rule(self, unit_id: str) -> dict[str, str] | None:
+        if unit_id not in self.plan_text_rules:
+            self.plan_text_rules[unit_id] = self.read_plan_text_rule(unit_id)
+        return self.plan_text_rules[unit_id]
+
+    def read_plan_text_rule(self, unit_id: str) -> dict[str, str] | None:
+        unit = self.units[unit_id]
+        surfaces = [str(surface).removeprefix("./") for surface in unit.get("implementation_surfaces") or []]
+        if not surfaces or not all(under_plans(surface) for surface in surfaces) or not PLAN_TEXT_KEPT.search(
+                unit["canonical_text"]):
+            return None
+        tokens = [plain_text(token).replace("`", "").strip() for token in unit.get("preserved_exact_tokens") or []]
+        for surface in surfaces:
+            target = self.root / surface
+            lines = target.read_text(encoding="utf-8").split("\n") if surface.endswith(".md") and target.is_file() else []
+            for token in tokens:
+                if token and token not in self.units and heading_section(lines, token)[0] is not None:
+                    return {"doc": surface, "anchor": token}
+        return {"doc": unit["source_location"]["path"], "anchor": unit_id}
 
 
 def load_decision_records(decision_dir: Path | None) -> dict[str, list[dict[str, Any]]]:
@@ -2519,6 +2542,16 @@ def within_items(index: PlanIndex, unit_ids: list[str], limits: dict[str, int]) 
     return not cap or sum(unit_items(index, unit_id) for unit_id in unit_ids) <= cap
 
 
+def item_chunks(index: PlanIndex, unit_ids: list[str], limits: dict[str, int]) -> list[list[str]]:
+    chunks: list[list[str]] = []
+    for unit_id in unit_ids:
+        if chunks and len(chunks[-1]) < limits["max_units"] and within_items(index, chunks[-1] + [unit_id], limits):
+            chunks[-1].append(unit_id)
+        else:
+            chunks.append([unit_id])
+    return chunks
+
+
 def acceptance_slices(index: PlanIndex, unit_id: str, cap: int) -> list[list[str] | None]:
     ids = [record["acceptance_unit_id"] for record in index.real_acceptance(unit_id)]
     if not cap or len(ids) <= cap:
@@ -3622,10 +3655,19 @@ def build_request(index: PlanIndex, group: list[str], kind: str, layout: dict[st
     }
 
 
-def item_skeletons(index: PlanIndex, worknode_id: str, group: list[str], left: set[str]) -> list[dict[str, Any]]:
+def plan_text_prefill(rule: dict[str, str]) -> dict[str, Any]:
+    return {"check_id": FILL, "loop_kind": "stays", "level": "contract", "surface": FILL, "inputs": [],
+            "expected_result": FILL, "completion_command": None, "required_artifact": None,
+            "oracle": PLAN_TEXT_ORACLE, "fails_on_base_because": FILL, "broken_copy": FILL, "fixtures": [],
+            "plan_text": {"doc": rule["doc"], "anchor": rule["anchor"], "holds": [FILL], "lacks": []}}
+
+
+def item_skeletons(index: PlanIndex, worknode_id: str, group: list[str], left: set[str],
+                   plan_text: bool = False) -> list[dict[str, Any]]:
     items = []
     for unit_id in group:
         state = index.criteria_state(unit_id)
+        rule = index.plan_text_rule(unit_id) if plan_text else None
         if state == "real":
             sources = [[record["acceptance_unit_id"]] for record in index.real_acceptance(unit_id)
                        if record["acceptance_unit_id"] not in left]
@@ -3640,9 +3682,10 @@ def item_skeletons(index: PlanIndex, worknode_id: str, group: list[str], left: s
                 "result": FILL,
                 "second_look": FILL,
                 "still_works": FILL,
-                "check": {"check_id": FILL, "loop_kind": "changes", "level": "unit", "surface": FILL, "inputs": [],
-                          "expected_result": FILL, "completion_command": FILL, "required_artifact": None,
-                          "oracle": "output", "fails_on_base_because": FILL, "broken_copy": FILL, "fixtures": []},
+                "check": plan_text_prefill(rule) if rule else {
+                    "check_id": FILL, "loop_kind": "changes", "level": "unit", "surface": FILL, "inputs": [],
+                    "expected_result": FILL, "completion_command": FILL, "required_artifact": None,
+                    "oracle": "output", "fails_on_base_because": FILL, "broken_copy": FILL, "fixtures": []},
             }
             if state == "deferred":
                 item["deferral_item_id"] = index.deferrals[unit_id]["item_id"]
@@ -3750,6 +3793,25 @@ def retirement_label_findings(index: PlanIndex, worknode_id: str, group: list[st
                         + ", ".join(f'"{clause}"' for clause in clauses) + " is history, marked in place and never cut. "
                         f"Settle whether that clause binds. Its text: {record['criterion']}",
                 "disposition": "open_gap", "severity": "medium"})
+    return findings
+
+
+def plan_text_split_findings(index: PlanIndex, worknode_id: str, group: list[str]) -> list[dict[str, Any]]:
+    findings = []
+    for unit_id in group:
+        unit = index.units[unit_id]
+        kept = PLAN_TEXT_KEPT.search(unit["canonical_text"])
+        if not kept or index.plan_text_rule(unit_id):
+            continue
+        surfaces = ", ".join(str(surface) for surface in unit.get("implementation_surfaces") or []) or "none named"
+        findings.append({
+            "finding_id": f"F-{worknode_id}-plan-text-{unit_id}", "kind": "split_or_merge", "plan_unit_id": unit_id,
+            "text": f"Plan text beside code: {unit_id} states that a heading, anchor or section boundary stays "
+                    f"(\"{kept.group(0)}\"), and its implementation surfaces are not all under Plans/ ({surfaces}), so "
+                    "the whole unit stays in this WorkNode. No test reads a plan file: its plan part is a plan_text "
+                    "check in a plan-only WorkNode, split from this one by shares (FORMAT sections 2 and 3). Settle "
+                    "the split.",
+            "disposition": "open_gap", "severity": "medium"})
     return findings
 
 
@@ -3886,6 +3948,7 @@ def group_scope(index: PlanIndex, scope: dict[str, Any]) -> tuple[list[dict[str,
     excluded = set(scope.get("shown_not_built", []))
     coverage: dict[str, str] = {}
     batches: list[dict[str, Any]] = []
+    plan_batches: list[dict[str, Any]] = []
     claimed: set[str] = set()
     for part in scope["parts"]:
         product = []
@@ -3910,21 +3973,21 @@ def group_scope(index: PlanIndex, scope: dict[str, Any]) -> tuple[list[dict[str,
                 elif not gated:
                     coverage[unit_id] = "excluded:contract_only"
         families = template_families(index, product, scope.get("template_threshold", 0.9))
+        packed = [product] if part.get("one_group") and product else pack_groups(index, families, limits)
+        plan_units = [unit_id for group in packed for unit_id in group if index.plan_text_rule(unit_id)]
         groups: list[tuple[list[str], list[str] | None, bool]] = [
-            (group, None, False)
-            for group in ([product] if part.get("one_group") and product else pack_groups(index, families, limits))]
+            (built, None, False)
+            for built in ([unit_id for unit_id in group if unit_id not in plan_units] for group in packed) if built]
         for gated, by_scripts in ((False, checks), (True, native)):
             for scripts, units in by_scripts.items():
-                chunks: list[list[str]] = []
-                for unit_id in units:
-                    if chunks and len(chunks[-1]) < limits["max_units"] and within_items(index, chunks[-1] + [unit_id], limits):
-                        chunks[-1].append(unit_id)
-                    else:
-                        chunks.append([unit_id])
-                groups.extend((chunk, None if gated else list(scripts), gated) for chunk in chunks)
+                groups.extend((chunk, None if gated else list(scripts), gated) for chunk in item_chunks(index, units, limits))
         batches.extend({"units": group, "part": part, "check_scripts": check_scripts, "gated": gated}
                        for group, check_scripts, gated in groups)
         claimed.update(unit_id for group, _, _ in groups for unit_id in group)
+        plan_batches.extend({"units": chunk, "part": part, "check_scripts": None, "gated": False, "plan_text": True}
+                            for chunk in item_chunks(index, plan_units, limits))
+        claimed.update(plan_units)
+    batches.extend(plan_batches)
     planned: list[dict[str, Any]] = []
     counter = scope.get("first_number", 1)
     for batch in without_batch_cycles(index, batches):
@@ -3938,6 +4001,8 @@ def group_scope(index: PlanIndex, scope: dict[str, Any]) -> tuple[list[dict[str,
                            "after": pieces[-1]["worknode_id"] if pieces else None})
             if check_scripts:
                 pieces[-1]["check_scripts"] = check_scripts
+            if batch.get("plan_text"):
+                pieces[-1]["plan_text"] = True
             if gated:
                 pieces[-1]["native_gate"] = True
                 pieces[-1]["gated_on"] = sorted({coverage[unit_id] for unit_id in group
@@ -4069,7 +4134,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
     edges = workgraph_edges(index, planned, coverage)
     shared_folders: dict[tuple[str, str], list[str]] = collections.defaultdict(list)
     for plan in planned:
-        if plan["part"].get("write_folder"):
+        if plan["part"].get("write_folder") and not plan.get("plan_text"):
             shared_folders[(plan["part"]["part_id"], plan["part"]["write_folder"])].append(plan["worknode_id"])
         for script in plan.get("check_scripts") or []:
             shared_folders[("check", script)].append(plan["worknode_id"])
@@ -4105,7 +4170,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
         worknode_id = plan["worknode_id"]
         group = plan["units"]
         part = plan["part"]
-        kind = part["kind"]
+        plan_text = bool(plan.get("plan_text"))
+        kind = "core" if plan_text and part["kind"] == "screen" else part["kind"]
         gated = bool(plan.get("native_gate"))
         context = context_for(index, group, scope.get("consumer_cap", 40),
                               scope.get("owner_rules_budget_chars", OWNER_RULES_BUDGET))
@@ -4150,7 +4216,11 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
         left = {source for declared in declared_parts.values() for source in declared.get("left_acceptance_unit_ids", [])}
         request = build_request(index, group, kind, layout, is_risky, chars, blockers, context, part.get("write_folder"),
                                 left, plan.get("check_scripts"))
-        if scope.get("write_set_from_drafter") and not part.get("write_folder") and not plan.get("check_scripts"):
+        if plan_text:
+            request["implementation_surfaces"] = sorted({index.plan_text_rule(unit_id)["doc"] for unit_id in group})
+            request["write_set_candidates"] = []
+            request["work_type"] = "governance"
+        elif scope.get("write_set_from_drafter") and not part.get("write_folder") and not plan.get("check_scripts"):
             request["write_set_candidates"] = [FILL]
         request["ordering"]["depends_on"] = sorted(edges[worknode_id])
         request["ordering"]["required_before_start"] = sorted(edges[worknode_id])
@@ -4158,7 +4228,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
         request["dependency_refs"] = sorted(edges[worknode_id]) + request["dependency_refs"]
         blocking = list(findings)
         design = catalogue.design_source(part.get("screen")) if catalogue is not None and kind == "screen" else None
-        prefill = "gui" if design else creative_prefill(index, group, kind)
+        prefill = "gui" if design else "none" if plan_text else creative_prefill(index, group, kind)
         worknode = {
             "schema_id": SCHEMA_ID,
             "worknode_id": worknode_id,
@@ -4170,7 +4240,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
             "creative": prefill,
             "creative_prefill": prefill,
             "request": request,
-            "acceptance_items": shared_items(index, item_skeletons(index, worknode_id, group, left), group,
+            "acceptance_items": shared_items(index, item_skeletons(index, worknode_id, group, left, plan_text), group,
                                              "native" if gated else "static" if plan.get("check_scripts") else None,
                                              native_home, static_home),
             "unit_parts": [unit_part(unit_id, declared_parts) for unit_id in group],
@@ -4223,6 +4293,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
             for source in item["source_acceptance_unit_ids"]:
                 holds.setdefault(source, worknode_id)
         worknode["findings"] += retirement_label_findings(index, worknode_id, group)
+        worknode["findings"] += plan_text_split_findings(index, worknode_id, group)
         for unit_id in group:
             if unit_id in native_home and unit_id in static_home and not unit_shares(index, unit_id):
                 worknode["findings"] += share_findings(index, worknode_id, unit_id, static_home[unit_id], native_home[unit_id])
@@ -4287,7 +4358,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                           "units": len(group), "chars_raw": chars_raw,
                           "chars_deduped": chars, "context_chars": len(text), "depends_on": sorted(edges[worknode_id]),
                           "status": worknode["status"], "check_only": bool(plan.get("check_scripts")),
-                          "native_gate": gated,
+                          "native_gate": gated, "plan_only": plan_text,
                           "binding_references": {
                               "resolved": statuses["resolved"], "heading_only": statuses["heading_only"],
                               "missing": statuses["missing"], "owner_passages": len(binding["passages"]),
@@ -5990,7 +6061,7 @@ def plan_text_findings(worknode: dict[str, Any], root: Path, index: "PlanIndex |
     notes: list[str] = []
     for owner, check in plan_text_checks(worknode):
         result = plan_text_result(owner, check, root, index)
-        if result["trouble"]:
+        if result["trouble"] or contains_fill(check.get("plan_text")):
             continue
         named = f"{owner} plan_text check {check.get('check_id')} ({result['doc']} at {result['anchor']})"
         if check.get("loop_kind") == "stays" and not result["passed"]:
@@ -11549,7 +11620,9 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
                                               "next heading of the same or a higher level) holds each holds string "
                                               "and none of the lacks strings after whitespace runs collapse to one "
                                               "space; a stays check failing or a changes check passing is a problem, "
-                                              "and a changes check failing is a note naming the plan defect"),
+                                              "and a changes check failing is a note naming the plan defect; a "
+                                              "plan_text block that still holds the skeleton's fill marker is not "
+                                              "evaluated here (--filled refuses the marker, and plan-check fails it)"),
     ("plan-write", ANY_VERSION, EVERY_RUN, "", "no request.write_set_candidates entry is under Plans/"),
     ("plan-paths", ROUND10_CHECKS_FROM, EVERY_RUN, HANDING, "no check other than a plan_text check names a Plans/ "
                                                             "path in surface, inputs, completion_command or a fixture"
@@ -11561,6 +11634,23 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
                                                        "managing step keeps it"),
     ("plan-text-form", ROUND10_CHECKS_FROM, EVERY_RUN, "", "a plan_text check's doc is under Plans/ with no .. part, "
                                                            "it has holds or lacks, and its anchor is found at --root"),
+    ("plan-text-prefill", ROUND10_CHECKS_FROM, "skeleton", "", "skeleton compiles a unit whose implementation surfaces "
+                                                               "are all under Plans/ and whose own text says a heading, "
+                                                               "an anchor or a section boundary remains, is preserved, "
+                                                               "is retained or is kept into a plan-only WorkNode, "
+                                                               "numbered after the scope's other WorkNodes: an empty "
+                                                               "write set, work type governance, creative none, kind "
+                                                               "core when its part is a screen, and each item's check "
+                                                               "pre-filled as oracle plan_text, level contract, "
+                                                               "loop_kind stays, completion_command and "
+                                                               "required_artifact null, no fixture, and plan_text with "
+                                                               "doc and anchor: the unit's preserved token that is "
+                                                               "exactly one heading of a surface file, or else the "
+                                                               "unit's own id in its plan file; holds carries the fill "
+                                                               "marker and lacks is empty, both for the drafter; a "
+                                                               "unit with that wording and a surface outside Plans/ "
+                                                               "stays in its code WorkNode, with an open gap naming "
+                                                               "the split its plan part needs"),
     ("fixture-source", ROUND10_CHECKS_FROM, EVERY_RUN, "", "a fixture with source names a file under Plans/ at --root "
                                                            "whose sha256 equals source.sha256, whatever "
                                                            "source.plan_head and provenance.plan_head say; a changed "
@@ -11803,7 +11893,8 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
                                                             "check's completion_command is cargo test -p <crate> "
                                                             "--test <target> <module path>::<function> -- --exact"),
     ("reaches-form", ROUND10_CHECKS_FROM, EVERY_RUN, HANDING, "a plan-only WorkNode (one whose file holds a plan_text "
-                                                              "check; a skeleton is not) has no reaches entry, each "
+                                                              "check; a skeleton is one only when the compiler "
+                                                              "pre-filled it plan-only) has no reaches entry, each "
                                                               "one refused, naming its contract unit; each reaches "
                                                               "entry is side held (its rules may be empty) or side "
                                                               "outside with rules, or not_reached with a reason; its "
