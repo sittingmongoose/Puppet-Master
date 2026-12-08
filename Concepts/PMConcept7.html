@@ -11887,7 +11887,7 @@ body.pm-home-dragging { -webkit-user-select: none; user-select: none; }
    type never under 11 px, colour only for status. */
 
 /* ------------------------------------------------------------------ the mount */
-#panel-projects.page-projects { padding: 0 !important; overflow: hidden !important; flex-direction: column; }
+#panel-projects.page-projects { padding: 0; overflow: hidden; flex-direction: column; }
 /* shown only while it is the active page: the host's own .page / .page.active rule decides, so Home and Usage are never
    drawn with Projects underneath */
 #panel-projects.page-projects.active { display: flex; }
@@ -11954,7 +11954,7 @@ html[data-theme^="retro"] .pjx-safe { border-top-width: 2px; }
   background: color-mix(in srgb, var(--background, #000) 58%, transparent); opacity: 0; transition: opacity 160ms var(--pmu-ease-out, ease); }
 .pjx-dlg-back[data-open] { opacity: 1; }
 .pjx-dlg-back[data-leaving] { opacity: 0; }
-.pjx-dlg-back > .pmu-shell.pjx-dlg-shell { display: contents !important; }
+:is(#panel-usage, [data-pmu-host="projects-dialog"]).pjx-dlg-back > .pmu-shell.pjx-dlg-shell { display: contents; }
 .pjx-dlg { position: relative; width: min(560px, 100%); max-height: min(760px, calc(100vh - 48px)); display: flex; flex-direction: column; box-sizing: border-box;
   background: var(--pmu-card); color: var(--pmu-ink); border: var(--pmu-bw, 1px) solid var(--pmu-rule-strong, var(--pmu-rule)); border-radius: var(--pmu-r-card);
   box-shadow: var(--pmu-shadow-pop); font-family: var(--pmu-font); font-size: 13px; line-height: 1.45;
@@ -11977,7 +11977,7 @@ html[data-theme^="retro"] .pjx-dlg-back, html[data-o55-nier="on"] .pjx-dlg-back 
 /* Liquid Glass: the dialog is a dense menu sheet (glass.js mounts it from data-lg-surface); nothing inside paints a plate.
    A Glass sheet is never transformed, entrance included: it arrives by its scrim's opacity alone */
 html[data-lg="on"][data-theme^="glass"] .pjx-dlg[data-lg-surface] { background: transparent; border-color: transparent; box-shadow: none; }
-html[data-theme^="glass"] .pjx-dlg, html[data-theme^="glass"] .pjx-dlg-back[data-open] .pjx-dlg { transform: none !important; transition: none !important; }
+html[data-theme^="glass"] .pjx-dlg, html[data-theme^="glass"] .pjx-dlg-back[data-open] .pjx-dlg { transform: none; transition: none; }
 [data-theme^="glass"] .pm6-proj-glyph { border-color: var(--glass-hairline, rgba(255, 255, 255, 0.08)); }
 
 /* ------------------------------------------------------------------ YOLO at a yes-point: the mark, the word and one sentence */
@@ -12504,9 +12504,9 @@ html[data-theme^="retro"] .pjxc-mvblock, html[data-o55-nier="on"] .pjxc-mvblock 
 /* ------------------------------------------------------------------ the chosen library row's second line in light looks:
    its tone colours (working, idle, attention) sat dark on the blue selection fill; on the chosen row the line takes the
    selection's own ink, like the name above it (Retro and NieR keep their own chosen-row inks) */
-html[data-theme$="-light"]:not([data-theme^="retro"]):not([data-o55-nier="on"]) #pjxc .pjxc-row[aria-current="true"] .pjxc-row-line,
-html[data-theme$="-light"]:not([data-theme^="retro"]):not([data-o55-nier="on"]) #pjxc .pjxc-row[aria-current="true"] .pjxc-row-line[data-tone],
-html[data-theme$="-light"]:not([data-theme^="retro"]):not([data-o55-nier="on"]) #pjxc .pjxc-row[aria-current="true"] .pjxc-row-ico { color: var(--pm-switch-ink-on, var(--pmu-ink)) !important; }
+html[data-theme$="-light"]:not([data-theme^="retro"]):not([data-o55-nier="on"]) #pjxc.pmu-shell .pjxc-row[aria-current="true"] .pjxc-row-line,
+html[data-theme$="-light"]:not([data-theme^="retro"]):not([data-o55-nier="on"]) #pjxc.pmu-shell .pjxc-row[aria-current="true"] .pjxc-row-line[data-tone],
+html[data-theme$="-light"]:not([data-theme^="retro"]):not([data-o55-nier="on"]) #pjxc.pmu-shell .pjxc-row[aria-current="true"] .pjxc-row-ico { color: var(--pm-switch-ink-on, var(--pmu-ink)); }
 
 /* a fact line placed straight in a form keeps its mark beside its words (np.css stacks a form's direct children) */
 .pjxc-form > div.pjx-np-line { display: grid; flex-direction: initial; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 8px; }
@@ -12662,9 +12662,14 @@ html[data-lg="on"][data-theme^="glass"] #pjxc .pjxc-row[aria-current="true"] .pj
 :is(html[data-theme^="retro"], html[data-o55-nier="on"]) #pjxc .pjxc-row[aria-current="true"] :where(.pjxc-row-line):not(.t7.t7:not(*)),
 :is(html[data-theme^="retro"], html[data-o55-nier="on"]) #pjxc .pjxc-row[aria-current="true"] :where(.pjxc-row-mark):not(.t7.t7:not(*)),
 :is(html[data-theme^="retro"], html[data-o55-nier="on"]) #pjxc .pjxc-row[aria-current="true"] :is(.pjxc-row-mark .nx-st),
-:is(html[data-theme^="retro"], html[data-o55-nier="on"]) #pjxc .pjxc-row[aria-current="true"] :where(.pjxc-row-mark svg):not(.t7.t7:not(*)) {
-  color: var(--pm-switch-ink-on) !important; --nx-ink: var(--pm-switch-ink-on); }
-:is(html[data-theme^="retro"], html[data-o55-nier="on"]) #pjxc .pjxc-row[aria-current="true"] .pjxc-row-mark .nx-st { background: transparent !important; box-shadow: none !important; }
+:is(html[data-theme^="retro"], html[data-o55-nier="on"]) #pjxc .pjxc-row[aria-current="true"] :where(.pjxc-row-mark svg):not(.t7.t7:not(*)) { --nx-ink: var(--pm-switch-ink-on); }
+html[data-pm-projects]:is([data-theme^="retro"], [data-o55-nier="on"]) #pjxc.pmu-shell .pjxc-row[aria-current="true"] :where(.pjxc-row-ico):not(.t7.t7:not(*)),
+html[data-pm-projects]:is([data-theme^="retro"], [data-o55-nier="on"]) #pjxc.pmu-shell .pjxc-row[aria-current="true"] :where(.pjxc-row-name):not(.t7.t7:not(*)),
+html[data-pm-projects]:is([data-theme^="retro"], [data-o55-nier="on"]) #pjxc.pmu-shell .pjxc-row[aria-current="true"] :where(.pjxc-row-line):not(.t7.t7:not(*)),
+html[data-pm-projects]:is([data-theme^="retro"], [data-o55-nier="on"]) #pjxc.pmu-shell .pjxc-row[aria-current="true"] :where(.pjxc-row-mark):not(.t7.t7:not(*)),
+html[data-pm-projects]:is([data-theme^="retro"], [data-o55-nier="on"]) #pjxc.pmu-shell .pjxc-row[aria-current="true"] :is(.pjxc-row-mark .nx-st),
+html[data-pm-projects]:is([data-theme^="retro"], [data-o55-nier="on"]) #pjxc.pmu-shell .pjxc-row[aria-current="true"] :where(.pjxc-row-mark svg):not(.t7.t7:not(*)) { color: var(--pm-switch-ink-on); }
+:is(html[data-theme^="retro"], html[data-o55-nier="on"]) #pjxc .pjxc-row[aria-current="true"] .pjxc-row-mark .nx-st { background: transparent; box-shadow: none; }
 /* NieR: the cursor is an ink bar with paper words, as on Usage's room list */
 html[data-o55-nier="on"] #pjxc .pjxc-row:hover:not([aria-current="true"]) { background: var(--o55-nier-ink); color: var(--o55-nier-on-ink); }
 html[data-o55-nier="on"] #pjxc .pjxc-row:hover:not([aria-current="true"]) :is(.pjxc-row-ico),
@@ -12874,7 +12879,7 @@ html[data-lg="on"][data-theme^="glass"] #pjxc .pjxc-pastefield { background: var
 /* the field is the box; the bare input inside it paints nothing of its own (Glass gives inputs a fill) */
 /* (the id twice: Glass fills every input at one id and six classes; these two inputs are parts of a field that is filled) */
 html[data-pm-projects] #pjxc#pjxc :is(.pjxc-paste-in),
-html[data-pm-projects] #pjxc#pjxc :is(.pjxc-search-in) { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+html[data-pm-projects] #pjxc#pjxc :is(.pjxc-search-in) { background: transparent !important; border: 0 !important; box-shadow: none; border-radius: 0; }
 #pjxc .pjxc-detect { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-height: 32px; font-size: 12.5px; line-height: 17px; color: var(--pmu-ink-2); }
 #pjxc .pjxc-detect > .pjx-st-mark { align-self: center; }
 #pjxc .pjxc-detect-text { display: flex; flex-direction: column; min-width: 0; flex: 1 1 200px; }
@@ -13105,7 +13110,7 @@ html[data-pm-projects] #pjxc .pjxc-head.pmu-stagehead[data-tight] > .pjxc-acts.p
 html[data-lg="on"][data-theme^="glass"][data-pm-projects] #pjxc .pjxc-lib.pmu-rail { margin: 0 6px 0 2px; padding-bottom: 6px; }
 html[data-lg="on"][data-theme^="glass"][data-pm-projects] #pjxc .pjxc-head.pmu-stagehead { margin: 0 6px 6px 0; }
 html[data-lg="on"][data-theme^="glass"][data-pm-projects] #pjxc .pjxc-body { padding: 2px 6px 24px 0; }
-html[data-lg="on"][data-theme^="glass"][data-pm-projects] #pjxc .pjxc-plate.pmu-card, html[data-lg="on"][data-theme^="glass"][data-pm-projects] #pjxc .pjxc-way.pmu-card { border-radius: var(--lg-r-card) !important; }
+html[data-lg="on"][data-theme^="glass"][data-pm-projects] #pjxc .pjxc-plate.pmu-card, html[data-lg="on"][data-theme^="glass"][data-pm-projects] #pjxc .pjxc-way.pmu-card { border-radius: var(--lg-r-card); }
 html[data-lg="on"][data-theme^="glass"] #pjxc :is(.pjxc-ghead),
 html[data-lg="on"][data-theme^="glass"] #pjxc :is(.pjxc-count),
 html[data-lg="on"][data-theme^="glass"] #pjxc :is(.pmu-cardsub),
@@ -13301,7 +13306,7 @@ html[data-pm-projects] #pjxc .pjxc-review .pjxc-commit .pmw-act .pjxc-blabel { w
 @container pjx (max-width: 999.98px) { html[data-pm-projects] #pjxc.pmu-shell { --pjxc-libw: 256px; } }
 /* Friendly rounds every button into a capsule: a segment keeps the look's soft corner instead (no pills) */
 html[data-theme^="friendly"] :is(#pjxc, .pjx-dlg-back[data-projects-dialog]) .pjx-seg { border-radius: 10px; }
-html[data-theme^="friendly"] :is(#pjxc, .pjx-dlg-back[data-projects-dialog]) .pjx-seg-btn { border-radius: 7px !important; }
+html[data-theme^="friendly"] :is(#pjxc, .pjx-dlg-back[data-projects-dialog]) .pjx-seg-btn { border-radius: 7px; }
 #pjxc .pjxc-making { padding: 10px 16px; border-bottom: 1px solid var(--pmu-rule-2); font-weight: 600; }
 /* a place or a name in a fact's value wraps inside it rather than pushing the plate wider (the backup place, a fork) */
 html[data-pm-projects] #pjxc .pjxc-facts .pmu-factv .pjxc-code { white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
@@ -29054,19 +29059,19 @@ html:is([data-theme^="retro"], [data-o55-nier="on"]) #panel-settings .toggle.pm-
 :is(html[data-theme^="basic"], html[data-theme^="friendly"], html[data-theme^="retro"]):not([data-o55-nier="on"]):not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .pm51-roster .resource-row[aria-current="true"] {
   background: color-mix(in srgb, var(--pm-switch-mark, var(--k3-accent)) 14%, transparent) !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pm-switch-mark, var(--k3-accent)) 46%, transparent) !important;
-  border-color: transparent !important;
+  border-color: transparent;
   color: var(--k3-text-1) !important;
 }
 :is(html[data-theme^="basic"], html[data-theme^="friendly"], html[data-theme^="retro"]):not([data-o55-nier="on"]):not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .pm51-roster .resource-row[aria-current="true"] .resource-row-name { color: var(--k3-text-1) !important; }
 :is(html[data-theme^="basic"], html[data-theme^="friendly"], html[data-theme^="retro"]):not([data-o55-nier="on"]):not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .pm51-roster .resource-row[aria-current="true"] .resource-row-meta { color: var(--k3-text-2) !important; }
 :is(html[data-theme^="basic"], html[data-theme^="friendly"], html[data-theme^="retro"]):not([data-o55-nier="on"]):not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .pm51-roster .resource-row[aria-current="true"] .resource-avatar { color: var(--k3-accent) !important; }
 /* the status light is a light, with no ring or box */
-:is(html[data-theme^="basic"], html[data-theme^="friendly"], html[data-theme^="retro"]):not([data-o55-nier="on"]):not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .pm51-roster .resource-row[aria-current="true"] .status-dot { box-shadow: none !important; }
+:is(html[data-theme^="basic"], html[data-theme^="friendly"], html[data-theme^="retro"]):not([data-o55-nier="on"]):not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .pm51-roster .resource-row[aria-current="true"] .status-dot { box-shadow: none; }
 :is(html[data-theme^="basic"], html[data-theme^="friendly"], html[data-theme^="retro"]):not([data-o55-nier="on"]):not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .pm51-roster .resource-row:not([aria-current="true"]):hover { background: color-mix(in srgb, var(--k3-text-1) 5%, transparent) !important; }
 
 /* NieR keeps its ink bar. On it the light is a solid mark in the bar's ink; the ring round its square box read as an
    empty checkbox (Jared: "there is a box around the indicator light"). */
-html[data-o55-nier="on"]:not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .pm51-roster .resource-row[aria-current="true"] .status-dot { box-shadow: none !important; --pm-status-ink: var(--pm-switch-ink-on) !important; }
+html[data-o55-nier="on"]:not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .pm51-roster .resource-row[aria-current="true"] .status-dot { box-shadow: none; --pm-status-ink: var(--pm-switch-ink-on); }
 
 /* ---- the list's head: the name and its count never sit under the add button ---- */
 #panel-settings .pm51-mgr .pm51-roster .roster-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
@@ -29083,8 +29088,8 @@ html[data-o55-nier="on"]:not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .pm51-r
 html:not([data-theme^="glass"]):not(#lgz):not(#lgy) #pm-settings-root nav.page-index-card lg-over.lg-hops .lg-twin[style*="font-weight: 400"]::before {
   content: ""; flex: 0 0 auto; width: 4px; height: 4px; border-radius: 50%; background: var(--pm-switch-mark, currentColor); transform: scale(1.55);
 }
-html:not([data-theme^="glass"]):not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .page-index-card .pm51-index-sub > .index-link.is-active { color: var(--k3-text-1) !important; }
-html:not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .page-index-card .pm51-index-sub > .index-link.is-active { font-weight: inherit !important; }
+html:not([data-theme^="glass"]):not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .page-index-card .pm51-index-sub > .index-link.is-active { color: var(--k3-text-1); }
+html:not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .page-index-card .pm51-index-sub > .index-link.is-active { font-weight: inherit; }
 
 /* ---- a manager's tab strip that has stuck to the top floats; it no longer lays a band across the page ---- */
 #panel-settings .workspace-block .pm51-mgr.has-manager-tabs > .manager-tabs.pm51-tabs.is-stuck {
@@ -29208,7 +29213,7 @@ html:not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .page-index-card .pm51-inde
    counted as such a card, so the detail showed a dark box that began and ended short of its own card (Jared: "This
    black box behind sections ... looks cut off and unfinished"). The whole list-and-detail card takes the ground; the
    sections inside it are plain. */
-html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .split-manager.pm51-split { background: var(--lg-tint-card) !important; }
+html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .split-manager.pm51-split { background: var(--lg-tint-card); }
 html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .pm51-detail .pm51-section.panel-card { background: none !important; }
 html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .pm51-detail .pm51-advanced { background: none !important; }
 html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .pm51-detail .settings-section.o55-group { background: none !important; }
@@ -29218,7 +29223,7 @@ html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #panel-set
    showed again: a box that stops short, in every look (Jared: "There is still a black box or color box behind the
    managers that looks unfinished"). The rows of a detail sit on the card, as the rows of every other card do; the
    list's column keeps its own tone, the whole height. */
-html:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .split-manager.pm51-split > .pm51-detail { background: none !important; }
+html:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .split-manager.pm51-split > .pm51-detail { background: none; }
 
 /* ---- Glass: a manager's two kinds of card start their text at one place (fifth pass) ----
    Glass gives every settings section 20 px of padding of its own. Inside a manager such a card already has the
@@ -29229,13 +29234,13 @@ html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #pm-settin
 /* Glass: a group inside More options is part of that box, not a lighter box inside it. */
 html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .pm51-advanced-body .pm51-section.panel-card { background: none !important; }
 /* Glass clips a settings list to its own box, which cut the last 16 px off each end of such a row's line. */
-html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .pm51-section-body .setting-list.o55-bound-rows { overflow: visible !important; clip-path: none !important; contain: none !important; }
+html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .pm51-section-body .setting-list.o55-bound-rows { overflow: visible; clip-path: none; contain: none; }
 
 /* Retro: a setting row straight inside a manager's own card kept Retro's bevel (PMConcept7 already takes it off the
    rows of a settings-list card). The list's clipping used to hide most of it; with the rows' lines now running to
    the card's edges it showed as one thick line under one row of a card (Goals: "What new Goals may change"). */
-html[data-theme^="retro"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .setting-list.o55-bound-rows > .setting-row.o55-row { box-shadow: none !important; }
-html[data-theme^="retro"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .setting-list.o55-bound-rows > .setting-row.o55-row > .o55-about.details-btn { box-shadow: none !important; }
+html[data-theme^="retro"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .setting-list.o55-bound-rows > .setting-row.o55-row { box-shadow: none; }
+html[data-theme^="retro"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .setting-list.o55-bound-rows > .setting-row.o55-row > .o55-about.details-btn { box-shadow: none; }
 /* (inside More options such a group has no border to stand in for) */
 html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .pm51-mgr .pm51-advanced-body .pm51-settings-inline .settings-section { padding: 0 !important; }
 
@@ -29355,7 +29360,7 @@ html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #panel-set
 
 /* Retro draws a bevel under every details box. More options is a quiet line here, so the bevel was a line that ran
    to the right edge and turned a corner with nothing in it. */
-html[data-theme^="retro"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .pm51-advanced { box-shadow: none !important; }
+html[data-theme^="retro"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .pm51-advanced { box-shadow: none; }
 
 /* One right edge on a page. A card built from the settings list ended its controls 4 px before a manager's own card
    and drew its "?" 6 px earlier (its own row grid: a 14 px gap and a 36 px "?"). Both kinds use one grid now. */
