@@ -14776,6 +14776,9 @@ def converted_fixture(module: ModuleType, compiler: Path) -> dict[str, Any]:
         main_hint = (places["Plans/Main.md"]["MN-001"][0], places["Plans/Main.md"]["MN-001"][0] + 12)
         direct["trailing"] = converted.passage("Plans/Main.md", R11_MAIN_CRITERION, main_hint)
         direct["code"] = converted.passage("Plans/Other.md", "```\npark(record)\n```", (1, 30))
+        direct["lines"] = converted.passage(
+            "Plans/Parted.md",
+            "The second parted keeper holds the second key.\nThe first parted keeper holds the first key.", hint)
     except Exception as error:
         direct["error"] = f"{type(error).__name__}: {error}"
     found["direct"] = direct
@@ -14880,6 +14883,9 @@ def r11_parts_case(found: dict[str, Any]) -> list[str]:
     across, _ = direct.get("across") or ("", False)
     if across.count(r11_label()) < 2:
         problems.append(f"the across-parts passage holds {across.count(r11_label())} labels: {across!r}")
+    lined, lined_ok = direct.get("lines") or ("", False)
+    if not lined_ok or lined.count(r11_label()) < 2:
+        problems.append(f"a passage cut line by line is not converted: {direct.get('lines')!r}")
     for key in ("outside", "title"):
         _, ok = direct.get(key) or ("", True)
         if ok:

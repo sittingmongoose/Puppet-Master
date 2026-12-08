@@ -910,9 +910,14 @@ class ConvertedPlans:
                 if not rest.strip():
                     out.append(line)
                     continue
-                shown, ok = (self.passage(doc, rest, hint) if prefix else
-                             (plan.emit(rest, *found) if (found := plan.locate(rest, hint)) else
-                              (plan.emit_aligned(rest, aligned) if (aligned := plan.aligned(rest, hint)) else (rest, False))))
+                if prefix:
+                    shown, ok = self.passage(doc, rest, hint)
+                else:
+                    found_at = plan.locate(rest, hint)
+                    aligned_at = None if found_at is not None else plan.aligned(rest, hint)
+                    shown, ok = ((plan.emit(rest, *found_at), True) if found_at is not None else
+                                 (plan.emit_aligned(rest, aligned_at), True) if aligned_at is not None else
+                                 (rest, False))
                 complete = complete and ok
                 out.append(prefix + shown if ok else line)
             if complete:
