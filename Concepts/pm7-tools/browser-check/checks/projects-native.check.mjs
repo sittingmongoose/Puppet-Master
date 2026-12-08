@@ -78,12 +78,15 @@ export const tests = {
 		await rescan.click();
 		const refreshed = f.locator('#rsStage .pmn-title').filter({ hasText: /rescanned/i }).first();
 		await refreshed.waitFor({ state: 'visible', timeout: 8000 });
-		await t.visible(f.locator('#panel-projects.active #pjxc'), 'the Studio action opens native Projects');
+		await t.equal('the Studio action routes to Projects', await f.evaluate(() => window.PM_PAGES.current), 'projects');
 		const loader = f.locator('[data-c-key="lib:filter"][aria-busy="true"] [data-pml-busy]');
 		await t.visible(loader, 'Hold keeps the loader visible after the rescan');
 		await hold.click();
 		await loader.waitFor({ state: 'detached' });
 		await t.equal('releasing Hold clears the loader', await f.locator('[data-c-key="lib:filter"] [data-pml-busy]').count(), 0);
+		await f.evaluate(() => window.O55.studio.close());
+		await rescan.waitFor({ state: 'hidden' });
+		await t.visible(f.locator('#panel-projects.active #pjxc'), 'native Projects remains visible after dismissing Studio');
 	},
 	async 'Project and work settings open their app-owned managers'(t) {
 		await t.emulate({ reducedMotion: 'reduce' });
