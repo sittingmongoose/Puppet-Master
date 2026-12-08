@@ -321,12 +321,12 @@
     else newDraft();
   }
 
-  function blockWorkflow(page) {
+  function blockWorkflow(page, subtab) {
     if (!V || V.moved || D.documentElement.matches('[data-o55-open], [data-o55-tour]')) return false;
-    const kind = { wizard: 'plan', prd: 'prd', orchestrator: 'orch' }[page];
+    const kind = page === 'wizard' && subtab === 'prd_builder' ? 'prd' : { wizard: 'plan', prd: 'prd', orchestrator: 'orch' }[page];
     if (!kind) return false;
+    showChat();
     if (V.draft) {
-      showChat();
       PJX.toast(w('nc.need.tag'), 'Send a first message before making this draft a project.', 'info');
       return true;
     }

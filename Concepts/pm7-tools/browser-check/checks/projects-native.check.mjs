@@ -3,8 +3,9 @@ export const tests = {
 		await t.emulate({ reducedMotion: 'reduce' });
 		const f = await t.app.open();
 		await t.check('the app opens on Home without a review layer', await f.evaluate(() =>
-			window.PM_PAGES.current === 'dashboard' && !document.querySelector('[data-pjx-read], [data-pjx-layer], .pc-dock') && !window.PJX_HOST
+			window.PM_PAGES.current === 'dashboard' && !document.querySelector('[data-pjx-read], [data-pjx-layer], .pc-dock, .pc-bar') && !window.PJX_HOST && !window.PJX
 		));
+		await t.equal('one native Projects root is available at shell boot', await f.locator('#panel-projects > .pjx-root').count(), 1);
 		await t.quickClick(f.locator('#projectMenuBtn'));
 		await f.locator('#projectMenu [data-project-all]').click();
 		await t.visible(f.locator('#panel-projects.active #pjxc'), 'All projects opens native Split');
@@ -37,9 +38,12 @@ export const tests = {
 		await t.visible(refreshed, 'Refresh rescans the project list');
 		await t.quickClick(f.locator('[data-c-key="lib:new"]'));
 		await t.visible(f.locator('[data-c-key="way:folder"]'), 'Open Folder lives in New Project');
-		await t.quickClick(f.locator('[data-c-key="way:new"]'));
+		await f.locator('[data-c-key="way:new"]').click();
+		await f.waitForFunction(() => document.activeElement?.closest('.pjx-np-sec[data-state="open"]'));
 		if (await f.locator('.pjx-np-sec[data-step="start"]').getAttribute('data-state') !== 'open') {
-			await t.quickClick(f.locator('[data-c-key="sec:start"]'));
+			const section = f.locator('[data-c-key="sec:start"]');
+			await section.evaluate((el) => el.closest('.pjxc-scroll').scrollTo({ top: 0, behavior: 'instant' }));
+			await section.click();
 		}
 		const starts = f.locator('.pjx-np-start');
 		await t.visible(starts.getByText('Web app · SvelteKit', { exact: true }), 'the SvelteKit starter remains');
@@ -63,15 +67,59 @@ export const tests = {
 		await f.locator('#projectMenu [data-project="loom"]').waitFor({ state: 'attached' });
 		await t.equal('unarchive restores the Project without switching the shell again', await f.locator('#projectMenuLabel').textContent(), 'tastebook');
 	},
-	async 'No-project chat gates Planning Wizard and keeps the active Project'(t) {
+	async 'Project and work settings open their app-owned managers'(t) {
+		await t.emulate({ reducedMotion: 'reduce' });
+		for (const noProject of [false, true]) {
+			const f = await t.app.open();
+			for (const [project, key, domain, workspace] of [
+				['harbor', 'h:settings', 'projects', 'project-settings'],
+				['legacy-app', 'n:backup_overdue:1', 'system', 'backup'],
+				['tastebook', 'f:signin', 'ai', 'providers'],
+				['tastebook', 'p:worksettings', 'system', 'servers']
+			]) {
+				if (noProject) {
+					await f.locator('#projectMenuBtn').click();
+					await f.locator('#projectMenu .pjx-tb-noproj').click();
+					await t.visible(f.locator('.pjx-npc-dock .pjx-npc'), 'the No project chat is docked before opening ' + workspace);
+				}
+				await f.locator('#tab-projects').click();
+				await f.locator('#pjxc .pjxc-row[data-pid="' + project + '"]').click();
+				if (key === 'f:signin') await f.evaluate((id) => {
+					const { split, rerender } = window.PM_PROJECTS;
+					split.state().flash[id] = { title: 'Project is ready', accounts: 1, computer: 'Studio Mac' };
+					rerender();
+				}, project);
+				await f.locator('[data-c-key="' + key + '"]').click();
+				await f.locator('#panel-settings.active #pm-settings-root').waitFor({ state: 'visible' });
+				const route = await f.evaluate(() => {
+					const { domain, workspace } = window.PM12_KIMI.getState();
+					return { page: window.PM_PAGES.current, domain, workspace, project: window.PM7_SETTINGS_TOME.project()?.id };
+				});
+				const validDomain = route.domain === domain || (workspace === 'servers' && route.domain === 'servers-access');
+				await t.check(workspace + ' opens its settings manager (No project chat ' + (noProject ? 'opened' : 'unopened') + ')', route.page === 'settings' && route.workspace === workspace && validDomain, JSON.stringify(route));
+				if (workspace === 'project-settings') await t.equal('Project settings uses the chosen Project', route.project, project);
+			}
+		}
+	},
+	async 'No-project chat gates Planning Wizard, PRD Builder and Orchestrator and keeps the active Project'(t) {
 		await t.emulate({ reducedMotion: 'reduce' });
 		const f = await t.app.open();
 		await t.quickClick(f.locator('#projectMenuBtn'));
 		await f.locator('#projectMenu .pjx-tb-noproj').click();
 		await t.visible(f.locator('.pjx-npc .pjx-npc-title'), 'No project is a working shell route');
-		await t.quickClick(f.locator('#tab-wizard'));
-		await t.visible(f.locator('.pjx-npc .pjx-npc-notice'), 'Planning Wizard requires a Project');
-		await t.equal('both conversion actions and Not now remain available', await f.locator('.pjx-npc-notice .pjx-btn').count(), 3);
+		const notice = f.locator('.pjx-npc .pjx-npc-notice');
+		for (const [start, title] of [
+			[() => f.locator('#tab-wizard').click(), 'Plan it in the Planning Wizard'],
+			[() => f.evaluate(() => window.PM_PAGES.go('wizard', 'prd_builder')), 'Write a PRD'],
+			[() => f.locator('#tab-orchestrator').click(), 'Build it with the Orchestrator']
+		]) {
+			await start();
+			await t.text(notice.locator('.pjx-notice-title'), title + ' needs a project');
+			await t.text(notice.locator('[data-c-key="npc:need:go:0"]'), 'Make a project from this chat');
+			await t.text(notice.locator('[data-c-key="npc:need:go:1"]'), 'Move this chat into a project');
+			await notice.locator('[data-c-key="npc:need:not"]').click();
+			await t.equal(title + ' stays in chat when deferred', await notice.count(), 0);
+		}
 		await t.equal('No project does not erase the selected Project', await f.locator('#projectMenuLabel').textContent(), 'tastebook');
 	}
 };
