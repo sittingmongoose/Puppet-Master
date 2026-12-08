@@ -1025,6 +1025,12 @@
         return item;
       },
       select: function (id) { return selectProjectRow(projectRows().filter(function (r) { return r.getAttribute('data-project') === id; })[0] || null); },
+      remove: function (id) {
+        var row = projectRows().find(function (r) { return r.getAttribute('data-project') === id; });
+        if (!row || row.classList.contains('is-selected') || row.hasAttribute('data-o55-added')) return false;
+        row.remove();
+        return true;
+      },
       state: projectState,
       states: function () { return Object.keys(PROJECT_STATES); },
       refresh: refreshProjectBox,

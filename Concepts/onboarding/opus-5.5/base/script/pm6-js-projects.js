@@ -812,10 +812,12 @@
     emit('change', { why: 'active', id });
   }
 
+  const projectBoxInfo = (p) => ({ name: p.name, path: p.where.path, branch: p.history.branch, stack: p.stack.join(' · ') });
+
   function setActive(id) {
     const p = get(id), box = W.PM_PROJECT_BOX;
     if (!p || !box) return false;
-    const row = box.add(id, { name: p.name, path: p.where.path, branch: p.history.branch, stack: p.stack.join(' · ') });
+    const row = box.add(id, projectBoxInfo(p));
     if (!row || !box.select(id)) return false;
     projectPicked(id);
     return true;
@@ -843,6 +845,40 @@
 
   const busy = (p) => !!(p && (p.activity?.runs > 0 && !['paused', 'complete'].includes(p.activity.key)
     || p.activity?.key === 'working' || p.workers?.some((x) => x.c && !x.queued)));
+
+  function otherProject(p) {
+    return listed().find((x) => x !== p && x.lifecycle === 'listed' && !x.where.missing
+      && !x.attention?.some((a) => a.code === 'device_offline'));
+  }
+
+  function leaveReason(p) {
+    if (busy(p)) return 'Work is running in it';
+    if (p.active && !otherProject(p)) return 'Open another project first';
+    return null;
+  }
+
+  function canLeave(p) {
+    const why = leaveReason(p);
+    if (!why) return true;
+    toast(p.name + ' is still open', why, 'info');
+    return false;
+  }
+
+  function hideFromSwitcher(p) {
+    if (p.active) {
+      const next = otherProject(p);
+      if (next) setActive(next.id);
+    }
+    p.restoreSwitcherRow = W.PM_PROJECT_BOX?.remove(p.id) || false;
+    p.active = false;
+  }
+
+  function restoreToSwitcher(p) {
+    if (p.restoreSwitcherRow) {
+      W.PM_PROJECT_BOX?.add(p.id, projectBoxInfo(p));
+      delete p.restoreSwitcherRow;
+    }
+  }
 
   function refresh(anchor) {
     if (!anchor || anchor.hasAttribute('aria-busy') || S.refreshing) return;
@@ -886,9 +922,10 @@
     },
     /* cmd.project.archive / cmd.project.unarchive: reversible; nothing on disk changes */
     async archive(id) {
-      const p = get(id); if (!p) return;
+      const p = get(id); if (!p || !canLeave(p)) return;
       await run(id, 'archive', 'Archiving', [{ label: 'Saving the list', ms: 380 }], () => {
-        p.lifecycle = 'archived'; p.archivedAt = 'Archived today'; p.active = false; p.activity = { key: 'skipped', word: 'Archived', text: 'Archived today · files, history and backups kept', at: 'today' };
+        hideFromSwitcher(p);
+        p.lifecycle = 'archived'; p.archivedAt = 'Archived today'; p.activity = { key: 'skipped', word: 'Archived', text: 'Archived today · files, history and backups kept', at: 'today' };
         // P9: an archived Project's backup schedule pauses; its last good backup is kept as it is
         if (p.backup && p.backup.dest && p.backup.state !== 'off') { p.backup.pausedFrom = { state: p.backup.state, schedule: p.backup.schedule }; p.backup.state = 'paused'; p.backup.schedule = 'Paused while archived'; }
       }, { cmd: 'cmd.project.archive' });
@@ -897,27 +934,28 @@
     async unarchive(id) {
       const p = get(id); if (!p) return;
       await run(id, 'unarchive', 'Restoring to the list', [{ label: 'Saving the list', ms: 380 }], () => {
-        p.lifecycle = 'listed'; p.archivedAt = null; p.activity = { key: 'idle', word: 'Idle', text: 'Back in your list', at: 'just now' };
+        p.lifecycle = 'listed'; p.archivedAt = null; restoreToSwitcher(p); p.activity = { key: 'idle', word: 'Idle', text: 'Back in your list', at: 'just now' };
         if (p.backup && p.backup.state === 'paused') { const was = p.backup.pausedFrom || {}; p.backup.state = was.state || (p.backup.last ? 'complete' : 'setup'); p.backup.schedule = was.schedule || 'Every day'; p.backup.pausedFrom = null; }
       }, { cmd: 'cmd.project.unarchive' });
       toast(p.name + ' is back in your list', p.backup && p.backup.dest ? 'Its backups to ' + p.backup.dest + ' run on their schedule again.' : '', 'success');
     },
     /* cmd.project.remove: list-only; Undo puts the same project back (same identity) */
     async remove(id) {
-      const p = get(id); if (!p) return;
+      const p = get(id); if (!p || !canLeave(p)) return;
       await run(id, 'remove', 'Removing from the list', [{ label: 'Saving the list', ms: 320 }], () => {
+        hideFromSwitcher(p);
         S.world.removed.push(p); S.world.projects = all().filter((x) => x !== p);
       }, { cmd: 'cmd.project.remove' });
       toast(p.name + ' removed from the list', 'Nothing was deleted: its folder, history, online copy and backups are still there.', 'success');
     },
     undoRemove(id) {
       const i = S.world.removed.findIndex((p) => p.id === id); if (i < 0) return;
-      const p = S.world.removed.splice(i, 1)[0]; S.world.projects.push(p); emit('change', { why: 'undo', id });
+      const p = S.world.removed.splice(i, 1)[0]; S.world.projects.push(p); restoreToSwitcher(p); emit('change', { why: 'undo', id });
     },
     /* cmd.project.delete_data: a separate Storage-owned purge with strong confirmation; in the demo it only removes */
     async deleteData(id) {
-      const p = get(id); if (!p) return;
-      await run(id, 'delete', 'Deleting', [{ label: 'Checking nothing is holding it', ms: 600 }, { label: 'Deleting Puppet Master’s data', ms: 900 }], () => { S.world.projects = all().filter((x) => x !== p); }, { cmd: 'cmd.project.delete_data' });
+      const p = get(id); if (!p || !canLeave(p)) return;
+      await run(id, 'delete', 'Deleting', [{ label: 'Checking nothing is holding it', ms: 600 }, { label: 'Deleting Puppet Master’s data', ms: 900 }], () => { hideFromSwitcher(p); S.world.projects = all().filter((x) => x !== p); }, { cmd: 'cmd.project.delete_data' });
       toast('Puppet Master’s data for ' + p.name + ' was deleted', 'Its folder and online copy were not touched.', 'success');
     },
     /* cmd.backup.project.create */
@@ -1294,7 +1332,7 @@
 
   /* the More menu every concept offers on a project: the same items in the same order, all labelled */
   function moreItems(p, extra) {
-    const s = safety(p), live = busy(p);
+    const s = safety(p), leave = leaveReason(p);
     /* short enough to show whole in the chat menu (about 12 rows): the rest lives in the project's details */
     const g1 = { items: [
       p.lifecycle === 'archived' ? null : { label: 'Open', icon: 'open', meta: p.active ? 'Already open' : '', disabled: p.active ? 'It is the open project' : null, run: () => ACT.open(p.id) },
@@ -1318,15 +1356,15 @@
     const g4 = { items: [
       p.lifecycle === 'archived'
         ? { label: 'Unarchive', icon: 'reset', meta: 'Back to your list', run: () => ACT.unarchive(p.id) }
-        : { label: 'Archive', icon: 'archive', meta: 'Hide it, keep everything', disabled: live ? 'Work is running in it' : null, run: () => ACT.archive(p.id) },
-      { label: 'Remove from list…', icon: 'close', meta: 'Deletes nothing', disabled: live ? 'Work is running in it' : null, run: () => emit('need-remove', { id: p.id }) }
+        : { label: 'Archive', icon: 'archive', meta: 'Hide it, keep everything', disabled: leave, run: () => ACT.archive(p.id) },
+      { label: 'Remove from list…', icon: 'close', meta: 'Deletes nothing', disabled: leave, run: () => emit('need-remove', { id: p.id }) }
     ] };
     return [g1, g2, g3].concat(extra || []).concat([g4]);
   }
   /* for a details view's separate danger section */
   function deleteItem(p) {
-    const live = busy(p);
-    return { label: 'Delete Puppet Master’s data…', icon: 'trash', danger: true, disabled: live ? 'Work is running in it' : null, run: () => emit('need-delete', { id: p.id }), say: 'Deletes this Project’s plans, chats, notes and settings kept by Puppet Master. Its folder, history, online copy and backups are not touched.' };
+    const leave = leaveReason(p);
+    return { label: 'Delete Puppet Master’s data…', icon: 'trash', danger: true, disabled: leave, run: () => emit('need-delete', { id: p.id }), say: 'Deletes this Project’s plans, chats, notes and settings kept by Puppet Master. Its folder, history, online copy and backups are not touched.' };
   }
 
   function mount() {

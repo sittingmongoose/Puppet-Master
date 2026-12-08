@@ -1,11 +1,12 @@
 export const tests = {
 	async 'Projects is owned by PMConcept7 and keeps the old controls'(t) {
+		await t.emulate({ reducedMotion: 'reduce' });
 		const f = await t.app.open();
 		await t.check('the app opens on Home without a review layer', await f.evaluate(() =>
 			window.PM_PAGES.current === 'dashboard' && !document.querySelector('[data-pjx-read], [data-pjx-layer], .pc-dock') && !window.PJX_HOST
 		));
 		await t.quickClick(f.locator('#projectMenuBtn'));
-		await t.quickClick(f.locator('#projectMenu [data-project-all]'));
+		await f.locator('#projectMenu [data-project-all]').click();
 		await t.visible(f.locator('#panel-projects.active #pjxc'), 'All projects opens native Split');
 		const read = await f.evaluate(() => {
 			const fact = document.querySelector('#pjxc .pjxc-facts .pmu-fact');
@@ -27,7 +28,9 @@ export const tests = {
 		await t.check('the Running filter excludes the missing-folder project', await f.locator('#pjxc .pjxc-row[data-pid="experiment"]').count() === 0);
 		await t.quickClick(filters);
 		await pick('Refresh projects');
-		await t.visible(f.getByText('Projects rescanned', { exact: true }).first(), 'Refresh rescans the project list');
+		const refreshed = f.getByText('Projects rescanned', { exact: true }).first();
+		await refreshed.waitFor({ state: 'visible', timeout: 8000 });
+		await t.visible(refreshed, 'Refresh rescans the project list');
 		await t.quickClick(f.locator('[data-c-key="lib:new"]'));
 		await t.visible(f.locator('[data-c-key="way:folder"]'), 'Open Folder lives in New Project');
 		await t.quickClick(f.locator('[data-c-key="way:new"]'));
@@ -39,10 +42,28 @@ export const tests = {
 		await t.visible(starts.getByText('API service · Axum', { exact: true }), 'the Axum starter remains');
 		await t.visible(starts.getByText('Full-stack + Docker', { exact: true }), 'the full-stack starter remains');
 	},
+	async 'Archiving an idle Project keeps the shell and its archive in step'(t) {
+		await t.emulate({ reducedMotion: 'reduce' });
+		const f = await t.app.open();
+		await f.locator('#projectMenuBtn').click();
+		await f.locator('#projectMenu [data-project="loom"]').click();
+		await f.locator('#projectMenuBtn').click();
+		await f.locator('#projectMenu [data-project-all]').click();
+		await f.locator('#pjxc .pjxc-row[data-pid="loom"]').click();
+		await f.locator('[data-c-key="h:more"]').click();
+		await f.getByRole('menuitem', { name: /Archive/ }).first().click();
+		await f.locator('#projectMenu [data-project="loom"]').waitFor({ state: 'detached' });
+		await t.equal('the shell moves to the remaining Project', await f.locator('#projectMenuLabel').textContent(), 'tastebook');
+		await t.visible(f.locator('#pjxc .pjxc-group.is-archived [data-pid="loom"]'), 'the archived Project is kept in the library');
+		await f.locator('[data-c-key="h:unarchive"]').click();
+		await f.locator('#projectMenu [data-project="loom"]').waitFor({ state: 'attached' });
+		await t.equal('unarchive restores the Project without switching the shell again', await f.locator('#projectMenuLabel').textContent(), 'tastebook');
+	},
 	async 'No-project chat gates Planning Wizard and keeps the active Project'(t) {
+		await t.emulate({ reducedMotion: 'reduce' });
 		const f = await t.app.open();
 		await t.quickClick(f.locator('#projectMenuBtn'));
-		await t.quickClick(f.locator('#projectMenu .pjx-tb-noproj'));
+		await f.locator('#projectMenu .pjx-tb-noproj').click();
 		await t.visible(f.locator('.pjx-npc .pjx-npc-title'), 'No project is a working shell route');
 		await t.quickClick(f.locator('#tab-wizard'));
 		await t.visible(f.locator('.pjx-npc .pjx-npc-notice'), 'Planning Wizard requires a Project');
