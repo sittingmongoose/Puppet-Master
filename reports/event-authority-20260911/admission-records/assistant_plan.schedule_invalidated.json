@@ -4,7 +4,7 @@
  "family_id": "event-family-assistant-plan-schedule-invalidated",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-560",
- "decision_section_sha256": "2bea03b1db17d08646d0f5f89736f4914145ef4e1370da2d6899571a1a75dc98",
+ "decision_section_sha256": "5967331cec0e1dff86194a32f4d3435460c8144abb0a0eb9d6af2a845f32fb08",
  "registry_before": {
   "revision": "2026-11-15.40",
   "sha256": "0889eddcf1c071d8853013829177a83a1af26f9eec88c4599c66e5e3ae0e4765",

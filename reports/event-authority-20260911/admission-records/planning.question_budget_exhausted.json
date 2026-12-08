@@ -4,7 +4,7 @@
  "family_id": "event-family-planning-question-budget-exhausted",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-633",
- "decision_section_sha256": "219baf5ccaf25080ef8d17e16df868c01dba9478b8d409b5d258d53374e094d0",
+ "decision_section_sha256": "8e7c1d919705104d7a8642d20d59795d320ce8c899e6d77c1926ac9b25fdcfd2",
  "registry_before": {
   "revision": "2026-11-15.113",
   "sha256": "50c61a812202336f406aa6cf13b6564858f8fc4a627571637c76b8dfcec4eae1",
