@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-08T19:10:15Z",
+  "generated_at_utc": "2026-12-08T20:19:09Z",
   "gui_related_units": {
     "count": 3956,
     "units": [
@@ -4224,8 +4224,8 @@
         "source_location": {
           "heading": "AI-007 - UI SSOT Behavior Boundary",
           "heading_level": 3,
-          "heading_line": 881,
-          "line": 883,
+          "heading_line": 882,
+          "line": 884,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4235,8 +4235,8 @@
         "source_location": {
           "heading": "AI-008 - UI Command Business Logic Boundary",
           "heading_level": 3,
-          "heading_line": 935,
-          "line": 937,
+          "heading_line": 936,
+          "line": 938,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4246,8 +4246,8 @@
         "source_location": {
           "heading": "AI-015 - UI Command Dispatch Rule One",
           "heading_level": 3,
-          "heading_line": 1301,
-          "line": 1303,
+          "heading_line": 1302,
+          "line": 1304,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4257,8 +4257,8 @@
         "source_location": {
           "heading": "AI-016 - Wiring Matrix Rule Two Coverage",
           "heading_level": 3,
-          "heading_line": 1358,
-          "line": 1360,
+          "heading_line": 1359,
+          "line": 1361,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4268,8 +4268,8 @@
         "source_location": {
           "heading": "AI-023 - Interactive Element Command Mapping",
           "heading_level": 3,
-          "heading_line": 1787,
-          "line": 1789,
+          "heading_line": 1788,
+          "line": 1790,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4279,8 +4279,8 @@
         "source_location": {
           "heading": "AI-026 - GATE 003 UI Invariant Checks",
           "heading_level": 3,
-          "heading_line": 1955,
-          "line": 1957,
+          "heading_line": 1956,
+          "line": 1958,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4290,8 +4290,8 @@
         "source_location": {
           "heading": "AI-027 - Debug Overlay Is Not Runtime Mode",
           "heading_level": 3,
-          "heading_line": 2013,
-          "line": 2015,
+          "heading_line": 2014,
+          "line": 2016,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4301,8 +4301,8 @@
         "source_location": {
           "heading": "AI-031 - Frozen Runtime State Summary Consumers",
           "heading_level": 3,
-          "heading_line": 2237,
-          "line": 2239,
+          "heading_line": 2238,
+          "line": 2240,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4312,8 +4312,8 @@
         "source_location": {
           "heading": "AI-034 - Route Consuming Command Wrappers",
           "heading_level": 3,
-          "heading_line": 2426,
-          "line": 2428,
+          "heading_line": 2427,
+          "line": 2429,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4323,8 +4323,8 @@
         "source_location": {
           "heading": "AI-035 - Graph Artifact Stale Consumer Reconciliation",
           "heading_level": 3,
-          "heading_line": 2482,
-          "line": 2484,
+          "heading_line": 2483,
+          "line": 2485,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4334,8 +4334,8 @@
         "source_location": {
           "heading": "AI-036 - Route Transport And Object Kind Identity",
           "heading_level": 3,
-          "heading_line": 2542,
-          "line": 2544,
+          "heading_line": 2543,
+          "line": 2545,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4345,8 +4345,8 @@
         "source_location": {
           "heading": "AI-038 - Worktree Source Control Runtime Visibility",
           "heading_level": 3,
-          "heading_line": 2658,
-          "line": 2660,
+          "heading_line": 2659,
+          "line": 2661,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4356,8 +4356,8 @@
         "source_location": {
           "heading": "AI-039 - Legacy Tier Event And Usage Evidence Demotion",
           "heading_level": 3,
-          "heading_line": 2717,
-          "line": 2719,
+          "heading_line": 2718,
+          "line": 2720,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4367,8 +4367,8 @@
         "source_location": {
           "heading": "AI-041 - Project Activation Import And Visible Ambiguity",
           "heading_level": 3,
-          "heading_line": 2841,
-          "line": 2843,
+          "heading_line": 2842,
+          "line": 2844,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4378,8 +4378,8 @@
         "source_location": {
           "heading": "AI-042 - Index Sync Degraded State And Shared Shell Workflow",
           "heading_level": 3,
-          "heading_line": 2903,
-          "line": 2905,
+          "heading_line": 2904,
+          "line": 2906,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4389,8 +4389,8 @@
         "source_location": {
           "heading": "AI-045 - Native Workbench Service Bound Evidence",
           "heading_level": 3,
-          "heading_line": 3091,
-          "line": 3093,
+          "heading_line": 3092,
+          "line": 3094,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4400,8 +4400,8 @@
         "source_location": {
           "heading": "AI-046 - UI Responsiveness And Background Service Projections",
           "heading_level": 3,
-          "heading_line": 3159,
-          "line": 3161,
+          "heading_line": 3160,
+          "line": 3162,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4411,8 +4411,8 @@
         "source_location": {
           "heading": "AI-047 - Platform Adapter Seam",
           "heading_level": 3,
-          "heading_line": 3227,
-          "line": 3229,
+          "heading_line": 3228,
+          "line": 3230,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4422,8 +4422,8 @@
         "source_location": {
           "heading": "AI-055 - Debug And Deep Plan Overlay Boundaries",
           "heading_level": 3,
-          "heading_line": 3753,
-          "line": 3755,
+          "heading_line": 3754,
+          "line": 3756,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4433,8 +4433,8 @@
         "source_location": {
           "heading": "AI-057 - Visible Browser Evidence Attachment",
           "heading_level": 3,
-          "heading_line": 3881,
-          "line": 3883,
+          "heading_line": 3882,
+          "line": 3884,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4444,8 +4444,8 @@
         "source_location": {
           "heading": "AI-061 - File Browser Recovery Consumer Routing",
           "heading_level": 3,
-          "heading_line": 4128,
-          "line": 4130,
+          "heading_line": 4129,
+          "line": 4131,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4455,8 +4455,8 @@
         "source_location": {
           "heading": "AI-062 - Firecrawl Billing And Audit UI Ownership",
           "heading_level": 3,
-          "heading_line": 4187,
-          "line": 4189,
+          "heading_line": 4188,
+          "line": 4190,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4466,8 +4466,8 @@
         "source_location": {
           "heading": "AI-064 - HITL And Widget Recovery Consumers",
           "heading_level": 3,
-          "heading_line": 4313,
-          "line": 4315,
+          "heading_line": 4314,
+          "line": 4316,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4477,8 +4477,8 @@
         "source_location": {
           "heading": "AI-066 - Log Audit GUI Drift Blocking",
           "heading_level": 3,
-          "heading_line": 4431,
-          "line": 4433,
+          "heading_line": 4432,
+          "line": 4434,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -47972,7 +47972,7 @@
       {
         "edition_sha256": "475a786220a8f36ace40c22c17be6fc33ad6fb83f0ef9d8fd56f88aa6c43b0aa",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "c22c474ed38fed062b34f37a91d76e4549e7b0fb77663f7c14a935f069145f7c"
+        "recomputed_sha256": "3270a07a1d546e04bc8c113651ae07c89d04b2963ed2a94344c787182e21a843"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

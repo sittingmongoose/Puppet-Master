@@ -383,7 +383,7 @@
       "implementation_surfaces": [
         "Plans/Architecture_Invariants.md"
       ],
-      "line_count": 4765,
+      "line_count": 4770,
       "path": "Plans/Architecture_Invariants.md",
       "plan_unit_count": 70,
       "plan_unit_ids": [
@@ -535,7 +535,7 @@
         "wiring_matrix_rule_two_coverage",
         "worktree_source_control_runtime_visibility"
       ],
-      "sha256": "4727f8d26d4dab756a05597d15824ec807e3881a992dbe256441b7b912a503af",
+      "sha256": "6e8945cf65eb3a22a06d0a22321f68015c47e282c1f4893c4b4a7adbd04df30b",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 70
@@ -8472,7 +8472,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "acff321e95ab26c21e6165f973f4ac8026414a1e42a1d420468b63ed36e7aed0",
+      "sha256": "22dc9c69534623c63ebe411b03d9862741ab3ce6743ad91412200857a09c798a",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1024
@@ -25365,7 +25365,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-08T19:07:16Z",
+  "generated_at_utc": "2026-12-08T20:16:22Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
