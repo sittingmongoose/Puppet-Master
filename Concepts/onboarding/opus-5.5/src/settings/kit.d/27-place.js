@@ -36,6 +36,7 @@ const o55pTop = (el, sc) => o55pDocY(el) - o55pDocY(sc) - sc.scrollTop;
 const PLACE = PM51.place = {
   mode: 'free',     // free (nothing settled yet) · nav (a jump owns the scroll) · user (the reader scrolls) · hold
   anchor: null,
+  endScroller: null,
   inPlace: false,   // an in-place redraw is being committed (28-in-place.js)
   own: null,        // the last scrollTop the place wrote, to tell its own scroll events from anyone else's
   navAt: 0,
@@ -157,7 +158,7 @@ PLACE.user = function () {
   if (this.mode === 'user' && o55pSettle) return;
   this.mode = 'user'; this.anchor = null; suppressScrollSpyUntil = 0; o55pNative(true); o55pSettleSoon();
 };
-PLACE.nav = function () { this.mode = 'nav'; this.anchor = null; this.navAt = performance.now(); o55pNative(true); o55pSettleSoon(); };
+PLACE.nav = function () { this.mode = 'nav'; this.anchor = null; this.endScroller = null; this.navAt = performance.now(); o55pNative(true); o55pSettleSoon(); };
 
 function o55pWrite(sc, top) {
   sc.scrollTo({ top, behavior: 'instant' });
@@ -220,7 +221,10 @@ PLACE.sizeEnd = function (sc, end) {
   /* shrinking by more than the room below the screen would pull the page up under the reader */
   if (want < cur) next = Math.max(want, cur - Math.max(0, sc.scrollHeight - ch - sc.scrollTop));
   end.__o55Want = want;
-  if (!Number.isFinite(set) || Math.abs(next - cur) >= .5) end.style.height = Math.round(next * 100) / 100 + 'px';
+  if (Number.isFinite(set) && Math.abs(next - cur) < .5) return;
+  const followEnd = this.endScroller === sc && next > cur && sc.scrollHeight - sc.clientHeight - sc.scrollTop <= 2;
+  end.style.height = Math.round(next * 100) / 100 + 'px';
+  if (followEnd) o55pWrite(sc, sc.scrollHeight - sc.clientHeight);
 };
 sizeSettingsEndSpace = function (scroller, end) {
   /* The place observer supplies both the scroller and section sizes in one delivery. No live geometry read is
