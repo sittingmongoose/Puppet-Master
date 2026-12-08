@@ -3078,7 +3078,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     }else{
       const prior=target.settingsTransferRollbacks?.[item.rollback_ref];if(!prior)return {ok:false,reason:'The concept fixture rollback snapshot is unavailable.'};
       /* DL-2608: a restore point saved before the retirement may hold the retired interview switch; it never becomes current */
-      target.settings=clone(prior.settings);target.changed=clone(prior.changed);target.settingsRestoredDefaults=clone(prior.settingsRestoredDefaults||{});window.PM7_SETTINGS_TOME.scrubRetired(target);delete target.settingsTransferRollbacks[item.rollback_ref];receiptId=item.rollback_ref;
+      target.settings=clone(prior.settings);target.changed=clone(prior.changed);if(prior.settingsRestoredDefaults!=null)target.settingsRestoredDefaults=clone(prior.settingsRestoredDefaults);window.PM7_SETTINGS_TOME.scrubRetired(target);delete target.settingsTransferRollbacks[item.rollback_ref];receiptId=item.rollback_ref;
     }
     saveTransferContext(context);renderApp();if(target===state)window.PM7_SETTINGS_TOME.applyPaint(state);return {ok:true,receiptId};
   }
