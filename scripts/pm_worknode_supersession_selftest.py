@@ -8,6 +8,7 @@ import copy
 import difflib
 import hashlib
 import importlib.util
+import itertools
 import io
 import inspect
 import json
@@ -14923,6 +14924,161 @@ def r11_yaml_lines_case(found: dict[str, Any], case: str) -> list[str]:
     raise ValueError(case)
 
 
+R11_PLAIN_BASELINE_SHA256 = {
+    "WN-T-001.context.md": "76851d1e46690eb8a6d2a08d7fb2450ceb6af5025949f8b521af10725f800ba0",
+    "WN-T-001.json": "11f745b06e366a65940ec668a4a477f47bb4eddbc09cbf07ed50309302aee776",
+    "compile-receipt.json": "b4a53cda021b7d1ec69b9b0c7318152ebb8ddb1001e9e2ecd644a51751d04832",
+}
+
+
+def r11_plain_fingerprints(folder: Path) -> dict[str, str]:
+    held = {}
+    for path in folder.iterdir():
+        if not path.is_file():
+            continue
+        data = path.read_bytes()
+        if path.suffix == ".json":
+            data = re.sub(rb'(?m)^([ \t]*"(?:compiled_at|at|compiler_version)": )"[^"]*"', rb'\1"<baseline>"', data)
+        held[path.name] = hashlib.sha256(data).hexdigest()
+    return held
+
+
+def r11_followup_fixture(module: ModuleType, compiler: Path, root: Path, found: dict[str, Any]) -> dict[str, Any]:
+    tests: dict[str, Any] = {}
+    crlf = "Plans/CRLF.md"
+    eof = "Plans/EOF.md"
+    raw = b"# Exact\r\n\r\n## Rules\r\n\r\nThis line stays.\r\n"
+    (root / crlf).write_bytes(raw)
+    (root / eof).write_bytes(raw.replace(b"\r\n", b"\n"))
+
+    def validate(name: str, doc: str, target: Path, ending: list[int] | None = None) -> str | None:
+        entry = {"file": str(target), "sha256": r11_sha(target) if target.is_file() else "0" * 64}
+        manifest = root / f"validate-{name}.json"
+        manifest.write_text(json.dumps({doc: [dict(entry, lines=ending)] if ending is not None else entry}),
+                            encoding="utf-8")
+        try:
+            module.ConvertedPlans(manifest, root)
+        except module.ConvertedRefused as error:
+            return str(error)
+        return None
+
+    same = root / "exact-crlf.txt"
+    same.write_bytes(b"Legend\r\n\r\n" + raw.replace(
+        b"This line stays.", b"This line stays.\r\n " + r11_label().encode()))
+    mismatch = root / "not-crlf.txt"
+    mismatch.write_bytes(b"Legend\n\n" + raw.replace(b"\r\n", b"\n"))
+    phantom = root / "eof-phantom.txt"
+    phantom.write_bytes(b"Legend\n\n# Exact\n\n## Rules")
+    unreadable = root / "unreadable.txt"
+    unreadable.mkdir()
+    tests["crlf_exact"] = validate("crlf", crlf, same)
+    tests["crlf_mismatch"] = validate("crlf-mismatch", crlf, mismatch)
+    tests["eof"] = validate("eof", eof, phantom, [6, 6])
+    tests["unreadable"] = validate("unreadable", eof, unreadable)
+    tests["yaml_double"] = r11_yaml_compile(module, root, "yaml-double", r'"Read the \"signed\" policy."',
+                                            labelled_word=r'\"signed\"')
+    tests["yaml_folded"] = r11_yaml_compile(module, root, "yaml-folded", ">-\n  Read the signed\n  policy.",
+                                            labelled_word="signed")
+    tests["yaml_literal"] = r11_yaml_compile(module, root, "yaml-literal", "|-\n  Read the signed\n  policy.",
+                                             labelled_word="signed")
+    tests["yaml_escape"] = r11_yaml_compile(module, root, "yaml-escape", r'"Read\t\u2603 then\nend."',
+                                            labelled_word=r'\u2603')
+    tests["yaml_double_near"] = r11_yaml_compile(module, root, "yaml-double-near", r'"Read the \"signed\" policy."',
+                                                 indexed='Read the "unsigned" policy.')
+    tests["yaml_block_near"] = r11_yaml_compile(module, root, "yaml-block-near", "|-\n  Read the signed\n  policy.",
+                                                indexed="Read the signed policy.")
+
+    held = Path(found["budget_plain"]["out"])
+    skeleton = held / "WN-T-001.json"
+    saved = held / "WN-T-001.context.md"
+    t3_tail = "\n## 7. T3 areas (saved compile fixture)\n\nPreserve the saved route.\n"
+    saved.write_bytes(saved.read_bytes() + t3_tail.encode())
+    plain = root / "brief-budget-plain.md"
+    converted = root / "brief-budget-annotated.md"
+    args = ["--root", str(root), "brief", str(skeleton)]
+    tests["brief_plain_cli"] = r11_cli(compiler, args + ["--out", str(plain)])
+    tests["brief_cli"] = r11_cli(compiler, args + ["--converted-plans", found["manifests"]["good"],
+                                                 "--out", str(converted)])
+    tests["brief_plain"] = plain.read_text(encoding="utf-8") if plain.is_file() else ""
+    tests["brief"] = converted.read_text(encoding="utf-8") if converted.is_file() else ""
+    tests["brief_path"] = converted
+    tests["source_path"] = saved
+    receipt = converted.with_name("brief-budget-annotated.receipt.json")
+    tests["brief_receipt"] = json.loads(receipt.read_bytes()) if receipt.is_file() else {}
+    standalone = root / "standalone"
+    standalone.mkdir()
+    for path in (skeleton, saved):
+        shutil.copyfile(path, standalone / path.name)
+    standalone_out = root / "brief-standalone.md"
+    standalone_args = ["--root", str(root), "brief", str(standalone / skeleton.name),
+                       "--converted-plans", found["manifests"]["good"], "--out", str(standalone_out)]
+    tests["standalone_cli"] = r11_cli(compiler, standalone_args)
+    tests["standalone_brief"] = standalone_out.read_text(encoding="utf-8") if standalone_out.is_file() else ""
+
+    mixed = found["mixed_good"]
+    mixed_path = root / "out-mixed-good/compile-receipt.json"
+    legacy = root / "legacy-coverage.json"
+    stale = dict(mixed["receipt"], coverage=found["mixed_plain"]["receipt"]["coverage"])
+    legacy.write_text(json.dumps(stale), encoding="utf-8")
+    tests["graph_coverage"] = module.WorkGraph([mixed_path]).coverage
+    tests["legacy_coverage"] = module.WorkGraph([legacy]).coverage
+    tests["baseline_hashes"] = r11_plain_fingerprints(Path(found["main_plain"]["out"]))
+    return tests
+
+
+def r11_followup_check(found: dict[str, Any], case: str) -> list[str]:
+    tests = found["followup"]
+    if case == "crlf":
+        note = tests["crlf_mismatch"] or ""
+        return [] if tests["crlf_exact"] is None and "Plans/CRLF.md" in note and "first difference" in note else [
+            f"the exact CRLF copy or its LF near miss was handled incorrectly: {tests['crlf_exact']!r} / {note!r}"]
+    if case == "eof":
+        note = tests["eof"] or ""
+        return [] if "Plans/EOF.md" in note and "[6, 6]" in note else ["the empty EOF sentinel was accepted as line 6"]
+    if case == "bracket":
+        return r11_refusal_case("bracket", ("Plans/Bracket.md", "line 7", "column 11"))(found)
+    if case == "brief-selection":
+        text = tests["brief"]
+        return [] if (tests["brief_cli"][0] == 0 and text and tests["brief_plain"] and
+                      r11_recover_packet(text) == tests["brief_plain"] and "Preserve the saved route." in text and
+                      "[heading only: context budget]" in text and "The other keeper entry 11" not in text) else [
+            f"annotating the saved brief changed its selection or attachment: {tests['brief_cli']!r}"]
+    if case == "brief-standalone":
+        text = tests["standalone_brief"]
+        return [] if (tests["standalone_cli"][0] == 0 and text and tests["brief_plain"] and
+                      r11_recover_packet(text) == tests["brief_plain"]) else [
+            f"a copied skeleton and packet did not reproduce the saved selection: {tests['standalone_cli']!r}"]
+    if case == "brief-context-receipt":
+        receipt = tests["brief_receipt"]
+        context = receipt.get("context") or {}
+        source = receipt.get("source_context") or {}
+        data = tests["brief_path"].read_bytes() if tests["brief_path"].is_file() else b""
+        at, size = context.get("byte_offset"), context.get("bytes")
+        if not isinstance(at, int) or not isinstance(size, int):
+            return [f"the receipt does not locate the actual rendered context: {context!r}"]
+        quoted = data[at:at + size]
+        return [] if (context.get("path") == str(tests["brief_path"]) and len(quoted) == size and
+                      quoted.startswith(b"# Context for WN-T-001\n") and b"Preserve the saved route." in quoted and
+                      context.get("sha256") == hashlib.sha256(quoted).hexdigest() and
+                      source.get("path") == str(tests["source_path"]) and source.get("sha256") == r11_sha(tests["source_path"]) and
+                      receipt["converted"]["not_yet_converted_percent"] ==
+                      round(100 * receipt["converted"]["not_yet_converted_chars"] / len(quoted.decode()), 1)) else [
+            f"rendered byte range, hash, saved file, or share is wrong: {context!r}"]
+    if case == "realized-coverage":
+        receipt = found["mixed_good"]["receipt"]
+        return [] if ((receipt.get("planned_coverage") or {}).get("PT-003") == "WN-T-002" and
+                      "PT-003" not in receipt.get("coverage", {}) and "PT-003" not in tests["graph_coverage"] and
+                      "PT-003" not in tests["legacy_coverage"] and tests["graph_coverage"].get("MN-001") == "WN-T-001") else [
+            "the refused provider is missing from planned assignments or is still advertized as realized"]
+    if case == "yaml-near-miss":
+        return list(itertools.chain.from_iterable(r11_source_refusal_case(key, "QT-001")(
+            {"refusals": {key: tests[key]}}) for key in ("yaml_double_near", "yaml_block_near")))
+    if case == "unreadable":
+        return [] if "Plans/EOF.md" in (tests["unreadable"] or "") and "cannot be read" in tests["unreadable"] else [
+            f"a directory is not refused as an unreadable converted file: {tests['unreadable']!r}"]
+    raise ValueError(case)
+
+
 def converted_fixture(module: ModuleType, compiler: Path) -> dict[str, Any]:
     found: dict[str, Any] = {}
     folder = tempfile.mkdtemp(prefix="wn-r11-")
@@ -15042,6 +15198,7 @@ def converted_fixture(module: ModuleType, compiler: Path) -> dict[str, Any]:
         module, root, "yaml-near-miss", "'Read the policys signed copy.'", indexed="Read the policy's signed copy.")
     found["fix"] = r11_fix_fixture(module, root)
     found["yaml_lines"] = r11_yaml_lines_fixture(module, root, paths["good"])
+    found["followup"] = r11_followup_fixture(module, compiler, root, found)
     return found
 
 
@@ -15261,9 +15418,9 @@ def r11_plain_case(found: dict[str, Any]) -> list[str]:
         problems.append("the receipt without the option records converted plans")
     if plain.get("worknode") != good.get("worknode"):
         problems.append("the skeleton JSON differs with the option")
-    again = plain.get("packet")
-    if again is None:
-        problems.append("no packet without the option")
+    actual = found["followup"]["baseline_hashes"]
+    if actual != R11_PLAIN_BASELINE_SHA256:
+        problems.append(f"plain output bytes differ from the 0.13.0 fixture: {actual!r}")
     return problems
 
 
@@ -15288,6 +15445,10 @@ def r11_legends_case(found: dict[str, Any]) -> list[str]:
     main = (found.get("main_good") or {}).get("packet") or ""
     if main.count(R11_LEGEND_WHOLE) != 1:
         problems.append("the whole legend is not shown once")
+    combined, _ = found["fix"]["combined_legends"]
+    for legend in ("Legend One", "Legend Two"):
+        if combined.count(legend) != 1 or f"Plans/Boundary.md:\n{legend}\n" not in combined:
+            problems.append(f"{legend} is not shown once with its plan in the combined packet")
     return problems
 
 
@@ -15372,6 +15533,29 @@ R11_CASES = [
         "shorthand": "only the full block gets its after-fence lines and shorthand omissions are counted",
         "budget": "heading-only budget cuts count their omitted after-fence lines",
         "delta-markers": "the not-yet-converted receipt counts one passage per emitted marker",
+    }.items()
+] + [
+    {"id": f"r11-followup-{case}", "source": description,
+     "compiled": lambda found, case=case: r11_followup_check(found, case)}
+    for case, description in {
+        "crlf": "exact CRLF copies pass and an LF near miss is refused",
+        "eof": "the trailing newline does not add a physical source line",
+        "bracket": "a reserved bracket refusal names its physical line and column",
+        "brief-selection": "a brief preserves saved budget cuts, content, and later sections",
+        "brief-standalone": "saved selections survive copying the skeleton and packet without the receipt",
+        "brief-context-receipt": "receipt addresses the bytes of the actual context in the brief",
+        "realized-coverage": "refused providers stay in planned assignments only, including legacy receipt imports",
+        "yaml-near-miss": "double-quoted and block scalars refuse a decoded near miss",
+        "unreadable": "an unreadable converted file is distinct from a missing one",
+    }.items()
+] + [
+    {"id": "r11-followup-" + key, "source": "label offsets survive the actual YAML scalar decoder",
+     "compiled": lambda found, key=key, excerpt=excerpt: r11_yaml_excerpt_case(key, excerpt)(found["followup"])}
+    for key, excerpt in {
+        "yaml_double": f'Read the "signed" {r11_label()} policy.',
+        "yaml_folded": f"Read the signed {r11_label()} policy.",
+        "yaml_literal": f"Read the signed {r11_label()}\npolicy.",
+        "yaml_escape": f"Read\t☃ {r11_label()} then\nend.",
     }.items()
 ] + [
     {"id": f"r11-fix-{case}", "source": description, "compiled": lambda found, case=case: r11_fix_check(found, case)}
