@@ -117449,27 +117449,44 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":1084,"inventory_sha256":"be85
     }finally{bridgeDepth--;}
     if(window.PM_WALLPAPERS&&typeof window.PM_WALLPAPERS.refresh==='function')window.PM_WALLPAPERS.refresh();
   }
-  function conceptProjectProjection(projectId,full=false,preferSaved=false){
+  function publishedCopyScope(fixture){
+    return fixture?.fixture===true&&fixture.settings&&String(fixture.receipt_id||'').startsWith('fixture:settings-pending:')
+      ? {label:fixture.label,receipt_id:fixture.receipt_id,keys:Object.keys(fixture.settings)} : null;
+  }
+  function storePublishedCopy(projectId,fixture){
+    if(window.PM_SETTINGS_REGISTRY||!CONCEPT_FIXTURE_MODE)return false;
+    const projection=scrubCredentialSettings(fixture),k=key({id:projectId});
+    scrubRetiredSettings(projection);
+    const copy=publishedCopyScope(projection);
+    if(!copy)return false;
+    try{
+      const existing=JSON.parse(projectStore.getItem(k)||'null');
+      if(existing)return existing.settingsPublishedCopy?.receipt_id===copy.receipt_id;
+      projectStore.setItem(k,JSON.stringify({settings:projection.settings,settingsPublishedCopy:copy}));
+      return true;
+    }catch(_e){return false;}
+  }
+  function conceptProjectProjection(projectId,full=false){
     const fixture=window.PM_SETTINGS_PROJECT_SNAPSHOTS?.[projectId];
-    const example=fixture?.example===true;
-    const published=fixture?.fixture===true&&String(fixture.receipt_id||'').startsWith('fixture:settings-pending:');
-    if(fixture?.settings&&!example&&!published&&!preferSaved)return {projection:fixture,source:'supplied_concept_fixture'};
     let stored;
-    try{stored=JSON.parse(projectStore.getItem(PREFIX+encodeURIComponent(projectId))||'null');}catch(_e){}
-    if((example||published)&&fixture.settings){
+    try{stored=JSON.parse(projectStore.getItem(key({id:projectId}))||'null');}catch(_e){}
+    const storedCopy=stored?.settingsPublishedCopy;
+    const published=publishedCopyScope(fixture)||(Array.isArray(storedCopy?.keys)?storedCopy:null);
+    const seeded=!!fixture?.settings&&!published;
+    if(seeded||published){
       const changes=Object.keys(stored?.changed||{}).filter(id=>stored.changed[id]===true);
       const settings={...stored?.settings};
-      if(!stored?.settings||(example&&stored.settingsExampleInitialized!==true)){
+      if(fixture?.settings&&(!stored?.settings||(seeded&&stored.settingsSeedInitialized!==true&&stored.settingsExampleInitialized!==true))){
         for(const [id,value] of Object.entries(fixture.settings))if(stored?.changed?.[id]!==true)settings[id]=value;
       }
-      const keys=new Set([...Object.keys(fixture.settings),...changes]);
+      const keys=new Set([...(published?.keys||Object.keys(fixture.settings)),...changes]);
       const visible=full?settings:Object.fromEntries([...keys].filter(id=>Object.prototype.hasOwnProperty.call(settings,id)).map(id=>[id,settings[id]]));
       const projection={...fixture,...stored,settings:visible};
-      if(example)projection.settingsExampleInitialized=true;
+      if(seeded)projection.settingsSeedInitialized=true;
+      if(published)Object.assign(projection,{settingsPublishedCopy:published,fixture:true,receipt_id:published.receipt_id,label:published.label});
       return {projection,source:stored?.settings?'local_concept_fixture':'supplied_concept_fixture'};
     }
     if(stored?.settings)return {projection:stored,source:'local_concept_fixture'};
-    if(fixture?.settings)return {projection:fixture,source:'supplied_concept_fixture'};
     return {projection:stored,source:'concept_default_fixture'};
   }
   function load(defaults,merge,destination){
@@ -117486,7 +117503,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":1084,"inventory_sha256":"be85
         if(!projection||!projection.settings){base.settingsProjectionSource='owner_registry_projection_unavailable';base.settingsProjectionReadOnly=true;return base;}
         source='owner_registry';
       }else if(CONCEPT_FIXTURE_MODE){
-        const local=conceptProjectProjection(p.id,true,!!destination);
+        const local=conceptProjectProjection(p.id,true);
         projection=local.projection;source=local.source;
       }
       var saved=merge(base,scrubCredentialSettings(projection||{}));saved.settingsProjectionSource=source;saved.settingsProjectionReadOnly=false;credentialSettingIds.forEach(function(id){delete saved.settings[id];});
@@ -117506,7 +117523,8 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":1084,"inventory_sha256":"be85
      them beside settings so a reload restores the choice. mergeState replaces the array whole on load. */
   function save(snapshot,destination){
     var k=key(destination),safe=scrubCredentialSettings(snapshot);safe.settings['general.visual.glass-transparency']=clampGlassAlpha(safe.settings,safe.settings['general.visual.glass-transparency']);var owned={schema_version:'pm7.settings.project_projection.v1',settings:safe.settings,mediaRoutes:clone(snapshot&&snapshot.mediaRoutes||[]),changed:clone(snapshot&&snapshot.changed||{}),domain:snapshot&&snapshot.domain,workspace:snapshot&&snapshot.workspace,activeSection:clone(snapshot&&snapshot.activeSection||{}),transferCategories:clone(snapshot&&snapshot.transferCategories||[]),settingsTransferHistory:clone(snapshot&&snapshot.settingsTransferHistory||[]),settingsTransferRollbacks:clone(snapshot&&snapshot.settingsTransferRollbacks||{}),settingsSourceSnapshot:clone(snapshot&&snapshot.settingsSourceSnapshot||null),o55Migrations:clone(snapshot&&snapshot.o55Migrations||{})};var o55Typed=snapshot&&snapshot.pm51&&snapshot.pm51.o55Custom;if(o55Typed&&typeof o55Typed==='object'){owned.pm51={o55Custom:{}};Object.keys(o55Typed).forEach(function(id){if(!credentialSettingIds.has(id)&&typeof o55Typed[id]==='string')owned.pm51.o55Custom[id]=o55Typed[id];});}
-    if(snapshot?.settingsExampleInitialized===true)owned.settingsExampleInitialized=true;
+    if(snapshot?.settingsSeedInitialized===true||snapshot?.settingsExampleInitialized===true)owned.settingsSeedInitialized=true;
+    if(snapshot?.settingsPublishedCopy)owned.settingsPublishedCopy=clone(snapshot.settingsPublishedCopy);
     /* FO-186 r2: the model rows' depth (pm51.o55Depth, {key:{model,effort}}) survives the project round trip beside o55Custom; load's merge restores pm51 wholesale */
     var o55Depths=snapshot&&snapshot.pm51&&snapshot.pm51.o55Depth;if(o55Depths&&typeof o55Depths==='object'&&!Array.isArray(o55Depths)){owned.pm51=owned.pm51||{};owned.pm51.o55Depth={};Object.keys(o55Depths).forEach(function(id){var d=o55Depths[id];if(!credentialSettingIds.has(id)&&d&&typeof d==='object'&&typeof d.model==='string'&&typeof d.effort==='string')owned.pm51.o55Depth[id]={model:d.model,effort:d.effort};});}
     /* FO-228: keep each account's model flags and defaults beside the depth. The providers manager
@@ -117775,7 +117793,7 @@ function migrateGlassWallpaper(preference) {
     document.addEventListener('page.changed',closeIfInactive);
     new MutationObserver(function(){closeIfInactive({page:panel.classList.contains('active')?'settings':'inactive'});}).observe(panel,{attributes:true,attributeFilter:['class']});
   }
-  window.PM7_SETTINGS_TOME={load:load,save:save,reset:reset,restoreProjectDefaults:restoreProjectDefaults,wallpaperSnapshot:wallpaperSnapshot,writeWallpaper:writeProjectWallpaper,migrateGlassWallpaper:migrateGlassWallpaper,projectSnapshot:projectSnapshot,scrubRetired:scrubRetiredSettings,dispatch:dispatch,consumeCommandResult:consumeCommandResult,applyPaint:applyPaint,clampGlassAlpha:clampGlassAlpha,configuredThemeSlug:configuredThemeSlug,setChromeThemeFamily:setChromeThemeFamily,setChromeThemeMode:setChromeThemeMode,shellProject:projectRecord,project:projectRecord,projectLabel:function(){var p=projectRecord();return p?p.label:'No project';},portal:function(){return document.getElementById('pm-settings-portals')||document.getElementById('panel-settings')||document.body;},ownsEvent:function(target){var root=document.getElementById('pm-settings-root'),portal=document.getElementById('pm-settings-portals');return !!(target&&((root&&root.contains(target))||(portal&&portal.contains(target))));},openBloom:openBloom};
+  window.PM7_SETTINGS_TOME={load:load,save:save,reset:reset,restoreProjectDefaults:restoreProjectDefaults,wallpaperSnapshot:wallpaperSnapshot,writeWallpaper:writeProjectWallpaper,migrateGlassWallpaper:migrateGlassWallpaper,projectSnapshot:projectSnapshot,storePublishedCopy:storePublishedCopy,scrubRetired:scrubRetiredSettings,dispatch:dispatch,consumeCommandResult:consumeCommandResult,applyPaint:applyPaint,clampGlassAlpha:clampGlassAlpha,configuredThemeSlug:configuredThemeSlug,setChromeThemeFamily:setChromeThemeFamily,setChromeThemeMode:setChromeThemeMode,shellProject:projectRecord,project:projectRecord,projectLabel:function(){var p=projectRecord();return p?p.label:'No project';},portal:function(){return document.getElementById('pm-settings-portals')||document.getElementById('panel-settings')||document.body;},ownsEvent:function(target){var root=document.getElementById('pm-settings-root'),portal=document.getElementById('pm-settings-portals');return !!(target&&((root&&root.contains(target))||(portal&&portal.contains(target))));},openBloom:openBloom};
   window.PM7_SETTINGS_OPEN_BLOOM=openBloom;
   document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){redirectProjectModal();reloadOnProjectChange();installPanelLifecycle();window.addEventListener('pm7.settings.runtime-context.changed',function(){if(window.PM12_KIMI&&typeof window.PM12_KIMI.renderApp==='function')window.PM12_KIMI.renderApp({soft:true});});if(window.PM12_KIMI)applyPaint(window.PM12_KIMI.getState());},0);});
 })();
@@ -123600,9 +123618,10 @@ publishPending:(key,projectId,binding)=>{
  if(!current?.settings||JSON.stringify(current.settings)!==staged.sourceJson)return {ok:false,reason:'Source Settings changed after preview.'};
  const snaps=window.PM_SETTINGS_PROJECT_SNAPSHOTS||{};
  if(Object.prototype.hasOwnProperty.call(snaps,projectId)||window.PM7_SETTINGS_TOME.shellProject()?.id===projectId)return {ok:false,reason:'The reserved destination already exists.'};
- // The only public fixture write, after matching terminal Project evidence and before selection.
+ const fixture={label:projectId,settings:JSON.parse(JSON.stringify(staged.values)),fixture:true,receipt_id:staged.receipt};
+ if(!window.PM7_SETTINGS_TOME.storePublishedCopy(projectId,fixture))return {ok:false,reason:'The copied Settings could not be saved for this project.'};
  window.PM_SETTINGS_PROJECT_SNAPSHOTS=snaps;
- snaps[projectId]={label:projectId,settings:JSON.parse(JSON.stringify(staged.values)),fixture:true,receipt_id:staged.receipt};
+ snaps[projectId]=fixture;
  pending.delete(key);return {ok:true,project_id:projectId,count:Object.keys(staged.values).length,receipt:staged.receipt,fixtureMode:true};
 },
 discardPending:(key)=>({ok:true,discarded:pending.delete(key)})};})(),closeTransientUi:()=>{clearTransferTarget();settingsSoundPreview.stop('settings-surface-close');if(typeof window.PM51_NOTIF_APP_PREVIEW_STOP==='function')window.PM51_NOTIF_APP_PREVIEW_STOP();hideTooltip();closeSearch();closeOverlay(false);document.removeEventListener('keydown',onDetailEsc,true);detailInspectorVisible=false;state.detailSetting=null;closeChapterDrawer();state.resourceRosterOpen=false;const active=document.activeElement;if(window.PM7_SETTINGS_TOME.ownsEvent(active)&&typeof active.blur==='function')active.blur();},
