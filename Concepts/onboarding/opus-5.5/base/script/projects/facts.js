@@ -29,6 +29,7 @@
   let ro = null, watched = null;
   const flag = (el, name, on) => { if (on !== el.hasAttribute(name)) el.toggleAttribute(name, on); };
   function mark() {
+    const changes = [];
     D.querySelectorAll('#pjxc .pjxc-facts').forEach((g) => {
       const w = g.clientWidth;
       const rows = Array.prototype.filter.call(g.children, (f) => f.classList.contains('pmu-fact'));
@@ -39,9 +40,10 @@
       const path = rows.map((f) => f.querySelector('.pmu-factv .pjxc-mid'));
       const need = rows.map((f, i) => (path[i] ? Math.ceil(widthOf(path[i])) + 1 : widthOf(f.querySelector('.pmu-factv'))));
       const stack = rows.length >= 3 && need.filter((n) => n > col).length * 2 > rows.length;
-      flag(g, 'data-v3-stack', stack);
-      rows.forEach((f, i) => flag(f, 'data-v3-long', !stack && need[i] > (path[i] ? col : col * LINES * FILL)));
+      changes.push([g, 'data-v3-stack', stack]);
+      rows.forEach((f, i) => changes.push([f, 'data-v3-long', !stack && need[i] > (path[i] ? col : col * LINES * FILL)]));
     });
+    changes.forEach(([el, attr, on]) => flag(el, attr, on));
     // the page's own box: its width is what the plates follow, and nothing marked here changes it
     const page = D.querySelector('#pjxc .pjxc-scroll');
     if (ro && page !== watched) { if (watched) ro.unobserve(watched); if (page) ro.observe(page); watched = page; }

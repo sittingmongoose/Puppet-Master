@@ -186,8 +186,7 @@
     return dlg;
   }
   function goSettings() {
-    PJX.toast(w('wk.settingsToast'), w('wk.settingsToastText'), 'info');
-    if (W.PM_PAGES) W.PM_PAGES.go('settings');
+    PJX.openSettings('code', 'code-reference', 'code.execution.auto-preset');
   }
 
   /* the in-place form (cmd.project.execution_policy.set): the work choice, the default Computer and the allowed set. ip
@@ -317,10 +316,10 @@
     // (Sol max S1) Auto with no Computer it may pick among the allowed: the Project's new work would wait
     if (d.work.mode === 'auto' && autoNone(npAllowed(s))) box.appendChild(u.line('waiting', w('wk.form.noneWarn', { reasons: autoNone(npAllowed(s)) }), { role: 'status' }));
     box.appendChild(u.line(null, w('wk.np.separate'), { icon: 'info' }));
-    box.appendChild(u.line(null, w('wk.form.presets'), { icon: 'settings', after: u.link(w('wk.settingsLink'), () => PJX.toast(w('wk.settingsToast'), w('wk.settingsToastText'), 'info'), { key: 'wk:np:settings', cmd: 'cmd.settings.open' }) }));
+    box.appendChild(u.line(null, w('wk.form.presets'), { icon: 'settings', after: u.link(w('wk.settingsLink'), goSettings, { key: 'wk:np:settings', cmd: 'cmd.settings.open' }) }));
     return box;
   }
   const npChoice = (s) => { const d = s.d, m = (d.work && d.work.mode) || 'auto'; return m === 'auto' ? (autoNone(npAllowed(s)) ? w('wk.f.noneV') : w('wk.auto')) : w('wk.form.chosen', { computer: cname(npDef(s)) }); };
 
-  PJX.work = { OBS, LEVEL, policy, autoPick, autoCandidates, autoNone, autoWaits, noneWaits, running, stale, choiceWord, rowWord, workingNow, homeWord, facts, rows, why, form, pinMenu, setPin, startDialog, npBlock, npDef, npAllowed, npChoice, comp, cname };
+  PJX.work = { OBS, LEVEL, policy, autoPick, autoCandidates, autoNone, autoWaits, noneWaits, running, stale, choiceWord, rowWord, workingNow, homeWord, facts, rows, why, form, pinMenu, setPin, startDialog, npBlock, npDef, npAllowed, npChoice, comp, cname, goSettings };
 })(window);

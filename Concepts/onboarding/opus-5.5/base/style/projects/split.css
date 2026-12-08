@@ -458,7 +458,7 @@ html[data-pm-projects] #pjxc .pjxc-review .pmu-cardmeta { flex: none; max-width:
 }
 @container pjxcpage (min-width: 600px) {
   #pjxc .pjxc-flowgrid { grid-template-columns: minmax(0, 1fr) clamp(228px, 36%, 272px); }
-  html[data-pm-projects] #pjxc .pjxc-review.pmu-card { position: sticky; top: 12px; }
+  html[data-pm-projects] #pjxc .pjxc-review.pmu-card:not([data-tall]) { position: sticky; top: 12px; }
   /* in the narrow review column a row is its label over its value, so names and paths keep their words whole */
   #pjxc .pjxc-review .pjxc-rrows { grid-template-columns: minmax(0, 1fr); gap: 0; }
   #pjxc .pjxc-review .pjxc-rrows dt { font-size: 12px; line-height: 16px; color: var(--pmu-ink-3); }

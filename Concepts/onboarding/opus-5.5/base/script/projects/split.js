@@ -485,7 +485,7 @@
     if (fl.undoCopy && p.copied) acts.push(act(W_('np.done.undoCopy'), { cls: 'pmu-textbtn', icon: 'reset', key: 'f:undocopy', run: () => PJX.ACT.undoCopied(p.id) }));
     acts.push(act(W_('np.done.ok'), { cls: 'pmu-textbtn', key: 'f:done', run: () => { delete C.flash[p.id]; render(); focusTitle(); } }));
     const more = fl.accounts ? h('div.pjx-notice-text.pjxc-flash-acc', null, h('span', { text: (fl.accounts === 1 ? W_('np.done.accountsOne', { computer: fl.computer }) : W_('np.done.accounts', { n: fl.accounts, computer: fl.computer })) + ' ' }),
-      act(W_('np.done.accountsGo'), { cls: 'pjx-link', key: 'f:signin', run: () => { PJX.toast('Settings › Providers', 'Opens Providers with ' + fl.computer + ' chosen, so the sign-ins and keys are kept there.', 'info'); if (W.PM_PAGES) W.PM_PAGES.go('settings'); } })) : null;
+      act(W_('np.done.accountsGo'), { cls: 'pjx-link', key: 'f:signin', run: () => PJX.openSettings('ai', 'providers') })) : null;
     // (Astra max A1) a move's report, title and summary are read from its operation record at every draw, so Try again
     // (or anything else that changes the record) can never leave them saying something the record doesn't
     const live = fl.moved ? PJX.np.moveReport(fl.moved) : null, rep = live ? live.report : fl.chat && p.fromChatRec ? newChatReport(p, p.fromChatRec, fl) : fl.report;
@@ -1091,7 +1091,7 @@
       foot: [act(W_('wk.change'), { cls: 'pmu-textbtn', icon: 'workflow', key: 'p:work', cmd: 'cmd.project.execution_policy.set', off: busy ? 'Working on it' : p.lifecycle === 'archived' ? 'Unarchive it first' : null, run: () => openForm(p, 'work') }),
         // starting work: Auto (the Project's choice) or a Computer for this run only (a bounded run pin, SIR-056)
         act(W_('wk.start.open'), { cls: 'pmu-textbtn', icon: 'play', key: 'p:startrun', cmd: 'cmd.work.start (+ run pin)', off: busy ? 'Working on it' : p.lifecycle === 'archived' ? 'Unarchive it first' : null, run: () => WK.startDialog(p) }),
-        act(W_('wk.settingsLink'), { cls: 'pmu-textbtn', icon: 'settings', key: 'p:worksettings', cmd: 'cmd.settings.open', tip: W_('wk.settingsToast'), run: () => { PJX.toast(W_('wk.settingsToast'), W_('wk.settingsToastText'), 'info'); if (W.PM_PAGES) W.PM_PAGES.go('settings'); } })]
+        act(W_('wk.settingsLink'), { cls: 'pmu-textbtn', icon: 'settings', key: 'p:worksettings', cmd: 'cmd.settings.open', tip: W_('wk.settingsToast'), run: WK.goSettings })]
     });
   }
   /* (Project settings is in the head; Rename and New project like this are in More: a plate of three links said less
@@ -1440,9 +1440,16 @@
         act(W_('np.fail.again'), { primary: true, icon: 'refresh', key: 'rv:again', run: () => create() }),
         act(W_('np.fail.change'), { key: 'rv:edit', run: () => { const sec = cm.fail && cm.fail.section; C.commit = null; render(); goToSection(sec || NPS().sections(s)[0]); } }));
     } else {
-      body = [agentCard(s), PJX.npui.review(s, { change: (sec, f) => goToSection(sec, f) })].filter(Boolean);
+      const review = PJX.npui.review(s, { change: (sec, f) => goToSection(sec, f) });
+      body = [agentCard(s), review].filter(Boolean);
       keepWhole(body[body.length - 1], 'dd');
       footEl = PJX.npui.reviewFoot(s, { change: (sec, f) => goToSection(sec, f), create: () => create() });
+      if (!s.ui.agent && !NPS().firstProblem(s)) {
+        footEl.appendChild(act('Let an agent set it up…', {
+          cls: 'pjx-link', key: 'agent:start',
+          run: () => { s.ui.agent = { allowed: false }; s.changed(); }
+        }));
+      }
     }
     return plate('review', { tag: 'aside', cls: 'pjxc-review', icon: lead, mark: leadMark, title, sub, body, footEl });
   }
@@ -1767,9 +1774,25 @@
     }
     C.lastSel = C.sel;
     C.lastOrder = visualOrder().map((p) => p.id);
+    trackReview();
     restoreFocus(fk);
     fitHead();
   }
+  function trackReview() {
+    const review = C.els.body.querySelector('.pjxc-review');
+    if (C.review === review) return;
+    if (C.review) C.reviewObserver?.unobserve(C.review);
+    C.review = review;
+    if (review) C.reviewObserver?.observe(review);
+  }
+
+  function fitReview() {
+    const review = C?.review, viewport = C?.els.scroll.clientHeight;
+    if (!review || !viewport) return;
+    const oversized = review.offsetHeight + 24 > viewport;
+    if (review.hasAttribute('data-tall') !== oversized) review.toggleAttribute('data-tall', oversized);
+  }
+
   /* the name keeps its whole word: when the head's actions would cut it, they move under the state line */
   function fitHead() {
     const E = C.els, t = E.head.querySelector('.pjxc-title');
@@ -1905,6 +1928,8 @@
           if (n !== C.narrow) { C.narrow = n; if (!n) C.drawer = false; render(); } else fitHead();
         });
         C.ro.observe(root);
+        C.reviewObserver = new W.ResizeObserver(fitReview);
+        C.reviewObserver.observe(C.els.scroll);
       }
       PJX.np.onSettled = (s, key, o) => {
         if (!C) return;
@@ -1974,6 +1999,7 @@
       C.offs.forEach((f) => { try { f(); } catch (e) { /* already gone */ } });
       C.timers.forEach((t) => clearTimeout(t));
       if (C.ro) C.ro.disconnect();
+      C.reviewObserver?.disconnect();
       if (raf) { W.cancelAnimationFrame(raf); raf = 0; }
       C = null;
     },

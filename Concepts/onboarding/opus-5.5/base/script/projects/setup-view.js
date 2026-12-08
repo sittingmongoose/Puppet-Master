@@ -874,7 +874,7 @@
         off ? line('offline', w('np.loc.notAnswering', { place: r.net.holder })) : null));
       if (d.way === 'online' && fp && named) put(loc, hint(w('np.loc.copyGoes', { path: fp })));
       if (d.way === 'restore' && fp && named) put(loc, hint(w('np.loc.restoreGoes', { path: fp })));
-      put(loc, line(null, w('np.loc.default', { computer: cn, folder: NPx.comp(d.runsOn).root }), { icon: 'settings', after: link(w('np.loc.defaultLink'), () => PJX.toast('Settings › Server & Project Location', cn + ' › Projects folder: a setting for each computer. New Projects there go in this folder; Projects you already have stay where they are.', 'info'), { key: 'where:default', cmd: 'cmd.settings.open' }) }));
+      put(loc, line(null, w('np.loc.default', { computer: cn, folder: NPx.comp(d.runsOn).root }), { icon: 'settings', after: link(w('np.loc.defaultLink'), () => PJX.openSettings('code', 'code-reference', 'code.execution.projects-folder'), { key: 'where:default', cmd: 'cmd.settings.open' }) }));
     }
     if (s.ui.nasDropped) put(loc, h('div.pjx-notice', { 'data-tone': 'attention' }, h('span.pjx-notice-mark', { html: PJX.calm('warning', 16), 'aria-hidden': 'true' }), h('div.pjx-notice-title', { text: w('np.loc.nasDropped', { nas: 'Home NAS' }) }), h('div.pjx-notice-acts', null, link(w('np.loc.nasDroppedGo'), () => NPx.open(s, 'backup'), { key: 'where:nasgo' }))));
     put(box, loc);
@@ -1167,7 +1167,7 @@
     if (!ctx.noNone) items.push({ id: 'none', glyph: 'slash-circle', title: w('np.bk.none'), sub: w('np.bk.noneSub') });
     put(box, group(w('np.bk.where'), choices('bk:dest', items, b.dest, (v) => NPx.set(s, 'backup.dest', v), { label: w('np.bk.where'), cls: 'pjx-choices-list' })));
     if (onNas) put(box, line('info', w('np.bk.nasSame', { nas: 'Home NAS' })));
-    put(box, line(null, w('np.bk.more'), { icon: 'settings', after: link(w('np.bk.moreLink'), () => PJX.toast('Settings › Backup & Restore', 'Azure Blob Storage, Google Cloud Storage, a backup server of your own, and every retention rule.', 'info'), { key: 'bk:more', cmd: 'cmd.settings.open' }) }));
+    put(box, line(null, w('np.bk.more'), { icon: 'settings', after: link(w('np.bk.moreLink'), () => PJX.openSettings('system', 'backup'), { key: 'bk:more', cmd: 'cmd.settings.open' }) }));
     if (b.dest === 'none') return box;
     const fam = NPx.bkFamily(s), under = h('div.pjx-np-under');
     if (b.dest === 'bucket') put(under, group(w('np.bk.bucketWhich'), seg('bk:sub', [{ id: 'aws_s3', title: w('np.bk.bucket.aws') }, { id: 'backblaze_b2', title: w('np.bk.bucket.b2') }, { id: 's3_compatible', title: w('np.bk.bucket.other') }], fam, (v) => NPx.set(s, 'backup.sub', v), w('np.bk.bucketWhich'))));
@@ -1315,7 +1315,7 @@
     const pr = NPx.firstProblem(s), ph = NPx.phases(s), foot = h('div.pjxc-commit');
     const fork = ph.find((x) => x.key === 'fork');
     if (fork) put(foot, line('info', w('np.rv.forkSays', { fork: NPx.forkOwner(s) + '/' + NPx.forkName(s), service: fork.service }), { cls: 'pjx-np-forksays' }));
-    if (pr) { const why = h('button.pjxc-why', { type: 'button', id: 'pjxc-why', 'data-c-key': 'rv:why' }, h('span.pjx-st-mark', { html: PJX.calm('warning', 13), 'aria-hidden': 'true' }), h('span', { text: pr.text })); why.addEventListener('click', () => ctx.change && ctx.change(pr.section, pr.field)); put(foot, why); }
+    if (pr) { const why = h('button.pjxc-why', { type: 'button', id: 'pjxc-why', 'data-c-key': 'rv:why' }, h('span.pjx-st-mark', { html: PJX.calm('warning', 13), 'aria-hidden': 'true' }), h('span.pjxc-why-message', { text: pr.text })); why.addEventListener('click', () => ctx.change && ctx.change(pr.section, pr.field)); put(foot, why); }
     const label = d.way === 'chat' ? w('np.rv.goChat') : w('np.rv.go', { verb, name: name || 'it' });
     // while the agent demo asks, its Allow is the one accent on screen
     const go = h('button', { type: 'button', class: ['pmw-act', 'pjxc-btn', 'pjxc-go', !pr && !(s.ui.agent && !PJX.yolo()) && 'is-primary'], 'data-c-key': 'rv:go', 'aria-disabled': pr ? 'true' : null, 'aria-describedby': pr ? 'pjxc-why' : null, 'data-cmd': ph.map((x) => x.cmd).join(' → ') },

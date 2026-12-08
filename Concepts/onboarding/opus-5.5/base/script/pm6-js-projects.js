@@ -239,7 +239,7 @@
     const stacks = [['Rust'], ['TypeScript', 'React'], ['Python'], ['Go'], ['SvelteKit', 'Postgres'], ['C#', '.NET'], ['Kotlin'], ['Swift']];
     const glyphs = ['box', 'code', 'package', 'database', 'webpage', 'terminal', 'chart', 'notebook'];
     const acts = [['idle', 'Idle', 'No work this week'], ['complete', 'Up to date', 'Run finished · checks passed'], ['working', 'Working in the background', '1 agent running'], ['paused', 'Paused', 'Paused at a safe point']];
-    words.forEach((w, i) => {
+    words.slice(0, 40 - base.length).forEach((w, i) => {
       const a = acts[i % acts.length];
       base.push({
         id: w + '-' + (i + 1), name: w, glyph: glyphs[i % glyphs.length], active: false, lifecycle: i % 13 === 12 ? 'archived' : 'listed', order: 11 + i, runsOn: 'here', home: 'here', work: { mode: 'auto', allowed: ['here'] }, workers: [],
@@ -585,6 +585,18 @@
      agents act without asking: pushes, publishing, making an online copy and forks go ahead and are reported; identity,
      sign-in, trust and FileSafe checks still stop it, and deleting remote data still asks (Jared 2026-11-03; Y1 A) */
   const yolo = () => S.runMode === 'yolo';
+  function readRunMode() {
+    const saved = W.PM12_KIMI?.getState()?.settings?.['code.execution.run-mode'];
+    S.runMode = String(saved ?? 'Regular').toLowerCase() === 'yolo' ? 'yolo' : 'regular';
+  }
+
+  function openSettings(domain, workspace, exact) {
+    const activeDialog = dialogs[dialogs.length - 1];
+    activeDialog?.close('settings');
+    if (exact && W.PM7_SETTINGS_OPEN_BLOOM?.(domain, exact)) return;
+    W.PM_PAGES?.go('settings');
+    W.PM12_KIMI?.navigate(domain, workspace, exact ? { detailSetting: exact } : {});
+  }
   const listeners = {};
   const on = (ev, fn) => { (listeners[ev] = listeners[ev] || []).push(fn); return () => { listeners[ev] = listeners[ev].filter((f) => f !== fn); }; };
   const emit = (ev, data) => (listeners[ev] || []).slice().forEach((fn) => { try { fn(data); } catch (e) { console.error('[pjx]', ev, e); } });
@@ -865,17 +877,12 @@
     settings(id, section) {
       const p = get(id); if (!p) return;
       if (p.lifecycle !== 'listed') {
-        const modal = D.getElementById('projectSettingsModal');
-        if (modal) {
-          modal.querySelector('.s4-psm-title').textContent = p.name;
-          modal.classList.add('visible');
-        }
+        openSettings('projects', 'project-settings');
         return;
       }
       setActive(id);
-      W.PM_PAGES?.go('settings');
-      if (section?.startsWith('Backup')) W.PM12_KIMI?.navigate('files-sync', 'backup');
-      else W.PM12_KIMI?.navigate('projects', 'project-settings');
+      if (section?.startsWith('Backup')) openSettings('system', 'backup');
+      else openSettings('projects', 'project-settings');
     },
     /* cmd.project.archive / cmd.project.unarchive: reversible; nothing on disk changes */
     async archive(id) {
@@ -1242,8 +1249,8 @@
     /* cmd.settings.open with a pm.settings_route_request.v1 naming the settings-transfer manager */
     copySettingsInto(id) {
       const p = get(id); if (!p) return;
-      toast('Copy settings into ' + p.name, 'Opens Settings Transfer to copy settings into ' + p.name + '. The choices there are the same as New Project’s.', 'info');
-      if (W.PM_PAGES) W.PM_PAGES.go('settings');
+      if (p.lifecycle === 'listed') setActive(id);
+      openSettings('system', 'settings-transfer');
     },
     /* the copied settings from New Project, undone (SSYS-007 restore point) */
     async undoCopied(id) {
@@ -1317,10 +1324,26 @@
     const root = D.querySelector('#panel-projects > .pjx-root');
     if (!root || !PJX.split || !PJX.parts) return;
     S.root = root;
+    root.dataset.scenario = S.scenario;
     S.mounted = true;
-    PJX.parts.handle(PJX.split);
+    S.unhandle = PJX.parts.handle(PJX.split);
     PJX.split.mount(root);
-    PJX.observeFacts?.(root);
+    if (!S.factsObserved) {
+      PJX.observeFacts?.(root);
+      S.factsObserved = true;
+    }
+  }
+
+  function resetFixture(scenario) {
+    if (!['demo', 'first', 'many'].includes(scenario)) return;
+    PJX.split.unmount();
+    S.unhandle?.();
+    S.root?.replaceChildren();
+    S.mounted = false;
+    S.scenario = scenario;
+    S.world = freshWorld(scenario);
+    S.ops = {};
+    if (W.PM_PAGES?.current === 'projects') mount();
   }
 
   function rerender() {
@@ -1330,6 +1353,7 @@
   function pageChanged(page) {
     D.body.classList.toggle('pjx-page-active', page === 'projects');
     if (page === 'projects') {
+      readRunMode();
       if (S.mounted) rerender();
       else mount();
     }
@@ -1359,6 +1383,6 @@
       emit('change', { why: 'runmode' });
     },
     all, get, listed, archived, primary, safety, counts, statusWord, moreItems, deleteItem, setActive,
-    busy, refresh, mount, rerender, openNew, freshWorld
+    busy, refresh, mount, rerender, openNew, openSettings, resetFixture
   };
 })(window);

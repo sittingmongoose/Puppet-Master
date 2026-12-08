@@ -916,6 +916,20 @@ function refreshMax(rec) {
 
 function rowActions(rec) {
   var actions = [];
+  if (window.PM_PROJECTS) {
+    var P = window.PM_PROJECTS;
+    if (!rec.newChat) {
+      var main = P.h('button.pmw-act.pjx-home-newmain', {
+        type: 'button', 'data-c-key': 'home:newchat', 'aria-haspopup': 'menu', 'data-cmd': 'cmd.chat.new'
+      }, P.h('span', { html: P.icon('plus', 13), 'aria-hidden': 'true' }),
+      P.h('span.pjx-home-label', { text: P.w('nc.home.new') }),
+      P.h('span.pjx-home-chev', { html: P.icon('chevron-down', 12), 'aria-hidden': 'true' }));
+      P.tip(main, P.w('nc.home.new'), P.w('nc.new.menuTip'));
+      main.addEventListener('click', function () { P.chat?.newMenu(main); });
+      rec.newChat = P.h('span.pjx-home-new', { role: 'group', 'aria-label': P.w('nc.home.group') }, main);
+    }
+    actions.push({ id: 'new-chat', el: rec.newChat });
+  }
   if (rec.type === 'engine' && rec.b) {
     actions.push({ id: 'add', label: 'Add widget', icon: 'plus', detail: 'Pick a widget for this dashboard', run: function (e, button) { addPicker(rec, button); } });
     actions.push({ id: 'board', label: 'Board', icon: 'layout', detail: 'Dashboards, range, scope, Start from, presets, Live', menu: function () { return boardMenu(rec); } });
