@@ -363,7 +363,9 @@ const O55FS_EDGE_MS = 600;
 let o55fsLandStep = null;   /* { sc, end, n }: a landing's smooth last pixel still running */
 const o55fsLandInput = e => {
   const st = o55fsLandStep, held = o55fsEdgeHeld;
-  if (!e.isTrusted || (!st && !held)) return;
+  if (!e.isTrusted) return;
+  PLACE.endScroller = null;
+  if (!st && !held) return;
   o55fsLandStep = null;
   const sc = root.querySelector('#settings-document');
   if (!sc) return;
@@ -394,6 +396,7 @@ const o55fsUnlaid = sc => {
   return false;
 };
 window.addEventListener('keydown', e => {
+  if (e.isTrusted) PLACE.endScroller = null;
   o55fsEdge = null; o55fsEdgeHeld = null; o55fsStepAt = -Infinity; o55fsLandStep = null;
   /* cheapest tests first: any other key (typing) returns before a style read */
   const step = Object.prototype.hasOwnProperty.call(O55FS_STEP_KEYS, e.key) && !e.ctrlKey;
@@ -498,6 +501,7 @@ function o55fsEdgeLand(sc, end) {
      replaces it (the same reversals: 6 of 6 and 6 of 6 kept). That 1 px step is ended where the reader put the page by
      their next wheel, pointer press or touch (o55fsLandInput), or put exactly at the edge after four frames. */
   const edge = end ? sc.scrollHeight - sc.clientHeight : 0;
+  PLACE.endScroller = end ? sc : null;
   sc.scrollTo({ top: end ? edge - 1 : 1, behavior: 'instant' });
   sc.scrollTo({ top: edge, behavior: 'smooth' });
   const step = o55fsLandStep = { sc, end, n: 0 };

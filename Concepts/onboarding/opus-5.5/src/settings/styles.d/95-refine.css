@@ -2,7 +2,7 @@
    A row is its name and its control. The sentence under a row, a section or a page shows when "Explain" is on. */
 
 /* ---- explanations on request ---- */
-#panel-settings > #pm-settings-root:not([data-rf-explain="on"]) :is(.setting-description, .pm51-row-help, .pm51-section-help, .o55-group-help, .workspace-separator > p, .pm51-stat-help, .pm51-field-help) { display: none; }
+#panel-settings > #pm-settings-root:not([data-rf-explain="on"]) :is(.setting-description:not(:where(.mm-intro .setting-description)), .pm51-row-help, .pm51-section-help, .o55-group-help, .workspace-separator > p, .pm51-stat-help, .pm51-field-help) { display: none; }
 
 /* ---- the Explain button, beside Page options ---- */
 #panel-settings .rf-explain { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 11px; border: 1px solid var(--k3-line); border-radius: var(--k3-radius-md, 8px); background: transparent; color: var(--k3-text-2); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }

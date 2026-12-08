@@ -128,6 +128,9 @@ html[data-theme^="retro"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mg
 
 /* A manager's own row straight inside More options keeps the same room at its end as the rows around it. */
 #panel-settings .pm51-mgr .pm51-advanced-body > .pm51-rows > .pm51-row > .pm51-row-control { padding-right: 50px; }
+@container pm51-detail (max-width: 540px) {
+  #panel-settings .pm51-mgr .pm51-detail .pm51-rows > .pm51-row > .pm51-row-control { justify-content: flex-start; padding-right: 0; }
+}
 
 /* Notifications: the master switch stood bare on the page, its name 17 px left of every card's text and its switch
    17 px right of every other switch. It is a card like the ones under it. */

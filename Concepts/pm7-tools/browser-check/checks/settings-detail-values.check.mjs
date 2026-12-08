@@ -186,6 +186,7 @@ for (const surface of ['normal', 'sandbox']) {
 		await t.app.resetLayout();
 		await f.locator('#tab-settings').click();
 		await t.settle();
+		const serverChapter = await f.locator('.domain-link[data-domain="servers-access"]').count() ? 'servers-access' : CASES.servers.chapter;
 
 		for (const look of looks) {
 			await t.viewport(1390, 900);
@@ -201,7 +202,7 @@ for (const surface of ['normal', 'sandbox']) {
 					let guarded = false;
 					for (const name of cases) {
 						const c = CASES[name];
-						await go(t, f, c.chapter, c.ws);
+						await go(t, f, name === 'servers' ? serverChapter : c.chapter, c.ws);
 						if (!guarded) { await guardPaintedLook(t, f, look, cell); guarded = true; }
 						const seen = [], found = new Set(), misses = [];
 						let picked = 0;
