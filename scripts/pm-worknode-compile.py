@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import bisect
 import collections
+import collections.abc
 import copy
 import datetime
 import difflib
@@ -1184,6 +1185,12 @@ class ConvertedStats:
 
 
 class PlanIndex:
+    def input_sha256(self, attribute: str) -> str:
+        cache = self.__dict__.setdefault("input_sha256_cache", {})
+        if attribute not in cache:
+            cache[attribute] = sha256_file(getattr(self, attribute))
+        return cache[attribute]
+
     def __init__(self, root: Path, decision_dir: Path | None) -> None:
         self.root = root
         index_dir = root / "Plans/.plan_index"
@@ -4815,21 +4822,58 @@ def token_occurrences(index: PlanIndex, token: str, home: list[str]) -> list[dic
                 found.append({"doc": location["path"], "line": clause_line(index, unit_id, clause), "text": clause.strip(),
                               "retired": clause_retires(clause, token), "marked": False})
     for doc in dict.fromkeys(index.units[unit_id]["owner_doc"] for unit_id in home):
-        lines = index.references.doc_lines(doc)
-        history = index.owner_rules.history(doc)
+        found.extend(doc_token_occurrences(index, doc, token))
+    return found
+
+
+def unfenced_doc_text(index: PlanIndex, doc: str) -> tuple[str, list[int], list[int]]:
+    cache = index.__dict__.setdefault("unfenced_doc_text_cache", {})
+    if doc not in cache:
+        kept: list[str] = []
+        numbers: list[int] = []
+        starts: list[int] = []
+        at = 0
         fenced = False
-        for number, line in enumerate(lines, 1):
+        for number, line in enumerate(index.references.doc_lines(doc), 1):
             if line.strip().startswith("```"):
                 fenced = not fenced
                 continue
-            if fenced or (token not in line and not (token.endswith(".") and token[:-1] in line)):
+            if fenced:
                 continue
+            starts.append(at)
+            numbers.append(number)
+            kept.append(line)
+            at += len(line) + 1
+        cache[doc] = ("\n".join(kept), starts, numbers)
+    return cache[doc]
+
+
+def doc_token_occurrences(index: PlanIndex, doc: str, token: str) -> list[dict[str, Any]]:
+    cache = index.__dict__.setdefault("doc_token_occurrences_cache", {})
+    key = (doc, token)
+    if key not in cache:
+        text, starts, numbers = unfenced_doc_text(index, doc)
+        hits: set[int] = set()
+        for needle in dict.fromkeys([token, token[:-1]] if token.endswith(".") and len(token) > 1 else [token]):
+            at = text.find(needle) if needle else -1
+            while at >= 0:
+                slot = bisect.bisect_right(starts, at) - 1
+                hits.add(slot)
+                nxt = starts[slot + 1] if slot + 1 < len(starts) else len(text)
+                at = text.find(needle, max(at + 1, nxt))
+        history = index.owner_rules.history(doc) if hits else {}
+        lines = index.references.doc_lines(doc)
+        found: list[dict[str, Any]] = []
+        for slot in sorted(hits):
+            number = numbers[slot]
+            line = lines[number - 1]
             marked = history.get(number, {}).get("out") not in (None, *LIVE_MARKS)
             for clause in token_clauses(line):
                 if token_spots(clause, token):
                     found.append({"doc": doc, "line": number, "text": line.strip(),
                                   "retired": clause_retires(clause, token), "marked": marked})
-    return found
+        cache[key] = found
+    return [dict(entry) for entry in cache[key]]
 
 
 def token_status(index: PlanIndex, token: str, home: list[str]) -> dict[str, Any]:
@@ -5298,8 +5342,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
             },
             "provenance": {
                 "plan_head": head,
-                "plan_index_sha256": sha256_file(index.units_path),
-                "registry_sha256": sha256_file(index.registry_path),
+                "plan_index_sha256": index.input_sha256("units_path"),
+                "registry_sha256": index.input_sha256("registry_path"),
                 "decision_records_sha256": index.decision_records_sha256,
                 "compiler_version": COMPILER_VERSION,
                 "compile_id": compile_id,
@@ -6377,11 +6421,38 @@ def schema_document(index: PlanIndex, path: str) -> tuple[Any, dict[tuple[Any, .
             cache[path] = (None, {}, "not_defined_in_plans")
         else:
             try:
-                document, spans = json_with_spans(target.read_text(encoding="utf-8"))
-                cache[path] = (document, spans, None)
+                text = target.read_text(encoding="utf-8")
+                cache[path] = (json.loads(text, parse_constant=reject_json_constant), LazySpans(text), None)
             except (OSError, UnicodeDecodeError, ValueError, IndexError, RecursionError):
                 cache[path] = (None, {}, "unparseable")
     return cache[path]
+
+
+def reject_json_constant(name: str) -> Any:
+    raise ValueError(f"{name} is not JSON")
+
+
+class LazySpans(collections.abc.Mapping):
+    def __init__(self, text: str) -> None:
+        self.text = text
+        self.held: dict[tuple[Any, ...], tuple[int, int]] | None = None
+
+    def data(self) -> dict[tuple[Any, ...], tuple[int, int]]:
+        if self.held is None:
+            try:
+                self.held = json_with_spans(self.text)[1]
+            except (ValueError, IndexError, RecursionError):
+                self.held = {}
+        return self.held
+
+    def __getitem__(self, path: tuple[Any, ...]) -> tuple[int, int]:
+        return self.data()[path]
+
+    def __iter__(self) -> Iterable[tuple[Any, ...]]:
+        return iter(self.data())
+
+    def __len__(self) -> int:
+        return len(self.data())
 
 
 def schema_file(index: PlanIndex, path: str) -> tuple[Any, str | None]:
@@ -7229,6 +7300,28 @@ def schema_prose_conflicts(index: PlanIndex, worknode: dict[str, Any],
     return schema_prose_lint(index, worknode, binding)[0]
 
 
+def lint_sentence_facts(index: PlanIndex, unit_id: str) -> list[dict[str, Any]]:
+    cache = index.__dict__.setdefault("lint_sentence_facts_cache", {})
+    if unit_id not in cache:
+        held: list[dict[str, Any]] = []
+        for sentence in unit_sentence_spans(index, unit_id):
+            text = sentence[0]
+            live = lambda match: not claim_negated(text, match.start(), match.end())
+            held.append({
+                "sentence": sentence,
+                "families": [(match.group(1) or match.group(2)).split("/")
+                             for match in LINT_OPTIONAL_FAMILY.finditer(text) if live(match)],
+                "payload_fields": [match.group(1) for match in LINT_PAYLOAD_FIELD.finditer(text) if live(match)],
+                "optional_fields": [next(group for group in match.groups() if group)
+                                    for match in LINT_FIELD_OPTIONAL.finditer(text) if live(match)],
+                "field_values": ([match.groups() for match in LINT_FIELD_VALUE.finditer(text) if live(match)]
+                                 if len(re.findall(r"`[^`]+`", text)) <= 4 else []),
+                "sizes": LINT_SIZE.findall(text),
+            })
+        cache[unit_id] = held
+    return cache[unit_id]
+
+
 def schema_prose_lint(index: PlanIndex, worknode: dict[str, Any],
                       binding: dict[str, Any] | None) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     cache = index.__dict__.setdefault("lint_cache", {})
@@ -7261,58 +7354,55 @@ def schema_prose_lint(index: PlanIndex, worknode: dict[str, Any],
             required = [field for field in node.get("required") or [] if isinstance(field, str)]
             closed = node.get("additionalProperties") is False or node.get("unevaluatedProperties") is False
             closure = "additionalProperties" if node.get("additionalProperties") is False else "unevaluatedProperties"
+            parts = {part for prop in props for part in prop.lower().split("_")}
+            bounded = [(field, spec, re.compile(rf"(?<![\w.]){re.escape(field)}(?!\w)")) for field, spec in props.items()
+                       if isinstance(spec, dict) and "maxLength" in spec]
             for unit_id in entry["citers"]:
                 if unit_id not in index.units:
                     continue
                 adopted = held["payload"] and (entry["kind"] == "inline" or any(
                     "payload" in text.lower() for text, _, _ in citing_sentences(index, unit_id, entry["path"])))
-                for sentence in unit_sentence_spans(index, unit_id):
+                for facts in lint_sentence_facts(index, unit_id):
+                    sentence = facts["sentence"]
                     text = sentence[0]
                     named = held.get("named")
                     if named is not None and named not in text:
                         continue
                     if closed and (adopted or named is not None):
-                        for match in LINT_OPTIONAL_FAMILY.finditer(text):
-                            if claim_negated(text, match.start(), match.end()):
-                                continue
-                            for word in (match.group(1) or match.group(2)).split("/"):
-                                parts = {part for prop in props for part in prop.lower().split("_")}
+                        for words in facts["families"]:
+                            for word in words:
                                 if word.lower() not in parts:
                                     record(flags, (held["key"], unit_id, "undefined_field", word.lower()), held,
                                            "undefined_field", word, unit_id, sentence,
                                            keyword_anchor(held, closure), {"claim": "optional fields the prose names"})
-                        for match in LINT_PAYLOAD_FIELD.finditer(text):
-                            field = match.group(1)
-                            if field in props or claim_negated(text, match.start(), match.end()):
+                        for field in facts["payload_fields"]:
+                            if field in props:
                                 continue
                             record(flags, (held["key"], unit_id, "undefined_field", field), held, "undefined_field",
                                    field, unit_id, sentence, keyword_anchor(held, closure),
                                    {"claim": "payload field the prose names"})
-                    for match in LINT_FIELD_OPTIONAL.finditer(text):
-                        field = next(group for group in match.groups() if group)
-                        if field in required and field in props and not claim_negated(text, match.start(), match.end()):
+                    for field in facts["optional_fields"]:
+                        if field in required and field in props:
                             record(flags, (held["key"], unit_id, "required_optional", field), held, "required_optional",
                                    field, unit_id, sentence, keyword_anchor(held, "required"),
                                    {"claim": "the prose calls a required field optional"})
-                    if len(re.findall(r"`[^`]+`", text)) <= 4:
-                        for match in LINT_FIELD_VALUE.finditer(text):
-                            field, value = match.groups()
-                            spec = props.get(field)
-                            if not isinstance(spec, dict) or claim_negated(text, match.start(), match.end()):
-                                continue
-                            allowed = ([str(item) for item in spec["enum"]] if isinstance(spec.get("enum"), list)
-                                       else [str(spec["const"])] if "const" in spec else None)
-                            if allowed is not None and value not in allowed:
-                                word = "enum" if "enum" in spec else "const"
-                                record(flags, (held["key"], unit_id, "enum_value", field), held, "enum_value", field,
-                                       unit_id, sentence, keyword_anchor(held, "properties", field, word),
-                                       {"claim": f"the prose sets {field} to {value}, outside {allowed}"})
-                    for field, spec in props.items():
-                        if not isinstance(spec, dict) or "maxLength" not in spec:
+                    for field, value in facts["field_values"]:
+                        spec = props.get(field)
+                        if not isinstance(spec, dict):
                             continue
-                        if not re.search(rf"(?<![\w.]){re.escape(field)}(?!\w)", text):
+                        allowed = ([str(item) for item in spec["enum"]] if isinstance(spec.get("enum"), list)
+                                   else [str(spec["const"])] if "const" in spec else None)
+                        if allowed is not None and value not in allowed:
+                            word = "enum" if "enum" in spec else "const"
+                            record(flags, (held["key"], unit_id, "enum_value", field), held, "enum_value", field,
+                                   unit_id, sentence, keyword_anchor(held, "properties", field, word),
+                                   {"claim": f"the prose sets {field} to {value}, outside {allowed}"})
+                    if not facts["sizes"]:
+                        continue
+                    for field, spec, pattern in bounded:
+                        if not pattern.search(text):
                             continue
-                        for amount, scale in LINT_SIZE.findall(text):
+                        for amount, scale in facts["sizes"]:
                             size = int(amount.replace(",", "")) * SIZE_SCALE[scale]
                             note = ("the schema bounds characters and the prose bounds UTF-8 bytes; a string within "
                                     f"maxLength {spec['maxLength']} can exceed {amount} {scale} in bytes"
