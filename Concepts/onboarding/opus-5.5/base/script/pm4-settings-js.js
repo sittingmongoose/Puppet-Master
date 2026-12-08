@@ -3034,7 +3034,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     kept.forEach(id=>{delete prepared.copied[id];});
     if(!Object.keys(prepared.copied).length&&!prepared.copyAccountReferences)return {ok:false,reason:'Every changed value is configured to keep the destination.'};
     const registry=window.PM_SETTINGS_REGISTRY,batch=registry&&registry.applyDetachedProjectCopy,receiptId=uid('settings-copy'),createRollback=options.rollback!==false;
-    const prior={settings:clone(target.settings),changed:clone(target.changed)};
+    const prior={settings:clone(target.settings),changed:clone(target.changed),settingsRestoredDefaults:clone(target.settingsRestoredDefaults||{})};
     let ownerResult=null,applied=registry?null:prepared.copied,fixtureMode=!registry;
     if(registry){
       if(typeof batch!=='function')return {ok:false,reason:'The Settings owner does not expose the required atomic detached-copy transaction.'};
@@ -3078,7 +3078,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     }else{
       const prior=target.settingsTransferRollbacks?.[item.rollback_ref];if(!prior)return {ok:false,reason:'The concept fixture rollback snapshot is unavailable.'};
       /* DL-2608: a restore point saved before the retirement may hold the retired interview switch; it never becomes current */
-      target.settings=clone(prior.settings);target.changed=clone(prior.changed);window.PM7_SETTINGS_TOME.scrubRetired(target);delete target.settingsTransferRollbacks[item.rollback_ref];receiptId=item.rollback_ref;
+      target.settings=clone(prior.settings);target.changed=clone(prior.changed);target.settingsRestoredDefaults=clone(prior.settingsRestoredDefaults||{});window.PM7_SETTINGS_TOME.scrubRetired(target);delete target.settingsTransferRollbacks[item.rollback_ref];receiptId=item.rollback_ref;
     }
     saveTransferContext(context);renderApp();if(target===state)window.PM7_SETTINGS_TOME.applyPaint(state);return {ok:true,receiptId};
   }
