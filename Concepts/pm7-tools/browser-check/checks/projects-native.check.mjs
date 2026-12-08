@@ -272,7 +272,7 @@ export const tests = {
 		const before = await state();
 		for (const [id, actions, outcome] of [
 			['old-portfolio', ['orch'], 'archived'],
-			['recipe-app', ['orch'], 'Resume'],
+			['recipe-app', ['orch'], 'Finish setting up'],
 			['experiment', ['orch', 'plan'], 'Repair|Find'],
 			['garden-notes', ['orch', 'plan'], 'Can’t open']
 		]) {
@@ -289,6 +289,37 @@ export const tests = {
 				if (await f.locator('.pjx-dlg:visible').count()) await f.locator('.pjx-dlg:visible .pjx-dlg-x').last().click();
 			}
 		}
+	},
+	async 'Renaming the open Project updates names in already-opened Settings'(t) {
+		await t.emulate({ reducedMotion: 'reduce' });
+		await t.viewport(1920, 1080);
+		const f = await t.app.open();
+		if (await f.locator('#projectMenuLabel').textContent() !== 'tastebook') {
+			await f.locator('#projectMenuBtn').click();
+			await f.locator('#projectMenu [data-project="tastebook"]').click();
+		}
+		await f.locator('#tab-settings').click();
+		await f.locator('#panel-settings .project-pill:visible').first().waitFor({ state: 'visible' });
+		const before = await f.evaluate(() => {
+			const { home, domain, workspace } = window.PM12_KIMI.getState();
+			return { home, domain, workspace };
+		});
+		await f.locator('#tab-projects').click();
+		await f.locator('#pjxc .pjxc-row[data-pid="tastebook"]').click();
+		await f.locator('[data-c-key="h:more"]').click();
+		await f.getByRole('menu', { name: 'More for tastebook', exact: true }).getByText('Rename…', { exact: true }).click();
+		const dialog = f.getByRole('dialog', { name: 'Rename tastebook' });
+		await dialog.locator('input').fill('Kitchen notebook');
+		await dialog.getByRole('button', { name: 'Rename', exact: true }).click();
+		await dialog.waitFor({ state: 'hidden' });
+		await f.locator('#tab-settings').click();
+		const pill = f.locator('#panel-settings .project-pill:visible').first();
+		await t.equal('the already-mounted Settings pill shows the renamed Project', (await pill.innerText()).trim(), 'Kitchen notebook');
+		const after = await f.evaluate(() => {
+			const { home, domain, workspace } = window.PM12_KIMI.getState();
+			return { home, domain, workspace };
+		});
+		await t.equal('renaming does not reset the Settings route', JSON.stringify(after), JSON.stringify(before));
 	},
 	async 'No-project chat gates Planning Wizard, PRD Builder and Orchestrator and keeps the active Project'(t) {
 		await t.emulate({ reducedMotion: 'reduce' });
