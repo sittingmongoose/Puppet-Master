@@ -119,9 +119,9 @@
     ]) });
     const projectId = context.project?.id;
     const hist = PM51.section({ title: 'History', help: last ? 'Transfers for ' + (context.project?.label || 'No project') + '. A copy or load can be rolled back while its restore point is kept.' : '', body: H.length ? PM51.list(H.map((x, i) => ({
-      data: { 'project-id': projectId },
+      data: { 'project-id': projectId, 'receipt-id': transferReceiptId(x) },
       title: x.action, meta: `${x.time} · ${x.categories != null ? plural(x.categories, 'kind') + ' of settings · ' : ''}${String(x.result || '').replace(/concept fixture/gi, 'example data').replace(/Detached snapshot · /i, '')}`, avatar: icon(/save|export/i.test(x.action) ? 'download' : /load|import/i.test(x.action) ? 'upload' : 'copy'),
-      end: (x.rollback_available ? PM51.btn({ label: 'Roll back', small: true, icon: 'restore', action: 'pm51-transfer-rollback', data: { index: i, 'project-id': projectId, 'rollback-ref': x.rollback_ref } }) : '')
+      end: (x.rollback_available ? PM51.btn({ label: 'Roll back', small: true, icon: 'restore', action: 'pm51-transfer-rollback', data: { index: i, 'project-id': projectId, 'receipt-id': transferReceiptId(x), 'rollback-ref': x.rollback_ref } }) : '')
         + PM51.iconBtn({ icon: 'more', label: `More for ${x.action}`, callback: el => PM51.menu(el, [
           { label: 'Details', icon: 'info', onClick: () => historyPanel(i) },
           { separator: true },
@@ -300,15 +300,17 @@
     el.closest('.pm51-seg')?.querySelectorAll('button').forEach(b => { const on = b.dataset.value === v; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   });
   PM51.on('transfer-w-flag', el => { const w = PM51.wizardOf(el); if (!w) return; const k = ds(el, 'key'); w.draft[k] = !w.draft[k]; el.classList.toggle('on', !!w.draft[k]); el.setAttribute('aria-checked', String(!!w.draft[k])); });
+  function transferReceiptId(item) { return item?.receipt_id || item?.rollback_ref; }
   PM51.on('transfer-rollback', el => {
-    const projectId = el.dataset.projectId, rollbackRef = el.dataset.rollbackRef;
+    const { projectId, receiptId, rollbackRef } = el.dataset;
     const context = boundTransferContext({ destinationProjectId: projectId });
     const item = context && history(context.state)[Number(ds(el, 'index'))];
-    if (!item?.rollback_available || !rollbackRef || item.rollback_ref !== rollbackRef) return;
+    const matchesReceipt = () => !!item?.rollback_available && !!receiptId && !!rollbackRef && transferReceiptId(item) === receiptId && item.rollback_ref === rollbackRef;
+    if (!matchesReceipt()) return;
     PM51.confirm('Roll back this change?', `Settings for ${context.project.label} go back to how they were before “${item.action}”.`, 'Roll back', () => {
       const current = boundTransferContext({ destinationProjectId: projectId });
       const index = current?.state === context.state ? history(current.state).indexOf(item) : -1;
-      if (index < 0 || !item.rollback_available || item.rollback_ref !== rollbackRef) return false;
+      if (index < 0 || !matchesReceipt()) return false;
       const r = rollbackDetachedSettingsCopy(index, { destinationProjectId: projectId });
       if (!r.ok) { PM51.toast('Could not roll back', friendly(r.reason), 'error'); return; }
       item.rollback_available = false; item.result = `${item.result} · rolled back ${nowLabel()}`;

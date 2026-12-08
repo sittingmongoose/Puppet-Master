@@ -243,6 +243,10 @@ export const tests = {
 			const detached = host.locator('[data-action="pm51-transfer-rollback"][data-project-id="' + id + '"]');
 			await detached.first().waitFor({ state: 'visible' });
 			const stale = await detached.first().evaluate(el => ({ ...el.dataset }));
+			const receipt = await f.evaluate(id => window.PM7_SETTINGS_TOME.projectSnapshot(id)?.settingsSourceSnapshot?.receipt_id, id);
+			await t.check(id + ' rollback carries the persisted copy receipt', Boolean(receipt) && stale.receiptId === receipt);
+			await f.evaluate(row => window.PM12_KIMI.dispatchAction(row.action, { ...row, receiptId: 'different-receipt' }), stale);
+			await t.equal('a different ' + id + ' receipt cannot open a rollback confirmation', await f.locator('#pm-settings-portals [role="dialog"]').filter({ hasText: 'Roll back this change?' }).count(), 0);
 			await t.check(id + ' visibly owns the active Transfer History', (await host.getByText('Transfers for ' + id + '.', { exact: false }).count()) > 0);
 			await f.locator('#tab-dashboard').click();
 			await f.locator('#tab-settings').click();
