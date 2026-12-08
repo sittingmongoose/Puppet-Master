@@ -1052,7 +1052,19 @@
     replan(id) { const p = get(id); if (!p) return; toast('Planning Wizard', 'Re-planning ' + p.name + ' from its current settings.', 'info'); if (W.PM_PAGES) W.PM_PAGES.go('wizard'); },
     orchestrator(id) { const p = get(id); if (!p) return; if (W.PM_PAGES) W.PM_PAGES.go('orchestrator'); },
     reveal(id) { const p = get(id); if (p) toast('Shown in your file manager', p.where.path, 'info'); },
-    copyPath(id) { const p = get(id); if (!p) return; try { W.navigator.clipboard.writeText(p.where.path); } catch (e) { /* no clipboard */ } toast('Path copied', p.where.path, 'success'); },
+    async copyPath(id) {
+      const p = get(id);
+      if (!p) return;
+      try {
+        await W.navigator.clipboard.writeText(p.where.path);
+        toast('Path copied', p.where.path, 'success');
+      } catch {
+        const input = h('input.pjx-input', { type: 'text', readonly: true, 'aria-label': 'Project path', value: p.where.path });
+        const body = h('div.pjxc-dlgstack', null, h('p.pjx-q-lead', { text: 'Clipboard access is unavailable here. You can select and copy the path.' }), input);
+        dialog({ title: 'Project path', body });
+        requestAnimationFrame(() => input.select());
+      }
+    },
     rename(id, name) { const p = get(id); if (!p || !name) return; p.name = name; emit('change', { why: 'rename', id }); toast('Renamed to ' + name, 'Only the name changed. Its folder and history are the same.', 'success'); },
     /* the project created by the New Project flow (flow.js calls this with the reviewed draft) */
     add(p) { S.world.projects.push(p); emit('change', { why: 'add', id: p.id }); },

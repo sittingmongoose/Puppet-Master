@@ -5,7 +5,7 @@ const state = (f) => f.evaluate(() => {
 	const c = window.PJX.split.state();
 	const fact = document.querySelector('#pjxc .pjxc-facts > .pmu-fact'), val = document.querySelector('#pjxc .pjxc-facts .pmu-factv');
 	return {
-		read: document.documentElement.getAttribute('data-pjx-read'), api: window.PJX.read.get(), mounted: window.PJX.S.mounted, sel: c && c.sel,
+		read: (window.PM_PROJECTS ? window.PJX.read.get() : document.documentElement.getAttribute('data-pjx-read')), api: window.PJX.read.get(), mounted: window.PJX.S.mounted, sel: c && c.sel,
 		marks: document.querySelectorAll('#pjxc [data-v3-long], #pjxc [data-v3-stack]').length,
 		factDisplay: fact ? getComputedStyle(fact).display : null, valAlign: val ? getComputedStyle(val).textAlign : null,
 		// a plain value is regular weight exactly (the looks' static faces turn anything from 401 to 500 into medium); a status value keeps its weight
@@ -142,13 +142,13 @@ export const tests = {
 		await t.page.waitForTimeout(250);
 		await t.shot('v3-backup', 'Split v3, Backup and Where it lives (LOOK)');
 		// one column of wide plates: values fit beside their labels again, and only a sentence goes under its label
-		await t.page.selectOption('#width', '1024');
+		await t.app.width(t, '1024');
 		await t.app.until(t, f, '1024: Backup is beside its labels again', () => { const g = document.querySelector('#pjxc [data-plate="backup"] .pjxc-facts'); return !!g && !g.hasAttribute('data-v3-stack') && getComputedStyle(g).gridTemplateColumns.split(' ').length === 2; }, null, 10000);
 		p = await plates(f);
 		await t.check('1024: Where work runs is beside', /^beside:/.test(p.work), p.work);
 		await t.check('1024: no value beside its label runs past three lines', (await tallestBeside(f)) <= 3, String(await tallestBeside(f)));
 		// the narrowest pane stacks by its container rule, with or without marks
-		await t.page.selectOption('#width', '640');
+		await t.app.width(t, '640');
 		await t.app.until(t, f, '640: one column of facts', () => { const g = document.querySelector('#pjxc .pjxc-facts'); return !!g && getComputedStyle(g).gridTemplateColumns.split(' ').length === 1; }, null, 10000);
 	},
 	async 'audit: every Project and New Project in v3'(t) {
@@ -181,14 +181,14 @@ export const tests = {
 		await t.page.keyboard.press('Escape');
 		for (const w of ['1280', '1024', '860', '640']) {
 			await t.app.moment(t, 'photosorter');
-			await t.page.selectOption('#width', w);
+			await t.app.width(t, w);
 			await t.page.waitForTimeout(900);
 			await audit(t, f, `v3 at ${w}`);
 			await sameLayout(t, f, `v3 at ${w}`);
 		}
 		// every plate of the busiest Project at each width (review r2, N4: at 860 every head had its glyph on its own line)
 		for (const w of ['1280', '1024', '860', '640', '']) {
-			await t.page.selectOption('#width', w);
+			await t.app.width(t, w);
 			await f.evaluate(() => window.PJX.split.select('tastebook'));
 			await t.app.until(t, f, `tastebook at ${w || 'full width'}: its plates are drawn`, () => document.querySelectorAll('#pjxc .pjxc-plate[data-head="plate"] > .pmu-cardhead').length >= 5, null, 10000);
 			await t.page.waitForTimeout(500);
@@ -204,9 +204,9 @@ export const tests = {
 			await t.step(look, async () => {
 				if (look !== 'basic-dark') await t.app.look(t, look);
 				for (const sc of ['demo', 'first', 'many']) {
-					await t.page.selectOption('#scenario', sc);
+					await t.app.scenario(t, sc);
 					await t.app.page(t, f, 'projects');
-					await t.app.until(t, f, `${look}, ${sc}: the page is drawn`, (x) => { const r = document.querySelector('.pjx-root'); return !!document.querySelector('#pjxc') && !!r && r.getAttribute('data-scenario') === x && document.documentElement.getAttribute('data-pjx-read') === 'v3'; }, sc, 12000);
+					await t.app.until(t, f, `${look}, ${sc}: the page is drawn`, (x) => { const r = document.querySelector('.pjx-root'); return !!document.querySelector('#pjxc') && !!r && r.getAttribute('data-scenario') === x && (window.PM_PROJECTS ? window.PJX.read.get() : document.documentElement.getAttribute('data-pjx-read')) === 'v3'; }, sc, 12000);
 					if (sc === 'demo') {
 						await f.evaluate(() => window.PJX.split.select('tastebook'));
 						await t.app.until(t, f, `${look}: tastebook is the chosen row`, () => /tastebook/.test((document.querySelector('#pjxc .pjxc-row[aria-current="true"]') || {}).textContent || ''), null, 8000);
@@ -217,7 +217,7 @@ export const tests = {
 				}
 			});
 		}
-		await t.page.selectOption('#scenario', 'demo');
+		await t.app.scenario(t, 'demo');
 		await t.app.look(t, 'basic-dark');
 	},
 	/* the 2026-11-10 fix pass's parts (SPEC-split-v3 R9): Where work runs' rows, the sync paused on a clash, and the
@@ -326,7 +326,7 @@ export const tests = {
 			let minPx = 99;
 			const tw = document.createTreeWalker(list, NodeFilter.SHOW_TEXT);
 			for (let n = tw.nextNode(); n; n = tw.nextNode()) { if (!n.nodeValue.trim() || !n.parentElement.getClientRects().length) continue; minPx = Math.min(minPx, parseFloat(getComputedStyle(n.parentElement).fontSize)); }
-			return { read: document.documentElement.getAttribute('data-pjx-read'), vw: innerWidth, vh: innerHeight, clip: Math.round(lr.bottom), arch: arch ? [Math.round(arch.getBoundingClientRect().top), Math.round(arch.getBoundingClientRect().bottom)] : null,
+			return { read: (window.PM_PROJECTS ? window.PJX.read.get() : document.documentElement.getAttribute('data-pjx-read')), vw: innerWidth, vh: innerHeight, clip: Math.round(lr.bottom), arch: arch ? [Math.round(arch.getBoundingClientRect().top), Math.round(arch.getBoundingClientRect().bottom)] : null,
 				overflow: list.scrollHeight - list.clientHeight, rows: Array.from(list.querySelectorAll('.pjxc-row')).map((r) => Math.round(r.getBoundingClientRect().height)), seps, minPx,
 				words: list.innerText.replace(/\s+/g, ' ').trim(), acts: Array.from(list.querySelectorAll('button, a, input, [role="button"]')).map((b) => b.getAttribute('data-c-key') || b.textContent.trim()).join('|') };
 		});

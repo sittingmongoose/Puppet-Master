@@ -38,7 +38,7 @@
   let C = null;   // the mounted concept's state; null while another concept is shown
   function fresh(root) {
     return {
-      root, els: {}, slots: new Map(), offs: [], timers: [], ro: null,
+      root, els: {}, slots: new Map(), offs: [], timers: new Set(), ro: null,
       sel: null, lastSel: null, mode: 'project', prevSel: null, swap: false,
       q: '', show: 'all', stack: 'all', status: 'all', order: 'recent', archivedOpen: false,
       narrow: false, drawer: false,
@@ -57,7 +57,15 @@
   const lc = (s) => (/^(Yesterday|Today)/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
   const cssEsc = (s) => (W.CSS && W.CSS.escape ? W.CSS.escape(s) : String(s).replace(/["\\]/g, '\\$&'));
   const factTone = (key) => ({ blocked: 'crit', attention: 'warn', done: 'good' }[parts().tone(key)] || null);
-  const later = (fn, ms) => { const t = setTimeout(() => { if (C) fn(); }, ms); if (C) C.timers.push(t); return t; };
+  function later(fn, ms) {
+    const view = C;
+    const id = setTimeout(() => {
+      view?.timers.delete(id);
+      if (view && C === view) fn();
+    }, ms);
+    view?.timers.add(id);
+    return id;
+  }
   const route = (title, body) => PJX.toast(title, body, 'info');
   const announce = (text) => { if (C && C.els.live) { C.els.live.textContent = ''; later(() => { C.els.live.textContent = text; }, 30); } };
 
@@ -1770,7 +1778,7 @@
       // on a sheet: the animation moves what is inside the sheets, not the sheets themselves
       E.shell.removeAttribute('data-swap');
       void E.shell.offsetWidth;
-      if (!PJX.reduced()) { E.shell.setAttribute('data-swap', ''); clearTimeout(C.swapT); C.swapT = later(() => E.shell.removeAttribute('data-swap'), 460); }
+      if (!PJX.reduced()) { E.shell.setAttribute('data-swap', ''); clearTimeout(C.swapT); C.timers.delete(C.swapT); C.swapT = later(() => E.shell.removeAttribute('data-swap'), 460); }
     }
     C.lastSel = C.sel;
     C.lastOrder = visualOrder().map((p) => p.id);

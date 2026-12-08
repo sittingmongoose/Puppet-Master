@@ -306,7 +306,7 @@
     const r = ROOT();
     const dock = r?.querySelector('#pmRoot .chat-stage > .pjx-npc-dock');
     if (!dock || !V) return;
-    const floating = r.getBoundingClientRect().width < 300;
+    const floating = narrow ?? r.getBoundingClientRect().width < 300;
     const el = D.querySelector('.pjx-npc');
     if (!el || floating !== el.classList.contains('is-floating') || (!floating && el.parentElement !== dock)) paint();
     else if (floating) {
@@ -322,7 +322,7 @@
   }
 
   function blockWorkflow(page) {
-    if (!V || V.moved) return false;
+    if (!V || V.moved || D.documentElement.matches('[data-o55-open], [data-o55-tour]')) return false;
     const kind = { wizard: 'plan', prd: 'prd', orchestrator: 'orch' }[page];
     if (!kind) return false;
     if (V.draft) {
