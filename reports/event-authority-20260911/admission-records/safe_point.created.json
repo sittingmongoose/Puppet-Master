@@ -4,7 +4,7 @@
  "family_id": "event-family-safe-point-created",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2598",
- "decision_section_sha256": "d52756241494d870af6acde7ae32321ccda861e389839ab9b3695a403c223c2c",
+ "decision_section_sha256": "53af151ca8e7d76547c2239dccdf5bbcd9f514af7c13020c4eedbe430985d78f",
  "registry_before": {
   "revision": "2026-11-16.257",
   "sha256": "1db657d7032049048594bd059b23bc7eafc261aa91e8845236171282a4e5993a",

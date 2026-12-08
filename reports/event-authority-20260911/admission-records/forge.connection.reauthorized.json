@@ -4,7 +4,7 @@
  "family_id": "event-family-forge-connection-reauthorized",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-586",
- "decision_section_sha256": "35fe56a4745b594804be6dc323ac34d260e16932f62175a8c3491f54d7eee951",
+ "decision_section_sha256": "3ae37108160e56a7b33f39e3a1579785a38b3544495b22e82aef5a351272a101",
  "registry_before": {
   "revision": "2026-11-15.66",
   "sha256": "d456484bed71ae9bffe376043f1b4e2b27a5cbc0278fe160c34760c7079027fc",

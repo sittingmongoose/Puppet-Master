@@ -4,7 +4,7 @@
  "family_id": "event-family-persona-created",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2531",
- "decision_section_sha256": "504e0e138e1e5eb8e3145bacf435be4ac3aaf492163f6bdcfa0a046f05b446d8",
+ "decision_section_sha256": "6060243d6ea2e35155f55d66305c16089a267969841618acfe6ec1260f6400be",
  "registry_before": {
   "revision": "2026-11-16.204",
   "sha256": "011f4a31e87c8026e925e9c689f60402c2ebe2ade81059e92920a30113249c99",

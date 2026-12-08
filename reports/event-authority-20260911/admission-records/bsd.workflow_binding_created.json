@@ -4,7 +4,7 @@
  "family_id": "event-family-bsd-workflow-binding-created",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2223",
- "decision_section_sha256": "b19cfed86240f68562322f197c13193dabde2fdebface5ccb81f63fc6752b3a9",
+ "decision_section_sha256": "4098ffc14d9706e8503f66345b8c4e84f6dd5df78458e6f8b88694a91f79c93b",
  "registry_before": {
   "revision": "2026-11-16.86",
   "sha256": "5fe045726eba8865d9d4c847c091fe9cccf1211c6244f72fc71b431fecda8c56",

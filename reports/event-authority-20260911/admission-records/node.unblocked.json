@@ -4,7 +4,7 @@
  "family_id": "event-family-node-unblocked",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-539",
- "decision_section_sha256": "e4b154af363858d9458d452b226d4d1d34479632f496573b79afb1f6530be611",
+ "decision_section_sha256": "9a30437b4f7ad78d704133dcd1208acfae4cfa6b89d04167b567f90cf893f0c1",
  "registry_before": {
   "revision": "2026-11-15.19",
   "sha256": "fc4b775d633c74737bcac9b00955c9341ee7f9b3daeb9795ca9eda64c874b14a",

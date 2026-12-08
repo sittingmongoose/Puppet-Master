@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-program-timeout-effects-reconciled",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2183",
- "decision_section_sha256": "afb44fc0a399f3eeed740b20dab29fbe3601c3b5b49405cbbe1979a96d9dabd9",
+ "decision_section_sha256": "31f577e05e62410026d305eb6fec294b85650fe9217022617d8538ea3eb85846",
  "registry_before": {
   "revision": "2026-11-16.46",
   "sha256": "807bb372a74d9a3ba0042597382efc975e189d6c81d84314d1b8358cdb56447f",

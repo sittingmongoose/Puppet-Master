@@ -4,7 +4,7 @@
  "family_id": "event-family-folder-copied",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2308",
- "decision_section_sha256": "2448899a6137b2c1b3fe9f4709565a57ba44c3a6f92855d93bad696f614b2193",
+ "decision_section_sha256": "ff27192b9ed16d64c303fa4bc888e4629ee9df47bfb7e5d5d357e1cc8f03a8bc",
  "registry_before": {
   "revision": "2026-11-16.171",
   "sha256": "3cd5d9943a97d76ab421adfbe5906c4d765e6821ab2b39ced85faf966a235039",

@@ -4,7 +4,7 @@
  "family_id": "event-family-source-control-backend-detected",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-649",
- "decision_section_sha256": "8e2c0d40e181e71024c043ab69e8c73c834553c63f51d6f05b5fb0a012fdfac5",
+ "decision_section_sha256": "abb6a2b74e53209f308d686292e53ef277d243eca9643d10125d896dc577922f",
  "registry_before": {
   "revision": "2026-11-15.129",
   "sha256": "795207e3d2faab0b6841e1232a2bfb1f6dc9686696d3c0f9c59932f1886d6464",

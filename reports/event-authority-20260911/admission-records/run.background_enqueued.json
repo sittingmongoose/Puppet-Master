@@ -4,7 +4,7 @@
  "family_id": "event-family-run-background-enqueued",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2558",
- "decision_section_sha256": "23ab991a9d66f12ddfde3fbcafff2aef38efbb7b92e42d55b2c7e7749a2127f9",
+ "decision_section_sha256": "b93fc2894591d1b5a122e000e6eb859d2ca2ef4c60004c96da4871d8cf03d61b",
  "registry_before": {
   "revision": "2026-11-16.237",
   "sha256": "17bafc740144ba7b28698704240d9f279477696107e03991f8e3de99e971663f",

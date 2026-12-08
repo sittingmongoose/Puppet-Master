@@ -4,7 +4,7 @@
  "family_id": "event-family-remote-access-private-endpoint-state-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2549",
- "decision_section_sha256": "92b70a86b53c1f7b1d90ceae3e885bea81c2a1288678d0124d61955d6e3f4f8e",
+ "decision_section_sha256": "0d9a22a18e0636b67366e28dec7a8d2b84b9fc3f323f52aa4d47ec60d01c894a",
  "registry_before": {
   "revision": "2026-11-16.224",
   "sha256": "29dfd5a15d548fe0299279d538fda18c1cf1c0958430c9a926a76ea7ee948254",

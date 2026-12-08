@@ -4,7 +4,7 @@
  "family_id": "event-family-forge-webhook-redelivery-queued",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-617",
- "decision_section_sha256": "6f5609aae3f7bb6c427fd7557a9c2ee31241ae02bcabcc03b3ea9ad141081550",
+ "decision_section_sha256": "be29d1063c1ce9fc122af1656c96ccdb8ca123ec3c93ad563e0c4661cd6306e5",
  "registry_before": {
   "revision": "2026-11-15.97",
   "sha256": "096dc6d8e74f38f707366aff380c09b19e17a04cd9365ebb36e2396a1e0fa84e",

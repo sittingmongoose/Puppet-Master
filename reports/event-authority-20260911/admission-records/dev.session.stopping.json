@@ -4,7 +4,7 @@
  "family_id": "event-family-dev-session-stopping",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2514",
- "decision_section_sha256": "1da1b5c1a52ff7ba2f9963228342bf6272d42c37a2cdc9104f49bc78831e4c4e",
+ "decision_section_sha256": "b3c6f764e7dfc992a8c298cb53d8b11501950f905a397b13c5f1e9aff30085f2",
  "registry_before": {
   "revision": "2026-11-16.156",
   "sha256": "b4a7c7623a0a7a9a428deddafd0566ba4d58a4bb93480d969e47d8bd86e0d879",

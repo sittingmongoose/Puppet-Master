@@ -4,7 +4,7 @@
  "family_id": "event-family-alert-snoozed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2140",
- "decision_section_sha256": "1c377475dbfdb9d4f69e7da7060497ca1e5df12cce8495e90f8181f7c91a32ea",
+ "decision_section_sha256": "0ad36793cadedeeb8e82fe907c0cd1506404f18e8ad2dbfb2d932921317c62a0",
  "registry_before": {
   "revision": "2026-11-16.3",
   "sha256": "5725ededda26037f56470673024f82a08f0fcec3517bc3f3025e2d088392fc6a",
