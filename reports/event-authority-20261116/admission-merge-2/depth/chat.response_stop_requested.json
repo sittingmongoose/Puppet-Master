@@ -159,7 +159,7 @@
        "quote": "Plans/dch_stop_request.schema.json selects closed Project",
        "quote_check": "exact",
        "quote_scope": "unit CV-647, Plans/Contracts_V0.md:39758-39851",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-647",
@@ -226,7 +226,7 @@
        "quote": "Every component joins the actual record and original request/source; the Storage instance is independently read.",
        "quote_check": "exact",
        "quote_scope": "unit SP-627, Plans/storage-plan.md:47580-47776",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-627",
@@ -275,7 +275,7 @@
        "quote": "excluding only Storage-assigned sequence_id, observed_at_utc and persisted_at_utc",
        "quote_check": "exact",
        "quote_scope": "unit CV-647, Plans/Contracts_V0.md:39758-39851",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-647",
@@ -306,7 +306,7 @@
        "quote": "  Current selected assignment (2026-11-19): chat.response_stop_requested@1.0.0 is registered for application_or_project\n  in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2240. Its event history selects Application\n  = RP-CHAT-THREAD-LIFETIME@1.0.0 (anchor_kind=explicit_delete, cardinality_scope=thread), Project = RP-CHAT-THREAD-LIFETIME@1.0.0\n  (anchor_kind=explicit_delete, cardinality_scope=thread); Plans/storage-plan.md#SP-627 owns the event policy''s\n  existing anchors, counts, holds and deletion rules. Separate stored-value assignment: assistant_turn_stop_outcome\n  uses RP-CHAT-THREAD-LIFETIME@1.0.0 under signed E8-2 (send f66b1af9-f851-493f-a2ee-6b666b477920); this assigns\n  that stored value, not event history. Original sources and coherent backups retain their independent owner policies;\n  the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope,\n  original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved\n  required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance\n  seal follows.'",
        "quote_check": "exact",
        "quote_scope": "unit SP-627, Plans/storage-plan.md:47580-47776",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-627",
@@ -363,7 +363,7 @@
        "quote": "References contain no credentials, instructions, transcript bodies, raw output or newly copied evidence.",
        "quote_check": "exact",
        "quote_scope": "unit CV-647, Plans/Contracts_V0.md:39758-39851",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-647",
@@ -381,7 +381,7 @@
        "quote": "Backup/restore must recover canonical request bytes",
        "quote_check": "exact",
        "quote_scope": "unit SP-627, Plans/storage-plan.md:47580-47776",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-627",
@@ -461,7 +461,7 @@
        "quote": "The exact passive operating consumer is reader.chat.response_stop_requested@1.0.0",
        "quote_check": "exact",
        "quote_scope": "unit SP-627, Plans/storage-plan.md:47580-47776",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-627",
@@ -479,7 +479,7 @@
        "quote": "SP-278 owns source-order advance, complete captured coverage and frontier/predecessor CAS with index rows atomically",
        "quote_check": "exact",
        "quote_scope": "unit SP-627, Plans/storage-plan.md:47580-47776",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-627",
@@ -510,7 +510,7 @@
        "quote": "Writer withdrawal cuts this exact family off before new operations",
        "quote_check": "exact",
        "quote_scope": "unit CV-647, Plans/Contracts_V0.md:39758-39851",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-647",
@@ -528,7 +528,7 @@
        "quote": "native restart/recovery verification is NOT_RUN, so no applied runtime cutoff is claimed.",
        "quote_check": "exact",
        "quote_scope": "unit SP-628, Plans/storage-plan.md:47777-47846",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-628",
@@ -546,7 +546,7 @@
        "quote": "The Stop contract has one current edition",
        "quote_check": "exact",
        "quote_scope": "unit CV-647, Plans/Contracts_V0.md:39758-39851",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-647",
@@ -618,7 +618,7 @@
        "line_end": 39762,
        "quote_check": "exact",
        "quote_scope": "unit CV-647, Plans/Contracts_V0.md:39758-39851",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "source_citation": {
         "line": 34363,
         "path": "Plans/Contracts_V0.md",
@@ -638,7 +638,7 @@
        "line_end": 47582,
        "quote_check": "exact",
        "quote_scope": "unit SP-627, Plans/storage-plan.md:47580-47776",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "source_citation": {
         "line": 37982,
         "path": "Plans/storage-plan.md",

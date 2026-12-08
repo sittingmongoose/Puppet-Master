@@ -47,7 +47,7 @@
        "line_start": 52185,
        "line_end": 52185,
        "quote": "2. Owner and semantic boundary. Reuse the existing AutonomyCeilingReceipt verbatim in role, runtime-mode enum ask|plan|regular|yolo, permission-layer precedence and existing mutati",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-1450, Plans/Contracts_V0.md:52175-52263"
       }
@@ -70,7 +70,7 @@
        "line_start": 52187,
        "line_end": 52187,
        "quote": "3. Producer and publication. Only `RuntimeAutonomyCeiling.check_after_parse@1.0.0` may prepare this exact fact after the actual owner gate. Immutable original input and original ow",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-1450, Plans/Contracts_V0.md:52175-52263"
       }
@@ -93,7 +93,7 @@
        "line_start": 52189,
        "line_end": 52189,
        "quote": "4. Closed payload. `Plans/event_payloads/w3f/autonomy_ceiling_checked.schema.json` is the family's complete, independently closed 1.0.0 resolved-body schema. Every required-present",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-1450, Plans/Contracts_V0.md:52175-52263"
       }
@@ -116,7 +116,7 @@
        "line_start": 52191,
        "line_end": 52191,
        "quote": "5. Scope and identity. This family's candidate payload is `pm.event_payload.autonomy.ceiling_checked.v1@1.0.0` at `Plans/event_payloads/w3f/autonomy_ceiling_checked.schema.json`. T",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-1450, Plans/Contracts_V0.md:52175-52263"
       },
@@ -149,7 +149,7 @@
        "line_start": 52193,
        "line_end": 52193,
        "quote": "6. Replay and idempotency. Adopt the unchanged EventRecord producer_semantic_digest field set and SP-286 full-value comparison, never Storage-assigned sequence/timestamps as caller",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-1450, Plans/Contracts_V0.md:52175-52263"
       }
@@ -172,7 +172,7 @@
        "line_start": 52195,
        "line_end": 52195,
        "quote": "7. Retention. `retention_policy_ref=RP-AUTHORITY-INDEFINITE@1.0.0`. Storage Case L-3 exact class applies: receipt/audit authority, indefinite and no count eviction, storage pressur",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-1450, Plans/Contracts_V0.md:52175-52263"
       },
@@ -182,7 +182,7 @@
        "line_start": 73262,
        "line_end": 73262,
        "quote": "Family checkpoint publication custody (newly authored SP-1450 adoption of the existing RP-PROJECTION-3GEN policy). The exact same-store redb checkpoints table key autonomy_ceiling_",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-1450, Plans/storage-plan.md:73238-73320"
       }
@@ -205,7 +205,7 @@
        "line_start": 52197,
        "line_end": 52197,
        "quote": "8. Redaction and custody. Seglog is the only canonical event history; original full-value first-receipt custody belongs to SP-286/CV-339 and survives coherent mandatory backup with",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-1450, Plans/Contracts_V0.md:52175-52263"
       }
@@ -228,7 +228,7 @@
        "line_start": 52199,
        "line_end": 52199,
        "quote": "9. Transitions and ordering. Use only this family's semantic predicates in paragraph 2. Source identity, state, policy, exact payload, full-value custody and current writer admissi",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-1450, Plans/Contracts_V0.md:52175-52263"
       }
@@ -251,7 +251,7 @@
        "line_start": 52201,
        "line_end": 52201,
        "quote": "10. Consumers/checkpoints. This family explicitly adopts `SP-1450` and SP-278 `reader.storage.event_record_index@1.0.0`, including its nine-field durable token (DL-076), full ten-f",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-1450, Plans/Contracts_V0.md:52175-52263"
       },
@@ -261,7 +261,7 @@
        "line_start": 73262,
        "line_end": 73262,
        "quote": "Family checkpoint publication custody (newly authored SP-1450 adoption of the existing RP-PROJECTION-3GEN policy). The exact same-store redb checkpoints table key autonomy_ceiling_",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-1450, Plans/storage-plan.md:73238-73320"
       }
@@ -284,7 +284,7 @@
        "line_start": 52203,
        "line_end": 52203,
        "quote": "11. Compatibility and withdrawal. Current writes require this exact family/version/schema/source grant and normal replay policy; unknown future versions are unavailable. No deploye",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-1450, Plans/Contracts_V0.md:52175-52263"
       },
@@ -294,7 +294,7 @@
        "line_start": 73262,
        "line_end": 73262,
        "quote": "Family checkpoint publication custody (newly authored SP-1450 adoption of the existing RP-PROJECTION-3GEN policy). The exact same-store redb checkpoints table key autonomy_ceiling_",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-1450, Plans/storage-plan.md:73238-73320"
       }
@@ -317,7 +317,7 @@
        "line_start": 52205,
        "line_end": 52205,
        "quote": "12. Oracles. `Plans/w3f_event_oracle_plan.json` holds this family's predicate inventory. Phase 2 (2026-11-13) implements it",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-1450, Plans/Contracts_V0.md:52175-52263"
       }

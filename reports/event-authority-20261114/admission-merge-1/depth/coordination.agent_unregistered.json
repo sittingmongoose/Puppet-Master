@@ -48,7 +48,7 @@
        "line_end": 34082,
        "quote": "This family's own prepared contract reuses OSI-438, CV-353 and SP-320 at payload 1.0.0, after the per-family current search in `reports/event-authority-20261104/DCO-search.json`. It is a new",
        "excerpt_sha256": "237f3f82d01c6c9da54a8afe00058da0fc50f627a20615c52637414dea73698d",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-545, Plans/storage-plan.md:34080-34152"
       }
@@ -72,7 +72,7 @@
        "line_end": 34086,
        "quote": "**Producer and ordering.** `AgentCoordinator.unregister_agent(AgentTerminalUpdate)`: The Orchestrator's node completion path or the scheduler's cleanup, once, when the agent ends with a know",
        "excerpt_sha256": "0bd2484ab4f6b2178e81c9e3596239e2800a56e6ff7bcc3c9320ddb3dcb4c40f",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-545, Plans/storage-plan.md:34080-34152"
       }
@@ -96,7 +96,7 @@
        "line_end": 34088,
        "quote": "**Payload and scope.** The closed definition `Plans/coordination_event_payloads.schema.json#/$defs/agent_unregistered` (schema ID `pm.coordination_event.agent_unregistered.schema.v1`, versio",
        "excerpt_sha256": "052bb8db5504749050845c72d9195bd273ec03860f88c0010c669e42579973f2",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-545, Plans/storage-plan.md:34080-34152"
       },
@@ -131,7 +131,7 @@
        "line_end": 34090,
        "quote": "**Identity and retries.** This family explicitly adopts SP-320's `coordination:{event_type}:{project_id}:{agent_id}:{recovery_epoch}:{agent_revision}` idempotency key with event_type `coordi",
        "excerpt_sha256": "0caaff1a749c36c0364e00835bbb6ca1983b1af3506d75ed02614357c054b3ad",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-545, Plans/storage-plan.md:34080-34152"
       }
@@ -155,7 +155,7 @@
        "line_end": 34090,
        "quote": "**Identity and retries.** This family explicitly adopts SP-320's `coordination:{event_type}:{project_id}:{agent_id}:{recovery_epoch}:{agent_revision}` idempotency key with event_type `coordi",
        "excerpt_sha256": "0caaff1a749c36c0364e00835bbb6ca1983b1af3506d75ed02614357c054b3ad",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-545, Plans/storage-plan.md:34080-34152"
       }
@@ -179,7 +179,7 @@
        "line_end": 34096,
        "quote": "**Custody and retention.** This family explicitly adopts SP-320's canonical seglog and coherent mandatory backup/restore custody, source holds, no-secret/ref-only bounded payloads and curren",
        "excerpt_sha256": "833a8bc89788aa85dad4fba60bb2296294d2d47988e58fdc50fa9d2fd974a8b0",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-545, Plans/storage-plan.md:34080-34152"
       },
@@ -190,7 +190,7 @@
        "line_end": 18477,
        "quote": "| Coordination | 180 days after run completion; 1,000,000/project | compact expired unheld rows |",
        "excerpt_sha256": "a3aad92a255adc65f89ce8a593f825d85911e9d886f4ad84527cb149cbbc12f6",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "document"
       }
@@ -214,7 +214,7 @@
        "line_end": 34096,
        "quote": "**Custody and retention.** This family explicitly adopts SP-320's canonical seglog and coherent mandatory backup/restore custody, source holds, no-secret/ref-only bounded payloads and curren",
        "excerpt_sha256": "833a8bc89788aa85dad4fba60bb2296294d2d47988e58fdc50fa9d2fd974a8b0",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-545, Plans/storage-plan.md:34080-34152"
       }
@@ -238,7 +238,7 @@
        "line_end": 34092,
        "quote": "**Transition.** Terminal. A registered, non-terminal agent at the agent's revision plus 1. The agent row takes terminal_status, every claim of the agent is released in the same transaction a",
        "excerpt_sha256": "733f26649aafa697b431ac02d1ea0d446a7ffbf7db45b2de1adb5b5a9ce179cf",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-545, Plans/storage-plan.md:34080-34152"
       }
@@ -262,7 +262,7 @@
        "line_end": 34094,
        "quote": "**Consumer and checkpoint.** This family explicitly adopts `storage.coordination_projector.v1@1.0.0` and SP-278, with `projector.checkpoint.coordination:{project_id}`, closed `pm.storage_val",
        "excerpt_sha256": "2750758dfddf81a3a46cfcb14997aa3dc14b5623027e0b057ce453f79538c253",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-545, Plans/storage-plan.md:34080-34152"
       }
@@ -286,7 +286,7 @@
        "line_end": 34098,
        "quote": "**Compatibility and withdrawal.** Only this family's closed 1.0.0 definition dispatches; unsupported versions and legacy sketch extensions refuse. Withdrawal first cuts off this family's wri",
        "excerpt_sha256": "e4a80b291a39eab2d884851259e0770498e34cb27e289e46e752761f836fe077",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-545, Plans/storage-plan.md:34080-34152"
       }
@@ -310,7 +310,7 @@
        "line_end": 34100,
        "quote": "**Oracles.** ATS-058 and this family's own `validation_case_ids` in `Plans/coordination_event_admission.json` bind its positive/negative payloads, EventRecord joins, identity vector, transit",
        "excerpt_sha256": "6e0c9415b6b77e005f69c054c2f6ef0633462effc79ef7c82ce66556b845c3ca",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-545, Plans/storage-plan.md:34080-34152"
       }

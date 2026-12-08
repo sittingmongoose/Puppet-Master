@@ -183,7 +183,7 @@
        "line_end": 66383,
        "quote": "Retention of the original source fact source_control_remote_fetch_started_fact is the same as its saved event history (DL-510",
        "quote_check": "exact",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_scope": "unit SP-1255, Plans/storage-plan.md:66314-66427"
       },
       {
