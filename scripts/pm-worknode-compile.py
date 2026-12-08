@@ -24,7 +24,7 @@ import jsonschema
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPILER_VERSION = "0.15.1"
+COMPILER_VERSION = "0.16.0"
 FORMAT_CHECKS_FROM = (0, 5, 0)
 AMENDMENT_CHECKS_FROM = (0, 6, 0)
 ROUND4_CHECKS_FROM = (0, 7, 0)
@@ -6045,7 +6045,13 @@ def schema_citations(index: PlanIndex, worknode: dict[str, Any],
     return entries
 
 
+def boolean_schema_summary(node: bool) -> str:
+    return "true: any value allowed" if node else "false: no value allowed"
+
+
 def property_summary(node: Any) -> str:
+    if isinstance(node, bool):
+        return boolean_schema_summary(node)
     if not isinstance(node, dict):
         return str(node)
     parts = []
@@ -6157,8 +6163,8 @@ def schema_card_lines(index: PlanIndex, entry: dict[str, Any],
     defs = document.get("$defs") or {}
     scored = []
     for name, held in defs.items():
-        score = (3 if name in texts else 0) + sum(
-            1 for prop in (held.get("properties") or {}) if isinstance(held, dict) and prop in texts)
+        held_props = (held.get("properties") or {}) if isinstance(held, dict) else {}
+        score = (3 if name in texts else 0) + sum(1 for prop in held_props if prop in texts)
         scored.append((score, name, held))
     chosen = [(name, held) for score, name, held in sorted(scored, key=lambda held: -held[0]) if score > 0][:4]
     for name, held in chosen:
@@ -7987,8 +7993,7 @@ def plan_paths_problems(worknode: dict[str, Any]) -> list[str]:
             continue
         fields = [("surface", check.get("surface")), ("completion_command", check.get("completion_command"))]
         fields += [("inputs", entry) for entry in check.get("inputs") or []]
-        fields += [("fixture path", fixture.get("path")) for fixture in check.get("fixtures") or []
-                   if isinstance(fixture, dict)]
+        fields += [("fixture path", fixture["path"]) for fixture in valid_fixtures(check)]
         named = sorted({field for field, value in fields if isinstance(value, str) and PLANS_NAMED.search(value)})
         if named:
             problems.append(f"{owner} check {check.get('check_id')} names a Plans/ path in {', '.join(named)}: no test "
@@ -8000,8 +8005,8 @@ def plan_paths_problems(worknode: dict[str, Any]) -> list[str]:
 def fixture_source_problems(worknode: dict[str, Any], root: Path) -> list[str]:
     problems = []
     for owner, check in worknode_checks(worknode):
-        for fixture in check.get("fixtures") or []:
-            source = fixture.get("source") if isinstance(fixture, dict) else None
+        for fixture in valid_fixtures(check):
+            source = fixture.get("source")
             if not isinstance(source, dict):
                 continue
             named = f"{owner} check {check.get('check_id')} fixture {fixture.get('path')}: source {source.get('path')}"
@@ -8311,11 +8316,64 @@ def assumption_key_problems(worknode: dict[str, Any]) -> list[str]:
             for key, count in sorted(counts.items()) if count > 1]
 
 
+GENERATED_LIMIT_MAX_SECONDS = 2 ** 53
+
+
+def generated_limit_problem(value: Any) -> str | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return "no number"
+    if isinstance(value, int):
+        if value > GENERATED_LIMIT_MAX_SECONDS:
+            return f"a number above {GENERATED_LIMIT_MAX_SECONDS}, which no limit can represent"
+        return None if value > 0 else "a number that is not positive"
+    if not math.isfinite(value):
+        return "a number that is not finite"
+    if value > GENERATED_LIMIT_MAX_SECONDS:
+        return f"a number above {GENERATED_LIMIT_MAX_SECONDS}, which no limit can represent"
+    return None if value > 0 else "a number that is not positive"
+
+
 def bare_generated_rows(rows: list[Any]) -> list[str]:
-    return [str(row.get("id", f"#{number}")) if isinstance(row, dict) else f"#{number}"
-            for number, row in enumerate(rows) if not isinstance(row, dict) or isinstance(row.get("max_seconds"), bool)
-            or not isinstance(row.get("max_seconds"), (int, float)) or not math.isfinite(row["max_seconds"])
-            or row["max_seconds"] <= 0]
+    bare = []
+    for number, row in enumerate(rows):
+        if not isinstance(row, dict):
+            bare.append(f"#{number}")
+            continue
+        trouble = generated_limit_problem(row.get("max_seconds"))
+        if trouble is not None:
+            named = str(row.get("id", f"#{number}"))
+            bare.append(f"{named}: max_seconds is {trouble}" if trouble.startswith("a number above") else named)
+    return bare
+
+
+FIXTURE_SHA256 = re.compile(r"[0-9a-f]{64}")
+
+
+def fixture_row_problem(fixture: Any) -> str | None:
+    if not isinstance(fixture, dict):
+        return "is not an object with path and sha256"
+    path = fixture.get("path")
+    if not isinstance(path, str) or not path.strip():
+        return "has no path string"
+    sha = fixture.get("sha256")
+    if not isinstance(sha, str) or not FIXTURE_SHA256.fullmatch(sha):
+        return "has no sha256 of 64 lowercase hex digits"
+    return None
+
+
+def check_fixture_rows(check: Any) -> list[Any]:
+    held = check.get("fixtures") if isinstance(check, dict) else None
+    return held if isinstance(held, list) else []
+
+
+def valid_fixtures(check: Any) -> list[dict[str, Any]]:
+    return [fixture for fixture in check_fixture_rows(check) if fixture_row_problem(fixture) is None]
+
+
+def fixture_shape_problems(worknode: dict[str, Any]) -> list[str]:
+    return [f"{owner} fixture {fixture!r} {trouble}" for owner, check in worknode_checks(worknode)
+            for fixture in check_fixture_rows(check)
+            for trouble in [fixture_row_problem(fixture)] if trouble is not None]
 
 
 def row_limit_problems(worknode: dict[str, Any], folder: Path) -> list[str]:
@@ -8328,11 +8386,8 @@ def row_limit_problems(worknode: dict[str, Any], folder: Path) -> list[str]:
                             f"positive max_seconds ({', '.join(bare)})")
     seen: set[str] = set()
     for owner, check in worknode_checks(worknode):
-        for fixture in check.get("fixtures", []):
-            if not isinstance(fixture, dict):
-                problems.append(f"{owner} fixture {fixture!r} is not an object with path and sha256")
-                continue
-            listed = fixture.get("path", "")
+        for fixture in valid_fixtures(check):
+            listed = fixture["path"]
             if listed in seen:
                 continue
             seen.add(listed)
@@ -9658,11 +9713,9 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         if unblocked:
             problems.append(f"{tag}: deferred units without their dac- blocker refs from the pinned deferral registry: "
                             f"{', '.join(unblocked)}")
+        problems.extend(f"{tag}: {problem}" for problem in fixture_shape_problems(worknode))
         for owner, check in worknode_checks(worknode):
-            for fixture in check.get("fixtures", []):
-                if not isinstance(fixture, dict) or "path" not in fixture or "sha256" not in fixture:
-                    problems.append(f"{tag}: {owner} fixture {fixture!r} is not an object with path and sha256")
-                    continue
+            for fixture in valid_fixtures(check):
                 fixture_path = (path.parent / fixture["path"]).resolve()
                 if not fixture_path.exists():
                     problems.append(f"{tag}: {owner} fixture {fixture['path']} is missing")
@@ -9938,8 +9991,7 @@ def overlapping_paths(left: set[str], right: set[str]) -> list[str]:
 def fixture_guide(folder: Path, worknode: dict[str, Any], paths: list[str] | None = None) -> list[str]:
     lines: list[str] = []
     if paths is None:
-        paths = sorted({fixture["path"] for _, check in worknode_checks(worknode)
-                        for fixture in check.get("fixtures", []) if isinstance(fixture, dict) and "path" in fixture})
+        paths = sorted({fixture["path"] for _, check in worknode_checks(worknode) for fixture in valid_fixtures(check)})
     for path in paths:
         source = folder / path
         if not source.exists():
@@ -10042,10 +10094,9 @@ def check_lines(check: dict[str, Any]) -> list[str]:
         lines.append(speed_line(check["speed"]))
     if check["inputs"]:
         lines.append("Inputs: " + "; ".join(check["inputs"]))
-    if check["fixtures"]:
+    if valid_fixtures(check):
         lines.append("Fixtures: " + ", ".join(f"{fixture['path']} (sha256 {fixture['sha256'][:12]})"
-                                              for fixture in check["fixtures"]
-                                              if isinstance(fixture, dict) and "path" in fixture and "sha256" in fixture))
+                                              for fixture in valid_fixtures(check)))
     if check["required_artifact"]:
         lines.append(f"Required artifact: {check['required_artifact']}")
     return lines
@@ -10243,8 +10294,7 @@ def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str, 
         for file, line in entries:
             lines += [f"- `{file}`:", "```rust", str(line), "```"]
     lines += fixture_copy_lines(sorted({fixture["path"] for _, check in worknode_checks(worknode)
-                                        for fixture in check.get("fixtures", [])
-                                        if isinstance(fixture, dict) and "path" in fixture}))
+                                        for fixture in valid_fixtures(check)}))
     if worknode.get("interface"):
         lines += ["", "## Interface (exact names and signatures; other WorkNodes call them)"]
         lines += [f"- `{entry}`" for entry in worknode["interface"]]
@@ -10579,8 +10629,7 @@ def render_checks_attempt(worknode: dict[str, Any], first: dict[str, Any], curre
               "Write only inside: " + (", ".join(tests) or "(the write set names no file under a tests/ folder)"),
               "No product code changes in this attempt: write only these test files and the patches under `.pmb/`, "
               "which never land."]
-    fixtures = sorted({fixture["path"] for check in listed_checks for fixture in check.get("fixtures") or []
-                       if isinstance(fixture, dict) and "path" in fixture})
+    fixtures = sorted({fixture["path"] for check in listed_checks for fixture in valid_fixtures(check)})
     lines += fixture_copy_lines(fixtures)
     if registrations(worknode):
         lines.append("This WorkNode's registers_in lines are already on the base; you change nothing in those files.")
@@ -13932,7 +13981,7 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
                                                 "a raw U+2028 inside a value stays in its record"),
     ("gap-key-unique", ANY_VERSION, EVERY_RUN, "", "the store: gap keys are unique among decided records"),
     ("row-max-seconds", ROUND4_CHECKS_FROM, EVERY_RUN, DISPATCH, "every generated_inputs row of a fixture a check lists carries a "
-                                                                 "finite, positive max_seconds"),
+                                                                 "finite, positive max_seconds no larger than 2^53"),
     ("parent-module", ANY_VERSION, HANDING, HANDING, "with --base-root: every .rs file of the write set the base lacks, "
                                                      "except a target root, has its parent module file in registers_in or "
                                                      "the write set; a parent the base lacks is a new folder's <dir>.rs, or a "

@@ -5691,7 +5691,7 @@ R7_VERSION = "0.10.0"
 ROUND8 = "0.11.0"
 ROUND9 = "0.12.0"
 ROUND10 = "0.13.0"
-ROUND11 = "0.15.1"
+ROUND11 = "0.16.0"
 R7_ITEM_CHECK = "zeta_store_keeps_records"
 R7_RETIRED_LABEL = "Historical (replaced by the purge log)"
 R7_UNNAMED_OLD = "WN-P-005: never-drop trace: acceptance unit ZE-005-A003 is left over without naming a later WorkNode id"
@@ -15974,6 +15974,191 @@ R12_CASES = [
 ]
 
 
+R13_SCHEMA_PATH = Path("/mnt/Cursor/share/puppet-master/2026-12-03-worknodes/compiler-review/fix-r13/worknode.schema.json")
+
+
+def r13_base(prefix: str) -> Path:
+    root = Path(tempfile.mkdtemp(prefix=prefix))
+    (root / "Plans/.plan_index").mkdir(parents=True)
+    (root / "Plans/.plan_index/plan_units.jsonl").write_text("", encoding="utf-8")
+    (root / "Plans/.plan_index/acceptance_units.jsonl").write_text("", encoding="utf-8")
+    (root / "Plans/deferred_acceptance_criteria_registry.json").write_text(json.dumps({"items": []}), encoding="utf-8")
+    (root / "Plans/plans_to_code_handoff.schema.json").write_text(
+        json.dumps({"$defs": {"worknode_request": {}, "build_phase": {"enum": BUILD_PHASES}}}), encoding="utf-8")
+    return root
+
+
+def r13_cached(found: dict[str, Any], key: str, build: Any) -> Any:
+    cache = found.setdefault("cache", {})
+    if key not in cache:
+        try:
+            cache[key] = build()
+        except Exception as error:
+            cache[key] = {"error": f"{type(error).__name__}: {error}"}
+    return cache[key]
+
+
+R13_BOOL_SCHEMA = {
+    "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "pm.r13.boolean.v1",
+    "type": "object", "additionalProperties": False, "required": ["kept"],
+    "properties": {"kept": {"$ref": "#/$defs/kept_record"}},
+    "$defs": {"anything_goes": True, "nothing_goes": False,
+              "kept_record": {"type": "object", "additionalProperties": False, "required": ["kept_id"],
+                              "properties": {"kept_id": {"type": "string", "maxLength": 32},
+                                             "kept_mode": {"enum": ["open", "shut"]}}}}}
+
+
+def r13_boolean_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r13-bool-")
+    (root / "Plans/r13_boolean.schema.json").write_text(json.dumps(R13_BOOL_SCHEMA, indent=1) + "\n", encoding="utf-8")
+    doc = "Plans/R13Bool.md"
+    text = ("The kept record is the closed Plans/r13_boolean.schema.json payload; anything_goes and nothing_goes "
+            "are named there beside kept_record.")
+    lines = ["# R13 boolean", "", "## Kept section", ""]
+    place = r12_unit(lines, "R13-101", "Kept record", text, [R12_REAL_CRITERION])
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    r12_record(root, doc, "R13-101", "Kept record", text, [R12_REAL_CRITERION], place,
+               {"implementation_surfaces": [doc, "Plans/r13_boolean.schema.json"]})
+    index = module.PlanIndex(root, None)
+    return {"root": root, "index": index, "compiled": r11_compile(module, index, root, ["R13-101"], "r13-bool", None)}
+
+
+def r13_boolean_case(found: dict[str, Any]) -> list[str]:
+    held = r13_cached(found, "boolean", lambda: r13_boolean_plan(found["module"]))
+    if held.get("error"):
+        return [f"the boolean-definition plan could not be built: {held['error']}"]
+    compiled = held["compiled"]
+    if compiled.get("error"):
+        return [f"a schema with boolean $defs stops the compile: {compiled['error']}"]
+    packet = compiled.get("packet") or ""
+    card = packet.split("Schema card: Plans/r13_boolean.schema.json")[-1] if "Schema card: Plans/r13_boolean" in packet else ""
+    problems = []
+    if not card:
+        problems.append("the packet has no card for the boolean-definition schema")
+    if "anything_goes: true: any value allowed" not in card:
+        problems.append("the card does not show the true definition as anything allowed")
+    if "nothing_goes: false: no value allowed" not in card:
+        problems.append("the card does not show the false definition as nothing allowed")
+    if "kept_id" not in card:
+        problems.append("the card drops the object definition beside the boolean ones")
+    return problems
+
+
+def r13_plain_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r13-plain-")
+    doc = "Plans/R13Plain.md"
+    text = "The plain keeper stores one record and returns it unchanged."
+    lines = ["# R13 plain", "", "## Plain section", ""]
+    place = r12_unit(lines, "R13-102", "Plain keeper", text, [R12_REAL_CRITERION])
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    r12_record(root, doc, "R13-102", "Plain keeper", text, [R12_REAL_CRITERION], place, {})
+    index = module.PlanIndex(root, None)
+    return {"root": root, "index": index, "compiled": r11_compile(module, index, root, ["R13-102"], "r13-plain", None)}
+
+
+def r13_check_worknode(found: dict[str, Any]) -> dict[str, Any]:
+    held = r13_cached(found, "plain", lambda: r13_plain_plan(found["module"]))
+    if held.get("error") or not (held.get("compiled") or {}).get("worknode"):
+        raise RuntimeError(f"no WorkNode to check: {held.get('error') or (held.get('compiled') or {}).get('error')}")
+    worknode = copy.deepcopy(held["compiled"]["worknode"])
+    worknode["title"] = "Round thirteen kept record title"
+    return worknode
+
+
+def r13_generated_limit_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    worknode = r13_check_worknode(found)
+    root = r13_cached(found, "plain", lambda: None)["root"]
+    huge = 10 ** 500
+    worknode["generated_inputs"] = [{"id": "huge-1", "bytes": 4, "sha256": "ab" * 32, "fnv1a64": "0" * 16,
+                                     "max_seconds": huge}]
+    problems = []
+    try:
+        held = module.row_limit_problems(worknode, root)
+    except Exception as error:
+        return [f"a WorkNode row with max_seconds 10**500 crashes the check: {type(error).__name__}: {error}"]
+    if not any("huge-1" in problem and "max_seconds" in problem for problem in held):
+        problems.append(f"a WorkNode row with max_seconds 10**500 is not reported: {held}")
+    if not R13_SCHEMA_PATH.is_file():
+        problems.append(f"the round 13 schema {R13_SCHEMA_PATH} does not exist")
+    else:
+        errors = [error.message for error in module.envelope_validator(R13_SCHEMA_PATH).iter_errors(worknode)
+                  if list(error.absolute_path)[:1] == ["generated_inputs"]]
+        if not errors:
+            problems.append("the round 13 schema admits max_seconds 10**500, which the loader refuses")
+        worknode["generated_inputs"][0]["max_seconds"] = 30
+        errors = [error.message for error in module.envelope_validator(R13_SCHEMA_PATH).iter_errors(worknode)
+                  if list(error.absolute_path)[:1] == ["generated_inputs"]]
+        if errors:
+            problems.append(f"the round 13 schema refuses an ordinary max_seconds 30: {errors[:2]}")
+        if module.row_limit_problems(worknode, root):
+            problems.append("the loader refuses an ordinary max_seconds 30")
+    rows = root / "r13-rows.json"
+    rows.write_text('{"generated_inputs": [{"id": "huge-2", "max_seconds": 1' + "0" * 500 + '}]}', encoding="utf-8")
+    worknode["generated_inputs"] = []
+    worknode["acceptance_items"][0]["check"]["fixtures"] = [{"path": "r13-rows.json", "sha256": "ab" * 32}]
+    try:
+        held = module.row_limit_problems(worknode, root)
+    except Exception as error:
+        return problems + [f"a fixture-file row with max_seconds 10**500 crashes the check: {type(error).__name__}: {error}"]
+    if not any("huge-2" in problem for problem in held):
+        problems.append(f"a fixture-file row with max_seconds 10**500 is not reported: {held}")
+    return problems
+
+
+def r13_fixture_check(found: dict[str, Any], fixtures: list[Any], name: str) -> list[str]:
+    module = found["module"]
+    worknode = r13_check_worknode(found)
+    root = r13_cached(found, "plain", lambda: None)["root"]
+    worknode["acceptance_items"][0]["check"]["fixtures"] = fixtures
+    folder = root / name
+    folder.mkdir(exist_ok=True)
+    target = folder / f"{worknode['worknode_id']}.json"
+    target.write_text(json.dumps(worknode, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    schema = R13_SCHEMA_PATH if R13_SCHEMA_PATH.is_file() else found["root_schema"]
+    return module.check_worknodes(r13_cached(found, "plain", lambda: None)["index"], [target], schema, True)
+
+
+def r13_fixture_object_case(found: dict[str, Any]) -> list[str]:
+    rows = [{"path": None, "sha256": "ab" * 32}, {"path": ["fixtures/a.json"], "sha256": "ab" * 32},
+            {"path": "fixtures/absent.json", "sha256": "cd" * 32}]
+    try:
+        problems = r13_fixture_check(found, rows, "r13-fixture-objects")
+    except Exception as error:
+        return [f"check crashes on a fixture object with a wrongly typed path: {type(error).__name__}: {error}"]
+    found_problems = []
+    for shown in ("None", "['fixtures/a.json']"):
+        hits = [problem for problem in problems if "fixture {'path': " + shown in problem]
+        if len(hits) != 1:
+            found_problems.append(f"the fixture row with path {shown} is reported {len(hits)} times, not once: {hits}")
+    if not any("fixtures/absent.json is missing" in problem for problem in problems):
+        found_problems.append("the valid neighbouring fixture row is no longer checked after a malformed one")
+    return found_problems
+
+
+def r13_fixture_once_case(found: dict[str, Any]) -> list[str]:
+    try:
+        problems = r13_fixture_check(found, ["fixtures/wide.json"], "r13-fixture-once")
+    except Exception as error:
+        return [f"check crashes on a string fixture: {type(error).__name__}: {error}"]
+    hits = [problem for problem in problems if "fixture 'fixtures/wide.json'" in problem]
+    if len(hits) != 1:
+        return [f"the string fixture is reported {len(hits)} times, not once: {hits}"]
+    return []
+
+
+R13_CASES = [
+    {"id": "r13-boolean-definition-card", "source": "round 13 H01: a boolean $defs entry is carded as anything or "
+     "nothing allowed and never stops the compile", "compiled": r13_boolean_case},
+    {"id": "r13-generated-limit-unrepresentable", "source": "round 13 H13: max_seconds 10**500 is a check problem in "
+     "the WorkNode and fixture rows, and the round 13 schema refuses it", "compiled": r13_generated_limit_case},
+    {"id": "r13-fixture-object-typed", "source": "round 13 H14: fixture objects with a null or array path are "
+     "reported once and the valid neighbour is still checked", "compiled": r13_fixture_object_case},
+    {"id": "r13-fixture-problem-once", "source": "round 13 L01: a string fixture is reported once by the shared "
+     "validator", "compiled": r13_fixture_once_case},
+]
+
+
 def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]:
     marks = getattr(module, "retirement_lines", lambda passage: [])
     with tempfile.TemporaryDirectory(prefix="wn-supersession-") as folder:
@@ -16107,6 +16292,15 @@ def run(compiler: Path) -> dict[str, Any]:
                 problems = [f"round 12 fixture failed: {r12['error']}"] + problems
         except Exception as error:
             problems = [f"compiler lacks what this case needs: {type(error).__name__}: {error}; {r12.get('error', '')}"]
+        verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
+                         "problems": problems})
+    r13: dict[str, Any] = {"module": module, "compiler": compiler,
+                           "root_schema": Path("/mnt/Cursor/share/puppet-master/2026-12-03-worknodes/worknode.schema.json")}
+    for case in R13_CASES:
+        try:
+            problems = case["compiled"](r13)
+        except Exception as error:
+            problems = [f"compiler lacks what this case needs: {type(error).__name__}: {error}"]
         verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
                          "problems": problems})
     failed = [verdict["id"] for verdict in verdicts if verdict["status"] == "fail"]
