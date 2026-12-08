@@ -82,7 +82,7 @@
        "quote": "`todo.reordered` has closed required fields",
        "quote_check": "exact",
        "quote_scope": "unit CV-1578, Plans/Contracts_V0.md:56603-56662",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2"
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219"
       },
       {
        "path": "Plans/Contracts_V0.md",
@@ -92,7 +92,7 @@
        "quote": "`todo.reordered` has closed required fields",
        "quote_check": "exact",
        "quote_scope": "unit CV-1578, Plans/Contracts_V0.md:56603-56662",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2"
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219"
       }
      ],
      "carried_from": {
@@ -327,7 +327,7 @@
        "quote": "Phase 2 (wave 3 phase 2, 2026-11-13) implements these plans as a static reference oracle. `scripts/pm_w3h_events.py` derives one boolean observation per guard row from the complete boundary input (pub",
        "quote_check": "exact",
        "quote_scope": "unit ATS-1270, Plans/Automated_Testing_System.md:14998-15118",
-       "file_sha256": "c30a88edfec78c67de5ba11a9c63c8e41ef24165373044eedb53f85b71ac7e88"
+       "file_sha256": "5af8637203f45a6aa6c555fb268c7ccdabcbcf86c8df053558e848dec0df440b"
       },
       {
        "path": "scripts/pm_w3h_events.py",
