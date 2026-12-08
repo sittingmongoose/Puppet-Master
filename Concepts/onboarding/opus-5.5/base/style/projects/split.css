@@ -644,11 +644,11 @@ html[data-theme^="friendly"] #pjxc :is(.pjxc-pastefield, .pjxc-more, .pjxc-libem
 #pjxc[data-swap] .pjxc-body > * > :is(.pmu-cardhead, .pmu-cardbody, .pjx-notice, .pjxc-headmain, .pjxc-acts),
 #pjxc[data-swap] .pjxc-body > :is(.pjxc-band, .pjxc-bento, .pjxc-flowgrid) > * > :is(.pmu-cardhead, .pmu-cardbody, .pjx-notice, .pjxc-begins, .pjxc-stepsin),
 #pjxc[data-swap] .pjxc-body > .pjxc-paste > *, #pjxc[data-swap] .pjxc-way > *, #pjxc[data-swap] .pjxc-more > *,
-#pjxc[data-swap] .pjxc-head :is(.pjxc-headico, .pjxc-title, .pjxc-headline), #pjxc[data-swap] .pjxc-head > .pjxc-acts { animation: var(--pjxc-arrive) var(--pjxc-arrive-dur) var(--pjxc-arrive-ease) both; }
-#pjxc[data-swap] .pjxc-bento > :nth-child(2) > *, #pjxc[data-swap] .pjxc-way:nth-child(2) > * { animation-delay: 30ms; }
-#pjxc[data-swap] .pjxc-bento > :nth-child(3) > *, #pjxc[data-swap] .pjxc-way:nth-child(3) > * { animation-delay: 50ms; }
-#pjxc[data-swap] .pjxc-bento > :nth-child(n+4) > *, #pjxc[data-swap] .pjxc-way:nth-child(n+4) > * { animation-delay: 70ms; }
-#pjxc[data-swap] .pjxc-way:nth-child(5) > * { animation-delay: 90ms; }
+#pjxc[data-swap] .pjxc-head :is(.pjxc-headico, .pjxc-title, .pjxc-headline), #pjxc[data-swap] .pjxc-head > .pjxc-acts { animation: var(--pjxc-arrive) var(--pjxc-arrive-dur) var(--pjxc-arrive-ease) var(--pjxc-delay, 0ms) both; }
+#pjxc[data-swap] .pjxc-bento > :nth-child(2), #pjxc[data-swap] .pjxc-way:nth-child(2) { --pjxc-delay: 30ms; }
+#pjxc[data-swap] .pjxc-bento > :nth-child(3), #pjxc[data-swap] .pjxc-way:nth-child(3) { --pjxc-delay: 50ms; }
+#pjxc[data-swap] .pjxc-bento > :nth-child(n+4), #pjxc[data-swap] .pjxc-way:nth-child(n+4) { --pjxc-delay: 70ms; }
+#pjxc[data-swap] .pjxc-way:nth-child(5) { --pjxc-delay: 90ms; }
 :is(html[data-theme^="retro"], html[data-o55-nier="on"]) #pjxc[data-drawer] .pjxc-lib.pmu-rail { animation-timing-function: steps(3, end) !important; animation-duration: 150ms !important; }
 :is(html[data-theme^="retro"], html[data-o55-nier="on"]) #pjxc .pjxc-way-go { transition: none; }
 :is(html[data-motion="reduced"], html[data-reduced-motion="1"]) #pjxc *, :is(html[data-motion="reduced"], html[data-reduced-motion="1"]) #pjxc { transition: none !important; animation: none !important; }
