@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import bisect
 import collections
 import copy
 import datetime
@@ -635,10 +636,23 @@ class SingleConvertedPlan:
         self.starts = converted_line_starts(text)
         self.blocks = converted_fence_blocks(text)
         self.covered = bytearray(len(text))
+        self.intervals: list[tuple[int, int]] = []
+        self.interval_starts: list[int] = []
         self.insertions: dict[int, str] = {}
         self.legends: list[str] = []
         self.files: list[dict[str, Any]] = []
         self.normalized: tuple[str, list[int]] | None = None
+        self.tokens: tuple[list[int], list[int], dict[str, list[int]]] | None = None
+
+    def finish(self) -> None:
+        merged: list[tuple[int, int]] = []
+        for first, last in sorted(self.intervals):
+            if merged and first <= merged[-1][1]:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], last))
+            else:
+                merged.append((first, last))
+        self.intervals = merged
+        self.interval_starts = [first for first, _ in merged]
 
     def line_range(self, first: int, last: int) -> tuple[int, int]:
         first = max(first, 1)
@@ -648,7 +662,19 @@ class SingleConvertedPlan:
         return (self.starts[first - 1], self.starts[last] if last < len(self.starts) else len(self.text))
 
     def range_covered(self, start: int, end: int) -> bool:
-        return all(self.covered[position] or char.isspace() for position, char in enumerate(self.text[start:end], start))
+        at = start
+        index = bisect.bisect_right(self.interval_starts, at) - 1
+        while at < end:
+            if index >= 0 and self.intervals[index][0] <= at < self.intervals[index][1]:
+                at = min(end, self.intervals[index][1])
+                index += 1
+                continue
+            stop = min(end, self.intervals[index + 1][0] if index + 1 < len(self.intervals) else end)
+            if self.text[at:stop].strip():
+                return False
+            at = stop
+            index += 1
+        return True
 
     def line_covered(self, number: int) -> bool:
         if not 1 <= number <= len(self.lines):
@@ -658,53 +684,66 @@ class SingleConvertedPlan:
 
     def normalized_text(self) -> tuple[str, list[int]]:
         if self.normalized is None:
-            chars: list[str] = []
+            words: list[str] = []
             offsets: list[int] = []
-            pending: int | None = None
-            for position, char in enumerate(self.text):
-                if char.isspace():
-                    if chars and pending is None:
-                        pending = position
-                    continue
-                if pending is not None:
-                    chars.append(" ")
-                    offsets.append(pending)
-                    pending = None
-                chars.append(char)
-                offsets.append(position)
+            for match in re.finditer(r"\S+", self.text):
+                if words:
+                    words.append(" ")
+                    offsets.append(match.start() - 1 if self.text[match.start() - 1:match.start()].isspace()
+                                   else match.start())
+                words.append(match.group(0))
+                offsets.extend(range(match.start(), match.end()))
             offsets.append(len(self.text))
-            self.normalized = ("".join(chars), offsets)
+            self.normalized = ("".join(words), offsets)
         return self.normalized
+
+    def token_index(self) -> tuple[list[int], list[int], dict[str, list[int]]]:
+        if self.tokens is None:
+            starts: list[int] = []
+            ends: list[int] = []
+            positions: dict[str, list[int]] = {}
+            for index, match in enumerate(re.finditer(r"\S+", self.text)):
+                starts.append(match.start())
+                ends.append(match.end())
+                positions.setdefault(match.group(0), []).append(index)
+            self.tokens = (starts, ends, positions)
+        return self.tokens
 
     def locate(self, needle: str, hint: tuple[int, int] | None) -> tuple[int, int] | None:
         wanted = " ".join(needle.split())
         if not wanted:
             return None
         held, offsets = self.normalized_text()
-        ranges: list[tuple[int, int] | None] = [self.line_range(*hint) if hint else None, None]
-        seen: list[tuple[int, int] | None] = []
-        for wanted_range in ranges:
-            if wanted_range in seen:
+        windows: list[tuple[int, int]] = []
+        if hint:
+            low, high = self.line_range(*hint)
+            windows.append((bisect.bisect_left(offsets, low), min(bisect.bisect_right(offsets, high), len(held))))
+        windows.append((0, len(held)))
+        tried: list[tuple[int, int]] = []
+        for low, high in windows:
+            if (low, high) in tried:
                 continue
-            seen.append(wanted_range)
-            at = held.find(wanted)
+            tried.append((low, high))
+            at = held.find(wanted, low, high)
             while at >= 0:
                 start = offsets[at]
                 end = offsets[at + len(wanted) - 1] + 1
                 left_ok = at == 0 or held[at - 1] == " " or not (held[at - 1].isalnum() and wanted[0].isalnum())
                 right = at + len(wanted)
                 right_ok = right >= len(held) or held[right] == " " or not (held[right].isalnum() and wanted[-1].isalnum())
-                inside = wanted_range is None or (wanted_range[0] <= start and end <= wanted_range[1])
-                if left_ok and right_ok and inside and self.range_covered(start, end):
+                if left_ok and right_ok and self.range_covered(start, end):
                     return (start, end)
-                at = held.find(wanted, at + 1)
+                at = held.find(wanted, at + 1, high)
         return None
 
     def emit(self, needle: str, start: int, end: int) -> str:
         grouped: dict[int, list[str]] = collections.defaultdict(list)
+        held = 0
+        at = start
         for position in sorted(at for at in self.insertions if start < at <= end):
-            grouped[sum(1 for char in self.text[start:position] if not char.isspace())].append(
-                self.insertions[position])
+            held += sum(1 for char in self.text[at:position] if not char.isspace())
+            at = position
+            grouped[held].append(self.insertions[position])
         out: list[str] = []
         count = 0
         for index, char in enumerate(needle):
@@ -722,26 +761,28 @@ class SingleConvertedPlan:
         words = [(match.group(0), match.start(), match.end()) for match in re.finditer(r"\S+", needle)]
         if not words:
             return None
-        ranges: list[tuple[int, int]] = []
+        starts, ends, positions = self.token_index()
+        windows: list[tuple[int, int]] = []
         if hint:
-            ranges.append(self.line_range(*hint))
-        ranges.append((0, len(self.text)))
+            low, high = self.line_range(*hint)
+            windows.append((bisect.bisect_right(ends, low), bisect.bisect_left(starts, high)))
+        windows.append((0, len(starts)))
         tried: list[tuple[int, int]] = []
-        for low, high in ranges:
-            if (low, high) in tried:
+        for first_at, stop_at in windows:
+            if (first_at, stop_at) in tried:
                 continue
-            tried.append((low, high))
-            held = [(match.group(0), low + match.start(), low + match.end())
-                    for match in re.finditer(r"\S+", self.text[low:high])]
+            tried.append((first_at, stop_at))
             out: list[tuple[int, int, int, int]] = []
-            at = 0
+            at = first_at - 1
             for word, first, last in words:
-                while at < len(held) and held[at][0] != word:
-                    at += 1
-                if at >= len(held):
+                held = positions.get(word)
+                if not held:
                     break
-                out.append((first, last, held[at][1], held[at][2]))
-                at += 1
+                spot = bisect.bisect_right(held, at)
+                if spot >= len(held) or held[spot] >= stop_at:
+                    break
+                at = held[spot]
+                out.append((first, last, starts[at], ends[at]))
             if len(out) == len(words) and all(self.range_covered(first, last) for _, _, first, last in out):
                 return out
         return None
@@ -773,6 +814,8 @@ class ConvertedPlans:
         if not isinstance(manifest, dict):
             raise ConvertedRefused(f"--converted-plans {self.manifest_path} does not map plan paths to converted copies")
         self.plans: dict[str, SingleConvertedPlan] = {}
+        self.cache: dict[tuple[str, str, str, tuple[int, int] | None], tuple[str, bool]] = {}
+        self.owned_cache: dict[str, dict[str, list[int]]] = {}
         for doc, entry in manifest.items():
             self.plans[str(doc)] = self.load_plan(str(doc), entry)
 
@@ -813,6 +856,7 @@ class ConvertedPlans:
                     raise ConvertedRefused(f"{doc}: converted parts overlap at line {first}")
         for item in entries:
             self.load_file(plan, item, whole)
+        plan.finish()
         return plan
 
     def load_file(self, plan: SingleConvertedPlan, item: dict[str, Any], whole: bool) -> None:
@@ -849,6 +893,7 @@ class ConvertedPlans:
                 raise ConvertedRefused(f"{doc}: converted file {target} without its labels is not the plan; "
                                        + converted_first_difference(stripped, plan.text))
             plan.covered[:] = b"\x01" * len(plan.text)
+            plan.intervals.append((0, len(plan.text)))
             for position, inserted in inserts:
                 plan.insertions[position] = plan.insertions.get(position, "") + inserted
         else:
@@ -860,8 +905,8 @@ class ConvertedPlans:
                 raise ConvertedRefused(f"{doc}: converted file {target} without its labels is not lines "
                                        f"{first}..{last} of the plan under its heading lines; "
                                        + converted_first_difference(stripped, expected))
-            for at in range(slice_start + dropped, slice_end):
-                plan.covered[at] = 1
+            plan.covered[slice_start + dropped:slice_end] = b"\x01" * (slice_end - slice_start - dropped)
+            plan.intervals.append((slice_start + dropped, slice_end))
             for position, inserted in inserts:
                 if position >= rest_start:
                     other = slice_start + dropped + position - rest_start
@@ -892,6 +937,14 @@ class ConvertedPlans:
         return list(grouped.items())
 
     def passage(self, doc: str, text: str, hint: tuple[int, int] | None = None) -> tuple[str, bool]:
+        key = ("passage", doc, text, hint)
+        if key in self.cache:
+            return self.cache[key]
+        held = self.cut_passage(doc, text, hint)
+        self.cache[key] = held
+        return held
+
+    def cut_passage(self, doc: str, text: str, hint: tuple[int, int] | None = None) -> tuple[str, bool]:
         plan = self.plans.get(doc)
         if plan is None or not text.strip():
             return text, False
@@ -925,11 +978,17 @@ class ConvertedPlans:
         return text, False
 
     def criterion(self, doc: str, text: str, hint: tuple[int, int] | None = None) -> tuple[str, bool]:
+        key = ("criterion", doc, text, hint)
+        if key in self.cache:
+            return self.cache[key]
         plan = self.plans.get(doc)
         if plan is None or not text.strip():
-            return text, False
-        located = plan.locate(text, hint)
-        return (plan.emit(text, *located), True) if located is not None else (text, False)
+            held = (text, False)
+        else:
+            located = plan.locate(text, hint)
+            held = (plan.emit(text, *located), True) if located is not None else (text, False)
+        self.cache[key] = held
+        return held
 
     def unit_problem(self, index: Any, unit_id: str) -> str | None:
         unit = index.units[unit_id]
@@ -937,11 +996,17 @@ class ConvertedPlans:
         plan = self.plans.get(doc)
         if plan is None:
             return f"{unit_id} in {doc} has no converted copy in the manifest"
-        try:
-            owners = index.references.line_owners(doc)
-        except Exception:
-            owners = []
-        owned = [number for number, owner in enumerate(owners) if owner == unit_id]
+        if doc not in self.owned_cache:
+            try:
+                owners = index.references.line_owners(doc)
+            except Exception:
+                owners = []
+            grouped: dict[str, list[int]] = collections.defaultdict(list)
+            for number, owner in enumerate(owners):
+                if owner:
+                    grouped[owner].append(number)
+            self.owned_cache[doc] = grouped
+        owned = self.owned_cache[doc].get(unit_id, [])
         if not owned:
             location = unit["source_location"]
             first = location.get("heading_line") or location.get("line") or 1
@@ -5009,24 +5074,38 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
 
 
 def converted_unit_hint(index: PlanIndex, unit_id: str) -> tuple[int, int] | None:
+    held = index.__dict__.setdefault("converted_hints", {})
+    if unit_id in held:
+        return held[unit_id]
     unit = index.units[unit_id]
     doc = unit["owner_doc"]
-    try:
-        owners = index.references.line_owners(doc)
-    except Exception:
-        owners = []
-    owned = [number for number, owner in enumerate(owners) if owner == unit_id]
+    grouped = index.__dict__.setdefault("converted_owned", {})
+    if doc not in grouped:
+        try:
+            owners = index.references.line_owners(doc)
+        except Exception:
+            owners = []
+        by_unit: dict[str, list[int]] = collections.defaultdict(list)
+        for number, owner in enumerate(owners):
+            if owner:
+                by_unit[owner].append(number)
+        grouped[doc] = by_unit
+    owned = grouped[doc].get(unit_id, [])
     if owned:
-        return (owned[0], owned[-1])
+        hint = (owned[0], owned[-1])
+        held[unit_id] = hint
+        return hint
     location = unit["source_location"]
     if "heading_line" in location:
         try:
             first, last, _ = index.references.span(doc, location["heading_line"])
-            return (first, last)
+            held[unit_id] = (first, last)
+            return held[unit_id]
         except Exception:
             pass
     line = location.get("line") or location.get("heading_line")
-    return (line, line) if line else None
+    held[unit_id] = (line, line) if line else None
+    return held[unit_id]
 
 
 def converted_unit_text(index: PlanIndex, unit_id: str, converted: ConvertedPlans) -> tuple[str, bool]:
