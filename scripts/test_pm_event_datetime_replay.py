@@ -30,7 +30,7 @@ class ReplayCoverage(unittest.TestCase):
             replay.run_case("history-current-original")
         self.assertEqual(replay._entry_problems("test", {"witness": "case:" + direct[0]["id"]}, checks), [])
 
-    def test_resource_selection_refusal_is_cached(self):
+    def test_resource_selection_refusal_is_cached_and_raised_fresh(self):
         import pm_event_datetime_inventory as inventory
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -42,15 +42,21 @@ class ReplayCoverage(unittest.TestCase):
                         inventory, "validate_inventory", return_value=[{"error": "inventory_schema"}]) as validate:
                     first = second = None
                     try:
-                        inventory.resource_selections()
-                    except inventory.DatetimeAdmissionError as error:
-                        first = error
+                        raise ZeroDivisionError("first caller's own failure")
+                    except ZeroDivisionError:
+                        try:
+                            inventory.resource_selections()
+                        except inventory.DatetimeAdmissionError as error:
+                            first = error
                     try:
                         inventory.resource_selections()
                     except inventory.DatetimeAdmissionError as error:
                         second = error
                 self.assertIsNotNone(first)
-                self.assertIs(first, second)
+                self.assertIsNotNone(second)
+                self.assertEqual(first.reason, second.reason)
+                self.assertIsNot(first, second)
+                self.assertIsNone(second.__context__)
                 self.assertEqual(validate.call_count, 1)
             finally:
                 inventory.resource_selections.cache_clear()

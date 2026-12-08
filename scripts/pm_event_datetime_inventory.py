@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-from functools import lru_cache
 import hashlib
 import json
 import os
@@ -1387,11 +1386,10 @@ def bind_nested_resource(row, document):
     return dict(row, resource_pointer=pointer, resource_id=nested.get("$id"), resource_sha256=digest(nested))
 
 
-@lru_cache(maxsize=1)
 def _resource_selections(root, text):
     """Exact resource digest -> ALL classified paths, after integrity checks.
 
-    The root and the inventory text are the call, so a cached outcome answers
+    The root and the inventory bytes are the call, so a cached outcome answers
     only for the tree and the file it was read from.
     """
     inventory = json.loads(text)
@@ -1424,16 +1422,15 @@ def resource_selections():
         try:
             _RESOURCE_SELECTION_OUTCOME[key] = (True, _resource_selections(*key))
         except DatetimeAdmissionError as error:
-            _RESOURCE_SELECTION_OUTCOME[key] = (False, error)
+            _RESOURCE_SELECTION_OUTCOME[key] = (False, error.reason)
     passed, outcome = _RESOURCE_SELECTION_OUTCOME[key]
     if not passed:
-        raise outcome
+        raise DatetimeAdmissionError(outcome)
     return outcome
 
 
 def _clear_resource_selections():
     _RESOURCE_SELECTION_OUTCOME.clear()
-    _resource_selections.cache_clear()
 
 
 resource_selections.cache_clear = _clear_resource_selections
