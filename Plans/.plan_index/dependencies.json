@@ -165987,7 +165987,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-08T01:02:46Z",
+  "generated_at_utc": "2026-12-08T20:34:17Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -181535,7 +181535,7 @@
       "reasoning_tier": "high",
       "risk_class": "event_source_identity_or_replay_drift",
       "source_location": {
-        "heading": "ATS-1270 — W3H per-family phase-1 oracle plans (newly authored, no execution)",
+        "heading": "ATS-1270 — W3H per-family oracle plans and phase-2 static results",
         "heading_level": 2,
         "heading_line": 14998,
         "line": 15000,
@@ -190545,7 +190545,7 @@
       "reasoning_tier": "high",
       "risk_class": "event_source_identity_or_replay_drift",
       "source_location": {
-        "heading": "CS-1565 — Automation pause event route (newly authored, no admission)",
+        "heading": "CS-1565 — Automation pause event route (newly authored)",
         "heading_level": 2,
         "heading_line": 11261,
         "line": 11265,
@@ -196274,7 +196274,7 @@
       "reasoning_tier": "high",
       "risk_class": "event_source_identity_or_replay_drift",
       "source_location": {
-        "heading": "CV-1575 — `todo.created` closed payload and identity (newly authored, no admission)",
+        "heading": "CV-1575 — `todo.created` closed payload and identity (newly authored)",
         "heading_level": 2,
         "heading_line": 56423,
         "line": 56427,
@@ -196376,7 +196376,7 @@
       "reasoning_tier": "high",
       "risk_class": "event_source_identity_or_replay_drift",
       "source_location": {
-        "heading": "CV-1580 — `todo.updated` closed payload and identity (newly authored, no admission)",
+        "heading": "CV-1580 — `todo.updated` closed payload and identity (newly authored)",
         "heading_level": 2,
         "heading_line": 56723,
         "line": 56727,

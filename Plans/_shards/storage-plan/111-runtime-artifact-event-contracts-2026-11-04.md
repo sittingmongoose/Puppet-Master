@@ -1,14 +1,14 @@
-# Shard 111: Runtime artifact event contracts prepared without admission — 2026-11-04
+# Shard 111: Runtime artifact event contracts — 2026-11-04
 
 Source: `Plans/storage-plan.md`
 
 Source lines: L54747-L58034
 
-Source SHA256: `f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff`
+Source SHA256: `5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121`
 
 ---
 
-## Runtime artifact event contracts prepared without admission — 2026-11-04
+## Runtime artifact event contracts — 2026-11-04
 
 The heading records the preparation state. Current registration and producer status are specified below.
 

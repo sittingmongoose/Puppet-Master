@@ -1,14 +1,14 @@
-# Shard 044: Runtime artifact event contracts prepared without admission — 2026-11-04
+# Shard 044: Runtime artifact event contracts — 2026-11-04
 
 Source: `Plans/Runtime_Artifacts_Panel.md`
 
 Source lines: L3716-L4527
 
-Source SHA256: `b06d5484223c8e2ebd6e14d795027e427fc4191888858b633a4d3f10439b28ab`
+Source SHA256: `6a2c30162249b18c05159d819c3d39a1006ff78663d9412a993f9094e98fb8f6`
 
 ---
 
-## Runtime artifact event contracts prepared without admission — 2026-11-04
+## Runtime artifact event contracts — 2026-11-04
 
 The heading records the preparation state. Current registration and producer status are specified below.
 

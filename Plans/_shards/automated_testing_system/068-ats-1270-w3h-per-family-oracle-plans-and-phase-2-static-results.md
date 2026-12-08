@@ -1,14 +1,14 @@
-# Shard 068: ATS-1270 — W3H per-family phase-1 oracle plans (newly authored, no execution)
+# Shard 068: ATS-1270 — W3H per-family oracle plans and phase-2 static results
 
 Source: `Plans/Automated_Testing_System.md`
 
 Source lines: L14998-L15117
 
-Source SHA256: `c30a88edfec78c67de5ba11a9c63c8e41ef24165373044eedb53f85b71ac7e88`
+Source SHA256: `5af8637203f45a6aa6c555fb268c7ccdabcbcf86c8df053558e848dec0df440b`
 
 ---
 
-## ATS-1270 — W3H per-family phase-1 oracle plans (newly authored, no execution)
+## ATS-1270 — W3H per-family oracle plans and phase-2 static results
 
 ```yaml
 plan_unit_id: ATS-1270

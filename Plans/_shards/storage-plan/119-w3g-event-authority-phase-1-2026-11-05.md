@@ -1,14 +1,14 @@
-# Shard 119: W3G event authority phase 1 - prepared without admission (2026-11-05)
+# Shard 119: W3G event authority phase 1 (2026-11-05)
 
 Source: `Plans/storage-plan.md`
 
 Source lines: L74203-L75850
 
-Source SHA256: `f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff`
+Source SHA256: `5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121`
 
 ---
 
-## W3G event authority phase 1 - prepared without admission (2026-11-05)
+## W3G event authority phase 1 (2026-11-05)
 
 The heading records the preparation state. Current registration and producer status are specified below.
 

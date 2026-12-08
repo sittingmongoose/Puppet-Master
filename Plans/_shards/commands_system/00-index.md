@@ -1,61 +1,61 @@
 # Shard Index: Plans/Commands_System.md
 
-Generated: 2026-12-04T16:07:11Z
+Generated: 2026-12-08T20:33:22Z
 
-Source SHA256: `a29dd4d25041807103b2b72c38e77aae3787007ba4f711079f9831d2fea90eb2`
+Source SHA256: `b1b86c6e53230be7cfbde2e959e8f291f68e850afb8c47ac3cf278013b7c0458`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L4 `fe650f7b4dc4a894bd9abddb7a6308af59aa21ac15f28500a70c6aaf2a8f5b92`
-- [002 - 0. Scope and SSOT status](002-0.-scope-and-ssot-status.md) L6-L184 `063a9d1ce266775597c271013e5694b3e0f79265f6bd82952f0cb3092853b27d`
-- [003 - 1. Definitions](003-1.-definitions.md) L186-L228 `9839cc8a1c776f9b8ad48c1290d2aaa7eb8de495e4bbe71154ef5d26e543d57e`
-- [004 - 2. Storage and discovery](004-2.-storage-and-discovery.md) L230-L295 `e291d6c843eb2d9ff2b115f6da7f51386a0f1f859de415e5f947ae347de2f336`
-- [005 - 3. Command schema](005-3.-command-schema.md) L297-L378 `a58f49e22e4fd2aaf327981c7fe367457b22fce027ee7d01c1bf8168002016ec`
-- [006 - 4. Execution semantics](006-4.-execution-semantics.md) L380-L468 `183659212c1f91ed02c4647efebfd4bfd7976a3e088026950cadd1ee3b40bbcf`
-- [007 - 5. Permissions integration](007-5.-permissions-integration.md) L470-L502 `0c75ce943cb5a28c722b2f5e7ca3b295314f14a6d3c2bd0b9f752f04621a44e7`
-- [008 - 6. GUI requirements](008-6.-gui-requirements.md) L504-L586 `48175e1aa2ade4543a7386d5aef9d21e29d3d28ba511a492fe29edd6466d347e`
-- [009 - 7. Reserved built-in slash commands](009-7.-reserved-built-in-slash-commands.md) L588-L671 `39b9fb0a8b6bb68a7df9e3f524851e6aaca1d266207e34b826b4369fd4c768b7`
-- [010 - 8. UICommand catalog entry](010-8.-uicommand-catalog-entry.md) L673-L708 `6ecbbb90d89275d8128317e64c79f4a01c28caec9f749bedb4c66a04899a7530`
-- [011 - 9. OpenCode baseline and Puppet Master deltas](011-9.-opencode-baseline-and-puppet-master-deltas.md) L710-L736 `ad003698663f864c618d65a1683f08d03a178f5449440a49a4940496439b8c94`
-- [012 - 10. Acceptance criteria](012-10.-acceptance-criteria.md) L738-L780 `7a0cb48654265e4f78f103dc475df36405abbb1d920e2052f9798145cec7f676`
-- [013 - Owner / Consumer Map](013-owner-consumer-map.md) L782-L786 `468c47495973c580c6177808e09f8350f468132d047049b2260c9f4b48a8827a`
-- [014 - PlanUnits](014-planunits.md) L788-L3547 `089e48e05d363c5153d6a2db2d202f8f372a41653d7093e11eea63f62c86f313`
-- [015 - Migration Coverage](015-migration-coverage.md) L3549-L3559 `29048e65ab2faf3650969179872e408201a434993bf1a46c19f0ed673c5c3be9`
-- [016 - Ledger Compile Addendum - pldg-20260614-001](016-ledger-compile-addendum-pldg-20260614-001.md) L3561-L3651 `e58a11e862946c99cfca7ca4d9719ef4464b88fd251e1ec27137bab83f6b4db2`
-- [017 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](017-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L3654-L3714 `d7f91d40aac85b1cd88c6ea0b01764c7541beaa41b7903b3b3cb1593bc77f200`
-- [018 - Ledger Compile Addendum - pldg-20260626-001-feature-name](018-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L3717-L3825 `85f98ed63e00b9a100215d7d8e6442d8619ccc29985d1eca1558a70cd08f6fce`
-- [019 - Case L Command Consumer Propagation Addendum - 2026-07-17](019-case-l-command-consumer-propagation-addendum-2026-07-17.md) L3827-L4075 `cb14bc9dfc12a1769ebac6721afba0819a78efac41d7198b3c708a8c985a0731`
-- [020 - Shared Runtime Command Reconciliation Addendum - 2026-08-13](020-shared-runtime-command-reconciliation-addendum-2026-08-13.md) L4077-L4356 `4cf6da1f1705422d8778c14db01b6dadc94a9ae819246702be1b7c9cad19d46f`
-- [021 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](021-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L4358-L4364 `3dc9f6ccd2cf5f972317d570320ab5b040b80850f8a396b7854d0dcb462ca963`
-- [022 - Known-37 recovery-unavailable command registration - 2026-07-18](022-known-37-recovery-unavailable-command-registration-2026-07-18.md) L4366-L4381 `349ffba6f4633ba9ff24a7448bd4e97a88162a99e3beccf7c0a038857e7fd051`
-- [023 - Cozy Shelves Panel Reconciliation Addendum - 2026-07-27](023-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md) L4383-L4570 `e8c0da40a1d2be33194edf4c93678fbf785ee79042b235601bbb269c4f5370be`
-- [024 - Run & Debug Revival Addendum - 2026-07-27](024-run-debug-revival-addendum-2026-07-27.md) L4572-L4826 `1c2e62c72bf0535a3b7f9efb09e706535df3c57991ad03330d17b28192b4241d`
-- [025 - u11 Prism II Usage Command Family Addendum - 2026-08-18](025-u11-prism-ii-usage-command-family-addendum-2026-08-18.md) L4828-L4921 `9c32b1c6765c9f0e51199ba8813bd0457ac02db33c2b4e19a0e9e35db9bf30aa`
-- [026 - PMConcept7 settled-interaction command reuse addendum - 2026-08-27](026-pmconcept7-settled-interaction-command-reuse-addendum-2026-08-27.md) L4923-L5062 `f5c9bcbf9ed042108182772ce6d4229562e919f0f2e836df8f416fef51790ce7`
-- [027 - Settings Command Family Addendum - 2026-08-31](027-settings-command-family-addendum-2026-08-31.md) L5064-L5312 `ba3e1182eff78e4efb8fd63a27799b3b453285ffa71b56eb1dd86d49d9c965ef`
-- [028 - Project, clone, restore, Server, pairing, and protected-auth central registration addendum - 2026-09-01](028-project-clone-restore-server-pairing-and-protected-auth-central-.md) L5314-L5399 `6edeca22f8a54074d31a61016c82f2567550eb8f0e5c32157e78cf46deca47da`
-- [029 - Agent plugin lifecycle central registration addendum - 2026-09-01](029-agent-plugin-lifecycle-central-registration-addendum-2026-09-01.md) L5401-L5475 `5862046682004d849f8da688d48f69e7ef618fd0ce07cbe1c74a9bbe1ba5667c`
-- [030 - Guided Tour local focus-route command disposition - 2026-09-01](030-guided-tour-local-focus-route-command-disposition-2026-09-01.md) L5477-L5528 `e71a8f5c8958fd99c1b04661f7083ca2548fdef8799e46dc3f9dea4b9245b8c7`
-- [031 - Server/Egolite Command-Gap Central Registration Addendum - 2026-09-01](031-server-egolite-command-gap-central-registration-addendum-2026-09.md) L5529-L5864 `397ca62dd22f3c27f4bf809f86f662ce0a463e0b13df0e8158f1cc09229546bc`
-- [032 - Central Touch Production Closure Addendum - 2026-09-01](032-central-touch-production-closure-addendum-2026-09-01.md) L5865-L6196 `d1ad1a4517d2bb1a7a8825738e7d0e1599dedd3f803eab9a484da336ef081131`
-- [033 - ConnectionDraft Central Registration Addendum - 2026-09-02](033-connectiondraft-central-registration-addendum-2026-09-02.md) L6198-L6250 `b6143720ac99b4e77e658b80d095492c8e9d0b73e89528cf1f74089eab4ec3c6`
-- [034 - Post-Integration Auth Candidate Central Normalization - 2026-09-02](034-post-integration-auth-candidate-central-normalization-2026-09-02.md) L6252-L6297 `ccc28934fca147a1969dd23b797c66db03fc84bf2dc7c79fdde590de24653387`
-- [035 - Neutral Source-Control Primary Registration Completion - 2026-09-02](035-neutral-source-control-primary-registration-completion-2026-09-0.md) L6299-L6396 `8b57b0b55bd5515dc5c31eb28c2c5ede8a280aa8dc2c1d5c997915c9c377cb9a`
-- [036 - Puppet Master Assistant Redesign Central Registration Addendum - 2026-09-03](036-puppet-master-assistant-redesign-central-registration-addendum-2.md) L6398-L6643 `0454c351d24394a191b86cf1d6a915727fe57635c20cde3803b107e92cb2a165`
-- [037 - Additive Correction v4 — Branch-Current Command Census And Dispositions (2026-09-03)](037-additive-correction-v4-branch-current-command-census-and-disposi.md) L6645-L6755 `ed52e861f5e07a29f0bf48cc7f0fc26e16906122c222eef54f3b33c49b496ee0`
-- [038 - Cumulative v3 Command Dispositions and Exact Reuse Specification (2026-09-07)](038-cumulative-v3-command-dispositions-and-exact-reuse-specification.md) L6757-L6915 `c338d7525c04596091460616361c28605fa6d5178779cad81aaa7d56712ccce3`
-- [039 - Commands & Shortcuts Mutation-Routing Census — 2026-09-26 (repaired)](039-commands-shortcuts-mutation-routing-census-2026-09-26-repaired.md) L6917-L7357 `d5531838854dd77d788dcb70be6a3bcc7311d7a041508db6aa6fad370227dae1`
-- [040 - Project recovery and Forge CI command consumers (2026-09-26)](040-project-recovery-and-forge-ci-command-consumers-2026-09-26.md) L7359-L7429 `8667bace5371aab8819a3c5c166696fabc06f2e43ec0f943df7856c4c12efda1`
-- [041 - Packet Git adapter command consumption — 2026-09-27](041-packet-git-adapter-command-consumption-2026-09-27.md) L7431-L7532 `b6c5cad1e4112b1f17829c5b84818651b35acb18846702e4af1f3650a49490bc`
-- [042 - Chat transcript view state — 2026-09-27](042-chat-transcript-view-state-2026-09-27.md) L7534-L7538 `41db1fd3baacb3d921b04e247ed9e2b6e164c690274dcdfc4ef604356194079c`
-- [043 - Wand Modules Redesign Addendum (2026-09-27)](043-wand-modules-redesign-addendum-2026-09-27.md) L7540-L8073 `8e450f634751f81fda4f9758704850375aa4ac16b5297b6705f029d4a384b3e9`
-- [044 - 5.6 Pro Chat Round Controls That Are Not Commands (2026-10-09)](044-5.6-pro-chat-round-controls-that-are-not-commands-2026-10-09.md) L8075-L8167 `d2e30329b0734c661dac55f914280d40e21df0201c9a782c339a44f108644ea3`
-- [045 - Open Exact Plan Version Command Record (2026-10-09)](045-open-exact-plan-version-command-record-2026-10-09.md) L8169-L8230 `430798bffcf10d049cf1ab56e6570e021c6d78b795d4a161c81bf564fe1a22d1`
-- [046 - DL-180 to DL-183 — Panel Tab And Layout Families, View State, Aliases And Retired Ids (2026-10-09)](046-dl-180-to-dl-183-panel-tab-and-layout-families-view-state-aliase.md) L8233-L8575 `6386391ed8c8e525c844cf04ad99f95e8c3e4abc063e71c924719107eea2640b`
-- [047 - DL-218 companion dispatch bindings](047-dl-218-companion-dispatch-bindings.md) L8577-L9205 `048a4222a8ef578b3ef74900117f24152ad23e808b52fc44a4abc3e649fa317a`
-- [048 - Projects refresh exact primary registration roster](048-projects-refresh-exact-primary-registration-roster.md) L9207-L10701 `2adc0b6e5ed6660e670b18b1fa382e36a761b638fe8e2a31f5f2eb7271cf2e78`
-- [049 - Existing catalog primaries mirrored and completed](049-existing-catalog-primaries-mirrored-and-completed.md) L10703-L10710 `cf46b0247c029378a37d6fbb5e1567879969ef5f2c61d0e765b6bb764a3ace7c`
-- [050 - Command payload definitions (DL-333, 2026-11-05)](050-command-payload-definitions-dl-333-2026-11-05.md) L10712-L11259 `1683bfbad06c9c59842a406a5900391fd3dcd7942f00b059249a873c58b3da0b`
-- [051 - CS-1565 — Automation pause event route (newly authored, no admission)](051-cs-1565-automation-pause-event-route-newly-authored-no-admission.md) L11261-L11319 `64ed48b0a61834bf1727f9da249f277b32b9ab8dfbfc797f32e4d1d4881d29ea`
+- [001 - Preamble](001-preamble.md) L1-L4 `43e13a15d0a559e7504c069f96f513b2dabb6419d17060697b43febbdf3f6c60`
+- [002 - 0. Scope and SSOT status](002-0.-scope-and-ssot-status.md) L6-L184 `8c271a0d025f0a165c00c10717ed7f574d2c7c5feedb2021547f9f535dfc3ce7`
+- [003 - 1. Definitions](003-1.-definitions.md) L186-L228 `65aedff8a189b20ec802ec78507e9ab163968830a5fdb373ecba2c86a917e973`
+- [004 - 2. Storage and discovery](004-2.-storage-and-discovery.md) L230-L295 `9b82a8da635fba0e1fff95c09048135c62063e9f697132b30103e4b524cbf35b`
+- [005 - 3. Command schema](005-3.-command-schema.md) L297-L378 `6ded97074573988cf9b7c2021557c2e6de647bdd35224afb93683a10806596d2`
+- [006 - 4. Execution semantics](006-4.-execution-semantics.md) L380-L468 `3454969ccfc8311b486ca900b9a6ab730fbdb176c03e524b3ba87c9fe33a8438`
+- [007 - 5. Permissions integration](007-5.-permissions-integration.md) L470-L502 `10bef9f8dba41d4ac34d2767ec231a38da9737de9aa5040b126ef2ae0f2fcb5e`
+- [008 - 6. GUI requirements](008-6.-gui-requirements.md) L504-L586 `0945341979053f19b64621ae9e0cc2657ec0abcc103a977688ef2e71188c00c7`
+- [009 - 7. Reserved built-in slash commands](009-7.-reserved-built-in-slash-commands.md) L588-L671 `60307734bf2c3b024da1977f6427b0c41673605a40afcc0f15b828c9d91745e9`
+- [010 - 8. UICommand catalog entry](010-8.-uicommand-catalog-entry.md) L673-L708 `e403e8d8fa8df7b51911927dd2fb33b19aecfeca711b6a37571a82d6d9a14074`
+- [011 - 9. OpenCode baseline and Puppet Master deltas](011-9.-opencode-baseline-and-puppet-master-deltas.md) L710-L736 `d1b24458cd1106f49f6a5ca65265304ac6b4656b9afcce68572ead5f8d640c0e`
+- [012 - 10. Acceptance criteria](012-10.-acceptance-criteria.md) L738-L780 `139d98308c730eb34ef30bafe45f51324acf43f9b4dcfc96951cca0bf289dd9e`
+- [013 - Owner / Consumer Map](013-owner-consumer-map.md) L782-L786 `c2bb15a2281e0439fae2574e278caca410b3eca12a61459d7ae4f25056b6d31f`
+- [014 - PlanUnits](014-planunits.md) L788-L3547 `80d35d5b475fc1ac524a0d5b1fce13490ab2d43429385d1c617fac1549662faa`
+- [015 - Migration Coverage](015-migration-coverage.md) L3549-L3559 `9689e6293ca1bf7b0bcda26a858b813f422daf2c7b854d3ef231ff8c06fe1c37`
+- [016 - Ledger Compile Addendum - pldg-20260614-001](016-ledger-compile-addendum-pldg-20260614-001.md) L3561-L3651 `09d04fa425b1551e07865dd3da4dc30cd31aa73861226f944f60d6f971b3e505`
+- [017 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](017-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L3654-L3714 `5bf7a3e4986b1832c4ffe39292428a5c177d0e9abb48d8dc5989dd63ad5c7f98`
+- [018 - Ledger Compile Addendum - pldg-20260626-001-feature-name](018-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L3717-L3825 `d27bd266cf74f9937d36162ba0f80722fb1f5c6539dab7d85a68f3b3bf758b1a`
+- [019 - Case L Command Consumer Propagation Addendum - 2026-07-17](019-case-l-command-consumer-propagation-addendum-2026-07-17.md) L3827-L4075 `d39076a944e75c4bf25910c7c4e70c9ba1fe12dda6107975b3b901ffd6f8503e`
+- [020 - Shared Runtime Command Reconciliation Addendum - 2026-08-13](020-shared-runtime-command-reconciliation-addendum-2026-08-13.md) L4077-L4356 `9d939c307821f225102d23b7edbc0633a66bdfa9bdb83a1ae7f5ea54aa5f1f5a`
+- [021 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](021-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L4358-L4364 `6720564d5d4609185e3673559fcd83e209de7db714e0b9c69422e20fe811c391`
+- [022 - Known-37 recovery-unavailable command registration - 2026-07-18](022-known-37-recovery-unavailable-command-registration-2026-07-18.md) L4366-L4381 `e95c32bd8cf44a93025ac081471107213c5cc3f024e371ef8c36864ddfbe0463`
+- [023 - Cozy Shelves Panel Reconciliation Addendum - 2026-07-27](023-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md) L4383-L4570 `73223d53215f8a9b7257d9514dde107e4764aabe5eba050c95cef60d60771913`
+- [024 - Run & Debug Revival Addendum - 2026-07-27](024-run-debug-revival-addendum-2026-07-27.md) L4572-L4826 `b58c1c78f8d64f0c0c01ae1d0abc56e23285e6b7c4c862de7acefafd3171b5b8`
+- [025 - u11 Prism II Usage Command Family Addendum - 2026-08-18](025-u11-prism-ii-usage-command-family-addendum-2026-08-18.md) L4828-L4921 `cd5b0f392866d8dc684c2c73abbf2c7a2f700f8f33290a201e48d7c28ba16777`
+- [026 - PMConcept7 settled-interaction command reuse addendum - 2026-08-27](026-pmconcept7-settled-interaction-command-reuse-addendum-2026-08-27.md) L4923-L5062 `eda851f5bace31b8ccaa3cbf742a719c78318c1fed00c3b67f00680f3f0d633d`
+- [027 - Settings Command Family Addendum - 2026-08-31](027-settings-command-family-addendum-2026-08-31.md) L5064-L5312 `9d6d155fbcabb4eed127242f2fdc790d21c6f2e5fb83c6aa597702323960c9ce`
+- [028 - Project, clone, restore, Server, pairing, and protected-auth central registration addendum - 2026-09-01](028-project-clone-restore-server-pairing-and-protected-auth-central-.md) L5314-L5399 `afe990f3360da041e696aa7b615862d7b23acb1bc9d7aba86a7d808c1ba362d5`
+- [029 - Agent plugin lifecycle central registration addendum - 2026-09-01](029-agent-plugin-lifecycle-central-registration-addendum-2026-09-01.md) L5401-L5475 `016faeb23d086db3df3d8b13947ef5b48e906bfee4136b67cf0b51588d7d5653`
+- [030 - Guided Tour local focus-route command disposition - 2026-09-01](030-guided-tour-local-focus-route-command-disposition-2026-09-01.md) L5477-L5528 `146a5c40ede8c0d6ebae7a499deab47975451a126cc32ec167f1a9476593e1ac`
+- [031 - Server/Egolite Command-Gap Central Registration Addendum - 2026-09-01](031-server-egolite-command-gap-central-registration-addendum-2026-09.md) L5529-L5864 `372bafcfad4f5f4090e41ad8e5763e805b0283b41d195b25feb6c6ad665d4040`
+- [032 - Central Touch Production Closure Addendum - 2026-09-01](032-central-touch-production-closure-addendum-2026-09-01.md) L5865-L6196 `185e008b5666f52b45eb8a14eb3cba6b3a874942874606f360d280c5cef76ba1`
+- [033 - ConnectionDraft Central Registration Addendum - 2026-09-02](033-connectiondraft-central-registration-addendum-2026-09-02.md) L6198-L6250 `5b33de61f994deb36517886b08be9f84f1d7d5431effabcd61b889fc72dee2e7`
+- [034 - Post-Integration Auth Candidate Central Normalization - 2026-09-02](034-post-integration-auth-candidate-central-normalization-2026-09-02.md) L6252-L6297 `17df52ea8efe21da87520e76346319372a06b5e850dbd4709fa52ba402e20f7b`
+- [035 - Neutral Source-Control Primary Registration Completion - 2026-09-02](035-neutral-source-control-primary-registration-completion-2026-09-0.md) L6299-L6396 `8e9e0bd31c24683383998feefd4e2ba84aba30dabc18f88c2a72147b26b28daf`
+- [036 - Puppet Master Assistant Redesign Central Registration Addendum - 2026-09-03](036-puppet-master-assistant-redesign-central-registration-addendum-2.md) L6398-L6643 `a03cdc1f0c318a324e9d3f730983fabc4d8d1d6b7569809179e66b9e06e46059`
+- [037 - Additive Correction v4 — Branch-Current Command Census And Dispositions (2026-09-03)](037-additive-correction-v4-branch-current-command-census-and-disposi.md) L6645-L6755 `34f099ce3685e80ab3f5825dd10bd7cd0be6a14a26510b27b17f7e529427a3e9`
+- [038 - Cumulative v3 Command Dispositions and Exact Reuse Specification (2026-09-07)](038-cumulative-v3-command-dispositions-and-exact-reuse-specification.md) L6757-L6915 `101af4ac61178aec29acf6fda333b1434f5a47d599c25f97632afc9a34611ec6`
+- [039 - Commands & Shortcuts Mutation-Routing Census — 2026-09-26 (repaired)](039-commands-shortcuts-mutation-routing-census-2026-09-26-repaired.md) L6917-L7357 `fd065c36ed76dd1691da59d479a6e704dcfa9c02f22e273ca8f3bb901c2de010`
+- [040 - Project recovery and Forge CI command consumers (2026-09-26)](040-project-recovery-and-forge-ci-command-consumers-2026-09-26.md) L7359-L7429 `58759d12728044f1036fc5360baa0695821f1ac7cfdc89fcf35f901cf136043d`
+- [041 - Packet Git adapter command consumption — 2026-09-27](041-packet-git-adapter-command-consumption-2026-09-27.md) L7431-L7532 `e6cc6e70f22aaccd537b330fbcbd54accf6aacee1b657be06245b80126f4be0d`
+- [042 - Chat transcript view state — 2026-09-27](042-chat-transcript-view-state-2026-09-27.md) L7534-L7538 `4f3d07ba530dd512ee629c77052720dc3544eea44f51385fe4966241313bbb9d`
+- [043 - Wand Modules Redesign Addendum (2026-09-27)](043-wand-modules-redesign-addendum-2026-09-27.md) L7540-L8073 `5a64b8f4faeb60ac0e54f02191a72bcd7f75ac7575366476cab3df741729f2c6`
+- [044 - 5.6 Pro Chat Round Controls That Are Not Commands (2026-10-09)](044-5.6-pro-chat-round-controls-that-are-not-commands-2026-10-09.md) L8075-L8167 `fbaa73e1a4e5e61546dd177601c70bdabfe28069855ae70e9d1f406d6fefebbd`
+- [045 - Open Exact Plan Version Command Record (2026-10-09)](045-open-exact-plan-version-command-record-2026-10-09.md) L8169-L8230 `0d8997561935296f73c0f5703ac06dcf384ab89100653e43530cbabf9e5f10c2`
+- [046 - DL-180 to DL-183 — Panel Tab And Layout Families, View State, Aliases And Retired Ids (2026-10-09)](046-dl-180-to-dl-183-panel-tab-and-layout-families-view-state-aliase.md) L8233-L8575 `03ad438bc476f48fd0a4d8ba365baa57d86f4e4cf6d91f3aeb7d68bad20a182e`
+- [047 - DL-218 companion dispatch bindings](047-dl-218-companion-dispatch-bindings.md) L8577-L9205 `093a507fb33b26d75142c33bbd90b8730faa2ff935e11b336496bbf3175fde97`
+- [048 - Projects refresh exact primary registration roster](048-projects-refresh-exact-primary-registration-roster.md) L9207-L10701 `a3879439fa8ddfe959e9cc89bd033fe2b3fcf75acd20522df7a47e206515454c`
+- [049 - Existing catalog primaries mirrored and completed](049-existing-catalog-primaries-mirrored-and-completed.md) L10703-L10710 `0641a77c2b8b245cedfac0b5ee86c7c363a41bfbeb5bb475fd009b53f177584b`
+- [050 - Command payload definitions (DL-333, 2026-11-05)](050-command-payload-definitions-dl-333-2026-11-05.md) L10712-L11259 `99be9b5dbbe790e4a671a94125d6d6d2b545663e218527859b622645c415ff0d`
+- [051 - CS-1565 — Automation pause event route (newly authored)](051-cs-1565-automation-pause-event-route-newly-authored.md) L11261-L11319 `5828c0c4f5ac11d854be93f695d96999a835a3068df940b8c877323b02851f9e`
