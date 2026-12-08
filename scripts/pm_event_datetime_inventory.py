@@ -1388,9 +1388,13 @@ def bind_nested_resource(row, document):
 
 
 @lru_cache(maxsize=1)
-def _resource_selections():
-    """Exact resource digest -> ALL classified paths, after integrity checks."""
-    inventory = json.loads((ROOT / INVENTORY).read_text())
+def _resource_selections(root, text):
+    """Exact resource digest -> ALL classified paths, after integrity checks.
+
+    The root and the inventory text are the call, so a cached outcome answers
+    only for the tree and the file it was read from.
+    """
+    inventory = json.loads(text)
     errors = validate_inventory(inventory)
     if errors:
         raise DatetimeAdmissionError("datetime_inventory_invalid: " + json.dumps(errors[:3]))
@@ -1399,7 +1403,7 @@ def _resource_selections():
     for row in inventory["nodes"]:
         if row["classification"] == "source_lineage_schema_patch":
             continue
-        row = bind_nested_resource(row, _source_document(ROOT, row, documents))
+        row = bind_nested_resource(row, _source_document(Path(root), row, documents))
         relative_pointer = row["pointer"][len(row["resource_pointer"]):]
         selections.setdefault(row["resource_sha256"], {})[relative_pointer] = row
     return selections
@@ -1408,13 +1412,20 @@ def _resource_selections():
 _RESOURCE_SELECTION_OUTCOME = {}
 
 
+def _resource_selection_source():
+    """The root and the inventory bytes one outcome was computed from."""
+    root = Path(ROOT)
+    return str(root.resolve()), (root / INVENTORY).read_text()
+
+
 def resource_selections():
-    if "outcome" not in _RESOURCE_SELECTION_OUTCOME:
+    key = _resource_selection_source()
+    if key not in _RESOURCE_SELECTION_OUTCOME:
         try:
-            _RESOURCE_SELECTION_OUTCOME["outcome"] = (True, _resource_selections())
+            _RESOURCE_SELECTION_OUTCOME[key] = (True, _resource_selections(*key))
         except DatetimeAdmissionError as error:
-            _RESOURCE_SELECTION_OUTCOME["outcome"] = (False, error)
-    passed, outcome = _RESOURCE_SELECTION_OUTCOME["outcome"]
+            _RESOURCE_SELECTION_OUTCOME[key] = (False, error)
+    passed, outcome = _RESOURCE_SELECTION_OUTCOME[key]
     if not passed:
         raise outcome
     return outcome

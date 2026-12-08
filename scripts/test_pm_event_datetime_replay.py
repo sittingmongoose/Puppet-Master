@@ -55,6 +55,28 @@ class ReplayCoverage(unittest.TestCase):
             finally:
                 inventory.resource_selections.cache_clear()
 
+    def test_resource_selection_refusal_answers_only_for_its_own_tree(self):
+        import pm_event_datetime_inventory as inventory
+        with tempfile.TemporaryDirectory() as temporary:
+            refused, other = Path(temporary) / "refused", Path(temporary) / "other"
+            for root in (refused, other):
+                (root / "Plans").mkdir(parents=True)
+            (refused / inventory.INVENTORY).write_text(json.dumps({"schema_id": "wrong"}))
+            (other / inventory.INVENTORY).write_text(json.dumps({"nodes": []}))
+            inventory.resource_selections.cache_clear()
+            try:
+                with patch.object(inventory, "ROOT", refused):
+                    with self.assertRaises(inventory.DatetimeAdmissionError):
+                        inventory.resource_selections()
+                    with patch.object(inventory, "validate_inventory", return_value=[]):
+                        (refused / inventory.INVENTORY).write_text(json.dumps({"nodes": []}))
+                        self.assertEqual(inventory.resource_selections(), {})
+                with patch.object(inventory, "ROOT", other), patch.object(
+                        inventory, "validate_inventory", return_value=[]):
+                    self.assertEqual(inventory.resource_selections(), {})
+            finally:
+                inventory.resource_selections.cache_clear()
+
     def test_run_all_reports_self_check_progress(self):
         seen = []
 
