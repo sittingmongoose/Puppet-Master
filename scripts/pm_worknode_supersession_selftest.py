@@ -14927,7 +14927,7 @@ def r11_yaml_lines_case(found: dict[str, Any], case: str) -> list[str]:
 R11_PLAIN_BASELINE_SHA256 = {
     "WN-T-001.context.md": "56df22c698b404c204fa8daf4e9c08623e59e9ae2f1ee473d2d37553c035e540",
     "WN-T-001.json": "11f745b06e366a65940ec668a4a477f47bb4eddbc09cbf07ed50309302aee776",
-    "compile-receipt.json": "00295b29c0ac015789d7bedb33e790cacf203b5d24ae0498d9154341c4732e6d",
+    "compile-receipt.json": "b782152c2da8fc8c9af86d80f3d0c643b7f8913df42c489659ffd2e2190f249f",
 }
 
 
@@ -15868,6 +15868,23 @@ def r12_card_case(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+def r12_lint_case(found: dict[str, Any]) -> list[str]:
+    receipt = found["schema"].get("receipt") or {}
+    rows = {row["worknode_id"]: row for row in receipt.get("worknodes") or []}
+    flags = next(iter(rows.values()), {}).get("schema_prose_conflicts")
+    if flags is None:
+        return ["the receipt has no schema_prose_conflicts list"]
+    problems = []
+    ghost = [flag for flag in flags if flag.get("field") == "ghost_field"]
+    if not ghost:
+        problems.append(f"the lint does not flag payload.ghost_field against the closed keeper schema: {flags!r}")
+    elif not ghost[0].get("schema_anchor") or not ghost[0].get("prose_anchor"):
+        problems.append(f"the ghost flag lacks both anchors: {ghost[0]!r}")
+    if any(flag.get("field") == "keeper_id" for flag in flags):
+        problems.append(f"the lint flags the defined keeper_id field: {flags!r}")
+    return problems
+
+
 R12_CASES = [
     {"id": "r12-surfaces-carried", "source": "round 12 fix 1: a unit's YAML surfaces reach its packet text and read_set",
      "compiled": r12_surfaces_case},
@@ -15885,6 +15902,8 @@ R12_CASES = [
      "the check reads its rows", "compiled": r12_generated_case},
     {"id": "r12-schema-card", "source": "round 12 change 7: a cited schema is carded in the packet and an undefined one "
      "is counted with its reason", "compiled": r12_card_case},
+    {"id": "r12-lint-undefined-field", "source": "round 12 change 8: the lint flags a field a closed schema does not define",
+     "compiled": r12_lint_case},
 ]
 
 
