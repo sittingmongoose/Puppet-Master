@@ -1,0 +1,100 @@
+const click = (t, f, key, opts) => t.app.click(t, f, `[data-c-key="${key}"]`, opts);
+
+async function chooseNoProject(t, f) {
+	await t.app.click(t, f, '#projectMenuBtn', { noScroll: true });
+	await click(t, f, 'tb:noproj', { noScroll: true });
+	await t.visible(f.locator('#pmw-chat56 > .pjx-npc-host .pjx-npc'), 'No project chat is beside the chat renderer');
+}
+
+export const tests = {
+	async 'Projects is mounted at boot without replacing Home'(t) {
+		const f = await t.app.open(t, { currentPage: 'boot' });
+		await t.equal('PMConcept7 starts on Home', await f.evaluate(() => window.PM_PAGES.current), 'dashboard');
+		await t.visible(f.locator('#panel-dashboard.active'), 'Home is visible at boot');
+		await t.equal('exactly one Split v3 is ready', await f.locator('#panel-projects > .pjx-root[data-concept="c"] #pjxc').count(), 1);
+		await t.check('no concept review strip or host objects exist', await f.evaluate(() => !window.PJX_HOST && !window.PJX.report && !document.querySelector('.pc-bar')));
+		await f.evaluate(() => window.postMessage({ source: 'pjx-host', cmd: 'config', opt: 'before' }, '*'));
+		await t.app.click(t, f, '#tab-projects', { noScroll: true });
+		await t.visible(f.locator('#panel-projects.active #pjxc'), 'the Projects tab opens Split after a host message');
+		await t.equal('Split stays v3', await f.evaluate(() => window.PJX.read.get()), 'v3');
+	},
+	async 'No project requires a project for Planning Wizard, PRD Builder and Orchestrator'(t) {
+		const f = await t.app.open(t, { currentPage: 'dashboard' });
+		await chooseNoProject(t, f);
+		for (const [key, title] of [['plan', 'Plan it in the Planning Wizard'], ['prd', 'Write a PRD'], ['orch', 'Build it with the Orchestrator']]) {
+			await click(t, f, `npc:need:${key}`, { noScroll: true });
+			const notice = f.locator('.pjx-npc-notice');
+			await t.text(notice.locator('.pjx-notice-title'), `${title} needs a project`);
+			await t.text(notice.locator('[data-c-key="npc:need:go:0"]'), 'Make a project from this chat');
+			await t.text(notice.locator('[data-c-key="npc:need:go:1"]'), 'Move this chat into a project');
+			await click(t, f, 'npc:need:not', { noScroll: true });
+			await t.equal(`${title} stays in the chat when deferred`, await notice.count(), 0);
+		}
+	},
+	async 'Settings opens from Project settings, Backup, Providers and Where work runs with and without a no-project chat'(t) {
+		for (const noProject of [false, true]) {
+			for (const [label, key, project, domain, workspace] of [
+				['Project settings', 'h:settings', 'harbor', 'projects', 'project-settings'],
+				['Backup', 'n:backup_overdue:1', 'legacy-app', 'system', 'backup'],
+				['Providers', 'f:signin', 'tastebook', 'ai', 'providers'],
+				['Where work runs', 'p:worksettings', 'tastebook', 'system', 'servers'],
+			]) {
+				const f = await t.app.open(t);
+				if (noProject) await chooseNoProject(t, f);
+				await f.evaluate(([project, key]) => {
+					const { split, rerender } = window.PJX;
+					split.select(project);
+					if (key === 'f:signin') {
+						split.state().flash[project] = { title: 'Project is ready', accounts: 1, computer: 'Studio Mac' };
+						rerender();
+					}
+				}, [project, key]);
+				await click(t, f, key);
+				await t.visible(f.locator('#panel-settings.active #pm-settings-root'), `${label} opens Settings (no-project chat ${noProject ? 'open' : 'closed'})`);
+				const route = await f.evaluate(() => {
+					const { domain, workspace } = window.PM12_KIMI.getState();
+					return { page: window.PM_PAGES.current, domain, workspace, project: window.PM7_SETTINGS_TOME.project()?.id };
+				});
+				const validDomain = route.domain === domain || (workspace === 'servers' && route.domain === 'servers-access');
+				await t.check(`${label} lands in its Settings manager`, route.page === 'settings' && route.workspace === workspace && validDomain, JSON.stringify(route));
+				if (workspace === 'project-settings') await t.equal('Settings uses the selected Project', route.project, project);
+			}
+		}
+	},
+	async 'Split keeps the library’s stack filter, status filter, status order and rescan'(t) {
+		const f = await t.app.open(t);
+		const pick = async (text) => {
+			await click(t, f, 'lib:filter');
+			await t.app.menuPick(t, f, text);
+		};
+		const rows = () => f.locator('#pjxc .pjxc-row[data-pid]:visible').evaluateAll((list) => list.map((el) => el.dataset.pid));
+		await pick(/^Rust/);
+		await t.equal('the Rust filter shows only the Rust demo projects', (await rows()).sort().join(','), 'loom,tastebook');
+		await pick(/^Idle/);
+		await t.equal('status and stack filters combine', (await rows()).join(','), 'loom');
+		await pick('Clear search and filters');
+		await t.check('clearing filters restores the library', (await rows()).length > 2);
+		await pick(/^Status/);
+		await t.equal('status order puts the working project first within this computer', (await rows())[0], 'tastebook');
+		await pick(/^Refresh/);
+		await t.text(f.locator('#rsStage .pmn-title').first(), /Rescanned [0-9]+ projects/);
+	},
+	async 'Reduced Motion stops Split’s arrival and row transitions on both inputs'(t) {
+		const f = await t.app.open(t, { reduced: false });
+		const motion = (project) => f.evaluate((id) => {
+			window.PJX.split.select(id);
+			const title = document.querySelector('#pjxc .pjxc-title');
+			const row = document.querySelector('#pjxc .pjxc-row[aria-current]');
+			return { arrival: getComputedStyle(title).animationName, row: getComputedStyle(row).transitionDuration };
+		}, project);
+		const normal = await motion('harbor');
+		await t.check('the normal arrival still animates', normal.arrival !== 'none', JSON.stringify(normal));
+		await t.emulate({ reducedMotion: 'reduce' });
+		const media = await motion('tastebook');
+		await t.check('the media preference stops Split motion', media.arrival === 'none' && media.row === '0s', JSON.stringify(media));
+		await t.emulate({ reducedMotion: 'no-preference' });
+		await f.evaluate(() => document.documentElement.setAttribute('data-motion', 'reduced'));
+		const app = await motion('harbor');
+		await t.check('the app preference stops Split motion', app.arrival === 'none' && app.row === '0s', JSON.stringify(app));
+	},
+};

@@ -38,15 +38,27 @@ def part_text(part, need):
         source = replace(source, "if (id === 'before' || !CONCEPTS[id]) { S.opt = id; report('state'); return; }",
                          'if (!CONCEPTS[id]) return;', need)
         source = replace(source, "    report('state');\n", '', need)
+        source = replace(source, """      if (W.PM_PAGES) W.PM_PAGES.go('settings');
+    },
+    /* cmd.project.archive""", """      if (section) openSettings('system', 'backup');
+      else { setActive(id); openSettings('projects', 'project-settings'); }
+    },
+    /* cmd.project.archive""", need)
         source = splice(source, '  /* host-facing actions from the review strip */',
-                        '  S.world = freshWorld(S.scenario);', '''  function setScenario(scenario) {
+                        '  S.world = freshWorld(S.scenario);', '''  function openSettings(domain, workspace) {
+    if (!W.PM_PAGES) return;
+    W.PM_PAGES.go('settings');
+    W.PM12_KIMI?.navigate(domain, workspace);
+  }
+
+  function setScenario(scenario) {
     S.scenario = scenario;
     S.world = freshWorld(scenario);
     mount('c');
   }
 
 ''', need)
-        source = replace(source, 'rerender, config, setLook, report, act', 'rerender, setScenario', need)
+        source = replace(source, 'rerender, config, setLook, report, act', 'rerender, openSettings, setScenario', need)
     elif part == 'layer/core.css':
         source = replace(source, f'{REDUCED} :is(.pjx-dlg-back, .pjx-dlg, .pjx-choice, .pjx-root *)',
                          f'{REDUCED} :is(.pjx-dlg-back, .pjx-dlg, .pjx-choice), '
@@ -56,6 +68,11 @@ def part_text(part, need):
         source = replace(source, '''    const send = () => PJX.emit('need-chat', { id, kind });
     if (PJX.S.mounted !== 'c') { PJX.config({ opt: 'c' }); setTimeout(send, 120); } else setTimeout(send, 30);''',
                          "    setTimeout(() => PJX.emit('need-chat', { id, kind }), 30);", need)
+    elif part == 'layer/work.js':
+        source = replace(source, "    if (W.PM_PAGES) W.PM_PAGES.go('settings');",
+                         "    PJX.openSettings('system', 'servers');", need)
+        source = replace(source, "() => goSettings(), { key: 'wk:whysettings'",
+                         "() => { dlg.close('settings'); goSettings(); }, { key: 'wk:whysettings'", need)
     elif part == 'concepts/c.css':
         source = replace(source, f'{REDUCED} #pjxc *, {REDUCED} #pjxc',
                          f'{REDUCED} #panel-projects #pjxc :where(*), {REDUCED} #panel-projects #pjxc', need)
@@ -66,11 +83,58 @@ def part_text(part, need):
         source = replace(source, "h('span', { text: pr.text })", "h('span.pjxc-why-text', { text: pr.text })", need)
         if part == 'concepts/c.js':
             source = splice(source, "    /* the review strip's v2 moments", '    /* Finish setting up a backup:', '', need)
+            source = replace(source, "if (W.PM_PAGES) W.PM_PAGES.go('settings'); } })) : null;",
+                             "PJX.openSettings('ai', 'providers'); } })) : null;", need)
+            source = replace(source, "if (W.PM_PAGES) W.PM_PAGES.go('settings'); } })]",
+                             "PJX.openSettings('system', 'servers'); } })]", need)
+            source = library(source, need)
     elif part == 'layer/boot.js':
         source = splice(source, '/* Projects concepts', '(function (W)', '', need)
         source = splice(source, '    try { if (W.PM_PAGES.current', '    PJX.mount(PJX.S.opt);', '', need)
         source = replace(source, '    PJX.mount(PJX.S.opt);', "    PJX.mount('c');", need)
         source = replace(source, "    PJX.report('ready');\n", '', need)
+    return source
+
+
+def library(source, need):
+    helper = (ROOT / 'tools' / 'pm7_library.js').read_text(encoding='utf-8')
+    source = replace(source, '  const SHOWS = [', helper + '  const SHOWS = [', need)
+    source = replace(source, "    { id: 'working', label: 'Working', icon: 'play' },", """    { id: 'working', label: 'Working', icon: 'play' },
+    { id: 'idle', label: 'Idle', icon: 'clock' },
+    { id: 'paused', label: 'Paused', icon: 'pause' },
+    { id: 'error', label: 'Error', icon: 'warning' },""", need)
+    source = replace(source, "{ id: 'name', label: 'Name', icon: 'list-view' }];",
+                     "{ id: 'name', label: 'Name', icon: 'list-view' }, { id: 'status', label: 'Status', icon: 'activity' }];", need)
+    source = replace(source, "q: '', show: 'all', order: 'recent', archivedOpen:",
+                     "q: '', show: 'all', order: 'recent', stack: 'all', refreshing: false, archivedOpen:", need)
+    source = replace(source, "      local: (p) => p.where.kind === 'local',", """      idle: (p) => shellStatus(p) === 'idle',
+      paused: (p) => shellStatus(p) === 'paused',
+      error: (p) => shellStatus(p) === 'error',
+      local: (p) => p.where.kind === 'local',""", need)
+    source = replace(source, '    const sort = C.order', '''    const byStatus = (p) => {
+      const i = SHELL_STATUS.indexOf(shellStatus(p));
+      return i === -1 ? SHELL_STATUS.length : i;
+    };
+    const sort = C.order === 'status' ? (a, b) => (byStatus(a) - byStatus(b)) || (a.openedRank - b.openedRank) :
+      C.order''', need)
+    source = replace(source, 'const pin = (a, b) => (needsYou(b)', "const pin = C.order === 'status' ? sort : (a, b) => (needsYou(b)", need)
+    source = replace(source, "const L = PJX.listed().filter((p) => p.lifecycle !== 'recovery').filter(hit).filter(show);",
+                     "const L = PJX.listed().filter((p) => p.lifecycle !== 'recovery').filter(hit).filter(show).filter(hasStack);", need)
+    source = replace(source, 'PJX.archived().filter(hit).filter(show).sort(sort)',
+                     'PJX.archived().filter(hit).filter(show).filter(hasStack).sort(sort)', need)
+    source = replace(source, "const filtering = !!q || C.show !== 'all';",
+                     "const filtering = !!q || C.show !== 'all' || C.stack !== 'all';", need)
+    source = replace(source, "E.filterBtn.toggleAttribute('data-on', C.show !== 'all' || C.order !== 'recent');",
+                     "E.filterBtn.toggleAttribute('data-on', C.show !== 'all' || C.order !== 'recent' || C.stack !== 'all');", need)
+    source = replace(source, "C.q = ''; C.show = 'all'; render(); E.search.focus();",
+                     "clearLibraryFilters(); E.search.value = ''; E.search.focus();", need)
+    source = replace(source, "      { label: 'Order', items:", """      { label: 'Stack', items: STACKS.map(([id, label]) => ({ label, icon: 'code', meta: id === C.stack ? 'Shown' : null,
+        run: () => { C.stack = id; render(); } })) },
+      { items: [
+        { label: 'Refresh', icon: 'refresh', disabled: C.refreshing ? 'A rescan is already running' : null, run: refreshLibrary },
+        { label: 'Clear search and filters', icon: 'reset', run: clearLibraryFilters },
+      ] },
+      { label: 'Order', items:""", need)
     return source
 
 
