@@ -67,6 +67,24 @@ export const tests = {
 		await f.locator('#projectMenu [data-project="loom"]').waitFor({ state: 'attached' });
 		await t.equal('unarchive restores the Project without switching the shell again', await f.locator('#projectMenuLabel').textContent(), 'tastebook');
 	},
+	async 'Demo Studio runs the native Projects rescan and can hold its loader'(t) {
+		await t.emulate({ reducedMotion: 'reduce' });
+		const f = await t.app.open();
+		await f.evaluate(() => window.O55.studio.open('pip'));
+		const hold = f.locator('[data-pmds-do="pip-hold"]');
+		const rescan = f.locator('[data-pmds-do="pip-panel"]');
+		await t.check('Demo Studio still offers the Projects wait', await rescan.isEnabled());
+		await hold.click();
+		await rescan.click();
+		const refreshed = f.locator('#rsStage .pmn-title').filter({ hasText: /rescanned/i }).first();
+		await refreshed.waitFor({ state: 'visible', timeout: 8000 });
+		await t.visible(f.locator('#panel-projects.active #pjxc'), 'the Studio action opens native Projects');
+		const loader = f.locator('[data-c-key="lib:filter"][aria-busy="true"] [data-pml-busy]');
+		await t.visible(loader, 'Hold keeps the loader visible after the rescan');
+		await hold.click();
+		await loader.waitFor({ state: 'detached' });
+		await t.equal('releasing Hold clears the loader', await f.locator('[data-c-key="lib:filter"] [data-pml-busy]').count(), 0);
+	},
 	async 'Project and work settings open their app-owned managers'(t) {
 		await t.emulate({ reducedMotion: 'reduce' });
 		for (const noProject of [false, true]) {

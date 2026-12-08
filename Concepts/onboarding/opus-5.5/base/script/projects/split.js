@@ -1824,7 +1824,7 @@
       h('span.pmu-ctllead', { html: icon('filter', 15), 'aria-hidden': 'true' }), E.filterLabel, h('span.pmu-ctlchev', { html: icon('chevron-down', 14), 'aria-hidden': 'true' }));
     tip(E.filterBtn, 'Show and order', 'Filter the list or change its order');
     E.filterBtn.addEventListener('click', () => filterMenu(E.filterBtn));
-    E.search = h('input.pjxc-search-in', { type: 'search', placeholder: 'Search projects', 'aria-label': 'Search projects', autocomplete: 'off', spellcheck: 'false' });
+    E.search = h('input.pjxc-search-in#pm6-proj-search', { type: 'search', placeholder: 'Search projects', 'aria-label': 'Search projects', autocomplete: 'off', spellcheck: 'false' });
     E.search.addEventListener('input', () => { C.q = E.search.value; render(); });
     E.search.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && E.search.value) { e.preventDefault(); C.q = ''; E.search.value = ''; render(); }
@@ -2015,6 +2015,14 @@
     },
     render() { if (C) render(); },
     openNew(opts) { if (C) startNew(opts || {}); },
+    refreshLibrary() {
+      if (!C) return false;
+      if (C.narrow && !C.drawer) {
+        C.drawer = true;
+        render();
+      }
+      return PJX.refresh(C.els.lib.hasAttribute('data-empty') ? C.els.newBtn : C.els.filterBtn);
+    },
     openProject(id) {
       if (!C) return;
       const p = PJX.get(id); if (!p) return;

@@ -881,19 +881,20 @@
   }
 
   function refresh(anchor) {
-    if (!anchor || anchor.hasAttribute('aria-busy') || S.refreshing) return;
+    if (!anchor || S.refreshing) return false;
     const loader = W.PM_PIP_LOADER;
     S.refreshing = true;
     anchor.setAttribute('aria-busy', 'true');
     loader?.busy(anchor, true, { motion: loader.motion('short'), px: 14 });
     W.setTimeout(() => {
       S.refreshing = false;
-      loader?.busy(anchor, false);
-      anchor.removeAttribute('aria-busy');
+      if (loader) loader.busy(anchor, false);
+      else anchor.removeAttribute('aria-busy');
       const projects = all().filter((p) => p.lifecycle !== 'recovery'), missing = projects.filter((p) => p.where.missing).length;
       emit('change', { why: 'refresh' });
       toast('Rescanned ' + projects.length + (projects.length === 1 ? ' project' : ' projects'), missing ? missing + (missing === 1 ? ' is' : ' are') + ' missing a folder.' : 'No project folders are missing.', missing ? 'warning' : 'success');
     }, reduced() ? 0 : 800);
+    return true;
   }
 
   const ACT = {
@@ -1435,4 +1436,10 @@
     all, get, listed, archived, primary, safety, counts, statusWord, moreItems, deleteItem, setActive,
     busy, refresh, mount, rerender, openNew, openSettings, resetFixture
   };
+
+  W.PM_DEMO?.actions?.register('proj.refresh', () => {
+    if (W.PM_PAGES?.current !== 'projects') W.PM_PAGES?.go('projects');
+    mount();
+    return { ok: PJX.split?.refreshLibrary() === true };
+  });
 })(window);
