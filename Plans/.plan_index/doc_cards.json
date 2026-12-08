@@ -383,7 +383,7 @@
       "implementation_surfaces": [
         "Plans/Architecture_Invariants.md"
       ],
-      "line_count": 4763,
+      "line_count": 4765,
       "path": "Plans/Architecture_Invariants.md",
       "plan_unit_count": 70,
       "plan_unit_ids": [
@@ -535,7 +535,7 @@
         "wiring_matrix_rule_two_coverage",
         "worktree_source_control_runtime_visibility"
       ],
-      "sha256": "5a90dc64074b1eff226f089d4b2272cd4eb321ad67a55ea61115dbb5cebfdab7",
+      "sha256": "4727f8d26d4dab756a05597d15824ec807e3881a992dbe256441b7b912a503af",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 70
@@ -7232,7 +7232,7 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64708,
+      "line_count": 64710,
       "path": "Plans/Decision_Log.md",
       "plan_unit_count": 1024,
       "plan_unit_ids": [
@@ -8472,7 +8472,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "09611963694e5e272915d88316c14ce69f483e5b3dbdfa85f6b7dff5c7665d61",
+      "sha256": "acff321e95ab26c21e6165f973f4ac8026414a1e42a1d420468b63ed36e7aed0",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1024
@@ -25365,7 +25365,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-08T18:57:08Z",
+  "generated_at_utc": "2026-12-08T19:07:16Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

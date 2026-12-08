@@ -2,9 +2,9 @@
 
 Source: `Plans/Architecture_Invariants.md`
 
-Source lines: L4635-L4763
+Source lines: L4635-L4765
 
-Source SHA256: `5a90dc64074b1eff226f089d4b2272cd4eb321ad67a55ea61115dbb5cebfdab7`
+Source SHA256: `4727f8d26d4dab756a05597d15824ec807e3881a992dbe256441b7b912a503af`
 
 ---
 
@@ -91,7 +91,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Architecture_Invariants.md
 canonical_text: |-
-  INV-028: from the first pilot crate on, the Puppet Master Cargo workspace keeps ordinary tests and lints off the shipped release settings (no `--release`, no fat LTO, no `codegen-units = 1`, debug info off or `line-tables-only`), while a speed check for a plan's speed or latency budget builds with the release profile and runs outside the gate on a quiet host; links one default integration-test program per crate, whose root `crates/<crate>/tests/<program>/main.rs` holds only registration lines, with tests named `<module>::<check_id>`, registration lines of the same form allowed in `src` parent modules, and another program only for a test that needs a process of its own, as its own target root that the WorkNode adding it owns; keeps `.slint` sources and the `slint` and `slint-build` dependencies in UI crates that depend on the interface-model and UI command crates, not on core implementation crates; runs timing tests on an injectable clock while every speed or latency budget keeps a real-clock speed check; and sends every build and test job through `fleet-build`, never a named host, with per-host caps and no Cargo target folder shared by concurrent jobs.
+  INV-028: from the first pilot crate on, the Puppet Master Cargo workspace keeps ordinary tests and lints off the shipped release settings (no `--release`, no fat LTO, no `codegen-units = 1`, debug info off or `line-tables-only`), while a speed check for a plan's speed or latency budget builds with the release profile and runs outside the gate on a quiet host; links one default integration-test program per crate, whose root `crates/<crate>/tests/<program>/main.rs` holds only registration lines, with tests named `<module>::<check_id>`, registration lines of the same form allowed in `src` parent modules, and another program only for a test that needs a process of its own, as its own target root that the WorkNode adding it owns; keeps `.slint` sources and the `slint` and `slint-build` dependencies in UI crates that depend on the interface-model and UI command crates, not on core implementation crates; runs timing tests on the injectable clock `puppet_master_core::clock::Clock` while every speed or latency budget keeps a real-clock speed check; and sends every build and test job through `fleet-build`, never a named host, with per-host caps and no Cargo target folder shared by concurrent jobs.
 gui_related: false
 gui_classification_reason: Sets workspace build, test and crate-layout rules; it has no visible surface.
 depends_on: []
@@ -118,6 +118,7 @@ source_lineage:
 - "pm-mail 1205214410-0768 (opus-typed-decisions, 2026-12-05): Puppet Master split, plan rules a to d before the first pilot crate"
 - "pm-mail 1205215759-cf35 (rust-build-speed, 2026-12-05): rust-lld against the Microsoft linker, keep debug info off or line tables only"
 - "pm-mail 1205225345-f73d (tools-lead, 2026-12-05): fleet-build, slots as JSON, the wrappers' host-name refusal and the warm per-host copy"
+- "pm-mail 1208175627-7be6 (pm-build-coord, 2026-12-08): the clock seam puppet_master_core::clock::Clock with SystemClock and FixedClock"
 - "/mnt/Cursor/share/ai-account-center/2026-11-24-build-speed/REPORT.md, SHA-256 e233e3afd516377cb325770f0903487695e5d8258f72d20b01d9abd5b333d76c"
 - "/mnt/Cursor/share/puppet-master/2026-12-03-worknodes/FORMAT.md, SHA-256 305f81909300d3b910ebeb404794acd6daf557b33f08f24c61d768c7303addba"
 preserved_exact_tokens:
@@ -128,6 +129,7 @@ preserved_exact_tokens:
 - crates/<crate>/tests/<program>/main.rs
 - <module>::<check_id>
 - slint-build
+- puppet_master_core::clock::Clock
 negative_constraints:
 - Do not name a build host or a per-host wrapper in any brief, build step or script, and do not let two concurrent jobs share a Cargo target folder.
 - Do not drop a speed or latency budget when its test moves to the virtual clock, and do not run a speed check inside the gate or beside concurrent build or test jobs.
