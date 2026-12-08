@@ -4,7 +4,7 @@
  "family_id": "event-family-runtime-quota-resume-attempted",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-636",
- "decision_section_sha256": "709f68a2a1653642f52ca49ffb089ebe00f085639dba37a290825b92006524e3",
+ "decision_section_sha256": "c91bc1c77fb62ec89b4896ba0038c625a873e345c9af613047412b04b9e81754",
  "registry_before": {
   "revision": "2026-11-15.116",
   "sha256": "7353689faba9af33a724743841ef57045553e6b2de18263553738631c3d78e59",

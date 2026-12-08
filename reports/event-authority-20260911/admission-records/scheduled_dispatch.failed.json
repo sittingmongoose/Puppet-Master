@@ -4,7 +4,7 @@
  "family_id": "event-family-scheduled-dispatch-failed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-642",
- "decision_section_sha256": "4281d5c4c97ed2ecd013f183856d46dbe444ec50e67b9033f9397b90eb823fab",
+ "decision_section_sha256": "8c409f6a68f7a56c8dcfa99ce8952cac0e71fc0ac182e5fda07420c8773b2003",
  "registry_before": {
   "revision": "2026-11-15.122",
   "sha256": "3870b9a847dd666911f2b554bd6c0263de39827005120904572cf6ae17e0075f",

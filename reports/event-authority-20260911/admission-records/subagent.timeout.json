@@ -4,7 +4,7 @@
  "family_id": "event-family-subagent-timeout",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2584",
- "decision_section_sha256": "ef6a47bb7ccf3ee8ec4d9b783acb053e164c9be76f74e85b24477ae7dcc7d751",
+ "decision_section_sha256": "653a493b13173b438107b1eeda7843af04bb1203844d044ea3eb7d87a54b96a2",
  "registry_before": {
   "revision": "2026-11-16.284",
   "sha256": "7353789a5fff19a44087476db5591dfcb1ca4790708a3a886bd9f42972a4a8c7",

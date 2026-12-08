@@ -4,7 +4,7 @@
  "family_id": "event-family-forge-webhook-delivery-recovered",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-615",
- "decision_section_sha256": "ae20d12c1328cc7a88e4d0b48e0680c53b2e04a3c7abea6a2d0a1ac3ebbc8656",
+ "decision_section_sha256": "8df84995ca331c2a45de55a865e3de162047dca566883c5c60fd5ebc58408ade",
  "registry_before": {
   "revision": "2026-11-15.95",
   "sha256": "5861475714db164c132c02d7c942cdce6993c71ed543377dc77cc6447fa6b51e",

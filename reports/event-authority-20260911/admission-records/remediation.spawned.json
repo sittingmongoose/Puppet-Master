@@ -4,7 +4,7 @@
  "family_id": "event-family-remediation-spawned",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-542",
- "decision_section_sha256": "b91d9d0129e1b298efd1c3539dccf94111fc67ca5cb143d4902acdacea87225a",
+ "decision_section_sha256": "160cb306ed7ab56d836068902c05f7e77bdeec3dbfbf5a7e61ed8cbb7683a7e8",
  "registry_before": {
   "revision": "2026-11-15.22",
   "sha256": "419569cf9dc638e6c1531a5b9c68dfbc5afee663907662bc6f3fe63987c91ca0",

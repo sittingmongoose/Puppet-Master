@@ -4,7 +4,7 @@
  "family_id": "event-family-todo-created",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-686",
- "decision_section_sha256": "58a71f5b7da8af158b7f1e9d212d96f354da438b8b225d9d0d64a7dc2273c74d",
+ "decision_section_sha256": "ad2939bfdc3d55b27fbb006007f9f5c8c268fd505d3b4b0e235a594c39e5b4f0",
  "registry_before": {
   "revision": "2026-11-15.166",
   "sha256": "fd27164ca25bf6ac68b49cf89ea849923ed24bc21aa6649e4d0bf3b86e7774d3",
