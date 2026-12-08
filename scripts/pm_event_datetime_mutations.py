@@ -1015,13 +1015,21 @@ def run_mutant(target, build, sources, witnesses, *, time_limit=180):
             "seconds": round(time.monotonic() - started, 2)}
 
 
+def regression_results(root=None):
+    """The admission regression checks, run once on the intact tree and cached for the process."""
+    if "regression_results" not in _STATE:
+        import pm_event_datetime_admission_checks as admission
+        try:
+            _STATE["regression_results"] = dict(admission.regression_checks(Path(root or ROOT)))
+        except Exception as error:  # noqa: BLE001 - an unreadable run fails every regression witness
+            _STATE["regression_results"] = {"__exception__": "exception:" + type(error).__name__}
+    return _STATE["regression_results"]
+
+
 def regression_names():
     """The names of the admission regression checks (pm_event_datetime_admission_checks.regression_checks), from one run
     on the intact tree, cached for the process."""
-    if "regression_names" not in _STATE:
-        import pm_event_datetime_admission_checks as admission
-        _STATE["regression_names"] = sorted(admission.regression_checks(ROOT))
-    return _STATE["regression_names"]
+    return sorted(name for name in regression_results() if not name.startswith("__"))
 
 
 def integration_names():
@@ -1032,6 +1040,24 @@ def integration_names():
         names = corpus.datetime_integration_checks(m, ROOT, {"status": "pass"}, include_regression=False)
         _STATE["integration_names"] = sorted(names)
     return _STATE["integration_names"]
+
+
+def integration_results(root=None):
+    """The same owner checks with the committed inventory check, run once on the intact tree.
+
+    The names are the ones the witnesses use; only the inventory check needs the real scan.
+    """
+    if "integration_results" not in _STATE:
+        import pm_event_numbers as m
+        import pm_event_numbers_corpus as corpus
+        from pm_event_datetime_inventory import check_inventory
+        try:
+            root = Path(root or ROOT)
+            _STATE["integration_results"] = dict(corpus.datetime_integration_checks(
+                m, root, check_inventory(root), include_regression=False))
+        except Exception as error:  # noqa: BLE001 - an unreadable run fails every integration witness
+            _STATE["integration_results"] = {"__exception__": "exception:" + type(error).__name__}
+    return _STATE["integration_results"]
 
 
 def survivor_witnesses():
@@ -1319,9 +1345,27 @@ def freshness_checks(root=None):
 
 # ---- The full replay ----
 
+def _intact_witnesses(root, checks):
+    """Each witness family judged once on the intact code: check, case, regression and integration.
+
+    A mutant is only judged against witnesses that pass there, so a witness that
+    already fails on the intact code can neither catch a mutant nor fail one.
+    """
+    passing = {"check:" + name: ok is True for name, ok in checks.items()}
+    for name in _datetime_cases():
+        try:
+            passing["case:" + name] = run_case(name) is True
+        except Exception:  # noqa: BLE001 - a case that cannot run on the intact code failed there
+            passing["case:" + name] = False
+    for kind, results in (("regression", regression_results(root)),
+                          ("integration", integration_results(root) if integration_names() else {})):
+        passing.update((kind + ":" + name, ok is True)
+                       for name, ok in results.items() if not name.startswith("__"))
+    return passing
+
+
 def _intact_passing_witnesses(witnesses, intact):
-    return [witness for witness in witnesses
-            if not witness.startswith("check:") or intact.get(witness.split(":", 1)[1]) is True]
+    return [witness for witness in witnesses if intact.get(witness) is True]
 
 
 def _judge(row, entry, run, problems, label):
@@ -1348,16 +1392,17 @@ def _judge(row, entry, run, problems, label):
 
 def run_mutations(root=None, *, only=None, time_limit=180, survivor_time_limit=3600, progress=None,
                   self_check_progress=None):
-    """Replay every committed mutant. Pass means: every self-check passes on the
+    """Replay every committed mutant. Pass means: every witness passes on the
     intact code, the committed set is fresh, every mutant builds and makes its
-    witness fail, and every declared survivor survives every self-check and
-    every date-time corpus case."""
+    witness fail, and every declared survivor survives every intact-passing
+    self-check and every intact-passing date-time corpus case."""
     import pm_event_datetime_selfcheck as selfcheck
     root = Path(root or ROOT)
     spec = load_spec(root)
     sources = _sources(root)
     problems = []
-    intact = selfcheck.run_all(root, progress=self_check_progress)
+    checks = selfcheck.run_all(root, progress=self_check_progress)
+    intact = _intact_witnesses(root, checks)
     intact_failures = sorted(name for name, ok in intact.items() if not ok)
     by_name, totals = freshness(root, spec)
     problems.extend(problem for name in FRESHNESS_CHECKS for problem in by_name[name])
@@ -1431,7 +1476,7 @@ def run_mutations(root=None, *, only=None, time_limit=180, survivor_time_limit=3
         statements.append(out)
     every = generated + hand
     totals.update({
-        "self_checks": len(intact), "self_checks_passing": sum(intact.values()),
+        "self_checks": len(checks), "self_checks_passing": sum(checks.values()),
         "intact_failures": len(intact_failures),
         "generated_mutations": len(generated), "mutations": len(every),
         "caught": sum(r.get("result") == "caught" for r in every),
