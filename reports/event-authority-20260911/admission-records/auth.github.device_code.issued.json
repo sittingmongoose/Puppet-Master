@@ -18,7 +18,7 @@
  "registry_row_sha256": "eef79a3bf7a03fc95cc5441135b8476eecde4b3edac6110a773b1263fab66ff7",
  "depth_assessment": {
   "path": "reports/event-authority-20261116/admission-merge-2/depth/auth.github.device_code.issued.json",
-  "sha256": "59eeb71d2dbd4aabf51ab09b33111dd68307d256ec0a762cb9e6a2dd8731a8c1"
+  "sha256": "c91b3e8f4c1c3e5b20f570198de5b720ee452b30f944e8b5260f06bf8ec3d699"
  },
  "admission_landing": {
   "branch": "plans/ea-merge2-apply-20261116",

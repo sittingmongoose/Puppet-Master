@@ -18,7 +18,7 @@
  "registry_row_sha256": "33d3505655db2bc52e8f14b04be4ebeb5dc4eb9e11a892339ada8d8a1aa99876",
  "depth_assessment": {
   "path": "reports/event-authority-20261116/admission-merge-2/depth/doctor.custom_headless.checked.json",
-  "sha256": "8023e9140aeaa74218cb365ad886225958a9bce91670ea1daaeb92e38253e12a"
+  "sha256": "7453696e62930d960a17ddad6114049f3d62bf21f0303b3f5d4ceeb8e495f65e"
  },
  "admission_landing": {
   "branch": "plans/ea-merge2-apply-20261116",
