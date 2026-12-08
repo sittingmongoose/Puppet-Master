@@ -215,7 +215,7 @@ export const tests = {
 			await f.locator('[data-c-key="h:more"]').click();
 			await f.getByRole('menu', { name: 'More for ' + id, exact: true }).getByText('Copy settings from another Project…', { exact: true }).click();
 			await f.locator('#panel-settings.active .o55-xfer-start [data-action="pm51-transfer-start"][data-mode="copy"]').click();
-			const dialog = f.locator('.o55g-pane').last();
+			const dialog = f.locator('.o55g-win').last();
 			const copiedInto = dialog.getByText('Copied into', { exact: true });
 			await copiedInto.waitFor({ state: 'visible' });
 			await t.check('Copied into names ' + id, (await copiedInto.evaluate(el => el.parentElement.parentElement.innerText)).includes(id));

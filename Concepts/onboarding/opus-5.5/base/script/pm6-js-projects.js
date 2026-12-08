@@ -1118,6 +1118,8 @@
       const row = Array.from(D.querySelectorAll('#projectMenu [data-project]')).find((el) => el.dataset.project === id);
       if (row) {
         row.dataset.projectName = name;
+        const label = D.getElementById('projectMenuLabel');
+        if (label && row.classList.contains('is-selected')) label.textContent = name;
         W.PM_PROJECT_BOX?.refresh();
       }
       emit('change', { why: 'rename', id });
