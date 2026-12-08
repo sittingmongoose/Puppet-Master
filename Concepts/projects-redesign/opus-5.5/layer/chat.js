@@ -307,6 +307,7 @@
   }
   function paint() {
     if (P.on) { P.held = true; return; }   // (B-press) the press under way gets its click first
+    soon();
     const r = ROOT(), stage = r && r.querySelector('.chat-stage');
     if (!stage) return;
     let el = D.querySelector('.pjx-npc');
@@ -585,6 +586,11 @@
       ensureHistory(hs);
     }
     renderer.slot('afterRender', () => { ensureChat(); syncHistory(); });
+    new W.MutationObserver(ensureChat).observe(r, { childList: true });
+    const renderRoot = r.querySelector('#pmRoot');
+    if (renderRoot) new W.MutationObserver(() => {
+      r.querySelectorAll(':scope > :is(.pjx-npc-host, .pjx-split-host)').forEach(likeRoot);
+    }).observe(renderRoot, { attributes: true, attributeFilter: ['class', 'data-theme'] });
     W.PM_DEMO?.on('page.changed', syncHome);
     PJX.on('change', (e) => { if (e?.why === 'run-state') return; soon(); if (V) paint(); });
     // the chat column can fold or open after a chat is shown (a narrow window, a page change): dock or float again
