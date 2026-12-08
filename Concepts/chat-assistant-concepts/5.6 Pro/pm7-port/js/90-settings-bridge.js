@@ -20,7 +20,7 @@
   // the choices and the fallback, and without it there is no thinking to size.
   const lines = () => window.PM56_THOUGHT?.lines || null;
   const linesToChat = value => { const L = lines(), n = Number(value); return L.choices.includes(n) ? n : L.fallback; };
-  let projecting = false, paintPending = false, applied = {}, appState = null, last = null;
+  let projecting = false, paintPending = false, applied = {}, appliedProject = null, appState = null, last = null;
   const ctx = () => A.ctx();
   const features = () => F?.state?.();
   function projectId(c) { return E5?.project?.(c.thread) || c.thread?.projectId || c.thread?.project_id || 'concept:default-project'; }
@@ -99,8 +99,10 @@
     const c = ctx(), f = features(), values = B.values();
     if (!c?.state) return;
     bindUnscopedThreads(c);
-    force = force || appState !== c.state;
+    const curProject = B.project();
+    force = force || appState !== c.state || appliedProject !== curProject;
     appState = c.state;
+    appliedProject = curProject;
     const diff = key => force || values[key] !== applied[key];
     projecting = true;
     let dirty = false;
@@ -109,7 +111,7 @@
         const take = values[I.work] === 'Step Rail Simple' ? 8 : 1;
         if (c.state.variants[2] !== take) { c.state.variants[2] = take; dirty = true; }
       }
-      if (S && diff(I.sound) && typeof values[I.sound] === 'boolean' && S.muted === values[I.sound]) {
+      if (S && typeof values[I.sound] === 'boolean' && S.muted === values[I.sound]) {
         S.setMuted(!values[I.sound]); dirty = true;
       }
       if (diff(I.thought)) {
@@ -142,7 +144,7 @@
     if (appState !== ctx().state) { applySettings(true); return; }
     const c = ctx(), now = snapshot(), before = last;
     if (!before) { last = now; return; }
-    if (now.thread !== before.thread) { applySettings(false); return; }
+    if (now.thread !== before.thread || appliedProject !== B.project()) { applySettings(false); return; }
     const sheet = c.state.dialog?.type;
     // These are the actual preference sheets. Recipe/family demo changes never
     // write a product preference, including a working take chosen for a demo.
@@ -199,6 +201,7 @@
     return '';
   });
   B.onChange(() => applySettings(false));
+  window.addEventListener('o55:sound', () => applySettings(false));
   // Export through the shared public port object without replacing demo/surfaces.
   const P = window.PM56_PORT = window.PM56_PORT || {};
   P.settings = Object.freeze({
