@@ -77,10 +77,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1316",
-       "line_start": 70513,
-       "line_end": 70513,
+       "line_start": 70497,
+       "line_end": 70497,
        "quote": "Original producer preimage custody: intent is the immutable pre-effect request described by TCME-1316, not",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-1316, Plans/storage-plan.md:70421-70575"
       }
@@ -103,7 +103,7 @@
        "line_start": 50101,
        "line_end": 50101,
        "quote": "Pre-effect request schema: project request Plans/w3c_test_capture_event_contracts.schema.json#/$defs/testing_capture_segment_recovered_request",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "quote_check": "exact",
        "quote_scope": "unit CV-1316, Plans/Contracts_V0.md:50054-50147"
       },
@@ -115,7 +115,7 @@
        "quote": "canonical_text: 'NEWLY AUTHORED exact payload for `testing.capture.segment_recovered@1.0.0`: schema_id `pm.event_payload.testing.capture.segment_recovered.v1`,\n  schema version 1.0.0; sole closed root at Plans/w3c_test_capture_event_contracts.schema.json#/$defs/testing_capture_segment_recovered.\n  Required properties are schema_id, schema_version, event_type, owner_operation_id, scope, source_record,\n  before_record, permission_snapshot_ref, capture_session_id, segment_id, recovery_receipt_ref. All nested\n  records are closed; extra keys refuse. Source record semantics and joins are owned by Plans/Test_Capture_and_Motion_Evidence.md#TCME-1316.",
        "quote_check": "exact",
        "quote_scope": "unit CV-1316, Plans/Contracts_V0.md:50054-50147",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037"
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb"
       },
       {
        "path": "Plans/Contracts_V0.md",
@@ -125,7 +125,7 @@
        "quote": "  Exact scope-edition selection: Project payload Plans/w3c_test_capture_event_contracts.schema.json#/$defs/testing_capture_segment_recovered\n  uses schema_id pm.event_payload.testing.capture.segment_recovered.v1 and application payload Plans/w3c_test_capture_event_contracts.schema.json#/$defs/testing_capture_segment_recoveredApplicationV1\n  uses schema_id pm.event_payload.testing.capture.segment_recovered.application.v1. Each root enforces its\n  own scope_kind; select no mixed edition. Its operation/checkpoint application value roots have ApplicationV1\n  suffixes, logical IDs .application.v1, and distinct .application.v1: physical keys with app partition. Exact\n  prepared Storage rows list both editions; no Project resource is nulled or rewritten.",
        "quote_check": "exact",
        "quote_scope": "unit CV-1316, Plans/Contracts_V0.md:50054-50147",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037"
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb"
       },
       {
        "path": "reports/event-authority-20261105/W3C-checks.json",
@@ -263,10 +263,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1316",
-       "line_start": 70513,
-       "line_end": 70513,
+       "line_start": 70497,
+       "line_end": 70497,
        "quote": "Original producer preimage custody: intent is the immutable pre-effect request described by TCME-1316, not",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-1316, Plans/storage-plan.md:70421-70575"
       }
@@ -296,10 +296,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1316",
-       "line_start": 70466,
-       "line_end": 70466,
+       "line_start": 70450,
+       "line_end": 70450,
        "quote": "with predecessor CAS only after all source proof is complete. Empty filtered history uses exactly projection={mode:",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-1316, Plans/storage-plan.md:70421-70575"
       }

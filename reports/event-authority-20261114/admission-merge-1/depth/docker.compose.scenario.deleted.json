@@ -82,7 +82,7 @@
        "quote": "`docker.compose.scenario.deleted` has closed required fields",
        "quote_check": "exact",
        "quote_scope": "unit CV-1551, Plans/Contracts_V0.md:54983-55042",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037"
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb"
       },
       {
        "path": "Plans/Contracts_V0.md",
@@ -92,7 +92,7 @@
        "quote": "`docker.compose.scenario.deleted` has closed required fields",
        "quote_check": "exact",
        "quote_scope": "unit CV-1551, Plans/Contracts_V0.md:54983-55042",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037"
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb"
       }
      ],
      "carried_from": {
@@ -199,22 +199,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1551",
-       "line_start": 75991,
-       "line_end": 75991,
+       "line_start": 75975,
+       "line_end": 75975,
        "quote": "| `ea_w3h_docker_compose_scenario_deleted_publication` |",
        "quote_check": "exact",
        "quote_scope": "unit SP-1551, Plans/storage-plan.md:75927-75998",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f"
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1551",
-       "line_start": 75991,
-       "line_end": 75991,
+       "line_start": 75975,
+       "line_end": 75975,
        "quote": "| `ea_w3h_docker_compose_scenario_deleted_publication` |",
        "quote_check": "exact",
        "quote_scope": "unit SP-1551, Plans/storage-plan.md:75927-75998",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f"
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599"
       }
      ],
      "carried_from": {

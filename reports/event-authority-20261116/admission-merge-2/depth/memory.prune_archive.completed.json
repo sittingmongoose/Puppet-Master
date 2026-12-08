@@ -61,7 +61,7 @@
        "quote": "Semantic owner is Plans/assistant-memory-subsystem.md section 7.2, as amended by DL-402, DL-403 and DL-447. This",
        "quote_check": "exact",
        "quote_scope": "unit CV-658, Plans/Contracts_V0.md:41140-41205",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-658",
@@ -79,7 +79,7 @@
        "quote": "DL-447 answers DL-403 for this exact job",
        "quote_check": "exact",
        "quote_scope": "unit CV-658, Plans/Contracts_V0.md:41140-41205",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-658",
@@ -110,7 +110,7 @@
        "quote": "unit owns this family's payload and storage contract. Its producer is MemoryMaintenance.prune_archive.completed.v1@1.0.0",
        "quote_check": "exact",
        "quote_scope": "unit CV-658, Plans/Contracts_V0.md:41140-41205",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-658",
@@ -136,10 +136,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
-       "line_start": 49407,
-       "line_end": 49407,
+       "line_start": 49391,
+       "line_end": 49391,
        "quote": "A current-writer retained EventRecord carries the unchanged CV-339 full-value commitment",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -185,7 +185,7 @@
        "quote": "all declared fields required, additionalProperties=false, version=1.0.0, payload_ref=null. Completed status/result",
        "quote_check": "exact",
        "quote_scope": "unit CV-658, Plans/Contracts_V0.md:41140-41205",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-658",
@@ -216,7 +216,7 @@
        "quote": "idempotency_key=\"memory-maintenance:\"+the same lower-hex digest. The caller-supplied semantic EventRecord fields",
        "quote_check": "exact",
        "quote_scope": "unit CV-658, Plans/Contracts_V0.md:41140-41205",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-658",
@@ -247,7 +247,7 @@
        "quote": "Current append and retry refuse projector_replay_only as replay_only_not_appendable, before any original return",
        "quote_check": "exact",
        "quote_scope": "unit CV-658, Plans/Contracts_V0.md:41140-41205",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-658",
@@ -351,7 +351,7 @@
        "quote": "and root; mismatches fail. Preserve BRS-031 coherent canonical memory/operation/receipt/EventRecord boundaries;",
        "quote_check": "exact",
        "quote_scope": "unit CV-658, Plans/Contracts_V0.md:41140-41205",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-658",
@@ -382,7 +382,7 @@
        "quote": "transaction accepted -> started -> effect_committed -> completed. The payload is its own closed definition Plans/memory_maintenance_event_payloads.schema.json#/$defs/memory_prune_a",
        "quote_check": "exact",
        "quote_scope": "unit CV-658, Plans/Contracts_V0.md:41140-41205",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-658",
@@ -400,7 +400,7 @@
        "quote": "DL-447 answers DL-403 for this exact job",
        "quote_check": "exact",
        "quote_scope": "unit CV-658, Plans/Contracts_V0.md:41140-41205",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-658",
@@ -431,7 +431,7 @@
        "quote": "This family's exact reader reader.memory.prune_archive.completed.history.v1@1.0.0 explicitly adopts SP-278: reader.storage.event_record_index@1.0.0,",
        "quote_check": "exact",
        "quote_scope": "unit CV-658, Plans/Contracts_V0.md:41140-41205",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-658",
@@ -475,7 +475,7 @@
        "quote": "authorized historical reads. Withdrawal first fences this family's command/writer, retains unresolved original",
        "quote_check": "exact",
        "quote_scope": "unit CV-658, Plans/Contracts_V0.md:41140-41205",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-658",
@@ -501,10 +501,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
-       "line_start": 49407,
-       "line_end": 49407,
+       "line_start": 49391,
+       "line_end": 49391,
        "quote": "Reader dispatch follows SP-1101: each retained canonical original",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -550,7 +550,7 @@
        "quote": "canonical_text: |-\n  Newly authored owner contract under DL-045 for exactly memory.prune_archive.completed@1.0.0, prepared",
        "quote_check": "exact",
        "quote_scope": "unit CV-658, Plans/Contracts_V0.md:41140-41205",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-658",
@@ -577,7 +577,7 @@
        "quote": "canonical_text: |-\n  Newly authored owner contract under DL-045 for exactly memory.prune_archive.completed@1.0.0, prepared",
        "quote_check": "exact",
        "quote_scope": "unit CV-658, Plans/Contracts_V0.md:41140-41205",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-658",

@@ -154,12 +154,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-720",
-       "line_start": 36495,
-       "line_end": 36495,
+       "line_start": 36497,
+       "line_end": 36497,
        "quote": "Its closed member `crew_board_message_posted` is copied from Plans/coordination_event_payloads.schema.json#/$defs/crew_board_message_posted, the file the row's value_schema_ref names, including schema_version and scope union;",
        "quote_check": "exact",
        "quote_scope": "unit SP-720, Plans/storage-plan.md:36487-36538",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-720",

@@ -44,12 +44,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1507",
-       "line_start": 730,
-       "line_end": 730,
+       "line_start": 734,
+       "line_end": 734,
        "quote": "plan_unit_id: ERS-1507",
        "quote_check": "exact",
        "quote_scope": "unit ERS-1507, Plans/External_Research.md:727-784",
-       "file_sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7"
+       "file_sha256": "176aaee6d2070955846b7975019d53efb9afdc1415d00fb48df2a892eac50854"
       }
      ],
      "carried_from": {
@@ -67,12 +67,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1507",
-       "line_start": 773,
-       "line_end": 773,
+       "line_start": 777,
+       "line_end": 777,
        "quote": "**Producer and original source.** ExternalResearch admission gate immediately before the next model request. Reuse ERS-008/009, research_budget_receipt and the actual durable request meter/n",
        "quote_check": "exact",
        "quote_scope": "unit ERS-1507, Plans/External_Research.md:727-784",
-       "file_sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7"
+       "file_sha256": "176aaee6d2070955846b7975019d53efb9afdc1415d00fb48df2a892eac50854"
       }
      ],
      "carried_from": {
@@ -90,12 +90,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1507",
-       "line_start": 775,
-       "line_end": 775,
+       "line_start": 779,
+       "line_end": 779,
        "quote": "**Payload and scope.** CV-1507 selects `Plans/event_authority_w3g/payloads/external_research_budget_denied.schema.json` at each named closed selector in `Plans/event_authority_w3g/contracts.",
        "quote_check": "exact",
        "quote_scope": "unit ERS-1507, Plans/External_Research.md:727-784",
-       "file_sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7"
+       "file_sha256": "176aaee6d2070955846b7975019d53efb9afdc1415d00fb48df2a892eac50854"
       }
      ],
      "carried_from": {
@@ -113,12 +113,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1507",
-       "line_start": 775,
-       "line_end": 775,
+       "line_start": 779,
+       "line_end": 779,
        "quote": "**Payload and scope.** CV-1507 selects `Plans/event_authority_w3g/payloads/external_research_budget_denied.schema.json` at each named closed selector in `Plans/event_authority_w3g/contracts.",
        "quote_check": "exact",
        "quote_scope": "unit ERS-1507, Plans/External_Research.md:727-784",
-       "file_sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7"
+       "file_sha256": "176aaee6d2070955846b7975019d53efb9afdc1415d00fb48df2a892eac50854"
       }
      ],
      "carried_from": {
@@ -136,12 +136,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1507",
-       "line_start": 777,
-       "line_end": 777,
+       "line_start": 781,
+       "line_end": 781,
        "quote": "**Replay, consumer and checkpoints.** SP-1507 adopts SP-286/CV-339 strict stored-v2 first-receipt custody and `storage.first_append_receipt.resolve_full_value.v1`, preserving the original el",
        "quote_check": "exact",
        "quote_scope": "unit ERS-1507, Plans/External_Research.md:727-784",
-       "file_sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7"
+       "file_sha256": "176aaee6d2070955846b7975019d53efb9afdc1415d00fb48df2a892eac50854"
       }
      ],
      "carried_from": {
@@ -159,12 +159,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1507",
-       "line_start": 779,
-       "line_end": 779,
+       "line_start": 783,
+       "line_end": 783,
        "quote": "SP-1507 binds retention as `RP-OPERATIONAL-2555D@1.0.0` for its Project records, assign",
        "quote_check": "exact",
        "quote_scope": "unit ERS-1507, Plans/External_Research.md:727-784",
-       "file_sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7"
+       "file_sha256": "176aaee6d2070955846b7975019d53efb9afdc1415d00fb48df2a892eac50854"
       }
      ],
      "carried_from": {
@@ -182,12 +182,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1507",
-       "line_start": 779,
-       "line_end": 779,
+       "line_start": 783,
+       "line_end": 783,
        "quote": "**Custody, retention and withdrawal.** Original custody means the genuine original owner-issued record/result and transaction, not an event-shaped caller object, digest alone, current cache ",
        "quote_check": "exact",
        "quote_scope": "unit ERS-1507, Plans/External_Research.md:727-784",
-       "file_sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7"
+       "file_sha256": "176aaee6d2070955846b7975019d53efb9afdc1415d00fb48df2a892eac50854"
       }
      ],
      "carried_from": {
@@ -205,12 +205,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1507",
-       "line_start": 735,
-       "line_end": 735,
+       "line_start": 739,
+       "line_end": 739,
        "quote": "A denied admission records captured usage, bounded allowance, retained unresolved",
        "quote_check": "exact",
        "quote_scope": "unit ERS-1507, Plans/External_Research.md:727-784",
-       "file_sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7"
+       "file_sha256": "176aaee6d2070955846b7975019d53efb9afdc1415d00fb48df2a892eac50854"
       }
      ],
      "carried_from": {
@@ -228,12 +228,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1507",
-       "line_start": 777,
-       "line_end": 777,
+       "line_start": 781,
+       "line_end": 781,
        "quote": "reader.external_research.budget_denied.history.v1@1.0.0` is the sole newly authored family history reader for External Research status/packet history under the research and chat owners. It a",
        "quote_check": "exact",
        "quote_scope": "unit ERS-1507, Plans/External_Research.md:727-784",
-       "file_sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7"
+       "file_sha256": "176aaee6d2070955846b7975019d53efb9afdc1415d00fb48df2a892eac50854"
       }
      ],
      "carried_from": {
@@ -251,12 +251,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1507",
-       "line_start": 779,
-       "line_end": 779,
+       "line_start": 783,
+       "line_end": 783,
        "quote": "Withdrawal first fences this exact producer/schema selector at append admission, drains or preserves original pending operations without undoing committed native effects, and records the cut",
        "quote_check": "exact",
        "quote_scope": "unit ERS-1507, Plans/External_Research.md:727-784",
-       "file_sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7"
+       "file_sha256": "176aaee6d2070955846b7975019d53efb9afdc1415d00fb48df2a892eac50854"
       }
      ],
      "carried_from": {
@@ -274,12 +274,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1507",
-       "line_start": 781,
-       "line_end": 781,
+       "line_start": 785,
+       "line_end": 785,
        "quote": "**Criterion 12.** `ATS-1261` and the `external_research.budget_denied` entry in `Plans/event_authority_w3g/oracle_plan.json` name each planned positive and single-defect negative. Executable",
        "quote_check": "exact",
        "quote_scope": "unit ERS-1507, Plans/External_Research.md:727-784",
-       "file_sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7"
+       "file_sha256": "176aaee6d2070955846b7975019d53efb9afdc1415d00fb48df2a892eac50854"
       }
      ],
      "carried_from": {

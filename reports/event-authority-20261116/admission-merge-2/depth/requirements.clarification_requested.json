@@ -61,7 +61,7 @@
        "quote": "Newly authored owner contract under DL-045 for requirements.clarification_requested@1.0.0 only",
        "quote_check": "exact",
        "quote_scope": "unit CV-608, Plans/Contracts_V0.md:35817-35860",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-608",
@@ -87,12 +87,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-588",
-       "line_start": 40545,
-       "line_end": 40545,
+       "line_start": 40547,
+       "line_end": 40547,
        "quote": "For requirements.clarification_requested alone, the newly authored original-source custody",
        "quote_check": "exact",
        "quote_scope": "unit SP-588, Plans/storage-plan.md:40534-40588",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-588",
@@ -178,7 +178,7 @@
        "quote": "For requirements.clarification_requested alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-608, Plans/Contracts_V0.md:35817-35860",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-608",
@@ -204,10 +204,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-588",
-       "line_start": 40547,
-       "line_end": 40547,
+       "line_start": 40549,
+       "line_end": 40549,
        "quote": "For requirements.clarification_requested alone, source codec",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-588, Plans/storage-plan.md:40534-40588",
        "source_citation": {
@@ -253,7 +253,7 @@
        "quote": "For requirements.clarification_requested alone, current writer and retry paths refuse",
        "quote_check": "exact",
        "quote_scope": "unit CV-608, Plans/Contracts_V0.md:35817-35860",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-608",
@@ -307,7 +307,7 @@
        "quote": "For requirements.clarification_requested alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-608, Plans/Contracts_V0.md:35817-35860",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-608",
@@ -376,10 +376,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-588",
-       "line_start": 40545,
-       "line_end": 40545,
+       "line_start": 40547,
+       "line_end": 40547,
        "quote": "Source stages, original owner outcomes, referenced bodies and full-value receipt custody form one mandatory coherent backup closure.",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-588, Plans/storage-plan.md:40534-40588",
        "source_citation": {
@@ -425,7 +425,7 @@
        "quote": "For requirements.clarification_requested alone, the explicit lifecycle transition is",
        "quote_check": "exact",
        "quote_scope": "unit CV-608, Plans/Contracts_V0.md:35817-35860",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-608",
@@ -451,10 +451,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-588",
-       "line_start": 40546,
-       "line_end": 40546,
+       "line_start": 40548,
+       "line_end": 40548,
        "quote": "For requirements.clarification_requested alone, its SP-278/DL-076 checkpoint",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-588, Plans/storage-plan.md:40534-40588",
        "source_citation": {
@@ -513,12 +513,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-588",
-       "line_start": 40544,
-       "line_end": 40544,
+       "line_start": 40546,
+       "line_end": 40546,
        "quote": "Withdrawal first cuts off this family's append admission",
        "quote_check": "exact",
        "quote_scope": "unit SP-588, Plans/storage-plan.md:40534-40588",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-588",
@@ -554,7 +554,7 @@
        "quote": "For requirements.clarification_requested alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-608, Plans/Contracts_V0.md:35817-35860",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-608",
@@ -615,14 +615,14 @@
        "json_pointer": "#/families/8"
       },
       {
-       "line_end": 40548,
-       "line_start": 40548,
+       "line_end": 40550,
+       "line_start": 40550,
        "path": "Plans/storage-plan.md",
        "quote": "For requirements.clarification_requested, boolean authority/context flags are exact booleans",
        "unit": "SP-588",
        "quote_check": "exact",
        "quote_scope": "unit SP-588, Plans/storage-plan.md:40534-40588",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "line_end": 38872,
         "line_start": 38872,

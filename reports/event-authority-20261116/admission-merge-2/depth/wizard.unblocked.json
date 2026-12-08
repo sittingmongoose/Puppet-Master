@@ -59,7 +59,7 @@
        "line_start": 45463,
        "line_end": 45463,
        "quote": "Semantic owner is current Plans/Planning_Wizard.md#PWIZ-002,",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "quote_check": "exact",
        "quote_scope": "unit CV-597, Plans/Contracts_V0.md:45447-45531",
        "source_citation": {
@@ -103,7 +103,7 @@
        "line_start": 45469,
        "line_end": 45469,
        "quote": "Producer emitter.wizard_unblocked@1.0.0 is the responsible Planning Wizard component's observer of its original",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "quote_check": "exact",
        "quote_scope": "unit CV-597, Plans/Contracts_V0.md:45447-45531",
        "source_citation": {
@@ -147,7 +147,7 @@
        "line_start": 45467,
        "line_end": 45467,
        "quote": "All properties of Plans/event_payloads/planning_wizard/wizard_unblocked.schema.json are required-present, root",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "quote_check": "exact",
        "quote_scope": "unit CV-597, Plans/Contracts_V0.md:45447-45531",
        "source_citation": {
@@ -211,7 +211,7 @@
        "quote": "NEW identity recipe",
        "quote_check": "exact",
        "quote_scope": "unit CV-597, Plans/Contracts_V0.md:45447-45531",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-597",
@@ -240,7 +240,7 @@
        "line_start": 45473,
        "line_end": 45473,
        "quote": "Retry compares exactly the producer-owned semantic fields enumerated by CV-339: event_type, scope_kind, project_id,",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "quote_check": "exact",
        "quote_scope": "unit CV-597, Plans/Contracts_V0.md:45447-45531",
        "source_citation": {
@@ -327,7 +327,7 @@
        "line_start": 45477,
        "line_end": 45477,
        "quote": "NEW original custody source wizard_unblocked_evidence is materialized in Plans/storage_value_registry.json under",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "quote_check": "exact",
        "quote_scope": "unit CV-597, Plans/Contracts_V0.md:45447-45531",
        "source_citation": {
@@ -371,7 +371,7 @@
        "line_start": 45475,
        "line_end": 45475,
        "quote": "The planning component's immutable conditions_cleared observation identifies the complete required conditions",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "quote_check": "exact",
        "quote_scope": "unit CV-597, Plans/Contracts_V0.md:45447-45531",
        "source_citation": {
@@ -415,7 +415,7 @@
        "line_start": 45481,
        "line_end": 45481,
        "quote": "NEW passive operating consumer reader.wizard_unblocked_history@1.0.0 selects only wizard.unblocked at this exact",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "quote_check": "exact",
        "quote_scope": "unit CV-597, Plans/Contracts_V0.md:45447-45531",
        "source_citation": {
@@ -461,7 +461,7 @@
        "quote": "Compatibility/withdrawal for wizard.unblocked alone: dispatch only explicitly supported exact family/schema/version;",
        "quote_check": "exact",
        "quote_scope": "unit CV-597, Plans/Contracts_V0.md:45447-45531",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-597",
@@ -477,7 +477,7 @@
        "line_start": 45479,
        "line_end": 45479,
        "quote": "Under CV-1101, ts and occurred_at_utc use pm_event_datetime.date_time with the EventRecord profile; under CV-253,",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "quote_check": "exact",
        "quote_scope": "unit CV-597, Plans/Contracts_V0.md:45447-45531",
        "source_citation": {
@@ -557,7 +557,7 @@
        "line_start": 45467,
        "line_end": 45467,
        "quote": "All properties of Plans/event_payloads/planning_wizard/wizard_unblocked.schema.json are required-present, root",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "quote_check": "exact",
        "evidence_role": "Exact canonical subject of the existing whole-definition oracle proof; test execution evidence remains the separately cited scripts.",
        "quote_scope": "unit CV-597, Plans/Contracts_V0.md:45447-45531",

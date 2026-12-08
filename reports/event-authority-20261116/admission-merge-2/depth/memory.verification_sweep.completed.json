@@ -79,7 +79,7 @@
        "quote": "Newly authored closed payload owner contract for exactly memory.verification_sweep.completed@1.0.0",
        "quote_check": "exact",
        "quote_scope": "unit CV-656, Plans/Contracts_V0.md:41034-41087",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-656",
@@ -105,10 +105,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
-       "line_start": 49393,
-       "line_end": 49393,
+       "line_start": 49377,
+       "line_end": 49377,
        "quote": "explicitly adopts SP-286 and CV-339 full-value v2 first-AppendReceipt custody: validate admission, append barrier-class SeglogFrameV2 through SP-026/SP-236 with full flush, durably settle or",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -136,10 +136,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
-       "line_start": 49399,
-       "line_end": 49399,
+       "line_start": 49383,
+       "line_end": 49383,
        "quote": "Every mutation is a whole-value CAS against the exact prior operation row under the single maintenance writer; request, scope, source, start time and receipt identities never change. started",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -167,10 +167,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
-       "line_start": 49407,
-       "line_end": 49407,
+       "line_start": 49391,
+       "line_end": 49391,
        "quote": "A current-writer retained EventRecord carries the unchanged CV-339 full-value commitment",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -216,7 +216,7 @@
        "quote": "is a distinct closed definition; schema_version and event_type are exact constants. All listed properties are",
        "quote_check": "exact",
        "quote_scope": "unit CV-656, Plans/Contracts_V0.md:41034-41087",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-656",
@@ -242,10 +242,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
-       "line_start": 49392,
-       "line_end": 49392,
+       "line_start": 49376,
+       "line_end": 49376,
        "quote": "Identity recipe for this family: use strict UTF-8 canonical JSON of the array [\"pm.memory.maintenance.event.v1\",storage_instance_id,project_id,operation_id,\"memory.verification_sweep.complet",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -273,10 +273,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
-       "line_start": 49401,
-       "line_end": 49401,
+       "line_start": 49385,
+       "line_end": 49385,
        "quote": "Newly authored current-writer boundary for exactly memory.verification_sweep.completed@1.0.0",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -317,10 +317,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
-       "line_start": 49399,
-       "line_end": 49399,
+       "line_start": 49383,
+       "line_end": 49383,
        "quote": "Completed payload status/ref/hash and frozen time must equal that row and, when present, the exact retained SP-286 full-value original. Started retries likewise equal the original full value",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -367,10 +367,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
-       "line_start": 49401,
-       "line_end": 49401,
+       "line_start": 49385,
+       "line_end": 49385,
        "quote": "Newly authored current-writer boundary for exactly memory.verification_sweep.completed@1.0.0",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -399,9 +399,9 @@
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
        "quote": "Start custody gate for exactly memory.verification_sweep.completed@1.0.0, newly authored owner contract (DMEM fix round 4)",
-       "line_start": 49403,
-       "line_end": 49403,
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "line_start": 49387,
+       "line_end": 49387,
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -430,9 +430,9 @@
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
        "quote": "Missing, corrupted, mismatched or withdrawn custody refuses with start_receipt_missing, or permission_or_withdrawal for a withdrawal fence",
-       "line_start": 49403,
-       "line_end": 49403,
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "line_start": 49387,
+       "line_end": 49387,
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -546,10 +546,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
-       "line_start": 49396,
-       "line_end": 49396,
+       "line_start": 49380,
+       "line_end": 49380,
        "quote": "Original operation/result, canonical gists, EventRecord and SP-286 receipts join coherent BRS-031 capture/restore boundaries; derived indexes are rebuilt, never backed up as canonical gists",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -577,10 +577,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
-       "line_start": 49401,
-       "line_end": 49401,
+       "line_start": 49385,
+       "line_end": 49385,
        "quote": "Recovery rechecks current Project permission and family withdrawal before any original disclosure, including completed operations; refusal returns no output and leaves durable state unchanged.",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -609,9 +609,9 @@
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
        "quote": "Start custody gate for exactly memory.verification_sweep.completed@1.0.0, newly authored owner contract (DMEM fix round 4)",
-       "line_start": 49403,
-       "line_end": 49403,
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "line_start": 49387,
+       "line_end": 49387,
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -640,9 +640,9 @@
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
        "quote": "Missing, corrupted, mismatched or withdrawn custody refuses with start_receipt_missing, or permission_or_withdrawal for a withdrawal fence",
-       "line_start": 49403,
-       "line_end": 49403,
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "line_start": 49387,
+       "line_end": 49387,
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -671,9 +671,9 @@
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
        "quote": "The history reader returns a retained original that verified when written whatever the operation's current live state",
-       "line_start": 49403,
-       "line_end": 49403,
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "line_start": 49387,
+       "line_end": 49387,
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -714,10 +714,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
-       "line_start": 49399,
-       "line_end": 49399,
+       "line_start": 49383,
+       "line_end": 49383,
        "quote": "Operation rows use the phase constraints of their closed schema: accepted has no event receipt or outcome; started has only the original start receipt; effect_committed has a complete frozen",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -746,9 +746,9 @@
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
        "quote": "Start custody gate for exactly memory.verification_sweep.completed@1.0.0, newly authored owner contract (DMEM fix round 4)",
-       "line_start": 49403,
-       "line_end": 49403,
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "line_start": 49387,
+       "line_end": 49387,
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -777,9 +777,9 @@
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
        "quote": "Missing, corrupted, mismatched or withdrawn custody refuses with start_receipt_missing, or permission_or_withdrawal for a withdrawal fence",
-       "line_start": 49403,
-       "line_end": 49403,
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "line_start": 49387,
+       "line_end": 49387,
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -820,10 +820,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
-       "line_start": 49395,
-       "line_end": 49395,
+       "line_start": 49379,
+       "line_end": 49379,
        "quote": "Exact consumer reader.memory.verification_sweep.completed.history.v1@1.0.0 is a newly authored stateless read-only binding used by Memory maintenance history and audit lookup for this exact",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -883,10 +883,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
-       "line_start": 49397,
-       "line_end": 49397,
+       "line_start": 49381,
+       "line_end": 49381,
        "quote": "Withdrawal first fences new command acceptance and this family's writer admission, drains or explicitly leaves unresolved existing original operations without reissuing them, then under the",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -914,10 +914,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
-       "line_start": 49401,
-       "line_end": 49401,
+       "line_start": 49385,
+       "line_end": 49385,
        "quote": "Recovery rechecks current Project permission and family withdrawal before any original disclosure, including completed operations; refusal returns no output and leaves durable state unchanged.",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -945,10 +945,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
-       "line_start": 49407,
-       "line_end": 49407,
+       "line_start": 49391,
+       "line_end": 49391,
        "quote": "Reader dispatch follows SP-1101: each retained canonical original",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -989,10 +989,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-636",
-       "line_start": 49390,
-       "line_end": 49392,
+       "line_start": 49374,
+       "line_end": 49376,
        "quote": "|-\n  Newly authored owner contract under DL-045 for exactly memory.verification_sweep.completed@1.0.0; search scope and negative evidence are the family's row in reports/event-authority-20261104/DMEM-search.json. At preparation before the 2026-11-18 registration, the family was absent from event_family_registry.json and quarantined before append or projection. Historical preparation snapshot (2026-11-19, stale wording in received dfea17a6c4): «Retention is PENDING_RETENTION_DECISION: candidate ordinary telemetry (Case L-3, 90 days/2,000,000 per Project) versus audit authority (indefinite/no count eviction); neither is selected.» Unknown policy is materially incomplete and permits no destructive inference. Operation custody has the same pending assignment, and actual native activation is fenced until it resolves.\n  Identity",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-636, Plans/storage-plan.md:49381-49472",
        "source_citation": {
@@ -1023,7 +1023,7 @@
        "quote": "canonical_text: Newly authored closed payload owner contract for exactly memory.verification_sweep.completed@1.0.0",
        "quote_check": "exact",
        "quote_scope": "unit CV-656, Plans/Contracts_V0.md:41034-41087",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-656",

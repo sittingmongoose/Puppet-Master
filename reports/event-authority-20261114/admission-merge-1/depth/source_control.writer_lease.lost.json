@@ -179,11 +179,11 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1268",
-       "line_start": 67869,
-       "line_end": 67869,
+       "line_start": 67853,
+       "line_end": 67853,
        "quote": "Retention of the original source fact source_control_writer_lease_lost_fact is the same as its saved event history (DL-510",
        "quote_check": "exact",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_scope": "unit SP-1268, Plans/storage-plan.md:67793-67906"
       },
       {

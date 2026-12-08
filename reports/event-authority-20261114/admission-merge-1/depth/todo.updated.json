@@ -82,7 +82,7 @@
        "quote": "`todo.updated` has closed required fields",
        "quote_check": "exact",
        "quote_scope": "unit CV-1580, Plans/Contracts_V0.md:56723-56782",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037"
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb"
       },
       {
        "path": "Plans/Contracts_V0.md",
@@ -92,7 +92,7 @@
        "quote": "`todo.updated` has closed required fields",
        "quote_check": "exact",
        "quote_scope": "unit CV-1580, Plans/Contracts_V0.md:56723-56782",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037"
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb"
       }
      ],
      "carried_from": {

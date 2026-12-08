@@ -88,7 +88,7 @@
        "quote": "wizard.deferred_payload.loaded Payload And Identity\n\n```yaml\nplan_unit_id: CV-595\nunit_type: requirement\nstatus: accepted\nowner_doc: Plans/Contracts_V0.md\ncanonical_text: |-\n  wizard.deferred_payload.loaded",
        "quote_check": "exact",
        "quote_scope": "unit CV-595, Plans/Contracts_V0.md:45313-45360",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-595",
@@ -128,7 +128,7 @@
        "quote": "NEW SP-337 event-body binding for wizard.deferred_payload.loaded under DL-045: measure the complete logical body using the exact SP-026 canonical MessagePack bytes Storage stores, never JSON character",
        "quote_check": "exact",
        "quote_scope": "unit CV-595, Plans/Contracts_V0.md:45313-45360",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-595",
@@ -141,12 +141,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "Wizard Deferred Payload Loaded Original Custody",
-       "line_start": 56241,
-       "line_end": 56241,
+       "line_start": 56225,
+       "line_end": 56225,
        "quote": "Observe the existing successful acceptance/loading result of one PWIZ-001 canonical seed into the actual current PlanningRun intake child. The original successful open event and its exact first receip",
        "quote_check": "exact",
        "quote_scope": "unit Wizard Deferred Payload Loaded Original Custody, Plans/storage-plan.md:56227-56245",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "Wizard Deferred Payload Loaded Original Custody",
@@ -159,12 +159,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "heading:Wizard Opened Original Custody",
-       "line_start": 56216,
-       "line_end": 56216,
+       "line_start": 56200,
+       "line_end": 56200,
        "quote": "For this exact source family, SP-340 binds the canonical redb file, runs_and_goals storage group and its existing 4 GiB advisory canonical budget, with max_value_bytes=16384. The closed source schema ",
        "quote_check": "exact",
        "quote_scope": "unit heading:Wizard Opened Original Custody, Plans/storage-plan.md:56206-56226",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "Wizard Deferred Payload Loaded Original Custody",
@@ -186,7 +186,7 @@
        "quote": "NEW SP-337 event-body binding for wizard.deferred_payload.loaded under DL-045: measure the complete logical body using the exact SP-026 canonical MessagePack bytes Storage stores, never JSON character",
        "quote_check": "exact",
        "quote_scope": "unit CV-595, Plans/Contracts_V0.md:45313-45360",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-595",
@@ -204,7 +204,7 @@
        "quote": "NEW SP-337 event-body binding for wizard.deferred_payload.loaded under DL-045: measure the complete logical body using the exact SP-026 canonical MessagePack bytes Storage stores, ",
        "quote_check": "exact",
        "quote_scope": "unit CV-595, Plans/Contracts_V0.md:45313-45360",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-595",
@@ -356,7 +356,7 @@
        "quote": "NEW identity recipe for this exact family: digest is lowercase SHA-256 of UTF-8 compact JSON [\"wizard.deferred_payload.loaded\",project_id,planning_run_id,thread_id,request_id] with en",
        "quote_check": "exact",
        "quote_scope": "unit CV-595, Plans/Contracts_V0.md:45313-45360",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-595",
@@ -374,7 +374,7 @@
        "quote": "scope_kind=project; envelope project_id/thread_id equal the actual source child and payload; run_id/node_id/attempt_id and requested/effective account refs are null because this obser",
        "quote_check": "exact",
        "quote_scope": "unit CV-595, Plans/Contracts_V0.md:45313-45360",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-595",
@@ -405,7 +405,7 @@
        "quote": "NEW SP-337 event-body binding for wizard.deferred_payload.loaded under DL-045: measure the complete logical body using the exact SP-026 canonical MessagePack bytes Storage stores, never JSON character",
        "quote_check": "exact",
        "quote_scope": "unit CV-595, Plans/Contracts_V0.md:45313-45360",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-595",
@@ -423,7 +423,7 @@
        "quote": "replay_only_not_appendable. Passive readers cannot emit. Observe the existing successful acceptance/loading result of one PWIZ-001 canonical seed into the actual current PlanningRun",
        "quote_check": "exact",
        "quote_scope": "unit CV-595, Plans/Contracts_V0.md:45313-45360",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-595",
@@ -492,12 +492,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "heading:Wizard Opened Original Custody",
-       "line_start": 56222,
-       "line_end": 56222,
+       "line_start": 56206,
+       "line_end": 56206,
        "quote": "Mandatory coherent backup includes this non-rebuildable source, original command/child/seed/context evidence, seglog permanent identities and SP-286 original full-value receipt custody at one verified",
        "quote_check": "exact",
        "quote_scope": "unit heading:Wizard Opened Original Custody, Plans/storage-plan.md:56206-56226",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "Wizard Deferred Payload Loaded Original Custody",
@@ -532,12 +532,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "heading:Wizard Opened Original Custody",
-       "line_start": 56216,
-       "line_end": 56216,
+       "line_start": 56200,
+       "line_end": 56200,
        "quote": "For this exact source family, SP-340 binds the canonical redb file, runs_and_goals storage group and its existing 4 GiB advisory canonical budget, with max_value_bytes=16384. The closed source schema ",
        "quote_check": "exact",
        "quote_scope": "unit heading:Wizard Opened Original Custody, Plans/storage-plan.md:56206-56226",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "Wizard Deferred Payload Loaded Original Custody",
@@ -601,10 +601,10 @@
        "quote_scope": "unit heading:Wizard Deferred Payload Loaded Original Custody, Plans/storage-plan.md:55457-55475",
        "source_citation": {
         "path": "Plans/storage-plan.md",
-        "line_start": 56222,
-        "line_end": 56222,
+        "line_start": 56206,
+        "line_end": 56206,
         "quote": "Mandatory coherent backup includes this non-rebuildable source, original command/child/seed/context evidence, seglog permanent identities and SP-286 original full-value receipt custody at one verified",
-        "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f"
+        "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599"
        },
        "locator_maintenance": {
         "authority": "MERGE2-FIX2 / R1 Astra real-input lineage evidence",
@@ -671,12 +671,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "Wizard Deferred Payload Loaded Original Custody",
-       "line_start": 56245,
-       "line_end": 56245,
+       "line_start": 56229,
+       "line_end": 56229,
        "quote": "The independent passive consumer is `reader.wizard_deferred_payload_loaded_history@1.0.0`, selecting only this exact event/schema/version and authorized actual Project/PlanningRun/child/request. It ex",
        "quote_check": "exact",
        "quote_scope": "unit Wizard Deferred Payload Loaded Original Custody, Plans/storage-plan.md:56227-56245",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "Wizard Deferred Payload Loaded Original Custody",
@@ -689,12 +689,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "Wizard Deferred Payload Loaded Original Custody",
-       "line_start": 56245,
-       "line_end": 56245,
+       "line_start": 56229,
+       "line_end": 56229,
        "quote": "The independent passive consumer is `reader.wizard_deferred_payload_loaded_history@1.0.0`, selecting only this exact event/schema/version and authorized actual Project/PlanningRun/child/request. It ex",
        "quote_check": "exact",
        "quote_scope": "unit Wizard Deferred Payload Loaded Original Custody, Plans/storage-plan.md:56227-56245",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "Wizard Deferred Payload Loaded Original Custody",
@@ -738,12 +738,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "Wizard Deferred Payload Loaded Original Custody",
-       "line_start": 56247,
-       "line_end": 56247,
+       "line_start": 56231,
+       "line_end": 56231,
        "quote": "Withdrawal cuts off this exact writer admission first, drains or fences pending original slots under their original receipt gates, then withdraws `reader.wizard_deferred_payload_loaded_",
        "quote_check": "exact",
        "quote_scope": "unit Wizard Deferred Payload Loaded Original Custody, Plans/storage-plan.md:56227-56245",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "Wizard Deferred Payload Loaded Original Custody",
@@ -756,12 +756,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "Wizard Deferred Payload Loaded Original Custody",
-       "line_start": 56247,
-       "line_end": 56247,
+       "line_start": 56231,
+       "line_end": 56231,
        "quote": "Withdrawal cuts off this exact writer admission first, drains or fences pending original slots under their original receipt gates, then withdraws `reader.wizard_deferred_payload_loaded_history@1.0.0` ",
        "quote_check": "exact",
        "quote_scope": "unit Wizard Deferred Payload Loaded Original Custody, Plans/storage-plan.md:56227-56245",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "Wizard Deferred Payload Loaded Original Custody",
@@ -797,7 +797,7 @@
        "quote": "persisted timestamps are UTC ISO-8601 values with Z",
        "quote_check": "exact",
        "quote_scope": "unit CV-253, Plans/Contracts_V0.md:21060-21109",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-253",

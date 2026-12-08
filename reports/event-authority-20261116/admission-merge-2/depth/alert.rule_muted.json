@@ -56,10 +56,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-662",
-       "line_start": 51927,
-       "line_end": 51928,
+       "line_start": 51911,
+       "line_end": 51912,
        "quote": "Newly authored owner contract for\\\n  \\ alert.rule_muted 1.0.0 under DL-045; prepared without admission.",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-662, Plans/storage-plan.md:51908-52117",
        "source_citation": {
@@ -92,7 +92,7 @@
        "quote": "alert.rule_muted exact payload and storage route",
        "quote_check": "exact",
        "quote_scope": "unit CV-682, Plans/Contracts_V0.md:42433-42473",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-682",
@@ -118,10 +118,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-662",
-       "line_start": 51928,
-       "line_end": 51929,
+       "line_start": 51912,
+       "line_end": 51913,
        "quote": "handlers::alert::mute_rule,\\\n  \\ produces this exact family. Existing closed",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-662, Plans/storage-plan.md:51908-52117",
        "source_citation": {
@@ -149,10 +149,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-662",
-       "line_start": 51954,
-       "line_end": 51954,
+       "line_start": 51938,
+       "line_end": 51938,
        "quote": "storage.first_append_receipt.resolve.v2 including its full-value v2 successor, genuine original",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-662, Plans/storage-plan.md:51908-52117",
        "source_citation": {
@@ -234,7 +234,7 @@
        "quote": "alert.rule_muted exact payload and storage route",
        "quote_check": "exact",
        "quote_scope": "unit CV-682, Plans/Contracts_V0.md:42433-42473",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-682",
@@ -260,12 +260,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-662",
-       "line_start": 51935,
-       "line_end": 51936,
+       "line_start": 51919,
+       "line_end": 51920,
        "quote": "Identity is\\\n  \\ Project-scoped EventRecord v2, scope_partition project~base64url_no_pad(UTF8(project_id));",
        "quote_check": "exact",
        "quote_scope": "unit SP-662, Plans/storage-plan.md:51908-52117",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-662",
@@ -291,12 +291,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-662",
-       "line_start": 51936,
-       "line_end": 51936,
+       "line_start": 51920,
+       "line_end": 51920,
        "quote": "project~base64url_no_pad(UTF8(project_id));",
        "quote_check": "exact",
        "quote_scope": "unit SP-662, Plans/storage-plan.md:51908-52117",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-662",
@@ -335,10 +335,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-662",
-       "line_start": 51942,
-       "line_end": 51942,
+       "line_start": 51926,
+       "line_end": 51926,
        "quote": "Request digest covers the full admitted command, subject alert_rule_id,",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-662, Plans/storage-plan.md:51908-52117",
        "source_citation": {
@@ -366,10 +366,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-662",
-       "line_start": 51959,
-       "line_end": 51960,
+       "line_start": 51943,
+       "line_end": 51944,
        "quote": "Committed retries\\\n  \\ recover append with frozen semantics; settled retries return original result/receipt.",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-662, Plans/storage-plan.md:51908-52117",
        "source_citation": {
@@ -397,10 +397,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-662",
-       "line_start": 52040,
-       "line_end": 52041,
+       "line_start": 52024,
+       "line_end": 52025,
        "quote": "projector_replay_only is compatibility-reader-only and must fail replay_only_not_appendable before any canonical\\\n  \\ write or effect. EventRecord inline bodies at most 16 KiB; this family keeps the",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-662, Plans/storage-plan.md:51908-52117",
        "source_citation": {
@@ -515,10 +515,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-662",
-       "line_start": 51961,
-       "line_end": 51961,
+       "line_start": 51945,
+       "line_end": 51945,
        "quote": "Original operation custody is canonical and non-rebuildable; its schema is Plans/alert_event_contracts/alert_rule_muted_operation.schema.json.",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-662, Plans/storage-plan.md:51908-52117",
        "source_citation": {
@@ -546,10 +546,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-662",
-       "line_start": 51963,
-       "line_end": 51963,
+       "line_start": 51947,
+       "line_end": 51947,
        "quote": "Backup/restore must include coherent original operation, shared alert/rule state, Storage source and first/full-value",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-662, Plans/storage-plan.md:51908-52117",
        "source_citation": {
@@ -626,10 +626,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-662",
-       "line_start": 51931,
-       "line_end": 51931,
+       "line_start": 51915,
+       "line_end": 51915,
        "quote": "Transition: unmuted",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-662, Plans/storage-plan.md:51908-52117",
        "source_citation": {
@@ -657,10 +657,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-662",
-       "line_start": 51968,
-       "line_end": 51968,
+       "line_start": 51952,
+       "line_end": 51952,
        "quote": "projector.alert_rule_muted.history@1.0.0",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-662, Plans/storage-plan.md:51908-52117",
        "source_citation": {
@@ -675,10 +675,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-662",
-       "line_start": 51971,
-       "line_end": 51971,
+       "line_start": 51955,
+       "line_end": 51955,
        "quote": "SP-278 and DL-076:",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-662, Plans/storage-plan.md:51908-52117",
        "source_citation": {
@@ -706,10 +706,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-662",
-       "line_start": 51949,
-       "line_end": 51949,
+       "line_start": 51933,
+       "line_end": 51933,
        "quote": "CAS the exact subject revision",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-662, Plans/storage-plan.md:51908-52117",
        "source_citation": {
@@ -750,12 +750,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-662",
-       "line_start": 51984,
-       "line_end": 51984,
+       "line_start": 51968,
+       "line_end": 51968,
        "quote": "Compatibility/withdrawal: only payload 1.0.0",
        "quote_check": "exact",
        "quote_scope": "unit SP-662, Plans/storage-plan.md:51908-52117",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-662",
@@ -781,10 +781,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-662",
-       "line_start": 51988,
-       "line_end": 51988,
+       "line_start": 51972,
+       "line_end": 51972,
        "quote": "withdrawn under whole-value CAS.",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-662, Plans/storage-plan.md:51908-52117",
        "source_citation": {
@@ -866,10 +866,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-662",
-       "line_start": 51997,
-       "line_end": 51998,
+       "line_start": 51981,
+       "line_end": 51982,
        "quote": "NOT_RUN. Static validation: python3 scripts/pm-alert-event-contracts-check.py.\\n Original shared\\\n  \\ state for this",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-662, Plans/storage-plan.md:51908-52117",
        "source_citation": {

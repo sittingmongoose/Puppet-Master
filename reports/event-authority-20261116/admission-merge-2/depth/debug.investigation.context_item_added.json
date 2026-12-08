@@ -61,7 +61,7 @@
        "quote": "canonical_text: 'Newly authored owner contract under DL-045 for exactly debug.investigation.context_item_added@1.0.0,",
        "quote_check": "exact",
        "quote_scope": "unit CV-570, Plans/Contracts_V0.md:5258-5410",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-570",
@@ -101,7 +101,7 @@
        "quote": "Producer binding: owner.debug.investigation.context_item_added@1.0.0 is the exact emitting handler above.",
        "quote_check": "exact",
        "quote_scope": "unit CV-570, Plans/Contracts_V0.md:5258-5410",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-570",
@@ -132,7 +132,7 @@
        "quote": "Closed payload: Plans/debug_investigation_event_payloads.schema.json#/$defs/context_item_added;\n  operation_id",
        "quote_check": "exact",
        "quote_scope": "unit CV-570, Plans/Contracts_V0.md:5258-5410",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-570",
@@ -182,7 +182,7 @@
        "quote": "Identity: idempotency_key is \"debug:\" + lowercase SHA-256 of RFC 8785 canonical JSON [\"debug.investigation.context_item_added\",",
        "quote_check": "exact",
        "quote_scope": "unit CV-570, Plans/Contracts_V0.md:5258-5410",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-570",
@@ -213,7 +213,7 @@
        "quote": "immutable semantic\n  envelope and payload under Case L-5. Same identity and digest returns the original",
        "quote_check": "exact",
        "quote_scope": "unit CV-570, Plans/Contracts_V0.md:5258-5410",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-570",
@@ -345,7 +345,7 @@
        "quote": "Custody: Storage owns the immutable EventRecord and first receipt under coherent seglog/index/receipt",
        "quote_check": "exact",
        "quote_scope": "unit CV-570, Plans/Contracts_V0.md:5258-5410",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-570",
@@ -376,7 +376,7 @@
        "quote": "Producer binding: owner.debug.investigation.context_item_added@1.0.0 is the exact emitting handler above.",
        "quote_check": "exact",
        "quote_scope": "unit CV-570, Plans/Contracts_V0.md:5258-5410",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-570",
@@ -407,7 +407,7 @@
        "quote": "Consumer binding: reader.debug.investigation.context_item_added@1.0.0 is the direct transient history",
        "quote_check": "exact",
        "quote_scope": "unit CV-570, Plans/Contracts_V0.md:5258-5410",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-570",
@@ -438,7 +438,7 @@
        "quote": "Compatibility and withdrawal: writers emit only 1.0.0, no alias or sibling admission. Unknown versions",
        "quote_check": "exact",
        "quote_scope": "unit CV-570, Plans/Contracts_V0.md:5258-5410",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-570",
@@ -469,7 +469,7 @@
        "quote": "history or sibling records. Positive/negative oracles\n  are the context_item_added cases in Plans/debug_investigation_event_fixtures.json",
        "quote_check": "exact",
        "quote_scope": "unit CV-570, Plans/Contracts_V0.md:5258-5410",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-570",

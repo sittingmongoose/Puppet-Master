@@ -61,7 +61,7 @@
        "quote": "Newly authored owner contract under DL-045 for usage.event@1.0.0 only",
        "quote_check": "exact",
        "quote_scope": "unit CV-614, Plans/Contracts_V0.md:36070-36275",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-614",
@@ -87,12 +87,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-594",
-       "line_start": 41340,
-       "line_end": 41340,
+       "line_start": 41342,
+       "line_end": 41342,
        "quote": "For usage.event alone, the newly authored original-source custody",
        "quote_check": "exact",
        "quote_scope": "unit SP-594, Plans/storage-plan.md:41284-41563",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-594",
@@ -178,7 +178,7 @@
        "quote": "For usage.event alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-614, Plans/Contracts_V0.md:36070-36275",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-614",
@@ -209,7 +209,7 @@
        "quote": "immutable before.account_id, billing_entity_id and provider_account_ref are required nullable\n  source slots.",
        "quote_check": "exact",
        "quote_scope": "unit CV-614, Plans/Contracts_V0.md:36070-36275",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-614",
@@ -240,7 +240,7 @@
        "quote": "For usage.event alone, current writer and retry paths refuse",
        "quote_check": "exact",
        "quote_scope": "unit CV-614, Plans/Contracts_V0.md:36070-36275",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-614",
@@ -294,7 +294,7 @@
        "quote": "For usage.event alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-614, Plans/Contracts_V0.md:36070-36275",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-614",
@@ -421,10 +421,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-594",
-       "line_start": 41363,
-       "line_end": 41365,
+       "line_start": 41365,
+       "line_end": 41367,
        "quote": "Source\n  stages, original owner outcomes, referenced bodies and full-value receipt custody form one mandatory coherent\n  backup closure.",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-594, Plans/storage-plan.md:41284-41563",
        "source_citation": {
@@ -470,7 +470,7 @@
        "quote": "For usage.event alone, the explicit lifecycle transition is",
        "quote_check": "exact",
        "quote_scope": "unit CV-614, Plans/Contracts_V0.md:36070-36275",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-614",
@@ -496,12 +496,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-594",
-       "line_start": 41374,
-       "line_end": 41374,
+       "line_start": 41376,
+       "line_end": 41376,
        "quote": "For usage.event alone, its SP-278/DL-076 checkpoint",
        "quote_check": "exact",
        "quote_scope": "unit SP-594, Plans/storage-plan.md:41284-41563",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-594",
@@ -545,10 +545,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-594",
-       "line_start": 41326,
-       "line_end": 41326,
+       "line_start": 41328,
+       "line_end": 41328,
        "quote": "Withdrawal first cuts off this family''s append admission",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
        "quote_scope": "unit SP-594, Plans/storage-plan.md:41284-41563",
        "source_citation": {
@@ -599,7 +599,7 @@
        "quote": "For usage.event alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-614, Plans/Contracts_V0.md:36070-36275",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-614",
@@ -660,14 +660,14 @@
        "json_pointer": "#/families/14"
       },
       {
-       "line_end": 41403,
-       "line_start": 41403,
+       "line_end": 41405,
+       "line_start": 41405,
        "path": "Plans/storage-plan.md",
        "quote": "For usage.event, boolean authority/context flags are exact booleans",
        "unit": "SP-594",
        "quote_check": "exact",
        "quote_scope": "unit SP-594, Plans/storage-plan.md:41284-41563",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "line_end": 39270,
         "line_start": 39270,

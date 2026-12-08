@@ -159,7 +159,7 @@
        "quote": "Plans/dch_stop_request.schema.json selects closed Project",
        "quote_check": "exact",
        "quote_scope": "unit CV-647, Plans/Contracts_V0.md:39758-39851",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-647",
@@ -221,12 +221,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-627",
-       "line_start": 47586,
-       "line_end": 47586,
+       "line_start": 47570,
+       "line_end": 47570,
        "quote": "Every component joins the actual record and original request/source; the Storage instance is independently read.",
        "quote_check": "exact",
        "quote_scope": "unit SP-627, Plans/storage-plan.md:47580-47776",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-627",
@@ -275,7 +275,7 @@
        "quote": "excluding only Storage-assigned sequence_id, observed_at_utc and persisted_at_utc",
        "quote_check": "exact",
        "quote_scope": "unit CV-647, Plans/Contracts_V0.md:39758-39851",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-647",
@@ -363,7 +363,7 @@
        "quote": "References contain no credentials, instructions, transcript bodies, raw output or newly copied evidence.",
        "quote_check": "exact",
        "quote_scope": "unit CV-647, Plans/Contracts_V0.md:39758-39851",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-647",
@@ -376,12 +376,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-627",
-       "line_start": 47584,
-       "line_end": 47584,
+       "line_start": 47568,
+       "line_end": 47568,
        "quote": "Backup/restore must recover canonical request bytes",
        "quote_check": "exact",
        "quote_scope": "unit SP-627, Plans/storage-plan.md:47580-47776",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-627",
@@ -456,12 +456,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-627",
-       "line_start": 47588,
-       "line_end": 47588,
+       "line_start": 47572,
+       "line_end": 47572,
        "quote": "The exact passive operating consumer is reader.chat.response_stop_requested@1.0.0",
        "quote_check": "exact",
        "quote_scope": "unit SP-627, Plans/storage-plan.md:47580-47776",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-627",
@@ -474,12 +474,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-627",
-       "line_start": 47588,
-       "line_end": 47588,
+       "line_start": 47572,
+       "line_end": 47572,
        "quote": "SP-278 owns source-order advance, complete captured coverage and frontier/predecessor CAS with index rows atomically",
        "quote_check": "exact",
        "quote_scope": "unit SP-627, Plans/storage-plan.md:47580-47776",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-627",
@@ -510,7 +510,7 @@
        "quote": "Writer withdrawal cuts this exact family off before new operations",
        "quote_check": "exact",
        "quote_scope": "unit CV-647, Plans/Contracts_V0.md:39758-39851",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-647",
@@ -523,12 +523,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-628",
-       "line_start": 47781,
-       "line_end": 47781,
+       "line_start": 47765,
+       "line_end": 47765,
        "quote": "native restart/recovery verification is NOT_RUN, so no applied runtime cutoff is claimed.",
        "quote_check": "exact",
        "quote_scope": "unit SP-628, Plans/storage-plan.md:47777-47846",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-628",
@@ -546,7 +546,7 @@
        "quote": "The Stop contract has one current edition",
        "quote_check": "exact",
        "quote_scope": "unit CV-647, Plans/Contracts_V0.md:39758-39851",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-647",
@@ -618,7 +618,7 @@
        "line_end": 39762,
        "quote_check": "exact",
        "quote_scope": "unit CV-647, Plans/Contracts_V0.md:39758-39851",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "line": 34363,
         "path": "Plans/Contracts_V0.md",
@@ -630,15 +630,15 @@
        }
       },
       {
-       "line": 47584,
+       "line": 47568,
        "path": "Plans/storage-plan.md",
        "quote": "Newly authored persistence contract under DL-045, DL-406 and DL-427",
        "unit": "SP-627",
-       "line_start": 47584,
-       "line_end": 47584,
+       "line_start": 47568,
+       "line_end": 47568,
        "quote_check": "exact",
        "quote_scope": "unit SP-627, Plans/storage-plan.md:47580-47776",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "line": 37982,
         "path": "Plans/storage-plan.md",

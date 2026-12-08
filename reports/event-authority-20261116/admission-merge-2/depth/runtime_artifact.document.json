@@ -61,7 +61,7 @@
        "quote": "Newly authored owner contract under DL-045 for runtime_artifact.document@1.0.0, prepared without admission. This exact family implements only the existing Option 2 transition: A document art",
        "quote_check": "exact",
        "quote_scope": "unit RAP-107, Plans/Runtime_Artifacts_Panel.md:4019-4060",
-       "file_sha256": "befebb971e22c214e5399a65993ad2e43ce75ce55078a5e35eea43d4a54e8f3b",
+       "file_sha256": "af725bf2b450cf587d8b35628b50288ffc175f9e050fa772f8b61b3fa2e42588",
        "source_citation": {
         "path": "Plans/Runtime_Artifacts_Panel.md",
         "unit": "RAP-107",
@@ -92,7 +92,7 @@
        "quote": "The producer is Document artifact writer, through the newly named handler owner.runtime_artifacts.document.publish@1.0.0. This handler seals one immutable artifact metadata record; it does n",
        "quote_check": "exact",
        "quote_scope": "unit RAP-107, Plans/Runtime_Artifacts_Panel.md:4019-4060",
-       "file_sha256": "befebb971e22c214e5399a65993ad2e43ce75ce55078a5e35eea43d4a54e8f3b",
+       "file_sha256": "af725bf2b450cf587d8b35628b50288ffc175f9e050fa772f8b61b3fa2e42588",
        "source_citation": {
         "path": "Plans/Runtime_Artifacts_Panel.md",
         "unit": "RAP-107",
@@ -110,7 +110,7 @@
        "quote": "No terminal artifact publication precedes authentic first-receipt custody and the final source/permission guard. No durable pending-request family is invented. After crash, retry only from t",
        "quote_check": "exact",
        "quote_scope": "unit RAP-107, Plans/Runtime_Artifacts_Panel.md:4019-4060",
-       "file_sha256": "befebb971e22c214e5399a65993ad2e43ce75ce55078a5e35eea43d4a54e8f3b",
+       "file_sha256": "af725bf2b450cf587d8b35628b50288ffc175f9e050fa772f8b61b3fa2e42588",
        "source_citation": {
         "path": "Plans/Runtime_Artifacts_Panel.md",
         "unit": "RAP-107",
@@ -128,7 +128,7 @@
        "quote": "Explicitly adopt SP-337 store-once packs for this family. Newly authored exact dispatch binding under DL-045: encode the unchanged logical payload as RFC 8785 canonical JSON, UTF-8 without B",
        "quote_check": "exact",
        "quote_scope": "unit CV-527, Plans/Contracts_V0.md:44366-44401",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-527",
@@ -159,7 +159,7 @@
        "quote": "Payload dispatch prepared for runtime_artifact.document@1.0.0 only: Plans/runtime_artifact_document.schema.json, schema ID pm.runtime_artifact.document.schema.v1, root object with additional",
        "quote_check": "exact",
        "quote_scope": "unit CV-527, Plans/Contracts_V0.md:44366-44401",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-527",
@@ -190,7 +190,7 @@
        "quote": "Identity adopts the owner-recommended four-member tuple exactly: [event_type, project_id, artifact_id, schema_id]. Each member is encoded as uint32 big-endian UTF-8 byte length followed by i",
        "quote_check": "exact",
        "quote_scope": "unit RAP-107, Plans/Runtime_Artifacts_Panel.md:4019-4060",
-       "file_sha256": "befebb971e22c214e5399a65993ad2e43ce75ce55078a5e35eea43d4a54e8f3b",
+       "file_sha256": "af725bf2b450cf587d8b35628b50288ffc175f9e050fa772f8b61b3fa2e42588",
        "source_citation": {
         "path": "Plans/Runtime_Artifacts_Panel.md",
         "unit": "RAP-107",
@@ -208,7 +208,7 @@
        "quote": "Envelope run_id/attempt_id/thread_id/node_id equal the corresponding payload values or required-present null for absent optional fields; occurred_at_utc equals payload.created_at_utc. actor_",
        "quote_check": "exact",
        "quote_scope": "unit CV-527, Plans/Contracts_V0.md:44366-44401",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-527",
@@ -239,7 +239,7 @@
        "quote": "Lost acknowledgements return the original EventRecord/receipt through actual first-receipt resolution; replay cannot manufacture a new event_id, body, receipt or external effect.",
        "quote_check": "exact",
        "quote_scope": "unit RAP-107, Plans/Runtime_Artifacts_Panel.md:4019-4060",
-       "file_sha256": "befebb971e22c214e5399a65993ad2e43ce75ce55078a5e35eea43d4a54e8f3b",
+       "file_sha256": "af725bf2b450cf587d8b35628b50288ffc175f9e050fa772f8b61b3fa2e42588",
        "source_citation": {
         "path": "Plans/Runtime_Artifacts_Panel.md",
         "unit": "RAP-107",
@@ -257,7 +257,7 @@
        "quote": "Retries freeze the original payload route/ref/bytes as producer-semantic inputs; no repacking or re-encoding may silently change the original digest or first receipt. Envelope run_id/attempt",
        "quote_check": "exact",
        "quote_scope": "unit CV-527, Plans/Contracts_V0.md:44366-44401",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-527",
@@ -364,7 +364,7 @@
        "quote": "On each read recheck current authorization, source deletion/revocation and holds; inaccessible bodies remain unavailable and are never reconstructed from the retained event. No new deletion ",
        "quote_check": "exact",
        "quote_scope": "unit RAP-107, Plans/Runtime_Artifacts_Panel.md:4019-4060",
-       "file_sha256": "befebb971e22c214e5399a65993ad2e43ce75ce55078a5e35eea43d4a54e8f3b",
+       "file_sha256": "af725bf2b450cf587d8b35628b50288ffc175f9e050fa772f8b61b3fa2e42588",
        "source_citation": {
         "path": "Plans/Runtime_Artifacts_Panel.md",
         "unit": "RAP-107",
@@ -382,7 +382,7 @@
        "quote": "Redact before sealing; refs and summaries must not carry secrets, private reasoning, protected auth-session captures or raw hidden content.",
        "quote_check": "exact",
        "quote_scope": "unit RAP-107, Plans/Runtime_Artifacts_Panel.md:4019-4060",
-       "file_sha256": "befebb971e22c214e5399a65993ad2e43ce75ce55078a5e35eea43d4a54e8f3b",
+       "file_sha256": "af725bf2b450cf587d8b35628b50288ffc175f9e050fa772f8b61b3fa2e42588",
        "source_citation": {
         "path": "Plans/Runtime_Artifacts_Panel.md",
         "unit": "RAP-107",
@@ -400,7 +400,7 @@
        "quote": "Pack bytes and index are durable before acknowledgement through SP-337's pack-first sync or same-group segment staging/seal protocol. Retained EventRecord references keep the full logical me",
        "quote_check": "exact",
        "quote_scope": "unit CV-527, Plans/Contracts_V0.md:44366-44401",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-527",
@@ -431,7 +431,7 @@
        "quote": "This exact family implements only the existing Option 2 transition: A document artifact record becomes durable at one exact document ref with optional typed MIME, kind, format, digest, and s",
        "quote_check": "exact",
        "quote_scope": "unit RAP-107, Plans/Runtime_Artifacts_Panel.md:4019-4060",
-       "file_sha256": "befebb971e22c214e5399a65993ad2e43ce75ce55078a5e35eea43d4a54e8f3b",
+       "file_sha256": "af725bf2b450cf587d8b35628b50288ffc175f9e050fa772f8b61b3fa2e42588",
        "source_citation": {
         "path": "Plans/Runtime_Artifacts_Panel.md",
         "unit": "RAP-107",
@@ -449,7 +449,7 @@
        "quote": "No terminal artifact publication precedes authentic first-receipt custody and the final source/permission guard. No durable pending-request family is invented. After crash, retry only from t",
        "quote_check": "exact",
        "quote_scope": "unit RAP-107, Plans/Runtime_Artifacts_Panel.md:4019-4060",
-       "file_sha256": "befebb971e22c214e5399a65993ad2e43ce75ce55078a5e35eea43d4a54e8f3b",
+       "file_sha256": "af725bf2b450cf587d8b35628b50288ffc175f9e050fa772f8b61b3fa2e42588",
        "source_citation": {
         "path": "Plans/Runtime_Artifacts_Panel.md",
         "unit": "RAP-107",
@@ -475,12 +475,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-527",
-       "line_start": 55048,
-       "line_end": 55048,
+       "line_start": 55032,
+       "line_end": 55032,
        "quote": "The exact physical checkpoint is event_record_index_checkpoint.v1:{storage_instance_id} in the checkpoints table; value pm.storage_value.event_record_index_checkpoint.v1@1.0.0 at Plans/event",
        "quote_check": "exact",
        "quote_scope": "unit SP-527, Plans/storage-plan.md:55031-55070",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-527",
@@ -493,12 +493,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-527",
-       "line_start": 55049,
-       "line_end": 55049,
+       "line_start": 55033,
+       "line_end": 55033,
        "quote": "The adopted full-index projector advances rows and frontier atomically in one redb transaction with prior-generation/frontier CAS, as SP-278 requires. The live token has ten fields; any dura",
        "quote_check": "exact",
        "quote_scope": "unit SP-527, Plans/storage-plan.md:55031-55070",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-527",
@@ -529,7 +529,7 @@
        "quote": "Compatibility is exact-version only: unsupported schema IDs/versions fail closed with unsupported_schema_version. Existing source-lineage values may be inspected only through their explicitl",
        "quote_check": "exact",
        "quote_scope": "unit RAP-107, Plans/Runtime_Artifacts_Panel.md:4019-4060",
-       "file_sha256": "befebb971e22c214e5399a65993ad2e43ce75ce55078a5e35eea43d4a54e8f3b",
+       "file_sha256": "af725bf2b450cf587d8b35628b50288ffc175f9e050fa772f8b61b3fa2e42588",
        "source_citation": {
         "path": "Plans/Runtime_Artifacts_Panel.md",
         "unit": "RAP-107",
@@ -579,7 +579,7 @@
        "unit": "RAP-107",
        "quote_check": "exact",
        "quote_scope": "unit RAP-107, Plans/Runtime_Artifacts_Panel.md:4019-4060",
-       "file_sha256": "befebb971e22c214e5399a65993ad2e43ce75ce55078a5e35eea43d4a54e8f3b",
+       "file_sha256": "af725bf2b450cf587d8b35628b50288ffc175f9e050fa772f8b61b3fa2e42588",
        "source_citation": {
         "line_end": 3918,
         "line_start": 3918,
@@ -590,14 +590,14 @@
        }
       },
       {
-       "line_end": 55039,
-       "line_start": 55039,
+       "line_end": 55023,
+       "line_start": 55023,
        "path": "Plans/storage-plan.md",
        "quote": "### SP-527 — runtime_artifact.document",
        "unit": "SP-527",
        "quote_check": "exact",
        "quote_scope": "unit SP-527, Plans/storage-plan.md:55031-55070",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "line_end": 54174,
         "line_start": 54174,
@@ -615,7 +615,7 @@
        "unit": "CV-527",
        "quote_check": "exact",
        "quote_scope": "unit CV-527, Plans/Contracts_V0.md:44366-44401",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "line_end": 41958,
         "line_start": 41958,
