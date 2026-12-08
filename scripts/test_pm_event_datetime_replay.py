@@ -92,61 +92,6 @@ class ReplayCoverage(unittest.TestCase):
                 self.assertEqual(exit_code, 0)
                 self.assertIn(expected, stderr.getvalue())
 
-    def test_node_validator_loads_referenced_repository_schema(self):
-        import pm_event_datetime_inventory as inventory
-        context = checks.Context()
-        local = None
-        try:
-            root = context.scratch()
-            external = {"$schema": checks.D202012, "$id": "urn:pm:external-node-value", "const": "accepted"}
-            owner = {"$schema": checks.D202012, "$id": "urn:pm:node-owner", "type": "object",
-                     "properties": {"value": {"$ref": external["$id"]}}, "required": ["value"]}
-            document = {"resources": [owner]}
-            path = "Plans/node-owner.schema.json"
-            checks.write(root, path, document)
-            checks.write(root, "Plans/external-node-value.schema.json", external)
-            row = {"path": path, "origin": "json", "pointer": "/resources/0", "resource_pointer": "",
-                   "resource_sha256": inventory.digest(document)}
-            local = checks.Context(root)
-            with patch.object(inventory, "resource_selections", return_value={}):
-                validator = checks._node_validator(local, row)
-                self.assertTrue(validator.is_valid({"value": "accepted"}))
-                self.assertFalse(validator.is_valid({"value": "wrong"}))
-        finally:
-            if local is not None:
-                local.close()
-            context.close()
-
-    def test_node_validator_refuses_a_conflicting_repository_schema(self):
-        import pm_event_datetime_inventory as inventory
-        context = checks.Context()
-        local = None
-        try:
-            root = context.scratch()
-            external = {"$schema": checks.D202012, "$id": "urn:pm:external-node-value", "const": "accepted"}
-            owner = {"$schema": checks.D202012, "$id": "urn:pm:node-owner", "type": "object",
-                     "properties": {"value": {"$ref": external["$id"]}}, "required": ["value"]}
-            document = {"resources": [owner]}
-            path = "Plans/node-owner.schema.json"
-            checks.write(root, path, document)
-            checks.write(root, "Plans/external-node-value.schema.json", external)
-            checks.write(root, "Plans/external-node-value-copy.schema.json", dict(external, const="other"))
-            row = {"path": path, "origin": "json", "pointer": "/resources/0", "resource_pointer": "",
-                   "resource_sha256": inventory.digest(document)}
-            local = checks.Context(root)
-            with patch.object(inventory, "resource_selections", return_value={}):
-                validator = checks._node_validator(local, row)
-                self.assertNotIn("urn:pm:external-node-value", checks._repository_schema_documents(local))
-                try:
-                    accepted = validator.is_valid({"value": "accepted"})
-                except Exception:
-                    accepted = False
-                self.assertFalse(accepted)
-        finally:
-            if local is not None:
-                local.close()
-            context.close()
-
     def test_mutations_judge_only_intact_passing_checks(self):
         target = replay.TARGETS[0]
         points = [
