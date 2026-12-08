@@ -65,9 +65,10 @@ export const tests = {
 		const f = await t.app.open(t);
 		const pick = async (text) => {
 			await click(t, f, 'lib:filter');
-			await t.app.menuPick(t, f, text);
+			const item = f.locator('.pmr-menu.is-open [role="menuitem"]', { hasText: text }).first();
+			await t.app.click(t, f, item, { wait: 350 });
 		};
-		const rows = () => f.locator('#pjxc .pjxc-row[data-pid]:visible').evaluateAll((list) => list.map((el) => el.dataset.pid));
+		const rows = () => f.locator('#pjxc .pjxc-row[data-pid]:not(.is-unfinished):visible').evaluateAll((list) => list.map((el) => el.dataset.pid));
 		await pick(/^Rust/);
 		await t.equal('the Rust filter shows only the Rust demo projects', (await rows()).sort().join(','), 'loom,tastebook');
 		await pick(/^Idle/);

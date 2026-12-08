@@ -109,6 +109,9 @@ export default (ctx) => {
 								const x = a.scrollLeft, y = a.scrollTop;
 								a.scrollBy({ left: dx, top: dy, behavior: 'instant' });
 								if (a.scrollLeft === x && a.scrollTop === y) break;
+								if (dy && a.scrollTop !== y && Math.abs(e.getBoundingClientRect().top - r.top) < 1) {
+									a.scrollBy({ top: Math.sign(dy) * a.clientHeight, behavior: 'instant' });
+								}
 							}
 						}
 					}).catch(() => {});
