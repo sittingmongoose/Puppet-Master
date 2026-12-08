@@ -78,12 +78,21 @@
     src.start(t0); src.stop(t0 + o.dur + 0.05);
   }
   var reverbs = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
-  function reverb(ctx, out) {
-    if (reverbs && reverbs.has(ctx)) return reverbs.get(ctx);
-    var conv = ctx.createConvolver(), len = Math.ceil(ctx.sampleRate * 1.6), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+  var irs = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  function reverbBuffer(ctx) {
+    if (irs && irs.has(ctx)) return irs.get(ctx);
+    var len = Math.ceil(ctx.sampleRate * 1.6), ir = ctx.createBuffer(2, len, ctx.sampleRate);
     for (var ch = 0; ch < 2; ch++) { var d = ir.getChannelData(ch); for (var i = 0; i < len; i++) d[i] = (rng() * 2 - 1) * Math.pow(1 - i / len, 3.4); }
-    conv.buffer = ir; var wet = ctx.createGain(); wet.gain.value = 0.28; conv.connect(wet); wet.connect(out);
-    if (reverbs) reverbs.set(ctx, conv);
+    if (irs) irs.set(ctx, ir);
+    return ir;
+  }
+  function reverb(ctx, out) {
+    var key = out || ctx;
+    if (reverbs && reverbs.has(key)) return reverbs.get(key).conv;
+    var conv = ctx.createConvolver();
+    conv.buffer = reverbBuffer(ctx);
+    var wet = ctx.createGain(); wet.gain.value = 0.28; conv.connect(wet); wet.connect(out);
+    if (reverbs) reverbs.set(key, { conv: conv, wet: wet });
     return conv;
   }
   function marimba(ctx, out, t0, midi, g) {
@@ -231,6 +240,11 @@
       setTimeout(function () {
         var idx = liveNodes.indexOf(g);
         if (idx >= 0) liveNodes.splice(idx, 1);
+        var rm = reverbs && reverbs.get(g);
+        if (rm) {
+          try { rm.conv.disconnect(); } catch (e) { }
+          try { rm.wet.disconnect(); } catch (e) { }
+        }
         try { g.disconnect(); } catch (e) { }
       }, 4000);
     }
