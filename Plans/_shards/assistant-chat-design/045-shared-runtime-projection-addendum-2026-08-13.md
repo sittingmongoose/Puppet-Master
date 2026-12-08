@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-chat-design.md`
 
-Source lines: L3747-L23177
+Source lines: L3784-L23217
 
-Source SHA256: `f56294bb5627e674ef186181f37da2728942772eb4b6da8091b3c71d65d3d39e`
+Source SHA256: `b70b782279c73321d8a05979483f78eedcf92601db5b9ec059ddadd0b881b7a5`
 
 ---
 
@@ -11213,14 +11213,15 @@ plan_unit_id: ACD-232
 unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
-canonical_text: Plan panel is per-thread and Accessibility is not MVP; custom/built-in command conflicts explain why, and error UX suggests switching platform or model when appropriate.
+canonical_text: Plan panel is per-thread and meets the GATE-010 accessibility baseline at launch (accessible names, semantic roles, keyboard activation and parity, focus behavior, state attributes, and disabled-reason projection, as Plans/UI_Wiring_Rules.md §0 lists); only accessibility polish beyond that baseline is deferred past MVP; custom/built-in command conflicts explain why, and error UX suggests switching platform or model when appropriate.
 gui_related: true
 gui_classification_reason: Plan panel, command conflict copy, accessibility scope, and error suggestions are visible UI behavior.
 depends_on: [ACD-227]
 unblocks: []
 acceptance_criteria:
   - Plan panel is per-thread.
-  - Accessibility is explicitly not MVP in this scope.
+  - The plan panel meets the GATE-010 accessibility baseline at launch (accessible names, semantic roles, keyboard activation and parity, focus behavior, state attributes, and disabled-reason projection).
+  - Only accessibility polish beyond the GATE-010 baseline is deferred past MVP.
   - Custom/built-in command conflicts explain why.
   - Error UX can suggest platform/model switch when appropriate.
 validation_surfaces:
@@ -11238,9 +11239,11 @@ node_compile_hint:
 source_lineage:
   - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:assistant-chat-design-S0104
 preserved_exact_tokens:
-  - "Accessibility is not MVP"
+  - "GATE-010 accessibility baseline at launch"
+  - "only accessibility polish beyond that baseline is deferred past MVP"
   - "no conflicting names"
-negative_constraints: []
+negative_constraints:
+  - "The chat plan panel is never exempt from the GATE-010 accessibility baseline."
 owner_hints:
   - Plans/assistant-chat-design.md
 ```
