@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { nativeTarget } from './native-target.mjs';
 
 export const LOOKS = ['basic', 'friendly', 'retro', 'glass', 'nier'].flatMap((f) => [`${f}-dark`, `${f}-light`]);
 
@@ -16,7 +17,7 @@ export default (ctx) => {
 	if (/^file:/.test(url) && !fs.existsSync(new URL(url))) throw new Error(`no built page at ${page}`);
 	ctx.log(`page ${url}`);
 	let cb = 0;
-	return {
+	const config = {
 		name: 'projects-concept',
 		pageUrl: url,
 		isolate: true,
@@ -38,6 +39,8 @@ export default (ctx) => {
 				await f.waitForFunction(() => !!(window.PJX && window.PJX.split && document.querySelector('#pjxc')), null, { timeout: 60000 });
 				return f;
 			},
+			width: (t, width) => t.page.selectOption('#width', String(width)),
+			scenario: (t, name) => t.page.selectOption('#scenario', name),
 			frame(t) { return t.page.frames().find((x) => x !== t.page.mainFrame()); },
 			/* a real mouse press on a control inside PMConcept7's frame. The frame keeps animating (the chat's working card,
 			   Home's live readings), so Playwright's two-still-frames wait never settles there: press it the way a person does */
@@ -91,4 +94,6 @@ export default (ctx) => {
 			}
 		}
 	};
+	if (ctx.args.native === '1') Object.assign(config.helpers, nativeTarget(url, { ...config.helpers }));
+	return config;
 };

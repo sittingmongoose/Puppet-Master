@@ -9,6 +9,9 @@
 import { decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 import { LOOKS } from '../browser-check.config.mjs';
 
+const projectCard = f => f.evaluate(() => window.PM_PROJECTS
+ ? '#panel-projects #pjxc .pjxc-plate.pmu-card'
+ : '#panel-projects .pm6-proj-card');
 const list = (v, all) => v ? String(v).split(',') : all;
 const viewportOf = (t) => {
  const m = /^(\d+)x(\d+)$/.exec(String(t.args.size || '1920x1080'));
@@ -139,7 +142,7 @@ async function film(t){
    await t.viewport(w, h);
    await t.app.look(look);await f.locator('#tab-projects').click();await pause(f,1600);
    await t.mark(look+' pointer over boxes');
-   for(const c of (await f.locator('#panel-projects .pm6-proj-card').all()).slice(0,2)){
+   for(const c of (await f.locator(await projectCard(f)).all()).slice(0,2)){
     const b=await c.boundingBox();if(!b)continue;
     for(const p of [[b.x-24,b.y+b.height*.5],[b.x+5,b.y+b.height*.5],[b.x+b.width*.55,b.y+b.height*.5],[b.x+b.width-8,b.y+b.height*.5]]){
      await t.page.mouse.move(...p,{steps:18});await pause(f,350);
@@ -168,7 +171,7 @@ export default async function(t){
   await f.evaluate(()=>window.PM56_DEMO?.completeWorking());await pause(f,600);
   const places=list(t.args.places,standalone?['chat']:['shell','usage','chat','settings','onboarding']);
   for(const place of places)await t.step(`${look} ${place}`,async()=>{
-   if(place==='shell'){await f.locator('#tab-projects').click();await pause(f,1200);await circle(t,f,place,['#panel-projects .pm6-proj-card']);await edge(t,f,look,'#panel-projects .pm6-proj-card','Project');}
+   if(place==='shell'){await f.locator('#tab-projects').click();await pause(f,1200);const card=await projectCard(f);await circle(t,f,place,[card]);await edge(t,f,look,card,'Project');}
    if(place==='usage'){await f.locator('#tab-usage').click();await pause(f,1400);await circle(t,f,place,['#panel-usage .pmu-card:not([data-head="band"])']);await edge(t,f,look);}
    if(place==='chat')await circle(t,f,place,['#pmRoot .transcript','.transcript'],0,standalone);
    if(place==='settings'){await f.locator('#tab-settings').click();await pause(f,1800);await t.app.look(look);await circle(t,f,place,['#pm-settings-root .main-scroll','#pm-settings-root main','#pm-settings-root .settings-main','#pm-settings-root']);}

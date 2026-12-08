@@ -630,7 +630,7 @@
     current: null,
     registerSubtab: function (pageId, fn) { this._subtabs[pageId] = fn; },
     go: function (pageId, subTab) {
-      if (!pageId) return;
+      if (!pageId || window.PM_PROJECTS?.chat?.blockWorkflow(pageId, subTab)) return;
       try {
         document.querySelectorAll('.page-tab').forEach(function (t) {
           var on = t.getAttribute('data-page') === pageId;

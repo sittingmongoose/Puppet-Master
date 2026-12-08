@@ -5,7 +5,7 @@ const state = (f) => f.evaluate(() => {
 	const c = window.PJX.split.state();
 	const fact = document.querySelector('#pjxc .pjxc-facts > .pmu-fact'), val = document.querySelector('#pjxc .pjxc-facts .pmu-factv');
 	return {
-		read: document.documentElement.getAttribute('data-pjx-read'), api: window.PJX.read.get(), mounted: window.PJX.S.mounted, sel: c && c.sel,
+		read: (window.PM_PROJECTS ? window.PJX.read.get() : document.documentElement.getAttribute('data-pjx-read')), api: window.PJX.read.get(), mounted: window.PJX.S.mounted, sel: c && c.sel,
 		marks: document.querySelectorAll('#pjxc [data-v3-long], #pjxc [data-v3-stack]').length,
 		factDisplay: fact ? getComputedStyle(fact).display : null, valAlign: val ? getComputedStyle(val).textAlign : null,
 		// a plain value is regular weight exactly (the looks' static faces turn anything from 401 to 500 into medium); a status value keeps its weight
@@ -88,36 +88,44 @@ const open = (t) => t.app.open(t);
 export const tests = {
 	async 'Split opens as v3: the strip, the keys, Today and A and back'(t) {
 		const f = await open(t);
+		const native = t.args.native === '1';
 		await f.evaluate(() => window.PJX.split.select('tastebook'));
 		await t.page.waitForTimeout(300);
 		let s = await state(f);
-		await t.equal('Split opens as v3 (attribute)', s.read, 'v3');
-		await t.equal('the strip shows one Split, pressed', await pressed(t), 'c');
-		await t.equal('the strip has no second Split button', await t.page.evaluate(() => document.querySelectorAll('#opt button[data-opt="c"]').length), 1);
-		await t.equal('it is concept C', s.mounted, 'c');
+		await t.equal('Split opens as v3 (' + (native ? 'native stylesheet' : 'attribute') + ')', s.read, 'v3');
+		if (native) {
+			await t.equal('one native Split page is mounted', await f.locator('#panel-projects.active #pjxc').count(), 1);
+			await t.equal('no review strip, Today or concept chooser ships', await f.locator('.pc-bar, .pc-note, #opt, #moreAB').count(), 0);
+		} else {
+			await t.equal('the strip shows one Split, pressed', await pressed(t), 'c');
+			await t.equal('the strip has no second Split button', await t.page.evaluate(() => document.querySelectorAll('#opt button[data-opt="c"]').length), 1);
+			await t.equal('it is concept C', s.mounted, 'c');
+		}
 		await t.equal('a fact gives its cells to the plate’s grid', s.factDisplay, 'contents');
 		await t.check('values are left-aligned', s.valAlign === 'left' || s.valAlign === 'start', s.valAlign);
 		await t.equal('plain values are regular weight, every one', s.plain, '400');
 		await t.check('a value with a status keeps its weight', s.toned >= 600, String(s.toned));
 		await t.shot('v3-project', 'Split v3, the Project page (LOOK)');
-		// Today by its key, and back to Split by key 3 on the strip: still v3, the same Project chosen
-		await t.page.locator('.pc-note').click();
-		await t.page.keyboard.press('0');
-		await t.app.until(t, f, 'key 0: Today, no concept mounted', () => !document.querySelector('#pjxc'), null, 8000);
-		await t.page.keyboard.press('3');
-		await t.app.until(t, f, 'key 3 on the strip: Split is back', () => !!document.querySelector('#pjxc .pjxc-facts'), null, 8000);
-		s = await state(f);
-		await t.equal('key 3: v3', s.read, 'v3');
-		await t.equal('key 3: the strip follows', await pressed(t), 'c');
-		// key 3 inside PMConcept7 from A
-		await t.page.click('#moreAB');
-		await t.page.click('#opt button[data-opt="a"]');
-		await t.app.until(t, f, 'A mounts', () => window.PJX.S.mounted === 'a', null, 8000);
-		await t.equal('A is pressed alone', await pressed(t), 'a');
-		await t.page.click('#opt button[data-opt="c"]');
-		await t.app.until(t, f, 'Split from the strip after A', () => window.PJX.S.mounted === 'c' && !!document.querySelector('#pjxc .pjxc-facts'), null, 8000);
-		s = await state(f);
-		await t.equal('after A: v3, facts set its way', s.read + ' ' + s.factDisplay, 'v3 contents');
+		if (!native) {
+			// Today by its key, and back to Split by key 3 on the strip: still v3, the same Project chosen
+			await t.page.locator('.pc-note').click();
+			await t.page.keyboard.press('0');
+			await t.app.until(t, f, 'key 0: Today, no concept mounted', () => !document.querySelector('#pjxc'), null, 8000);
+			await t.page.keyboard.press('3');
+			await t.app.until(t, f, 'key 3 on the strip: Split is back', () => !!document.querySelector('#pjxc .pjxc-facts'), null, 8000);
+			s = await state(f);
+			await t.equal('key 3: v3', s.read, 'v3');
+			await t.equal('key 3: the strip follows', await pressed(t), 'c');
+			// key 3 inside PMConcept7 from A
+			await t.page.click('#moreAB');
+			await t.page.click('#opt button[data-opt="a"]');
+			await t.app.until(t, f, 'A mounts', () => window.PJX.S.mounted === 'a', null, 8000);
+			await t.equal('A is pressed alone', await pressed(t), 'a');
+			await t.page.click('#opt button[data-opt="c"]');
+			await t.app.until(t, f, 'Split from the strip after A', () => window.PJX.S.mounted === 'c' && !!document.querySelector('#pjxc .pjxc-facts'), null, 8000);
+			s = await state(f);
+			await t.equal('after A: v3, facts set its way', s.read + ' ' + s.factDisplay, 'v3 contents');
+		}
 		// New Project beside its Review
 		await t.app.moment(t, 'foundonline');
 		await t.page.waitForTimeout(1500);
@@ -142,13 +150,13 @@ export const tests = {
 		await t.page.waitForTimeout(250);
 		await t.shot('v3-backup', 'Split v3, Backup and Where it lives (LOOK)');
 		// one column of wide plates: values fit beside their labels again, and only a sentence goes under its label
-		await t.page.selectOption('#width', '1024');
+		await t.app.width(t, '1024');
 		await t.app.until(t, f, '1024: Backup is beside its labels again', () => { const g = document.querySelector('#pjxc [data-plate="backup"] .pjxc-facts'); return !!g && !g.hasAttribute('data-v3-stack') && getComputedStyle(g).gridTemplateColumns.split(' ').length === 2; }, null, 10000);
 		p = await plates(f);
 		await t.check('1024: Where work runs is beside', /^beside:/.test(p.work), p.work);
 		await t.check('1024: no value beside its label runs past three lines', (await tallestBeside(f)) <= 3, String(await tallestBeside(f)));
 		// the narrowest pane stacks by its container rule, with or without marks
-		await t.page.selectOption('#width', '640');
+		await t.app.width(t, '640');
 		await t.app.until(t, f, '640: one column of facts', () => { const g = document.querySelector('#pjxc .pjxc-facts'); return !!g && getComputedStyle(g).gridTemplateColumns.split(' ').length === 1; }, null, 10000);
 	},
 	async 'audit: every Project and New Project in v3'(t) {
@@ -181,14 +189,14 @@ export const tests = {
 		await t.page.keyboard.press('Escape');
 		for (const w of ['1280', '1024', '860', '640']) {
 			await t.app.moment(t, 'photosorter');
-			await t.page.selectOption('#width', w);
+			await t.app.width(t, w);
 			await t.page.waitForTimeout(900);
 			await audit(t, f, `v3 at ${w}`);
 			await sameLayout(t, f, `v3 at ${w}`);
 		}
 		// every plate of the busiest Project at each width (review r2, N4: at 860 every head had its glyph on its own line)
 		for (const w of ['1280', '1024', '860', '640', '']) {
-			await t.page.selectOption('#width', w);
+			await t.app.width(t, w);
 			await f.evaluate(() => window.PJX.split.select('tastebook'));
 			await t.app.until(t, f, `tastebook at ${w || 'full width'}: its plates are drawn`, () => document.querySelectorAll('#pjxc .pjxc-plate[data-head="plate"] > .pmu-cardhead').length >= 5, null, 10000);
 			await t.page.waitForTimeout(500);
@@ -204,9 +212,9 @@ export const tests = {
 			await t.step(look, async () => {
 				if (look !== 'basic-dark') await t.app.look(t, look);
 				for (const sc of ['demo', 'first', 'many']) {
-					await t.page.selectOption('#scenario', sc);
+					await t.app.scenario(t, sc);
 					await t.app.page(t, f, 'projects');
-					await t.app.until(t, f, `${look}, ${sc}: the page is drawn`, (x) => { const r = document.querySelector('.pjx-root'); return !!document.querySelector('#pjxc') && !!r && r.getAttribute('data-scenario') === x && document.documentElement.getAttribute('data-pjx-read') === 'v3'; }, sc, 12000);
+					await t.app.until(t, f, `${look}, ${sc}: the page is drawn`, (x) => { const r = document.querySelector('.pjx-root'); return !!document.querySelector('#pjxc') && !!r && r.getAttribute('data-scenario') === x && (window.PM_PROJECTS ? window.PJX.read.get() : document.documentElement.getAttribute('data-pjx-read')) === 'v3'; }, sc, 12000);
 					if (sc === 'demo') {
 						await f.evaluate(() => window.PJX.split.select('tastebook'));
 						await t.app.until(t, f, `${look}: tastebook is the chosen row`, () => /tastebook/.test((document.querySelector('#pjxc .pjxc-row[aria-current="true"]') || {}).textContent || ''), null, 8000);
@@ -217,7 +225,7 @@ export const tests = {
 				}
 			});
 		}
-		await t.page.selectOption('#scenario', 'demo');
+		await t.app.scenario(t, 'demo');
 		await t.app.look(t, 'basic-dark');
 	},
 	/* the 2026-11-10 fix pass's parts (SPEC-split-v3 R9): Where work runs' rows, the sync paused on a clash, and the
@@ -235,7 +243,7 @@ export const tests = {
 				offIsOff: !!off && !!live && off.textDecorationLine === 'none' && off.color !== live.color };
 		});
 		const dialog = () => f.evaluate(() => {
-			const d = document.querySelector('.pjx-dlg-back[data-concept="c"]'); if (!d) return null;
+			const d = document.querySelector('.pjx-dlg-back[data-pmu-host="projects-dialog"]'); if (!d) return null;
 			const list = d.querySelector('.pjx-choices-list'), mid = list && list.children[1], fact = d.querySelector('.pjx-fact, .pjx-np-line'), cap = d.querySelector('.pjx-np-cap');
 			const on = list && list.querySelector('.pjx-choice.is-on'), off = list && list.querySelector('.pjx-choice:not(.is-on)');
 			return {
@@ -326,7 +334,7 @@ export const tests = {
 			let minPx = 99;
 			const tw = document.createTreeWalker(list, NodeFilter.SHOW_TEXT);
 			for (let n = tw.nextNode(); n; n = tw.nextNode()) { if (!n.nodeValue.trim() || !n.parentElement.getClientRects().length) continue; minPx = Math.min(minPx, parseFloat(getComputedStyle(n.parentElement).fontSize)); }
-			return { read: document.documentElement.getAttribute('data-pjx-read'), vw: innerWidth, vh: innerHeight, clip: Math.round(lr.bottom), arch: arch ? [Math.round(arch.getBoundingClientRect().top), Math.round(arch.getBoundingClientRect().bottom)] : null,
+			return { read: (window.PM_PROJECTS ? window.PJX.read.get() : document.documentElement.getAttribute('data-pjx-read')), vw: innerWidth, vh: innerHeight, clip: Math.round(lr.bottom), arch: arch ? [Math.round(arch.getBoundingClientRect().top), Math.round(arch.getBoundingClientRect().bottom)] : null,
 				overflow: list.scrollHeight - list.clientHeight, rows: Array.from(list.querySelectorAll('.pjxc-row')).map((r) => Math.round(r.getBoundingClientRect().height)), seps, minPx,
 				words: list.innerText.replace(/\s+/g, ' ').trim(), acts: Array.from(list.querySelectorAll('button, a, input, [role="button"]')).map((b) => b.getAttribute('data-c-key') || b.textContent.trim()).join('|') };
 		});

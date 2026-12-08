@@ -855,10 +855,13 @@ write overhead       +4.8%</div><h2>Subgoals</h2><p>1. Measure the current path.
         `<span class="section-chev" aria-hidden="true">${icon('down',11)}</span>`+
         `<span class="section-label">${name}</span></button>`+
         `<div class="section-body">${items.length?items.map(renderThreadRow).join(''):`<div class="section-empty">No matching ${name.toLowerCase()} threads.</div>`}</div></section>`;
-    }).join('');
+    });
+    if (HOSTED && window.PM56_PROJECT_CHAT) {
+      sectionHtml.splice(2, 0, '<div class="pjx-history-slot" data-k="project-chat-history" data-pm-keep></div>');
+    }
     /* historyChrome still receives [name,items] pairs for any extension chrome. */
     const chromeGroups=groups.map(([,name,items])=>[name,items]);
-    return `<div class="history-head"><button class="soft-button hh-new-thread" data-action="new-thread"${hoverAttrs('new-thread','Start a new thread')}>${icon('plus',16,'hh-plus-glyph')}<span class="hh-new-label">New thread</span></button><button class="icon-button ph-head-pin ${histPinned?'is-pinned':''}" data-action="ph-toggle-pin" aria-pressed="${histPinned}"${hoverAttrs('hist-pin',pinTitle)}>${icon(histPinned?'unpin':'pin',13)}</button><button class="icon-button" data-action="close-history"${hoverAttrs('hist-close','Close history')}>${icon('close',13)}</button></div>${extRender('historyChrome',{flyout,groups:chromeGroups})}<div class="history-search"><label class="input-wrap"${hoverAttrs('hist-search','Search active and archived threads')}>${icon('search',13)}<input data-input="history-search" value="${esc(state.historySearch)}" placeholder="Search active and archived threads…" aria-label="Search active and archived threads"></label></div><div class="history-scroll" data-scroll-key="history">${sectionHtml}</div>`;
+    return `<div class="history-head"><button class="soft-button hh-new-thread" data-action="new-thread"${hoverAttrs('new-thread','Start a new thread')}>${icon('plus',16,'hh-plus-glyph')}<span class="hh-new-label">New thread</span></button><button class="icon-button ph-head-pin ${histPinned?'is-pinned':''}" data-action="ph-toggle-pin" aria-pressed="${histPinned}"${hoverAttrs('hist-pin',pinTitle)}>${icon(histPinned?'unpin':'pin',13)}</button><button class="icon-button" data-action="close-history"${hoverAttrs('hist-close','Close history')}>${icon('close',13)}</button></div>${extRender('historyChrome',{flyout,groups:chromeGroups})}<div class="history-search"><label class="input-wrap"${hoverAttrs('hist-search','Search active and archived threads')}>${icon('search',13)}<input data-input="history-search" value="${esc(state.historySearch)}" placeholder="Search active and archived threads…" aria-label="Search active and archived threads"></label></div><div class="history-scroll" data-scroll-key="history">${sectionHtml.join('')}</div>`;
   }
 
   function renderThreadRow(t){
@@ -990,7 +993,7 @@ write overhead       +4.8%</div><h2>Subgoals</h2><p>1. Measure the current path.
     const t=activeThread();
     /* keyed, with the grid's other children (A1): a docked Activity Detail or a pinned History coming or going ahead
        of it must not make the reconcile take the stage for a new node and replay the transcript */
-    return `<section class="chat-stage" data-k="chat-stage" data-shell="${state.variants[0]}">
+    return `<section class="chat-stage" data-k="chat-stage" data-shell="${state.variants[0]}"${HOSTED&&window.PM56_PROJECT_CHAT?.docked()?' data-project-chat-open':''}>
       ${renderChatHeader(t)}
       <div class="lens-dock" data-k="context-lens-dock">${renderInlineLens()}</div>
       <div class="transcript" data-variant="${state.variants[5]}" data-voice="${motionVoice()}" data-scroll-key="transcript"><div class="tx-spine-layer" data-k="tx-spine" data-pm-keep aria-hidden="true"></div><div class="transcript-inner">${renderTranscriptItems(t)}</div></div>
@@ -998,6 +1001,7 @@ write overhead       +4.8%</div><h2>Subgoals</h2><p>1. Measure the current path.
       ${renderChatFloat()}
       ${renderComposer()}
       ${state.activity.open&&!activityDocked()?renderActivityPanel('cover'):''}
+      ${HOSTED&&window.PM56_PROJECT_CHAT?'<div class="pjx-npc-dock" data-k="project-chat-dock" data-pm-keep></div>':''}
     </section>`;
   }
 
@@ -1045,6 +1049,7 @@ write overhead       +4.8%</div><h2>Subgoals</h2><p>1. Measure the current path.
     return `<div class="chat-header">
       <button class="icon-button" data-action="toggle-history"${hoverAttrs('open-history','Open thread history')}>${icon('history',14)}</button>
       <button class="icon-button" data-action="new-thread"${hoverAttrs('new-thread','Start a new thread')}>${icon('plus',16,'hh-plus-glyph')}</button>
+      ${HOSTED&&window.PM56_PROJECT_CHAT?`<button type="button" class="icon-button pjx-newsplit" data-k="project-chat-new-menu" data-action="project-chat-new-menu" data-c-key="chat:newsplit" aria-haspopup="menu" aria-label="New chat options"${hoverAttrs('project-chat-new-menu','New chat options')}>${icon('down',12)}</button>`:''}
       <div class="chat-title" data-pmx-title-state="${titleState(t)}"><span class="pmx-chat-title">${titleWords(t)}</span>${extRender('headerTitleAfter',{thread:t})}<span class="chat-state"${headerStatusTone(status)}>${headerStatusMark(status)}${esc(statusLabel(status))}</span></div>
       <span class="chat-head-spacer"></span>
       ${extRender('headerLeading',{thread:t})}
@@ -2801,6 +2806,7 @@ write overhead       +4.8%</div><h2>Subgoals</h2><p>1. Measure the current path.
     armFollowObserver();
     syncJumpBottom();
     if(HOSTED) hostedSyncTabs();
+    if(HOSTED){window.PM56_PROJECT_HISTORY?.sync();window.PM56_PROJECT_CHAT?.sync();}
     runAfterRender('app',{flips});
   }
 
@@ -3772,6 +3778,7 @@ write overhead       +4.8%</div><h2>Subgoals</h2><p>1. Measure the current path.
     }
     lastMenuSig=menuSig;
     syncHoverCard();
+    if(HOSTED&&patched)window.PM56_PROJECT_HISTORY?.sync();
     runAfterRender('overlay',{patched});
     /* pm7-perf lane C: a work tick that changed nothing drawn, with no menu or hover card to place, takes no frame:
        what is left (the sprouts, syncChatDock) reads only what that tick did not touch. With a menu or a card open the
@@ -5129,6 +5136,8 @@ suggested path                    migration 0043, reversible</div></div></sectio
       renderApp();
       return;
     }
+    if(HOSTED&&a==='project-chat-new-menu'){window.PM56_PROJECT_CHAT?.newMenu(btn);return;}
+    if(HOSTED&&(a==='new-thread'||a==='select-thread'))window.PM56_PROJECT_CHAT?.close();
     if(a==='new-thread'){const id=uid('thread');state.threads.unshift({id,title:'New chat',status:'idle',pinned:false,archived:false,updated:'now',unread:0,model:selectedModel().name,summary:'New assistant conversation',messages:[]});if(window.PM56_CTX&&window.PM56_CTX.seedThread)window.PM56_CTX.seedThread(id);switchThread(id);return;}
     if(a==='select-thread'){if(e.target.closest('.thread-more'))return;switchThread(btn.dataset.id);return;}
     if(a==='toggle-thread-pin'){mutateThread(btn.dataset.id,t=>t.pinned=!t.pinned);state.menu=null;return;}
@@ -5879,6 +5888,7 @@ suggested path                    migration 0043, reversible</div></div></sectio
   /* the run below starts 250ms from now; holding its later turns from the first frame keeps them from showing and
      then vanishing when it starts */
   if(state.demoAutoStart&&!state.work.started&&state.selectedThread==='query') armWorkGate();
+  if(HOSTED)window.PM56_PROJECT_CHAT?.attach();
   renderApp(false);
   scrollTranscriptToEnd(true);
   finishEntrances();

@@ -40,6 +40,30 @@
     },
     {
       "tag": "style",
+      "id": "pm7-css-projects-setup",
+      "file": "style/projects/setup.css",
+      "slot": "@@PM7_BASE_0720@@"
+    },
+    {
+      "tag": "style",
+      "id": "pm7-css-projects-work",
+      "file": "style/projects/work.css",
+      "slot": "@@PM7_BASE_0721@@"
+    },
+    {
+      "tag": "style",
+      "id": "pm7-css-projects-split",
+      "file": "style/projects/split.css",
+      "slot": "@@PM7_BASE_0722@@"
+    },
+    {
+      "tag": "style",
+      "id": "pm7-css-projects-reading",
+      "file": "style/projects/reading.css",
+      "slot": "@@PM7_BASE_0723@@"
+    },
+    {
+      "tag": "style",
       "id": "pm6-css-wizard",
       "file": "style/pm6-css-wizard.css",
       "slot": "@@PM7_BASE_0007@@"
@@ -247,6 +271,60 @@
       "id": "pm6-js-projects",
       "file": "script/pm6-js-projects.js",
       "slot": "@@PM7_BASE_0046@@"
+    },
+    {
+      "tag": "script",
+      "id": "pm7-js-projects-words",
+      "file": "script/projects/words.js",
+      "slot": "@@PM7_BASE_0701@@"
+    },
+    {
+      "tag": "script",
+      "id": "pm7-js-projects-rules",
+      "file": "script/projects/rules.js",
+      "slot": "@@PM7_BASE_0702@@"
+    },
+    {
+      "tag": "script",
+      "id": "pm7-js-projects-flow",
+      "file": "script/projects/flow.js",
+      "slot": "@@PM7_BASE_0703@@"
+    },
+    {
+      "tag": "script",
+      "id": "pm7-js-projects-setup",
+      "file": "script/projects/setup.js",
+      "slot": "@@PM7_BASE_0704@@"
+    },
+    {
+      "tag": "script",
+      "id": "pm7-js-projects-parts",
+      "file": "script/projects/parts.js",
+      "slot": "@@PM7_BASE_0705@@"
+    },
+    {
+      "tag": "script",
+      "id": "pm7-js-projects-setup-view",
+      "file": "script/projects/setup-view.js",
+      "slot": "@@PM7_BASE_0706@@"
+    },
+    {
+      "tag": "script",
+      "id": "pm7-js-projects-work",
+      "file": "script/projects/work.js",
+      "slot": "@@PM7_BASE_0707@@"
+    },
+    {
+      "tag": "script",
+      "id": "pm7-js-projects-split",
+      "file": "script/projects/split.js",
+      "slot": "@@PM7_BASE_0708@@"
+    },
+    {
+      "tag": "script",
+      "id": "pm7-js-projects-facts",
+      "file": "script/projects/facts.js",
+      "slot": "@@PM7_BASE_0709@@"
     },
     {
       "tag": "script",

@@ -241,3 +241,7 @@ html[data-o55-nier="on"] .pmw-dash .pmw-hfact[data-id="hour"] .pmw-ico { color: 
 /* Reduced Motion: the Live mark never pulses (a static dot), the notice and the sketch appear without moving */
 html[data-motion="reduced"] .pmw-dash-live-ring { display: none; }
 @media (prefers-reduced-motion: reduce) { .pmw-dash-live-ring { display: none; } }
+
+#panel-dashboard .pjx-home-new { display: inline-flex; align-items: center; gap: 4px; margin-right: 6px; }
+#panel-dashboard .pjx-home-new .pmw-act { height: 24px; min-height: 24px; padding: 0 9px; gap: 5px; font-size: 12px; white-space: nowrap; display: inline-flex; align-items: center; }
+#panel-dashboard .pjx-home-new .pmw-act > :first-child, #panel-dashboard .pjx-home-chev { display: inline-flex; opacity: .85; }
