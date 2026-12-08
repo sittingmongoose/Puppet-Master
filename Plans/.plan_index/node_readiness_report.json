@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28026,
+    "depends_on_edge_count": 28027,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31265,
-    "node_count": 9655,
+    "edge_count": 31266,
+    "node_count": 9657,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-08T01:05:31Z",
+  "generated_at_utc": "2026-12-08T17:49:02Z",
   "gui_related_units": {
     "count": 3956,
     "units": [
@@ -4224,8 +4224,8 @@
         "source_location": {
           "heading": "AI-007 - UI SSOT Behavior Boundary",
           "heading_level": 3,
-          "heading_line": 869,
-          "line": 871,
+          "heading_line": 881,
+          "line": 883,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4235,8 +4235,8 @@
         "source_location": {
           "heading": "AI-008 - UI Command Business Logic Boundary",
           "heading_level": 3,
-          "heading_line": 923,
-          "line": 925,
+          "heading_line": 935,
+          "line": 937,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4246,8 +4246,8 @@
         "source_location": {
           "heading": "AI-015 - UI Command Dispatch Rule One",
           "heading_level": 3,
-          "heading_line": 1289,
-          "line": 1291,
+          "heading_line": 1301,
+          "line": 1303,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4257,8 +4257,8 @@
         "source_location": {
           "heading": "AI-016 - Wiring Matrix Rule Two Coverage",
           "heading_level": 3,
-          "heading_line": 1346,
-          "line": 1348,
+          "heading_line": 1358,
+          "line": 1360,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4268,8 +4268,8 @@
         "source_location": {
           "heading": "AI-023 - Interactive Element Command Mapping",
           "heading_level": 3,
-          "heading_line": 1775,
-          "line": 1777,
+          "heading_line": 1787,
+          "line": 1789,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4279,8 +4279,8 @@
         "source_location": {
           "heading": "AI-026 - GATE 003 UI Invariant Checks",
           "heading_level": 3,
-          "heading_line": 1943,
-          "line": 1945,
+          "heading_line": 1955,
+          "line": 1957,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4290,8 +4290,8 @@
         "source_location": {
           "heading": "AI-027 - Debug Overlay Is Not Runtime Mode",
           "heading_level": 3,
-          "heading_line": 2001,
-          "line": 2003,
+          "heading_line": 2013,
+          "line": 2015,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4301,8 +4301,8 @@
         "source_location": {
           "heading": "AI-031 - Frozen Runtime State Summary Consumers",
           "heading_level": 3,
-          "heading_line": 2225,
-          "line": 2227,
+          "heading_line": 2237,
+          "line": 2239,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4312,8 +4312,8 @@
         "source_location": {
           "heading": "AI-034 - Route Consuming Command Wrappers",
           "heading_level": 3,
-          "heading_line": 2414,
-          "line": 2416,
+          "heading_line": 2426,
+          "line": 2428,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4323,8 +4323,8 @@
         "source_location": {
           "heading": "AI-035 - Graph Artifact Stale Consumer Reconciliation",
           "heading_level": 3,
-          "heading_line": 2470,
-          "line": 2472,
+          "heading_line": 2482,
+          "line": 2484,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4334,8 +4334,8 @@
         "source_location": {
           "heading": "AI-036 - Route Transport And Object Kind Identity",
           "heading_level": 3,
-          "heading_line": 2530,
-          "line": 2532,
+          "heading_line": 2542,
+          "line": 2544,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4345,8 +4345,8 @@
         "source_location": {
           "heading": "AI-038 - Worktree Source Control Runtime Visibility",
           "heading_level": 3,
-          "heading_line": 2646,
-          "line": 2648,
+          "heading_line": 2658,
+          "line": 2660,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4356,8 +4356,8 @@
         "source_location": {
           "heading": "AI-039 - Legacy Tier Event And Usage Evidence Demotion",
           "heading_level": 3,
-          "heading_line": 2705,
-          "line": 2707,
+          "heading_line": 2717,
+          "line": 2719,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4367,8 +4367,8 @@
         "source_location": {
           "heading": "AI-041 - Project Activation Import And Visible Ambiguity",
           "heading_level": 3,
-          "heading_line": 2829,
-          "line": 2831,
+          "heading_line": 2841,
+          "line": 2843,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4378,8 +4378,8 @@
         "source_location": {
           "heading": "AI-042 - Index Sync Degraded State And Shared Shell Workflow",
           "heading_level": 3,
-          "heading_line": 2891,
-          "line": 2893,
+          "heading_line": 2903,
+          "line": 2905,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4389,8 +4389,8 @@
         "source_location": {
           "heading": "AI-045 - Native Workbench Service Bound Evidence",
           "heading_level": 3,
-          "heading_line": 3079,
-          "line": 3081,
+          "heading_line": 3091,
+          "line": 3093,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4400,8 +4400,8 @@
         "source_location": {
           "heading": "AI-046 - UI Responsiveness And Background Service Projections",
           "heading_level": 3,
-          "heading_line": 3147,
-          "line": 3149,
+          "heading_line": 3159,
+          "line": 3161,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4411,8 +4411,8 @@
         "source_location": {
           "heading": "AI-047 - Platform Adapter Seam",
           "heading_level": 3,
-          "heading_line": 3215,
-          "line": 3217,
+          "heading_line": 3227,
+          "line": 3229,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4422,8 +4422,8 @@
         "source_location": {
           "heading": "AI-055 - Debug And Deep Plan Overlay Boundaries",
           "heading_level": 3,
-          "heading_line": 3741,
-          "line": 3743,
+          "heading_line": 3753,
+          "line": 3755,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4433,8 +4433,8 @@
         "source_location": {
           "heading": "AI-057 - Visible Browser Evidence Attachment",
           "heading_level": 3,
-          "heading_line": 3869,
-          "line": 3871,
+          "heading_line": 3881,
+          "line": 3883,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4444,8 +4444,8 @@
         "source_location": {
           "heading": "AI-061 - File Browser Recovery Consumer Routing",
           "heading_level": 3,
-          "heading_line": 4116,
-          "line": 4118,
+          "heading_line": 4128,
+          "line": 4130,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4455,8 +4455,8 @@
         "source_location": {
           "heading": "AI-062 - Firecrawl Billing And Audit UI Ownership",
           "heading_level": 3,
-          "heading_line": 4175,
-          "line": 4177,
+          "heading_line": 4187,
+          "line": 4189,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4466,8 +4466,8 @@
         "source_location": {
           "heading": "AI-064 - HITL And Widget Recovery Consumers",
           "heading_level": 3,
-          "heading_line": 4301,
-          "line": 4303,
+          "heading_line": 4313,
+          "line": 4315,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -4477,8 +4477,8 @@
         "source_location": {
           "heading": "AI-066 - Log Audit GUI Drift Blocking",
           "heading_level": 3,
-          "heading_line": 4419,
-          "line": 4421,
+          "heading_line": 4431,
+          "line": 4433,
           "path": "Plans/Architecture_Invariants.md"
         }
       },
@@ -43535,17 +43535,17 @@
     ]
   },
   "missing_required_metadata": [],
-  "next_required_action": "PNC-019 executable lifecycle certification is current; ordinary PlanCompile output may start only through the certified runtime compiler, Executor intake, activation, and Goal Runtime certification contracts, while this index still emits no NodeSeeds, WorkNodes, queues, runtime launches, final manifests, implementation files, or production build tasks.",
+  "next_required_action": "Materialize and run the PNC-019 executable lifecycle certification harness for Approve And Build through PlanCompile, Executor intake, activation, Orchestrator projection, testing evidence, restart/cancellation, and negative-case rejection before any PlanCompile runtime artifacts, NodeSeeds, WorkNodes, executable tasks, or final node queues are materialized.",
   "no_executable_build_tasks_created": true,
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9655,
+  "plan_unit_count": 9657,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
       "high": 4953,
       "low": 13,
-      "medium": 51,
+      "medium": 53,
       "standard": 4638
     },
     "risk_class_counts": {
@@ -43934,6 +43934,7 @@
       "build_output_examples_commands": 1,
       "build_preflight_gap": 1,
       "build_result_payload_minima": 1,
+      "build_throughput_and_host_neutrality": 2,
       "build_with_crew_against_changed_plan": 1,
       "builder_doc_state_drift": 1,
       "builder_gap_regression": 1,
@@ -47821,7 +47822,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9372,
+      "accepted": 9374,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47855,7 +47856,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 930,
+      "decision": 931,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -47894,7 +47895,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6131,
+      "requirement": 6132,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,
@@ -47934,31 +47935,190 @@
     }
   },
   "runtime_enablement_status": {
-    "artifact_generation_policy": "PlanUnit indexing still emits no NodeSeed, WorkNode, WorkGraph, queue, or executable runtime artifacts; ordinary PlanCompile output may start only through the certified runtime compiler, Executor intake, activation, and Goal Runtime certification contracts.",
+    "artifact_generation_policy": "PlanUnit indexing never emits NodeSeed, WorkNode, WorkGraph, queue, or executable runtime artifacts.",
     "bootstrap_authority_ref": "PNC-022",
     "bootstrap_authority_refs": [
       "PNC-022"
     ],
     "bootstrap_authorized": true,
     "bootstrap_scope": "pnc019_certification_harness_only",
-    "certification_authority": "Plans/.implementation_readiness/pnc019_certification_receipt.json",
+    "certification_authority": "Goal Runtime completion receipt after Executor activation and receipt verification.",
     "certification_harness_specified": true,
     "compiler_contract_complete": true,
-    "disabled_guards": [],
-    "executable_lifecycle_certification_complete": true,
+    "disabled_guards": [
+      {
+        "evidence": "PNC-019 states that static contract fixtures are only preconditions; enabled runtime readiness requires an executable lifecycle certification harness proving Approve And Build through PlanCompile, Executor intake, activation, queued entrypoint, Orchestrator projection, restarts, cancellation, testing evidence, and negative-case rejection.",
+        "guard": "executable_lifecycle_certification_required",
+        "plan_unit_id": "PNC-019",
+        "source_location": {
+          "heading": "PNC-019 - Static Scenario Boundary And Executable Certification Requirement",
+          "heading_level": 3,
+          "heading_line": 1405,
+          "line": 1407,
+          "path": "Plans/Plan_To_Node_Compilation.md"
+        }
+      }
+    ],
+    "executable_lifecycle_certification_complete": false,
+    "executable_lifecycle_certification_failures": [
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Architecture_Invariants.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Decision_Log.md"
+      },
+      {
+        "edition_sha256": "475a786220a8f36ace40c22c17be6fc33ad6fb83f0ef9d8fd56f88aa6c43b0aa",
+        "error": "event_authority_closure_census_mismatch",
+        "recomputed_sha256": "c22c474ed38fed062b34f37a91d76e4549e7b0fb77663f7c14a935f069145f7c"
+      },
+      {
+        "error": "event_authority_closure_frozen_pin_stale",
+        "path": "Plans/Decision_Log.md",
+        "pin": "holding_authority_source_sha256"
+      },
+      {
+        "count": 188,
+        "error": "event_authority_closure_token_ledger_stale",
+        "sample": [
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.disable"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.edit"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.restore"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.update"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.validate_schema"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.terminal.move_workgroup"
+          },
+          {
+            "detail": "stale pin: Plans/Architecture_Invariants.md",
+            "exact_token": "debug_verify.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "home.terminal_section.move_workgroup"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "home.terminal_section.new_section"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "matrix.json"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "planunit_source_claims.jsonl"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.attention_event.alert_acknowledged.schema.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.attention_event.alert_dismissed.schema.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.attention_event.alert_rule_muted.schema.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.attention_event.alert_snoozed.schema.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.card5.bundle_annotation_state_changed.payload.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.card5.bundle_note_created.payload.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.card5.bundle_note_status_changed.payload.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.card5.concern_assigned.payload.v2"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.card5.concern_evidence_linked.payload.v2"
+          }
+        ]
+      },
+      {
+        "bulk_registration_allowed": false,
+        "complete_denominator_known": false,
+        "corpus_complete": false,
+        "denominator_status": "UNKNOWN_OPEN",
+        "disposition": "unknown_or_unregistered_event_types_quarantine_without_checkpoint_advance",
+        "error": "event_denominator_unresolved",
+        "evidence_currentness": "live_rehashed_fail_closed_currentness_audit",
+        "evidence_refs": [
+          {
+            "artifact_id": "EVENT_FAMILY_DENOMINATOR_STATUS.json",
+            "claim": "UNKNOWN_OPEN current status",
+            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/EVENT_FAMILY_DENOMINATOR_STATUS.json"
+          },
+          {
+            "artifact_id": "GROUP_ARTIFACT_MANIFEST.json",
+            "claim": "252 unique row-local findings quarantined without registry or checkpoint advance",
+            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/GROUP_ARTIFACT_MANIFEST.json"
+          }
+        ],
+        "quarantined_row_count": 252,
+        "registered_kernel_rows": 518
+      },
+      {
+        "bulk_registration_allowed": false,
+        "contract_depth_complete": false,
+        "error": "event_family_contract_depth_unresolved",
+        "evidence_refs": [
+          {
+            "artifact_id": "EVENT_FAMILY_DENOMINATOR_STATUS.json",
+            "claim": "UNKNOWN_OPEN current status",
+            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/EVENT_FAMILY_DENOMINATOR_STATUS.json"
+          },
+          {
+            "artifact_id": "GROUP_ARTIFACT_MANIFEST.json",
+            "claim": "252 unique row-local findings quarantined without registry or checkpoint advance",
+            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/GROUP_ARTIFACT_MANIFEST.json"
+          }
+        ],
+        "quarantined_row_count": 252,
+        "registered_kernel_rows": 518
+      }
+    ],
     "executable_lifecycle_certification_ref": "Plans/.implementation_readiness/pnc019_certification_receipt.json",
-    "ordinary_product_worknodes_allowed": true,
+    "ordinary_product_worknodes_allowed": false,
     "owner_doc": "Plans/Plan_To_Node_Compilation.md",
-    "pnc019_negative_case_count": 10,
-    "pnc019_positive_case_count": 9,
-    "runtime_blocked_by_ref": null,
-    "runtime_enabled": true,
+    "runtime_blocked_by_ref": "PNC-019",
+    "runtime_enabled": false,
     "runtime_enablement_ref": "PNC-007",
     "runtime_policy_snapshot_ref": "Plans/prd_planning_runtime_contracts.json",
-    "status": "runtime_certified_ready_for_plancompile"
+    "status": "blocked_runtime_certification_incomplete"
   },
   "schema_id": "pm.plan_index.node_readiness_report.v1",
   "source_plan_unit_index": "Plans/.plan_index/plan_units.jsonl",
-  "status": "ready_for_node_compile",
-  "status_reason": "Plans are indexed with required PlanUnit metadata and an accepted PlanCompile compiler contract; the PlanUnit index remains non-emitting and native runtime implementation must materialize artifacts only through the compiler, Executor intake, activation, and Goal Runtime certification contracts."
+  "status": "blocked_runtime_certification_incomplete",
+  "status_reason": "Plans are indexed with required PlanUnit metadata and the PlanCompile compiler contract is accepted, but native runtime readiness remains blocked by PNC-019 until an executable lifecycle certification harness passes and records evidence for the enabled runtime boundary."
 }

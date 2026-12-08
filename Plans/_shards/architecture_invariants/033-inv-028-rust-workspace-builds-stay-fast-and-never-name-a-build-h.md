@@ -1,0 +1,21 @@
+# Shard 033: INV-028 -- Rust workspace builds stay fast and never name a build host
+
+Source: `Plans/Architecture_Invariants.md`
+
+Source lines: L439-L449
+
+Source SHA256: `a7d7b267665ee0b9dfb4847bf9f95bb34e422e30f9fec34169ad9a1d0006a4b0`
+
+---
+
+## INV-028 -- Rust workspace builds stay fast and never name a build host
+
+**Rule:** From the first pilot crate on, the Puppet Master Cargo workspace MUST keep test and lint builds off the shipped release settings, link one integration-test program per crate, keep the Slint UI in its own crates, run timing tests on an injectable clock, and send every build and test job through the fleet build command `fleet-build`. DL-2622 records why: builds waiting for a slot while another host sat idle, shared target folders, overloaded hosts failing timing tests, and cold builds.
+
+- **Test profile apart from release.** Shipped binaries build with the workspace release profile. Tests and lints never do: `cargo test` and `cargo clippy` run without `--release`, on the `test` profile or a profile that inherits from `dev`, which sets neither fat LTO (`lto = true` or `lto = "fat"`) nor `codegen-units = 1`. That profile keeps debug info off (`debug = 0`) or at `debug = "line-tables-only"`. A check that measures a shipped binary's speed builds that binary with the release profile; it is a shipped build, not a test build.
+- **One integration-test program per crate.** A crate's integration tests form one test program. Its root, `crates/<crate>/tests/<program>/main.rs`, holds only generated registration lines (`mod x;`, `pub mod x;` or `pub(crate) mod x;`, each optionally preceded by one `#[cfg(test)]` line). Each WorkNode's tests are one module file under `crates/<crate>/tests/<program>/`, shared test code is a module of the same program, and each test is named `<module>::<check_id>` and runs with `cargo test -p <crate> --test <program> <module>::<check_id> -- --exact`. Generated registration lines of the same form are also allowed in a crate's `src` parent modules. A crate adds a second integration-test program only for a test that needs a process of its own (process-global state, an environment variable, a panic hook or `harness = false`), and the WorkNode that adds it states that reason.
+- **Slint UI in its own crates.** `.slint` sources and the `slint` and `slint-build` dependencies live only in the UI crates. No core, runtime, storage, provider or service crate depends on `slint`, `slint-build` or a UI crate; UI crates depend on core crates and reach business logic only through the UI command boundary (INV-004, INV-011). A change to `.slint` sources or other UI code therefore rebuilds no core crate.
+- **Injectable clock.** Puppet Master code that reads the current time, measures elapsed time, waits, times out or backs off does so through the workspace's injectable clock: the real clock in shipped builds and a virtual clock that the test advances in tests. A timing test advances the virtual clock and never sleeps on or reads the real clock, so a busy host cannot fail it, and the WorkNode gate fails a timing test that reads the real clock. Moving a test to the virtual clock never removes a speed or latency budget the plans set: each such budget keeps a real-clock measurement on a shipped build, run through `fleet-build` under its slot caps.
+- **Fleet build, never a named host.** Every build and test job, including WorkNode attempts, gates, landing checks of Rust code and speed measurements, runs through `fleet-build`, which sends it to a suitable host with a free slot. A platform need such as Windows or macOS is a filter, never a host name. No WorkNode brief, build step, script or plan step names a build host or a per-host wrapper. Each host's cap keeps its slots times (build jobs plus test threads) at or under its cores. No two jobs share a Cargo target folder except under the `fleet-build` lock; warm builds come from its per-host warm copy, not from a shared folder.
+
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2622, ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Automated_Testing_System.md, ContractName:Plans/FinalGUISpec.md

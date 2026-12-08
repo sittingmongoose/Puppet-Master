@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28747-L64656
+Source lines: L28747-L64704
 
-Source SHA256: `d576b0ef8fc606670ee769bfc5082745eff4dd250e24d4e40d65709a692ea58c`
+Source SHA256: `b5ebdc77c55e51dff5b98b49349400fec59b787202cf1697abca745b2edb1f9e`
 
 ---
 
@@ -35918,3 +35918,51 @@ owner_hints: [Plans/Decision_Log.md, Plans/LSPSupport.md, Plans/Progression_Gate
 DL-2621 answers card LSP-GATE-PLAIN and routes the check's settings to the planning.verification.lsp-gate entries in Settings.
 
 ContractRef: ContractName:Plans/LSPSupport.md#LSPS-091, ContractName:Plans/Progression_Gates.md#PG-020, ContractName:Plans/orchestrator-subagent-integration.md#OSI-223
+
+### DL-2622 - Rust workspace build-speed rules hold from the first pilot crate
+
+```yaml
+plan_unit_id: DL-2622
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  On 2026-12-05 Jared asked the AI Account Center, tools and Puppet Master leads, the Planning Wizard thread and the Agent-First workflow thread to make slow Rust builds and slot waits stop. His words: "I keep trying to address them but they keep coming back, especially the waiting for a slot." The AI Account Center builds showed four problems that keep coming back: builds waiting for a slot on one host while another sat idle, shared target folders that shipped stale output or broke green runs, overloaded hosts failing timing tests, and every new worktree compiling about 309 crates from scratch. The Planning Wizard lead split the Puppet Master part, and pm7-build gave the plan rules to the thin-spec lead.
+
+  Puppet Master builds these rules in from the first pilot crate, as INV-028 and AI-070 in the Architecture Invariants: a test profile apart from the shipped release profile, one integration-test program per crate laid out as the WorkNode format's test program, the Slint UI in its own crates, an injectable clock for timing tests that keeps every speed or latency budget, and every build and test job sent through `fleet-build` instead of a named host.
+
+  The AI Account Center measurements back these choices. On 2026-11-24 thin LTO for shipped binaries built about twice as fast on the 5950X, while mold, cargo-nextest and sccache as configured gave no win. On 2026-12-05 rust-lld gave no win over the Microsoft linker on Windows because those test builds write no debug info, which is why the test profile keeps debug info off or at line tables only. The fleet build command's slot routing, host-name refusal and per-host warm copy belong to tools-lead, the WorkNode gate's real-clock check belongs to worknode-lead, and naming the clock seam's crate and type belongs to pm-build-coord.
+gui_related: false
+gui_classification_reason: Records why the Rust workspace build rules exist; it has no visible surface.
+split_recommended: false
+depends_on: [AI-070]
+unblocks: []
+acceptance_criteria:
+- "Architecture Invariants INV-028 and AI-070 state the five rules: test profile, one test program per crate, Slint UI crates, injectable clock and `fleet-build`."
+- "The test program layout in INV-028 matches the WorkNode format's test program root and registration lines."
+validation_surfaces:
+- python3 scripts/pm-plan-index.py validate
+risk_class: build_throughput_and_host_neutrality
+reasoning_tier: medium
+context_scope: owner_decision_contract
+implementation_surfaces:
+- Plans/Architecture_Invariants.md
+node_compile_hint:
+  mode: owner_decision_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- "pm-mail 1205214208-e4eb (rust-build-speed, 2026-12-05), relaying Jared's words"
+- "pm-mail 1205214410-0768 (opus-typed-decisions, 2026-12-05)"
+- "pm-mail 1205215759-cf35 (rust-build-speed, 2026-12-05)"
+- "pm-mail 1205235524-39a6 (pm7-build, 2026-12-05): forwards the three mails and gives the plan rules to thinspec-fix"
+- "/mnt/Cursor/share/ai-account-center/2026-11-24-build-speed/REPORT.md, SHA-256 e233e3afd516377cb325770f0903487695e5d8258f72d20b01d9abd5b333d76c"
+preserved_exact_tokens: [DL-2622, INV-028, fleet-build]
+negative_constraints:
+- This decision does not pick the clock seam's crate or type, the fleet build command's host list or the owner of the workspace skeleton.
+owner_hints: [Plans/Decision_Log.md, Plans/Architecture_Invariants.md]
+```
+
+DL-2622 records why INV-028 holds from the first pilot crate, why every build and test job goes through `fleet-build`, and who owns each part outside the plans.
+
+ContractRef: ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Plan_To_Node_Compilation.md

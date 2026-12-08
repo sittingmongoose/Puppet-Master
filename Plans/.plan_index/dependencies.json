@@ -180,6 +180,7 @@
     "AI-065",
     "AI-066",
     "AI-067",
+    "AI-070",
     "AMS-001",
     "AMS-002",
     "AMS-029",
@@ -2132,6 +2133,7 @@
     "ACD-403",
     "ACD-410",
     "AI-001",
+    "DL-2622",
     "AMS-044",
     "AMS-003",
     "AMS-030",
@@ -54855,6 +54857,11 @@
       "edge_type": "depends_on",
       "from": "DL-2621",
       "to": "SP-339"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2622",
+      "to": "AI-070"
     },
     {
       "edge_type": "depends_on",
@@ -165987,7 +165994,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-08T01:02:46Z",
+  "generated_at_utc": "2026-12-08T17:46:10Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -176233,8 +176240,8 @@
       "source_location": {
         "heading": "AI-001 - Architecture Invariants Retired Source-Preserving Bridge",
         "heading_level": 3,
-        "heading_line": 447,
-        "line": 449,
+        "heading_line": 459,
+        "line": 461,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176250,8 +176257,8 @@
       "source_location": {
         "heading": "AI-002 - Document Governance And Invariant Scope",
         "heading_level": 3,
-        "heading_line": 574,
-        "line": 576,
+        "heading_line": 586,
+        "line": 588,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176267,8 +176274,8 @@
       "source_location": {
         "heading": "AI-003 - Normalized Provider Tool Correlation",
         "heading_level": 3,
-        "heading_line": 631,
-        "line": 633,
+        "heading_line": 643,
+        "line": 645,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176284,8 +176291,8 @@
       "source_location": {
         "heading": "AI-004 - Runtime And Route Identity Normalization",
         "heading_level": 3,
-        "heading_line": 688,
-        "line": 690,
+        "heading_line": 700,
+        "line": 702,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176301,8 +176308,8 @@
       "source_location": {
         "heading": "AI-005 - Persisted Canonical Tool Events",
         "heading_level": 3,
-        "heading_line": 750,
-        "line": 752,
+        "heading_line": 762,
+        "line": 764,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176318,8 +176325,8 @@
       "source_location": {
         "heading": "AI-006 - No Secrets In Persistent Storage",
         "heading_level": 3,
-        "heading_line": 805,
-        "line": 807,
+        "heading_line": 817,
+        "line": 819,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176335,8 +176342,8 @@
       "source_location": {
         "heading": "AI-007 - UI SSOT Behavior Boundary",
         "heading_level": 3,
-        "heading_line": 869,
-        "line": 871,
+        "heading_line": 881,
+        "line": 883,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176352,8 +176359,8 @@
       "source_location": {
         "heading": "AI-008 - UI Command Business Logic Boundary",
         "heading_level": 3,
-        "heading_line": 923,
-        "line": 925,
+        "heading_line": 935,
+        "line": 937,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176369,8 +176376,8 @@
       "source_location": {
         "heading": "AI-009 - Deterministic SSOT Ordering",
         "heading_level": 3,
-        "heading_line": 972,
-        "line": 974,
+        "heading_line": 984,
+        "line": 986,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176386,8 +176393,8 @@
       "source_location": {
         "heading": "AI-010 - Provider Storage Isolation",
         "heading_level": 3,
-        "heading_line": 1024,
-        "line": 1026,
+        "heading_line": 1036,
+        "line": 1038,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176403,8 +176410,8 @@
       "source_location": {
         "heading": "AI-011 - No Stringly Typed IDs Outside SSOT",
         "heading_level": 3,
-        "heading_line": 1083,
-        "line": 1085,
+        "heading_line": 1095,
+        "line": 1097,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176420,8 +176427,8 @@
       "source_location": {
         "heading": "AI-012 - GitHub Operations Are API Only",
         "heading_level": 3,
-        "heading_line": 1137,
-        "line": 1139,
+        "heading_line": 1149,
+        "line": 1151,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176437,8 +176444,8 @@
       "source_location": {
         "heading": "AI-013 - Cursor Transport Provider Facade",
         "heading_level": 3,
-        "heading_line": 1188,
-        "line": 1190,
+        "heading_line": 1200,
+        "line": 1202,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176454,8 +176461,8 @@
       "source_location": {
         "heading": "AI-014 - Platform Naming Compliance",
         "heading_level": 3,
-        "heading_line": 1239,
-        "line": 1241,
+        "heading_line": 1251,
+        "line": 1253,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176471,8 +176478,8 @@
       "source_location": {
         "heading": "AI-015 - UI Command Dispatch Rule One",
         "heading_level": 3,
-        "heading_line": 1289,
-        "line": 1291,
+        "heading_line": 1301,
+        "line": 1303,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176488,8 +176495,8 @@
       "source_location": {
         "heading": "AI-016 - Wiring Matrix Rule Two Coverage",
         "heading_level": 3,
-        "heading_line": 1346,
-        "line": 1348,
+        "heading_line": 1358,
+        "line": 1360,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176505,8 +176512,8 @@
       "source_location": {
         "heading": "AI-017 - Pre Dispatch Tool Validation",
         "heading_level": 3,
-        "heading_line": 1398,
-        "line": 1400,
+        "heading_line": 1410,
+        "line": 1412,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176522,8 +176529,8 @@
       "source_location": {
         "heading": "AI-018 - Shared Mutable State Lock Invariant",
         "heading_level": 3,
-        "heading_line": 1459,
-        "line": 1461,
+        "heading_line": 1471,
+        "line": 1473,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176539,8 +176546,8 @@
       "source_location": {
         "heading": "AI-019 - Monetary Values Are Microdollars",
         "heading_level": 3,
-        "heading_line": 1521,
-        "line": 1523,
+        "heading_line": 1533,
+        "line": 1535,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176556,8 +176563,8 @@
       "source_location": {
         "heading": "AI-020 - Token Buckets Are Not Storage Aggregated",
         "heading_level": 3,
-        "heading_line": 1581,
-        "line": 1583,
+        "heading_line": 1593,
+        "line": 1595,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176573,8 +176580,8 @@
       "source_location": {
         "heading": "AI-021 - Durable Atomic Replacement And Exact-replace Recovery",
         "heading_level": 3,
-        "heading_line": 1648,
-        "line": 1650,
+        "heading_line": 1660,
+        "line": 1662,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176590,8 +176597,8 @@
       "source_location": {
         "heading": "AI-022 - SeglogFrameV2 Integrity And Deterministic Recovery",
         "heading_level": 3,
-        "heading_line": 1713,
-        "line": 1715,
+        "heading_line": 1725,
+        "line": 1727,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176607,8 +176614,8 @@
       "source_location": {
         "heading": "AI-023 - Interactive Element Command Mapping",
         "heading_level": 3,
-        "heading_line": 1775,
-        "line": 1777,
+        "heading_line": 1787,
+        "line": 1789,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176624,8 +176631,8 @@
       "source_location": {
         "heading": "AI-024 - Contract Driven Code Generation",
         "heading_level": 3,
-        "heading_line": 1829,
-        "line": 1831,
+        "heading_line": 1841,
+        "line": 1843,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176641,8 +176648,8 @@
       "source_location": {
         "heading": "AI-025 - GATE 003 Non UI Invariant Checks",
         "heading_level": 3,
-        "heading_line": 1883,
-        "line": 1885,
+        "heading_line": 1895,
+        "line": 1897,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176658,8 +176665,8 @@
       "source_location": {
         "heading": "AI-026 - GATE 003 UI Invariant Checks",
         "heading_level": 3,
-        "heading_line": 1943,
-        "line": 1945,
+        "heading_line": 1955,
+        "line": 1957,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176675,8 +176682,8 @@
       "source_location": {
         "heading": "AI-027 - Debug Overlay Is Not Runtime Mode",
         "heading_level": 3,
-        "heading_line": 2001,
-        "line": 2003,
+        "heading_line": 2013,
+        "line": 2015,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176692,8 +176699,8 @@
       "source_location": {
         "heading": "AI-028 - Visible Evidence Ingress Only",
         "heading_level": 3,
-        "heading_line": 2054,
-        "line": 2056,
+        "heading_line": 2066,
+        "line": 2068,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176709,8 +176716,8 @@
       "source_location": {
         "heading": "AI-029 - Cross Surface Investigation Identity",
         "heading_level": 3,
-        "heading_line": 2109,
-        "line": 2111,
+        "heading_line": 2121,
+        "line": 2123,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176726,8 +176733,8 @@
       "source_location": {
         "heading": "AI-030 - Runtime Identity Packet Continuity",
         "heading_level": 3,
-        "heading_line": 2160,
-        "line": 2162,
+        "heading_line": 2172,
+        "line": 2174,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176743,8 +176750,8 @@
       "source_location": {
         "heading": "AI-031 - Frozen Runtime State Summary Consumers",
         "heading_level": 3,
-        "heading_line": 2225,
-        "line": 2227,
+        "heading_line": 2237,
+        "line": 2239,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176760,8 +176767,8 @@
       "source_location": {
         "heading": "AI-032 - Recovery Safe Points And Owner Constraints",
         "heading_level": 3,
-        "heading_line": 2281,
-        "line": 2283,
+        "heading_line": 2293,
+        "line": 2295,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176777,8 +176784,8 @@
       "source_location": {
         "heading": "AI-033 - Runtime Governance Layer And Gate Visibility",
         "heading_level": 3,
-        "heading_line": 2354,
-        "line": 2356,
+        "heading_line": 2366,
+        "line": 2368,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176794,8 +176801,8 @@
       "source_location": {
         "heading": "AI-034 - Route Consuming Command Wrappers",
         "heading_level": 3,
-        "heading_line": 2414,
-        "line": 2416,
+        "heading_line": 2426,
+        "line": 2428,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176811,8 +176818,8 @@
       "source_location": {
         "heading": "AI-035 - Graph Artifact Stale Consumer Reconciliation",
         "heading_level": 3,
-        "heading_line": 2470,
-        "line": 2472,
+        "heading_line": 2482,
+        "line": 2484,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176828,8 +176835,8 @@
       "source_location": {
         "heading": "AI-036 - Route Transport And Object Kind Identity",
         "heading_level": 3,
-        "heading_line": 2530,
-        "line": 2532,
+        "heading_line": 2542,
+        "line": 2544,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176845,8 +176852,8 @@
       "source_location": {
         "heading": "AI-037 - Bridged Provider And Content Identity Contracts",
         "heading_level": 3,
-        "heading_line": 2590,
-        "line": 2592,
+        "heading_line": 2602,
+        "line": 2604,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176862,8 +176869,8 @@
       "source_location": {
         "heading": "AI-038 - Worktree Source Control Runtime Visibility",
         "heading_level": 3,
-        "heading_line": 2646,
-        "line": 2648,
+        "heading_line": 2658,
+        "line": 2660,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176879,8 +176886,8 @@
       "source_location": {
         "heading": "AI-039 - Legacy Tier Event And Usage Evidence Demotion",
         "heading_level": 3,
-        "heading_line": 2705,
-        "line": 2707,
+        "heading_line": 2717,
+        "line": 2719,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176896,8 +176903,8 @@
       "source_location": {
         "heading": "AI-040 - Runtime Chat Boundary And Owner First Repair",
         "heading_level": 3,
-        "heading_line": 2764,
-        "line": 2766,
+        "heading_line": 2776,
+        "line": 2778,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176913,8 +176920,8 @@
       "source_location": {
         "heading": "AI-041 - Project Activation Import And Visible Ambiguity",
         "heading_level": 3,
-        "heading_line": 2829,
-        "line": 2831,
+        "heading_line": 2841,
+        "line": 2843,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176930,8 +176937,8 @@
       "source_location": {
         "heading": "AI-042 - Index Sync Degraded State And Shared Shell Workflow",
         "heading_level": 3,
-        "heading_line": 2891,
-        "line": 2893,
+        "heading_line": 2903,
+        "line": 2905,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176947,8 +176954,8 @@
       "source_location": {
         "heading": "AI-043 - Remote Attachment And Lazy Module Activation",
         "heading_level": 3,
-        "heading_line": 2954,
-        "line": 2956,
+        "heading_line": 2966,
+        "line": 2968,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176964,8 +176971,8 @@
       "source_location": {
         "heading": "AI-044 - Dependency Driven Seam Reconciliation Order",
         "heading_level": 3,
-        "heading_line": 3014,
-        "line": 3016,
+        "heading_line": 3026,
+        "line": 3028,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176981,8 +176988,8 @@
       "source_location": {
         "heading": "AI-045 - Native Workbench Service Bound Evidence",
         "heading_level": 3,
-        "heading_line": 3079,
-        "line": 3081,
+        "heading_line": 3091,
+        "line": 3093,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -176998,8 +177005,8 @@
       "source_location": {
         "heading": "AI-046 - UI Responsiveness And Background Service Projections",
         "heading_level": 3,
-        "heading_line": 3147,
-        "line": 3149,
+        "heading_line": 3159,
+        "line": 3161,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177015,8 +177022,8 @@
       "source_location": {
         "heading": "AI-047 - Platform Adapter Seam",
         "heading_level": 3,
-        "heading_line": 3215,
-        "line": 3217,
+        "heading_line": 3227,
+        "line": 3229,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177032,8 +177039,8 @@
       "source_location": {
         "heading": "AI-048 - Shared Rust Core Ownership",
         "heading_level": 3,
-        "heading_line": 3280,
-        "line": 3282,
+        "heading_line": 3292,
+        "line": 3294,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177049,8 +177056,8 @@
       "source_location": {
         "heading": "AI-049 - Ignore Search Index Invalidation And Storage Isolation",
         "heading_level": 3,
-        "heading_line": 3350,
-        "line": 3352,
+        "heading_line": 3362,
+        "line": 3364,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177066,8 +177073,8 @@
       "source_location": {
         "heading": "AI-050 - Service Routing External Adapters And Anti DOM Constraints",
         "heading_level": 3,
-        "heading_line": 3420,
-        "line": 3422,
+        "heading_line": 3432,
+        "line": 3434,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177083,8 +177090,8 @@
       "source_location": {
         "heading": "AI-051 - Typed Investigation Budget Exhaustion",
         "heading_level": 3,
-        "heading_line": 3489,
-        "line": 3491,
+        "heading_line": 3501,
+        "line": 3503,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177100,8 +177107,8 @@
       "source_location": {
         "heading": "AI-052 - Investigation Budget Kinds And Defaults",
         "heading_level": 3,
-        "heading_line": 3552,
-        "line": 3554,
+        "heading_line": 3564,
+        "line": 3566,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177117,8 +177124,8 @@
       "source_location": {
         "heading": "AI-053 - Package Install Budget Accounting",
         "heading_level": 3,
-        "heading_line": 3621,
-        "line": 3623,
+        "heading_line": 3633,
+        "line": 3635,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177134,8 +177141,8 @@
       "source_location": {
         "heading": "AI-054 - Debug Evidence Plane Separation",
         "heading_level": 3,
-        "heading_line": 3674,
-        "line": 3676,
+        "heading_line": 3686,
+        "line": 3688,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177151,8 +177158,8 @@
       "source_location": {
         "heading": "AI-055 - Debug And Deep Plan Overlay Boundaries",
         "heading_level": 3,
-        "heading_line": 3741,
-        "line": 3743,
+        "heading_line": 3753,
+        "line": 3755,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177168,8 +177175,8 @@
       "source_location": {
         "heading": "AI-056 - Debug MVP Authority Seams",
         "heading_level": 3,
-        "heading_line": 3807,
-        "line": 3809,
+        "heading_line": 3819,
+        "line": 3821,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177185,8 +177192,8 @@
       "source_location": {
         "heading": "AI-057 - Visible Browser Evidence Attachment",
         "heading_level": 3,
-        "heading_line": 3869,
-        "line": 3871,
+        "heading_line": 3881,
+        "line": 3883,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177202,8 +177209,8 @@
       "source_location": {
         "heading": "AI-058 - Investigation Evidence State And Replay Heuristics",
         "heading_level": 3,
-        "heading_line": 3928,
-        "line": 3930,
+        "heading_line": 3940,
+        "line": 3942,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177219,8 +177226,8 @@
       "source_location": {
         "heading": "AI-059 - Provider Profiles Are Runtime Isolated",
         "heading_level": 3,
-        "heading_line": 3993,
-        "line": 3995,
+        "heading_line": 4005,
+        "line": 4007,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177236,8 +177243,8 @@
       "source_location": {
         "heading": "AI-060 - Provider Overlay Sharing Requires Owner Contract",
         "heading_level": 3,
-        "heading_line": 4057,
-        "line": 4059,
+        "heading_line": 4069,
+        "line": 4071,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177253,8 +177260,8 @@
       "source_location": {
         "heading": "AI-061 - File Browser Recovery Consumer Routing",
         "heading_level": 3,
-        "heading_line": 4116,
-        "line": 4118,
+        "heading_line": 4128,
+        "line": 4130,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177270,8 +177277,8 @@
       "source_location": {
         "heading": "AI-062 - Firecrawl Billing And Audit UI Ownership",
         "heading_level": 3,
-        "heading_line": 4175,
-        "line": 4177,
+        "heading_line": 4187,
+        "line": 4189,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177287,8 +177294,8 @@
       "source_location": {
         "heading": "AI-063 - Web Provider Non GUI Consumer Map",
         "heading_level": 3,
-        "heading_line": 4237,
-        "line": 4239,
+        "heading_line": 4249,
+        "line": 4251,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177304,8 +177311,8 @@
       "source_location": {
         "heading": "AI-064 - HITL And Widget Recovery Consumers",
         "heading_level": 3,
-        "heading_line": 4301,
-        "line": 4303,
+        "heading_line": 4313,
+        "line": 4315,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177321,8 +177328,8 @@
       "source_location": {
         "heading": "AI-065 - Owner First Consumer Drift Blocking",
         "heading_level": 3,
-        "heading_line": 4358,
-        "line": 4360,
+        "heading_line": 4370,
+        "line": 4372,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177338,8 +177345,8 @@
       "source_location": {
         "heading": "AI-066 - Log Audit GUI Drift Blocking",
         "heading_level": 3,
-        "heading_line": 4419,
-        "line": 4421,
+        "heading_line": 4431,
+        "line": 4433,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177355,8 +177362,8 @@
       "source_location": {
         "heading": "AI-067 - Architecture Owner Consumer Boundary Map",
         "heading_level": 3,
-        "heading_line": 4473,
-        "line": 4475,
+        "heading_line": 4485,
+        "line": 4487,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177372,8 +177379,8 @@
       "source_location": {
         "heading": "AI-068 - Case L Durable State Authority Scope And Recovery",
         "heading_level": 3,
-        "heading_line": 4526,
-        "line": 4528,
+        "heading_line": 4538,
+        "line": 4540,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -177389,8 +177396,25 @@
       "source_location": {
         "heading": "AI-069 - Genuine Application Workflows And Actual Target Gates",
         "heading_level": 3,
-        "heading_line": 4631,
-        "line": 4633,
+        "heading_line": 4643,
+        "line": 4645,
+        "path": "Plans/Architecture_Invariants.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "rust_workspace_build",
+      "gui_related": false,
+      "owner_doc": "Plans/Architecture_Invariants.md",
+      "plan_unit_id": "AI-070",
+      "reasoning_tier": "medium",
+      "risk_class": "build_throughput_and_host_neutrality",
+      "source_location": {
+        "heading": "AI-070 - Rust Workspace Build Speed And Host-Neutral Builds",
+        "heading_level": 3,
+        "heading_line": 4710,
+        "line": 4712,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -219925,6 +219949,23 @@
         "heading_level": 3,
         "heading_line": 64610,
         "line": 64612,
+        "path": "Plans/Decision_Log.md"
+      },
+      "status": "accepted",
+      "unit_type": "decision"
+    },
+    {
+      "context_scope": "owner_decision_contract",
+      "gui_related": false,
+      "owner_doc": "Plans/Decision_Log.md",
+      "plan_unit_id": "DL-2622",
+      "reasoning_tier": "medium",
+      "risk_class": "build_throughput_and_host_neutrality",
+      "source_location": {
+        "heading": "DL-2622 - Rust workspace build-speed rules hold from the first pilot crate",
+        "heading_level": 3,
+        "heading_line": 64658,
+        "line": 64660,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -330131,10 +330172,10 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28026,
+    "depends_on_edge_count": 28027,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31265,
-    "node_count": 9655,
+    "edge_count": 31266,
+    "node_count": 9657,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0

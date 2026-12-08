@@ -436,6 +436,18 @@ ContractRef: ContractName:Plans/FileManager.md, ContractName:Plans/FinalGUISpec.
 
 ContractRef: ContractName:Plans/storage-plan.md, ContractName:Plans/Contracts_V0.md, ContractName:Plans/event_record.schema.json, ContractName:Plans/FileSafe.md, ContractName:Plans/Executor_Protocol.md, ContractName:Plans/WorktreeGitImprovement.md
 
+## INV-028 -- Rust workspace builds stay fast and never name a build host
+
+**Rule:** From the first pilot crate on, the Puppet Master Cargo workspace MUST keep test and lint builds off the shipped release settings, link one integration-test program per crate, keep the Slint UI in its own crates, run timing tests on an injectable clock, and send every build and test job through the fleet build command `fleet-build`. DL-2622 records why: builds waiting for a slot while another host sat idle, shared target folders, overloaded hosts failing timing tests, and cold builds.
+
+- **Test profile apart from release.** Shipped binaries build with the workspace release profile. Tests and lints never do: `cargo test` and `cargo clippy` run without `--release`, on the `test` profile or a profile that inherits from `dev`, which sets neither fat LTO (`lto = true` or `lto = "fat"`) nor `codegen-units = 1`. That profile keeps debug info off (`debug = 0`) or at `debug = "line-tables-only"`. A check that measures a shipped binary's speed builds that binary with the release profile; it is a shipped build, not a test build.
+- **One integration-test program per crate.** A crate's integration tests form one test program. Its root, `crates/<crate>/tests/<program>/main.rs`, holds only generated registration lines (`mod x;`, `pub mod x;` or `pub(crate) mod x;`, each optionally preceded by one `#[cfg(test)]` line). Each WorkNode's tests are one module file under `crates/<crate>/tests/<program>/`, shared test code is a module of the same program, and each test is named `<module>::<check_id>` and runs with `cargo test -p <crate> --test <program> <module>::<check_id> -- --exact`. Generated registration lines of the same form are also allowed in a crate's `src` parent modules. A crate adds a second integration-test program only for a test that needs a process of its own (process-global state, an environment variable, a panic hook or `harness = false`), and the WorkNode that adds it states that reason.
+- **Slint UI in its own crates.** `.slint` sources and the `slint` and `slint-build` dependencies live only in the UI crates. No core, runtime, storage, provider or service crate depends on `slint`, `slint-build` or a UI crate; UI crates depend on core crates and reach business logic only through the UI command boundary (INV-004, INV-011). A change to `.slint` sources or other UI code therefore rebuilds no core crate.
+- **Injectable clock.** Puppet Master code that reads the current time, measures elapsed time, waits, times out or backs off does so through the workspace's injectable clock: the real clock in shipped builds and a virtual clock that the test advances in tests. A timing test advances the virtual clock and never sleeps on or reads the real clock, so a busy host cannot fail it, and the WorkNode gate fails a timing test that reads the real clock. Moving a test to the virtual clock never removes a speed or latency budget the plans set: each such budget keeps a real-clock measurement on a shipped build, run through `fleet-build` under its slot caps.
+- **Fleet build, never a named host.** Every build and test job, including WorkNode attempts, gates, landing checks of Rust code and speed measurements, runs through `fleet-build`, which sends it to a suitable host with a free slot. A platform need such as Windows or macOS is a filter, never a host name. No WorkNode brief, build step, script or plan step names a build host or a per-host wrapper. Each host's cap keeps its slots times (build jobs plus test threads) at or under its cores. No two jobs share a Cargo target folder except under the `fleet-build` lock; warm builds come from its per-host warm copy, not from a shared folder.
+
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2622, ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Automated_Testing_System.md, ContractName:Plans/FinalGUISpec.md
+
 ## Owner / Consumer Map
 
 This source-preserving standardization keeps the owner and consumer boundaries stated in the original document body. `Plans/Architecture_Invariants.md` owns only the cross-cutting prohibitions and authority boundaries stated here. `Plans/storage-plan.md` retains durable-store mechanics, recovery dispositions, retention, and holds; `Plans/Contracts_V0.md` plus `Plans/event_record.schema.json` retain EventRecord and closed outcome ownership; `Plans/FileSafe.md` retains exact-replace mechanics and manifest equality; `Plans/WorktreeGitImprovement.md` retains baseline/worktree effects; and `Plans/Executor_Protocol.md` retains admission, attempt lineage, and dispatch gating. Consumer text MUST reference those owners rather than become peer canon.
@@ -4694,3 +4706,57 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Architecture_Invariants.md#AI-069, ContractName:Plans/Contracts_V0.md, ContractName:Plans/Permissions_System.md, ContractName:Plans/storage-plan.md, ContractName:Plans/Contracts_V0.md#CV-365, ContractName:Plans/Contracts_V0.md#CV-366
+
+### AI-070 - Rust Workspace Build Speed And Host-Neutral Builds
+
+```yaml
+plan_unit_id: AI-070
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Architecture_Invariants.md
+canonical_text: |-
+  INV-028: from the first pilot crate on, the Puppet Master Cargo workspace keeps tests and lints off the shipped release settings (no `--release`, no fat LTO, no `codegen-units = 1`, debug info off or `line-tables-only`); links one integration-test program per crate, whose root `crates/<crate>/tests/<program>/main.rs` holds only generated registration lines and whose tests are named `<module>::<check_id>`; keeps `.slint` sources and the `slint` and `slint-build` dependencies in UI crates that no core crate depends on; runs timing tests on an injectable clock while every speed or latency budget keeps a real-clock measurement; and sends every build and test job through `fleet-build`, never a named host, with per-host caps and no shared target folder outside its lock.
+gui_related: false
+gui_classification_reason: Sets workspace build, test and crate-layout rules; it has no visible surface.
+depends_on: []
+unblocks: []
+acceptance_criteria:
+- "No test or clippy command in a WorkNode, gate, script or CI file passes `--release`, and the profile tests build with sets neither fat LTO nor `codegen-units = 1` and keeps debug info at 0 or `line-tables-only`."
+- "Each crate has one integration-test program whose root holds only registration lines; any second program names the test that needs a process of its own."
+- "No crate other than a UI crate lists `slint` or `slint-build` as a dependency or holds a `.slint` file, and no core crate depends on a UI crate."
+- "A timing test that reads or sleeps on the real clock fails the gate, and every speed or latency budget in the plans still has a real-clock measurement on a shipped build."
+- "No WorkNode brief, build step, script or plan step names a build host or a per-host wrapper; every build and test job runs through `fleet-build`, and no two concurrent jobs share a target folder outside its lock."
+validation_surfaces:
+- python3 scripts/pm-plan-index.py validate
+risk_class: build_throughput_and_host_neutrality
+reasoning_tier: medium
+context_scope: rust_workspace_build
+implementation_surfaces:
+- Plans/Architecture_Invariants.md
+node_compile_hint:
+  mode: contract_specification
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- "pm-mail 1205214208-e4eb (rust-build-speed, 2026-12-05): Jared's ask, the four recurring problems and the asks per lead"
+- "pm-mail 1205214410-0768 (opus-typed-decisions, 2026-12-05): Puppet Master split, canon rules a to d before the first pilot crate"
+- "pm-mail 1205215759-cf35 (rust-build-speed, 2026-12-05): rust-lld against the Microsoft linker, keep debug info off or line tables only"
+- "/mnt/Cursor/share/ai-account-center/2026-11-24-build-speed/REPORT.md, SHA-256 e233e3afd516377cb325770f0903487695e5d8258f72d20b01d9abd5b333d76c"
+- "/mnt/Cursor/share/puppet-master/2026-12-03-worknodes/FORMAT.md, SHA-256 305f81909300d3b910ebeb404794acd6daf557b33f08f24c61d768c7303addba"
+preserved_exact_tokens:
+- INV-028
+- fleet-build
+- line-tables-only
+- codegen-units = 1
+- crates/<crate>/tests/<program>/main.rs
+- <module>::<check_id>
+- slint-build
+negative_constraints:
+- Do not name a build host, a per-host wrapper or a shared target folder in any brief, build step or script.
+- Do not drop a speed or latency budget when its test moves to the virtual clock.
+owner_hints:
+- Plans/Architecture_Invariants.md
+- Plans/Plan_To_Node_Compilation.md
+```
+
+ContractRef: ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Decision_Log.md#DL-2622, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Automated_Testing_System.md
