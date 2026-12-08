@@ -196,7 +196,7 @@ export const tests = {
 	async 'Copy settings keeps archived and recovering destinations distinct from the open Project'(t) {
 		await t.emulate({ reducedMotion: 'reduce' });
 		await t.viewport(1920, 1080);
-		for (const [id, lifecycle] of [['old-portfolio', 'archived'], ['recipe-app', 'recovering']]) {
+		for (const [id, lifecycle] of [['old-portfolio', 'archived'], ['recipe-app', 'recovery']]) {
 			const f = await t.app.open();
 			const key = 'general.interaction.sound-effects';
 			const fixture = await f.evaluate(([id, key]) => {
