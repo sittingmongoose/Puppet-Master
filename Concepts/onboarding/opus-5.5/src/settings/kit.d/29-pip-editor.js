@@ -114,7 +114,7 @@
     const groups = R.GROUPS.map(g => {
       const ps = R.PARTS.filter(p => p.group === g); if (!ps.length) return '';
       const note = g === 'Motion' ? `<p class="pipe-note pipe-motion-note">${esc(say('motionNote', 'Reduce motion is on, so these stay still. Your choices are kept for when it is off.'))}</p>`
-        : g === 'Sound' ? `<p class="pipe-note pipe-sound-note">${esc(say('soundNote', 'Pip sounds only while sound is on for this Project; muting the chat’s speaker mutes Pip too.'))}</p>`
+        : g === 'Sound' ? `<p class="pipe-note pipe-sound-note">${esc(say('soundNote', 'Pip sounds only while sound is on for this Project. Use Sound in the title bar, then Sound on or Off.'))}</p>`
           + `<div class="pipe-hear-row"><button type="button" class="btn small pipe-hear" data-pipe-hear>${icon('volume')}<span>${esc(say('hear', 'Hear Pip’s chirp'))}</span></button><p class="pipe-hear-why" role="status" aria-live="polite"></p></div>` : '';
       return `<section class="pipe-group" data-pipe-group="${esc(g)}"><header class="pipe-ghead"><h4>${esc(say('group.' + g, g))}</h4><span class="pipe-gcount"></span></header>${note}`
         + `<div class="pipe-chips">${ps.map(chip).join('')}</div></section>`;
@@ -193,7 +193,7 @@
     if (hear) {
       const P = PIPV(), why = wrap.querySelector('.pipe-hear-why');
       let ok = false; try { ok = !!(P && typeof P.vocal === 'function' && P.vocal('cheer', { where: 'app', sample: true })); } catch (e) { ok = false; }
-      const w = ok ? '' : say('hearWhy', 'Sound is off for this Project. Turn it on with the chat’s speaker to hear Pip.');
+      const w = ok ? '' : say('hearWhy', 'Sound is off for this Project. Choose Sound in the title bar, then Sound on, to hear Pip.');
       if (why && why.textContent !== w) why.textContent = w;
     }
   }

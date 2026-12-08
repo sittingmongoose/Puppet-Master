@@ -1493,6 +1493,10 @@
       void bar.offsetWidth;
       if (naturalOverflow() <= 0) return;
 
+      bar.setAttribute('data-tb-compact', '2');
+      void bar.offsetWidth;
+      if (naturalOverflow() <= 0) return;
+
       fitPageTabsOverflow();
     }
 

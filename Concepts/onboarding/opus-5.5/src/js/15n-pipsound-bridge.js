@@ -38,10 +38,16 @@
 
   let wantBed = 0, switching = false, pendingCh = null, claimSting = false;
 
+  function syncChatMute() {
+    const cs = G.PM56_SOUND;
+    if (cs && typeof cs.setMuted === 'function' && !!cs.muted !== !!S.muted) cs.setMuted(!!S.muted);
+  }
+
   const origSetMuted = P.setMuted.bind(P);
   P.setMuted = function setMuted(m) {
     const ok = S.setMuted(!!m, 'soundmenu');
     P._syncMuted(!!S.muted);
+    syncChatMute();
     syncMusic();
     paintBarButton();
     return ok !== false && S.muted === !!m;
@@ -49,6 +55,7 @@
 
   function syncMuteFromCore() {
     P._syncMuted(!!S.muted);
+    syncChatMute();
     syncMusic();
     paintBarButton();
   }

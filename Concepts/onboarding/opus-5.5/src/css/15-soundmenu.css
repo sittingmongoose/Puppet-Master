@@ -214,8 +214,20 @@ html[data-motion="reduced"] .psm-bar { animation: none; transform: scaleY(.7); }
   margin-left: 6px;
   margin-right: 4px;
 }
-.title-bar[data-tb-compact="1"] .pm6-tb-search-wrap {
+.title-bar[data-tb-compact="1"] .pm6-tb-search-wrap,
+.title-bar[data-tb-compact="2"] .pm6-tb-search-wrap {
   padding-left: 0;
+}
+.title-bar[data-tb-compact="2"] {
+  gap: 4px;
+}
+.title-bar[data-tb-compact="2"] nav.page-tabs {
+  margin-left: 0;
+  margin-right: 0;
+  gap: 0;
+}
+.title-bar[data-tb-compact="2"] nav.page-tabs .page-tab {
+  padding-inline: 5px;
 }
 
 .title-bar .pm-sound-wrap {
