@@ -8,6 +8,8 @@
   const ON = new Set(['on', 'show', 'enabled', 'enforced', 'override', 'yes', 'true']);
   const OFF = new Set(['off', 'hide', 'disabled', 'inherit', 'no', 'false', 'none']);
   const ref = window.PM12_REFERENCE; if (!ref || !ref.byCat) return;
+  const copied = new Set(state.settingsPublishedCopy?.keys || []);
+  const restored = state.settingsRestoredDefaults || {};
   let fixed = 0;
   for (const cat of Object.values(ref.byCat)) for (const row of cat.settings || []) {
     if (row.type !== 'toggle' || typeof row.default !== 'string') continue;
@@ -18,7 +20,7 @@
     if (f && f.setting && f.setting.value !== want) f.setting.value = want;
     const e = PM51.placement && PM51.placement.byId[row.id];
     if (e && e.setting && e.setting.value !== want) e.setting.value = want;
-    if (state.settings && !(state.changed || {})[row.id] && state.settings[row.id] !== want) { state.settings[row.id] = want; fixed++; }
+    if (state.settings && !(state.changed || {})[row.id] && (!copied.has(row.id) || Object.hasOwn(restored, row.id)) && state.settings[row.id] !== want) { state.settings[row.id] = want; fixed++; }
   }
   if (fixed) try { saveState(); } catch (e) { /* the next save writes it */ }
 })();

@@ -84,9 +84,9 @@
     if (typeof TRANSFER_CATEGORY_SETTING_IDS === 'undefined') return;
     window.PM_SETTINGS_PROJECT_SNAPSHOTS = window.PM_SETTINGS_PROJECT_SNAPSHOTS || {};
     const snaps = window.PM_SETTINGS_PROJECT_SNAPSHOTS;
-    const open = window.PM7_SETTINGS_TOME.shellProject()?.id;
-    if (!snaps.harbor) snaps.harbor = { ...exampleSnapshot('harbor', 0, 1), transferOnly: open === 'harbor' };
-    if (!snaps.loom) snaps.loom = { ...exampleSnapshot('loom', 3, 2), transferOnly: open === 'loom' };
+    const visited = window.PM7_SETTINGS_TOME.hasLoadedProjectSettings;
+    if (!snaps.harbor) snaps.harbor = { ...exampleSnapshot('harbor', 0, 1), transferOnly: visited('harbor') };
+    if (!snaps.loom) snaps.loom = { ...exampleSnapshot('loom', 3, 2), transferOnly: visited('loom') };
   }
   /* a file is read into a snapshot the engine can preview and copy from (this preview's stand-in for parsing it) */
   function readFile(file) {
@@ -199,9 +199,8 @@
     const p = prepare(d);
     if (!p) return PM51.note(d.prepError || 'Nothing to preview.', 'attention');
     const byCat = {}; p.changes.forEach(c => { (byCat[catOf(c)] = byCat[catOf(c)] || []).push(c); });
-    const snap = window.PM7_SETTINGS_TOME.projectSnapshot(sourceId(d)) || { settings: {} };
     const creds = credentialIn(engineCatsOf(d.cats));
-    const sameCount = Object.keys(snap.settings || {}).filter(id => p.selection.ids.has(id) && !creds.includes(id)).length - p.changes.length;
+    const sameCount = Object.keys(p.snapshot.settings).filter(id => p.selection.ids.has(id) && !creds.includes(id)).length - p.changes.length;
     return PM51.note(`${plural(p.changes.length, 'setting')} would change in ${destinationLabel(d)}. Nothing has changed yet.`, 'info')
       + Object.entries(byCat).map(([cat, list]) => PM51.panelSection(cat, PM51.kv(list.map(c => [rowLabel(c.id) || c.label, `${plainValue(c.id, c.destinationValue)}  →  ${plainValue(c.id, c.sourceValue)}`])), '', { icon: (CATS.find(x => x[0] === cat) || [, , 'sliders'])[2] })).join('')
       + PM51.panelSection('Skipped', PM51.kv([['Passwords, keys and sign-ins', creds.length ? `Never copied (${plural(creds.length, 'setting')})` : 'Never copied'], ['Already the same', plural(Math.max(0, sameCount), 'setting')], ['Kinds you did not pick', String(CATS.length - d.cats.length)], ['Device pairings and server choice', 'Never copied']]), '', { icon: 'lock' });
