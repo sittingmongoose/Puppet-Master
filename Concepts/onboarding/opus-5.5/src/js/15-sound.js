@@ -270,7 +270,7 @@
      its play's chain (chainOf, set by voice(); else the out node's level, as in a render or a preview): trim,
      intensity and jitter scale the room with the sound, and a quiet sound's room is as dark and as far left or right
      as the sound, so the dry-to-room balance is the same at every level */
-  const reverbs = new WeakMap(), roomOut = new WeakMap(), sendOf = new WeakMap(), chainOf = new WeakMap();
+  const reverbs = new WeakMap(), roomOut = new WeakMap(), roomWet = new WeakMap(), sendOf = new WeakMap(), chainOf = new WeakMap();
   function roomBuffer(ctx) {
     const key = 'room:' + ctx.sampleRate, cached = bufferOf(key);
     if (cached) return cached;
@@ -284,6 +284,7 @@
       conv = ctx.createConvolver();
       conv.buffer = roomBuffer(ctx); const wet = ctx.createGain(); wet.gain.value = 0.32; conv.connect(wet); wet.connect(roomOut.get(ctx) || out);
       reverbs.set(ctx, conv);
+      roomWet.set(ctx, wet);
     }
     return conv;
   }
@@ -1759,6 +1760,7 @@
     const ctx = typeof OfflineAudioContext !== 'undefined' && offlineContext instanceof OfflineAudioContext ? offlineContext : ensureContext();
     if (!ctx || ctx.state === 'closed') { drop(item, 'no-audio'); return null; }
     const isOff = typeof OfflineAudioContext !== 'undefined' && ctx instanceof OfflineAudioContext;
+    if (!isOff && S.muted) { drop(item, 'muted'); return null; }
     const sg = isOff ? 1 : sfxGain();
     if (!isOff && sg <= 0.001) { drop(item, 'volume'); return null; }
     const { kit, ev, opts, entry } = item, fns = poolOf(kit, ev);
@@ -1957,8 +1959,25 @@
     return true;
   };
   S.hushSfx = function hushSfx() {
-    active.forEach((h) => fade(h, 0.02));
+    queue.forEach((it) => drop(it, S.muted ? 'muted' : 'volume'));
+    queue.length = 0;
+    active.forEach((h) => fade(h, 0.015));
     active.length = 0;
+    if (S.ctx) {
+      const conv = reverbs.get(S.ctx), wet = roomWet.get(S.ctx);
+      if (conv || wet) {
+        reverbs.delete(S.ctx);
+        roomWet.delete(S.ctx);
+        const t = S.ctx.currentTime;
+        if (wet) {
+          try { wet.gain.cancelScheduledValues(t); wet.gain.setValueAtTime(wet.gain.value, t); wet.gain.linearRampToValueAtTime(0, t + 0.015); } catch (_) {}
+        }
+        window.setTimeout(() => {
+          if (conv) try { conv.disconnect(); } catch (_) {}
+          if (wet) try { wet.disconnect(); } catch (_) {}
+        }, 45);
+      }
+    }
   };
 
   /* ---- one audio path for other synths (NieR Menu sounds): this context, master, mute and gesture rule ---- */
@@ -2019,6 +2038,7 @@
     }
     /* unbound (or freshly accepted): apply. Unbound is a session-only preview — memory for this page only. */
     S.muted = !want;
+    if (S.muted) S.hushSfx();
     announce({ detail: { muted: S.muted, source: src, binding: S.binding(), outcome: bindable ? 'accepted' : 'preview' } });
     if (!S.muted && src !== 'soundmenu') S.play('toggleOn');
     return true;
@@ -2634,6 +2654,7 @@
     }
     /* sound off, a hold, or the part going off: the line and the music stop */
     function follow() {
+      if (S.muted) S.hushSfx();
       if (S.muted || holds.size) { hush(); stopMusic(0.2); return; }
       if (tune && !part('setup-music', true)) stopMusic(0.4);
       if (line && !part(line.part, line.part !== 'app-voice')) hush();

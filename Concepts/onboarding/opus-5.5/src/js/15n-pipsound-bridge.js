@@ -48,6 +48,7 @@
   const origSetMuted = P.setMuted.bind(P);
   P.setMuted = function setMuted(m) {
     const ok = S.setMuted(!!m, 'soundmenu');
+    if (S.muted && typeof S.hushSfx === 'function') S.hushSfx();
     P._syncMuted(!!S.muted);
     syncChatMute();
     syncMusic();
@@ -56,6 +57,7 @@
   };
 
   function syncMuteFromCore() {
+    if (S.muted && typeof S.hushSfx === 'function') S.hushSfx();
     P._syncMuted(!!S.muted);
     syncChatMute();
     syncMusic();
