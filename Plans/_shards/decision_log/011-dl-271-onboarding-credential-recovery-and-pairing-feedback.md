@@ -4,7 +4,7 @@ Source: `Plans/Decision_Log.md`
 
 Source lines: L28747-L64708
 
-Source SHA256: `44e280a5a04a3a945bd0822394e880fe6804d7581c326cd42528ba16861102ba`
+Source SHA256: `6447cdede389b82b8cb830ffebd60c34b322854153b945c2757d29c20fdeb96b`
 
 ---
 
@@ -35931,7 +35931,7 @@ canonical_text: |-
 
   Puppet Master builds these rules in from the first pilot crate, as INV-028 and AI-070 in the Architecture Invariants: a test profile for ordinary tests apart from the shipped release profile, one default integration-test program per crate laid out as the WorkNode format's test program, the Slint UI in its own crates, an injectable clock for timing tests that keeps every speed or latency budget as a real-clock speed check on a quiet host, and every build and test job sent through `fleet-build` instead of a named host.
 
-  The AI Account Center measurements back these choices. On 2026-11-24 thin LTO for shipped binaries built about twice as fast on the 5950X, while mold, cargo-nextest and sccache as configured gave no win. On 2026-12-05 rust-lld gave no win over the Microsoft linker on Windows because those test builds write no debug info, which is why the test profile keeps debug info off or at line tables only. Speed checks keep the release settings their budgets are meant for and run on a quiet host, as the WorkNode format and ATS-024 already require. The rules also settle crate placement: non-UI modules that the FinalGUISpec section 14.1 tree and the LSPS-045 example put in the Slint desktop crate live in core or service crates, with their names, behavior and owners unchanged.
+  The AI Account Center measurements back these choices. On 2026-11-24 thin LTO for shipped binaries built about twice as fast on the 5950X, while mold, cargo-nextest and sccache as configured gave no win. On 2026-12-05 rust-lld gave no win over the Microsoft linker on Windows because those test builds write no debug info, which is why the test profile keeps debug info off or at line tables only. Speed checks run on a quiet host under the run-validity rules of ATS-024 and ATS-086 and the WorkNode format; INV-028 adds that they build with the release profile, the settings their budgets are meant for. The rules also settle crate placement: non-UI modules that the FinalGUISpec section 14.1 tree and the LSPS-045 example put in the Slint desktop crate live in core or service crates, with their names, behavior and owners unchanged.
 
   Outside the plans, tools-lead owns `fleet-build`: its slot routing, per-host caps, the wrappers' host-name refusal, the warm per-host copy and the quiet-host filter that speed checks need. worknode-lead owns the WorkNode format's checks, including the clock scan and the refusal of a named host in a WorkNode. pm-build-coord owns how attempts reuse warm builds per host, the capacity check against the build slots, and naming the clock seam's crate and type.
 gui_related: false

@@ -4,7 +4,7 @@ Source: `Plans/Architecture_Invariants.md`
 
 Source lines: L4635-L4763
 
-Source SHA256: `b43a16bb48c875abfae85615723ddcc390d93b6524004391c034e1e3c6f56b25`
+Source SHA256: `5a90dc64074b1eff226f089d4b2272cd4eb321ad67a55ea61115dbb5cebfdab7`
 
 ---
 
@@ -91,14 +91,14 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Architecture_Invariants.md
 canonical_text: |-
-  INV-028: from the first pilot crate on, the Puppet Master Cargo workspace keeps ordinary tests and lints off the shipped release settings (no `--release`, no fat LTO, no `codegen-units = 1`, debug info off or `line-tables-only`), while a speed check for a plan's speed or latency budget builds with the release profile and runs outside the gate on a quiet host; links one default integration-test program per crate, whose root `crates/<crate>/tests/<program>/main.rs` holds only registration lines, with tests named `<module>::<check_id>`, registration lines of the same form allowed in `src` parent modules, and another program only for a test that needs a process of its own; keeps `.slint` sources and the `slint` and `slint-build` dependencies in UI crates that depend on the interface-model and UI command crates, not on core implementation crates; runs timing tests on an injectable clock while every speed or latency budget keeps a real-clock speed check; and sends every build and test job through `fleet-build`, never a named host, with per-host caps and no Cargo target folder shared by concurrent jobs.
+  INV-028: from the first pilot crate on, the Puppet Master Cargo workspace keeps ordinary tests and lints off the shipped release settings (no `--release`, no fat LTO, no `codegen-units = 1`, debug info off or `line-tables-only`), while a speed check for a plan's speed or latency budget builds with the release profile and runs outside the gate on a quiet host; links one default integration-test program per crate, whose root `crates/<crate>/tests/<program>/main.rs` holds only registration lines, with tests named `<module>::<check_id>`, registration lines of the same form allowed in `src` parent modules, and another program only for a test that needs a process of its own, as its own target root that the WorkNode adding it owns; keeps `.slint` sources and the `slint` and `slint-build` dependencies in UI crates that depend on the interface-model and UI command crates, not on core implementation crates; runs timing tests on an injectable clock while every speed or latency budget keeps a real-clock speed check; and sends every build and test job through `fleet-build`, never a named host, with per-host caps and no Cargo target folder shared by concurrent jobs.
 gui_related: false
 gui_classification_reason: Sets workspace build, test and crate-layout rules; it has no visible surface.
 depends_on: []
 unblocks: []
 acceptance_criteria:
 - "No ordinary test or clippy command in a WorkNode, gate, script or CI file passes `--release`, and the profile those tests build with sets neither fat LTO nor `codegen-units = 1` and keeps debug info at 0 or `line-tables-only`; a speed check for a plan budget builds with the release profile and runs outside the gate."
-- "Each crate with integration tests has one default integration-test program whose root holds only registration lines, and each additional program names the test that needs a process of its own."
+- "Each crate with integration tests has one default integration-test program whose root holds only registration lines, and each additional program is its own target root, owned by the WorkNode that adds it and naming the test that needs a process of its own."
 - "No core, runtime, storage, provider, service or interface-model crate depends on `slint`, `slint-build` or a UI crate or holds a `.slint` file, and no UI crate depends on a core, runtime, storage, provider or service implementation crate."
 - "Outside a speed check's test function, a test that reads the real clock, sleeps on it or uses an unpaused async timer fails the gate, and every speed or latency budget in the plans has a real-clock speed check on a quiet host."
 - "No WorkNode brief, build step, script or plan step names a build host or a per-host wrapper; every build and test job runs through `fleet-build`, and no two concurrent jobs share a Cargo target folder."
