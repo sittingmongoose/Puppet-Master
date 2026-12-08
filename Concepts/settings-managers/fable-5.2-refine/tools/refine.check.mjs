@@ -34,27 +34,36 @@ async function inventory(f) {
 			if (w.virtualAllSettings) continue;
 			window.PM12_KIMI.navigate(d.id, w.id); await wait(1200);
 			const find = () => [...document.querySelectorAll('#pm-settings-root .workspace-block')].find((b) => b.dataset.workspaceBlock === w.id);
-			const populated = async () => {
+			const tabButton = (b, id) => b.querySelector(`.pm51-mgr > .pm51-tabs [role="tab"]#${CSS.escape(id)}`);
+			const populated = async (tabId) => {
 				for (const deadline = performance.now() + 15000; performance.now() < deadline; await wait(150)) {
 					const b = find(), body = b?.querySelector('[data-workspace-mounted="true"]');
 					if (!body) continue;
+					if (tabId) {
+						const tab = tabButton(body, tabId);
+						const panel = tab?.closest('.pm51-mgr').querySelector(':scope > [role="tabpanel"]:not(.o55-leaving)');
+						if (tab?.getAttribute('aria-selected') !== 'true' || panel?.getAttribute('aria-labelledby') !== tabId) continue;
+					}
 					const pending = [...body.querySelectorAll('[data-o55-fill="pending"]')];
 					if (!pending.length) return b;
 					const folds = new Set(pending.map(list => list.closest('details:not([open])')).filter(Boolean));
 					for (const fold of folds) fold.querySelector(':scope > summary')?.click();
 				}
-				throw new Error(`Could not read all Settings rows of ${d.id}/${w.id}`);
+				throw new Error(`Could not read all Settings rows of ${d.id}/${w.id}${tabId ? '/' + tabId : ''}`);
 			};
 			let b = await populated();
-			const tabs = [...b.querySelectorAll('[role=tablist]')].filter((n) => n.getClientRects().length)[0];
-			const n = tabs ? tabs.querySelectorAll('[role=tab]').length : 1;
-			for (let i = 0; i < n; i++) {
+			const tabs = [...b.querySelectorAll('.pm51-mgr > .pm51-tabs [role="tab"]')].map(tab => tab.id);
+			for (const tabId of tabs.length ? tabs : [null]) {
 				/* wait for the clicked tab to be the chosen one, then for its page: a fixed wait once read the tab before */
-				if (tabs) { const tl = () => find().querySelectorAll('[role=tablist]')[0].querySelectorAll('[role=tab]'); tl()[i].click(); for (let k = 0; k < 30; k++) { await wait(150); const cur = tl()[i]; if (cur && cur.getAttribute('aria-selected') === 'true') break; } await wait(700); }
-				b = await populated();
-				views.push(`${d.id}/${w.id}/${i}`);
-				b.querySelectorAll('[id^="setting-"], [data-setting-id]').forEach((r) => ids.add((r.id && r.id.indexOf('setting-') === 0 ? r.id.slice(8) : '') || r.getAttribute('data-setting-id')));
-				b.querySelectorAll('[data-action]').forEach((x) => actions.add(x.getAttribute('data-action')));
+				if (tabId && tabButton(b, tabId)?.getAttribute('aria-selected') !== 'true') tabButton(b, tabId)?.click();
+				b = await populated(tabId);
+				views.push(`${d.id}/${w.id}/${tabId || 'page'}`);
+				b.querySelectorAll('[id^="setting-"], [data-setting-id]').forEach(r => {
+					if (!r.closest('.o55-leaving')) ids.add(r.id.startsWith('setting-') ? r.id.slice(8) : r.getAttribute('data-setting-id'));
+				});
+				b.querySelectorAll('[data-action]').forEach(x => {
+					if (!x.closest('.o55-leaving')) actions.add(x.getAttribute('data-action'));
+				});
 			}
 		}
 		return { ids: [...ids].sort(), actions: [...actions].sort(), views };
