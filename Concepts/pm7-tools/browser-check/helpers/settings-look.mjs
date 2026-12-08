@@ -46,6 +46,26 @@ async function sample(t, f) {
 	const c = [med(0), med(1), med(2)];
 	return { rgb: c, lum: (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255 };
 }
+const READ_TOLERANCE = 2;
+const MAX_READS = 12;
+const appFrames = (f, count) => f.evaluate((n) => new Promise((done) => {
+	const giveUp = setTimeout(done, 1500);
+	const next = (left) => (left ? requestAnimationFrame(() => next(left - 1)) : (clearTimeout(giveUp), done()));
+	next(n);
+}), count);
+async function steadySample(t, f) {
+	let last = null, firstRgb = null;
+	for (let reads = 1; reads <= MAX_READS; reads++) {
+		await appFrames(f, 2).catch(() => {});
+		const s = await sample(t, f);
+		if (!s) return null;
+		firstRgb = firstRgb || s.rgb;
+		if (last && s.rgb.every((v, i) => Math.abs(v - last.rgb[i]) <= READ_TOLERANCE)) return { ...s, reads, firstRgb };
+		last = s;
+	}
+	return { ...last, reads: MAX_READS, firstRgb, unsteady: true };
+}
+const readNote = (s) => (s && (s.unsteady || s.reads > 2) ? `${s.unsteady ? `no two reads agreed in ${s.reads}` : `steady after ${s.reads} reads`}, first read rgb(${s.firstRgb.join(',')})` : '');
 const painted = (f) => f.evaluate(() => {
 	const theme = document.documentElement.getAttribute('data-theme') || '';
 	return { theme, nier: !!(window.PM_NIER && PM_NIER.on()) || theme.startsWith('nier') || document.documentElement.getAttribute('data-o55-nier') === 'on' };
@@ -61,8 +81,9 @@ export async function captureBaseline(t, f) {
 	await f.waitForFunction(settled, null, { timeout: 15000 }).catch(() => {});
 	const got = await painted(f);
 	if (!lookHeld('basic-dark', got)) return null;
-	const s = await sample(t, f);
+	const s = await steadySample(t, f);
 	if (s) baselines.set(t, s);
+	if (readNote(s)) t.log(`Basic Dark baseline: ${readNote(s)}`);
 	return s;
 }
 
@@ -147,9 +168,19 @@ export async function guardPaintedLook(t, f, look, where) {
 		await f.waitForFunction(settled, null, { timeout: 20000 }).catch(() => {});
 		await t.page.waitForTimeout(600);
 	}
+	if (t.args.lookWhite) {
+		await f.evaluate(() => {
+			const sheet = document.createElement('div');
+			sheet.id = 'bc-look-white-bite';
+			sheet.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:2147483647;pointer-events:none';
+			document.body.appendChild(sheet);
+		});
+	}
 	const got = await painted(f);
 	const attr = lookHeld(look, got);
-	const s = await sample(t, f).catch(() => null);
+	const s = await steadySample(t, f).catch(() => null);
+	if (t.args.lookWhite) await f.evaluate(() => document.getElementById('bc-look-white-bite')?.remove());
+	if (readNote(s)) t.log(`${where}: ${readNote(s)}`);
 	const base = baselines.get(t);
 	const mode = look.split('-')[1];
 	const modeOk = !!s && (mode === 'light' ? s.lum > 0.5 : s.lum < 0.5);
