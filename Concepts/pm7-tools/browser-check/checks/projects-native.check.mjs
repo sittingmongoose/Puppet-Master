@@ -114,12 +114,17 @@ export const tests = {
 				await f.locator('[data-c-key="' + key + '"]').click();
 				await f.locator('#panel-settings.active #pm-settings-root').waitFor({ state: 'visible' });
 				const route = await f.evaluate(() => {
-					const { domain, workspace } = window.PM12_KIMI.getState();
-					return { page: window.PM_PAGES.current, domain, workspace, project: window.PM7_SETTINGS_TOME.project()?.id };
+					const { domain, workspace, home } = window.PM12_KIMI.getState();
+					return { page: window.PM_PAGES.current, domain, workspace, home, project: window.PM7_SETTINGS_TOME.project()?.id };
 				});
 				const validDomain = route.domain === domain || (workspace === 'servers' && route.domain === 'servers-access');
-				await t.check(workspace + ' opens its settings manager (No project chat ' + (noProject ? 'opened' : 'unopened') + ')', route.page === 'settings' && route.workspace === workspace && validDomain, JSON.stringify(route));
-				if (workspace === 'project-settings') await t.equal('Project settings uses the chosen Project', route.project, project);
+				await t.check(workspace + ' opens its settings manager (No project chat ' + (noProject ? 'opened' : 'unopened') + ')', route.page === 'settings' && route.home === false && route.workspace === workspace && validDomain, JSON.stringify(route));
+				if (workspace === 'project-settings') {
+					await t.equal('Project settings uses the chosen Project', route.project, project);
+					const catalog = f.locator('#panel-settings.active #section-all-settings input.all-settings-query');
+					await catalog.waitFor({ state: 'visible', timeout: 8000 });
+					await t.visible(catalog, 'The selected Project’s catalog is visible and searchable');
+				}
 			}
 		}
 	},

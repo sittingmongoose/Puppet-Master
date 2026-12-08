@@ -917,9 +917,12 @@
         openSettings('projects', 'project-settings');
         return;
       }
-      setActive(id);
-      if (section?.startsWith('Backup')) openSettings('system', 'backup');
-      else openSettings('projects', 'project-settings');
+      if (!setActive(id)) return;
+      queueMicrotask(() => {
+        if (!get(id)?.active) return;
+        if (section?.startsWith('Backup')) openSettings('system', 'backup');
+        else openSettings('projects', 'project-settings');
+      });
     },
     /* cmd.project.archive / cmd.project.unarchive: reversible; nothing on disk changes */
     async archive(id) {
