@@ -11,7 +11,7 @@
    type never under 11 px, colour only for status. */
 
 /* ------------------------------------------------------------------ the mount */
-#panel-projects.page-projects { padding: 0 !important; overflow: hidden !important; flex-direction: column; }
+#panel-projects.page-projects { padding: 0; overflow: hidden; flex-direction: column; }
 /* shown only while it is the active page: the host's own .page / .page.active rule decides, so Home and Usage are never
    drawn with Projects underneath */
 #panel-projects.page-projects.active { display: flex; }
@@ -75,7 +75,7 @@ html[data-theme^="retro"] .pjx-safe { border-top-width: 2px; }
   background: color-mix(in srgb, var(--background, #000) 58%, transparent); opacity: 0; transition: opacity 160ms var(--pmu-ease-out, ease); }
 .pjx-dlg-back[data-open] { opacity: 1; }
 .pjx-dlg-back[data-leaving] { opacity: 0; }
-.pjx-dlg-back > .pmu-shell.pjx-dlg-shell { display: contents !important; }
+:is(#panel-usage, [data-pmu-host="projects-dialog"]).pjx-dlg-back > .pmu-shell.pjx-dlg-shell { display: contents; }
 .pjx-dlg { position: relative; width: min(560px, 100%); max-height: min(760px, calc(100vh - 48px)); display: flex; flex-direction: column; box-sizing: border-box;
   background: var(--pmu-card); color: var(--pmu-ink); border: var(--pmu-bw, 1px) solid var(--pmu-rule-strong, var(--pmu-rule)); border-radius: var(--pmu-r-card);
   box-shadow: var(--pmu-shadow-pop); font-family: var(--pmu-font); font-size: 13px; line-height: 1.45;
@@ -98,7 +98,7 @@ html[data-theme^="retro"] .pjx-dlg-back, html[data-o55-nier="on"] .pjx-dlg-back 
 /* Liquid Glass: the dialog is a dense menu sheet (glass.js mounts it from data-lg-surface); nothing inside paints a plate.
    A Glass sheet is never transformed, entrance included: it arrives by its scrim's opacity alone */
 html[data-lg="on"][data-theme^="glass"] .pjx-dlg[data-lg-surface] { background: transparent; border-color: transparent; box-shadow: none; }
-html[data-theme^="glass"] .pjx-dlg, html[data-theme^="glass"] .pjx-dlg-back[data-open] .pjx-dlg { transform: none !important; transition: none !important; }
+html[data-theme^="glass"] .pjx-dlg, html[data-theme^="glass"] .pjx-dlg-back[data-open] .pjx-dlg { transform: none; transition: none; }
 /* @pm7-lg-slot onboarding/opus-5.5/base/style/pm6-css-projects/G0247.css */
 
 /* ------------------------------------------------------------------ YOLO at a yes-point: the mark, the word and one sentence */

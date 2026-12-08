@@ -143,9 +143,9 @@ html[data-lg="on"][data-theme^="glass"] #pjxc .pjxc-needbtn { background: var(--
 #pjxc .pjxc-row[aria-current="true"] .pjxc-row-name { color: var(--pm-switch-ink-on, var(--pmu-ink)); }
 html[data-lg="on"][data-theme^="glass"] #pjxc .pjxc-row[aria-current="true"] .pjxc-row-ico { color: var(--accent-blue, var(--accent-primary)); }
 /* an opaque chip (Retro's reverse video, NieR's ink bar): every word, glyph and mark inside reads in the chip's one ink */
-:is(html[data-theme^="retro"], html[data-o55-nier="on"]) #pjxc .pjxc-row[aria-current="true"] :is(.pjxc-row-ico, .pjxc-row-name, .pjxc-row-line, .pjxc-row-mark, .pjxc-row-mark .nx-st, .pjxc-row-mark svg) {
-  color: var(--pm-switch-ink-on) !important; --nx-ink: var(--pm-switch-ink-on); }
-:is(html[data-theme^="retro"], html[data-o55-nier="on"]) #pjxc .pjxc-row[aria-current="true"] .pjxc-row-mark .nx-st { background: transparent !important; box-shadow: none !important; }
+:is(html[data-theme^="retro"], html[data-o55-nier="on"]) #pjxc .pjxc-row[aria-current="true"] :is(.pjxc-row-ico, .pjxc-row-name, .pjxc-row-line, .pjxc-row-mark, .pjxc-row-mark .nx-st, .pjxc-row-mark svg) { --nx-ink: var(--pm-switch-ink-on); }
+html[data-pm-projects]:is([data-theme^="retro"], [data-o55-nier="on"]) #pjxc.pmu-shell .pjxc-row[aria-current="true"] :is(.pjxc-row-ico, .pjxc-row-name, .pjxc-row-line, .pjxc-row-mark, .pjxc-row-mark .nx-st, .pjxc-row-mark svg) { color: var(--pm-switch-ink-on); }
+:is(html[data-theme^="retro"], html[data-o55-nier="on"]) #pjxc .pjxc-row[aria-current="true"] .pjxc-row-mark .nx-st { background: transparent; box-shadow: none; }
 /* NieR: the cursor is an ink bar with paper words, as on Usage's room list */
 html[data-o55-nier="on"] #pjxc .pjxc-row:hover:not([aria-current="true"]) { background: var(--o55-nier-ink); color: var(--o55-nier-on-ink); }
 html[data-o55-nier="on"] #pjxc .pjxc-row:hover:not([aria-current="true"]) :is(.pjxc-row-ico, .pjxc-row-name, .pjxc-row-line) { color: var(--o55-nier-on-ink); }
@@ -348,7 +348,7 @@ html[data-pm-projects] #pjxc .pjxc-hero .pjxc-acts.pmu-headctl { justify-content
 html[data-lg="on"][data-theme^="glass"] #pjxc .pjxc-pastefield { background: var(--lg-fill); border-color: var(--lg-line); }
 /* the field is the box; the bare input inside it paints nothing of its own (Glass gives inputs a fill) */
 /* (the id twice: Glass fills every input at one id and six classes; these two inputs are parts of a field that is filled) */
-html[data-pm-projects] #pjxc#pjxc :is(.pjxc-paste-in, .pjxc-search-in) { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+html[data-pm-projects] #pjxc#pjxc :is(.pjxc-paste-in, .pjxc-search-in) { background: transparent !important; border: 0 !important; box-shadow: none; border-radius: 0; }
 #pjxc .pjxc-detect { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-height: 32px; font-size: 12.5px; line-height: 17px; color: var(--pmu-ink-2); }
 #pjxc .pjxc-detect > .pjx-st-mark { align-self: center; }
 #pjxc .pjxc-detect-text { display: flex; flex-direction: column; min-width: 0; flex: 1 1 200px; }
@@ -575,7 +575,7 @@ html[data-pm-projects] #pjxc .pjxc-head.pmu-stagehead[data-tight] > .pjxc-acts.p
 html[data-lg="on"][data-theme^="glass"][data-pm-projects] #pjxc .pjxc-lib.pmu-rail { margin: 0 6px 0 2px; padding-bottom: 6px; }
 html[data-lg="on"][data-theme^="glass"][data-pm-projects] #pjxc .pjxc-head.pmu-stagehead { margin: 0 6px 6px 0; }
 html[data-lg="on"][data-theme^="glass"][data-pm-projects] #pjxc .pjxc-body { padding: 2px 6px 24px 0; }
-html[data-lg="on"][data-theme^="glass"][data-pm-projects] #pjxc .pjxc-plate.pmu-card, html[data-lg="on"][data-theme^="glass"][data-pm-projects] #pjxc .pjxc-way.pmu-card { border-radius: var(--lg-r-card) !important; }
+html[data-lg="on"][data-theme^="glass"][data-pm-projects] #pjxc .pjxc-plate.pmu-card, html[data-lg="on"][data-theme^="glass"][data-pm-projects] #pjxc .pjxc-way.pmu-card { border-radius: var(--lg-r-card); }
 html[data-lg="on"][data-theme^="glass"] #pjxc :is(.pjxc-ghead, .pjxc-count, .pmu-cardsub, .pjxc-headsub), html[data-lg="on"][data-theme^="glass"] #pjxc .pjxc-row-line:not([data-tone="blocked"]):not([data-tone="attention"]) { color: var(--text-secondary); }
 /* Glass Light: words take the text ink and the marks keep the tone (as the core's status words do) */
 html[data-lg="on"][data-theme="glass-light"] #pjxc .pjxc-row-line[data-tone] { color: var(--text-primary); font-weight: 550; }
@@ -698,7 +698,7 @@ html[data-pm-projects] #pjxc .pjxc-review .pjxc-commit .pmw-act .pjxc-blabel { w
 @container pjx (max-width: 999.98px) { html[data-pm-projects] #pjxc.pmu-shell { --pjxc-libw: 256px; } }
 /* Friendly rounds every button into a capsule: a segment keeps the look's soft corner instead (no pills) */
 html[data-theme^="friendly"] :is(#pjxc, .pjx-dlg-back[data-projects-dialog]) .pjx-seg { border-radius: 10px; }
-html[data-theme^="friendly"] :is(#pjxc, .pjx-dlg-back[data-projects-dialog]) .pjx-seg-btn { border-radius: 7px !important; }
+html[data-theme^="friendly"] :is(#pjxc, .pjx-dlg-back[data-projects-dialog]) .pjx-seg-btn { border-radius: 7px; }
 #pjxc .pjxc-making { padding: 10px 16px; border-bottom: 1px solid var(--pmu-rule-2); font-weight: 600; }
 /* a place or a name in a fact's value wraps inside it rather than pushing the plate wider (the backup place, a fork) */
 html[data-pm-projects] #pjxc .pjxc-facts .pmu-factv .pjxc-code { white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
