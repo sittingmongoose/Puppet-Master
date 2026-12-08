@@ -84,9 +84,9 @@
     if (typeof TRANSFER_CATEGORY_SETTING_IDS === 'undefined') return;
     window.PM_SETTINGS_PROJECT_SNAPSHOTS = window.PM_SETTINGS_PROJECT_SNAPSHOTS || {};
     const snaps = window.PM_SETTINGS_PROJECT_SNAPSHOTS;
-    const open = window.PM7_SETTINGS_TOME.shellProject()?.id;
-    if (!snaps.harbor) snaps.harbor = { ...exampleSnapshot('harbor', 0, 1), transferOnly: open === 'harbor' };
-    if (!snaps.loom) snaps.loom = { ...exampleSnapshot('loom', 3, 2), transferOnly: open === 'loom' };
+    const visited = window.PM7_SETTINGS_TOME.hasLoadedProjectSettings;
+    if (!snaps.harbor) snaps.harbor = { ...exampleSnapshot('harbor', 0, 1), transferOnly: visited('harbor') };
+    if (!snaps.loom) snaps.loom = { ...exampleSnapshot('loom', 3, 2), transferOnly: visited('loom') };
   }
   /* a file is read into a snapshot the engine can preview and copy from (this preview's stand-in for parsing it) */
   function readFile(file) {
