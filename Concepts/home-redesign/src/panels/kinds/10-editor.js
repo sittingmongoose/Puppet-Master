@@ -4034,10 +4034,13 @@ function mountEditor(host, st, api) {
     },
     /* the Customize screen's preview: scripted moves for its Try it row */
     demo: !preview ? null : {
-      place: function (r, c, ar, ac) { anchor = ar != null ? { r: ar, c: ac } : null; caret = { r: clamp(r, 0, V.n - 1), c: c }; markCurrentRow(); renderOverlays(); updatePos(); queueDraw(); },
+      /* Refine (Jared, 2026-11-21: in the Customize example "it cuts off things that are happening on the right. For one
+         example, typing in the editor"): every scripted move brings its caret into view sideways as well, as a real
+         keystroke does (ensureCaretVisible), so what a try does is seen whatever the example's width */
+      place: function (r, c, ar, ac) { anchor = ar != null ? { r: ar, c: ac } : null; caret = { r: clamp(r, 0, V.n - 1), c: c }; markCurrentRow(); ensureCaretVisible(); renderOverlays(); updatePos(); queueDraw(); },
       jump: function (r, c) {
         jumpSoon(); caret = { r: clamp(r, 0, V.n - 1), c: c }; anchor = null;
-        markCurrentRow(); scrollToY(yAt(caret.r, caret.c)); renderOverlays(); updatePos(); queueDraw();
+        markCurrentRow(); ensureCaretVisible(); renderOverlays(); updatePos(); queueDraw();
       },
       /* a jump to a line as Go to line makes one, centred: it glides with Smooth scrolling and jumps without (Sol's review
          of the customizer audit: the preview showed no difference between the Smooth scrolling choices) */
@@ -4057,7 +4060,7 @@ function mountEditor(host, st, api) {
           invalidateTokens(d, start.r, 1, 1); d.version++;
           i++; self.typed.n = i;
           caret = { r: start.r, c: start.c + i };
-          typingMove = true; renderRows(true); renderOverlays();
+          typingMove = true; ensureCaretVisible(); renderRows(true); renderOverlays();
           timers.demo = setTimeout(next, 55);
         })();
       },
@@ -4065,7 +4068,7 @@ function mountEditor(host, st, api) {
         var L0 = d.lines; L0[start.r] = L0[start.r].slice(0, start.c) + L0[start.r].slice(start.c + n);
         invalidateTokens(d, start.r, 1, 1); d.version++;
         if (this.typed && this.typed.start === start) this.typed = null;
-        caret = { r: start.r, c: start.c }; typingMove = true; renderRows(true); renderOverlays();
+        caret = { r: start.r, c: start.c }; typingMove = true; ensureCaretVisible(); renderRows(true); renderOverlays();
       },
       /* Step back shows an editor you are not in as this scope draws one: faded only when Fade editors I'm not in is on
          (the customizer audit: it faded with the option off) */

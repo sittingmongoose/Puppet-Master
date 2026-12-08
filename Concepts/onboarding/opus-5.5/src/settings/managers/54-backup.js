@@ -182,8 +182,7 @@
     const body = tab === 'destinations' ? renderDestinations() : tab === 'restore' ? renderRestore() : tab === 'history' ? renderHistory() : renderBackup();
     return PM51.page({ id: ID, key: KEY, tabs: TABS, active: tab, body, quiet: [
       { label: 'Reset backup defaults', action: 'pm51-backup-reset' },
-      { label: 'How backups work', action: 'pm51-backup-help' },
-      { label: 'Open Readiness & Doctor', action: 'pm51-go', data: { domain: 'system', workspace: 'doctor' } }
+      { label: 'How backups work', action: 'pm51-backup-help' }
     ] });
   }
   PM51.manager('backup', { render });

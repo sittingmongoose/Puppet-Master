@@ -82,6 +82,37 @@
   const selectedPersona = () => shown().find(p => p.id === PM51.sel(ID)) || shown()[0];
   const selectedCrew = () => crews().find(c => c.id === PM51.sel(CREW_SEL)) || crews()[0];
   const refresh = () => PM51.refresh(ID, { swap: false });
+  /* ---------- a crew member's model -------------------------------------------------------------------------------
+     Jared, 2026-11-24: "In the crew manager there is no way to set the models when you make a crew template."
+     A crew keeps a model for each member who needs a particular one (c.models, by member name); a member without one
+     follows the crew's model route, as every member did before. The control is the shared model picker with depth inside
+     it (kit.d/31-model-rows.js): it is registered here as a model row of its own, so its first choice is "Follow the
+     model route" and the rest are the models that are ready. A member's depth is kept beside its model under a key of
+     its own (the picker's depth store), per crew and member; the guided window works on a draft key and hands its
+     depths to the crew when it is saved, so closing the window changes nothing. */
+  const CREW_MODEL = 'personas.crew.member-model', ROUTE = 'inherit';
+  (function crewModelChoices() {
+    if (typeof O55_MODEL_CANON !== 'object' || !O55_MODEL_CANON || O55_MODEL_CANON[CREW_MODEL]) return;
+    O55_MODEL_CANON[CREW_MODEL] = { label: 'Model', options: [ROUTE], inheritFrom: 'normal_defaults', inheritLabel: 'Follow the model route' };
+    O55L.bySetting[CREW_MODEL] = Object.assign({}, O55L.bySetting[CREW_MODEL] || {}, { [ROUTE]: 'Follow the model route' });
+  })();
+  const crewModels = c => c.models || (c.models = {});
+  const depths = () => { const st = PM51.s(); return st.o55Depth || (st.o55Depth = {}); };
+  const depthKey = (crewId, name) => `crew:${crewId}:${name}`;
+  const moveDepths = (from, to, members, keep) => members.forEach(n => { const d = depths(), v = d[depthKey(from, n)]; if (v) d[depthKey(to, n)] = clone(v); else delete d[depthKey(to, n)]; if (!keep) delete d[depthKey(from, n)]; });
+  const modelControl = (crewId, name, value, action) => PM51.modelSelect(CREW_MODEL, value || ROUTE, { action, data: { crew: crewId, member: name }, label: `Model for ${name}`, depthKey: depthKey(crewId, name) });
+  const modelRows = (crewId, members, lead, models, action, last) => PM51.rows(members.map(n => ({ label: n, pill: n === lead ? `<span class="rf-crew-lead">Lead</span>` : '', control: modelControl(crewId, n, models[n], action) })).concat(last || []), { cls: 'rf-crew-models' });
+  const pickedCount = (members, models) => members.filter(n => models[n] && models[n] !== ROUTE).length;
+  /* the example crews open with one model picked, so the list shows what a pick looks like (a concept's prefilled choice) */
+  const seedCrewModels = () => {
+    const st = ps(); if (st.crewModelsSeeded) return; st.crewModelsSeeded = true;
+    const c = crews()[0], ready = PM51.readyModels ? PM51.readyModels() : [];
+    if (!c || c.models || !ready.length || !(c.members || []).length) return;
+    const who = c.lead && c.members.includes(c.lead) ? c.lead : c.members[0];
+    crewModels(c)[who] = ready[0].value;
+    const levels = (typeof O55_DEPTH === 'object' && O55_DEPTH && O55_DEPTH[ready[0].value]) || [];
+    if (levels.includes('High')) depths()[depthKey(c.id, who)] = { model: String(ready[0].value), effort: 'High' };
+  };
   const chips = list => `<span class="pm51-chips">${(list || []).map(t => PM51.chip(t)).join('')}</span>`;
   const handoffLabel = v => (HANDOFFS.find(x => x[0] === v || x[1] === v) || [v, String(v || '').replace(/receipts?/i, 'summary')])[1];
   const on = v => v === true || v === 'on' || v === 'true';
@@ -327,26 +358,31 @@
   /* ---------- Crews ---------------------------------------------------- */
   function crewsTab() {
     const enabled = on(PM51.value(S.crews));
-    const head = PM51.section({ title: 'Crews', help: 'Teams of personas that work on one Goal together.', body: PM51.bound.rows([S.crews]) + (enabled ? '' : PM51.note('Crews are off. You can still set them up; nothing uses them until you turn this on.', 'info')) });
+    const head = PM51.section({ title: 'Crews', help: 'Teams of personas that work on one job together.', body: PM51.bound.rows([S.crews]) + (enabled ? '' : PM51.note('Crews are off. You can still set them up; nothing uses them until you turn this on.', 'info')) });
     const c = selectedCrew();
     if (!c) return head + PM51.empty('No crews yet', 'A crew is a team of personas that work together.', { label: 'New crew', icon: 'plus', action: 'pm51-personas-crew-new' }) + PM51.slot();
+    seedCrewModels();
+    /* the members are a list with each one's model on its row (it was a row of name tags, with no model anywhere) */
     const body = PM51.rows([
       { label: 'Lead', help: 'Coordinates the others and reports back.', value: c.lead || 'Nobody; each works alone' },
-      { label: 'Members', control: chips(c.members) },
-      { label: 'Model route', value: c.route },
       { label: 'What members hand on', help: 'What each member passes to the next.', value: handoffLabel(c.handoff) },
       { label: 'Members working at once', help: 'How many may be busy at the same time.', value: `Up to ${c.concurrency}` }
-    ]) + PM51.advanced(PM51.section({ title: 'How handoffs work', body: PM51.kv([['Task summary', 'What was asked, what was done, what was checked, and what is left'], ['Context passed on', 'Only what the next member needs'], ['Disagreements', 'The lead decides and records why'], ['Failed handoff', 'Returns to the lead instead of stalling']]) }));
+    ]) + PM51.section({
+      title: 'Members and their models', help: 'Pick a model for a member who needs a particular one. The others follow the crew\u2019s model route.',
+      action: { label: 'Add member', small: true, icon: 'plus', action: 'pm51-personas-crew-add-member', data: { id: c.id } },
+      body: ((c.members || []).length ? '' : PM51.note('Nobody is in this crew yet.', 'info'))
+        + modelRows(c.id, c.members || [], c.lead, crewModels(c), 'pm51-personas-crew-model', [{ label: 'Model route', help: 'For members without a model of their own.', value: c.route }])
+    }) + PM51.advanced(PM51.section({ title: 'How handoffs work', body: PM51.kv([['Task summary', 'What was asked, what was done, what was checked, and what is left'], ['Context passed on', 'Only what the next member needs'], ['Disagreements', 'The lead decides and records why'], ['Failed handoff', 'Returns to the lead instead of stalling']]) }));
     return head + PM51.listDetail({
       id: ID, rosterTitle: 'Crews', count: crews().length, selectAction: 'pm51-personas-select-crew',
       add: { action: 'pm51-personas-crew-new', label: 'New crew' },
       items: crews().map(x => ({ id: x.id, title: x.name, meta: `${(x.members || []).length} members · led by ${x.lead || 'nobody'}`, avatar: icon('users'), selected: x.id === c.id })),
       detail: {
-        title: c.name, subtitle: `${(c.members || []).length} members · ${c.route}`,
+        title: c.name, subtitle: (() => { const n = pickedCount(c.members || [], crewModels(c)); return `${(c.members || []).length} members · ${n ? `${n} with a model of ${n === 1 ? 'its' : 'their'} own` : c.route}`; })(),
         primary: { label: 'Edit', icon: 'edit', action: 'pm51-personas-crew-edit', data: { id: c.id } },
         menu: anchor => menu(anchor, [
           { label: 'Add member', icon: 'plus', onClick: () => addMember(c) },
-          { label: 'Duplicate', icon: 'copy', onClick: () => { const copy = clone(c); copy.id = newId('crew'); copy.name = c.name + ' copy'; crews().push(copy); PM51.setSel(CREW_SEL, copy.id); saveState(); refresh(); PM51.toast('Crew duplicated', copy.name); } },
+          { label: 'Duplicate', icon: 'copy', onClick: () => { const copy = clone(c); copy.id = newId('crew'); copy.name = c.name + ' copy'; moveDepths(c.id, copy.id, c.members || [], true); crews().push(copy); PM51.setSel(CREW_SEL, copy.id); saveState(); refresh(); PM51.toast('Crew duplicated', copy.name); } },
           { separator: true },
           { label: 'Delete', icon: 'trash', danger: true, onClick: () => PM51.confirm(`Delete “${c.name}”?`, 'The personas in it are kept.', 'Delete', () => { const i = crews().indexOf(c); if (i >= 0) crews().splice(i, 1); for (const p of personas()) p.crews = (p.crews || []).filter(n => n !== c.name); PM51.setSel(CREW_SEL, (crews()[0] || {}).id); saveState(); refresh(); PM51.toast('Crew deleted', c.name, 'warning'); }, true) }
         ], c.name),
@@ -358,10 +394,13 @@
     const isNew = !c;
     const seedMembers = (() => { const v = PM51.value(S.crewMembers); return Array.isArray(v) && v.length ? v.filter(n => names().includes(n)) : []; })();
     const seedLead = String(PM51.value(S.crewLead) || 'Parent assistant');
-    const draft = c ? { name: c.name, members: (c.members || []).slice(), lead: c.lead || '', handoff: HANDOFFS.some(x => x[0] === c.handoff) ? c.handoff : HANDOFFS[0][0], atOnce: c.concurrency || 3, route: c.route }
-      : { name: '', members: seedMembers, lead: seedLead === 'None' ? '' : (seedMembers[0] || ''), handoff: HANDOFFS[0][0], atOnce: Number(PM51.value(S.crewAtOnce)) || 3, route: 'Per persona' };
+    const draft = c ? { name: c.name, members: (c.members || []).slice(), lead: c.lead || '', handoff: HANDOFFS.some(x => x[0] === c.handoff) ? c.handoff : HANDOFFS[0][0], atOnce: c.concurrency || 3, route: c.route, models: Object.assign({}, c.models || {}) }
+      : { name: '', members: seedMembers, lead: seedLead === 'None' ? '' : (seedMembers[0] || ''), handoff: HANDOFFS[0][0], atOnce: Number(PM51.value(S.crewAtOnce)) || 3, route: 'Per persona', models: {} };
+    /* the window's picks and their depths live under a draft key until the crew is saved */
+    draft.key = newId('draft');
+    if (c) moveDepths(c.id, draft.key, names(), true);
     PM51.wizard({
-      title: isNew ? 'New crew' : `Edit ${c.name}`, subtitle: 'A crew is a team of personas that work on one Goal together, with a lead.', eyebrow: 'Crew', icon: 'users',
+      title: isNew ? 'New crew' : `Edit ${c.name}`, subtitle: 'A crew is a team of personas that work on one job together, with a lead.', eyebrow: 'Crew', icon: 'users',
       draft, finishLabel: isNew ? 'Create crew' : 'Save',
       steps: [
         { label: 'Name', icon: 'edit', title: 'What is the crew called?', lead: isNew ? 'Members and the lead start from "New crews start with".' : '', recap: d => d.name,
@@ -373,17 +412,24 @@
           check: d => d.members.length < 2 ? 'Pick at least two members.' : '' },
         { label: 'Lead', icon: 'star', title: 'Who leads it?', lead: 'The lead hands out the work and reports back.', recap: d => d.lead || 'Nobody',
           render: d => PM51.tiles(d.members.map(n => ({ title: n, text: (personas().find(p => p.name === n) || {}).description || '', icon: 'star', selected: d.lead === n, data: { name: n } })).concat([{ title: 'Nobody', text: 'Each member works alone; the assistant you talk to collects the results.', icon: 'users', selected: !d.lead, data: { name: '' } }]), { action: 'pm51-personas-w-lead' }) },
+        { label: 'Models', icon: 'brain', title: 'Which model does each member use?', lead: 'Pick one for a member who needs a particular model. The others follow the model route.',
+          recap: d => { const n = pickedCount(d.members, d.models); return n ? `${n} picked` : d.route; },
+          render: d => modelRows(d.key, d.lead && d.members.includes(d.lead) ? [d.lead, ...d.members.filter(n => n !== d.lead)] : d.members, d.lead, d.models, 'pm51-personas-w-model',
+            [{ label: 'Model route', help: 'For members without a model of their own. Per persona lets each member use its own.', cls: 'rf-crew-route', control: PM51.dropdown(d.route, withCurrent(['Per persona', ...routes()], d.route).map(v => ({ value: v, label: v })), { cls: 'o55-cw-route', label: 'Model route' }) }]),
+          collect: (w, d) => { const r = w.querySelector('.o55-cw-route'); if (r) d.route = r.value; w.querySelectorAll('.rf-crew-models select[data-member]').forEach(sel => { d.models[sel.dataset.member] = sel.value; }); } },
         { label: 'Teamwork', icon: 'sliders', title: 'How should they work together?', lead: 'What each member passes on, and how many work at once.',
-          render: d => `<div class="o55-setup-fields">${PM51.field('What members hand on', PM51.dropdown(d.handoff, HANDOFFS.map(([v, l, m]) => ({ value: v, label: l, meta: m })), { cls: 'o55-cw-handoff', label: 'What members hand on' }))}${PM51.field('Members working at once', `<input class="text-control o55-cw-atonce" type="number" min="1" max="8" step="1" value="${a(d.atOnce)}"/>`, 'The server may allow fewer.')}${PM51.field('Model route', PM51.dropdown(d.route, withCurrent(['Per persona', ...routes()], d.route).map(v => ({ value: v, label: v })), { cls: 'o55-cw-route', label: 'Model route' }), 'Per persona lets each member use its own.')}</div>`,
-          collect: (w, d) => { const hf = w.querySelector('.o55-cw-handoff'), n = w.querySelector('.o55-cw-atonce'), r = w.querySelector('.o55-cw-route'); if (hf) d.handoff = hf.value; if (n) d.atOnce = Math.max(1, Math.min(8, Math.round(Number(n.value) || 1))); if (r) d.route = r.value; } }
+          render: d => `<div class="o55-setup-fields">${PM51.field('What members hand on', PM51.dropdown(d.handoff, HANDOFFS.map(([v, l, m]) => ({ value: v, label: l, meta: m })), { cls: 'o55-cw-handoff', label: 'What members hand on' }))}${PM51.field('Members working at once', `<input class="text-control o55-cw-atonce" type="number" min="1" max="8" step="1" value="${a(d.atOnce)}"/>`, 'The server may allow fewer.')}</div>`,
+          collect: (w, d) => { const hf = w.querySelector('.o55-cw-handoff'), n = w.querySelector('.o55-cw-atonce'); if (hf) d.handoff = hf.value; if (n) d.atOnce = Math.max(1, Math.min(8, Math.round(Number(n.value) || 1))); } }
       ],
       onFinish: d => {
         const rec = isNew ? { id: newId('crew') } : c; const old = c ? c.name : '';
         Object.assign(rec, { name: d.name, lead: d.lead, members: d.members.slice(), route: d.route, handoff: d.handoff, concurrency: d.atOnce });
+        rec.models = {}; d.members.forEach(n => { if (d.models[n] && d.models[n] !== ROUTE) rec.models[n] = d.models[n]; });
+        moveDepths(d.key, rec.id, names());
         if (isNew) crews().push(rec);
         for (const p of personas()) { p.crews = (p.crews || []).filter(n => n !== rec.name && n !== old); if (rec.members.includes(p.name)) p.crews.push(rec.name); }
         PM51.setSel(CREW_SEL, rec.id); PM51.setTab(ID, 'crews'); saveState(); refresh();
-        PM51.toast(isNew ? 'Crew created' : 'Crew saved', `${d.name}: ${d.members.length} members${d.lead ? `, led by ${d.lead}` : ''}.`);
+        { const n = pickedCount(rec.members, rec.models); PM51.toast(isNew ? 'Crew created' : 'Crew saved', `${d.name}: ${d.members.length} members${d.lead ? `, led by ${d.lead}` : ''}${n ? `, ${n} with a model of ${n === 1 ? 'its' : 'their'} own` : ''}.`); }
       }
     });
   }
@@ -411,7 +457,7 @@
         body: PM51.rows([
           { label: 'Planning helpers', help: 'Who asks the questions and drafts the plan, in the Planning chapter.', value: PM51.valueLabel(S.planner, PM51.value(S.planner)), action: { label: 'Change', icon: 'arrowRight', action: 'pm51-personas-reveal', data: { setting: S.planner } } },
           { label: 'Reviewers', help: 'Who checks finished work, under Group work.', value: Array.isArray(roster) && roster.length ? roster.join(', ') : 'Puppet Master picks', action: { label: 'Change', icon: 'arrowRight', action: 'pm51-personas-reveal', data: { setting: S.reviewRoster } } },
-          { label: 'Goals', help: 'New Goals start with the persona set in Goals & Automation.', value: ((PM51.s().goals || {}).defaults || {}).persona || 'Assistant', action: { label: 'Change', icon: 'arrowRight', action: 'pm51-personas-goal-default' } }
+          { label: 'Goals', help: 'A Goal uses the persona of the chat that started it.', value: 'Same as its chat' }
         ])
       })
       + PM51.section({
@@ -470,7 +516,7 @@
     const p = personas().find(x => x.id === ds(el, 'id')); if (!p || p.locked) return;
     PM51.panel({
       title: 'Name and purpose', subtitle: p.name, icon: 'user',
-      body: `<div class="o55-setup-fields">${PM51.field('Name', `<input class="text-control o55-pa-name" value="${a(p.name)}" autocomplete="off" data-autofocus/>`, 'Crews, templates and Goals that use it follow the new name.')}${PM51.field('What it is for', `<input class="text-control o55-pa-desc" value="${a(p.description || '')}" autocomplete="off"/>`)}</div>`,
+      body: `<div class="o55-setup-fields">${PM51.field('Name', `<input class="text-control o55-pa-name" value="${a(p.name)}" autocomplete="off" data-autofocus/>`, 'Crews that use it follow the new name.')}${PM51.field('What it is for', `<input class="text-control o55-pa-desc" value="${a(p.description || '')}" autocomplete="off"/>`)}</div>`,
       primaryLabel: 'Save', onPrimary: w => {
         const name = String(w.querySelector('.o55-pa-name').value || '').trim(), desc = String(w.querySelector('.o55-pa-desc').value || '').trim();
         if (!name) { PM51.toast('Give it a name', 'A persona needs a name.', 'info'); return false; }
@@ -544,7 +590,6 @@
     });
   });
   PM51.on('personas-reveal', el => { if (PM51.revealSetting) PM51.revealSetting(ds(el, 'setting')); });
-  PM51.on('personas-goal-default', () => { PM51.setTab('goals', 'defaults'); PM51.go('memory', 'goals'); });
   /* a persona's own number: set one (from the number it follows, when that is a number), slide it, or follow again */
   const ownPersona = el => { const p = personas().find(x => x.id === ds(el, 'id')); if (!p || p.locked) return null; p.props = p.props || {}; return p; };
   const focusOwn = id => window.setTimeout(() => { const row = root.querySelector(`[data-pm51-manager="personas"] .o55-scoped[data-setting-id="${cssEscape(id)}"]`); const f = row && row.querySelector('input, .o55-textbtn'); if (f) f.focus({ preventScroll: true }); }, 30);
@@ -605,6 +650,18 @@
 
   PM51.on('personas-select-crew', el => { PM51.setSel(CREW_SEL, ds(el, 'id')); state.resourceRosterOpen = false; refresh(); });
   PM51.on('personas-crew-new', () => crewWizard(null));
+  PM51.on('personas-crew-add-member', el => { const c = crews().find(x => x.id === ds(el, 'id')); if (c) addMember(c); });
+  PM51.onChange('personas-crew-model', el => {
+    const c = crews().find(x => x.id === ds(el, 'crew')), n = ds(el, 'member'); if (!c || !n) return;
+    if (el.value === ROUTE) delete crewModels(c)[n]; else crewModels(c)[n] = el.value;
+    saveState();
+    const r = PM51.modelResolve ? PM51.modelResolve(CREW_MODEL, el.value) : null, d = depths()[depthKey(c.id, n)];
+    PM51.toast('Saved', el.value === ROUTE ? `${n} follows the model route.` : `${n}: ${(r && r.name) || el.value}${d && d.model === el.value && d.effort ? ` · ${d.effort} depth` : ''}.`);
+    /* the line under the crew's name counts the members with a model of their own */
+    const sub = el.closest('.pm51-detail'); const line = sub && sub.querySelector('.pm51-detail-head .pm51-detail-sub, .pm51-detail-head .resource-subtitle');
+    if (line) { const k = pickedCount(c.members || [], crewModels(c)); line.textContent = `${(c.members || []).length} members · ${k ? `${k} with a model of ${k === 1 ? 'its' : 'their'} own` : c.route}`; }
+  });
+  PM51.onChange('personas-w-model', el => { const w = PM51.wizardOf(el); if (w) w.draft.models[ds(el, 'member')] = el.value; });
   PM51.on('personas-crew-edit', el => { const c = crews().find(x => x.id === ds(el, 'id')); if (c) crewWizard(c); });
 
   PM51.on('personas-reset', () => PM51.confirm('Reset persona defaults?', 'Who answers by default, how personas are picked and where new ones are saved go back to their defaults. Your personas and crews are kept.', 'Reset', () => {
@@ -615,6 +672,6 @@
     title: 'How personas work',
     body: PM51.panelSection('In short', '<p class="pm51-ps-text">A persona is a role the assistant plays: a purpose, a way of answering, and the tools it reaches for. It uses the model set in Settings › Models. Crews are teams of personas with a lead.</p>')
       + PM51.panelSection('Core, bundled, yours', PM51.kv([['Core', 'Nine built-in personas, always there and locked. Duplicate one to make your own version.'], ['Bundled', 'Specialists that ship with Puppet Master. Change them, or hide them from pickers.'], ['Yours', 'Made by you. Change, export or delete them freely.']]))
-      + PM51.panelSection('Working together', PM51.kv([['Crews', 'A team with a lead, for one Goal.'], ['Group work', 'BrainStorm, Review and Chat Room.'], ['Helpers', 'Short-lived agents for one bounded task.']]))
+      + PM51.panelSection('Working together', PM51.kv([['Crews', 'A team with a lead, for one job.'], ['Group work', 'BrainStorm, Review and Chat Room.'], ['Helpers', 'Short-lived agents for one bounded task.']]))
   }));
 })();

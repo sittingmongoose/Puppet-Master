@@ -145,10 +145,24 @@ def placement() -> dict:
 
 
 INVENTORY = PKG.parents[2] / 'Plans' / 'settings_inventory.json'
+PENDING_INVENTORY = PKG.parents[1] / 'settings-managers' / 'fable-5.2-refine' / 'proposed' / 'browser-rows.json'
 
 
 def _inventory_doc() -> dict:
     return json.loads(INVENTORY.read_text(encoding='utf-8')) if INVENTORY.exists() else {}
+
+
+def _pending_rows(inventory: dict, existing: set[str], need) -> list[dict]:
+    if not PENDING_INVENTORY.is_file():
+        return []
+    active = {r['id'] for r in inventory['settings']}
+    unavailable = existing | active | set(inventory.get('retired_input_ids', []))
+    pending = json.loads(PENDING_INVENTORY.read_text(encoding='utf-8'))['rows']
+    for row in pending:
+        rid = row['id']
+        need(rid not in unavailable, f'O55 placement: pending row {rid} is duplicate, already in the inventory, or retired')
+        unavailable.add(rid)
+    return pending
 
 
 def canon_retired(ids, inventory_doc: dict) -> list[str]:
@@ -476,14 +490,13 @@ def _canon_defaults(doc: str, need) -> tuple[str, list]:
     return doc, sorted(changed)
 
 
-def _canon_rows(doc: str, merged: dict, need) -> tuple[str, list]:
+def _inventory_rows(doc: str, merged: dict, need) -> tuple[str, list[str], list[str]]:
     """Rows admitted to Plans/settings_inventory.json after the base page was pinned join PM12_REFERENCE, so a
     manager can bind them (PM51.bound, composed placement sections) and search, Details, All Settings and transfer know
     them. Rows the hand-written pages already draw under an admitted id (placement `hand_ids`) are left to those pages."""
-    inventory = PKG.parents[2] / 'Plans' / 'settings_inventory.json'
-    if not inventory.exists():
-        return doc, []
-    canon = json.loads(inventory.read_text(encoding='utf-8'))['settings']
+    inventory = _inventory_doc()
+    if not inventory:
+        return doc, [], []
     hand = set((merged.get('hand_ids') or {}).values())
     key = 'window.PM12_REFERENCE = '
     need(doc.count(key) == 1, 'O55 settings: PM12_REFERENCE anchor drift')
@@ -491,18 +504,19 @@ def _canon_rows(doc: str, merged: dict, need) -> tuple[str, list]:
     e = doc.index('\n', s)
     ref = json.loads(doc[s:e].rstrip(';'))
     have = {r['id'] for c in ref['byCat'].values() for r in c.get('settings', [])}
-    added = [r for r in canon
+    added = [r for r in inventory['settings']
              if r['id'] not in have and r['id'] not in hand and r['id'] not in CONCEPT_PENDING_ROWS]
-    for r in added:
+    pending = _pending_rows(inventory, have | set(merged.get('retire_ids', [])), need)
+    for r in added + pending:
         cat, sub, _ = r['id'].split('.', 2)
         need(cat in ref['byCat'] and any(g['id'] == sub for g in ref['byCat'][cat].get('subgroups', [])),
              f'O55 settings: admitted row {r["id"]} has no reference subgroup')
         ref['byCat'][cat]['settings'].append(dict(r, cat=cat, sub=sub))
-    if not added:
-        return doc, []
+    if not added and not pending:
+        return doc, [], []
     ref['total'] = sum(len(c.get('settings', [])) for c in ref['byCat'].values())
     doc = doc[:s] + json.dumps(ref, ensure_ascii=False, separators=(',', ':')) + ';' + doc[e:]
-    return doc, [r['id'] for r in added]
+    return doc, [r['id'] for r in added], [r['id'] for r in pending]
 
 
 def apply(doc: str, need) -> tuple[str, dict]:
@@ -511,7 +525,7 @@ def apply(doc: str, need) -> tuple[str, dict]:
     data = _load_data()
     t50.load_placement()  # duplicate-key guard on the base file
     merged = placement()
-    doc, canon_rows = _canon_rows(doc, merged, need)
+    doc, canon_rows, pending_rows = _inventory_rows(doc, merged, need)
     css = styles()
     for bad in ['backdrop-filter', 'url(#']:
         need(bad not in css, 'O55 settings: unsupported paint primitive in CSS: ' + bad)
@@ -550,4 +564,5 @@ def apply(doc: str, need) -> tuple[str, dict]:
     s = doc.index(STYLE_OPEN) + len(STYLE_OPEN)
     e = doc.index('\n</style>', s)
     doc = doc[:s] + css + doc[e:]
-    return doc, dict(census, providers=[p['id'] for p in data['providers']], canon_defaults=canon_defaults, canon_rows=canon_rows)
+    return doc, dict(census, providers=[p['id'] for p in data['providers']], canon_defaults=canon_defaults,
+                     canon_rows=canon_rows, pending_rows=pending_rows)

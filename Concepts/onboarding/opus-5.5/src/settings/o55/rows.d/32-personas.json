@@ -5,7 +5,7 @@
    "label": "Short id",
    "help": "Lowercase with dashes; used in files and automation.",
    "per": "persona",
-   "perWhere": "Change it inside each persona: Memory & Automation › Personas & Crews › Personas."
+   "perWhere": "Change it inside each persona: Memory & Goals › Personas & Crews › Personas."
   },
   "personas.library.persona-aliases": {
    "label": "Other names it answers to",
@@ -13,7 +13,7 @@
    "noun": "name",
    "placeholder": "For example: prof, the teacher",
    "per": "persona",
-   "perWhere": "Change it inside each persona: Memory & Automation › Personas & Crews › Personas."
+   "perWhere": "Change it inside each persona: Memory & Goals › Personas & Crews › Personas."
   },
   "personas.library.persona-tags": {
    "label": "Tags",
@@ -43,7 +43,7 @@
    ],
    "layout": "wide",
    "per": "persona",
-   "perWhere": "Change it inside each persona: Memory & Automation › Personas & Crews › Personas."
+   "perWhere": "Change it inside each persona: Memory & Goals › Personas & Crews › Personas."
   },
   "personas.library.default-persona": {
    "label": "Default persona",
@@ -112,39 +112,39 @@
     "always": "Whenever it can"
    },
    "per": "persona",
-   "perWhere": "Change it inside each persona: Memory & Automation › Personas & Crews › Personas."
+   "perWhere": "Change it inside each persona: Memory & Goals › Personas & Crews › Personas."
   },
   "personas.tools.preferred-tools": {
    "label": "Tools it prefers",
    "choices": [],
    "per": "persona",
-   "perWhere": "Change it inside each persona: Memory & Automation › Personas & Crews › Personas."
+   "perWhere": "Change it inside each persona: Memory & Goals › Personas & Crews › Personas."
   },
   "personas.tools.discouraged-tools": {
    "label": "Tools it avoids",
    "help": "A nudge, not a ban. Use permissions to block a tool.",
    "choices": [],
    "per": "persona",
-   "perWhere": "Change it inside each persona: Memory & Automation › Personas & Crews › Personas."
+   "perWhere": "Change it inside each persona: Memory & Goals › Personas & Crews › Personas."
   },
   "personas.tools.tool-guidance": {
    "label": "Notes on using tools",
    "empty": "None",
    "per": "persona",
-   "perWhere": "Change it inside each persona: Memory & Automation › Personas & Crews › Personas.",
+   "perWhere": "Change it inside each persona: Memory & Goals › Personas & Crews › Personas.",
    "help": "When and how it should reach for its tools, in plain sentences."
   },
   "personas.tools.system-prompt": {
    "label": "Instructions",
    "help": "The standing instructions it works from.",
    "per": "persona",
-   "perWhere": "Change it inside each persona: Memory & Automation › Personas & Crews › Personas."
+   "perWhere": "Change it inside each persona: Memory & Goals › Personas & Crews › Personas."
   },
   "personas.tools.default-skills": {
    "label": "Skills it carries",
    "choices": [],
    "per": "persona",
-   "perWhere": "Change it inside each persona: Memory & Automation › Personas & Crews › Personas."
+   "perWhere": "Change it inside each persona: Memory & Goals › Personas & Crews › Personas."
   },
   "personas.tools.permission-profile": {
    "label": "What it may do without asking",
@@ -155,13 +155,13 @@
     "inherit"
    ],
    "per": "persona",
-   "perWhere": "Change it inside each persona: Memory & Automation › Personas & Crews › Personas."
+   "perWhere": "Change it inside each persona: Memory & Goals › Personas & Crews › Personas."
   },
   "personas.tools.disabled-plugins": {
    "label": "Plugins it ignores",
    "choices": [],
    "per": "persona",
-   "perWhere": "Change it inside each persona: Memory & Automation › Personas & Crews › Personas."
+   "perWhere": "Change it inside each persona: Memory & Goals › Personas & Crews › Personas."
   },
   "personas.tuning.cost-budget": {
    "label": "Spending cap",
@@ -172,7 +172,7 @@
    "placeholder": "No cap",
    "zero": "No cap",
    "per": "persona",
-   "perWhere": "Change it inside each persona: Memory & Automation › Personas & Crews › Personas."
+   "perWhere": "Change it inside each persona: Memory & Goals › Personas & Crews › Personas."
   },
   "personas.tuning.temperature": {
    "label": "Creativity",
@@ -182,7 +182,7 @@
    "step": 0.1,
    "empty": "From Randomness",
    "per": "persona",
-   "perWhere": "Change it inside each persona: Memory & Automation › Personas & Crews › Personas."
+   "perWhere": "Change it inside each persona: Memory & Goals › Personas & Crews › Personas."
   },
   "personas.tuning.top-p": {
    "label": "Word choice range",
@@ -192,7 +192,7 @@
    "step": 0.05,
    "empty": "From Word-choice focus",
    "per": "persona",
-   "perWhere": "Change it inside each persona: Memory & Automation › Personas & Crews › Personas."
+   "perWhere": "Change it inside each persona: Memory & Goals › Personas & Crews › Personas."
   },
   "personas.tuning.response-style": {
    "label": "Answer style",
@@ -202,7 +202,7 @@
     "detailed": "Thorough"
    },
    "per": "persona",
-   "perWhere": "Change it inside each persona: Memory & Automation › Personas & Crews › Personas."
+   "perWhere": "Change it inside each persona: Memory & Goals › Personas & Crews › Personas."
   },
   "personas.tuning.verbosity": {
    "label": "Answer length",
@@ -213,7 +213,7 @@
     "verbose": "Long"
    },
    "per": "persona",
-   "perWhere": "Change it inside each persona: Memory & Automation › Personas & Crews › Personas."
+   "perWhere": "Change it inside each persona: Memory & Goals › Personas & Crews › Personas."
   },
   "personas.tuning.talkativeness": {
    "label": "Chatter while working",
@@ -236,7 +236,7 @@
     "plain_text": "Plain text"
    },
    "per": "persona",
-   "perWhere": "Change it inside each persona: Memory & Automation › Personas & Crews › Personas."
+   "perWhere": "Change it inside each persona: Memory & Goals › Personas & Crews › Personas."
   },
   "personas.tuning.default-mode": {
    "label": "Starts by",
@@ -248,11 +248,11 @@
     "yolo": "Working without asking"
    },
    "per": "persona",
-   "perWhere": "Change it inside each persona: Memory & Automation › Personas & Crews › Personas."
+   "perWhere": "Change it inside each persona: Memory & Goals › Personas & Crews › Personas."
   },
   "branching.crew.crew-enabled": {
    "label": "Use crews",
-   "help": "Several personas on one Goal. Uses noticeably more credits."
+   "help": "Several personas on one job. Uses noticeably more credits."
   },
   "branching.crew.crew-participant-count": {
    "label": "Crew size",
@@ -691,13 +691,13 @@
    "label": "Name",
    "help": "Shown in pickers and in chat.",
    "per": "persona",
-   "perWhere": "Change it inside each persona: Memory & Automation › Personas & Crews › Personas."
+   "perWhere": "Change it inside each persona: Memory & Goals › Personas & Crews › Personas."
   },
   "personas.library.persona-description": {
    "label": "What it is for",
    "help": "One line. It also helps automatic picking.",
    "per": "persona",
-   "perWhere": "Change it inside each persona: Memory & Automation › Personas & Crews › Personas."
+   "perWhere": "Change it inside each persona: Memory & Goals › Personas & Crews › Personas."
   }
  }
 }

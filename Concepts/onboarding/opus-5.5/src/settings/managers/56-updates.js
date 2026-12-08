@@ -55,8 +55,7 @@
     ].join(''));
     return PM51.page({ id: ID, key: KEY, body: app + catalogs + history + advanced, quiet: [
       { label: 'Reset update settings', action: 'pm51-updates-reset' },
-      { label: 'How updates work', action: 'pm51-updates-help' },
-      { label: 'Open Readiness & Doctor', action: 'pm51-go', data: { domain: 'system', workspace: 'doctor' } }
+      { label: 'How updates work', action: 'pm51-updates-help' }
     ] });
   }
   PM51.manager('updates', { render });
