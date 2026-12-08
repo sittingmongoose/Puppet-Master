@@ -77,6 +77,11 @@ T3_CONTRACT_ONLY = "no T3 overlap: contract code only"
 T3_REFS_ROOT = Path("/mnt/Cursor/PM-Experiments/build-coord")
 T3_KEY = re.compile(r"t3:(?P<area>[A-Za-z0-9][A-Za-z0-9_-]*)(?:@(?P<digest>[0-9a-f]{16}))?")
 BUILT_SET = re.compile(r"H|P|L|W|S[1-9][0-9]*")
+SET_NAME = re.compile(r"[A-RT-Z]|S[1-9][0-9]*")
+
+
+def valid_set(name: Any) -> bool:
+    return isinstance(name, str) and SET_NAME.fullmatch(name) is not None
 SET_NUMBERS = 999
 DECISION_STORE_NAME = "managing-decisions.jsonl"
 SPEED_BOUNDS = ("at_most", "at_least")
@@ -3661,7 +3666,7 @@ class SchemaKeys:
 
 
 def worknode_set(worknode_id: Any) -> str | None:
-    match = re.fullmatch(r"WN-(H|P|L|C|W|D|S[1-9][0-9]*)-[0-9]{3}", str(worknode_id))
+    match = re.fullmatch(r"WN-([A-RT-Z]|S[1-9][0-9]*)-[0-9]{3}", str(worknode_id))
     return match.group(1) if match else None
 
 
@@ -4985,6 +4990,9 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                   skip_registers_in: bool = False, t3_tags: T3Tags | None = None,
                   t3_refs_root: Path = T3_REFS_ROOT, link_folder: Path | None = None,
                   converted: ConvertedPlans | None = None) -> dict[str, Any]:
+    if not valid_set(scope.get("set")):
+        raise ScopeRefused(f"set {scope.get('set')!r} is not a set name the WorkNode schema accepts (one capital "
+                           "letter, or S followed by a number from 1); no file was written")
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     hosts = hosts or HostNames()
     t3_references = T3Refs(t3_refs_root) if t3_tags is not None else None
@@ -11068,7 +11076,7 @@ def backport_check(root: Path, specs: list[str], pins: dict[str, str]) -> tuple[
     return problems, report
 
 
-WORKNODE_ID = re.compile(r"WN-(?:H|P|L|C|W|D|S[1-9][0-9]*)-[0-9]{3}")
+WORKNODE_ID = re.compile(r"WN-(?:[A-RT-Z]|S[1-9][0-9]*)-[0-9]{3}")
 GAP_POLICY = "block_completion"
 
 
@@ -14367,7 +14375,7 @@ def list_checks(registry: tuple[tuple[str, tuple[int, ...] | str, str, str, str]
                      for row in rows) + f"\ncompiler {COMPILER_VERSION}; {len(registry)} checks"
 
 
-WORKNODE_FILE = re.compile(r"WN-(H|P|L|C|W|D|S[1-9][0-9]*)-[0-9]{3}\.json")
+WORKNODE_FILE = re.compile(r"WN-([A-RT-Z]|S[1-9][0-9]*)-[0-9]{3}\.json")
 
 
 def worknode_files(paths: list[Path]) -> tuple[list[Path], str | None]:

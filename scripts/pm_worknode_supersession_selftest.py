@@ -15723,8 +15723,27 @@ def r12_fixture(module: ModuleType, compiler: Path) -> dict[str, Any]:
     index = module.PlanIndex(root, None)
     new_schema = Path("/mnt/Cursor/share/puppet-master/2026-12-03-worknodes/compiler-review/fix-r12/worknode.schema.json")
     shared_schema = Path("/mnt/Cursor/share/puppet-master/2026-12-03-worknodes/worknode.schema.json")
+    def compile_set(name: str, set_name: str) -> dict[str, Any]:
+        out = root / name
+        scope: dict[str, Any] = {"compile_id": "pc-r12-set", "set": set_name, "layout": {},
+                                 "parts": [{"part_id": "r12set", "kind": "core", "one_group": True,
+                                            "select": {"units": ["R12-001"]}, "write_folder": "src/r12.rs"}]}
+        held: dict[str, Any] = {"error": None, "files": [], "worknode": None}
+        try:
+            module.compile_scope(index, scope, out)
+        except Exception as error:
+            held["error"] = f"{type(error).__name__}: {error}"
+        if out.is_dir():
+            held["files"] = sorted(path.name for path in out.iterdir() if path.is_file())
+            made = sorted(out.glob("WN-*.json"))
+            made = [path for path in made if path.name != "compile-receipt.json"]
+            if made:
+                held["worknode"] = json.loads(made[0].read_text(encoding="utf-8"))
+        return held
+
     return {"folder": folder, "root": root, "index": index, "module": module,
             "new_schema": new_schema, "shared_schema": shared_schema,
+            "set_g": compile_set("r12-set-g", "G"), "set_bad": compile_set("r12-set-bad", "S0"),
             "first": r11_compile(module, index, root, ["R12-001"], "r12-first", None),
             "pair": r11_compile(module, index, root, ["R12-002", "R12-003"], "r12-pair", None),
             "citing": r11_compile(module, index, root, ["R12-004"], "r12-citing", None),
@@ -15885,6 +15904,30 @@ def r12_lint_case(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+def r12_set_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    held = found["set_g"]
+    worknode = held.get("worknode") or {}
+    problems = []
+    if held.get("error"):
+        problems.append(f"set G does not compile: {held['error']}")
+    if worknode.get("worknode_id") != "WN-G-001" or worknode.get("set") != "G":
+        problems.append(f"set G made {worknode.get('worknode_id')!r} in set {worknode.get('set')!r}")
+    if module.worknode_set("WN-G-002") != "G":
+        problems.append("worknode_set does not accept a WN-G id")
+    if not module.WORKNODE_FILE.fullmatch("WN-G-002.json"):
+        problems.append("the folder check still skips WN-G files")
+    if worknode and found["new_schema"].is_file():
+        errors = [error.message for error in module.envelope_validator(found["new_schema"]).iter_errors(worknode)
+                  if list(error.absolute_path)[:1] in (["worknode_id"], ["set"])]
+        if errors:
+            problems.append(f"the new schema refuses the WN-G id or set: {errors[:3]}")
+    bad = found["set_bad"]
+    if not bad.get("error") or bad.get("files"):
+        problems.append(f"compile does not refuse unknown set S0 before writing: {bad!r}")
+    return problems
+
+
 R12_CASES = [
     {"id": "r12-surfaces-carried", "source": "round 12 fix 1: a unit's YAML surfaces reach its packet text and read_set",
      "compiled": r12_surfaces_case},
@@ -15904,6 +15947,8 @@ R12_CASES = [
      "is counted with its reason", "compiled": r12_card_case},
     {"id": "r12-lint-undefined-field", "source": "round 12 change 8: the lint flags a field a closed schema does not define",
      "compiled": r12_lint_case},
+    {"id": "r12-set-g-and-unknown-refused", "source": "round 12 fix 9: one set rule for compile, schema and check; "
+     "WN-G passes and an unknown set is refused", "compiled": r12_set_case},
 ]
 
 
