@@ -34,13 +34,24 @@ async function inventory(f) {
 			if (w.virtualAllSettings) continue;
 			window.PM12_KIMI.navigate(d.id, w.id); await wait(1200);
 			const find = () => [...document.querySelectorAll('#pm-settings-root .workspace-block')].find((b) => b.dataset.workspaceBlock === w.id);
-			let b = find(); if (!b) continue;
+			const populated = async () => {
+				for (const deadline = performance.now() + 15000; performance.now() < deadline; await wait(150)) {
+					const b = find(), body = b?.querySelector('[data-workspace-mounted="true"]');
+					if (!body) continue;
+					const pending = [...body.querySelectorAll('[data-o55-fill="pending"]')];
+					if (!pending.length) return b;
+					const folds = new Set(pending.map(list => list.closest('details:not([open])')).filter(Boolean));
+					for (const fold of folds) fold.querySelector(':scope > summary')?.click();
+				}
+				throw new Error(`Could not read all Settings rows of ${d.id}/${w.id}`);
+			};
+			let b = await populated();
 			const tabs = [...b.querySelectorAll('[role=tablist]')].filter((n) => n.getClientRects().length)[0];
 			const n = tabs ? tabs.querySelectorAll('[role=tab]').length : 1;
 			for (let i = 0; i < n; i++) {
 				/* wait for the clicked tab to be the chosen one, then for its page: a fixed wait once read the tab before */
 				if (tabs) { const tl = () => find().querySelectorAll('[role=tablist]')[0].querySelectorAll('[role=tab]'); tl()[i].click(); for (let k = 0; k < 30; k++) { await wait(150); const cur = tl()[i]; if (cur && cur.getAttribute('aria-selected') === 'true') break; } await wait(700); }
-				b = find(); if (!b) break;
+				b = await populated();
 				views.push(`${d.id}/${w.id}/${i}`);
 				b.querySelectorAll('[id^="setting-"], [data-setting-id]').forEach((r) => ids.add((r.id && r.id.indexOf('setting-') === 0 ? r.id.slice(8) : '') || r.getAttribute('data-setting-id')));
 				b.querySelectorAll('[data-action]').forEach((x) => actions.add(x.getAttribute('data-action')));
