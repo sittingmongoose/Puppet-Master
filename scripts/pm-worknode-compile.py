@@ -4265,6 +4265,13 @@ def built_acceptance(index: PlanIndex, group: list[str], left: set[str]) -> list
             if record["acceptance_unit_id"] not in left]
 
 
+def gui_classified(index: PlanIndex, group: list[str], left: set[str]) -> bool:
+    classified = [record for unit_id in group for record in index.acceptance[unit_id]
+                  if record["acceptance_unit_id"] not in left and not historical_label(record["criterion"])]
+    return any(record.get("gui_related", False) for record in classified) or any(
+        index.units[unit_id]["gui_related"] and not index.acceptance[unit_id] for unit_id in group)
+
+
 def skeleton_commands(index: PlanIndex, group: list[str], check_only: bool) -> list[str]:
     if not check_only:
         return []
@@ -4389,8 +4396,7 @@ def build_request(index: PlanIndex, group: list[str], kind: str, layout: dict[st
                   chars: int, blockers: list[str], context: dict[str, Any], write_folder: str | None,
                   left: set[str], check_scripts: list[str] | None = None) -> dict[str, Any]:
     built = built_acceptance(index, group, left)
-    gui = any(record.get("gui_related", False) for record in built) or any(
-        index.units[unit_id]["gui_related"] and not index.acceptance[unit_id] for unit_id in group)
+    gui = gui_classified(index, group, left)
     acceptance_ids = [record["acceptance_unit_id"] for record in built]
     folders = sorted({layout.get(index.units[unit_id]["owner_doc"], FILL) for unit_id in group}) if not write_folder else [
         write_folder]

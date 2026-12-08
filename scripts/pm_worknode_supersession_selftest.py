@@ -16147,6 +16147,35 @@ def r13_fixture_once_case(found: dict[str, Any]) -> list[str]:
     return []
 
 
+def r13_gui_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r13-gui-")
+    doc = "Plans/R13Gui.md"
+    text = "The kept panel shows the stored record in the main window."
+    lines = ["# R13 gui", "", "## Panel section", ""]
+    place = r12_unit(lines, "R13-201", "Kept panel", text, [R12_BOILERPLATE])
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    r12_record(root, doc, "R13-201", "Kept panel", text, [R12_BOILERPLATE], place, {"gui_related": True})
+    acceptance = root / "Plans/.plan_index/acceptance_units.jsonl"
+    rows = [json.loads(line) for line in acceptance.read_text(encoding="utf-8").splitlines() if line.strip()]
+    acceptance.write_text("".join(json.dumps(dict(row, gui_related=True)) + "\n" for row in rows), encoding="utf-8")
+    index = module.PlanIndex(root, None)
+    return {"root": root, "index": index, "compiled": r11_compile(module, index, root, ["R13-201"], "r13-gui", None)}
+
+
+def r13_gui_case(found: dict[str, Any]) -> list[str]:
+    held = r13_cached(found, "gui", lambda: r13_gui_plan(found["module"]))
+    if held.get("error"):
+        return [f"the GUI plan could not be built: {held['error']}"]
+    worknode = held["compiled"].get("worknode") or {}
+    request = worknode.get("request") or {}
+    problems = []
+    if request.get("gui_related") is not True:
+        problems.append(f"a GUI unit whose GUI criteria are all boilerplate loses gui_related: {request.get('gui_related')!r}")
+    if "R13-201-A001" in (request.get("source_acceptance_unit_ids") or []):
+        problems.append("the boilerplate criterion returns to source_acceptance_unit_ids")
+    return problems
+
+
 R13_CASES = [
     {"id": "r13-boolean-definition-card", "source": "round 13 H01: a boolean $defs entry is carded as anything or "
      "nothing allowed and never stops the compile", "compiled": r13_boolean_case},
@@ -16156,6 +16185,8 @@ R13_CASES = [
      "reported once and the valid neighbour is still checked", "compiled": r13_fixture_object_case},
     {"id": "r13-fixture-problem-once", "source": "round 13 L01: a string fixture is reported once by the shared "
      "validator", "compiled": r13_fixture_once_case},
+    {"id": "r13-gui-boilerplate-kept", "source": "round 13 H11: gui_related is derived apart from the acceptance "
+     "filter, so a GUI unit with only boilerplate GUI criteria stays GUI", "compiled": r13_gui_case},
 ]
 
 
