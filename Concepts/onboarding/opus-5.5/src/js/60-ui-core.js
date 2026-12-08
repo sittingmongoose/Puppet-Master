@@ -1241,7 +1241,8 @@
     }
     const sb = slot.querySelector('.o55-sound');
     if (sb && isMenu) {
-      sb.setAttribute('aria-haspopup', 'true');
+      sb.setAttribute('data-o55-sound-menu', 'true');
+      sb.removeAttribute('aria-haspopup');
       sb.setAttribute('aria-controls', 'psmMenu');
       sb.setAttribute('aria-expanded', String(!!(window.PipSoundMenu.isOpen && window.PipSoundMenu.anchor === sb)));
     }
@@ -1852,7 +1853,7 @@
        stays until this root is on screen, so the dim never drops out between the two. */
     if (!wasShown && !O55.motion.reduced()) r.classList.add('o55-hold');
     clearOpenScrim();
-    O55.motion.settled(r.querySelector('.o55-win'), { subtree: false, fallback: 2800 }).then(() => { if (S.open) { r.classList.remove('o55-opening', 'o55-scrim-lit'); if (SOLID) setSolid(true); } });
+    O55.motion.settled(r.querySelector('.o55-win'), { subtree: false, fallback: 2800 }).then(() => { if (S.open) { r.classList.remove('o55-opening', 'o55-scrim-lit'); if (SOLID) setSolid(true); if (window.PipSoundMenu && window.PipSoundMenu.isOpen && window.PipSoundMenu.place) window.PipSoundMenu.place(); } });
     const pane = r.querySelector('.o55-pane'); pane.innerHTML = '';
     /* a transient left in the reused window from an earlier run (a toast) would play again now: none carries over */
     r.querySelectorAll('.o55-win > .o55-toast').forEach((n) => n.remove());

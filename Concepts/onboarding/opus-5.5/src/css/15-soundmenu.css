@@ -33,6 +33,11 @@
   animation: psmIn .14s ease-out both;
 }
 .psm-menu[hidden] { display: none; }
+#pm-o55-onboarding .o55-win > .psm-menu {
+  position: absolute;
+  max-width: calc(100% - 12px);
+  max-height: calc(100% - 12px);
+}
 @keyframes psmIn { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
 html[data-theme^="glass"] .psm-menu {
   --psm-surface: rgba(10, 14, 28, .86);
