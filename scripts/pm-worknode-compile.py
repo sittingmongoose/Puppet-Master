@@ -3725,8 +3725,11 @@ class SchemaKeys:
         return None
 
 
+WORKNODE_ID = re.compile(rf"WN-({SET_NAME.pattern})-[0-9]{{3}}")
+
+
 def worknode_set(worknode_id: Any) -> str | None:
-    match = re.fullmatch(r"WN-([A-RT-Z]|S[1-9][0-9]*)-[0-9]{3}", str(worknode_id))
+    match = WORKNODE_ID.fullmatch(str(worknode_id))
     return match.group(1) if match else None
 
 
@@ -12463,7 +12466,6 @@ def backport_check(root: Path, specs: list[str], pins: dict[str, str]) -> tuple[
     return problems, report
 
 
-WORKNODE_ID = re.compile(r"WN-(?:[A-RT-Z]|S[1-9][0-9]*)-[0-9]{3}")
 GAP_POLICY = "block_completion"
 
 
@@ -15762,7 +15764,7 @@ def list_checks(registry: tuple[tuple[str, tuple[int, ...] | str, str, str, str]
                      for row in rows) + f"\ncompiler {COMPILER_VERSION}; {len(registry)} checks"
 
 
-WORKNODE_FILE = re.compile(r"WN-([A-RT-Z]|S[1-9][0-9]*)-[0-9]{3}\.json")
+WORKNODE_FILE = re.compile(WORKNODE_ID.pattern + r"\.json")
 
 
 def worknode_files(paths: list[Path]) -> tuple[list[Path], str | None]:

@@ -15917,7 +15917,9 @@ def r12_set_case(found: dict[str, Any]) -> list[str]:
         problems.append("worknode_set does not accept a WN-G id")
     if not module.WORKNODE_FILE.fullmatch("WN-G-002.json"):
         problems.append("the folder check still skips WN-G files")
-    if worknode and found["new_schema"].is_file():
+    if not found["new_schema"].is_file():
+        problems.append(f"the schema fixture {found['new_schema']} is missing")
+    elif worknode:
         errors = [error.message for error in module.envelope_validator(found["new_schema"]).iter_errors(worknode)
                   if list(error.absolute_path)[:1] in (["worknode_id"], ["set"])]
         if errors:
@@ -16910,7 +16912,144 @@ R13_CASES_S6 = [
 ]
 
 
+R13_SCHEMA_FIXTURE = Path("/mnt/Cursor/share/puppet-master/2026-12-03-worknodes/compiler-review/fix-r13/worknode.schema.json")
+R13_VALID_IDS = {"WN-A-001": "A", "WN-G-001": "G", "WN-R-123": "R", "WN-T-000": "T", "WN-Z-999": "Z",
+                 "WN-H-002": "H", "WN-D-140": "D", "WN-S1-001": "S1", "WN-S9-010": "S9", "WN-S10-001": "S10",
+                 "WN-S123-456": "S123"}
+R13_REFUSED_IDS = ["WN-S-001", "WN-S0-001", "WN-S01-001", "WN-g-001", "WN-G-01", "WN-G-0001", "WN-AA-001",
+                   "WN-G1-001", "WN--001", "WN-G-001\n", " WN-G-001", "WN-G-001 ", "wn-G-001", "WN-\u00c4-001",
+                   "WN-G-00a", "WN-G-001-I01", ""]
+R13_SET_TEXT = "The set keeper keeps one record per write and refuses a second write of the same record."
+
+
+def r13_set_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r13-set-")
+    doc = "Plans/R13Set.md"
+    lines = ["# R13 set", "", "## Set section", ""]
+    place = r12_unit(lines, "R13-301", "Set keeper", R13_SET_TEXT, [R12_REAL_CRITERION, "The second write is refused."])
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    r12_record(root, doc, "R13-301", "Set keeper", R13_SET_TEXT, [R12_REAL_CRITERION, "The second write is refused."],
+               place, {})
+    index = module.PlanIndex(root, None)
+
+    def compile_set(set_name: str) -> dict[str, Any]:
+        out = root / f"r13-set-{set_name}"
+        scope = {"compile_id": f"pc-r13-set-{set_name}", "set": set_name, "layout": {},
+                 "parts": [{"part_id": "r13set", "kind": "core", "one_group": True,
+                            "select": {"units": ["R13-301"]}, "write_folder": "src/r13_set.rs"}]}
+        held: dict[str, Any] = {"error": None, "files": [], "worknode": None}
+        try:
+            module.compile_scope(index, scope, out)
+        except Exception as error:
+            held["error"] = f"{type(error).__name__}: {error}"
+        if out.is_dir():
+            held["files"] = sorted(path.name for path in out.iterdir() if path.is_file())
+            made = sorted(path for path in out.glob("WN-*.json"))
+            if made:
+                held["worknode"] = json.loads(made[0].read_text(encoding="utf-8"))
+        return held
+
+    return {"root": root, "g": compile_set("G"), "s12": compile_set("S12"), "s0": compile_set("S0")}
+
+
+def r13_set_at(document: Any, location: tuple[Any, ...], value: Any) -> Any:
+    held = copy.deepcopy(document)
+    target = held
+    for step in location[:-1]:
+        target = target[step]
+    target[location[-1]] = value
+    return held
+
+
+def r13_filled(node: Any, key: str = "") -> Any:
+    if isinstance(node, dict):
+        return {name: r13_filled(value, name) for name, value in node.items()}
+    if isinstance(node, list):
+        return [r13_filled(value, key) for value in node]
+    if node == "__fill__":
+        return ("set_keeper_second_write_refused" if key.endswith("_id")
+                else "The set keeper refuses the second write of the same record and keeps the first.")
+    return node
+
+
+def r13_set_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    if not R13_SCHEMA_FIXTURE.is_file():
+        return [f"the round 13 schema fixture {R13_SCHEMA_FIXTURE} is missing"]
+    held = r13_cached(found, "set", lambda: r13_set_plan(module))
+    if held.get("error"):
+        return [f"the set plan could not be built: {held['error']}"]
+    problems = []
+    worknode = held["g"].get("worknode") or {}
+    if held["g"].get("error") or worknode.get("worknode_id") != "WN-G-001" or worknode.get("set") != "G":
+        return [f"set G does not compile to WN-G-001: {held['g'].get('error')} {worknode.get('worknode_id')!r}"]
+    twelve = held["s12"].get("worknode") or {}
+    if twelve.get("worknode_id") != "WN-S12-001" or twelve.get("set") != "S12":
+        problems.append(f"set S12 does not compile to WN-S12-001: {held['s12'].get('error')} {twelve.get('worknode_id')!r}")
+    if not held["s0"].get("error") or held["s0"].get("files"):
+        problems.append(f"compile does not refuse unknown set S0 before writing: {held['s0']!r}")
+    items = worknode.get("acceptance_items") or []
+    if [item.get("item_id") for item in items][:2] != ["WN-G-001-I01", "WN-G-001-I02"]:
+        problems.append(f"the WN-G items do not carry WN-G item ids: {[item.get('item_id') for item in items]}")
+    document = r13_filled(worknode)
+    document["prerequisites"] = [{"worknode_id": "WN-G-002", "state": "planned", "provides": []}]
+    document.setdefault("findings", []).append({
+        "finding_id": "f-r13-set", "kind": "contested", "plan_unit_id": "R13-301", "text": "the set test's finding",
+        "disposition": "build_time", "leftovers": [{"acceptance_unit_ids": ["R13-301-A001"], "worknode_id": "WN-G-002",
+                                                    "wake": [{"kind": "dependency_landed", "ref": "WN-G-002"}]}]})
+    validator = module.envelope_validator(R13_SCHEMA_FIXTURE)
+    whole = [f"{list(error.absolute_path)}: {error.message}" for error in validator.iter_errors(document)]
+    if whole:
+        problems.append(f"the round 13 schema refuses a whole WN-G document: {whole[:4]}")
+    finding = len(document["findings"]) - 1
+    places = [(("worknode_id",), ""), (("prerequisites", 0, "worknode_id"), ""),
+              (("findings", finding, "leftovers", 0, "worknode_id"), ""), (("acceptance_items", 0, "item_id"), "-I01")]
+    for location, suffix in places:
+        for worknode_id in list(R13_VALID_IDS) + R13_REFUSED_IDS:
+            changed = r13_set_at(document, location, worknode_id + suffix)
+            hits = [error for error in validator.iter_errors(changed) if tuple(error.absolute_path) == location]
+            if worknode_id in R13_VALID_IDS and hits:
+                problems.append(f"the schema refuses valid {worknode_id!r} at {list(location)}: {hits[0].message}")
+            elif worknode_id not in R13_VALID_IDS and not hits and not (suffix and worknode_id == "WN-G-001-I01"):
+                problems.append(f"the schema accepts refused {worknode_id!r} at {list(location)}")
+    folder = Path(tempfile.mkdtemp(prefix="wn-r13-set-folder-"))
+    named = {}
+    for worknode_id in list(R13_VALID_IDS) + R13_REFUSED_IDS:
+        if worknode_id and worknode_id.strip() == worknode_id and "/" not in worknode_id:
+            path = folder / f"{worknode_id}.json"
+            path.write_text("{}", encoding="utf-8")
+            named[path.name] = worknode_id
+    files, error = module.worknode_files([folder])
+    seen = sorted(path.name for path in files)
+    wanted = sorted(name for name, worknode_id in named.items() if worknode_id in R13_VALID_IDS)
+    if error or seen != wanted:
+        problems.append(f"the folder check reads {seen} instead of {wanted} ({error})")
+    for worknode_id in list(R13_VALID_IDS) + R13_REFUSED_IDS:
+        expected = R13_VALID_IDS.get(worknode_id)
+        if module.worknode_set(worknode_id) != expected:
+            problems.append(f"worknode_set({worknode_id!r}) is {module.worknode_set(worknode_id)!r}, not {expected!r}")
+        if bool(module.WORKNODE_ID.fullmatch(worknode_id)) != (expected is not None):
+            problems.append(f"WORKNODE_ID {'refuses' if expected else 'accepts'} {worknode_id!r}")
+        if bool(module.WORKNODE_FILE.fullmatch(worknode_id + ".json")) != (expected is not None):
+            problems.append(f"WORKNODE_FILE {'refuses' if expected else 'accepts'} {worknode_id!r}.json")
+    known = {other: {} for other in ("WN-G-002", "WN-G-003", "WN-S1-002", "WN-S12-002", "WN-H-002", "WN-S0-002")}
+    for own, expected_ids in (("WN-G-001", {"WN-G-001", "WN-G-002", "WN-G-003"}),
+                              ("WN-S12-001", {"WN-S12-001", "WN-S12-002"}), ("WN-S1-001", {"WN-S1-001", "WN-S1-002"})):
+        documents, _ = module.set_documents({"worknode_id": own}, known, None)
+        if set(documents) != expected_ids:
+            problems.append(f"the set consumer groups {own} with {sorted(documents)}, not {sorted(expected_ids)}")
+    return problems
+
+
+R13_CASES_S7 = [
+    {"id": "r13-set-names-whole", "source": "round 13 H17: the set test requires the schema fixture, validates a whole "
+     "WN-G with item and nested ids, runs the folder check and the set consumer, and exhausts valid and refused ids "
+     "on every matcher", "compiled": r13_set_case},
+]
+
+
 R13_CASES += R13_CASES_S2
+R13_CASES += R13_CASES_S7
 R13_CASES += R13_CASES_S6
 R13_CASES.append({"id": "r13-lint-exact-objects", "source": "round 13 H15, M04, M05: the lint reads the exact "
                   "schema object, the claim's polarity and field tokens, anchors each occurrence and keyword, and lists "
