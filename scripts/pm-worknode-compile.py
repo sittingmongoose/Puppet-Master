@@ -1425,6 +1425,34 @@ class TextCost:
         return [(" ".join(head[i1:i2]), " ".join(words[j1:j2]))
                 for i1, i2, j1, j2 in self.change_ranges(head_id, unit_id)]
 
+    def expanded_ranges(self, head_id: str, unit_id: str, context: int = 3) -> list[tuple[int, int, int, int]]:
+        head = self.tokens(head_id)
+        words = self.tokens(unit_id)
+        expanded: list[tuple[int, int, int, int]] = []
+        for i1, i2, j1, j2 in self.change_ranges(head_id, unit_id):
+            held = (max(0, i1 - context), min(len(head), i2 + context),
+                    max(0, j1 - context), min(len(words), j2 + context))
+            if expanded and (held[0] <= expanded[-1][1] or held[2] <= expanded[-1][3]):
+                last = expanded[-1]
+                expanded[-1] = (last[0], max(last[1], held[1]), last[2], max(last[3], held[3]))
+            else:
+                expanded.append(held)
+        return expanded
+
+    def expanded_changes(self, head_id: str, unit_id: str) -> list[tuple[str, str]]:
+        head = self.tokens(head_id)
+        words = self.tokens(unit_id)
+        return [(" ".join(head[i1:i2]), " ".join(words[j1:j2]))
+                for i1, i2, j1, j2 in self.expanded_ranges(head_id, unit_id)]
+
+    def shorthand_whole(self, head_id: str, unit_id: str) -> bool:
+        ranges = self.change_ranges(head_id, unit_id)
+        if len(ranges) > 1 and any(i1 == i2 or j1 == j2 for i1, i2, j1, j2 in ranges):
+            return True
+        words = self.tokens(unit_id)
+        shown = sum(j2 - j1 for _, _, j1, j2 in self.expanded_ranges(head_id, unit_id))
+        return bool(words) and shown > 0.6 * len(words)
+
     def incremental(self, heads: list[str], unit_id: str) -> tuple[int, str | None]:
         full = len(self.index.text(unit_id))
         best = full
@@ -5612,11 +5640,13 @@ class ContextRenderer:
             lines.extend(run.lstrip("\n") for run in runs)
         return lines
 
-    def delta_lines(self, head: str, unit_id: str, own: bool) -> list[str]:
+    def delta_lines(self, head: str, unit_id: str, own: bool) -> tuple[list[str], list[str]]:
         lines = [f"Same text as {head}, except:"]
         if self.converted is None:
-            lines.extend(f"- `{old}` -> `{new}`" for old, new in self.index.text_cost.changes(head, unit_id))
-            return lines
+            pairs = (self.index.text_cost.expanded_changes(head, unit_id) if self.round12
+                     else self.index.text_cost.changes(head, unit_id))
+            lines.extend(f"- `{old}` -> `{new}`" for old, new in pairs)
+            return lines, [new for _, new in pairs]
         previous = converted_unit_quote(self.index, head, self.converted)
         current = converted_unit_quote(self.index, unit_id, self.converted)
         previous_doc = self.index.units[head]["source_location"]["path"]
@@ -5625,10 +5655,14 @@ class ContextRenderer:
             self.stats.render(current, "unit", current_doc, unit_id, True)
         offsets = lambda quote: [(match.start(), match.end()) for match in re.finditer(r"\S+", quote.text)]
         old_offsets, new_offsets = offsets(previous), offsets(current)
+        ranges = (self.index.text_cost.expanded_ranges(head, unit_id) if self.round12
+                  else self.index.text_cost.change_ranges(head, unit_id))
         retained = 0
-        for i1, i2, j1, j2 in self.index.text_cost.change_ranges(head, unit_id):
+        shown: list[str] = []
+        for i1, i2, j1, j2 in ranges:
             old = previous.word_slice(i1, i2, old_offsets)
             new = current.word_slice(j1, j2, new_offsets)
+            shown.append(new.text)
             retained += sum(label.count(LABEL_OPEN) for _, label in new.labels)
             old_markers = self.stats.marker_fragments(old, "unit_delta", previous_doc, head)
             new_markers = self.stats.marker_fragments(new, "unit_delta", current_doc, unit_id)
@@ -5638,12 +5672,36 @@ class ContextRenderer:
                 lines.append(f"#### {NOT_CONVERTED_HEADING}")
             lines.append(f"- `{old.render()}` -> `{new.render()}`")
         self.stats.dropped_labels += sum(label.count(LABEL_OPEN) for _, label in current.labels) - retained
-        return lines
+        return lines, shown
+
+    def shorthand_fence_lines(self, unit_id: str, shown: list[str]) -> list[str]:
+        if self.converted is None or not self.round12:
+            self.stash_surface_fence(unit_id, "dropped_shorthand")
+            return []
+        doc, legend, other, surface = self.fence_parts(unit_id)
+        self.surface_fence[unit_id] = (doc, legend, surface)
+        flat_shown = [" ".join(text.split()) for text in shown]
+
+        def matches(run: str) -> bool:
+            excerpt = re.search("\u201c([^\u201d]+)\u201d", run)
+            if excerpt is None:
+                return False
+            words = excerpt.group(1).removesuffix("\u2026").split()[:5]
+            return len(words) >= 3 and any(" ".join(words) in text for text in flat_shown)
+
+        printed = tuple(run for run in other if matches(run))
+        dropped = tuple(run for run in other if run not in printed)
+        self.stats.record_after_fence(doc, legend, printed, "printed")
+        self.stats.record_after_fence(doc, legend, dropped, "dropped_shorthand")
+        return [run.lstrip("\n") for run in printed]
 
     def block(self, unit_id: str, enforce_budget: bool, role: str = "cross",
               saved: SavedContextHeading | None = None) -> str:
         unit = self.index.units[unit_id]
         cost, head = self.index.text_cost.incremental(self.heads, unit_id)
+        if head is not None and self.round12 and self.index.text_cost.shorthand_whole(head, unit_id):
+            head = None
+            cost = len(self.index.text(unit_id))
         criteria = [criterion_text(item) for item in unit["acceptance_criteria"]
                     if not is_boilerplate(criterion_text(item))]
         criteria_chars = sum(len(item) for item in criteria)
@@ -5693,8 +5751,9 @@ class ContextRenderer:
                 lines.append(self.stats.render(quote, "unit", doc, unit_id, own) if quote is not None
                              else self.index.text(unit_id))
         else:
-            self.stash_surface_fence(unit_id, "dropped_shorthand")
-            lines.extend(self.delta_lines(head, unit_id, own))
+            delta, shown = self.delta_lines(head, unit_id, own)
+            lines.extend(delta)
+            lines.extend(self.shorthand_fence_lines(unit_id, shown))
         if prose:
             shown = prose
             if self.converted is not None:

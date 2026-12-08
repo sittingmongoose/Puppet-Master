@@ -14916,7 +14916,7 @@ def r11_yaml_lines_case(found: dict[str, Any], case: str) -> list[str]:
     if case == "delta-markers":
         packet, stats, plain = fixture["delta"]
         marker = f"#### {R11_MARKER}\n"
-        delta = f"{marker}- `old-result.` -> `new-result.`"
+        delta = f"{marker}- `It keeps the old-result. This paragraph precedes` -> `It keeps the new-result. This paragraph precedes`"
         return [] if (delta in packet and packet.count(marker) == stats.get("not_yet_converted_passages") and
                       r11_recover_packet(packet) == plain) else [
             f"not-yet receipt count {stats.get('not_yet_converted_passages')} does not match {packet.count(marker)} "
@@ -15721,7 +15721,8 @@ def r12_fixture(module: ModuleType, compiler: Path) -> dict[str, Any]:
                {"unit_type": "decision"})
     index = module.PlanIndex(root, None)
     return {"folder": folder, "root": root, "index": index,
-            "first": r11_compile(module, index, root, ["R12-001"], "r12-first", None)}
+            "first": r11_compile(module, index, root, ["R12-001"], "r12-first", None),
+            "pair": r11_compile(module, index, root, ["R12-002", "R12-003"], "r12-pair", None)}
 
 
 def r12_surfaces_case(found: dict[str, Any]) -> list[str]:
@@ -15768,6 +15769,16 @@ def r12_retired_token_case(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+def r12_insertion_case(found: dict[str, Any]) -> list[str]:
+    packet = found["pair"].get("packet") or ""
+    problems = []
+    if "same carefully checked record" not in packet:
+        problems.append("the inserted words do not appear with their neighbouring words")
+    if "- `` ->" in packet:
+        problems.append("the packet still prints a bare insertion with no anchor")
+    return problems
+
+
 R12_CASES = [
     {"id": "r12-surfaces-carried", "source": "round 12 fix 1: a unit's YAML surfaces reach its packet text and read_set",
      "compiled": r12_surfaces_case},
@@ -15775,6 +15786,8 @@ R12_CASES = [
      "compiled": r12_preceding_case},
     {"id": "r12-retired-token-dropped", "source": "round 12 fix 2: a token kept only by retired lines leaves exact_tokens "
      "and its retiring line reaches the packet", "compiled": r12_retired_token_case},
+    {"id": "r12-insertion-neighbours", "source": "round 12 fix 3: a pure insertion is shown with its neighbouring words, "
+     "never as a bare arrow", "compiled": r12_insertion_case},
 ]
 
 
