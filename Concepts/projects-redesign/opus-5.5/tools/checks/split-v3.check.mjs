@@ -235,7 +235,7 @@ export const tests = {
 				offIsOff: !!off && !!live && off.textDecorationLine === 'none' && off.color !== live.color };
 		});
 		const dialog = () => f.evaluate(() => {
-			const d = document.querySelector('.pjx-dlg-back[data-concept="c"]'); if (!d) return null;
+			const d = document.querySelector('.pjx-dlg-back[data-pmu-host="projects-dialog"]'); if (!d) return null;
 			const list = d.querySelector('.pjx-choices-list'), mid = list && list.children[1], fact = d.querySelector('.pjx-fact, .pjx-np-line'), cap = d.querySelector('.pjx-np-cap');
 			const on = list && list.querySelector('.pjx-choice.is-on'), off = list && list.querySelector('.pjx-choice:not(.is-on)');
 			return {
