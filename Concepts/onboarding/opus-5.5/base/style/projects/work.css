@@ -43,9 +43,9 @@ html[data-theme^="retro"] .pjxc-mvblock, html[data-o55-nier="on"] .pjxc-mvblock 
 /* ------------------------------------------------------------------ the chosen library row's second line in light looks:
    its tone colours (working, idle, attention) sat dark on the blue selection fill; on the chosen row the line takes the
    selection's own ink, like the name above it (Retro and NieR keep their own chosen-row inks) */
-html[data-theme$="-light"]:not([data-theme^="retro"]):not([data-o55-nier="on"]) #pjxc .pjxc-row[aria-current="true"] .pjxc-row-line,
-html[data-theme$="-light"]:not([data-theme^="retro"]):not([data-o55-nier="on"]) #pjxc .pjxc-row[aria-current="true"] .pjxc-row-line[data-tone],
-html[data-theme$="-light"]:not([data-theme^="retro"]):not([data-o55-nier="on"]) #pjxc .pjxc-row[aria-current="true"] .pjxc-row-ico { color: var(--pm-switch-ink-on, var(--pmu-ink)) !important; }
+html[data-theme$="-light"]:not([data-theme^="retro"]):not([data-o55-nier="on"]) #pjxc.pmu-shell .pjxc-row[aria-current="true"] .pjxc-row-line,
+html[data-theme$="-light"]:not([data-theme^="retro"]):not([data-o55-nier="on"]) #pjxc.pmu-shell .pjxc-row[aria-current="true"] .pjxc-row-line[data-tone],
+html[data-theme$="-light"]:not([data-theme^="retro"]):not([data-o55-nier="on"]) #pjxc.pmu-shell .pjxc-row[aria-current="true"] .pjxc-row-ico { color: var(--pm-switch-ink-on, var(--pmu-ink)); }
 
 /* a fact line placed straight in a form keeps its mark beside its words (np.css stacks a form's direct children) */
 .pjxc-form > div.pjx-np-line { display: grid; flex-direction: initial; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 8px; }

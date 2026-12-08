@@ -113,7 +113,7 @@ html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #panel-set
 
 /* Retro draws a bevel under every details box. More options is a quiet line here, so the bevel was a line that ran
    to the right edge and turned a corner with nothing in it. */
-html[data-theme^="retro"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .pm51-advanced { box-shadow: none !important; }
+html[data-theme^="retro"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .pm51-advanced { box-shadow: none; }
 
 /* One right edge on a page. A card built from the settings list ended its controls 4 px before a manager's own card
    and drew its "?" 6 px earlier (its own row grid: a 14 px gap and a 36 px "?"). Both kinds use one grid now. */

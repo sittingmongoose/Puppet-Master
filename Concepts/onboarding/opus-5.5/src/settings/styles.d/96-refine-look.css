@@ -8,19 +8,19 @@
 :is(html[data-theme^="basic"], html[data-theme^="friendly"], html[data-theme^="retro"]):not([data-o55-nier="on"]):not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .pm51-roster .resource-row[aria-current="true"] {
   background: color-mix(in srgb, var(--pm-switch-mark, var(--k3-accent)) 14%, transparent) !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pm-switch-mark, var(--k3-accent)) 46%, transparent) !important;
-  border-color: transparent !important;
+  border-color: transparent;
   color: var(--k3-text-1) !important;
 }
 :is(html[data-theme^="basic"], html[data-theme^="friendly"], html[data-theme^="retro"]):not([data-o55-nier="on"]):not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .pm51-roster .resource-row[aria-current="true"] .resource-row-name { color: var(--k3-text-1) !important; }
 :is(html[data-theme^="basic"], html[data-theme^="friendly"], html[data-theme^="retro"]):not([data-o55-nier="on"]):not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .pm51-roster .resource-row[aria-current="true"] .resource-row-meta { color: var(--k3-text-2) !important; }
 :is(html[data-theme^="basic"], html[data-theme^="friendly"], html[data-theme^="retro"]):not([data-o55-nier="on"]):not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .pm51-roster .resource-row[aria-current="true"] .resource-avatar { color: var(--k3-accent) !important; }
 /* the status light is a light, with no ring or box */
-:is(html[data-theme^="basic"], html[data-theme^="friendly"], html[data-theme^="retro"]):not([data-o55-nier="on"]):not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .pm51-roster .resource-row[aria-current="true"] .status-dot { box-shadow: none !important; }
+:is(html[data-theme^="basic"], html[data-theme^="friendly"], html[data-theme^="retro"]):not([data-o55-nier="on"]):not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .pm51-roster .resource-row[aria-current="true"] .status-dot { box-shadow: none; }
 :is(html[data-theme^="basic"], html[data-theme^="friendly"], html[data-theme^="retro"]):not([data-o55-nier="on"]):not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .pm51-roster .resource-row:not([aria-current="true"]):hover { background: color-mix(in srgb, var(--k3-text-1) 5%, transparent) !important; }
 
 /* NieR keeps its ink bar. On it the light is a solid mark in the bar's ink; the ring round its square box read as an
    empty checkbox (Jared: "there is a box around the indicator light"). */
-html[data-o55-nier="on"]:not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .pm51-roster .resource-row[aria-current="true"] .status-dot { box-shadow: none !important; --pm-status-ink: var(--pm-switch-ink-on) !important; }
+html[data-o55-nier="on"]:not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .pm51-roster .resource-row[aria-current="true"] .status-dot { box-shadow: none; --pm-status-ink: var(--pm-switch-ink-on); }
 
 /* ---- the list's head: the name and its count never sit under the add button ---- */
 #panel-settings .pm51-mgr .pm51-roster .roster-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
@@ -37,8 +37,8 @@ html[data-o55-nier="on"]:not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .pm51-r
 html:not([data-theme^="glass"]):not(#lgz):not(#lgy) #pm-settings-root nav.page-index-card lg-over.lg-hops .lg-twin[style*="font-weight: 400"]::before {
   content: ""; flex: 0 0 auto; width: 4px; height: 4px; border-radius: 50%; background: var(--pm-switch-mark, currentColor); transform: scale(1.55);
 }
-html:not([data-theme^="glass"]):not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .page-index-card .pm51-index-sub > .index-link.is-active { color: var(--k3-text-1) !important; }
-html:not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .page-index-card .pm51-index-sub > .index-link.is-active { font-weight: inherit !important; }
+html:not([data-theme^="glass"]):not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .page-index-card .pm51-index-sub > .index-link.is-active { color: var(--k3-text-1); }
+html:not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .page-index-card .pm51-index-sub > .index-link.is-active { font-weight: inherit; }
 
 /* ---- a manager's tab strip that has stuck to the top floats; it no longer lays a band across the page ---- */
 #panel-settings .workspace-block .pm51-mgr.has-manager-tabs > .manager-tabs.pm51-tabs.is-stuck {
@@ -162,7 +162,7 @@ html:not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .page-index-card .pm51-inde
    counted as such a card, so the detail showed a dark box that began and ended short of its own card (Jared: "This
    black box behind sections ... looks cut off and unfinished"). The whole list-and-detail card takes the ground; the
    sections inside it are plain. */
-html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .split-manager.pm51-split { background: var(--lg-tint-card) !important; }
+html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .split-manager.pm51-split { background: var(--lg-tint-card); }
 html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .pm51-detail .pm51-section.panel-card { background: none !important; }
 html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .pm51-detail .pm51-advanced { background: none !important; }
 html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .pm51-detail .settings-section.o55-group { background: none !important; }
@@ -172,7 +172,7 @@ html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #panel-set
    showed again: a box that stops short, in every look (Jared: "There is still a black box or color box behind the
    managers that looks unfinished"). The rows of a detail sit on the card, as the rows of every other card do; the
    list's column keeps its own tone, the whole height. */
-html:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .split-manager.pm51-split > .pm51-detail { background: none !important; }
+html:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .split-manager.pm51-split > .pm51-detail { background: none; }
 
 /* ---- Glass: a manager's two kinds of card start their text at one place (fifth pass) ----
    Glass gives every settings section 20 px of padding of its own. Inside a manager such a card already has the
@@ -183,12 +183,12 @@ html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #pm-settin
 /* Glass: a group inside More options is part of that box, not a lighter box inside it. */
 html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .pm51-advanced-body .pm51-section.panel-card { background: none !important; }
 /* Glass clips a settings list to its own box, which cut the last 16 px off each end of such a row's line. */
-html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .pm51-section-body .setting-list.o55-bound-rows { overflow: visible !important; clip-path: none !important; contain: none !important; }
+html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .pm51-section-body .setting-list.o55-bound-rows { overflow: visible; clip-path: none; contain: none; }
 
 /* Retro: a setting row straight inside a manager's own card kept Retro's bevel (PMConcept7 already takes it off the
    rows of a settings-list card). The list's clipping used to hide most of it; with the rows' lines now running to
    the card's edges it showed as one thick line under one row of a card (Goals: "What new Goals may change"). */
-html[data-theme^="retro"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .setting-list.o55-bound-rows > .setting-row.o55-row { box-shadow: none !important; }
-html[data-theme^="retro"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .setting-list.o55-bound-rows > .setting-row.o55-row > .o55-about.details-btn { box-shadow: none !important; }
+html[data-theme^="retro"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .setting-list.o55-bound-rows > .setting-row.o55-row { box-shadow: none; }
+html[data-theme^="retro"]:not(#lgz):not(#lgy):not(#lgx) #panel-settings .pm51-mgr .setting-list.o55-bound-rows > .setting-row.o55-row > .o55-about.details-btn { box-shadow: none; }
 /* (inside More options such a group has no border to stand in for) */
 html[data-lg="on"][data-theme^="glass"]:not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .pm51-mgr .pm51-advanced-body .pm51-settings-inline .settings-section { padding: 0 !important; }
