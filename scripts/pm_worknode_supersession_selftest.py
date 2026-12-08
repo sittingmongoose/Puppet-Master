@@ -15795,6 +15795,27 @@ def r12_cited_case(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+def r12_boilerplate_case(found: dict[str, Any]) -> list[str]:
+    held = found["first"]
+    packet = held.get("packet") or ""
+    worknode = held.get("worknode") or {}
+    listed = (worknode.get("request") or {}).get("source_acceptance_unit_ids") or []
+    items = [source for item in worknode.get("acceptance_items") or []
+             for source in item.get("source_acceptance_unit_ids") or []]
+    problems = []
+    if "R12-001-A002" in listed:
+        problems.append(f"boilerplate acceptance R12-001-A002 is still listed for the drafter: {listed}")
+    if "R12-001-A001" not in listed:
+        problems.append(f"real acceptance R12-001-A001 is missing from the request list: {listed}")
+    if R12_BOILERPLATE in packet:
+        problems.append("the packet shows the boilerplate criterion as work to cover")
+    if R12_REAL_CRITERION not in packet:
+        problems.append("the packet does not show the real criterion")
+    if "R12-001-A002" in items:
+        problems.append(f"an item still traces the boilerplate acceptance: {items}")
+    return problems
+
+
 R12_CASES = [
     {"id": "r12-surfaces-carried", "source": "round 12 fix 1: a unit's YAML surfaces reach its packet text and read_set",
      "compiled": r12_surfaces_case},
@@ -15806,6 +15827,8 @@ R12_CASES = [
      "never as a bare arrow", "compiled": r12_insertion_case},
     {"id": "r12-cited-dl-carried", "source": "round 12 fix 4: a DL unit cited as the rule reaches the packet and the receipt",
      "compiled": r12_cited_case},
+    {"id": "r12-boilerplate-single-filter", "source": "round 12 fix 5: skeleton and packet build acceptance from one filter",
+     "compiled": r12_boilerplate_case},
 ]
 
 

@@ -4256,8 +4256,8 @@ def max_tier(index: PlanIndex, group: list[str]) -> str:
 
 
 def built_acceptance(index: PlanIndex, group: list[str], left: set[str]) -> list[dict[str, Any]]:
-    return [record for unit_id in group for record in index.acceptance[unit_id]
-            if record["acceptance_unit_id"] not in left and not historical_label(record["criterion"])]
+    return [record for unit_id in group for record in index.real_acceptance(unit_id)
+            if record["acceptance_unit_id"] not in left]
 
 
 def skeleton_commands(index: PlanIndex, group: list[str], check_only: bool) -> list[str]:
@@ -4473,8 +4473,8 @@ def item_skeletons(index: PlanIndex, worknode_id: str, group: list[str], left: s
             sources = [[record["acceptance_unit_id"]] for record in index.real_acceptance(unit_id)
                        if record["acceptance_unit_id"] not in left]
         else:
-            sources = [[record["acceptance_unit_id"] for record in index.acceptance[unit_id]
-                        if not historical_label(record["criterion"])] or [f"{unit_id}-A000"]]
+            sources = [[record["acceptance_unit_id"] for record in index.real_acceptance(unit_id)
+                        if record["acceptance_unit_id"] not in left] or [f"{unit_id}-A000"]]
         for source in sources:
             item = {
                 "item_id": f"{worknode_id}-I{len(items) + 1:02d}",
@@ -9246,9 +9246,7 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         allowed = {ref["decision_id"] for ref in worknode["decision_records"]}
         citable = {record["acceptance_unit_id"] for unit_id in sources for record in index.acceptance.get(unit_id, [])}
         synthetic = {f"{unit_id}-A000" for unit_id in sources if unit_id in index.units
-                     and index.criteria_state(unit_id) != "real"
-                     and not [record for record in index.acceptance.get(unit_id, [])
-                              if not historical_label(record["criterion"])]}
+                     and index.criteria_state(unit_id) != "real" and not index.real_acceptance(unit_id)}
         for item in worknode["acceptance_items"]:
             if not item["source_acceptance_unit_ids"]:
                 problems.append(f"{tag}: {item['item_id']} has no source acceptance unit")
