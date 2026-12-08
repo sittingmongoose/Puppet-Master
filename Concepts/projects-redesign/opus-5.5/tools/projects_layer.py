@@ -44,6 +44,11 @@ def part_text(part, need):
       else { setActive(id); openSettings('projects', 'project-settings'); }
     },
     /* cmd.project.archive""", need)
+        source = replace(source, """      if (W.PM_PAGES) W.PM_PAGES.go('settings');
+    },
+    /* the copied settings""", """      openSettings('system', 'settings-transfer');
+    },
+    /* the copied settings""", need)
         source = splice(source, '  /* host-facing actions from the review strip */',
                         '  S.world = freshWorld(S.scenario);', '''  function openSettings(domain, workspace) {
     if (!W.PM_PAGES) return;
@@ -81,7 +86,9 @@ def part_text(part, need):
         source = replace(source, '.pjxc-why:hover span:last-child', '.pjxc-why:hover .pjxc-why-text', need)
     elif part in ('layer/np-ui.js', 'concepts/c.js'):
         source = replace(source, "h('span', { text: pr.text })", "h('span.pjxc-why-text', { text: pr.text })", need)
-        if part == 'concepts/c.js':
+        if part == 'layer/np-ui.js':
+            source = replace(source, 'Settings › Server & Project Location', 'Settings › Servers & Remote Access', need)
+        else:
             source = splice(source, "    /* the review strip's v2 moments", '    /* Finish setting up a backup:', '', need)
             source = replace(source, "if (W.PM_PAGES) W.PM_PAGES.go('settings'); } })) : null;",
                              "PJX.openSettings('ai', 'providers'); } })) : null;", need)
@@ -93,12 +100,18 @@ def part_text(part, need):
         source = splice(source, '    try { if (W.PM_PAGES.current', '    PJX.mount(PJX.S.opt);', '', need)
         source = replace(source, '    PJX.mount(PJX.S.opt);', "    PJX.mount('c');", need)
         source = replace(source, "    PJX.report('ready');\n", '', need)
+        source += '\n' + (ROOT / 'tools' / 'pm7_run.js').read_text(encoding='utf-8')
     return source
 
 
 def library(source, need):
     helper = (ROOT / 'tools' / 'pm7_library.js').read_text(encoding='utf-8')
     source = replace(source, '  const SHOWS = [', helper + '  const SHOWS = [', need)
+    source = replace(source, "    if (p.active) return { key: pr.key, text: 'Open now'",
+                     """    if (p.activity?.runState && pr.source === 'activity') return {
+      key: pr.key, text: (p.active ? 'Open now · ' : '') + pr.word, tone: t, word: pr.word,
+    };
+    if (p.active) return { key: pr.key, text: 'Open now'""", need)
     source = replace(source, "    { id: 'working', label: 'Working', icon: 'play' },", """    { id: 'working', label: 'Working', icon: 'play' },
     { id: 'idle', label: 'Idle', icon: 'clock' },
     { id: 'paused', label: 'Paused', icon: 'pause' },

@@ -1,3 +1,5 @@
+import { pathToFileURL } from 'node:url';
+
 const click = (t, f, key, opts) => t.app.click(t, f, `[data-c-key="${key}"]`, opts);
 
 async function chooseNoProject(t, f) {
@@ -7,6 +9,49 @@ async function chooseNoProject(t, f) {
 }
 
 export const tests = {
+	async 'The visible Projects row follows Orchestrator run #47'(t) {
+		const main = t.args.runMain === '1';
+		let f;
+		if (main) {
+			await t.emulate({ reducedMotion: 'reduce' });
+			await t.goto(pathToFileURL(t.args.page).href + '?o55=off');
+			f = t.page;
+			await f.waitForFunction(() => window.PM_PAGES?.current && window.PM_DEMO?.on);
+			await t.app.page(t, f, 'projects');
+		} else f = await t.app.open(t);
+		const row = f.locator(main
+			? '#panel-projects.active [data-proj="tastebook"] [data-role="chip"]:visible'
+			: '#panel-projects.active #pjxc [data-pid="tastebook"] .pjxc-row-line:visible');
+		const status = async (state, label, topic = 'run.state') => {
+			await f.evaluate(([state, topic]) => window.PM_DEMO.emit(topic, { state }), [state, topic]);
+			await t.text(row, new RegExp(`Run #47 · ${label}`, 'i'));
+		};
+		await status('pending', 'Ready');
+		await status('compiling', 'Running');
+		await status('running', 'Running');
+		await status('attention_required', 'Needs Attention', 'run.gate');
+		await status('attention_required', 'Needs Attention');
+		await status('blocked', 'Blocked');
+		await status('recovering', 'Recovering');
+		await status('degraded', 'Degraded');
+		await status('paused', 'Paused');
+		await status('complete', 'Complete');
+		if (!main) {
+			await f.evaluate(() => window.PM_DEMO.emit('run.state', { id: 'pcr-other', state: 'running' }));
+			await t.text(row, /Run #47 · Complete/);
+			await f.evaluate(() => window.PM_DEMO.director.ensure('c2_compiled'));
+			await t.app.page(t, f, 'projects');
+			await t.text(row, /Run #47 · Running/);
+			await f.evaluate(() => window.PM_DEMO.run.pause());
+			await t.text(row, /Run #47 · Paused/);
+			await f.evaluate(() => window.PM_DEMO.run.resume());
+			await t.text(row, /Run #47 · Running/);
+			await f.evaluate(() => window.PM_DEMO.director.ensure('c3_run_complete'));
+			await t.app.page(t, f, 'projects');
+			await t.text(row, /Run #47 · Complete/);
+			await t.text(f.locator('#pjxc [data-plate="now"] .pjxc-now-text'), /PR ready in Source Control/);
+		}
+	},
 	async 'Projects is mounted at boot without replacing Home'(t) {
 		const f = await t.app.open(t, { currentPage: 'boot' });
 		await t.equal('PMConcept7 starts on Home', await f.evaluate(() => window.PM_PAGES.current), 'dashboard');
@@ -31,13 +76,14 @@ export const tests = {
 			await t.equal(`${title} stays in the chat when deferred`, await notice.count(), 0);
 		}
 	},
-	async 'Settings opens from Project settings, Backup, Providers and Where work runs with and without a no-project chat'(t) {
+	async 'Projects Settings links name the right manager with and without a no-project chat'(t) {
 		for (const noProject of [false, true]) {
 			for (const [label, key, project, domain, workspace] of [
 				['Project settings', 'h:settings', 'harbor', 'projects', 'project-settings'],
 				['Backup', 'n:backup_overdue:1', 'legacy-app', 'system', 'backup'],
 				['Providers', 'f:signin', 'tastebook', 'ai', 'providers'],
 				['Where work runs', 'p:worksettings', 'tastebook', 'system', 'servers'],
+				['Copy settings into', 'h:more', 'tastebook', 'system', 'settings-transfer'],
 			]) {
 				const f = await t.app.open(t);
 				if (noProject) await chooseNoProject(t, f);
@@ -49,14 +95,16 @@ export const tests = {
 						rerender();
 					}
 				}, [project, key]);
+				const expectedDomain = workspace === 'servers' && await f.locator('#pm-settings-root[data-rf-explain]').count()
+					? 'servers-access' : domain;
 				await click(t, f, key);
+				if (key === 'h:more') await t.app.menuPick(t, f, 'Copy settings into');
 				await t.visible(f.locator('#panel-settings.active #pm-settings-root'), `${label} opens Settings (no-project chat ${noProject ? 'open' : 'closed'})`);
 				const route = await f.evaluate(() => {
 					const { domain, workspace } = window.PM12_KIMI.getState();
 					return { page: window.PM_PAGES.current, domain, workspace, project: window.PM7_SETTINGS_TOME.project()?.id };
 				});
-				const validDomain = route.domain === domain || (workspace === 'servers' && route.domain === 'servers-access');
-				await t.check(`${label} lands in its Settings manager`, route.page === 'settings' && route.workspace === workspace && validDomain, JSON.stringify(route));
+				await t.check(`${label} lands in ${expectedDomain}/${workspace}`, route.page === 'settings' && route.workspace === workspace && route.domain === expectedDomain, JSON.stringify(route));
 				if (workspace === 'project-settings') await t.equal('Settings uses the selected Project', route.project, project);
 			}
 		}

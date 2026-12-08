@@ -156,7 +156,7 @@
      title's start margin grows by the chevron's width plus one gap less its old -6 px overlap (--pjx-split-r, set
      here from the header's own gap), so the title stays where it was. Inside the host the chevron sits in a wrapper that
      keeps the chat-header class with display: contents, so PMConcept7's header button rules give it the same look. */
-  let splitRO = null, splitHeader = null;
+  let splitRO = null, splitHeader = null, splitTitle = null;
   function splitHost(r) {
     let host = r.querySelector(':scope > .pjx-split-host');
     if (!host) {
@@ -172,13 +172,17 @@
   function placeSplit() {
     const r = ROOT(); if (!r) return;
     const host = splitHost(r), head = r.querySelector('#pmRoot .chat-stage > .chat-header'), title = head && head.querySelector(':scope > .chat-title');
+    if (head !== splitHeader || title !== splitTitle) {
+      if (W.ResizeObserver) {
+        if (!splitRO) splitRO = new W.ResizeObserver(placeSplit);
+        splitRO.disconnect();
+        if (head) splitRO.observe(head);
+        if (title) splitRO.observe(title);
+      }
+      splitHeader = head; splitTitle = title;
+    }
     const tb = title && title.getBoundingClientRect();
     if (!head || !tb || tb.width < 1 || head.getBoundingClientRect().height < 1) { if (!host.hidden) host.hidden = true; return; }
-    if (head !== splitHeader && W.ResizeObserver) {
-      if (!splitRO) splitRO = new W.ResizeObserver(() => placeSplit());
-      if (splitHeader) splitRO.unobserve(splitHeader);
-      splitRO.observe(head); splitHeader = head;
-    }
     // the room in the header: one gap plus the chevron's 18 px, less its old -6 px overlap
     const gap = parseFloat(getComputedStyle(head).columnGap) || 0, room = Math.round(gap + 12) + 'px';
     if (r.style.getPropertyValue('--pjx-split-r') !== room) r.style.setProperty('--pjx-split-r', room);
@@ -455,28 +459,33 @@
   }
 
   /* ------------------------------------------------------------------ keeping the entry points in place */
-  function ensure() {
+  const homeActions = () => D.querySelector('#panel-dashboard .pmw-hrow-actions');
+  function historyScroll() {
+    const fl = flyout();
+    return fl?.querySelector('.history-scroll') || ROOT()?.querySelector('.history-scroll') || null;
+  }
+  function ensureHistory(hs = historyScroll()) {
+    if (!hs) return;
+    const have = hs.querySelector(':scope > .pjx-npg');
+    const sig = list().map((c) => c.id + ':' + c.when).join('|') + '#' + (V && V.id);
+    if (have?.getAttribute('data-sig') === sig) return;
+    if (P.on && have) { P.heldGroup = true; return; }
+    const g = groupNode(); g.setAttribute('data-sig', sig);
+    const arch = Array.from(hs.children).find((x) => /^\s*archived/i.test(x.textContent || '') && x !== have);
+    if (have) have.replaceWith(g); else if (arch) hs.insertBefore(g, arch); else hs.appendChild(g);
+  }
+  function ensureChat() {
     const r = ROOT();
-    if (r) {
-      // the chat header's New thread becomes a split: a chevron beside it offers No project and another Project (it lives
-      // in its own host now, placed over the room kept for it in the header: placeSplit)
-      placeSplit();
-      const fl = flyout(), hs = (fl && fl.querySelector('.history-scroll')) || r.querySelector('.history-scroll');
-      if (hs) {
-        const have = hs.querySelector(':scope > .pjx-npg');
-        const sig = list().map((c) => c.id + ':' + c.when).join('|') + '#' + (V && V.id);
-        if ((!have || have.getAttribute('data-sig') !== sig) && P.on && have) P.heldGroup = true;   // (B-press) rebuilt after the press
-        else if (!have || have.getAttribute('data-sig') !== sig) {
-          const g = groupNode(); g.setAttribute('data-sig', sig);
-          const arch = Array.from(hs.children).find((x) => /^\s*archived/i.test(x.textContent || '') && x !== have);
-          if (have) have.replaceWith(g); else if (arch) hs.insertBefore(g, arch); else hs.appendChild(g);
-        }
-      }
-      if (V && r.querySelector('.chat-stage') && !D.querySelector('.pjx-npc')) paint();
-      placeHost();
-    }
+    if (!r) return;
+    const stage = r.querySelector('#pmRoot .chat-stage');
+    const header = stage?.querySelector(':scope > .chat-header') || null;
+    const title = header?.querySelector(':scope > .chat-title') || null;
+    if (header !== splitHeader || title !== splitTitle || !r.querySelector(':scope > .pjx-split-host')) placeSplit();
+    if (V && stage && !D.querySelector('.pjx-npc')) paint();
+    if (V && stage !== placedStage) placeHost();
+  }
+  function ensureHome(hb = homeActions()) {
     // Home's board bar: New chat, a split (Home is where you start something)
-    const hb = D.querySelector('#panel-dashboard .pmw-hrow-actions');
     if (hb && !hb.querySelector('.pjx-home-new')) {
       // one compact split control, so Home's own facts keep their room: it opens this project, No project or another one
       const main = h('button.pmw-act.pjx-home-newmain', { type: 'button', 'data-c-key': 'home:newchat', 'aria-haspopup': 'menu', 'data-cmd': 'cmd.chat.new (split: ACD-508)' }, h('span', { html: icon('plus', 13), 'aria-hidden': 'true' }), h('span', { text: w('nc.home.new') }), h('span.pjx-home-chev', { html: icon('chevron-down', 12), 'aria-hidden': 'true' }));
@@ -484,6 +493,8 @@
       main.addEventListener('click', () => newMenu(main));
       hb.insertBefore(h('span.pjx-home-new', { role: 'group', 'aria-label': w('nc.home.group') }, main), hb.firstChild);
     }
+  }
+  function ensureProjectMenu() {
     // the title-bar switcher's fixed No project row (ACD-508; F3-668)
     const pm = D.getElementById('projectMenu');
     if (pm && !pm.querySelector('.pjx-tb-noproj')) {
@@ -496,6 +507,12 @@
       }, true);
       if (sep) pm.insertBefore(row, sep); else pm.appendChild(row);
     } else if (pm) { const s = pm.querySelector('.pjx-tb-noproj-s'); const t = w('nc.tb.sub', { n: list().length }); if (s && s.textContent !== t) s.textContent = t; }
+  }
+  function ensure() {
+    ensureHome();
+    ensureChat();
+    ensureHistory();
+    ensureProjectMenu();
   }
   /* ------------------------------------------------------------------ the palette (ACD-510 lists it as an entry point): the
      title bar's search offers the no-project commands when what you type is about a project or a chat */
@@ -538,19 +555,43 @@
   }
 
   let raf = 0;
-  const soon = () => { if (raf) return; raf = W.requestAnimationFrame(() => { raf = 0; try { ensure(); } catch (e) { console.error('[pjx chat]', e); } }); };
+  const soon = () => {
+    if (raf) return;
+    raf = W.requestAnimationFrame(() => { raf = 0; ensureHistory(); ensureProjectMenu(); });
+  };
   function start(n) {
-    if (!ROOT() || !D.getElementById('panel-dashboard')) { if (n < 120) setTimeout(() => start(n + 1), 150); return; }
-    const mo = new W.MutationObserver(soon);
-    mo.observe(ROOT(), { childList: true, subtree: true });
-    mo.observe(D.getElementById('panel-dashboard'), { childList: true, subtree: true });
-    const pm = D.getElementById('projectMenu'); if (pm) mo.observe(pm, { childList: true });
-    // History opens in the chat's overlay layer, outside the chat panel
-    const layers = D.getElementById('pm56-layers') || D.getElementById('pmOverlayRoot'); if (layers) mo.observe(layers, { childList: true, subtree: true });
-    PJX.on('change', () => { soon(); if (V) paint(); });
+    const r = ROOT(), dashboard = D.getElementById('panel-dashboard'), renderer = W.PM56_EXT;
+    if (!r || !dashboard || !renderer?.slot) { if (n < 120) setTimeout(() => start(n + 1), 150); return; }
+    const homeWatch = new W.MutationObserver(syncHome);
+    function syncHome() {
+      const actions = homeActions();
+      homeWatch.disconnect();
+      for (let node = actions || dashboard; node; node = node.parentElement) {
+        homeWatch.observe(node, { childList: true });
+        if (node === dashboard) break;
+      }
+      ensureHome(actions);
+    }
+    const menu = D.getElementById('projectMenu');
+    if (menu) new W.MutationObserver(ensureProjectMenu).observe(menu, { childList: true });
+    const historyWatch = new W.MutationObserver(() => ensureHistory(historyNode));
+    let historyNode;
+    function syncHistory() {
+      const hs = historyScroll();
+      if (hs === historyNode) return;
+      historyWatch.disconnect();
+      historyNode = hs;
+      if (hs) historyWatch.observe(hs, { childList: true });
+      ensureHistory(hs);
+    }
+    renderer.slot('afterRender', () => { ensureChat(); syncHistory(); });
+    W.PM_DEMO?.on('page.changed', syncHome);
+    PJX.on('change', (e) => { if (e?.why === 'run-state') return; soon(); if (V) paint(); });
     // the chat column can fold or open after a chat is shown (a narrow window, a page change): dock or float again
-    if (W.ResizeObserver) { let wasNarrow = null; new W.ResizeObserver((ents) => { const nw = ents[0].contentRect.width < 300; if (V && nw !== wasNarrow) paint(); wasNarrow = nw; }).observe(ROOT()); }
+    if (W.ResizeObserver) { let wasNarrow = null; new W.ResizeObserver((ents) => { const nw = ents[0].contentRect.width < 300; if (V && nw !== wasNarrow) paint(); wasNarrow = nw; }).observe(r); }
     palWire();
+    syncHome();
+    syncHistory();
     ensure();
   }
   start(0);
