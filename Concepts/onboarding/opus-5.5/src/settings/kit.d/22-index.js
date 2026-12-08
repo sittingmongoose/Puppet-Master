@@ -237,6 +237,7 @@ setupScrollSpy = function () {
   const update = () => {
     /* an update in place never changes the active section: the tracker judges only a scroll or a landing (27-place.js) */
     if (PM51.place && !PM51.place.spyMay()) return;
+    if (!scroller.getClientRects().length) return;
     if (performance.now() < suppressScrollSpyUntil) { schedule(); return; }
     const blocks = [...scroller.querySelectorAll('[data-workspace-block]')];
     if (!blocks.length) return;
@@ -254,7 +255,7 @@ setupScrollSpy = function () {
     if (pinOn) block = pinEl.closest('[data-workspace-block]') || block;
     else for (const b of blocks) if (pm51LandTop(scroller, b) <= line) block = b;
     const ws = block.getAttribute('data-workspace-block');
-    const chooseWorkspace = () => { if (ws && ws !== state.workspace) { state.workspace = ws; syncWorkspaceChrome(ws); updateHash(); } };
+    const chooseWorkspace = () => { if (ws && ws !== state.workspace) { chooseSettingsWorkspace(ws); syncWorkspaceChrome(ws); updateHash(); } };
     const anchors = [...block.querySelectorAll('[data-section-id]')].filter(pm51SpyShown);
     if (!anchors.length) { chooseWorkspace(); return; }
     let active = anchors[0].getAttribute('data-section-id');

@@ -201,6 +201,10 @@ export const tests = {
 			const key = 'general.interaction.sound-effects';
 			const fixture = await f.evaluate(([id, key]) => {
 				const active = window.PM7_SETTINGS_TOME.shellProject().id;
+				const shell = window.PM12_KIMI.getState();
+				shell.settingsTransferHistory.unshift({ action: 'Shell restore point', rollback_ref: 'shell-proof', rollback_available: true, kept: [] });
+				shell.settingsTransferRollbacks['shell-proof'] = { settings: { ...shell.settings, [key]: !shell.settings[key] }, changed: shell.changed };
+				window.PM12_KIMI.setState(shell);
 				const setting = window.PM12_REFERENCE.byCat.general.settings.find((row) => row.id === key);
 				const current = window.PM7_SETTINGS_TOME.projectSnapshot(id)?.settings[key] ?? setting.default;
 				const value = !(current === true || current === 'On');
@@ -235,6 +239,132 @@ export const tests = {
 				return { lifecycle: window.PM_PROJECTS.get(id).lifecycle, selected: window.PM7_SETTINGS_TOME.shellProject().id, openValue: window.PM12_KIMI.getState().settings[key], value: snapshot?.settings[key], destination: snapshot?.settingsSourceSnapshot?.destination_project_id };
 			}, [id, key]);
 			await t.check(id + ' receives the applied copy without opening it or writing the previously open Project', result.lifecycle === lifecycle && result.selected === fixture.active && result.openValue === fixture.activeValue && result.value === fixture.value && result.destination === id, JSON.stringify({ fixture, result }));
+			const host = f.locator('#panel-settings [data-continuous-workspace-body="settings-transfer"]');
+			const detached = host.locator('[data-action="pm51-transfer-rollback"][data-project-id="' + id + '"]');
+			await detached.first().waitFor({ state: 'visible' });
+			const stale = await detached.first().evaluate(el => ({ ...el.dataset }));
+			const receipt = await f.evaluate(id => window.PM7_SETTINGS_TOME.projectSnapshot(id)?.settingsSourceSnapshot?.receipt_id, id);
+			await t.check(id + ' rollback carries the persisted copy receipt', Boolean(receipt) && stale.receiptId === receipt);
+			await f.evaluate(row => window.PM12_KIMI.dispatchAction(row.action, { ...row, receiptId: 'different-receipt' }), stale);
+			await t.equal('a different ' + id + ' receipt cannot open a rollback confirmation', await f.locator('#pm-settings-portals [role="dialog"]').filter({ hasText: 'Roll back this change?' }).count(), 0);
+			await t.check(id + ' visibly owns the active Transfer History', (await host.getByText('Transfers for ' + id + '.', { exact: false }).count()) > 0);
+			await f.locator('#tab-dashboard').click();
+			await f.locator('#tab-settings').click();
+			const current = host.locator('[data-action="pm51-transfer-rollback"][data-project-id="' + fixture.active + '"]');
+			await current.first().waitFor({ state: 'attached' });
+			await t.equal('leaving Settings removes the detached rollback row', await detached.count(), 0);
+			await t.check('returning leaves only the open Project History', (await host.getByText('Shell restore point', { exact: true }).count()) > 0 && (await host.getByText('Copied from Transfer proof source', { exact: true }).count()) === 0);
+			const after = await f.evaluate(([stale, key]) => {
+				window.PM12_KIMI.dispatchAction(stale.action, stale);
+				const state = window.PM12_KIMI.getState();
+				return { confirmation: [...document.querySelectorAll('#pm-settings-portals [role="dialog"]')].some(el => /Roll back this change/.test(el.textContent)), value: state.settings[key], available: state.settingsTransferHistory.find(row => row.rollback_ref === 'shell-proof')?.rollback_available };
+			}, [stale, key]);
+			await t.check('a stale ' + id + ' control cannot roll back the open Project', !after.confirmation && after.value === fixture.activeValue && after.available === true, JSON.stringify(after));
+		}
+	},
+	async 'Explicit workflows honor the same opening guards as Projects Open'(t) {
+		await t.emulate({ reducedMotion: 'reduce' });
+		await t.viewport(1920, 1080);
+		const f = await t.app.open();
+		await f.locator('#tab-projects').click();
+		const state = () => f.evaluate(() => ({
+			page: window.PM_PAGES.current,
+			active: window.PM_PROJECTS.all().find(p => p.active)?.id,
+			shell: window.PM7_SETTINGS_TOME.shellProject()?.id,
+			menu: Array.from(document.querySelectorAll('#projectMenu [data-project]'), row => row.dataset.project)
+		}));
+		const before = await state();
+		for (const [id, actions, outcome] of [
+			['old-portfolio', ['orch'], 'archived'],
+			['recipe-app', ['orch'], '[data-plate="resume"] [data-c-key="rs:go"]'],
+			['experiment', ['orch', 'plan'], '[data-plate="repair"] .pjx-choice'],
+			['garden-notes', ['orch', 'plan'], 'Can’t open']
+		]) {
+			const row = f.locator('#pjxc .pjxc-row[data-pid="' + id + '"]');
+			if (!await row.isVisible()) await f.locator('[data-c-key="g:archived"]').click();
+			for (const action of actions) {
+				await row.click();
+				await f.locator('[data-c-key="p:' + action + '"]').click();
+				const after = await state();
+				await t.check(id + ' ' + action + ' does not navigate, activate the Project or add a picker row', after.page === 'projects' && after.active === before.active && after.shell === before.shell && JSON.stringify(after.menu) === JSON.stringify(before.menu), JSON.stringify({ before, after }));
+				const isInline = outcome.startsWith('[');
+				if (isInline) {
+					await f.waitForFunction(selector => document.activeElement?.matches(selector), outcome);
+				}
+				const response = isInline ? f.locator(outcome).first() : f.locator('#rsStage .pmn-title').filter({ hasText: new RegExp(outcome, 'i') }).last();
+				await response.waitFor({ state: 'visible' });
+				await t.visible(response, id + ' ' + action + ' shows the normal opening response');
+			}
+		}
+	},
+	async 'Renaming the open Project updates names in already-opened Settings'(t) {
+		await t.emulate({ reducedMotion: 'reduce' });
+		await t.viewport(1920, 1080);
+		const f = await t.app.open();
+		if (await f.locator('#projectMenuLabel').textContent() !== 'tastebook') {
+			await f.locator('#projectMenuBtn').click();
+			await f.locator('#projectMenu [data-project="tastebook"]').click();
+		}
+		await f.locator('#tab-settings').click();
+		await f.locator('#panel-settings .domain-link[data-domain="general"]').click();
+		const pill = f.locator('#panel-settings .project-pill');
+		await t.equal('the mounted Settings pill starts with the current Project name', (await pill.first().innerText()).trim(), 'tastebook');
+		const route = () => f.evaluate(() => {
+			const { home, domain, workspace } = window.PM12_KIMI.getState();
+			return { home, domain, workspace };
+		});
+		const before = await route();
+		await f.locator('#tab-projects').click();
+		await f.locator('#pjxc .pjxc-row[data-pid="tastebook"]').click();
+		await f.locator('[data-c-key="h:more"]').click();
+		await f.getByRole('menu', { name: 'More for tastebook', exact: true }).getByText('Rename…', { exact: true }).click();
+		const dialog = f.getByRole('dialog', { name: 'Rename tastebook' });
+		await dialog.locator('input').fill('Kitchen notebook');
+		await dialog.getByRole('button', { name: 'Rename', exact: true }).click();
+		await dialog.waitFor({ state: 'hidden' });
+		await f.waitForFunction(() => document.querySelector('#panel-settings .project-pill')?.textContent.trim() === 'Kitchen notebook');
+		await t.equal('the Settings route survives a rename while its page is hidden', JSON.stringify(await route()), JSON.stringify(before));
+		await f.locator('#tab-settings').click();
+		await t.equal('the already-mounted Settings pill shows the renamed Project', (await pill.first().innerText()).trim(), 'Kitchen notebook');
+		await t.equal('renaming does not reset the Settings route', JSON.stringify(await route()), JSON.stringify(before));
+	},
+	async 'Settings routes do not implicitly open Projects with unavailable folders or Computers'(t) {
+		await t.emulate({ reducedMotion: 'reduce' });
+		await t.viewport(1920, 1080);
+		const f = await t.app.open();
+		await f.locator('#tab-projects').click();
+		const state = () => f.evaluate(() => ({
+			page: window.PM_PAGES.current,
+			active: window.PM_PROJECTS.all().find(p => p.active)?.id,
+			shell: window.PM7_SETTINGS_TOME.project()?.id,
+			target: window.PM12_KIMI.transferProject()?.id,
+			menu: Array.from(document.querySelectorAll('#projectMenu [data-project]'), row => row.dataset.project)
+		}));
+		const before = await state();
+		for (const id of ['experiment', 'garden-notes']) {
+			const row = f.locator('#pjxc .pjxc-row[data-pid="' + id + '"]');
+			const guard = id === 'experiment' ? f.locator('[data-plate="repair"] .pjx-choice').first() : f.locator('#rsStage .pmn-title').filter({ hasText: 'Can’t open garden-notes' }).last();
+			for (const [name, open] of [
+				['Project settings', () => f.locator('[data-c-key="h:settings"]').click()],
+				['Backup settings', () => f.evaluate(id => window.PM_PROJECTS.ACTIONS.backup_settings.run(id), id)]
+			]) {
+				await row.click();
+				await open();
+				await guard.waitFor({ state: 'visible' });
+				await t.visible(guard, id + ' ' + name + ' uses the same response as Open');
+				await t.equal(id + ' ' + name + ' leaves the shell and picker unchanged', JSON.stringify(await state()), JSON.stringify(before));
+			}
+			await f.locator('[data-c-key="h:more"]').click();
+			await f.getByRole('menu', { name: 'More for ' + id, exact: true }).getByText('Copy settings from another Project…', { exact: true }).click();
+			await f.locator('#panel-settings.active .o55-xfer-start [data-action="pm51-transfer-start"][data-mode="copy"]').click();
+			const wizard = f.locator('.o55g-win').last();
+			const into = wizard.getByText('Copied into', { exact: true });
+			await into.waitFor({ state: 'visible' });
+			await t.check('Copy settings still names ' + id + ' in Copied into', (await into.evaluate(el => el.parentElement.parentElement.innerText)).includes(id));
+			await t.equal(id + ' copy opens only the detached Transfer destination', JSON.stringify(await state()), JSON.stringify({ ...before, page: 'settings', target: id }));
+			await wizard.locator('.o55g-close').click();
+			await wizard.waitFor({ state: 'hidden' });
+			await f.locator('#tab-projects').click();
 		}
 	},
 	async 'No-project chat gates Planning Wizard, PRD Builder and Orchestrator and keeps the active Project'(t) {
