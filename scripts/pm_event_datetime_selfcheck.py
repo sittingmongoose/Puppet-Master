@@ -4146,6 +4146,71 @@ def _node_controls(context):
     return context.cache["node_controls"]
 
 
+def _repository_schema_documents(context):
+    if "repository_schema_documents" not in context.cache:
+        _, inv, _, _ = _mods()
+        documents = {}
+        conflicts = set()
+        plans = context.root / "Plans"
+        for path in sorted(plans.rglob("*.schema.json")) if plans.is_dir() else ():
+            try:
+                document = json.loads(path.read_bytes(), object_pairs_hook=inv._unique_object)
+            except (OSError, ValueError):
+                continue
+            if not isinstance(document, dict):
+                continue
+            identity = document.get("$id")
+            if not isinstance(identity, str):
+                continue
+            identity = identity.rstrip("#")
+            fingerprint = inv.digest(document)
+            if identity in documents and documents[identity][0] != fingerprint:
+                conflicts.add(identity)
+            else:
+                documents.setdefault(identity, (fingerprint, document))
+        context.cache["repository_schema_documents"] = {
+            identity: document for identity, (_, document) in documents.items() if identity not in conflicts}
+    return context.cache["repository_schema_documents"]
+
+
+def _reference_uris(schema, base_uri):
+    from urllib.parse import urldefrag, urljoin
+    if isinstance(schema, dict):
+        current = base_uri
+        identity = schema.get("$id")
+        if isinstance(identity, str):
+            current = urldefrag(urljoin(base_uri, identity))[0]
+        for keyword in ("$ref", "$dynamicRef", "$recursiveRef"):
+            reference = schema.get(keyword)
+            if isinstance(reference, str):
+                yield urldefrag(urljoin(current, reference))[0].rstrip("#")
+        for key, child in schema.items():
+            if key not in ("$ref", "$dynamicRef", "$recursiveRef"):
+                yield from _reference_uris(child, current)
+    elif isinstance(schema, list):
+        for child in schema:
+            yield from _reference_uris(child, base_uri)
+
+
+def _referenced_repository_documents(context, resource, available):
+    index = _repository_schema_documents(context)
+    documents = {}
+    seen = set(available)
+    queue = [(resource, (resource.get("$id") or "").rstrip("#") if isinstance(resource, dict) else "")]
+    while queue:
+        document, base_uri = queue.pop(0)
+        for identity in _reference_uris(document, base_uri):
+            if not identity or identity in seen or identity in documents:
+                continue
+            loaded = index.get(identity)
+            if loaded is None:
+                continue
+            documents[identity] = loaded
+            seen.add(identity)
+            queue.append((loaded, identity))
+    return documents
+
+
 def _node_validator(context, row):
     """Neutral node reference with its resource and unique same-file resources preloaded.
 
@@ -4175,6 +4240,13 @@ def _node_validator(context, row):
         registry = Registry().with_resources(
             (identity, Resource.from_contents(inv.at(preload_source, pointer), default_specification=DRAFT202012))
             for identity, pointer in embedded.items()).crawl()
+        available = {uri.rstrip("#")} | {identity.rstrip("#") for identity in original} | {
+            identity.rstrip("#") for identity in registry}
+        external = _referenced_repository_documents(context, preload_source, available)
+        if external:
+            registry = registry.with_resources(
+                (identity, Resource.from_contents(document, default_specification=DRAFT202012))
+                for identity, document in external.items()).crawl()
         # Only additional preloads need the unique-ID rule. A unique ancestor
         # can expose an ambiguous nested ID through an absolute or relative
         # alias; neither alias may introduce a new binding.
