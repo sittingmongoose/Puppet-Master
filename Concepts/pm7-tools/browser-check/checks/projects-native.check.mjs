@@ -303,11 +303,13 @@ export const tests = {
 		}
 		await f.locator('#tab-settings').click();
 		await f.locator('#panel-settings .domain-link[data-domain="general"]').click();
-		await f.locator('#panel-settings .project-pill:visible').first().waitFor({ state: 'visible' });
-		const before = await f.evaluate(() => {
+		const pill = f.locator('#panel-settings .project-pill');
+		await t.equal('the mounted Settings pill starts with the current Project name', (await pill.first().innerText()).trim(), 'tastebook');
+		const route = () => f.evaluate(() => {
 			const { home, domain, workspace } = window.PM12_KIMI.getState();
 			return { home, domain, workspace };
 		});
+		const before = await route();
 		await f.locator('#tab-projects').click();
 		await f.locator('#pjxc .pjxc-row[data-pid="tastebook"]').click();
 		await f.locator('[data-c-key="h:more"]').click();
@@ -316,14 +318,11 @@ export const tests = {
 		await dialog.locator('input').fill('Kitchen notebook');
 		await dialog.getByRole('button', { name: 'Rename', exact: true }).click();
 		await dialog.waitFor({ state: 'hidden' });
+		await f.waitForFunction(() => document.querySelector('#panel-settings .project-pill')?.textContent.trim() === 'Kitchen notebook');
+		await t.equal('the Settings route survives a rename while its page is hidden', JSON.stringify(await route()), JSON.stringify(before));
 		await f.locator('#tab-settings').click();
-		const pill = f.locator('#panel-settings .project-pill:visible').first();
-		await t.equal('the already-mounted Settings pill shows the renamed Project', (await pill.innerText()).trim(), 'Kitchen notebook');
-		const after = await f.evaluate(() => {
-			const { home, domain, workspace } = window.PM12_KIMI.getState();
-			return { home, domain, workspace };
-		});
-		await t.equal('renaming does not reset the Settings route', JSON.stringify(after), JSON.stringify(before));
+		await t.equal('the already-mounted Settings pill shows the renamed Project', (await pill.first().innerText()).trim(), 'Kitchen notebook');
+		await t.equal('renaming does not reset the Settings route', JSON.stringify(await route()), JSON.stringify(before));
 	},
 	async 'No-project chat gates Planning Wizard, PRD Builder and Orchestrator and keeps the active Project'(t) {
 		await t.emulate({ reducedMotion: 'reduce' });

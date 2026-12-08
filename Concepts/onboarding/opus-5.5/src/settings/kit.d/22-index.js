@@ -237,6 +237,7 @@ setupScrollSpy = function () {
   const update = () => {
     /* an update in place never changes the active section: the tracker judges only a scroll or a landing (27-place.js) */
     if (PM51.place && !PM51.place.spyMay()) return;
+    if (!scroller.getClientRects().length) return;
     if (performance.now() < suppressScrollSpyUntil) { schedule(); return; }
     const blocks = [...scroller.querySelectorAll('[data-workspace-block]')];
     if (!blocks.length) return;
