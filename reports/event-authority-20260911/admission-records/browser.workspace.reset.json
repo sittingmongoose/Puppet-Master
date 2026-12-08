@@ -18,7 +18,7 @@
   "registry_row_sha256": "b4aa4de2d9409199a0615c26a7ea7e581ee64fde6411625e393f83adcc479eb2",
   "depth_assessment": {
     "path": "reports/event-authority-20261114/s2-depth-post-august.json",
-    "sha256": "f3245d218811e9081a38d177fa23da936fc3db5b508ea385905d678a3e39d475"
+    "sha256": "3bc3445b3550dfece24c184bfb7fd19988649c93e31512e5a05e62083411a043"
   },
   "admission_landing": {
     "commit": "4fe66204bde92ab710a6d1f1cf9f46be75d18458",

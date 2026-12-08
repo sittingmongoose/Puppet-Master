@@ -18,7 +18,7 @@
  "registry_row_sha256": "9131bc8c094ce7b2f7b9990d89408102a84584879672d9085b84b4e1e6e03000",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/docker.compose.scenario.saved.json",
-  "sha256": "34d42dc4bea5501dc8f71a24b9856da3c3c3023d39b05533de79a23400715b59"
+  "sha256": "efaa1deeb9730ff94e6826331a073bc91f7a81fc06a6e8763908883a94d49f2b"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",
