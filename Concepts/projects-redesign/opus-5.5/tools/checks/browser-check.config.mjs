@@ -101,7 +101,11 @@ export default (ctx) => {
 							const s = getComputedStyle(a);
 							for (let i = 0; i < 8; i++) {
 								const r = e.getBoundingClientRect(), b = a.getBoundingClientRect();
-								const top = Math.max(0, b.top + a.clientTop), bottom = Math.min(innerHeight, b.top + a.clientTop + a.clientHeight);
+								const footer = document.getElementById('pm7GlobalStatusBar')?.getBoundingClientRect();
+								const xCenter = r.left + r.width / 2;
+								const lowerEdge = footer?.height > 0 && footer.top >= 0 && footer.bottom >= innerHeight - 1
+									&& xCenter >= footer.left && xCenter <= footer.right ? footer.top : innerHeight;
+								const top = Math.max(0, b.top + a.clientTop), bottom = Math.min(lowerEdge, b.top + a.clientTop + a.clientHeight);
 								const left = Math.max(0, b.left + a.clientLeft), right = Math.min(innerWidth, b.left + a.clientLeft + a.clientWidth);
 								const dy = /auto|scroll|hidden/.test(s.overflowY) && a.scrollHeight > a.clientHeight ? (r.top < top ? r.top - top : r.bottom > bottom ? r.bottom - bottom : 0) : 0;
 								const dx = /auto|scroll|hidden/.test(s.overflowX) && a.scrollWidth > a.clientWidth ? (r.left < left ? r.left - left : r.right > right ? r.right - right : 0) : 0;
