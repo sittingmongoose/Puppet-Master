@@ -597,6 +597,12 @@
     W.PM_PAGES?.go('settings');
     W.PM12_KIMI?.navigate(domain, workspace, exact ? { detailSetting: exact } : {});
   }
+  function openSettingsAfterProjectPick(id, domain, workspace) {
+    if (!setActive(id)) return;
+    queueMicrotask(() => {
+      if (get(id)?.active) openSettings(domain, workspace);
+    });
+  }
   const listeners = {};
   const on = (ev, fn) => { (listeners[ev] = listeners[ev] || []).push(fn); return () => { listeners[ev] = listeners[ev].filter((f) => f !== fn); }; };
   const emit = (ev, data) => (listeners[ev] || []).slice().forEach((fn) => { try { fn(data); } catch (e) { console.error('[pjx]', ev, e); } });
@@ -917,12 +923,8 @@
         openSettings('projects', 'project-settings');
         return;
       }
-      if (!setActive(id)) return;
-      queueMicrotask(() => {
-        if (!get(id)?.active) return;
-        if (section?.startsWith('Backup')) openSettings('system', 'backup');
-        else openSettings('projects', 'project-settings');
-      });
+      if (section?.startsWith('Backup')) openSettingsAfterProjectPick(id, 'system', 'backup');
+      else openSettingsAfterProjectPick(id, 'projects', 'project-settings');
     },
     /* cmd.project.archive / cmd.project.unarchive: reversible; nothing on disk changes */
     async archive(id) {
@@ -1303,8 +1305,8 @@
     /* cmd.settings.open with a pm.settings_route_request.v1 naming the settings-transfer manager */
     copySettingsInto(id) {
       const p = get(id); if (!p) return;
-      if (p.lifecycle === 'listed') setActive(id);
-      openSettings('system', 'settings-transfer');
+      if (p.lifecycle === 'listed') openSettingsAfterProjectPick(id, 'system', 'settings-transfer');
+      else openSettings('system', 'settings-transfer');
     },
     /* the copied settings from New Project, undone (SSYS-007 restore point) */
     async undoCopied(id) {

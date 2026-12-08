@@ -128,6 +128,37 @@ export const tests = {
 			}
 		}
 	},
+	async 'Harbor settings and copy actions paint the requested manager from another open Project'(t) {
+		await t.emulate({ reducedMotion: 'reduce' });
+		await t.viewport(1920, 1080);
+		const f = await t.app.open();
+		for (const [domain, workspace, manager] of [
+			['projects', 'project-settings', '#section-all-settings input.all-settings-query'],
+			['system', 'settings-transfer', '.o55-xfer-start [data-action="pm51-transfer-start"][data-mode="copy"]']
+		]) {
+			if (await f.locator('#projectMenuLabel').textContent() !== 'tastebook') {
+				await f.locator('#projectMenuBtn').click();
+				await f.locator('#projectMenu [data-project="tastebook"]').click();
+			}
+			await f.locator('#tab-projects').click();
+			await f.locator('#pjxc .pjxc-row[data-pid="harbor"]').click();
+			await t.equal(workspace + ' starts with tastebook still open', await f.locator('#projectMenuLabel').textContent(), 'tastebook');
+			if (workspace === 'project-settings') await f.locator('[data-c-key="h:settings"]').click();
+			else {
+				await f.locator('[data-c-key="h:more"]').click();
+				await f.getByRole('menu', { name: 'More for harbor', exact: true }).getByText('Copy settings from another Project…', { exact: true }).click();
+			}
+			await f.locator('#panel-settings.active #pm-settings-root').waitFor({ state: 'visible', timeout: 8000 });
+			const target = f.locator('#panel-settings.active ' + manager);
+			await target.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+			const route = await f.evaluate(() => {
+				const { domain, workspace, home } = window.PM12_KIMI.getState();
+				return { domain, workspace, home, project: window.PM7_SETTINGS_TOME.project()?.id };
+			});
+			await t.check(workspace + ' names Harbor and is not Settings Home', route.home === false && route.domain === domain && route.workspace === workspace && route.project === 'harbor', JSON.stringify(route));
+			await t.visible(target, workspace + ' paints its working control');
+		}
+	},
 	async 'No-project chat gates Planning Wizard, PRD Builder and Orchestrator and keeps the active Project'(t) {
 		await t.emulate({ reducedMotion: 'reduce' });
 		const f = await t.app.open();
