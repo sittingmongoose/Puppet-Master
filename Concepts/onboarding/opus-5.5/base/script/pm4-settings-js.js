@@ -2239,10 +2239,13 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
       return true;
     }catch(_e){return false;}
   }
-  function conceptProjectProjection(projectId,full=false){
-    const fixture=window.PM_SETTINGS_PROJECT_SNAPSHOTS?.[projectId];
+  function conceptProjectProjection(projectId,full=false,forTransfer=false){
+    const supplied=window.PM_SETTINGS_PROJECT_SNAPSHOTS?.[projectId];
+    const fixture=supplied?.transferOnly&&!forTransfer?null:supplied;
     let stored;
     try{stored=JSON.parse(projectStore.getItem(key({id:projectId}))||'null');}catch(_e){}
+    const restored=stored?.settingsRestoredDefaults||{};
+    if(forTransfer&&stored?.settings)stored.settings={...restored,...stored.settings};
     const storedCopy=stored?.settingsPublishedCopy;
     const published=publishedCopyScope(fixture)||(Array.isArray(storedCopy?.keys)?storedCopy:null);
     const seeded=!!fixture?.settings&&!published;
@@ -2250,9 +2253,9 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
       const changes=Object.keys(stored?.changed||{}).filter(id=>stored.changed[id]===true);
       const settings={...stored?.settings};
       if(fixture?.settings&&(!stored?.settings||(seeded&&stored.settingsSeedInitialized!==true&&stored.settingsExampleInitialized!==true))){
-        for(const [id,value] of Object.entries(fixture.settings))if(stored?.changed?.[id]!==true)settings[id]=value;
+        for(const [id,value] of Object.entries(fixture.settings))if(stored?.changed?.[id]!==true&&!Object.hasOwn(restored,id))settings[id]=value;
       }
-      const keys=new Set([...(published?.keys||Object.keys(fixture.settings)),...changes]);
+      const keys=new Set([...(published?.keys||Object.keys(fixture.settings)),...changes,...(forTransfer?Object.keys(restored):[])]);
       const visible=full?settings:Object.fromEntries([...keys].filter(id=>Object.prototype.hasOwnProperty.call(settings,id)).map(id=>[id,settings[id]]));
       const projection={...fixture,...stored,settings:visible};
       if(seeded)projection.settingsSeedInitialized=true;
@@ -2298,6 +2301,9 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     var k=key(destination),safe=scrubCredentialSettings(snapshot);safe.settings['general.visual.glass-transparency']=clampGlassAlpha(safe.settings,safe.settings['general.visual.glass-transparency']);var owned={schema_version:'pm7.settings.project_projection.v1',settings:safe.settings,mediaRoutes:clone(snapshot&&snapshot.mediaRoutes||[]),changed:clone(snapshot&&snapshot.changed||{}),domain:snapshot&&snapshot.domain,workspace:snapshot&&snapshot.workspace,activeSection:clone(snapshot&&snapshot.activeSection||{}),transferCategories:clone(snapshot&&snapshot.transferCategories||[]),settingsTransferHistory:clone(snapshot&&snapshot.settingsTransferHistory||[]),settingsTransferRollbacks:clone(snapshot&&snapshot.settingsTransferRollbacks||{}),settingsSourceSnapshot:clone(snapshot&&snapshot.settingsSourceSnapshot||null),o55Migrations:clone(snapshot&&snapshot.o55Migrations||{})};var o55Typed=snapshot&&snapshot.pm51&&snapshot.pm51.o55Custom;if(o55Typed&&typeof o55Typed==='object'){owned.pm51={o55Custom:{}};Object.keys(o55Typed).forEach(function(id){if(!credentialSettingIds.has(id)&&typeof o55Typed[id]==='string')owned.pm51.o55Custom[id]=o55Typed[id];});}
     if(snapshot?.settingsSeedInitialized===true||snapshot?.settingsExampleInitialized===true)owned.settingsSeedInitialized=true;
     if(snapshot?.settingsPublishedCopy)owned.settingsPublishedCopy=clone(snapshot.settingsPublishedCopy);
+    const restored=clone(snapshot?.settingsRestoredDefaults||{});
+    credentialSettingIds.forEach(id=>delete restored[id]);
+    if(Object.keys(restored).length)owned.settingsRestoredDefaults=restored;
     /* FO-186 r2: the model rows' depth (pm51.o55Depth, {key:{model,effort}}) survives the project round trip beside o55Custom; load's merge restores pm51 wholesale */
     var o55Depths=snapshot&&snapshot.pm51&&snapshot.pm51.o55Depth;if(o55Depths&&typeof o55Depths==='object'&&!Array.isArray(o55Depths)){owned.pm51=owned.pm51||{};owned.pm51.o55Depth={};Object.keys(o55Depths).forEach(function(id){var d=o55Depths[id];if(!credentialSettingIds.has(id)&&d&&typeof d==='object'&&typeof d.model==='string'&&typeof d.effort==='string')owned.pm51.o55Depth[id]={model:d.model,effort:d.effort};});}
     /* FO-228: keep each account's model flags and defaults beside the depth. The providers manager
@@ -2324,14 +2330,14 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     if(!bridgeDepth&&!destination)applyPaint(snapshot);
   }
   function reset(){var k=key();if(k)try{projectStore.removeItem(k);}catch(_e){}}
-  function projectSnapshot(projectId){
+  function projectSnapshot(projectId,{forTransfer=false}={}){
     var owner=window.PM_SETTINGS_REGISTRY,registry=owner&&owner.getProjectSnapshot;
     if(owner){
       if(typeof registry!=='function')return null;
       try{var owned=registry({project_id:projectId});if(owned&&typeof owned.then==='function')return null;if(owned&&owned.settings)return scrubCredentialSettings(owned);return null;}catch(_e){return null;}
     }
     if(!CONCEPT_FIXTURE_MODE)return null;
-    const {projection}=conceptProjectProjection(projectId);
+    const {projection}=conceptProjectProjection(projectId,false,forTransfer);
     return projection?.settings?scrubCredentialSettings(projection):null;
   }
   function commandId(prefix){commandSeq+=1;return prefix+'-'+Date.now().toString(36)+'-'+commandSeq.toString(36);}
@@ -2783,7 +2789,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
       if(result&&typeof result.then==='function'){showToast('Settings were not changed','The concept requires an accepted owner transaction receipt before updating its projection.','error');return false;}
       if(!result||result.ok===false){showToast(entries.length>1?'Settings were not changed':'Setting was not changed',result?.safe_user_message||result?.reason||'The Settings owner rejected this transaction.','error');return false;}
     }
-    for(const [id,value] of entries){state.settings[id]=clone(value);state.changed[id]=true;}return true;
+    for(const [id,value] of entries){state.settings[id]=clone(value);state.changed[id]=true;if(state.settingsRestoredDefaults)delete state.settingsRestoredDefaults[id];}return true;
   }
   function commitSettingValue(id,value,options={}){
     const writes={[id]:normalizedSettingValue(id,value)};
@@ -2821,7 +2827,10 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
       if(result&&typeof result.then==='function'){showToast('Default was not restored','The concept requires an accepted owner receipt before updating its projection.','error');return false;}
       if(!result||result.ok===false){showToast('Default was not restored',result?.safe_user_message||result?.reason||'The Settings owner rejected this restore.','error');return false;}
     }
-    delete state.settings[id];delete state.changed[id];return true;
+    delete state.settings[id];delete state.changed[id];
+    const setting=findSettingGlobal(id)?.setting;
+    if(!window.PM_SETTINGS_REGISTRY&&setting?.value!==undefined)(state.settingsRestoredDefaults||={})[id]=clone(setting.value);
+    return true;
   }
   function restoreAllProjectDefaults(){
     const project=window.PM7_SETTINGS_TOME.shellProject(),registry=window.PM_SETTINGS_REGISTRY,restore=registry?registry.restoreProjectDefaults:window.PM7_SETTINGS_TOME.restoreProjectDefaults;
@@ -2943,7 +2952,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   }
   function settingsCopySources(current=window.PM7_SETTINGS_TOME.shellProject()?.id){
     const rows=[],seen=new Set();
-    const add=(id,label)=>{if(typeof id!=='string'||!id||id===current||seen.has(id))return;const snapshot=window.PM7_SETTINGS_TOME.projectSnapshot(id);if(!snapshot?.settings)return;seen.add(id);rows.push({value:id,label:String(label||id)});};
+    const add=(id,label)=>{if(typeof id!=='string'||!id||id===current||seen.has(id))return;const snapshot=window.PM7_SETTINGS_TOME.projectSnapshot(id,{forTransfer:true});if(!snapshot?.settings)return;seen.add(id);rows.push({value:id,label:String(label||id)});};
     for(const row of Array.isArray(window.PM_SETTINGS_PROJECT_CATALOG)?window.PM_SETTINGS_PROJECT_CATALOG:[])if(row)add(row.id,row.label);
     for(const id of Object.keys(window.PM_SETTINGS_PROJECT_SNAPSHOTS||{}))add(id,window.PM_SETTINGS_PROJECT_SNAPSHOTS[id]?.label||id);
     try{const store=window.PM7_SETTINGS_STORE||localStorage;for(let index=0;index<store.length;index++){const key=store.key(index)||'';if(!key.startsWith('pm7:settings:tome-tabs:v1:'))continue;const id=decodeURIComponent(key.slice('pm7:settings:tome-tabs:v1:'.length));add(id,id);}}catch(_e){}
@@ -2989,7 +2998,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     if(target.settingsProjectionReadOnly===true)return {ok:false,reason:'The attached Settings owner has not supplied a current readable destination projection.'};
     if(!sourceProjectId||sourceProjectId===destination.id)return {ok:false,reason:'Choose a different readable source project by stable project ID.'};
     const selection=transferSelection(categories);if(!selection.ok)return selection;
-    const snapshot=window.PM7_SETTINGS_TOME.projectSnapshot(sourceProjectId);
+    const snapshot=window.PM7_SETTINGS_TOME.projectSnapshot(sourceProjectId,{forTransfer:true});
     if(!snapshot?.settings)return {ok:false,reason:'The selected project has no readable Settings snapshot.'};
     const canonicalRows=Object.values(window.PM12_REFERENCE?.byCat||{}).flatMap(cat=>cat.settings||[]),canonical=new Map(canonicalRows.map(row=>[row.id,row]));
     const conflicts=String(options.conflicts||'Preview every changed value'),copied={},changes=[];
@@ -8240,12 +8249,12 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
       transferProject:()=>detachedTransferContext()?.project,
       reloadProject:()=>{transferTarget=null;settingsSoundPreview.clearFiles();state=loadState();ensureStateShape();renderApp();window.PM7_SETTINGS_TOME.applyPaint(state);},
       setSettingFromHost:(id,value,rerenderView=true,syncRelated=true)=>{if(!commitSettingValue(id,value,{syncRelated})){window.PM7_SETTINGS_TOME.applyPaint(state);return false;}saveState();if(rerenderView)renderApp();return true;},
-      o55SettingsTransfer:(()=>{const pending=new Map();return {sources:()=>settingsCopySources(),categoryFor:(id)=>transferCategoryForId(id),categories:()=>{const s=new Set();const snap=Object.values(window.PM12_REFERENCE?.byCat||{}).flatMap(c=>c.settings||[]);for(const r of snap){if(!r||!r.id||TRANSFER_CREDENTIAL_IDS.has(r.id)||r.credential_ref_only)continue;const c=transferCategoryForId(r.id);if(c)s.add(c);}return [...s];},draftPreview:(sourceId,categories)=>{const snapshot=window.PM7_SETTINGS_TOME.projectSnapshot(sourceId);if(!snapshot?.settings)return {ok:false,reason:'This Project has no readable settings yet.'};const rows=Object.values(window.PM12_REFERENCE?.byCat||{}).flatMap(c=>c.settings||[]),canon=new Map(rows.map(r=>[r.id,r]));const pick=Array.isArray(categories)&&categories.length?new Set(categories):null,groups={},excluded=[];for(const [id,value] of Object.entries(snapshot.settings)){const row=canon.get(id);if(!row)continue;if(TRANSFER_CREDENTIAL_IDS.has(id)||row.credential_ref_only){excluded.push(id);continue;}const cat=transferCategoryForId(id);if(!cat||(pick&&!pick.has(cat)))continue;(groups[cat]=groups[cat]||[]).push({id,label:row.label||id,value});}return {ok:true,sourceId,groups,excludedCount:excluded.length,applied:false};},apply:(sourceId,categories,options)=>applyDetachedSettingsCopy(sourceId,categories,options||{}),applyPending:(sourceId,reservation,categories,options={})=>{
+      o55SettingsTransfer:(()=>{const pending=new Map();return {sources:()=>settingsCopySources(),categoryFor:(id)=>transferCategoryForId(id),categories:()=>{const s=new Set();const snap=Object.values(window.PM12_REFERENCE?.byCat||{}).flatMap(c=>c.settings||[]);for(const r of snap){if(!r||!r.id||TRANSFER_CREDENTIAL_IDS.has(r.id)||r.credential_ref_only)continue;const c=transferCategoryForId(r.id);if(c)s.add(c);}return [...s];},draftPreview:(sourceId,categories)=>{const snapshot=window.PM7_SETTINGS_TOME.projectSnapshot(sourceId,{forTransfer:true});if(!snapshot?.settings)return {ok:false,reason:'This Project has no readable settings yet.'};const rows=Object.values(window.PM12_REFERENCE?.byCat||{}).flatMap(c=>c.settings||[]),canon=new Map(rows.map(r=>[r.id,r]));const pick=Array.isArray(categories)&&categories.length?new Set(categories):null,groups={},excluded=[];for(const [id,value] of Object.entries(snapshot.settings)){const row=canon.get(id);if(!row)continue;if(TRANSFER_CREDENTIAL_IDS.has(id)||row.credential_ref_only){excluded.push(id);continue;}const cat=transferCategoryForId(id);if(!cat||(pick&&!pick.has(cat)))continue;(groups[cat]=groups[cat]||[]).push({id,label:row.label||id,value});}return {ok:true,sourceId,groups,excludedCount:excluded.length,applied:false};},apply:(sourceId,categories,options)=>applyDetachedSettingsCopy(sourceId,categories,options||{}),applyPending:(sourceId,reservation,categories,options={})=>{
  if(window.PM_SETTINGS_REGISTRY)return {ok:false,reason:'The Settings owner has not supplied a current draft rebind and reserved-destination transaction.'};
  const dest=reservation?.destination_project_id,finalId=reservation?.fixture_project_id;
  if(!sourceId||!dest||!finalId||sourceId===dest||sourceId===finalId||!reservation.draft_ref||!Number.isInteger(reservation.draft_revision))return {ok:false,reason:'A distinct current draft reservation is required.'};
  const selection=transferSelection(categories);if(!selection.ok)return selection;
- const snapshot=window.PM7_SETTINGS_TOME.projectSnapshot(sourceId);if(!snapshot?.settings)return {ok:false,reason:'Source Settings unavailable.'};
+ const snapshot=window.PM7_SETTINGS_TOME.projectSnapshot(sourceId,{forTransfer:true});if(!snapshot?.settings)return {ok:false,reason:'Source Settings unavailable.'};
  if(options.credentials==='Reference compatible saved accounts')return {ok:false,reason:'Saved account references require the Settings owner.'};
  const canon=new Map(Object.values(window.PM12_REFERENCE?.byCat||{}).flatMap(c=>c.settings||[]).map(r=>[r.id,r]));
  const values={},excluded=new Set(options.excludedSettings||[]),changes=[];
@@ -8263,7 +8272,7 @@ publishPending:(key,projectId,binding)=>{
  const staged=pending.get(key);if(!staged)return {ok:false,reason:'The pending Settings preview is no longer available.'};
  if(window.PM_SETTINGS_REGISTRY)return {ok:false,reason:'The Settings owner must rebind this draft before publication.'};
  if(projectId!==staged.finalId||binding?.draft_ref!==staged.draft_ref||binding?.draft_revision!==staged.draft_revision)return {ok:false,reason:'The listed Project does not match the pending draft reservation.'};
- const current=window.PM7_SETTINGS_TOME.projectSnapshot(staged.sourceId);
+ const current=window.PM7_SETTINGS_TOME.projectSnapshot(staged.sourceId,{forTransfer:true});
  if(!current?.settings||JSON.stringify(current.settings)!==staged.sourceJson)return {ok:false,reason:'Source Settings changed after preview.'};
  const snaps=window.PM_SETTINGS_PROJECT_SNAPSHOTS||{};
  if(Object.prototype.hasOwnProperty.call(snaps,projectId)||window.PM7_SETTINGS_TOME.shellProject()?.id===projectId)return {ok:false,reason:'The reserved destination already exists.'};
