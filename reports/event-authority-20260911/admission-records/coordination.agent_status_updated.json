@@ -4,7 +4,7 @@
  "family_id": "event-family-coordination-agent-status-updated",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-531",
- "decision_section_sha256": "0cb30b3043ddc1081127945c7b1105462e64506da38e7fc1cd9306acacdf5e88",
+ "decision_section_sha256": "1de69be3f04ea686d613a7bf63706f4ab18cbf655adef212928f57379bec3390",
  "registry_before": {
   "revision": "2026-11-15.11",
   "sha256": "d48ff9294cc894f5fc5380bfaa83fe60806e617be3edf2eff64bb8e37a688503",

@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-session-takeover-state-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-526",
- "decision_section_sha256": "ac88d5937006e489333e293c5ab2ff97cfe7431ada427a2f76e5b2dfd374827d",
+ "decision_section_sha256": "9240e42f4c7cb271316a4be1f02d9deacb746c31fae058ce068927dd2f20eadb",
  "registry_before": {
   "revision": "2026-11-15.6",
   "sha256": "82a8a1de12d10baf88ae03302601b77d3c2df594e736a4959e09523b938adbbc",

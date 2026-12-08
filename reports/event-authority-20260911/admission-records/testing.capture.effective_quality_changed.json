@@ -4,7 +4,7 @@
  "family_id": "event-family-testing-capture-effective-quality-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-670",
- "decision_section_sha256": "80f131f671e168c81d4bcf9ac8a75a90791cbf1b46772d7b5938f56e015e1074",
+ "decision_section_sha256": "9c92fbe7c844f939b7ece397926b90506995421cdc68a758197247f5dd3b5765",
  "registry_before": {
   "revision": "2026-11-15.150",
   "sha256": "914437de0b3f70c99d863ddaa5b3faf74df88dbf386ab90b5c4a0e068267400f",

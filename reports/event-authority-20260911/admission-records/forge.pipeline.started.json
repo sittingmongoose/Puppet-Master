@@ -4,7 +4,7 @@
  "family_id": "event-family-forge-pipeline-started",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-597",
- "decision_section_sha256": "0344a4e83e0845e0658bf684f394604532a75060ff10c70b69b9a1664d3ea65a",
+ "decision_section_sha256": "52da0371feaec090a9892ce5c83ade7b7cb5c0a9c0205310d7f60e191fce34d8",
  "registry_before": {
   "revision": "2026-11-15.77",
   "sha256": "f38d92f62c30616229cab9ed4b9a79ef1e064fbbaf0fc6f42888c83a6ec34579",

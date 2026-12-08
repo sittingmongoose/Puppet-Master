@@ -4,7 +4,7 @@
  "family_id": "event-family-discovery-backpressure",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-564",
- "decision_section_sha256": "16d3d8f7a261979240a9e243b38ea27beb07259c6e9d3196a3ea523b772105ad",
+ "decision_section_sha256": "f120864b227adb61cf5a91c06589ac44f1c7285a4e052e8ae1d2584329b049d8",
  "registry_before": {
   "revision": "2026-11-15.44",
   "sha256": "f8f258c4ec5537a9be8efecc75afa66f77a28e2e15f4d8563ddccd62258bec02",

@@ -4,7 +4,7 @@
  "family_id": "event-family-testing-capture-resumed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-678",
- "decision_section_sha256": "f7a09762eee53ea60f8fa9b5aede166817fd4fc3ae043fe0c0670d12219810d3",
+ "decision_section_sha256": "a2840feff4c347e199f6d17a6e71e3d6ae1c483019255fd5b4fb3039f7d7f94f",
  "registry_before": {
   "revision": "2026-11-15.158",
   "sha256": "a9a22bfd11c015bf8caae2f38b41b223c446ba1d99650cb24735e26d3f3b25f6",

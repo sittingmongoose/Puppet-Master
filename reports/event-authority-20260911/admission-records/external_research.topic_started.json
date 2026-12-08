@@ -4,7 +4,7 @@
  "family_id": "event-family-external-research-topic-started",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-583",
- "decision_section_sha256": "8237c5f8893e0968b4ec5dc4784157b7ab559ec527fb3fa8abf63c49cfa9a2e4",
+ "decision_section_sha256": "aabb1e119d4e352a3480cf7c97339bf13e084fbab882fb7bb89c4e5a3299e910",
  "registry_before": {
   "revision": "2026-11-15.63",
   "sha256": "9e912df6e5f946de3d804b043fa2ed43af6912942a72c62c100433b49cc2cf07",
