@@ -23,6 +23,7 @@
 
   const STACKS = [['all', 'All stacks'], ['rust', 'Rust'], ['sveltekit', 'SvelteKit'], ['postgres', 'Postgres'], ['docker', 'Docker'], ['jsts', 'JS/TS'], ['python', 'Python'], ['csharp', 'C#']];
   const STATES = [['all', 'All statuses'], ['working', 'Running'], ['idle', 'Idle'], ['paused', 'Paused'], ['error', 'Error']];
+  const STATUS_ORDER = STATES.slice(1).map(([id]) => id);
   const stackOf = (p) => (p.stack || []).flatMap((label) => {
     const value = label.toLowerCase();
     if (/sveltekit|typescript|javascript|next\.js|nest|react|astro|js\/ts/.test(value)) return value === 'sveltekit' ? ['sveltekit', 'jsts'] : ['jsts'];
@@ -32,7 +33,8 @@
   const stateOf = (p) => {
     const key = PJX.primary(p).key;
     if (['blocked', 'offline', 'failed'].includes(key)) return 'error';
-    return key === 'working' || key === 'paused' ? key : 'idle';
+    const activity = p.activity?.key;
+    return activity === 'working' || activity === 'paused' ? activity : 'idle';
   };
 
   let C = null;   // the mounted concept's state; null while another concept is shown
@@ -181,9 +183,9 @@
     }[C.show] || (() => true);
     const recent = (a, b) => (Number(b.active) - Number(a.active)) || (a.openedRank - b.openedRank) || a.name.localeCompare(b.name);
     const sort = C.order === 'name' ? (a, b) => a.name.localeCompare(b.name)
-      : C.order === 'status' ? (a, b) => rankOf(a) - rankOf(b) || recent(a, b) : recent;
+      : C.order === 'status' ? (a, b) => STATUS_ORDER.indexOf(stateOf(a)) - STATUS_ORDER.indexOf(stateOf(b)) || recent(a, b) : recent;
     // inside a machine's group, what needs you comes first (the most urgent first), then the chosen order
-    const pin = (a, b) => (needsYou(b) - needsYou(a)) || (needsYou(a) ? rankOf(a) - rankOf(b) : 0) || sort(a, b);
+    const pin = C.order === 'status' ? sort : (a, b) => (needsYou(b) - needsYou(a)) || (needsYou(a) ? rankOf(a) - rankOf(b) : 0) || sort(a, b);
     const L = PJX.listed().filter((p) => p.lifecycle !== 'recovery').filter(hit).filter(show);
     const filtering = !!q || C.show !== 'all' || C.stack !== 'all' || C.status !== 'all';
     const byPlace = new Map();

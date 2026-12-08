@@ -874,7 +874,7 @@
         off ? line('offline', w('np.loc.notAnswering', { place: r.net.holder })) : null));
       if (d.way === 'online' && fp && named) put(loc, hint(w('np.loc.copyGoes', { path: fp })));
       if (d.way === 'restore' && fp && named) put(loc, hint(w('np.loc.restoreGoes', { path: fp })));
-      put(loc, line(null, w('np.loc.default', { computer: cn, folder: NPx.comp(d.runsOn).root }), { icon: 'settings', after: link(w('np.loc.defaultLink'), () => PJX.openSettings('code', 'code-reference', 'code.execution.projects-folder'), { key: 'where:default', cmd: 'cmd.settings.open' }) }));
+      put(loc, line(null, w('np.loc.default', { computer: cn, folder: NPx.comp(d.runsOn).root }), { icon: 'settings', after: link(w('np.loc.defaultLink'), () => PJX.openSettings('system', 'servers'), { key: 'where:default', cmd: 'cmd.settings.open' }) }));
     }
     if (s.ui.nasDropped) put(loc, h('div.pjx-notice', { 'data-tone': 'attention' }, h('span.pjx-notice-mark', { html: PJX.calm('warning', 16), 'aria-hidden': 'true' }), h('div.pjx-notice-title', { text: w('np.loc.nasDropped', { nas: 'Home NAS' }) }), h('div.pjx-notice-acts', null, link(w('np.loc.nasDroppedGo'), () => NPx.open(s, 'backup'), { key: 'where:nasgo' }))));
     put(box, loc);

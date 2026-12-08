@@ -890,9 +890,9 @@
       S.refreshing = false;
       loader?.busy(anchor, false);
       anchor.removeAttribute('aria-busy');
-      const missing = all().filter((p) => p.where.missing).length;
+      const projects = all().filter((p) => p.lifecycle !== 'recovery'), missing = projects.filter((p) => p.where.missing).length;
       emit('change', { why: 'refresh' });
-      toast('Projects rescanned', all().length + ' checked · ' + (missing ? missing + ' with missing folders' : 'no missing folders'), missing ? 'warning' : 'success');
+      toast('Rescanned ' + projects.length + (projects.length === 1 ? ' project' : ' projects'), missing ? missing + (missing === 1 ? ' is' : ' are') + ' missing a folder.' : 'No project folders are missing.', missing ? 'warning' : 'success');
     }, reduced() ? 0 : 800);
   }
 

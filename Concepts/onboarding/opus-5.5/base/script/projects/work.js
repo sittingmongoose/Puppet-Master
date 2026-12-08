@@ -186,7 +186,7 @@
     return dlg;
   }
   function goSettings() {
-    PJX.openSettings('code', 'code-reference', 'code.execution.auto-preset');
+    PJX.openSettings('system', 'servers');
   }
 
   /* the in-place form (cmd.project.execution_policy.set): the work choice, the default Computer and the allowed set. ip

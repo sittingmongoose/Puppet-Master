@@ -23,12 +23,16 @@ export const tests = {
 		await pick('Clear search and filters');
 		await f.locator('#pjxc .pjxc-row[data-pid="api-backend"]').waitFor({ state: 'visible' });
 		await t.quickClick(filters);
+		await f.getByRole('group', { name: 'Order', exact: true }).getByRole('menuitem', { name: 'Status', exact: true }).click();
+		await f.locator('#pjxc .pjxc-row[data-pid="tastebook"]').first().waitFor({ state: 'visible' });
+		await t.equal('explicit status order puts a running Project first', await f.locator('#pjxc .pjxc-group.is-place-this-computer .pjxc-row[data-pid]').first().getAttribute('data-pid'), 'tastebook');
+		await t.quickClick(filters);
 		await pick('Running');
 		await f.locator('#pjxc .pjxc-row[data-pid="api-backend"]').waitFor({ state: 'visible' });
 		await t.check('the Running filter excludes the missing-folder project', await f.locator('#pjxc .pjxc-row[data-pid="experiment"]').count() === 0);
 		await t.quickClick(filters);
 		await pick('Refresh projects');
-		const refreshed = f.getByText('Projects rescanned', { exact: true }).first();
+		const refreshed = f.locator('#rsStage .pmn-title').filter({ hasText: /rescanned/i }).first();
 		await refreshed.waitFor({ state: 'visible', timeout: 8000 });
 		await t.visible(refreshed, 'Refresh rescans the project list');
 		await t.quickClick(f.locator('[data-c-key="lib:new"]'));
