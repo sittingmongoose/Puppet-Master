@@ -248,22 +248,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1233",
-       "line_start": 65771,
-       "line_end": 65771,
+       "line_start": 65773,
+       "line_end": 65773,
        "quote": "Generation invariants for forge.webhook.redelivery_queued: correct ID recipes, actual seed-issuance",
        "quote_check": "exact",
        "quote_scope": "unit SP-1233, Plans/storage-plan.md:65360-65551",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1233",
-       "line_start": 65716,
-       "line_end": 65716,
+       "line_start": 65718,
+       "line_end": 65718,
        "quote": "The forge.webhook.redelivery_queued count-equality oracle uses a completely covered prefix with one exact",
        "quote_check": "exact",
        "quote_scope": "unit SP-1233, Plans/storage-plan.md:65360-65551",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0"
       }
      ],
      "carried_from": {

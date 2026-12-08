@@ -61,7 +61,7 @@
        "quote": "Newly authored owner contract under DL-045 for tool.execution_completed@1.0.0 only",
        "quote_check": "exact",
        "quote_scope": "unit CV-611, Plans/Contracts_V0.md:35945-35985",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-611",
@@ -87,12 +87,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-591",
-       "line_start": 41174,
-       "line_end": 41174,
+       "line_start": 41176,
+       "line_end": 41176,
        "quote": "For tool.execution_completed alone, the newly authored original-source custody",
        "quote_check": "exact",
        "quote_scope": "unit SP-591, Plans/storage-plan.md:40835-41038",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-591",
@@ -178,7 +178,7 @@
        "quote": "For tool.execution_completed alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-611, Plans/Contracts_V0.md:35945-35985",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-611",
@@ -204,12 +204,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-591",
-       "line_start": 41225,
-       "line_end": 41225,
+       "line_start": 41227,
+       "line_end": 41227,
        "quote": "For tool.execution_completed alone, source codec",
        "quote_check": "exact",
        "quote_scope": "unit SP-591, Plans/storage-plan.md:40835-41038",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-591",
@@ -240,7 +240,7 @@
        "quote": "For tool.execution_completed alone, current writer and retry paths refuse",
        "quote_check": "exact",
        "quote_scope": "unit CV-611, Plans/Contracts_V0.md:35945-35985",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-611",
@@ -294,7 +294,7 @@
        "quote": "For tool.execution_completed alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-611, Plans/Contracts_V0.md:35945-35985",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-611",
@@ -320,12 +320,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-591",
-       "line_start": 41295,
-       "line_end": 41303,
+       "line_start": 41297,
+       "line_end": 41305,
        "quote": "  Current selected assignment (2026-11-19): tool.execution_completed@1.0.0 is registered for application_or_project\n  in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2426. Its event history selects Application\n  = RP-RUNTIME-365D@1.0.0 (anchor_kind=run_completion, cardinality_scope=run), Project = RP-RUNTIME-365D@1.0.0 (anchor_kind=run_completion,\n  cardinality_scope=run); Plans/storage-plan.md#SP-591 owns the event policy''s existing anchors, counts, holds\n  and deletion rules. Original sources and coherent backups retain their independent owner policies; the event lifetime\n  is not transferred to them. Current append/publication still requires the exact selected schema/scope, original\n  custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved\n  required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance\n  seal follows.'",
        "quote_check": "exact",
        "quote_scope": "unit SP-591, Plans/storage-plan.md:40839-41042",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-591",
@@ -364,12 +364,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-591",
-       "line_start": 41295,
-       "line_end": 41303,
+       "line_start": 41297,
+       "line_end": 41305,
        "quote": "  Current selected assignment (2026-11-19): tool.execution_completed@1.0.0 is registered for application_or_project\n  in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2426. Its event history selects Application\n  = RP-RUNTIME-365D@1.0.0 (anchor_kind=run_completion, cardinality_scope=run), Project = RP-RUNTIME-365D@1.0.0 (anchor_kind=run_completion,\n  cardinality_scope=run); Plans/storage-plan.md#SP-591 owns the event policy''s existing anchors, counts, holds\n  and deletion rules. Original sources and coherent backups retain their independent owner policies; the event lifetime\n  is not transferred to them. Current append/publication still requires the exact selected schema/scope, original\n  custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved\n  required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance\n  seal follows.'",
        "quote_check": "exact",
        "quote_scope": "unit SP-591, Plans/storage-plan.md:40839-41042",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "scripts/pm-dt-event-contracts.py",
         "unit": "python:function:retention_eligible",
@@ -414,7 +414,7 @@
        "quote": "Application EventRecords of `run.background_enqueued`, `tool.execution_started` and `tool.execution_completed` retain `RP-RUNTIME-365D@1.0.0`. Each family counts its Application records in its own SP-349 Server-wide counterpart bucket, with a cap of 5,000,000 per Puppet Master Server and Storage instance, in addition to the policy’s 1,000,000 per actual Run. A record from one family consumes only its family’s Server allowance. Project records keep the policy’s per-Run and per-Project limits. All records retain the 365-day expiry from actual Run completion, successor compaction and existing holds.",
        "quote_check": "exact",
        "quote_scope": "unit Application counts for queued runs and tool execution (DL-2597), Plans/storage-plan.md:18964-18967",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0"
       }
      ],
      "carried_from": {
@@ -432,12 +432,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-591",
-       "line_start": 41197,
-       "line_end": 41199,
+       "line_start": 41199,
+       "line_end": 41201,
        "quote": "Source\n  stages, original owner outcomes, referenced bodies and full-value receipt custody form one mandatory coherent\n  backup closure.",
        "quote_check": "exact",
        "quote_scope": "unit SP-591, Plans/storage-plan.md:40835-41038",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-591",
@@ -468,7 +468,7 @@
        "quote": "For tool.execution_completed alone, the explicit lifecycle transition is",
        "quote_check": "exact",
        "quote_scope": "unit CV-611, Plans/Contracts_V0.md:35945-35985",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-611",
@@ -494,12 +494,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-591",
-       "line_start": 41207,
-       "line_end": 41207,
+       "line_start": 41209,
+       "line_end": 41209,
        "quote": "For tool.execution_completed alone, its SP-278/DL-076 checkpoint",
        "quote_check": "exact",
        "quote_scope": "unit SP-591, Plans/storage-plan.md:40835-41038",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-591",
@@ -543,12 +543,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-591",
-       "line_start": 41165,
-       "line_end": 41165,
+       "line_start": 41167,
+       "line_end": 41167,
        "quote": "Withdrawal first cuts off this family''s append admission",
        "quote_check": "exact",
        "quote_scope": "unit SP-591, Plans/storage-plan.md:40835-41038",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-591",
@@ -597,7 +597,7 @@
        "quote": "For tool.execution_completed alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-611, Plans/Contracts_V0.md:35945-35985",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-611",
@@ -621,14 +621,14 @@
      "finding": "Exact-family C12 PASS from reports/event-authority-20261114/C12-DT-self-grade.json",
      "evidence": [
       {
-       "line_end": 9306,
-       "line_start": 9306,
+       "line_end": 9307,
+       "line_start": 9307,
        "path": "Plans/Automated_Testing_System.md",
        "quote": "For tool.execution_completed alone, round-1 fixtures refuse",
        "unit": "ATS-295",
        "quote_check": "exact",
        "quote_scope": "unit ATS-295, Plans/Automated_Testing_System.md:9264-9302",
-       "file_sha256": "9f081dc37a8f61fd97b8306d677276026bdfd912e5ebe6b598540d9d61f468cd",
+       "file_sha256": "c3ab2461defc42d8b1bba9901fa0e3380f4dce944ddbb820516fd3e7f91f2eea",
        "source_citation": {
         "line_end": 9236,
         "line_start": 9236,
@@ -658,14 +658,14 @@
        "json_pointer": "#/families/11"
       },
       {
-       "line_end": 41236,
-       "line_start": 41236,
+       "line_end": 41238,
+       "line_start": 41238,
        "path": "Plans/storage-plan.md",
        "quote": "For tool.execution_completed, boolean authority/context flags are exact booleans",
        "unit": "SP-591",
        "quote_check": "exact",
        "quote_scope": "unit SP-591, Plans/storage-plan.md:40835-41038",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "line_end": 39039,
         "line_start": 39039,

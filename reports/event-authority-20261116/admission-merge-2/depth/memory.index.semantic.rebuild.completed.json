@@ -79,7 +79,7 @@
        "quote": "Newly authored closed payload owner contract for exactly memory.index.semantic.rebuild.completed@1.0.0",
        "quote_check": "exact",
        "quote_scope": "unit CV-654, Plans/Contracts_V0.md:40936-40985",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-654",
@@ -105,10 +105,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
-       "line_start": 49493,
-       "line_end": 49493,
+       "line_start": 49495,
+       "line_end": 49495,
        "quote": "explicitly adopts SP-286 and CV-339 full-value v2 first-AppendReceipt custody: validate admission, append barrier-class SeglogFrameV2 through SP-026/SP-236 with full flush, durably settle or",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -136,10 +136,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
-       "line_start": 49499,
-       "line_end": 49499,
+       "line_start": 49501,
+       "line_end": 49501,
        "quote": "Every mutation is a whole-value CAS against the exact prior operation row under the single maintenance writer; request, scope, source, start time and receipt identities never change. started",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -167,10 +167,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
-       "line_start": 49507,
-       "line_end": 49507,
+       "line_start": 49509,
+       "line_end": 49509,
        "quote": "Newly authored semantic target/selection custody for this exact family (per-family round-1 search in DMEM-search.json) uses required nullable prepared_target in index_semantic_rebuild. It is",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -198,10 +198,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
-       "line_start": 49515,
-       "line_end": 49515,
+       "line_start": 49517,
+       "line_end": 49517,
        "quote": "A current-writer retained EventRecord carries the unchanged CV-339 full-value commitment",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -247,7 +247,7 @@
        "quote": "is a distinct closed definition; schema_version and event_type are exact constants. All listed properties are",
        "quote_check": "exact",
        "quote_scope": "unit CV-654, Plans/Contracts_V0.md:40936-40985",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-654",
@@ -273,10 +273,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
-       "line_start": 49492,
-       "line_end": 49492,
+       "line_start": 49494,
+       "line_end": 49494,
        "quote": "Identity recipe for this family: use strict UTF-8 canonical JSON of the array [\"pm.memory.maintenance.event.v1\",storage_instance_id,project_id,operation_id,\"memory.index.semantic.rebuild.com",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -304,10 +304,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
-       "line_start": 49501,
-       "line_end": 49501,
+       "line_start": 49503,
+       "line_end": 49503,
        "quote": "Newly authored current-writer boundary for exactly memory.index.semantic.rebuild.completed@1.0.0",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -348,10 +348,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
-       "line_start": 49499,
-       "line_end": 49499,
+       "line_start": 49501,
+       "line_end": 49501,
        "quote": "Completed payload status/ref/hash and frozen time must equal that row and, when present, the exact retained SP-286 full-value original. Started retries likewise equal the original full value",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -398,10 +398,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
-       "line_start": 49507,
-       "line_end": 49507,
+       "line_start": 49509,
+       "line_end": 49509,
        "quote": "Newly authored semantic target/selection custody for this exact family (per-family round-1 search in DMEM-search.json) uses required nullable prepared_target in index_semantic_rebuild. It is",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -429,10 +429,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
-       "line_start": 49501,
-       "line_end": 49501,
+       "line_start": 49503,
+       "line_end": 49503,
        "quote": "Newly authored current-writer boundary for exactly memory.index.semantic.rebuild.completed@1.0.0",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -461,9 +461,9 @@
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
        "quote": "Start custody gate for exactly memory.index.semantic.rebuild.completed@1.0.0, newly authored owner contract (DMEM fix round 4)",
-       "line_start": 49503,
-       "line_end": 49503,
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "line_start": 49505,
+       "line_end": 49505,
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -492,9 +492,9 @@
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
        "quote": "Missing, corrupted, mismatched or withdrawn custody refuses with start_receipt_missing, or permission_or_withdrawal for a withdrawal fence",
-       "line_start": 49503,
-       "line_end": 49503,
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "line_start": 49505,
+       "line_end": 49505,
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -535,12 +535,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
-       "line_start": 49538,
-       "line_end": 49538,
+       "line_start": 49540,
+       "line_end": 49540,
        "quote": "  Current selected assignment (2026-11-19): memory.index.semantic.rebuild.completed@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2329. Its event history selects RP-OPERATIONAL-2555D@1.0.0; Plans/storage-plan.md#SP-634 owns the event policy's existing anchors, counts, holds and deletion rules. Separate stored-value assignment: memory_index_semantic_selector uses RP-PROJECTION-3GEN@1.0.0 under Plans/Decision_Log.md#DL-500; this assigns that stored value, not event history. Separate stored-value assignment: memory_index_semantic_rebuild_operation uses RP-MEMORY-MAINTENANCE-APPLICATION-2555D@1.0.0 under Plans/Decision_Log.md#DL-509; this assigns that stored value, not event history. Separate checkpoint assignment: memory_index_semantic_selector uses RP-PROJECTION-3GEN@1.0.0 under its existing Plans/storage-plan.md#SP-634 contract; checkpoint retention grants no event/source deletion. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49197-49282",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-634",
@@ -565,12 +565,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
-       "line_start": 49538,
-       "line_end": 49538,
+       "line_start": 49540,
+       "line_end": 49540,
        "quote": "  Current selected assignment (2026-11-19): memory.index.semantic.rebuild.completed@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2329. Its event history selects RP-OPERATIONAL-2555D@1.0.0; Plans/storage-plan.md#SP-634 owns the event policy's existing anchors, counts, holds and deletion rules. Separate stored-value assignment: memory_index_semantic_selector uses RP-PROJECTION-3GEN@1.0.0 under Plans/Decision_Log.md#DL-500; this assigns that stored value, not event history. Separate stored-value assignment: memory_index_semantic_rebuild_operation uses RP-MEMORY-MAINTENANCE-APPLICATION-2555D@1.0.0 under Plans/Decision_Log.md#DL-509; this assigns that stored value, not event history. Separate checkpoint assignment: memory_index_semantic_selector uses RP-PROJECTION-3GEN@1.0.0 under its existing Plans/storage-plan.md#SP-634 contract; checkpoint retention grants no event/source deletion. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49197-49282",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-634",
@@ -608,10 +608,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
-       "line_start": 49496,
-       "line_end": 49496,
+       "line_start": 49498,
+       "line_end": 49498,
        "quote": "Original operation/result, canonical gists, EventRecord and SP-286 receipts join coherent BRS-031 capture/restore boundaries; derived indexes are rebuilt, never backed up as canonical gists",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -639,10 +639,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
-       "line_start": 49501,
-       "line_end": 49501,
+       "line_start": 49503,
+       "line_end": 49503,
        "quote": "Recovery rechecks current Project permission and family withdrawal before any original disclosure, including completed operations; refusal returns no output and leaves durable state unchanged.",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -671,9 +671,9 @@
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
        "quote": "Start custody gate for exactly memory.index.semantic.rebuild.completed@1.0.0, newly authored owner contract (DMEM fix round 4)",
-       "line_start": 49503,
-       "line_end": 49503,
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "line_start": 49505,
+       "line_end": 49505,
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -702,9 +702,9 @@
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
        "quote": "Missing, corrupted, mismatched or withdrawn custody refuses with start_receipt_missing, or permission_or_withdrawal for a withdrawal fence",
-       "line_start": 49503,
-       "line_end": 49503,
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "line_start": 49505,
+       "line_end": 49505,
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -733,9 +733,9 @@
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
        "quote": "The history reader returns a retained original that verified when written whatever the operation's current live state",
-       "line_start": 49503,
-       "line_end": 49503,
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "line_start": 49505,
+       "line_end": 49505,
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -776,10 +776,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
-       "line_start": 49499,
-       "line_end": 49499,
+       "line_start": 49501,
+       "line_end": 49501,
        "quote": "Operation rows use the phase constraints of their closed schema: accepted has no event receipt or outcome; started has only the original start receipt; effect_committed has a complete frozen",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -807,10 +807,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
-       "line_start": 49507,
-       "line_end": 49507,
+       "line_start": 49509,
+       "line_end": 49509,
        "quote": "Newly authored semantic target/selection custody for this exact family (per-family round-1 search in DMEM-search.json) uses required nullable prepared_target in index_semantic_rebuild. It is",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -839,9 +839,9 @@
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
        "quote": "Start custody gate for exactly memory.index.semantic.rebuild.completed@1.0.0, newly authored owner contract (DMEM fix round 4)",
-       "line_start": 49503,
-       "line_end": 49503,
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "line_start": 49505,
+       "line_end": 49505,
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -870,9 +870,9 @@
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
        "quote": "Missing, corrupted, mismatched or withdrawn custody refuses with start_receipt_missing, or permission_or_withdrawal for a withdrawal fence",
-       "line_start": 49503,
-       "line_end": 49503,
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "line_start": 49505,
+       "line_end": 49505,
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -913,10 +913,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
-       "line_start": 49495,
-       "line_end": 49495,
+       "line_start": 49497,
+       "line_end": 49497,
        "quote": "Exact consumer reader.memory.index.semantic.rebuild.completed.history.v1@1.0.0 is a newly authored stateless read-only binding used by Memory maintenance history and audit lookup for this ex",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -976,10 +976,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
-       "line_start": 49497,
-       "line_end": 49497,
+       "line_start": 49499,
+       "line_end": 49499,
        "quote": "Withdrawal first fences new command acceptance and this family's writer admission, drains or explicitly leaves unresolved existing original operations without reissuing them, then under the",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -1007,10 +1007,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
-       "line_start": 49501,
-       "line_end": 49501,
+       "line_start": 49503,
+       "line_end": 49503,
        "quote": "Recovery rechecks current Project permission and family withdrawal before any original disclosure, including completed operations; refusal returns no output and leaves durable state unchanged.",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -1038,10 +1038,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
-       "line_start": 49515,
-       "line_end": 49515,
+       "line_start": 49517,
+       "line_end": 49517,
        "quote": "Reader dispatch follows SP-1101: each retained canonical original",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -1082,10 +1082,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-634",
-       "line_start": 49490,
-       "line_end": 49492,
+       "line_start": 49492,
+       "line_end": 49494,
        "quote": "|-\n  Newly authored owner contract under DL-045 for exactly memory.index.semantic.rebuild.completed@1.0.0; search scope and negative evidence are the family's row in reports/event-authority-20261104/DMEM-search.json. At preparation before the 2026-11-18 registration, the family was absent from event_family_registry.json and quarantined before append or projection. Historical preparation snapshot (2026-11-19, stale wording in received dfea17a6c4): «Retention is PENDING_RETENTION_DECISION: candidate ordinary telemetry (Case L-3, 90 days/2,000,000 per Project) versus audit authority (indefinite/no count eviction); neither is selected.» Unknown policy is materially incomplete and permits no destructive inference. Operation custody has the same pending assignment, and actual native activation is fenced until it resolves.\n  Identity",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-634, Plans/storage-plan.md:49211-49296",
        "source_citation": {
@@ -1116,7 +1116,7 @@
        "quote": "canonical_text: Newly authored closed payload owner contract for exactly memory.index.semantic.rebuild.completed@1.0.0",
        "quote_check": "exact",
        "quote_scope": "unit CV-654, Plans/Contracts_V0.md:40936-40985",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-654",

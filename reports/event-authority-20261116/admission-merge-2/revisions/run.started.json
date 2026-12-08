@@ -209,7 +209,7 @@
      "change_reason": "Re-read at the lane head; every cited quote re-found; no change in substance since the before grade.",
      "carried_from": {
       "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "sha256": "50e17dd2bbfba33e3532c415cd0b80fecb4a3353a6e8f3c1cf6b2d4244dd316b",
       "field": "owner_doc",
       "status": "PASS"
      }
@@ -296,7 +296,7 @@
      "change_reason": "Re-read at the lane head; every cited quote re-found; no change in substance since the before grade.",
      "carried_from": {
       "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "sha256": "50e17dd2bbfba33e3532c415cd0b80fecb4a3353a6e8f3c1cf6b2d4244dd316b",
       "field": "producer",
       "status": "PASS"
      }
@@ -331,7 +331,7 @@
      "change_reason": "Re-read at the lane head; every cited quote re-found; no change in substance since the before grade.",
      "carried_from": {
       "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "sha256": "50e17dd2bbfba33e3532c415cd0b80fecb4a3353a6e8f3c1cf6b2d4244dd316b",
       "field": "closed_payload_schema",
       "status": "PASS"
      }
@@ -409,7 +409,7 @@
      "change_reason": "Re-read at the lane head; every cited quote re-found; no change in substance since the before grade.",
      "carried_from": {
       "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "sha256": "50e17dd2bbfba33e3532c415cd0b80fecb4a3353a6e8f3c1cf6b2d4244dd316b",
       "field": "scope_identity",
       "status": "PASS"
      }
@@ -479,7 +479,7 @@
      "change_reason": "Re-read at the lane head; every cited quote re-found; no change in substance since the before grade.",
      "carried_from": {
       "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "sha256": "50e17dd2bbfba33e3532c415cd0b80fecb4a3353a6e8f3c1cf6b2d4244dd316b",
       "field": "replay_idempotency",
       "status": "PASS"
      }
@@ -566,7 +566,7 @@
      "change_reason": "Re-read at the lane head; every cited quote re-found; no change in substance since the before grade.",
      "carried_from": {
       "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "sha256": "50e17dd2bbfba33e3532c415cd0b80fecb4a3353a6e8f3c1cf6b2d4244dd316b",
       "field": "retention",
       "status": "PASS"
      }
@@ -636,7 +636,7 @@
      "change_reason": "Re-read at the lane head; every cited quote re-found; no change in substance since the before grade.",
      "carried_from": {
       "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "sha256": "50e17dd2bbfba33e3532c415cd0b80fecb4a3353a6e8f3c1cf6b2d4244dd316b",
       "field": "redaction_custody",
       "status": "PASS"
      }
@@ -723,7 +723,7 @@
      "change_reason": "Re-read at the lane head; every cited quote re-found; no change in substance since the before grade.",
      "carried_from": {
       "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "sha256": "50e17dd2bbfba33e3532c415cd0b80fecb4a3353a6e8f3c1cf6b2d4244dd316b",
       "field": "transitions",
       "status": "PASS"
      }
@@ -810,7 +810,7 @@
      "change_reason": "Re-read at the lane head; every cited quote re-found; no change in substance since the before grade.",
      "carried_from": {
       "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "sha256": "50e17dd2bbfba33e3532c415cd0b80fecb4a3353a6e8f3c1cf6b2d4244dd316b",
       "field": "consumers_checkpoints",
       "status": "PASS"
      }
@@ -888,7 +888,7 @@
      "change_reason": "Re-read at the lane head; every cited quote re-found; no change in substance since the before grade.",
      "carried_from": {
       "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "sha256": "50e17dd2bbfba33e3532c415cd0b80fecb4a3353a6e8f3c1cf6b2d4244dd316b",
       "field": "compatibility_withdrawal",
       "status": "PASS"
      }
@@ -900,9 +900,9 @@
      "evidence": [
       {
        "path": "Plans/ea_payload_edition_fixtures.json",
-       "sha256": "15b46f393203bcb6270bdbdbcf1eb58e479f57bf0a87a2c05a5f6b266b19b422",
-       "line_start": 503,
-       "line_end": 503,
+       "sha256": "2864b7161510ebbc13d5d29d8013e327457e84bf6503b051eac295da7049877d",
+       "line_start": 649,
+       "line_end": 649,
        "quote": "\"event_type\": \"run.started\"",
        "quote_check": "exact"
       },
@@ -1059,7 +1059,7 @@
      "change_reason": "C12-GO closes the s3ao conformance gaps for this family on GH1's machinery.",
      "carried_from": {
       "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "sha256": "50e17dd2bbfba33e3532c415cd0b80fecb4a3353a6e8f3c1cf6b2d4244dd316b",
       "field": "positive_negative_oracles",
       "status": "PASS"
      }

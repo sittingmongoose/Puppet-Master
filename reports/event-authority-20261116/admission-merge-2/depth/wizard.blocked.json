@@ -59,7 +59,7 @@
        "line_start": 46241,
        "line_end": 46241,
        "quote": "Semantic owner is current Plans/Planning_Wizard.md#PWIZ-002,",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "quote_check": "exact",
        "quote_scope": "unit CV-596, Plans/Contracts_V0.md:45361-45446",
        "source_citation": {
@@ -103,7 +103,7 @@
        "line_start": 46247,
        "line_end": 46247,
        "quote": "Producer emitter.wizard_blocked@1.0.0 is the responsible Planning Wizard component's observer of its original",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "quote_check": "exact",
        "quote_scope": "unit CV-596, Plans/Contracts_V0.md:45361-45446",
        "source_citation": {
@@ -147,7 +147,7 @@
        "line_start": 46245,
        "line_end": 46245,
        "quote": "All properties of Plans/event_payloads/planning_wizard/wizard_blocked.schema.json are required-present, root additionalProperties=false,",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "quote_check": "exact",
        "quote_scope": "unit CV-596, Plans/Contracts_V0.md:45361-45446",
        "source_citation": {
@@ -211,7 +211,7 @@
        "quote": "NEW identity recipe",
        "quote_check": "exact",
        "quote_scope": "unit CV-596, Plans/Contracts_V0.md:45361-45446",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-596",
@@ -240,7 +240,7 @@
        "line_start": 46251,
        "line_end": 46251,
        "quote": "Retry compares exactly the producer-owned semantic fields enumerated by CV-339: event_type, scope_kind, project_id,",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "quote_check": "exact",
        "quote_scope": "unit CV-596, Plans/Contracts_V0.md:45361-45446",
        "source_citation": {
@@ -286,7 +286,7 @@
        "quote": "  Current selected assignment (2026-11-19): wizard.blocked@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2429. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; Plans/Contracts_V0.md#CV-596 owns the event policy's existing anchors, counts, holds and deletion rules. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
        "quote_check": "exact",
        "quote_scope": "unit CV-596, Plans/Contracts_V0.md:45369-45454",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-596",
@@ -327,7 +327,7 @@
        "line_start": 46255,
        "line_end": 46255,
        "quote": "NEW original custody source wizard_blocked_evidence is materialized in Plans/storage_value_registry.json under",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "quote_check": "exact",
        "quote_scope": "unit CV-596, Plans/Contracts_V0.md:45361-45446",
        "source_citation": {
@@ -371,7 +371,7 @@
        "line_start": 46253,
        "line_end": 46253,
        "quote": "The planning component's immutable observation has kind blockage_recorded or repair_attempt_completed and subject_kind=planning_run.",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "quote_check": "exact",
        "quote_scope": "unit CV-596, Plans/Contracts_V0.md:45361-45446",
        "source_citation": {
@@ -415,7 +415,7 @@
        "line_start": 46259,
        "line_end": 46259,
        "quote": "NEW passive operating consumer reader.wizard_blocked_history@1.0.0 selects only wizard.blocked at this exact supported",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "quote_check": "exact",
        "quote_scope": "unit CV-596, Plans/Contracts_V0.md:45361-45446",
        "source_citation": {
@@ -461,7 +461,7 @@
        "quote": "Compatibility/withdrawal for wizard.blocked alone: dispatch only explicitly supported exact family/schema/version;",
        "quote_check": "exact",
        "quote_scope": "unit CV-596, Plans/Contracts_V0.md:45361-45446",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-596",
@@ -477,7 +477,7 @@
        "line_start": 46257,
        "line_end": 46257,
        "quote": "Under CV-1101, ts and occurred_at_utc use pm_event_datetime.date_time with the EventRecord profile; under CV-253,",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "quote_check": "exact",
        "quote_scope": "unit CV-596, Plans/Contracts_V0.md:45361-45446",
        "source_citation": {
@@ -557,7 +557,7 @@
        "line_start": 46245,
        "line_end": 46245,
        "quote": "All properties of Plans/event_payloads/planning_wizard/wizard_blocked.schema.json are required-present, root additionalProperties=false,",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "quote_check": "exact",
        "evidence_role": "Exact canonical subject of the existing whole-definition oracle proof; test execution evidence remains the separately cited scripts.",
        "quote_scope": "unit CV-596, Plans/Contracts_V0.md:45361-45446",

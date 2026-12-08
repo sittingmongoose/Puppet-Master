@@ -47,7 +47,7 @@
        "line_start": 53858,
        "line_end": 53858,
        "quote": "2. Owner and semantic boundary. Reuse the canonical Executor graph-lock boundary and generation lifecycle. Only project scope is supported for this Project canonical graph; app ope",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "quote_check": "exact",
        "quote_scope": "unit CV-1460, Plans/Contracts_V0.md:52976-53064"
       }
@@ -70,7 +70,7 @@
        "line_start": 53860,
        "line_end": 53860,
        "quote": "3. Producer and publication. Only `ExecutorCanonicalGraph.commit_lock@1.0.0` may prepare this exact fact after the actual owner gate. Immutable original input and original owner op",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "quote_check": "exact",
        "quote_scope": "unit CV-1460, Plans/Contracts_V0.md:52976-53064"
       }
@@ -93,7 +93,7 @@
        "line_start": 53862,
        "line_end": 53862,
        "quote": "4. Closed payload. `Plans/event_payloads/w3f/run_graph_canonical_locked.schema.json` is the family's complete, independently closed 1.0.0 resolved-body schema. Every required-prese",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "quote_check": "exact",
        "quote_scope": "unit CV-1460, Plans/Contracts_V0.md:52976-53064"
       }
@@ -116,7 +116,7 @@
        "line_start": 53864,
        "line_end": 53864,
        "quote": "5. Scope and identity. This family's candidate payload is `pm.event_payload.run.graph_canonical_locked.v1@1.0.0` at `Plans/event_payloads/w3f/run_graph_canonical_locked.schema.json",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "quote_check": "exact",
        "quote_scope": "unit CV-1460, Plans/Contracts_V0.md:52976-53064"
       },
@@ -149,7 +149,7 @@
        "line_start": 53866,
        "line_end": 53866,
        "quote": "6. Replay and idempotency. Adopt the unchanged EventRecord producer_semantic_digest field set and SP-286 full-value comparison, never Storage-assigned sequence/timestamps as caller",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "quote_check": "exact",
        "quote_scope": "unit CV-1460, Plans/Contracts_V0.md:52976-53064"
       }
@@ -172,7 +172,7 @@
        "line_start": 53868,
        "line_end": 53868,
        "quote": "7. Retention. `retention_policy_ref=RP-RUNTIME-365D@1.0.0`. Storage Case L-3 exact class applies: Runtime/run/node/attempt, anchored to the real run completion, 365 days, 1,000,000",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "quote_check": "exact",
        "quote_scope": "unit CV-1460, Plans/Contracts_V0.md:52976-53064"
       }
@@ -195,7 +195,7 @@
        "line_start": 53870,
        "line_end": 53870,
        "quote": "8. Redaction and custody. Seglog is the only canonical event history; original full-value first-receipt custody belongs to SP-286/CV-339 and survives coherent mandatory backup with",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "quote_check": "exact",
        "quote_scope": "unit CV-1460, Plans/Contracts_V0.md:52976-53064"
       }
@@ -218,7 +218,7 @@
        "line_start": 53872,
        "line_end": 53872,
        "quote": "9. Transitions and ordering. Use only this family's semantic predicates in paragraph 2. Source identity, state, policy, exact payload, full-value custody and current writer admissi",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "quote_check": "exact",
        "quote_scope": "unit CV-1460, Plans/Contracts_V0.md:52976-53064"
       }
@@ -241,7 +241,7 @@
        "line_start": 53874,
        "line_end": 53874,
        "quote": "10. Consumers/checkpoints. This family explicitly adopts `SP-1460` and SP-278 `reader.storage.event_record_index@1.0.0`, including its nine-field durable token (DL-076), full ten-f",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "quote_check": "exact",
        "quote_scope": "unit CV-1460, Plans/Contracts_V0.md:52976-53064"
       }
@@ -264,7 +264,7 @@
        "line_start": 53876,
        "line_end": 53876,
        "quote": "11. Compatibility and withdrawal. Current writes require this exact family/version/schema/source grant and normal replay policy; unknown future versions are unavailable. No deploye",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "quote_check": "exact",
        "quote_scope": "unit CV-1460, Plans/Contracts_V0.md:52976-53064"
       }
@@ -287,7 +287,7 @@
        "line_start": 53878,
        "line_end": 53878,
        "quote": "12. Oracles. `Plans/w3f_event_oracle_plan.json` holds this family's predicate inventory. Phase 2 (2026-11-13) implements it",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "quote_check": "exact",
        "quote_scope": "unit CV-1460, Plans/Contracts_V0.md:52976-53064"
       }

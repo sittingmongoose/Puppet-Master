@@ -128,7 +128,7 @@
        "quote": "Explicitly adopt SP-337 store-once packs for this family. Newly authored exact dispatch binding under DL-045: encode the unchanged logical payload as RFC 8785 canonical JSON, UTF-8 without B",
        "quote_check": "exact",
        "quote_scope": "unit CV-531, Plans/Contracts_V0.md:44510-44545",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-531",
@@ -159,7 +159,7 @@
        "quote": "Payload dispatch prepared for runtime_artifact.implementation_plan@1.0.0 only: Plans/runtime_artifact_implementation_plan.schema.json, schema ID pm.runtime_artifact.implementation_plan.schem",
        "quote_check": "exact",
        "quote_scope": "unit CV-531, Plans/Contracts_V0.md:44510-44545",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-531",
@@ -208,7 +208,7 @@
        "quote": "Envelope run_id/attempt_id/thread_id/node_id equal the corresponding payload values or required-present null for absent optional fields; occurred_at_utc equals payload.created_at_utc. actor_",
        "quote_check": "exact",
        "quote_scope": "unit CV-531, Plans/Contracts_V0.md:44510-44545",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-531",
@@ -257,7 +257,7 @@
        "quote": "Retries freeze the original payload route/ref/bytes as producer-semantic inputs; no repacking or re-encoding may silently change the original digest or first receipt. Envelope run_id/attempt",
        "quote_check": "exact",
        "quote_scope": "unit CV-531, Plans/Contracts_V0.md:44510-44545",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-531",
@@ -283,12 +283,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-531",
-       "line_start": 55489,
-       "line_end": 55489,
+       "line_start": 55491,
+       "line_end": 55491,
        "quote": "The reused event_record_index rows retain RP-EVENT-INDEX-SOURCE, source-coupled to the retained EventRecord, with complete target-generation rebuild/remapping at compaction. Only event_recor",
        "quote_check": "exact",
        "quote_scope": "unit SP-531, Plans/storage-plan.md:55183-55222",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-531",
@@ -400,7 +400,7 @@
        "quote": "Pack bytes and index are durable before acknowledgement through SP-337's pack-first sync or same-group segment staging/seal protocol. Retained EventRecord references keep the full logical me",
        "quote_check": "exact",
        "quote_scope": "unit CV-531, Plans/Contracts_V0.md:44510-44545",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-531",
@@ -475,12 +475,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-531",
-       "line_start": 55487,
-       "line_end": 55487,
+       "line_start": 55489,
+       "line_end": 55489,
        "quote": "The exact physical checkpoint is event_record_index_checkpoint.v1:{storage_instance_id} in the checkpoints table; value pm.storage_value.event_record_index_checkpoint.v1@1.0.0 at Plans/event",
        "quote_check": "exact",
        "quote_scope": "unit SP-531, Plans/storage-plan.md:55191-55230",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-531",
@@ -493,12 +493,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-531",
-       "line_start": 55488,
-       "line_end": 55488,
+       "line_start": 55490,
+       "line_end": 55490,
        "quote": "The adopted full-index projector advances rows and frontier atomically in one redb transaction with prior-generation/frontier CAS, as SP-278 requires. The live token has ten fields; any dura",
        "quote_check": "exact",
        "quote_scope": "unit SP-531, Plans/storage-plan.md:55191-55230",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-531",
@@ -590,14 +590,14 @@
        }
       },
       {
-       "line_end": 55478,
-       "line_start": 55478,
+       "line_end": 55480,
+       "line_start": 55480,
        "path": "Plans/storage-plan.md",
        "quote": "### SP-531 — runtime_artifact.implementation_plan",
        "unit": "SP-531",
        "quote_check": "exact",
        "quote_scope": "unit SP-531, Plans/storage-plan.md:55191-55230",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "line_end": 54326,
         "line_start": 54326,
@@ -615,7 +615,7 @@
        "unit": "CV-531",
        "quote_check": "exact",
        "quote_scope": "unit CV-531, Plans/Contracts_V0.md:44510-44545",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "line_end": 42102,
         "line_start": 42102,
@@ -644,14 +644,14 @@
        }
       },
       {
-       "line_end": 12099,
-       "line_start": 12099,
+       "line_end": 12100,
+       "line_start": 12100,
        "path": "Plans/Automated_Testing_System.md",
        "quote": "scripts/pm-runtime-artifact-event-drafts.py checks its own closed schema",
        "unit": "ATS-260",
        "quote_check": "exact",
        "quote_scope": "unit ATS-260, Plans/Automated_Testing_System.md:12065-12107",
-       "file_sha256": "9f081dc37a8f61fd97b8306d677276026bdfd912e5ebe6b598540d9d61f468cd",
+       "file_sha256": "c3ab2461defc42d8b1bba9901fa0e3380f4dce944ddbb820516fd3e7f91f2eea",
        "source_citation": {
         "line_end": 11266,
         "line_start": 11266,
@@ -662,14 +662,14 @@
        }
       },
       {
-       "line_end": 12100,
-       "line_start": 12100,
+       "line_end": 12101,
+       "line_start": 12101,
        "path": "Plans/Automated_Testing_System.md",
        "quote": "every current schema integer slot of EventRecord, receipt, custody, result, checkpoint and payload values accepts only what current_integer accepts",
        "unit": "ATS-260",
        "quote_check": "exact",
        "quote_scope": "unit ATS-260, Plans/Automated_Testing_System.md:12065-12107",
-       "file_sha256": "9f081dc37a8f61fd97b8306d677276026bdfd912e5ebe6b598540d9d61f468cd",
+       "file_sha256": "c3ab2461defc42d8b1bba9901fa0e3380f4dce944ddbb820516fd3e7f91f2eea",
        "source_citation": {
         "line_end": 11267,
         "line_start": 11267,

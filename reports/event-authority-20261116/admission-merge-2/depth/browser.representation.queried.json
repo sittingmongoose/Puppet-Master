@@ -75,12 +75,12 @@
       {
        "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
        "unit": "#browser-program-event-authority-representation-queried",
-       "line_start": 12880,
-       "line_end": 12880,
+       "line_start": 12883,
+       "line_end": 12883,
        "quote": "**Newly authored technical owner definition under DL-046**, limited to `browser.representation.queried`",
        "quote_check": "exact",
        "quote_scope": "unit #browser-program-event-authority-representation-queried, Plans/Section15_MVP_Promoted_Features_Spec.md:12870-12885",
-       "file_sha256": "337d6a6081933ae7311372cce5549babe188052a40e8a68498f4ab86f86e05bd",
+       "file_sha256": "ad4d04af827bd45a0a3c701606e0c4ecac522b07539f8b8ee69d3276089e5a0f",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "#browser-program-event-authority-representation-queried",
@@ -106,12 +106,12 @@
       {
        "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
        "unit": "#browser-program-event-authority-representation-queried",
-       "line_start": 12886,
-       "line_end": 12886,
+       "line_start": 12889,
+       "line_end": 12889,
        "quote": "The sole producer is `BrowserRuntimeService.representation`, publishing through `BrowserRuntimeService.representation.publish.representation_queried@1.0.0`",
        "quote_check": "exact",
        "quote_scope": "unit #browser-program-event-authority-representation-queried, Plans/Section15_MVP_Promoted_Features_Spec.md:12870-12885",
-       "file_sha256": "337d6a6081933ae7311372cce5549babe188052a40e8a68498f4ab86f86e05bd",
+       "file_sha256": "ad4d04af827bd45a0a3c701606e0c4ecac522b07539f8b8ee69d3276089e5a0f",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "#browser-program-event-authority-representation-queried",
@@ -124,12 +124,12 @@
       {
        "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
        "unit": "#browser-program-event-authority-representation-queried",
-       "line_start": 12886,
-       "line_end": 12886,
+       "line_start": 12889,
+       "line_end": 12889,
        "quote": "ordinary EventRecord append, first AppendReceipt issued and synced under SP-286/CV-339",
        "quote_check": "exact",
        "quote_scope": "unit #browser-program-event-authority-representation-queried, Plans/Section15_MVP_Promoted_Features_Spec.md:12870-12885",
-       "file_sha256": "337d6a6081933ae7311372cce5549babe188052a40e8a68498f4ab86f86e05bd",
+       "file_sha256": "ad4d04af827bd45a0a3c701606e0c4ecac522b07539f8b8ee69d3276089e5a0f",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "#browser-program-event-authority-representation-queried",
@@ -142,12 +142,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-2513",
-       "line_start": 22136,
-       "line_end": 22136,
+       "line_start": 22137,
+       "line_end": 22137,
        "quote": "`storage.first_append_receipt.issue.v2` issues the eleven-field first receipt",
        "quote_check": "exact",
        "quote_scope": "unit SP-2513, Plans/storage-plan.md:22085-22158",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-2513",
@@ -197,7 +197,7 @@
        "quote": "`Plans/browser_event_payloads.schema.json#/$defs/representation_queried` (`pm.browser_event.representation_queried.schema.v1`) is its closed payload",
        "quote_check": "exact",
        "quote_scope": "unit CV-2513, Plans/Contracts_V0.md:28147-28213",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-2513",
@@ -228,7 +228,7 @@
        "quote": "`scope_kind=project` only, with `scope_partition=project~base64url_no_pad(UTF8(project_id))`",
        "quote_check": "exact",
        "quote_scope": "unit CV-2513, Plans/Contracts_V0.md:28147-28213",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-2513",
@@ -246,7 +246,7 @@
        "quote": "`event_id` is `evt_browser_` ",
        "quote_check": "exact",
        "quote_scope": "unit CV-2513, Plans/Contracts_V0.md:28147-28213",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-2513",
@@ -277,7 +277,7 @@
        "quote": "Every current write selects `replay_policy=dedupe_by_idempotency_key`",
        "quote_check": "exact",
        "quote_scope": "unit CV-2513, Plans/Contracts_V0.md:28147-28213",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-2513",
@@ -290,12 +290,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-2513",
-       "line_start": 22136,
-       "line_end": 22136,
+       "line_start": 22137,
+       "line_end": 22137,
        "quote": "A lost-ack retry returns the original receipt from `storage.first_append_receipt.resolve.v2`",
        "quote_check": "exact",
        "quote_scope": "unit SP-2513, Plans/storage-plan.md:22085-22158",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-2513",
@@ -352,7 +352,7 @@
         "line_start": 6427,
         "line_end": 6427,
         "quote": "Browser retention was not put to a ruling: SP-262’s split stands.",
-        "file_sha256": "868951de01e9d437b8c2cbfecdcd21f7e5637fd02b4b1032f1c9246cc8aa8c64"
+        "file_sha256": "6ce8025f69c65271c77c38f2ab7f3523bb225df5cd59d6c3aa256faa67bf0918"
        },
        "current_citation": {
         "path": "Plans/Decision_Log.md",
@@ -368,12 +368,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-2513",
-       "line_start": 22205,
-       "line_end": 22205,
+       "line_start": 22206,
+       "line_end": 22206,
        "quote": "Current selected assignment (2026-11-19): browser.representation.queried@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2193. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.",
        "quote_check": "exact",
        "quote_scope": "unit SP-2513, Plans/storage-plan.md:22087-22160",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-2513",
@@ -403,12 +403,12 @@
       {
        "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
        "unit": "#browser-program-event-authority-representation-queried",
-       "line_start": 12892,
-       "line_end": 12892,
+       "line_start": 12895,
+       "line_end": 12895,
        "quote": "protected `AuthBrowserSession` identity and content never appear",
        "quote_check": "exact",
        "quote_scope": "unit #browser-program-event-authority-representation-queried, Plans/Section15_MVP_Promoted_Features_Spec.md:12870-12885",
-       "file_sha256": "337d6a6081933ae7311372cce5549babe188052a40e8a68498f4ab86f86e05bd",
+       "file_sha256": "ad4d04af827bd45a0a3c701606e0c4ecac522b07539f8b8ee69d3276089e5a0f",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "#browser-program-event-authority-representation-queried",
@@ -421,12 +421,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-2513",
-       "line_start": 22142,
-       "line_end": 22142,
+       "line_start": 22143,
+       "line_end": 22143,
        "quote": "Storage holds the original record, its custody v2 first receipt and its sealed SP-1101 write receipt under",
        "quote_check": "exact",
        "quote_scope": "unit SP-2513, Plans/storage-plan.md:22085-22158",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-2513",
@@ -452,12 +452,12 @@
       {
        "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
        "unit": "#browser-program-event-authority-representation-queried",
-       "line_start": 12884,
-       "line_end": 12884,
+       "line_start": 12887,
+       "line_end": 12887,
        "quote": "The entitling owner transition is `query_completed`",
        "quote_check": "exact",
        "quote_scope": "unit #browser-program-event-authority-representation-queried, Plans/Section15_MVP_Promoted_Features_Spec.md:12870-12885",
-       "file_sha256": "337d6a6081933ae7311372cce5549babe188052a40e8a68498f4ab86f86e05bd",
+       "file_sha256": "ad4d04af827bd45a0a3c701606e0c4ecac522b07539f8b8ee69d3276089e5a0f",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "#browser-program-event-authority-representation-queried",
@@ -470,12 +470,12 @@
       {
        "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
        "unit": "#browser-program-event-authority-representation-queried",
-       "line_start": 12884,
-       "line_end": 12884,
+       "line_start": 12887,
+       "line_end": 12887,
        "quote": "Only a transition the owner has committed emits",
        "quote_check": "exact",
        "quote_scope": "unit #browser-program-event-authority-representation-queried, Plans/Section15_MVP_Promoted_Features_Spec.md:12870-12885",
-       "file_sha256": "337d6a6081933ae7311372cce5549babe188052a40e8a68498f4ab86f86e05bd",
+       "file_sha256": "ad4d04af827bd45a0a3c701606e0c4ecac522b07539f8b8ee69d3276089e5a0f",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "#browser-program-event-authority-representation-queried",
@@ -501,12 +501,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-2513",
-       "line_start": 22138,
-       "line_end": 22138,
+       "line_start": 22139,
+       "line_end": 22139,
        "quote": "Derived family `browser_representation_queried_index_checkpoint`",
        "quote_check": "exact",
        "quote_scope": "unit SP-2513, Plans/storage-plan.md:22085-22158",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-2513",
@@ -519,12 +519,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-2513",
-       "line_start": 22138,
-       "line_end": 22138,
+       "line_start": 22139,
+       "line_end": 22139,
        "quote": "It explicitly adopts SP-278",
        "quote_check": "exact",
        "quote_scope": "unit SP-2513, Plans/storage-plan.md:22085-22158",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-2513",
@@ -537,12 +537,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-2513",
-       "line_start": 22138,
-       "line_end": 22138,
+       "line_start": 22139,
+       "line_end": 22139,
        "quote": "It stores only the nine-field durable read token (DL-076), never `redb_snapshot_id`",
        "quote_check": "exact",
        "quote_scope": "unit SP-2513, Plans/storage-plan.md:22085-22158",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-2513",
@@ -586,12 +586,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-2513",
-       "line_start": 22146,
-       "line_end": 22146,
+       "line_start": 22147,
+       "line_end": 22147,
        "quote": "A reviewed withdrawal first cuts off writers (checked before dedupe",
        "quote_check": "exact",
        "quote_scope": "unit SP-2513, Plans/storage-plan.md:22085-22158",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-2513",
@@ -604,12 +604,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-2513",
-       "line_start": 22144,
-       "line_end": 22144,
+       "line_start": 22145,
+       "line_end": 22145,
        "quote": "A retained `browser.representation.queried` original is read under the recipe named by the one write",
        "quote_check": "exact",
        "quote_scope": "unit SP-2513, Plans/storage-plan.md:22085-22158",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-2513",
@@ -635,12 +635,12 @@
       {
        "path": "Plans/Automated_Testing_System.md",
        "unit": "ATS-2500",
-       "line_start": 15770,
-       "line_end": 15770,
+       "line_start": 15771,
+       "line_end": 15771,
        "quote": "### ATS-2500 - Browser Program prepared families criterion-12 oracles (s4b)",
        "quote_check": "exact",
        "quote_scope": "unit ATS-2500, Plans/Automated_Testing_System.md:15744-15801",
-       "file_sha256": "9f081dc37a8f61fd97b8306d677276026bdfd912e5ebe6b598540d9d61f468cd",
+       "file_sha256": "c3ab2461defc42d8b1bba9901fa0e3380f4dce944ddbb820516fd3e7f91f2eea",
        "source_citation": {
         "path": "Plans/Automated_Testing_System.md",
         "unit": "ATS-2500",

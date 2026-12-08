@@ -75,12 +75,12 @@
       {
        "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
        "unit": "#browser-program-event-authority-controller-lease-takeover-requested",
-       "line_start": 12778,
-       "line_end": 12778,
+       "line_start": 12781,
+       "line_end": 12781,
        "quote": "**Newly authored technical owner definition under DL-046**, limited to `browser.controller_lease.takeover_requested`",
        "quote_check": "exact",
        "quote_scope": "unit #browser-program-event-authority-controller-lease-takeover-requested, Plans/Section15_MVP_Promoted_Features_Spec.md:12768-12783",
-       "file_sha256": "337d6a6081933ae7311372cce5549babe188052a40e8a68498f4ab86f86e05bd",
+       "file_sha256": "ad4d04af827bd45a0a3c701606e0c4ecac522b07539f8b8ee69d3276089e5a0f",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "#browser-program-event-authority-controller-lease-takeover-requested",
@@ -106,12 +106,12 @@
       {
        "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
        "unit": "#browser-program-event-authority-controller-lease-takeover-requested",
-       "line_start": 12784,
-       "line_end": 12784,
+       "line_start": 12787,
+       "line_end": 12787,
        "quote": "The sole producer is `BrowserRuntimeService.controller`, publishing through `BrowserRuntimeService.controller.publish.controller_lease_takeover_requested@1.0.0`",
        "quote_check": "exact",
        "quote_scope": "unit #browser-program-event-authority-controller-lease-takeover-requested, Plans/Section15_MVP_Promoted_Features_Spec.md:12768-12783",
-       "file_sha256": "337d6a6081933ae7311372cce5549babe188052a40e8a68498f4ab86f86e05bd",
+       "file_sha256": "ad4d04af827bd45a0a3c701606e0c4ecac522b07539f8b8ee69d3276089e5a0f",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "#browser-program-event-authority-controller-lease-takeover-requested",
@@ -124,12 +124,12 @@
       {
        "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
        "unit": "#browser-program-event-authority-controller-lease-takeover-requested",
-       "line_start": 12784,
-       "line_end": 12784,
+       "line_start": 12787,
+       "line_end": 12787,
        "quote": "ordinary EventRecord append, first AppendReceipt issued and synced under SP-286/CV-339",
        "quote_check": "exact",
        "quote_scope": "unit #browser-program-event-authority-controller-lease-takeover-requested, Plans/Section15_MVP_Promoted_Features_Spec.md:12768-12783",
-       "file_sha256": "337d6a6081933ae7311372cce5549babe188052a40e8a68498f4ab86f86e05bd",
+       "file_sha256": "ad4d04af827bd45a0a3c701606e0c4ecac522b07539f8b8ee69d3276089e5a0f",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "#browser-program-event-authority-controller-lease-takeover-requested",
@@ -142,12 +142,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-2507",
-       "line_start": 21692,
-       "line_end": 21692,
+       "line_start": 21693,
+       "line_end": 21693,
        "quote": "`storage.first_append_receipt.issue.v2` issues the eleven-field first receipt",
        "quote_check": "exact",
        "quote_scope": "unit SP-2507, Plans/storage-plan.md:21641-21714",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-2507",
@@ -197,7 +197,7 @@
        "quote": "`Plans/browser_event_payloads.schema.json#/$defs/controller_lease_takeover_requested` (`pm.browser_event.controller_lease_takeover_requested.schema.v1`) is its closed payload",
        "quote_check": "exact",
        "quote_scope": "unit CV-2507, Plans/Contracts_V0.md:27745-27811",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-2507",
@@ -228,7 +228,7 @@
        "quote": "`scope_kind=project` only, with `scope_partition=project~base64url_no_pad(UTF8(project_id))`",
        "quote_check": "exact",
        "quote_scope": "unit CV-2507, Plans/Contracts_V0.md:27745-27811",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-2507",
@@ -246,7 +246,7 @@
        "quote": "`event_id` is `evt_browser_` ",
        "quote_check": "exact",
        "quote_scope": "unit CV-2507, Plans/Contracts_V0.md:27745-27811",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-2507",
@@ -277,7 +277,7 @@
        "quote": "Every current write selects `replay_policy=dedupe_by_idempotency_key`",
        "quote_check": "exact",
        "quote_scope": "unit CV-2507, Plans/Contracts_V0.md:27745-27811",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-2507",
@@ -290,12 +290,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-2507",
-       "line_start": 21692,
-       "line_end": 21692,
+       "line_start": 21693,
+       "line_end": 21693,
        "quote": "A lost-ack retry returns the original receipt from `storage.first_append_receipt.resolve.v2`",
        "quote_check": "exact",
        "quote_scope": "unit SP-2507, Plans/storage-plan.md:21641-21714",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-2507",
@@ -352,7 +352,7 @@
         "line_start": 6427,
         "line_end": 6427,
         "quote": "Browser retention was not put to a ruling: SP-262’s split stands.",
-        "file_sha256": "868951de01e9d437b8c2cbfecdcd21f7e5637fd02b4b1032f1c9246cc8aa8c64"
+        "file_sha256": "6ce8025f69c65271c77c38f2ab7f3523bb225df5cd59d6c3aa256faa67bf0918"
        },
        "current_citation": {
         "path": "Plans/Decision_Log.md",
@@ -368,12 +368,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-2507",
-       "line_start": 21761,
-       "line_end": 21761,
+       "line_start": 21762,
+       "line_end": 21762,
        "quote": "Current selected assignment (2026-11-19): browser.controller_lease.takeover_requested@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2162. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.",
        "quote_check": "exact",
        "quote_scope": "unit SP-2507, Plans/storage-plan.md:21643-21716",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-2507",
@@ -403,12 +403,12 @@
       {
        "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
        "unit": "#browser-program-event-authority-controller-lease-takeover-requested",
-       "line_start": 12790,
-       "line_end": 12790,
+       "line_start": 12793,
+       "line_end": 12793,
        "quote": "protected `AuthBrowserSession` identity and content never appear",
        "quote_check": "exact",
        "quote_scope": "unit #browser-program-event-authority-controller-lease-takeover-requested, Plans/Section15_MVP_Promoted_Features_Spec.md:12768-12783",
-       "file_sha256": "337d6a6081933ae7311372cce5549babe188052a40e8a68498f4ab86f86e05bd",
+       "file_sha256": "ad4d04af827bd45a0a3c701606e0c4ecac522b07539f8b8ee69d3276089e5a0f",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "#browser-program-event-authority-controller-lease-takeover-requested",
@@ -421,12 +421,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-2507",
-       "line_start": 21698,
-       "line_end": 21698,
+       "line_start": 21699,
+       "line_end": 21699,
        "quote": "Storage holds the original record, its custody v2 first receipt and its sealed SP-1101 write receipt under",
        "quote_check": "exact",
        "quote_scope": "unit SP-2507, Plans/storage-plan.md:21641-21714",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-2507",
@@ -452,12 +452,12 @@
       {
        "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
        "unit": "#browser-program-event-authority-controller-lease-takeover-requested",
-       "line_start": 12782,
-       "line_end": 12782,
+       "line_start": 12785,
+       "line_end": 12785,
        "quote": "The entitling owner transition is `takeover_request_recorded`",
        "quote_check": "exact",
        "quote_scope": "unit #browser-program-event-authority-controller-lease-takeover-requested, Plans/Section15_MVP_Promoted_Features_Spec.md:12768-12783",
-       "file_sha256": "337d6a6081933ae7311372cce5549babe188052a40e8a68498f4ab86f86e05bd",
+       "file_sha256": "ad4d04af827bd45a0a3c701606e0c4ecac522b07539f8b8ee69d3276089e5a0f",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "#browser-program-event-authority-controller-lease-takeover-requested",
@@ -470,12 +470,12 @@
       {
        "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
        "unit": "#browser-program-event-authority-controller-lease-takeover-requested",
-       "line_start": 12782,
-       "line_end": 12782,
+       "line_start": 12785,
+       "line_end": 12785,
        "quote": "Only a transition the owner has committed emits",
        "quote_check": "exact",
        "quote_scope": "unit #browser-program-event-authority-controller-lease-takeover-requested, Plans/Section15_MVP_Promoted_Features_Spec.md:12768-12783",
-       "file_sha256": "337d6a6081933ae7311372cce5549babe188052a40e8a68498f4ab86f86e05bd",
+       "file_sha256": "ad4d04af827bd45a0a3c701606e0c4ecac522b07539f8b8ee69d3276089e5a0f",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "#browser-program-event-authority-controller-lease-takeover-requested",
@@ -501,12 +501,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-2507",
-       "line_start": 21694,
-       "line_end": 21694,
+       "line_start": 21695,
+       "line_end": 21695,
        "quote": "Derived family `browser_controller_lease_takeover_requested_index_checkpoint`",
        "quote_check": "exact",
        "quote_scope": "unit SP-2507, Plans/storage-plan.md:21641-21714",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-2507",
@@ -519,12 +519,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-2507",
-       "line_start": 21694,
-       "line_end": 21694,
+       "line_start": 21695,
+       "line_end": 21695,
        "quote": "It explicitly adopts SP-278",
        "quote_check": "exact",
        "quote_scope": "unit SP-2507, Plans/storage-plan.md:21641-21714",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-2507",
@@ -537,12 +537,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-2507",
-       "line_start": 21694,
-       "line_end": 21694,
+       "line_start": 21695,
+       "line_end": 21695,
        "quote": "It stores only the nine-field durable read token (DL-076), never `redb_snapshot_id`",
        "quote_check": "exact",
        "quote_scope": "unit SP-2507, Plans/storage-plan.md:21641-21714",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-2507",
@@ -586,12 +586,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-2507",
-       "line_start": 21702,
-       "line_end": 21702,
+       "line_start": 21703,
+       "line_end": 21703,
        "quote": "A reviewed withdrawal first cuts off writers (checked before dedupe",
        "quote_check": "exact",
        "quote_scope": "unit SP-2507, Plans/storage-plan.md:21641-21714",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-2507",
@@ -604,12 +604,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-2507",
-       "line_start": 21700,
-       "line_end": 21700,
+       "line_start": 21701,
+       "line_end": 21701,
        "quote": "A retained `browser.controller_lease.takeover_requested` original is read under the recipe named by the one write",
        "quote_check": "exact",
        "quote_scope": "unit SP-2507, Plans/storage-plan.md:21641-21714",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-2507",
@@ -635,12 +635,12 @@
       {
        "path": "Plans/Automated_Testing_System.md",
        "unit": "ATS-2500",
-       "line_start": 15770,
-       "line_end": 15770,
+       "line_start": 15771,
+       "line_end": 15771,
        "quote": "### ATS-2500 - Browser Program prepared families criterion-12 oracles (s4b)",
        "quote_check": "exact",
        "quote_scope": "unit ATS-2500, Plans/Automated_Testing_System.md:15744-15801",
-       "file_sha256": "9f081dc37a8f61fd97b8306d677276026bdfd912e5ebe6b598540d9d61f468cd",
+       "file_sha256": "c3ab2461defc42d8b1bba9901fa0e3380f4dce944ddbb820516fd3e7f91f2eea",
        "source_citation": {
         "path": "Plans/Automated_Testing_System.md",
         "unit": "ATS-2500",

@@ -44,11 +44,11 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1264",
-       "line_start": 4362,
-       "line_end": 4362,
+       "line_start": 4398,
+       "line_end": 4398,
        "quote": "Newly authored owner contract for",
        "quote_check": "exact",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_scope": "unit SCS-1264, Plans/Source_Control_System.md:4321-4469"
       }
      ],
@@ -67,11 +67,11 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1264",
-       "line_start": 4375,
-       "line_end": 4375,
+       "line_start": 4411,
+       "line_end": 4411,
        "quote": "C2/C3 owner and producer:",
        "quote_check": "exact",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_scope": "unit SCS-1264, Plans/Source_Control_System.md:4321-4469"
       }
      ],
@@ -90,11 +90,11 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1264",
-       "line_start": 4389,
-       "line_end": 4389,
+       "line_start": 4425,
+       "line_end": 4425,
        "quote": "C4/C5 payload and identity:",
        "quote_check": "exact",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_scope": "unit SCS-1264, Plans/Source_Control_System.md:4321-4469"
       }
      ],
@@ -113,11 +113,11 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1264",
-       "line_start": 4389,
-       "line_end": 4389,
+       "line_start": 4425,
+       "line_end": 4425,
        "quote": "C4/C5 payload and identity:",
        "quote_check": "exact",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_scope": "unit SCS-1264, Plans/Source_Control_System.md:4321-4469"
       }
      ],
@@ -136,11 +136,11 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1264",
-       "line_start": 4402,
-       "line_end": 4402,
+       "line_start": 4438,
+       "line_end": 4438,
        "quote": "C6 replay/idempotency:",
        "quote_check": "exact",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_scope": "unit SCS-1264, Plans/Source_Control_System.md:4321-4469"
       }
      ],
@@ -159,31 +159,31 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1264",
-       "line_start": 4412,
-       "line_end": 4412,
+       "line_start": 4448,
+       "line_end": 4448,
        "quote": "C7 retention: the saved event history of this family is bound by DL-454",
        "quote_check": "exact",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_scope": "unit SCS-1264, Plans/Source_Control_System.md:4321-4469"
       },
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1264",
-       "line_start": 4414,
-       "line_end": 4414,
+       "line_start": 4450,
+       "line_end": 4450,
        "quote": "The original source fact source_control_workspace_opened_fact is kept exactly as long as the history entry that points to it",
        "quote_check": "exact",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_scope": "unit SCS-1264, Plans/Source_Control_System.md:4321-4469"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1264",
-       "line_start": 67695,
-       "line_end": 67695,
+       "line_start": 67697,
+       "line_end": 67697,
        "quote": "Retention of the original source fact source_control_workspace_opened_fact is the same as its saved event history (DL-510",
        "quote_check": "exact",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_scope": "unit SP-1264, Plans/storage-plan.md:67339-67452"
       },
       {
@@ -221,11 +221,11 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1264",
-       "line_start": 4422,
-       "line_end": 4422,
+       "line_start": 4458,
+       "line_end": 4458,
        "quote": "C8 custody:",
        "quote_check": "exact",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_scope": "unit SCS-1264, Plans/Source_Control_System.md:4321-4469"
       }
      ],
@@ -244,11 +244,11 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1264",
-       "line_start": 4432,
-       "line_end": 4432,
+       "line_start": 4468,
+       "line_end": 4468,
        "quote": "C9 transitions:",
        "quote_check": "exact",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_scope": "unit SCS-1264, Plans/Source_Control_System.md:4321-4469"
       }
      ],
@@ -267,11 +267,11 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1264",
-       "line_start": 4440,
-       "line_end": 4440,
+       "line_start": 4476,
+       "line_end": 4476,
        "quote": "C10 consumers/checkpoints:",
        "quote_check": "exact",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_scope": "unit SCS-1264, Plans/Source_Control_System.md:4321-4469"
       }
      ],
@@ -290,11 +290,11 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1264",
-       "line_start": 4449,
-       "line_end": 4449,
+       "line_start": 4485,
+       "line_end": 4485,
        "quote": "C11 compatibility/withdrawal:",
        "quote_check": "exact",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_scope": "unit SCS-1264, Plans/Source_Control_System.md:4321-4469"
       }
      ],
@@ -313,21 +313,21 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1264",
-       "line_start": 4458,
-       "line_end": 4458,
+       "line_start": 4494,
+       "line_end": 4494,
        "quote": "C12 oracle plan:",
        "quote_check": "exact",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_scope": "unit SCS-1264, Plans/Source_Control_System.md:4321-4469"
       },
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1264",
-       "line_start": 4459,
-       "line_end": 4459,
+       "line_start": 4495,
+       "line_end": 4495,
        "quote": "Phase 2 (2026-11-13) executes them:",
        "quote_check": "exact",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_scope": "unit SCS-1264, Plans/Source_Control_System.md:4321-4469"
       }
      ],

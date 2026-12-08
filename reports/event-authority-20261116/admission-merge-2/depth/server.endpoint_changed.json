@@ -271,7 +271,7 @@
        "quote": "  Current selected assignment (2026-11-19): server.endpoint_changed@1.0.0 is registered for application_only in\n  Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2403. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0;\n  Plans/storage-plan.md#SP-1418 owns the event policy''s existing anchors, counts, holds and deletion rules. Original\n  sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to\n  them. Current append/publication still requires the exact selected schema/scope, original custody, current permission,\n  receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native\n  execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.'",
        "quote_check": "exact",
        "quote_scope": "unit CV-1418, Plans/Contracts_V0.md:52006-52093",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-1418",
@@ -310,10 +310,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1418",
-       "line_start": 73416,
-       "line_end": 73416,
+       "line_start": 73418,
+       "line_end": 73418,
        "quote": "Current selected assignment (2026-11-19): server.endpoint_changed@1.0.0 is registered for application_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2403. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-1418, Plans/storage-plan.md:73024-73121",
        "source_citation": {
@@ -425,10 +425,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1418",
-       "line_start": 73349,
-       "line_end": 73349,
+       "line_start": 73351,
+       "line_end": 73351,
        "quote": "The exact checkpoint in derived redb checkpoints is w3e_server_endpoint_changed_checkpoint.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "quote_check": "exact",
        "quote_scope": "unit SP-1418, Plans/storage-plan.md:73032-73129",
        "source_citation": {
@@ -490,7 +490,7 @@
        "line_start": 52891,
        "line_end": 52895,
        "quote": "Phase 2 (2026-11-13) runs\n  the executable synthetic oracles of this family in scripts/pm_w3e_event_oracles.py; every refusal is one named\n  single-predicate row of a generated Method B guard table (scripts/pm_w3e_table_*.py) proved by the gated shared\n  scripts/pm_guard_isolation.py through scripts/pm-w3e-guard-proof.py, and rows no input can refuse first stay alone\n  in their own table with a written pr",
-       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
+       "file_sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "quote_check": "exact",
        "quote_scope": "unit CV-1418, Plans/Contracts_V0.md:51998-52085",
        "source_citation": {

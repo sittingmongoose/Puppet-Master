@@ -198,7 +198,7 @@
      "change_reason": "Cited text re-read at this head; unchanged.",
      "carried_from": {
       "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "sha256": "50e17dd2bbfba33e3532c415cd0b80fecb4a3353a6e8f3c1cf6b2d4244dd316b",
       "field": "owner_doc",
       "status": "PASS"
      }
@@ -302,7 +302,7 @@
      "change_reason": "SP-2204 (newly authored under DL-045, PNC-019 S3) closes the open part of the prior grade.",
      "carried_from": {
       "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "sha256": "50e17dd2bbfba33e3532c415cd0b80fecb4a3353a6e8f3c1cf6b2d4244dd316b",
       "field": "producer",
       "status": "PASS"
      }
@@ -314,7 +314,7 @@
      "evidence": [
       {
        "path": "Plans/Contracts_V0.md",
-       "sha256": "b91d7ea5b3ddcbfdbe9cba55d5d2559014996600f695e9947c826837bd514664",
+       "sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "line_start": 600,
        "line_end": 600,
        "quote": "`blocked_sequence` is monotonic per",
@@ -337,7 +337,7 @@
      "change_reason": "Cited text re-read at this head; unchanged.",
      "carried_from": {
       "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "sha256": "50e17dd2bbfba33e3532c415cd0b80fecb4a3353a6e8f3c1cf6b2d4244dd316b",
       "field": "closed_payload_schema",
       "status": "PASS"
      }
@@ -349,7 +349,7 @@
      "evidence": [
       {
        "path": "Plans/Contracts_V0.md",
-       "sha256": "b91d7ea5b3ddcbfdbe9cba55d5d2559014996600f695e9947c826837bd514664",
+       "sha256": "e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038",
        "line_start": 600,
        "line_end": 600,
        "quote": "`blocked_sequence` is monotonic per",
@@ -433,7 +433,7 @@
      "change_reason": "SP-2204 (newly authored under DL-045, PNC-019 S3) closes the open part of the prior grade.",
      "carried_from": {
       "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "sha256": "50e17dd2bbfba33e3532c415cd0b80fecb4a3353a6e8f3c1cf6b2d4244dd316b",
       "field": "scope_identity",
       "status": "PASS"
      }
@@ -503,7 +503,7 @@
      "change_reason": "SP-2204 (newly authored under DL-045, PNC-019 S3) closes the open part of the prior grade.",
      "carried_from": {
       "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "sha256": "50e17dd2bbfba33e3532c415cd0b80fecb4a3353a6e8f3c1cf6b2d4244dd316b",
       "field": "replay_idempotency",
       "status": "PASS"
      }
@@ -590,7 +590,7 @@
      "change_reason": "Cited text re-read at this head; unchanged.",
      "carried_from": {
       "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "sha256": "50e17dd2bbfba33e3532c415cd0b80fecb4a3353a6e8f3c1cf6b2d4244dd316b",
       "field": "retention",
       "status": "PASS"
      }
@@ -660,7 +660,7 @@
      "change_reason": "SP-2204 (newly authored under DL-045, PNC-019 S3) closes the open part of the prior grade.",
      "carried_from": {
       "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "sha256": "50e17dd2bbfba33e3532c415cd0b80fecb4a3353a6e8f3c1cf6b2d4244dd316b",
       "field": "redaction_custody",
       "status": "PASS"
      }
@@ -730,7 +730,7 @@
      "change_reason": "Cited text re-read at this head; unchanged.",
      "carried_from": {
       "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "sha256": "50e17dd2bbfba33e3532c415cd0b80fecb4a3353a6e8f3c1cf6b2d4244dd316b",
       "field": "transitions",
       "status": "PASS"
      }
@@ -817,7 +817,7 @@
      "change_reason": "SP-2204 (newly authored under DL-045, PNC-019 S3) closes the open part of the prior grade.",
      "carried_from": {
       "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "sha256": "50e17dd2bbfba33e3532c415cd0b80fecb4a3353a6e8f3c1cf6b2d4244dd316b",
       "field": "consumers_checkpoints",
       "status": "PASS"
      }
@@ -912,7 +912,7 @@
      "change_reason": "SP-2204 (newly authored under DL-045, PNC-019 S3) closes the open part of the prior grade.",
      "carried_from": {
       "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "sha256": "50e17dd2bbfba33e3532c415cd0b80fecb4a3353a6e8f3c1cf6b2d4244dd316b",
       "field": "compatibility_withdrawal",
       "status": "PASS"
      }
@@ -924,7 +924,7 @@
      "evidence": [
       {
        "path": "Plans/ea_payload_edition_fixtures.json",
-       "sha256": "a708a8b31888bb8c2a8ea3f892ca8e07358fb004224cdadedc0c052f8a7e6984",
+       "sha256": "2864b7161510ebbc13d5d29d8013e327457e84bf6503b051eac295da7049877d",
        "line_start": 9,
        "line_end": 9,
        "quote": "\"event_type\": \"safe_point.recovery_unavailable\"",
@@ -990,7 +990,7 @@
      "change_reason": "The family boundary named as the C12 gap is executed and proved; see the C12-SR report.",
      "carried_from": {
       "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "sha256": "50e17dd2bbfba33e3532c415cd0b80fecb4a3353a6e8f3c1cf6b2d4244dd316b",
       "field": "positive_negative_oracles",
       "status": "PASS"
      }

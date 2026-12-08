@@ -56,10 +56,10 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-085",
-       "line_start": 2175,
-       "line_end": 2175,
+       "line_start": 2211,
+       "line_end": 2211,
        "quote": "git.clone.completed 1.0.0 — newly authored owner contract under DL-045.",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_check": "exact",
        "quote_scope": "unit SCS-085, Plans/Source_Control_System.md:2141-2194",
        "source_citation": {
@@ -87,10 +87,10 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-085",
-       "line_start": 2187,
-       "line_end": 2187,
+       "line_start": 2223,
+       "line_end": 2223,
        "quote": "Adopt SP-286 first-AppendReceipt custody and CV-339 full-value v2 successor by name, including SP-336/SP-347 current group-commit rules. Validate admission before append; absent membership, unresolved",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_check": "exact",
        "quote_scope": "unit SCS-085, Plans/Source_Control_System.md:2141-2194",
        "source_citation": {
@@ -136,10 +136,10 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-085",
-       "line_start": 2189,
-       "line_end": 2189,
+       "line_start": 2225,
+       "line_end": 2225,
        "quote": "Exact envelope joins for git.clone.completed: actor_ref is the non-empty non-secret actor reference retained by the original ordinary Git clone command operation from its accepted owner request, never",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_check": "exact",
        "quote_scope": "unit SCS-085, Plans/Source_Control_System.md:2141-2194",
        "source_citation": {
@@ -167,10 +167,10 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-085",
-       "line_start": 2189,
-       "line_end": 2189,
+       "line_start": 2225,
+       "line_end": 2225,
        "quote": "Exact envelope joins for git.clone.completed: actor_ref is the non-empty non-secret actor reference retained by the original ordinary Git clone command operation from its accepted owner request, never",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_check": "exact",
        "quote_scope": "unit SCS-085, Plans/Source_Control_System.md:2141-2194",
        "source_citation": {
@@ -185,10 +185,10 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-085",
-       "line_start": 2188,
-       "line_end": 2188,
+       "line_start": 2224,
+       "line_end": 2224,
        "quote": "Identity digest is SHA-256 of UTF-8 compact JSON array [\"git.clone.completed\", \"1.0.0\", storage_instance_id, payload.project_id, payload.operation_id], with ensure_ascii=false, no whitespace and array",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_check": "exact",
        "quote_scope": "unit SCS-085, Plans/Source_Control_System.md:2141-2194",
        "source_citation": {
@@ -216,10 +216,10 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-085",
-       "line_start": 2188,
-       "line_end": 2188,
+       "line_start": 2224,
+       "line_end": 2224,
        "quote": "Identity digest is SHA-256 of UTF-8 compact JSON array [\"git.clone.completed\", \"1.0.0\", storage_instance_id, payload.project_id, payload.operation_id], with ensure_ascii=false, no whitespace and array",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_check": "exact",
        "quote_scope": "unit SCS-085, Plans/Source_Control_System.md:2141-2194",
        "source_citation": {
@@ -234,10 +234,10 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-085",
-       "line_start": 2197,
-       "line_end": 2197,
+       "line_start": 2233,
+       "line_end": 2233,
        "quote": "git.clone.completed append and current retry reject replay_policy=projector_replay_only as replay_only_not_appendable",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_check": "exact",
        "quote_scope": "unit SCS-085, Plans/Source_Control_System.md:2141-2194",
        "source_citation": {
@@ -265,12 +265,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-607",
-       "line_start": 54897,
-       "line_end": 54897,
+       "line_start": 54899,
+       "line_end": 54899,
        "quote": "  Current selected assignment (2026-11-19): git.clone.completed@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2318. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; Plans/storage-plan.md#SP-607 owns the event policy's existing anchors, counts, holds and deletion rules. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
        "quote_check": "exact",
        "quote_scope": "unit SP-607, Plans/storage-plan.md:54565-54630",
-       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
+       "file_sha256": "b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-607",
@@ -311,10 +311,10 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-085",
-       "line_start": 2191,
-       "line_end": 2191,
+       "line_start": 2227,
+       "line_end": 2227,
        "quote": "Profile rationale for git.clone.completed: source location and original terminal receipt remain behind authorized refs; URLs with credentials and private absolute destinations are forbidden; redaction",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_check": "exact",
        "quote_scope": "unit SCS-085, Plans/Source_Control_System.md:2141-2194",
        "source_citation": {
@@ -329,10 +329,10 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-085",
-       "line_start": 2192,
-       "line_end": 2192,
+       "line_start": 2228,
+       "line_end": 2228,
        "quote": "Custody remains with ordinary Git clone terminal adapter and Storage's original seglog/payload owners. Store only bounded metadata and opaque authorized source refs; no transcript, diff body, secrets,",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_check": "exact",
        "quote_scope": "unit SCS-085, Plans/Source_Control_System.md:2141-2194",
        "source_citation": {
@@ -360,10 +360,10 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-085",
-       "line_start": 2185,
-       "line_end": 2185,
+       "line_start": 2221,
+       "line_end": 2221,
        "quote": "Producer: ordinary Git clone terminal adapter. Observe succeeded cmd.source_control.repository.clone with scm_backend=git only after owner native completion, destination verification and terminal oper",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_check": "exact",
        "quote_scope": "unit SCS-085, Plans/Source_Control_System.md:2141-2194",
        "source_citation": {
@@ -391,10 +391,10 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-085",
-       "line_start": 2190,
-       "line_end": 2190,
+       "line_start": 2226,
+       "line_end": 2226,
        "quote": "Operating consumer reader.scm.git_clone_completed@1.0.0 uses reader.storage.event_record_index@1.0.0 and projector.storage.event_record_index@1.0.0, explicitly adopting SP-278. It reads this exact eve",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_check": "exact",
        "quote_scope": "unit SCS-085, Plans/Source_Control_System.md:2141-2194",
        "source_citation": {
@@ -409,10 +409,10 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-085",
-       "line_start": 2198,
-       "line_end": 2198,
+       "line_start": 2234,
+       "line_end": 2234,
        "quote": "Checkpoint identity for git.clone.completed: before atomic rebuild publication, validate the nine-field durable token",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_check": "exact",
        "quote_scope": "unit SCS-085, Plans/Source_Control_System.md:2141-2194",
        "source_citation": {
@@ -458,10 +458,10 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-085",
-       "line_start": 2194,
-       "line_end": 2194,
+       "line_start": 2230,
+       "line_end": 2230,
        "quote": "Compatibility: only this exact 1.0.0 schema is a current writer candidate. Historical names/bytes remain unchanged; unknown future revisions halt the consumer before advance, never normalize by guesse",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_check": "exact",
        "quote_scope": "unit SCS-085, Plans/Source_Control_System.md:2141-2194",
        "source_citation": {
@@ -489,10 +489,10 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-085",
-       "line_start": 2195,
-       "line_end": 2195,
+       "line_start": 2231,
+       "line_end": 2231,
        "quote": "Exact-family oracle matrix for git.clone.completed: Plans/small_owner_event_fixtures.json owns its full EventRecord, independent original owner operation/result, original eleven-field receipt and four",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_check": "exact",
        "quote_scope": "unit SCS-085, Plans/Source_Control_System.md:2141-2194",
        "source_citation": {
@@ -525,10 +525,10 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-085",
-       "line_start": 2197,
-       "line_end": 2197,
+       "line_start": 2233,
+       "line_end": 2233,
        "quote": "git.clone.completed append and current retry reject replay_policy=projector_replay_only as replay_only_not_appendable",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_check": "exact",
        "quote_scope": "unit SCS-085, Plans/Source_Control_System.md:2141-2194",
        "source_citation": {
@@ -543,10 +543,10 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-085",
-       "line_start": 2198,
-       "line_end": 2198,
+       "line_start": 2234,
+       "line_end": 2234,
        "quote": "Checkpoint identity for git.clone.completed: before atomic rebuild publication, validate the nine-field durable token",
-       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
+       "file_sha256": "b83463679aaf3740e108151b0006667fcf4a96467433958704623e751d54b0af",
        "quote_check": "exact",
        "quote_scope": "unit SCS-085, Plans/Source_Control_System.md:2141-2194",
        "source_citation": {
