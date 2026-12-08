@@ -16273,6 +16273,51 @@ def r13_shared_case(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+R13_LINEAGE_LINE = "- The latest journal stays retry-facing with only the most recent same-lineage journal injected."
+R13_SCOPED_LINE = ("- Generation-1 `GenOneRecord` remains separate reader/source-lineage compatibility; the first writer "
+                   "uses `GenTwoFrame` only.")
+R13_SCOPED_OLD = "- First-writer output changes: `GenOneRecord` writes are retired for the first writer."
+R13_RETIRED_LINE = "- The separate `old.name` name is retired, with no alias; live writes use `new_name` instead."
+
+
+def r13_token_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r13-token-")
+    doc = "Plans/R13Token.md"
+    lines = ["# R13 token", "", R13_LINEAGE_LINE, "", R13_SCOPED_OLD, "", R13_SCOPED_LINE, "", R13_RETIRED_LINE, "",
+             "## Token section", ""]
+    text = "The token keeper writes one record and keeps it."
+    place = r12_unit(lines, "R13-401", "Token keeper", text, [R12_REAL_CRITERION])
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    r12_record(root, doc, "R13-401", "Token keeper", text, [R12_REAL_CRITERION], place,
+               {"preserved_exact_tokens": ["latest journal", "GenOneRecord", "old.name", "new_name"]})
+    index = module.PlanIndex(root, None)
+    return {"root": root, "index": index, "compiled": r11_compile(module, index, root, ["R13-401"], "r13-token", None)}
+
+
+def r13_token_case(found: dict[str, Any]) -> list[str]:
+    held = r13_cached(found, "token", lambda: r13_token_plan(found["module"]))
+    if held.get("error") or (held.get("compiled") or {}).get("error"):
+        return [f"the token plan did not compile: {held.get('error') or held['compiled']['error']}"]
+    packet = held["compiled"].get("packet") or ""
+    tokens = (held["compiled"].get("worknode") or {}).get("exact_tokens") or []
+    problems = []
+    for live in ("latest journal", "GenOneRecord", "new_name"):
+        if live not in tokens:
+            problems.append(f"live token {live!r} is dropped from exact_tokens {tokens}")
+    if "old.name" in tokens:
+        problems.append(f"explicitly retired token old.name stays live in {tokens}")
+    retired = packet.split("Retired exact tokens")[-1] if "Retired exact tokens" in packet else ""
+    for live in ("latest journal", "GenOneRecord"):
+        if f"`{live}` retired" in retired:
+            problems.append(f"the packet tells the drafter the live token {live!r} is retired")
+    tail = packet.split("## 5.")[-1]
+    if "remains separate reader/source-lineage compatibility" not in tail:
+        problems.append("the live compatibility line for GenOneRecord is not carried beside the exact tokens")
+    if "writes are retired for the first writer" not in tail:
+        problems.append("the anchored retirement line that tells GenOneRecord's old use apart is not carried")
+    return problems
+
+
 R13_CASES = [
     {"id": "r13-boolean-definition-card", "source": "round 13 H01: a boolean $defs entry is carded as anything or "
      "nothing allowed and never stops the compile", "compiled": r13_boolean_case},
@@ -16286,6 +16331,9 @@ R13_CASES = [
      "unit boundaries, and each unit gets its own adjacent prose", "compiled": r13_prefix_case},
     {"id": "r13-shared-intro-once", "source": "round 13 M01: a shared parent intro with an explicit shared scope "
      "prints once and later siblings link to it", "compiled": r13_shared_case},
+    {"id": "r13-token-explicit-retirement", "source": "round 13 H10: only explicit retirement of an occurrence retires "
+     "a token; lineage words do not, and scoped compatibility stays live with its line carried",
+     "compiled": r13_token_case},
     {"id": "r13-gui-boilerplate-kept", "source": "round 13 H11: gui_related is derived apart from the acceptance "
      "filter, so a GUI unit with only boilerplate GUI criteria stays GUI", "compiled": r13_gui_case},
 ]
