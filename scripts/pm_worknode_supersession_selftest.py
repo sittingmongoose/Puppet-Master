@@ -15752,11 +15752,29 @@ def r12_preceding_case(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+def r12_retired_token_case(found: dict[str, Any]) -> list[str]:
+    held = found["first"]
+    packet = held.get("packet") or ""
+    tokens = (held.get("worknode") or {}).get("exact_tokens") or []
+    problems = []
+    if "old.name" in tokens:
+        problems.append(f"retired token old.name is still offered live in exact_tokens {tokens}")
+    if "new_name" not in tokens:
+        problems.append(f"live token new_name is missing from exact_tokens {tokens}")
+    if "Retired exact tokens" not in packet or "old.name" not in packet.split("Retired exact tokens")[-1]:
+        problems.append("the packet does not list old.name as retired with its retiring line")
+    if "name is retired, with no alias" not in packet:
+        problems.append("the packet does not carry the line that retires old.name")
+    return problems
+
+
 R12_CASES = [
     {"id": "r12-surfaces-carried", "source": "round 12 fix 1: a unit's YAML surfaces reach its packet text and read_set",
      "compiled": r12_surfaces_case},
     {"id": "r12-preceding-prose-carried", "source": "round 12 fix 1: section prose before the unit heading reaches the packet",
      "compiled": r12_preceding_case},
+    {"id": "r12-retired-token-dropped", "source": "round 12 fix 2: a token kept only by retired lines leaves exact_tokens "
+     "and its retiring line reaches the packet", "compiled": r12_retired_token_case},
 ]
 
 

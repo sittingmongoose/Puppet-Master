@@ -4646,14 +4646,94 @@ def decision_refs(index: PlanIndex, group: list[str], context: dict[str, Any]) -
     return refs
 
 
-def tokens_and_constraints(index: PlanIndex, group: list[str]) -> tuple[list[str], list[dict[str, str]]]:
+RETIRE_CUE = re.compile(
+    r"\b(?:is|are|was|were|remains?|stays?|kept|preserved|held)(?:\s+\w+){0,3}\s+"
+    r"(?:retired|superseded|obsolete|deprecated|stale)\b"
+    r"|\b(?:retired|stale|superseded)\s+(?:claim|name|wording|text|statement|audit-lineage)\b"
+    r"|\b[\w-]+-lineage\b|\blineage only\b|\bno alias\b"
+    r"|\bis not(?:\s+\w+){0,2}\s+authority\b|\bname is retired\b", re.I)
+
+
+def token_clauses(text: str) -> list[str]:
+    return [clause for clause in re.split(r"(?<=[.;])\s+", text) if clause.strip()]
+
+
+def clause_retires(clause: str, token: str) -> bool:
+    flat = clause.replace("*", "")
+    at = flat.find(token)
+    if at < 0 and token.endswith("."):
+        at = flat.find(token[:-1])
+    if at < 0:
+        return False
+    end = at + len(token)
+    return any(match.start() - end <= 140 and at - match.end() <= 140 for match in RETIRE_CUE.finditer(flat))
+
+
+def token_retiring_line(index: PlanIndex, token: str, home: list[str]) -> tuple[str, int, str] | None:
+    cache = index.__dict__.setdefault("retired_token_cache", {})
+    key = (token, tuple(home))
+    if key in cache:
+        return cache[key]
+    cache[key] = None
+    retiring: tuple[str, int, str] | None = None
+    live = False
+    for unit_id in home:
+        for clause in token_clauses(index.units[unit_id]["canonical_text"]):
+            if token in clause.replace("*", "") or (token.endswith(".") and token[:-1] in clause):
+                if clause_retires(clause, token):
+                    location = index.units[unit_id]["source_location"]
+                    retiring = retiring or (location["path"], location.get("line") or 0, clause.strip())
+                else:
+                    live = True
+    for doc in dict.fromkeys(index.units[unit_id]["owner_doc"] for unit_id in home):
+        lines = index.references.doc_lines(doc)
+        history = index.owner_rules.history(doc)
+        fenced = False
+        for number, line in enumerate(lines, 1):
+            if line.strip().startswith("```"):
+                fenced = not fenced
+                continue
+            if fenced or (token not in line and not (token.endswith(".") and token[:-1] in line)):
+                continue
+            gone = history.get(number, {}).get("out") not in (None, *LIVE_MARKS)
+            for clause in token_clauses(line):
+                if token not in clause.replace("*", "") and not (token.endswith(".") and token[:-1] in clause):
+                    continue
+                if gone or clause_retires(clause, token):
+                    retiring = retiring or (doc, number, line.strip())
+                else:
+                    live = True
+    cache[key] = retiring if retiring is not None and not live else None
+    return cache[key]
+
+
+def preserved_tokens(index: PlanIndex, group: list[str]) -> list[str]:
     tokens: list[str] = []
-    constraints: list[dict[str, str]] = []
     for unit_id in group:
         for raw in index.units[unit_id].get("preserved_exact_tokens") or []:
             token = plain_text(raw).replace("`", "").strip()
             if token and token not in tokens:
                 tokens.append(token)
+    return tokens
+
+
+def retired_token_entries(index: PlanIndex, group: list[str]) -> list[dict[str, Any]]:
+    entries = []
+    for token in preserved_tokens(index, group):
+        home = [unit_id for unit_id in group
+                if token in [plain_text(raw).replace("`", "").strip()
+                             for raw in index.units[unit_id].get("preserved_exact_tokens") or []]]
+        found = token_retiring_line(index, token, home)
+        if found is not None:
+            entries.append({"token": token, "doc": found[0], "line": found[1], "text": found[2]})
+    return entries
+
+
+def tokens_and_constraints(index: PlanIndex, group: list[str]) -> tuple[list[str], list[dict[str, str]]]:
+    retired = {entry["token"] for entry in retired_token_entries(index, group)}
+    tokens = [token for token in preserved_tokens(index, group) if token not in retired]
+    constraints: list[dict[str, str]] = []
+    for unit_id in group:
         for text in index.units[unit_id].get("negative_constraints") or []:
             constraints.append({"plan_unit_id": unit_id, "text": plain_text(text)})
     return tokens, constraints
@@ -5803,6 +5883,19 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
     sections.append(PACKET_EXACT_HEADING)
     sections.append("Exact tokens: " + ", ".join(f"`{token}`" for token in worknode["exact_tokens"]) + "\n")
     sections.extend(f"- {item['plan_unit_id']}: {item['text']}\n" for item in worknode["negative_constraints"])
+    if renderer.round12:
+        retired = retired_token_entries(index, context["source_unit_ids"])
+        if retired:
+            sections.append("Retired exact tokens (not live; do not use):\n")
+            for entry in retired:
+                prefix = f"- `{entry['token']}` retired at {entry['doc']}:L{entry['line']}: "
+                if converted is None:
+                    sections.append(prefix + entry["text"] + "\n")
+                else:
+                    quote = converted.quote(entry["doc"], entry["text"], ((entry["line"], entry["line"]),))
+                    joined = ConvertedQuote.join([ConvertedQuote(prefix), quote], "")
+                    sections.append(held_stats.render(joined, "retired_token", entry["doc"],
+                                                     context["source_unit_ids"][0]) + "\n")
     sections += prerequisites_section(worknode)
     if converted is not None and held_stats.parts:
         held = [CONVERTED_HEADING + "\n"]
