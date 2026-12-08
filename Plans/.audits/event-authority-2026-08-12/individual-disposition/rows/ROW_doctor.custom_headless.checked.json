@@ -7,7 +7,7 @@
   ],
   "working_bucket": "confirmed_persisted_unregistered",
   "disposition": "KEEP_REGISTERED",
-  "disposition_rationale": "Plans/Decision_Log.md#DL-039: genuine J248-VETO-BATCH-252 CONFIRM_ALL_QUARANTINE_NO_ADMIT, recorded by Jared 2026-09-11T00:49:25.665050+00:00, applied 2026-09-11T15:12:51.572607+00:00 to doctor.custom_headless.checked. Interim KEEP_QUARANTINED: counted in the working denominator, not live-registered. Supersedes the forged 2026-08-12 application claim; retained evidence supplies no new authority or depth closure. This exact row remains for the owner-batched registered/excluded/decision-card campaign. Registered at registry revision 2026-11-16.158 in admission merge 2 under DL-078, DL-096 and DL-400 (decision Plans/Decision_Log.md#DL-2294); DL-077 admission record reports/event-authority-20260911/admission-records/doctor.custom_headless.checked.json. Disposition KEEP_QUARANTINED -> KEEP_REGISTERED, evidence cells membership_version, owner_doc, producer, closed_payload_schema, scope_identity, replay_idempotency, retention, redaction_custody, transitions, consumers_checkpoints, compatibility_withdrawal, positive_negative_oracles projected with twelve PASS cells from the family's admission depth assessment reports/event-authority-20261116/admission-merge-2/depth/doctor.custom_headless.checked.json (sha256 68f0122495a58447d4a0f4a9fb9eeb559d7149552ee086d3c633afc8f439750d); bucket, cohort pins, July classification and every other field are unchanged; no seal or owner choice. Evidence maintenance 2026-11-19 (MERGE2-FIX2): current assessment digest and locators are projected by the writer; original one-family append checkpoints remain in the DL-077 record and immutable Git history. No new admission or verdict change.",
+  "disposition_rationale": "Plans/Decision_Log.md#DL-039: genuine J248-VETO-BATCH-252 CONFIRM_ALL_QUARANTINE_NO_ADMIT, recorded by Jared 2026-09-11T00:49:25.665050+00:00, applied 2026-09-11T15:12:51.572607+00:00 to doctor.custom_headless.checked. Interim KEEP_QUARANTINED: counted in the working denominator, not live-registered. Supersedes the forged 2026-08-12 application claim; retained evidence supplies no new authority or depth closure. This exact row remains for the owner-batched registered/excluded/decision-card campaign. Registered at registry revision 2026-11-16.158 in admission merge 2 under DL-078, DL-096 and DL-400 (decision Plans/Decision_Log.md#DL-2294); DL-077 admission record reports/event-authority-20260911/admission-records/doctor.custom_headless.checked.json. Disposition KEEP_QUARANTINED -> KEEP_REGISTERED, evidence cells membership_version, owner_doc, producer, closed_payload_schema, scope_identity, replay_idempotency, retention, redaction_custody, transitions, consumers_checkpoints, compatibility_withdrawal, positive_negative_oracles projected with twelve PASS cells from the family's admission depth assessment reports/event-authority-20261116/admission-merge-2/depth/doctor.custom_headless.checked.json (sha256 5f5a66f2c17e690304f31d642962b257c463900ddaa0a62dfbe726eeff40bef9); bucket, cohort pins, July classification and every other field are unchanged; no seal or owner choice. Evidence maintenance 2026-11-19 (MERGE2-FIX2): current assessment digest and locators are projected by the writer; original one-family append checkpoints remain in the DL-077 record and immutable Git history. No new admission or verdict change.",
   "evidence": {
     "membership_version": {
       "status": "PASS",
@@ -21,7 +21,7 @@
     },
     "producer": {
       "status": "PASS",
-      "citation": "Plans/newtools.md:9330-9331; Plans/newtools.md:9418-9419",
+      "citation": "Plans/newtools.md:9330-9331; Plans/newtools.md:9417-9418",
       "note": "doctor.custom_headless.checked has its own current producer contract; F1/F2/F3 and exact-type controls execute against this head."
     },
     "closed_payload_schema": {
@@ -36,17 +36,17 @@
     },
     "replay_idempotency": {
       "status": "PASS",
-      "citation": "Plans/newtools.md:9355-9356; Plans/newtools.md:9418-9419",
+      "citation": "Plans/newtools.md:9354-9355; Plans/newtools.md:9417-9418",
       "note": "doctor.custom_headless.checked has its own current replay idempotency contract; F1/F2/F3 and exact-type controls execute against this head."
     },
     "retention": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:49787-49797",
+      "citation": "Plans/storage-plan.md:49789-49799",
       "note": "Current exact-family BOUND retention assignment: {\"application_policy_ref\": null, \"decisions\": [\"DL-401\", \"DL-500\"], \"event_type\": \"doctor.custom_headless.checked\", \"existing_checkpoints\": [{\"family_id\": \"ds15_doctor_custom_headless_checked_checkpoint\", \"policy_ref\": \"RP-PROJECTION-3GEN@1.0.0\"}], \"grade_source\": \"reports/event-authority-20261104/DS15-self-grade.json\", \"history_policy_ref\": \"RP-OPERATIONAL-2555D@1.0.0\", \"lane\": \"DS15\", \"original_and_checkpoint_assignments\": [{\"decision\": \"DL-500\", \"family_id\": \"ds15_doctor_custom_headless_checked_checkpoint\", \"policy_ref\": \"RP-PROJECTION-3GEN@1.0.0\"}], \"owner\": \"Plans/storage-plan.md#SP-640\", \"owner_line\": 44375, \"prior_finding\": \"Event/checkpoint retention remains explicitly PENDING_RETENTION_DECISION for RT.\", \"question\": null, \"status\": \"BOUND\"}"
     },
     "redaction_custody": {
       "status": "PASS",
-      "citation": "Plans/newtools.md:9373-9375; Plans/newtools.md:9418-9419",
+      "citation": "Plans/newtools.md:9372-9374; Plans/newtools.md:9417-9418",
       "note": "doctor.custom_headless.checked has its own current redaction custody contract; F1/F2/F3 and exact-type controls execute against this head."
     },
     "transitions": {
@@ -56,17 +56,17 @@
     },
     "consumers_checkpoints": {
       "status": "PASS",
-      "citation": "Plans/newtools.md:9359-9360; Plans/newtools.md:9418-9419",
+      "citation": "Plans/newtools.md:9358-9359; Plans/newtools.md:9417-9418",
       "note": "doctor.custom_headless.checked has its own current consumers checkpoints contract; F1/F2/F3 and exact-type controls execute against this head."
     },
     "compatibility_withdrawal": {
       "status": "PASS",
-      "citation": "Plans/newtools.md:9327-9328; Plans/newtools.md:9418-9419",
+      "citation": "Plans/newtools.md:9327-9328; Plans/newtools.md:9417-9418",
       "note": "doctor.custom_headless.checked has its own current compatibility withdrawal contract; F1/F2/F3 and exact-type controls execute against this head. Sweep part 2B: retained readers select the frozen recipe only through SP-1101 (sealed write custody, then the shared RetainedDispatcher), and the frozen recipe carries the CV-1101 profiles; owner-valid history stays readable and forged, unsealed, unsupported or wrong-family selections refuse."
     },
     "positive_negative_oracles": {
       "status": "PASS",
-      "citation": "Plans/newtools.md:9395-9396; Plans/newtools.md:9418-9419",
+      "citation": "Plans/newtools.md:9394-9395; Plans/newtools.md:9417-9418",
       "note": "Cycle-8 independent review accepted the residual constructions. Sweep part 2A: every refusal is a guard-table row and the gated tool proves every provable row; S-N1 adopted. Sweep part 2B: S-FMT1 (CV-1101 through the shared predicate, EventRecord and storage_utc_z profiles) and S-N2 (SP-1101 selection and RetainedDispatcher resolution) adopted with their witnesses; JSON Schema keyword cuts are not ported."
     }
   },
