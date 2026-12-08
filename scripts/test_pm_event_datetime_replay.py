@@ -92,6 +92,47 @@ class ReplayCoverage(unittest.TestCase):
                 self.assertEqual(exit_code, 0)
                 self.assertIn(expected, stderr.getvalue())
 
+    def test_mutations_judge_only_intact_passing_checks(self):
+        target = replay.TARGETS[0]
+        points = [
+            {"key": "survivor-point", "family": "test", "module": target, "function": "f", "line": 1,
+             "action": "true", "text": "x"},
+            {"key": "witnessed-point", "family": "test", "module": target, "function": "f", "line": 2,
+             "action": "true", "text": "x"},
+        ]
+        spec = {"schema_id": "test", "generated": {"points": {
+                    "survivor-point": {"survives": "reason"},
+                    "witnessed-point": {"witness": "check:intact_failure"}}},
+                "mutations": [], "rules": [], "statements": []}
+
+        def intact(root, *, names=None, progress=None):
+            return {"intact_failure": False, "intact_pass": True}
+
+        def run_mutant(module, build, sources, witnesses, *, time_limit=180):
+            if list(witnesses) == ["check:intact_pass"]:
+                return {"result": "survives", "failed": [], "seconds": 0}
+            return {"result": "caught", "failed": list(witnesses[:1]), "seconds": 0}
+
+        def mutation_points(text, module):
+            return points if module == target else []
+
+        with patch.object(checks, "run_all", side_effect=intact), patch.object(
+                replay, "load_spec", return_value=spec), patch.object(
+                replay, "_sources", return_value={name: ("", name) for name in replay.TARGETS}), patch.object(
+                replay, "freshness", return_value=({name: [] for name in replay.FRESHNESS_CHECKS}, {})), patch.object(
+                replay, "survivor_witnesses", return_value=["check:intact_failure", "check:intact_pass"]), patch.object(
+                replay, "mutation_points", side_effect=mutation_points), patch.object(
+                replay, "run_mutant", side_effect=run_mutant):
+            result = replay.run_mutations(root=Path("unused"))
+
+        rows = {row["key"]: row for row in result["generated"]}
+        self.assertEqual(rows["survivor-point"]["result"], "survives")
+        self.assertEqual(rows["witnessed-point"]["result"], "intact_witness_failed")
+        self.assertEqual(result["intact_failures"], ["intact_failure"])
+        self.assertEqual(result["status"], "fail")
+        self.assertFalse(any("declared survivor is now caught" in problem for problem in result["problems"]))
+        self.assertFalse(any("intact self-check fails" in problem for problem in result["problems"]))
+
     def test_integration_names_do_not_rerun_regressions(self):
         with patch.dict(replay._STATE, {}, clear=True), patch.object(
                 admission, "regression_checks", return_value={"example_regression": True}) as run, patch.object(

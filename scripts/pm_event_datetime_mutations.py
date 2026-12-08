@@ -1319,8 +1319,16 @@ def freshness_checks(root=None):
 
 # ---- The full replay ----
 
+def _intact_passing_witnesses(witnesses, intact):
+    return [witness for witness in witnesses
+            if not witness.startswith("check:") or intact.get(witness.split(":", 1)[1]) is True]
+
+
 def _judge(row, entry, run, problems, label):
     row["result"] = run["result"]
+    if run["result"] == "intact_witness_failed":
+        row["intact_witness_failed"] = entry.get("witness")
+        return
     if run["result"] in ("build_error", "runner_exception"):
         row["error"] = run["error"]
         problems.append("%s: %s (%s); never counted as caught" % (label, run["result"], run["error"]))
@@ -1350,9 +1358,7 @@ def run_mutations(root=None, *, only=None, time_limit=180, survivor_time_limit=3
     sources = _sources(root)
     problems = []
     intact = selfcheck.run_all(root, progress=self_check_progress)
-    for name, ok in intact.items():
-        if not ok:
-            problems.append("intact self-check fails: " + name)
+    intact_failures = sorted(name for name, ok in intact.items() if not ok)
     by_name, totals = freshness(root, spec)
     problems.extend(problem for name in FRESHNESS_CHECKS for problem in by_name[name])
     committed = spec.get("generated", {}).get("points", {})
@@ -1370,10 +1376,12 @@ def run_mutations(root=None, *, only=None, time_limit=180, survivor_time_limit=3
                 generated.append(row)
                 continue
             if entry.get("survives") and survivors is None:
-                survivors = survivor_witnesses()
-            witnesses = survivors if entry.get("survives") else [entry["witness"]]
+                survivors = _intact_passing_witnesses(survivor_witnesses(), intact)
+            witnesses = survivors if entry.get("survives") else _intact_passing_witnesses([entry["witness"]], intact)
             run = run_mutant(module, lambda: point_code(text, file, point), sources, witnesses,
                              time_limit=survivor_time_limit if entry.get("survives") else time_limit)
+            if not entry.get("survives") and not witnesses and run["result"] not in ("build_error", "runner_exception"):
+                run = {**run, "result": "intact_witness_failed", "failed": []}
             _judge(row, entry, run, problems, point["key"])
             generated.append(row)
             if progress:
@@ -1389,11 +1397,13 @@ def run_mutations(root=None, *, only=None, time_limit=180, survivor_time_limit=3
             hand.append(row)
             continue
         if mutation.get("survives") and survivors is None:
-            survivors = survivor_witnesses()
-        witnesses = survivors if mutation.get("survives") else [mutation["witness"]]
+            survivors = _intact_passing_witnesses(survivor_witnesses(), intact)
+        witnesses = survivors if mutation.get("survives") else _intact_passing_witnesses([mutation["witness"]], intact)
         run = run_mutant(mutation["module"], lambda: compile(text.replace(mutation["find"], mutation["replace"]),
                                                              file, "exec"),
                          sources, witnesses, time_limit=survivor_time_limit if mutation.get("survives") else time_limit)
+        if not mutation.get("survives") and not witnesses and run["result"] not in ("build_error", "runner_exception"):
+            run = {**run, "result": "intact_witness_failed", "failed": []}
         _judge(row, mutation, run, problems, mutation["id"])
         hand.append(row)
         if progress:
@@ -1422,9 +1432,11 @@ def run_mutations(root=None, *, only=None, time_limit=180, survivor_time_limit=3
     every = generated + hand
     totals.update({
         "self_checks": len(intact), "self_checks_passing": sum(intact.values()),
+        "intact_failures": len(intact_failures),
         "generated_mutations": len(generated), "mutations": len(every),
         "caught": sum(r.get("result") == "caught" for r in every),
         "witnessed": sum(bool(r.get("witness_failed")) for r in every),
+        "intact_witness_failed": sum(r.get("result") == "intact_witness_failed" for r in every),
         "survivors": sum(r.get("result") == "survives" for r in every),
         "declared_survivors": sum("declared_survivor" in r for r in every),
         "undeclared_survivors": sum(r.get("result") == "survives" and "declared_survivor" not in r for r in every),
@@ -1434,7 +1446,8 @@ def run_mutations(root=None, *, only=None, time_limit=180, survivor_time_limit=3
         "rules_caught": sum(r["result"] == "caught" for r in rules),
         "statement_rows_caught": sum(s["result"] == "caught" for s in statements),
         "statement_rows_not_caught": sum(s["result"] == "NOT CAUGHT" for s in statements)})
-    return {"status": "fail" if problems else "pass", "mutation_set": spec.get("schema_id"), "totals": totals,
+    return {"status": "fail" if problems or intact_failures else "pass", "mutation_set": spec.get("schema_id"),
+            "totals": totals, "intact_failures": intact_failures,
             "problems": problems, "families": FAMILIES, "generated": generated, "mutations": hand, "rules": rules,
             "statements": statements, "native_authority": "NOT_RUN"}
 
@@ -1471,8 +1484,8 @@ def main(argv=None):
     text = json.dumps(result, indent=2)
     if args.out:
         args.out.write_text(text + "\n")
-    print(text if not args.mutations else json.dumps({k: result[k] for k in ("status", "totals", "problems")},
-                                                      indent=2))
+    print(text if not args.mutations else json.dumps(
+        {k: result[k] for k in ("status", "totals", "intact_failures", "problems")}, indent=2))
     return int(result["status"] != "pass")
 
 
