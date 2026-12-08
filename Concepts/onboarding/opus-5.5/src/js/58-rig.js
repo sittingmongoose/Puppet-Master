@@ -1978,7 +1978,7 @@
       this.pxUnsubs = [
         S.on('beat', (b) => { if (!live()) return; this.px.beatN = (this.px.beatN || 0) + 1; try { this.pxOnBeat(b); } catch (e) { pxCaught(e); } }),
         S.on('note', (n) => { if (!live()) return; try { this.pxOnNote(n); } catch (e) { pxCaught(e); } }),
-        S.on('music', () => { if (!live()) return; clearTimeout(this.pxTempoT); this.pxTempoT = setTimeout(() => { if (live()) this.pxTempo(); }, 60); }),
+        S.on('music', () => { if (!live()) return; this.pxTempo(); clearTimeout(this.pxTempoT); this.pxTempoT = setTimeout(() => { if (live() && !this.px.anims.length) this.pxTempo(); }, 60); }),
         S.on('mute', () => { if (live()) this.pxTempo(); })
       ];
     }
@@ -1988,10 +1988,10 @@
       if (!this.sleepZ && H.part('idle-life') && H.part('sway-and-physics')) {
         const amp = (fam === 'nier' ? 0.4 : 1) * (this.tube ? 0.8 : 1);
         const three = b.meter === 3 || b.meter === 6;
-        const dy = this.fam.noHop ? 0 : (b.down ? 2.2 : 1.3) * amp * (this.L.s / 2.6);
+        const dy = this.fam.noHop ? 0 : (b.down ? 1.6 : 1.0) * amp * (this.L.s / 2.6);
         const side = three ? ((b.bar % 2) ? 1 : -1) : ((X.beatN % 2) ? 1 : -1);
-        const tilt = (three ? (b.down ? 0.042 : 0) : (b.down ? 0.032 : 0.018)) * side * amp;
-        X.nod = { t0: this.t, dur: 0.46, dy, tilt };
+        const tilt = (three ? (b.down ? 0.016 : 0) : (b.down ? 0.014 : 0.008)) * side * amp;
+        X.nod = { t0: this.t, dur: 0.52, dy, tilt };
       }
       if (X.strip && b.down) { X.stripS = ((X.stripS || '') + (b.bar % 4 === 0 ? '+' : '-')).slice(-18); X.strip.textContent = 'TEMPO ' + X.stripS; }
       if (fam === 'glass' && b.down && b.bar % 2 === 0 && this.ripple && H.part('setup-world-life')) this.ripple(this.L.w / 2, this.L.ground, false);
@@ -1999,8 +1999,7 @@
     pxNod() {
       const X = this.px;
       if (!X || !X.nod || this.reduced || this.sleepZ || !H.part('idle-life') || !H.part('sway-and-physics')) return [0, 0];
-      const qT = Math.floor(this.t * 30) / 30;
-      const u = (qT - X.nod.t0) / X.nod.dur;
+      const u = (this.t - X.nod.t0) / X.nod.dur;
       if (u <= 0 || u >= 1) return [0, 0];
       const env = (1 - Math.cos(2 * Math.PI * u)) * 0.5;
       return [X.nod.dy * env, X.nod.tilt * env];
