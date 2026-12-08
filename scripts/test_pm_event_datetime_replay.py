@@ -79,7 +79,7 @@ class ReplayCoverage(unittest.TestCase):
         def run_mutations(root=None, *, only=None, time_limit=180, survivor_time_limit=3600, progress=None,
                           self_check_progress=None):
             self_check_progress(2, 2, "mutation_case")
-            return {"status": "pass", "totals": {}, "problems": []}
+            return {"status": "pass", "totals": {}, "intact_failures": [], "problems": []}
 
         for argv, function, expected in (
                 (["--self-test"], self_test, "self-check 1 of 2 selftest_case"),
