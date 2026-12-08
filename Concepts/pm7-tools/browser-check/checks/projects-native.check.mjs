@@ -15,7 +15,8 @@ export const tests = {
 		});
 		await t.check('Split v3 is already laid out for reading', read[0] === 'contents' && ['left', 'start'].includes(read[1]), read.join(', '));
 		const filters = f.locator('[data-c-key="lib:filter"]');
-		const pick = (text) => f.locator('.pmr-menu.is-open [role="menuitem"]').filter({ hasText: text }).first().click();
+		const filterMenu = f.getByRole('menu', { name: 'Show and order', exact: true });
+		const pick = (text) => filterMenu.getByRole('menuitem').getByText(text, { exact: true }).click();
 		await t.quickClick(filters);
 		await pick('C#');
 		await f.locator('#pjxc .pjxc-row[data-pid="experiment"]').waitFor({ state: 'visible' });
@@ -24,7 +25,7 @@ export const tests = {
 		await pick('Clear search and filters');
 		await f.locator('#pjxc .pjxc-row[data-pid="api-backend"]').waitFor({ state: 'visible' });
 		await t.quickClick(filters);
-		await f.getByRole('group', { name: 'Order', exact: true }).getByRole('menuitem', { name: 'Status', exact: true }).click();
+		await filterMenu.getByRole('group', { name: 'Order', exact: true }).getByRole('menuitem', { name: 'Status', exact: true }).click();
 		await f.locator('#pjxc .pjxc-row[data-pid="tastebook"]').first().waitFor({ state: 'visible' });
 		await t.equal('explicit status order puts a running Project first', await f.locator('#pjxc .pjxc-group.is-place-this-computer .pjxc-row[data-pid]').first().getAttribute('data-pid'), 'tastebook');
 		await t.quickClick(filters);

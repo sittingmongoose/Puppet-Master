@@ -88,36 +88,44 @@ const open = (t) => t.app.open(t);
 export const tests = {
 	async 'Split opens as v3: the strip, the keys, Today and A and back'(t) {
 		const f = await open(t);
+		const native = t.args.native === '1';
 		await f.evaluate(() => window.PJX.split.select('tastebook'));
 		await t.page.waitForTimeout(300);
 		let s = await state(f);
-		await t.equal('Split opens as v3 (attribute)', s.read, 'v3');
-		await t.equal('the strip shows one Split, pressed', await pressed(t), 'c');
-		await t.equal('the strip has no second Split button', await t.page.evaluate(() => document.querySelectorAll('#opt button[data-opt="c"]').length), 1);
-		await t.equal('it is concept C', s.mounted, 'c');
+		await t.equal('Split opens as v3 (' + (native ? 'native stylesheet' : 'attribute') + ')', s.read, 'v3');
+		if (native) {
+			await t.equal('one native Split page is mounted', await f.locator('#panel-projects.active #pjxc').count(), 1);
+			await t.equal('no review strip, Today or concept chooser ships', await f.locator('.pc-bar, .pc-note, #opt, #moreAB').count(), 0);
+		} else {
+			await t.equal('the strip shows one Split, pressed', await pressed(t), 'c');
+			await t.equal('the strip has no second Split button', await t.page.evaluate(() => document.querySelectorAll('#opt button[data-opt="c"]').length), 1);
+			await t.equal('it is concept C', s.mounted, 'c');
+		}
 		await t.equal('a fact gives its cells to the plate’s grid', s.factDisplay, 'contents');
 		await t.check('values are left-aligned', s.valAlign === 'left' || s.valAlign === 'start', s.valAlign);
 		await t.equal('plain values are regular weight, every one', s.plain, '400');
 		await t.check('a value with a status keeps its weight', s.toned >= 600, String(s.toned));
 		await t.shot('v3-project', 'Split v3, the Project page (LOOK)');
-		// Today by its key, and back to Split by key 3 on the strip: still v3, the same Project chosen
-		await t.page.locator('.pc-note').click();
-		await t.page.keyboard.press('0');
-		await t.app.until(t, f, 'key 0: Today, no concept mounted', () => !document.querySelector('#pjxc'), null, 8000);
-		await t.page.keyboard.press('3');
-		await t.app.until(t, f, 'key 3 on the strip: Split is back', () => !!document.querySelector('#pjxc .pjxc-facts'), null, 8000);
-		s = await state(f);
-		await t.equal('key 3: v3', s.read, 'v3');
-		await t.equal('key 3: the strip follows', await pressed(t), 'c');
-		// key 3 inside PMConcept7 from A
-		await t.page.click('#moreAB');
-		await t.page.click('#opt button[data-opt="a"]');
-		await t.app.until(t, f, 'A mounts', () => window.PJX.S.mounted === 'a', null, 8000);
-		await t.equal('A is pressed alone', await pressed(t), 'a');
-		await t.page.click('#opt button[data-opt="c"]');
-		await t.app.until(t, f, 'Split from the strip after A', () => window.PJX.S.mounted === 'c' && !!document.querySelector('#pjxc .pjxc-facts'), null, 8000);
-		s = await state(f);
-		await t.equal('after A: v3, facts set its way', s.read + ' ' + s.factDisplay, 'v3 contents');
+		if (!native) {
+			// Today by its key, and back to Split by key 3 on the strip: still v3, the same Project chosen
+			await t.page.locator('.pc-note').click();
+			await t.page.keyboard.press('0');
+			await t.app.until(t, f, 'key 0: Today, no concept mounted', () => !document.querySelector('#pjxc'), null, 8000);
+			await t.page.keyboard.press('3');
+			await t.app.until(t, f, 'key 3 on the strip: Split is back', () => !!document.querySelector('#pjxc .pjxc-facts'), null, 8000);
+			s = await state(f);
+			await t.equal('key 3: v3', s.read, 'v3');
+			await t.equal('key 3: the strip follows', await pressed(t), 'c');
+			// key 3 inside PMConcept7 from A
+			await t.page.click('#moreAB');
+			await t.page.click('#opt button[data-opt="a"]');
+			await t.app.until(t, f, 'A mounts', () => window.PJX.S.mounted === 'a', null, 8000);
+			await t.equal('A is pressed alone', await pressed(t), 'a');
+			await t.page.click('#opt button[data-opt="c"]');
+			await t.app.until(t, f, 'Split from the strip after A', () => window.PJX.S.mounted === 'c' && !!document.querySelector('#pjxc .pjxc-facts'), null, 8000);
+			s = await state(f);
+			await t.equal('after A: v3, facts set its way', s.read + ' ' + s.factDisplay, 'v3 contents');
+		}
 		// New Project beside its Review
 		await t.app.moment(t, 'foundonline');
 		await t.page.waitForTimeout(1500);
