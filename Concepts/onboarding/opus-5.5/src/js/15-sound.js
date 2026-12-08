@@ -1499,9 +1499,7 @@
   function drop(item, why, by) { item.entry.dropped = why; if (by) item.entry.by = by; }
   /* one playing sound fades out over s seconds (it gives way, or a rest begins) */
   function fade(h, s) {
-    if (!h) return;
-    h.cut = true;
-    if (!S.ctx) return;
+    if (!h || !S.ctx) return;
     const t = S.ctx.currentTime;
     [h.gain, h.send].forEach((n) => { if (!n) return; try { n.gain.cancelScheduledValues(t); n.gain.setValueAtTime(n.gain.value, t); n.gain.linearRampToValueAtTime(0, t + s); } catch (_) {} });
   }
@@ -1980,24 +1978,11 @@
     if (!o.force && recent && now - recent.t < MERGE_MS && recent.prio >= prio) return false;
     const ctx = ensureContext(); if (!ctx || ctx.state === 'closed') return false;
     const g = ctx.createGain(); g.gain.value = sg; g.connect(S.master);
+    try { fn(ctx, g, ctx.currentTime + 0.004); } catch (_) { try { g.disconnect(); } catch (e) {} return false; }
     logEntry({ t: Math.round(now), event: 'synth', name: o.name || null, kit: 'synth', muted: false, played: true });
-    const h = { gain: g, until: ctx.currentTime + 1.5, cut: false }; active.push(h);
+    const h = { gain: g, until: ctx.currentTime + 1.5 }; active.push(h);
     if (!recent || now - recent.t >= MERGE_MS || prio > recent.prio) recent = { t: now, prio, event: o.name || 'synth', handle: h, entry: null };
-    let ran = false;
-    const go = () => {
-      if (ran) return;
-      ran = true;
-      const lv = sfxGain();
-      if (h.cut || S.muted || ctx.state === 'closed' || lv <= 0.001) { try { g.disconnect(); } catch (_) {} return; }
-      g.gain.value = lv;
-      try { fn(ctx, g, ctx.currentTime + 0.004); } catch (_) { try { g.disconnect(); } catch (e) {} return; }
-      h.until = ctx.currentTime + 1.5;
-      window.setTimeout(() => { try { g.disconnect(); } catch (_) {} }, 3500);
-    };
-    if (!document.hidden && typeof window.requestAnimationFrame === 'function') {
-      window.requestAnimationFrame(() => window.setTimeout(go, 0));
-      window.setTimeout(go, 250);
-    } else window.setTimeout(go, 0);
+    window.setTimeout(() => { try { g.disconnect(); } catch (_) {} }, 3500);
     return true;
   };
 
