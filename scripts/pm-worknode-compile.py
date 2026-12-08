@@ -23,7 +23,7 @@ import jsonschema
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPILER_VERSION = "0.13.0"
+COMPILER_VERSION = "0.14.0"
 FORMAT_CHECKS_FROM = (0, 5, 0)
 AMENDMENT_CHECKS_FROM = (0, 6, 0)
 ROUND4_CHECKS_FROM = (0, 7, 0)
@@ -388,15 +388,19 @@ def historical_clauses(criterion: Any) -> list[str]:
     return [" ".join(match.group(1).split()) for match in HISTORICAL_CLAUSE.finditer(text) if outside_quotes(text, match.start(1))]
 
 
-def shown_criterion(criterion: str) -> str:
+def criterion_suffix(criterion: str) -> str:
     label = historical_label(criterion)
     if label:
-        return f"{criterion} [retired: it labels itself \"{label}\", so it is history and maps to no item]"
+        return f" [retired: it labels itself \"{label}\", so it is history and maps to no item]"
     clauses = historical_clauses(criterion)
     if clauses:
-        return (f"{criterion} [marked: its clause labelled " + ", ".join(f'"{clause}"' for clause in clauses)
+        return (" [marked: its clause labelled " + ", ".join(f'"{clause}"' for clause in clauses)
                 + " is history kept in place; the rest is live]")
-    return criterion
+    return ""
+
+
+def shown_criterion(criterion: str) -> str:
+    return criterion + criterion_suffix(criterion)
 
 
 def is_boilerplate(text: str) -> bool:
@@ -491,6 +495,482 @@ def led_heading(lines: list[str], line: int) -> int | None:
     while number <= len(lines) and anchor_or_blank(lines[number - 1]):
         number += 1
     return number if number <= len(lines) and HEADING.match(lines[number - 1]) else None
+
+
+LABEL_OPEN = "\u27e6"
+LABEL_CLOSE = "\u27e7"
+LABEL_ONE = re.escape(LABEL_OPEN) + "[^" + re.escape(LABEL_CLOSE) + "]*" + re.escape(LABEL_CLOSE)
+LABEL_RUN = re.compile(LABEL_ONE + r"(?: " + LABEL_ONE + r")*")
+CONVERTED_HEADING = "## Converted plan text: the plan's words win over the labels"
+NOT_CONVERTED_HEADING = "Not yet converted: original words"
+TITLE_LINE = re.compile(r"^#[ \t]+")
+SECTION_LINE = re.compile(r"^##[ \t]+")
+
+
+class ConvertedRefused(Exception):
+    pass
+
+
+def split_labelled(body: str) -> tuple[str, list[tuple[int, str]]]:
+    parts: list[str] = []
+    inserts: list[tuple[int, str]] = []
+    cursor = 0
+    held = 0
+    for match in LABEL_RUN.finditer(body):
+        start = match.start()
+        if start and body[start - 1] == " ":
+            start -= 1
+            if start and body[start - 1] == "\n":
+                start -= 1
+        kept = body[cursor:start]
+        parts.append(kept)
+        held += len(kept)
+        inserts.append((held, body[start:match.end()]))
+        cursor = match.end()
+    parts.append(body[cursor:])
+    return "".join(parts), inserts
+
+
+def strip_converted_labels(text: str) -> str:
+    return split_labelled(text)[0]
+
+
+def converted_first_difference(got: str, want: str) -> str:
+    limit = min(len(got), len(want))
+    at = next((index for index in range(limit) if got[index] != want[index]), limit)
+    line = got.count("\n", 0, at) + 1
+    return (f"first difference at character {at} (line {line}): the converted copy has {got[at:at + 60]!r}, "
+            f"the plan has {want[at:at + 60]!r}")
+
+
+def converted_fence_blocks(text: str) -> list[tuple[tuple[int, int], tuple[int, int]]]:
+    fences: list[tuple[int, int, str, int]] = []
+    at = 0
+    for held in text.splitlines(keepends=True):
+        content = held.rstrip("\r\n")
+        stripped = content.lstrip()
+        if stripped.startswith(("```", "~~~")):
+            marker = stripped[0]
+            fences.append((at, at + len(content), marker, len(stripped) - len(stripped.lstrip(marker))))
+        at += len(held)
+    blocks: list[tuple[tuple[int, int], tuple[int, int]]] = []
+    opened: tuple[int, int, str, int] | None = None
+    for start, end, marker, run in fences:
+        if opened is None:
+            opened = (start, end, marker, run)
+        elif marker == opened[2] and run >= opened[3]:
+            blocks.append(((opened[0], opened[1]), (start, end)))
+            opened = None
+    return blocks
+
+
+def converted_in_fence(blocks: list[tuple[tuple[int, int], tuple[int, int]]], position: int) -> bool:
+    return any(opened[1] < position <= closed[1] for opened, closed in blocks)
+
+
+def converted_line_starts(text: str) -> list[int]:
+    starts = [0]
+    at = text.find("\n")
+    while at != -1:
+        starts.append(at + 1)
+        at = text.find("\n", at + 1)
+    return starts
+
+
+def converted_title_line(lines: list[str], starts: list[int],
+                         blocks: list[tuple[tuple[int, int], tuple[int, int]]]) -> str:
+    for number, line in enumerate(lines, 1):
+        if converted_in_fence(blocks, starts[number - 1]):
+            continue
+        if TITLE_LINE.match(line):
+            return line
+    return ""
+
+
+def converted_parent_line(lines: list[str], starts: list[int],
+                          blocks: list[tuple[tuple[int, int], tuple[int, int]]], first: int) -> str:
+    for number in range(first, 0, -1):
+        if converted_in_fence(blocks, starts[number - 1]):
+            continue
+        if SECTION_LINE.match(lines[number - 1]):
+            return lines[number - 1]
+    return ""
+
+
+def converted_expected_part(text: str, lines: list[str], starts: list[int],
+                            blocks: list[tuple[tuple[int, int], tuple[int, int]]],
+                            first: int, last: int) -> tuple[str, int, int, int, int]:
+    slice_start = starts[first - 1]
+    slice_end = starts[last] if last < len(starts) else len(text)
+    body = text[slice_start:slice_end]
+    title = converted_title_line(lines, starts, blocks)
+    if title and slice_start == 0 and title in body:
+        expected = body.lstrip("\r\n")
+        return expected, slice_start, slice_end, 0, len(body) - len(expected)
+    rest = body
+    dropped = 0
+    if title and rest.startswith(title):
+        rest = rest[len(title):]
+        dropped += len(title)
+    held = rest.lstrip("\r\n")
+    dropped += len(rest) - len(held)
+    rest = held
+    parent = converted_parent_line(lines, starts, blocks, first)
+    head_parts: list[str] = []
+    if title:
+        head_parts.append(title.rstrip())
+    if parent and not rest.startswith(parent):
+        head_parts.append(parent.rstrip())
+    head = "\n\n".join(head_parts)
+    expected = head + "\n\n" + rest if head and rest else (head or rest)
+    rest_start = len(head) + 2 if head and rest else 0
+    return expected, slice_start, slice_end, rest_start, dropped
+
+
+class SingleConvertedPlan:
+    def __init__(self, doc: str, text: str) -> None:
+        self.doc = doc
+        self.text = text
+        self.lines = text.split("\n")
+        self.starts = converted_line_starts(text)
+        self.blocks = converted_fence_blocks(text)
+        self.covered = bytearray(len(text))
+        self.insertions: dict[int, str] = {}
+        self.legends: list[str] = []
+        self.files: list[dict[str, Any]] = []
+        self.normalized: tuple[str, list[int]] | None = None
+
+    def line_range(self, first: int, last: int) -> tuple[int, int]:
+        first = max(first, 1)
+        last = min(last, len(self.lines))
+        if first > last:
+            return (0, 0)
+        return (self.starts[first - 1], self.starts[last] if last < len(self.starts) else len(self.text))
+
+    def range_covered(self, start: int, end: int) -> bool:
+        return all(self.covered[position] or char.isspace() for position, char in enumerate(self.text[start:end], start))
+
+    def line_covered(self, number: int) -> bool:
+        if not 1 <= number <= len(self.lines):
+            return False
+        start, end = self.line_range(number, number)
+        return self.range_covered(start, end)
+
+    def normalized_text(self) -> tuple[str, list[int]]:
+        if self.normalized is None:
+            chars: list[str] = []
+            offsets: list[int] = []
+            pending: int | None = None
+            for position, char in enumerate(self.text):
+                if char.isspace():
+                    if chars and pending is None:
+                        pending = position
+                    continue
+                if pending is not None:
+                    chars.append(" ")
+                    offsets.append(pending)
+                    pending = None
+                chars.append(char)
+                offsets.append(position)
+            offsets.append(len(self.text))
+            self.normalized = ("".join(chars), offsets)
+        return self.normalized
+
+    def locate(self, needle: str, hint: tuple[int, int] | None) -> tuple[int, int] | None:
+        wanted = " ".join(needle.split())
+        if not wanted:
+            return None
+        held, offsets = self.normalized_text()
+        ranges: list[tuple[int, int] | None] = [self.line_range(*hint) if hint else None, None]
+        seen: list[tuple[int, int] | None] = []
+        for wanted_range in ranges:
+            if wanted_range in seen:
+                continue
+            seen.append(wanted_range)
+            at = held.find(wanted)
+            while at >= 0:
+                start = offsets[at]
+                end = offsets[at + len(wanted) - 1] + 1
+                left_ok = at == 0 or held[at - 1] == " " or not (held[at - 1].isalnum() and wanted[0].isalnum())
+                right = at + len(wanted)
+                right_ok = right >= len(held) or held[right] == " " or not (held[right].isalnum() and wanted[-1].isalnum())
+                inside = wanted_range is None or (wanted_range[0] <= start and end <= wanted_range[1])
+                if left_ok and right_ok and inside and self.range_covered(start, end):
+                    return (start, end)
+                at = held.find(wanted, at + 1)
+        return None
+
+    def emit(self, needle: str, start: int, end: int) -> str:
+        grouped: dict[int, list[str]] = collections.defaultdict(list)
+        for position in sorted(at for at in self.insertions if start < at <= end):
+            grouped[sum(1 for char in self.text[start:position] if not char.isspace())].append(
+                self.insertions[position])
+        out: list[str] = []
+        count = 0
+        for index, char in enumerate(needle):
+            out.append(char)
+            if char.isspace():
+                continue
+            count += 1
+            if count in grouped and (index + 1 >= len(needle) or needle[index + 1].isspace()):
+                out.extend(grouped.pop(count))
+        for threshold in sorted(grouped):
+            out.extend(grouped[threshold])
+        return "".join(out)
+
+    def aligned(self, needle: str, hint: tuple[int, int] | None) -> list[tuple[int, int, int, int]] | None:
+        words = [(match.group(0), match.start(), match.end()) for match in re.finditer(r"\S+", needle)]
+        if not words:
+            return None
+        ranges: list[tuple[int, int]] = []
+        if hint:
+            ranges.append(self.line_range(*hint))
+        ranges.append((0, len(self.text)))
+        tried: list[tuple[int, int]] = []
+        for low, high in ranges:
+            if (low, high) in tried:
+                continue
+            tried.append((low, high))
+            held = [(match.group(0), low + match.start(), low + match.end())
+                    for match in re.finditer(r"\S+", self.text[low:high])]
+            out: list[tuple[int, int, int, int]] = []
+            at = 0
+            for word, first, last in words:
+                while at < len(held) and held[at][0] != word:
+                    at += 1
+                if at >= len(held):
+                    break
+                out.append((first, last, held[at][1], held[at][2]))
+                at += 1
+            if len(out) == len(words) and all(self.range_covered(first, last) for _, _, first, last in out):
+                return out
+        return None
+
+    def emit_aligned(self, needle: str, held: list[tuple[int, int, int, int]]) -> str:
+        out: list[str] = []
+        cursor = 0
+        for _, last, _, other_last in held:
+            out.append(needle[cursor:last])
+            out.append(self.insertions.get(other_last, ""))
+            cursor = last
+        out.append(needle[cursor:])
+        return "".join(out)
+
+
+class ConvertedPlans:
+    def __init__(self, manifest_path: Path, root: Path) -> None:
+        self.manifest_path = Path(manifest_path)
+        self.root = root
+        try:
+            raw = self.manifest_path.read_bytes()
+        except OSError as error:
+            raise ConvertedRefused(f"--converted-plans {self.manifest_path} cannot be read: {error}") from error
+        self.manifest_sha256 = sha256_bytes(raw)
+        try:
+            manifest = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError) as error:
+            raise ConvertedRefused(f"--converted-plans {self.manifest_path} is not JSON: {error}") from error
+        if not isinstance(manifest, dict):
+            raise ConvertedRefused(f"--converted-plans {self.manifest_path} does not map plan paths to converted copies")
+        self.plans: dict[str, SingleConvertedPlan] = {}
+        for doc, entry in manifest.items():
+            self.plans[str(doc)] = self.load_plan(str(doc), entry)
+
+    def plan_text(self, doc: str) -> str:
+        try:
+            raw = (self.root / doc).read_bytes()
+        except OSError as error:
+            raise ConvertedRefused(f"{doc}: the original plan cannot be read: {error}") from error
+        try:
+            return raw.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+        except UnicodeDecodeError as error:
+            raise ConvertedRefused(f"{doc}: the original plan is not UTF-8: {error}") from error
+
+    def load_plan(self, doc: str, entry: Any) -> SingleConvertedPlan:
+        text = self.plan_text(doc)
+        if LABEL_OPEN in text or LABEL_CLOSE in text:
+            raise ConvertedRefused(f"{doc}: the original plan itself holds a label bracket, so no converted copy of it "
+                                   "can be read")
+        plan = SingleConvertedPlan(doc, text)
+        whole = isinstance(entry, dict)
+        entries = [entry] if whole else entry
+        if not isinstance(entries, list) or not entries or not all(isinstance(item, dict) for item in entries):
+            raise ConvertedRefused(f"{doc}: the manifest entry is neither a converted file nor a list of parts")
+        if not whole:
+            spans: list[tuple[int, int]] = []
+            for item in entries:
+                held = item.get("lines")
+                if (not isinstance(held, list) or len(held) != 2
+                        or not all(isinstance(number, int) for number in held)):
+                    raise ConvertedRefused(f"{doc}: a converted part names no lines [first, last]")
+                first, last = held
+                if not 1 <= first <= last <= len(plan.lines):
+                    raise ConvertedRefused(
+                        f"{doc}: converted part lines [{first}, {last}] fall outside the plan (1..{len(plan.lines)})")
+                spans.append((first, last))
+            for (_, last), (first, _) in zip(sorted(spans), sorted(spans)[1:]):
+                if first <= last:
+                    raise ConvertedRefused(f"{doc}: converted parts overlap at line {first}")
+        for item in entries:
+            self.load_file(plan, item, whole)
+        return plan
+
+    def load_file(self, plan: SingleConvertedPlan, item: dict[str, Any], whole: bool) -> None:
+        doc = plan.doc
+        named = item.get("file")
+        given = item.get("sha256")
+        if not isinstance(named, str) or not named or not isinstance(given, str) or not given:
+            raise ConvertedRefused(f"{doc}: a converted copy names no file or sha256")
+        target = Path(named)
+        if not target.is_absolute():
+            target = self.manifest_path.parent / target
+        try:
+            raw = target.read_bytes()
+        except OSError as error:
+            raise ConvertedRefused(f"{doc}: converted file {target} cannot be read: {error}") from error
+        actual = sha256_bytes(raw)
+        if actual != given.lower():
+            raise ConvertedRefused(f"{doc}: converted file {target} has sha256 {actual}, the manifest records {given}")
+        try:
+            held = raw.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+        except UnicodeDecodeError as error:
+            raise ConvertedRefused(f"{doc}: converted file {target} is not UTF-8: {error}") from error
+        split = held.find("\n\n")
+        if split < 0:
+            raise ConvertedRefused(f"{doc}: converted file {target} has no legend and blank line; "
+                                   + converted_first_difference(held, plan.text))
+        legend, body = held[:split], held[split + 2:]
+        if legend not in plan.legends:
+            plan.legends.append(legend)
+        stripped, inserts = split_labelled(body)
+        record: dict[str, Any] = {"plan": doc, "file": str(target), "sha256": actual}
+        if whole:
+            if stripped != plan.text:
+                raise ConvertedRefused(f"{doc}: converted file {target} without its labels is not the plan; "
+                                       + converted_first_difference(stripped, plan.text))
+            plan.covered[:] = b"\x01" * len(plan.text)
+            for position, inserted in inserts:
+                plan.insertions[position] = plan.insertions.get(position, "") + inserted
+        else:
+            first, last = item["lines"]
+            record["lines"] = [first, last]
+            expected, slice_start, slice_end, rest_start, dropped = converted_expected_part(
+                plan.text, plan.lines, plan.starts, plan.blocks, first, last)
+            if stripped != expected:
+                raise ConvertedRefused(f"{doc}: converted file {target} without its labels is not lines "
+                                       f"{first}..{last} of the plan under its heading lines; "
+                                       + converted_first_difference(stripped, expected))
+            for at in range(slice_start + dropped, slice_end):
+                plan.covered[at] = 1
+            for position, inserted in inserts:
+                if position >= rest_start:
+                    other = slice_start + dropped + position - rest_start
+                    plan.insertions[other] = plan.insertions.get(other, "") + inserted
+        plan.files.append(record)
+
+    def receipt(self) -> dict[str, Any]:
+        files = [record for doc in sorted(self.plans) for record in self.plans[doc].files]
+        grouped: dict[str, list[str]] = collections.OrderedDict()
+        for doc, plan in self.plans.items():
+            for legend in plan.legends:
+                grouped.setdefault(legend, [])
+                if doc not in grouped[legend]:
+                    grouped[legend].append(doc)
+        return {"manifest": {"path": str(self.manifest_path), "sha256": self.manifest_sha256}, "files": files,
+                "legends": [{"sha256": sha256_bytes(legend.encode("utf-8")), "plans": docs}
+                            for legend, docs in grouped.items()]}
+
+    def legend_groups(self, docs: set[str]) -> list[tuple[str, list[str]]]:
+        grouped: dict[str, list[str]] = collections.OrderedDict()
+        for doc, plan in self.plans.items():
+            if doc not in docs:
+                continue
+            for legend in plan.legends:
+                grouped.setdefault(legend, [])
+                if doc not in grouped[legend]:
+                    grouped[legend].append(doc)
+        return list(grouped.items())
+
+    def passage(self, doc: str, text: str, hint: tuple[int, int] | None = None) -> tuple[str, bool]:
+        plan = self.plans.get(doc)
+        if plan is None or not text.strip():
+            return text, False
+        located = plan.locate(text, hint)
+        if located is not None:
+            return plan.emit(text, *located), True
+        held = plan.aligned(text, hint)
+        if held is not None:
+            return plan.emit_aligned(text, held), True
+        if "\n" in text.strip():
+            out: list[str] = []
+            complete = True
+            for line in text.split("\n"):
+                prefix = "[history] " if line.startswith("[history] ") else ""
+                rest = line[len(prefix):]
+                if not rest.strip():
+                    out.append(line)
+                    continue
+                shown, ok = (self.passage(doc, rest, hint) if prefix else
+                             (plan.emit(rest, *found) if (found := plan.locate(rest, hint)) else
+                              (plan.emit_aligned(rest, aligned) if (aligned := plan.aligned(rest, hint)) else (rest, False))))
+                complete = complete and ok
+                out.append(prefix + shown if ok else line)
+            if complete:
+                return "\n".join(out), True
+        return text, False
+
+    def criterion(self, doc: str, text: str, hint: tuple[int, int] | None = None) -> tuple[str, bool]:
+        plan = self.plans.get(doc)
+        if plan is None or not text.strip():
+            return text, False
+        located = plan.locate(text, hint)
+        return (plan.emit(text, *located), True) if located is not None else (text, False)
+
+    def unit_problem(self, index: Any, unit_id: str) -> str | None:
+        unit = index.units[unit_id]
+        doc = unit["owner_doc"]
+        plan = self.plans.get(doc)
+        if plan is None:
+            return f"{unit_id} in {doc} has no converted copy in the manifest"
+        try:
+            owners = index.references.line_owners(doc)
+        except Exception:
+            owners = []
+        owned = [number for number, owner in enumerate(owners) if owner == unit_id]
+        if not owned:
+            location = unit["source_location"]
+            first = location.get("heading_line") or location.get("line") or 1
+            last = location.get("line") or first
+            owned = list(range(first, last + 1))
+        for number in owned:
+            if 1 <= number <= len(plan.lines) and plan.lines[number - 1].strip() and not plan.line_covered(number):
+                return f"{unit_id} in {doc} holds line {number} outside every converted part"
+        return None
+
+
+class ConvertedStats:
+    def __init__(self) -> None:
+        self.docs: set[str] = set()
+        self.not_yet: list[dict[str, Any]] = []
+        self.criteria_index: list[dict[str, Any]] = []
+        self.unlocated: list[dict[str, Any]] = []
+
+    def note_converted(self, doc: str) -> None:
+        self.docs.add(doc)
+
+    def note_not_yet(self, kind: str, doc: str, unit: str | None, chars: int) -> None:
+        self.not_yet.append({"kind": kind, "plan": doc, "unit": unit, "chars": chars})
+
+    def note_criterion(self, unit: str, doc: str, criterion: str) -> None:
+        self.criteria_index.append({"unit": unit, "plan": doc, "criterion": criterion})
+
+    def receipt(self, packet_chars: int) -> dict[str, Any]:
+        chars = sum(entry["chars"] for entry in self.not_yet)
+        return {"not_yet_converted_passages": len(self.not_yet), "not_yet_converted_chars": chars,
+                "not_yet_converted_percent": round(100 * chars / packet_chars, 1) if packet_chars else 0.0,
+                "not_yet_converted": list(self.not_yet), "criteria_in_index_words": len(self.criteria_index),
+                "criteria_index": list(self.criteria_index), "unlocated_passages": len(self.unlocated),
+                "unlocated": list(self.unlocated)}
 
 
 class PlanIndex:
@@ -3336,7 +3816,12 @@ def live_requirements(index: "PlanIndex", unit_id: str) -> list[str]:
 
 
 def carries_unit(text: str, unit_id: str, criteria: list[str]) -> bool:
-    return unit_id in rendered_unit_ids(text) and all(f"- {criterion}" in text for criterion in criteria)
+    if unit_id in rendered_unit_ids(text) and all(f"- {criterion}" in text for criterion in criteria):
+        return True
+    if CONVERTED_HEADING not in text:
+        return False
+    held = strip_converted_labels(text)
+    return unit_id in rendered_unit_ids(held) and all(f"- {criterion}" in held for criterion in criteria)
 
 
 def criterion_line(index: "PlanIndex", unit_id: str, criterion: str) -> int | None:
@@ -4102,7 +4587,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                   graph: WorkGraph | None = None, known_paths: list[Path] | None = None,
                   update_paths: list[Path] | None = None, hosts: HostNames | None = None,
                   skip_registers_in: bool = False, t3_tags: T3Tags | None = None,
-                  t3_refs_root: Path = T3_REFS_ROOT, link_folder: Path | None = None) -> dict[str, Any]:
+                  t3_refs_root: Path = T3_REFS_ROOT, link_folder: Path | None = None,
+                  converted: ConvertedPlans | None = None) -> dict[str, Any]:
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     hosts = hosts or HostNames()
     t3_references = T3Refs(t3_refs_root) if t3_tags is not None else None
@@ -4130,6 +4616,13 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
         raise ScopeRefused(f"set {scope['set']} would get {len(planned)} WorkNodes, numbered up to {max(numbers)}; a set's "
                            f"WorkNode ids hold three digits, so it holds at most {SET_NUMBERS}. Compile the scope as sets "
                            "S1..Sn of fewer than 1,000 WorkNodes each; no file was written")
+    if converted is not None:
+        held_problems = [problem for plan in planned for unit_id in plan["units"]
+                         for problem in [converted.unit_problem(index, unit_id)] if problem]
+        if held_problems:
+            shown = "; ".join(held_problems[:10])
+            more = f"; and {len(held_problems) - 10} more" if len(held_problems) > 10 else ""
+            raise ScopeRefused(f"converted plans refuse this compile: {shown}{more}; no file was written")
     out_dir.mkdir(parents=True, exist_ok=True)
     edges = workgraph_edges(index, planned, coverage)
     shared_folders: dict[tuple[str, str], list[str]] = collections.defaultdict(list)
@@ -4299,10 +4792,16 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                 worknode["findings"] += share_findings(index, worknode_id, unit_id, static_home[unit_id], native_home[unit_id])
         binding = context["binding"]
         text, truncated, named_sizes, prose_cut = render_context(index, worknode, coverage, budget, binding)
+        packet_text = text
+        packet_stats: ConvertedStats | None = None
+        if converted is not None:
+            packet_stats = ConvertedStats()
+            packet_text = render_context(index, worknode, coverage, budget, binding, converted, packet_stats)[0]
         t3_section = (t3_context(group, t3_tags, t3_references) if t3_tags is not None and t3_references is not None
                       else None)
         if t3_section:
             text = "\n".join([text, t3_section])
+            packet_text = "\n".join([packet_text, t3_section])
         worknode["findings"] += history_findings(worknode_id, binding)
         worknode["findings"] += marked_rule_findings(index, worknode_id, context["plan_wide_rule_ids"])
         gap, gap_unit = context_open_gap(binding)
@@ -4339,7 +4838,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
             worknode["state_history"] = [{"state": "blocked", "at": stamp, "generation": 0, "reason": "blocked at compile",
                                           "wake": skeleton_wake(blockers, blocking)}]
         pending.append((out_dir / f"{worknode_id}.json", json.dumps(worknode, indent=1, ensure_ascii=False) + "\n"))
-        pending.append((out_dir / f"{worknode_id}.context.md", text))
+        pending.append((out_dir / f"{worknode_id}.context.md", packet_text))
         built[worknode_id] = worknode
         for unit_id in rendered_unit_ids(text) & context_only_ids:
             if carries_unit(text, unit_id, live_requirements(index, unit_id)):
@@ -4356,7 +4855,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                           "prerequisites": [entry["worknode_id"] for entry in worknode["prerequisites"]],
                           "wake": worknode.get("state_history", [{}])[-1].get("wake", []),
                           "units": len(group), "chars_raw": chars_raw,
-                          "chars_deduped": chars, "context_chars": len(text), "depends_on": sorted(edges[worknode_id]),
+                          "chars_deduped": chars, "context_chars": len(packet_text),
+                          "depends_on": sorted(edges[worknode_id]),
                           "status": worknode["status"], "check_only": bool(plan.get("check_scripts")),
                           "native_gate": gated, "plan_only": plan_text,
                           "binding_references": {
@@ -4369,6 +4869,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                                           for ref in binding["refs"] if ref["status"] != "resolved"],
                               "cut": truncated + binding["cut_rules"], "prose_cut": prose_cut, "lineage_flagged": lineage_flagged,
                               "open_gap": bool(gap), "budget_note": bool(note), "size_flag": bool(oversize)}})
+        if packet_stats is not None:
+            worknodes[-1]["converted"] = packet_stats.receipt(len(packet_text))
     joined_documents = dict(known)
     joined_documents.update(built)
     journey_failures = graph_journey_problems(joined_documents, graph, build_phases(index.root), edges)
@@ -4470,15 +4972,89 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
         **({"leftover_links": leftover_links} if update_paths else {}),
         "leftover_unresolved": unresolved,
         "compiled_at": stamp,
+        **({"converted_plans": converted.receipt()} if converted is not None else {}),
     }
     (out_dir / "compile-receipt.json").write_text(json.dumps(receipt, indent=1) + "\n", encoding="utf-8")
     return receipt
 
 
+def converted_unit_hint(index: PlanIndex, unit_id: str) -> tuple[int, int] | None:
+    unit = index.units[unit_id]
+    doc = unit["owner_doc"]
+    try:
+        owners = index.references.line_owners(doc)
+    except Exception:
+        owners = []
+    owned = [number for number, owner in enumerate(owners) if owner == unit_id]
+    if owned:
+        return (owned[0], owned[-1])
+    location = unit["source_location"]
+    if "heading_line" in location:
+        try:
+            first, last, _ = index.references.span(doc, location["heading_line"])
+            return (first, last)
+        except Exception:
+            pass
+    line = location.get("line") or location.get("heading_line")
+    return (line, line) if line else None
+
+
+def converted_unit_text(index: PlanIndex, unit_id: str, converted: ConvertedPlans) -> tuple[str, bool]:
+    unit = index.units[unit_id]
+    body = index.section_bodies.get(unit_id, "")
+    canon = unit["canonical_text"]
+    pieces = [body or canon] if not body or canon[:80] in body else [canon, body]
+    hint = converted_unit_hint(index, unit_id)
+    shown: list[str] = []
+    for piece in pieces:
+        held, ok = converted.passage(unit["owner_doc"], piece, hint)
+        if not ok:
+            return index.text(unit_id), False
+        shown.append(held)
+    return "\n\n".join(shown), True
+
+
+def converted_criterion(index: PlanIndex, unit_id: str, criterion: str, converted: ConvertedPlans,
+                        stats: ConvertedStats) -> str:
+    doc = index.units[unit_id]["owner_doc"]
+    held, ok = converted.criterion(doc, criterion, converted_unit_hint(index, unit_id))
+    if ok:
+        stats.note_converted(doc)
+        return held + criterion_suffix(criterion)
+    stats.note_criterion(unit_id, doc, criterion)
+    return shown_criterion(criterion)
+
+
+def converted_history_lines(held: list[str], doc: str, hint: tuple[int, int] | None,
+                            converted: ConvertedPlans, stats: ConvertedStats) -> list[str]:
+    notes = ("Live,", "History,", "Current owner", "No current", "Marked by", "This passage", "This row",
+             "Live text of", "Marked as")
+    out: list[str] = []
+    for block in held:
+        lines: list[str] = []
+        for line in block.split("\n"):
+            prefix = "[history] " if line.startswith("[history] ") else ""
+            rest = line[len(prefix):]
+            if not rest.strip() or rest.lstrip().startswith("```") or rest.startswith(notes):
+                lines.append(line)
+                continue
+            shown, ok = converted.passage(doc, rest, hint)
+            if ok:
+                stats.note_converted(doc)
+                lines.append(prefix + shown)
+            else:
+                lines.append(line)
+        out.append("\n".join(lines))
+    return out
+
+
 class ContextRenderer:
-    def __init__(self, index: PlanIndex, budget: int) -> None:
+    def __init__(self, index: PlanIndex, budget: int, converted: ConvertedPlans | None = None,
+                 stats: ConvertedStats | None = None) -> None:
         self.index = index
         self.budget = budget
+        self.converted = converted
+        self.stats = stats if stats is not None else ConvertedStats()
         self.used = 0
         self.heads: list[str] = []
         self.truncated: list[str] = []
@@ -4489,7 +5065,7 @@ class ContextRenderer:
         return (f"### {unit_id} ({unit['owner_doc'].removeprefix('Plans/')}, {unit['unit_type']}, "
                 f"criteria {self.index.criteria_state(unit_id)}){note}\n{unit['source_location']['heading']}\n")
 
-    def block(self, unit_id: str, enforce_budget: bool) -> str:
+    def block(self, unit_id: str, enforce_budget: bool, role: str = "cross") -> str:
         unit = self.index.units[unit_id]
         cost, head = self.index.text_cost.incremental(self.heads, unit_id)
         criteria = [criterion_text(item) for item in unit["acceptance_criteria"]
@@ -4505,8 +5081,33 @@ class ContextRenderer:
             prose = ""
             note = " [its text after the YAML block left out: context budget]"
         lines = [self.heading(unit_id, note)]
+        doc = unit["owner_doc"]
         if head is None:
             self.heads.append(unit_id)
+        if self.converted is not None and head is None and self.index.references.body_history(unit_id):
+            marked = self.index.references.body_history(unit_id)
+            held_doc = unit["source_location"]["path"]
+            held = history_text({"doc": held_doc, "history": marked, "text": self.index.text(unit_id), "rows": []})
+            lines.extend(converted_history_lines(held, held_doc, converted_unit_hint(self.index, unit_id),
+                                                 self.converted, self.stats))
+            for number, entry in marked:
+                if entry["line"].lstrip().startswith("|") and entry["out"] in ("pointed", "column"):
+                    lines.extend(converted_history_lines(current_lines(number, entry.get("current")), held_doc,
+                                                         converted_unit_hint(self.index, unit_id), self.converted,
+                                                         self.stats))
+        elif self.converted is not None:
+            shown, ok = converted_unit_text(self.index, unit_id, self.converted)
+            if ok:
+                self.stats.note_converted(doc)
+                lines.append(shown)
+            elif role == "source":
+                raise ConvertedRefused(f"{unit_id} in {doc}: its text cannot be cut from the converted copy, so the "
+                                       "packet would quote the original words as converted")
+            else:
+                self.stats.note_not_yet("unit", doc, unit_id, len(self.index.text(unit_id)))
+                lines.append(f"#### {NOT_CONVERTED_HEADING}")
+                lines.append(self.index.text(unit_id))
+        elif head is None:
             marked = self.index.references.body_history(unit_id)
             if marked:
                 doc = unit["source_location"]["path"]
@@ -4520,10 +5121,26 @@ class ContextRenderer:
             lines.append(f"Same text as {head}, except:")
             lines.extend(f"- `{old}` -> `{new}`" for old, new in self.index.text_cost.changes(head, unit_id))
         if prose:
-            lines += [f"Text of {unit_id} after its YAML block:", prose]
+            if self.converted is not None:
+                shown, ok = self.converted.passage(doc, prose, converted_unit_hint(self.index, unit_id))
+                if ok:
+                    self.stats.note_converted(doc)
+                    lines += [f"Text of {unit_id} after its YAML block:", shown]
+                elif role == "source":
+                    raise ConvertedRefused(f"{unit_id} in {doc}: its text after the YAML block cannot be cut from the "
+                                           "converted copy, so the packet would quote the original words as converted")
+                else:
+                    self.stats.note_not_yet("prose", doc, unit_id, len(prose))
+                    lines += [f"#### {NOT_CONVERTED_HEADING}", f"Text of {unit_id} after its YAML block:", prose]
+            else:
+                lines += [f"Text of {unit_id} after its YAML block:", prose]
         if criteria:
             lines.append("Acceptance criteria:")
-            lines.extend(f"- {shown_criterion(item)}" for item in criteria)
+            if self.converted is not None:
+                lines.extend(f"- {converted_criterion(self.index, unit_id, item, self.converted, self.stats)}"
+                             for item in criteria)
+            else:
+                lines.extend(f"- {shown_criterion(item)}" for item in criteria)
         self.used += cost + len(prose) + criteria_chars
         return "\n".join(lines) + "\n"
 
@@ -4542,7 +5159,9 @@ def prioritised_neighbours(index: PlanIndex, context: dict[str, Any], coverage: 
 
 
 def render_owner_passages(index: PlanIndex, binding: dict[str, Any],
-                          whole_units: set[str]) -> tuple[list[str], list[tuple[str, int]]]:
+                          whole_units: set[str], converted: ConvertedPlans | None = None,
+                          stats: ConvertedStats | None = None) -> tuple[list[str], list[tuple[str, int]]]:
+    held_stats = stats if stats is not None else ConvertedStats()
     sections = ["### Owner passages the source units name (exact text, kept whole)\n"]
     sizes: list[tuple[str, int]] = []
     criteria_shown: set[str] = set()
@@ -4550,14 +5169,38 @@ def render_owner_passages(index: PlanIndex, binding: dict[str, Any],
         owners = [unit_id for unit_id in [passage.get("owner")] + passage.get("lineage", []) if unit_id]
         where = f"{passage['doc'].removeprefix('Plans/')} > {passage['heading']} [{binding_passage_ref(passage)}]"
         header = f"#### {where}" + (f" (owner {', '.join(owners)})" if owners else " (no owning unit)") + "\n"
-        lines = [f"Named by {', '.join(passage['named_by'])} as \"{passage['written']}\"."] + (
-            history_text(passage) if passage.get("history") else [passage["text"]])
+        named_line = f"Named by {', '.join(passage['named_by'])} as \"{passage['written']}\"."
+        if converted is not None:
+            hint = (min(passage.get("table") or passage["start"], passage["start"]), passage["end"])
+            if passage.get("history"):
+                if passage["doc"] in converted.plans:
+                    lines = [named_line] + converted_history_lines(history_text(passage), passage["doc"], hint,
+                                                                    converted, held_stats)
+                else:
+                    held_stats.note_not_yet("owner", passage["doc"], owners[0] if owners else None,
+                                            len(passage["text"]))
+                    lines = [named_line, f"#### {NOT_CONVERTED_HEADING}"] + history_text(passage)
+            else:
+                shown, ok = converted.passage(passage["doc"], passage["text"], hint)
+                if ok:
+                    held_stats.note_converted(passage["doc"])
+                    lines = [named_line, shown]
+                else:
+                    held_stats.note_not_yet("owner", passage["doc"], owners[0] if owners else None,
+                                            len(passage["text"]))
+                    lines = [named_line, f"#### {NOT_CONVERTED_HEADING}", passage["text"]]
+        else:
+            lines = [named_line] + (history_text(passage) if passage.get("history") else [passage["text"]])
         for unit_id in owners:
             if unit_id in whole_units or unit_id in criteria_shown:
                 continue
             criteria_shown.add(unit_id)
-            criteria = [shown_criterion(record["criterion"]) for record in index.acceptance[unit_id]
-                        if not is_boilerplate(record["criterion"])]
+            if converted is not None:
+                criteria = [converted_criterion(index, unit_id, record["criterion"], converted, held_stats)
+                            for record in index.acceptance[unit_id] if not is_boilerplate(record["criterion"])]
+            else:
+                criteria = [shown_criterion(record["criterion"]) for record in index.acceptance[unit_id]
+                            if not is_boilerplate(record["criterion"])]
             if criteria:
                 lines.append(f"Acceptance criteria of {unit_id} ({index.units[unit_id]['owner_doc']}):")
                 lines.extend(f"- {item}" for item in criteria)
@@ -4568,18 +5211,20 @@ def render_owner_passages(index: PlanIndex, binding: dict[str, Any],
 
 
 def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[str, str], budget: int,
-                   binding: dict[str, Any] | None = None) -> tuple[str, list[str], list[tuple[str, int]], list[str]]:
+                   binding: dict[str, Any] | None = None, converted: ConvertedPlans | None = None,
+                   stats: ConvertedStats | None = None) -> tuple[str, list[str], list[tuple[str, int]], list[str]]:
+    held_stats = stats if stats is not None else ConvertedStats()
     context = worknode["context"]
     named = set(binding["named"]) if binding else set()
     named_sizes: list[tuple[str, int]] = []
 
     def unit_block(unit_id: str, enforce_budget: bool) -> str:
-        rendered = renderer.block(unit_id, enforce_budget)
+        rendered = renderer.block(unit_id, enforce_budget, "cross")
         if unit_id in named:
             named_sizes.append((f"{unit_id} in {index.units[unit_id]['owner_doc'].removeprefix('Plans/')}", len(rendered)))
         return rendered
 
-    renderer = ContextRenderer(index, budget)
+    renderer = ContextRenderer(index, budget, converted, held_stats)
     sections = [f"# Context for {worknode['worknode_id']}\n"]
     overriding = [ref for ref in worknode["decision_records"] if ref["overrides_text"]]
     if overriding:
@@ -4591,11 +5236,12 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
                 sections.append(f"- {ref['decision_id']} ({', '.join(ref['plan_unit_ids'])}): {records[0]['answer_text']}\n")
     sections.append("## 2. Source units\n")
     for unit_id in context["source_unit_ids"]:
-        sections.append(renderer.block(unit_id, False))
+        sections.append(renderer.block(unit_id, False, "source"))
     sections.append("## 3. Cross-plan context\n")
     neighbours = prioritised_neighbours(index, context, coverage, named)
     if binding and binding["passages"]:
-        passages_shown, passage_sizes = render_owner_passages(index, binding, set(neighbours) | set(context["plan_wide_rule_ids"]))
+        passages_shown, passage_sizes = render_owner_passages(
+            index, binding, set(neighbours) | set(context["plan_wide_rule_ids"]), converted, held_stats)
         sections.extend(passages_shown)
         named_sizes.extend(passage_sizes)
     marked = compiled_from(worknode, ROUND10_CHECKS_FROM)
@@ -4634,13 +5280,28 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
             owner = f" (in {passage['unit']})" if passage["unit"] else ""
             sections.append(f"#### {passage['heading'] or passage['doc']}{owner}\n")
             heading = where
-        sections.append("\n".join([f"{passage['text']} [L{passage['start']}]"] + [
+        shown_text = passage["text"]
+        marker = ""
+        if converted is not None:
+            shown_text, ok = converted.passage(passage["doc"], passage["text"], (passage["start"], passage["end"]))
+            if ok:
+                held_stats.note_converted(passage["doc"])
+            else:
+                held_stats.note_not_yet("rule", passage["doc"], passage["unit"], len(passage["text"]))
+                shown_text = passage["text"]
+                marker = f"#### {NOT_CONVERTED_HEADING}\n"
+        sections.append(marker + "\n".join([f"{shown_text} [L{passage['start']}]"] + [
             f"> {line}" for line in retirement_lines(passage)]) + "\n")
     sections.append("- No comments in code except the kept kinds; no unasked documents; no silenced or skipped checks.\n")
     sections.append("## 5. Exact tokens and negative constraints\n")
     sections.append("Exact tokens: " + ", ".join(f"`{token}`" for token in worknode["exact_tokens"]) + "\n")
     sections.extend(f"- {item['plan_unit_id']}: {item['text']}\n" for item in worknode["negative_constraints"])
     sections += prerequisites_section(worknode)
+    if converted is not None and held_stats.docs:
+        held = [CONVERTED_HEADING + "\n"]
+        for legend, docs in converted.legend_groups(held_stats.docs):
+            held.append(f"{', '.join(docs)}:\n{legend}\n")
+        sections.insert(1, "\n".join(held))
     return "\n".join(sections), renderer.truncated, named_sizes, renderer.prose_cut
 
 
@@ -12554,6 +13215,11 @@ def main(argv: list[str] | None = None) -> int:
     skeleton.add_argument("--t3-refs-root", type=Path, default=T3_REFS_ROOT,
                           help=f"pm-build-coord's folder; an area's T3 reference is its t3refs/<AREA>/ folder, and each "
                                f"t3_refs key carries that folder's digest (default {T3_REFS_ROOT})")
+    skeleton.add_argument("--converted-plans", type=Path, default=None,
+                          help="JSON manifest mapping Plans/<name>.md to its converted copy ({file, sha256}) or its "
+                               "converted parts ([{file, sha256, lines}]); context packets then quote the converted "
+                               "words, a source unit without a converted copy refuses the compile, and the receipt "
+                               "records the manifest and file sha256 values")
     check = commands.add_parser("check", help="run the free checks on WorkNode files")
     check.add_argument("paths", type=Path, nargs="*")
     check.add_argument("--schema", type=Path, default=None)
@@ -12765,6 +13431,10 @@ def main(argv: list[str] | None = None) -> int:
                        help="with --checks-attempt: the brief receipt of an earlier checks attempt of this WorkNode that "
                             "landed; its checks are never rendered again (a changed input is a fresh run instead); "
                             "repeatable")
+    brief.add_argument("--converted-plans", type=Path, default=None,
+                       help="JSON manifest mapping Plans/<name>.md to its converted copy ({file, sha256}) or its "
+                            "converted parts ([{file, sha256, lines}]); the brief's context is rendered from the "
+                            "converted words and the brief receipt records the manifest and file sha256 values")
     diff = commands.add_parser("scout-diff", help="count WorkNodes that differ between two compiles")
     diff.add_argument("left", type=Path)
     diff.add_argument("right", type=Path)
@@ -13053,6 +13723,7 @@ def main(argv: list[str] | None = None) -> int:
                   file=sys.stderr)
             return 1
         try:
+            held_converted = ConvertedPlans(args.converted_plans, args.root) if args.converted_plans else None
             receipt = compile_scope(index, scope, args.out,
                                     catalogue=ScreenCatalogue(args.screen_catalogue) if args.screen_catalogue else None,
                                     graph=WorkGraph(args.workgraph) if args.workgraph else None, known_paths=args.worknodes,
@@ -13060,8 +13731,8 @@ def main(argv: list[str] | None = None) -> int:
                                     skip_registers_in=args.skip_registers_in, t3_tags=tags, t3_refs_root=args.t3_refs_root,
                                     link_folder=lineage_folders(args.bind or (args.workgraph[0].parent / "bind"
                                                                               if args.workgraph else None))[0]
-                                    if args.bind or args.workgraph else None)
-        except ScopeRefused as error:
+                                    if args.bind or args.workgraph else None, converted=held_converted)
+        except (ScopeRefused, ConvertedRefused) as error:
             print(f"skeleton refused: {error}", file=sys.stderr)
             return 2
         print(receipt["summary"])
@@ -13122,6 +13793,14 @@ def main(argv: list[str] | None = None) -> int:
         bound: dict[str, Any] = {}
         landed: list[tuple[Path, dict[str, Any]]] = []
         skip: dict[str, str] = {}
+        held_converted: ConvertedPlans | None = None
+        held_stats: ConvertedStats | None = None
+        if args.converted_plans is not None:
+            try:
+                held_converted = ConvertedPlans(args.converted_plans, args.root)
+                bound["converted_plans"] = held_converted.receipt()
+            except ConvertedRefused as error:
+                refusals.append(str(error))
         if args.checks_attempt is not None and args.bind_receipt is None:
             refusals.append("--checks-attempt needs --bind-receipt: the current dispatch binding receipt, which marks "
                             "each deferred check ready or waiting")
@@ -13180,6 +13859,22 @@ def main(argv: list[str] | None = None) -> int:
             refusals.append(f"--bind-receipt {args.bind_receipt} records {worknode['worknode_id']} not runnable at its pin: "
                             + not_runnable_text(read["--bind-receipt"]["not_runnable"])
                             + "; it is never built against missing inputs")
+        if not refusals and held_converted is not None and args.checks_attempt is None:
+            group = (worknode.get("context") or {}).get("source_unit_ids") or worknode["request"][
+                "source_plan_unit_ids"]
+            held_problems = [problem for unit_id in group
+                             for problem in [held_converted.unit_problem(index, unit_id)] if problem]
+            if held_problems:
+                refusals.extend(held_problems)
+            else:
+                held_stats = ConvertedStats()
+                try:
+                    fresh = context_for(index, list(group), 40, OWNER_RULES_BUDGET)
+                    context_text = render_context(index, worknode, {}, 100000, fresh["binding"],
+                                                  held_converted, held_stats)[0]
+                    bound["converted"] = held_stats.receipt(len(context_text))
+                except ConvertedRefused as error:
+                    refusals.append(str(error))
         if not refusals and args.checks_attempt is not None:
             text, refusals = render_checks_attempt(worknode, read["--checks-attempt"], read["--bind-receipt"],
                                                    args.fleet_build, args.worknode.parent, index.root, skip)

@@ -5690,6 +5690,7 @@ R7_VERSION = "0.10.0"
 ROUND8 = "0.11.0"
 ROUND9 = "0.12.0"
 ROUND10 = "0.13.0"
+ROUND11 = "0.14.0"
 R7_ITEM_CHECK = "zeta_store_keeps_records"
 R7_RETIRED_LABEL = "Historical (replaced by the purge log)"
 R7_UNNAMED_OLD = "WN-P-005: never-drop trace: acceptance unit ZE-005-A003 is left over without naming a later WorkNode id"
@@ -6967,7 +6968,7 @@ def r9_listing(found: dict[str, Any]) -> list[str]:
     problems = [] if code == 0 else [f"check --list-checks exits {code!r}"]
     if R9_UNBLOCK_LISTED not in row:
         problems.append(f"the unblock row is {row!r}")
-    if not lines or lines[-1].split(";")[0] != f"compiler {ROUND10}":
+    if not lines or lines[-1].split(";")[0] != f"compiler {ROUND11}":
         problems.append(f"check --list-checks ends {lines[-1:]!r}")
     return problems
 
@@ -7026,8 +7027,8 @@ def listing_complete(found: dict[str, Any]) -> list[str]:
     for version, name in (("0.5.0", "managing-decision-id"), ("0.6.0", "leftover-target"), ("any", "envelope")):
         if not any(line.split()[:1] == [version] and name in line.split() for line in lines):
             problems.append(f"check --list-checks has no {version} line for {name}")
-    if not lines or lines[-1].split(";")[0] != f"compiler {ROUND10}":
-        problems.append(f"check --list-checks ends {lines[-1:]!r}, not with compiler {ROUND10}")
+    if not lines or lines[-1].split(";")[0] != f"compiler {ROUND11}":
+        problems.append(f"check --list-checks ends {lines[-1:]!r}, not with compiler {ROUND11}")
     return problems
 
 
@@ -7519,7 +7520,7 @@ def r10_listing(found: dict[str, Any]) -> list[str]:
             problems.append(f"the {name} row does not say what changes from 0.13.0: {rows.get(name)!r}")
     if not re.search(r"every run\s+--for-gate, --for-dispatch\s+share-chain\s", rows["share-chain"]):
         problems.append(f"the share-chain row does not print its hand-off binding: {rows.get('share-chain')!r}")
-    if not lines or lines[-1].split(";")[0] != f"compiler {ROUND10}":
+    if not lines or lines[-1].split(";")[0] != f"compiler {ROUND11}":
         problems.append(f"check --list-checks ends {lines[-1:]!r}")
     return problems
 
@@ -7535,7 +7536,7 @@ def r10b_listing(found: dict[str, Any]) -> list[str]:
             problems.append(f"the {name} row lacks {lacking!r}: {flat!r}")
     if "reaches rule's owner WorkNode to request.ordering.depends_on" in " ".join(" ".join(lines).split()):
         problems.append("the recompile-order row keeps its withdrawn 0.13.0 clause")
-    if not lines or lines[-1].split(";")[0] != f"compiler {ROUND10}":
+    if not lines or lines[-1].split(";")[0] != f"compiler {ROUND11}":
         problems.append(f"check --list-checks ends {lines[-1:]!r}")
     return problems
 
@@ -7887,7 +7888,7 @@ def r10c_list_checks(found: dict[str, Any]) -> list[str]:
     if not interface.startswith(f"{ROUND10} every run --for-gate, --for-dispatch interface-form "):
         problems.append(f"the interface-form row does not bind from {ROUND10} every run and on the hand-off runs whatever "
                         f"version: {interface!r}")
-    if not lines or lines[-1].split(";")[0] != f"compiler {ROUND10}":
+    if not lines or lines[-1].split(";")[0] != f"compiler {ROUND11}":
         problems.append(f"check --list-checks ends {lines[-1:]!r}")
     return problems
 
@@ -8097,7 +8098,7 @@ def r10d_list_checks(found: dict[str, Any]) -> list[str]:
         lacking = [phrase for phrase in phrases if phrase not in flat]
         if lacking:
             problems.append(f"the {name} row lacks {lacking!r}: {flat!r}")
-    if not lines or lines[-1].split(";")[0] != f"compiler {ROUND10}":
+    if not lines or lines[-1].split(";")[0] != f"compiler {ROUND11}":
         problems.append(f"check --list-checks ends {lines[-1:]!r}")
     usage = re.sub(r"(\w-) (?=\w)", r"\1", " ".join(" ".join(found["r10d_usage"][1]).split()))
     for phrase in ("--bind-receipt BIND_RECEIPT", "--checks-attempt CHECKS_ATTEMPT", "needs --bind-receipt"):
@@ -9234,7 +9235,7 @@ def r10e_list_checks(found: dict[str, Any]) -> list[str]:
     visual = next((line for line in lines if re.search(r"\svisual-artifact\s{2,}", line)), "")
     if not visual.split() or visual.split()[0] != ROUND10:
         problems.append(f"the visual-artifact row is {visual!r}")
-    if not lines or lines[-1].split(";")[0] != f"compiler {ROUND10}":
+    if not lines or lines[-1].split(";")[0] != f"compiler {ROUND11}":
         problems.append(f"check --list-checks ends {lines[-1:]!r}")
     usage = " ".join(" ".join(found["r10e_usage"][1]).split())
     if "link" not in usage.split("{")[-1].split("}")[0].split(","):
@@ -14548,6 +14549,510 @@ ROUND6_CARGO_CASES = [
 ]
 
 
+R11_LEGEND_WHOLE = "Synthetic whole legend: labels sit right after the words they label, and the words win."
+R11_LEGEND_PART = "Synthetic part legend: labels sit right after the words they label, and the words win."
+R11_HEADING = "Converted plan text: the plan's words win over the labels"
+R11_MARKER = "Not yet converted: original words"
+R11_MAIN_CRITERION = "The main writer stores each main record once."
+R11_MAIN_INDEX_ONLY = "The main writer prints a violet receipt."
+R11_MAIN_TEXT = (R11_MAIN_CRITERION + " It follows the store contract of OW-001 and Other.md §2.1, keeps the plain "
+                 "note of PL-001, and holds the dry rule of DR-001.")
+R11_OW2_TEXT = " ".join(f"The other keeper entry {number} stays readable under its own key." for number in range(12))
+R11_DOCS = {
+    "Plans/Main.md": ("Main", ["## 1. Main rules", "", "Main writes stay inside one workspace at a time.", ""],
+                      [("MN-001", "Main writer", R11_MAIN_TEXT, [R11_MAIN_CRITERION, R11_MAIN_INDEX_ONLY],
+                        [R11_MAIN_CRITERION], {"depends_on": ["OW-002"]})]),
+    "Plans/Other.md": ("Other", ["## 2. Delivery", "", "### 2.1 Retry rules", "",
+                                 "A failed other delivery retries twice, then parks the record.", "",
+                                 "```", "park(record)", "```", ""],
+                       [("OW-001", "Other store", "Every other record carries a record id. It also carries a checksum.",
+                         ["Every other record carries a record id."], ["Every other record carries a record id."], {}),
+                        ("OW-002", "Other keeper", R11_OW2_TEXT, ["Every other keeper entry stays readable."],
+                         ["Every other keeper entry stays readable."], {})]),
+    "Plans/Plain.md": ("Plain", [], [("PL-001", "Plain note", "The plain note stays in its original words here.",
+                                      ["The plain note stays readable."], ["The plain note stays readable."], {})]),
+    "Plans/DRY_Rules.md": ("DRY_Rules", [], [("DR-001", "Dry rule", "One dry rule binds every writer in the set.",
+                                             ["One dry rule binds every writer."], ["One dry rule binds every writer."], {})]),
+    "Plans/Parted.md": ("Parted", ["## Parted section", "", "Parted keepers hold keys in order.", ""],
+                        [("PT-001", "First keeper", "The first parted keeper holds the first key.",
+                          ["The first parted keeper holds the first key."], ["The first parted keeper holds the first key."], {}),
+                         ("PT-002", "Second keeper", "The second parted keeper holds the second key.",
+                          ["The second parted keeper holds the second key."],
+                          ["The second parted keeper holds the second key."], {}),
+                         ("PT-003", "Third keeper", "The third parted keeper holds the third key.",
+                          ["The third parted keeper holds the third key."],
+                          ["The third parted keeper holds the third key."], {})]),
+    "Plans/Bracket.md": ("Bracket", [], [("BR-001", "Bracket note", "A bracket \u27e6 sits in these words.",
+                                          ["A bracket sits in these words."], ["A bracket sits in these words."], {})]),
+}
+
+
+def r11_label(force: str = "must") -> str:
+    return f"\u27e6{force} | required | firm\u27e7"
+
+
+def r11_insert(body: str, needle: str, label: str) -> str:
+    return body.replace(needle, needle + " " + label, 1)
+
+
+def r11_sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def r11_plan(root: Path, doc: str, title: str, intro: list[str],
+             units: list[tuple[str, str, str, list[str], list[str], dict[str, Any]]]) -> dict[str, tuple[int, int]]:
+    lines = [f"# {title}", ""] + intro + ["## PlanUnits", ""]
+    places: dict[str, tuple[int, int]] = {}
+    for unit_id, name, text, _, doc_criteria, _ in units:
+        heading = len(lines) + 1
+        lines += [f"### {unit_id} - {name}", "", text, ""]
+        places[unit_id] = (heading, len(lines) + 1)
+        lines += ["```yaml", f"plan_unit_id: {unit_id}", "acceptance_criteria:"] + [
+            f"  - {json.dumps(item)}" for item in doc_criteria] + ["```", ""]
+    (root / doc).parent.mkdir(parents=True, exist_ok=True)
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    records = []
+    for unit_id, name, text, criteria, _, extra in units:
+        heading, fence = places[unit_id]
+        location = {"path": doc, "heading": f"{unit_id} - {name}", "heading_level": 3, "heading_line": heading,
+                    "line": fence}
+        unit = {"plan_unit_id": unit_id, "owner_doc": doc, "canonical_text": text, "acceptance_criteria": criteria,
+                "depends_on": [], "status": "accepted", "unit_type": "requirement", "context_scope": "r11",
+                "reasoning_tier": "standard", "gui_related": False, "preserved_exact_tokens": [],
+                "negative_constraints": [], "validation_surfaces": [], "implementation_surfaces": [doc],
+                "source_lineage": [], "source_location": location, **extra}
+        records.append(unit)
+        with (root / "Plans/.plan_index/acceptance_units.jsonl").open("a", encoding="utf-8") as handle:
+            handle.write("".join(json.dumps(
+                {"acceptance_unit_id": f"{unit_id}-A{number:03d}", "plan_unit_id": unit_id, "criterion": criterion,
+                 "criterion_index": number, "owner_doc": doc, "gui_related": False, "source_location": location}) + "\n"
+                for number, criterion in enumerate(criteria, 1)))
+    with (root / "Plans/.plan_index/plan_units.jsonl").open("a", encoding="utf-8") as handle:
+        handle.write("".join(json.dumps(unit) + "\n" for unit in records))
+    return places
+
+
+def r11_part_file(root: Path, doc: str, first: int, last: int, label_needle: str, target: Path) -> dict[str, Any]:
+    text = (root / doc).read_text(encoding="utf-8")
+    lines = text.split("\n")
+    starts = [0]
+    for position, char in enumerate(text):
+        if char == "\n":
+            starts.append(position + 1)
+    body = text[starts[first - 1]:starts[last] if last < len(starts) else len(text)]
+    title = next(line for line in lines if re.match(r"^#[ \t]", line))
+    parent = ""
+    for number in range(first, 0, -1):
+        if re.match(r"^##[ \t]", lines[number - 1]) and not lines[number - 1].startswith("###"):
+            parent = lines[number - 1]
+            break
+    rest = body
+    if rest.startswith(title):
+        rest = rest[len(title):]
+    rest = rest.lstrip("\r\n")
+    head = [title.rstrip()]
+    if parent and not rest.startswith(parent):
+        head.append(parent.rstrip())
+    held = "\n\n".join(head) + "\n\n" + r11_insert(rest, label_needle, r11_label())
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(R11_LEGEND_PART + "\n\n" + held, encoding="utf-8")
+    return {"file": str(target), "sha256": r11_sha(target), "lines": [first, last]}
+
+
+def r11_compile(module: ModuleType, index: Any, root: Path, units: list[str], name: str,
+                manifest: Path | None, budget: int | None = None) -> dict[str, Any]:
+    out = root / name
+    scope: dict[str, Any] = {"compile_id": "pc-r11", "set": "T", "layout": {},
+                             "parts": [{"part_id": "r11", "kind": "core", "one_group": True,
+                                        "select": {"units": units}, "write_folder": "src/r11.rs"}]}
+    if budget is not None:
+        scope["context_budget_chars"] = budget
+    result: dict[str, Any] = {"error": None, "out": str(out), "files": [], "packet": None, "worknode": None,
+                              "receipt": None, "packets": {}}
+    try:
+        converted = module.ConvertedPlans(manifest, root) if manifest is not None else None
+        result["receipt"] = module.compile_scope(index, scope, out, converted=converted)
+    except Exception as error:
+        result["error"] = f"{type(error).__name__}: {error}"
+    if out.is_dir():
+        result["files"] = sorted(path.name for path in out.iterdir() if path.is_file())
+        for path in sorted(out.glob("*.context.md")):
+            result["packets"][path.name] = path.read_text(encoding="utf-8")
+        if result["packets"]:
+            result["packet"] = next(iter(result["packets"].values()))
+        made = sorted(out.glob("WN-*.json"))
+        if made:
+            result["worknode"] = json.loads(made[0].read_text(encoding="utf-8"))
+    return result
+
+
+def r11_cli(compiler: Path, args: list[str]) -> tuple[int, list[str]]:
+    done = subprocess.run([os.sys.executable, str(compiler), *args], capture_output=True, text=True)
+    return done.returncode, (done.stdout + done.stderr).splitlines()
+
+
+def converted_fixture(module: ModuleType, compiler: Path) -> dict[str, Any]:
+    found: dict[str, Any] = {}
+    folder = tempfile.mkdtemp(prefix="wn-r11-")
+    found["folder"] = folder
+    root = Path(folder)
+    (root / "Plans/.plan_index").mkdir(parents=True)
+    (root / "Plans/.plan_index/plan_units.jsonl").write_text("", encoding="utf-8")
+    (root / "Plans/.plan_index/acceptance_units.jsonl").write_text("", encoding="utf-8")
+    (root / "Plans/deferred_acceptance_criteria_registry.json").write_text(json.dumps({"items": []}), encoding="utf-8")
+    places: dict[str, dict[str, tuple[int, int]]] = {}
+    for doc, (title, intro, units) in R11_DOCS.items():
+        places[doc] = r11_plan(root, doc, title, intro, units)
+    (root / "Plans/plans_to_code_handoff.schema.json").write_text(
+        json.dumps({"$defs": {"worknode_request": {}, "build_phase": {"enum": BUILD_PHASES}}}), encoding="utf-8")
+    made = root / "converted"
+    made.mkdir()
+    main_body = (root / "Plans/Main.md").read_text(encoding="utf-8")
+    main_body = r11_insert(main_body, R11_MAIN_CRITERION, r11_label())
+    main_body = r11_insert(main_body, "Main writes stay inside one workspace at a time.", r11_label())
+    (made / "Main.txt").write_text(R11_LEGEND_WHOLE + "\n\n" + main_body, encoding="utf-8")
+    other_body = (root / "Plans/Other.md").read_text(encoding="utf-8")
+    other_body = r11_insert(other_body, "then parks the record.", r11_label())
+    other_body = other_body.replace("park(record)\n```\n", "park(record)\n```\n " + r11_label("verify") + "\n", 1)
+    other_body = r11_insert(other_body, "Every other record carries a record id.", r11_label())
+    (made / "Other.txt").write_text(R11_LEGEND_WHOLE + "\n\n" + other_body, encoding="utf-8")
+    (made / "OtherBad.txt").write_text(
+        R11_LEGEND_WHOLE + "\n\n" + other_body.replace("retries twice", "retries thrice", 1), encoding="utf-8")
+    dry_body = r11_insert((root / "Plans/DRY_Rules.md").read_text(encoding="utf-8"),
+                          "One dry rule binds every writer in the set.", r11_label())
+    (made / "Dry.txt").write_text(R11_LEGEND_WHOLE + "\n\n" + dry_body, encoding="utf-8")
+    bracket_body = (root / "Plans/Bracket.md").read_text(encoding="utf-8")
+    (made / "Bracket.txt").write_text(R11_LEGEND_WHOLE + "\n\n" + bracket_body, encoding="utf-8")
+    parted = places["Plans/Parted.md"]
+    part_one = r11_part_file(root, "Plans/Parted.md", parted["PT-001"][0], parted["PT-002"][0] - 1,
+                             "The first parted keeper holds the first key.", made / "pkt-001/pkt-001.txt")
+    part_two = r11_part_file(root, "Plans/Parted.md", parted["PT-002"][0], parted["PT-003"][0] - 1,
+                             "The second parted keeper holds the second key.", made / "pkt-002/pkt-002.txt")
+    found["places"] = {doc: {unit: list(pair) for unit, pair in held.items()} for doc, held in places.items()}
+    found["part_lines"] = [part_one["lines"], part_two["lines"]]
+    whole = lambda name: {"file": str(made / name), "sha256": r11_sha(made / name)}
+    good: dict[str, Any] = {"Plans/Main.md": whole("Main.txt"), "Plans/Other.md": whole("Other.txt"),
+                            "Plans/DRY_Rules.md": whole("Dry.txt"), "Plans/Parted.md": [part_one, part_two]}
+    variants: dict[str, dict[str, Any]] = {"good": good,
+                                           "no_main": {key: value for key, value in good.items() if key != "Plans/Main.md"},
+                                           "bad_sha": dict(good, **{"Plans/Main.md": dict(whole("Main.txt"), sha256="0" * 64)}),
+                                           "missing": dict(good, **{"Plans/Main.md": {"file": str(made / "Absent.txt"),
+                                                                                     "sha256": "0" * 64}}),
+                                           "bad_text": dict(good, **{"Plans/Other.md": whole("OtherBad.txt")}),
+                                           "overlap": dict(good, **{"Plans/Parted.md": [part_one, dict(part_one)]}),
+                                           "outside": dict(good, **{"Plans/Parted.md": [
+                                               dict(part_one, lines=[9990, 9999]), part_two]}),
+                                           "bracket": dict(good, **{"Plans/Bracket.md": whole("Bracket.txt")})}
+    paths: dict[str, Path] = {}
+    for name, manifest in variants.items():
+        target = root / f"manifest-{name}.json"
+        target.write_text(json.dumps(manifest, indent=1), encoding="utf-8")
+        paths[name] = target
+    found["manifests"] = {name: str(path) for name, path in paths.items()}
+    found["manifest_sha"] = r11_sha(paths["good"])
+    found["file_shas"] = sorted(entry["sha256"] for value in good.values()
+                                for entry in (value if isinstance(value, list) else [value]))
+    index = module.PlanIndex(root, None)
+    found["main_good"] = r11_compile(module, index, root, ["MN-001"], "out-main-good", paths["good"])
+    found["main_plain"] = r11_compile(module, index, root, ["MN-001"], "out-main-plain", None)
+    found["budget_good"] = r11_compile(module, index, root, ["MN-001"], "out-budget-good", paths["good"], budget=300)
+    found["budget_plain"] = r11_compile(module, index, root, ["MN-001"], "out-budget-plain", None, budget=300)
+    found["parted_good"] = r11_compile(module, index, root, ["PT-001"], "out-parted-good", paths["good"])
+    found["refusals"] = {name: r11_compile(module, index, root, ["MN-001"], f"out-refuse-{name}", paths[name])
+                         for name in ("bad_sha", "missing", "bad_text", "overlap", "outside", "bracket", "no_main")}
+    found["refusals"]["source_outside"] = r11_compile(module, index, root, ["PT-003"], "out-refuse-source", paths["good"])
+    direct: dict[str, Any] = {}
+    try:
+        converted = module.ConvertedPlans(paths["good"], root)
+        hint = (parted["PT-001"][0], parted["PT-003"][0] - 1)
+        direct["across"] = converted.passage(
+            "Plans/Parted.md", "The first parted keeper holds the first key. The second parted keeper holds the second key.",
+            hint)
+        direct["inside"] = converted.passage("Plans/Parted.md", "The first parted keeper holds the first key.",
+                                             (parted["PT-001"][0], parted["PT-002"][0] - 1))
+        direct["outside"] = converted.passage("Plans/Parted.md", "The third parted keeper holds the third key.",
+                                              (parted["PT-003"][0], parted["PT-003"][0] + 12))
+        direct["title"] = converted.passage("Plans/Parted.md", "# Parted", (1, 1))
+        main_hint = (places["Plans/Main.md"]["MN-001"][0], places["Plans/Main.md"]["MN-001"][0] + 12)
+        direct["trailing"] = converted.passage("Plans/Main.md", R11_MAIN_CRITERION, main_hint)
+        direct["code"] = converted.passage("Plans/Other.md", "```\npark(record)\n```", (1, 30))
+    except Exception as error:
+        direct["error"] = f"{type(error).__name__}: {error}"
+    found["direct"] = direct
+    packet = found["main_good"].get("packet") or ""
+    worknode = found["main_good"].get("worknode") or {}
+    found["brief"] = module.render_brief(index, worknode, packet) if worknode else ""
+    plain_made = sorted((root / "out-main-plain").glob("WN-*.json")) if (root / "out-main-plain").is_dir() else []
+    brief_out = root / "brief-out/brief.md"
+    if plain_made:
+        found["cli_brief"] = r11_cli(compiler, ["--root", str(root), "brief", str(plain_made[0]),
+                                                "--converted-plans", str(paths["good"]), "--out", str(brief_out)])
+        found["cli_brief_text"] = brief_out.read_text(encoding="utf-8") if brief_out.is_file() else ""
+        receipt_path = brief_out.with_name("brief.receipt.json")
+        found["cli_brief_receipt"] = json.loads(receipt_path.read_text(encoding="utf-8")) if receipt_path.is_file() else {}
+    scope_path = root / "scope.json"
+    scope_path.write_text(json.dumps({"compile_id": "pc-r11-cli", "set": "T", "layout": {}, "parts": [
+        {"part_id": "r11", "kind": "core", "one_group": True, "select": {"units": ["MN-001"]}}]}), encoding="utf-8")
+    cli_out = root / "out-cli-refuse"
+    found["cli_refuse"] = r11_cli(compiler, ["--root", str(root), "skeleton", str(scope_path), "--out", str(cli_out),
+                                             "--converted-plans", str(paths["bad_sha"])])
+    found["cli_refuse_files"] = sorted(path.name for path in cli_out.iterdir() if path.is_file()) if cli_out.is_dir() else []
+    return found
+
+
+def r11_stats(found: dict[str, Any], key: str = "main_good") -> dict[str, Any]:
+    receipt = (found.get(key) or {}).get("receipt") or {}
+    entries = receipt.get("worknodes") or [{}]
+    return entries[0].get("converted") or {}
+
+
+def r11_packet_case(found: dict[str, Any]) -> list[str]:
+    packet = (found.get("main_good") or {}).get("packet") or ""
+    problems = []
+    if packet.count(R11_HEADING) != 1:
+        problems.append(f"converted heading occurs {packet.count(R11_HEADING)} times")
+    if packet.count(R11_LEGEND_WHOLE) != 1:
+        problems.append(f"whole legend occurs {packet.count(R11_LEGEND_WHOLE)} times")
+    if R11_MAIN_CRITERION + " " + r11_label() not in packet:
+        problems.append("the source sentence is not quoted with its label")
+    if "Every other record carries a record id. " + r11_label() not in packet:
+        problems.append("the cross-plan unit is not quoted with its label")
+    if "One dry rule binds every writer in the set. " + r11_label() not in packet:
+        problems.append("the carried plan-wide rule is not quoted with its label")
+    if R11_LEGEND_WHOLE not in (found.get("brief") or ""):
+        problems.append("the brief does not carry the legend")
+    return problems
+
+
+def r11_refusal_case(name: str, words: tuple[str, ...]) -> Any:
+    def judge(found: dict[str, Any]) -> list[str]:
+        held = (found.get("refusals") or {}).get(name) or {}
+        problems = []
+        if not held.get("error"):
+            problems.append(f"{name} compiled instead of refusing: {held.get('files')!r}")
+        if held.get("files"):
+            problems.append(f"{name} wrote files {held['files']!r} while refusing")
+        missing = [word for word in words if word not in (held.get("error") or "")]
+        if held.get("error") and missing:
+            problems.append(f"{name} refusal {held['error']!r} lacks {missing!r}")
+        return problems
+    return judge
+
+
+def r11_cli_refusal_case(found: dict[str, Any]) -> list[str]:
+    code, lines = found.get("cli_refuse") or (None, [])
+    problems = []
+    if code != 2:
+        problems.append(f"skeleton with a bad sha exits {code!r}: {lines!r}")
+    if found.get("cli_refuse_files"):
+        problems.append(f"the refused skeleton wrote {found['cli_refuse_files']!r}")
+    if not any("Main" in line and "sha256" in line for line in lines):
+        problems.append(f"the refused skeleton names no plan and sha256: {lines!r}")
+    return problems
+
+
+def r11_marked_case(found: dict[str, Any]) -> list[str]:
+    packet = (found.get("main_good") or {}).get("packet") or ""
+    stats = r11_stats(found)
+    problems = []
+    if "The plain note stays in its original words here." not in packet:
+        problems.append("the plain cross-plan passage is missing")
+    if packet.count(R11_MARKER) < 1:
+        problems.append("no not-yet-converted marking is shown")
+    if stats.get("not_yet_converted_passages", 0) < 1:
+        problems.append(f"not-yet-converted passages are not counted: {stats!r}")
+    chars = stats.get("not_yet_converted_chars")
+    percent = stats.get("not_yet_converted_percent")
+    if not isinstance(chars, int) or chars <= 0 or not isinstance(percent, (int, float)):
+        problems.append(f"the not-yet-converted share is not recorded: {stats!r}")
+    elif packet and abs(percent - 100 * chars / len(packet)) > 0.2:
+        problems.append(f"share {percent!r} is not {chars} of the packet's {len(packet)} characters")
+    return problems
+
+
+def r11_parts_case(found: dict[str, Any]) -> list[str]:
+    direct = found.get("direct") or {}
+    problems = [f"direct conversion failed: {direct['error']}"] if direct.get("error") else []
+    for key in ("inside", "across"):
+        text, ok = direct.get(key) or ("", False)
+        if not ok or r11_label() not in text:
+            problems.append(f"{key} passage is not converted with labels: {direct.get(key)!r}")
+    across, _ = direct.get("across") or ("", False)
+    if across.count(r11_label()) < 2:
+        problems.append(f"the across-parts passage holds {across.count(r11_label())} labels: {across!r}")
+    for key in ("outside", "title"):
+        _, ok = direct.get(key) or ("", True)
+        if ok:
+            problems.append(f"{key} passage claims a converted copy: {direct.get(key)!r}")
+    parted = found.get("parted_good") or {}
+    if parted.get("error") or not parted.get("packet"):
+        problems.append(f"a source unit inside one part does not compile: {parted.get('error')!r}")
+    elif "The first parted keeper holds the first key. " + r11_label() not in parted["packet"]:
+        problems.append("the in-part source passage is not quoted with its label")
+    if (parted.get("packet") or "").count(R11_LEGEND_PART) != 1:
+        problems.append("the part legend is not shown once for the parted source")
+    return problems
+
+
+def r11_code_case(found: dict[str, Any]) -> list[str]:
+    direct = found.get("direct") or {}
+    text, ok = direct.get("code") or ("", False)
+    packet = (found.get("main_good") or {}).get("packet") or ""
+    problems = []
+    if not ok or ("```\n " + r11_label("verify")) not in text:
+        problems.append(f"the code-block label does not stand on its own line: {direct.get('code')!r}")
+    if ("park(record)\n```\n " + r11_label("verify")) not in packet:
+        problems.append("the packet's code passage lacks its own-line label")
+    return problems
+
+
+def r11_trailing_case(found: dict[str, Any]) -> list[str]:
+    direct = found.get("direct") or {}
+    text, ok = direct.get("trailing") or ("", False)
+    if ok and text == R11_MAIN_CRITERION + " " + r11_label():
+        return []
+    return [f"a passage ending at a labelled word gives {direct.get('trailing')!r}"]
+
+
+def r11_criteria_case(found: dict[str, Any]) -> list[str]:
+    packet = (found.get("main_good") or {}).get("packet") or ""
+    stats = r11_stats(found)
+    listed = stats.get("criteria_index") or []
+    texts = [entry.get("criterion") for entry in listed if isinstance(entry, dict)]
+    problems = []
+    if f"- {R11_MAIN_CRITERION} " + r11_label() not in packet:
+        problems.append("a criterion found in its passage is not shown with its label")
+    if f"- {R11_MAIN_INDEX_ONLY}" not in packet or f"- {R11_MAIN_INDEX_ONLY} " + r11_label() in packet:
+        problems.append("a criterion outside its passage does not keep the index words")
+    if R11_MAIN_INDEX_ONLY not in texts or R11_MAIN_CRITERION in texts:
+        problems.append(f"index-word criteria are listed as {texts!r}")
+    if stats.get("criteria_in_index_words") != len(listed):
+        problems.append(f"criteria count {stats.get('criteria_in_index_words')!r} is not the listed {len(listed)}")
+    return problems
+
+
+def r11_budget_case(found: dict[str, Any]) -> list[str]:
+    def cut(key: str) -> Any:
+        receipt = (found.get(key) or {}).get("receipt") or {}
+        entries = receipt.get("worknodes") or [{}]
+        return (entries[0].get("binding_references") or {}).get("cut")
+    problems = []
+    if cut("budget_good") != cut("budget_plain"):
+        problems.append(f"budget cuts differ with the option: {cut('budget_good')!r} against {cut('budget_plain')!r}")
+    for key in ("budget_good", "budget_plain"):
+        packet = (found.get(key) or {}).get("packet") or ""
+        if "OW-002" not in packet or "[heading only" not in packet:
+            problems.append(f"{key} does not show the budget binding on OW-002")
+    return problems
+
+
+def r11_plain_case(found: dict[str, Any]) -> list[str]:
+    plain = found.get("main_plain") or {}
+    good = found.get("main_good") or {}
+    packet = plain.get("packet") or ""
+    problems = []
+    if R11_HEADING in packet or "\u27e6" in packet or R11_MARKER in packet:
+        problems.append("a packet without the option carries converted material")
+    if (plain.get("receipt") or {}).get("converted_plans") is not None:
+        problems.append("the receipt without the option records converted plans")
+    if plain.get("worknode") != good.get("worknode"):
+        problems.append("the skeleton JSON differs with the option")
+    again = plain.get("packet")
+    if again is None:
+        problems.append("no packet without the option")
+    return problems
+
+
+def r11_receipt_case(found: dict[str, Any]) -> list[str]:
+    receipt = (found.get("main_good") or {}).get("receipt") or {}
+    held = receipt.get("converted_plans") or {}
+    files = held.get("files") or []
+    shas = sorted(entry.get("sha256") for entry in files if isinstance(entry, dict))
+    problems = []
+    if (held.get("manifest") or {}).get("sha256") != found.get("manifest_sha"):
+        problems.append(f"manifest sha256 is recorded as {held.get('manifest')!r}")
+    if shas != found.get("file_shas"):
+        problems.append(f"converted file sha256 values are {shas!r}, expected {found.get('file_shas')!r}")
+    return problems
+
+
+def r11_legends_case(found: dict[str, Any]) -> list[str]:
+    packet = (found.get("parted_good") or {}).get("packet") or ""
+    problems = []
+    if packet.count(R11_LEGEND_PART) != 1 or "Plans/Parted.md" not in packet.split(R11_LEGEND_PART)[0][-200:]:
+        problems.append("the part legend is not shown once naming its plan")
+    main = (found.get("main_good") or {}).get("packet") or ""
+    if main.count(R11_LEGEND_WHOLE) != 1:
+        problems.append("the whole legend is not shown once")
+    return problems
+
+
+def r11_brief_case(found: dict[str, Any]) -> list[str]:
+    code, lines = found.get("cli_brief") or (None, [])
+    text = found.get("cli_brief_text") or ""
+    receipt = found.get("cli_brief_receipt") or {}
+    problems = []
+    if code != 0:
+        problems.append(f"brief with converted plans exits {code!r}: {lines!r}")
+    if R11_MAIN_CRITERION + " " + r11_label() not in text or R11_LEGEND_WHOLE not in text:
+        problems.append("the brief does not quote the converted words under the legend")
+    if not receipt.get("converted_plans"):
+        problems.append(f"the brief receipt records no converted plans: {sorted(receipt)!r}")
+    return problems
+
+
+R11_CASES = [
+    {"id": "r11-whole-packet-quotes-labelled-words-and-legend-once",
+     "source": "round 11 item 1: with --converted-plans a packet quotes labelled source, cross-plan and plan-wide "
+               "words under the files' own legend once, and the brief carries it", "compiled": r11_packet_case},
+    {"id": "r11-sha-mismatch-is-refused", "source": "round 11 item 1 checks: a converted file whose sha256 is not "
+     "the manifest's is refused naming the plan, and nothing is written",
+     "compiled": r11_refusal_case("bad_sha", ("Plans/Main.md", "sha256"))},
+    {"id": "r11-missing-file-is-refused", "source": "round 11 item 1 checks: a missing converted file is refused "
+     "naming the plan, and nothing is written", "compiled": r11_refusal_case("missing", ("Plans/Main.md",))},
+    {"id": "r11-text-mismatch-is-refused", "source": "round 11 item 1 checks: text that does not reproduce the "
+     "original without its labels is refused naming the plan and the first difference",
+     "compiled": r11_refusal_case("bad_text", ("Plans/Other.md", "first difference"))},
+    {"id": "r11-overlapping-parts-are-refused", "source": "round 11 item 1 checks: parts that overlap are refused",
+     "compiled": r11_refusal_case("overlap", ("Plans/Parted.md", "overlap"))},
+    {"id": "r11-part-outside-the-plan-is-refused", "source": "round 11 item 1 checks: a part outside the plan is refused",
+     "compiled": r11_refusal_case("outside", ("Plans/Parted.md",))},
+    {"id": "r11-bracket-in-the-original-is-refused", "source": "round 11 item 1 checks: a label bracket in the "
+     "original plan itself is refused", "compiled": r11_refusal_case("bracket", ("Plans/Bracket.md",))},
+    {"id": "r11-skeleton-cli-refusal-writes-nothing", "source": "round 11 item 1 checks: skeleton --converted-plans "
+     "with a bad sha exits refused and writes no file", "compiled": r11_cli_refusal_case},
+    {"id": "r11-source-in-unlisted-plan-is-refused", "source": "round 11 item 1 step 5: a WorkNode whose source "
+     "plan the manifest does not list is refused while the option is given",
+     "compiled": r11_refusal_case("no_main", ("MN-001",))},
+    {"id": "r11-source-outside-every-part-is-refused", "source": "round 11 item 1 step 5: a WorkNode whose source "
+     "lines sit outside every part is refused", "compiled": r11_refusal_case("source_outside", ("PT-003",))},
+    {"id": "r11-unconverted-cross-plan-passage-is-marked-and-counted", "source": "round 11 item 1 step 5: a "
+     "cross-plan passage without a converted copy keeps its original words under a marked heading, counted with "
+     "its share of the packet", "compiled": r11_marked_case},
+    {"id": "r11-parts-inside-across-and-outside", "source": "round 11 item 1 step 3: a passage inside one part and "
+     "one across two parts are cut from the converted text; lines outside every part and a repeated heading line "
+     "have no converted copy", "compiled": r11_parts_case},
+    {"id": "r11-code-block-label-maps", "source": "round 11 item 1: a code block's own-line label maps with its block",
+     "compiled": r11_code_case},
+    {"id": "r11-label-after-last-word-travels", "source": "round 11 item 1 step 3: a label right after a passage's "
+     "last word is quoted with it", "compiled": r11_trailing_case},
+    {"id": "r11-criteria-found-and-index-kept", "source": "round 11 item 1 step 7: a criterion occurring in its "
+     "unit's passage is shown from the converted text; another keeps the index words and is counted and listed",
+     "compiled": r11_criteria_case},
+    {"id": "r11-budget-counts-original-words", "source": "round 11 item 1 step 7: when the context budget binds, "
+     "the same passages are kept with and without the option", "compiled": r11_budget_case},
+    {"id": "r11-without-the-option-nothing-changes", "source": "round 11 item 1 steps 1 and 8: without the option "
+     "no legend, label, marker or receipt field appears, and the skeleton JSON is the same with the option",
+     "compiled": r11_plain_case},
+    {"id": "r11-receipt-records-hashes", "source": "round 11 item 1 step 6: the receipt records the manifest "
+     "sha256 and each converted file's sha256", "compiled": r11_receipt_case},
+    {"id": "r11-distinct-legends-shown-once", "source": "round 11 item 1 step 4: each distinct legend is shown "
+     "once naming the plans it applies to", "compiled": r11_legends_case},
+    {"id": "r11-brief-takes-converted-plans", "source": "round 11 item 1 step 1: brief --converted-plans quotes "
+     "converted words and its receipt records them", "compiled": r11_brief_case},
+]
+
+
 def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]:
     marks = getattr(module, "retirement_lines", lambda passage: [])
     with tempfile.TemporaryDirectory(prefix="wn-supersession-") as folder:
@@ -14655,6 +15160,19 @@ def run(compiler: Path) -> dict[str, Any]:
                         f"{found.get('round10g_error', '')}{found.get('round10h_error', '')}"
                         f"{found.get('round10l_error', '')}{found.get('round10m_error', '')}"
                         f"{found.get('round10n_error', '')}"]
+        verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
+                         "problems": problems})
+    try:
+        held = converted_fixture(module, compiler)
+    except Exception as error:
+        held = {"error": f"{type(error).__name__}: {error}"}
+    for case in R11_CASES:
+        try:
+            problems = case["compiled"](held)
+            if held.get("error"):
+                problems = [f"converted fixture failed: {held['error']}"] + problems
+        except Exception as error:
+            problems = [f"compiler lacks what this case needs: {type(error).__name__}: {error}; {held.get('error', '')}"]
         verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
                          "problems": problems})
     failed = [verdict["id"] for verdict in verdicts if verdict["status"] == "fail"]
