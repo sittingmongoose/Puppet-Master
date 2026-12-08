@@ -39,14 +39,14 @@
       "worktree_id": null
     },
     "approved_plan_pack": {
-      "acceptance_unit_index_hash": "sha256:ce8e45ca6cf75cd360adbac632213ea33b053342a59fc4d31d624bb159abda4c",
+      "acceptance_unit_index_hash": "sha256:35aede8d86ec6ecfbe8274c67a7c155836dd88ef655de154bda442a12e7e4742",
       "approved_plan_pack_id": "app-pnc019-0001",
       "created_at_utc": "2026-07-06T00:00:00Z",
       "created_by_actor_ref": "actor:pnc019-certifier",
       "final_audit_closure_hash": "sha256:final-audit-pnc019",
       "pack_hash": "sha256:04d7fdbe74084dad0e309e7b0b76255b4123fd928e90b5b2f03b585210760eb4",
       "pack_version": 1,
-      "plan_unit_index_hash": "sha256:d00a603e99332195af23e1daf3f297b15ab236525b57627dc5639579c0d8ba7b",
+      "plan_unit_index_hash": "sha256:97b901a7ce34bc3d1a7ddaab40ed05e07c6658d401ea935fd900f892fcc1e231",
       "planning_run_id": "planning-run-pnc019",
       "planning_run_revision": 7,
       "project_context_snapshot_hash": "sha256:project-context-pnc019",
@@ -244,7 +244,7 @@
       "thread_id": "thread-pnc019"
     },
     "plan_compile_run": {
-      "acceptance_unit_index_hash": "sha256:ce8e45ca6cf75cd360adbac632213ea33b053342a59fc4d31d624bb159abda4c",
+      "acceptance_unit_index_hash": "sha256:35aede8d86ec6ecfbe8274c67a7c155836dd88ef655de154bda442a12e7e4742",
       "approved_plan_pack_id": "app-pnc019-0001",
       "artifacts": [
         "Plans/.implementation_readiness/pnc019_certification_receipt.json"
@@ -277,10 +277,10 @@
       "schema_id": "pm.storage_value.plan_compile_run.v1",
       "schema_version": "1.0.0",
       "source_hashes": {
-        "acceptance_units": "sha256:ce8e45ca6cf75cd360adbac632213ea33b053342a59fc4d31d624bb159abda4c",
-        "plan_units": "sha256:d00a603e99332195af23e1daf3f297b15ab236525b57627dc5639579c0d8ba7b"
+        "acceptance_units": "sha256:35aede8d86ec6ecfbe8274c67a7c155836dd88ef655de154bda442a12e7e4742",
+        "plan_units": "sha256:97b901a7ce34bc3d1a7ddaab40ed05e07c6658d401ea935fd900f892fcc1e231"
       },
-      "source_plan_index_hash": "sha256:d00a603e99332195af23e1daf3f297b15ab236525b57627dc5639579c0d8ba7b",
+      "source_plan_index_hash": "sha256:97b901a7ce34bc3d1a7ddaab40ed05e07c6658d401ea935fd900f892fcc1e231",
       "status": "ready_for_bootstrap_validation",
       "updated_at_utc": "2026-07-06T00:00:00Z"
     },
@@ -1026,25 +1026,25 @@
     "ordinary_product_worknodes_allowed_by_harness": false
   },
   "source_hashes": {
-    "Plans/.audits/event-authority-2026-08-13-currentness/VALIDATOR_RECEIPT.json": "a526498e634bde97da416c4daacd53203e4331a87af530fd707e347a5ad843d3",
-    "Plans/Automated_Testing_System.md": "c410594518918ec9cf51d83ec7baf4a6bfe99c3b1ffd1a495403e838e0e26635",
-    "Plans/Executor_Protocol.md": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
-    "Plans/Goal_Runtime_System.md": "459390e9235103074acbe528858e3ebb3aed895608f13756678ceb34bfb71f47",
-    "Plans/Orchestrator_Page.md": "7598319bf5170ea8966fb3a01c995a29562d1f0814c7f2325b89f8fdb69e6e2a",
-    "Plans/Plan_To_Node_Compilation.md": "bcfb21e9cc75ce829c6c354b9f560beb06ab6316f39908e42b2bc73aee1a029e",
-    "Plans/Planning_Wizard.md": "67530190012d2d1047b325596524a7d225dbd6d351daf8df3cccd76943b053e7",
-    "Plans/Progression_Gates.md": "72df37706b4be279175bd902815fa3c1e190d8ed0cc4ee16755ec08299d8f855",
-    "Plans/UI_Command_Catalog.md": "d7883ac1bb95c153237ec5e5428023cbcf16a1b33cb987ada6785cdfbbdcef29",
+    "Plans/.audits/event-authority-2026-08-13-currentness/VALIDATOR_RECEIPT.json": "0b8cab95c2ecd36a338f712b60f94d9736830c8ef6f3a87f315d23aff204e1b1",
+    "Plans/Automated_Testing_System.md": "c30a88edfec78c67de5ba11a9c63c8e41ef24165373044eedb53f85b71ac7e88",
+    "Plans/Executor_Protocol.md": "156364082cfb812fc8684a3ec016c0f4e7122ec96651d2dd08652de8c3e6b25c",
+    "Plans/Goal_Runtime_System.md": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126",
+    "Plans/Orchestrator_Page.md": "9bbc6ad297982668ce30765cf29b459062d0293042c9d4a6f41014b92832f0bc",
+    "Plans/Plan_To_Node_Compilation.md": "3f752dc1137e06395482f6d256d881f15a2df371bc3282fc88b5357c83a53ae2",
+    "Plans/Planning_Wizard.md": "b32f79169241f488ff5524c2cebdc53e529c9cd644a7f2e0b51b298392c05556",
+    "Plans/Progression_Gates.md": "79ca17260c3b6f70feae00f201bb494665b68c61eb672a6ff85028e922befdef",
+    "Plans/UI_Command_Catalog.md": "7d367ebea0998317236a8b34c63774f7b70a14970c21128679a505577146f34a",
     "Plans/UI_Wiring_Rules.md": "adf1c208b3847ab7ee8c73b52e417e76c3d26b4346ceee58303100a98dac4f71",
-    "Plans/Wiring_Matrix.production.json": "e93f6655f8e7ebedae1d2dbb71af7ef19b88b4e06b100e93806264f4c1022fd1",
+    "Plans/Wiring_Matrix.production.json": "630145da678d1489cd2058917a5a93fb37c10025c08125459199fe2a939a02f6",
     "Plans/event_family_registry.json": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
     "Plans/event_record.schema.json": "bda87b247d841e058758136731734e515ae947f2261b5f90370015603d3bd353",
     "Plans/execution_unit_context.schema.json": "79b7296860794b3671eb7a1b94d17c6504bd76f796c5ea73a493cc64fa5142b9",
     "Plans/storage_recovery_contracts.schema.json": "b00d0e8cbf50b322f9502cb7fadc65dc390390b2cbb917033a24fc373fa485cd",
-    "Plans/storage_value_registry.json": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940",
+    "Plans/storage_value_registry.json": "331a0946fe09c9e5fbea9ef807efd1b382c0daba49113137b1a658c4251751ef",
     "Plans/storage_value_registry.schema.json": "44247285353ed0909cf0b553a81f33a4e4c8760f80e88fb30512a25ae1de2eb6",
     "scripts/pm-pnc019-certification-harness.py": "0106909d0aa894a29da3cccb6d3e0d083240ce4f3f946a1667480c0a08d6ae17",
-    "scripts/pm_pnc019_currentness.py": "3e328d1d028d96f914ea773f8a426e4144a4138e1b1b3852b9257c8d84dba625"
+    "scripts/pm_pnc019_currentness.py": "c21829ffb0abee7452f61a6402ee5b3632bf9db9301eb2a6926fa5435c5c0ec6"
   },
   "status": "pass",
   "storage_validation_summary": {
