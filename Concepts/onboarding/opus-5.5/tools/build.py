@@ -875,7 +875,10 @@ def syntax_check(built: str) -> list[str]:
     import subprocess
     import tempfile
     out = []
-    for sid in ('pm4-settings-js', 'pm-o55-js', 'pm6 boot', 'pm6-js-globals'):
+    blocks = json.loads(base_source.read_source(base_source.BASE / 'manifest.json'))['blocks']
+    project_scripts = tuple(block['id'] for block in blocks
+                            if block['tag'] == 'script' and (block.get('id') or '').startswith('pm7-js-projects-'))
+    for sid in ('pm4-settings-js', 'pm-o55-js', 'pm6 boot', 'pm6-js-globals', 'pm6-js-projects', *project_scripts):
         if sid == 'pm6 boot':  # base/script/script-001.js (the head boot script without an id)
             m = re.search(r'<script>(\s*/\* pm6 boot: .*?)</script>', built, re.S)
         else:
