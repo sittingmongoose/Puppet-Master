@@ -4,7 +4,7 @@
  "family_id": "event-family-filesafe-destructive-override-requested",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2518",
- "decision_section_sha256": "235823287dd6aef88a0731ea4891dd3811afc1eb6632c5f6fbec13888d0955d8",
+ "decision_section_sha256": "6c7093c6dfff27dd88ba472d6e9d5aee0eedbcecdc687b2e755a1f7e38bc0e91",
  "registry_before": {
   "revision": "2026-11-16.167",
   "sha256": "104efa77e535c3461d0aa021ef205e0c83ce8ea253d02db74bb4cd260779eb83",

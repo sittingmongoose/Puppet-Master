@@ -4,7 +4,7 @@
  "family_id": "event-family-config-validation-failed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2500",
- "decision_section_sha256": "e87af70b19b7c8051c37ffa5d3c1cff72767b5e9408e21305a048f677ddcf8db",
+ "decision_section_sha256": "9baa1dbe3a401d4885b7cab8cd5015b8eae13c4dc6bc6a2b5059eea86192ebab",
  "registry_before": {
   "revision": "2026-11-16.138",
   "sha256": "b0ec11a0f0c5cff85ad74ceb65455d2c65e75a2b1d49ac4c2e4aa7e814e66ba0",

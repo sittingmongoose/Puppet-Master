@@ -4,7 +4,7 @@
  "family_id": "event-family-dev-session-restarting",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2511",
- "decision_section_sha256": "cb6acce5aaa2cd84ceb4f57cd01ab4c2c018029fb2b4ba32f0774f8fe8081e04",
+ "decision_section_sha256": "ea32073cb948e18a559afa2b3ccf51fcfb5944c9c9fb3aa082deaf0107ef56ed",
  "registry_before": {
   "revision": "2026-11-16.153",
   "sha256": "45a3b06494273c15e83c7a1e8e248e43a6455c1bca7eb9b510299ed0807d5d19",

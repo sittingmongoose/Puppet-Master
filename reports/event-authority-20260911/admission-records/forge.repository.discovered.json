@@ -4,7 +4,7 @@
  "family_id": "event-family-forge-repository-discovered",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-600",
- "decision_section_sha256": "73b21cc1417c5e85de056b1662454879efa7fa8e0c3da4a50ab42863bd48c469",
+ "decision_section_sha256": "5f957a1a6c081c969c024d938d3b94f7ec257a5d01e2f5a8aa1b8a5726cb1190",
  "registry_before": {
   "revision": "2026-11-15.80",
   "sha256": "a1a73ec37c8203df06aa8dfdd4bd541394c31d30a8238d0eb1e2589953c649c0",

@@ -4,7 +4,7 @@
  "family_id": "event-family-runtime-artifact-cost-usage",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2381",
- "decision_section_sha256": "cff3341bcd8d1c7940c2c1e15acee96757c3b859f3adc2857abd49f3ac13ee81",
+ "decision_section_sha256": "2d963298e10871441aa3eb1d7e63eee0ea4220a6213749316ba308496fecbd1c",
  "registry_before": {
   "revision": "2026-11-16.244",
   "sha256": "68af4e5213dfa3eafaea46a96d50cff7a501afc395adba247c916b7593c89840",

@@ -4,7 +4,7 @@
  "family_id": "event-family-chat-thread-worktree-pre-merge-test-passed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2488",
- "decision_section_sha256": "6058ee7c6b2b35c3da9710fe3bed701cdb324a8858d62f768e4fa5ab1397f36b",
+ "decision_section_sha256": "5f8407d4a2200d40817a236c1023e10ab11f81fc9adc080ea7cbf222426f55c6",
  "registry_before": {
   "revision": "2026-11-16.114",
   "sha256": "a94f16e440ebf0cc6ab03befc4f4a6533e1fca7ba8ac1abfc4261d870f2e0ea4",

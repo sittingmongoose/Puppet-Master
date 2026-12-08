@@ -4,7 +4,7 @@
  "family_id": "event-family-subagent-context-warning",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2571",
- "decision_section_sha256": "126ac9119567a120b11fcc5069d76fca26f057ca7441fb80aea34bd1574a3b32",
+ "decision_section_sha256": "1c0c3f70979fcafc36b5f75e47c3091b03cd64c009ee362323cc7d6c2e5e72ed",
  "registry_before": {
   "revision": "2026-11-16.271",
   "sha256": "58d1b64a11cb8d75e883bbf28a8bd13182d36069dae591193a0a09f48f2a3877",

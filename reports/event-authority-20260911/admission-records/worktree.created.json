@@ -4,7 +4,7 @@
  "family_id": "event-family-worktree-created",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2433",
- "decision_section_sha256": "4c07f3038b8a0b8262979511be4c26a5a8a2de03ce22fd533266c5f8ab65b4b5",
+ "decision_section_sha256": "d6a85c5c44ecbcf37eedb58f7bb147b0ba831b3c1c1f5db8e940dfad9d90062d",
  "registry_before": {
   "revision": "2026-11-16.296",
   "sha256": "cfa10c4f1f5f5d303e9d209aae38b1628a8a5c9943f1ba952526e373f3efa02b",

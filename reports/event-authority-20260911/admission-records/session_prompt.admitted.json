@@ -4,7 +4,7 @@
  "family_id": "event-family-session-prompt-admitted",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-645",
- "decision_section_sha256": "863a650f0fffef74f6620ac8908508a1248f1af80caee9847cc23e70200733b1",
+ "decision_section_sha256": "41c766a1ff3b53ae3108218c68853140786f471ac7d136453e18fefa280871f9",
  "registry_before": {
   "revision": "2026-11-15.125",
   "sha256": "a9bcfa90ffe331f057e152fc05a15e11f21936a1f36c5ebd76fb7a1d0600443a",

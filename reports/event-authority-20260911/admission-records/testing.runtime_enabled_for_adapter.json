@@ -4,7 +4,7 @@
  "family_id": "event-family-testing-runtime-enabled-for-adapter",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-685",
- "decision_section_sha256": "f865d099c22843505abf787faefac0c5e8f877e5d396938d6ddc961ee3bd734f",
+ "decision_section_sha256": "0d28fa76518b16a749e54edcb929dcea68da3d502db3bbf4669d23bbaf5af067",
  "registry_before": {
   "revision": "2026-11-15.165",
   "sha256": "27f24eea1f3055916e4f160e6dbdf403fcd047dc8eeb2d1a762c9a102f04cd8b",

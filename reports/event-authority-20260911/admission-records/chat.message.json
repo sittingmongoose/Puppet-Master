@@ -4,7 +4,7 @@
  "family_id": "event-family-chat-message",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2476",
- "decision_section_sha256": "e82768f4d452376d13f8267a5efbc30faeb877f6572bb2a892633c2552d67130",
+ "decision_section_sha256": "842aea6ac4935649c43f945bbc26a74cf7d210c93775d8939152603507306c3d",
  "registry_before": {
   "revision": "2026-11-16.102",
   "sha256": "cf5b7c6cad2330fb06f616d117d7a2fd310cfc0b0d4626cf5f944e07fefd1c7a",

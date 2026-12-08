@@ -4,7 +4,7 @@
  "family_id": "event-family-runtime-quota-wait-started",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-638",
- "decision_section_sha256": "b59e9f397ac16df00e9a9c59505bbaf2e90c8645b150f4468786f51535ad0df3",
+ "decision_section_sha256": "17cceacb9bc49294d516b1de4b755c191fad6535be0d78f3530448d9b01d19ec",
  "registry_before": {
   "revision": "2026-11-15.118",
   "sha256": "a380ae39f92027c19a555a93d20e8815b7b787755032a52af3a71eadfab7240a",

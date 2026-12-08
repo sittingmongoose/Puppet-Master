@@ -4,7 +4,7 @@
  "family_id": "event-family-remote-access-public-security-violation-detected",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2551",
- "decision_section_sha256": "79106b94b6a61e9e6607d4582f98de5b4b102cf3fb0a3db564f0d47ee95f95c6",
+ "decision_section_sha256": "1d8a075374f6c217e085b919d297505ae6646f5c72cb7cea8626de5de90074c3",
  "registry_before": {
   "revision": "2026-11-16.226",
   "sha256": "4940071fa5c5c2f47e29e28fe7679b2e16440ff0040bd70cfa73761b0cba9ef4",

@@ -4,7 +4,7 @@
  "family_id": "event-family-forge-mirror-sync-started",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-593",
- "decision_section_sha256": "7d28073ff2e907d9a131403337eb021656dfd6ed6ddd90517cac406d5beb734b",
+ "decision_section_sha256": "cbdf29037846178e964af2c8910b9202938427b84c8ad966273cce51920ce565",
  "registry_before": {
   "revision": "2026-11-15.73",
   "sha256": "26ff7806c07b37a29d5520b338d89b918ea32d73d72bab4adea0e07966f489b6",

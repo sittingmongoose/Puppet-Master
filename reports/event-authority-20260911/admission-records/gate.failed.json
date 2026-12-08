@@ -4,7 +4,7 @@
  "family_id": "event-family-gate-failed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2316",
- "decision_section_sha256": "5c4967d525c09c22daea0c9fc3ee42abcedb9c62b596e2cfeacc52c89226ff97",
+ "decision_section_sha256": "a0b8943cc6e8a9ea6d845be0c60c0c8feddbb156b6df4f2d62b1d9452d0bf14b",
  "registry_before": {
   "revision": "2026-11-16.179",
   "sha256": "a1f57f3b16ce4d17a13aa461aca5446bbedcd61d6f17975128c1fd6fc4374b27",

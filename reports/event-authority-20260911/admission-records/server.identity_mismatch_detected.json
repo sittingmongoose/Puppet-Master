@@ -4,7 +4,7 @@
  "family_id": "event-family-server-identity-mismatch-detected",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2567",
- "decision_section_sha256": "cf139295c0d72ec2e89162cdbfee2ae2c79100efc2a8d3ff32c9589d30bab730",
+ "decision_section_sha256": "accefde69242b3a864822df376fea3ecc5f9ba3f8c4d68eaa324b93e3d4038b7",
  "registry_before": {
   "revision": "2026-11-16.267",
   "sha256": "41b80fd36833500c144fb26d49aaddfe481525444fe19777b359f11775e9b407",

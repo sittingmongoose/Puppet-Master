@@ -4,7 +4,7 @@
  "family_id": "event-family-auth-github-token-polling",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2455",
- "decision_section_sha256": "99798d6f7c09dffa2206142b2a74945b0be53b1b54ca96f71fa0f16ee0d91474",
+ "decision_section_sha256": "4202ad8560c43017948cda300e5e51d683ba1b8fc039829f1a6ed3ae0fcbb27f",
  "registry_before": {
   "revision": "2026-11-16.12",
   "sha256": "00c9224678e694491c50085d4d6b55ced0b6e7e11b95bb205748cf3b31252e1a",

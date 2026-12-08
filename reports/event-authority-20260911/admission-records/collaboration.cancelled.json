@@ -4,7 +4,7 @@
  "family_id": "event-family-collaboration-cancelled",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2256",
- "decision_section_sha256": "a4e2ecad9516d3f32ad702b7bb41f7ee7f885e19fd2dfcb4651a2069f0f2d39e",
+ "decision_section_sha256": "bfe54bd00d1218b6e32656c55be919e32fefb174dcbd45d293331baf0bf4435c",
  "registry_before": {
   "revision": "2026-11-16.119",
   "sha256": "a6931daaaca95b83732f746883014ee4f307e81000a1ed9f02f059ef7458e0f9",

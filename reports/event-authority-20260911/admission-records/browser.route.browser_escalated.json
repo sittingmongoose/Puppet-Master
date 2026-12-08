@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-route-browser-escalated",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2194",
- "decision_section_sha256": "ffc8bbcc2e01384212431d26b6f3079d8735a67ee2d86a0d937605c4bf855f7b",
+ "decision_section_sha256": "bf058bfda8fa6a7dd074bbd8ba22798dcf2fc62ca7e0758c903a123282e6059e",
  "registry_before": {
   "revision": "2026-11-16.57",
   "sha256": "52e2b2710c205c6413556fe8c702d0f6aa184cddcd02e6290d8e205935da9812",

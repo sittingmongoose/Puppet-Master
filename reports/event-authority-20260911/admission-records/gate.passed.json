@@ -4,7 +4,7 @@
  "family_id": "event-family-gate-passed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2317",
- "decision_section_sha256": "8d05a1c2c79844fcd7f435730d30631c899a2c2abb66a2987362273415bdf0da",
+ "decision_section_sha256": "ad483427407fb7790a80ada9f18409030197633489d2149c52f05e0d2a9d4a7a",
  "registry_before": {
   "revision": "2026-11-16.180",
   "sha256": "33b9b7879026ac0d730f2d731d984c773531b86bca1b3b5b79035451226153c7",

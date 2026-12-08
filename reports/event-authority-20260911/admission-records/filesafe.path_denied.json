@@ -4,7 +4,7 @@
  "family_id": "event-family-filesafe-path-denied",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2520",
- "decision_section_sha256": "1ad3bf26ada7585dfc9ffdab7df20eb4852e5bb0411e001ecd27857f3f430f64",
+ "decision_section_sha256": "ba9173c4b76b992c57a41d1ad5861ad28a7c9ed895be90a7c4796c7ad1279b25",
  "registry_before": {
   "revision": "2026-11-16.169",
   "sha256": "a1cf33a77331217e352424314853818323978524601b1abbf1686a7ed9809835",

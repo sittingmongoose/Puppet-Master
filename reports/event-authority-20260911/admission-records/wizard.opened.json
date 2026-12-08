@@ -4,7 +4,7 @@
  "family_id": "event-family-wizard-opened",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2594",
- "decision_section_sha256": "9425a86330bf9be305b9fb44e823956ce5a599ac2192e0067390d1e3addb4b49",
+ "decision_section_sha256": "dcf9ac07f24b91dc5c48f66876d789f1bd228d09e01e09827d189caf3cddb0ea",
  "registry_before": {
   "revision": "2026-11-16.294",
   "sha256": "bbdd96dabae4de692ba73caf8a03281eff7363523a1b2aa2db05b6dea25f5a3b",

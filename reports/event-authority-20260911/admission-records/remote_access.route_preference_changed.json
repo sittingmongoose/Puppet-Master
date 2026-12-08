@@ -4,7 +4,7 @@
  "family_id": "event-family-remote-access-route-preference-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2554",
- "decision_section_sha256": "7402175bcc72daaa877992e7eb0dfa348ecb5cdacff409a317912a8ba3729111",
+ "decision_section_sha256": "f4633f874b2ca689954a8ce8fab79d6798a4e48b5d964142fb0ea44cc4140760",
  "registry_before": {
   "revision": "2026-11-16.229",
   "sha256": "fc569b0ee6e216371c480d426a64c1f97694bb5a1800ac62f3bb37e8e4465c36",

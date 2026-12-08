@@ -4,7 +4,7 @@
  "family_id": "event-family-subagent-output-truncated",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2577",
- "decision_section_sha256": "cdc7d99d7af8316a72cbdbd1a082f0c80abea1795c4efee0f83a35304fe7253b",
+ "decision_section_sha256": "c727788e10536599ec0fa8473e7fec6fa9517201ceaf653ed1443c9cb41b3ad6",
  "registry_before": {
   "revision": "2026-11-16.277",
   "sha256": "fdfb61952222fe07de372e2b088ee4d4e40039198361cce2a8c0cbfdedcdf976",

@@ -4,7 +4,7 @@
  "family_id": "event-family-chat-thread-worktree-pr-created",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2485",
- "decision_section_sha256": "d9e10d05ba48165feb9e96edb9ff4c8688013980dd09ab65c4ecdf1cb6cd364b",
+ "decision_section_sha256": "2715b63b15f37a007071c506df531fb3116bed42826dbf516cf62ee00df5f72a",
  "registry_before": {
   "revision": "2026-11-16.111",
   "sha256": "360bcadd66f887db57dca456d3160eaf6eb26f325424de55c1e617d3cabe3ad7",

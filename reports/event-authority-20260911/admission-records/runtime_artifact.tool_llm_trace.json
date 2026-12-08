@@ -4,7 +4,7 @@
  "family_id": "event-family-runtime-artifact-tool-llm-trace",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2392",
- "decision_section_sha256": "26cd09ed2d85ab8140433bf8d0dce083cdcaa283bc7805b6e67c82ed8f256ccc",
+ "decision_section_sha256": "16f85000f3b33f1cc5c677f0a16c599f6b473d77f9b20338c16b0f78acb720b1",
  "registry_before": {
   "revision": "2026-11-16.255",
   "sha256": "3cd2c093b15a00c9607ad3a67cbdcea419d10402ec3eee5648e33c27e28ba9a7",

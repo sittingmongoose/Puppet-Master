@@ -4,7 +4,7 @@
  "family_id": "event-family-server-connection-state-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2563",
- "decision_section_sha256": "247f524ee81e935c29380d5004b1162f75b4c299c4fbec85ee08a63ca40ebc3f",
+ "decision_section_sha256": "270d299a955462deab5bba94db5f273aad5e5321c377f80fa6a402272b7ca927",
  "registry_before": {
   "revision": "2026-11-16.263",
   "sha256": "5cbecbbfead36a50c7758a0e7157dd5a4196ec9ba367bf4a0051dd72b27a48c9",

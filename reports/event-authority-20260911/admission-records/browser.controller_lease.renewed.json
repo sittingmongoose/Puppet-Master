@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-controller-lease-renewed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2160",
- "decision_section_sha256": "15b3dd70a86044a9e6236254e96bc0e91129845380ba51f7b3ab9a2b0cd4c252",
+ "decision_section_sha256": "8fe5f55961631b3f2f43aeea9d0b4b2237e741a2d3321a7e612408743d910a5f",
  "registry_before": {
   "revision": "2026-11-16.23",
   "sha256": "cc1569dd99876bd7b0d170d1328efdbe2aee955393aa0cb2626193427f0564c7",

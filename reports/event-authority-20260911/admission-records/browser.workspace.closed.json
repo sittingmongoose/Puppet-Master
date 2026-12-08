@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-workspace-closed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2208",
- "decision_section_sha256": "2edd1c31b3e41acc9ad4f54ea74e710f9c50d530aab2f51f25b42df79909d15a",
+ "decision_section_sha256": "174165103a0e798c41bfaf74bc7a0b2dfdc06185284b307eb9fd2f77d7667728",
  "registry_before": {
   "revision": "2026-11-16.71",
   "sha256": "cccbf9ab70645ceb4f278e2fe4f5b157eac9c9d8ced1d092a34383a2e4f4b3c8",

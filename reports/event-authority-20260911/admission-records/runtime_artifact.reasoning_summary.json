@@ -4,7 +4,7 @@
  "family_id": "event-family-runtime-artifact-reasoning-summary",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2387",
- "decision_section_sha256": "fcb332a6f3ece834b7b1401b888bbf1a318fd8df1d8beef60f13052f0e610f70",
+ "decision_section_sha256": "3cf1351a78d2c996ba94a6263a3a5ce49446081b358314c041afa69d4ac8e8eb",
  "registry_before": {
   "revision": "2026-11-16.250",
   "sha256": "ddb0aabf6cac1f5964ef77c9658e899620fa6c4e0375bada3cc9521bda91c47a",

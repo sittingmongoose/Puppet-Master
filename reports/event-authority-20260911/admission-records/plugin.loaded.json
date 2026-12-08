@@ -4,7 +4,7 @@
  "family_id": "event-family-plugin-loaded",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2542",
- "decision_section_sha256": "2e84cde6872cf143a3e56c5ff0729b18dc6a07cf51ed9d90c2f8c66c1e82d5aa",
+ "decision_section_sha256": "823d411c8dc9b333e59b3a09887f4bf590619f9c834e6c14727b63273c27db93",
  "registry_before": {
   "revision": "2026-11-16.215",
   "sha256": "c84fd8795b8bb13190748e0f42b352743b9d8991609fa8c87d4a8374dda16226",

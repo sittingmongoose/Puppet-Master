@@ -4,7 +4,7 @@
  "family_id": "event-family-persona-deleted",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2532",
- "decision_section_sha256": "eb99d9b2195e832c46e672376bf73a990aedd1aa3b659b8e45db92cff0ac3c48",
+ "decision_section_sha256": "a160e52d44e640bf149f38174a1a31e75b8e88daa0e3f0c17ffe5eb040bf4033",
  "registry_before": {
   "revision": "2026-11-16.205",
   "sha256": "ae6055bf22a8ecf647bd2955590ec288e26b9df2a0b51033bbe206f949fac18c",

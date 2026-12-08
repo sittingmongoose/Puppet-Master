@@ -4,7 +4,7 @@
  "family_id": "event-family-alert-dismissed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2138",
- "decision_section_sha256": "b8b286be9a912945533f4ec9afd6b687e9102fe0154304a941674d73067bcb71",
+ "decision_section_sha256": "0b4dd2be40798ca1307ed72f9555d98b87c53bf0aeb699b2e0977f5be4e43fad",
  "registry_before": {
   "revision": "2026-11-16.1",
   "sha256": "65bcf396439692a0a880b5550ca07725a2603ed43b32bab9657b9c3cc60f65d7",

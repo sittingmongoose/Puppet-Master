@@ -4,7 +4,7 @@
  "family_id": "event-family-autonomy-ceiling-checked",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-563",
- "decision_section_sha256": "41b02a27cfaf44056027e913cf4a58758ef45095e16945c10efe6fbdeeaf8ea2",
+ "decision_section_sha256": "4191927b158725d5f84508b47d1293fc60b569e6f422ac6a839874a533ad19fe",
  "registry_before": {
   "revision": "2026-11-15.43",
   "sha256": "5b83725a00182f9dda7fbf13bc2712eece7b84497e705a95f307485008953c87",

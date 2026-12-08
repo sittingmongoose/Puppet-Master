@@ -4,7 +4,7 @@
  "family_id": "event-family-memory-gist-state-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-535",
- "decision_section_sha256": "9f257d9234713a6bd83f3e5493953a1b0a15f99cea79378eb232655841cd4a4d",
+ "decision_section_sha256": "9d4c3e3fc446576dcb7467e9f7251fe1a8025b0b4ea77d85705e90a2962dc794",
  "registry_before": {
   "revision": "2026-11-15.15",
   "sha256": "3937a9c5a55368a070446181832f1e141545cf43ee78eb01ce1ea8c8cf71c27f",

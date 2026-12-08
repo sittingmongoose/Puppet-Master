@@ -4,7 +4,7 @@
  "family_id": "event-family-goal-continuation-evaluated",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-619",
- "decision_section_sha256": "c6776cbf51a156c3738b300cd93179dba42427e83a55787003c396368b2575a8",
+ "decision_section_sha256": "ec404e4da9208dea076ba0fa9343ff7df6a3bdd6284d5ee42881cd9cbf7f90dc",
  "registry_before": {
   "revision": "2026-11-15.99",
   "sha256": "9b4af643fc268a075c2c351125b4bdf200e3c267b80ee3680ec2edab15f27755",

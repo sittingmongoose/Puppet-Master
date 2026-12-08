@@ -4,7 +4,7 @@
  "family_id": "event-family-collaboration-message-added",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2261",
- "decision_section_sha256": "7bf2ad96cb2d04d019223a49797099a62102ad79a7485ebcfb82c2f31b3f6992",
+ "decision_section_sha256": "bfdac10f031021710a8f33f3b7f30e2a1fd7229a00818007724689ee5affbee0",
  "registry_before": {
   "revision": "2026-11-16.124",
   "sha256": "edfaeac93323042761f3f9b9ab90c83adabf8f5145dcf78f793c0e778517f9e9",

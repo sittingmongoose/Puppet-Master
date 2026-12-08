@@ -4,7 +4,7 @@
  "family_id": "event-family-chat-thread-worktree-merged",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2484",
- "decision_section_sha256": "9db3d20c31f8b79c7dda48a745e084c9a881b16e7254d80ec0b20a6d2292ce3b",
+ "decision_section_sha256": "78f3b2f79604d6fbbbecf2ec217cd62f4ae40420845ddb3b004e6f8d43883c26",
  "registry_before": {
   "revision": "2026-11-16.110",
   "sha256": "69a5268981b96a4c8fdad192a8f2c2c905f10517b839edc449b4ace930686bdc",

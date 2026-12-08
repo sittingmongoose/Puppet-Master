@@ -4,7 +4,7 @@
  "family_id": "event-family-artifacts-demonstration-video-failed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-554",
- "decision_section_sha256": "cebea1fd16ab73b9d86d036f87e2f54fbe461a4bc7f0df2608485ca6c8577f74",
+ "decision_section_sha256": "91bf03cbc2af37b87d027398fc9cfbb47dc5198faf725085bf7ea1e08d04e895",
  "registry_before": {
   "revision": "2026-11-15.34",
   "sha256": "910249c0c4b1dbdbebd201ef53dea6614b6731e64965f11d94ea999d1f12c3c4",

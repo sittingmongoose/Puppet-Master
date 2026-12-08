@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-program-paused",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2174",
- "decision_section_sha256": "2d3a1f8aedd45c16b426339b1b8611f01e3bde02dc50f33012aba94f2d196fc1",
+ "decision_section_sha256": "45d1d9bd3e85079eb1c5d5e503c0cab4bfdf9e5df9523e7b4f830fb664a13020",
  "registry_before": {
   "revision": "2026-11-16.37",
   "sha256": "5d39f867fdd62a3aa60d8bed24acb7b98e253c7e0c1601e09a8f40a98ea2a664",

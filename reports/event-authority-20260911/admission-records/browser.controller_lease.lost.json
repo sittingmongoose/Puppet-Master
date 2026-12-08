@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-controller-lease-lost",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2159",
- "decision_section_sha256": "603818a1a01ae8e74ef61785d72c76905e29c078a74b3b0afb058974ef19d727",
+ "decision_section_sha256": "bcfec228f829127cc7b28280673e043d169ecff851c1cec96aba392d6f5700fe",
  "registry_before": {
   "revision": "2026-11-16.22",
   "sha256": "5a9cc886f64f194326560a642cbe24fa6f43df5f7ea06c92a93e4c2a3a1f9645",

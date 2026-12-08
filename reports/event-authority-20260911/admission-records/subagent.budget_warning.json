@@ -4,7 +4,7 @@
  "family_id": "event-family-subagent-budget-warning",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2568",
- "decision_section_sha256": "011eaead59572d2caf4994196cca25c2631149ba813a8abeb9d7af90ea94e272",
+ "decision_section_sha256": "22fc98d46282f9f7bf3c534f495cd50b75ab59ce0f7b7378375448960e982473",
  "registry_before": {
   "revision": "2026-11-16.268",
   "sha256": "fffbf1dd7bba37cbb0f8fc999df49998433583278fc7668cff1bf8b07a07fb07",

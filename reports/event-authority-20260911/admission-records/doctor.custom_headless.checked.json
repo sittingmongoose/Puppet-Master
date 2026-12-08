@@ -4,7 +4,7 @@
  "family_id": "event-family-doctor-custom-headless-checked",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2515",
- "decision_section_sha256": "d50a52147e717b8ad6c764f938ce1ce6a61737018b424717b2b9039d301066c6",
+ "decision_section_sha256": "cae9e60b24f204a8637f0d027fd81e90e4274b3bdc5df9a76c780519ac39e596",
  "registry_before": {
   "revision": "2026-11-16.157",
   "sha256": "40f00ed142631d217f6db2955fd8cdf8c331ebdf180563451da4f13895e641cb",

@@ -4,7 +4,7 @@
  "family_id": "event-family-filesafe-policy-degraded",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2521",
- "decision_section_sha256": "9a6e3211d878d282541778a58fa6e82b50f2031eb4a76296d97dc31fe3835451",
+ "decision_section_sha256": "69fbe3c945b1e864b962f568ee6a247441a22daf02ba9e58e8b8d28d382ede77",
  "registry_before": {
   "revision": "2026-11-16.170",
   "sha256": "3ea6f3955d6e738628baac1c812191ab15cf218d8ef1feaef43e0d16bfa4f20a",

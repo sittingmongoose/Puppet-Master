@@ -4,7 +4,7 @@
  "family_id": "event-family-forge-review-created",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-605",
- "decision_section_sha256": "bb58fd777d9b52edab7221c82d4c36168cb9d0cc7e08d466b37494dca31d20df",
+ "decision_section_sha256": "249ccf7fc05837339b5d6ced7ba55f89ff82c783d77c4653987dbc6cc9654064",
  "registry_before": {
   "revision": "2026-11-15.85",
   "sha256": "04316152e3a93c7995325c0790e9d0f03df2dc9c0d07573686d1c032b806e2f4",

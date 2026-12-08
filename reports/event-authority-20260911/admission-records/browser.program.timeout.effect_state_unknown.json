@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-program-timeout-effect-state-unknown",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2182",
- "decision_section_sha256": "4e26b76a518c1efc29082e9080047f20043c63514cb5f68dfb00be529ae16b8a",
+ "decision_section_sha256": "ee0443e0b1a41a5fab0b3ef5c4b9d50329d0b474f5024e98937c0d1b54fde87a",
  "registry_before": {
   "revision": "2026-11-16.45",
   "sha256": "3130ee05b86462fff9eb12d8216befb6ef21366f18e91c6785f46d22c64a6c9a",

@@ -4,7 +4,7 @@
  "family_id": "event-family-bsd-assignment-started",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2212",
- "decision_section_sha256": "db1a9754d694309ab9696dd93f61d8dc969d972926dbea6fd5e8ef84c7d3fa23",
+ "decision_section_sha256": "0c4a439d95e1acf6c2cf1376400b6581e3241afdd0dc9cec7f14345f4bc98b57",
  "registry_before": {
   "revision": "2026-11-16.75",
   "sha256": "d7f0a607c38ab90ef5e67fd3b5ba745f2c944b975fef6b1591884a0426130aef",

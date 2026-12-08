@@ -4,7 +4,7 @@
  "family_id": "event-family-bsd-review-timed-out",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2222",
- "decision_section_sha256": "b5f02744ae888364090b7105547c5b0b9cc39331f122e25e20bf5aa850c4db9b",
+ "decision_section_sha256": "68edcc130eadd8c9c0aa1dd5bb2e561d4ae16703a680d3b3dc4f5aa5af6e6845",
  "registry_before": {
   "revision": "2026-11-16.85",
   "sha256": "eebbd92413317c010d320c1f94180958a3c9a5a5546074892e19adfb2e6ae9ad",

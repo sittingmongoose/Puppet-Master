@@ -4,7 +4,7 @@
  "family_id": "event-family-wizard-unblocked",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2595",
- "decision_section_sha256": "d2b3a4c2a675b741b52daf33913dc8fcb75e01ef0862c6309b27b685522f302a",
+ "decision_section_sha256": "690c1f6fea1709c9ab5cb5c8503381725fb9d0b4f929cb2562eb62d8ada5bfa8",
  "registry_before": {
   "revision": "2026-11-16.295",
   "sha256": "72d43d91c0f10ded3cbca67ef3a157bd65dec0ed3eecfbd04a301283a61aaf19",

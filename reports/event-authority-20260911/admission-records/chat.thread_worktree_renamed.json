@@ -4,7 +4,7 @@
  "family_id": "event-family-chat-thread-worktree-renamed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2490",
- "decision_section_sha256": "57e8f1d7541bcb8e8fe9cf2a991b7b0b4827174ee8fac0229e1b040c480e75b6",
+ "decision_section_sha256": "8000fdabf43f88beef6534c8203a42b0beb78570b449e8203c731b4ae651f6fe",
  "registry_before": {
   "revision": "2026-11-16.116",
   "sha256": "40a826d9d04295c047b836e9e43a7a81a80ebf4a381d6624fca993923854499a",

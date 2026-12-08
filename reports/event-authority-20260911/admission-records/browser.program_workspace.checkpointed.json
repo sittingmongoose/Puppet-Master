@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-program-workspace-checkpointed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2185",
- "decision_section_sha256": "90588870cb249c11e2059b5722e4ce69f9c751f3bb560defab8e9e928bc419e2",
+ "decision_section_sha256": "ac940282f3df5c7180196f60c9afdb4f09b3f0d61debd3a3903d40cb76630036",
  "registry_before": {
   "revision": "2026-11-16.48",
   "sha256": "dd2bd6dc79f3074997fcd78f6db2469ec627e45419368ff43dac8be85c17c33c",

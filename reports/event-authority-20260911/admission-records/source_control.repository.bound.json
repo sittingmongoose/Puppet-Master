@@ -4,7 +4,7 @@
  "family_id": "event-family-source-control-repository-bound",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-659",
- "decision_section_sha256": "8c3c41e6ebc9ccfd40478061efa92b45f1b5cfbf8be937b5595dfb756794d026",
+ "decision_section_sha256": "e0524ac151a0de8395028e7d615a131d169c94ee98879ca63e28d577fd9d3510",
  "registry_before": {
   "revision": "2026-11-15.139",
   "sha256": "5f377f2c447e6291261d4412f19d01cf9439c3ab5e25251b92061b1553340e95",

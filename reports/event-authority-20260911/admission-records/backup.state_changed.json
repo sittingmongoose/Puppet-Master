@@ -4,7 +4,7 @@
  "family_id": "event-family-backup-state-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2457",
- "decision_section_sha256": "57b33a812a9111377af35cd55cba6714492af9850dac2b7a183edeb6ee0421e9",
+ "decision_section_sha256": "26bd99f8e99a66133c4424e320e81de18a957214ece54d6b058cde4f1df461bd",
  "registry_before": {
   "revision": "2026-11-16.14",
   "sha256": "6e5f154581e14fb10b2af7e417767bc979df542c80f799ef30b2f2df04b4c7ef",
