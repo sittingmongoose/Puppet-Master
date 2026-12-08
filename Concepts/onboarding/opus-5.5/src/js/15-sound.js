@@ -1499,7 +1499,9 @@
   function drop(item, why, by) { item.entry.dropped = why; if (by) item.entry.by = by; }
   /* one playing sound fades out over s seconds (it gives way, or a rest begins) */
   function fade(h, s) {
-    if (!h || !S.ctx) return;
+    if (!h) return;
+    h.cut = true;
+    if (!S.ctx) return;
     const t = S.ctx.currentTime;
     [h.gain, h.send].forEach((n) => { if (!n) return; try { n.gain.cancelScheduledValues(t); n.gain.setValueAtTime(n.gain.value, t); n.gain.linearRampToValueAtTime(0, t + s); } catch (_) {} });
   }
@@ -1748,9 +1750,19 @@
 
   /* one sound: its chain (level and trim, darker when quiet, placed toward the click or where its helper stands) and
      the kit's recipe (or its pre-rendered take) */
+  function sfxGain() {
+    if (window.PipSound && typeof window.PipSound.volume === 'function') {
+      const v = +window.PipSound.volume('sfx');
+      return Number.isFinite(v) ? Math.max(0, Math.min(1.5, v)) : 1;
+    }
+    return 1;
+  }
   function voice(item, offlineContext) {
     const ctx = typeof OfflineAudioContext !== 'undefined' && offlineContext instanceof OfflineAudioContext ? offlineContext : ensureContext();
     if (!ctx || ctx.state === 'closed') { drop(item, 'no-audio'); return null; }
+    const isOff = typeof OfflineAudioContext !== 'undefined' && ctx instanceof OfflineAudioContext;
+    const sg = isOff ? 1 : sfxGain();
+    if (!isOff && sg <= 0.001) { drop(item, 'volume'); return null; }
     const { kit, ev, opts, entry } = item, fns = poolOf(kit, ev);
     const vi = opts.variant != null ? Math.max(0, Math.min(fns.length - 1, opts.variant | 0)) : pick(kit, ev, fns.length);
     const seed = playSeed;
@@ -1760,7 +1772,7 @@
       : STAGE.has(item.event) && opts.voice != null ? STAGE_PAN[Math.max(0, opts.voice | 0) % 3] : (music.x - 0.5) * 0.9;
     /* the play's chain, which a Glass room send copies (reverb, chainOf) */
     const spec = {
-      level: dB(trimOf(kit, ev) + (item.layer && ev === 'decode' ? -2 : 0)) * (0.9 + k.r() * 0.2) * (0.72 + inten * 0.47),
+      level: dB(trimOf(kit, ev) + (item.layer && ev === 'decode' ? -2 : 0)) * (0.9 + k.r() * 0.2) * (0.72 + inten * 0.47) * sg,
       lp: inten < 0.45 ? 2600 * Math.pow(2, inten * 7) : 0,
       shelf: inten > 0.8 ? (inten - 0.8) * 20 : 0,
       pan: Math.max(-1, Math.min(1, pan))
@@ -1894,6 +1906,7 @@
       if (o.step != null) entry.step = o.step | 0;
     } else { entry.kit = entry.family = kit; if (ev && ev !== event) entry.resolved = ev; }
     if (S.muted) { entry.muted = true; return false; }
+    if (sfxGain() <= 0.001) { entry.dropped = 'volume'; return false; }
     if (!ev) { entry.dropped = Object.prototype.hasOwnProperty.call(FALLBACK, event) || EVENTS.includes(event) ? 'silent' : 'unknown'; return false; }
     const lowres = !!(O55.motion && O55.motion.lowResource);
     if (lowres && LOWRES_SKIP.has(event)) { entry.dropped = 'lowres'; return false; }
@@ -1945,6 +1958,10 @@
     logEntry({ t: Math.round(performance.now()), event: 'rest', ms: span, kit: null, family: null, muted: S.muted, rest: true });
     return true;
   };
+  S.hushSfx = function hushSfx() {
+    active.forEach((h) => fade(h, 0.02));
+    active.length = 0;
+  };
 
   /* ---- one audio path for other synths (NieR Menu sounds): this context, master, mute and gesture rule ---- */
   let suppressUntil = 0;
@@ -1956,16 +1973,31 @@
     const now = performance.now();
     if (now - refreshedAt > 250) S.refresh('synth');
     if (S.muted || (!o.force && S.suppressed()) || !hasGesture()) return false;
+    const sg = sfxGain();
+    if (sg <= 0.001) return false;
     const prio = o.priority != null ? +o.priority : 40;
     if (!o.force && mNow() < restUntil && prio < 75) return false;
     if (!o.force && recent && now - recent.t < MERGE_MS && recent.prio >= prio) return false;
     const ctx = ensureContext(); if (!ctx || ctx.state === 'closed') return false;
-    const g = ctx.createGain(); g.gain.value = 1; g.connect(S.master);
-    try { fn(ctx, g, ctx.currentTime + 0.004); } catch (_) { try { g.disconnect(); } catch (e) {} return false; }
+    const g = ctx.createGain(); g.gain.value = sg; g.connect(S.master);
     logEntry({ t: Math.round(now), event: 'synth', name: o.name || null, kit: 'synth', muted: false, played: true });
-    const h = { gain: g, until: ctx.currentTime + 1.5 }; active.push(h);
+    const h = { gain: g, until: ctx.currentTime + 1.5, cut: false }; active.push(h);
     if (!recent || now - recent.t >= MERGE_MS || prio > recent.prio) recent = { t: now, prio, event: o.name || 'synth', handle: h, entry: null };
-    window.setTimeout(() => { try { g.disconnect(); } catch (_) {} }, 3500);
+    let ran = false;
+    const go = () => {
+      if (ran) return;
+      ran = true;
+      const lv = sfxGain();
+      if (h.cut || S.muted || ctx.state === 'closed' || lv <= 0.001) { try { g.disconnect(); } catch (_) {} return; }
+      g.gain.value = lv;
+      try { fn(ctx, g, ctx.currentTime + 0.004); } catch (_) { try { g.disconnect(); } catch (e) {} return; }
+      h.until = ctx.currentTime + 1.5;
+      window.setTimeout(() => { try { g.disconnect(); } catch (_) {} }, 3500);
+    };
+    if (!document.hidden && typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(() => window.setTimeout(go, 0));
+      window.setTimeout(go, 250);
+    } else window.setTimeout(go, 0);
     return true;
   };
 

@@ -54,7 +54,23 @@
       });
     });
     el.addEventListener('keydown', (e) => {
-      if (!shown || e.key !== 'Tab') return;
+      if (!shown) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        const radio = e.target && e.target.closest && e.target.closest('[role="radio"]');
+        const group = radio && radio.closest('[role="radiogroup"]');
+        if (radio && group && el.contains(group)) {
+          const items = Array.from(group.querySelectorAll('[role="radio"]'))
+            .filter((n) => !n.hidden && !n.disabled && n.getClientRects().length);
+          const idx = items.indexOf(radio);
+          if (idx >= 0 && items.length > 1) {
+            e.preventDefault();
+            const dir = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : -1;
+            activate(items[(idx + dir + items.length) % items.length], true);
+          }
+          return;
+        }
+      }
+      if (e.key !== 'Tab') return;
       const f = focusables();
       if (!f.length) return;
       const first = f[0], last = f[f.length - 1], cur = document.activeElement;
@@ -110,11 +126,10 @@
     if (P()) ['mute', 'song', 'jukebox', 'look', 'music', 'volume', 'unlock'].forEach((t) => P().on(t, () => { if (shown) sync(); }));
   }
 
-  function onClick(e) {
-    e.stopPropagation();
-    const b = e.target.closest('button');
+  function activate(b, focusAfter) {
     const S = P();
     if (!b || !S) return;
+    let refocusSong = null;
     if (b.dataset.psmSound) {
       const wantOff = b.dataset.psmSound === 'off';
       const wasMuted = S.muted;
@@ -122,10 +137,19 @@
       const ok = S.setMuted(wantOff);
       if (ok !== false && wasMuted && !S.muted) S.play('toggleOn');
     }
-    else if (b.dataset.psmSong) { S.unlock(); S.setSong(b.dataset.psmSong); }
+    else if (b.dataset.psmSong) { refocusSong = b.dataset.psmSong; S.unlock(); S.setSong(refocusSong); }
     else if (b.dataset.psmJuke != null) { S.unlock(); S.setJukebox(!S.jukebox); S.play(S.jukebox ? 'toggleOn' : 'toggleOff'); }
     else if (b.dataset.psmSkip != null) { S.skip(); }
     sync();
+    if (focusAfter) {
+      const target = refocusSong ? el.querySelector(`[data-psm-song="${refocusSong}"]`) : b;
+      if (target) try { target.focus({ preventScroll: true }); } catch (_) {}
+    }
+  }
+
+  function onClick(e) {
+    e.stopPropagation();
+    activate(e.target.closest('button'), false);
   }
 
   function sync() {

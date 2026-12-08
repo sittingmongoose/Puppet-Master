@@ -162,8 +162,10 @@
     setA(rb, 'aria-disabled', String(!!reason)); if (why.textContent !== reason) why.textContent = reason;
     /* whether Play will sound, and why not */
     const P = PIPV(), quiet = box.querySelector('.pipe-play-sound');
+    const pipZero = !(window.O55 && window.O55.sound && window.O55.sound.muted) && !!(window.PipSound && typeof window.PipSound.volume === 'function' && window.PipSound.volume('voice') <= 0.001);
     const silent = !have.has('app-voice') ? say('playSilentPart', 'Play is silent while “Pip chirps in the app” is off.')
-      : P && typeof P.allowed === 'function' && !P.allowed('app') ? say('playSilentSound', 'Play is silent while sound is off for this Project.') : '';
+      : P && typeof P.allowed === 'function' && !P.allowed('app') ? say('playSilentSound', 'Play is silent while sound is off for this Project.')
+      : pipZero ? say('playSilentPipZero', 'Play is silent while Pip’s volume is at zero. Raise the Pip slider in the title-bar Sound menu.') : '';
     if (quiet && quiet.textContent !== silent) quiet.textContent = silent;
   }
   /* Play: the team works (ui.settings.pip_editor.replay): the preview steps from waiting to done, then rests; it writes
@@ -193,7 +195,14 @@
     if (hear) {
       const P = PIPV(), why = wrap.querySelector('.pipe-hear-why');
       let ok = false; try { ok = !!(P && typeof P.vocal === 'function' && P.vocal('cheer', { where: 'app', sample: true })); } catch (e) { ok = false; }
-      const w = ok ? '' : say('hearWhy', 'Sound is off for this Project. Choose Sound in the title bar, then Sound on, to hear Pip.');
+      let w = '';
+      if (!ok) {
+        const masterMuted = !!(window.O55 && window.O55.sound && window.O55.sound.muted);
+        const pipZero = !masterMuted && !!(window.PipSound && typeof window.PipSound.volume === 'function' && window.PipSound.volume('voice') <= 0.001);
+        w = pipZero
+          ? say('hearWhyPipZero', 'Pip’s volume is at zero. Raise the Pip slider in the title-bar Sound menu to hear Pip.')
+          : say('hearWhy', 'Sound is off for this Project. Choose Sound in the title bar, then Sound on, to hear Pip.');
+      }
       if (why && why.textContent !== w) why.textContent = w;
     }
   }
