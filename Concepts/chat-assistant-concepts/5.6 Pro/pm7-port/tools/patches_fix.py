@@ -70,4 +70,6 @@ HOSTED_JS_PATCHES = [
      "      fl.addEventListener('transitionend', fin);\n"
      "      closeTimer = setTimeout(fin, ms ? ms + 600 : 30);\n"
      "    })(el);", 1),
+    ('chat-sound.js', "  EXT.slot('headerExtras', function (ctx) {",
+     "  EXT.slot('headerExtras', function (ctx) {\n    if (window.PM56_HOST) return '';", 1),
 ]

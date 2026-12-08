@@ -1231,7 +1231,16 @@
     const slot = S.root.querySelector('.o55-soundslot');
     /* (the header's buttons have no room for a ?: their tips are their hover tags, Muse m3) */
     const tip = O55.tips && O55.tips.of('sound'), html = O55.sound.buttonHtml('o55-iconbtn', tip ? tip.text : '');
-    if (slot.innerHTML !== html) slot.innerHTML = html;
+    if (slot._rawHtml !== html) {
+      slot._rawHtml = html;
+      slot.innerHTML = html;
+    }
+    const sb = slot.querySelector('.o55-sound');
+    if (sb) {
+      sb.setAttribute('aria-haspopup', 'true');
+      sb.setAttribute('aria-controls', 'psmMenu');
+      sb.setAttribute('aria-expanded', String(!!(window.PipSoundMenu && window.PipSoundMenu.isOpen && sb.getAttribute('aria-expanded') === 'true')));
+    }
     /* how the app talks to me (Plain English or Expert), beside the look menu and the sound (21-talk.js) */
     const ts = S.root.querySelector('.o55-talkslot');
     if (ts && O55.talk) { const th = O55.talk.buttonHtml('o55-iconbtn'); if (ts.innerHTML !== th) ts.innerHTML = th; }
@@ -1478,7 +1487,10 @@
     if (e) e.preventDefault();
     if (action === 'close') return close('close');
     if (action === 'back') return back({ discard: true });
-    if (action === 'sound') { O55.sound.toggle('onboarding'); renderSound(); return; }
+    if (action === 'sound') {
+      if (window.PipSoundMenu) { window.PipSoundMenu.toggle(t); return; }
+      O55.sound.toggle('onboarding'); renderSound(); return;
+    }
     if (action === 'talk') { if (O55.talk.toggle('onboarding')) O55.sound.play('select'); return; }
     /* the look menu is a small sheet: it opens and closes with the sheet sounds, as in the tour's bar */
     if (action === 'lookMenu') { S.lookOpen = !S.lookOpen; O55.sound.play(S.lookOpen ? 'sheet' : 'unsheet'); renderLook(); return; }

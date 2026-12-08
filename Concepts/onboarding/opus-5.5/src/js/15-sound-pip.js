@@ -1184,6 +1184,7 @@
   /* Keep the stage's request while a switch temporarily silences it. The player still owns the first-gesture and
      hold gates; enabling a part or unmuting reconciles the request on that same press, without a rescue click. */
   function syncBed() {
+    if (O55.pipVoice && O55.pipVoice._bridged) return;
     const S = SND(), enabled = P.want.bed > 0.001 && part('setup-music') && S && !S.muted;
     const pip = API();
     if (pip && register()) {

@@ -93,6 +93,17 @@
      for half a second, so a swing's slow end is not stepped. Pip's drift at rest peaks near 12 (Friendly's sway and
      pendulum, the fastest) and never starts one. */
   const PIP_DRAW_SWING_PXS = 30, PIP_DRAW_FAST_PXS = 12, PIP_DRAW_FAST_HOLD = .5;
+  const PX_NOTE = 'M3 -9V4.2A3.4 2.7 -18 1 1 1.2 2.6V-11.5L9 -13.5V-9.6Z';
+  const PX_SINE = 'cubic-bezier(.37,0,.63,1)';
+  const pxSnd = () => window.PipSound || null;
+  const pxCaught = (e) => { const a = window.__ppxErrors = window.__ppxErrors || []; if (a.length < 8) a.push(String((e && e.stack) || e)); };
+  const PX_ART = {
+    box: (p, h) => p.path('M-26 -14L-21 -42H31L26 -14Z', 'shade', h) + p.rect(-27, -14, 54, 30, 5, 'body', h) + p.rect(-22, -11, 44, 10, 2.5, 'screen') + p.rect(-17, -9.5, 28, 7, 3.5, 'accent', h)
+      + [0, 1, 2, 3, 4].map((i) => p.circle(-13 + i * 5.2, -6 + (i % 2 ? 1.2 : -1.2), 1.1, 'light')).join('') + p.rect(13, -9.5, 6, 7, 1, 'panel') + p.rect(-23, 16, 8, 4, 2, 'shade', h) + p.rect(15, 16, 8, 4, 2, 'shade', h),
+    axle: (p, h) => `<path d="M-1 0H9" fill="none" stroke="${(p.w.hues && p.w.hues[h]) || p.w.ink}" stroke-width="2.8" stroke-linecap="round"/>` + p.circle(0, 0, 3, 'shade', h),
+    arm: (p, h) => `<path d="M9 0V-12" fill="none" stroke="${(p.w.hues && p.w.hues[h]) || p.w.ink}" stroke-width="2.8" stroke-linecap="round"/>`,
+    knob: (p, h) => `<path d="M9 -12H14" fill="none" stroke="${(p.w.hues && p.w.hues.d) || p.w.ink}" stroke-width="2.8" stroke-linecap="round"/>` + p.circle(17, -12, 4.2, 'accent', h)
+  };
 
   // where the pointer is, for Pip's eyes (shared by every stage); the pointer's last spot is kept when it leaves
   const pointer = PIP.pointer = { x: -1, y: -1, t: 0 };
@@ -145,6 +156,7 @@
     }
     /* ------------------------------------------------------- building */
     build() {
+      if (this.px && this.px.anims) { this.px.anims.forEach((a) => { try { a.cancel(); } catch (_) {} }); this.px.anims = []; }
       const root = this.root, w = PW.WORLDS[this.theme] || PW.WORLDS['basic-dark'], L0 = this.L0 = LAYOUTS[this.layoutName], Lay = this.L = Object.create(L0); /* (Pip's own size on it: setPipK) */
       this.pipK = 1;
       this.dirty = true;
@@ -263,6 +275,7 @@
       this.props.clear();
       keep.forEach((p) => { if (p.state !== 'out') this.addProp(p.spec, true); });
       this.ghosts = [];
+      try { this.buildPx(); } catch (e) { pxCaught(e); }
       this.syncDefs();
       this.measure(); this.remeasureAt = now() + 0.9; /* (and once the window's opening has settled) */
       /* the look's entrance plays on first show and on a look switch, not on a new layout (stayOn, SW-23) */
@@ -371,6 +384,7 @@
       const still = mood === 'dots' || mood === 'sleep' || (th.nier && mood === 'think');
       this.eyesEl = still ? null : face.querySelector('.pe') || (th.nier ? face.querySelector('.pf') : null);
       this.blinkEl = face.querySelector('.pb');
+      this.pxFace();
     }
     /* A change of face is a blink: the face being left closes (eyes shut on their line, the mouth shrinks to its centre)
        and only then does the new one open, a touch past full before it settles. Nothing fades, so no two faces ever
@@ -461,6 +475,7 @@
       if (on) this.kick();
       this.loopSnd('bed', on ? 1 : 0);
       if (!on) ['snore', 'work', 'power', 'swing'].forEach((n) => this.loopSnd(n, 0));
+      try { this.pxTempo(); } catch (e) { pxCaught(e); }
     }
     /* ----------------------------------------------------------- props */
     addProp(spec, instant) {
@@ -899,6 +914,7 @@
       if (tint) this.root.style.setProperty('--st-tint', tint);
       const lab = this.hudEl && this.hudEl.querySelector('.pst-term-ch');
       if (lab) lab.textContent = chapterLabel(this.tube, ch);
+      if (this.px && this.px.sheet) this.px.sheet.textContent = `SHEET 0${chapterN(ch) + 1} · ${String(ch).toUpperCase()}`;
       if (!prev) return;
       this.sfx('chapter', { chapter: chapterN(ch) });
       if (this.reduced) return;
@@ -956,8 +972,25 @@
       const on = this.btext.firstChild, off = this.btext.lastChild;
       if (this.reduced) { on.textContent = text; b.classList.remove('typing'); return; }
       off.textContent = text; b.classList.add('typing');
-      this.typeT = H.typer(text.length, cps, (i) => { on.textContent = text.slice(0, i); off.textContent = text.slice(i); },
-        { paused: () => !this.live(), done: () => { this.typeT = null; b.classList.remove('typing'); } });
+      if (r && typeof r.shown === 'function') {
+        const shown = r.shown;
+        let i = 0, elapsed = 0, lastT = performance.now(), done = false;
+        const tid = setInterval(() => {
+          if (done) return;
+          const nowT = performance.now();
+          if (this.live()) {
+            elapsed += Math.min(80, nowT - lastT);
+            const n = Math.min(text.length, Math.max(1, shown(elapsed)));
+            if (n !== i) { i = n; on.textContent = text.slice(0, i); off.textContent = text.slice(i); }
+            if (i >= text.length) { done = true; clearInterval(tid); this.typeT = null; b.classList.remove('typing'); }
+          }
+          lastT = nowT;
+        }, 16);
+        this.typeT = { cancel() { done = true; clearInterval(tid); } };
+      } else {
+        this.typeT = H.typer(text.length, cps, (i) => { on.textContent = text.slice(0, i); off.textContent = text.slice(i); },
+          { paused: () => !this.live(), done: () => { this.typeT = null; b.classList.remove('typing'); } });
+      }
     }
     /* a new layout: the line Pip has said stays on the new bubble, whole and at once: not typed or voiced again, its box
        not popping in again (SW-23). Its time on screen runs on from when it was said */
@@ -1186,8 +1219,8 @@
          stage keeps its own rule. */
       if (!fps && !this.reduced && !this.dirty) {
         const g = this.gate || (this.gate = { full: 0, part: 0, skip: 0 }), due = this.drawDue();
-        if (!due) { g.skip++; return; }
-        if (due === 'part') { g.part++; this.render(true); return; }
+        if (!due) { g.skip++; try { this.pxFrame(); } catch (e) { pxCaught(e); } return; }
+        if (due === 'part') { g.part++; this.render(true); try { this.pxFrame(); } catch (e) { pxCaught(e); } return; }
         g.full++;
       }
       /* (a change is drawn only once a frame is: cleared before Retro's stepped gate, a still stage that skipped one never
@@ -1204,6 +1237,8 @@
       if (!ps) return null;
       let Hd = this.headAt(ps.C.x, ps.C.y, ps.th, ps.dy), ang = ps.th * .9 + ps.tilt;
       if (F.bob && !this.reduced) { Hd = [Hd[0], Hd[1] + Math.sin(this.t * 1.35) * F.bob * s / 2.6]; ang += Math.sin(this.t * .9) * .025; }
+      const nd = this.pxNod();
+      if (nd[0] || nd[1]) { Hd = [Hd[0], Hd[1] + nd[0]]; ang += nd[1]; }
       if (Hd[1] + 28 * s > Lay.ground - 2) Hd = [Hd[0], Lay.ground - 2 - 28 * s];
       const br = this.reduced || !PIP.h.part('idle-life') ? 0 : (F.breathe || 0) * Math.sin(this.t * (this.sleepZ ? 1.5 : 2.2));
       /* each turn and scale by its lever, in the kit's units at Pip's scale: the bar's far corner is 25 from the middle it
@@ -1398,6 +1433,8 @@
       let ang = ps.th * .9 + ps.tilt;
       // NieR hovers: a slow bob and a little drift of the visor
       if (this.fam.bob && !this.reduced) { H = [H[0], H[1] + Math.sin(this.t * 1.35) * this.fam.bob * Lay.s / 2.6]; ang += Math.sin(this.t * .9) * .025; }
+      const nd = this.pxNod();
+      if (nd[0] || nd[1]) { H = [H[0], H[1] + nd[0]]; ang += nd[1]; }
       // asleep: the head rests on the floor and the strings go slack
       const headH = 28 * Lay.s;
       if (H[1] + headH > Lay.ground - 2) { H = [H[0], Lay.ground - 2 - headH]; }
@@ -1528,6 +1565,7 @@
       this.loopSnd('snore', this.sleepZ ? 1 : 0);
       /* what this draw shows, for drawDue: the next draw is due once any of it has moved a tenth of a pixel */
       this.drawn = this.poseKey();
+      try { this.pxFrame(); } catch (e) { pxCaught(e); }
     }
     /* the particles (confetti, rings, checks, ripples, Pip's sleeping z's) and a new z while Pip sleeps: a frame where
        only the z's have moved draws only this (render(true), drawDue) */
@@ -1791,6 +1829,7 @@
         if (this.cmdT) { this.cmdT.cancel(); this.cmdT = null; const inp = this.hudEl && this.hudEl.querySelector('.pst-term-in'); if (inp && this.cmdText != null && inp.textContent !== this.cmdText) { inp.textContent = this.cmdText; if (this.headTo) this.headTo(); } }
         if (this.bootT) { this.bootT.cancel(); this.bootT = null; const pre = this.hudEl && this.hudEl.querySelector('.pst-term-boot'); if (pre && !pre.classList.contains('gone')) { pre.textContent = ''; pre.classList.add('gone'); } }
       }
+      try { this.pxTempo(); } catch (e) { pxCaught(e); }
       this.dirty = true; this.frameT = -1e9; this.kick();
     }
     // something on the screen is being pointed at: Pip turns to it rather than to the pointer
@@ -1816,7 +1855,213 @@
       };
       flip();
     }
-    destroy() { if (this.off) this.off(); clearTimeout(this.questT); cancelAnimationFrame(this.raf); if (this.tryRaf) { cancelAnimationFrame(this.tryRaf); this.tryRaf = 0; } clearTimeout(this.parkT); clearTimeout(this.holdT); clearTimeout(this.sayT); this.dead = true; if (this.ro) this.ro.disconnect(); if (this.nierRO) this.nierRO.disconnect(); if (this.motionMO) this.motionMO.disconnect(); if (this.reduceMq) { if (typeof this.reduceMq.removeEventListener === 'function') this.reduceMq.removeEventListener('change', this.syncMotion); else if (typeof this.reduceMq.removeListener === 'function') this.reduceMq.removeListener(this.syncMotion); } window.removeEventListener('o55:lowresource', this.onLowRes); window.removeEventListener('resize', this.onWinResize); clearTimeout(this.winRT); if (this.bubbleMO) this.bubbleMO.disconnect(); clearTimeout(this.wakeT); [this.tipW, this.typeT, this.decT, this.cmdT, this.bootT].forEach((w) => w && w.cancel()); this.root.innerHTML = ''; }
+    destroy() { if (this.pxUnsubs) { this.pxUnsubs.forEach((u) => { try { u(); } catch (_) {} }); this.pxUnsubs = null; } clearTimeout(this.pxTempoT); if (this.px && this.px.anims) { this.px.anims.forEach((a) => { try { a.cancel(); } catch (_) {} }); this.px.anims = []; } if (this.off) this.off(); if (this.offParts) this.offParts(); clearTimeout(this.questT); cancelAnimationFrame(this.raf); if (this.tryRaf) { cancelAnimationFrame(this.tryRaf); this.tryRaf = 0; } clearTimeout(this.parkT); clearTimeout(this.holdT); clearTimeout(this.sayT); this.dead = true; if (this.ro) this.ro.disconnect(); if (this.nierRO) this.nierRO.disconnect(); if (this.motionMO) this.motionMO.disconnect(); if (this.reduceMq) { if (typeof this.reduceMq.removeEventListener === 'function') this.reduceMq.removeEventListener('change', this.syncMotion); else if (typeof this.reduceMq.removeListener === 'function') this.reduceMq.removeListener(this.syncMotion); } window.removeEventListener('o55:lowresource', this.onLowRes); window.removeEventListener('resize', this.onWinResize); clearTimeout(this.winRT); if (this.bubbleMO) this.bubbleMO.disconnect(); clearTimeout(this.wakeT); [this.tipW, this.typeT, this.decT, this.cmdT, this.bootT].forEach((w) => w && w.cancel()); this.root.innerHTML = ''; }
+
+    buildPx() {
+      const Lay = this.L, w = this.w, W = Lay.w, gy = Lay.ground, id = this.id + 'x', k = Lay.s / 2.6, fam = this.famName;
+      const X = this.px = { id, k, notes: 0, lastNote: -9, anims: [], notePool: [], poolAt: 0, vizT: 0, beatN: 0, nod: null };
+      X.defs = el('defs', null, this.svg);
+      const warm = fam === 'basic' ? w.accent : fam === 'nier' ? w.ink : this.tube === 'phosphor' ? w.bright : this.tube ? w.amber : (w.hues && w.hues.e) || w.accent || w.ink;
+      X.warm = warm;
+      X.defs.innerHTML = `<radialGradient id="${id}glow"><stop offset="0" stop-color="${warm}" stop-opacity=".55"/><stop offset="1" stop-color="${warm}" stop-opacity="0"/></radialGradient>`
+        + `<linearGradient id="${id}cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".25" stop-color="#fff" stop-opacity="${w.scheme === 'dark' ? 0.11 : 0.3}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`
+        + `<radialGradient id="${id}pool"><stop offset="0" stop-color="${w.scheme === 'dark' ? '#fff' : warm}" stop-opacity="${w.scheme === 'dark' ? 0.16 : 0.22}"/><stop offset="1" stop-color="${warm}" stop-opacity="0"/></radialGradient>`;
+      X.gDeco = el('g', { class: 'ppx-deco' }); this.svg.insertBefore(X.gDeco, this.gBack.nextSibling);
+      X.gLight = el('g', { class: 'ppx-light' }); this.svg.insertBefore(X.gLight, this.gShadow);
+      X.gSet = el('g', { class: 'ppx-set' }); this.svg.insertBefore(X.gSet, this.gShadow);
+      X.gFront = el('g', { class: 'ppx-front' }); this.svg.insertBefore(X.gFront, this.gHud);
+      if (!this.tube && fam !== 'basic') {
+        X.cone = w.scheme === 'dark' ? el('path', { fill: `url(#${id}cone)`, class: 'ppx-cone' }, X.gLight) : null;
+        const hx = R(Lay.ctl[0]);
+        if (X.cone) X.cone.setAttribute('d', `M${R(hx - 16)} -20H${R(hx + 16)}L${R(hx + 92 * k)} ${gy + 6}H${R(hx - 92 * k)}Z`);
+        X.pool = el('ellipse', { class: 'ppx-poolglow', cx: hx, cy: gy + 3, rx: R(84 * k), ry: R(13 * k), fill: `url(#${id}pool)`, style: `transform-origin:${hx}px ${gy + 3}px` }, X.gLight);
+      }
+      this.pxDeco();
+      this.pxDress();
+      X.gNotes = el('g', { class: 'ppx-notes' }); this.svg.insertBefore(X.gNotes, this.gHud);
+      for (let i = 0; i < 5; i++) {
+        const g = el('g', { class: 'ppx-note', opacity: 0 }, X.gNotes);
+        g.innerHTML = fam === 'nier' ? '<rect x="-2.6" y="-2.6" width="5.2" height="5.2" transform="rotate(45)"/>' : `<path d="${PX_NOTE}" transform="scale(${R(Math.max(0.7, k))})"/>`;
+        X.notePool.push(g);
+      }
+      if (!this.pxUnsubs) this.pxSubscribe();
+      this.pxTempo();
+    }
+    pxDeco() {
+      const X = this.px, Lay = this.L, w = this.w, W = Lay.w, Hh = Lay.h, gy = Lay.ground, k = X.k, fam = this.famName, p = this.pen, small = Lay.h < 300;
+      const hues = w.hues ? Object.values(w.hues) : [w.accent || w.ink || '#888'];
+      let s = '', f = '';
+      if (fam === 'friendly') {
+        const sx = R(W * (small ? 0.93 : 0.9)), sy = R(small ? 34 : Hh * 0.085), r = 19 * Math.max(0.62, k);
+        if (w.scheme === 'light') {
+          let rays = ''; for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; rays += `M${R(sx + Math.cos(a) * (r + 8))} ${R(sy + Math.sin(a) * (r + 8))}L${R(sx + Math.cos(a) * (r + 15))} ${R(sy + Math.sin(a) * (r + 15))}`; }
+          s += `<g class="ppx-sun" style="transform-origin:${sx}px ${sy}px"><path d="${rays}" stroke="${w.hues.e}" stroke-width="${R(3.4 * Math.max(0.7, k))}" stroke-linecap="round"/></g><circle cx="${sx}" cy="${sy}" r="${R(r)}" fill="${w.hues.e}"/><circle cx="${sx}" cy="${sy}" r="${R(r - 4)}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.4" stroke-dasharray="3 4"/>`;
+        } else {
+          s += `<circle cx="${sx}" cy="${sy}" r="${R(r)}" fill="#FFE9A8"/><circle cx="${R(sx + r * 0.42)}" cy="${R(sy - r * 0.2)}" r="${R(r * 0.86)}" fill="${w.sky[0]}"/><circle cx="${R(sx - r * 0.45)}" cy="${R(sy + r * 0.25)}" r="${R(r * 0.14)}" fill="#E8CF86"/>`;
+          for (let g3 = 0; g3 < 3; g3++) { s += `<g class="ppx-star" style="--dl:${R(-g3 * 1.1)}s">`; for (let i = g3; i < 12; i += 3) s += `<path transform="translate(${R((i * 89 + 30) % W)} ${R(14 + (i * 53) % (gy * 0.42))}) scale(${R(0.35 + (i % 3) * 0.16)})" d="M0 -7Q1 -1 7 0Q1 1 0 7Q-1 1 -7 0Q-1 -1 0 -7Z" fill="#FFE9A8"/>`; s += '</g>'; }
+        }
+        if (!small) {
+          const y0 = 22, dip = 34, n = 7; let flags = '';
+          for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = t * W, y = y0 + dip * 4 * t * (1 - t); flags += `<g class="ppx-flag" style="transform-origin:${R(x)}px ${R(y)}px;--dl:${R(-i * 0.4)}s"><path d="M${R(x - 9)} ${R(y)}L${R(x + 9)} ${R(y)}L${R(x)} ${R(y + 17)}Z" fill="${hues[i % hues.length]}" stroke="${w.stitch}" stroke-width="1.2" stroke-dasharray="3 3"/></g>`; }
+          s += `<path d="M-10 ${y0}Q${W / 2} ${y0 + dip * 2} ${W + 10} ${y0}" fill="none" stroke="${w.stitch}" stroke-width="1.4"/>` + flags;
+        }
+        const tree = (x, sc, hue) => `<g transform="translate(${R(x)} ${R(gy - 24)}) scale(${R(sc * Math.max(0.6, k))})"><rect x="-2.5" y="-16" width="5" height="18" rx="2" fill="${PW.mix(w.hill[2], w.ink, 0.25)}"/><circle cx="0" cy="-26" r="13" fill="${PW.mix(w.hill[1], hue, 0.42)}" stroke="${w.stitch}" stroke-width="1.2" stroke-dasharray="3 4"/><circle cx="-8" cy="-18" r="8" fill="${PW.mix(w.hill[1], hue, 0.34)}"/><circle cx="9" cy="-17" r="7" fill="${PW.mix(w.hill[1], hue, 0.5)}"/></g>`;
+        s += tree(W * 0.07, 0.9, w.hues.b) + tree(W * 0.6, 0.7, w.hues.b) + tree(W * 0.95, 1.05, w.hues.a);
+        const flower = (x, hue, dl) => `<g class="ppx-flower" data-beat="1" style="transform-origin:${R(x)}px ${R(Hh + 6)}px;--dl:${dl}s"><path d="M${R(x)} ${R(Hh + 8)}Q${R(x - 5)} ${R(Hh - 16)} ${R(x)} ${R(Hh - 34)}" fill="none" stroke="${PW.mix(w.hues.b, w.ink, 0.25)}" stroke-width="2.6" stroke-linecap="round"/>${[0, 72, 144, 216, 288].map((a) => `<circle cx="${R(x + Math.cos(a / 57.3) * 6)}" cy="${R(Hh - 36 + Math.sin(a / 57.3) * 6)}" r="4.6" fill="${hue}"/>`).join('')}<circle cx="${R(x)}" cy="${R(Hh - 36)}" r="3.4" fill="${w.hues.e}"/></g>`;
+        if (!small) f += flower(W * 0.06, w.hues.c, 0) + flower(W * 0.14, w.hues.d, -0.6) + flower(W * 0.93, w.hues.a, -1.1);
+        let grass = ''; for (let i = 0; i < 9; i++) { const x = (i < 5 ? i * 9 : W - (i - 5) * 10) + (i < 5 ? 2 : -4); grass += `M${R(x)} ${Hh + 4}q${i % 2 ? -4 : 4} -14 ${i % 2 ? 2 : -2} -${18 + (i % 3) * 5}`; }
+        if (!small) f += `<path d="${grass}" fill="none" stroke="${PW.mix(w.hill[2], w.hues.b, 0.5)}" stroke-width="3" stroke-linecap="round"/>`;
+      } else if (fam === 'glass') {
+        const sh = (x, tilt, wd, op) => `<path d="M${R(x)} -20L${R(x + wd)} -20L${R(x + wd + tilt)} ${Hh + 20}L${R(x + tilt)} ${Hh + 20}Z" fill="#fff" opacity="${op}" style="mix-blend-mode:${w.scheme === 'dark' ? 'plus-lighter' : 'soft-light'}"/>`;
+        s += `<g class="ppx-shafts">${sh(W * 0.52, -W * 0.34, W * 0.1, w.scheme === 'dark' ? 0.045 : 0.3)}${sh(W * 0.76, -W * 0.34, W * 0.05, w.scheme === 'dark' ? 0.035 : 0.22)}</g>`;
+        const prism = (x, y, r, hue, dl) => `<g class="ppx-prism" style="transform-origin:${R(x)}px ${R(y)}px;--dl:${dl}s"><g transform="translate(${R(x)} ${R(y)})">${p.path(`M0 ${R(-r)}L${R(r * 0.8)} ${R(r * 0.5)}L${R(-r * 0.8)} ${R(r * 0.5)}Z`, 'body', hue)}<path d="M0 ${R(-r)}L0 ${R(r * 0.5)}" stroke="#fff" stroke-opacity=".5" stroke-width="1"/><circle cx="${R(-r * 0.28)}" cy="${R(-r * 0.1)}" r="${R(r * 0.12)}" fill="#fff" opacity=".85"/></g></g>`;
+        s += prism(W * 0.84, Hh * (small ? 0.3 : 0.2), 15 * Math.max(0.6, k), 'c', 0) + prism(W * 0.1, Hh * 0.52, 11 * Math.max(0.6, k), 'a', -2) + (small ? '' : prism(W * 0.92, Hh * 0.64, 9 * k, 'd', -4));
+      } else if (fam === 'basic') {
+        const ln = w.line, mark = (x, y) => `<g transform="translate(${R(x)} ${R(y)})" opacity=".34"><circle r="5" fill="none" stroke="${ln}" stroke-width="1"/><path d="M-9 0H9M0 -9V9" stroke="${ln}" stroke-width="1"/></g>`;
+        s += mark(16, 16) + mark(W - 16, 16) + (small ? '' : mark(16, Hh - 16));
+        if (!small) {
+          const bx = W - 166, by = Hh - 46;
+          s += `<g font-family="'Inter',system-ui,sans-serif" fill="${ln}"><rect x="${bx}" y="${by}" width="154" height="34" fill="${w.bg}" stroke="${ln}" stroke-opacity=".45" stroke-width="1"/><path d="M${bx} ${by + 17}H${bx + 154}M${bx + 106} ${by + 17}V${by + 34}" stroke="${ln}" stroke-opacity=".3" stroke-width="1"/><text x="${bx + 7}" y="${by + 12}" font-size="8" font-weight="700" letter-spacing=".08em" opacity=".72">PIP · STAGE</text><text class="ppx-sheet" x="${bx + 7}" y="${by + 28}" font-size="7.5" opacity=".6">SHEET 0${chapterN(this.chapter) + 1} · ${String(this.chapter || 'welcome').toUpperCase()}</text><text class="ppx-tempo" x="${bx + 112}" y="${by + 28}" font-size="7.5" opacity=".6">— BPM</text></g>`;
+        }
+        X.scope = el('path', { class: 'ppx-scope', fill: 'none', stroke: w.accent, 'stroke-width': '1.4', 'stroke-opacity': '.6', 'stroke-linejoin': 'round' });
+        X.scopeX1 = small ? W - 26 : W - 166 - 14;
+      } else if (this.tube === 'phosphor') {
+        for (let g3 = 0; g3 < 3; g3++) { s += `<g class="ppx-star" style="--dl:${R(-g3 * 1.1)}s">`; for (let i = g3; i < 26; i += 3) s += `<rect x="${R((i * 97 + 20) % W)}" y="${R(26 + (i * 61) % (gy * 0.5))}" width="${1.5 + (i % 3) * 0.6}" height="${1.5 + (i % 3) * 0.6}" fill="${w.ink}"/>`; s += '</g>'; }
+        X.spec = el('path', { class: 'ppx-spec', fill: w.ink, 'fill-opacity': '.5' });
+        X.specBox = [W - (small ? 120 : 132), small ? 34 : 82, 110, small ? 20 : 30];
+        s += `<g opacity=".5"><rect x="${X.specBox[0] - 4}" y="${X.specBox[1] - 4}" width="${X.specBox[2] + 8}" height="${X.specBox[3] + 8}" fill="none" stroke="${w.ink}" stroke-opacity=".4" stroke-width="1"/><text x="${X.specBox[0] - 2}" y="${X.specBox[1] - 8}" font-family="VT323, monospace" font-size="12" fill="${w.ink}">AUDIO</text></g>`;
+      } else if (this.tube) {
+        s += `<text class="ppx-strip" x="34" y="${small ? 30 : 68}" font-family="'IBM Plex Mono', monospace" font-size="${small ? 8 : 9.5}" font-weight="600" letter-spacing=".06em" fill="${w.ink}" opacity=".62">TEMPO</text>`;
+        s += `<text x="${W - 34}" y="${small ? 30 : 68}" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="${small ? 8 : 9.5}" fill="${w.red}" opacity=".7">* * *</text>`;
+      } else if (fam === 'nier') {
+        const col = (x, ch, wd, lean) => `<g transform="translate(${R(x)} ${gy}) rotate(${lean})" fill="${w.paper}" stroke="${w.ink}" stroke-width="1" opacity=".34"><path d="M${-wd / 2} 0V${-ch}l${wd * 0.3} 5l${wd * 0.25} -7l${wd * 0.45} 6V0Z"/><path d="M${-wd / 2 - 3} 0h${wd + 6}M${-wd * 0.2} 0V${-ch + 6}M${wd * 0.2} 0V${-ch + 4}" fill="none"/></g>`;
+        s += col(W * 0.7, 90 * k, 16 * k, 0) + col(W * 0.84, 130 * k, 18 * k, 0) + col(W * 0.95, 60 * k, 15 * k, 4);
+        X.scope = el('path', { class: 'ppx-scope', fill: 'none', stroke: w.ink, 'stroke-width': '1', 'stroke-opacity': '.5' });
+        s += `<text x="26" y="${small ? 30 : 46}" font-family="'PM NieR Mono', ui-monospace, monospace" font-size="6.5" letter-spacing="1.6" fill="${w.ink}" opacity=".5">AUDIO // SYNC</text>`;
+      }
+      X.gDeco.innerHTML = s; X.gFront.innerHTML = f;
+      if (X.scope) X.gDeco.appendChild(X.scope);
+      if (X.spec) X.gDeco.appendChild(X.spec);
+      X.strip = X.gDeco.querySelector('.ppx-strip'); X.sheet = X.gDeco.querySelector('.ppx-sheet'); X.tempo = X.gDeco.querySelector('.ppx-tempo');
+      X.beatEls = [...X.gFront.querySelectorAll('[data-beat]'), ...X.gDeco.querySelectorAll('[data-beat]')];
+    }
+    pxDress() {
+      const X = this.px, Lay = this.L, w = this.w, W = Lay.w, gy = Lay.ground, k = X.k, p = this.pen, small = Lay.h < 300, fam = this.famName;
+      X.src = null; X.crank = null; X.knob = null; X.srcEl = null;
+      X.gSet.innerHTML = '';
+      if (Lay.h < 220 || fam === 'nier') return;
+      const x = small ? W - 50 : this.tube === 'phosphor' ? W * 0.4 : 54 * k + 6, y = gy - 18 * k, sc = (small ? 0.7 : 1) * Math.max(0.7, k);
+      const g = el('g', { class: 'ppx-box', transform: `translate(${R(x)} ${R(y)}) scale(${R(sc)})` }, X.gSet);
+      g.innerHTML = `<ellipse cx="0" cy="20" rx="34" ry="5" fill="${w.shadow || 'rgba(0,0,0,.2)'}" opacity="${fam === 'friendly' || fam === 'glass' ? 1 : 0}"/><g class="ppx-pulse">` + PX_ART.box(p, 'd') + `<g transform="translate(27 2)">${PX_ART.axle(p, 'd')}<g class="ppx-crank">${PX_ART.arm(p, 'd')}</g><g class="ppx-knob">${PX_ART.knob(p, 'c')}</g></g></g>`;
+      X.crank = g.querySelector('.ppx-crank'); X.knob = g.querySelector('.ppx-knob'); X.src = [x, y - 30 * sc]; X.srcEl = g.querySelector('.ppx-pulse');
+    }
+    pxTempo() {
+      const X = this.px, S = pxSnd(); if (!X) return;
+      X.anims.forEach((a) => { try { a.cancel(); } catch (_) {} }); X.anims = [];
+      const tr = S && S.transport ? S.transport() : { playing: false };
+      this.root.classList.toggle('ppx-playing', !!tr.playing);
+      if (!tr.playing || this.reduced || !this.active || !H.part('setup-world-life') || !S.ctx) return;
+      const beat = tr.beatDur * (tr.pulse || 1) * 1000, bar = tr.beatDur * tr.meter * 1000, into = (S.ctx.currentTime - tr.barT) * 1000;
+      const go = (node, frames, dur) => { if (!node || !node.animate) return; try { X.anims.push(node.animate(frames, { duration: dur, iterations: Infinity, delay: -(((into % dur) + dur) % dur) })); } catch (_) {} };
+      go(X.crank, [{ transform: 'scaleY(1)', easing: PX_SINE }, { transform: 'scaleY(-1)', easing: PX_SINE }, { transform: 'scaleY(1)' }], bar);
+      go(X.knob, [{ transform: 'translateY(0)', easing: PX_SINE }, { transform: 'translateY(24px)', easing: PX_SINE }, { transform: 'translateY(0)' }], bar);
+      go(X.srcEl, [{ transform: 'scale(1.035, .97)', easing: 'ease-out' }, { transform: 'none', offset: 0.4 }, { transform: 'none' }], beat);
+      go(X.pool, [{ transform: 'scaleX(1.1)', easing: 'ease-out' }, { transform: 'none', offset: 0.5 }, { transform: 'none' }], bar);
+      go(this.gBack && this.gBack.querySelector('.st-glow'), [{ opacity: 1, easing: 'ease-out' }, { opacity: 0.86, offset: 0.6 }, { opacity: 0.86 }], bar);
+      X.beatEls.forEach((n, i) => go(n, [{ transform: `rotate(${i % 2 ? -5 : 5}deg) scale(1.05)`, easing: 'ease-out' }, { transform: 'none', offset: 0.5 }, { transform: 'none' }], beat * 2));
+      const bpm = tr.meter === 6 ? Math.round(tr.bpm / 3) : Math.round(tr.bpm);
+      if (X.tempo && X.tempoV !== bpm) { X.tempoV = bpm; X.tempo.textContent = bpm + ' BPM'; }
+    }
+    pxSubscribe() {
+      const S = pxSnd(); if (!S || !S.on) return;
+      const live = () => this.px && !this.dead && this.root.isConnected;
+      this.pxUnsubs = [
+        S.on('beat', (b) => { if (!live()) return; this.px.beatN = (this.px.beatN || 0) + 1; try { this.pxOnBeat(b); } catch (e) { pxCaught(e); } }),
+        S.on('note', (n) => { if (!live()) return; try { this.pxOnNote(n); } catch (e) { pxCaught(e); } }),
+        S.on('music', () => { if (!live()) return; clearTimeout(this.pxTempoT); this.pxTempoT = setTimeout(() => { if (live()) this.pxTempo(); }, 60); }),
+        S.on('mute', () => { if (live()) this.pxTempo(); })
+      ];
+    }
+    pxOnBeat(b) {
+      const X = this.px, fam = this.famName;
+      if (this.reduced || !this.live()) return;
+      if (!this.sleepZ && H.part('idle-life') && H.part('sway-and-physics')) {
+        const amp = (fam === 'nier' ? 0.4 : 1) * (this.tube ? 0.8 : 1);
+        const three = b.meter === 3 || b.meter === 6;
+        const dy = this.fam.noHop ? 0 : (b.down ? 2.2 : 1.3) * amp * (this.L.s / 2.6);
+        const side = three ? ((b.bar % 2) ? 1 : -1) : ((X.beatN % 2) ? 1 : -1);
+        const tilt = (three ? (b.down ? 0.042 : 0) : (b.down ? 0.032 : 0.018)) * side * amp;
+        X.nod = { t0: this.t, dur: 0.46, dy, tilt };
+      }
+      if (X.strip && b.down) { X.stripS = ((X.stripS || '') + (b.bar % 4 === 0 ? '+' : '-')).slice(-18); X.strip.textContent = 'TEMPO ' + X.stripS; }
+      if (fam === 'glass' && b.down && b.bar % 2 === 0 && this.ripple && H.part('setup-world-life')) this.ripple(this.L.w / 2, this.L.ground, false);
+    }
+    pxNod() {
+      const X = this.px;
+      if (!X || !X.nod || this.reduced || this.sleepZ || !H.part('idle-life') || !H.part('sway-and-physics')) return [0, 0];
+      const qT = Math.floor(this.t * 30) / 30;
+      const u = (qT - X.nod.t0) / X.nod.dur;
+      if (u <= 0 || u >= 1) return [0, 0];
+      const env = (1 - Math.cos(2 * Math.PI * u)) * 0.5;
+      return [X.nod.dy * env, X.nod.tilt * env];
+    }
+    pxOnNote(n) {
+      const X = this.px; if (this.reduced || !this.live() || !H.part('setup-world-life') || n.role !== 'lead') return;
+      const src = X.src || (this.famName === 'nier' && this.H ? [this.H[0], this.H[1] - 6] : null);
+      if (!src || this.t - X.lastNote < 0.5) return;
+      X.lastNote = this.t; X.notes++;
+      const w = this.w, fam = this.famName, hues = w.hues ? Object.values(w.hues) : [w.accent || w.ink || '#888'];
+      const c = fam === 'basic' ? w.accent : fam === 'nier' ? w.ink : this.tube === 'phosphor' ? w.bright : this.tube ? (X.notes % 2 ? w.ink : w.red) : fam === 'glass' ? '#fff' : hues[X.notes % hues.length];
+      const e = X.notePool[X.poolAt++ % X.notePool.length]; if (!e || !e.animate) return;
+      if (e.getAttribute('fill') !== c) e.setAttribute('fill', c);
+      const x0 = src[0] + (Math.random() - 0.5) * 14, dx = (Math.random() - 0.5) * 44, up = 62 + Math.random() * 34, r0 = (Math.random() - 0.5) * 20;
+      e.animate([{ transform: `translate(${R(x0)}px, ${R(src[1])}px) rotate(${R(r0)}deg)`, opacity: 0 }, { opacity: fam === 'glass' ? 0.85 : 1, offset: 0.14 }, { transform: `translate(${R(x0 + dx)}px, ${R(src[1] - up)}px) rotate(${R(-r0)}deg)`, opacity: 0 }], { duration: 1500 + Math.random() * 500, easing: 'cubic-bezier(.2,.6,.4,1)' });
+    }
+    pxFace() {
+      const f = this.faceEl; this.pxMouth = null; if (!f) return;
+      const nier = !!this.pipTh(this.pipTheme).nier;
+      const m = nier ? el('rect', { class: 'ppx-mouth', x: 30.4, y: 50, width: 3.2, height: 3.2, visibility: 'hidden' }, f) : el('ellipse', { class: 'ppx-mouth', cx: 32, cy: 51.8, rx: 3, ry: 2, visibility: 'hidden' }, f);
+      this.pxMouth = { el: m, nier, parts: null, ink: null, v: 0 };
+    }
+    pxUpdateMouth() {
+      const M = this.pxMouth, S = pxSnd(); if (!M || !M.el.isConnected) return;
+      const mo = S && S.mouth && !this.sleepZ ? S.mouth() : null, open = mo ? mo.open : 0;
+      if (open < 0.05 && M.v < 0.05) { if (M.shown) { M.shown = false; M.el.setAttribute('visibility', 'hidden'); (M.parts || []).forEach((n) => n.removeAttribute('visibility')); } M.v = 0; return; }
+      if (!M.parts) {
+        M.parts = [...this.faceEl.querySelectorAll('.pst-part')].filter((n) => { if (n.eyes || n.contains(M.el)) return false; try { const b = n.getBBox(), cy = b.y + b.height / 2, cx = b.x + b.width / 2; return cy > 47.5 && cy < 57 && cx > 25 && cx < 39 && b.width < 16; } catch (_) { return false; } });
+        const probe = M.parts[0] && (M.parts[0].querySelector('[stroke]:not([stroke="none"])') || M.parts[0].querySelector('[fill]:not([fill="none"])'));
+        M.ink = probe ? (probe.getAttribute('stroke') && probe.getAttribute('stroke') !== 'none' ? probe.getAttribute('stroke') : probe.getAttribute('fill')) : (this.pipTh(this.pipTheme).eye || '#222');
+        M.el.setAttribute('fill', M.ink);
+      }
+      M.v += (open - M.v) * (this.frameRate() ? 0.9 : 0.55);
+      const v = M.v;
+      if (!M.shown) { M.shown = true; M.el.removeAttribute('visibility'); M.parts.forEach((n) => n.setAttribute('visibility', 'hidden')); }
+      if (M.nier) { const h = 1.2 + v * 3.4; attr(M.el, 'y', R(51.6 - h / 2)); attr(M.el, 'height', R(h)); attr(M.el, 'width', R(3.2 + v * 1.2)); attr(M.el, 'x', R(32 - (3.2 + v * 1.2) / 2)); }
+      else { attr(M.el, 'rx', R((mo && mo.round ? 2.1 : 2.9) + v * 0.9)); attr(M.el, 'ry', R(0.7 + v * 2.9)); }
+    }
+    pxFrame() {
+      const X = this.px; if (!X) return;
+      const S = pxSnd(), Lay = this.L, W = Lay.w, gy = Lay.ground;
+      if (X.sleep !== !!this.sleepZ) { X.sleep = !!this.sleepZ; if (S && S.progress) S.progress({ asleep: X.sleep }); }
+      this.pxUpdateMouth();
+      if (!(X.scope || X.spec) || this.reduced || this.t - X.vizT < 0.085) return;
+      X.vizT = this.t;
+      const tr = S && S.transport ? S.transport() : null;
+      if (!tr || !tr.playing) return;
+      const an = S && S.analyser && S.analyser(); if (!an) return;
+      if (X.scope) {
+        const n = 48, buf = X.wave || (X.wave = new Uint8Array(an.fftSize)); an.getByteTimeDomainData(buf);
+        const nier = this.famName === 'nier', x0 = 26, x1 = nier ? 112 : (X.scopeX1 || W - 26), y = nier ? (Lay.h < 300 ? 38 : 58) : gy + (Lay.h < 300 ? 14 : 38), amp = nier ? 22 : 46; let d = '';
+        for (let i = 0; i < n; i++) { const v = (buf[Math.floor(i * buf.length / n)] - 128) / 128; d += (i ? 'L' : 'M') + Math.round(x0 + (x1 - x0) * i / (n - 1)) + ' ' + Math.round(y + clamp(v * amp, -12, 12)); }
+        if (d !== X.scopeD) { X.scopeD = d; X.scope.setAttribute('d', d); }
+      }
+      if (X.spec) {
+        const bins = X.freq || (X.freq = new Uint8Array(an.frequencyBinCount)); an.getByteFrequencyData(bins);
+        const [bx, by, bw, bh] = X.specBox, n = 18; let d = '';
+        for (let i = 0; i < n; i++) { const a = Math.floor(Math.pow(i / n, 2) * 180) + 2, b2 = Math.floor(Math.pow((i + 1) / n, 2) * 180) + 3; let m = 0; for (let j = a; j < b2; j++) m = Math.max(m, bins[j]); const h = Math.max(1, Math.round((m / 255) * bh / 3) * 3); d += `M${Math.round(bx + i * bw / n)} ${by + bh}v${-h}h${Math.round(bw / n - 2)}v${h}Z`; }
+        if (d !== X.specD) { X.specD = d; X.spec.setAttribute('d', d); }
+      }
+    }
 
     /* ------------------------------------------------------------- the product's own */
     /* Pip parts the stage's CSS reads: setup-world-life off holds the world's own loops (clouds, caustics, motes, the
@@ -1824,6 +2069,7 @@
     parts() {
       const set = (a, on) => { if (this.root.hasAttribute(a) === !on) return; if (on) this.root.removeAttribute(a); else this.root.setAttribute(a, ''); };
       set('data-no-world-life', H.part('setup-world-life')); set('data-no-strings', H.part('strings'));
+      try { this.pxTempo(); } catch (e) { pxCaught(e); }
       this.dirty = true; this.kick();
     }
     // whether the loop runs: the window open and shown, the page visible, no drag under way, the stage on the page

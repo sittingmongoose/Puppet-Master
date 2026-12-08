@@ -2507,7 +2507,8 @@
        sound is */
     function chain(c, vk, name, o, life, dest, dry) {
       const g = c.createGain();
-      g.gain.value = db((TRIM[vk] && TRIM[vk][name]) || 0) * LEVEL;
+      const pv = !dest && window.PipSound && typeof window.PipSound.volume === 'function' ? clamp(+window.PipSound.volume('voice') || 0, 0, 1.5) : 1;
+      g.gain.value = db((TRIM[vk] && TRIM[vk][name]) || 0) * LEVEL * pv;
       let head = g;
       if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = o.pan != null ? clamp(+o.pan || 0, -1, 1) : jit(0.12); g.connect(p); head = p; }
       head.connect(dest || S.master);
@@ -2527,6 +2528,7 @@
       return { cps, ms: n ? Math.round((n / cps) * 1000 + 140) : 0 };
     }
     function speak(build, vk, name, o) {
+      if (window.PipSound && typeof window.PipSound.volume === 'function' && window.PipSound.volume('voice') <= 0.001) return false;
       const ctx = ensureContext();
       if (!ctx || ctx.state === 'closed' || mNow() < restUntil) return false;
       const script = build();
