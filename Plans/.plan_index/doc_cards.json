@@ -638,7 +638,7 @@
         "future composer",
         "future run status UI"
       ],
-      "line_count": 33905,
+      "line_count": 33945,
       "path": "Plans/assistant-chat-design.md",
       "plan_unit_count": 525,
       "plan_unit_ids": [
@@ -1530,7 +1530,7 @@
         "wrong_chat_owner_or_unproved_dispatch",
         "xss_ssrf_url_smuggling_or_math_dos"
       ],
-      "sha256": "90c6f529f2ae1379fd2b06870a558e01845f09b5c78a67e7b000b1c88e667adc",
+      "sha256": "7f0b0a740b9c434be939c2137b501a2f92d4ae057ee19e620f510c9025226c37",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 521,
@@ -13659,7 +13659,7 @@
         "temporary_instrumentation_lifecycle_drift",
         "worktree_cleanup_dependency_distinction_drift"
       ],
-      "sha256": "9921cf840e986a62d057ffb25465956ed9eabb81fdb08d4187ed5f874961811d",
+      "sha256": "78ffd7f79d050fdb4839ffd8d839e478a512005c4c51542c071b51311c56e99e",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 84
@@ -14547,7 +14547,7 @@
         "web_operations_summary",
         "workbench_feature_cluster_drift"
       ],
-      "sha256": "d003e21cf13afb01df7f28ba57a222952451d86f8f1854be1895453aeb672ee6",
+      "sha256": "506ee2b4912808838ac2d6d5c8fec95ab114957934986adf2c71bf66faf63c73",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 19
@@ -25360,7 +25360,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-08T01:02:46Z",
+  "generated_at_utc": "2026-12-08T23:28:57Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

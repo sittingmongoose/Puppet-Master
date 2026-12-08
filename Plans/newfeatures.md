@@ -597,7 +597,7 @@ preserved_exact_tokens:
 - route/open primitives
 - /product
 - Source Control
-- GitHub Actions
+- Actions & Pipelines
 - Docker Manager
 - Assistant/Chat
 - Files

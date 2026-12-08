@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-08T01:05:31Z",
+  "generated_at_utc": "2026-12-08T23:31:57Z",
   "gui_related_units": {
     "count": 3956,
     "units": [
@@ -418,8 +418,8 @@
         "source_location": {
           "heading": "ACD-002 - Assistant Chat Scope And Source Authority",
           "heading_level": 3,
-          "heading_line": 3861,
-          "line": 3863,
+          "heading_line": 3898,
+          "line": 3900,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -429,8 +429,8 @@
         "source_location": {
           "heading": "ACD-003 - Rewrite Runtime Identity Boundary",
           "heading_level": 3,
-          "heading_line": 3910,
-          "line": 3912,
+          "heading_line": 3947,
+          "line": 3949,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -440,8 +440,8 @@
         "source_location": {
           "heading": "ACD-004 - Primary Assistant Mode Strip",
           "heading_level": 3,
-          "heading_line": 3961,
-          "line": 3963,
+          "heading_line": 3998,
+          "line": 4000,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -451,8 +451,8 @@
         "source_location": {
           "heading": "ACD-006 - Debug Overlay Entrypoint",
           "heading_level": 3,
-          "heading_line": 4058,
-          "line": 4060,
+          "heading_line": 4095,
+          "line": 4097,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -462,8 +462,8 @@
         "source_location": {
           "heading": "ACD-007 - Debug Phase And Revalidation Loop",
           "heading_level": 3,
-          "heading_line": 4103,
-          "line": 4105,
+          "heading_line": 4140,
+          "line": 4142,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -473,8 +473,8 @@
         "source_location": {
           "heading": "ACD-008 - Runtime Mode Normalization And Project Gating",
           "heading_level": 3,
-          "heading_line": 4152,
-          "line": 4154,
+          "heading_line": 4189,
+          "line": 4191,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -484,8 +484,8 @@
         "source_location": {
           "heading": "ACD-009 - Chat Header Runtime Controls",
           "heading_level": 3,
-          "heading_line": 4207,
-          "line": 4209,
+          "heading_line": 4244,
+          "line": 4246,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -495,8 +495,8 @@
         "source_location": {
           "heading": "ACD-010 - Dual ELI5 Toggle Contract",
           "heading_level": 3,
-          "heading_line": 4266,
-          "line": 4268,
+          "heading_line": 4303,
+          "line": 4305,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -506,8 +506,8 @@
         "source_location": {
           "heading": "ACD-011 - Permission Posture And Approval Ladder",
           "heading_level": 3,
-          "heading_line": 4315,
-          "line": 4317,
+          "heading_line": 4352,
+          "line": 4354,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -517,8 +517,8 @@
         "source_location": {
           "heading": "ACD-012 - Message Controls And Queue Semantics",
           "heading_level": 3,
-          "heading_line": 4360,
-          "line": 4362,
+          "heading_line": 4397,
+          "line": 4399,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -528,8 +528,8 @@
         "source_location": {
           "heading": "ACD-013 - Footer Queue And Files-Touched Projection",
           "heading_level": 3,
-          "heading_line": 4411,
-          "line": 4413,
+          "heading_line": 4448,
+          "line": 4450,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -539,8 +539,8 @@
         "source_location": {
           "heading": "ACD-015 - Web Command Family And Capability Disclosure",
           "heading_level": 3,
-          "heading_line": 4509,
-          "line": 4511,
+          "heading_line": 4546,
+          "line": 4548,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -550,8 +550,8 @@
         "source_location": {
           "heading": "ACD-016 - Skill Invocation Paths",
           "heading_level": 3,
-          "heading_line": 4563,
-          "line": 4565,
+          "heading_line": 4600,
+          "line": 4602,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -561,8 +561,8 @@
         "source_location": {
           "heading": "ACD-019 - Dispatcher Parity For Web Intents",
           "heading_level": 3,
-          "heading_line": 4721,
-          "line": 4723,
+          "heading_line": 4758,
+          "line": 4760,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -572,8 +572,8 @@
         "source_location": {
           "heading": "ACD-025 - Visible Composer And Browser Capture Attachments",
           "heading_level": 3,
-          "heading_line": 5003,
-          "line": 5005,
+          "heading_line": 5040,
+          "line": 5042,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -583,8 +583,8 @@
         "source_location": {
           "heading": "ACD-026 - Web Search Chat Disclosure",
           "heading_level": 3,
-          "heading_line": 5053,
-          "line": 5055,
+          "heading_line": 5090,
+          "line": 5092,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -594,8 +594,8 @@
         "source_location": {
           "heading": "ACD-027 - Question Flow Lifecycle",
           "heading_level": 3,
-          "heading_line": 5098,
-          "line": 5100,
+          "heading_line": 5135,
+          "line": 5137,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -605,8 +605,8 @@
         "source_location": {
           "heading": "ACD-029 - Question Card Rendering Contract",
           "heading_level": 3,
-          "heading_line": 5196,
-          "line": 5198,
+          "heading_line": 5233,
+          "line": 5235,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -616,8 +616,8 @@
         "source_location": {
           "heading": "ACD-030 - Question Submit And Dismiss Contract",
           "heading_level": 3,
-          "heading_line": 5242,
-          "line": 5244,
+          "heading_line": 5279,
+          "line": 5281,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -627,8 +627,8 @@
         "source_location": {
           "heading": "ACD-033 - Visible Plan Review Surface",
           "heading_level": 3,
-          "heading_line": 5383,
-          "line": 5385,
+          "heading_line": 5420,
+          "line": 5422,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -638,8 +638,8 @@
         "source_location": {
           "heading": "ACD-035 - Plan Thoroughness Control Surface",
           "heading_level": 3,
-          "heading_line": 5471,
-          "line": 5473,
+          "heading_line": 5508,
+          "line": 5510,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -649,8 +649,8 @@
         "source_location": {
           "heading": "ACD-039 - Standard Plan Artifact Surface",
           "heading_level": 3,
-          "heading_line": 5631,
-          "line": 5633,
+          "heading_line": 5668,
+          "line": 5670,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -660,8 +660,8 @@
         "source_location": {
           "heading": "ACD-041 - Deep Plan Artifact Opening",
           "heading_level": 3,
-          "heading_line": 5720,
-          "line": 5722,
+          "heading_line": 5757,
+          "line": 5759,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -671,8 +671,8 @@
         "source_location": {
           "heading": "ACD-045 - TODO Auto-Use Review Surface",
           "heading_level": 3,
-          "heading_line": 5919,
-          "line": 5921,
+          "heading_line": 5956,
+          "line": 5958,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -682,8 +682,8 @@
         "source_location": {
           "heading": "ACD-046 - Standard Plan Review Loop",
           "heading_level": 3,
-          "heading_line": 5963,
-          "line": 5965,
+          "heading_line": 6000,
+          "line": 6002,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -693,8 +693,8 @@
         "source_location": {
           "heading": "ACD-047 - Deep Plan Annotation Palette",
           "heading_level": 3,
-          "heading_line": 6006,
-          "line": 6008,
+          "heading_line": 6043,
+          "line": 6045,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -704,8 +704,8 @@
         "source_location": {
           "heading": "ACD-051 - Document Selection Composer Handoff",
           "heading_level": 3,
-          "heading_line": 6197,
-          "line": 6199,
+          "heading_line": 6234,
+          "line": 6236,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -715,8 +715,8 @@
         "source_location": {
           "heading": "ACD-052 - Selection Target Privacy And GUI Drawer",
           "heading_level": 3,
-          "heading_line": 6250,
-          "line": 6252,
+          "heading_line": 6287,
+          "line": 6289,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -726,8 +726,8 @@
         "source_location": {
           "heading": "ACD-053 - Post-Plan Approval Actions",
           "heading_level": 3,
-          "heading_line": 6299,
-          "line": 6301,
+          "heading_line": 6336,
+          "line": 6338,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -737,8 +737,8 @@
         "source_location": {
           "heading": "ACD-055 - Planning Wizard Escalation",
           "heading_level": 3,
-          "heading_line": 6394,
-          "line": 6396,
+          "heading_line": 6431,
+          "line": 6433,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -748,8 +748,8 @@
         "source_location": {
           "heading": "ACD-056 - File Reference Handoff",
           "heading_level": 3,
-          "heading_line": 6441,
-          "line": 6443,
+          "heading_line": 6478,
+          "line": 6480,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -759,8 +759,8 @@
         "source_location": {
           "heading": "ACD-058 - Chat Diff Source Control Consumer",
           "heading_level": 3,
-          "heading_line": 6541,
-          "line": 6543,
+          "heading_line": 6578,
+          "line": 6580,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -770,8 +770,8 @@
         "source_location": {
           "heading": "ACD-059 - Files Touched SCM Projection",
           "heading_level": 3,
-          "heading_line": 6596,
-          "line": 6598,
+          "heading_line": 6633,
+          "line": 6635,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -781,8 +781,8 @@
         "source_location": {
           "heading": "ACD-060 - Chat Search Owner Boundary",
           "heading_level": 3,
-          "heading_line": 6648,
-          "line": 6650,
+          "heading_line": 6685,
+          "line": 6687,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -792,8 +792,8 @@
         "source_location": {
           "heading": "ACD-061 - Human Chat History Search",
           "heading_level": 3,
-          "heading_line": 6693,
-          "line": 6695,
+          "heading_line": 6730,
+          "line": 6732,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -803,8 +803,8 @@
         "source_location": {
           "heading": "ACD-065 - Auto Retrieval Settings Surface",
           "heading_level": 3,
-          "heading_line": 6877,
-          "line": 6879,
+          "heading_line": 6914,
+          "line": 6916,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -814,8 +814,8 @@
         "source_location": {
           "heading": "ACD-069 - GUI Log Search Surface",
           "heading_level": 3,
-          "heading_line": 7067,
-          "line": 7069,
+          "heading_line": 7104,
+          "line": 7106,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -825,8 +825,8 @@
         "source_location": {
           "heading": "ACD-073 - Message Rendering Persistence Boundary",
           "heading_level": 3,
-          "heading_line": 7264,
-          "line": 7266,
+          "heading_line": 7301,
+          "line": 7303,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -836,8 +836,8 @@
         "source_location": {
           "heading": "ACD-080 - Debug Restore Context Surface",
           "heading_level": 3,
-          "heading_line": 7635,
-          "line": 7637,
+          "heading_line": 7672,
+          "line": 7674,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -847,8 +847,8 @@
         "source_location": {
           "heading": "ACD-085 - Runtime Identity Display Snapshot",
           "heading_level": 3,
-          "heading_line": 7874,
-          "line": 7876,
+          "heading_line": 7911,
+          "line": 7913,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -858,8 +858,8 @@
         "source_location": {
           "heading": "ACD-086 - Branch Conversation Lineage",
           "heading_level": 3,
-          "heading_line": 7915,
-          "line": 7917,
+          "heading_line": 7952,
+          "line": 7954,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -869,8 +869,8 @@
         "source_location": {
           "heading": "ACD-087 - Branch Conversation UI Confirmation",
           "heading_level": 3,
-          "heading_line": 7993,
-          "line": 7995,
+          "heading_line": 8030,
+          "line": 8032,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -880,8 +880,8 @@
         "source_location": {
           "heading": "ACD-088 - Session Browser Thread Focus",
           "heading_level": 3,
-          "heading_line": 8056,
-          "line": 8058,
+          "heading_line": 8093,
+          "line": 8095,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -891,8 +891,8 @@
         "source_location": {
           "heading": "ACD-089 - Context Usage Display Ownership",
           "heading_level": 3,
-          "heading_line": 8096,
-          "line": 8098,
+          "heading_line": 8133,
+          "line": 8135,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -902,8 +902,8 @@
         "source_location": {
           "heading": "ACD-090 - Context Usage Route Stale Disposition",
           "heading_level": 3,
-          "heading_line": 8136,
-          "line": 8138,
+          "heading_line": 8173,
+          "line": 8175,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -913,8 +913,8 @@
         "source_location": {
           "heading": "ACD-091 - Context Usage Thread Signals",
           "heading_level": 3,
-          "heading_line": 8181,
-          "line": 8183,
+          "heading_line": 8218,
+          "line": 8220,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -924,8 +924,8 @@
         "source_location": {
           "heading": "ACD-092 - Context Detail Pane Information Architecture",
           "heading_level": 3,
-          "heading_line": 8228,
-          "line": 8230,
+          "heading_line": 8265,
+          "line": 8267,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -935,8 +935,8 @@
         "source_location": {
           "heading": "ACD-093 - Context Breakdown Source Taxonomy",
           "heading_level": 3,
-          "heading_line": 8280,
-          "line": 8282,
+          "heading_line": 8317,
+          "line": 8319,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -946,8 +946,8 @@
         "source_location": {
           "heading": "ACD-094 - Context Usage Runtime Source Boundary",
           "heading_level": 3,
-          "heading_line": 8331,
-          "line": 8333,
+          "heading_line": 8368,
+          "line": 8370,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -957,8 +957,8 @@
         "source_location": {
           "heading": "ACD-095 - Investigation Context Debug Surface Scope",
           "heading_level": 3,
-          "heading_line": 8378,
-          "line": 8380,
+          "heading_line": 8415,
+          "line": 8417,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -968,8 +968,8 @@
         "source_location": {
           "heading": "ACD-098 - Debug Auto-Ingestion Visibility Boundary",
           "heading_level": 3,
-          "heading_line": 8535,
-          "line": 8537,
+          "heading_line": 8572,
+          "line": 8574,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -979,8 +979,8 @@
         "source_location": {
           "heading": "ACD-100 - Investigation Context Rendering Filtering Actions",
           "heading_level": 3,
-          "heading_line": 8629,
-          "line": 8631,
+          "heading_line": 8666,
+          "line": 8668,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -990,8 +990,8 @@
         "source_location": {
           "heading": "ACD-101 - Activity Transparency Operation Card Owner Scope",
           "heading_level": 3,
-          "heading_line": 8683,
-          "line": 8685,
+          "heading_line": 8720,
+          "line": 8722,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1001,8 +1001,8 @@
         "source_location": {
           "heading": "ACD-102 - Operation Card Bounded Preview Anatomy",
           "heading_level": 3,
-          "heading_line": 8732,
-          "line": 8734,
+          "heading_line": 8769,
+          "line": 8771,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1012,8 +1012,8 @@
         "source_location": {
           "heading": "ACD-103 - Operation Card Family Subtypes And Actions",
           "heading_level": 3,
-          "heading_line": 8778,
-          "line": 8780,
+          "heading_line": 8815,
+          "line": 8817,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1023,8 +1023,8 @@
         "source_location": {
           "heading": "ACD-104 - Operation Card State Machine And Blocked Recovery",
           "heading_level": 3,
-          "heading_line": 8826,
-          "line": 8828,
+          "heading_line": 8863,
+          "line": 8865,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1034,8 +1034,8 @@
         "source_location": {
           "heading": "ACD-105 - Operation Card Widget Exclusions",
           "heading_level": 3,
-          "heading_line": 8879,
-          "line": 8881,
+          "heading_line": 8916,
+          "line": 8918,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1045,8 +1045,8 @@
         "source_location": {
           "heading": "ACD-107 - Operation Permission Status Carry-Through",
           "heading_level": 3,
-          "heading_line": 8978,
-          "line": 8980,
+          "heading_line": 9015,
+          "line": 9017,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1056,8 +1056,8 @@
         "source_location": {
           "heading": "ACD-108 - Terminal Handoff From Operation Cards",
           "heading_level": 3,
-          "heading_line": 9035,
-          "line": 9037,
+          "heading_line": 9072,
+          "line": 9074,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1067,8 +1067,8 @@
         "source_location": {
           "heading": "ACD-109 - Web Activity Owner Contract Bridge",
           "heading_level": 3,
-          "heading_line": 9093,
-          "line": 9095,
+          "heading_line": 9130,
+          "line": 9132,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1078,8 +1078,8 @@
         "source_location": {
           "heading": "ACD-111 - Web Routing Setup And Priority Disclosure",
           "heading_level": 3,
-          "heading_line": 9193,
-          "line": 9195,
+          "heading_line": 9230,
+          "line": 9232,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1089,8 +1089,8 @@
         "source_location": {
           "heading": "ACD-112 - Site Reader Native Identity Boundary",
           "heading_level": 3,
-          "heading_line": 9240,
-          "line": 9242,
+          "heading_line": 9277,
+          "line": 9279,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1100,8 +1100,8 @@
         "source_location": {
           "heading": "ACD-114 - Firecrawl Transport Route Disclosure",
           "heading_level": 3,
-          "heading_line": 9333,
-          "line": 9335,
+          "heading_line": 9370,
+          "line": 9372,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1111,8 +1111,8 @@
         "source_location": {
           "heading": "ACD-120 - Web Activity Card Labels Details Badges",
           "heading_level": 3,
-          "heading_line": 9639,
-          "line": 9641,
+          "heading_line": 9676,
+          "line": 9678,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1122,8 +1122,8 @@
         "source_location": {
           "heading": "ACD-121 - Web Inspector Deferred Dereference",
           "heading_level": 3,
-          "heading_line": 9694,
-          "line": 9696,
+          "heading_line": 9731,
+          "line": 9733,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1133,8 +1133,8 @@
         "source_location": {
           "heading": "ACD-123 - Batch Webfetch Domain Permission Prompt",
           "heading_level": 3,
-          "heading_line": 9789,
-          "line": 9791,
+          "heading_line": 9826,
+          "line": 9828,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1144,8 +1144,8 @@
         "source_location": {
           "heading": "ACD-125 - Provider-Native Research And Upload Carry-Through",
           "heading_level": 3,
-          "heading_line": 9877,
-          "line": 9879,
+          "heading_line": 9914,
+          "line": 9916,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1155,8 +1155,8 @@
         "source_location": {
           "heading": "ACD-126 - Bash Terminal Card Preview Anatomy",
           "heading_level": 3,
-          "heading_line": 9921,
-          "line": 9923,
+          "heading_line": 9958,
+          "line": 9960,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1166,8 +1166,8 @@
         "source_location": {
           "heading": "ACD-127 - Terminal Promotion Session Ownership",
           "heading_level": 3,
-          "heading_line": 9970,
-          "line": 9972,
+          "heading_line": 10007,
+          "line": 10009,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1177,8 +1177,8 @@
         "source_location": {
           "heading": "ACD-128 - Terminal Action Canon And Detach Alias",
           "heading_level": 3,
-          "heading_line": 10026,
-          "line": 10028,
+          "heading_line": 10063,
+          "line": 10065,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1188,8 +1188,8 @@
         "source_location": {
           "heading": "ACD-129 - Terminal Attach Recovery And Inline-Only Actions",
           "heading_level": 3,
-          "heading_line": 10083,
-          "line": 10085,
+          "heading_line": 10120,
+          "line": 10122,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1199,8 +1199,8 @@
         "source_location": {
           "heading": "ACD-130 - Shared Collapsible Result Behavior",
           "heading_level": 3,
-          "heading_line": 10134,
-          "line": 10136,
+          "heading_line": 10171,
+          "line": 10173,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1210,8 +1210,8 @@
         "source_location": {
           "heading": "ACD-131 - Terminal Consumer Owner Boundary",
           "heading_level": 3,
-          "heading_line": 10181,
-          "line": 10183,
+          "heading_line": 10218,
+          "line": 10220,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1221,8 +1221,8 @@
         "source_location": {
           "heading": "ACD-132 - Terminal Product Fidelity",
           "heading_level": 3,
-          "heading_line": 10232,
-          "line": 10234,
+          "heading_line": 10269,
+          "line": 10271,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1232,8 +1232,8 @@
         "source_location": {
           "heading": "ACD-133 - PTY Backed Continuity",
           "heading_level": 3,
-          "heading_line": 10287,
-          "line": 10289,
+          "heading_line": 10324,
+          "line": 10326,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1243,8 +1243,8 @@
         "source_location": {
           "heading": "ACD-134 - Shell First Surface Routing",
           "heading_level": 3,
-          "heading_line": 10334,
-          "line": 10336,
+          "heading_line": 10371,
+          "line": 10373,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1254,8 +1254,8 @@
         "source_location": {
           "heading": "ACD-135 - Terminal Workspace Controller Split",
           "heading_level": 3,
-          "heading_line": 10390,
-          "line": 10392,
+          "heading_line": 10427,
+          "line": 10429,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1265,8 +1265,8 @@
         "source_location": {
           "heading": "ACD-136 - Terminal Search Review Tool",
           "heading_level": 3,
-          "heading_line": 10450,
-          "line": 10452,
+          "heading_line": 10487,
+          "line": 10489,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1276,8 +1276,8 @@
         "source_location": {
           "heading": "ACD-137 - Command Block Confidence Rules",
           "heading_level": 3,
-          "heading_line": 10501,
-          "line": 10503,
+          "heading_line": 10538,
+          "line": 10540,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1287,8 +1287,8 @@
         "source_location": {
           "heading": "ACD-138 - Terminal Empty Restore Review States",
           "heading_level": 3,
-          "heading_line": 10556,
-          "line": 10558,
+          "heading_line": 10593,
+          "line": 10595,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1298,8 +1298,8 @@
         "source_location": {
           "heading": "ACD-139 - Pane Status Badges Notifications",
           "heading_level": 3,
-          "heading_line": 10614,
-          "line": 10616,
+          "heading_line": 10651,
+          "line": 10653,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1309,8 +1309,8 @@
         "source_location": {
           "heading": "ACD-140 - Transcript Alternate Screen Reset Actions",
           "heading_level": 3,
-          "heading_line": 10671,
-          "line": 10673,
+          "heading_line": 10708,
+          "line": 10710,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1320,8 +1320,8 @@
         "source_location": {
           "heading": "ACD-141 - Terminal Labels Accessibility",
           "heading_level": 3,
-          "heading_line": 10728,
-          "line": 10730,
+          "heading_line": 10765,
+          "line": 10767,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1331,8 +1331,8 @@
         "source_location": {
           "heading": "ACD-142 - Terminal Diagnostics Recovery",
           "heading_level": 3,
-          "heading_line": 10782,
-          "line": 10784,
+          "heading_line": 10819,
+          "line": 10821,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1342,8 +1342,8 @@
         "source_location": {
           "heading": "ACD-143 - Command Card Transcript Adjacent Summary",
           "heading_level": 3,
-          "heading_line": 10838,
-          "line": 10840,
+          "heading_line": 10875,
+          "line": 10877,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1353,8 +1353,8 @@
         "source_location": {
           "heading": "ACD-144 - Command Card Opaque Degradation",
           "heading_level": 3,
-          "heading_line": 10890,
-          "line": 10892,
+          "heading_line": 10927,
+          "line": 10929,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1364,8 +1364,8 @@
         "source_location": {
           "heading": "ACD-145 - Terminal Reveal Focus Origin",
           "heading_level": 3,
-          "heading_line": 10933,
-          "line": 10935,
+          "heading_line": 10970,
+          "line": 10972,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1375,8 +1375,8 @@
         "source_location": {
           "heading": "ACD-146 - Command Card Status Linked Surfaces",
           "heading_level": 3,
-          "heading_line": 10989,
-          "line": 10991,
+          "heading_line": 11026,
+          "line": 11028,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1386,8 +1386,8 @@
         "source_location": {
           "heading": "ACD-147 - Shared Runtime Identity Owner Boundary",
           "heading_level": 3,
-          "heading_line": 11042,
-          "line": 11044,
+          "heading_line": 11079,
+          "line": 11081,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1397,8 +1397,8 @@
         "source_location": {
           "heading": "ACD-148 - Message Runtime Popover Closed Fields",
           "heading_level": 3,
-          "heading_line": 11089,
-          "line": 11091,
+          "heading_line": 11126,
+          "line": 11128,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1408,8 +1408,8 @@
         "source_location": {
           "heading": "ACD-149 - Runtime Mode Display Mapping",
           "heading_level": 3,
-          "heading_line": 11141,
-          "line": 11143,
+          "heading_line": 11178,
+          "line": 11180,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1419,8 +1419,8 @@
         "source_location": {
           "heading": "ACD-151 - Parent Thread Subagent Visibility",
           "heading_level": 3,
-          "heading_line": 11239,
-          "line": 11241,
+          "heading_line": 11276,
+          "line": 11278,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1430,8 +1430,8 @@
         "source_location": {
           "heading": "ACD-152 - Subagent Visibility Projection Boundary",
           "heading_level": 3,
-          "heading_line": 11288,
-          "line": 11290,
+          "heading_line": 11325,
+          "line": 11327,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1441,8 +1441,8 @@
         "source_location": {
           "heading": "ACD-153 - Inline Child Card Required Presence",
           "heading_level": 3,
-          "heading_line": 11333,
-          "line": 11335,
+          "heading_line": 11370,
+          "line": 11372,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1452,8 +1452,8 @@
         "source_location": {
           "heading": "ACD-154 - Collapsed Child Card Metadata",
           "heading_level": 3,
-          "heading_line": 11372,
-          "line": 11374,
+          "heading_line": 11409,
+          "line": 11411,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1463,8 +1463,8 @@
         "source_location": {
           "heading": "ACD-155 - Expanded Child Panel Stream Blocks",
           "heading_level": 3,
-          "heading_line": 11412,
-          "line": 11414,
+          "heading_line": 11449,
+          "line": 11451,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1474,8 +1474,8 @@
         "source_location": {
           "heading": "ACD-156 - Expanded Child Context State Disclosure",
           "heading_level": 3,
-          "heading_line": 11453,
-          "line": 11455,
+          "heading_line": 11490,
+          "line": 11492,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1485,8 +1485,8 @@
         "source_location": {
           "heading": "ACD-160 - Batch Card Subgroup Inspection",
           "heading_level": 3,
-          "heading_line": 11645,
-          "line": 11647,
+          "heading_line": 11682,
+          "line": 11684,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1496,8 +1496,8 @@
         "source_location": {
           "heading": "ACD-162 - Child Awaiting Blocked User Input Display",
           "heading_level": 3,
-          "heading_line": 11738,
-          "line": 11740,
+          "heading_line": 11775,
+          "line": 11777,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1507,8 +1507,8 @@
         "source_location": {
           "heading": "ACD-164 - Attributable Crew Board",
           "heading_level": 3,
-          "heading_line": 11825,
-          "line": 11827,
+          "heading_line": 11862,
+          "line": 11864,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1518,8 +1518,8 @@
         "source_location": {
           "heading": "ACD-168 - Crew Selection Provider Resolution",
           "heading_level": 3,
-          "heading_line": 12006,
-          "line": 12008,
+          "heading_line": 12043,
+          "line": 12045,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1529,8 +1529,8 @@
         "source_location": {
           "heading": "ACD-169 - Interview Shared Question System Bridge",
           "heading_level": 3,
-          "heading_line": 12054,
-          "line": 12056,
+          "heading_line": 12091,
+          "line": 12093,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1540,8 +1540,8 @@
         "source_location": {
           "heading": "ACD-170 - Shared Question Card Baseline Fields",
           "heading_level": 3,
-          "heading_line": 12093,
-          "line": 12095,
+          "heading_line": 12130,
+          "line": 12132,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1551,8 +1551,8 @@
         "source_location": {
           "heading": "ACD-171 - Questionnaire Order Optional Dismissed State",
           "heading_level": 3,
-          "heading_line": 12138,
-          "line": 12140,
+          "heading_line": 12175,
+          "line": 12177,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1562,8 +1562,8 @@
         "source_location": {
           "heading": "ACD-173 - Interview Runtime Disclosure",
           "heading_level": 3,
-          "heading_line": 12232,
-          "line": 12234,
+          "heading_line": 12269,
+          "line": 12271,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1573,8 +1573,8 @@
         "source_location": {
           "heading": "ACD-175 - Approval Runtime Account Display Copy",
           "heading_level": 3,
-          "heading_line": 12320,
-          "line": 12322,
+          "heading_line": 12357,
+          "line": 12359,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1584,8 +1584,8 @@
         "source_location": {
           "heading": "ACD-177 - Compact Session Chat Entrypoint",
           "heading_level": 3,
-          "heading_line": 12410,
-          "line": 12412,
+          "heading_line": 12447,
+          "line": 12449,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1595,8 +1595,8 @@
         "source_location": {
           "heading": "ACD-180 - Injected Context Breakdown Transparency",
           "heading_level": 3,
-          "heading_line": 12574,
-          "line": 12576,
+          "heading_line": 12611,
+          "line": 12613,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1606,8 +1606,8 @@
         "source_location": {
           "heading": "ACD-181 - Context Injector User Configuration",
           "heading_level": 3,
-          "heading_line": 12625,
-          "line": 12627,
+          "heading_line": 12662,
+          "line": 12664,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1617,8 +1617,8 @@
         "source_location": {
           "heading": "ACD-185 - AGENTS Promotion UI Enforcement",
           "heading_level": 3,
-          "heading_line": 12812,
-          "line": 12814,
+          "heading_line": 12849,
+          "line": 12851,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1628,8 +1628,8 @@
         "source_location": {
           "heading": "ACD-189 - Gist Review Memory Command Canon",
           "heading_level": 3,
-          "heading_line": 13001,
-          "line": 13003,
+          "heading_line": 13038,
+          "line": 13040,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1639,8 +1639,8 @@
         "source_location": {
           "heading": "ACD-191 - Project Retrieval Controls",
           "heading_level": 3,
-          "heading_line": 13110,
-          "line": 13112,
+          "heading_line": 13147,
+          "line": 13149,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1650,8 +1650,8 @@
         "source_location": {
           "heading": "ACD-192 - Context Lens Control",
           "heading_level": 3,
-          "heading_line": 13155,
-          "line": 13157,
+          "heading_line": 13192,
+          "line": 13194,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1661,8 +1661,8 @@
         "source_location": {
           "heading": "ACD-193 - Context Lens Modes",
           "heading_level": 3,
-          "heading_line": 13203,
-          "line": 13205,
+          "heading_line": 13240,
+          "line": 13242,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1672,8 +1672,8 @@
         "source_location": {
           "heading": "ACD-197 - BrainStorm Execution Switch",
           "heading_level": 3,
-          "heading_line": 13379,
-          "line": 13381,
+          "heading_line": 13416,
+          "line": 13418,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1683,8 +1683,8 @@
         "source_location": {
           "heading": "ACD-198 - BrainStorm Subagent Projection",
           "heading_level": 3,
-          "heading_line": 13424,
-          "line": 13426,
+          "heading_line": 13461,
+          "line": 13463,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1694,8 +1694,8 @@
         "source_location": {
           "heading": "ACD-199 - AI Overseer Documentation",
           "heading_level": 3,
-          "heading_line": 13470,
-          "line": 13472,
+          "heading_line": 13507,
+          "line": 13509,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1705,8 +1705,8 @@
         "source_location": {
           "heading": "ACD-203 - Dashboard CtA Attention",
           "heading_level": 3,
-          "heading_line": 13650,
-          "line": 13652,
+          "heading_line": 13687,
+          "line": 13689,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1716,8 +1716,8 @@
         "source_location": {
           "heading": "ACD-204 - Assistant Addresses CtA",
           "heading_level": 3,
-          "heading_line": 13691,
-          "line": 13693,
+          "heading_line": 13728,
+          "line": 13730,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1727,8 +1727,8 @@
         "source_location": {
           "heading": "ACD-205 - HITL Continue In Assistant",
           "heading_level": 3,
-          "heading_line": 13729,
-          "line": 13731,
+          "heading_line": 13766,
+          "line": 13768,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1738,8 +1738,8 @@
         "source_location": {
           "heading": "ACD-206 - Dev Action Mapping",
           "heading_level": 3,
-          "heading_line": 13782,
-          "line": 13784,
+          "heading_line": 13819,
+          "line": 13821,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1749,8 +1749,8 @@
         "source_location": {
           "heading": "ACD-207 - Dev Output Projection Boundary",
           "heading_level": 3,
-          "heading_line": 13823,
-          "line": 13825,
+          "heading_line": 13860,
+          "line": 13862,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1760,8 +1760,8 @@
         "source_location": {
           "heading": "ACD-208 - Dev Session Consequence Disclosure",
           "heading_level": 3,
-          "heading_line": 13874,
-          "line": 13876,
+          "heading_line": 13911,
+          "line": 13913,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1771,8 +1771,8 @@
         "source_location": {
           "heading": "ACD-210 - Dev Session Surface Reveal",
           "heading_level": 3,
-          "heading_line": 13953,
-          "line": 13955,
+          "heading_line": 13990,
+          "line": 13992,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1782,8 +1782,8 @@
         "source_location": {
           "heading": "ACD-211 - Editor Pane Reconciliation",
           "heading_level": 3,
-          "heading_line": 14004,
-          "line": 14006,
+          "heading_line": 14041,
+          "line": 14043,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1793,8 +1793,8 @@
         "source_location": {
           "heading": "ACD-213 - Project Switch State",
           "heading_level": 3,
-          "heading_line": 14095,
-          "line": 14097,
+          "heading_line": 14132,
+          "line": 14134,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1804,8 +1804,8 @@
         "source_location": {
           "heading": "ACD-214 - No Silent Dev Session Orphan",
           "heading_level": 3,
-          "heading_line": 14140,
-          "line": 14142,
+          "heading_line": 14177,
+          "line": 14179,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1815,8 +1815,8 @@
         "source_location": {
           "heading": "ACD-215 - Gap Review MVP Scope",
           "heading_level": 3,
-          "heading_line": 14189,
-          "line": 14191,
+          "heading_line": 14226,
+          "line": 14228,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1826,8 +1826,8 @@
         "source_location": {
           "heading": "ACD-216 - File Reference Chips",
           "heading_level": 3,
-          "heading_line": 14224,
-          "line": 14226,
+          "heading_line": 14261,
+          "line": 14263,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1837,8 +1837,8 @@
         "source_location": {
           "heading": "ACD-217 - Revert Rewind Split",
           "heading_level": 3,
-          "heading_line": 14263,
-          "line": 14265,
+          "heading_line": 14300,
+          "line": 14302,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1848,8 +1848,8 @@
         "source_location": {
           "heading": "ACD-219 - Queue FIFO Resolution",
           "heading_level": 3,
-          "heading_line": 14371,
-          "line": 14373,
+          "heading_line": 14408,
+          "line": 14410,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1859,8 +1859,8 @@
         "source_location": {
           "heading": "ACD-221 - Thought Stream Unification",
           "heading_level": 3,
-          "heading_line": 14460,
-          "line": 14462,
+          "heading_line": 14497,
+          "line": 14499,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1870,8 +1870,8 @@
         "source_location": {
           "heading": "ACD-224 - Long Thread Risk Mitigation",
           "heading_level": 3,
-          "heading_line": 14615,
-          "line": 14617,
+          "heading_line": 14652,
+          "line": 14654,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1881,8 +1881,8 @@
         "source_location": {
           "heading": "ACD-225 - Competitive Matrix",
           "heading_level": 3,
-          "heading_line": 14655,
-          "line": 14657,
+          "heading_line": 14692,
+          "line": 14694,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1892,8 +1892,8 @@
         "source_location": {
           "heading": "ACD-226 - MVP Scope Summary",
           "heading_level": 3,
-          "heading_line": 14695,
-          "line": 14697,
+          "heading_line": 14732,
+          "line": 14734,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1903,8 +1903,8 @@
         "source_location": {
           "heading": "ACD-227 - Adopted Command Thread Lifecycle",
           "heading_level": 3,
-          "heading_line": 14738,
-          "line": 14740,
+          "heading_line": 14775,
+          "line": 14777,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1914,8 +1914,8 @@
         "source_location": {
           "heading": "ACD-228 - Adopted Queue Interrupt Error UX",
           "heading_level": 3,
-          "heading_line": 14782,
-          "line": 14784,
+          "heading_line": 14819,
+          "line": 14821,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1925,8 +1925,8 @@
         "source_location": {
           "heading": "ACD-229 - Adopted Platform Input Streaming",
           "heading_level": 3,
-          "heading_line": 14825,
-          "line": 14827,
+          "heading_line": 14862,
+          "line": 14864,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1936,8 +1936,8 @@
         "source_location": {
           "heading": "ACD-230 - Adopted HITL Run Notifications",
           "heading_level": 3,
-          "heading_line": 14865,
-          "line": 14867,
+          "heading_line": 14902,
+          "line": 14904,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1947,8 +1947,8 @@
         "source_location": {
           "heading": "ACD-231 - Assistant Concurrency Boundary",
           "heading_level": 3,
-          "heading_line": 14906,
-          "line": 14908,
+          "heading_line": 14943,
+          "line": 14945,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1958,8 +1958,8 @@
         "source_location": {
           "heading": "ACD-232 - Plan Panel Error Scope",
           "heading_level": 3,
-          "heading_line": 14945,
-          "line": 14947,
+          "heading_line": 14982,
+          "line": 14984,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1969,8 +1969,8 @@
         "source_location": {
           "heading": "ACD-234 - Git Parity Chat",
           "heading_level": 3,
-          "heading_line": 15021,
-          "line": 15023,
+          "heading_line": 15061,
+          "line": 15063,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1980,8 +1980,8 @@
         "source_location": {
           "heading": "ACD-235 - Long Thread Performance Scope",
           "heading_level": 3,
-          "heading_line": 15062,
-          "line": 15064,
+          "heading_line": 15102,
+          "line": 15104,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -1991,8 +1991,8 @@
         "source_location": {
           "heading": "ACD-236 - Virtualized Message List",
           "heading_level": 3,
-          "heading_line": 15101,
-          "line": 15103,
+          "heading_line": 15141,
+          "line": 15143,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2002,8 +2002,8 @@
         "source_location": {
           "heading": "ACD-237 - Slint Visible Slice Stable ID",
           "heading_level": 3,
-          "heading_line": 15144,
-          "line": 15146,
+          "heading_line": 15184,
+          "line": 15186,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2013,8 +2013,8 @@
         "source_location": {
           "heading": "ACD-238 - No Full Replace Streaming",
           "heading_level": 3,
-          "heading_line": 15187,
-          "line": 15189,
+          "heading_line": 15227,
+          "line": 15229,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2024,8 +2024,8 @@
         "source_location": {
           "heading": "ACD-239 - Scroll Layout Stability",
           "heading_level": 3,
-          "heading_line": 15235,
-          "line": 15237,
+          "heading_line": 15275,
+          "line": 15277,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2035,8 +2035,8 @@
         "source_location": {
           "heading": "ACD-240 - Streaming Single Update Path",
           "heading_level": 3,
-          "heading_line": 15282,
-          "line": 15284,
+          "heading_line": 15322,
+          "line": 15324,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2046,8 +2046,8 @@
         "source_location": {
           "heading": "ACD-241 - Lazy Collapsed Content",
           "heading_level": 3,
-          "heading_line": 15329,
-          "line": 15331,
+          "heading_line": 15369,
+          "line": 15371,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2057,8 +2057,8 @@
         "source_location": {
           "heading": "ACD-242 - Load Older Paging",
           "heading_level": 3,
-          "heading_line": 15368,
-          "line": 15370,
+          "heading_line": 15408,
+          "line": 15410,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2068,8 +2068,8 @@
         "source_location": {
           "heading": "ACD-244 - Performance Enhancement Integration",
           "heading_level": 3,
-          "heading_line": 15465,
-          "line": 15467,
+          "heading_line": 15505,
+          "line": 15507,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2079,8 +2079,8 @@
         "source_location": {
           "heading": "ACD-245 - Skeleton Placeholders",
           "heading_level": 3,
-          "heading_line": 15504,
-          "line": 15506,
+          "heading_line": 15544,
+          "line": 15546,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2090,8 +2090,8 @@
         "source_location": {
           "heading": "ACD-246 - Jump To Message",
           "heading_level": 3,
-          "heading_line": 15544,
-          "line": 15546,
+          "heading_line": 15584,
+          "line": 15586,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2101,8 +2101,8 @@
         "source_location": {
           "heading": "ACD-247 - Search Thread Highlights",
           "heading_level": 3,
-          "heading_line": 15586,
-          "line": 15588,
+          "heading_line": 15626,
+          "line": 15628,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2112,8 +2112,8 @@
         "source_location": {
           "heading": "ACD-248 - Overscan Height Mitigation",
           "heading_level": 3,
-          "heading_line": 15629,
-          "line": 15631,
+          "heading_line": 15669,
+          "line": 15671,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2123,8 +2123,8 @@
         "source_location": {
           "heading": "ACD-249 - Scroll Restore Mitigation",
           "heading_level": 3,
-          "heading_line": 15668,
-          "line": 15670,
+          "heading_line": 15708,
+          "line": 15710,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2134,8 +2134,8 @@
         "source_location": {
           "heading": "ACD-250 - Streaming Tail Display Limit",
           "heading_level": 3,
-          "heading_line": 15706,
-          "line": 15708,
+          "heading_line": 15746,
+          "line": 15748,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2145,8 +2145,8 @@
         "source_location": {
           "heading": "ACD-252 - Context Popout Retired",
           "heading_level": 3,
-          "heading_line": 15792,
-          "line": 15794,
+          "heading_line": 15832,
+          "line": 15834,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2156,8 +2156,8 @@
         "source_location": {
           "heading": "ACD-253 - Validation Settings Context",
           "heading_level": 3,
-          "heading_line": 15836,
-          "line": 15838,
+          "heading_line": 15876,
+          "line": 15878,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2167,8 +2167,8 @@
         "source_location": {
           "heading": "ACD-254 - Validation Settings Location",
           "heading_level": 3,
-          "heading_line": 15882,
-          "line": 15884,
+          "heading_line": 15922,
+          "line": 15924,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2178,8 +2178,8 @@
         "source_location": {
           "heading": "ACD-255 - Validation Pass Controls",
           "heading_level": 3,
-          "heading_line": 15933,
-          "line": 15935,
+          "heading_line": 15973,
+          "line": 15975,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2189,8 +2189,8 @@
         "source_location": {
           "heading": "ACD-256 - No Effort Control Widget Tag",
           "heading_level": 3,
-          "heading_line": 15994,
-          "line": 15996,
+          "heading_line": 16034,
+          "line": 16036,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2200,8 +2200,8 @@
         "source_location": {
           "heading": "ACD-261 - Validation UX Copy",
           "heading_level": 3,
-          "heading_line": 16258,
-          "line": 16260,
+          "heading_line": 16298,
+          "line": 16300,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2211,8 +2211,8 @@
         "source_location": {
           "heading": "ACD-263 - Validation Dropdown Reuse",
           "heading_level": 3,
-          "heading_line": 16361,
-          "line": 16363,
+          "heading_line": 16401,
+          "line": 16403,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2222,8 +2222,8 @@
         "source_location": {
           "heading": "ACD-265 - Validation Unavailable Provider Warning",
           "heading_level": 3,
-          "heading_line": 16453,
-          "line": 16455,
+          "heading_line": 16493,
+          "line": 16495,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2233,8 +2233,8 @@
         "source_location": {
           "heading": "ACD-267 - Validation Default Indicator Lifecycle",
           "heading_level": 3,
-          "heading_line": 16549,
-          "line": 16551,
+          "heading_line": 16589,
+          "line": 16591,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2244,8 +2244,8 @@
         "source_location": {
           "heading": "ACD-269 - Auditor Invariant Loop And Settings Ownership",
           "heading_level": 3,
-          "heading_line": 16651,
-          "line": 16653,
+          "heading_line": 16691,
+          "line": 16693,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2255,8 +2255,8 @@
         "source_location": {
           "heading": "ACD-274 - Current Persona Display Fields",
           "heading_level": 3,
-          "heading_line": 17015,
-          "line": 17017,
+          "heading_line": 17055,
+          "line": 17057,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2266,8 +2266,8 @@
         "source_location": {
           "heading": "ACD-277 - Persona Override Display",
           "heading_level": 3,
-          "heading_line": 17150,
-          "line": 17152,
+          "heading_line": 17190,
+          "line": 17192,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2277,8 +2277,8 @@
         "source_location": {
           "heading": "ACD-281 - Manual Persona Picker Validation",
           "heading_level": 3,
-          "heading_line": 17316,
-          "line": 17318,
+          "heading_line": 17356,
+          "line": 17358,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2288,8 +2288,8 @@
         "source_location": {
           "heading": "ACD-283 - Chat Persona Controls",
           "heading_level": 3,
-          "heading_line": 17392,
-          "line": 17394,
+          "heading_line": 17432,
+          "line": 17434,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2299,8 +2299,8 @@
         "source_location": {
           "heading": "ACD-284 - Subagent Persona Display",
           "heading_level": 3,
-          "heading_line": 17434,
-          "line": 17436,
+          "heading_line": 17474,
+          "line": 17476,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2310,8 +2310,8 @@
         "source_location": {
           "heading": "ACD-285 - Requested Effective Runtime Disclosure",
           "heading_level": 3,
-          "heading_line": 17476,
-          "line": 17478,
+          "heading_line": 17516,
+          "line": 17518,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2321,8 +2321,8 @@
         "source_location": {
           "heading": "ACD-286 - Child Run Runtime Disclosure",
           "heading_level": 3,
-          "heading_line": 17518,
-          "line": 17520,
+          "heading_line": 17558,
+          "line": 17560,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2332,8 +2332,8 @@
         "source_location": {
           "heading": "ACD-287 - Runtime Fallback Disclosure Constraint",
           "heading_level": 3,
-          "heading_line": 17558,
-          "line": 17560,
+          "heading_line": 17598,
+          "line": 17600,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2343,8 +2343,8 @@
         "source_location": {
           "heading": "ACD-288 - Crew Runtime Surface Disclosure",
           "heading_level": 3,
-          "heading_line": 17599,
-          "line": 17601,
+          "heading_line": 17639,
+          "line": 17641,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2354,8 +2354,8 @@
         "source_location": {
           "heading": "ACD-289 - Persona Acceptance Addendum",
           "heading_level": 3,
-          "heading_line": 17646,
-          "line": 17648,
+          "heading_line": 17686,
+          "line": 17688,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2365,8 +2365,8 @@
         "source_location": {
           "heading": "ACD-290 - Mermaid Inline Visualizer Split",
           "heading_level": 3,
-          "heading_line": 17693,
-          "line": 17695,
+          "heading_line": 17733,
+          "line": 17735,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2376,8 +2376,8 @@
         "source_location": {
           "heading": "ACD-291 - Visualizer Widget Taxonomy",
           "heading_level": 3,
-          "heading_line": 17732,
-          "line": 17734,
+          "heading_line": 17772,
+          "line": 17774,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2387,8 +2387,8 @@
         "source_location": {
           "heading": "ACD-292 - Inline Visual Module Iframe Path",
           "heading_level": 3,
-          "heading_line": 17779,
-          "line": 17781,
+          "heading_line": 17819,
+          "line": 17821,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2398,8 +2398,8 @@
         "source_location": {
           "heading": "ACD-296 - Visualizer Theme Token Injection",
           "heading_level": 3,
-          "heading_line": 17970,
-          "line": 17972,
+          "heading_line": 18010,
+          "line": 18012,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2409,8 +2409,8 @@
         "source_location": {
           "heading": "ACD-299 - Inline Visual Module Controls And Source",
           "heading_level": 3,
-          "heading_line": 18113,
-          "line": 18115,
+          "heading_line": 18153,
+          "line": 18155,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2420,8 +2420,8 @@
         "source_location": {
           "heading": "ACD-305 - Mode Compact Display Labels",
           "heading_level": 3,
-          "heading_line": 18394,
-          "line": 18396,
+          "heading_line": 18434,
+          "line": 18436,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2431,8 +2431,8 @@
         "source_location": {
           "heading": "ACD-307 - Planning Wizard Recommendation CTA",
           "heading_level": 3,
-          "heading_line": 18475,
-          "line": 18477,
+          "heading_line": 18515,
+          "line": 18517,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2442,8 +2442,8 @@
         "source_location": {
           "heading": "ACD-311 - Wizard Handoff Visibility And Audit",
           "heading_level": 3,
-          "heading_line": 18655,
-          "line": 18657,
+          "heading_line": 18695,
+          "line": 18697,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2453,8 +2453,8 @@
         "source_location": {
           "heading": "ACD-312 - Wizard Launch Context Routing",
           "heading_level": 3,
-          "heading_line": 18698,
-          "line": 18700,
+          "heading_line": 18738,
+          "line": 18740,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2464,8 +2464,8 @@
         "source_location": {
           "heading": "ACD-314 - Mode And Wizard Acceptance",
           "heading_level": 3,
-          "heading_line": 18789,
-          "line": 18791,
+          "heading_line": 18829,
+          "line": 18831,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2475,8 +2475,8 @@
         "source_location": {
           "heading": "ACD-317 - Blocked Episode Display",
           "heading_level": 3,
-          "heading_line": 18917,
-          "line": 18919,
+          "heading_line": 18957,
+          "line": 18959,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2486,8 +2486,8 @@
         "source_location": {
           "heading": "ACD-318 - Worktrees In Assistant Scope",
           "heading_level": 3,
-          "heading_line": 18966,
-          "line": 18968,
+          "heading_line": 19006,
+          "line": 19008,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2497,8 +2497,8 @@
         "source_location": {
           "heading": "ACD-321 - Source Control Worktree Filter State",
           "heading_level": 3,
-          "heading_line": 19103,
-          "line": 19105,
+          "heading_line": 19143,
+          "line": 19145,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2508,8 +2508,8 @@
         "source_location": {
           "heading": "ACD-322 - Worktree Header Button Placement",
           "heading_level": 3,
-          "heading_line": 19156,
-          "line": 19158,
+          "heading_line": 19196,
+          "line": 19198,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2519,8 +2519,8 @@
         "source_location": {
           "heading": "ACD-323 - Worktree Header Icon States",
           "heading_level": 3,
-          "heading_line": 19210,
-          "line": 19212,
+          "heading_line": 19250,
+          "line": 19252,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2530,8 +2530,8 @@
         "source_location": {
           "heading": "ACD-324 - Worktree Dropdown Rows",
           "heading_level": 3,
-          "heading_line": 19263,
-          "line": 19265,
+          "heading_line": 19303,
+          "line": 19305,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2541,8 +2541,8 @@
         "source_location": {
           "heading": "ACD-325 - Worktree Binding Change Rules",
           "heading_level": 3,
-          "heading_line": 19315,
-          "line": 19317,
+          "heading_line": 19355,
+          "line": 19357,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2552,8 +2552,8 @@
         "source_location": {
           "heading": "ACD-331 - Create Worktree Dialog Surface",
           "heading_level": 3,
-          "heading_line": 19598,
-          "line": 19600,
+          "heading_line": 19638,
+          "line": 19640,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2563,8 +2563,8 @@
         "source_location": {
           "heading": "ACD-333 - Create Worktree Dialog Result States",
           "heading_level": 3,
-          "heading_line": 19702,
-          "line": 19704,
+          "heading_line": 19742,
+          "line": 19744,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2574,8 +2574,8 @@
         "source_location": {
           "heading": "ACD-338 - Assistant Worktree Settings Registry",
           "heading_level": 3,
-          "heading_line": 19925,
-          "line": 19927,
+          "heading_line": 19965,
+          "line": 19967,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2585,8 +2585,8 @@
         "source_location": {
           "heading": "ACD-339 - Assistant Worktrees Settings Placement",
           "heading_level": 3,
-          "heading_line": 19981,
-          "line": 19983,
+          "heading_line": 20021,
+          "line": 20023,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2596,8 +2596,8 @@
         "source_location": {
           "heading": "ACD-341 - Thread Selector Worktree Icon",
           "heading_level": 3,
-          "heading_line": 20063,
-          "line": 20065,
+          "heading_line": 20103,
+          "line": 20105,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2607,8 +2607,8 @@
         "source_location": {
           "heading": "ACD-342 - Worktree Projection Status Compatibility",
           "heading_level": 3,
-          "heading_line": 20107,
-          "line": 20109,
+          "heading_line": 20147,
+          "line": 20149,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2618,8 +2618,8 @@
         "source_location": {
           "heading": "ACD-344 - Thread Delete Worktree Confirmation UI",
           "heading_level": 3,
-          "heading_line": 20202,
-          "line": 20204,
+          "heading_line": 20242,
+          "line": 20244,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2629,8 +2629,8 @@
         "source_location": {
           "heading": "ACD-346 - Completed Thread Worktree Retention",
           "heading_level": 3,
-          "heading_line": 20287,
-          "line": 20289,
+          "heading_line": 20327,
+          "line": 20329,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2640,8 +2640,8 @@
         "source_location": {
           "heading": "ACD-347 - Worktree Merge PR Entry Paths",
           "heading_level": 3,
-          "heading_line": 20329,
-          "line": 20331,
+          "heading_line": 20369,
+          "line": 20371,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2651,8 +2651,8 @@
         "source_location": {
           "heading": "ACD-349 - Merge Confirmation Dialog",
           "heading_level": 3,
-          "heading_line": 20416,
-          "line": 20418,
+          "heading_line": 20456,
+          "line": 20458,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2662,8 +2662,8 @@
         "source_location": {
           "heading": "ACD-350 - Merge Dialog Loading State",
           "heading_level": 3,
-          "heading_line": 20457,
-          "line": 20459,
+          "heading_line": 20497,
+          "line": 20499,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2673,8 +2673,8 @@
         "source_location": {
           "heading": "ACD-351 - Pre Merge Guard Matrix",
           "heading_level": 3,
-          "heading_line": 20497,
-          "line": 20499,
+          "heading_line": 20537,
+          "line": 20539,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2684,8 +2684,8 @@
         "source_location": {
           "heading": "ACD-355 - Stale Merge Lock Recovery Compatibility",
           "heading_level": 3,
-          "heading_line": 20661,
-          "line": 20663,
+          "heading_line": 20701,
+          "line": 20703,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2695,8 +2695,8 @@
         "source_location": {
           "heading": "ACD-357 - Worktree Merge Auto Fetch",
           "heading_level": 3,
-          "heading_line": 20743,
-          "line": 20745,
+          "heading_line": 20783,
+          "line": 20785,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2706,8 +2706,8 @@
         "source_location": {
           "heading": "ACD-360 - Post Merge Modal",
           "heading_level": 3,
-          "heading_line": 20866,
-          "line": 20868,
+          "heading_line": 20906,
+          "line": 20908,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2717,8 +2717,8 @@
         "source_location": {
           "heading": "ACD-361 - Source Control Conflict Routing",
           "heading_level": 3,
-          "heading_line": 20909,
-          "line": 20911,
+          "heading_line": 20949,
+          "line": 20951,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2728,8 +2728,8 @@
         "source_location": {
           "heading": "ACD-362 - Natural Language Conflict Assistance Boundary",
           "heading_level": 3,
-          "heading_line": 20951,
-          "line": 20953,
+          "heading_line": 20991,
+          "line": 20993,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2739,8 +2739,8 @@
         "source_location": {
           "heading": "ACD-364 - Worktree PR Panel Prefill",
           "heading_level": 3,
-          "heading_line": 21034,
-          "line": 21036,
+          "heading_line": 21074,
+          "line": 21076,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2750,8 +2750,8 @@
         "source_location": {
           "heading": "ACD-365 - Worktree PR Push And Failure Flow",
           "heading_level": 3,
-          "heading_line": 21072,
-          "line": 21074,
+          "heading_line": 21112,
+          "line": 21114,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2761,8 +2761,8 @@
         "source_location": {
           "heading": "ACD-366 - Natural Language Merge Structured Action",
           "heading_level": 3,
-          "heading_line": 21117,
-          "line": 21119,
+          "heading_line": 21157,
+          "line": 21159,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2772,8 +2772,8 @@
         "source_location": {
           "heading": "ACD-368 - Natural Language Merge Mode Guard",
           "heading_level": 3,
-          "heading_line": 21200,
-          "line": 21202,
+          "heading_line": 21240,
+          "line": 21242,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2783,8 +2783,8 @@
         "source_location": {
           "heading": "ACD-373 - Pre Merge Test Detection First Run UX",
           "heading_level": 3,
-          "heading_line": 21414,
-          "line": 21416,
+          "heading_line": 21454,
+          "line": 21456,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2794,8 +2794,8 @@
         "source_location": {
           "heading": "ACD-376 - Pre Merge Test Dialog UX",
           "heading_level": 3,
-          "heading_line": 21543,
-          "line": 21545,
+          "heading_line": 21583,
+          "line": 21585,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2805,8 +2805,8 @@
         "source_location": {
           "heading": "ACD-384 - Worktree Command Visibility Enablement",
           "heading_level": 3,
-          "heading_line": 21886,
-          "line": 21888,
+          "heading_line": 21926,
+          "line": 21928,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2816,8 +2816,8 @@
         "source_location": {
           "heading": "ACD-385 - File Manager Worktree Root Follow",
           "heading_level": 3,
-          "heading_line": 21938,
-          "line": 21940,
+          "heading_line": 21978,
+          "line": 21980,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2827,8 +2827,8 @@
         "source_location": {
           "heading": "ACD-386 - File Manager Worktree UI Scope",
           "heading_level": 3,
-          "heading_line": 21980,
-          "line": 21982,
+          "heading_line": 22020,
+          "line": 22022,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2838,8 +2838,8 @@
         "source_location": {
           "heading": "ACD-388 - Worktree Relative File Edit Cards",
           "heading_level": 3,
-          "heading_line": 22071,
-          "line": 22073,
+          "heading_line": 22111,
+          "line": 22113,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2849,8 +2849,8 @@
         "source_location": {
           "heading": "ACD-394 - Worktree Lifecycle Error Handling",
           "heading_level": 3,
-          "heading_line": 22329,
-          "line": 22331,
+          "heading_line": 22369,
+          "line": 22371,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2860,8 +2860,8 @@
         "source_location": {
           "heading": "ACD-395 - Merge Test Lock Error Handling",
           "heading_level": 3,
-          "heading_line": 22372,
-          "line": 22374,
+          "heading_line": 22412,
+          "line": 22414,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2871,8 +2871,8 @@
         "source_location": {
           "heading": "ACD-396 - Worktree UI Acceptance Criteria",
           "heading_level": 3,
-          "heading_line": 22415,
-          "line": 22417,
+          "heading_line": 22455,
+          "line": 22457,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2882,8 +2882,8 @@
         "source_location": {
           "heading": "ACD-398 - Worktree UI MVP Non Goals",
           "heading_level": 3,
-          "heading_line": 22492,
-          "line": 22494,
+          "heading_line": 22532,
+          "line": 22534,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2893,8 +2893,8 @@
         "source_location": {
           "heading": "ACD-403 - Shared Conversational Runtime Identity",
           "heading_level": 3,
-          "heading_line": 22718,
-          "line": 22720,
+          "heading_line": 22758,
+          "line": 22760,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2904,8 +2904,8 @@
         "source_location": {
           "heading": "ACD-405 - Execution Policy UI Identity Split",
           "heading_level": 3,
-          "heading_line": 22809,
-          "line": 22811,
+          "heading_line": 22849,
+          "line": 22851,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2915,8 +2915,8 @@
         "source_location": {
           "heading": "ACD-406 - Chat Package Seam Lane Boundary",
           "heading_level": 3,
-          "heading_line": 22852,
-          "line": 22854,
+          "heading_line": 22892,
+          "line": 22894,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2926,8 +2926,8 @@
         "source_location": {
           "heading": "ACD-409 - History Settings Graph Performance",
           "heading_level": 3,
-          "heading_line": 22999,
-          "line": 23001,
+          "heading_line": 23039,
+          "line": 23041,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2937,8 +2937,8 @@
         "source_location": {
           "heading": "ACD-410 - Internal Target Payload Navigation",
           "heading_level": 3,
-          "heading_line": 23044,
-          "line": 23046,
+          "heading_line": 23084,
+          "line": 23086,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2948,8 +2948,8 @@
         "source_location": {
           "heading": "ACD-413 - Extensibility And Traceability Recovery Compile Addendum",
           "heading_level": 3,
-          "heading_line": 23213,
-          "line": 23215,
+          "heading_line": 23253,
+          "line": 23255,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2959,8 +2959,8 @@
         "source_location": {
           "heading": "ACD-414 - Stale Newfeatures Reference Retargeting",
           "heading_level": 3,
-          "heading_line": 23252,
-          "line": 23254,
+          "heading_line": 23292,
+          "line": 23294,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2970,8 +2970,8 @@
         "source_location": {
           "heading": "ACD-415 - Extract Block Semantics Normalization",
           "heading_level": 3,
-          "heading_line": 23303,
-          "line": 23305,
+          "heading_line": 23343,
+          "line": 23345,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2981,8 +2981,8 @@
         "source_location": {
           "heading": "ACD-416 - Goal Mode Activation Status And Thread Controls",
           "heading_level": 3,
-          "heading_line": 23402,
-          "line": 23404,
+          "heading_line": 23442,
+          "line": 23444,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2992,8 +2992,8 @@
         "source_location": {
           "heading": "ACD-417 - Goal Task Tracker Replan And Blocked State Projection",
           "heading_level": 3,
-          "heading_line": 23518,
-          "line": 23520,
+          "heading_line": 23558,
+          "line": 23560,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3003,8 +3003,8 @@
         "source_location": {
           "heading": "ACD-418 - Goal Evidence Activity And Completion Reports",
           "heading_level": 3,
-          "heading_line": 23591,
-          "line": 23593,
+          "heading_line": 23631,
+          "line": 23633,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3014,8 +3014,8 @@
         "source_location": {
           "heading": "ACD-419 - Collapsible Child Goal Display",
           "heading_level": 3,
-          "heading_line": 23667,
-          "line": 23669,
+          "heading_line": 23707,
+          "line": 23709,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3025,8 +3025,8 @@
         "source_location": {
           "heading": "ACD-420 - Visible Chat Goal Boundary And Doc Builder Exclusion",
           "heading_level": 3,
-          "heading_line": 23730,
-          "line": 23732,
+          "heading_line": 23770,
+          "line": 23772,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3036,8 +3036,8 @@
         "source_location": {
           "heading": "ACD-421 - Planning Product Chat Reuse And Structured Handoff",
           "heading_level": 3,
-          "heading_line": 23808,
-          "line": 23810,
+          "heading_line": 23848,
+          "line": 23850,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3047,8 +3047,8 @@
         "source_location": {
           "heading": "ACD-422 - Assistant Chat Discovery Activity And Toggle",
           "heading_level": 3,
-          "heading_line": 23900,
-          "line": 23902,
+          "heading_line": 23940,
+          "line": 23942,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3058,8 +3058,8 @@
         "source_location": {
           "heading": "ACD-423 - Assistant Chat File Mention Discovery Routing",
           "heading_level": 3,
-          "heading_line": 23944,
-          "line": 23946,
+          "heading_line": 23984,
+          "line": 23986,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3069,8 +3069,8 @@
         "source_location": {
           "heading": "ACD-424 - Chat Provider Model Effort And Media Route Consumers",
           "heading_level": 3,
-          "heading_line": 3000,
-          "line": 3002,
+          "heading_line": 3037,
+          "line": 3039,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3080,8 +3080,8 @@
         "source_location": {
           "heading": "ACD-425 - Assistant Chat Vision Bridge Controls",
           "heading_level": 3,
-          "heading_line": 23991,
-          "line": 23993,
+          "heading_line": 24031,
+          "line": 24033,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3091,8 +3091,8 @@
         "source_location": {
           "heading": "ACD-426 - Teach Teacher Threaded Guidance Workflow",
           "heading_level": 3,
-          "heading_line": 24129,
-          "line": 24131,
+          "heading_line": 24169,
+          "line": 24171,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3102,8 +3102,8 @@
         "source_location": {
           "heading": "ACD-427 - Inline Visualizer V2 Stream And Host Bridge",
           "heading_level": 3,
-          "heading_line": 24337,
-          "line": 24339,
+          "heading_line": 24377,
+          "line": 24379,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3113,8 +3113,8 @@
         "source_location": {
           "heading": "ACD-428 - Notification Trust Copy And Remote Action Boundary",
           "heading_level": 3,
-          "heading_line": 24424,
-          "line": 24426,
+          "heading_line": 24464,
+          "line": 24466,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3124,8 +3124,8 @@
         "source_location": {
           "heading": "ACD-429 - DRY Method What And Why Disclosure",
           "heading_level": 3,
-          "heading_line": 24482,
-          "line": 24484,
+          "heading_line": 24522,
+          "line": 24524,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3135,8 +3135,8 @@
         "source_location": {
           "heading": "ACD-430 - Assistant Chat Host Readiness Cards And Docker/Hosts Pivots",
           "heading_level": 3,
-          "heading_line": 2930,
-          "line": 2932,
+          "heading_line": 2967,
+          "line": 2969,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3146,8 +3146,8 @@
         "source_location": {
           "heading": "ACD-431 - First-Run Teacher Handoff From Onboarding",
           "heading_level": 3,
-          "heading_line": 24550,
-          "line": 24552,
+          "heading_line": 24590,
+          "line": 24592,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3157,8 +3157,8 @@
         "source_location": {
           "heading": "ACD-432 - P0-SESSION-DRAFT-ATTACHMENT-ISOLATION",
           "heading_level": 3,
-          "heading_line": 24633,
-          "line": 24635,
+          "heading_line": 24673,
+          "line": 24675,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3168,8 +3168,8 @@
         "source_location": {
           "heading": "ACD-433 - FABLE Residual Chat Contract Mechanics",
           "heading_level": 3,
-          "heading_line": 24700,
-          "line": 24702,
+          "heading_line": 24740,
+          "line": 24742,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3179,8 +3179,8 @@
         "source_location": {
           "heading": "ACD-434 - Context Detail UsageRecord Projection Contract",
           "heading_level": 3,
-          "heading_line": 24824,
-          "line": 24826,
+          "heading_line": 24864,
+          "line": 24866,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3190,8 +3190,8 @@
         "source_location": {
           "heading": "ACD-435 - Stream Footer Pill Content Contract",
           "heading_level": 3,
-          "heading_line": 24913,
-          "line": 24915,
+          "heading_line": 24953,
+          "line": 24955,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3201,8 +3201,8 @@
         "source_location": {
           "heading": "ACD-436 - Footer FAB Fan-Out Behavior",
           "heading_level": 3,
-          "heading_line": 24979,
-          "line": 24981,
+          "heading_line": 25019,
+          "line": 25021,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3212,8 +3212,8 @@
         "source_location": {
           "heading": "ACD-437 - Selector Row Persona Model Mode Contract",
           "heading_level": 3,
-          "heading_line": 25033,
-          "line": 25035,
+          "heading_line": 25073,
+          "line": 25075,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3223,8 +3223,8 @@
         "source_location": {
           "heading": "ACD-438 - One Model And Depth Picker And Single-Overlay Invariant",
           "heading_level": 3,
-          "heading_line": 25089,
-          "line": 25091,
+          "heading_line": 25129,
+          "line": 25131,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3234,8 +3234,8 @@
         "source_location": {
           "heading": "ACD-439 - Corner-Origin Sprout Popout Motion Contract",
           "heading_level": 3,
-          "heading_line": 25170,
-          "line": 25172,
+          "heading_line": 25210,
+          "line": 25212,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3245,8 +3245,8 @@
         "source_location": {
           "heading": "ACD-440 - Effort And Thoroughness Option-Count Resize In Place",
           "heading_level": 3,
-          "heading_line": 25221,
-          "line": 25223,
+          "heading_line": 25261,
+          "line": 25263,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3256,8 +3256,8 @@
         "source_location": {
           "heading": "ACD-441 - Context Ring Click Sprout And Glow",
           "heading_level": 3,
-          "heading_line": 25269,
-          "line": 25271,
+          "heading_line": 25309,
+          "line": 25311,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3267,8 +3267,8 @@
         "source_location": {
           "heading": "ACD-442 - Header Chrome Menu Sprouts And Theme-Matched Popout Chrome",
           "heading_level": 3,
-          "heading_line": 25346,
-          "line": 25348,
+          "heading_line": 25386,
+          "line": 25388,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3278,8 +3278,8 @@
         "source_location": {
           "heading": "ACD-443 - Chat More-Options Kebab Menu",
           "heading_level": 3,
-          "heading_line": 25404,
-          "line": 25406,
+          "heading_line": 25444,
+          "line": 25446,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3289,8 +3289,8 @@
         "source_location": {
           "heading": "ACD-444 - Chats Rail Cleanup And Resize Collapse",
           "heading_level": 3,
-          "heading_line": 25469,
-          "line": 25471,
+          "heading_line": 25509,
+          "line": 25511,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3300,8 +3300,8 @@
         "source_location": {
           "heading": "ACD-445 - Thread Shell, Pinned Summary, And Focused Detail Projection",
           "heading_level": 3,
-          "heading_line": 3763,
-          "line": 3765,
+          "heading_line": 3800,
+          "line": 3802,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3311,8 +3311,8 @@
         "source_location": {
           "heading": "ACD-446 - Chat Work, Awareness, And Advisory Projection",
           "heading_level": 3,
-          "heading_line": 3828,
-          "line": 3830,
+          "heading_line": 3865,
+          "line": 3867,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3322,8 +3322,8 @@
         "source_location": {
           "heading": "ACD-447 - Branch Restore And Server First Chat Boundary",
           "heading_level": 3,
-          "heading_line": 3797,
-          "line": 3799,
+          "heading_line": 3834,
+          "line": 3836,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3333,8 +3333,8 @@
         "source_location": {
           "heading": "ACD-448 - One Shared Assistant Seat And Coherent Context Ring Detail Contract",
           "heading_level": 3,
-          "heading_line": 25565,
-          "line": 25567,
+          "heading_line": 25605,
+          "line": 25607,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3344,8 +3344,8 @@
         "source_location": {
           "heading": "Working Notebook Surface Addendum (2026-09-05)",
           "heading_level": 2,
-          "heading_line": 25698,
-          "line": 25706,
+          "heading_line": 25738,
+          "line": 25746,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3355,8 +3355,8 @@
         "source_location": {
           "heading": "Working Notebook Surface Addendum (2026-09-05)",
           "heading_level": 2,
-          "heading_line": 25698,
-          "line": 25740,
+          "heading_line": 25738,
+          "line": 25780,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3366,8 +3366,8 @@
         "source_location": {
           "heading": "Working Notebook Surface Addendum (2026-09-05)",
           "heading_level": 2,
-          "heading_line": 25698,
-          "line": 25779,
+          "heading_line": 25738,
+          "line": 25819,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3377,8 +3377,8 @@
         "source_location": {
           "heading": "Cumulative v3 Assistant Interaction & Surface Specification (2026-09-07)",
           "heading_level": 2,
-          "heading_line": 25839,
-          "line": 25866,
+          "heading_line": 25879,
+          "line": 25906,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3388,8 +3388,8 @@
         "source_location": {
           "heading": "Cumulative v3 Assistant Interaction & Surface Specification (2026-09-07)",
           "heading_level": 2,
-          "heading_line": 25839,
-          "line": 25925,
+          "heading_line": 25879,
+          "line": 25965,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3399,8 +3399,8 @@
         "source_location": {
           "heading": "Cumulative v3 Assistant Interaction & Surface Specification (2026-09-07)",
           "heading_level": 2,
-          "heading_line": 25839,
-          "line": 25995,
+          "heading_line": 25879,
+          "line": 26035,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3410,8 +3410,8 @@
         "source_location": {
           "heading": "Cumulative v3 Assistant Interaction & Surface Specification (2026-09-07)",
           "heading_level": 2,
-          "heading_line": 25839,
-          "line": 26041,
+          "heading_line": 25879,
+          "line": 26081,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3421,8 +3421,8 @@
         "source_location": {
           "heading": "Cumulative v3 Assistant Interaction & Surface Specification (2026-09-07)",
           "heading_level": 2,
-          "heading_line": 25839,
-          "line": 26091,
+          "heading_line": 25879,
+          "line": 26131,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3432,8 +3432,8 @@
         "source_location": {
           "heading": "Cumulative v3 Assistant Interaction & Surface Specification (2026-09-07)",
           "heading_level": 2,
-          "heading_line": 25839,
-          "line": 26140,
+          "heading_line": 25879,
+          "line": 26180,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3443,8 +3443,8 @@
         "source_location": {
           "heading": "Cumulative v3 Assistant Interaction & Surface Specification (2026-09-07)",
           "heading_level": 2,
-          "heading_line": 25839,
-          "line": 26183,
+          "heading_line": 25879,
+          "line": 26223,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3454,8 +3454,8 @@
         "source_location": {
           "heading": "ACD-459 - Research Decision Artifact And Sequential Questionnaire Profile",
           "heading_level": 3,
-          "heading_line": 26252,
-          "line": 26254,
+          "heading_line": 26292,
+          "line": 26294,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3465,8 +3465,8 @@
         "source_location": {
           "heading": "Context Lens Source and Preview Reconciliation — 2026-09-10",
           "heading_level": 2,
-          "heading_line": 26333,
-          "line": 26366,
+          "heading_line": 26373,
+          "line": 26406,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3476,8 +3476,8 @@
         "source_location": {
           "heading": "ACD-461 - Compaction Completion Event Authority",
           "heading_level": 3,
-          "heading_line": 26414,
-          "line": 26416,
+          "heading_line": 26454,
+          "line": 26456,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3487,8 +3487,8 @@
         "source_location": {
           "heading": "ACD-462 - Composer Destination And Title Command Owner References",
           "heading_level": 3,
-          "heading_line": 26472,
-          "line": 26474,
+          "heading_line": 26512,
+          "line": 26514,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3498,8 +3498,8 @@
         "source_location": {
           "heading": "ACD-464 — Deleted restore-point passive history admission",
           "heading_level": 3,
-          "heading_line": 26732,
-          "line": 26734,
+          "heading_line": 26772,
+          "line": 26774,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3509,8 +3509,8 @@
         "source_location": {
           "heading": "ACD-465 — Restore-point created consumers",
           "heading_level": 3,
-          "heading_line": 26613,
-          "line": 26615,
+          "heading_line": 26653,
+          "line": 26655,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3520,8 +3520,8 @@
         "source_location": {
           "heading": "ACD-466 — Expired restore-point passive history admission",
           "heading_level": 3,
-          "heading_line": 26799,
-          "line": 26801,
+          "heading_line": 26839,
+          "line": 26841,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3531,8 +3531,8 @@
         "source_location": {
           "heading": "ACD-467 - External Research Decision Packet Consumer Boundary",
           "heading_level": 3,
-          "heading_line": 26866,
-          "line": 26868,
+          "heading_line": 26906,
+          "line": 26908,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3542,8 +3542,8 @@
         "source_location": {
           "heading": "ACD-469 - Turn Stage Transcript Rendering Families And Accent Budget",
           "heading_level": 3,
-          "heading_line": 26918,
-          "line": 26920,
+          "heading_line": 26958,
+          "line": 26960,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3553,8 +3553,8 @@
         "source_location": {
           "heading": "ACD-470 - Streaming Reply Presentation And Terminal Records",
           "heading_level": 3,
-          "heading_line": 27014,
-          "line": 27016,
+          "heading_line": 27054,
+          "line": 27056,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3564,8 +3564,8 @@
         "source_location": {
           "heading": "ACD-471 - Busy Sends Steer Or Queue With Queue Default Send Now Steers Stop Holds The Queue",
           "heading_level": 3,
-          "heading_line": 27097,
-          "line": 27099,
+          "heading_line": 27137,
+          "line": 27139,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3575,8 +3575,8 @@
         "source_location": {
           "heading": "ACD-472 - Follow Along Release Rules And The Fold Height Hold",
           "heading_level": 3,
-          "heading_line": 27166,
-          "line": 27168,
+          "heading_line": 27206,
+          "line": 27208,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3586,8 +3586,8 @@
         "source_location": {
           "heading": "ACD-473 - Working Activity Behaviour Over Operation Records",
           "heading_level": 3,
-          "heading_line": 27230,
-          "line": 27232,
+          "heading_line": 27270,
+          "line": 27272,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3597,8 +3597,8 @@
         "source_location": {
           "heading": "ACD-475 - Motion Voices By Theme Family And Chat Sound Cues",
           "heading_level": 3,
-          "heading_line": 27350,
-          "line": 27352,
+          "heading_line": 27390,
+          "line": 27392,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3608,8 +3608,8 @@
         "source_location": {
           "heading": "ACD-476 - Composer Dock And Per-Owner Attention Items",
           "heading_level": 3,
-          "heading_line": 27568,
-          "line": 27570,
+          "heading_line": 27608,
+          "line": 27610,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3619,8 +3619,8 @@
         "source_location": {
           "heading": "ACD-477 - Teach Capture Scope Safety Screen And Supersession",
           "heading_level": 3,
-          "heading_line": 27672,
-          "line": 27674,
+          "heading_line": 27712,
+          "line": 27714,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3630,8 +3630,8 @@
         "source_location": {
           "heading": "ACD-478 - Revert Files Row Confirm Sheet And Outcome Display",
           "heading_level": 3,
-          "heading_line": 27767,
-          "line": 27769,
+          "heading_line": 27807,
+          "line": 27809,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3641,8 +3641,8 @@
         "source_location": {
           "heading": "ACD-479 - Thread Title Attempts Title Lock And Header Title States",
           "heading_level": 3,
-          "heading_line": 27839,
-          "line": 27841,
+          "heading_line": 27879,
+          "line": 27881,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3652,8 +3652,8 @@
         "source_location": {
           "heading": "ACD-480 - Collaboration Run Views Are Editor Documents",
           "heading_level": 3,
-          "heading_line": 27916,
-          "line": 27918,
+          "heading_line": 27956,
+          "line": 27958,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3663,8 +3663,8 @@
         "source_location": {
           "heading": "ACD-481 - Teach Rule Lock And Turn Off",
           "heading_level": 3,
-          "heading_line": 27984,
-          "line": 27986,
+          "heading_line": 28024,
+          "line": 28026,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3674,8 +3674,8 @@
         "source_location": {
           "heading": "ACD-482 - Dock And Files Row Supersede The Stream Footer Summary",
           "heading_level": 3,
-          "heading_line": 28043,
-          "line": 28045,
+          "heading_line": 28083,
+          "line": 28085,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3685,8 +3685,8 @@
         "source_location": {
           "heading": "ACD-483 - Composer Source References For Sent Review Findings",
           "heading_level": 3,
-          "heading_line": 28110,
-          "line": 28112,
+          "heading_line": 28150,
+          "line": 28152,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3696,8 +3696,8 @@
         "source_location": {
           "heading": "ACD-484 - ELI5 Chat Override Project Default And App Default With Forward-Only Switching",
           "heading_level": 3,
-          "heading_line": 28170,
-          "line": 28172,
+          "heading_line": 28210,
+          "line": 28212,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3707,8 +3707,8 @@
         "source_location": {
           "heading": "ACD-485 - A Subagent Opens As A Read-Only Live Child Transcript",
           "heading_level": 3,
-          "heading_line": 28264,
-          "line": 28266,
+          "heading_line": 28304,
+          "line": 28306,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3718,8 +3718,8 @@
         "source_location": {
           "heading": "ACD-500 - What The Chat Opens Where, Its Column, Its Command Card And Teacher's Command Explanations",
           "heading_level": 3,
-          "heading_line": 28344,
-          "line": 28346,
+          "heading_line": 28384,
+          "line": 28386,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3729,8 +3729,8 @@
         "source_location": {
           "heading": "ACD-501 - What The 5.6 Pro Chat Must Meet When It Is Ported",
           "heading_level": 3,
-          "heading_line": 28597,
-          "line": 28599,
+          "heading_line": 28637,
+          "line": 28639,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3740,8 +3740,8 @@
         "source_location": {
           "heading": "ACD-502 - The Chat's Terminal Cards Hand Off To Terminal Tabs",
           "heading_level": 3,
-          "heading_line": 28724,
-          "line": 28726,
+          "heading_line": 28764,
+          "line": 28766,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3751,8 +3751,8 @@
         "source_location": {
           "heading": "ACD-503 - Grilling Rounds And What We Agreed",
           "heading_level": 3,
-          "heading_line": 28839,
-          "line": 28841,
+          "heading_line": 28879,
+          "line": 28881,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3762,8 +3762,8 @@
         "source_location": {
           "heading": "ACD-504 - The Hosted Chat Replaces The Stand-In",
           "heading_level": 3,
-          "heading_line": 28928,
-          "line": 28930,
+          "heading_line": 28968,
+          "line": 28970,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3773,8 +3773,8 @@
         "source_location": {
           "heading": "ACD-505 - Processes Activity Domain",
           "heading_level": 3,
-          "heading_line": 29029,
-          "line": 29031,
+          "heading_line": 29069,
+          "line": 29071,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3784,8 +3784,8 @@
         "source_location": {
           "heading": "ACD-506 - Full Activity Detail And Dynamic Chat Width",
           "heading_level": 3,
-          "heading_line": 29099,
-          "line": 29101,
+          "heading_line": 29139,
+          "line": 29141,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3795,8 +3795,8 @@
         "source_location": {
           "heading": "ACD-507 - Pip Hosts Faces And Orbit",
           "heading_level": 3,
-          "heading_line": 29178,
-          "line": 29180,
+          "heading_line": 29218,
+          "line": 29220,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3806,8 +3806,8 @@
         "source_location": {
           "heading": "ACD-508 - No Project Place Computer And Lazy Chat Folder",
           "heading_level": 3,
-          "heading_line": 29274,
-          "line": 29276,
+          "heading_line": 29314,
+          "line": 29316,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3817,8 +3817,8 @@
         "source_location": {
           "heading": "ACD-509 - Explicit Cross Project Reads And Thread Requests",
           "heading_level": 3,
-          "heading_line": 29362,
-          "line": 29364,
+          "heading_line": 29402,
+          "line": 29404,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3828,8 +3828,8 @@
         "source_location": {
           "heading": "ACD-510 - Two Explicit Conversion Paths And Current Preview",
           "heading_level": 3,
-          "heading_line": 29445,
-          "line": 29447,
+          "heading_line": 29485,
+          "line": 29487,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3839,8 +3839,8 @@
         "source_location": {
           "heading": "ACD-511 - Conversion Lineage Recovery Report And Undo",
           "heading_level": 3,
-          "heading_line": 29524,
-          "line": 29526,
+          "heading_line": 29564,
+          "line": 29566,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3850,8 +3850,8 @@
         "source_location": {
           "heading": "ACD-610 — bundle.selection_forward_blocked",
           "heading_level": 3,
-          "heading_line": 31894,
-          "line": 31900,
+          "heading_line": 31934,
+          "line": 31940,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3861,8 +3861,8 @@
         "source_location": {
           "heading": "ACD-611 — bundle.selection_sent_to_chat",
           "heading_level": 3,
-          "heading_line": 31963,
-          "line": 31969,
+          "heading_line": 32003,
+          "line": 32009,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3872,8 +3872,8 @@
         "source_location": {
           "heading": "ACD-612 — chat.message",
           "heading_level": 3,
-          "heading_line": 32033,
-          "line": 32039,
+          "heading_line": 32073,
+          "line": 32079,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3883,8 +3883,8 @@
         "source_location": {
           "heading": "ACD-613 — chat.thread_archived",
           "heading_level": 3,
-          "heading_line": 33056,
-          "line": 33062,
+          "heading_line": 33096,
+          "line": 33102,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3894,8 +3894,8 @@
         "source_location": {
           "heading": "ACD-614 — chat.thread_created",
           "heading_level": 3,
-          "heading_line": 32103,
-          "line": 32109,
+          "heading_line": 32143,
+          "line": 32149,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3905,8 +3905,8 @@
         "source_location": {
           "heading": "ACD-615 — chat.thread_deleted",
           "heading_level": 3,
-          "heading_line": 32173,
-          "line": 32179,
+          "heading_line": 32213,
+          "line": 32219,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3916,8 +3916,8 @@
         "source_location": {
           "heading": "ACD-616 — chat.thread_worktree_bound",
           "heading_level": 3,
-          "heading_line": 32244,
-          "line": 32250,
+          "heading_line": 32284,
+          "line": 32290,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3927,8 +3927,8 @@
         "source_location": {
           "heading": "ACD-617 — chat.thread_worktree_create_failed",
           "heading_level": 3,
-          "heading_line": 32313,
-          "line": 32319,
+          "heading_line": 32353,
+          "line": 32359,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3938,8 +3938,8 @@
         "source_location": {
           "heading": "ACD-618 — chat.thread_worktree_merge_failed",
           "heading_level": 3,
-          "heading_line": 32382,
-          "line": 32388,
+          "heading_line": 32422,
+          "line": 32428,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3949,8 +3949,8 @@
         "source_location": {
           "heading": "ACD-619 — chat.thread_worktree_merged",
           "heading_level": 3,
-          "heading_line": 32451,
-          "line": 32457,
+          "heading_line": 32491,
+          "line": 32497,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3960,8 +3960,8 @@
         "source_location": {
           "heading": "ACD-620 — chat.thread_worktree_pr_created",
           "heading_level": 3,
-          "heading_line": 32520,
-          "line": 32526,
+          "heading_line": 32560,
+          "line": 32566,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3971,8 +3971,8 @@
         "source_location": {
           "heading": "ACD-621 — chat.thread_worktree_pr_failed",
           "heading_level": 3,
-          "heading_line": 32588,
-          "line": 32594,
+          "heading_line": 32628,
+          "line": 32634,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3982,8 +3982,8 @@
         "source_location": {
           "heading": "ACD-622 — chat.thread_worktree_pre_merge_test_failed",
           "heading_level": 3,
-          "heading_line": 32657,
-          "line": 32669,
+          "heading_line": 32697,
+          "line": 32709,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3993,8 +3993,8 @@
         "source_location": {
           "heading": "ACD-623 — chat.thread_worktree_pre_merge_test_passed",
           "heading_level": 3,
-          "heading_line": 32754,
-          "line": 32766,
+          "heading_line": 32794,
+          "line": 32806,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4004,8 +4004,8 @@
         "source_location": {
           "heading": "ACD-624 — chat.thread_worktree_pre_merge_test_started",
           "heading_level": 3,
-          "heading_line": 32846,
-          "line": 32852,
+          "heading_line": 32886,
+          "line": 32892,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4015,8 +4015,8 @@
         "source_location": {
           "heading": "ACD-625 — chat.thread_worktree_renamed",
           "heading_level": 3,
-          "heading_line": 32917,
-          "line": 32923,
+          "heading_line": 32957,
+          "line": 32963,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4026,8 +4026,8 @@
         "source_location": {
           "heading": "ACD-626 — chat.thread_worktree_unbound",
           "heading_level": 3,
-          "heading_line": 32986,
-          "line": 32992,
+          "heading_line": 33026,
+          "line": 33032,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4037,8 +4037,8 @@
         "source_location": {
           "heading": "ACD-627 — chat.response_stop_requested — request authority",
           "heading_level": 3,
-          "heading_line": 33141,
-          "line": 33151,
+          "heading_line": 33181,
+          "line": 33191,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4048,8 +4048,8 @@
         "source_location": {
           "heading": "ACD-628 — saved assistant-turn Stop outcome",
           "heading_level": 3,
-          "heading_line": 33235,
-          "line": 33243,
+          "heading_line": 33275,
+          "line": 33283,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4059,8 +4059,8 @@
         "source_location": {
           "heading": "ACD-637 - Chat Thread Lifecycle, Context Lens, Thread Worktree And Context Detail Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 29610,
-          "line": 29612,
+          "heading_line": 29650,
+          "line": 29652,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4070,8 +4070,8 @@
         "source_location": {
           "heading": "ACD-638 - Chat Message, Code-Block, Rewind Revert And Message Details Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 30670,
-          "line": 30672,
+          "heading_line": 30710,
+          "line": 30712,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4081,8 +4081,8 @@
         "source_location": {
           "heading": "ACD-639 - Chat Web Family And Stop Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 31107,
-          "line": 31109,
+          "heading_line": 31147,
+          "line": 31149,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4092,8 +4092,8 @@
         "source_location": {
           "heading": "ACD-640 - Chat Vision Bridge Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 31589,
-          "line": 31591,
+          "heading_line": 31629,
+          "line": 31631,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4103,8 +4103,8 @@
         "source_location": {
           "heading": "ACD-641 - Shared Rust Markdown Pipeline, Provenance, Parser Caps, And Agent Syntax",
           "heading_level": 3,
-          "heading_line": 33532,
-          "line": 33534,
+          "heading_line": 33572,
+          "line": 33574,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4114,8 +4114,8 @@
         "source_location": {
           "heading": "ACD-642 - Intra-Message Block Sealing, Streaming Highlighting, Caches, And Selection Pinning",
           "heading_level": 3,
-          "heading_line": 33625,
-          "line": 33627,
+          "heading_line": 33665,
+          "line": 33667,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4125,8 +4125,8 @@
         "source_location": {
           "heading": "ACD-643 - Shared Rust Sanitizer Allowlist, URL And Image Trust Policy, And TeX Math Rendering",
           "heading_level": 3,
-          "heading_line": 33751,
-          "line": 33753,
+          "heading_line": 33791,
+          "line": 33793,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -43535,7 +43535,7 @@
     ]
   },
   "missing_required_metadata": [],
-  "next_required_action": "PNC-019 executable lifecycle certification is current; ordinary PlanCompile output may start only through the certified runtime compiler, Executor intake, activation, and Goal Runtime certification contracts, while this index still emits no NodeSeeds, WorkNodes, queues, runtime launches, final manifests, implementation files, or production build tasks.",
+  "next_required_action": "Materialize and run the PNC-019 executable lifecycle certification harness for Approve And Build through PlanCompile, Executor intake, activation, Orchestrator projection, testing evidence, restart/cancellation, and negative-case rejection before any PlanCompile runtime artifacts, NodeSeeds, WorkNodes, executable tasks, or final node queues are materialized.",
   "no_executable_build_tasks_created": true,
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
@@ -47934,31 +47934,189 @@
     }
   },
   "runtime_enablement_status": {
-    "artifact_generation_policy": "PlanUnit indexing still emits no NodeSeed, WorkNode, WorkGraph, queue, or executable runtime artifacts; ordinary PlanCompile output may start only through the certified runtime compiler, Executor intake, activation, and Goal Runtime certification contracts.",
+    "artifact_generation_policy": "PlanUnit indexing never emits NodeSeed, WorkNode, WorkGraph, queue, or executable runtime artifacts.",
     "bootstrap_authority_ref": "PNC-022",
     "bootstrap_authority_refs": [
       "PNC-022"
     ],
     "bootstrap_authorized": true,
     "bootstrap_scope": "pnc019_certification_harness_only",
-    "certification_authority": "Plans/.implementation_readiness/pnc019_certification_receipt.json",
+    "certification_authority": "Goal Runtime completion receipt after Executor activation and receipt verification.",
     "certification_harness_specified": true,
     "compiler_contract_complete": true,
-    "disabled_guards": [],
-    "executable_lifecycle_certification_complete": true,
+    "disabled_guards": [
+      {
+        "evidence": "PNC-019 states that static contract fixtures are only preconditions; enabled runtime readiness requires an executable lifecycle certification harness proving Approve And Build through PlanCompile, Executor intake, activation, queued entrypoint, Orchestrator projection, restarts, cancellation, testing evidence, and negative-case rejection.",
+        "guard": "executable_lifecycle_certification_required",
+        "plan_unit_id": "PNC-019",
+        "source_location": {
+          "heading": "PNC-019 - Static Scenario Boundary And Executable Certification Requirement",
+          "heading_level": 3,
+          "heading_line": 1405,
+          "line": 1407,
+          "path": "Plans/Plan_To_Node_Compilation.md"
+        }
+      }
+    ],
+    "executable_lifecycle_certification_complete": false,
+    "executable_lifecycle_certification_failures": [
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/MiscPlan.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/assistant-chat-design.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/newfeatures.md"
+      },
+      {
+        "edition_sha256": "475a786220a8f36ace40c22c17be6fc33ad6fb83f0ef9d8fd56f88aa6c43b0aa",
+        "error": "event_authority_closure_census_mismatch",
+        "recomputed_sha256": "199e32a48c51139813effcb9ba74e0d5fb79a6644f7d181bd32eed87e75aeafc"
+      },
+      {
+        "count": 23,
+        "error": "event_authority_closure_token_ledger_stale",
+        "sample": [
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "assistant_chat.compaction_commit.v1"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "assistant_chat.focused_thread_detail.compaction.v1"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "assistant_chat.focused_thread_projector.v1"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "catalog.chat_export_investigation_bundle"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "catalog.chat_open_debug_target_picker"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "catalog.chat_open_investigation_target"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "cmd.chat.thread.archive"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "cmd.chat.thread.commit_first_message"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "cmd.chat.thread.delete"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "cmd.investigation_context.export_bundle"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "cmd.investigation_context.open_target"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "cmd.investigation_context.revoke_item"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "plan.md"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "pm.context_compaction_completed.schema.v1"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "pm.dch_stop.outcome.application.v1"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "pm.dch_stop.outcome.project.v1"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "reader.chat.branch_from_restore"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "reader.chat.restore_point_history"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "reader.storage.restore_point_retained_creation"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "requirements.md"
+          }
+        ]
+      },
+      {
+        "bulk_registration_allowed": false,
+        "complete_denominator_known": false,
+        "corpus_complete": false,
+        "denominator_status": "UNKNOWN_OPEN",
+        "disposition": "unknown_or_unregistered_event_types_quarantine_without_checkpoint_advance",
+        "error": "event_denominator_unresolved",
+        "evidence_currentness": "live_rehashed_fail_closed_currentness_audit",
+        "evidence_refs": [
+          {
+            "artifact_id": "EVENT_FAMILY_DENOMINATOR_STATUS.json",
+            "claim": "UNKNOWN_OPEN current status",
+            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/EVENT_FAMILY_DENOMINATOR_STATUS.json"
+          },
+          {
+            "artifact_id": "GROUP_ARTIFACT_MANIFEST.json",
+            "claim": "252 unique row-local findings quarantined without registry or checkpoint advance",
+            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/GROUP_ARTIFACT_MANIFEST.json"
+          }
+        ],
+        "quarantined_row_count": 252,
+        "registered_kernel_rows": 518
+      },
+      {
+        "bulk_registration_allowed": false,
+        "contract_depth_complete": false,
+        "error": "event_family_contract_depth_unresolved",
+        "evidence_refs": [
+          {
+            "artifact_id": "EVENT_FAMILY_DENOMINATOR_STATUS.json",
+            "claim": "UNKNOWN_OPEN current status",
+            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/EVENT_FAMILY_DENOMINATOR_STATUS.json"
+          },
+          {
+            "artifact_id": "GROUP_ARTIFACT_MANIFEST.json",
+            "claim": "252 unique row-local findings quarantined without registry or checkpoint advance",
+            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/GROUP_ARTIFACT_MANIFEST.json"
+          }
+        ],
+        "quarantined_row_count": 252,
+        "registered_kernel_rows": 518
+      }
+    ],
     "executable_lifecycle_certification_ref": "Plans/.implementation_readiness/pnc019_certification_receipt.json",
-    "ordinary_product_worknodes_allowed": true,
+    "ordinary_product_worknodes_allowed": false,
     "owner_doc": "Plans/Plan_To_Node_Compilation.md",
-    "pnc019_negative_case_count": 10,
-    "pnc019_positive_case_count": 9,
-    "runtime_blocked_by_ref": null,
-    "runtime_enabled": true,
+    "runtime_blocked_by_ref": "PNC-019",
+    "runtime_enabled": false,
     "runtime_enablement_ref": "PNC-007",
     "runtime_policy_snapshot_ref": "Plans/prd_planning_runtime_contracts.json",
-    "status": "runtime_certified_ready_for_plancompile"
+    "status": "blocked_runtime_certification_incomplete"
   },
   "schema_id": "pm.plan_index.node_readiness_report.v1",
   "source_plan_unit_index": "Plans/.plan_index/plan_units.jsonl",
-  "status": "ready_for_node_compile",
-  "status_reason": "Plans are indexed with required PlanUnit metadata and an accepted PlanCompile compiler contract; the PlanUnit index remains non-emitting and native runtime implementation must materialize artifacts only through the compiler, Executor intake, activation, and Goal Runtime certification contracts."
+  "status": "blocked_runtime_certification_incomplete",
+  "status_reason": "Plans are indexed with required PlanUnit metadata and the PlanCompile compiler contract is accepted, but native runtime readiness remains blocked by PNC-019 until an executable lifecycle certification harness passes and records evidence for the enabled runtime boundary."
 }
