@@ -682,6 +682,45 @@ class SingleConvertedPlan:
         start, end = self.line_range(number, number)
         return self.range_covered(start, end)
 
+    def cut_yaml_canonical(self, unit_id: str, line: int, canonical: str) -> str | None:
+        if not 1 <= line < len(self.lines) or self.lines[line - 1] != "```yaml":
+            return None
+        block_start = self.starts[line]
+        block_end = self.text.find("\n```", block_start)
+        if block_end < 0:
+            return None
+        try:
+            block = yaml.compose(self.text[block_start:block_end], Loader=yaml.SafeLoader)
+        except yaml.YAMLError:
+            return None
+        if not isinstance(block, yaml.MappingNode):
+            return None
+        fields = {}
+        for key, value in block.value:
+            if not isinstance(key, yaml.ScalarNode) or key.value in fields:
+                return None
+            fields[key.value] = value
+        identity = fields.get("plan_unit_id")
+        scalar = fields.get("canonical_text")
+        if not isinstance(identity, yaml.ScalarNode) or identity.value != unit_id:
+            return None
+        if (not isinstance(scalar, yaml.ScalarNode) or scalar.tag != "tag:yaml.org,2002:str"
+                or scalar.style != "'" or scalar.value != canonical):
+            return None
+        start = block_start + scalar.start_mark.index
+        end = block_start + scalar.end_mark.index
+        if self.text[start] != "'" or not self.range_covered(start + 1, end - 1):
+            return None
+        start += 1
+        end -= 1
+        chunks = []
+        at = start
+        for position in sorted(position for position in self.insertions if start < position <= end):
+            chunks.extend((self.text[at:position], self.insertions[position]))
+            at = position
+        chunks.append(self.text[at:end])
+        return "".join(chunks)
+
     def normalized_text(self) -> tuple[str, list[int]]:
         if self.normalized is None:
             words: list[str] = []
@@ -5117,6 +5156,13 @@ def converted_unit_text(index: PlanIndex, unit_id: str, converted: ConvertedPlan
     shown: list[str] = []
     for piece in pieces:
         held, ok = converted.passage(unit["owner_doc"], piece, hint)
+        if not ok and piece == canon:
+            plan = converted.plans.get(unit["owner_doc"])
+            location = unit["source_location"]
+            if plan is not None and location["path"] == plan.doc:
+                folded = plan.cut_yaml_canonical(unit_id, location.get("line") or 0, canon)
+                if folded is not None:
+                    held, ok = folded, True
         if not ok:
             return index.text(unit_id), False
         shown.append(held)

@@ -14713,6 +14713,31 @@ def r11_cli(compiler: Path, args: list[str]) -> tuple[int, list[str]]:
     return done.returncode, (done.stdout + done.stderr).splitlines()
 
 
+def r11_yaml_compile(module: ModuleType, root: Path, name: str, scalar: str, indexed: str | None = None,
+                     labelled_word: str = "") -> dict[str, Any]:
+    root = root / name
+    doc = "Plans/Quoted.md"
+    unit_id = "QT-001"
+    canonical = module.yaml.safe_load("canonical_text: " + scalar)["canonical_text"]
+    (root / "Plans/.plan_index").mkdir(parents=True)
+    (root / "Plans/deferred_acceptance_criteria_registry.json").write_text('{"items":[]}', encoding="utf-8")
+    (root / "Plans/plans_to_code_handoff.schema.json").write_text(
+        json.dumps({"$defs": {"worknode_request": {}, "build_phase": {"enum": BUILD_PHASES}}}), encoding="utf-8")
+    r11_plan(root, doc, "Quoted", [], [(unit_id, "Quoted rule", "The rule is in the unit below.",
+                                      ["Read the quoted rule."], ["Read the quoted rule."],
+                                      {"canonical_text": canonical if indexed is None else indexed})])
+    path = root / doc
+    unit_line = f"plan_unit_id: {unit_id}\n"
+    raw = path.read_text(encoding="utf-8").replace(unit_line, unit_line + "canonical_text: " + scalar + "\n")
+    path.write_text(raw, encoding="utf-8")
+    converted = root / "converted.md"
+    body = r11_insert(raw, labelled_word, r11_label()) if labelled_word else raw
+    converted.write_text(R11_LEGEND_WHOLE + "\n\n" + body, encoding="utf-8")
+    manifest = root / "manifest.json"
+    manifest.write_text(json.dumps({doc: {"file": str(converted), "sha256": r11_sha(converted)}}), encoding="utf-8")
+    return r11_compile(module, module.PlanIndex(root, None), root, [unit_id], "out", manifest)
+
+
 def converted_fixture(module: ModuleType, compiler: Path) -> dict[str, Any]:
     found: dict[str, Any] = {}
     folder = tempfile.mkdtemp(prefix="wn-r11-")
@@ -14824,6 +14849,10 @@ def converted_fixture(module: ModuleType, compiler: Path) -> dict[str, Any]:
     found["cli_refuse"] = r11_cli(compiler, ["--root", str(root), "skeleton", str(scope_path), "--out", str(cli_out),
                                              "--converted-plans", str(paths["bad_sha"])])
     found["cli_refuse_files"] = sorted(path.name for path in cli_out.iterdir() if path.is_file()) if cli_out.is_dir() else []
+    found["yaml_single"] = r11_yaml_compile(module, root, "yaml-single", "'Read the policy''s signed copy.'",
+                                           labelled_word="policy''s")
+    found["refusals"]["yaml_near_miss"] = r11_yaml_compile(
+        module, root, "yaml-near-miss", "'Read the policys signed copy.'", indexed="Read the policy's signed copy.")
     return found
 
 
@@ -15087,6 +15116,16 @@ def r11_brief_case(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+def r11_yaml_excerpt_case(key: str, expected: str) -> Any:
+    def check(found: dict[str, Any]) -> list[str]:
+        result = found[key]
+        if expected in (result["packet"] or ""):
+            return []
+        refusal = (result["receipt"] or {}).get("converted_refused")
+        return [f"{key} did not emit the raw labelled excerpt {expected!r}: {result['error'] or refusal!r}"]
+    return check
+
+
 R11_CASES = [
     {"id": "r11-whole-packet-quotes-labelled-words-and-legend-once",
      "source": "round 11 item 1: with --converted-plans a packet quotes labelled source, cross-plan and plan-wide "
@@ -15140,6 +15179,12 @@ R11_CASES = [
      "once naming the plans it applies to", "compiled": r11_legends_case},
     {"id": "r11-brief-takes-converted-plans", "source": "round 11 item 1 step 1: brief --converted-plans quotes "
      "converted words and its receipt records them", "compiled": r11_brief_case},
+    {"id": "r11-yaml-single-quote-keeps-raw-escape-and-label",
+     "source": "a source unit's YAML single-quote escape matches the decoded index and keeps its raw escape and label",
+     "compiled": r11_yaml_excerpt_case("yaml_single", f"Read the policy''s {r11_label()} signed copy.")},
+    {"id": "r11-yaml-near-miss-still-refuses",
+     "source": "a source scalar whose decoded words differ from the index still refuses without packet files",
+     "compiled": r11_source_refusal_case("yaml_near_miss", "QT-001")},
 ]
 
 
