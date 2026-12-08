@@ -28,7 +28,11 @@ A mutant is built in memory as fresh module objects; files are never written.
 Its witness (a self-check of pm_event_datetime_selfcheck, or a date-time case
 of the shared corpus) runs alone under the mutant. A declared survivor must
 survive every self-check and every date-time corpus case. A mutant that does
-not build, or a harness that raises, is never counted as caught.
+not build, or a harness that raises, is never counted as caught. A witness
+family whose intact baseline cannot be established (its runner raises, or the
+committed inventory refuses admission before it can run) is reported once as
+its own intact error and none of its witnesses is credited, so the replay still
+reports the points the other families catch.
 """
 from __future__ import annotations
 
@@ -1032,14 +1036,22 @@ def regression_names():
     return sorted(name for name in regression_results() if not name.startswith("__"))
 
 
+INTEGRATION_WITNESS_NAMES = tuple(sorted(
+    ["datetime_inventory_complete_and_classified", "datetime_inventory_fence_containers",
+     "eventrecord_datetime_valid"] +
+    ["eventrecord_format_enforced_%s_%d" % (field, index)
+     for field in ("occurred_at_utc", "observed_at_utc", "persisted_at_utc") for index in range(3)]))
+
+
 def integration_names():
-    """Names of the non-regression date-time owner checks, cached on the intact tree."""
-    if "integration_names" not in _STATE:
-        import pm_event_numbers as m
-        import pm_event_numbers_corpus as corpus
-        names = corpus.datetime_integration_checks(m, ROOT, {"status": "pass"}, include_regression=False)
-        _STATE["integration_names"] = sorted(names)
-    return _STATE["integration_names"]
+    """Names of the non-regression date-time owner checks, read from their table.
+
+    corpus.datetime_integration_checks builds its table only after the envelope
+    validator has read the inventory, so a tree whose inventory refuses
+    admission cannot enumerate it. The names are therefore the table itself, and
+    the intact pass reports it when the run disagrees with it.
+    """
+    return list(INTEGRATION_WITNESS_NAMES)
 
 
 def integration_results(root=None):
@@ -1345,11 +1357,35 @@ def freshness_checks(root=None):
 
 # ---- The full replay ----
 
+INTACT_FAMILY_UNVERIFIED = "__unverified_family__:"
+
+
+def _intact_family_errors(intact):
+    """The families whose intact baseline could not be established: family -> its error."""
+    return {name[len(INTACT_FAMILY_UNVERIFIED):]: error for name, error in intact.items()
+            if name.startswith(INTACT_FAMILY_UNVERIFIED)}
+
+
+def _witness_intact_state(witness, intact):
+    """True when the witness passed on the intact code, False when it failed there, None when unverified.
+
+    A witness of a family that could not establish its baseline is unverified,
+    not failed; a witness no family knows keeps reaching the runner, which
+    reports it as unknown.
+    """
+    if witness in intact:
+        return intact[witness]
+    return None if witness.partition(":")[0] in _intact_family_errors(intact) else True
+
+
 def _intact_witnesses(root, checks):
     """Each witness family judged once on the intact code: check, case, regression and integration.
 
     A mutant is only judged against witnesses that pass there, so a witness that
-    already fails on the intact code can neither catch a mutant nor fail one.
+    already fails on the intact code can neither catch a mutant nor fail one. A
+    family whose runner raises, or whose run disagrees with the witness names,
+    is one intact error and every witness of that family stays unverified, so it
+    is neither credited nor charged and the replay goes on.
     """
     passing = {"check:" + name: ok is True for name, ok in checks.items()}
     for name in _datetime_cases():
@@ -1357,19 +1393,36 @@ def _intact_witnesses(root, checks):
             passing["case:" + name] = run_case(name) is True
         except Exception:  # noqa: BLE001 - a case that cannot run on the intact code failed there
             passing["case:" + name] = False
-    for kind, results in (("regression", regression_results(root)),
-                          ("integration", integration_results(root) if integration_names() else {})):
-        passing.update((kind + ":" + name, ok is True)
-                       for name, ok in results.items() if not name.startswith("__"))
+    for kind, names, results in (
+            ("regression", regression_names, lambda: regression_results(root)),
+            ("integration", integration_names, lambda: integration_results(root))):
+        try:
+            family = list(names())
+        except Exception as error:  # noqa: BLE001 - names that cannot be read leave the family unverified
+            passing[INTACT_FAMILY_UNVERIFIED + kind] = "exception:" + type(error).__name__
+            continue
+        try:
+            run = results()
+        except Exception as error:  # noqa: BLE001 - a family that cannot run leaves its witnesses unverified
+            run = {"__exception__": "exception:" + type(error).__name__}
+        error = run.get("__exception__")
+        if error is None:
+            changed = sorted(set(family) ^ {name for name in run if not name.startswith("__")})
+            error = "names_changed: " + ",".join(changed) if changed else None
+        if error:
+            passing[INTACT_FAMILY_UNVERIFIED + kind] = error
+        passing.update((kind + ":" + name, None if error else run.get(name) is True) for name in family)
     return passing
 
 
 def _intact_passing_witnesses(witnesses, intact):
-    return [witness for witness in witnesses if intact.get(witness) is not False]
+    return [witness for witness in witnesses if _witness_intact_state(witness, intact) is True]
 
 
 def _judge(row, entry, run, problems, label):
     row["result"] = run["result"]
+    if entry.get("survives"):
+        row["declared_survivor"] = entry["survives"]
     if run["result"] == "intact_witness_failed":
         row["intact_witness_failed"] = entry.get("witness")
         return
@@ -1379,7 +1432,6 @@ def _judge(row, entry, run, problems, label):
         return
     row["seconds"] = run.get("seconds")
     if entry.get("survives"):
-        row["declared_survivor"] = entry["survives"]
         if run["result"] == "caught":
             row["caught_by"] = run["failed"]
             problems.append(label + ": declared survivor is now caught by %s; update the set" % run["failed"])
@@ -1403,7 +1455,11 @@ def run_mutations(root=None, *, only=None, time_limit=180, survivor_time_limit=3
     problems = []
     checks = selfcheck.run_all(root, progress=self_check_progress)
     intact = _intact_witnesses(root, checks)
-    intact_failures = sorted(name for name, ok in intact.items() if not ok)
+    intact_failures = sorted(name for name, ok in intact.items() if ok is False)
+    intact_errors = [{"family": family, "error": error,
+                      "witnesses": sorted(name for name, ok in intact.items()
+                                          if ok is None and name.partition(":")[0] == family)}
+                     for family, error in sorted(_intact_family_errors(intact).items())]
     by_name, totals = freshness(root, spec)
     problems.extend(problem for name in FRESHNESS_CHECKS for problem in by_name[name])
     committed = spec.get("generated", {}).get("points", {})
@@ -1477,7 +1533,7 @@ def run_mutations(root=None, *, only=None, time_limit=180, survivor_time_limit=3
     every = generated + hand
     totals.update({
         "self_checks": len(checks), "self_checks_passing": sum(checks.values()),
-        "intact_failures": len(intact_failures),
+        "intact_failures": len(intact_failures), "intact_errors": len(intact_errors),
         "generated_mutations": len(generated), "mutations": len(every),
         "caught": sum(r.get("result") == "caught" for r in every),
         "witnessed": sum(bool(r.get("witness_failed")) for r in every),
@@ -1491,8 +1547,9 @@ def run_mutations(root=None, *, only=None, time_limit=180, survivor_time_limit=3
         "rules_caught": sum(r["result"] == "caught" for r in rules),
         "statement_rows_caught": sum(s["result"] == "caught" for s in statements),
         "statement_rows_not_caught": sum(s["result"] == "NOT CAUGHT" for s in statements)})
-    return {"status": "fail" if problems or intact_failures else "pass", "mutation_set": spec.get("schema_id"),
-            "totals": totals, "intact_failures": intact_failures,
+    return {"status": "fail" if problems or intact_failures or intact_errors else "pass",
+            "mutation_set": spec.get("schema_id"), "totals": totals, "intact_failures": intact_failures,
+            "intact_errors": intact_errors,
             "problems": problems, "families": FAMILIES, "generated": generated, "mutations": hand, "rules": rules,
             "statements": statements, "native_authority": "NOT_RUN"}
 
@@ -1530,7 +1587,7 @@ def main(argv=None):
     if args.out:
         args.out.write_text(text + "\n")
     print(text if not args.mutations else json.dumps(
-        {k: result[k] for k in ("status", "totals", "intact_failures", "problems")}, indent=2))
+        {k: result[k] for k in ("status", "totals", "intact_failures", "intact_errors", "problems")}, indent=2))
     return int(result["status"] != "pass")
 
 
