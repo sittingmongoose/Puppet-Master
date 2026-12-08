@@ -183652,7 +183652,7 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
      its play's chain (chainOf, set by voice(); else the out node's level, as in a render or a preview): trim,
      intensity and jitter scale the room with the sound, and a quiet sound's room is as dark and as far left or right
      as the sound, so the dry-to-room balance is the same at every level */
-  const reverbs = new WeakMap(), roomOut = new WeakMap(), roomWet = new WeakMap(), sendOf = new WeakMap(), chainOf = new WeakMap();
+  const reverbs = new WeakMap(), previewReverbs = new WeakMap(), previewOuts = new WeakSet(), roomOut = new WeakMap(), roomWet = new WeakMap(), sendOf = new WeakMap(), chainOf = new WeakMap();
   function roomBuffer(ctx) {
     const key = 'room:' + ctx.sampleRate, cached = bufferOf(key);
     if (cached) return cached;
@@ -183661,12 +183661,14 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
     return keepBuffer(key, ir);
   }
   function room(ctx, out) {
-    let conv = reverbs.get(ctx);
+    const isPreview = !!(out && previewOuts.has(out));
+    const map = isPreview ? previewReverbs : reverbs;
+    let conv = map.get(ctx);
     if (!conv) {
       conv = ctx.createConvolver();
       conv.buffer = roomBuffer(ctx); const wet = ctx.createGain(); wet.gain.value = 0.32; conv.connect(wet); wet.connect(roomOut.get(ctx) || out);
-      reverbs.set(ctx, conv);
-      roomWet.set(ctx, wet);
+      map.set(ctx, conv);
+      if (!isPreview) roomWet.set(ctx, wet);
     }
     return conv;
   }
@@ -185565,6 +185567,7 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
     if (ctx.state !== 'running') return { ok: false, id, code: 'audio_not_running' };
     S.stopPreview();
     const g = ctx.createGain(); g.gain.value = dB(trimOf(e.kit, e.event)) * Math.max(0, Math.min(1, (o.volume == null ? 100 : +o.volume) / 100)); g.connect(S.master);
+    previewOuts.add(g);
     const k = mk(e.kit, e.event, {}, true, e.variant, O55.util.rng('render:' + e.kit + ':' + e.event + ':' + e.variant));
     try { run(poolOf(e.kit, e.event)[e.variant], ctx, g, ctx.currentTime + 0.02, 1, k); } catch (err) { return { ok: false, id, code: 'audio_start_failed', message: String(err && err.message || err) }; }
     const mine = previewing = { id, gain: g }, spec = chainOf.get(g);
@@ -330742,14 +330745,31 @@ window.PM56_B19DEMO={start:flow=>start(E.ctx(),flow),snapshot:()=>{const r=curre
     }
     return S.level;
   }
+  var liveNodes = [];
+  function retireLive(t) {
+    if (!liveNodes.length) return;
+    var old = liveNodes.slice();
+    liveNodes.length = 0;
+    old.forEach(function (n) {
+      try {
+        n.gain.cancelScheduledValues(t);
+        n.gain.setValueAtTime(n.gain.value, t);
+        n.gain.linearRampToValueAtTime(0, t + 0.015);
+      } catch (e) { }
+      setTimeout(function () { try { n.disconnect(); } catch (e) { } }, 45);
+    });
+  }
   function applyMaster() {
     if (!S.master || !S.ctx) return;
     var target = S.muted ? 0 : 0.9 * liveGain();
     var t = S.ctx.currentTime;
+    var g = S.master.gain;
     try {
-      S.master.gain.cancelScheduledValues(t);
-      S.master.gain.setTargetAtTime(target, t, 0.015);
-    } catch (e) { S.master.gain.value = target; }
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(g.value, t);
+      g.linearRampToValueAtTime(target, t + (target <= 0.0001 ? 0.015 : 0.018));
+    } catch (e) { g.value = target; }
+    if (target <= 0.0001) retireLive(t);
   }
   function ensure() {
     if (S.ctx) { if (S.ctx.state === 'suspended') S.ctx.resume().catch(function () { }); return S.ctx; }
@@ -330786,9 +330806,17 @@ window.PM56_B19DEMO={start:flow=>start(E.ctx(),flow),snapshot:()=>{const r=curre
   };
   function trimmed(ctx, dest, fam, ev) {
     var db = (TRIM[fam] && TRIM[fam][ev]) || 0;
-    if (!db) return dest;
-    var g = ctx.createGain(); g.gain.value = Math.pow(10, db / 20); g.connect(dest);
-    if (ctx.state !== undefined && !(ctx instanceof (window.OfflineAudioContext || Object))) setTimeout(function () { try { g.disconnect(); } catch (e) { } }, 4000);
+    var isLive = ctx === S.ctx && ctx.state !== undefined && !(ctx instanceof (window.OfflineAudioContext || Object));
+    if (!db && !isLive) return dest;
+    var g = ctx.createGain(); g.gain.value = db ? Math.pow(10, db / 20) : 1; g.connect(dest);
+    if (isLive) {
+      liveNodes.push(g);
+      setTimeout(function () {
+        var idx = liveNodes.indexOf(g);
+        if (idx >= 0) liveNodes.splice(idx, 1);
+        try { g.disconnect(); } catch (e) { }
+      }, 4000);
+    }
     return g;
   }
 
@@ -330878,6 +330906,7 @@ window.PM56_B19DEMO={start:flow=>start(E.ctx(),flow),snapshot:()=>{const r=curre
   });
   EXT.action('chat-sound-toggle', function (ctx) {
     S.muted = !S.muted;
+    applyMaster();
     if (!window.PM56_HOST) { try { localStorage.setItem(KEY, S.muted ? 'off' : 'on'); } catch (e) { } }
     if (!S.muted) { armed = true; ensure(); play('complete'); }
     ctx.renderApp();
