@@ -2,6 +2,32 @@ import { pathToFileURL } from 'node:url';
 
 const click = (t, f, key, opts) => t.app.click(t, f, `[data-c-key="${key}"]`, opts);
 
+const projectManagers = {
+	'project-settings': '[data-action="all-settings-query"]',
+	'settings-transfer': '[data-action="pm51-transfer-start"][data-mode="copy"]',
+};
+
+async function assertSettings(t, f, label, domain, workspace, project) {
+	const marker = projectManagers[workspace];
+	const route = await f.evaluate(({ workspace, marker }) => {
+		const { domain, workspace: selected, home } = window.PM12_KIMI.getState();
+		const scroller = document.querySelector('#panel-settings.active #settings-document');
+		const body = scroller?.querySelector(`[data-continuous-workspace-body="${workspace}"][data-workspace-mounted="true"]`);
+		const control = marker && body?.querySelector(marker);
+		const box = control?.getBoundingClientRect(), clip = scroller?.getBoundingClientRect();
+		const x = box && box.left + box.width / 2, y = box && box.top + box.height / 2;
+		const painted = !!box && !!clip && box.width > 0 && box.height > 0 && x >= clip.left && x < clip.right
+			&& y >= clip.top && y < clip.bottom && control.contains(document.elementFromPoint(x, y));
+		return { page: window.PM_PAGES.current, domain, workspace: selected, home, painted, project: window.PM7_SETTINGS_TOME.project()?.id };
+	}, { workspace, marker });
+	await t.check(`${label} lands in ${domain}/${workspace}`, route.page === 'settings' && route.workspace === workspace && route.domain === domain, JSON.stringify(route));
+	if (marker) {
+		await t.equal(`${label} leaves Settings Home`, route.home, false);
+		await t.check(`${label} paints the manager's own control in view`, route.painted, JSON.stringify(route));
+		await t.equal('Settings uses the selected Project', route.project, project);
+	}
+}
+
 async function chooseNoProject(t, f) {
 	await t.app.click(t, f, '#projectMenuBtn', { noScroll: true });
 	await click(t, f, 'tb:noproj', { noScroll: true });
@@ -77,15 +103,34 @@ export const tests = {
 		}
 	},
 	async 'Projects Settings links name the right manager with and without a no-project chat'(t) {
+		if (t.args.routesMain === '1') {
+			await t.emulate({ reducedMotion: 'reduce' });
+			await t.goto(pathToFileURL(t.args.page).href + '?o55=off');
+			const f = t.page;
+			await f.waitForFunction(() => window.PM_PAGES?.current && window.PM12_KIMI?.getState && window.PM7_SETTINGS_TOME?.project);
+			await t.app.page(t, f, 'settings');
+			for (const [label, domain, workspace] of [
+				['Main Project settings', 'projects', 'project-settings'],
+				['Main Settings Transfer', 'system', 'settings-transfer'],
+			]) {
+				await f.locator(`#panel-settings.active .domain-list [data-action="navigate-domain"][data-domain="${domain}"]`).click();
+				await f.waitForTimeout(350);
+				await assertSettings(t, f, label, domain, workspace, 'tastebook');
+			}
+			return;
+		}
 		for (const noProject of [false, true]) {
 			for (const [label, key, project, domain, workspace] of [
 				['Project settings', 'h:settings', 'harbor', 'projects', 'project-settings'],
 				['Backup', 'n:backup_overdue:1', 'legacy-app', 'system', 'backup'],
 				['Providers', 'f:signin', 'tastebook', 'ai', 'providers'],
 				['Where work runs', 'p:worksettings', 'tastebook', 'system', 'servers'],
-				['Copy settings into', 'h:more', 'tastebook', 'system', 'settings-transfer'],
+				['Copy settings into', 'h:more', 'harbor', 'system', 'settings-transfer'],
 			]) {
 				const f = await t.app.open(t);
+				if (projectManagers[workspace]) {
+					await f.evaluate(() => window.O55.shell.selectProject('tastebook', 'tastebook'));
+				}
 				if (noProject) await chooseNoProject(t, f);
 				await f.evaluate(([project, key]) => {
 					const { split, rerender } = window.PJX;
@@ -97,18 +142,17 @@ export const tests = {
 				}, [project, key]);
 				const expectedDomain = workspace === 'servers' && await f.locator('#pm-settings-root[data-rf-explain]').count()
 					? 'servers-access' : domain;
+				if (projectManagers[workspace]) {
+					const active = await f.evaluate(() => window.PM7_SETTINGS_TOME.project()?.id);
+					await t.check(`${label} starts with another project open`, active !== project, String(active));
+				}
 				await click(t, f, key);
 				if (key === 'h:more') {
 					const copy = f.locator('.pmr-menu.is-open [role="menuitem"]', { hasText: 'Copy settings from another Project' }).first();
 					await t.app.click(t, f, copy, { wait: 350 });
 				}
 				await t.visible(f.locator('#panel-settings.active #pm-settings-root'), `${label} opens Settings (no-project chat ${noProject ? 'open' : 'closed'})`);
-				const route = await f.evaluate(() => {
-					const { domain, workspace } = window.PM12_KIMI.getState();
-					return { page: window.PM_PAGES.current, domain, workspace, project: window.PM7_SETTINGS_TOME.project()?.id };
-				});
-				await t.check(`${label} lands in ${expectedDomain}/${workspace}`, route.page === 'settings' && route.workspace === workspace && route.domain === expectedDomain, JSON.stringify(route));
-				if (workspace === 'project-settings' || workspace === 'settings-transfer') await t.equal('Settings uses the selected Project', route.project, project);
+				await assertSettings(t, f, label, expectedDomain, workspace, project);
 			}
 		}
 	},

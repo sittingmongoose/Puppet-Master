@@ -41,13 +41,12 @@ def part_text(part, need):
         source = replace(source, """      if (W.PM_PAGES) W.PM_PAGES.go('settings');
     },
     /* cmd.project.archive""", """      if (section) openSettings('system', 'backup');
-      else { setActive(id); openSettings('projects', 'project-settings'); }
+      else openProjectSettings(id, 'projects', 'project-settings');
     },
     /* cmd.project.archive""", need)
         source = replace(source, """      if (W.PM_PAGES) W.PM_PAGES.go('settings');
     },
-    /* the copied settings""", """      setActive(id);
-      openSettings('system', 'settings-transfer');
+    /* the copied settings""", """      openProjectSettings(id, 'system', 'settings-transfer');
     },
     /* the copied settings""", need)
         source = splice(source, '  /* host-facing actions from the review strip */',
@@ -55,6 +54,13 @@ def part_text(part, need):
     if (!W.PM_PAGES) return;
     W.PM_PAGES.go('settings');
     W.PM12_KIMI?.navigate(domain, workspace);
+  }
+
+  function openProjectSettings(id, domain, workspace) {
+    setActive(id);
+    W.queueMicrotask(() => {
+      if (W.PM7_SETTINGS_TOME?.project()?.id === id) openSettings(domain, workspace);
+    });
   }
 
   function setScenario(scenario) {
