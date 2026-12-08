@@ -294,7 +294,7 @@
     };
     /* the look belongs to the whole onboarding, not to one journey's draft (it was lost at the end when it was picked
        while the Connect draft was active) */
-    Object.values(S.sess.drafts).forEach((d) => O55.draft.set(d, { theme_family: family, theme_mode: mode })); S.save();
+    if (S.sess && S.sess.drafts) { Object.values(S.sess.drafts).forEach((d) => O55.draft.set(d, { theme_family: family, theme_mode: mode })); S.save(); }
     /* the look asked for already (PM_THEME's family: during NieR's moment the paint still shows the old look): nothing
        to reveal, and no Settings note, because nothing is saved here */
     const now = O55.theme(), asked = askedFamily(now);
@@ -1143,7 +1143,7 @@
     const releaseStage = () => { if (S.stageTok === stageTok) O55.art.release(S.root.querySelector('.o55-stage')); };
     const h = layer.querySelector('#o55-h');
     /* the scene heading takes programmatic focus when the screen settles, unless the person is already inside it */
-    const focusHeading = () => O55.motion.after(60, () => { const a = document.activeElement; if (h && S.open && !(a && a !== layer && layer.contains(a))) h.focus({ preventScroll: true }); });
+    const focusHeading = () => O55.motion.after(60, () => { const a = document.activeElement; if (h && S.open && !(window.PipSoundMenu && window.PipSoundMenu.isOpen) && !(a && a !== layer && layer.contains(a))) h.focus({ preventScroll: true }); });
     U.announce(O55.stages.progress(S, def).announce + '. ' + (val(def.title) || ''), S.root.querySelector('.o55-win'));
     if (onBranch(S.sess.screen)) def.mounted && def.mounted(S, layer, true);
     if (!hold) { leave(); focusHeading(); skin('screen', layer, dir); O55.motion.real.setTimeout(armStageTokens, 1600); return; }
@@ -1230,8 +1230,21 @@
     renderLook();
     const slot = S.root.querySelector('.o55-soundslot');
     /* (the header's buttons have no room for a ?: their tips are their hover tags, Muse m3) */
-    const tip = O55.tips && O55.tips.of('sound'), html = O55.sound.buttonHtml('o55-iconbtn', tip ? tip.text : '');
-    if (slot.innerHTML !== html) slot.innerHTML = html;
+    const isMenu = !!window.PipSoundMenu;
+    const tip = O55.tips && O55.tips.of('sound'), html = O55.sound.buttonHtml('o55-iconbtn', tip ? tip.text : '', { menu: isMenu });
+    const existing = slot.querySelector('.o55-sound');
+    if (existing && isMenu && window.PipSoundMenu.isOpen && window.PipSoundMenu.anchor === existing) {
+      slot._rawHtml = html;
+    } else if (slot._rawHtml !== html) {
+      slot._rawHtml = html;
+      slot.innerHTML = html;
+    }
+    const sb = slot.querySelector('.o55-sound');
+    if (sb && isMenu) {
+      sb.setAttribute('aria-haspopup', 'true');
+      sb.setAttribute('aria-controls', 'psmMenu');
+      sb.setAttribute('aria-expanded', String(!!(window.PipSoundMenu.isOpen && window.PipSoundMenu.anchor === sb)));
+    }
     /* how the app talks to me (Plain English or Expert), beside the look menu and the sound (21-talk.js) */
     const ts = S.root.querySelector('.o55-talkslot');
     if (ts && O55.talk) { const th = O55.talk.buttonHtml('o55-iconbtn'); if (ts.innerHTML !== th) ts.innerHTML = th; }
@@ -1478,7 +1491,10 @@
     if (e) e.preventDefault();
     if (action === 'close') return close('close');
     if (action === 'back') return back({ discard: true });
-    if (action === 'sound') { O55.sound.toggle('onboarding'); renderSound(); return; }
+    if (action === 'sound') {
+      if (window.PipSoundMenu) { window.PipSoundMenu.toggle(t); return; }
+      O55.sound.toggle('onboarding'); renderSound(); return;
+    }
     if (action === 'talk') { if (O55.talk.toggle('onboarding')) O55.sound.play('select'); return; }
     /* the look menu is a small sheet: it opens and closes with the sheet sounds, as in the tour's bar */
     if (action === 'lookMenu') { S.lookOpen = !S.lookOpen; O55.sound.play(S.lookOpen ? 'sheet' : 'unsheet'); renderLook(); return; }
@@ -1560,6 +1576,15 @@
   }
   function trapTab(e) {
     const win = S.root.querySelector('.o55-win');
+    const sm = window.PipSoundMenu;
+    if (sm && sm.isOpen && sm.anchor && win.contains(sm.anchor) && document.activeElement === sm.anchor) {
+      const mf = sm.focusables ? sm.focusables() : [];
+      if (mf.length) {
+        e.preventDefault();
+        (e.shiftKey ? mf[mf.length - 1] : mf[0]).focus();
+        return;
+      }
+    }
     const f = Array.from(win.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
       /* (nothing under [inert] either: the pre-draw's host, a laid-out copy of the next screen, made its last button the
          window's last stop while it was up, and Shift+Tab from the first control went nowhere, R49-1) */

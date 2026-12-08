@@ -643,6 +643,7 @@
     if (open !== shell.hasAttribute('data-tb-menu-open')) { if (open) shell.setAttribute('data-tb-menu-open', ''); else shell.removeAttribute('data-tb-menu-open'); }
   }
   function tbMenuOpen(menu, btn) {
+    if (window.PipSoundMenu && window.PipSoundMenu.isOpen) window.PipSoundMenu.close();
     window.PM6_SPROUT.open(menu, null, btn);
     tbMenuShield();
   }
@@ -651,6 +652,7 @@
     tbMenuShield();
   }
   function tbCloseAllMenus(except) {
+    if (except !== 'pipsound' && window.PipSoundMenu && window.PipSoundMenu.isOpen) window.PipSoundMenu.close();
     document.querySelectorAll('.pm6-tb-menu').forEach(function (m) {
       if (except && m === except) return;
       if (tbMenuIsOpen(m)) {
@@ -1041,10 +1043,10 @@
   }
 
   function wireTitleBarMenusDismiss() {
+    window.PM_TB_CLOSE_MENUS = tbCloseAllMenus;
     document.addEventListener('click', function (ev) {
       var t = ev.target;
-      if (t && t.closest && t.closest('.pm6-tb-menu-wrap')) return;
-      if (t && t.closest && t.closest('.pm6-tb-search-wrap')) return;
+      if (t && t.closest && (t.closest('.pm6-tb-menu-wrap') || t.closest('.pm6-tb-search-wrap') || t.closest('#pmSoundWrap') || t.closest('#psmMenu') || t.closest('.o55-sound'))) return;
       tbCloseAllMenus(null);
       if (window.PM_TB_SEARCH && window.PM_TB_SEARCH.close) window.PM_TB_SEARCH.close();
     });
@@ -1374,10 +1376,9 @@
         pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
       } catch (e1) {}
       function hMargins(el) {
+        if (el === notify) return 0;
         try {
           var m = window.getComputedStyle(el);
-          /* auto margins (the notify slot's centering spacers) must not count
-             as needed width */
           var ml = m.marginLeft;
           var mr = m.marginRight;
           var left = (ml === 'auto') ? 0 : (parseFloat(ml) || 0);
@@ -1387,50 +1388,60 @@
       }
       var kids = Array.prototype.slice.call(bar.children);
       var sum = 0;
-      kids.forEach(function (el, i) {
-        if (i) sum += gap;
+      var visKids = 0;
+      kids.forEach(function (el) {
+        if (el.hidden) return;
+        try {
+          var ecs = window.getComputedStyle(el);
+          if (ecs.display === 'none' || ecs.position === 'absolute' || ecs.position === 'fixed') return;
+        } catch (e0) {}
+        if (visKids++) sum += gap;
         var w = 0;
         if (el === wrap) {
           var mode = wrap.getAttribute('data-mode');
-          if (mode === 'icon') w = 32;
+          if (mode === 'icon') w = Math.max(32, btn.offsetWidth || 0);
           else w = parseFloat(wrap.style.getPropertyValue('--tb-search-w')) || searchMaxPx();
-          /* the wrap's own horizontal padding (min-gap guard against the
-             centered notify slot) is real width on top of --tb-search-w */
           try {
             var wcs = window.getComputedStyle(wrap);
             w += (parseFloat(wcs.paddingLeft) || 0) + (parseFloat(wcs.paddingRight) || 0);
           } catch (e3) {}
+          w = Math.max(w, el.offsetWidth || 0);
         } else if (el === notify) {
-          w = parseFloat(notify.style.getPropertyValue('--rs-stack-w')) || NOTIFY_MAX;
+          w = Math.max(parseFloat(notify.style.getPropertyValue('--rs-stack-w')) || NOTIFY_MAX, el.offsetWidth || 0);
         } else if (el === themeWrap) {
-          if (themeWrap.getAttribute('data-mode') === 'icon') w = THEME_ICON;
+          if (themeWrap.getAttribute('data-mode') === 'icon') w = Math.max(THEME_ICON, el.offsetWidth || 0);
           else w = fullThemeW || Math.max(el.offsetWidth || 0, el.scrollWidth || 0);
         } else if (el === brand) {
-          w = brand.getAttribute('data-mode') === 'mark' ? BRAND_MARK : (fullBrandW || Math.max(el.offsetWidth || 0, el.scrollWidth || 0));
+          w = brand.getAttribute('data-mode') === 'mark' ? Math.max(BRAND_MARK, el.offsetWidth || 0) : (fullBrandW || Math.max(el.offsetWidth || 0, el.scrollWidth || 0));
         } else if (el === projectWrap) {
-          if (projectWrap.getAttribute('data-mode') === 'icon') w = PROJECT_ICON;
+          if (projectWrap.getAttribute('data-mode') === 'icon') w = Math.max(PROJECT_ICON, el.offsetWidth || 0);
           else w = fullProjectW || Math.max(el.offsetWidth || 0, el.scrollWidth || 0);
         } else if (el === pageStrip) {
-          /* Sum visible tabs + more chip so a constrained nav box cannot
-             under-count needed width (offsetWidth alone stalled density). */
           var tw = 0;
+          var pgap = 0;
+          var ppad = 0;
+          try {
+            var pcs = window.getComputedStyle(el);
+            pgap = parseFloat(pcs.gap) || 0;
+            ppad = (parseFloat(pcs.paddingLeft) || 0) + (parseFloat(pcs.paddingRight) || 0);
+          } catch (e4) {}
+          var visTabs = 0;
           pageTabs().forEach(function (t) {
             if (t.classList.contains('is-overflow')) return;
+            if (visTabs++) tw += pgap;
             tw += Math.max(t.offsetWidth || 0, t.scrollWidth || 0);
           });
           if (moreWrap && !moreWrap.hidden) {
-            tw += Math.max(moreWrap.offsetWidth || 0, moreWrap.scrollWidth || 0);
+            if (visTabs++) tw += pgap;
+            tw += (moreWrap.offsetWidth || 0) + hMargins(moreWrap);
           }
-          w = Math.max(tw, el.offsetWidth || 0, el.scrollWidth || 0);
+          w = Math.max(tw + ppad, el.offsetWidth || 0);
         } else {
-          w = Math.max(el.offsetWidth || 0, el.scrollWidth || 0);
+          w = el.offsetWidth || 0;
         }
         sum += w;
-        /* the notify slot owns both auto margins (free-space absorbers for
-           centering); hMargins zeroes autos, so every child counts safely */
         sum += hMargins(el);
       });
-      /* clientWidth includes padding; flex kids live in content box */
       return sum - (bar.clientWidth - pad);
     }
 
@@ -1442,56 +1453,47 @@
       setProjectMode('full');
       setSearchW(SEARCH_MAX);
       setNotifyW(NOTIFY_MAX);
+      bar.removeAttribute('data-tb-compact');
       resetPageTabsOverflow();
       void bar.offsetWidth;
       measureProjectFull();
       if (brand) fullBrandW = brand.offsetWidth || fullBrandW;
 
-      var over = naturalOverflow();
-      if (over <= 0) return;
-
-      var need = over;
-
-      /* Theme trigger stays icon-only; family name lives in the menu/tooltip. */
-
-      /* 1) Compress search SEARCH_MAX → SEARCH_MIN */
-      var searchW = SEARCH_MAX;
-      if (need > 0) {
-        var cut = Math.min(need, SEARCH_MAX - SEARCH_MIN);
-        searchW = SEARCH_MAX - cut;
-        setSearchW(searchW);
-        need -= cut;
-      }
+      var need = naturalOverflow();
       if (need <= 0) return;
 
-      /* 2) Search → icon */
+      var cut = Math.min(need, SEARCH_MAX - SEARCH_MIN);
+      setSearchW(SEARCH_MAX - cut);
+      void bar.offsetWidth;
+      need = naturalOverflow();
+      if (need <= 0) return;
+
       setSearchMode('icon');
-      need -= (searchW - 32);
+      void bar.offsetWidth;
+      need = naturalOverflow();
       if (need <= 0) return;
 
-      /* 3) Shorten notify NOTIFY_MAX → NOTIFY_MIN */
-      if (need > 0) {
-        var ncut = Math.min(need, NOTIFY_MAX - NOTIFY_MIN);
-        setNotifyW(NOTIFY_MAX - ncut);
-        need -= ncut;
-      }
+      var ncut = Math.min(need, NOTIFY_MAX - NOTIFY_MIN);
+      setNotifyW(NOTIFY_MAX - ncut);
+      void bar.offsetWidth;
+      need = naturalOverflow();
       if (need <= 0) return;
 
-      /* 4) The brand → Pip's mark only: the wordmark goes before the project's name, which says where you are */
       if (brand) {
         setBrandMode('mark');
-        need -= Math.max(0, fullBrandW - BRAND_MARK);
-        if (need <= 0) return;
+        void bar.offsetWidth;
+        if (naturalOverflow() <= 0) return;
       }
 
-      /* 5) Project label → folder icon */
-      var pw = fullProjectW || measureProjectFull();
       setProjectMode('icon');
-      need -= Math.max(0, pw - PROJECT_ICON);
-      if (need <= 0) return;
+      void bar.offsetWidth;
+      if (naturalOverflow() <= 0) return;
 
-      /* 6) Progressive page-tab overflow → ▼ sprout (last resort) */
-      if (naturalOverflow() > 0) fitPageTabsOverflow();
+      bar.setAttribute('data-tb-compact', '1');
+      void bar.offsetWidth;
+      if (naturalOverflow() <= 0) return;
+
+      fitPageTabsOverflow();
     }
 
     function schedule() {
@@ -1528,6 +1530,9 @@
     var projectLabel = byId('projectMenuLabel');
     if (projectLabel && typeof MutationObserver === 'function') {
       new MutationObserver(applyNow).observe(projectLabel, { childList: true, characterData: true, subtree: true });
+    }
+    if (typeof MutationObserver === 'function') {
+      new MutationObserver(schedule).observe(bar, { childList: true });
     }
     window.PM_TB_DENSITY = { apply: applyNow, schedule: schedule };
 

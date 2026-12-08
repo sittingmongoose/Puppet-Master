@@ -1,0 +1,26 @@
+#pm-o55-onboarding .ppx-pulse { transform-box: fill-box; transform-origin: 50% 62%; }
+#pm-o55-onboarding .ppx-sun { animation: ppx-turn 60s linear infinite; }
+#pm-o55-onboarding .ppx-flag { animation: ppx-sway 4.4s ease-in-out infinite; animation-delay: var(--dl, 0s); }
+#pm-o55-onboarding .ppx-flower { animation: ppx-sway 5.2s ease-in-out infinite; animation-delay: var(--dl, 0s); }
+#pm-o55-onboarding .ppx-prism { animation: ppx-float 9s ease-in-out infinite; animation-delay: var(--dl, 0s); }
+#pm-o55-onboarding .ppx-star { animation: ppx-twinkle 3.4s ease-in-out infinite; animation-delay: var(--dl, 0s); }
+#pm-o55-onboarding .ppx-set,
+#pm-o55-onboarding .ppx-deco,
+#pm-o55-onboarding .ppx-light,
+#pm-o55-onboarding .ppx-front,
+#pm-o55-onboarding .ppx-notes { pointer-events: none; }
+#pm-o55-onboarding .ppx-crank { transform-origin: 0 0; }
+@keyframes ppx-turn { to { transform: rotate(360deg); } }
+@keyframes ppx-sway { 0%, 100% { transform: rotate(-3.5deg); } 50% { transform: rotate(3.5deg); } }
+@keyframes ppx-float { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-9px) rotate(5deg); } }
+@keyframes ppx-twinkle { 0%, 100% { opacity: .25; } 50% { opacity: .9; } }
+#pm-o55-onboarding .pst[data-tube] .ppx-star { animation-timing-function: steps(2, end); }
+#pm-o55-onboarding .pst[data-no-world-life] :is(.ppx-sun, .ppx-flag, .ppx-flower, .ppx-prism, .ppx-star) { animation-play-state: paused; }
+#pm-o55-onboarding .pst[data-reduced="1"] :is(.ppx-sun, .ppx-flag, .ppx-flower, .ppx-prism, .ppx-star) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  #pm-o55-onboarding .ppx-sun,
+  #pm-o55-onboarding .ppx-flag,
+  #pm-o55-onboarding .ppx-flower,
+  #pm-o55-onboarding .ppx-prism,
+  #pm-o55-onboarding .ppx-star { animation: none; }
+}

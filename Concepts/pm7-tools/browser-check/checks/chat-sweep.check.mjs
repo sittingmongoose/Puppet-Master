@@ -271,7 +271,9 @@ export const tests = {
  },
  'SW12 shared sound switch': async t => {
   const f=await t.app.open();
-  await f.locator('[data-action="chat-sound-toggle"]').click();
+  await f.locator('#pmSoundBtn').click();
+  await f.locator('#psmMenu [data-psm-sound="off"]').click();
+  await t.page.keyboard.press('Escape');
   const r=await f.evaluate(()=>({chat:PM56_SOUND.muted,pip:O55.sound.pip.chatMute.muted,row:PM_CHAT_SETTINGS.values()['general.interaction.sound-effects']}));
   t.log(JSON.stringify(r)); await t.check('chat and Pip share mute',r.chat===r.pip && r.row===!r.chat);
   await f.evaluate(()=>O55.sound.pip.chatMute.setMuted(false));

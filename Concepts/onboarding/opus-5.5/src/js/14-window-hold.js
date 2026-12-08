@@ -40,7 +40,7 @@
      own scrim and cover (round 3), and the page's NieR focus reticle, which has to draw over the window: FO-253 round 4,
      the always-on data-o55-solid hid the reticle with the app, so Tab in NieR onboarding showed no focus mark at all
      (cheap review 3, M1). Nothing else of the page is free: the app beneath and the page's other NieR effects stay held. */
-  const FREE = new Set(['pm-o55-onboarding', 'pm-hover-tag-root', 'o55-demo', SCRIM, 'o55-open-cover', 'o55np-reticle']);
+  const FREE = new Set(['pm-o55-onboarding', 'pm-hover-tag-root', 'o55-demo', SCRIM, 'o55-open-cover', 'o55np-reticle', 'psmMenu']);
   const free = (n) => !!n && (n.tagName === 'SCRIPT' || FREE.has(n.id));
   const html = document.documentElement;
   const raf = (fn) => ((window.O55 && window.O55.motion && window.O55.motion.real && window.O55.motion.real.raf) || window.requestAnimationFrame.bind(window))(fn);
