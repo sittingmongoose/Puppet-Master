@@ -5356,6 +5356,7 @@ SNAPSHOT_RULE_CASES = (
     "gate_refuses_inventory_row_with_a_non_string_pointer",
     "gate_refuses_a_malformed_row_after_the_first",
     "gate_binds_inventory_row_with_a_string_pointer",
+    "gate_counts_a_row_with_a_non_string_profile_as_unclassified",
     "accept_plan_unit_fence_mentioning_fields", "plan_unit_declaration_is_a_node",
     "plan_unit_embedded_schema_is_a_node", "plan_unit_declaration_is_not_excludable",
     "only_builder_plan_unit_fences_are_readable", "only_direct_plans_children_are_plan_docs",

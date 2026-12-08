@@ -631,6 +631,19 @@ def _gate_binds_row_with_string_pointer():
                 observed == expected)
 
 
+@standing("gate_counts_a_row_with_a_non_string_profile_as_unclassified")
+def _gate_counts_row_with_non_string_profile():
+    shapes = (("list", []), ("dict", {}), ("number", 7), ("null", None))
+    expected = {"crashed": False, "status": "fail", "node_comparison": "run",
+                "errors": ["inventory_node_changed", "inventory_schema"], "schema_errors": 1,
+                "unreadable": 0, "scan_errors": 1}
+    observed = {label: inventory_gate_observation(inventory_gate_tree(inventory_gate_row(profile=profile)))
+                for label, profile in shapes}
+    return case("gate_counts_a_row_with_a_non_string_profile_as_unclassified",
+                {label: expected for label, _ in shapes}, observed,
+                all(observation == expected for observation in observed.values()))
+
+
 FENCE_SPAN_START = owner_doc(FENCE).index(b"## Records")
 
 PLAN_UNIT_A = ("plan_unit_id: PU-0001\nowner_doc: Plans/Owner.md\n"

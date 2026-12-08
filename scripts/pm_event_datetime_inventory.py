@@ -1343,7 +1343,8 @@ def check_inventory(root=ROOT):
             known.add(marker)
     expected = [] if bound is None else bound
     errors = inventory_errors + scan_errors
-    counts = Counter(row.get("profile", "unclassified") for row in expected)
+    counts = Counter(row["profile"] if isinstance(row.get("profile"), str) else "unclassified"
+                     for row in expected)
     wildcard_count = sum(row.get("classification") == "wildcard_non_timestamp" for row in expected)
     role_count = sum(row.get("classification") == "wildcard_non_timestamp_role" for row in expected)
     outcome = {"status": "fail"} if errors else {"status": "pass"}
