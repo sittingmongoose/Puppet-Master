@@ -1419,12 +1419,24 @@ def _intact_passing_witnesses(witnesses, intact):
     return [witness for witness in witnesses if _witness_intact_state(witness, intact) is True]
 
 
+def _unjudged(entry, intact):
+    """The row for a mutant left without an intact-passing witness."""
+    witness = entry.get("witness")
+    if witness is not None and _witness_intact_state(witness, intact) is False:
+        return {"result": "intact_witness_failed", "failed": []}
+    return {"result": "not_judged", "failed": []}
+
+
 def _judge(row, entry, run, problems, label):
     row["result"] = run["result"]
     if entry.get("survives"):
         row["declared_survivor"] = entry["survives"]
     if run["result"] == "intact_witness_failed":
         row["intact_witness_failed"] = entry.get("witness")
+        return
+    if run["result"] == "not_judged":
+        row["not_judged"] = "no intact-passing witness"
+        problems.append(label + ": not judged; no intact-passing witness remained for it")
         return
     if run["result"] in ("build_error", "runner_exception"):
         row["error"] = run["error"]
@@ -1481,8 +1493,8 @@ def run_mutations(root=None, *, only=None, time_limit=180, survivor_time_limit=3
             witnesses = survivors if entry.get("survives") else _intact_passing_witnesses([entry["witness"]], intact)
             run = run_mutant(module, lambda: point_code(text, file, point), sources, witnesses,
                              time_limit=survivor_time_limit if entry.get("survives") else time_limit)
-            if not entry.get("survives") and not witnesses and run["result"] not in ("build_error", "runner_exception"):
-                run = {**run, "result": "intact_witness_failed", "failed": []}
+            if not witnesses and run["result"] not in ("build_error", "runner_exception"):
+                run = {**run, **_unjudged(entry, intact)}
             _judge(row, entry, run, problems, point["key"])
             generated.append(row)
             if progress:
@@ -1503,8 +1515,8 @@ def run_mutations(root=None, *, only=None, time_limit=180, survivor_time_limit=3
         run = run_mutant(mutation["module"], lambda: compile(text.replace(mutation["find"], mutation["replace"]),
                                                              file, "exec"),
                          sources, witnesses, time_limit=survivor_time_limit if mutation.get("survives") else time_limit)
-        if not mutation.get("survives") and not witnesses and run["result"] not in ("build_error", "runner_exception"):
-            run = {**run, "result": "intact_witness_failed", "failed": []}
+        if not witnesses and run["result"] not in ("build_error", "runner_exception"):
+            run = {**run, **_unjudged(mutation, intact)}
         _judge(row, mutation, run, problems, mutation["id"])
         hand.append(row)
         if progress:
@@ -1534,6 +1546,7 @@ def run_mutations(root=None, *, only=None, time_limit=180, survivor_time_limit=3
     totals.update({
         "self_checks": len(checks), "self_checks_passing": sum(checks.values()),
         "intact_failures": len(intact_failures), "intact_errors": len(intact_errors),
+        "not_judged": sum(r.get("result") == "not_judged" for r in every),
         "generated_mutations": len(generated), "mutations": len(every),
         "caught": sum(r.get("result") == "caught" for r in every),
         "witnessed": sum(bool(r.get("witness_failed")) for r in every),

@@ -222,6 +222,37 @@ class ReplayCoverage(unittest.TestCase):
                     ["check:unrelated"])
                 self.assertEqual(sorted(name for name, ok in intact.items() if ok is False), [])
 
+    def test_a_survivor_without_an_intact_passing_witness_is_not_judged(self):
+        target = replay.TARGETS[0]
+        point = {"key": "survivor-point", "family": "test", "module": target, "function": "f", "line": 1,
+                 "action": "true", "text": "x"}
+        spec = {"schema_id": "test", "generated": {"points": {"survivor-point": {"survives": "reason"}}},
+                "mutations": [], "rules": [], "statements": []}
+
+        def run_mutant(module, build, sources, witnesses, *, time_limit=180):
+            self.assertEqual(witnesses, [])
+            return {"result": "survives", "failed": [], "seconds": 0}
+
+        with patch.dict(replay._STATE, {"datetime_cases": {}}, clear=True), patch.dict(
+                checks.CHECKS, {}, clear=True), patch.object(
+                checks, "run_all", return_value={}), patch.object(
+                admission, "regression_checks", return_value={"__exception__": "exception:StopIteration"}), patch.object(
+                replay, "load_spec", return_value=spec), patch.object(
+                replay, "_sources", return_value={name: ("", name) for name in replay.TARGETS}), patch.object(
+                replay, "freshness", return_value=({name: [] for name in replay.FRESHNESS_CHECKS}, {})), patch.object(
+                replay, "run_mutant", side_effect=run_mutant), patch.object(
+                replay, "mutation_points", side_effect=lambda text, module: [point] if module == target else []):
+            report = replay.run_mutations(root=Path("unused"))
+
+        row = report["generated"][0]
+        self.assertEqual(row["result"], "not_judged")
+        self.assertEqual([(error["family"], error["error"]) for error in report["intact_errors"]],
+                         [("integration", "exception:FileNotFoundError"),
+                          ("regression", "exception:StopIteration")])
+        self.assertEqual(report["totals"]["not_judged"], 1)
+        self.assertEqual(report["status"], "fail")
+        self.assertFalse(any("declared survivor is now caught" in problem for problem in report["problems"]))
+
     def test_integration_names_do_not_rerun_regressions(self):
         with patch.dict(replay._STATE, {}, clear=True), patch.object(
                 admission, "regression_checks", return_value={"example_regression": True}) as run, patch.object(
