@@ -117466,10 +117466,13 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":1084,"inventory_sha256":"be85
       return true;
     }catch(_e){return false;}
   }
-  function conceptProjectProjection(projectId,full=false){
-    const fixture=window.PM_SETTINGS_PROJECT_SNAPSHOTS?.[projectId];
+  function conceptProjectProjection(projectId,full=false,forTransfer=false){
+    const supplied=window.PM_SETTINGS_PROJECT_SNAPSHOTS?.[projectId];
+    const fixture=supplied?.transferOnly&&!forTransfer?null:supplied;
     let stored;
     try{stored=JSON.parse(projectStore.getItem(key({id:projectId}))||'null');}catch(_e){}
+    const restored=stored?.settingsRestoredDefaults||{};
+    if(forTransfer&&stored?.settings)stored.settings={...restored,...stored.settings};
     const storedCopy=stored?.settingsPublishedCopy;
     const published=publishedCopyScope(fixture)||(Array.isArray(storedCopy?.keys)?storedCopy:null);
     const seeded=!!fixture?.settings&&!published;
@@ -117477,9 +117480,9 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":1084,"inventory_sha256":"be85
       const changes=Object.keys(stored?.changed||{}).filter(id=>stored.changed[id]===true);
       const settings={...stored?.settings};
       if(fixture?.settings&&(!stored?.settings||(seeded&&stored.settingsSeedInitialized!==true&&stored.settingsExampleInitialized!==true))){
-        for(const [id,value] of Object.entries(fixture.settings))if(stored?.changed?.[id]!==true)settings[id]=value;
+        for(const [id,value] of Object.entries(fixture.settings))if(stored?.changed?.[id]!==true&&!Object.hasOwn(restored,id))settings[id]=value;
       }
-      const keys=new Set([...(published?.keys||Object.keys(fixture.settings)),...changes]);
+      const keys=new Set([...(published?.keys||Object.keys(fixture.settings)),...changes,...(forTransfer?Object.keys(restored):[])]);
       const visible=full?settings:Object.fromEntries([...keys].filter(id=>Object.prototype.hasOwnProperty.call(settings,id)).map(id=>[id,settings[id]]));
       const projection={...fixture,...stored,settings:visible};
       if(seeded)projection.settingsSeedInitialized=true;
@@ -117525,6 +117528,9 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":1084,"inventory_sha256":"be85
     var k=key(destination),safe=scrubCredentialSettings(snapshot);safe.settings['general.visual.glass-transparency']=clampGlassAlpha(safe.settings,safe.settings['general.visual.glass-transparency']);var owned={schema_version:'pm7.settings.project_projection.v1',settings:safe.settings,mediaRoutes:clone(snapshot&&snapshot.mediaRoutes||[]),changed:clone(snapshot&&snapshot.changed||{}),domain:snapshot&&snapshot.domain,workspace:snapshot&&snapshot.workspace,activeSection:clone(snapshot&&snapshot.activeSection||{}),transferCategories:clone(snapshot&&snapshot.transferCategories||[]),settingsTransferHistory:clone(snapshot&&snapshot.settingsTransferHistory||[]),settingsTransferRollbacks:clone(snapshot&&snapshot.settingsTransferRollbacks||{}),settingsSourceSnapshot:clone(snapshot&&snapshot.settingsSourceSnapshot||null),o55Migrations:clone(snapshot&&snapshot.o55Migrations||{})};var o55Typed=snapshot&&snapshot.pm51&&snapshot.pm51.o55Custom;if(o55Typed&&typeof o55Typed==='object'){owned.pm51={o55Custom:{}};Object.keys(o55Typed).forEach(function(id){if(!credentialSettingIds.has(id)&&typeof o55Typed[id]==='string')owned.pm51.o55Custom[id]=o55Typed[id];});}
     if(snapshot?.settingsSeedInitialized===true||snapshot?.settingsExampleInitialized===true)owned.settingsSeedInitialized=true;
     if(snapshot?.settingsPublishedCopy)owned.settingsPublishedCopy=clone(snapshot.settingsPublishedCopy);
+    const restored=clone(snapshot?.settingsRestoredDefaults||{});
+    credentialSettingIds.forEach(id=>delete restored[id]);
+    if(Object.keys(restored).length)owned.settingsRestoredDefaults=restored;
     /* FO-186 r2: the model rows' depth (pm51.o55Depth, {key:{model,effort}}) survives the project round trip beside o55Custom; load's merge restores pm51 wholesale */
     var o55Depths=snapshot&&snapshot.pm51&&snapshot.pm51.o55Depth;if(o55Depths&&typeof o55Depths==='object'&&!Array.isArray(o55Depths)){owned.pm51=owned.pm51||{};owned.pm51.o55Depth={};Object.keys(o55Depths).forEach(function(id){var d=o55Depths[id];if(!credentialSettingIds.has(id)&&d&&typeof d==='object'&&typeof d.model==='string'&&typeof d.effort==='string')owned.pm51.o55Depth[id]={model:d.model,effort:d.effort};});}
     /* FO-228: keep each account's model flags and defaults beside the depth. The providers manager
@@ -117675,14 +117681,14 @@ function migrateGlassWallpaper(preference) {
 }
 
   function reset(){var k=key();if(k)try{projectStore.removeItem(k);}catch(_e){}}
-  function projectSnapshot(projectId){
+  function projectSnapshot(projectId,{forTransfer=false}={}){
     var owner=window.PM_SETTINGS_REGISTRY,registry=owner&&owner.getProjectSnapshot;
     if(owner){
       if(typeof registry!=='function')return null;
       try{var owned=registry({project_id:projectId});if(owned&&typeof owned.then==='function')return null;if(owned&&owned.settings)return scrubCredentialSettings(owned);return null;}catch(_e){return null;}
     }
     if(!CONCEPT_FIXTURE_MODE)return null;
-    const {projection}=conceptProjectProjection(projectId);
+    const {projection}=conceptProjectProjection(projectId,false,forTransfer);
     return projection?.settings?scrubCredentialSettings(projection):null;
   }
   function commandId(prefix){commandSeq+=1;return prefix+'-'+Date.now().toString(36)+'-'+commandSeq.toString(36);}
@@ -118134,7 +118140,7 @@ function migrateGlassWallpaper(preference) {
       if(result&&typeof result.then==='function'){showToast('Settings were not changed','The concept requires an accepted owner transaction receipt before updating its projection.','error');return false;}
       if(!result||result.ok===false){showToast(entries.length>1?'Settings were not changed':'Setting was not changed',result?.safe_user_message||result?.reason||'The Settings owner rejected this transaction.','error');return false;}
     }
-    for(const [id,value] of entries){state.settings[id]=clone(value);state.changed[id]=true;}return true;
+    for(const [id,value] of entries){state.settings[id]=clone(value);state.changed[id]=true;if(state.settingsRestoredDefaults)delete state.settingsRestoredDefaults[id];}return true;
   }
   function commitSettingValue(id,value,options={}){
     const writes={[id]:normalizedSettingValue(id,value)};
@@ -118172,7 +118178,10 @@ function migrateGlassWallpaper(preference) {
       if(result&&typeof result.then==='function'){showToast('Default was not restored','The concept requires an accepted owner receipt before updating its projection.','error');return false;}
       if(!result||result.ok===false){showToast('Default was not restored',result?.safe_user_message||result?.reason||'The Settings owner rejected this restore.','error');return false;}
     }
-    delete state.settings[id];delete state.changed[id];return true;
+    delete state.settings[id];delete state.changed[id];
+    const setting=findSettingGlobal(id)?.setting;
+    if(!window.PM_SETTINGS_REGISTRY&&setting?.value!==undefined)(state.settingsRestoredDefaults||={})[id]=clone(setting.value);
+    return true;
   }
   function restoreAllProjectDefaults(){
     const project=window.PM7_SETTINGS_TOME.shellProject(),registry=window.PM_SETTINGS_REGISTRY,restore=registry?registry.restoreProjectDefaults:window.PM7_SETTINGS_TOME.restoreProjectDefaults;
@@ -118294,7 +118303,7 @@ function migrateGlassWallpaper(preference) {
   }
   function settingsCopySources(current=window.PM7_SETTINGS_TOME.shellProject()?.id){
     const rows=[],seen=new Set();
-    const add=(id,label)=>{if(typeof id!=='string'||!id||id===current||seen.has(id))return;const snapshot=window.PM7_SETTINGS_TOME.projectSnapshot(id);if(!snapshot?.settings)return;seen.add(id);rows.push({value:id,label:String(label||id)});};
+    const add=(id,label)=>{if(typeof id!=='string'||!id||id===current||seen.has(id))return;const snapshot=window.PM7_SETTINGS_TOME.projectSnapshot(id,{forTransfer:true});if(!snapshot?.settings)return;seen.add(id);rows.push({value:id,label:String(label||id)});};
     for(const row of Array.isArray(window.PM_SETTINGS_PROJECT_CATALOG)?window.PM_SETTINGS_PROJECT_CATALOG:[])if(row)add(row.id,row.label);
     for(const id of Object.keys(window.PM_SETTINGS_PROJECT_SNAPSHOTS||{}))add(id,window.PM_SETTINGS_PROJECT_SNAPSHOTS[id]?.label||id);
     try{const store=window.PM7_SETTINGS_STORE||localStorage;for(let index=0;index<store.length;index++){const key=store.key(index)||'';if(!key.startsWith('pm7:settings:tome-tabs:v1:'))continue;const id=decodeURIComponent(key.slice('pm7:settings:tome-tabs:v1:'.length));add(id,id);}}catch(_e){}
@@ -118340,7 +118349,7 @@ function migrateGlassWallpaper(preference) {
     if(target.settingsProjectionReadOnly===true)return {ok:false,reason:'The attached Settings owner has not supplied a current readable destination projection.'};
     if(!sourceProjectId||sourceProjectId===destination.id)return {ok:false,reason:'Choose a different readable source project by stable project ID.'};
     const selection=transferSelection(categories);if(!selection.ok)return selection;
-    const snapshot=window.PM7_SETTINGS_TOME.projectSnapshot(sourceProjectId);
+    const snapshot=window.PM7_SETTINGS_TOME.projectSnapshot(sourceProjectId,{forTransfer:true});
     if(!snapshot?.settings)return {ok:false,reason:'The selected project has no readable Settings snapshot.'};
     const canonicalRows=Object.values(window.PM12_REFERENCE?.byCat||{}).flatMap(cat=>cat.settings||[]),canonical=new Map(canonicalRows.map(row=>[row.id,row]));
     const conflicts=String(options.conflicts||'Preview every changed value'),copied={},changes=[];
@@ -123591,12 +123600,12 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
       transferProject:()=>detachedTransferContext()?.project,
       reloadProject:()=>{transferTarget=null;settingsSoundPreview.clearFiles();state=loadState();ensureStateShape();renderApp();window.PM7_SETTINGS_TOME.applyPaint(state);},
       setSettingFromHost:(id,value,rerenderView=true,syncRelated=true)=>{if(!commitSettingValue(id,value,{syncRelated})){window.PM7_SETTINGS_TOME.applyPaint(state);return false;}saveState();if(rerenderView)renderApp();return true;},
-      o55SettingsTransfer:(()=>{const pending=new Map();return {sources:()=>settingsCopySources(),categoryFor:(id)=>transferCategoryForId(id),categories:()=>{const s=new Set();const snap=Object.values(window.PM12_REFERENCE?.byCat||{}).flatMap(c=>c.settings||[]);for(const r of snap){if(!r||!r.id||TRANSFER_CREDENTIAL_IDS.has(r.id)||r.credential_ref_only)continue;const c=transferCategoryForId(r.id);if(c)s.add(c);}return [...s];},draftPreview:(sourceId,categories)=>{const snapshot=window.PM7_SETTINGS_TOME.projectSnapshot(sourceId);if(!snapshot?.settings)return {ok:false,reason:'This Project has no readable settings yet.'};const rows=Object.values(window.PM12_REFERENCE?.byCat||{}).flatMap(c=>c.settings||[]),canon=new Map(rows.map(r=>[r.id,r]));const pick=Array.isArray(categories)&&categories.length?new Set(categories):null,groups={},excluded=[];for(const [id,value] of Object.entries(snapshot.settings)){const row=canon.get(id);if(!row)continue;if(TRANSFER_CREDENTIAL_IDS.has(id)||row.credential_ref_only){excluded.push(id);continue;}const cat=transferCategoryForId(id);if(!cat||(pick&&!pick.has(cat)))continue;(groups[cat]=groups[cat]||[]).push({id,label:row.label||id,value});}return {ok:true,sourceId,groups,excludedCount:excluded.length,applied:false};},apply:(sourceId,categories,options)=>applyDetachedSettingsCopy(sourceId,categories,options||{}),applyPending:(sourceId,reservation,categories,options={})=>{
+      o55SettingsTransfer:(()=>{const pending=new Map();return {sources:()=>settingsCopySources(),categoryFor:(id)=>transferCategoryForId(id),categories:()=>{const s=new Set();const snap=Object.values(window.PM12_REFERENCE?.byCat||{}).flatMap(c=>c.settings||[]);for(const r of snap){if(!r||!r.id||TRANSFER_CREDENTIAL_IDS.has(r.id)||r.credential_ref_only)continue;const c=transferCategoryForId(r.id);if(c)s.add(c);}return [...s];},draftPreview:(sourceId,categories)=>{const snapshot=window.PM7_SETTINGS_TOME.projectSnapshot(sourceId,{forTransfer:true});if(!snapshot?.settings)return {ok:false,reason:'This Project has no readable settings yet.'};const rows=Object.values(window.PM12_REFERENCE?.byCat||{}).flatMap(c=>c.settings||[]),canon=new Map(rows.map(r=>[r.id,r]));const pick=Array.isArray(categories)&&categories.length?new Set(categories):null,groups={},excluded=[];for(const [id,value] of Object.entries(snapshot.settings)){const row=canon.get(id);if(!row)continue;if(TRANSFER_CREDENTIAL_IDS.has(id)||row.credential_ref_only){excluded.push(id);continue;}const cat=transferCategoryForId(id);if(!cat||(pick&&!pick.has(cat)))continue;(groups[cat]=groups[cat]||[]).push({id,label:row.label||id,value});}return {ok:true,sourceId,groups,excludedCount:excluded.length,applied:false};},apply:(sourceId,categories,options)=>applyDetachedSettingsCopy(sourceId,categories,options||{}),applyPending:(sourceId,reservation,categories,options={})=>{
  if(window.PM_SETTINGS_REGISTRY)return {ok:false,reason:'The Settings owner has not supplied a current draft rebind and reserved-destination transaction.'};
  const dest=reservation?.destination_project_id,finalId=reservation?.fixture_project_id;
  if(!sourceId||!dest||!finalId||sourceId===dest||sourceId===finalId||!reservation.draft_ref||!Number.isInteger(reservation.draft_revision))return {ok:false,reason:'A distinct current draft reservation is required.'};
  const selection=transferSelection(categories);if(!selection.ok)return selection;
- const snapshot=window.PM7_SETTINGS_TOME.projectSnapshot(sourceId);if(!snapshot?.settings)return {ok:false,reason:'Source Settings unavailable.'};
+ const snapshot=window.PM7_SETTINGS_TOME.projectSnapshot(sourceId,{forTransfer:true});if(!snapshot?.settings)return {ok:false,reason:'Source Settings unavailable.'};
  if(options.credentials==='Reference compatible saved accounts')return {ok:false,reason:'Saved account references require the Settings owner.'};
  const canon=new Map(Object.values(window.PM12_REFERENCE?.byCat||{}).flatMap(c=>c.settings||[]).map(r=>[r.id,r]));
  const values={},excluded=new Set(options.excludedSettings||[]),changes=[];
@@ -123614,7 +123623,7 @@ publishPending:(key,projectId,binding)=>{
  const staged=pending.get(key);if(!staged)return {ok:false,reason:'The pending Settings preview is no longer available.'};
  if(window.PM_SETTINGS_REGISTRY)return {ok:false,reason:'The Settings owner must rebind this draft before publication.'};
  if(projectId!==staged.finalId||binding?.draft_ref!==staged.draft_ref||binding?.draft_revision!==staged.draft_revision)return {ok:false,reason:'The listed Project does not match the pending draft reservation.'};
- const current=window.PM7_SETTINGS_TOME.projectSnapshot(staged.sourceId);
+ const current=window.PM7_SETTINGS_TOME.projectSnapshot(staged.sourceId,{forTransfer:true});
  if(!current?.settings||JSON.stringify(current.settings)!==staged.sourceJson)return {ok:false,reason:'Source Settings changed after preview.'};
  const snaps=window.PM_SETTINGS_PROJECT_SNAPSHOTS||{};
  if(Object.prototype.hasOwnProperty.call(snaps,projectId)||window.PM7_SETTINGS_TOME.shellProject()?.id===projectId)return {ok:false,reason:'The reserved destination already exists.'};
@@ -146726,8 +146735,9 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
     if (typeof TRANSFER_CATEGORY_SETTING_IDS === 'undefined') return;
     window.PM_SETTINGS_PROJECT_SNAPSHOTS = window.PM_SETTINGS_PROJECT_SNAPSHOTS || {};
     const snaps = window.PM_SETTINGS_PROJECT_SNAPSHOTS;
-    if (!snaps.harbor) snaps.harbor = exampleSnapshot('harbor', 0, 1);
-    if (!snaps.loom) snaps.loom = exampleSnapshot('loom', 3, 2);
+    const open = window.PM7_SETTINGS_TOME.shellProject()?.id;
+    if (!snaps.harbor) snaps.harbor = { ...exampleSnapshot('harbor', 0, 1), transferOnly: open === 'harbor' };
+    if (!snaps.loom) snaps.loom = { ...exampleSnapshot('loom', 3, 2), transferOnly: open === 'loom' };
   }
   /* a file is read into a snapshot the engine can preview and copy from (this preview's stand-in for parsing it) */
   function readFile(file) {
@@ -146760,14 +146770,15 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
       { label: 'Load settings from a file', help: 'You see every change before anything is applied. Older files are converted first.', control: PM51.bound.action('system.advanced.import-settings', { label: 'Load a file…', icon: 'upload' }) }
     ]) });
     const projectId = context.project?.id;
-    const hist = PM51.section({ title: 'History', help: last ? 'Transfers for ' + (context.project?.label || 'No project') + '. A copy or load can be rolled back while its restore point is kept.' : '', body: H.length ? PM51.list(H.map((x, i) => ({
+    const detached = context.state !== state;
+    const hist = PM51.section({ title: detached ? 'Transfer history for ' + context.project.label : 'History', help: last ? (detached ? '' : 'Transfers for ' + (context.project?.label || 'No project') + '. ') + 'A copy or load can be rolled back while its restore point is kept.' : '', body: H.length ? PM51.list(H.map((x, i) => ({
       data: { 'project-id': projectId, 'receipt-id': transferReceiptId(x) },
       title: x.action, meta: `${x.time} · ${x.categories != null ? plural(x.categories, 'kind') + ' of settings · ' : ''}${String(x.result || '').replace(/concept fixture/gi, 'example data').replace(/Detached snapshot · /i, '')}`, avatar: icon(/save|export/i.test(x.action) ? 'download' : /load|import/i.test(x.action) ? 'upload' : 'copy'),
       end: (x.rollback_available ? PM51.btn({ label: 'Roll back', small: true, icon: 'restore', action: 'pm51-transfer-rollback', data: { index: i, 'project-id': projectId, 'receipt-id': transferReceiptId(x), 'rollback-ref': x.rollback_ref } }) : '')
         + PM51.iconBtn({ icon: 'more', label: `More for ${x.action}`, callback: el => PM51.menu(el, [
           { label: 'Details', icon: 'info', onClick: () => historyPanel(i) },
           { separator: true },
-          { label: 'Remove from history', icon: 'trash', danger: true, meta: x.rollback_available ? 'Its restore point goes too' : '', onClick: () => PM51.confirm(`Remove “${x.action}” from history?`, x.rollback_available ? 'Its restore point is deleted, so it can no longer be rolled back. Your settings stay as they are now.' : 'Only the entry is removed. Your settings stay as they are now.', 'Remove', () => { if (x.rollback_ref && target.settingsTransferRollbacks) delete target.settingsTransferRollbacks[x.rollback_ref]; H.splice(i, 1); refresh(); }, true) }
+          { label: 'Remove from history', icon: 'trash', danger: true, meta: x.rollback_available ? 'Its restore point goes too' : '', onClick: () => confirmHistoryRemoval(context, x) }
         ], x.action) })
     }))) : PM51.empty('No transfers yet.', 'Copies, saved files and loaded files show up here.') });
     const snap = target.settingsSourceSnapshot;
@@ -146943,6 +146954,23 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
   });
   PM51.on('transfer-w-flag', el => { const w = PM51.wizardOf(el); if (!w) return; const k = ds(el, 'key'); w.draft[k] = !w.draft[k]; el.classList.toggle('on', !!w.draft[k]); el.setAttribute('aria-checked', String(!!w.draft[k])); });
   function transferReceiptId(item) { return item?.receipt_id || item?.rollback_ref; }
+  function confirmHistoryRemoval(context, item) {
+    const projectId = context.project?.id, receiptId = transferReceiptId(item);
+    PM51.confirm(`Remove “${item.action}” from history?`, item.rollback_available ? 'Its restore point is deleted, so it can no longer be rolled back. Your settings stay as they are now.' : 'Only the entry is removed. Your settings stay as they are now.', 'Remove', () => {
+      const current = projectId ? boundTransferContext({ destinationProjectId: projectId }) : settingsTransferContext();
+      const rows = current?.state === context.state && current.project?.id === projectId ? history(current.state) : null;
+      const index = rows?.indexOf(item) ?? -1;
+      if (index < 0 || transferReceiptId(item) !== receiptId) {
+        const reason = !rows ? 'The destination changed. Open Settings Transfer again for the intended project.' : 'This history entry is no longer available.';
+        PM51.toast('Could not remove the history entry', reason, 'error');
+        return false;
+      }
+      if (item.rollback_ref && current.state.settingsTransferRollbacks) delete current.state.settingsTransferRollbacks[item.rollback_ref];
+      rows.splice(index, 1);
+      saveTransferContext(current);
+      PM51.refresh(ID, { swap: false });
+    }, true);
+  }
   PM51.on('transfer-rollback', el => {
     const { projectId, receiptId, rollbackRef } = el.dataset;
     const context = boundTransferContext({ destinationProjectId: projectId });
@@ -158507,7 +158535,7 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
     W.PM12_KIMI?.navigate(domain, workspace, exact ? { ...options, detailSetting: exact } : options);
   }
   function openSettingsAfterProjectPick(id, domain, workspace) {
-    if (!canOpenProject(get(id)) || !setActive(id)) return;
+    if (!setActive(id)) return;
     queueMicrotask(() => {
       if (get(id)?.active) openSettings(domain, workspace);
     });
@@ -158531,7 +158559,7 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
   }
   function openProjectWorkflow(id, page) {
     const p = get(id);
-    if (!canOpenProject(p) || !setActive(id)) return;
+    if (!setActive(id)) return;
     if (page === 'wizard') toast('Planning Wizard', 'Re-planning ' + p.name + ' from its current settings.', 'info');
     W.PM_PAGES?.go(page, undefined, { projectId: id });
   }
@@ -158754,7 +158782,7 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
 
   function setActive(id) {
     const p = get(id), box = W.PM_PROJECT_BOX;
-    if (!p || !box) return false;
+    if (!canOpenProject(p) || !box) return false;
     const row = box.add(id, projectBoxInfo(p));
     if (!row || !box.select(id)) return false;
     projectPicked(id);
@@ -158840,7 +158868,7 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
     /* cmd.project.open: navigation only; it never pauses work in another project (§4) */
     open(id, opts) {
       const p = get(id);
-      if (!canOpenProject(p) || !setActive(id)) return;
+      if (!setActive(id)) return;
       toast('Opened ' + p.name, p.activity && p.activity.key === 'working' ? 'Its work kept running.' : '', 'success');
       if (!opts || opts.go !== false) setTimeout(() => { if (W.PM_PAGES) W.PM_PAGES.go('dashboard'); }, reduced() ? 0 : 280);
     },
@@ -159380,7 +159408,7 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
       emit('change', { why: 'runmode' });
     },
     all, get, listed, archived, primary, safety, counts, statusWord, moreItems, deleteItem, setActive,
-    busy, refresh, mount, rerender, openNew, openSettings, openSettingsAfterProjectPick, resetFixture
+    busy, refresh, mount, rerender, openNew, openSettings, openSettingsAfterProjectPick, projectOpenBlock, resetFixture
   };
 
   W.PM_DEMO?.actions?.register('proj.refresh', () => {
@@ -273846,7 +273874,7 @@ window.PM56_CLASS_MAP={"activity-bar": "pm56-activity-bar"};
   }
   function newMenu(anchor) {
     const here = projectName(), id = W.PM_ACTIVE_PROJECT_ID || D.querySelector('#projectMenu .is-selected[data-project]')?.dataset.project;
-    const others = PJX.listed().filter((p) => p.id !== id && p.lifecycle === 'listed').slice(0, 4);
+    const others = PJX.listed().filter((p) => p.id !== id && !PJX.projectOpenBlock(p)).slice(0, 4);
     PJX.menu(anchor, [
       { label: w('nc.new.cap'), items: [
         { label: w('nc.new.here', { project: here }), icon: 'folder', meta: w('nc.new.hereMeta'), run: () => newThreadHere() },
@@ -273858,8 +273886,8 @@ window.PM56_CLASS_MAP={"activity-bar": "pm56-activity-bar"};
   /* (ACD-508) another Project: switch to it through PMConcept7's own project switcher, then its own New thread opens an
      empty chat there (the concept has one project tab, the title-bar box, so the switch happens in it) */
   function openOther(p) {
+    if (!PJX.setActive(p.id)) return;
     close();
-    PJX.setActive(p.id);
     setTimeout(() => {
       showChat();
       const b = ROOT() && ROOT().querySelector('#pmRoot .chat-stage > .chat-header [data-action="new-thread"]');
