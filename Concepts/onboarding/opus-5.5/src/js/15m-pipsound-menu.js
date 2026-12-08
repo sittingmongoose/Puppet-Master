@@ -8,9 +8,22 @@
     next: svg('<path d="M6 5l9 7-9 7z"/><path d="M18 5v14"/>', 14),
     bars: '<span class="psm-bars" aria-hidden="true"><i class="psm-bar psm-bar-1"></i><i class="psm-bar psm-bar-2"></i><i class="psm-bar psm-bar-3"></i></span>'
   };
-  let el = null, anchor = null, shown = false;
+  let el = null, anchor = null, shown = false, inOnb = false, dlgObs = null;
   const P = () => G.PipSound;
   const pct = (v) => Math.round(Math.max(0, Math.min(1, v)) * 100);
+
+  function focusables() {
+    if (!el) return [];
+    return Array.from(el.querySelectorAll('button, input, [tabindex]:not([tabindex="-1"])'))
+      .filter((n) => !n.hidden && !n.disabled && !n.closest('[hidden]') && n.getClientRects().length);
+  }
+
+  function isForeignDialog(n) {
+    if (!n || n.nodeType !== 1 || n === el) return false;
+    if (inOnb && n.id === 'pm-o55-onboarding') return false;
+    if (n.id === 'pipe-pop' || n.getAttribute('role') === 'dialog' || n.getAttribute('aria-modal') === 'true') return true;
+    return !!(n.querySelector && n.querySelector('#pipe-pop, [role="dialog"], [aria-modal="true"]'));
+  }
 
   function build() {
     el = document.createElement('div');
@@ -35,6 +48,25 @@
       + `<button type="button" class="psm-item psm-skip" data-psm-skip hidden>${IC.next}<span class="psm-name">Next song</span></button>`;
     document.body.appendChild(el);
     el.addEventListener('click', onClick);
+    el.addEventListener('keydown', (e) => {
+      if (!shown || e.key !== 'Tab') return;
+      const f = focusables();
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1], cur = document.activeElement;
+      if (inOnb) {
+        if (e.shiftKey && (cur === first || !el.contains(cur))) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && (cur === last || !el.contains(cur))) { e.preventDefault(); first.focus(); }
+        return;
+      }
+      if (e.shiftKey && cur === first) { e.preventDefault(); hide(true); }
+      else if (!e.shiftKey && cur === last) {
+        e.preventDefault();
+        hide(false);
+        const nxt = document.getElementById('themeSelect');
+        if (nxt && nxt.getClientRects().length) { try { nxt.focus(); } catch (_) {} }
+        else if (anchor) { try { anchor.focus(); } catch (_) {} }
+      }
+    });
     el.addEventListener('input', (e) => {
       const k = e.target.dataset && e.target.dataset.psmVol;
       if (k && P()) {
@@ -52,18 +84,40 @@
     document.addEventListener('pointerdown', (e) => {
       if (shown && !el.contains(e.target) && !(anchor && anchor.contains(e.target))) hide();
     }, true);
+    document.addEventListener('focusin', (e) => {
+      if (shown && !el.contains(e.target) && !(anchor && anchor.contains(e.target))) hide();
+    }, true);
     document.addEventListener('keydown', (e) => {
       if (shown && e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); hide(true); }
     }, true);
+    if (typeof MutationObserver === 'function') {
+      dlgObs = new MutationObserver((ms) => {
+        if (!shown) return;
+        for (let i = 0; i < ms.length; i++) {
+          const added = ms[i].addedNodes;
+          for (let j = 0; j < added.length; j++) {
+            if (isForeignDialog(added[j])) { hide(); return; }
+          }
+        }
+      });
+      dlgObs.observe(document.body, { childList: true });
+    }
     G.addEventListener('resize', () => { if (shown) place(); });
     if (P()) ['mute', 'song', 'jukebox', 'look', 'music', 'volume', 'unlock'].forEach((t) => P().on(t, () => { if (shown) sync(); }));
   }
 
   function onClick(e) {
+    e.stopPropagation();
     const b = e.target.closest('button');
     const S = P();
     if (!b || !S) return;
-    if (b.dataset.psmSound) { S.unlock(); S.setMuted(b.dataset.psmSound === 'off'); if (!S.muted) S.play('toggleOn'); }
+    if (b.dataset.psmSound) {
+      const wantOff = b.dataset.psmSound === 'off';
+      const wasMuted = S.muted;
+      S.unlock();
+      const ok = S.setMuted(wantOff);
+      if (ok !== false && wasMuted && !S.muted) S.play('toggleOn');
+    }
     else if (b.dataset.psmSong) { S.unlock(); S.setSong(b.dataset.psmSong); }
     else if (b.dataset.psmJuke != null) { S.unlock(); S.setJukebox(!S.jukebox); S.play(S.jukebox ? 'toggleOn' : 'toggleOff'); }
     else if (b.dataset.psmSkip != null) { S.skip(); }
@@ -73,6 +127,7 @@
   function sync() {
     if (!el || !P()) return;
     const S = P(), on = !S.muted;
+    const activeSong = el.contains(document.activeElement) && document.activeElement.dataset && document.activeElement.dataset.psmSong;
     el.querySelectorAll('[data-psm-sound]').forEach((b) => b.setAttribute('aria-checked', String((b.dataset.psmSound === 'on') === on)));
     el.querySelectorAll('[data-psm-vol]').forEach((r) => {
       const v = pct(S.volume(r.dataset.psmVol));
@@ -82,6 +137,10 @@
     el.querySelector('[data-psm-look]').textContent = LOOK[S.kit] || '';
     const list = S.songs();
     el.querySelector('[data-psm-songs]').innerHTML = list.map((s) => `<button type="button" class="psm-item psm-song" role="radio" aria-checked="${s.chosen}" data-psm-song="${s.id}"${s.playing && on ? ' data-playing' : ''}><span class="psm-mark">${s.playing && on ? IC.bars : s.chosen ? IC.check : ''}</span><span class="psm-name">${s.title}</span>${s.isDefault ? '<span class="psm-meta">Default</span>' : ''}</button>`).join('');
+    if (activeSong) {
+      const keep = el.querySelector(`[data-psm-song="${activeSong}"]`);
+      if (keep) try { keep.focus({ preventScroll: true }); } catch (_) {}
+    }
     const j = el.querySelector('[data-psm-juke]');
     j.setAttribute('aria-checked', String(S.jukebox));
     el.querySelector('[data-psm-juke-state]').textContent = S.jukebox ? 'On' : '';
@@ -107,8 +166,11 @@
   function show(a) {
     if (!a || !P()) return;
     if (!el) build();
+    const nextInOnb = !!(a.closest && a.closest('#pm-o55-onboarding'));
+    if (!nextInOnb && typeof G.PM_TB_CLOSE_MENUS === 'function') G.PM_TB_CLOSE_MENUS('pipsound');
     if (anchor && anchor !== a) anchor.setAttribute('aria-expanded', 'false');
     anchor = a;
+    inOnb = nextInOnb;
     shown = true;
     el.hidden = false;
     sync();
@@ -118,11 +180,15 @@
     const S = P();
     S.unlock();
     S.play('tap');
+    const f = focusables();
+    const first = el.querySelector('[data-psm-sound="on"]') || f[0];
+    if (first) try { first.focus({ preventScroll: true }); } catch (_) {}
   }
 
   function hide(focus) {
     if (!el || !shown) return;
     shown = false;
+    inOnb = false;
     el.hidden = true;
     if (anchor) {
       anchor.setAttribute('aria-expanded', 'false');
@@ -135,6 +201,8 @@
     open: show,
     close: hide,
     sync,
-    get isOpen() { return shown; }
+    focusables,
+    get isOpen() { return shown; },
+    get anchor() { return anchor; }
   };
 })(window);

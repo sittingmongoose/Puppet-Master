@@ -294,7 +294,7 @@
     };
     /* the look belongs to the whole onboarding, not to one journey's draft (it was lost at the end when it was picked
        while the Connect draft was active) */
-    Object.values(S.sess.drafts).forEach((d) => O55.draft.set(d, { theme_family: family, theme_mode: mode })); S.save();
+    if (S.sess && S.sess.drafts) { Object.values(S.sess.drafts).forEach((d) => O55.draft.set(d, { theme_family: family, theme_mode: mode })); S.save(); }
     /* the look asked for already (PM_THEME's family: during NieR's moment the paint still shows the old look): nothing
        to reveal, and no Settings note, because nothing is saved here */
     const now = O55.theme(), asked = askedFamily(now);
@@ -1572,6 +1572,15 @@
   }
   function trapTab(e) {
     const win = S.root.querySelector('.o55-win');
+    const sm = window.PipSoundMenu;
+    if (sm && sm.isOpen && sm.anchor && win.contains(sm.anchor) && document.activeElement === sm.anchor) {
+      const mf = sm.focusables ? sm.focusables() : [];
+      if (mf.length) {
+        e.preventDefault();
+        (e.shiftKey ? mf[mf.length - 1] : mf[0]).focus();
+        return;
+      }
+    }
     const f = Array.from(win.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
       /* (nothing under [inert] either: the pre-draw's host, a laid-out copy of the next screen, made its last button the
          window's last stop while it was up, and Shift+Tab from the first control went nowhere, R49-1) */

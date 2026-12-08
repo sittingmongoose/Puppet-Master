@@ -241,7 +241,7 @@
       ctx = new AC({ latencyHint: 'interactive' });
     }
     if (ctx.state === 'suspended') { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
-    E = new PS.Engine(ctx, dest ? { room: 'felt', dest } : { room: 'felt' });
+    E = new PS.Engine(ctx, dest ? { room: 'felt', dest, muted: S.muted } : { room: 'felt', muted: S.muted });
     Object.keys(S.vol).forEach((n) => E.setVolume(n, S.vol[n]));
     pending.forEach((rec) => { rec[2] = E.on(rec[0], rec[1]); });
     const songs = {}; KITS.forEach((k) => { songs[k] = songOf(k); });
@@ -285,7 +285,12 @@
   }
   // running, or about to be: what is asked for in the tap that starts the context is kept and heard as it starts
   const ready = () => E.ctx.state === 'running' || (wakeAt > 0 && performance.now() - wakeAt < 1200);
-  function tick() { if (sess && sess.player && sess.player.playing) sess.player.schedule(E.now() + 0.24); }
+  function stopClock() { if (clock) { clearInterval(clock); clock = 0; } }
+  function startClock() { if (!clock) clock = setInterval(tick, 40); }
+  function tick() {
+    if (sess && sess.player && sess.player.playing) sess.player.schedule(E.now() + 0.24);
+    else if (!making) stopClock();
+  }
   /* Put the look's song on. A song already playing is left alone: a new screen, a new chapter or a part joining never
      starts it again. Another song (a new look, a choice in the menu, the jukebox) is made ready first, then the old
      one fades under the new one's first notes. after: not before this moment (the jukebox, at the end of a round). */
@@ -293,7 +298,7 @@
     if (!audible() || !(S.want.bed > 0.001) || !ensure()) return;
     const en = sess.entry();
     if (making && making.song === en.song) return;
-    if (!making && sess.player && sess.player.playing && sess.player.song === en.song) return;
+    if (!making && sess.player && sess.player.playing && sess.player.song === en.song) { startClock(); return; }
     const p = making = sess.make();
     // what is playing now first, so the tune starts at once; the parts that join later are made ready behind it
     const now = [], later = [];
@@ -304,23 +309,42 @@
       // (the jukebox's song stays on through a change of look from its first song on, not only from its first draw)
       if (S.jukebox && !S.juke) sess.guest = S.juke = { kit: en.kit, id: en.id };
       p.onRound = (tEnd) => { if (!S.jukebox || sess.player !== p) return false; jukeNext(tEnd); return true; };
-      sess.swap(p, Math.max(E.now() + 0.08, after || 0)); tick();
+      sess.swap(p, Math.max(E.now() + 0.08, after || 0)); startClock(); tick();
       fire('music', { on: true, song: en.song.id }); fire('song', { kit: en.kit, id: en.id });
       PS.inst.prewarm(E, later);
     });
-    if (!clock) clock = setInterval(tick, 40);
   }
-  function stopMusic() { making = null; if (sess) sess.music(false); fire('music', { on: false }); }
-  /* The jukebox: when a song has been once round, another comes on, drawn from every song of every look (twenty-four),
-     whatever look is on show. Each is heard once before any comes round again, and the original tune, which every
-     look has in its own instruments, is never drawn twice running. */
+  function stopMusic() { making = null; stopClock(); if (sess) sess.music(false); fire('music', { on: false }); }
+  function shuffleArr(a) {
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function buildJukeBag(cur, excludeCur) {
+    const all = [];
+    KITS.forEach((k) => PS.SONGS[k].forEach((e) => { if (!excludeCur || !(e.kit === cur.kit && e.id === cur.id)) all.push(e); }));
+    const origs = shuffleArr(all.filter((e) => e.id === 'original'));
+    const others = shuffleArr(all.filter((e) => e.id !== 'original'));
+    if (!excludeCur && cur && cur.id !== 'original' && others.length > 1 && others[0].kit === cur.kit && others[0].id === cur.id) {
+      const swapIdx = 1 + Math.floor(Math.random() * (others.length - 1));
+      const tmp = others[0]; others[0] = others[swapIdx]; others[swapIdx] = tmp;
+    }
+    const startSlot = cur && cur.id === 'original' ? 1 : 0;
+    const slots = [];
+    for (let s = startSlot; s <= others.length; s++) slots.push(s);
+    shuffleArr(slots);
+    const chosen = new Set(slots.slice(0, origs.length));
+    const out = [];
+    let oi = 0;
+    for (let s = 0; s <= others.length; s++) {
+      if (chosen.has(s)) out.push(origs[oi++]);
+      if (s < others.length) out.push(others[s]);
+    }
+    return out;
+  }
   function jukePick() {
-    const cur = current(), same = (e) => e.kit === cur.kit && e.id === cur.id;
-    if (!S.bag.some((e) => !same(e))) { S.bag = []; KITS.forEach((k) => PS.SONGS[k].forEach((e) => S.bag.push(e))); }
-    let pool = S.bag.filter((e) => !same(e));
-    if (cur.id === 'original') { pool = pool.filter((e) => e.id !== 'original'); if (!pool.length) KITS.forEach((k) => PS.SONGS[k].forEach((e) => { if (e.id !== 'original') pool.push(e); })); }
-    const pick = pool[Math.floor(Math.random() * pool.length)];
-    S.bag = S.bag.filter((e) => e !== pick && !same(e));
+    const cur = current();
+    if (!S.bag.length) S.bag = buildJukeBag(cur, false);
+    const pick = S.bag.shift();
     S.juke = { kit: pick.kit, id: pick.id }; if (sess) sess.guest = S.juke;
     fire('jukebox', { on: true, kit: pick.kit, id: pick.id });
     return pick;
@@ -337,15 +361,30 @@
     if (!swingN && level > 0.01) {
       const c = E.ctx, s = c.createBufferSource(); s.buffer = PS.inst.noiseBuf(E, true); s.loop = true;
       const b = c.createBiquadFilter(); b.type = 'bandpass'; b.Q.value = 0.8; const g = c.createGain(); g.gain.value = 0;
-      s.connect(b); b.connect(g); g.connect(E.chain('sfx', { gain: 0.04, send: 0.3 })); s.start(); swingN = { b, g };
+      s.connect(b); b.connect(g); g.connect(E.chain('sfx', { gain: 0.04, send: 0.3 })); s.start(); swingN = { b, g, s };
     }
     if (swingN) { swingN.g.gain.setTargetAtTime(Math.pow(level, 1.6), E.now(), 0.06); swingN.b.frequency.setTargetAtTime(300 + level * 1300, E.now(), 0.08); }
   }
   function refresh() {
     // sound switched on or off, a new look or a new song: bring everything that should be sounding into line
-    if (!audible()) { stopMusic(); if (sess) sess.hush(); swingLoop(0); return; }
+    if (E && typeof E.setMuted === 'function') E.setMuted(S.muted);
+    if (!audible()) {
+      clearTimeout(lookT);
+      clearTimeout(snoreT); snoreT = 0;
+      stopMusic();
+      if (sess) {
+        sess.hush();
+        if (sess.vocalH && E) { try { sess.vocalH.stop(E.now()); } catch (_) {} sess.vocalH = null; sess.vocalUntil = 0; }
+        sess.lastUi = null;
+      }
+      swingLoop(0);
+      if (swingN && swingN.s) { try { swingN.s.stop(); } catch (_) {} }
+      swingN = null;
+      return;
+    }
     if (!sess && !(S.want.bed > 0.001) && !(S.want.snore > 0.001)) return;
     if (!ensure()) return;
+    E.setMuted(false);
     sess.setKit(S.kit); sess.reduced = S.reduced; sess.guest = guest(); KITS.forEach((k) => sess.setSong(songOf(k), k));
     sess.progress({ chapter: S.chapter, index: S.index, asleep: S.asleep });
     sess.flag('work', S.want.work > 0); sess.flag('power', S.want.power > 0);
@@ -378,11 +417,11 @@
     /* the four songs of a look (this look's if none is named): [{ id, title, family, isDefault, chosen, playing }] */
     songs(kit) { kit = kit ? kitOf(kit) : S.kit; const chosen = S.song[kit] || PS.DEFAULT_SONG[kit], now = sess && sess.player && sess.player.playing ? sess.entry() : null; return PS.SONGS[kit].map((e) => ({ id: e.id, kit, title: e.id === 'original' ? 'Original' : e.title, family: e.family, bpm: e.song.bpm, isDefault: e.id === PS.DEFAULT_SONG[kit], chosen: e.id === chosen, playing: e === now })); },
     /* choose a look's song: it comes on at once if that look is showing (and the jukebox, if it is on, carries on from it) */
-    setSong(id, kit) { kit = kit ? kitOf(kit) : S.kit; if (!PS.songOf(kit, id)) return false; S.song[kit] = id; if (kit === S.kit) S.juke = S.jukebox ? { kit, id } : null; save(); if (sess) sess.setSong(id, kit); if (kit === S.kit) refresh(); fire('song', { kit, id }); return true; },
+    setSong(id, kit) { kit = kit ? kitOf(kit) : S.kit; if (!PS.songOf(kit, id)) return false; S.song[kit] = id; if (kit === S.kit) { S.juke = S.jukebox ? { kit, id } : null; if (S.jukebox) S.bag = buildJukeBag(PS.songOf(kit, id), true); } save(); if (sess) sess.setSong(id, kit); if (kit === S.kit) refresh(); fire('song', { kit, id }); return true; },
     get jukebox() { return S.jukebox; },
     /* On: the song that is playing is the jukebox's first, and from here the look on show no longer decides the song (a
        change of look leaves the jukebox's song on). Off: the look's own chosen song comes back. */
-    setJukebox(on) { const cur = current(); S.jukebox = !!on; S.juke = S.jukebox ? { kit: cur.kit, id: cur.id } : null; S.bag = []; save(); refresh(); fire('jukebox', { on: S.jukebox }); return S.jukebox; },
+    setJukebox(on) { const cur = current(); S.jukebox = !!on; S.juke = S.jukebox ? { kit: cur.kit, id: cur.id } : null; S.bag = S.jukebox ? buildJukeBag(cur, true) : []; save(); refresh(); fire('jukebox', { on: S.jukebox }); return S.jukebox; },
     /* the next song now, without waiting for the end of the round: the jukebox's next draw, or (jukebox off) the next of the look's four */
     skip() {
       if (!audible() || !ensure()) return;
@@ -524,6 +563,6 @@
     const mount = () => { document.body.appendChild(el); setInterval(show, 250); };
     if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
   }
-  document.addEventListener('visibilitychange', () => { keepAwake(); if (!sess) return; if (document.hidden) { if (sess.player) { sess.music(false); S.paused = true; } } else if (S.paused) { S.paused = false; startMusic(); } });
+  document.addEventListener('visibilitychange', () => { keepAwake(); if (!sess) return; if (document.hidden) { if (sess.player) { sess.music(false); S.paused = true; } stopClock(); } else if (S.paused) { S.paused = false; startMusic(); } });
   G.PipSound = API;
 })(window);

@@ -2000,7 +2000,7 @@
     /* unbound (or freshly accepted): apply. Unbound is a session-only preview — memory for this page only. */
     S.muted = !want;
     announce({ detail: { muted: S.muted, source: src, binding: S.binding(), outcome: bindable ? 'accepted' : 'preview' } });
-    if (!S.muted) S.play('toggleOn');
+    if (!S.muted && src !== 'soundmenu') S.play('toggleOn');
     return true;
   };
   /* a keyboard toggle keeps its focus: when the host redraws the control (the tour bar rebuilds its markup), the

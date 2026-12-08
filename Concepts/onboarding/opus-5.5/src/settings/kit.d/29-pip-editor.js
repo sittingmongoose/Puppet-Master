@@ -273,6 +273,7 @@
   function popup(opts) {
     opts = opts || {};
     if (popApi) popApi.close();
+    if (window.PipSoundMenu && window.PipSoundMenu.isOpen) window.PipSoundMenu.close();
     if (!REG()) return { close() {} };
     const root = document.createElement('div');
     root.className = 'pipe-pop'; root.id = 'pipe-pop';

@@ -643,6 +643,7 @@
     if (open !== shell.hasAttribute('data-tb-menu-open')) { if (open) shell.setAttribute('data-tb-menu-open', ''); else shell.removeAttribute('data-tb-menu-open'); }
   }
   function tbMenuOpen(menu, btn) {
+    if (window.PipSoundMenu && window.PipSoundMenu.isOpen) window.PipSoundMenu.close();
     window.PM6_SPROUT.open(menu, null, btn);
     tbMenuShield();
   }
@@ -651,6 +652,7 @@
     tbMenuShield();
   }
   function tbCloseAllMenus(except) {
+    if (except !== 'pipsound' && window.PipSoundMenu && window.PipSoundMenu.isOpen) window.PipSoundMenu.close();
     document.querySelectorAll('.pm6-tb-menu').forEach(function (m) {
       if (except && m === except) return;
       if (tbMenuIsOpen(m)) {
@@ -1020,10 +1022,10 @@
   }
 
   function wireTitleBarMenusDismiss() {
+    window.PM_TB_CLOSE_MENUS = tbCloseAllMenus;
     document.addEventListener('click', function (ev) {
       var t = ev.target;
-      if (t && t.closest && t.closest('.pm6-tb-menu-wrap')) return;
-      if (t && t.closest && t.closest('.pm6-tb-search-wrap')) return;
+      if (t && t.closest && (t.closest('.pm6-tb-menu-wrap') || t.closest('.pm6-tb-search-wrap') || t.closest('#pmSoundWrap') || t.closest('#psmMenu') || t.closest('.o55-sound'))) return;
       tbCloseAllMenus(null);
       if (window.PM_TB_SEARCH && window.PM_TB_SEARCH.close) window.PM_TB_SEARCH.close();
     });
@@ -1215,12 +1217,12 @@
       if (!pageStrip || !moreWrap) return;
       resetPageTabsOverflow();
       void bar.offsetWidth;
-      if (naturalOverflow() <= 0) return;
+      if (naturalOverflow() <= 0 && bar.scrollWidth <= bar.clientWidth) return;
 
       moreWrap.hidden = false;
       void moreWrap.offsetWidth;
       var guard = 12;
-      while (naturalOverflow() > 0 && guard-- > 0) {
+      while ((naturalOverflow() > 0 || bar.scrollWidth > bar.clientWidth) && guard-- > 0) {
         var tabs = pageTabs().filter(function (t) {
           return !t.classList.contains('is-overflow');
         });
@@ -1369,51 +1371,47 @@
       measureProjectFull();
       if (brand) fullBrandW = brand.offsetWidth || fullBrandW;
 
-      var over = naturalOverflow();
+      var over = Math.max(naturalOverflow(), bar.scrollWidth - bar.clientWidth);
       if (over <= 0) return;
 
       var need = over;
 
-      /* Theme trigger stays icon-only; family name lives in the menu/tooltip. */
-
-      /* 1) Compress search SEARCH_MAX → SEARCH_MIN */
       var searchW = SEARCH_MAX;
       if (need > 0) {
         var cut = Math.min(need, SEARCH_MAX - SEARCH_MIN);
         searchW = SEARCH_MAX - cut;
         setSearchW(searchW);
-        need -= cut;
       }
+      void bar.offsetWidth;
+      need = Math.max(naturalOverflow(), bar.scrollWidth - bar.clientWidth);
       if (need <= 0) return;
 
-      /* 2) Search → icon */
       setSearchMode('icon');
-      need -= (searchW - 32);
+      void bar.offsetWidth;
+      need = Math.max(naturalOverflow(), bar.scrollWidth - bar.clientWidth);
       if (need <= 0) return;
 
-      /* 3) Shorten notify NOTIFY_MAX → NOTIFY_MIN */
       if (need > 0) {
         var ncut = Math.min(need, NOTIFY_MAX - NOTIFY_MIN);
         setNotifyW(NOTIFY_MAX - ncut);
-        need -= ncut;
       }
+      void bar.offsetWidth;
+      need = Math.max(naturalOverflow(), bar.scrollWidth - bar.clientWidth);
       if (need <= 0) return;
 
-      /* 4) The brand → Pip's mark only: the wordmark goes before the project's name, which says where you are */
       if (brand) {
         setBrandMode('mark');
-        need -= Math.max(0, fullBrandW - BRAND_MARK);
-        if (need <= 0) return;
+        void bar.offsetWidth;
+        if (naturalOverflow() <= 0 && bar.scrollWidth <= bar.clientWidth) return;
       }
 
-      /* 5) Project label → folder icon */
       var pw = fullProjectW || measureProjectFull();
       setProjectMode('icon');
-      need -= Math.max(0, pw - PROJECT_ICON);
-      if (need <= 0) return;
+      void bar.offsetWidth;
+      if (naturalOverflow() <= 0 && bar.scrollWidth <= bar.clientWidth) return;
 
-      /* 6) Progressive page-tab overflow → ▼ sprout (last resort) */
-      if (naturalOverflow() > 0) fitPageTabsOverflow();
+      fitPageTabsOverflow();
+      void pw;
     }
 
     function schedule() {
@@ -1450,6 +1448,9 @@
     var projectLabel = byId('projectMenuLabel');
     if (projectLabel && typeof MutationObserver === 'function') {
       new MutationObserver(applyNow).observe(projectLabel, { childList: true, characterData: true, subtree: true });
+    }
+    if (typeof MutationObserver === 'function') {
+      new MutationObserver(schedule).observe(bar, { childList: true });
     }
     window.PM_TB_DENSITY = { apply: applyNow, schedule: schedule };
 

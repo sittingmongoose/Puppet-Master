@@ -40,10 +40,11 @@
 
   const origSetMuted = P.setMuted.bind(P);
   P.setMuted = function setMuted(m) {
-    S.setMuted(!!m, 'soundmenu');
+    const ok = S.setMuted(!!m, 'soundmenu');
     P._syncMuted(!!S.muted);
     syncMusic();
     paintBarButton();
+    return ok !== false && S.muted === !!m;
   };
 
   function syncMuteFromCore() {
@@ -206,6 +207,7 @@
     const themeWrap = document.getElementById('themeMenuWrap');
     if (wrap && themeWrap && wrap.parentNode === themeWrap.parentNode && wrap.nextElementSibling !== themeWrap) {
       themeWrap.parentNode.insertBefore(wrap, themeWrap);
+      if (G.PM_TB_DENSITY && typeof G.PM_TB_DENSITY.schedule === 'function') G.PM_TB_DENSITY.schedule();
     }
   }
 
@@ -221,6 +223,7 @@
     btn._pmSoundWired = true;
     btn.addEventListener('click', (e) => {
       e.preventDefault();
+      e.stopPropagation();
       if (G.PM_TB_SEARCH && G.PM_TB_SEARCH.close) G.PM_TB_SEARCH.close();
       if (G.PipSoundMenu) G.PipSoundMenu.toggle(btn);
     });

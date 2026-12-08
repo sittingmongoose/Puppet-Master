@@ -93,8 +93,17 @@
       this.pre = c.createGain(); this.pre.gain.value = 1;
       // (limit: false leaves the limiter out, so a render shows what would have reached it)
       this.pre.connect(hp); if (opts.limit === false) hp.connect(this.master); else { hp.connect(lim); lim.connect(this.master); }
-      this.master.connect(opts.dest || c.destination);
-      if (!this.offline && c.createAnalyser) { this.analyser = c.createAnalyser(); this.analyser.fftSize = 1024; this.analyser.smoothingTimeConstant = 0.72; this.master.connect(this.analyser); }
+      this.activeChains = new Set();
+      this.muted = !!opts.muted;
+      if (!this.offline) {
+        this.muteGate = c.createGain();
+        this.muteGate.gain.value = this.muted ? 0 : 1;
+        this.master.connect(this.muteGate);
+        this.muteGate.connect(opts.dest || c.destination);
+        if (c.createAnalyser) { this.analyser = c.createAnalyser(); this.analyser.fftSize = 1024; this.analyser.smoothingTimeConstant = 0.72; this.muteGate.connect(this.analyser); }
+      } else {
+        this.master.connect(opts.dest || c.destination);
+      }
       this.bus = {}; this.vol = Object.assign({}, PS.MIX); this.sends = {};
       ['music', 'sfx', 'voice'].forEach((n) => {
         const g = c.createGain(), duck = c.createGain(); g.connect(duck); duck.connect(this.pre);
@@ -105,6 +114,46 @@
       this.roomName = null; this.setRoom(opts.room || 'felt');
     }
     now() { return this.ctx.currentTime; }
+    setMuted(muted) {
+      if (this.offline || !this.muteGate) return;
+      const next = !!muted, was = !!this.muted;
+      this.muted = next;
+      const t = this.now(), g = this.muteGate.gain;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(g.value, t);
+      g.linearRampToValueAtTime(next ? 0 : 1, t + (next ? 0.012 : 0.018));
+      if (next && (!was || this.activeChains.size || this.queue.length)) {
+        this.queue.length = 0;
+        clearTimeout(this.pumpId);
+        this.pumpId = 0;
+        try { this.bus.musicDuck.gain.cancelScheduledValues(t); this.bus.musicDuck.gain.setValueAtTime(1, t); } catch (_) {}
+        const oldChains = Array.from(this.activeChains);
+        this.activeChains.clear();
+        oldChains.forEach((rec) => {
+          try {
+            rec.g.gain.cancelScheduledValues(t);
+            rec.g.gain.setValueAtTime(rec.g.gain.value, t);
+            rec.g.gain.linearRampToValueAtTime(0, t + 0.01);
+          } catch (_) {}
+          setTimeout(() => { try { rec.head.disconnect(); } catch (_) {} try { rec.g.disconnect(); } catch (_) {} if (rec.send) try { rec.send.disconnect(); } catch (_) {} }, 35);
+        });
+        const prevRoom = this.roomName || 'felt';
+        const oldRooms = this.rooms, oldSends = this.sends, oldRoomBus = this.roomBus;
+        this.rooms = {};
+        this.sends = {};
+        this.roomName = null;
+        this.room = null;
+        try { oldRoomBus.gain.setValueAtTime(0, t); } catch (_) {}
+        setTimeout(() => {
+          try { oldRoomBus.disconnect(); } catch (_) {}
+          Object.keys(oldSends).forEach((k) => { try { oldSends[k].disconnect(); } catch (_) {} });
+          Object.keys(oldRooms).forEach((k) => { try { oldRooms[k].input.disconnect(); } catch (_) {} });
+        }, 40);
+        this.roomBus = this.ctx.createGain();
+        this.roomBus.connect(this.pre);
+        this.setRoom(prevRoom);
+      }
+    }
     /* A level turns down the whole of what it names: the sound itself and what the room gives back of it. (Until
        21 Nov 2026 the sends left before the level and the room's return joined after it, so a slider took the sound
        away and left its echo: Jared, "they just make things sound more far away, not lower volume".) now: set at once,
@@ -161,7 +210,13 @@
       if (!this.bus[busName]) busName = 'sfx';
       head.connect(this.bus[busName]);
       const send = o.send == null ? 0.5 : o.send;
-      if (send > 0.001) { const s = c.createGain(); s.gain.value = send; head.connect(s); s.connect(this.sendIn(busName, o.room || this.roomName)); }
+      let sendNode = null;
+      if (send > 0.001) { sendNode = c.createGain(); sendNode.gain.value = send; head.connect(sendNode); sendNode.connect(this.sendIn(busName, o.room || this.roomName)); }
+      if (!this.offline && this.activeChains) {
+        const rec = { g, head, send: sendNode };
+        this.activeChains.add(rec);
+        setTimeout(() => { this.activeChains.delete(rec); }, 10000);
+      }
       return g;
     }
     /* a rendered note: o { gain, rate, dur (held for; then damped over rel), rel, offset } */

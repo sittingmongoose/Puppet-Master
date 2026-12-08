@@ -1855,7 +1855,7 @@
       };
       flip();
     }
-    destroy() { if (this.pxUnsubs) { this.pxUnsubs.forEach((u) => { try { u(); } catch (_) {} }); this.pxUnsubs = null; } clearTimeout(this.pxTempoT); if (this.px && this.px.anims) { this.px.anims.forEach((a) => { try { a.cancel(); } catch (_) {} }); this.px.anims = []; } if (this.off) this.off(); if (this.offParts) this.offParts(); clearTimeout(this.questT); cancelAnimationFrame(this.raf); if (this.tryRaf) { cancelAnimationFrame(this.tryRaf); this.tryRaf = 0; } clearTimeout(this.parkT); clearTimeout(this.holdT); clearTimeout(this.sayT); this.dead = true; if (this.ro) this.ro.disconnect(); if (this.nierRO) this.nierRO.disconnect(); if (this.motionMO) this.motionMO.disconnect(); if (this.reduceMq) { if (typeof this.reduceMq.removeEventListener === 'function') this.reduceMq.removeEventListener('change', this.syncMotion); else if (typeof this.reduceMq.removeListener === 'function') this.reduceMq.removeListener(this.syncMotion); } window.removeEventListener('o55:lowresource', this.onLowRes); window.removeEventListener('resize', this.onWinResize); clearTimeout(this.winRT); if (this.bubbleMO) this.bubbleMO.disconnect(); clearTimeout(this.wakeT); [this.tipW, this.typeT, this.decT, this.cmdT, this.bootT].forEach((w) => w && w.cancel()); this.root.innerHTML = ''; }
+    destroy() { if (this.pxUnsubs) { this.pxUnsubs.forEach((u) => { try { u(); } catch (_) {} }); this.pxUnsubs = null; } clearTimeout(this.pxTempoT); if (this.px && this.px.beatRipple && this.px.beatRipple.getAnimations) this.px.beatRipple.getAnimations().forEach((a) => { try { a.cancel(); } catch (_) {} }); if (this.px && this.px.anims) { this.px.anims.forEach((a) => { try { a.cancel(); } catch (_) {} }); this.px.anims = []; } if (this.off) this.off(); if (this.offParts) this.offParts(); clearTimeout(this.questT); cancelAnimationFrame(this.raf); if (this.tryRaf) { cancelAnimationFrame(this.tryRaf); this.tryRaf = 0; } clearTimeout(this.parkT); clearTimeout(this.holdT); clearTimeout(this.sayT); this.dead = true; if (this.ro) this.ro.disconnect(); if (this.nierRO) this.nierRO.disconnect(); if (this.motionMO) this.motionMO.disconnect(); if (this.reduceMq) { if (typeof this.reduceMq.removeEventListener === 'function') this.reduceMq.removeEventListener('change', this.syncMotion); else if (typeof this.reduceMq.removeListener === 'function') this.reduceMq.removeListener(this.syncMotion); } window.removeEventListener('o55:lowresource', this.onLowRes); window.removeEventListener('resize', this.onWinResize); clearTimeout(this.winRT); if (this.bubbleMO) this.bubbleMO.disconnect(); clearTimeout(this.wakeT); [this.tipW, this.typeT, this.decT, this.cmdT, this.bootT].forEach((w) => w && w.cancel()); this.root.innerHTML = ''; }
 
     buildPx() {
       const Lay = this.L, w = this.w, W = Lay.w, gy = Lay.ground, id = this.id + 'x', k = Lay.s / 2.6, fam = this.famName;
@@ -1875,6 +1875,10 @@
         const hx = R(Lay.ctl[0]);
         if (X.cone) X.cone.setAttribute('d', `M${R(hx - 16)} -20H${R(hx + 16)}L${R(hx + 92 * k)} ${gy + 6}H${R(hx - 92 * k)}Z`);
         X.pool = el('ellipse', { class: 'ppx-poolglow', cx: hx, cy: gy + 3, rx: R(84 * k), ry: R(13 * k), fill: `url(#${id}pool)`, style: `transform-origin:${hx}px ${gy + 3}px` }, X.gLight);
+      }
+      if (fam === 'glass') {
+        const cx = R(W / 2), cy = R(gy);
+        X.beatRipple = el('ellipse', { class: 'ppx-ripple', cx, cy, rx: 46.5, ry: 6.9, fill: 'none', stroke: '#fff', 'stroke-width': '1.2', opacity: '0', style: `transform-origin:${cx}px ${cy}px` }, X.gLight);
       }
       this.pxDeco();
       this.pxDress();
@@ -1960,7 +1964,10 @@
       X.anims.forEach((a) => { try { a.cancel(); } catch (_) {} }); X.anims = [];
       const tr = S && S.transport ? S.transport() : { playing: false };
       this.root.classList.toggle('ppx-playing', !!tr.playing);
-      if (!tr.playing || this.reduced || !this.active || !H.part('setup-world-life') || !S.ctx) return;
+      if (!tr.playing || this.reduced || !this.active || !H.part('setup-world-life') || !S.ctx) {
+        if (X.beatRipple && X.beatRipple.getAnimations) X.beatRipple.getAnimations().forEach((a) => { try { a.cancel(); } catch (_) {} });
+        return;
+      }
       const beat = tr.beatDur * (tr.pulse || 1) * 1000, bar = tr.beatDur * tr.meter * 1000, into = (S.ctx.currentTime - tr.barT) * 1000;
       const go = (node, frames, dur) => { if (!node || !node.animate) return; try { X.anims.push(node.animate(frames, { duration: dur, iterations: Infinity, delay: -(((into % dur) + dur) % dur) })); } catch (_) {} };
       go(X.crank, [{ transform: 'scaleY(1)', easing: PX_SINE }, { transform: 'scaleY(-1)', easing: PX_SINE }, { transform: 'scaleY(1)' }], bar);
@@ -1994,7 +2001,9 @@
         X.nod = { t0: this.t, dur: 0.52, dy, tilt };
       }
       if (X.strip && b.down) { X.stripS = ((X.stripS || '') + (b.bar % 4 === 0 ? '+' : '-')).slice(-18); X.strip.textContent = 'TEMPO ' + X.stripS; }
-      if (fam === 'glass' && b.down && b.bar % 2 === 0 && this.ripple && H.part('setup-world-life')) this.ripple(this.L.w / 2, this.L.ground, false);
+      if (fam === 'glass' && b.down && b.bar % 2 === 0 && X.beatRipple && X.beatRipple.animate && H.part('setup-world-life')) {
+        X.beatRipple.animate([{ transform: 'scale(.14)', opacity: 0.7 }, { transform: 'scale(1)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.22,.61,.36,1)' });
+      }
     }
     pxNod() {
       const X = this.px;
