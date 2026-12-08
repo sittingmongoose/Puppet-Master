@@ -15721,7 +15721,10 @@ def r12_fixture(module: ModuleType, compiler: Path) -> dict[str, Any]:
     r12_record(root, dl_doc, "DL-901", "Keeper keeping", R12_DL_CANON, [R12_REAL_CRITERION], dl_place,
                {"unit_type": "decision"})
     index = module.PlanIndex(root, None)
-    return {"folder": folder, "root": root, "index": index,
+    new_schema = Path("/mnt/Cursor/share/puppet-master/2026-12-03-worknodes/compiler-review/fix-r12/worknode.schema.json")
+    shared_schema = Path("/mnt/Cursor/share/puppet-master/2026-12-03-worknodes/worknode.schema.json")
+    return {"folder": folder, "root": root, "index": index, "module": module,
+            "new_schema": new_schema, "shared_schema": shared_schema,
             "first": r11_compile(module, index, root, ["R12-001"], "r12-first", None),
             "pair": r11_compile(module, index, root, ["R12-002", "R12-003"], "r12-pair", None),
             "citing": r11_compile(module, index, root, ["R12-004"], "r12-citing", None)}
@@ -15816,6 +15819,34 @@ def r12_boilerplate_case(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+def r12_generated_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    worknode = copy.deepcopy(found["first"].get("worknode") or {})
+    if not worknode:
+        return ["the first compile made no WorkNode to validate"]
+    worknode["title"] = "Round twelve keeper title"
+    row = {"id": "wide-1", "bytes": 1024, "sha256": "cd" * 32, "fnv1a64": "0" * 16, "max_seconds": 30,
+           "recipe": "repeat the keeper word to the stated byte count"}
+    worknode["generated_inputs"] = [row]
+    problems = []
+    new_schema = found["new_schema"]
+    if not new_schema.is_file():
+        return [f"the new schema file {new_schema} does not exist"]
+    new_errors = [error.message for error in module.envelope_validator(new_schema).iter_errors(worknode)
+                  if "generated_inputs" in error.message or list(error.absolute_path)[:1] == ["generated_inputs"]]
+    if new_errors:
+        problems.append(f"the new schema refuses a generated_inputs row: {new_errors[:3]}")
+    shared_errors = [error.message for error in module.envelope_validator(found["shared_schema"]).iter_errors(worknode)]
+    if not any("generated_inputs" in message for message in shared_errors):
+        problems.append(f"the shared schema unexpectedly accepts generated_inputs: {shared_errors[:3]}")
+    bare = copy.deepcopy(worknode)
+    del bare["generated_inputs"][0]["max_seconds"]
+    held = module.row_limit_problems(bare, found["root"])
+    if not any("max_seconds" in problem for problem in held):
+        problems.append(f"a WorkNode generated_inputs row without max_seconds is not reported: {held}")
+    return problems
+
+
 R12_CASES = [
     {"id": "r12-surfaces-carried", "source": "round 12 fix 1: a unit's YAML surfaces reach its packet text and read_set",
      "compiled": r12_surfaces_case},
@@ -15829,6 +15860,8 @@ R12_CASES = [
      "compiled": r12_cited_case},
     {"id": "r12-boilerplate-single-filter", "source": "round 12 fix 5: skeleton and packet build acceptance from one filter",
      "compiled": r12_boilerplate_case},
+    {"id": "r12-generated-inputs-schema", "source": "round 12 fix 6: generated_inputs validates under the new schema and "
+     "the check reads its rows", "compiled": r12_generated_case},
 ]
 
 

@@ -7945,8 +7945,21 @@ def assumption_key_problems(worknode: dict[str, Any]) -> list[str]:
             for key, count in sorted(counts.items()) if count > 1]
 
 
+def bare_generated_rows(rows: list[Any]) -> list[str]:
+    return [str(row.get("id", f"#{number}")) if isinstance(row, dict) else f"#{number}"
+            for number, row in enumerate(rows) if not isinstance(row, dict) or isinstance(row.get("max_seconds"), bool)
+            or not isinstance(row.get("max_seconds"), (int, float)) or not math.isfinite(row["max_seconds"])
+            or row["max_seconds"] <= 0]
+
+
 def row_limit_problems(worknode: dict[str, Any], folder: Path) -> list[str]:
     problems = []
+    held = worknode.get("generated_inputs")
+    if isinstance(held, list) and held:
+        bare = bare_generated_rows(held)
+        if bare:
+            problems.append(f"generated_inputs: {len(bare)} of {len(held)} generated_inputs rows carry no finite, "
+                            f"positive max_seconds ({', '.join(bare)})")
     seen: set[str] = set()
     for owner, check in worknode_checks(worknode):
         for fixture in check.get("fixtures", []):
@@ -7968,10 +7981,7 @@ def row_limit_problems(worknode: dict[str, Any], folder: Path) -> list[str]:
             rows = data.get("generated_inputs") if isinstance(data, dict) else None
             if not isinstance(rows, list):
                 continue
-            bare = [str(row.get("id", f"#{number}")) if isinstance(row, dict) else f"#{number}"
-                    for number, row in enumerate(rows) if not isinstance(row, dict) or isinstance(row.get("max_seconds"), bool)
-                    or not isinstance(row.get("max_seconds"), (int, float)) or not math.isfinite(row["max_seconds"])
-                    or row["max_seconds"] <= 0]
+            bare = bare_generated_rows(rows)
             if bare:
                 problems.append(f"fixture {listed}: {len(bare)} of {len(rows)} generated_inputs rows carry no finite, positive max_seconds "
                                 f"({', '.join(bare)})")
