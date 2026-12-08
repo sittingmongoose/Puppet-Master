@@ -127,7 +127,17 @@ SECRET_VALUE_RE = re.compile(r"(?:sk-[A-Za-z0-9]{8,}|-----BEGIN [A-Z ]*PRIVATE K
 
 
 def rel(path: Path) -> str:
-    return path.resolve().relative_to(ROOT).as_posix()
+    """Repository-relative posix path, or the absolute path for anything outside the repository.
+
+    --output may legitimately name a directory outside the repository: a scratch directory, an
+    evidence root, or a receipt kept beside the run that asked for it. Printing that path must not
+    turn a passing run into a failed one, so a path that is not under ROOT is reported as resolved.
+    """
+    resolved = path.resolve()
+    try:
+        return resolved.relative_to(ROOT).as_posix()
+    except ValueError:
+        return resolved.as_posix()
 
 
 def read_json(path: Path) -> Any:

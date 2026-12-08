@@ -80,7 +80,14 @@ def main():
     record('pending_and_judgement_separate', summary['counts_by_resolution_state']['pending'] > 0
            and len(summary['residue_tokens']) == summary['judgement_residue']
            and not any(x['resolution_state'] == 'pending' and x['exact_token'] in summary['residue_tokens'] for x in rows))
-    record('closure_claims_false', all(summary[k] is False for k in ('event_authority_closed', 'complete_denominator_known', 'contract_depth_complete', 'build_or_pnc019_authority')))
+    closure_ok, closure_why = m.closure_claims_verified(summary, m.ROOT)
+    record('closure_claims_verified', closure_ok, why=closure_why)
+    # Two-way: the guard the summary must pass is not satisfied by the absence of the check. A claim
+    # added by hand, without the receipt it would have to cite, is refused by the same predicate.
+    invented = {key: value for key, value in summary.items() if key != 'closure'}
+    invented.update(event_authority_closed=True, complete_denominator_known=True, contract_depth_complete=True)
+    record('closure_claims_verified/invented_closure_refused',
+           m.closure_claims_verified(invented, m.ROOT)[0] is False)
     # Real source anchors, not a reimplementation of the selection algorithm.
     for token, expected in {
         'context.compaction.completed': 'registered',

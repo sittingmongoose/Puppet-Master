@@ -119,6 +119,30 @@ class ReadinessInputs(F.LandingRun):
         (self.source / "CURRENT_EVENT_SOURCE_INVENTORY.json").unlink()
         self.assert_refused_before_checks("CURRENT_EVENT_SOURCE_INVENTORY.json")
 
+    def test_absent_edition_is_named_as_untracked_not_as_lost_inputs(self):
+        # The S9 case: the baseline pins 18 files of an untracked edition, so a checkout that never
+        # installed it has none of them. The guard must still refuse, and the message must name the
+        # cause instead of telling the reader to restore files they never had. Unit-level on purpose:
+        # the end-to-end shape (rmtree(self.source) + SHARED_READINESS_AUDIT_ROOT) reaches the same
+        # raise only when root is already resolved, which the fixture's tempdir is.
+        rel = self.module.READINESS_AUDIT_REL
+        schema = self.module.READINESS_AUDIT_INPUTS_SCHEMA_ID
+        recorded = {"schema_id": schema, "files": {f"{rel}/A.json": "0" * 64, f"{rel}/B.json": "1" * 64}}
+        current = {"schema_id": schema, "files": {f"{rel}/A.json": None, f"{rel}/B.json": None}}
+        with self.assertRaises(RuntimeError) as raised:
+            self.module.require_same_readiness_audit_inputs(recorded, current, "differ from the baseline")
+        message = str(raised.exception)
+        self.assertIn("none of the 2", message)
+        self.assertIn("A.json", message)
+        self.assertIn("untracked", message)
+        self.assertIn("--readiness-audit-root", message)
+        # A real mismatch must keep the original wording: the explanation is not a blanket excuse.
+        current["files"][f"{rel}/B.json"] = "2" * 64
+        with self.assertRaises(RuntimeError) as raised:
+            self.module.require_same_readiness_audit_inputs(recorded, current, "differ from the baseline")
+        self.assertIn("Restore the recorded inputs", str(raised.exception))
+        self.assertNotIn("untracked", str(raised.exception))
+
     def test_receipt_dependency_set_change_is_not_excused(self):
         self.record()
         path = self.source / "VALIDATOR_RECEIPT.json"
@@ -218,6 +242,35 @@ class ReadinessInputs(F.LandingRun):
         self.assertEqual(code, 3, out + self.stderr)
         self.assertIn("changed during the exports", self.stderr)
         self.assertFalse(self.local.is_symlink())
+
+    def test_existing_local_inputs_name_the_source_they_ignored(self):
+        # Two refusals can fire for one run: this one (a local copy exists and another source was
+        # selected) and the byte comparison that follows it. The message must say which, and name the
+        # source that was not used, or a reader who did pass --readiness-audit-root is told to pass it.
+        self.record()
+        self.local.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(self.source, self.local)
+        elsewhere = Path(self.audit_scratch.name) / "elsewhere"
+        shutil.copytree(self.source, elsewhere)
+        code, out = self.compare("--readiness-audit-root", str(elsewhere))
+        self.assertEqual(code, 3, out + self.stderr)
+        self.assertIn("already exists", self.stderr)
+        self.assertIn(str(elsewhere), self.stderr)
+        self.assertIn(str(self.local), self.stderr)
+
+    def test_shared_checkout_option_defaults_to_the_module_constant(self):
+        # The shared checkout was a module constant, so a run on another host or in a fixture could
+        # only be pointed at it by editing the source. The option names it; with no option the
+        # constant still decides, which is what the rest of this file substitutes.
+        self.assertIsNone(self.module.build_parser().parse_args([]).shared_checkout)
+        self.assertEqual(self.module.shared_readiness_audit_root(),
+                         self.module.SHARED_READINESS_AUDIT_ROOT)
+
+    def test_shared_checkout_option_selects_another_checkout(self):
+        other = Path(self.audit_scratch.name) / "shared"
+        args = self.module.build_parser().parse_args(["--shared-checkout", str(other)])
+        self.assertEqual(self.module.shared_readiness_audit_root(args.shared_checkout),
+                         other / self.module.READINESS_AUDIT_REL)
 
     def test_existing_local_inputs_are_never_replaced_and_can_be_explicitly_selected(self):
         self.record()

@@ -186,6 +186,21 @@ READINESS_AUDIT_DIRECT_INPUTS = (
 READINESS_AUDIT_INPUTS_SCHEMA_ID = "pm.landing_check.readiness_audit_inputs.v1"
 SHARED_CHECKOUT = Path("/mnt/Cursor/PuppetMaster")
 SHARED_READINESS_AUDIT_ROOT = SHARED_CHECKOUT / READINESS_AUDIT_REL
+
+
+def shared_readiness_audit_root(shared_checkout: str | Path | None = None) -> Path:
+    """The readiness audit edition of the shared checkout this run selected.
+
+    The shared checkout is where the ignored audit edition and the untracked inputs live, and it is
+    not always `/mnt/Cursor/PuppetMaster`: another host, another clone, a fixture. `None` means the
+    default checkout and returns the module constant unchanged, so a caller that substitutes that
+    constant still decides where the edition is read; naming a checkout derives the edition from it.
+    """
+    if shared_checkout is None:
+        return SHARED_READINESS_AUDIT_ROOT
+    return Path(shared_checkout).expanduser() / READINESS_AUDIT_REL
+
+
 # Files regenerated from every owner document. A branch that edits one document rewrites all of
 # them, so their paths say nothing about what the branch decided and are kept out of the match.
 DERIVED_PREFIXES = ("Plans/_shards/", "Plans/.plan_index/")
@@ -361,8 +376,9 @@ def readiness_audit_source(root: Path, source: Path):
     try:
         if local.resolve() != source:
             if local.exists() or local.is_symlink():
-                raise RuntimeError(f"{local} already exists; select it explicitly with --readiness-audit-root "
-                                   "or use a clean worktree; no audit inputs were replaced")
+                raise RuntimeError(f"{local} already exists, so the selected source {source} was not used; "
+                                   "select the local copy explicitly with --readiness-audit-root, or use a "
+                                   "clean worktree with no local copy; no audit inputs were replaced")
             if not source.is_dir():
                 raise RuntimeError(f"readiness audit source is not a directory: {source}")
             made_parent = not local.parent.exists()
@@ -529,6 +545,15 @@ def require_same_readiness_audit_inputs(recorded: Any, current: dict[str, Any], 
     changed = [path for path in sorted(set(old) | set(new))
                if path not in old or path not in new or old[path] != new[path]]
     if changed:
+        absent = [path for path in changed if new.get(path) is None]
+        if absent == changed:
+            listed = ", ".join(path.removeprefix(READINESS_AUDIT_REL + "/") for path in absent)
+            raise RuntimeError(
+                f"readiness audit inputs {when}: none of the {len(absent)} recorded inputs exist under "
+                f"{READINESS_AUDIT_REL} ({listed}). That directory is untracked -- .gitignore keeps "
+                "'Plans/.audits/' out -- so a fresh clone, a worktree and the GitHub copy do not carry it; "
+                "the baseline pins bytes, not a location. Restore them, or select a checkout that has "
+                "them with --readiness-audit-root. Do not re-record a baseline to make this landing pass")
         raise RuntimeError(f"readiness audit inputs {when}: " + ", ".join(changed) +
                            ". Restore the recorded inputs; do not re-record a baseline to make this landing pass")
 
@@ -2409,7 +2434,7 @@ def _load_pm_land() -> Any:
     return module
 
 
-def ignored_input_guard(root: Path, allow_missing: bool) -> int | None:
+def ignored_input_guard(root: Path, allow_missing: bool, shared: Path = SHARED_CHECKOUT) -> int | None:
     """Refuse a baseline (exit 2) when ignored inputs the shared checkout has are missing here.
 
     A baseline recorded without them holds missing-file failures that a real landing never sees.
@@ -2417,12 +2442,13 @@ def ignored_input_guard(root: Path, allow_missing: bool) -> int | None:
     """
     return _load_pm_land().ignored_input_guard(
         "pm-landing-check", "record a baseline", root, allow_missing=allow_missing,
-        shared=SHARED_CHECKOUT, exclude=(READINESS_AUDIT_REL,),
+        shared=shared, exclude=(READINESS_AUDIT_REL,),
         extra_hint=("copy-inputs also copies the currentness edition; record with --readiness-audit-root "
                     f"{READINESS_AUDIT_REL} once it is here, or move it aside first."))
 
 
-def main() -> int:
+def build_parser() -> argparse.ArgumentParser:
+    """The command line, in one place so an option can be exercised without a landing run."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", default=str(ROOT), help="repository root (default: this checkout)")
     # --ro abbreviated --root before --row-report existed; named here so that it still does.
@@ -2462,6 +2488,9 @@ def main() -> int:
     parser.add_argument("--readiness-audit-root", metavar="DIR",
                         help="currentness audit directory used by both recording and checking (default: "
                              "the shared checkout's when present, otherwise this checkout's)")
+    parser.add_argument("--shared-checkout", metavar="DIR", default=None,
+                        help="the shared checkout whose ignored inputs and readiness audit edition are "
+                             f"read when this tree has none (default: {SHARED_CHECKOUT})")
     parser.add_argument("--keep-check-reports", default=None, metavar="DIR",
                         help="also keep each check's full report, every row it printed, as DIR/<check>.json, "
                              "so the run can be replayed exactly; DIR must be outside the repository")
@@ -2469,6 +2498,11 @@ def main() -> int:
                         help="with --record-baseline, record even when gitignored inputs that the shared "
                              "checkout has are missing here; prints a warning, and such a baseline must not "
                              "be committed")
+    return parser
+
+
+def main() -> int:
+    parser = build_parser()
     args = parser.parse_args()
     if args.allow_missing_inputs and not args.record_baseline:
         parser.error("--allow-missing-inputs goes only with --record-baseline")
@@ -2488,13 +2522,15 @@ def main() -> int:
         sparse_first = bool(sparse_paths(root)) and not args.allow_sparse
     except OSError:
         sparse_first = False
+    shared_checkout = SHARED_CHECKOUT if args.shared_checkout is None else Path(args.shared_checkout).expanduser()
     if args.record_baseline and not sparse_first:
-        refused = ignored_input_guard(root, args.allow_missing_inputs)
+        refused = ignored_input_guard(root, args.allow_missing_inputs, shared_checkout)
         if refused is not None:
             return refused
-    shared_source = not args.readiness_audit_root and SHARED_READINESS_AUDIT_ROOT.is_dir()
+    shared_audit_root = shared_readiness_audit_root(args.shared_checkout)
+    shared_source = not args.readiness_audit_root and shared_audit_root.is_dir()
     source_path = (root / args.readiness_audit_root if args.readiness_audit_root else
-                   SHARED_READINESS_AUDIT_ROOT if shared_source else root / READINESS_AUDIT_REL)
+                   shared_audit_root if shared_source else root / READINESS_AUDIT_REL)
     allow_missing_source = not (args.readiness_audit_root or shared_source)
     args.slots_root = None
     try:

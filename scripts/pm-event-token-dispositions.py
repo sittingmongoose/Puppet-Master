@@ -19,6 +19,7 @@ from pathlib import Path
 
 from pm_event_token_custody import custody_case
 from pm_event_token_reconstruction import occurrence_case
+from pm_record_paths import record_location
 
 ROOT = Path(__file__).resolve().parents[1]
 AUDIT = 'Plans/.audits/event-authority-2026-08-13-currentness'
@@ -160,6 +161,18 @@ def census_module(root):
     return module
 
 
+def edition_identity(root, edition):
+    """The edition as the record names it: relative to a documented root, never host-absolute.
+
+    The tool requires an edition external to the repository, so the usual location is the evidence
+    epoch root. A scratch working directory is not a record location: it is recorded as UNRECORDED
+    with no path, because the artifact hashes beside it pin what was read and a path into a
+    directory that no longer exists would promise a reader something no host can open.
+    """
+    location, recorded_from = record_location(root, edition)
+    return {'edition': location, 'edition_relative_to': recorded_from}
+
+
 def edition_inputs(root, edition):
     """Rehash AND re-extract; recomputed hashes alone cannot bless an omission."""
     producer = census_module(root)
@@ -215,7 +228,8 @@ def edition_inputs(root, edition):
         raise InputError('edition status discovery class mismatch')
     if status['registry']['sha256'] != sha(frozen[root / REGISTRY]):
         raise InputError('edition registry status drift')
-    return rows, frozen, {'edition': str(edition), 'artifacts': {k: sha(v) for k, v in sorted(raw.items())},
+    return rows, frozen, {**edition_identity(root, edition),
+                          'artifacts': {k: sha(v) for k, v in sorted(raw.items())},
                           'source_manifest_sha256': inventory['sources_sha256'],
                           'edition_generated_at_utc': inventory['generated_at_utc']}
 
@@ -408,7 +422,94 @@ def choose(row, registry, ledgers, recount, outcomes, prepared, producer, source
     return 'judgement_residue', 'OWNER_REVIEW_REQUIRED', 'judgement', [], ('uncovered_event_like_token' if event_like else 'uncovered_ambiguous_token')
 
 
-def build(root, edition, readiness):
+CLOSURE_CLAIM_KEYS = ('event_authority_closed', 'complete_denominator_known', 'contract_depth_complete')
+# The flip receipt records closure as `pass` plus `fresh_denominator_closed` (the summary's
+# `event_authority_closed`) plus the two depth claims; it has no `event_authority_closed` field of
+# its own, so the summary's name is not the receipt's and the pointer copies the receipt's four.
+CLOSURE_AFTER_KEYS = ('pass', 'fresh_denominator_closed', 'complete_denominator_known', 'contract_depth_complete')
+
+
+def closure_claims(root, receipt_path):
+    """The closure a post-seal bundle may claim, copied from the receipt that recorded it.
+
+    A sizing bundle asserts no closure; its three tree-state fields are constants. A post-seal record
+    has to be able to say the tree is closed, so --closure-receipt copies the claims out of the flip
+    receipt's `after` block and pins that receipt's bytes beside them. Nothing is inferred: a receipt
+    that does not record a closed denominator is refused, never read as a claim of its own.
+    """
+    resolved = Path(receipt_path).expanduser().resolve(strict=True)
+    data = resolved.read_bytes()
+    receipt = unique_json(data)
+    after = receipt.get('after')
+    if receipt.get('schema_id') != 'pm.event_authority.s8_seal_flip_receipt.v1' or not isinstance(after, dict):
+        raise InputError('closure receipt is not an S8 seal flip receipt')
+    for key in CLOSURE_AFTER_KEYS:
+        if after.get(key) is not True:
+            raise InputError('closure receipt does not record ' + key)
+    try:
+        relative = resolved.relative_to(Path(root).resolve()).as_posix()
+    except ValueError:
+        raise InputError('closure receipt must be a repository file: the record names it relative to '
+                         'the repository root, and no other form opens on another checkout')
+    return ({key: True for key in CLOSURE_CLAIM_KEYS},
+            {'path': relative, 'sha256': sha(data), 'receipt_head': receipt.get('head'),
+             'denominator': {'path': receipt.get('denominator_path'),
+                             'sha256': receipt.get('denominator_sha256_after')},
+             'after': {key: after.get(key) for key in CLOSURE_AFTER_KEYS}})
+
+
+def closure_claims_verified(summary, root):
+    """Whether a bundle's closure claims are absent, or bound to the receipt that recorded them.
+
+    Two shapes pass. A sizing bundle claims nothing: the three tree-state fields false, no closure
+    pointer. A post-seal record claims closure and then has to carry the pointer, pin the live hash of
+    the repository file it names, and agree with that receipt field for field. A bundle that says
+    "closed" without a receipt, or whose pointer disagrees by one byte or one claim, fails. That is
+    stronger than the all-false literal it replaces: the false shape still passes only while it is
+    false, and the true shape has to be proved against the receipt's own bytes.
+    """
+    if summary.get('build_or_pnc019_authority') is not False:
+        return False, 'build_or_pnc019_authority must stay false'
+    claimed = [key for key in CLOSURE_CLAIM_KEYS if summary.get(key) is True]
+    pointer = summary.get('closure')
+    if not claimed:
+        unset = [key for key in CLOSURE_CLAIM_KEYS if summary.get(key) is not False]
+        if unset:
+            return False, 'closure claims are neither true nor false: ' + ','.join(unset)
+        if pointer is not None:
+            return False, 'a bundle that claims no closure carries no closure pointer'
+        return True, 'no closure claimed'
+    if len(claimed) != len(CLOSURE_CLAIM_KEYS):
+        return False, 'closure is claimed for only ' + ','.join(claimed)
+    if not isinstance(pointer, dict):
+        return False, 'closure is claimed without the receipt that recorded it'
+    location, recorded_hash = pointer.get('path'), pointer.get('sha256')
+    if not isinstance(location, str) or not location or Path(location).is_absolute() or '..' in Path(location).parts:
+        return False, 'closure pointer path is not repository-relative'
+    try:
+        data = (Path(root) / location).read_bytes()
+    except OSError:
+        return False, 'closure receipt is not in this checkout: ' + location
+    if sha(data) != recorded_hash:
+        return False, 'closure receipt bytes differ from the pointer: ' + location
+    try:
+        receipt = unique_json(data)
+    except InputError as exc:
+        return False, 'closure receipt is not valid JSON: ' + str(exc)
+    after = receipt.get('after') if isinstance(receipt.get('after'), dict) else {}
+    if any(after.get(key) is not True for key in CLOSURE_AFTER_KEYS):
+        return False, 'closure receipt does not record closure'
+    if pointer.get('after') != {key: after.get(key) for key in CLOSURE_AFTER_KEYS}:
+        return False, 'closure pointer disagrees with the receipt after block'
+    if pointer.get('receipt_head') != receipt.get('head'):
+        return False, 'closure pointer head disagrees with the receipt'
+    denominator = {'path': receipt.get('denominator_path'), 'sha256': receipt.get('denominator_sha256_after')}
+    if pointer.get('denominator') != denominator:
+        return False, 'closure pointer denominator disagrees with the receipt'
+    return True, 'closure bound to the receipt at ' + location
+
+
+def build(root, edition, readiness, closure_receipt=None):
     sources = Sources(root)
     rows, frozen, edition_meta = edition_inputs(root, edition)
     corpus_paths = {p.relative_to(root).as_posix() for p in frozen}
@@ -436,10 +537,14 @@ def build(root, edition, readiness):
                        'occurrence_count': row['occurrence_count'], 'source_rows': refs + [ref],
                        'judgement_reason': reason})
     residual = [x for x in output if x['resolution_state'] == 'judgement']
+    claims, closure = {key: False for key in CLOSURE_CLAIM_KEYS}, None
+    if closure_receipt is not None:
+        claims, closure = closure_claims(root, closure_receipt)
     summary = {
         'schema_id': 'pm.event_authority.token_disposition_sizing.v1',
-        'mode': 'sizing_only_not_final_s6_ledger', 'event_authority_closed': False,
-        'complete_denominator_known': False, 'contract_depth_complete': False,
+        'mode': 'sizing_only_not_final_s6_ledger' if closure is None else 'post_seal_closure_record',
+        **claims,
+        **({'closure': closure} if closure else {}),
         'build_or_pnc019_authority': False, 'head': sources.head,
         'tokens': len(output), 'occurrences': sum(x['occurrence_count'] for x in output),
         'counts_by_class': {name: sum(x['class'] == name for x in output) for name, _ in RULES},
@@ -457,7 +562,9 @@ def build(root, edition, readiness):
 
 
 def bundle(output, residual, summary):
-    lines = ['# S6 judgement residue', '', f"{len(residual)} tokens; head `{summary['head']}`. Sizing only; no closure claim.", '',
+    boundary = ('Sizing only; no closure claim.' if 'closure' not in summary
+                else f"Post-seal record; closure recorded by `{summary['closure']['path']}`.")
+    lines = ['# S6 judgement residue', '', f"{len(residual)} tokens; head `{summary['head']}`. {boundary}", '',
              '| Exact token | Reason | Current source |', '|---|---|---|']
     for row in residual:
         ref = row['source_rows'][-1]
@@ -479,6 +586,9 @@ def main():
     parser.add_argument('--root', type=Path, default=ROOT)
     parser.add_argument('--edition', type=Path, required=True)
     parser.add_argument('--readiness', type=Path, action='append', default=[])
+    parser.add_argument('--closure-receipt', type=Path,
+                        help='S8 seal flip receipt to copy post-seal closure claims from; without it the '
+                             'bundle claims no closure, which is the sizing shape.')
     parser.add_argument('--outdir', type=Path, required=True)
     args = parser.parse_args()
     try:
@@ -488,7 +598,7 @@ def main():
             raise InputError('outputs must be external to the repository and separate from immutable edition inputs')
         if args.command == 'classify' and outdir.exists() and any(outdir.iterdir()):
             raise InputError('classification requires an empty output directory')
-        result = build(root, edition, readiness)
+        result = build(root, edition, readiness, args.closure_receipt)
         artifacts = bundle(*result)
         if args.command == 'classify':
             outdir.mkdir(parents=True, exist_ok=True)

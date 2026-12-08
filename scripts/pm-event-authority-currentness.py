@@ -31,6 +31,7 @@ from typing import NamedTuple
 from pm_evidence_paths import EvidencePathError
 from pm_event_evidence_adapter import configure as configure_evidence_paths
 import pm_pnc019_currentness as ea_closure
+from pm_record_paths import record_location
 
 ROOT = Path(__file__).resolve().parents[1]
 PLANS = ROOT / "Plans"
@@ -227,6 +228,20 @@ def json_bytes(value: object) -> bytes:
     return (json.dumps(value, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
 
+def recorded_pin(pin: dict | None) -> dict | None:
+    """The recount-map pin as the record carries it: a root-relative path beside the hash it binds.
+
+    The live absolute path stays an execution input -- it is handed to the frozen check through
+    PM_EA_RECOUNT_SOURCE_MAP, so the run still reads the map where it actually is -- and only the
+    record form is relative. A map outside both documented roots is recorded with no path and the
+    kind that says so, because a host-absolute path resolves on one host and nowhere after it.
+    """
+    if pin is None:
+        return None
+    location, recorded_from = record_location(ROOT, pin["path"])
+    return {"path": location, "recorded_from": recorded_from, "sha256": pin["sha256"]}
+
+
 def run_frozen_check(root: Path, recount_source_map: str | None) -> tuple[dict, bytes, str, dict | None]:
     """Run the frozen seal check in-process with its receipt redirected to a temporary directory.
 
@@ -338,7 +353,7 @@ def closing_evidence(options: ClosingOptions, rows_blob: bytes) -> tuple[dict, d
         frozen_receipt=frozen_receipt,
         frozen_receipt_sha256=sha(frozen_raw),
         frozen_validator_sha256=frozen_validator_sha,
-        recount_source_map=map_pin,
+        recount_source_map=recorded_pin(map_pin),
         continuity_receipt=continuity,
         continuity_receipt_sha256=sha(continuity_raw),
         occurrences_raw=rows_blob,
