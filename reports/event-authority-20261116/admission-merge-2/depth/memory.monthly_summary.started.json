@@ -59,7 +59,7 @@
        "line_start": 49650,
        "line_end": 49650,
        "quote": "Semantic owner is Plans/assistant-memory-subsystem.md section 7.2, as amended by DL-402, DL-403 and DL-446. This",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-639, Plans/storage-plan.md:49642-49720",
        "source_citation": {
@@ -90,7 +90,7 @@
        "line_start": 49660,
        "line_end": 49660,
        "quote": "DL-446 answers DL-403 for this exact job",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-639, Plans/storage-plan.md:49642-49720",
        "source_citation": {
@@ -134,7 +134,7 @@
        "line_start": 49650,
        "line_end": 49650,
        "quote": "unit owns this family's payload and storage contract. Its producer is MemoryMaintenance.monthly_summary.started.v1@1.0.0",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-639, Plans/storage-plan.md:49642-49720",
        "source_citation": {
@@ -154,7 +154,7 @@
        "quote": "A current-writer retained EventRecord carries the unchanged CV-339 full-value commitment",
        "quote_check": "exact",
        "quote_scope": "unit SP-639, Plans/storage-plan.md:49642-49720",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-639",
@@ -183,7 +183,7 @@
        "line_start": 49654,
        "line_end": 49654,
        "quote": "all declared fields required, additionalProperties=false, version=1.0.0, payload_ref=null. Completed status/result",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-639, Plans/storage-plan.md:49642-49720",
        "source_citation": {
@@ -227,7 +227,7 @@
        "line_start": 49656,
        "line_end": 49656,
        "quote": "idempotency_key=\"memory-maintenance:\"+the same lower-hex digest. The caller-supplied semantic EventRecord fields",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-639, Plans/storage-plan.md:49642-49720",
        "source_citation": {
@@ -271,7 +271,7 @@
        "line_start": 49656,
        "line_end": 49656,
        "quote": "Current append and retry refuse projector_replay_only as replay_only_not_appendable, before any original return",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-639, Plans/storage-plan.md:49642-49720",
        "source_citation": {
@@ -317,7 +317,7 @@
        "quote": "  Current selected assignment (2026-11-19): memory.monthly_summary.started@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2332. Its event history selects RP-OPERATIONAL-2555D@1.0.0; Plans/storage-plan.md#SP-639 owns the event policy's existing anchors, counts, holds and deletion rules. Separate stored-value assignment: memory_monthly_summary_operation uses RP-MEMORY-MAINTENANCE-APPLICATION-2555D@1.0.0 under Plans/Decision_Log.md#DL-509; this assigns that stored value, not event history. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
        "quote_check": "exact",
        "quote_scope": "unit SP-639, Plans/storage-plan.md:49642-49720",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-639",
@@ -347,7 +347,7 @@
        "quote": "  Current selected assignment (2026-11-19): memory.monthly_summary.started@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2332. Its event history selects RP-OPERATIONAL-2555D@1.0.0; Plans/storage-plan.md#SP-639 owns the event policy's existing anchors, counts, holds and deletion rules. Separate stored-value assignment: memory_monthly_summary_operation uses RP-MEMORY-MAINTENANCE-APPLICATION-2555D@1.0.0 under Plans/Decision_Log.md#DL-509; this assigns that stored value, not event history. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
        "quote_check": "exact",
        "quote_scope": "unit SP-639, Plans/storage-plan.md:49642-49720",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-639",
@@ -388,7 +388,7 @@
        "line_start": 49663,
        "line_end": 49663,
        "quote": "and root; mismatches fail. Preserve BRS-031 coherent canonical memory/operation/receipt/EventRecord boundaries;",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-639, Plans/storage-plan.md:49642-49720",
        "source_citation": {
@@ -432,7 +432,7 @@
        "line_start": 49654,
        "line_end": 49654,
        "quote": "transaction accepted -> started -> effect_committed -> completed. The payload is its own closed definition Plans/memory_maintenance_event_payloads.schema.json#/$defs/memory_monthly",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-639, Plans/storage-plan.md:49642-49720",
        "source_citation": {
@@ -463,7 +463,7 @@
        "line_start": 49660,
        "line_end": 49660,
        "quote": "DL-446 answers DL-403 for this exact job",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-639, Plans/storage-plan.md:49642-49720",
        "source_citation": {
@@ -507,7 +507,7 @@
        "line_start": 49663,
        "line_end": 49663,
        "quote": "This family's exact reader reader.memory.monthly_summary.started.history.v1@1.0.0 explicitly adopts SP-278: reader.storage.event_record_index@1.0.0,",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-639, Plans/storage-plan.md:49642-49720",
        "source_citation": {
@@ -551,7 +551,7 @@
        "line_start": 49667,
        "line_end": 49667,
        "quote": "authorized historical reads. Withdrawal first fences this family's command/writer, retains unresolved original",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-639, Plans/storage-plan.md:49642-49720",
        "source_citation": {
@@ -582,7 +582,7 @@
        "line_start": 49668,
        "line_end": 49668,
        "quote": "Reader dispatch follows SP-1101: each retained canonical original",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-639, Plans/storage-plan.md:49642-49720",
        "source_citation": {
@@ -626,7 +626,7 @@
        "line_start": 49649,
        "line_end": 49650,
        "quote": "canonical_text: |-\n  Newly authored owner contract under DL-045 for exactly memory.monthly_summary.started@1.0.0, prepared",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-639, Plans/storage-plan.md:49642-49720",
        "source_citation": {
@@ -653,7 +653,7 @@
        "line_start": 49649,
        "line_end": 49650,
        "quote": "canonical_text: |-\n  Newly authored owner contract under DL-045 for exactly memory.monthly_summary.started@1.0.0, prepared",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "quote_check": "exact",
        "quote_scope": "unit SP-639, Plans/storage-plan.md:49642-49720",
        "source_citation": {

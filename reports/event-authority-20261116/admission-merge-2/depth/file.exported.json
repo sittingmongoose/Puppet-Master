@@ -110,7 +110,7 @@
        "quote": "Append uses only the frozen settled payload/identity and current native admission.",
        "quote_check": "exact",
        "quote_scope": "unit SP-560, Plans/storage-plan.md:53504-53944",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-560",
@@ -239,7 +239,7 @@
        "quote": "Missing original full value, v2 witness or native domain evidence fences;",
        "quote_check": "exact",
        "quote_scope": "unit SP-560, Plans/storage-plan.md:53504-53944",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-560",
@@ -306,7 +306,7 @@
        "quote": "  Current selected assignment (2026-11-19): file.exported@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2298. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; Plans/storage-plan.md#SP-560 owns the event policy's existing anchors, counts, holds and deletion rules. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
        "quote_check": "exact",
        "quote_scope": "unit SP-560, Plans/storage-plan.md:53504-53944",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-560",
@@ -367,7 +367,7 @@
        "quote": "physical companion through their own F unit.",
        "quote_check": "exact",
        "quote_scope": "unit SP-560, Plans/storage-plan.md:53504-53944",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-560",
@@ -403,7 +403,7 @@
        "quote": "The actual redb value validates operation_custody_value or family_control_value: either that exact",
        "quote_check": "exact",
        "quote_scope": "unit SP-560, Plans/storage-plan.md:53504-53944",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-560",
@@ -532,7 +532,7 @@
        "quote": "Active-to-draining CAS closes new command acceptance,",
        "quote_check": "exact",
        "quote_scope": "unit SP-560, Plans/storage-plan.md:53504-53944",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-560",
@@ -568,7 +568,7 @@
        "quote": "A large family-control drain set uses the same complete-value reference",
        "quote_check": "exact",
        "quote_scope": "unit SP-560, Plans/storage-plan.md:53504-53944",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-560",
@@ -602,7 +602,7 @@
        "line_start": 43450,
        "line_end": 43450,
        "quote": "write-time edition and frozen resource manifest come only from Storage's sealed issuance custody, never from",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-560, Plans/Contracts_V0.md:43387-43497",
        "source_citation": {
@@ -724,7 +724,7 @@
        "line_start": 11767,
        "line_end": 11767,
        "quote": "Every product refusal of the checker is one named row of a Method B guard table",
-       "file_sha256": "c30a88edfec78c67de5ba11a9c63c8e41ef24165373044eedb53f85b71ac7e88",
+       "file_sha256": "5af8637203f45a6aa6c555fb268c7ccdabcbcf86c8df053558e848dec0df440b",
        "quote_check": "exact",
        "quote_scope": "unit ATS-280, Plans/Automated_Testing_System.md:11748-11853",
        "source_citation": {
@@ -742,7 +742,7 @@
        "line_start": 43429,
        "line_end": 43429,
        "quote": "Numbers follow CV-1100, SP-1100 and SP-1101 beside the existing CV-317, CV-339, SP-236, SP-286, SP-337 and",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-560, Plans/Contracts_V0.md:43387-43497",
        "source_citation": {
@@ -814,7 +814,7 @@
        "line_start": 43441,
        "line_end": 43441,
        "quote": "Timestamps follow CV-1101 beside CV-253. Every format: date-time of these routes is checked by the shared",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-560, Plans/Contracts_V0.md:43387-43497",
        "source_citation": {
@@ -832,7 +832,7 @@
        "line_start": 11777,
        "line_end": 11777,
        "quote": "shared CV-1101 date-time predicate (scripts/pm_event_datetime.py) as its format checker and adds",
-       "file_sha256": "c30a88edfec78c67de5ba11a9c63c8e41ef24165373044eedb53f85b71ac7e88",
+       "file_sha256": "5af8637203f45a6aa6c555fb268c7ccdabcbcf86c8df053558e848dec0df440b",
        "quote_check": "exact",
        "quote_scope": "unit ATS-280, Plans/Automated_Testing_System.md:11748-11853",
        "source_citation": {

@@ -253,7 +253,7 @@
        "quote": "Generation invariants for forge.repository.authority_changed: correct ID recipes, actual seed-issuance",
        "quote_check": "exact",
        "quote_scope": "unit SP-1214, Plans/storage-plan.md:61709-61900",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff"
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -263,7 +263,7 @@
        "quote": "The forge.repository.authority_changed count-equality oracle uses a completely covered prefix with one",
        "quote_check": "exact",
        "quote_scope": "unit SP-1214, Plans/storage-plan.md:61709-61900",
-       "file_sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff"
+       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121"
       }
      ],
      "carried_from": {

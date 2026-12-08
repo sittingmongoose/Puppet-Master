@@ -47,7 +47,7 @@
        "line_start": 53163,
        "line_end": 53163,
        "quote": "2. Owner and semantic boundary. Reuse CV-308 admission fields and CV-314 exact inbox identity. Only queued or admitted -> cancelled_before_execution, with no execution bound. execu",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-1462, Plans/Contracts_V0.md:53153-53240"
       }
@@ -70,7 +70,7 @@
        "line_start": 53165,
        "line_end": 53165,
        "quote": "3. Producer and publication. Only `SessionPromptInbox.cancelled@1.0.0` may prepare this exact fact after the actual owner gate. Immutable original input and original owner operatio",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-1462, Plans/Contracts_V0.md:53153-53240"
       }
@@ -93,7 +93,7 @@
        "line_start": 53167,
        "line_end": 53167,
        "quote": "4. Closed payload. `Plans/event_payloads/w3f/session_prompt_cancelled.schema.json` is the family's complete, independently closed 1.0.0 resolved-body schema. Every required-present",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-1462, Plans/Contracts_V0.md:53153-53240"
       }
@@ -116,7 +116,7 @@
        "line_start": 53169,
        "line_end": 53169,
        "quote": "5. Scope and identity. This family's candidate payload is `pm.event_payload.session_prompt.cancelled.v1@1.0.0` at `Plans/event_payloads/w3f/session_prompt_cancelled.schema.json`. T",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-1462, Plans/Contracts_V0.md:53153-53240"
       },
@@ -149,7 +149,7 @@
        "line_start": 53171,
        "line_end": 53171,
        "quote": "6. Replay and idempotency. Adopt the unchanged EventRecord producer_semantic_digest field set and SP-286 full-value comparison, never Storage-assigned sequence/timestamps as caller",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-1462, Plans/Contracts_V0.md:53153-53240"
       }
@@ -172,7 +172,7 @@
        "line_start": 53173,
        "line_end": 53173,
        "quote": "7. Retention. `retention_policy_ref=RP-CHAT-THREAD-LIFETIME@1.0.0`, bound by DL-456 (E-CARDS-3 item 4.a, option A)",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-1462, Plans/Contracts_V0.md:53153-53240"
       }
@@ -195,7 +195,7 @@
        "line_start": 53175,
        "line_end": 53175,
        "quote": "8. Redaction and custody. Seglog is the only canonical event history; original full-value first-receipt custody belongs to SP-286/CV-339 and survives coherent mandatory backup with",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-1462, Plans/Contracts_V0.md:53153-53240"
       }
@@ -218,7 +218,7 @@
        "line_start": 53177,
        "line_end": 53177,
        "quote": "9. Transitions and ordering. Use only this family's semantic predicates in paragraph 2. Source identity, state, policy, exact payload, full-value custody and current writer admissi",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-1462, Plans/Contracts_V0.md:53153-53240"
       }
@@ -241,7 +241,7 @@
        "line_start": 53179,
        "line_end": 53179,
        "quote": "10. Consumers/checkpoints. This family explicitly adopts `SP-1462` and SP-278 `reader.storage.event_record_index@1.0.0`, including its nine-field durable token (DL-076), full ten-f",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-1462, Plans/Contracts_V0.md:53153-53240"
       }
@@ -264,7 +264,7 @@
        "line_start": 53181,
        "line_end": 53181,
        "quote": "11. Compatibility and withdrawal. Current writes require this exact family/version/schema/source grant and normal replay policy; unknown future versions are unavailable. No deploye",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-1462, Plans/Contracts_V0.md:53153-53240"
       }
@@ -287,7 +287,7 @@
        "line_start": 53183,
        "line_end": 53183,
        "quote": "12. Oracles. `Plans/w3f_event_oracle_plan.json` holds this family's predicate inventory. Phase 2 (2026-11-13) implements it",
-       "file_sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
        "quote_check": "exact",
        "quote_scope": "unit CV-1462, Plans/Contracts_V0.md:53153-53240"
       }
