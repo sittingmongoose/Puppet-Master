@@ -159,42 +159,72 @@
 
   function place() {
     if (!anchor || !el) return;
-    const r = anchor.getBoundingClientRect();
-    const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
-    const pad = 8, gap = 6, prevScroll = el.scrollTop;
-    let ox = 0, oy = 0;
+    const prevScroll = el.scrollTop;
     const host = el.parentNode;
-    if (host && host !== document.body && host.nodeType === 1) {
-      const hcs = getComputedStyle(host);
-      if ((hcs.transform && hcs.transform !== 'none') || (hcs.filter && hcs.filter !== 'none') || (hcs.backdropFilter && hcs.backdropFilter !== 'none')) {
-        const hr = host.getBoundingClientRect();
-        ox = hr.left;
-        oy = hr.top;
+    const inHost = !!(host && host !== document.body && host.nodeType === 1);
+    const pad = inHost ? 6 : 8, gap = 6;
+    let bw, bh, aLeft, aTop, aRight, aBottom;
+    if (inHost) {
+      bw = host.clientWidth;
+      bh = host.clientHeight;
+      let ax = 0, ay = 0, cur = anchor;
+      while (cur && cur !== host) {
+        ax += cur.offsetLeft;
+        ay += cur.offsetTop;
+        const op = cur.offsetParent;
+        if (op && op !== host) {
+          ax += op.clientLeft - op.scrollLeft;
+          ay += op.clientTop - op.scrollTop;
+        }
+        cur = op;
       }
+      if (cur === host) {
+        aLeft = ax;
+        aTop = ay;
+        aRight = ax + anchor.offsetWidth;
+        aBottom = ay + anchor.offsetHeight;
+      } else {
+        const r = anchor.getBoundingClientRect();
+        const hr = host.getBoundingClientRect();
+        const sx = host.offsetWidth ? hr.width / host.offsetWidth : 1;
+        const sy = host.offsetHeight ? hr.height / host.offsetHeight : 1;
+        aLeft = (r.left - hr.left) / sx - host.clientLeft;
+        aTop = (r.top - hr.top) / sy - host.clientTop;
+        aRight = (r.right - hr.left) / sx - host.clientLeft;
+        aBottom = (r.bottom - hr.top) / sy - host.clientTop;
+      }
+    } else {
+      const r = anchor.getBoundingClientRect();
+      bw = document.documentElement.clientWidth;
+      bh = document.documentElement.clientHeight;
+      aLeft = r.left;
+      aTop = r.top;
+      aRight = r.right;
+      aBottom = r.bottom;
     }
-    el.style.maxHeight = '';
+    el.style.maxHeight = 'none';
     const w = el.offsetWidth || 272;
-    const fullH = Math.max(el.offsetHeight || 0, el.scrollHeight || 0) + 2;
-    const left = Math.max(pad, Math.min(vw - w - pad, r.right - w));
-    const below = vh - r.bottom - gap - pad;
-    const above = r.top - gap - pad;
+    const fullH = Math.ceil(Math.max(el.offsetHeight || 0, (el.scrollHeight || 0) + 2));
+    const left = Math.max(pad, Math.min(bw - w - pad, aRight - w));
+    const below = bh - aBottom - gap - pad;
+    const above = aTop - gap - pad;
     let top, maxH;
     if (below >= fullH) {
-      top = r.bottom + gap;
+      top = aBottom + gap;
       maxH = below;
     } else if (above >= fullH) {
-      top = r.top - fullH - gap;
+      top = aTop - fullH - gap;
       maxH = above;
     } else {
-      const avail = Math.max(120, vh - pad * 2);
+      const avail = Math.max(120, bh - pad * 2);
       const wantH = Math.min(fullH, avail);
-      top = Math.max(pad, Math.min(r.bottom + gap, vh - wantH - pad));
-      maxH = Math.max(120, vh - top - pad);
+      top = Math.max(pad, Math.min(aBottom + gap, bh - wantH - pad));
+      maxH = Math.max(120, bh - top - pad);
     }
     el.style.maxHeight = Math.round(maxH) + 'px';
-    el.style.left = Math.round(left - ox) + 'px';
-    el.style.top = Math.round(top - oy) + 'px';
-    el.style.setProperty('--psm-ox', Math.round(((r.left + r.width / 2 - left) / w) * 100) + '%');
+    el.style.left = Math.round(left) + 'px';
+    el.style.top = Math.round(top) + 'px';
+    el.style.setProperty('--psm-ox', Math.round((((aLeft + aRight) / 2 - left) / w) * 100) + '%');
     if (prevScroll) el.scrollTop = prevScroll;
   }
 
@@ -244,6 +274,7 @@
     open: show,
     close: hide,
     sync,
+    place,
     focusables,
     get isOpen() { return shown; },
     get anchor() { return anchor; }
