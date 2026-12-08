@@ -631,14 +631,21 @@ def _gate_binds_row_with_string_pointer():
                 observed == expected)
 
 
+def inventory_gate_node_counts(root):
+    result = inv.check_inventory(root)
+    return {"storage_nodes": result["storage_nodes"], "other_owner_nodes": result["other_owner_nodes"]}
+
+
 @standing("gate_counts_a_row_with_a_non_string_profile_as_unclassified")
 def _gate_counts_row_with_non_string_profile():
     shapes = (("list", []), ("dict", {}), ("number", 7), ("null", None))
     expected = {"crashed": False, "status": "fail", "node_comparison": "run",
                 "errors": ["inventory_node_changed", "inventory_schema"], "schema_errors": 1,
-                "unreadable": 0, "scan_errors": 1}
-    observed = {label: inventory_gate_observation(inventory_gate_tree(inventory_gate_row(profile=profile)))
-                for label, profile in shapes}
+                "unreadable": 0, "scan_errors": 1, "storage_nodes": 0, "other_owner_nodes": 0}
+    observed = {}
+    for label, profile in shapes:
+        root = inventory_gate_tree(inventory_gate_row(profile=profile))
+        observed[label] = dict(inventory_gate_observation(root), **inventory_gate_node_counts(root))
     return case("gate_counts_a_row_with_a_non_string_profile_as_unclassified",
                 {label: expected for label, _ in shapes}, observed,
                 all(observation == expected for observation in observed.values()))
