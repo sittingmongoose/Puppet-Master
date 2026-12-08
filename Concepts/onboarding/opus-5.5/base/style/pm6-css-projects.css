@@ -99,6 +99,7 @@ html[data-theme^="retro"] .pjx-dlg-back, html[data-o55-nier="on"] .pjx-dlg-back 
    A Glass sheet is never transformed, entrance included: it arrives by its scrim's opacity alone */
 html[data-lg="on"][data-theme^="glass"] .pjx-dlg[data-lg-surface] { background: transparent; border-color: transparent; box-shadow: none; }
 html[data-theme^="glass"] .pjx-dlg, html[data-theme^="glass"] .pjx-dlg-back[data-open] .pjx-dlg { transform: none !important; transition: none !important; }
+/* @pm7-lg-slot onboarding/opus-5.5/base/style/pm6-css-projects/G0247.css */
 
 /* ------------------------------------------------------------------ YOLO at a yes-point: the mark, the word and one sentence */
 .pjx-yolo-line { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 8px; align-items: start; font-size: 12.5px; line-height: 17px; color: var(--pmu-ink-2);
