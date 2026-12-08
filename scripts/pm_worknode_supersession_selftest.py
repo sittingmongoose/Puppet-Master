@@ -5691,7 +5691,7 @@ R7_VERSION = "0.10.0"
 ROUND8 = "0.11.0"
 ROUND9 = "0.12.0"
 ROUND10 = "0.13.0"
-ROUND11 = "0.14.0"
+ROUND11 = "0.15.0"
 R7_ITEM_CHECK = "zeta_store_keeps_records"
 R7_RETIRED_LABEL = "Historical (replaced by the purge log)"
 R7_UNNAMED_OLD = "WN-P-005: never-drop trace: acceptance unit ZE-005-A003 is left over without naming a later WorkNode id"
@@ -14925,9 +14925,9 @@ def r11_yaml_lines_case(found: dict[str, Any], case: str) -> list[str]:
 
 
 R11_PLAIN_BASELINE_SHA256 = {
-    "WN-T-001.context.md": "76851d1e46690eb8a6d2a08d7fb2450ceb6af5025949f8b521af10725f800ba0",
+    "WN-T-001.context.md": "56df22c698b404c204fa8daf4e9c08623e59e9ae2f1ee473d2d37553c035e540",
     "WN-T-001.json": "11f745b06e366a65940ec668a4a477f47bb4eddbc09cbf07ed50309302aee776",
-    "compile-receipt.json": "b4a53cda021b7d1ec69b9b0c7318152ebb8ddb1001e9e2ecd644a51751d04832",
+    "compile-receipt.json": "74ac71e6c14cb8293cf2d0c3557d4c6bf5ebf3b0af86fb43d16535766d8eff2c",
 }
 
 
@@ -15631,6 +15631,134 @@ R11_CASES = [
      "compiled": r11_source_refusal_case("yaml_near_miss", "QT-001")},
 ]
 
+R12_PRECEDING = "The keeper section binds every keeper below: a keeper record names its keeper once and keeps that name."
+R12_CANON_ONE = "The first keeper stores one record under new_name and returns that record to its caller unchanged."
+R12_HEAD_TEXT = ("The keeper stores one record for its caller and returns that same record on every later read "
+                 "without changing its keeper name, its stored words or its order among the other keeper records "
+                 "held by this keeper for the same caller in the same keeping round.")
+R12_INSERT_TEXT = R12_HEAD_TEXT.replace("returns that same record", "returns that same carefully checked record")
+R12_DL_CANON = ("The keeper keeps each keeper record for seven days under RP-KEEP-7D. "
+                "This decision supersedes earlier pending keeper statements in their owner units.")
+R12_SCHEMA_TEXT = ("The keeper payload is the exact closed Plans/r12_keeper.schema.json payload. "
+                   "Its missing companion Plans/r12_missing.schema.json is named here as well. "
+                   "The writer sets payload.keeper_id and payload.ghost_field on every write.")
+R12_BOILERPLATE = "Covered source spans remain losslessly available for exact-text audit."
+R12_REAL_CRITERION = "The stored record keeps its keeper name."
+R12_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["keeper_id", "mode"],
+              "properties": {"keeper_id": {"type": "string", "minLength": 1, "maxLength": 64},
+                             "mode": {"enum": ["open", "shut"]},
+                             "note": {"type": "string", "maxLength": 10}},
+              "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "pm.r12.keeper.v1"}
+
+
+def r12_unit(lines: list[str], unit_id: str, name: str, text: str, criteria: list[str]) -> tuple[int, int]:
+    heading = len(lines) + 1
+    lines += [f"### {unit_id} - {name}", "", text, ""]
+    fence = len(lines) + 1
+    lines += ["```yaml", f"plan_unit_id: {unit_id}", "acceptance_criteria:"] + [
+        f"  - {json.dumps(item)}" for item in criteria] + ["```", ""]
+    return heading, fence
+
+
+def r12_record(root: Path, doc: str, unit_id: str, name: str, text: str, criteria: list[str],
+               place: tuple[int, int], extra: dict[str, Any]) -> None:
+    heading, fence = place
+    location = {"path": doc, "heading": f"{unit_id} - {name}", "heading_level": 3, "heading_line": heading,
+                "line": fence}
+    unit = {"plan_unit_id": unit_id, "owner_doc": doc, "canonical_text": text, "acceptance_criteria": criteria,
+            "depends_on": [], "status": "accepted", "unit_type": "requirement", "context_scope": "r12",
+            "reasoning_tier": "standard", "gui_related": False, "preserved_exact_tokens": [],
+            "negative_constraints": [], "validation_surfaces": [], "implementation_surfaces": [doc],
+            "source_lineage": [], "source_location": location, **extra}
+    with (root / "Plans/.plan_index/plan_units.jsonl").open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(unit) + "\n")
+    with (root / "Plans/.plan_index/acceptance_units.jsonl").open("a", encoding="utf-8") as handle:
+        handle.write("".join(json.dumps(
+            {"acceptance_unit_id": f"{unit_id}-A{number:03d}", "plan_unit_id": unit_id, "criterion": criterion,
+             "criterion_index": number, "owner_doc": doc, "gui_related": False, "source_location": location}) + "\n"
+            for number, criterion in enumerate(criteria, 1)))
+
+
+def r12_fixture(module: ModuleType, compiler: Path) -> dict[str, Any]:
+    folder = tempfile.mkdtemp(prefix="wn-r12-")
+    root = Path(folder)
+    (root / "Plans/.plan_index").mkdir(parents=True)
+    (root / "Plans/.plan_index/plan_units.jsonl").write_text("", encoding="utf-8")
+    (root / "Plans/.plan_index/acceptance_units.jsonl").write_text("", encoding="utf-8")
+    (root / "Plans/deferred_acceptance_criteria_registry.json").write_text(json.dumps({"items": []}), encoding="utf-8")
+    (root / "Plans/plans_to_code_handoff.schema.json").write_text(
+        json.dumps({"$defs": {"worknode_request": {}, "build_phase": {"enum": BUILD_PHASES}}}), encoding="utf-8")
+    (root / "Plans/r12_keeper.schema.json").write_text(json.dumps(R12_SCHEMA, indent=1) + "\n", encoding="utf-8")
+    doc = "Plans/R12Main.md"
+    lines = ["# R12 main", "",
+             "- The separate `old.name` name is retired, with no alias; live writes use `new_name` instead.", "",
+             "## Keeper section", "", R12_PRECEDING, ""]
+    places: dict[str, tuple[int, int]] = {}
+    places["R12-001"] = r12_unit(lines, "R12-001", "First keeper", R12_CANON_ONE,
+                                 [R12_REAL_CRITERION, R12_BOILERPLATE])
+    places["R12-002"] = r12_unit(lines, "R12-002", "Head keeper", R12_HEAD_TEXT, [R12_REAL_CRITERION])
+    places["R12-003"] = r12_unit(lines, "R12-003", "Inserted keeper", R12_INSERT_TEXT, [R12_REAL_CRITERION])
+    cite_text = "The fourth keeper uses RP-KEEP-7D under DL-901 for every record it keeps."
+    places["R12-004"] = r12_unit(lines, "R12-004", "Citing keeper", cite_text, [R12_REAL_CRITERION])
+    places["R12-005"] = r12_unit(lines, "R12-005", "Schema keeper", R12_SCHEMA_TEXT, [R12_REAL_CRITERION])
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    r12_record(root, doc, "R12-001", "First keeper", R12_CANON_ONE, [R12_REAL_CRITERION, R12_BOILERPLATE],
+               places["R12-001"],
+               {"validation_surfaces": ["python3 -m unittest tests.test_r12_keeper", "Plans/r12_keeper.schema.json"],
+                "implementation_surfaces": [doc, "Plans/r12_keeper.schema.json", "scripts/r12_keeper.py",
+                                            "tests/test_r12_keeper.py"],
+                "preserved_exact_tokens": ["new_name", "old.name"]})
+    r12_record(root, doc, "R12-002", "Head keeper", R12_HEAD_TEXT, [R12_REAL_CRITERION], places["R12-002"], {})
+    r12_record(root, doc, "R12-003", "Inserted keeper", R12_INSERT_TEXT, [R12_REAL_CRITERION], places["R12-003"], {})
+    r12_record(root, doc, "R12-004", "Citing keeper", cite_text, [R12_REAL_CRITERION], places["R12-004"], {})
+    r12_record(root, doc, "R12-005", "Schema keeper", R12_SCHEMA_TEXT, [R12_REAL_CRITERION], places["R12-005"],
+               {"implementation_surfaces": [doc, "Plans/r12_keeper.schema.json"]})
+    dl_doc = "Plans/Decision_Log.md"
+    dl_lines = ["# Decision log", "", "## Decisions", ""]
+    dl_place = r12_unit(dl_lines, "DL-901", "Keeper keeping", R12_DL_CANON, [R12_REAL_CRITERION])
+    (root / dl_doc).write_text("\n".join(dl_lines), encoding="utf-8")
+    r12_record(root, dl_doc, "DL-901", "Keeper keeping", R12_DL_CANON, [R12_REAL_CRITERION], dl_place,
+               {"unit_type": "decision"})
+    index = module.PlanIndex(root, None)
+    return {"folder": folder, "root": root, "index": index,
+            "first": r11_compile(module, index, root, ["R12-001"], "r12-first", None)}
+
+
+def r12_surfaces_case(found: dict[str, Any]) -> list[str]:
+    held = found["first"]
+    packet = held.get("packet") or ""
+    worknode = held.get("worknode") or {}
+    read_set = (worknode.get("request") or {}).get("read_set") or []
+    problems = []
+    for entry in ("python3 -m unittest tests.test_r12_keeper", "Plans/r12_keeper.schema.json",
+                  "scripts/r12_keeper.py", "tests/test_r12_keeper.py"):
+        if entry not in packet:
+            problems.append(f"surface {entry!r} is missing from the packet")
+    if "Surfaces of R12-001:" not in packet:
+        problems.append("the packet has no surfaces section for R12-001")
+    for path in ("Plans/r12_keeper.schema.json", "scripts/r12_keeper.py", "tests/test_r12_keeper.py"):
+        if path not in read_set:
+            problems.append(f"surface file {path} is missing from read_set {read_set}")
+    return problems
+
+
+def r12_preceding_case(found: dict[str, Any]) -> list[str]:
+    packet = found["first"].get("packet") or ""
+    problems = []
+    if R12_PRECEDING not in packet:
+        problems.append("the section prose before R12-001 is missing from the packet")
+    if "Text before R12-001 in its section" not in packet:
+        problems.append("the packet has no preceding-text section for R12-001")
+    return problems
+
+
+R12_CASES = [
+    {"id": "r12-surfaces-carried", "source": "round 12 fix 1: a unit's YAML surfaces reach its packet text and read_set",
+     "compiled": r12_surfaces_case},
+    {"id": "r12-preceding-prose-carried", "source": "round 12 fix 1: section prose before the unit heading reaches the packet",
+     "compiled": r12_preceding_case},
+]
+
 
 def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]:
     marks = getattr(module, "retirement_lines", lambda passage: [])
@@ -15752,6 +15880,19 @@ def run(compiler: Path) -> dict[str, Any]:
                 problems = [f"converted fixture failed: {held['error']}"] + problems
         except Exception as error:
             problems = [f"compiler lacks what this case needs: {type(error).__name__}: {error}; {held.get('error', '')}"]
+        verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
+                         "problems": problems})
+    try:
+        r12 = r12_fixture(module, compiler)
+    except Exception as error:
+        r12 = {"error": f"{type(error).__name__}: {error}"}
+    for case in R12_CASES:
+        try:
+            problems = case["compiled"](r12)
+            if r12.get("error"):
+                problems = [f"round 12 fixture failed: {r12['error']}"] + problems
+        except Exception as error:
+            problems = [f"compiler lacks what this case needs: {type(error).__name__}: {error}; {r12.get('error', '')}"]
         verdicts.append({"id": case["id"], "source": case["source"], "status": "fail" if problems else "pass",
                          "problems": problems})
     failed = [verdict["id"] for verdict in verdicts if verdict["status"] == "fail"]

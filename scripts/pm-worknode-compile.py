@@ -24,7 +24,7 @@ import jsonschema
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPILER_VERSION = "0.14.0"
+COMPILER_VERSION = "0.15.0"
 FORMAT_CHECKS_FROM = (0, 5, 0)
 AMENDMENT_CHECKS_FROM = (0, 6, 0)
 ROUND4_CHECKS_FROM = (0, 7, 0)
@@ -33,6 +33,8 @@ ROUND6_CHECKS_FROM = (0, 9, 0)
 ROUND7_CHECKS_FROM = (0, 10, 0)
 ROUND8_CHECKS_FROM = (0, 11, 0)
 ROUND10_CHECKS_FROM = (0, 13, 0)
+ROUND12_PACKET_FROM = (0, 15, 0)
+ROUND12_CARDS_FROM = (0, 15, 1)
 COORDINATOR_STATES = ("ready", "started", "landed", "done", "reopened", "revoked", "blocked")
 EXPORTED_STATES = ("intake_pending",) + COORDINATOR_STATES
 SCREENSHOT_HARNESS = "slint_headless_screenshot"
@@ -2472,6 +2474,8 @@ class BindingReferences:
         self.lineage_places: dict[str, tuple[str, int, int, str]] | None = None
         self.prose: dict[str, tuple[str, list[tuple[str, int, int, str]]]] = {}
         self.prose_quotes: dict[str, list[tuple[str, tuple[int, int] | None]]] = {}
+        self.preceding: dict[str, tuple[str, list[int], set[int]]] = {}
+        self.preceding_by_doc: dict[str, dict[int, tuple[str, list[int], set[int]]]] = {}
         self.with_prose: dict[str, set[str]] = {}
         self.cache: dict[str, list[dict[str, Any]]] = {}
         self.bodies: dict[str, list[tuple[int, dict[str, Any]]]] = {}
@@ -2735,6 +2739,61 @@ class BindingReferences:
         self.prose[unit_id] = ("\n".join(kept).strip(), merged)
         self.prose_quotes[unit_id] = quotes
         return self.prose[unit_id]
+
+    def parent_heading(self, doc: str, heading_line: int, level: int) -> int | None:
+        parent = None
+        for number, depth, _ in self.headings(doc):
+            if number >= heading_line:
+                break
+            if depth < level:
+                parent = number
+        return parent
+
+    def preceding_intros(self, doc: str) -> dict[int, tuple[str, list[int], set[int]]]:
+        if doc in self.preceding_by_doc:
+            return self.preceding_by_doc[doc]
+        intros: dict[int, tuple[str, list[int], set[int]]] = {}
+        self.preceding_by_doc[doc] = intros
+        lines = self.doc_lines(doc)
+        if not lines or not doc.endswith(".md"):
+            return intros
+        firsts: dict[int, int] = {}
+        for heading_line, unit_id in self.unit_heads.get(doc, []):
+            level = self.index.units[unit_id]["source_location"].get("heading_level", 3)
+            parent = self.parent_heading(doc, heading_line, level)
+            if parent is not None:
+                firsts[parent] = min(firsts.get(parent, heading_line), heading_line)
+        owners = self.line_owners(doc)
+        history = self.index.owner_rules.history(doc)
+        for parent, first in firsts.items():
+            end = heading_top(lines, first) - 1
+            numbers = [number for number in range(parent, end + 1)
+                       if number == parent or owners[number] is None]
+            while numbers and not lines[numbers[0] - 1].strip():
+                numbers.pop(0)
+            while numbers and not lines[numbers[-1] - 1].strip():
+                numbers.pop()
+            if not any(lines[number - 1].strip() and not HEADING.match(lines[number - 1]) for number in numbers):
+                continue
+            historical = {number for number in numbers
+                          if history.get(number, {}).get("out") not in (None, *LIVE_MARKS)}
+            text = "\n".join(("[history] " if number in historical and lines[number - 1].strip() else "")
+                             + lines[number - 1] for number in numbers).strip()
+            intros[parent] = (text, numbers, historical)
+        return intros
+
+    def preceding_prose(self, unit_id: str) -> tuple[str, list[int], set[int]]:
+        if unit_id in self.preceding:
+            return self.preceding[unit_id]
+        self.preceding[unit_id] = ("", [], set())
+        location = self.index.units[unit_id]["source_location"]
+        doc = location.get("path", "")
+        if "heading_line" not in location or not doc.endswith(".md"):
+            return self.preceding[unit_id]
+        parent = self.parent_heading(doc, location["heading_line"], location.get("heading_level", 3))
+        if parent is not None:
+            self.preceding[unit_id] = self.preceding_intros(doc).get(parent, ("", [], set()))
+        return self.preceding[unit_id]
 
     def definitions(self) -> dict[str, list[dict[str, Any]]]:
         if self.rows is not None:
@@ -4106,7 +4165,8 @@ def context_open_gap(binding: dict[str, Any]) -> tuple[str | None, str | None]:
     return "Context incomplete: owner text the source units bind to is not in this packet. " + ". ".join(parts) + ".", unit
 
 
-def context_budget_note(binding: dict[str, Any], truncated: list[str], prose_cut: list[str] = ()) -> str | None:
+def context_budget_note(binding: dict[str, Any], truncated: list[str], prose_cut: list[str] = (),
+                        preceding_cut: list[str] = ()) -> str | None:
     parts = []
     if truncated:
         parts.append(f"{len(truncated)} context unit{'s' if len(truncated) > 1 else ''} shown by heading only: "
@@ -4114,6 +4174,9 @@ def context_budget_note(binding: dict[str, Any], truncated: list[str], prose_cut
     if prose_cut:
         parts.append(f"{len(prose_cut)} context unit{'s' if len(prose_cut) > 1 else ''} shown without the text after "
                      "their YAML block: " + ", ".join(prose_cut))
+    if preceding_cut:
+        parts.append(f"{len(preceding_cut)} context unit{'s' if len(preceding_cut) > 1 else ''} shown without the "
+                     "section text before their heading: " + ", ".join(preceding_cut))
     if binding["cut_rules"]:
         parts.append(f"{len(binding['cut_rules'])} owner-rule passage{'s' if len(binding['cut_rules']) > 1 else ''} picked by "
                      f"shared terms and left out by the {binding['budget']:,}-character plan-wide rules budget, shared fairly "
@@ -4303,7 +4366,7 @@ def build_request(index: PlanIndex, group: list[str], kind: str, layout: dict[st
     read_set = sorted({index.units[unit_id]["owner_doc"] for unit_id in group + context["depends_outside_ids"] + context[
         "owner_contract_ids"]} | {path for unit_id in group for path in index.plan_paths(unit_id)} | {
         index.families[event_type]["schema_path"] for unit_id in group for event_type in index.unit_families(unit_id)
-        if index.families[event_type]["schema_path"]})
+        if index.families[event_type]["schema_path"]} | surface_files(index, group))
     lane = "gui_frontend_worker" if kind == "screen" else ("high_effort_worker" if is_risky else "worker")
     profile = {"gui_frontend_worker": "gui_frontend_worker_model", "high_effort_worker": "high_effort_worker_model"}.get(
         lane, "worker_model")
@@ -5022,7 +5085,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
             if unit_id in native_home and unit_id in static_home and not unit_shares(index, unit_id):
                 worknode["findings"] += share_findings(index, worknode_id, unit_id, static_home[unit_id], native_home[unit_id])
         binding = context["binding"]
-        text, truncated, named_sizes, prose_cut = render_context(index, worknode, coverage, budget, binding)
+        text, truncated, named_sizes, prose_cut, preceding_cut = render_context(
+            index, worknode, coverage, budget, binding)
         packet_text = text
         packet_stats: ConvertedStats | None = None
         if converted is not None:
@@ -5064,7 +5128,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                 worknode["findings"].append({
                     "finding_id": f"F-{worknode_id}-lineage-{unit_id}", "kind": "unsettled_detail", "plan_unit_id": unit_id,
                     "text": cut, "disposition": "open_gap", "severity": "medium"})
-        note = context_budget_note(binding, truncated, prose_cut)
+        note = context_budget_note(binding, truncated, prose_cut, preceding_cut)
         if note:
             worknode["findings"].append({
                 "finding_id": f"F-{worknode_id}-context-budget", "kind": "split_or_merge", "plan_unit_id": group[0],
@@ -5107,7 +5171,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                               "flagged": [{"status": ref["status"], "kind": ref["kind"], "written": ref["written"],
                                            "target": ref["target"], "named_by": ref["named_by"]}
                                           for ref in binding["refs"] if ref["status"] != "resolved"],
-                              "cut": truncated + binding["cut_rules"], "prose_cut": prose_cut, "lineage_flagged": lineage_flagged,
+                              "cut": truncated + binding["cut_rules"], "prose_cut": prose_cut,
+                              "preceding_cut": preceding_cut, "lineage_flagged": lineage_flagged,
                               "open_gap": bool(gap), "budget_note": bool(note), "size_flag": bool(oversize)}})
         if packet_stats is not None:
             worknodes[-1]["converted"] = packet_stats.receipt(len(packet_text))
@@ -5335,17 +5400,48 @@ class ConvertedHistory:
         return lines
 
 
+SURFACE_FIELDS = ("validation_surfaces", "implementation_surfaces")
+FENCE_FIELD = re.compile(re.escape("\u27e6") + r"line in ([a-z_]+):")
+SURFACE_FILE = re.compile(r"[\w./~:@$-]+")
+
+
+def unit_surfaces(index: PlanIndex, unit_id: str) -> list[tuple[str, str]]:
+    unit = index.units[unit_id]
+    return [(kind, str(entry)) for kind, field in (("validation", "validation_surfaces"),
+                                                   ("implementation", "implementation_surfaces"))
+            for entry in unit.get(field) or [] if str(entry).strip()]
+
+
+def surface_files(index: PlanIndex, group: list[str]) -> set[str]:
+    files = set()
+    for unit_id in group:
+        for _, entry in unit_surfaces(index, unit_id):
+            value = entry.strip().removeprefix("./")
+            if "/" in value and SURFACE_FILE.fullmatch(value):
+                files.add(value)
+    return files
+
+
+def fence_field(run: str) -> str | None:
+    match = FENCE_FIELD.search(run)
+    return match.group(1) if match else None
+
+
 class ContextRenderer:
     def __init__(self, index: PlanIndex, budget: int, converted: ConvertedPlans | None = None,
-                 stats: ConvertedStats | None = None) -> None:
+                 stats: ConvertedStats | None = None, round12: bool = True, cards: bool = False) -> None:
         self.index = index
         self.budget = budget
         self.converted = converted
+        self.round12 = round12
+        self.cards = cards
         self.stats = stats if stats is not None else ConvertedStats()
         self.used = 0
         self.heads: list[str] = []
         self.truncated: list[str] = []
         self.prose_cut: list[str] = []
+        self.preceding_cut: list[str] = []
+        self.surface_fence: dict[str, tuple[str, str | None, tuple[str, ...]]] = {}
 
     def heading(self, unit_id: str, note: str = "") -> str:
         unit = self.index.units[unit_id]
@@ -5364,9 +5460,28 @@ class ContextRenderer:
         self.stats.record_after_fence(doc, legend, runs, disposition)
         return runs
 
+    def fence_parts(self, unit_id: str) -> tuple[str, str | None, tuple[str, ...], tuple[str, ...]]:
+        doc = self.index.units[unit_id]["source_location"]["path"]
+        if self.converted is None:
+            return doc, None, (), ()
+        legend, runs = self.converted.after_unit_fence(self.index, unit_id)
+        if not self.round12:
+            return doc, legend, runs, ()
+        other = tuple(run for run in runs if fence_field(run) not in SURFACE_FIELDS)
+        surface = tuple(run for run in runs if fence_field(run) in SURFACE_FIELDS)
+        return doc, legend, other, surface
+
+    def stash_surface_fence(self, unit_id: str, disposition: str) -> tuple[str, ...]:
+        doc, legend, other, surface = self.fence_parts(unit_id)
+        if self.converted is not None:
+            self.stats.record_after_fence(doc, legend, other, disposition)
+            self.surface_fence[unit_id] = (doc, legend, surface)
+        return other
+
     def with_after_fence(self, unit_id: str, quote: ConvertedQuote) -> ConvertedQuote:
         canonical = self.index.units[unit_id]["canonical_text"]
-        runs = self.after_fence(unit_id, "printed" if canonical.strip() and quote.text.strip() else "dropped_not_printed")
+        runs = self.stash_surface_fence(
+            unit_id, "printed" if canonical.strip() and quote.text.strip() else "dropped_not_printed")
         if not runs or not canonical.strip() or not quote.text.strip():
             return quote
         at = quote.text.find(canonical)
@@ -5377,6 +5492,45 @@ class ContextRenderer:
         else:
             at = len(quote.text.rstrip("\n"))
         return ConvertedQuote(quote.text, quote.labels + [(at, "".join(runs))], quote.spans)
+
+    def preceding_lines(self, unit_id: str, doc: str, preceding: tuple[str, list[int], set[int]]) -> list[str]:
+        text, numbers, historical = preceding
+        if not text:
+            return []
+        header = f"Text before {unit_id} in its section ({doc} L{numbers[0]}-L{numbers[-1]}):"
+        if self.converted is None:
+            return [header, text]
+        lines = self.index.references.doc_lines(doc)
+        pieces = []
+        for number in numbers:
+            piece = self.converted.quote(doc, lines[number - 1], ((number, number),))
+            if number in historical and lines[number - 1].strip():
+                piece = ConvertedQuote.join([ConvertedQuote("[history] "), piece], "")
+            pieces.append(piece)
+        shown = self.stats.render(ConvertedQuote.join(pieces).strip(), "preceding", doc, unit_id)
+        return [header, shown]
+
+    def surfaces_lines(self, unit_id: str, doc: str, surfaces: list[tuple[str, str]]) -> list[str]:
+        stashed = self.surface_fence.pop(unit_id, None)
+        if not surfaces:
+            if stashed is not None:
+                held_doc, legend, runs = stashed
+                self.stats.record_after_fence(held_doc, legend, runs, "dropped_not_printed")
+            return []
+        lines = [f"Surfaces of {unit_id}:"]
+        if self.converted is None:
+            lines.extend(f"- {kind}: {entry}" for kind, entry in surfaces)
+            return lines
+        pieces = []
+        for kind, entry in surfaces:
+            quote = self.converted.quote(doc, entry, converted_unit_spans(self.index, unit_id))
+            pieces.append(ConvertedQuote.join([ConvertedQuote(f"- {kind}: "), quote], ""))
+        lines.append(self.stats.render(ConvertedQuote.join(pieces), "surfaces", doc, unit_id))
+        if stashed is not None:
+            held_doc, legend, runs = stashed
+            self.stats.record_after_fence(held_doc, legend, runs, "printed")
+            lines.extend(run.lstrip("\n") for run in runs)
+        return lines
 
     def delta_lines(self, head: str, unit_id: str, own: bool) -> list[str]:
         lines = [f"Same text as {head}, except:"]
@@ -5420,6 +5574,9 @@ class ContextRenderer:
             heading = self.heading(unit_id, " [heading only: context budget]")
             return saved.apply(heading) if saved else heading
         prose = self.index.references.unit_prose(unit_id)[0]
+        surfaces = unit_surfaces(self.index, unit_id) if self.round12 else []
+        surfaces_chars = sum(len(kind) + len(entry) + 4 for kind, entry in surfaces)
+        preceding = self.index.references.preceding_prose(unit_id) if self.round12 else ("", [], set())
         note = ""
         prose_cut = saved.prose_cut if saved else (
             enforce_budget and self.used + cost + len(prose) + criteria_chars > self.budget)
@@ -5427,8 +5584,16 @@ class ContextRenderer:
             self.prose_cut.append(unit_id)
             prose = ""
             note = " [its text after the YAML block left out: context budget]"
+        preceding_cut = saved.preceding_cut if saved else (
+            enforce_budget and bool(preceding[0]) and self.used + cost + len(prose) + criteria_chars
+            + surfaces_chars + len(preceding[0]) > self.budget)
+        if preceding[0] and preceding_cut:
+            self.preceding_cut.append(unit_id)
+            preceding = ("", [], set())
+            note += " [its section text before the heading left out: context budget]"
         lines = [self.heading(unit_id, note)]
         doc = unit["source_location"]["path"]
+        lines.extend(self.preceding_lines(unit_id, doc, preceding))
         own = role == "source"
         if head is None:
             self.heads.append(unit_id)
@@ -5448,7 +5613,7 @@ class ContextRenderer:
                 lines.append(self.stats.render(quote, "unit", doc, unit_id, own) if quote is not None
                              else self.index.text(unit_id))
         else:
-            self.after_fence(unit_id, "dropped_shorthand")
+            self.stash_surface_fence(unit_id, "dropped_shorthand")
             lines.extend(self.delta_lines(head, unit_id, own))
         if prose:
             shown = prose
@@ -5464,7 +5629,8 @@ class ContextRenderer:
                              for item in criteria)
             else:
                 lines.extend(f"- {shown_criterion(item)}" for item in criteria)
-        self.used += cost + len(prose) + criteria_chars
+        lines.extend(self.surfaces_lines(unit_id, doc, surfaces))
+        self.used += cost + len(prose) + criteria_chars + surfaces_chars + len(preceding[0])
         block = "\n".join(lines) + "\n"
         return saved.apply(block) if saved else block
 
@@ -5546,7 +5712,7 @@ def render_owner_passages(index: PlanIndex, binding: dict[str, Any],
 
 def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[str, str], budget: int,
                    binding: dict[str, Any] | None = None, converted: ConvertedPlans | None = None,
-                   stats: ConvertedStats | None = None, selection: SavedContextSelection | None = None) -> tuple[str, list[str], list[tuple[str, int]], list[str]]:
+                   stats: ConvertedStats | None = None, selection: SavedContextSelection | None = None) -> tuple[str, list[str], list[tuple[str, int]], list[str], list[str]]:
     held_stats = stats if stats is not None else ConvertedStats()
     context = worknode["context"]
     named = set(binding["named"]) if binding else set()
@@ -5558,7 +5724,9 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
             named_sizes.append((f"{unit_id} in {index.units[unit_id]['owner_doc'].removeprefix('Plans/')}", len(rendered)))
         return rendered
 
-    renderer = ContextRenderer(index, budget, converted, held_stats)
+    renderer = ContextRenderer(index, budget, converted, held_stats,
+                               compiled_from(worknode, ROUND12_PACKET_FROM),
+                               compiled_from(worknode, ROUND12_CARDS_FROM))
     sections = [f"# Context for {worknode['worknode_id']}\n"]
     overriding = [ref for ref in worknode["decision_records"] if ref["overrides_text"]]
     if overriding:
@@ -5641,7 +5809,7 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
         for legend, docs in converted.legend_groups(held_stats.parts):
             held.append(f"{', '.join(docs)}:\n{legend}\n")
         sections.insert(1, "\n".join(held))
-    return "\n".join(sections), renderer.truncated, named_sizes, renderer.prose_cut
+    return "\n".join(sections), renderer.truncated, named_sizes, renderer.prose_cut, renderer.preceding_cut
 
 
 PACKET_CROSS_HEADING = "## 3. Cross-plan context\n"
@@ -5658,6 +5826,7 @@ class SavedContextHeading:
         self.text = text
         self.cut = " [heading only: context budget]" in text
         self.prose_cut = " [its text after the YAML block left out: context budget]" in text
+        self.preceding_cut = " [its section text before the heading left out: context budget]" in text
 
     def apply(self, block: str) -> str:
         return self.text + "\n" + block.partition("\n")[2]
