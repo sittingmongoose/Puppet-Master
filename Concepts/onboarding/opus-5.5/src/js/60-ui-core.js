@@ -1143,7 +1143,7 @@
     const releaseStage = () => { if (S.stageTok === stageTok) O55.art.release(S.root.querySelector('.o55-stage')); };
     const h = layer.querySelector('#o55-h');
     /* the scene heading takes programmatic focus when the screen settles, unless the person is already inside it */
-    const focusHeading = () => O55.motion.after(60, () => { const a = document.activeElement; if (h && S.open && !(a && a !== layer && layer.contains(a))) h.focus({ preventScroll: true }); });
+    const focusHeading = () => O55.motion.after(60, () => { const a = document.activeElement; if (h && S.open && !(window.PipSoundMenu && window.PipSoundMenu.isOpen) && !(a && a !== layer && layer.contains(a))) h.focus({ preventScroll: true }); });
     U.announce(O55.stages.progress(S, def).announce + '. ' + (val(def.title) || ''), S.root.querySelector('.o55-win'));
     if (onBranch(S.sess.screen)) def.mounted && def.mounted(S, layer, true);
     if (!hold) { leave(); focusHeading(); skin('screen', layer, dir); O55.motion.real.setTimeout(armStageTokens, 1600); return; }

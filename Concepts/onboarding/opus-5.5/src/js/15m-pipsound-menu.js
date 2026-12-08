@@ -48,6 +48,11 @@
       + `<button type="button" class="psm-item psm-skip" data-psm-skip hidden>${IC.next}<span class="psm-name">Next song</span></button>`;
     document.body.appendChild(el);
     el.addEventListener('click', onClick);
+    ['keydown', 'keyup', 'keypress'].forEach((ev) => {
+      el.addEventListener(ev, (e) => {
+        if (shown && inOnb) e.stopPropagation();
+      });
+    });
     el.addEventListener('keydown', (e) => {
       if (!shown || e.key !== 'Tab') return;
       const f = focusables();
@@ -100,7 +105,6 @@
           }
         }
       });
-      dlgObs.observe(document.body, { childList: true });
     }
     G.addEventListener('resize', () => { if (shown) place(); });
     if (P()) ['mute', 'song', 'jukebox', 'look', 'music', 'volume', 'unlock'].forEach((t) => P().on(t, () => { if (shown) sync(); }));
@@ -173,6 +177,7 @@
     inOnb = nextInOnb;
     shown = true;
     el.hidden = false;
+    if (dlgObs) dlgObs.observe(document.body, { childList: true });
     sync();
     place();
     a.setAttribute('aria-expanded', 'true');
@@ -189,6 +194,7 @@
     if (!el || !shown) return;
     shown = false;
     inOnb = false;
+    if (dlgObs) dlgObs.disconnect();
     el.hidden = true;
     if (anchor) {
       anchor.setAttribute('aria-expanded', 'false');

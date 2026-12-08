@@ -1217,12 +1217,12 @@
       if (!pageStrip || !moreWrap) return;
       resetPageTabsOverflow();
       void bar.offsetWidth;
-      if (naturalOverflow() <= 0 && bar.scrollWidth <= bar.clientWidth) return;
+      if (naturalOverflow() <= 0) return;
 
       moreWrap.hidden = false;
       void moreWrap.offsetWidth;
       var guard = 12;
-      while ((naturalOverflow() > 0 || bar.scrollWidth > bar.clientWidth) && guard-- > 0) {
+      while (naturalOverflow() > 0 && guard-- > 0) {
         var tabs = pageTabs().filter(function (t) {
           return !t.classList.contains('is-overflow');
         });
@@ -1298,10 +1298,9 @@
         pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
       } catch (e1) {}
       function hMargins(el) {
+        if (el === notify) return 0;
         try {
           var m = window.getComputedStyle(el);
-          /* auto margins (the notify slot's centering spacers) must not count
-             as needed width */
           var ml = m.marginLeft;
           var mr = m.marginRight;
           var left = (ml === 'auto') ? 0 : (parseFloat(ml) || 0);
@@ -1311,50 +1310,60 @@
       }
       var kids = Array.prototype.slice.call(bar.children);
       var sum = 0;
-      kids.forEach(function (el, i) {
-        if (i) sum += gap;
+      var visKids = 0;
+      kids.forEach(function (el) {
+        if (el.hidden) return;
+        try {
+          var ecs = window.getComputedStyle(el);
+          if (ecs.display === 'none' || ecs.position === 'absolute' || ecs.position === 'fixed') return;
+        } catch (e0) {}
+        if (visKids++) sum += gap;
         var w = 0;
         if (el === wrap) {
           var mode = wrap.getAttribute('data-mode');
-          if (mode === 'icon') w = 32;
+          if (mode === 'icon') w = Math.max(32, btn.offsetWidth || 0);
           else w = parseFloat(wrap.style.getPropertyValue('--tb-search-w')) || searchMaxPx();
-          /* the wrap's own horizontal padding (min-gap guard against the
-             centered notify slot) is real width on top of --tb-search-w */
           try {
             var wcs = window.getComputedStyle(wrap);
             w += (parseFloat(wcs.paddingLeft) || 0) + (parseFloat(wcs.paddingRight) || 0);
           } catch (e3) {}
+          w = Math.max(w, el.offsetWidth || 0);
         } else if (el === notify) {
-          w = parseFloat(notify.style.getPropertyValue('--rs-stack-w')) || NOTIFY_MAX;
+          w = Math.max(parseFloat(notify.style.getPropertyValue('--rs-stack-w')) || NOTIFY_MAX, el.offsetWidth || 0);
         } else if (el === themeWrap) {
-          if (themeWrap.getAttribute('data-mode') === 'icon') w = THEME_ICON;
+          if (themeWrap.getAttribute('data-mode') === 'icon') w = Math.max(THEME_ICON, el.offsetWidth || 0);
           else w = fullThemeW || Math.max(el.offsetWidth || 0, el.scrollWidth || 0);
         } else if (el === brand) {
-          w = brand.getAttribute('data-mode') === 'mark' ? BRAND_MARK : (fullBrandW || Math.max(el.offsetWidth || 0, el.scrollWidth || 0));
+          w = brand.getAttribute('data-mode') === 'mark' ? Math.max(BRAND_MARK, el.offsetWidth || 0) : (fullBrandW || Math.max(el.offsetWidth || 0, el.scrollWidth || 0));
         } else if (el === projectWrap) {
-          if (projectWrap.getAttribute('data-mode') === 'icon') w = PROJECT_ICON;
+          if (projectWrap.getAttribute('data-mode') === 'icon') w = Math.max(PROJECT_ICON, el.offsetWidth || 0);
           else w = fullProjectW || Math.max(el.offsetWidth || 0, el.scrollWidth || 0);
         } else if (el === pageStrip) {
-          /* Sum visible tabs + more chip so a constrained nav box cannot
-             under-count needed width (offsetWidth alone stalled density). */
           var tw = 0;
+          var pgap = 0;
+          var ppad = 0;
+          try {
+            var pcs = window.getComputedStyle(el);
+            pgap = parseFloat(pcs.gap) || 0;
+            ppad = (parseFloat(pcs.paddingLeft) || 0) + (parseFloat(pcs.paddingRight) || 0);
+          } catch (e4) {}
+          var visTabs = 0;
           pageTabs().forEach(function (t) {
             if (t.classList.contains('is-overflow')) return;
+            if (visTabs++) tw += pgap;
             tw += Math.max(t.offsetWidth || 0, t.scrollWidth || 0);
           });
           if (moreWrap && !moreWrap.hidden) {
-            tw += Math.max(moreWrap.offsetWidth || 0, moreWrap.scrollWidth || 0);
+            if (visTabs++) tw += pgap;
+            tw += (moreWrap.offsetWidth || 0) + hMargins(moreWrap);
           }
-          w = Math.max(tw, el.offsetWidth || 0, el.scrollWidth || 0);
+          w = Math.max(tw + ppad, el.offsetWidth || 0);
         } else {
-          w = Math.max(el.offsetWidth || 0, el.scrollWidth || 0);
+          w = el.offsetWidth || 0;
         }
         sum += w;
-        /* the notify slot owns both auto margins (free-space absorbers for
-           centering); hMargins zeroes autos, so every child counts safely */
         sum += hMargins(el);
       });
-      /* clientWidth includes padding; flex kids live in content box */
       return sum - (bar.clientWidth - pad);
     }
 
@@ -1371,47 +1380,37 @@
       measureProjectFull();
       if (brand) fullBrandW = brand.offsetWidth || fullBrandW;
 
-      var over = Math.max(naturalOverflow(), bar.scrollWidth - bar.clientWidth);
-      if (over <= 0) return;
+      var need = naturalOverflow();
+      if (need <= 0) return;
 
-      var need = over;
-
-      var searchW = SEARCH_MAX;
-      if (need > 0) {
-        var cut = Math.min(need, SEARCH_MAX - SEARCH_MIN);
-        searchW = SEARCH_MAX - cut;
-        setSearchW(searchW);
-      }
+      var cut = Math.min(need, SEARCH_MAX - SEARCH_MIN);
+      setSearchW(SEARCH_MAX - cut);
       void bar.offsetWidth;
-      need = Math.max(naturalOverflow(), bar.scrollWidth - bar.clientWidth);
+      need = naturalOverflow();
       if (need <= 0) return;
 
       setSearchMode('icon');
       void bar.offsetWidth;
-      need = Math.max(naturalOverflow(), bar.scrollWidth - bar.clientWidth);
+      need = naturalOverflow();
       if (need <= 0) return;
 
-      if (need > 0) {
-        var ncut = Math.min(need, NOTIFY_MAX - NOTIFY_MIN);
-        setNotifyW(NOTIFY_MAX - ncut);
-      }
+      var ncut = Math.min(need, NOTIFY_MAX - NOTIFY_MIN);
+      setNotifyW(NOTIFY_MAX - ncut);
       void bar.offsetWidth;
-      need = Math.max(naturalOverflow(), bar.scrollWidth - bar.clientWidth);
+      need = naturalOverflow();
       if (need <= 0) return;
 
       if (brand) {
         setBrandMode('mark');
         void bar.offsetWidth;
-        if (naturalOverflow() <= 0 && bar.scrollWidth <= bar.clientWidth) return;
+        if (naturalOverflow() <= 0) return;
       }
 
-      var pw = fullProjectW || measureProjectFull();
       setProjectMode('icon');
       void bar.offsetWidth;
-      if (naturalOverflow() <= 0 && bar.scrollWidth <= bar.clientWidth) return;
+      if (naturalOverflow() <= 0) return;
 
       fitPageTabsOverflow();
-      void pw;
     }
 
     function schedule() {

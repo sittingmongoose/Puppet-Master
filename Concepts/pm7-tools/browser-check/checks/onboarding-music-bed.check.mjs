@@ -70,13 +70,18 @@ export const tests = {
     const f = await t.app.open(); await musicOnly(f);
     await f.evaluate(() => O55.ui.open({ fresh: true }));
     const sound = f.locator('#pm-o55-onboarding .o55-sound');
-    await sound.click(); await t.equal('sound off before Start', await f.evaluate(() => O55.sound.muted), true);
+    const pick = async state => {
+      if (await f.evaluate(() => !(window.PipSoundMenu && PipSoundMenu.isOpen))) await sound.click();
+      await f.locator(`#psmMenu [data-psm-sound="${state}"]`).click();
+      await t.page.keyboard.press('Escape');
+    };
+    await pick('off'); await t.equal('sound off before Start', await f.evaluate(() => O55.sound.muted), true);
     await f.locator('.o55-layer:not(.o55-out) [data-o55-do="start"]').click();
     await playing(t, 'sound off at Start is silent', false);
-    await sound.click(); await playing(t, 'unmuting starts the wanted bed within 1 s', true);
+    await pick('on'); await playing(t, 'unmuting starts the wanted bed within 1 s', true);
     await audible(t, f, 'Sound enabled');
-    await sound.click(); await playing(t, 'muting stops the bed', false);
-    await sound.click(); await playing(t, 'unmuting again restarts the bed within 1 s', true);
+    await pick('off'); await playing(t, 'muting stops the bed', false);
+    await pick('on'); await playing(t, 'unmuting again restarts the bed within 1 s', true);
     await audible(t, f, 'Sound re-enabled');
   },
   'fresh Start and every music kit have an audible bed': async t => {
