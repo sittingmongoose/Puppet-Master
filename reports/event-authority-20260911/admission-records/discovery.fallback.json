@@ -4,7 +4,7 @@
  "family_id": "event-family-discovery-fallback",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-567",
- "decision_section_sha256": "9201456efba741456ce4921c8c0793df3dbf4d9596e10803fbe07c212876036a",
+ "decision_section_sha256": "a1c5b4aa80bcfd5bf39768550e491b132e6ccba9e9a9fae0bfcf2ce78f294959",
  "registry_before": {
   "revision": "2026-11-15.47",
   "sha256": "5905c3bfa0ef2dc2717c78a1c9fead37768b04207644799040819d6d682ab145",

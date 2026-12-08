@@ -4,7 +4,7 @@
  "family_id": "event-family-run-graph-canonical-locked",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-634",
- "decision_section_sha256": "ec1ef60988c97dcd4a44362c3e4a5fc229893ffae67722f531898856317f2d78",
+ "decision_section_sha256": "5e0c979b4dbc130025c3acf031559f78597ac0fd06f24d1e4306e9174b2473e1",
  "registry_before": {
   "revision": "2026-11-15.114",
   "sha256": "6f3613c725f1849e8096037a2454e9c4e12061cd3a9d9abda5f2186ea5dda2b6",

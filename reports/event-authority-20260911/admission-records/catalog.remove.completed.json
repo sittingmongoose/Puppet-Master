@@ -4,7 +4,7 @@
  "family_id": "event-family-catalog-remove-completed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2472",
- "decision_section_sha256": "58cd6ec0d78e53230549f970dc36132f2b12db0de6d060d4a37150cf0b313497",
+ "decision_section_sha256": "ab763799b466a339aec381cf0523378311c45a26296837b2f169c42189135fdc",
  "registry_before": {
   "revision": "2026-11-16.98",
   "sha256": "4853878504095979ebb4e4ead17a78c6a1cf10a893e04549b3b78250c3aaa379",

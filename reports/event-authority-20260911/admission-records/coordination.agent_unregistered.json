@@ -4,7 +4,7 @@
  "family_id": "event-family-coordination-agent-unregistered",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-532",
- "decision_section_sha256": "8114f86910af4a6fb548103cf9eb98a697ee3f7d67b66861c3b57401f67f0f01",
+ "decision_section_sha256": "adae64d1bd0719449eb40703b98366c2589161d55e6ced6c957974b4c608ed92",
  "registry_before": {
   "revision": "2026-11-15.12",
   "sha256": "c028fffce4f01384230420554e42966f57c438d6fb3808c8ac2afcf8779c28d9",

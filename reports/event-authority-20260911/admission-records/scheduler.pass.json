@@ -4,7 +4,7 @@
  "family_id": "event-family-scheduler-pass",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-549",
- "decision_section_sha256": "97d44a9c03d24e59ce3c4582f7b514c360307ec9034b4d69a559df386bb3af08",
+ "decision_section_sha256": "50970de508c75abc07c26ff50f6aec688e28a28ca760fcd5dff00e557f436548",
  "registry_before": {
   "revision": "2026-11-15.29",
   "sha256": "55362f86cc18aa79521fa842c30005160d956de4c375a3e8f140a8a2fcf92f1e",

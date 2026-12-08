@@ -4,7 +4,7 @@
  "family_id": "event-family-testing-capture-provenance-rejected",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-675",
- "decision_section_sha256": "e833e6f4e02bf64555039492ae2aa2e7b605fc0067d7f333d4d1333fd4a13e88",
+ "decision_section_sha256": "82d489b10cea1a58a383e0daed3f7628e428945be7a01b5dbd00c4ff3cdee2e4",
  "registry_before": {
   "revision": "2026-11-15.155",
   "sha256": "38c8d89c51ddd02769ac174fcb4ea7697974c0329c9b409b90219f27c9cff0ae",

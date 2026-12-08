@@ -4,7 +4,7 @@
  "family_id": "event-family-concern-reopened",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2496",
- "decision_section_sha256": "d40a354791641be33d1580d43ab62867716efcde0f3f5f08cec3b1167b60abd6",
+ "decision_section_sha256": "39034621ece7ab31f59c90474f5ded804a074d60a70a1e7f3a4b131780fba041",
  "registry_before": {
   "revision": "2026-11-16.134",
   "sha256": "84502abdb8e0c80fe5d007c5adde84a871d4bd52c83930c7c0c206dee8e5b422",

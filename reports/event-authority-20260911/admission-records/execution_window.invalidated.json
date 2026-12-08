@@ -4,7 +4,7 @@
  "family_id": "event-family-execution-window-invalidated",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-577",
- "decision_section_sha256": "7cf4ba6cf650153f1638c492655bc454d9b42f009e052ecb40a189e5753d6111",
+ "decision_section_sha256": "dfbc28553ed95ec28dc2f65435d79e01090b12445735f96d2b59b94de6d0cf70",
  "registry_before": {
   "revision": "2026-11-15.57",
   "sha256": "55dfd06ffc76f8f9bbe5b80589e3d55caf1cf6f54f1b5a5abc8ad7ea204daf95",

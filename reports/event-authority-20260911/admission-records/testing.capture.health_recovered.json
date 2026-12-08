@@ -4,7 +4,7 @@
  "family_id": "event-family-testing-capture-health-recovered",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-672",
- "decision_section_sha256": "1735bde1c16ca8148358dd6182f1d083948acd764af6f29825b6afdd42594853",
+ "decision_section_sha256": "7c4581f3e0a8ae28d50e6c08a193834d41bbe1de453e8a4de569eacc7cffa1c0",
  "registry_before": {
   "revision": "2026-11-15.152",
   "sha256": "b5f87586743da53835fcc1a3f16d0de135baf1c0eaf7ddca9f2217fb96492ceb",

@@ -4,7 +4,7 @@
  "family_id": "event-family-forge-pipeline-cancelled",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-594",
- "decision_section_sha256": "7af20bff84074d331c1047fb2d15e9208d012b2361e1a8b75315a2b7d019b7bd",
+ "decision_section_sha256": "118261f17e296fdae5d455a05fc97c0b8446217fa6a803d7ed1af43e8f650e03",
  "registry_before": {
   "revision": "2026-11-15.74",
   "sha256": "ef652b034e36556c9f76d5501ebbc83fd9621582e8d421c14535a61a2278d92a",

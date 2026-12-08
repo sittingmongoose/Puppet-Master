@@ -4,7 +4,7 @@
  "family_id": "event-family-runtime-quota-resume-consent-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-637",
- "decision_section_sha256": "41e002ae0d9ef01523c0bacc2397e887996292e557c1c01da91767b8effb7509",
+ "decision_section_sha256": "97efdc6f7befa0fd26c343f17b421158140688079c2b0e8f91cb43c62f2c4f43",
  "registry_before": {
   "revision": "2026-11-15.117",
   "sha256": "f9b30574b1bccb023b188501f9aabca19108310e50188b922805df765f1e4da8",
