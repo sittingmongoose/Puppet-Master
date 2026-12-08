@@ -8329,6 +8329,9 @@ def row_limit_problems(worknode: dict[str, Any], folder: Path) -> list[str]:
     seen: set[str] = set()
     for owner, check in worknode_checks(worknode):
         for fixture in check.get("fixtures", []):
+            if not isinstance(fixture, dict):
+                problems.append(f"{owner} fixture {fixture!r} is not an object with path and sha256")
+                continue
             listed = fixture.get("path", "")
             if listed in seen:
                 continue
@@ -9657,6 +9660,9 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
                             f"{', '.join(unblocked)}")
         for owner, check in worknode_checks(worknode):
             for fixture in check.get("fixtures", []):
+                if not isinstance(fixture, dict) or "path" not in fixture or "sha256" not in fixture:
+                    problems.append(f"{tag}: {owner} fixture {fixture!r} is not an object with path and sha256")
+                    continue
                 fixture_path = (path.parent / fixture["path"]).resolve()
                 if not fixture_path.exists():
                     problems.append(f"{tag}: {owner} fixture {fixture['path']} is missing")
@@ -9932,7 +9938,8 @@ def overlapping_paths(left: set[str], right: set[str]) -> list[str]:
 def fixture_guide(folder: Path, worknode: dict[str, Any], paths: list[str] | None = None) -> list[str]:
     lines: list[str] = []
     if paths is None:
-        paths = sorted({fixture["path"] for _, check in worknode_checks(worknode) for fixture in check.get("fixtures", [])})
+        paths = sorted({fixture["path"] for _, check in worknode_checks(worknode)
+                        for fixture in check.get("fixtures", []) if isinstance(fixture, dict) and "path" in fixture})
     for path in paths:
         source = folder / path
         if not source.exists():
@@ -10037,7 +10044,8 @@ def check_lines(check: dict[str, Any]) -> list[str]:
         lines.append("Inputs: " + "; ".join(check["inputs"]))
     if check["fixtures"]:
         lines.append("Fixtures: " + ", ".join(f"{fixture['path']} (sha256 {fixture['sha256'][:12]})"
-                                              for fixture in check["fixtures"]))
+                                              for fixture in check["fixtures"]
+                                              if isinstance(fixture, dict) and "path" in fixture and "sha256" in fixture))
     if check["required_artifact"]:
         lines.append(f"Required artifact: {check['required_artifact']}")
     return lines
@@ -10235,7 +10243,8 @@ def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str, 
         for file, line in entries:
             lines += [f"- `{file}`:", "```rust", str(line), "```"]
     lines += fixture_copy_lines(sorted({fixture["path"] for _, check in worknode_checks(worknode)
-                                        for fixture in check.get("fixtures", [])}))
+                                        for fixture in check.get("fixtures", [])
+                                        if isinstance(fixture, dict) and "path" in fixture}))
     if worknode.get("interface"):
         lines += ["", "## Interface (exact names and signatures; other WorkNodes call them)"]
         lines += [f"- `{entry}`" for entry in worknode["interface"]]
@@ -10570,7 +10579,8 @@ def render_checks_attempt(worknode: dict[str, Any], first: dict[str, Any], curre
               "Write only inside: " + (", ".join(tests) or "(the write set names no file under a tests/ folder)"),
               "No product code changes in this attempt: write only these test files and the patches under `.pmb/`, "
               "which never land."]
-    fixtures = sorted({fixture["path"] for check in listed_checks for fixture in check.get("fixtures") or []})
+    fixtures = sorted({fixture["path"] for check in listed_checks for fixture in check.get("fixtures") or []
+                       if isinstance(fixture, dict) and "path" in fixture})
     lines += fixture_copy_lines(fixtures)
     if registrations(worknode):
         lines.append("This WorkNode's registers_in lines are already on the base; you change nothing in those files.")

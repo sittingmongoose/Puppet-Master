@@ -15928,6 +15928,26 @@ def r12_set_case(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+def r12_string_fixture_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    worknode = copy.deepcopy(found["first"].get("worknode") or {})
+    if not worknode:
+        return ["the first compile made no WorkNode to check"]
+    worknode["title"] = "Round twelve keeper title"
+    worknode["acceptance_items"][0]["check"]["fixtures"] = ["fixtures/wide.json"]
+    folder = found["root"] / "r12-string-fixture"
+    folder.mkdir(exist_ok=True)
+    target = folder / f"{worknode['worknode_id']}.json"
+    target.write_text(json.dumps(worknode, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    try:
+        problems = module.check_worknodes(found["index"], [target], found["new_schema"], True)
+    except Exception as error:
+        return [f"check crashes on a string fixture: {type(error).__name__}: {error}"]
+    if not any("is not an object" in problem for problem in problems):
+        return [f"a string fixture is not reported as a shape problem: {problems[:5]!r}"]
+    return []
+
+
 R12_CASES = [
     {"id": "r12-surfaces-carried", "source": "round 12 fix 1: a unit's YAML surfaces reach its packet text and read_set",
      "compiled": r12_surfaces_case},
@@ -15949,6 +15969,8 @@ R12_CASES = [
      "compiled": r12_lint_case},
     {"id": "r12-set-g-and-unknown-refused", "source": "round 12 fix 9: one set rule for compile, schema and check; "
      "WN-G passes and an unknown set is refused", "compiled": r12_set_case},
+    {"id": "r12-string-fixture-reported", "source": "round 12 fix 10: a string fixture is a reported problem, never a crash",
+     "compiled": r12_string_fixture_case},
 ]
 
 
