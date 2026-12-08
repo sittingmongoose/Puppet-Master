@@ -2924,6 +2924,10 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
       PM51.refresh('settings-transfer', { swap: false });
     }
   }
+  function chooseSettingsWorkspace(workspace) {
+    if (workspace !== 'settings-transfer') clearTransferTarget();
+    state.workspace = workspace;
+  }
   function detachedTransferContext() {
     if (state.home || state.workspace !== 'settings-transfer' || window.PM_PAGES?.current !== 'settings') return null;
     const record = transferTarget && window.PM_PROJECTS?.get(transferTarget.project.id);
@@ -3859,7 +3863,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     if (!found) return;
     const alreadyOpen = detailInspectorVisible;
     state.detailSetting = settingId;
-    if (workspaceId) state.workspace = workspaceId;
+    if (workspaceId) chooseSettingsWorkspace(workspaceId);
     saveState();
     updateHash();
     if (!populateDetailInspector()) return;
@@ -4056,9 +4060,8 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   }
 
   function jumpToWorkspace(wsId, behavior) {
-    if (wsId !== 'settings-transfer') clearTransferTarget();
+    chooseSettingsWorkspace(wsId);
     mountContinuousWorkspace(wsId);
-    state.workspace = wsId;
     const sections = domainSectionMap[wsId] || [];
     if (sections[0] && !state.activeSection[wsId]) state.activeSection[wsId] = sections[0].id;
     syncWorkspaceChrome(wsId);
@@ -4090,8 +4093,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
         if (block.getBoundingClientRect().top <= threshold) activeBlock = block.getAttribute('data-workspace-block');
       }
       if (activeBlock && activeBlock !== state.workspace) {
-        if (activeBlock !== 'settings-transfer') clearTransferTarget();
-        state.workspace = activeBlock;
+        chooseSettingsWorkspace(activeBlock);
         syncWorkspaceChrome(activeBlock);
         updateHash();
       }
@@ -4135,7 +4137,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     const block = section.closest('[data-workspace-block]');
     const workspaceId = block?.getAttribute('data-workspace-block') || state.workspace;
     if (workspaceId) {
-      state.workspace = workspaceId;
+      chooseSettingsWorkspace(workspaceId);
       syncWorkspaceChrome(workspaceId);
     }
     setActiveLocalSection(workspaceId, sectionId);
@@ -7226,7 +7228,7 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
       case 'scroll-section': {
         const sectionId = ds(el, 'section');
         const wsId = ds(el, 'workspace');
-        if (wsId && wsId !== state.workspace) state.workspace = wsId;
+        if (wsId && wsId !== state.workspace) chooseSettingsWorkspace(wsId);
         scrollToSection(sectionId);
         return;
       }
@@ -8233,7 +8235,7 @@ publishPending:(key,projectId,binding)=>{
  pending.delete(key);return {ok:true,project_id:projectId,count:Object.keys(staged.values).length,receipt:staged.receipt,fixtureMode:true};
 },
 discardPending:(key)=>({ok:true,discarded:pending.delete(key)})};})(),closeTransientUi:()=>{clearTransferTarget();settingsSoundPreview.stop('settings-surface-close');if(typeof window.PM51_NOTIF_APP_PREVIEW_STOP==='function')window.PM51_NOTIF_APP_PREVIEW_STOP();hideTooltip();closeSearch();closeOverlay(false);document.removeEventListener('keydown',onDetailEsc,true);detailInspectorVisible=false;state.detailSetting=null;closeChapterDrawer();state.resourceRosterOpen=false;const active=document.activeElement;if(window.PM7_SETTINGS_TOME.ownsEvent(active)&&typeof active.blur==='function')active.blur();},
-      returnToProviderInstallation:(providerId,action)=>{state.domain='ai';state.workspace='providers';state.providerTab='installation';if(providerId)state.selectedProvider=providerId;renderApp({soft:true});return {providerId,action};},
+      returnToProviderInstallation:(providerId,action)=>{chooseSettingsWorkspace('providers');state.domain='ai';state.providerTab='installation';if(providerId)state.selectedProvider=providerId;renderApp({soft:true});return {providerId,action};},
       navigate,
       renderApp,
       mountWorkspace:mountContinuousWorkspace,

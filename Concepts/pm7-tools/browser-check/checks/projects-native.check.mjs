@@ -272,8 +272,8 @@ export const tests = {
 		const before = await state();
 		for (const [id, actions, outcome] of [
 			['old-portfolio', ['orch'], 'archived'],
-			['recipe-app', ['orch'], 'Finish setting up'],
-			['experiment', ['orch', 'plan'], 'Repair|Find'],
+			['recipe-app', ['orch'], '[data-plate="resume"] [data-c-key="rs:go"]'],
+			['experiment', ['orch', 'plan'], '[data-plate="repair"] .pjx-choice'],
 			['garden-notes', ['orch', 'plan'], 'Can’t open']
 		]) {
 			const row = f.locator('#pjxc .pjxc-row[data-pid="' + id + '"]');
@@ -283,10 +283,13 @@ export const tests = {
 				await f.locator('[data-c-key="p:' + action + '"]').click();
 				const after = await state();
 				await t.check(id + ' ' + action + ' does not navigate, activate the Project or add a picker row', after.page === 'projects' && after.active === before.active && after.shell === before.shell && JSON.stringify(after.menu) === JSON.stringify(before.menu), JSON.stringify({ before, after }));
-				const response = f.locator('.pjx-dlg:visible .pjx-dlg-title, #rsStage .pmn-title').filter({ hasText: new RegExp(outcome, 'i') }).last();
+				const isInline = outcome.startsWith('[');
+				if (isInline) {
+					await f.waitForFunction(selector => document.activeElement?.matches(selector), outcome);
+				}
+				const response = isInline ? f.locator(outcome).first() : f.locator('#rsStage .pmn-title').filter({ hasText: new RegExp(outcome, 'i') }).last();
 				await response.waitFor({ state: 'visible' });
 				await t.visible(response, id + ' ' + action + ' shows the normal opening response');
-				if (await f.locator('.pjx-dlg:visible').count()) await f.locator('.pjx-dlg:visible .pjx-dlg-x').last().click();
 			}
 		}
 	},
@@ -299,6 +302,7 @@ export const tests = {
 			await f.locator('#projectMenu [data-project="tastebook"]').click();
 		}
 		await f.locator('#tab-settings').click();
+		await f.locator('#panel-settings .domain-link[data-domain="general"]').click();
 		await f.locator('#panel-settings .project-pill:visible').first().waitFor({ state: 'visible' });
 		const before = await f.evaluate(() => {
 			const { home, domain, workspace } = window.PM12_KIMI.getState();
