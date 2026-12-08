@@ -4,7 +4,7 @@
  "family_id": "event-family-debug-investigation-instrumentation-state-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-533",
- "decision_section_sha256": "f49fadd7afd5c133452b0d1a91f7a8392515014e3fcad3aae6a72ab835e0e564",
+ "decision_section_sha256": "5e9da19484cbeaad6c40c809bca9494c15fe6bd363783553013804d86f2b4864",
  "registry_before": {
   "revision": "2026-11-15.13",
   "sha256": "b9160ddb78353de7627fbf020b31fda910efdf7408901077d0320d914191361c",

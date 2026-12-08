@@ -4,7 +4,7 @@
  "family_id": "event-family-external-research-budget-denied",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-579",
- "decision_section_sha256": "9d29ed8a2d16effa2cde5c51263d1938d199d36f47339b6d4251c857c7913d01",
+ "decision_section_sha256": "72d769281e628cb332e811400c3a780fd371aa6f8763e11eb569d4b777cac2c5",
  "registry_before": {
   "revision": "2026-11-15.59",
   "sha256": "56a094c799167ab36ce6d34b161a64c340c4539abbf3c997a3168bd47b6d6fa1",

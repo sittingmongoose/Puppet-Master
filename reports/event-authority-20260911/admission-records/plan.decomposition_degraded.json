@@ -4,7 +4,7 @@
  "family_id": "event-family-plan-decomposition-degraded",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-540",
- "decision_section_sha256": "d447b26a449cefa80468b6d50fd68e58b46c2c810a5297678fffcfe517cdd872",
+ "decision_section_sha256": "d978fb89c8bd1506a90b0b4e0786bae93d9a28644c27c0ddfb601547b0aad67e",
  "registry_before": {
   "revision": "2026-11-15.20",
   "sha256": "c034a235615faab8a5f701cc2a2254adf1606a4e7305a01c54ab16c345d7688c",

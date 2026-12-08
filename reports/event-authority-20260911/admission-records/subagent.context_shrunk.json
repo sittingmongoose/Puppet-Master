@@ -4,7 +4,7 @@
  "family_id": "event-family-subagent-context-shrunk",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-551",
- "decision_section_sha256": "fbe22830fa30e2c461ba9918ddcd2b0438001b6893a511d585b227d2aa1b48fc",
+ "decision_section_sha256": "90182fca9f4bdf4db8030dff9607d8208cb0b1a677cb4a1dd826cc0887975ee2",
  "registry_before": {
   "revision": "2026-11-15.31",
   "sha256": "0428e5d4d0ffdd3d697562725b7a4cbf08d019b15b4351dbf8d08b1f1f50b375",

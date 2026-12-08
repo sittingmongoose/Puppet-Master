@@ -4,7 +4,7 @@
  "family_id": "event-family-artifacts-capture-provenance-inspected",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-552",
- "decision_section_sha256": "c070bfe0e0840194cf452c18709d1e2f67c79e5d72dcbb011bd5b0e8db315b26",
+ "decision_section_sha256": "7dfa0244dd7d8232a0301e046b0380adc649b41618bc4b6c5d9c608871501f0c",
  "registry_before": {
   "revision": "2026-11-15.32",
   "sha256": "d2d57065f2c511a1454357b95068216e098c7d527b7cde1feed1d5dcedbfe524",
