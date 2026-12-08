@@ -27,7 +27,7 @@
   var EXT = window.PM56_EXT;
   if (!EXT || !EXT.slot) return;
   var KEY = 'pm56.chatSound';
-  var S = { muted: false, ctx: null, master: null, last: 0, lastTick: 0, ticks: [], log: [] };
+  var S = { muted: false, level: 1, ctx: null, master: null, last: 0, lastTick: 0, ticks: [], log: [] };
   /* hosted (PMConcept7): Settings owns the sound switch and projects it through setMuted; no local store */
   if (!window.PM56_HOST) { try { S.muted = localStorage.getItem(KEY) === 'off'; } catch (e) { } }
 
@@ -155,11 +155,27 @@
     master.connect(comp); comp.connect(ctx.destination);
     return master;
   }
+  function liveGain() {
+    if (window.PM56_HOST && window.PipSound && typeof window.PipSound.volume === 'function') {
+      var v = +window.PipSound.volume('sfx');
+      return isFinite(v) ? Math.max(0, Math.min(1.5, v)) : 1;
+    }
+    return S.level;
+  }
+  function applyMaster() {
+    if (!S.master || !S.ctx) return;
+    var target = S.muted ? 0 : 0.9 * liveGain();
+    var t = S.ctx.currentTime;
+    try {
+      S.master.gain.cancelScheduledValues(t);
+      S.master.gain.setTargetAtTime(target, t, 0.015);
+    } catch (e) { S.master.gain.value = target; }
+  }
   function ensure() {
     if (S.ctx) { if (S.ctx.state === 'suspended') S.ctx.resume().catch(function () { }); return S.ctx; }
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
-    try { S.ctx = new AC(); S.master = chain(S.ctx); return S.ctx; } catch (e) { return null; }
+    try { S.ctx = new AC(); S.master = chain(S.ctx); S.master.gain.value = S.muted ? 0 : 0.9 * liveGain(); return S.ctx; } catch (e) { return null; }
   }
   /* audio exists only after a real gesture. Creating the AudioContext costs
      ~65ms on the review VM, so the gesture only arms it and the context is made
@@ -199,7 +215,8 @@
   function play(ev) {
     S.log.push({ ev: ev, at: Math.round(performance.now()), muted: S.muted, armed: armed, family: family() });
     if (S.log.length > 200) S.log.shift();
-    if (S.muted || !armed) return false;
+    var lv = liveGain();
+    if (S.muted || !armed || lv <= 0.001) return false;
     var kit = KITS[family()], fn = kit && kit[ev];
     if (!fn) return false;
     var now = performance.now();
@@ -212,6 +229,7 @@
     if (now - S.last < 120) return false;
     S.last = now;
     var ctx = ensure(); if (!ctx) return false;
+    applyMaster();
     try { fn(ctx, trimmed(ctx, S.master, family(), ev), ctx.currentTime + 0.01); } catch (e) { return false; }
     return true;
   }
@@ -293,13 +311,16 @@
     /* NieR Mode's Menu sounds part (nier-parts.js) plays its own synth through this same switch: fn(ctx, out, t)
        runs only when sound is on and armed by a gesture, on this context, into this master chain */
     synth: function (fn) {
-      if (S.muted || !armed || typeof fn !== 'function') return false;
+      var lv = liveGain();
+      if (S.muted || !armed || lv <= 0.001 || typeof fn !== 'function') return false;
       var ctx = ensure(); if (!ctx) return false;
+      applyMaster();
       try { fn(ctx, S.master, ctx.currentTime + 0.004); } catch (e) { return false; }
       return true;
     },
     get muted() { return S.muted; },
-    setMuted: function (m) { S.muted = !!m; if (!window.PM56_HOST) { try { localStorage.setItem(KEY, S.muted ? 'off' : 'on'); } catch (e) { } } },
+    setMuted: function (m) { S.muted = !!m; applyMaster(); if (!window.PM56_HOST) { try { localStorage.setItem(KEY, S.muted ? 'off' : 'on'); } catch (e) { } } },
+    setVolume: function (v) { var n = +v; S.level = isFinite(n) ? Math.max(0, Math.min(1.5, n)) : 1; applyMaster(); },
     log: S.log
   };
 })();

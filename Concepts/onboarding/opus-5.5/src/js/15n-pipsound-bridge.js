@@ -40,7 +40,9 @@
 
   function syncChatMute() {
     const cs = G.PM56_SOUND;
-    if (cs && typeof cs.setMuted === 'function' && !!cs.muted !== !!S.muted) cs.setMuted(!!S.muted);
+    if (!cs) return;
+    if (typeof cs.setMuted === 'function' && !!cs.muted !== !!S.muted) cs.setMuted(!!S.muted);
+    if (typeof cs.setVolume === 'function') cs.setVolume(P.volume('sfx'));
   }
 
   const origSetMuted = P.setMuted.bind(P);
@@ -243,7 +245,12 @@
   syncReduced();
 
   P.on('volume', (d) => {
-    if (d && d.name === 'voice' && d.value <= 0.001 && S.pip && typeof S.pip.hush === 'function') S.pip.hush();
+    if (!d) return;
+    if (d.name === 'voice' && d.value <= 0.001 && S.pip && typeof S.pip.hush === 'function') S.pip.hush();
+    if (d.name === 'sfx') {
+      if (d.value <= 0.001 && typeof S.hushSfx === 'function') S.hushSfx();
+      if (G.PM56_SOUND && typeof G.PM56_SOUND.setVolume === 'function') G.PM56_SOUND.setVolume(d.value);
+    }
   });
 
   G.addEventListener('o55:sound', syncMuteFromCore);

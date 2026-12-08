@@ -242,7 +242,7 @@
     }
     if (ctx.state === 'suspended') { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
     E = new PS.Engine(ctx, dest ? { room: 'felt', dest, muted: S.muted } : { room: 'felt', muted: S.muted });
-    Object.keys(S.vol).forEach((n) => E.setVolume(n, S.vol[n]));
+    Object.keys(S.vol).forEach((n) => E.setVolume(n, S.vol[n], true));
     pending.forEach((rec) => { rec[2] = E.on(rec[0], rec[1]); });
     const songs = {}; KITS.forEach((k) => { songs[k] = songOf(k); });
     sess = new Session(E, { kit: S.kit, songs, guest: guest(), voices: S.voice, chapter: S.chapter, index: S.index, asleep: S.asleep, reduced: S.reduced });
@@ -307,7 +307,10 @@
       if (making !== p) return; making = null;
       if (!audible() || !(S.want.bed > 0.001)) return;
       // (the jukebox's song stays on through a change of look from its first song on, not only from its first draw)
-      if (S.jukebox && !S.juke) sess.guest = S.juke = { kit: en.kit, id: en.id };
+      if (S.jukebox && !S.juke) {
+        sess.guest = S.juke = { kit: en.kit, id: en.id };
+        if (!S.bag.length) S.bag = buildJukeBag(en, true);
+      }
       p.onRound = (tEnd) => { if (!S.jukebox || sess.player !== p) return false; jukeNext(tEnd); return true; };
       sess.swap(p, Math.max(E.now() + 0.08, after || 0)); startClock(); tick();
       fire('music', { on: true, song: en.song.id }); fire('song', { kit: en.kit, id: en.id });
@@ -343,7 +346,8 @@
   }
   function jukePick() {
     const cur = current();
-    if (!S.bag.length) S.bag = buildJukeBag(cur, false);
+    const firstRestored = !S.juke;
+    if (!S.bag.length) S.bag = buildJukeBag(cur, firstRestored);
     const pick = S.bag.shift();
     S.juke = { kit: pick.kit, id: pick.id }; if (sess) sess.guest = S.juke;
     fire('jukebox', { on: true, kit: pick.kit, id: pick.id });
