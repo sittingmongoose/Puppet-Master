@@ -24,7 +24,7 @@ import jsonschema
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPILER_VERSION = "0.15.0"
+COMPILER_VERSION = "0.15.1"
 FORMAT_CHECKS_FROM = (0, 5, 0)
 AMENDMENT_CHECKS_FROM = (0, 6, 0)
 ROUND4_CHECKS_FROM = (0, 7, 0)
@@ -5282,7 +5282,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                               "cut": truncated + binding["cut_rules"], "prose_cut": prose_cut,
                               "preceding_cut": preceding_cut, "lineage_flagged": lineage_flagged,
                               "open_gap": bool(gap), "budget_note": bool(note), "size_flag": bool(oversize)},
-                          "cited_units": cited_receipt(index, worknode, binding)})
+                          "cited_units": cited_receipt(index, worknode, binding),
+                          "schema_cards": schema_cards_receipt(index, worknode, binding)})
         if packet_stats is not None:
             worknodes[-1]["converted"] = packet_stats.receipt(len(packet_text))
     joined_documents = dict(known)
@@ -5551,6 +5552,10 @@ class ContextRenderer:
         self.prose_cut: list[str] = []
         self.preceding_cut: list[str] = []
         self.surface_fence: dict[str, tuple[str, str | None, tuple[str, ...]]] = {}
+        self.card_entries: list[dict[str, Any]] = []
+        self.carded_keys: set[str] = set()
+        self.card_worknode: dict[str, Any] | None = None
+        self.card_binding: dict[str, Any] | None = None
 
     def heading(self, unit_id: str, note: str = "") -> str:
         unit = self.index.units[unit_id]
@@ -5770,6 +5775,11 @@ class ContextRenderer:
             else:
                 lines.extend(f"- {shown_criterion(item)}" for item in criteria)
         lines.extend(self.surfaces_lines(unit_id, doc, surfaces))
+        if self.cards and self.card_worknode is not None:
+            for entry in self.card_entries:
+                if unit_id in entry["citers"] and entry["key"] not in self.carded_keys:
+                    self.carded_keys.add(entry["key"])
+                    lines.extend(schema_card_lines(self.index, entry, self.card_worknode, self.card_binding))
         self.used += cost + len(prose) + criteria_chars + surfaces_chars + len(preceding[0])
         block = "\n".join(lines) + "\n"
         return saved.apply(block) if saved else block
@@ -5932,6 +5942,238 @@ def cited_receipt(index: PlanIndex, worknode: dict[str, Any], binding: dict[str,
                             for entry in entries if not entry["carried"]]}
 
 
+SCHEMA_CITE = re.compile(r"Plans/[\w./-]+\.schema\.json(?:#[^\s,;)\]`\"']*)?")
+REGISTRY_CITE = re.compile(r"Plans/[\w./-]*registry[\w./-]*\.json")
+INLINE_JSON = re.compile(r"```json\s*\n(.*?)```", re.S)
+
+
+def schema_file(index: PlanIndex, path: str) -> tuple[Any, str | None]:
+    cache = index.__dict__.setdefault("schema_file_cache", {})
+    if path not in cache:
+        target = index.root / path
+        if not target.is_file():
+            cache[path] = (None, "not_defined_in_plans")
+        else:
+            try:
+                cache[path] = (json.loads(target.read_text(encoding="utf-8")), None)
+            except (OSError, UnicodeDecodeError, ValueError):
+                cache[path] = (None, "unparseable")
+    return cache[path]
+
+
+def pointer_node(document: Any, pointer: str | None) -> Any:
+    node = document
+    for token in (pointer.split("/")[1:] if pointer else []):
+        token = token.replace("~1", "/").replace("~0", "~")
+        if isinstance(node, dict) and token in node:
+            node = node[token]
+        elif isinstance(node, list) and re.fullmatch(r"0|[1-9][0-9]*", token) and int(token) < len(node):
+            node = node[int(token)]
+        else:
+            return None
+    return node
+
+
+def parse_schema_cite(raw: str) -> tuple[str, str | None]:
+    path, _, pointer = raw.partition("#")
+    pointer = pointer.rstrip(".,;") or None
+    if pointer and not pointer.startswith("/"):
+        pointer = "/" + pointer.replace(".", "/") if pointer.startswith("$defs") else pointer
+    return path, pointer
+
+
+def schema_citations(index: PlanIndex, worknode: dict[str, Any],
+                     binding: dict[str, Any] | None) -> list[dict[str, Any]]:
+    cache = index.__dict__.setdefault("schema_citation_cache", {})
+    planned = planned_units(index, worknode)
+    key = (worknode["worknode_id"], tuple(planned))
+    if key in cache:
+        return cache[key]
+    found: dict[str, dict[str, Any]] = {}
+
+    def add(kind: str, held_key: str, citer: str, path: str | None = None, pointer: str | None = None,
+            inline: Any = None) -> None:
+        if held_key not in found:
+            found[held_key] = {"key": held_key, "kind": kind, "path": path, "pointer": pointer,
+                               "cited_by": citer, "citers": [], "inline": inline}
+        if citer not in found[held_key]["citers"]:
+            found[held_key]["citers"].append(citer)
+
+    def scan(text: str, citer: str) -> None:
+        for raw in SCHEMA_CITE.findall(text):
+            path, pointer = parse_schema_cite(raw)
+            add("schema", path + (f"#{pointer}" if pointer else ""), citer, path, pointer)
+        for path in REGISTRY_CITE.findall(text):
+            add("registry", path, citer, path, None)
+        for block in INLINE_JSON.findall(text):
+            try:
+                parsed = json.loads(block)
+            except ValueError:
+                continue
+            if isinstance(parsed, dict) and ("properties" in parsed or "$defs" in parsed):
+                add("inline", f"inline:{citer}:{len(found)}", citer, None, None, parsed)
+
+    for unit_id in planned:
+        for _, entry in unit_surfaces(index, unit_id):
+            scan(entry, unit_id)
+        for event_type in index.unit_families(unit_id):
+            held_path = index.families[event_type]["schema_path"]
+            if held_path:
+                path, pointer = parse_schema_cite(held_path)
+                add("schema", path + (f"#{pointer}" if pointer else ""), unit_id, path, pointer)
+        scan(index.text(unit_id), unit_id)
+        scan(index.references.unit_prose(unit_id)[0], unit_id)
+        scan(index.references.preceding_prose(unit_id)[0], unit_id)
+        for item in index.units[unit_id]["acceptance_criteria"]:
+            scan(criterion_text(item), unit_id)
+    if binding:
+        for passage in binding["passages"]:
+            citer = passage["named_by"][0] if passage.get("named_by") else planned[0]
+            scan(passage["text"], citer)
+    entries = list(found.values())
+    entries.sort(key=lambda entry: entry["key"])
+    cache[key] = entries
+    return entries
+
+
+def property_summary(node: Any) -> str:
+    if not isinstance(node, dict):
+        return str(node)
+    parts = []
+    if "$ref" in node:
+        parts.append(f"ref {node['$ref']}")
+    if "const" in node:
+        parts.append(f"const {json.dumps(node['const'], ensure_ascii=False)}")
+    if "enum" in node:
+        parts.append("enum [" + ", ".join(str(value) for value in node["enum"]) + "]")
+    if "type" in node:
+        parts.append("type " + ("/".join(node["type"]) if isinstance(node["type"], list) else str(node["type"])))
+    for field in ("minLength", "maxLength", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum",
+                  "minItems", "maxItems", "minProperties", "maxProperties"):
+        if field in node:
+            parts.append(f"{field} {node[field]}")
+    if "pattern" in node:
+        parts.append(f"pattern {node['pattern']}")
+    if "additionalProperties" in node:
+        parts.append(f"additionalProperties {node['additionalProperties']}")
+    return ", ".join(parts) or "no constraint stated"
+
+
+def object_lines(name: str, node: Any, depth: int = 0) -> list[str]:
+    indent = "  " * depth
+    if not isinstance(node, dict):
+        return [f"{indent}- {name}: {property_summary(node)}"]
+    lines = []
+    required = node.get("required") or []
+    lines.append(f"{indent}- {name}: required [{', '.join(required)}]; "
+                 f"additionalProperties {node.get('additionalProperties', 'not stated')}")
+    for prop, held in (node.get("properties") or {}).items():
+        lines.append(f"{indent}  - {prop}: {property_summary(held)}")
+        if depth < 2 and isinstance(held, dict) and held.get("properties"):
+            lines.extend(object_lines(prop, held, depth + 1)[1:])
+    return lines
+
+
+def registry_matches(document: Any, tokens: list[str]) -> list[str]:
+    matches: list[str] = []
+    stack = [document]
+    visited = 0
+    while stack and visited < 20000 and len(matches) < 3:
+        node = stack.pop()
+        visited += 1
+        if isinstance(node, dict):
+            held = json.dumps(node, sort_keys=True, ensure_ascii=False)
+            if len(held) <= 600 and any(token in held for token in tokens if len(token) >= 4):
+                matches.append(held)
+                continue
+            stack.extend(node.values())
+        elif isinstance(node, list):
+            stack.extend(node)
+    return matches
+
+
+def schema_card_status(index: PlanIndex, entry: dict[str, Any],
+                       worknode: dict[str, Any], binding: dict[str, Any] | None) -> tuple[bool, str]:
+    if entry["kind"] == "inline":
+        return True, "carded"
+    document, trouble = schema_file(index, entry["path"])
+    if trouble:
+        return False, trouble
+    if entry["kind"] == "registry":
+        texts = carried_texts(index, worknode, binding)
+        tokens = [token for unit_id in entry["citers"] for token in preserved_tokens(index, [unit_id])]
+        tokens += re.findall(r"`([\w.]+)`", " ".join(texts))
+        return (True, "carded") if registry_matches(document, tokens) else (False, "no_matching_entry")
+    if pointer_node(document, entry["pointer"]) is None:
+        return False, "pointer_missing"
+    return True, "carded"
+
+
+def schema_card_lines(index: PlanIndex, entry: dict[str, Any],
+                      worknode: dict[str, Any], binding: dict[str, Any] | None) -> list[str]:
+    carded, _ = schema_card_status(index, entry, worknode, binding)
+    if not carded:
+        return []
+    citer = entry["cited_by"]
+    location = index.units[citer]["source_location"]
+    anchor = f"cited by {citer}, {location['path']}:L{location.get('heading_line') or location.get('line') or 0}"
+    if entry["kind"] == "inline":
+        return [f"Schema card: {entry['key']} ({anchor}):"] + object_lines("inline schema", entry["inline"])
+    document, _ = schema_file(index, entry["path"])
+    title = "Registry card" if entry["kind"] == "registry" else "Schema card"
+    header = f"{title}: {entry['key']} ({anchor}"
+    if isinstance(document, dict) and document.get("$id"):
+        header += f"; $id {document['$id']}"
+    header += "):"
+    fixtures = sorted({held for unit_id in entry["citers"] for _, held in unit_surfaces(index, unit_id)
+                       if "fixture" in held})
+    tail = [f"Fixtures named by citing units: {', '.join(fixtures)}"] if fixtures else []
+    if entry["kind"] == "registry":
+        texts = carried_texts(index, worknode, binding)
+        tokens = [token for unit_id in entry["citers"] for token in preserved_tokens(index, [unit_id])]
+        tokens += re.findall(r"`([\w.]+)`", " ".join(texts))
+        return [header] + [f"- {held}" for held in registry_matches(document, tokens)] + tail
+    if entry["pointer"] is None:
+        whole = (index.root / entry["path"]).read_text(encoding="utf-8").strip()
+        if len(whole.split("\n")) <= 30:
+            return [header, "```json", whole, "```"] + tail
+    node = pointer_node(document, entry["pointer"])
+    lines = [header]
+    if entry["pointer"] is not None or not isinstance(document, dict) or "$defs" not in document:
+        lines.extend(object_lines(entry["pointer"] or entry["path"], node))
+        return lines + tail
+    if isinstance(node, dict) and node.get("properties"):
+        lines.extend(object_lines(entry["path"], node))
+    texts = " ".join(carried_texts(index, worknode, binding))
+    defs = document.get("$defs") or {}
+    scored = []
+    for name, held in defs.items():
+        score = (3 if name in texts else 0) + sum(
+            1 for prop in (held.get("properties") or {}) if isinstance(held, dict) and prop in texts)
+        scored.append((score, name, held))
+    chosen = [(name, held) for score, name, held in sorted(scored, key=lambda held: -held[0]) if score > 0][:4]
+    for name, held in chosen:
+        lines.extend(object_lines(name, held))
+    rest = sorted(name for _, name, _ in scored if name not in {name for name, _ in chosen})
+    if rest:
+        lines.append(f"Other definitions in this file: {', '.join(rest)}")
+    return lines + tail
+
+
+def schema_cards_receipt(index: PlanIndex, worknode: dict[str, Any],
+                         binding: dict[str, Any] | None) -> dict[str, Any]:
+    entries = schema_citations(index, worknode, binding)
+    carded = []
+    missing = []
+    for entry in entries:
+        held, reason = schema_card_status(index, entry, worknode, binding)
+        if held:
+            carded.append(entry["key"])
+        else:
+            missing.append({"schema": entry["key"], "reason": reason})
+    return {"cited": [entry["key"] for entry in entries], "carded": carded, "not_carded": missing}
+
+
 def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[str, str], budget: int,
                    binding: dict[str, Any] | None = None, converted: ConvertedPlans | None = None,
                    stats: ConvertedStats | None = None, selection: SavedContextSelection | None = None) -> tuple[str, list[str], list[tuple[str, int]], list[str], list[str]]:
@@ -5949,6 +6191,10 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
     renderer = ContextRenderer(index, budget, converted, held_stats,
                                compiled_from(worknode, ROUND12_PACKET_FROM),
                                compiled_from(worknode, ROUND12_CARDS_FROM))
+    if renderer.cards:
+        renderer.card_entries = schema_citations(index, worknode, binding)
+        renderer.card_worknode = worknode
+        renderer.card_binding = binding
     sections = [f"# Context for {worknode['worknode_id']}\n"]
     overriding = [ref for ref in worknode["decision_records"] if ref["overrides_text"]]
     if overriding:

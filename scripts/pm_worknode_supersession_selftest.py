@@ -5691,7 +5691,7 @@ R7_VERSION = "0.10.0"
 ROUND8 = "0.11.0"
 ROUND9 = "0.12.0"
 ROUND10 = "0.13.0"
-ROUND11 = "0.15.0"
+ROUND11 = "0.15.1"
 R7_ITEM_CHECK = "zeta_store_keeps_records"
 R7_RETIRED_LABEL = "Historical (replaced by the purge log)"
 R7_UNNAMED_OLD = "WN-P-005: never-drop trace: acceptance unit ZE-005-A003 is left over without naming a later WorkNode id"
@@ -14927,7 +14927,7 @@ def r11_yaml_lines_case(found: dict[str, Any], case: str) -> list[str]:
 R11_PLAIN_BASELINE_SHA256 = {
     "WN-T-001.context.md": "56df22c698b404c204fa8daf4e9c08623e59e9ae2f1ee473d2d37553c035e540",
     "WN-T-001.json": "11f745b06e366a65940ec668a4a477f47bb4eddbc09cbf07ed50309302aee776",
-    "compile-receipt.json": "ea0eac0712daad83a695f1734a1fc4412d6e0a7e43abf3158f24d48d2a54abf6",
+    "compile-receipt.json": "00295b29c0ac015789d7bedb33e790cacf203b5d24ae0498d9154341c4732e6d",
 }
 
 
@@ -15727,7 +15727,8 @@ def r12_fixture(module: ModuleType, compiler: Path) -> dict[str, Any]:
             "new_schema": new_schema, "shared_schema": shared_schema,
             "first": r11_compile(module, index, root, ["R12-001"], "r12-first", None),
             "pair": r11_compile(module, index, root, ["R12-002", "R12-003"], "r12-pair", None),
-            "citing": r11_compile(module, index, root, ["R12-004"], "r12-citing", None)}
+            "citing": r11_compile(module, index, root, ["R12-004"], "r12-citing", None),
+            "schema": r11_compile(module, index, root, ["R12-005"], "r12-schema", None)}
 
 
 def r12_surfaces_case(found: dict[str, Any]) -> list[str]:
@@ -15847,6 +15848,26 @@ def r12_generated_case(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+def r12_card_case(found: dict[str, Any]) -> list[str]:
+    held = found["schema"]
+    packet = held.get("packet") or ""
+    receipt = held.get("receipt") or {}
+    rows = {row["worknode_id"]: row for row in receipt.get("worknodes") or []}
+    cards = next(iter(rows.values()), {}).get("schema_cards") or {}
+    problems = []
+    if "Schema card: Plans/r12_keeper.schema.json" not in packet:
+        problems.append("the packet has no card for the cited keeper schema")
+    for needle in ("keeper_id", "open", "shut", "additionalProperties"):
+        if needle not in packet.split("Schema card: Plans/r12_keeper.schema.json")[-1]:
+            problems.append(f"the keeper card lacks {needle!r}")
+    if "Plans/r12_keeper.schema.json" not in (cards.get("carded") or []):
+        problems.append(f"the receipt does not count the keeper schema as carded: {cards!r}")
+    missing = [row for row in cards.get("not_carded") or [] if "r12_missing" in str(row.get("schema"))]
+    if not missing or not missing[0].get("reason"):
+        problems.append(f"the receipt does not count the missing schema with its reason: {cards!r}")
+    return problems
+
+
 R12_CASES = [
     {"id": "r12-surfaces-carried", "source": "round 12 fix 1: a unit's YAML surfaces reach its packet text and read_set",
      "compiled": r12_surfaces_case},
@@ -15862,6 +15883,8 @@ R12_CASES = [
      "compiled": r12_boilerplate_case},
     {"id": "r12-generated-inputs-schema", "source": "round 12 fix 6: generated_inputs validates under the new schema and "
      "the check reads its rows", "compiled": r12_generated_case},
+    {"id": "r12-schema-card", "source": "round 12 change 7: a cited schema is carded in the packet and an undefined one "
+     "is counted with its reason", "compiled": r12_card_case},
 ]
 
 
