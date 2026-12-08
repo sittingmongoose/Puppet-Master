@@ -535,7 +535,7 @@
         "wiring_matrix_rule_two_coverage",
         "worktree_source_control_runtime_visibility"
       ],
-      "sha256": "6e8945cf65eb3a22a06d0a22321f68015c47e282c1f4893c4b4a7adbd04df30b",
+      "sha256": "e0b9f133bee85caa60d6cf18fc2b693029f9021955d7d39fdc8a787e81d65540",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 70
@@ -8472,7 +8472,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "22dc9c69534623c63ebe411b03d9862741ab3ce6743ad91412200857a09c798a",
+      "sha256": "da0da8bd880e6a20f0d243699186fb464b305668db44747b7b8d8679e4c14eed",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1024
@@ -25365,7 +25365,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-08T20:16:22Z",
+  "generated_at_utc": "2026-12-08T23:19:43Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

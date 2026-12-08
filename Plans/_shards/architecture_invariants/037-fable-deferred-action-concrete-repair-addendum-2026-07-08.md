@@ -4,7 +4,7 @@ Source: `Plans/Architecture_Invariants.md`
 
 Source lines: L4636-L4770
 
-Source SHA256: `6e8945cf65eb3a22a06d0a22321f68015c47e282c1f4893c4b4a7adbd04df30b`
+Source SHA256: `e0b9f133bee85caa60d6cf18fc2b693029f9021955d7d39fdc8a787e81d65540`
 
 ---
 
@@ -97,7 +97,7 @@ gui_classification_reason: Sets workspace build, test and crate-layout rules; it
 depends_on: []
 unblocks: []
 acceptance_criteria:
-- "No ordinary test or lint in a WorkNode, gate, script or CI file selects the release profile or a profile inheriting from it, by `--release`, `--profile` or an override, and the effective profile ordinary tests build with sets neither fat LTO nor `codegen-units = 1` and keeps debug info at 0 or `line-tables-only`."
+- "No ordinary test or lint in a WorkNode, gate, script or CI file selects the release profile or a profile inheriting from it, by `--release`, `--profile` or an override, and every effective profile that ordinary tests or lints build with sets neither fat LTO nor `codegen-units = 1` and keeps debug info at 0 or `line-tables-only`."
 - "Every speed or latency budget in the plans has a speed check whose test every ordinary test run skips, the full landing run included, and whose own release-profile run selects it by exact name, shows that it ran and supplies the receipts its owner's CI or release gate requires."
 - "Each crate with integration tests has one default integration-test program whose root holds only registration lines, and each additional program is its own target root, owned by the WorkNode that adds it and naming the test that needs a process of its own."
 - "No core, runtime, storage, provider, service or interface-model crate depends on `slint`, `slint-build` or a Slint-side crate or holds a `.slint` file; no Puppet Master Slint crate depends on a core, runtime, storage, provider or service implementation crate; and the patched Slint crates depend on no Puppet Master crate."
