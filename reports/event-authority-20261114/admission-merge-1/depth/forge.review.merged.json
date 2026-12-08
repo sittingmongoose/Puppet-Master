@@ -248,22 +248,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1223",
-       "line_start": 63565,
-       "line_end": 63565,
+       "line_start": 63796,
+       "line_end": 63796,
        "quote": "Generation invariants for forge.review.merged: correct ID recipes, actual seed-issuance provenance, unique",
        "quote_check": "exact",
        "quote_scope": "unit SP-1223, Plans/storage-plan.md:63451-63640",
-       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599"
+       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1223",
-       "line_start": 63510,
-       "line_end": 63510,
+       "line_start": 63741,
+       "line_end": 63741,
        "quote": "The forge.review.merged count-equality oracle uses a completely covered prefix with one exact matching",
        "quote_check": "exact",
        "quote_scope": "unit SP-1223, Plans/storage-plan.md:63451-63640",
-       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599"
+       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
       }
      ],
      "carried_from": {

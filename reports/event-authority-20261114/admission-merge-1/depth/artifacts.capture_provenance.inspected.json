@@ -47,7 +47,7 @@
        "line_start": 544,
        "line_end": 544,
        "quote": "canonical_text: 'NEWLY AUTHORED owner contract for `artifacts.capture_provenance.inspected@1.0.0`, prepared",
-       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
+       "file_sha256": "5aa3fe9539de82c7ceb7206f3ec298863549863a84df7e02c8e1c943d480b9b3",
        "quote_check": "exact",
        "quote_scope": "unit TCME-1300, Plans/Test_Capture_and_Motion_Evidence.md:537-735"
       }
@@ -70,17 +70,17 @@
        "line_start": 580,
        "line_end": 580,
        "quote": "Producer ordering: validate admission, physical schema, scope, permission, resource, currentness and authoritative",
-       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
+       "file_sha256": "5aa3fe9539de82c7ceb7206f3ec298863549863a84df7e02c8e1c943d480b9b3",
        "quote_check": "exact",
        "quote_scope": "unit TCME-1300, Plans/Test_Capture_and_Motion_Evidence.md:537-735"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1300",
-       "line_start": 67991,
-       "line_end": 67991,
+       "line_start": 68222,
+       "line_end": 68222,
        "quote": "Original producer preimage custody: intent is the immutable pre-effect request described by TCME-1300, not",
-       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
+       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
        "quote_check": "exact",
        "quote_scope": "unit SP-1300, Plans/storage-plan.md:67912-68069"
       }
@@ -100,32 +100,32 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1300",
-       "line_start": 48596,
-       "line_end": 48596,
+       "line_start": 49231,
+       "line_end": 49231,
        "quote": "Pre-effect request schema: project request Plans/w3c_test_capture_event_contracts.schema.json#/$defs/artifacts_capture_provenance_inspected_request",
-       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
+       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
        "quote_check": "exact",
        "quote_scope": "unit CV-1300, Plans/Contracts_V0.md:48549-48642"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1300",
-       "line_start": 48564,
-       "line_end": 48568,
+       "line_start": 49199,
+       "line_end": 49203,
        "quote": "canonical_text: 'NEWLY AUTHORED exact payload for `artifacts.capture_provenance.inspected@1.0.0`: schema_id\n  `pm.event_payload.artifacts.capture_provenance.inspected.v1`, schema version 1.0.0; sole closed root at Plans/w3c_test_capture_event_contracts.schema.json#/$defs/artifacts_capture_provenance_inspected.\n  Required properties are schema_id, schema_version, event_type, owner_operation_id, scope, source_record,\n  before_record, permission_snapshot_ref, selection_id, subject_ref, inspection_receipt_ref. All nested records\n  are closed; extra keys refuse. Source record semantics and joins are owned by Plans/Test_Capture_and_Motion_Evidence.md#TCME-1300.",
        "quote_check": "exact",
        "quote_scope": "unit CV-1300, Plans/Contracts_V0.md:48549-48642",
-       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb"
+       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1300",
-       "line_start": 48588,
-       "line_end": 48593,
+       "line_start": 49223,
+       "line_end": 49228,
        "quote": "  Exact scope-edition selection: Project payload Plans/w3c_test_capture_event_contracts.schema.json#/$defs/artifacts_capture_provenance_inspected\n  uses schema_id pm.event_payload.artifacts.capture_provenance.inspected.v1 and application payload Plans/w3c_test_capture_event_contracts.schema.json#/$defs/artifacts_capture_provenance_inspectedApplicationV1\n  uses schema_id pm.event_payload.artifacts.capture_provenance.inspected.application.v1. Each root enforces\n  its own scope_kind; select no mixed edition. Its operation/checkpoint application value roots have ApplicationV1\n  suffixes, logical IDs .application.v1, and distinct .application.v1: physical keys with app partition. Exact\n  prepared Storage rows list both editions; no Project resource is nulled or rewritten.",
        "quote_check": "exact",
        "quote_scope": "unit CV-1300, Plans/Contracts_V0.md:48549-48642",
-       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb"
+       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0"
       },
       {
        "path": "reports/event-authority-20261105/W3C-checks.json",
@@ -164,7 +164,7 @@
        "line_start": 606,
        "line_end": 606,
        "quote": "Identity and replay: adopt Contracts_V0.md#EventRecord, CV-317, CV-339 and CV-366 by name. Capture one owner_operation_id",
-       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
+       "file_sha256": "5aa3fe9539de82c7ceb7206f3ec298863549863a84df7e02c8e1c943d480b9b3",
        "quote_check": "exact",
        "quote_scope": "unit TCME-1300, Plans/Test_Capture_and_Motion_Evidence.md:537-735"
       }
@@ -187,7 +187,7 @@
        "line_start": 673,
        "line_end": 673,
        "quote": "Phase-aware recovery: compare a retry with the complete original request and pre-effect inputs first, excluding",
-       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
+       "file_sha256": "5aa3fe9539de82c7ceb7206f3ec298863549863a84df7e02c8e1c943d480b9b3",
        "quote_check": "exact",
        "quote_scope": "unit TCME-1300, Plans/Test_Capture_and_Motion_Evidence.md:537-735"
       }
@@ -210,7 +210,7 @@
        "line_start": 622,
        "line_end": 622,
        "quote": "Retention: history kept 90 days / 7,776,000 seconds from the first successful save that survives a restart",
-       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
+       "file_sha256": "5aa3fe9539de82c7ceb7206f3ec298863549863a84df7e02c8e1c943d480b9b3",
        "quote_check": "exact",
        "quote_scope": "unit TCME-1300, Plans/Test_Capture_and_Motion_Evidence.md:537-735"
       }
@@ -233,7 +233,7 @@
        "line_start": 634,
        "line_end": 634,
        "quote": "Custody: exact media bytes stay immutable under SP-343 and SP-337; metadata contains only bounded safe refs/IDs,",
-       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
+       "file_sha256": "5aa3fe9539de82c7ceb7206f3ec298863549863a84df7e02c8e1c943d480b9b3",
        "quote_check": "exact",
        "quote_scope": "unit TCME-1300, Plans/Test_Capture_and_Motion_Evidence.md:537-735"
       }
@@ -256,17 +256,17 @@
        "line_start": 575,
        "line_end": 575,
        "quote": "Family-specific predicates: (1) Selection subject and candidates equal the original inspection request. (2)",
-       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
+       "file_sha256": "5aa3fe9539de82c7ceb7206f3ec298863549863a84df7e02c8e1c943d480b9b3",
        "quote_check": "exact",
        "quote_scope": "unit TCME-1300, Plans/Test_Capture_and_Motion_Evidence.md:537-735"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1300",
-       "line_start": 67991,
-       "line_end": 67991,
+       "line_start": 68222,
+       "line_end": 68222,
        "quote": "Original producer preimage custody: intent is the immutable pre-effect request described by TCME-1300, not",
-       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
+       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
        "quote_check": "exact",
        "quote_scope": "unit SP-1300, Plans/storage-plan.md:67912-68069"
       }
@@ -289,17 +289,17 @@
        "line_start": 686,
        "line_end": 686,
        "quote": "Empty-history checkpoint: use only the explicit {mode: empty} projection and paired null last-event cursors",
-       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
+       "file_sha256": "5aa3fe9539de82c7ceb7206f3ec298863549863a84df7e02c8e1c943d480b9b3",
        "quote_check": "exact",
        "quote_scope": "unit TCME-1300, Plans/Test_Capture_and_Motion_Evidence.md:537-735"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1300",
-       "line_start": 67941,
-       "line_end": 67941,
+       "line_start": 68172,
+       "line_end": 68172,
        "quote": "with predecessor CAS only after all source proof is complete. Empty filtered history uses exactly projection={mode:",
-       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
+       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
        "quote_check": "exact",
        "quote_scope": "unit SP-1300, Plans/storage-plan.md:67912-68069"
       }
@@ -322,7 +322,7 @@
        "line_start": 652,
        "line_end": 652,
        "quote": "Compatibility and withdrawal: current proposed schema/reader version is 1.0.0 and no historical capture event",
-       "file_sha256": "cda0c49686deb665ac36384f781afd057a68e8bb5cd4aefd42fa636483ad68f7",
+       "file_sha256": "5aa3fe9539de82c7ceb7206f3ec298863549863a84df7e02c8e1c943d480b9b3",
        "quote_check": "exact",
        "quote_scope": "unit TCME-1300, Plans/Test_Capture_and_Motion_Evidence.md:537-735"
       }
@@ -345,7 +345,7 @@
        "line_start": 14446,
        "line_end": 14446,
        "quote": "Phase 2 (2026-11-13, executable synthetic oracles). scripts/pm_w3c_event_oracles.py is the complete",
-       "file_sha256": "313d96efb45184615ddb7dc7d4348ef04ae9ed0885648c057ed50516ce07fb13",
+       "file_sha256": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95",
        "quote_check": "exact",
        "quote_scope": "unit ATS-1221, Plans/Automated_Testing_System.md:14397-14508"
       }

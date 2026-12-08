@@ -248,22 +248,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1234",
-       "line_start": 65666,
-       "line_end": 65666,
+       "line_start": 65897,
+       "line_end": 65897,
        "quote": "Generation invariants for forge.webhook.rejected: correct ID recipes, actual seed-issuance provenance,",
        "quote_check": "exact",
        "quote_scope": "unit SP-1234, Plans/storage-plan.md:65552-65741",
-       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599"
+       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1234",
-       "line_start": 65611,
-       "line_end": 65611,
+       "line_start": 65842,
+       "line_end": 65842,
        "quote": "The forge.webhook.rejected count-equality oracle uses a completely covered prefix with one exact matching",
        "quote_check": "exact",
        "quote_scope": "unit SP-1234, Plans/storage-plan.md:65552-65741",
-       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599"
+       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
       }
      ],
      "carried_from": {

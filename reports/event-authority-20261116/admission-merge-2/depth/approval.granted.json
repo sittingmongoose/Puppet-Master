@@ -61,7 +61,7 @@
        "quote": "Newly authored owner contract under DL-045 for approval.granted@1.0.0 only",
        "quote_check": "exact",
        "quote_scope": "unit CV-601, Plans/Contracts_V0.md:35532-35571",
-       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
+       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-601",
@@ -87,12 +87,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-581",
-       "line_start": 40251,
-       "line_end": 40251,
+       "line_start": 40482,
+       "line_end": 40482,
        "quote": "For approval.granted alone, the newly authored original-source custody",
        "quote_check": "exact",
        "quote_scope": "unit SP-581, Plans/storage-plan.md:40238-40279",
-       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
+       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-581",
@@ -178,7 +178,7 @@
        "quote": "For approval.granted alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-601, Plans/Contracts_V0.md:35532-35571",
-       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
+       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-601",
@@ -204,12 +204,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-581",
-       "line_start": 40253,
-       "line_end": 40253,
+       "line_start": 40484,
+       "line_end": 40484,
        "quote": "For approval.granted alone, source codec",
        "quote_check": "exact",
        "quote_scope": "unit SP-581, Plans/storage-plan.md:40238-40279",
-       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
+       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-581",
@@ -263,7 +263,7 @@
        "quote": "For approval.granted alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-601, Plans/Contracts_V0.md:35532-35571",
-       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
+       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-601",
@@ -294,7 +294,7 @@
        "quote": "For approval.granted alone, current writer and retry paths refuse",
        "quote_check": "exact",
        "quote_scope": "unit CV-601, Plans/Contracts_V0.md:35532-35571",
-       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
+       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-601",
@@ -366,7 +366,7 @@
        "quote": "For approval.granted alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-601, Plans/Contracts_V0.md:35532-35571",
-       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
+       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-601",
@@ -392,12 +392,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-581",
-       "line_start": 40259,
-       "line_end": 40259,
+       "line_start": 40490,
+       "line_end": 40490,
        "quote": "  Current selected assignment (2026-11-19): approval.granted@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2142. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; Plans/storage-plan.md#SP-581 owns the event policy's existing anchors, counts, holds and deletion rules. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
        "quote_check": "exact",
        "quote_scope": "unit SP-581, Plans/storage-plan.md:40242-40283",
-       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
+       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-581",
@@ -453,12 +453,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-581",
-       "line_start": 40251,
-       "line_end": 40251,
+       "line_start": 40482,
+       "line_end": 40482,
        "quote": "Source stages, original owner outcomes, referenced bodies and full-value receipt custody form one mandatory coherent backup closure.",
        "quote_check": "exact",
        "quote_scope": "unit SP-581, Plans/storage-plan.md:40238-40279",
-       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
+       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-581",
@@ -489,7 +489,7 @@
        "quote": "For approval.granted alone, the explicit lifecycle transition is",
        "quote_check": "exact",
        "quote_scope": "unit CV-601, Plans/Contracts_V0.md:35532-35571",
-       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
+       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-601",
@@ -515,12 +515,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-581",
-       "line_start": 40252,
-       "line_end": 40252,
+       "line_start": 40483,
+       "line_end": 40483,
        "quote": "For approval.granted alone, its SP-278/DL-076 checkpoint",
        "quote_check": "exact",
        "quote_scope": "unit SP-581, Plans/storage-plan.md:40238-40279",
-       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
+       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-581",
@@ -564,12 +564,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-581",
-       "line_start": 40250,
-       "line_end": 40250,
+       "line_start": 40481,
+       "line_end": 40481,
        "quote": "Withdrawal first cuts off this family's append admission",
        "quote_check": "exact",
        "quote_scope": "unit SP-581, Plans/storage-plan.md:40238-40279",
-       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
+       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-581",
@@ -605,7 +605,7 @@
        "quote": "For approval.granted alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-601, Plans/Contracts_V0.md:35532-35571",
-       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
+       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-601",
@@ -636,7 +636,7 @@
        "unit": "ATS-290",
        "quote_check": "exact",
        "quote_scope": "unit ATS-290, Plans/Automated_Testing_System.md:9075-9111",
-       "file_sha256": "313d96efb45184615ddb7dc7d4348ef04ae9ed0885648c057ed50516ce07fb13",
+       "file_sha256": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95",
        "source_citation": {
         "line_end": 9045,
         "line_start": 9045,
@@ -666,14 +666,14 @@
        "json_pointer": "#/families/1"
       },
       {
-       "line_end": 40254,
-       "line_start": 40254,
+       "line_end": 40485,
+       "line_start": 40485,
        "path": "Plans/storage-plan.md",
        "quote": "For approval.granted, boolean authority/context flags are exact booleans",
        "unit": "SP-581",
        "quote_check": "exact",
        "quote_scope": "unit SP-581, Plans/storage-plan.md:40238-40279",
-       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
+       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
        "source_citation": {
         "line_end": 38479,
         "line_start": 38479,
