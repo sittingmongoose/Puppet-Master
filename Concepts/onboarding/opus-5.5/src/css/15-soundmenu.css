@@ -16,6 +16,10 @@
   z-index: 2147482500;
   width: 272px;
   max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
   padding: 8px;
   display: grid;
   gap: 2px;
@@ -188,6 +192,26 @@ html[data-o55-nier="on"] .psm-range::-moz-range-thumb { border-radius: 0; }
 }
 html[data-motion="reduced"] .psm-menu { animation: none; }
 html[data-motion="reduced"] .psm-bar { animation: none; transform: scaleY(.7); }
+@media (max-height: 460px) {
+  .psm-menu { padding: 6px; gap: 1px; font-size: 12px; }
+  .psm-seg-btn { padding: 4px 6px; }
+  .psm-divider { margin: 3px 2px; }
+  .psm-slider { padding: 1px 6px; }
+  .psm-range { height: 16px; }
+  .psm-head { padding: 1px 6px 2px; }
+  .psm-item { padding: 4px 6px; }
+}
+
+.title-bar[data-tb-compact="1"] {
+  gap: 6px;
+}
+.title-bar[data-tb-compact="1"] nav.page-tabs {
+  margin-left: 6px;
+  margin-right: 4px;
+}
+.title-bar[data-tb-compact="1"] .pm6-tb-search-wrap {
+  padding-left: 0;
+}
 
 .title-bar .pm-sound-wrap {
   position: relative;

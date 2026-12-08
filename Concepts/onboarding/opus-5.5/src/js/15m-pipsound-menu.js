@@ -154,32 +154,66 @@
     el.querySelector('[data-psm-now-name]').textContent = cur.title;
     el.querySelector('[data-psm-now-look]').textContent = LOOK[cur.kit] || '';
     el.toggleAttribute('data-off', !on);
+    if (shown) place();
   }
 
   function place() {
     if (!anchor || !el) return;
-    const r = anchor.getBoundingClientRect(), w = el.offsetWidth || 272, h = el.offsetHeight || 280;
+    const r = anchor.getBoundingClientRect();
     const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
-    const left = Math.max(8, Math.min(vw - w - 8, r.right - w));
-    const top = r.bottom + 6 + h > vh - 8 ? Math.max(8, r.top - h - 6) : r.bottom + 6;
-    el.style.left = Math.round(left) + 'px';
-    el.style.top = Math.round(top) + 'px';
+    const pad = 8, gap = 6, prevScroll = el.scrollTop;
+    let ox = 0, oy = 0;
+    const host = el.parentNode;
+    if (host && host !== document.body && host.nodeType === 1) {
+      const hcs = getComputedStyle(host);
+      if ((hcs.transform && hcs.transform !== 'none') || (hcs.filter && hcs.filter !== 'none') || (hcs.backdropFilter && hcs.backdropFilter !== 'none')) {
+        const hr = host.getBoundingClientRect();
+        ox = hr.left;
+        oy = hr.top;
+      }
+    }
+    el.style.maxHeight = '';
+    const w = el.offsetWidth || 272;
+    const fullH = Math.max(el.offsetHeight || 0, el.scrollHeight || 0) + 2;
+    const left = Math.max(pad, Math.min(vw - w - pad, r.right - w));
+    const below = vh - r.bottom - gap - pad;
+    const above = r.top - gap - pad;
+    let top, maxH;
+    if (below >= fullH) {
+      top = r.bottom + gap;
+      maxH = below;
+    } else if (above >= fullH) {
+      top = r.top - fullH - gap;
+      maxH = above;
+    } else {
+      const avail = Math.max(120, vh - pad * 2);
+      const wantH = Math.min(fullH, avail);
+      top = Math.max(pad, Math.min(r.bottom + gap, vh - wantH - pad));
+      maxH = Math.max(120, vh - top - pad);
+    }
+    el.style.maxHeight = Math.round(maxH) + 'px';
+    el.style.left = Math.round(left - ox) + 'px';
+    el.style.top = Math.round(top - oy) + 'px';
     el.style.setProperty('--psm-ox', Math.round(((r.left + r.width / 2 - left) / w) * 100) + '%');
+    if (prevScroll) el.scrollTop = prevScroll;
   }
 
   function show(a) {
     if (!a || !P()) return;
     if (!el) build();
-    const nextInOnb = !!(a.closest && a.closest('#pm-o55-onboarding'));
+    const win = a.closest && a.closest('#pm-o55-onboarding .o55-win');
+    const nextInOnb = !!win;
     if (!nextInOnb && typeof G.PM_TB_CLOSE_MENUS === 'function') G.PM_TB_CLOSE_MENUS('pipsound');
     if (anchor && anchor !== a) anchor.setAttribute('aria-expanded', 'false');
+    const host = win || document.body;
+    if (el.parentNode !== host) host.appendChild(el);
     anchor = a;
     inOnb = nextInOnb;
     shown = true;
     el.hidden = false;
+    el.scrollTop = 0;
     if (dlgObs) dlgObs.observe(document.body, { childList: true });
     sync();
-    place();
     a.setAttribute('aria-expanded', 'true');
     a.setAttribute('aria-controls', 'psmMenu');
     const S = P();
@@ -192,13 +226,16 @@
 
   function hide(focus) {
     if (!el || !shown) return;
+    const wasInOnb = inOnb;
     shown = false;
     inOnb = false;
     if (dlgObs) dlgObs.disconnect();
     el.hidden = true;
-    if (anchor) {
-      anchor.setAttribute('aria-expanded', 'false');
-      if (focus) try { anchor.focus(); } catch (_) {}
+    if (el.parentNode !== document.body) document.body.appendChild(el);
+    const ret = anchor && anchor.isConnected ? anchor : (wasInOnb ? document.querySelector('#pm-o55-onboarding .o55-sound') : null);
+    if (ret) {
+      ret.setAttribute('aria-expanded', 'false');
+      if (focus) try { ret.focus(); } catch (_) {}
     }
   }
 

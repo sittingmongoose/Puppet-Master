@@ -1230,16 +1230,20 @@
     renderLook();
     const slot = S.root.querySelector('.o55-soundslot');
     /* (the header's buttons have no room for a ?: their tips are their hover tags, Muse m3) */
-    const tip = O55.tips && O55.tips.of('sound'), html = O55.sound.buttonHtml('o55-iconbtn', tip ? tip.text : '');
-    if (slot._rawHtml !== html) {
+    const isMenu = !!window.PipSoundMenu;
+    const tip = O55.tips && O55.tips.of('sound'), html = O55.sound.buttonHtml('o55-iconbtn', tip ? tip.text : '', { menu: isMenu });
+    const existing = slot.querySelector('.o55-sound');
+    if (existing && isMenu && window.PipSoundMenu.isOpen && window.PipSoundMenu.anchor === existing) {
+      slot._rawHtml = html;
+    } else if (slot._rawHtml !== html) {
       slot._rawHtml = html;
       slot.innerHTML = html;
     }
     const sb = slot.querySelector('.o55-sound');
-    if (sb) {
+    if (sb && isMenu) {
       sb.setAttribute('aria-haspopup', 'true');
       sb.setAttribute('aria-controls', 'psmMenu');
-      sb.setAttribute('aria-expanded', String(!!(window.PipSoundMenu && window.PipSoundMenu.isOpen && sb.getAttribute('aria-expanded') === 'true')));
+      sb.setAttribute('aria-expanded', String(!!(window.PipSoundMenu.isOpen && window.PipSoundMenu.anchor === sb)));
     }
     /* how the app talks to me (Plain English or Expert), beside the look menu and the sound (21-talk.js) */
     const ts = S.root.querySelector('.o55-talkslot');

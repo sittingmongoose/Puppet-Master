@@ -1375,6 +1375,7 @@
       setProjectMode('full');
       setSearchW(SEARCH_MAX);
       setNotifyW(NOTIFY_MAX);
+      bar.removeAttribute('data-tb-compact');
       resetPageTabsOverflow();
       void bar.offsetWidth;
       measureProjectFull();
@@ -1407,6 +1408,10 @@
       }
 
       setProjectMode('icon');
+      void bar.offsetWidth;
+      if (naturalOverflow() <= 0) return;
+
+      bar.setAttribute('data-tb-compact', '1');
       void bar.offsetWidth;
       if (naturalOverflow() <= 0) return;
 
