@@ -1418,6 +1418,8 @@ class TextCost:
     def __init__(self, index: "PlanIndex") -> None:
         self.index = index
         self.words: dict[str, list[str]] = {}
+        self.similar: dict[tuple[str, str], float] = {}
+        self.ranges: dict[tuple[str, str], list[tuple[int, int, int, int]]] = {}
 
     def tokens(self, unit_id: str) -> list[str]:
         if unit_id not in self.words:
@@ -1425,14 +1427,24 @@ class TextCost:
         return self.words[unit_id]
 
     def similarity(self, left_id: str, right_id: str) -> float:
-        matcher = difflib.SequenceMatcher(None, self.tokens(left_id), self.tokens(right_id), autojunk=False)
-        if matcher.real_quick_ratio() < 0.85 or matcher.quick_ratio() < 0.85:
-            return 0.0
-        return matcher.ratio()
+        key = (left_id, right_id)
+        if key not in self.similar:
+            left, right = self.tokens(left_id), self.tokens(right_id)
+            shorter, longer = sorted((len(left), len(right)))
+            if not longer or 2.0 * shorter / (shorter + longer) < 0.85:
+                self.similar[key] = 0.0
+            else:
+                matcher = difflib.SequenceMatcher(None, left, right, autojunk=False)
+                self.similar[key] = (0.0 if matcher.real_quick_ratio() < 0.85 or matcher.quick_ratio() < 0.85
+                                     else matcher.ratio())
+        return self.similar[key]
 
     def change_ranges(self, head_id: str, unit_id: str) -> list[tuple[int, int, int, int]]:
-        matcher = difflib.SequenceMatcher(None, self.tokens(head_id), self.tokens(unit_id), autojunk=False)
-        return [(i1, i2, j1, j2) for tag, i1, i2, j1, j2 in matcher.get_opcodes() if tag != "equal"]
+        key = (head_id, unit_id)
+        if key not in self.ranges:
+            matcher = difflib.SequenceMatcher(None, self.tokens(head_id), self.tokens(unit_id), autojunk=False)
+            self.ranges[key] = [(i1, i2, j1, j2) for tag, i1, i2, j1, j2 in matcher.get_opcodes() if tag != "equal"]
+        return self.ranges[key]
 
     def changes(self, head_id: str, unit_id: str) -> list[tuple[str, str]]:
         head = self.tokens(head_id)
@@ -5432,7 +5444,9 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                               "cuts": plain_report["cuts"],
                               "companions": [{"path": name, "bytes": utf8_len(body)} for name, body in companions]}
                              if round13 else {}),
-                          "schema_prose_conflicts": schema_prose_conflicts(index, worknode, binding)})
+                          "schema_prose_conflicts": schema_prose_lint(index, worknode, binding)[0],
+                          **({"schema_prose_ambiguities": schema_prose_lint(index, worknode, binding)[1]}
+                             if round13 else {})})
         if packet_stats is not None:
             worknodes[-1]["converted"] = packet_stats.receipt(len(packet_text))
     joined_documents = dict(known)
@@ -6651,6 +6665,15 @@ def registry_revision(row: dict[str, Any]) -> str | None:
 
 
 def registry_selection(index: PlanIndex, entry: dict[str, Any], texts: list[str]) -> tuple[list[int], list[str]]:
+    cache = index.__dict__.setdefault("registry_selection_cache", {})
+    key = (entry["path"], tuple(entry["citers"]), tuple(texts))
+    if key not in cache:
+        cache[key] = registry_selection_uncached(index, entry, texts)
+    return cache[key]
+
+
+def registry_selection_uncached(index: PlanIndex, entry: dict[str, Any],
+                                texts: list[str]) -> tuple[list[int], list[str]]:
     document, _, _ = schema_document(index, entry["path"])
     _, rows = registry_rows(document)
     joined = "\n".join(texts)
@@ -7099,115 +7122,210 @@ def cited_receipt(index: PlanIndex, worknode: dict[str, Any], binding: dict[str,
     return held
 
 
-def schema_objects(node: Any) -> list[dict[str, Any]]:
+LINT_NEGATION = re.compile(r"\b(?:never|not|no|without|refus\w*|reject\w*|forbid\w*|omit\w*|absent|excludes?|"
+                           r"cannot|must not|may not|nor)\b", re.I)
+LINT_OPTIONAL_FAMILY = re.compile(r"\b([A-Za-z]+(?:/[A-Za-z]+)*)\s+optional\s+(?:fields|ids)\b|"
+                                  r"\boptional\s+([A-Za-z]+(?:/[A-Za-z]+)*)\s+(?:fields|ids)\b", re.I)
+LINT_PAYLOAD_FIELD = re.compile(r"(?<![\w$/.])payload\.([a-z][a-z0-9_]*)(?![\w.])")
+LINT_FIELD_OPTIONAL = re.compile(r"`([a-z][a-z0-9_]*)`\s*(?:\([^)]*\)\s*)?(?:is|are|stays?|remains?)\s+optional\b|"
+                                 r"\boptional\s+`([a-z][a-z0-9_]*)`|`([a-z][a-z0-9_]*)`\s+may be omitted\b")
+LINT_FIELD_VALUE = re.compile(r"`([a-z][a-z0-9_]*)`\s*(?:=|==|is set to|is always|must be|equals)\s*`([^`\s]+)`")
+LINT_SIZE = re.compile(r"(\d[\d,]*)\s*(KiB|MiB|KB|MB|bytes?)\b")
+SIZE_SCALE = {"KiB": 1024, "MiB": 1024 * 1024, "KB": 1000, "MB": 1000 * 1000, "byte": 1, "bytes": 1}
+
+
+def claim_negated(text: str, start: int, end: int) -> bool:
+    before = re.split(r"[,;:]", text[:start])[-1]
+    after = re.split(r"[,;:]", text[end:])[0]
+    return bool(LINT_NEGATION.search(before) or re.match(r"\s*(?:are|is|stays?|remains?)\s+(?:not|never|no longer)\b",
+                                                         after) or re.match(r"\s*(?:must|may)\s+not\b", after))
+
+
+def unit_sentence_spans(index: PlanIndex, unit_id: str) -> list[tuple[str, int, int]]:
+    cache = index.__dict__.setdefault("unit_sentence_cache", {})
+    if unit_id in cache:
+        return cache[unit_id]
+    doc = index.units[unit_id]["source_location"]["path"]
+    lines = index.references.doc_lines(doc) if doc.endswith(".md") else []
+    pieces: list[str] = []
+    starts: list[int] = []
+    numbers: list[int] = []
+    at = 0
+    for first, last in converted_unit_spans(index, unit_id):
+        for number in range(first, last + 1):
+            if not 0 < number <= len(lines):
+                continue
+            text = lines[number - 1].strip()
+            if not text or text.startswith("```") or text.startswith("#"):
+                continue
+            pieces.append(text)
+            starts.append(at)
+            numbers.append(number)
+            at += len(text) + 1
+    joined = " ".join(pieces)
+    found = []
+    for match in re.finditer(r"(?:[^.;!?]|[.;!?]+(?=\S))+[.;!?]*", joined):
+        sentence = match.group(0).strip()
+        if len(sentence) < 12:
+            continue
+        first = numbers[bisect.bisect_right(starts, match.start() + (len(match.group(0)) - len(match.group(0).lstrip())))
+                        - 1]
+        last = numbers[bisect.bisect_right(starts, max(match.end() - 1, match.start())) - 1]
+        found.append((sentence, first, last))
+    cache[unit_id] = found
+    return found
+
+
+def lint_objects(index: PlanIndex, entry: dict[str, Any]) -> list[dict[str, Any]]:
+    if entry["kind"] == "inline":
+        span = entry.get("span")
+        where = f"inline in {entry['cited_by']}" + (f" ({span[0]} L{span[1]}-L{span[2]})" if span else "")
+        node = entry["inline"]
+        return [{"key": where, "node": node, "path": (), "spans": {}, "payload": True}] if isinstance(node, dict) else []
+    document, spans, trouble = schema_document(index, entry["path"])
+    if trouble or not isinstance(document, dict):
+        return []
     held = []
-    stack = [node]
-    while stack:
-        current = stack.pop()
-        if isinstance(current, dict):
-            if "properties" in current or "required" in current:
-                held.append(current)
-            stack.extend(current.values())
-        elif isinstance(current, list):
-            stack.extend(current)
+    defs_key = "$defs" if isinstance(document.get("$defs"), dict) else "definitions"
+
+    def add(path: tuple[Any, ...], node: Any, payload: bool, named: str | None = None) -> None:
+        seen = 0
+        while isinstance(node, dict) and set(node) <= {"$ref", "description", "title", "$comment"} and isinstance(
+                node.get("$ref"), str) and node["$ref"].startswith(f"#/{defs_key}/") and seen < 8:
+            name = node["$ref"].rsplit("/", 1)[-1]
+            node, path, seen = (document.get(defs_key) or {}).get(name), (defs_key, name), seen + 1
+        if isinstance(node, dict) and ("properties" in node or node.get("additionalProperties") is False):
+            pointer = "".join(f"/{str(part).replace('~', '~0').replace('/', '~1')}" for part in path)
+            held.append({"key": entry["path"] + (f"#{pointer}" if pointer else ""), "node": node, "path": path,
+                         "spans": spans, "payload": payload, "named": named})
+
+    for pointer in entry["pointers"]:
+        node = pointer_node(document, pointer)
+        if node is not None:
+            add(spans_path(document, pointer), node, True)
+    if not entry["pointers"]:
+        add((), document, True)
+    chosen, reasons = def_names_for(document, entry["texts"])
+    for name in chosen:
+        if reasons[name] == "named by the citing text":
+            add((defs_key, name), document[defs_key][name], False, name)
     return held
 
 
-def prose_anchor(index: PlanIndex, unit_id: str, needle: str) -> str:
-    location = index.units[unit_id]["source_location"]
-    doc = location["path"]
-    lines = index.references.doc_lines(doc)
-    found = next((number for number, line in enumerate(lines, 1) if needle in line), None)
-    return f"{doc}:L{found or location.get('heading_line') or location.get('line') or 0}"
+def keyword_anchor(held: dict[str, Any], *parts: Any) -> str:
+    path = held["path"] + tuple(parts)
+    pointer = "".join(f"/{str(part).replace('~', '~0').replace('/', '~1')}" for part in path)
+    base = held["key"].split("#", 1)[0]
+    where = span_text(held["spans"], path)
+    return f"{base}#{pointer}" + (f" ({where})" if where else "")
+
+
+def citing_sentences(index: PlanIndex, unit_id: str, path: str | None) -> list[tuple[str, int, int]]:
+    return [sentence for sentence in unit_sentence_spans(index, unit_id) if path and path in sentence[0]]
 
 
 def schema_prose_conflicts(index: PlanIndex, worknode: dict[str, Any],
                            binding: dict[str, Any] | None) -> list[dict[str, Any]]:
-    planned = planned_units(index, worknode)
-    planned_set = set(planned)
-    unit_texts: dict[str, str] = {}
-    for unit_id in planned:
-        unit_texts[unit_id] = "\n".join(
-            [index.text(unit_id), index.references.unit_prose(unit_id)[0],
-             index.references.preceding_prose(unit_id)[0], index.references.shared_intro(unit_id)[0]]
-            + [criterion_text(item) for item in index.units[unit_id]["acceptance_criteria"]])
-    flags: list[dict[str, Any]] = []
-    seen: set[tuple[str, str, str, str]] = set()
+    return schema_prose_lint(index, worknode, binding)[0]
 
-    def flag(entry: dict[str, Any], unit_id: str, kind: str, field: str, sentence: str, needle: str) -> None:
-        held = (entry["key"], unit_id, kind, field)
-        if held in seen:
+
+def schema_prose_lint(index: PlanIndex, worknode: dict[str, Any],
+                      binding: dict[str, Any] | None) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    cache = index.__dict__.setdefault("lint_cache", {})
+    key = (worknode["worknode_id"], tuple(planned_units(index, worknode)), binding_key(binding))
+    if key in cache:
+        return cache[key]
+    flags: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+    ambiguities: dict[tuple[str, str, str], dict[str, Any]] = {}
+
+    def record(into: dict[Any, dict[str, Any]], held_key: Any, held: dict[str, Any], kind: str, field: str,
+               unit_id: str, sentence: tuple[str, int, int], schema_anchor: str, extra: dict[str, Any]) -> None:
+        doc = index.units[unit_id]["source_location"]["path"]
+        text, first, last = sentence
+        if held_key in into:
+            occurrence = f"{doc}:L{first}"
+            if occurrence not in into[held_key]["prose_occurrences"]:
+                into[held_key]["prose_occurrences"].append(occurrence)
             return
-        seen.add(held)
-        base = entry["key"] if entry["kind"] != "inline" else f"inline in {unit_id}"
-        flags.append({"schema": entry["key"], "schema_anchor": f"{base}#/properties/{field}",
-                      "prose_unit": unit_id, "prose_anchor": prose_anchor(index, unit_id, needle),
-                      "kind": kind, "field": field, "detail": " ".join(sentence.split())[:240]})
+        into[held_key] = {"schema": held["key"], "schema_anchor": schema_anchor, "prose_unit": unit_id,
+                          "prose_anchor": f"{doc}:L{first}", "prose_span": f"{doc}:L{first}-L{last}",
+                          "prose_occurrences": [f"{doc}:L{first}"], "kind": kind, "field": field,
+                          "detail": " ".join(text.split())[:240], **extra}
 
     for entry in schema_citations(index, worknode, binding):
-        if entry["kind"] in ("registry", "tools", "tool_schema"):
+        if entry["kind"] not in ("schema", "inline") or not schema_card_status(index, entry, worknode, binding)[0]:
             continue
-        carded, _ = schema_card_status(index, entry, worknode, binding)
-        if not carded:
-            continue
-        if entry["kind"] == "inline":
-            nodes = [entry["inline"]]
-        else:
-            document, _ = schema_file(index, entry["path"])
-            nodes = [held for held in (pointer_node(document, pointer) for pointer in entry["pointers"])
-                     if held is not None] or [document]
-        objects = [held for node in nodes for held in schema_objects(node)]
-        props: dict[str, Any] = {}
-        required: set[str] = set()
-        closed = False
-        for held in objects:
-            props.update(held.get("properties") or {})
-            required.update(held.get("required") or [])
-            closed = closed or held.get("additionalProperties") is False
-        prose_units = list(entry["citers"])
-        for citer in entry["citers"]:
-            for sentence in re.split(r"(?<=[.;])\s+|\n", unit_texts.get(citer, "")):
-                if ANCHOR_CITE.search(sentence) or CITE_CUE.search(sentence):
-                    for other in UNIT_ID.findall(sentence) + ANCHOR_CITE.findall(sentence):
-                        if other in planned_set and other not in prose_units:
-                            prose_units.append(other)
-        for unit_id in prose_units:
-            for sentence in re.split(r"(?<=[.;])\s+|\n", unit_texts.get(unit_id, "")):
-                if not sentence.strip():
+        for held in lint_objects(index, entry):
+            node = held["node"]
+            props = node.get("properties") or {}
+            required = [field for field in node.get("required") or [] if isinstance(field, str)]
+            closed = node.get("additionalProperties") is False or node.get("unevaluatedProperties") is False
+            closure = "additionalProperties" if node.get("additionalProperties") is False else "unevaluatedProperties"
+            for unit_id in entry["citers"]:
+                if unit_id not in index.units:
                     continue
-                if closed:
-                    for field in re.findall(r"payload\.([a-z][a-z0-9_]*)", sentence):
-                        if field not in props:
-                            flag(entry, unit_id, "undefined_field", field, sentence, f"payload.{field}")
-                    if "payload" in sentence.lower():
-                        for field in re.findall(r"`([a-z][a-z0-9_]*_[a-z0-9_]*)`", sentence):
-                            if field not in props:
-                                flag(entry, unit_id, "undefined_field", field, sentence, field)
-                    if re.search(r"\boptional\b[^.]*\bbrowser\b", sentence, re.I) and not any(
-                            "browser" in prop for prop in props):
-                        flag(entry, unit_id, "undefined_field", "browser", sentence, "browser")
-                if re.search(r"\boptional fields\b", sentence, re.I) and props and set(props) <= required:
-                    flag(entry, unit_id, "required_optional", "*", sentence, "optional")
-                for field in sorted(required):
-                    if field in sentence and re.search(r"\boptional\b|\bmay omit\b|\bwhen present\b", sentence, re.I):
-                        flag(entry, unit_id, "required_optional", field, sentence, field)
-                for field, held in props.items():
-                    if not isinstance(held, dict) or field not in sentence:
+                adopted = held["payload"] and (entry["kind"] == "inline" or any(
+                    "payload" in text.lower() for text, _, _ in citing_sentences(index, unit_id, entry["path"])))
+                for sentence in unit_sentence_spans(index, unit_id):
+                    text = sentence[0]
+                    named = held.get("named")
+                    if named is not None and named not in text:
                         continue
-                    quoted = re.search(rf"{re.escape(field)}[^.;]*?`([a-z][a-z0-9_]*)`", sentence)
-                    if quoted and "enum" in held and quoted.group(1) not in [str(value) for value in held["enum"]]:
-                        flag(entry, unit_id, "enum_value", field, sentence, field)
-                    if quoted and "const" in held and quoted.group(1) != str(held["const"]):
-                        flag(entry, unit_id, "enum_value", field, sentence, field)
-                    limit = held.get("maxLength")
-                    if isinstance(limit, (int, float)):
-                        for amount, scale in re.findall(r"(\d[\d,]*)\s*(KiB|MiB|KB|bytes|byte)", sentence):
-                            value = int(amount.replace(",", "")) * {"KiB": 1024, "MiB": 1024 * 1024,
-                                                                    "KB": 1000}.get(scale, 1)
-                            if value > limit:
-                                flag(entry, unit_id, "size_over_limit", field, sentence, field)
-    flags.sort(key=lambda held: (held["schema"], held["prose_unit"], held["kind"], held["field"]))
-    return flags
+                    if closed and (adopted or named is not None):
+                        for match in LINT_OPTIONAL_FAMILY.finditer(text):
+                            if claim_negated(text, match.start(), match.end()):
+                                continue
+                            for word in (match.group(1) or match.group(2)).split("/"):
+                                parts = {part for prop in props for part in prop.lower().split("_")}
+                                if word.lower() not in parts:
+                                    record(flags, (held["key"], unit_id, "undefined_field", word.lower()), held,
+                                           "undefined_field", word, unit_id, sentence,
+                                           keyword_anchor(held, closure), {"claim": "optional fields the prose names"})
+                        for match in LINT_PAYLOAD_FIELD.finditer(text):
+                            field = match.group(1)
+                            if field in props or claim_negated(text, match.start(), match.end()):
+                                continue
+                            record(flags, (held["key"], unit_id, "undefined_field", field), held, "undefined_field",
+                                   field, unit_id, sentence, keyword_anchor(held, closure),
+                                   {"claim": "payload field the prose names"})
+                    for match in LINT_FIELD_OPTIONAL.finditer(text):
+                        field = next(group for group in match.groups() if group)
+                        if field in required and field in props and not claim_negated(text, match.start(), match.end()):
+                            record(flags, (held["key"], unit_id, "required_optional", field), held, "required_optional",
+                                   field, unit_id, sentence, keyword_anchor(held, "required"),
+                                   {"claim": "the prose calls a required field optional"})
+                    if len(re.findall(r"`[^`]+`", text)) <= 4:
+                        for match in LINT_FIELD_VALUE.finditer(text):
+                            field, value = match.groups()
+                            spec = props.get(field)
+                            if not isinstance(spec, dict) or claim_negated(text, match.start(), match.end()):
+                                continue
+                            allowed = ([str(item) for item in spec["enum"]] if isinstance(spec.get("enum"), list)
+                                       else [str(spec["const"])] if "const" in spec else None)
+                            if allowed is not None and value not in allowed:
+                                word = "enum" if "enum" in spec else "const"
+                                record(flags, (held["key"], unit_id, "enum_value", field), held, "enum_value", field,
+                                       unit_id, sentence, keyword_anchor(held, "properties", field, word),
+                                       {"claim": f"the prose sets {field} to {value}, outside {allowed}"})
+                    for field, spec in props.items():
+                        if not isinstance(spec, dict) or "maxLength" not in spec:
+                            continue
+                        if not re.search(rf"(?<![\w.]){re.escape(field)}(?!\w)", text):
+                            continue
+                        for amount, scale in LINT_SIZE.findall(text):
+                            size = int(amount.replace(",", "")) * SIZE_SCALE[scale]
+                            note = ("the schema bounds characters and the prose bounds UTF-8 bytes; a string within "
+                                    f"maxLength {spec['maxLength']} can exceed {amount} {scale} in bytes"
+                                    if size < 4 * spec["maxLength"] else
+                                    f"the schema bounds {spec['maxLength']} characters and the prose names {amount} "
+                                    f"{scale}; the two units differ")
+                            record(ambiguities, (held["key"], unit_id, field), held, "string_length_vs_bytes", field,
+                                   unit_id, sentence, keyword_anchor(held, "properties", field, "maxLength"),
+                                   {"claim": note})
+    held_flags = sorted(flags.values(), key=lambda flag: (flag["schema"], flag["prose_unit"], flag["kind"], flag["field"]))
+    held_ambiguities = sorted(ambiguities.values(), key=lambda flag: (flag["schema"], flag["prose_unit"], flag["field"]))
+    cache[key] = (held_flags, held_ambiguities)
+    return cache[key]
 
 
 def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[str, str], budget: int,
@@ -7216,9 +7334,13 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
                    decisions: dict[str, str] | None = None,
                    report: dict[str, Any] | None = None) -> tuple[str, list[str], list[tuple[str, int]], list[str], list[str]]:
     if compiled_from(worknode, ROUND13_PACKET_FROM) and selection is None and decisions is None:
-        measured = assemble_context(index, worknode, coverage, budget, binding, None, None, None, None, True, 0)
-        pool = max(0, min(OPTIONAL_POOL_BYTES, budget - utf8_len(measured[0])))
-        plain = assemble_context(index, worknode, coverage, budget, binding, None, None, None, None, False, pool)
+        first_pool = max(0, min(OPTIONAL_POOL_BYTES, budget))
+        plain = assemble_context(index, worknode, coverage, budget, binding, None, None, None, None, False, first_pool)
+        spent = first_pool - plain[5].pool_left
+        required = utf8_len(plain[0]) - spent
+        pool = max(0, min(OPTIONAL_POOL_BYTES, budget - required))
+        if spent > pool:
+            plain = assemble_context(index, worknode, coverage, budget, binding, None, None, None, None, False, pool)
         if converted is None:
             held = plain
         else:

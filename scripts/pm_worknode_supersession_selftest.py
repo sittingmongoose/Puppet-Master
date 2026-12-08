@@ -14927,7 +14927,7 @@ def r11_yaml_lines_case(found: dict[str, Any], case: str) -> list[str]:
 R11_PLAIN_BASELINE_SHA256 = {
     "WN-T-001.context.md": "56df22c698b404c204fa8daf4e9c08623e59e9ae2f1ee473d2d37553c035e540",
     "WN-T-001.json": "9d02777edffd3f1b9ab86151e62e7030064a3805df777cdc60ba884dec4fd563",
-    "compile-receipt.json": "9b36ae70166053d3850ccc3e5037a77005122d8acaa75078afa8fe936cdda0de",
+    "compile-receipt.json": "092ac2cc4d1cdfd8478944bfa17f4b5c169f675a81b55695ef16d1f23f94576a",
 }
 
 
@@ -16622,7 +16622,97 @@ def r13_companion_case(found: dict[str, Any]) -> list[str]:
             problems.append(f"{name} is not carried exactly once across the packet and its companions")
     return problems
 
+
+R13_LINT_SCHEMA = {
+    "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "pm.r13.doctor.v1",
+    "type": "object", "additionalProperties": False, "required": ["schema_version", "project_id", "state"],
+    "properties": {"schema_version": {"const": "1.0.0"}, "project_id": {"type": "string"},
+                   "state": {"enum": ["open", "shut"]}, "mode": {"enum": ["fast", "slow"]},
+                   "body": {"type": "string", "maxLength": 65536},
+                   "child": {"type": "object", "properties": {"state": {"enum": ["draft"]}}}},
+    "allOf": [{"if": {"properties": {"state": {"const": "shut"}}}, "then": {"required": ["mode"]}}],
+    "$defs": {"decoy_record": {"type": "object", "properties": {"browser_session_id": {"type": "string"},
+                                                                 "browser_token": {"type": "string"}}}}}
+R13_LINT_BROWSER = "Browser optional fields are paired and never accept AuthBrowserSession."
+R13_LINT_TEXTS = {
+    "R13-401": ("Payload: Plans/r13_doctor.schema.json is the exact closed payload.\n" + R13_LINT_BROWSER + "\n"
+                "The `mode` field is optional for readers.\n"
+                "The payload never carries payload.browser_token for any reader.\n"
+                "Each record sets `state` = `draft` before review.\n"
+                "The fields `project_id`, `state`, `mode` and `body` are written in order.\n"
+                "The `body` holds at most 64 KiB of UTF-8."),
+    "R13-402": "Payload: Plans/r13_doctor.schema.json is the exact closed payload.\n" + R13_LINT_BROWSER,
+}
+
+
+def r13_lint_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r13-lint-")
+    schema_text = json.dumps(R13_LINT_SCHEMA, indent=1) + "\n"
+    (root / "Plans/r13_doctor.schema.json").write_text(schema_text, encoding="utf-8")
+    doc = "Plans/R13Lint.md"
+    lines = ["# R13 lint", "", "## Doctor section", ""]
+    places = {}
+    for unit_id, text in R13_LINT_TEXTS.items():
+        heading = len(lines) + 1
+        lines += [f"### {unit_id} - Doctor {unit_id}", ""] + text.split("\n") + [""]
+        fence = len(lines) + 1
+        lines += ["```yaml", f"plan_unit_id: {unit_id}", "acceptance_criteria:", f"  - {json.dumps(R12_REAL_CRITERION)}",
+                  "```", ""]
+        places[unit_id] = (heading, fence)
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    for unit_id, text in R13_LINT_TEXTS.items():
+        r12_record(root, doc, unit_id, f"Doctor {unit_id}", text, [R12_REAL_CRITERION], places[unit_id], {})
+    index = module.PlanIndex(root, None)
+    written = (root / doc).read_text(encoding="utf-8").split("\n")
+    browser_lines = [number for number, line in enumerate(written, 1) if line == R13_LINT_BROWSER]
+    closure = next(number for number, line in enumerate(schema_text.split("\n"), 1)
+                   if line == ' "additionalProperties": false,')
+    state_enum = next(number for number, line in enumerate(schema_text.split("\n"), 1) if line == '   "enum": [' and
+                      '"open"' in schema_text.split("\n")[number])
+    return {"root": root, "index": index, "browser_lines": browser_lines, "closure": closure, "state_enum": state_enum,
+            "compiled": r11_compile(module, index, root, list(R13_LINT_TEXTS), "r13-lint", None)}
+
+
+def r13_lint_case(found: dict[str, Any]) -> list[str]:
+    held = r13_cached(found, "lint", lambda: r13_lint_plan(found["module"]))
+    if held.get("error"):
+        return [f"the lint plan could not be built: {held['error']}"]
+    compiled = held["compiled"]
+    if compiled.get("error"):
+        return [f"the lint plan does not compile: {compiled['error']}"]
+    entry = ((compiled.get("receipt") or {}).get("worknodes") or [{}])[0]
+    flags = entry.get("schema_prose_conflicts") or []
+    ambiguities = entry.get("schema_prose_ambiguities") or []
+    problems = []
+    browser = [flag for flag in flags if flag.get("kind") == "undefined_field" and flag.get("field") == "Browser"]
+    anchors = sorted(flag.get("prose_anchor") for flag in browser)
+    if len(held["browser_lines"]) != 2 or anchors != sorted(f"Plans/R13Lint.md:L{number}" for number in held["browser_lines"]):
+        problems.append(f"the closed payload refusing the browser fields is not flagged once per occurrence at its own "
+                        f"line: {anchors} against {held['browser_lines']}")
+    if any(flag.get("schema_anchor") != f"Plans/r13_doctor.schema.json#/additionalProperties (L{held['closure']})"
+           for flag in browser):
+        problems.append("the browser flag does not point at the schema's additionalProperties keyword and line")
+    if any(flag.get("field") == "mode" for flag in flags):
+        problems.append("a conditional required field is read as globally required")
+    if any("browser_token" in flag.get("field", "") for flag in flags):
+        problems.append("a field the prose refuses is flagged as asserted")
+    state = [flag for flag in flags if flag.get("kind") == "enum_value" and flag.get("field") == "state"]
+    if not state or state[0].get("schema_anchor") != (f"Plans/r13_doctor.schema.json#/properties/state/enum "
+                                                      f"(L{held['state_enum']}-L{held['state_enum'] + 3})"):
+        problems.append(f"the declared value outside the root enum is not flagged at its enum keyword: {state}")
+    if len([flag for flag in flags if flag.get("kind") == "enum_value"]) != 1:
+        problems.append("a field list is read as enum values")
+    if any(flag.get("field") == "body" for flag in flags):
+        problems.append("a byte size beside a character maxLength is flagged as a conflict")
+    if not any(held_flag.get("field") == "body" and held_flag.get("kind") == "string_length_vs_bytes"
+               for held_flag in ambiguities):
+        problems.append("the character limit against the byte size is not listed as an ambiguity")
+    return problems
+
 R13_CASES += R13_CASES_S2
+R13_CASES.append({"id": "r13-lint-exact-objects", "source": "round 13 H15, M04, M05: the lint reads the exact "
+                  "schema object, the claim's polarity and field tokens, anchors each occurrence and keyword, and lists "
+                  "ambiguity apart", "compiled": r13_lint_case})
 R13_CASES.append({"id": "r13-companion-over-ceiling", "source": "round 13 M07: a packet over the 256,000-byte ceiling "
                   "continues in a companion file named in its first lines, read_set and receipt",
                   "compiled": r13_companion_case})
