@@ -2229,17 +2229,19 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     if(fixture?.settings&&!example&&!published&&!preferSaved)return {projection:fixture,source:'supplied_concept_fixture'};
     let stored;
     try{stored=JSON.parse(projectStore.getItem(PREFIX+encodeURIComponent(projectId))||'null');}catch(_e){}
-    if(example&&fixture.settings){
+    if((example||published)&&fixture.settings){
       const changes=Object.keys(stored?.changed||{}).filter(id=>stored.changed[id]===true);
       const settings={...stored?.settings};
-      if(stored?.settingsExampleInitialized!==true){
+      if(!stored?.settings||(example&&stored.settingsExampleInitialized!==true)){
         for(const [id,value] of Object.entries(fixture.settings))if(stored?.changed?.[id]!==true)settings[id]=value;
       }
       const keys=new Set([...Object.keys(fixture.settings),...changes]);
       const visible=full?settings:Object.fromEntries([...keys].filter(id=>Object.prototype.hasOwnProperty.call(settings,id)).map(id=>[id,settings[id]]));
-      return {projection:{...fixture,...stored,settings:visible,settingsExampleInitialized:true},source:stored?.settings?'local_concept_fixture':'supplied_concept_fixture'};
+      const projection={...fixture,...stored,settings:visible};
+      if(example)projection.settingsExampleInitialized=true;
+      return {projection,source:stored?.settings?'local_concept_fixture':'supplied_concept_fixture'};
     }
-    if(stored?.settings)return {projection:published?{...fixture,...stored}:stored,source:'local_concept_fixture'};
+    if(stored?.settings)return {projection:stored,source:'local_concept_fixture'};
     if(fixture?.settings)return {projection:fixture,source:'supplied_concept_fixture'};
     return {projection:stored,source:'concept_default_fixture'};
   }
