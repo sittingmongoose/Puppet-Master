@@ -4,7 +4,7 @@
  "family_id": "event-family-source-control-workspace-removed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-664",
- "decision_section_sha256": "24092bbb723b33e41ee1f04abc9dcb5f75f280ac2435338f7565b2754248fe9d",
+ "decision_section_sha256": "ccce95727788dc0ad55284f1224dd3b912917a4838eea176085c8f79ad4d9657",
  "registry_before": {
   "revision": "2026-11-15.144",
   "sha256": "8138332f54136ca778eb31a3180d181eb1022c1b166f0cbd4c1e692766e546b6",

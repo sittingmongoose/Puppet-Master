@@ -4,7 +4,7 @@
  "family_id": "event-family-coordination-agent-crashed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-528",
- "decision_section_sha256": "6bc73e50ce980122a0a2356bb75a4d1d50da3aef37fc9929d99938da4df44f91",
+ "decision_section_sha256": "d38ee3f9f53fa9a7c0168b639af8245d4f5dc01d572bddf8da204d73614aa799",
  "registry_before": {
   "revision": "2026-11-15.8",
   "sha256": "14b525372330fd89a86a47927f26d6476ec567cda499c91dd0ab85ac8ef7178b",

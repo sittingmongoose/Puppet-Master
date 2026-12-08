@@ -4,7 +4,7 @@
  "family_id": "event-family-todo-removed-from-current-list",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-688",
- "decision_section_sha256": "a5758484fcebf7c06a9241f283b6cca1d0fc58a102984ecdbf80009f0e71835b",
+ "decision_section_sha256": "4f1285fcdc9e1dad5c8644adb78ebb171220dd366875ddfbb96c909f4b6f911e",
  "registry_before": {
   "revision": "2026-11-15.168",
   "sha256": "5d1fb352554a9c4031b3049c04ecbdcba61d33fd7fddc4e9039e148bcb758586",

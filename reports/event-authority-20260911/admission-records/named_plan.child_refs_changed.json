@@ -4,7 +4,7 @@
  "family_id": "event-family-named-plan-child-refs-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-623",
- "decision_section_sha256": "c18a78d0babf48d24b5bc8cb70232cd14350abeba8c5f70ac107e65d80b145aa",
+ "decision_section_sha256": "e5ebf3cbb54d51d1199344f41abea56e9bac9d99f515994c96dfb2d631cc2c8c",
  "registry_before": {
   "revision": "2026-11-15.103",
   "sha256": "8b05c535d29da5ef78c6385c3d02537af1a6e5eb217ddf6bddac28c7e44aae2d",

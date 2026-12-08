@@ -4,7 +4,7 @@
  "family_id": "event-family-run-graph-integrity-failed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-544",
- "decision_section_sha256": "4eb107d4a98bbb2fb16e5aaba400878077d8339a3e99abb50ca1dbd639a40e27",
+ "decision_section_sha256": "f6be5715f0691d41048c05b5bb942af010c619bc4ddabffe88b82f220babdb5b",
  "registry_before": {
   "revision": "2026-11-15.24",
   "sha256": "fab65aa953a6b93c338d0ab1626395a610f3c1f3f86147de0bb97804194d73b5",

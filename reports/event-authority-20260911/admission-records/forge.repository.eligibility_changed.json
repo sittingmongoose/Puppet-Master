@@ -4,7 +4,7 @@
  "family_id": "event-family-forge-repository-eligibility-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-601",
- "decision_section_sha256": "3d63b80914e8136ee80bc17f51220634023c29af844c7bf1808fd5a23a5ea723",
+ "decision_section_sha256": "5e4f45bd4e2ebff0b941d4e81f66a56186464096a44a4454ff6435f07ff5a038",
  "registry_before": {
   "revision": "2026-11-15.81",
   "sha256": "c48556dc0c3e7cca112ad25a49af04a39852bf1e9875b20abca657e5722f15b7",

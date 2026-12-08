@@ -4,7 +4,7 @@
  "family_id": "event-family-run-node-retry-scheduled",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-548",
- "decision_section_sha256": "a68a17d2039802c0a8e94cf3c6edebe3987f537a42340a7fc03040b8fe414179",
+ "decision_section_sha256": "58ceb587e0456382c7350892b08ba6230f975aee234bc93e6de1a95c8f878a95",
  "registry_before": {
   "revision": "2026-11-15.28",
   "sha256": "10b6d6d01d1f4b8c09bc978d4297f8f99b42739585baee100a559d4002f945f3",

@@ -4,7 +4,7 @@
  "family_id": "event-family-runtime-automation-pause-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-635",
- "decision_section_sha256": "571bb6cd928d1daf8ff77cc25483b75af40a8e83bc2ed81f64c66df78690f3e6",
+ "decision_section_sha256": "6197a930f7542b7df7b1289c215c8f0bcbc969f91b146ece7b7716ffcf835b80",
  "registry_before": {
   "revision": "2026-11-15.115",
   "sha256": "6f851b5467a885ca8ece36201ce9d26bec07c56d996ed13c8e8b6b6e1676fa73",

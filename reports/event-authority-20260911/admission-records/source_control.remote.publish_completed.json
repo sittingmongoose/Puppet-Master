@@ -4,7 +4,7 @@
  "family_id": "event-family-source-control-remote-publish-completed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-655",
- "decision_section_sha256": "84c9a96a93d5251fbc43422988603a44dea468da0336ed7d751a21c3c5b21b66",
+ "decision_section_sha256": "49016da8de700daaf83e46c94cbf2531dec4e145df56f48287acf09bc4dd351a",
  "registry_before": {
   "revision": "2026-11-15.135",
   "sha256": "494704fb79cdd74386955dea758ee83c6c733b65a597e8f3368f8abd74dfb5c8",

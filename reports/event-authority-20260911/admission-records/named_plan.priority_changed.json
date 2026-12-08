@@ -4,7 +4,7 @@
  "family_id": "event-family-named-plan-priority-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-625",
- "decision_section_sha256": "ad12f44f0b44ecee4579a78ac7240940ae7d8cd10a741d87a8a9b39c2f4fb9a4",
+ "decision_section_sha256": "109f3c7f233bdbe6a82f5912991871e64035bb463cc2f99f3c400c6cb5dad18a",
  "registry_before": {
   "revision": "2026-11-15.105",
   "sha256": "009ea0aa89a2b04de21d050ff664a50d55f10cf892d16e63c33775d11da79104",

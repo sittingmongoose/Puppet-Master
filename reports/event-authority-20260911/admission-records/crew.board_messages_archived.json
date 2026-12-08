@@ -4,7 +4,7 @@
  "family_id": "event-family-crew-board-messages-archived",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2503",
- "decision_section_sha256": "8fc5cc601c8d76e36b1d1d590ff2edd9d26f646349e1342faa2684700d04cf36",
+ "decision_section_sha256": "d29664e085af3352957a42e0265ac05a7f7468e1479f3360ddb7b1818196ab8d",
  "registry_before": {
   "revision": "2026-11-16.145",
   "sha256": "bb25d3e1ebbe2daba9f46a443ab2645dfce4dfacc71c03d8986493ae2033c452",

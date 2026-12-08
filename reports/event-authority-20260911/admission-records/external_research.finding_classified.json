@@ -4,7 +4,7 @@
  "family_id": "event-family-external-research-finding-classified",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-580",
- "decision_section_sha256": "12aacef49cddae087a5eb6dcb6ac0e846ecd304c79f680b14e1652361f23ec24",
+ "decision_section_sha256": "3ea324528abcc80123bbc65e60a1a4fc40f5287ae99369b4d61e6e03cbfdc9c8",
  "registry_before": {
   "revision": "2026-11-15.60",
   "sha256": "e6ecce6a82fdabe66a763e76a38d43db7f14bba272973888f0cc1d419ca48475",

@@ -4,7 +4,7 @@
  "family_id": "event-family-discovery-selected",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-569",
- "decision_section_sha256": "5cb6a759a746a7f400b01188ac209e8292499071f2faeace0926dc5a0f4f3240",
+ "decision_section_sha256": "84bba2bd1080f68637d3e96fe60947c5ef705971a3b7e5191b1b57117d661ad4",
  "registry_before": {
   "revision": "2026-11-15.49",
   "sha256": "bfb043de0167b373d3aa4b53d45c8433e74c0b29f2460991e976426261c9f47d",

@@ -4,7 +4,7 @@
  "family_id": "event-family-todo-work-bound",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-692",
- "decision_section_sha256": "e05c3fc4cc16bd769a7a0fe2686b52903aabdfd7152cb3b45915ab9bb2d80776",
+ "decision_section_sha256": "a632006850d18e839ba8448f6a01f898ed8fe719bb013519439ccb46705fc49c",
  "registry_before": {
   "revision": "2026-11-15.172",
   "sha256": "46836c5631e94dc5566aa79abdfb70b3d2729ea4f45c69f82eb96518d65b91ab",
