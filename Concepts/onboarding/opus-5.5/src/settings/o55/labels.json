@@ -560,9 +560,9 @@
    "project": "The whole project"
   },
   "planning.verification.lsp-gate-boundaries": {
-   "seam": "Seams",
    "package": "Packages",
-   "node": "Steps"
+   "seam": "Seams",
+   "lane": "Lanes"
   },
   "planning.verification.lsp-gate-unavailable": {
    "skip": "Skip quietly",
