@@ -254,7 +254,7 @@ setupScrollSpy = function () {
     if (pinOn) block = pinEl.closest('[data-workspace-block]') || block;
     else for (const b of blocks) if (pm51LandTop(scroller, b) <= line) block = b;
     const ws = block.getAttribute('data-workspace-block');
-    const chooseWorkspace = () => { if (ws && ws !== state.workspace) { state.workspace = ws; syncWorkspaceChrome(ws); updateHash(); } };
+    const chooseWorkspace = () => { if (ws && ws !== state.workspace) { chooseSettingsWorkspace(ws); syncWorkspaceChrome(ws); updateHash(); } };
     const anchors = [...block.querySelectorAll('[data-section-id]')].filter(pm51SpyShown);
     if (!anchors.length) { chooseWorkspace(); return; }
     let active = anchors[0].getAttribute('data-section-id');
