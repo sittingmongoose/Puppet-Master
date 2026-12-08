@@ -108,7 +108,7 @@
 
   function render() {
     ensureExampleSources();
-    const target = settingsTransferContext().state, T = tr(target), H = history(target), last = H[0];
+    const context = settingsTransferContext(), target = context.state, T = tr(target), H = history(target), last = H[0];
     const start = PM51.section({ title: 'Copy, save or load settings', help: 'Each one shows exactly what changes before anything happens. Passwords, keys and sign-ins never move.', cls: 'o55-xfer-start',
       body: PM51.rows([
         { label: 'Copy from another project', help: T.sourceLabel ? `Last time from ${T.sourceLabel}. That project is only read.` : 'Bring over the setup you already like. That project is only read.', action: { label: 'Start', icon: 'copy', action: 'pm51-transfer-start', data: { mode: 'copy' } } }
@@ -117,9 +117,11 @@
       { label: 'Save settings to a file', help: 'Passwords, keys and sign-ins are never included.', control: PM51.bound.action('system.advanced.export-settings', { label: 'Save to a file…', icon: 'download' }) },
       { label: 'Load settings from a file', help: 'You see every change before anything is applied. Older files are converted first.', control: PM51.bound.action('system.advanced.import-settings', { label: 'Load a file…', icon: 'upload' }) }
     ]) });
-    const hist = PM51.section({ title: 'History', help: last ? 'A copy or load can be rolled back while its restore point is kept.' : '', body: H.length ? PM51.list(H.map((x, i) => ({
+    const projectId = context.project?.id;
+    const hist = PM51.section({ title: 'History', help: last ? 'Transfers for ' + (context.project?.label || 'No project') + '. A copy or load can be rolled back while its restore point is kept.' : '', body: H.length ? PM51.list(H.map((x, i) => ({
+      data: { 'project-id': projectId },
       title: x.action, meta: `${x.time} · ${x.categories != null ? plural(x.categories, 'kind') + ' of settings · ' : ''}${String(x.result || '').replace(/concept fixture/gi, 'example data').replace(/Detached snapshot · /i, '')}`, avatar: icon(/save|export/i.test(x.action) ? 'download' : /load|import/i.test(x.action) ? 'upload' : 'copy'),
-      end: (x.rollback_available ? PM51.btn({ label: 'Roll back', small: true, icon: 'restore', action: 'pm51-transfer-rollback', data: { index: i } }) : '')
+      end: (x.rollback_available ? PM51.btn({ label: 'Roll back', small: true, icon: 'restore', action: 'pm51-transfer-rollback', data: { index: i, 'project-id': projectId, 'rollback-ref': x.rollback_ref } }) : '')
         + PM51.iconBtn({ icon: 'more', label: `More for ${x.action}`, callback: el => PM51.menu(el, [
           { label: 'Details', icon: 'info', onClick: () => historyPanel(i) },
           { separator: true },
@@ -299,9 +301,15 @@
   });
   PM51.on('transfer-w-flag', el => { const w = PM51.wizardOf(el); if (!w) return; const k = ds(el, 'key'); w.draft[k] = !w.draft[k]; el.classList.toggle('on', !!w.draft[k]); el.setAttribute('aria-checked', String(!!w.draft[k])); });
   PM51.on('transfer-rollback', el => {
-    const context = settingsTransferContext(), i = Number(ds(el, 'index')), item = history(context.state)[i]; if (!item) return;
-    PM51.confirm('Roll back this change?', `Settings go back to how they were before “${item.action}”.`, 'Roll back', () => {
-      const r = rollbackDetachedSettingsCopy(i, { destinationProjectId: context.project?.id });
+    const projectId = el.dataset.projectId, rollbackRef = el.dataset.rollbackRef;
+    const context = boundTransferContext({ destinationProjectId: projectId });
+    const item = context && history(context.state)[Number(ds(el, 'index'))];
+    if (!item?.rollback_available || !rollbackRef || item.rollback_ref !== rollbackRef) return;
+    PM51.confirm('Roll back this change?', `Settings for ${context.project.label} go back to how they were before “${item.action}”.`, 'Roll back', () => {
+      const current = boundTransferContext({ destinationProjectId: projectId });
+      const index = current?.state === context.state ? history(current.state).indexOf(item) : -1;
+      if (index < 0 || !item.rollback_available || item.rollback_ref !== rollbackRef) return false;
+      const r = rollbackDetachedSettingsCopy(index, { destinationProjectId: projectId });
       if (!r.ok) { PM51.toast('Could not roll back', friendly(r.reason), 'error'); return; }
       item.rollback_available = false; item.result = `${item.result} · rolled back ${nowLabel()}`;
       invalidate(); saveTransferContext(context); PM51.refreshAll(); PM51.toast('Settings restored', 'Everything is back to how it was before.');

@@ -603,8 +603,19 @@
       if (get(id)?.active) openSettings(domain, workspace);
     });
   }
+  function canOpenProject(p) {
+    if (!p) return false;
+    if (p.lifecycle === 'archived') { toast(p.name + ' is archived', 'Unarchive it to open it.', 'info'); return false; }
+    if (p.where.missing) { emit('need-repair', { id: p.id }); return false; }
+    if (p.attention.some((a) => a.code === 'device_offline')) { toast('Can’t open ' + p.name, (p.where.device || 'The device') + ' isn’t answering. Its files live there.', 'warn'); return false; }
+    if (p.lifecycle === 'recovery') { emit('need-resume', { id: p.id }); return false; }
+    return true;
+  }
   function openProjectWorkflow(id, page) {
-    if (setActive(id)) W.PM_PAGES?.go(page, undefined, { projectId: id });
+    const p = get(id);
+    if (!canOpenProject(p) || !setActive(id)) return;
+    if (page === 'wizard') toast('Planning Wizard', 'Re-planning ' + p.name + ' from its current settings.', 'info');
+    W.PM_PAGES?.go(page, undefined, { projectId: id });
   }
   const listeners = {};
   const on = (ev, fn) => { (listeners[ev] = listeners[ev] || []).push(fn); return () => { listeners[ev] = listeners[ev].filter((f) => f !== fn); }; };
@@ -910,12 +921,8 @@
     /* (every ACT names its Plans command; a yes-point in YOLO is decided by PJX.yes below) */
     /* cmd.project.open: navigation only; it never pauses work in another project (§4) */
     open(id, opts) {
-      const p = get(id); if (!p) return;
-      if (p.lifecycle === 'archived') { toast(p.name + ' is archived', 'Unarchive it to open it.', 'info'); return; }
-      if (p.where.missing) { emit('need-repair', { id }); return; }
-      if (p.attention.some((a) => a.code === 'device_offline')) { toast('Can’t open ' + p.name, (p.where.device || 'The device') + ' isn’t answering. Its files live there.', 'warn'); return; }
-      if (p.lifecycle === 'recovery') { emit('need-resume', { id }); return; }
-      setActive(id);
+      const p = get(id);
+      if (!canOpenProject(p) || !setActive(id)) return;
       toast('Opened ' + p.name, p.activity && p.activity.key === 'working' ? 'Its work kept running.' : '', 'success');
       if (!opts || opts.go !== false) setTimeout(() => { if (W.PM_PAGES) W.PM_PAGES.go('dashboard'); }, reduced() ? 0 : 280);
     },
@@ -1096,7 +1103,7 @@
       }, { cmd: 'cmd.forge.repository.delete' });
       toast(repo + ' was deleted on ' + svc, 'This can’t be undone. The Project here is unchanged.', 'success');
     },
-    replan(id) { const p = get(id); if (!p) return; toast('Planning Wizard', 'Re-planning ' + p.name + ' from its current settings.', 'info'); openProjectWorkflow(id, 'wizard'); },
+    replan(id) { openProjectWorkflow(id, 'wizard'); },
     orchestrator(id) { openProjectWorkflow(id, 'orchestrator'); },
     reveal(id) { const p = get(id); if (p) toast('Shown in your file manager', p.where.path, 'info'); },
     async copyPath(id) {

@@ -2376,8 +2376,18 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   }
   function reloadOnProjectChange(){
     var label=document.getElementById('projectMenuLabel'),menu=document.getElementById('projectMenu');
-    lastProject=(projectRecord()||{}).id||'';
-    var check=function(){var id=(projectRecord()||{}).id||'';if(id===lastProject)return;lastProject=id;if(window.PM12_KIMI&&window.PM12_KIMI.reloadProject)window.PM12_KIMI.reloadProject();};
+    var project=projectRecord(),lastLabel=project?.label||'';
+    lastProject=project?.id||'';
+    var check=function(){
+      var p=projectRecord(),id=p?.id||'',name=p?.label||'';
+      if(id!==lastProject){
+        lastProject=id;lastLabel=name;
+        window.PM12_KIMI?.reloadProject();
+      }else if(name!==lastLabel){
+        lastLabel=name;
+        window.PM12_KIMI?.refreshProjectLabels();
+      }
+    };
     if(label)new MutationObserver(check).observe(label,{childList:true,characterData:true,subtree:true});
     if(menu)new MutationObserver(check).observe(menu,{attributes:true,subtree:true,attributeFilter:['class']});
   }
@@ -2907,6 +2917,13 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     return infoRow('Source project ID',source.source_project_id)+infoRow('Destination project ID',source.destination_project_id)+infoRow('Copied',String(source.copied_setting_ids?.length||0)+' canonical values')+infoRow('Inheritance','Detached; no live link')+infoRow('Receipt',source.receipt_id||'Not supplied')+infoRow('Projection',source.fixture_mode?'Concept fixture transaction':'Settings owner receipt');
   }
   let transferTarget = null;
+  function clearTransferTarget() {
+    if (!transferTarget) return;
+    transferTarget = null;
+    if (root.querySelector('[data-continuous-workspace-body="settings-transfer"][data-workspace-mounted="true"]')) {
+      PM51.refresh('settings-transfer', { swap: false });
+    }
+  }
   function detachedTransferContext() {
     if (state.home || state.workspace !== 'settings-transfer' || window.PM_PAGES?.current !== 'settings') return null;
     const record = transferTarget && window.PM_PROJECTS?.get(transferTarget.project.id);
@@ -4039,7 +4056,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   }
 
   function jumpToWorkspace(wsId, behavior) {
-    if (wsId !== 'settings-transfer') transferTarget = null;
+    if (wsId !== 'settings-transfer') clearTransferTarget();
     mountContinuousWorkspace(wsId);
     state.workspace = wsId;
     const sections = domainSectionMap[wsId] || [];
@@ -4073,7 +4090,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
         if (block.getBoundingClientRect().top <= threshold) activeBlock = block.getAttribute('data-workspace-block');
       }
       if (activeBlock && activeBlock !== state.workspace) {
-        if (activeBlock !== 'settings-transfer') transferTarget = null;
+        if (activeBlock !== 'settings-transfer') clearTransferTarget();
         state.workspace = activeBlock;
         syncWorkspaceChrome(activeBlock);
         updateHash();
@@ -8172,6 +8189,14 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
       syncWallpaperProjection:(accepted)=>{const p=window.PM7_SETTINGS_TOME.shellProject(),snapshot=accepted?(p&&p.id===accepted.project_id?accepted.snapshot:null):p&&window.PM7_SETTINGS_TOME.projectSnapshot(p.id);if(!snapshot||!snapshot.settings)return;for(const id of ['general.visual.wallpaper','general.visual.glass-background-mode']){if(Object.prototype.hasOwnProperty.call(snapshot.settings,id))state.settings[id]=clone(snapshot.settings[id]);else delete state.settings[id];if(snapshot.changed&&Object.prototype.hasOwnProperty.call(snapshot.changed,id))state.changed[id]=snapshot.changed[id];else delete state.changed[id];}},
       setState:next=>{state=mergeState(clone(defaultState),next||{});ensureStateShape();saveState();renderApp();},
       reset:()=>{settingsSoundPreview.clearFiles();window.PM7_SETTINGS_TOME.reset();state=loadState();ensureStateShape();renderApp();window.PM7_SETTINGS_TOME.applyPaint(state);},
+      refreshProjectLabels:()=>{
+        const name=projectDisplayName();
+        root.querySelectorAll('.project-pill').forEach(pill=>{
+          const text=[...pill.childNodes].find(node=>node.nodeType===Node.TEXT_NODE&&node.data.trim());
+          if(text)text.data=' '+name+' ';
+        });
+        root.querySelectorAll('.rail-project').forEach(label=>{label.textContent='Project: '+name+' · concept fixture';});
+      },
       transferProject:()=>detachedTransferContext()?.project,
       reloadProject:()=>{transferTarget=null;settingsSoundPreview.clearFiles();state=loadState();ensureStateShape();renderApp();window.PM7_SETTINGS_TOME.applyPaint(state);},
       setSettingFromHost:(id,value,rerenderView=true,syncRelated=true)=>{if(!commitSettingValue(id,value,{syncRelated})){window.PM7_SETTINGS_TOME.applyPaint(state);return false;}saveState();if(rerenderView)renderApp();return true;},
@@ -8207,7 +8232,7 @@ publishPending:(key,projectId,binding)=>{
  snaps[projectId]={label:projectId,settings:JSON.parse(JSON.stringify(staged.values)),fixture:true,receipt_id:staged.receipt};
  pending.delete(key);return {ok:true,project_id:projectId,count:Object.keys(staged.values).length,receipt:staged.receipt,fixtureMode:true};
 },
-discardPending:(key)=>({ok:true,discarded:pending.delete(key)})};})(),closeTransientUi:()=>{transferTarget=null;settingsSoundPreview.stop('settings-surface-close');if(typeof window.PM51_NOTIF_APP_PREVIEW_STOP==='function')window.PM51_NOTIF_APP_PREVIEW_STOP();hideTooltip();closeSearch();closeOverlay(false);document.removeEventListener('keydown',onDetailEsc,true);detailInspectorVisible=false;state.detailSetting=null;closeChapterDrawer();state.resourceRosterOpen=false;const active=document.activeElement;if(window.PM7_SETTINGS_TOME.ownsEvent(active)&&typeof active.blur==='function')active.blur();},
+discardPending:(key)=>({ok:true,discarded:pending.delete(key)})};})(),closeTransientUi:()=>{clearTransferTarget();settingsSoundPreview.stop('settings-surface-close');if(typeof window.PM51_NOTIF_APP_PREVIEW_STOP==='function')window.PM51_NOTIF_APP_PREVIEW_STOP();hideTooltip();closeSearch();closeOverlay(false);document.removeEventListener('keydown',onDetailEsc,true);detailInspectorVisible=false;state.detailSetting=null;closeChapterDrawer();state.resourceRosterOpen=false;const active=document.activeElement;if(window.PM7_SETTINGS_TOME.ownsEvent(active)&&typeof active.blur==='function')active.blur();},
       returnToProviderInstallation:(providerId,action)=>{state.domain='ai';state.workspace='providers';state.providerTab='installation';if(providerId)state.selectedProvider=providerId;renderApp({soft:true});return {providerId,action};},
       navigate,
       renderApp,
