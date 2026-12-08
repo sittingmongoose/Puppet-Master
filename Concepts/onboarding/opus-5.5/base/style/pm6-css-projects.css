@@ -1,316 +1,285 @@
+/* Projects concepts (Opus 5.5): shared styles.
 
-    /* ============================================================
-       PMConcept6 — Projects page (owner: projects agent)
-       Base card/toolbar styles live in frozen part 08; this block
-       layers story-era polish, quick actions, sheet + empty state.
-       ============================================================ */
+   Every concept root is `div.pjx-root.pmw-scope[data-pmu-host] > div.pmu-shell`, and every dialog is the same pair:
+   Usage's 2,600 rules are anchored on :is(#panel-usage,[data-pmu-host]) and its tokens live on .pmu-shell, so the
+   concepts are drawn in Usage's own plates, rows, controls, inks, corners and per-look treatments (Basic, Friendly, Glass,
+   Retro, NieR) without copying them; .pmw-scope adds Home's tokens and its .pmw-act buttons. This file adds only what
+   Usage and Home have no part for: the mount, dialogs, the New Project flow's parts, the status slot and the Safe line.
 
-    /* (W3 prune: #pm6-proj-token-standin-w2prune removed — part 02 defines
-       all TOKENS.md contract vars; every usage carries an inline fallback.) */
+   Rules kept from the lints of the newer pages: no :has(), no coloured side bars (no border-left of 2 px or more), no
+   capsule corners (controls take min(radius, 8px)), no pill class names, no viewport @media (container queries only),
+   type never under 11 px, colour only for status. */
 
-    /* ---- page gutters (base rule in frozen part 08 keeps overflow/padding-bottom) ---- */
-    .page-projects { padding-left: var(--2xl); padding-right: var(--2xl); }
+/* ------------------------------------------------------------------ the mount */
+#panel-projects.page-projects { padding: 0 !important; overflow: hidden !important; flex-direction: column; }
+/* shown only while it is the active page: the host's own .page / .page.active rule decides, so Home and Usage are never
+   drawn with Projects underneath */
+#panel-projects.page-projects.active { display: flex; }
+.pjx-root { position: relative; flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; container-type: inline-size; container-name: pjx; }
+.pjx-root > .pmu-shell { flex: 1 1 auto; min-height: 0; }
+/* Usage's plates carry a grab cursor for its board; a project plate is not draggable */
+.pjx-root .pmu-cardhead { cursor: default; }
 
-    /* ---- grid + entrance ---- */
-    .page-projects .projects-grid-bento {
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    }
-    @keyframes pm6-proj-in {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: none; }
-    }
-    .page-projects .pm6-proj-card {
-      overflow: hidden; /* pm-sheen host (position:relative set in part 08) */
-      animation: pm6-proj-in var(--motion-med, 240ms) var(--ease-default, ease) both;
-      animation-delay: calc(var(--i, 0) * 50ms);
-    }
-    .page-projects .pm6-proj-card:hover {
-      box-shadow: var(--elev-hover, 0 10px 30px rgba(0, 0, 0, 0.18));
-    }
-    .page-projects .pm6-proj-card[hidden] { display: none; }
-    .page-projects .pm6-proj-card:focus-visible {
-      outline: 2px solid var(--accent-primary, var(--accent-blue));
-      outline-offset: 2px;
-    }
+/* ------------------------------------------------------------------ buttons the flow and dialogs use
+   .pjx-btn mirrors Home's .pmw-act (H45-frames.css) so it reads the same in every look; .is-primary is the page's one
+   accent fill; .is-quiet has no border until hover; .is-danger only inks the label (no red fill at rest) */
+.pjx-btn { height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 1px solid var(--pmw-line-2, var(--pmu-rule)); border-radius: min(var(--pmu-r-card, 8px), 8px);
+  background: transparent; color: var(--pmu-ink); font: inherit; font-size: 12.5px; font-weight: 550; cursor: pointer; white-space: nowrap; }
+.pjx-btn:hover { background: var(--pmw-hover, var(--pmu-row-hover)); }
+.pjx-btn:focus-visible, .pjx-iconbtn:focus-visible, .pjx-link:focus-visible, .pjx-choice:focus-visible, .pjx-seg-btn:focus-visible { outline: 2px solid var(--pmw-focus, var(--accent-primary)); outline-offset: 1px; }
+.pjx-btn.is-primary { background: var(--pmw-accent, var(--accent-primary)); border-color: transparent; color: var(--pmw-surface, #111); }
+@supports (color: color(from red srgb-linear r g b)) {
+  .pjx-btn.is-primary { color: color(from var(--pmw-accent, var(--accent-primary)) srgb-linear clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * infinity, 1) clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * infinity, 1) clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * infinity, 1)); }
+}
+.pjx-btn.is-primary:hover { background: color-mix(in srgb, var(--pmw-accent, var(--accent-primary)) 88%, #fff); }
+.pjx-btn.is-quiet { border-color: transparent; color: var(--pmu-ink-2); }
+.pjx-btn.is-quiet:hover { color: var(--pmu-ink); }
+.pjx-btn.is-danger { color: var(--pmu-ink-error, var(--pmw-bad)); }
+.pjx-btn[disabled], .pjx-btn[aria-disabled="true"] { opacity: .5; cursor: default; }
+.pjx-btn svg { width: 15px; height: 15px; flex: none; }
+.pjx-iconbtn { width: 30px; height: 30px; display: inline-grid; place-items: center; border: 0; border-radius: min(var(--pmu-r-card, 8px), 8px); background: transparent; color: var(--pmu-ink-2); cursor: pointer; padding: 0; }
+.pjx-iconbtn:hover { background: var(--pmu-row-hover); color: var(--pmu-ink); }
+.pjx-iconbtn svg { width: 16px; height: 16px; }
+.pjx-link { border: 0; background: none; padding: 0 2px; color: var(--accent-primary); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.pjx-grow { flex: 1 1 auto; }
+html[data-theme^="retro"] :is(.pjx-btn, .pjx-iconbtn), html[data-o55-nier="on"] :is(.pjx-btn, .pjx-iconbtn) { border-radius: 0; }
 
-    /* ---- header row: glyph + title + branch ---- */
-    .pm6-proj-glyph {
-      width: 34px; height: 34px; flex: 0 0 34px;
-      display: grid; place-items: center;
-      border-radius: var(--radius-md, 10px);
-      background: var(--accent-soft, rgba(120, 140, 200, 0.12));
-      color: var(--accent-primary, var(--accent-blue));
-      border: 1px solid var(--border-light);
-      transition: transform var(--motion-med, 240ms) var(--ease-spring, ease);
-    }
-    .pm6-proj-glyph svg { width: 18px; height: 18px; display: block; }
-    .pm6-proj-titlewrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .pm6-proj-branch {
-      font-size: var(--fs-xs, 11px); color: var(--text-muted);
-      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
-    }
-    .pm6-proj-branch .pm6-ico svg { width: 12px; height: 12px; display: block; }
+/* ------------------------------------------------------------------ the status slot: a mark and a word, never a pill */
+.pjx-st { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; font-weight: 600; line-height: 16px; white-space: nowrap; }
+.pjx-st-mark { width: 14px; height: 14px; flex: none; display: inline-grid; place-items: center; }
+.pjx-st-mark svg { width: 14px; height: 14px; display: block; }
+.pjx-st-word { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pjx-st[data-tone="blocked"] .pjx-st-word { color: var(--pmg-ink-blocked, var(--pmu-ink-error)); }
+.pjx-st[data-tone="attention"] .pjx-st-word { color: var(--pmg-ink-attention, var(--pmu-ink-warn)); }
+.pjx-st[data-tone="working"] .pjx-st-word { color: var(--pmg-ink-working, var(--pmu-ink)); }
+.pjx-st[data-tone="done"] .pjx-st-word { color: var(--pmg-ink-done, var(--pmu-ink-ok)); }
+.pjx-st[data-tone="changed"] .pjx-st-word { color: var(--pmg-ink-changed, var(--pmu-ink)); }
+.pjx-st:is([data-tone="paused"], [data-tone="idle"]) .pjx-st-word { color: var(--pmu-ink-2); font-weight: 550; }
+/* Glass Light: words take the text ink, marks keep the tone (24-no-pills-projects.css) */
+html[data-theme="glass-light"] .pjx-st .pjx-st-word { color: var(--pmu-ink); }
 
-    /* ---- status pills (extends part-05 .status-badge) ----
-       Top-right corner of the card with inset padding so long chips
-       (Run #47 · Needs Attention) never clip into the border. */
-    .pm6-proj-card .status-badge {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      z-index: 2;
-      white-space: nowrap;
-      flex-shrink: 0;
-      max-width: calc(100% - 20px);
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .pm6-proj-card .project-card-header {
-      padding-right: 0;
-      min-height: 28px;
-      align-items: flex-start;
-    }
-    .pm6-proj-card .project-card-title-area {
-      /* reserve room for the absolute status chip (incl. long Run #47 labels) */
-      padding-right: clamp(96px, 42%, 200px);
-      max-width: 100%;
-      box-sizing: border-box;
-    }
-    .status-badge.pm6-ready { background: var(--accent-blue); color: var(--surface); }
-    .status-badge.pm6-attn { background: var(--accent-warning); color: var(--background); }
-    .status-badge.pm6-archived {
-      background: transparent; color: var(--text-muted);
-      border: 1px dashed var(--border-light);
-    }
-    @keyframes pm6-proj-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
-    .status-badge.pm6-live { animation: pm6-proj-pulse 2s var(--ease-default, ease) infinite; }
+/* ------------------------------------------------------------------ the Safe line: history, online copy, backup */
+.pjx-safe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--pmu-rule-2); }
+.pjx-safe-cell { display: grid; grid-template-columns: 14px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 6px; padding: 7px 10px 7px 0; min-width: 0; }
+.pjx-safe-cell + .pjx-safe-cell { padding-left: 10px; border-left: 1px solid var(--pmu-rule-2); }
+.pjx-safe-cell .pjx-st-mark { grid-row: 1 / span 2; align-self: start; margin-top: 1px; }
+.pjx-safe-label { font-size: 11px; line-height: 14px; color: var(--pmu-ink-3); letter-spacing: .01em; }
+.pjx-safe-word { font-size: 12.5px; line-height: 16px; font-weight: 600; color: var(--pmu-ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pjx-safe-cell[data-tone="attention"] .pjx-safe-word { color: var(--pmg-ink-attention, var(--pmu-ink-warn)); }
+.pjx-safe-cell[data-tone="blocked"] .pjx-safe-word { color: var(--pmg-ink-blocked, var(--pmu-ink-error)); }
+.pjx-safe-cell:is([data-tone="paused"], [data-tone="idle"]) .pjx-safe-word { color: var(--pmu-ink-2); font-weight: 550; }
+html[data-theme^="retro"] .pjx-safe { border-top-width: 2px; }
 
-    /* ---- last-activity line ---- */
-    .pm6-proj-activity {
-      font-size: var(--fs-sm, 12px); color: var(--text-secondary);
-      display: flex; align-items: center; gap: 6px; min-height: 18px;
-    }
-    .pm6-proj-activity .health-dot { flex-shrink: 0; }
-    .pm6-proj-reason { color: var(--accent-warning); }
+/* ------------------------------------------------------------------ dialogs (above the whole app) */
+.pjx-dlg-back { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+  background: color-mix(in srgb, var(--background, #000) 58%, transparent); opacity: 0; transition: opacity 160ms var(--pmu-ease-out, ease); }
+.pjx-dlg-back[data-open] { opacity: 1; }
+.pjx-dlg-back[data-leaving] { opacity: 0; }
+.pjx-dlg-back > .pmu-shell.pjx-dlg-shell { display: contents !important; }
+.pjx-dlg { position: relative; width: min(560px, 100%); max-height: min(760px, calc(100vh - 48px)); display: flex; flex-direction: column; box-sizing: border-box;
+  background: var(--pmu-card); color: var(--pmu-ink); border: var(--pmu-bw, 1px) solid var(--pmu-rule-strong, var(--pmu-rule)); border-radius: var(--pmu-r-card);
+  box-shadow: var(--pmu-shadow-pop); font-family: var(--pmu-font); font-size: 13px; line-height: 1.45;
+  transform: translateY(6px) scale(.985); transition: transform 180ms var(--pmu-ease-out, ease); }
+.pjx-dlg[data-wide] { width: min(760px, 100%); }
+.pjx-dlg[data-size="xl"] { width: min(920px, 100%); max-height: min(820px, calc(100vh - 48px)); }
+.pjx-dlg-back[data-open] .pjx-dlg { transform: none; }
+.pjx-dlg-head { display: flex; align-items: flex-start; gap: 10px; padding: 16px 16px 10px 20px; }
+.pjx-dlg-titles { flex: 1 1 auto; min-width: 0; }
+.pjx-dlg-kicker { font-size: 11px; line-height: 14px; color: var(--pmu-ink-3); font-family: var(--pmu-mono); letter-spacing: .06em; text-transform: uppercase; }
+.pjx-dlg-title { font-size: 18px; line-height: 22px; font-weight: 640; letter-spacing: -.015em; }
+.pjx-dlg-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 4px 20px 16px; }
+.pjx-dlg-foot { display: flex; align-items: center; gap: 8px; padding: 12px 16px 16px 20px; border-top: 1px solid var(--pmu-rule-2); }
+.pjx-dlg-foot:empty { display: none; }
+html[data-theme^="retro"] .pjx-dlg, html[data-o55-nier="on"] .pjx-dlg { border-radius: 0; }
+html[data-theme^="retro"] .pjx-dlg { box-shadow: 6px 6px 0 color-mix(in srgb, var(--pmu-ink) 30%, transparent); }
+html[data-o55-nier="on"] .pjx-dlg { box-shadow: none; }
+html[data-o55-nier="on"] .pjx-dlg-title { text-transform: uppercase; letter-spacing: .08em; font-size: 15px; }
+html[data-theme^="retro"] .pjx-dlg-back, html[data-o55-nier="on"] .pjx-dlg-back { transition-timing-function: steps(3, end); }
+/* Liquid Glass: the dialog is a dense menu sheet (glass.js mounts it from data-lg-surface); nothing inside paints a plate.
+   A Glass sheet is never transformed, entrance included: it arrives by its scrim's opacity alone */
+html[data-lg="on"][data-theme^="glass"] .pjx-dlg[data-lg-surface] { background: transparent; border-color: transparent; box-shadow: none; }
+html[data-theme^="glass"] .pjx-dlg, html[data-theme^="glass"] .pjx-dlg-back[data-open] .pjx-dlg { transform: none !important; transition: none !important; }
 
-    /* ---- quick actions ---- */
-    .project-action-btn .pm6-ico svg { width: 14px; height: 14px; display: block; }
-    .project-action-btn.pm6-is-disabled { opacity: 0.45; cursor: not-allowed; }
-    .project-action-btn.pm6-is-disabled:hover { transform: none; }
+/* ------------------------------------------------------------------ YOLO at a yes-point: the mark, the word and one sentence */
+.pjx-yolo-line { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 8px; align-items: start; font-size: 12.5px; line-height: 17px; color: var(--pmu-ink-2);
+  padding: 7px 10px; border: 1px dashed var(--pmu-rule-strong, var(--pmu-rule)); border-radius: min(var(--pmu-r-card, 8px), 8px); margin-top: 8px; }
+.pjx-yolo-line .pjx-st-mark { margin-top: 1px; }
+.pjx-yolo-line b { color: var(--pmu-ink); font-weight: 640; }
+.pjx-yolo-line[data-yolo="asks"] b { color: var(--pmg-ink-attention, var(--pmu-ink-warn)); }
+html[data-theme^="retro"] .pjx-yolo-line, html[data-o55-nier="on"] .pjx-yolo-line { border-radius: 0; }
+html[data-lg="on"][data-theme^="glass"] .pjx-yolo-line { border-color: var(--lg-line); }
 
-    /* ---- archived / leaving card states ---- */
-    .pm6-proj-card.pm6-proj-archived { opacity: 0.55; filter: saturate(0.6); }
-    .pm6-proj-card.pm6-proj-leaving {
-      opacity: 0; transform: scale(0.96);
-      transition: opacity var(--motion-med, 240ms) var(--ease-default, ease),
-                  transform var(--motion-med, 240ms) var(--ease-default, ease);
-      pointer-events: none;
-    }
-    @keyframes pm6-proj-shake {
-      25% { transform: translateX(-4px); } 75% { transform: translateX(4px); }
-    }
-    .pm6-proj-card.pm6-proj-shake { animation: pm6-proj-shake 0.3s var(--ease-default, ease); }
+/* ------------------------------------------------------------------ the New Project flow's parts (flow.js) */
+.pjx-q { margin: 2px 0 14px; }
+.pjx-q-title { margin: 0; font-size: 18px; line-height: 22px; font-weight: 640; letter-spacing: -.015em; color: var(--pmu-ink); }
+.pjx-q-lead { margin: 4px 0 0; font-size: 13px; line-height: 18px; color: var(--pmu-ink-2); max-width: 62ch; }
+.pjx-step + .pjx-step { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--pmu-rule-2); }
+.pjx-group { margin: 14px 0 0; }
+.pjx-group:first-child { margin-top: 0; }
+.pjx-group-label { margin: 0 0 6px; font-size: 12px; line-height: 16px; font-weight: 640; color: var(--pmu-ink-2); }
+html[data-o55-nier="on"] .pjx-group-label { text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+.pjx-hint { font-size: 12px; line-height: 17px; color: var(--pmu-ink-3); margin-top: 6px; }
+.pjx-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 
-    /* ---- inline confirm guard ---- */
-    .pm6-proj-confirm {
-      display: flex; align-items: center; gap: var(--sm); flex-wrap: wrap;
-      padding: var(--sm) var(--md);
-      border: 1px solid var(--accent-warning);
-      border-radius: var(--radius-md, 10px);
-      background: color-mix(in srgb, var(--accent-warning) 10%, transparent);
-      font-size: var(--fs-sm, 12px); color: var(--text-primary);
-    }
-    .pm6-proj-confirm[hidden] { display: none; }
-    .pm6-proj-confirm-btns { margin-left: auto; display: flex; gap: var(--xs); }
-    .pm6-proj-confirm-btns button {
-      font-family: var(--body-font); font-size: var(--fs-sm, 12px); font-weight: 600;
-      padding: 4px 10px; cursor: pointer;
-      border-radius: var(--radius-sm, 6px);
-      border: 1px solid var(--border-light);
-      background: var(--surface); color: var(--text-primary);
-      transition: all var(--motion-fast, 120ms) var(--ease-default, ease);
-    }
-    .pm6-proj-confirm-btns button:hover { border-color: var(--text-muted); }
-    .pm6-proj-confirm-btns button.danger { color: var(--accent-error); border-color: var(--accent-error); }
-    .pm6-proj-confirm-btns button.danger:hover {
-      background: color-mix(in srgb, var(--accent-error) 12%, transparent);
-    }
+/* choices: a filled box when chosen (never an underline or a side line) */
+.pjx-choices { display: grid; gap: 6px; }
+.pjx-choices-ways { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.pjx-choices-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.pjx-choices-tiles { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.pjx-choices-list { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.pjx-choice { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 44px; padding: 9px 12px; text-align: left;
+  border: var(--pmu-bw, 1px) solid var(--pmu-rule); border-radius: min(var(--pmu-r-card, 10px), 10px); background: var(--pmu-card-2, transparent); color: var(--pmu-ink);
+  font: inherit; cursor: pointer; transition: background-color 120ms, border-color 120ms; }
+.pjx-choices-list .pjx-choice { min-height: 40px; padding: 7px 10px; }
+.pjx-choice:hover { background: var(--pmu-row-hover); }
+.pjx-choice.is-on { background: var(--pmu-row-sel); border-color: color-mix(in srgb, var(--accent-primary) 55%, var(--pmu-rule)); }
+.pjx-choice.is-off { opacity: .55; cursor: default; }
+.pjx-choice.is-quiet { background: transparent; }
+.pjx-choice-ico { width: 20px; height: 20px; display: grid; place-items: center; color: var(--pmu-ink-2); }
+.pjx-choice.is-on .pjx-choice-ico { color: var(--accent-primary); }
+.pjx-choice-ico svg { width: 20px; height: 20px; }
+.pjx-choices-list .pjx-choice-ico, .pjx-choices-list .pjx-choice-ico svg { width: 16px; height: 16px; }
+.pjx-choice-text { display: grid; min-width: 0; }
+.pjx-choice-title { font-size: 13px; line-height: 18px; font-weight: 600; }
+.pjx-choice-sub { font-size: 12px; line-height: 16px; color: var(--pmu-ink-3); }
+/* explanations wrap (they are onboarding's words); only a path in a list is cut, in the middle by the concept if needed */
+.pjx-choices-list .pjx-choice-sub { overflow-wrap: anywhere; }
+.pjx-choice-tag { font-size: 11px; line-height: 14px; color: var(--pmu-ink-3); font-family: var(--pmu-mono); letter-spacing: .04em; }
+.pjx-choice-meta { display: inline-flex; }
+.pjx-choice-meta svg { width: 13px; height: 13px; }
+html[data-theme^="retro"] .pjx-choice, html[data-o55-nier="on"] .pjx-choice { border-radius: 0; }
+html[data-theme^="retro"] .pjx-choice.is-on { background: var(--pmu-ink); color: var(--pmu-card); border-color: var(--pmu-ink); }
+html[data-theme^="retro"] .pjx-choice.is-on :is(.pjx-choice-sub, .pjx-choice-tag, .pjx-choice-ico) { color: var(--pmu-card); }
+html[data-o55-nier="on"] .pjx-choice.is-on { background: color-mix(in srgb, var(--pmu-ink) 14%, var(--pmu-card)); border-color: var(--pmu-ink); }
+html[data-lg="on"][data-theme^="glass"] .pjx-choice { background: var(--lg-fill); border-color: var(--lg-line); }
+html[data-lg="on"][data-theme^="glass"] .pjx-choice:hover { background: var(--lg-fill-hover); }
+html[data-lg="on"][data-theme^="glass"] .pjx-choice.is-on { background: var(--lg-sel); color: var(--lg-on-sel); border-color: transparent; }
+html[data-lg="on"][data-theme^="glass"] .pjx-choice.is-on :is(.pjx-choice-sub, .pjx-choice-tag, .pjx-choice-ico) { color: var(--lg-on-sel); }
+.pjx-more-ways { margin-top: 12px; }
+.pjx-more-label { font-size: 11px; line-height: 14px; color: var(--pmu-ink-3); margin-bottom: 4px; font-family: var(--pmu-mono); letter-spacing: .06em; text-transform: uppercase; }
 
-    /* ---- toolbar extras ---- */
-    .pm6-proj-lbl-gap { margin-left: var(--xl); }
-    .pm6-proj-toolbar-spacer { flex: 1; }
-    .pm6-proj-searchwrap { position: relative; display: flex; align-items: center; }
-    .pm6-proj-searchwrap > .pm6-ico {
-      position: absolute; left: 10px; color: var(--text-muted); pointer-events: none;
-    }
-    .pm6-proj-searchwrap > .pm6-ico svg { width: 14px; height: 14px; display: block; }
-    .pm6-proj-search {
-      padding: 6px 12px 6px 30px; min-width: 200px;
-      font-size: 13px; font-family: var(--body-font);
-      background: var(--surface);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-pill, 999px);
-      color: var(--text-primary);
-      transition: border-color var(--motion-fast, 120ms) var(--ease-default, ease);
-    }
-    .pm6-proj-search:focus {
-      outline: 2px solid var(--accent-primary, var(--accent-blue));
-      outline-offset: 1px; border-color: transparent;
-    }
+/* fields */
+.pjx-field { display: grid; gap: 4px; margin-top: 12px; }
+.pjx-field:first-child { margin-top: 0; }
+.pjx-field-label { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--pmu-ink-2); }
+.pjx-input { height: 34px; box-sizing: border-box; width: 100%; padding: 0 10px; border: var(--pmu-bw, 1px) solid var(--pmu-rule-strong, var(--pmu-rule)); border-radius: min(var(--pmu-r-card, 8px), 8px);
+  background: var(--pmu-card-2, transparent); color: var(--pmu-ink); font: inherit; font-size: 13px; }
+.pjx-input:focus { outline: 2px solid color-mix(in srgb, var(--accent-primary) 70%, transparent); outline-offset: 0; border-color: transparent; }
+.pjx-field.has-problem .pjx-input { border-color: var(--pmg-ink-attention, var(--pmu-ink-warn)); }
+.pjx-field-hint { font-size: 12px; line-height: 16px; color: var(--pmu-ink-3); }
+.pjx-field-problem { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--pmg-ink-attention, var(--pmu-ink-warn)); font-weight: 600; }
+.pjx-field-problem svg { width: 13px; height: 13px; flex: none; }
+html[data-theme^="retro"] .pjx-input, html[data-o55-nier="on"] .pjx-input { border-radius: 0; }
+html[data-lg="on"][data-theme^="glass"] .pjx-input { background: var(--lg-fill); border-color: var(--lg-line); }
+.pjx-check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.pjx-check input { width: 15px; height: 15px; accent-color: var(--accent-primary); margin: 0; }
 
-    /* header buttons: icon alignment; Refresh's wait is the system loader in the icon's place (pm6-js-projects.js) */
-    .page-projects .projects-actions button { display: inline-flex; align-items: center; gap: 6px; }
-    .page-projects .projects-actions .pm6-ico svg { width: 14px; height: 14px; display: block; }
-    .page-projects .projects-actions .pml-ld { --pml-size: 14px; }
-    .page-projects .projects-actions button[aria-busy="true"] .pm6-ico { display: none; }
+/* segmented choices: the chosen segment fills its own box */
+.pjx-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: var(--pmu-bw, 1px) solid var(--pmu-rule); border-radius: min(var(--pmu-r-card, 9px), 9px); background: var(--pmu-card-2, transparent); }
+.pjx-seg-btn { height: 28px; padding: 0 10px; border: 0; border-radius: min(var(--pmu-r-card, 7px), 7px); background: transparent; color: var(--pmu-ink-2); font: inherit; font-size: 12.5px; font-weight: 550; cursor: pointer; white-space: nowrap; }
+.pjx-seg-btn:hover { color: var(--pmu-ink); background: var(--pmu-row-hover); }
+.pjx-seg-btn.is-on { background: var(--pmu-row-sel); color: var(--pmu-ink); font-weight: 640; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-primary) 45%, transparent); }
+html[data-theme^="retro"] :is(.pjx-seg, .pjx-seg-btn), html[data-o55-nier="on"] :is(.pjx-seg, .pjx-seg-btn) { border-radius: 0; }
+html[data-theme^="retro"] .pjx-seg-btn.is-on { background: var(--pmu-ink); color: var(--pmu-card); box-shadow: none; }
+html[data-o55-nier="on"] .pjx-seg-btn.is-on { background: var(--pmu-ink); color: var(--pmu-card); box-shadow: none; }
+html[data-lg="on"][data-theme^="glass"] .pjx-seg { background: var(--lg-fill); border-color: var(--lg-line); }
+html[data-lg="on"][data-theme^="glass"] .pjx-seg-btn.is-on { background: var(--lg-sel); color: var(--lg-on-sel); box-shadow: none; }
 
-    /* ---- empty state (No results for current filter) ---- */
-    .pm6-proj-empty {
-      margin-top: var(--md); padding: var(--2xl, 24px);
-      display: flex; flex-direction: column; align-items: center; gap: var(--sm);
-      border: 1px dashed var(--border-light);
-      border-radius: var(--radius-md, 10px);
-      color: var(--text-muted); font-size: 13px; text-align: center;
-    }
-    .pm6-proj-empty[hidden] { display: none; }
-    .pm6-proj-empty-ico { color: var(--text-muted); }
-    .pm6-proj-empty-ico svg { width: 22px; height: 22px; display: block; }
-    .pm6-proj-empty button {
-      font-family: var(--body-font); font-size: var(--fs-sm, 12px); font-weight: 600;
-      padding: 5px 14px; cursor: pointer;
-      border-radius: var(--radius-pill, 999px);
-      border: 1px solid var(--border-light);
-      background: var(--surface); color: var(--text-primary);
-    }
-    .pm6-proj-empty button:hover { border-color: var(--accent-primary, var(--accent-blue)); }
+/* facts: one mark and one sentence per line */
+.pjx-facts { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.pjx-fact { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 8px; align-items: start; font-size: 12.5px; line-height: 17px; color: var(--pmu-ink); }
+.pjx-fact-mark { display: grid; place-items: center; height: 17px; color: var(--pmu-ink-3); }
+.pjx-fact-mark svg { width: 14px; height: 14px; }
+.pjx-checking { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12.5px; color: var(--pmu-ink-2); }
+.pjx-checking svg { width: 14px; height: 14px; }
 
-    /* ---- New Project / Open Folder sheet ---- */
-    .pm6-proj-sheet-backdrop {
-      position: fixed; inset: 0; z-index: 1000;
-      display: flex; align-items: center; justify-content: center;
-      background: rgba(0, 0, 0, 0.45);
-    }
-    .pm6-proj-sheet-backdrop[hidden] { display: none; }
-    @keyframes pm6-proj-sheet-in {
-      from { opacity: 0; transform: translateY(14px) scale(0.98); }
-      to { opacity: 1; transform: none; }
-    }
-    .pm6-proj-sheet {
-      width: min(440px, calc(100vw - 48px));
-      max-height: calc(100vh - 96px); overflow: auto;
-      background: var(--surface-elevated);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-lg, 16px);
-      box-shadow: var(--elev-3, 0 12px 36px rgba(0, 0, 0, 0.22));
-      padding: var(--xl);
-      display: flex; flex-direction: column; gap: var(--lg);
-      animation: pm6-proj-sheet-in var(--motion-med, 240ms) var(--ease-spring, ease) both;
-    }
-    .pm6-proj-sheet-head { display: flex; align-items: flex-start; gap: var(--md); }
-    .pm6-proj-sheet-headtext { flex: 1; min-width: 0; }
-    .pm6-proj-sheet-kicker {
-      font-size: var(--fs-2xs, 10px); font-weight: 700; letter-spacing: 0.06em;
-      text-transform: uppercase; color: var(--text-muted);
-    }
-    .pm6-proj-sheet-title {
-      font-family: var(--display-font); font-size: var(--fs-xl, 20px);
-      font-weight: 700; color: var(--text-primary); line-height: 1.2;
-    }
-    .pm6-proj-sheet-close {
-      width: 28px; height: 28px; flex: 0 0 28px;
-      display: grid; place-items: center; cursor: pointer;
-      border: 1px solid transparent; border-radius: var(--radius-sm, 6px);
-      background: transparent; color: var(--text-muted);
-      transition: all var(--motion-fast, 120ms) var(--ease-default, ease);
-    }
-    .pm6-proj-sheet-close:hover {
-      color: var(--text-primary); background: var(--surface); border-color: var(--border-light);
-    }
-    .pm6-proj-sheet-close svg { width: 14px; height: 14px; display: block; }
-    .pm6-proj-field { display: flex; flex-direction: column; gap: 6px; }
-    .pm6-proj-field > span {
-      font-size: var(--fs-xs, 11px); font-weight: 600; letter-spacing: 0.04em;
-      text-transform: uppercase; color: var(--text-muted);
-    }
-    .pm6-proj-field input {
-      width: 100%; padding: 8px 10px; box-sizing: border-box;
-      font-family: var(--body-font); font-size: 13px;
-      background: var(--surface); color: var(--text-primary);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-md, 10px);
-      transition: border-color var(--motion-fast, 120ms) var(--ease-default, ease);
-    }
-    .pm6-proj-field input:focus {
-      outline: 2px solid var(--accent-primary, var(--accent-blue));
-      outline-offset: 1px; border-color: transparent;
-    }
-    .pm6-proj-field input.pm6-invalid {
-      border-color: var(--accent-error);
-      animation: pm6-proj-shake 0.3s var(--ease-default, ease);
-    }
-    .pm6-proj-chips { display: flex; flex-wrap: wrap; gap: var(--xs); }
-    .pm6-proj-chip {
-      font-family: var(--body-font); font-size: var(--fs-sm, 12px);
-      padding: 5px 12px; cursor: pointer;
-      border-radius: var(--radius-pill, 999px);
-      border: 1px solid var(--border-light);
-      background: var(--surface); color: var(--text-secondary);
-      transition: all var(--motion-fast, 120ms) var(--ease-default, ease);
-    }
-    .pm6-proj-chip:hover { border-color: var(--accent-primary, var(--accent-blue)); color: var(--text-primary); }
-    .pm6-proj-chip.active {
-      background: var(--accent-soft, rgba(120, 140, 200, 0.12));
-      border-color: var(--accent-primary, var(--accent-blue));
-      color: var(--text-primary); font-weight: 600;
-    }
-    .pm6-proj-sheet-hint { font-size: var(--fs-sm, 12px); color: var(--text-muted); line-height: 1.55; }
-    .pm6-proj-sheet-foot { display: flex; justify-content: flex-end; gap: var(--sm); }
-    .pm6-proj-sheet-foot button {
-      font-family: var(--body-font); font-size: 13px; font-weight: 600;
-      padding: 7px 16px; cursor: pointer;
-      border-radius: var(--radius-md, 10px);
-      border: 1px solid var(--border-light);
-      background: var(--surface); color: var(--text-primary);
-      transition: all var(--motion-fast, 120ms) var(--ease-default, ease);
-    }
-    .pm6-proj-sheet-foot button:hover { border-color: var(--text-muted); }
-    .pm6-proj-sheet-foot button.primary {
-      background: var(--accent-lime); color: var(--background); border-color: transparent;
-    }
-    .pm6-proj-sheet-foot button.primary:hover { filter: brightness(1.08); }
+/* the folder picker */
+.pjx-picker { margin-top: 8px; border: var(--pmu-bw, 1px) solid var(--pmu-rule); border-radius: min(var(--pmu-r-card, 10px), 10px); padding: 8px; background: var(--pmu-card-2, transparent); }
+.pjx-crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; margin-bottom: 6px; }
+.pjx-crumb-sep { display: inline-grid; color: var(--pmu-ink-3); }
+.pjx-crumb-sep svg { width: 12px; height: 12px; }
+.pjx-tree { display: grid; gap: 1px; max-height: 190px; overflow: auto; }
+.pjx-tree-item { display: grid; grid-template-columns: 15px minmax(0, 1fr) 13px; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border: 0; border-radius: min(var(--pmu-r-card, 6px), 6px); background: transparent; color: var(--pmu-ink); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.pjx-tree-item:hover { background: var(--pmu-row-hover); }
+.pjx-tree-item svg { width: 15px; height: 15px; color: var(--pmu-ink-2); }
+html[data-theme^="retro"] :is(.pjx-picker, .pjx-tree-item), html[data-o55-nier="on"] :is(.pjx-picker, .pjx-tree-item) { border-radius: 0; }
 
-    /* ---- theme accents (raw hex only inside [data-theme] scope) ---- */
-    [data-theme$="-light"] .pm6-proj-sheet-foot button.primary { color: #1A1A1A; }
-    [data-theme^="basic"] .pm6-proj-sheet-foot button.primary {
-      background: var(--accent-blue); color: var(--surface);
-    }
-    [data-theme^="retro"] .pm6-proj-glyph,
-    [data-theme^="retro"] .pm6-proj-chip,
-    [data-theme^="retro"] .pm6-proj-search,
-    [data-theme^="retro"] .pm6-proj-sheet,
-    [data-theme^="retro"] .pm6-proj-sheet-foot button,
-    [data-theme^="retro"] .pm6-proj-field input,
-    [data-theme^="retro"] .pm6-proj-confirm,
-    [data-theme^="retro"] .pm6-proj-empty,
-    [data-theme^="retro"] .pm6-proj-empty button { border-radius: 0; }
-    [data-theme^="retro"] .pm6-proj-glyph { color: var(--accent-lime); background: transparent; }
-    /* project sheet = overlay reading plate (both variants) */
-    [data-theme^="glass"] .pm6-proj-sheet {
-      background: var(--pm6-glass-plate);
-      box-shadow: inset 0 1px 0 var(--glass-edge, rgba(255, 255, 255, 0.35)),
-                  inset 0 0 0 1px var(--glass-hairline, rgba(255, 255, 255, 0.08)),
-                  var(--pm6-glass-drop);
-    }
-    /* @pm7-lg-slot onboarding/opus-5.5/base/style/pm6-css-projects/G0247.css */
+/* the review */
+.pjx-review-group { padding: 10px 0; border-top: 1px solid var(--pmu-rule-2); }
+.pjx-review-group:first-child { border-top: 0; padding-top: 0; }
+.pjx-review-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.pjx-review-rows { display: grid; grid-template-columns: minmax(110px, auto) minmax(0, 1fr); gap: 4px 14px; margin: 4px 0 0; }
+.pjx-review-rows dt { font-size: 12.5px; color: var(--pmu-ink-2); }
+.pjx-review-rows dd { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--pmu-ink); overflow-wrap: anywhere; }
 
-    /* ---- reduced motion ---- */
-    @media (prefers-reduced-motion: reduce) {
-      .page-projects .pm6-proj-card,
-      .pm6-proj-sheet,
-      .status-badge.pm6-live { animation: none; }
-      .pm6-proj-card.pm6-proj-leaving { transition: none; }
-    }
-    [data-motion="reduced"] .page-projects .pm6-proj-card,
-    [data-motion="reduced"] .pm6-proj-sheet,
-    [data-motion="reduced"] .status-badge.pm6-live { animation: none; }
-    [data-motion="reduced"] .pm6-proj-card.pm6-proj-leaving { transition: none; }
+/* the creating list */
+.pjx-phases { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.pjx-phase { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 10px; align-items: center; font-size: 13px; line-height: 18px; color: var(--pmu-ink-3); }
+.pjx-phase-mark { display: grid; place-items: center; }
+.pjx-phase-mark svg { width: 14px; height: 14px; }
+.pjx-phase.is-working { color: var(--pmu-ink); font-weight: 600; }
+.pjx-phase.is-complete { color: var(--pmu-ink-2); }
+.pjx-phase.is-failed { color: var(--pmg-ink-blocked, var(--pmu-ink-error)); font-weight: 600; }
+
+/* a stepper: words in boxes, the current one filled; done steps are buttons back */
+.pjx-stepper { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.pjx-stepper li { display: contents; }
+.pjx-stepper button { height: 26px; padding: 0 9px; display: inline-flex; align-items: center; gap: 6px; border: var(--pmu-bw, 1px) solid transparent; border-radius: min(var(--pmu-r-card, 7px), 7px); background: transparent; color: var(--pmu-ink-3); font: inherit; font-size: 12px; font-weight: 550; cursor: default; }
+.pjx-stepper button.is-done { color: var(--pmu-ink-2); cursor: pointer; }
+.pjx-stepper button.is-done:hover { background: var(--pmu-row-hover); color: var(--pmu-ink); }
+.pjx-stepper button.is-now { background: var(--pmu-row-sel); color: var(--pmu-ink); font-weight: 640; border-color: color-mix(in srgb, var(--accent-primary) 40%, transparent); }
+.pjx-stepper svg { width: 12px; height: 12px; }
+html[data-theme^="retro"] .pjx-stepper button, html[data-o55-nier="on"] .pjx-stepper button { border-radius: 0; }
+html[data-theme^="retro"] .pjx-stepper button.is-now, html[data-o55-nier="on"] .pjx-stepper button.is-now { background: var(--pmu-ink); color: var(--pmu-card); }
+html[data-lg="on"][data-theme^="glass"] .pjx-stepper button.is-now { background: var(--lg-sel); color: var(--lg-on-sel); border-color: transparent; }
+
+/* an inline notice (an attention block): a full tinted outline, never a side stripe */
+.pjx-notice { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 4px 10px; padding: 10px 12px; border: 1px solid var(--pmu-rule); border-radius: min(var(--pmu-r-card, 10px), 10px); background: var(--pmu-card-2, transparent); }
+.pjx-notice[data-tone="blocked"] { border-color: color-mix(in srgb, var(--pmg-ink-blocked, var(--pmu-ink-error)) 55%, var(--pmu-rule)); background: color-mix(in srgb, var(--pmg-ink-blocked, var(--pmu-ink-error)) 8%, var(--pmu-card)); }
+.pjx-notice[data-tone="attention"] { border-color: color-mix(in srgb, var(--pmg-ink-attention, var(--pmu-ink-warn)) 55%, var(--pmu-rule)); background: color-mix(in srgb, var(--pmg-ink-attention, var(--pmu-ink-warn)) 8%, var(--pmu-card)); }
+.pjx-notice-mark { grid-row: 1 / span 3; padding-top: 1px; }
+.pjx-notice-mark svg { width: 16px; height: 16px; }
+.pjx-notice-title { font-size: 13px; line-height: 18px; font-weight: 640; color: var(--pmu-ink); }
+.pjx-notice-text { font-size: 12.5px; line-height: 17px; color: var(--pmu-ink-2); }
+.pjx-notice-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+html[data-theme^="retro"] .pjx-notice, html[data-o55-nier="on"] .pjx-notice { border-radius: 0; }
+
+/* the visually hidden live region */
+.pjx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ------------------------------------------------------------------ Reduced Motion: end states at once */
+:is(html[data-motion="reduced"], html[data-reduced-motion="1"]) :is(.pjx-dlg-back, .pjx-dlg, .pjx-choice, .pjx-root *) { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { :is(.pjx-dlg-back, .pjx-dlg, .pjx-choice) { transition: none !important; } }
+
+/* the undo strip after Remove from list */
+.pjx-undo { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 12.5px; color: var(--pmu-ink-2); border: 1px solid var(--pmu-rule); border-radius: min(var(--pmu-r-card, 8px), 8px); background: var(--pmu-card-2, transparent); }
+.pjx-undo .pjx-st-mark svg { width: 14px; height: 14px; }
+html[data-theme^="retro"] .pjx-undo, html[data-o55-nier="on"] .pjx-undo { border-radius: 0; }
+
+/* PMConcept7's title-bar notes never block the Projects head while it shows (core sets the class; Usage does the same) */
+body.pjx-page-active #rsStage, body.pjx-page-active #rsStage .rs-card { pointer-events: none !important; }
+
+/* light looks: state words are drawn toward the text ink so 12 px words keep 4.5:1 (as Home's looks do, H50-looks.css) */
+html[data-theme$="-light"] :is(.pjx-root, .pjx-dlg-back) .pjx-st[data-tone="attention"] .pjx-st-word,
+html[data-theme$="-light"] :is(.pjx-root, .pjx-dlg-back) .pjx-safe-cell[data-tone="attention"] .pjx-safe-word,
+html[data-theme$="-light"] :is(.pjx-root, .pjx-dlg-back) .pjx-field-problem { color: color-mix(in srgb, var(--pmg-ink-attention, #b45309) 58%, var(--pmu-ink)); }
+html[data-theme$="-light"] :is(.pjx-root, .pjx-dlg-back) .pjx-st[data-tone="blocked"] .pjx-st-word,
+html[data-theme$="-light"] :is(.pjx-root, .pjx-dlg-back) .pjx-safe-cell[data-tone="blocked"] .pjx-safe-word,
+html[data-theme$="-light"] :is(.pjx-root, .pjx-dlg-back) .pjx-phase.is-failed { color: color-mix(in srgb, var(--pmg-ink-blocked, #b91c1c) 66%, var(--pmu-ink)); }
+/* NieR: status marks in ink only, told apart by their shapes (rail D) */
+/* (on .pmu-shell, where --pmu-ink is defined) */
+html[data-o55-nier="on"] :is(.pjx-root, .pjx-dlg-back) .pmu-shell { --pmg-ink-blocked: var(--pmu-ink); --pmg-ink-attention: var(--pmu-ink); --pmg-ink-working: var(--pmu-ink); --pmg-ink-changed: var(--pmu-ink); --pmg-ink-done: var(--pmu-ink); --pmg-ink-paused: var(--pmu-ink-2); --pmg-ink-idle: var(--pmu-ink-2); }
+html[data-o55-nier="on"] :is(.pjx-root, .pjx-dlg-back) :is(.pjx-st-mark, .pjx-notice-mark, .pjx-fact-mark, .pjx-phase-mark) { color: var(--pmu-ink); }
+html[data-o55-nier="on"] :is(.pjx-root, .pjx-dlg-back) :is(.pjx-st-mark, .pjx-notice-mark, .pjx-fact-mark, .pjx-phase-mark) svg.nx:not(.nx-t-waiting) { --nx-ink: currentColor; }
+/* Friendly Light: text buttons and links reach 4.5:1 */
+html[data-theme="friendly-light"] :is(.pjx-root, .pjx-dlg-back) :is(.pmu-textbtn, .pjx-link) { color: color-mix(in srgb, var(--pmu-accent, var(--accent-primary)) 56%, var(--pmu-ink)); }
+html[data-o55-nier="on"] :is(.pjx-root, .pjx-dlg-back) .pjx-notice:is([data-tone="blocked"], [data-tone="attention"]) { border-color: var(--pmu-ink); background: color-mix(in srgb, var(--pmu-ink) 6%, var(--pmu-card)); }
+.pjx-notice[data-tone="done"] { border-color: color-mix(in srgb, var(--pmg-ink-done, var(--pmu-ink-ok)) 45%, var(--pmu-rule)); }
+/* Notices stage under the bell on every page, Usage included (Jared, 2026-10-13 22:10 ET; 19-notify.js): the concepts'
+   own placements are held off, so a toast may sit over the head for its few seconds but never takes a click */
+body.pjx-page-active #rsStage { translate: none !important; }
+
+/* a very narrow window: the person chose to give New Project the chat's room (c.js roomNote); only the width is set aside,
+   and only while the Projects page is the active page */
+html[data-pjx-roomy] body.pjx-page-active #chatPanel.chat-panel { flex: 0 0 0px !important; width: 0 !important; min-width: 0 !important; overflow: hidden !important; border: 0 !important; }
+html[data-pjx-roomy] body.pjx-page-active #chatResizer { display: none !important; }

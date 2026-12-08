@@ -1,0 +1,51 @@
+/* ------------------------------------------------------------------ Where work runs (Project page and New Project) */
+.pjx-wk-rows { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--pmu-rule); }
+.pjx-wk-row { display: grid; grid-template-columns: 14px minmax(0, 1fr); grid-template-areas: "m t" ". w" ". a"; gap: 2px 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--pmu-rule); font-size: 12.5px; }
+.pjx-wk-row > .pjx-st-mark { grid-area: m; }
+.pjx-wk-task { grid-area: t; color: var(--pmu-ink); min-width: 0; overflow-wrap: anywhere; }
+.pjx-wk-where { grid-area: w; color: var(--pmu-ink-2); font-size: 12px; }
+.pjx-wk-to { font-weight: 600; color: var(--pmu-ink); }
+.pjx-wk-row[data-mode="chosen"] .pjx-wk-to { color: var(--pmg-ink-attention, var(--pmu-ink)); }
+/* the row's two links on their own line: the plate is often a narrow bento column, where a side column squeezed the task */
+.pjx-wk-acts { grid-area: a; display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: center; justify-self: start; margin-top: 2px; }
+.pjx-wk-why, .pjx-wk-pin { white-space: nowrap; font-size: 12px; }
+/* an off Run this on… reads as off in every look: the light looks' #pjxc :is(.pjx-link, …) ink (c.css, specificity 1,4,1,
+   loaded later) would paint it like a live link, so this one is a class stronger (1,5,1) */
+.pjx-wk-pin[aria-disabled="true"], html[data-theme] #pjxc .pjx-wk-row .pjx-link.pjx-wk-pin[aria-disabled="true"] { color: var(--pmu-ink-3, var(--pmu-ink-2)); text-decoration: none; cursor: default; }
+.pjx-wk-allowed { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 14px; }
+.pjx-wk-np { margin-top: 4px; display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--pmu-rule); border-radius: min(var(--pmu-r-card, 10px), 10px); }
+.pjx-wk-whybody { display: flex; flex-direction: column; gap: 10px; }
+/* a dialog body of separate parts (a lead, a list of choices, a closing line): each stands apart */
+.pjxc-dlgstack { display: flex; flex-direction: column; gap: 12px; }
+.pjxc-dlgstack > .pjx-q-lead { margin: 0; }
+html[data-theme^="retro"] .pjx-wk-np, html[data-o55-nier="on"] .pjx-wk-np { border-radius: 0; }
+
+/* ------------------------------------------------------------------ conversions: picked files, the preview, blockers, report */
+.pjx-np-filepick { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px 12px; max-height: 220px; overflow: auto; padding: 2px; }
+.pjx-np-filepick .pjx-np-check-text span:first-child { font-family: var(--pm-font-code, var(--pmu-mono)); font-size: 12px; overflow-wrap: anywhere; }
+.pjx-np-conv { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px 16px; padding-top: 10px; border-top: 1px solid var(--pmu-rule); }
+.pjx-np-conv > .pjx-np-cap { grid-column: 1 / -1; }
+.pjx-np-convfam { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pjx-np-convcap { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--pmu-ink-3); }
+.pjxc-mvblock { padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--pmg-ink-blocked, var(--pmu-ink-error, #e5484d)) 55%, var(--pmu-rule)); border-radius: min(var(--pmu-r-card, 10px), 10px); }
+.pjxc-mvblock .pjxc-mvh { align-items: flex-start; }
+.pjxc-report { grid-column: 2; display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.pjxc-repgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 16px; }
+.pjxc-repfam { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pjxc-repcap { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--pmu-ink-3); }
+.pjxc-undodemo { margin: 0; }
+html[data-theme^="retro"] .pjxc-mvblock, html[data-o55-nier="on"] .pjxc-mvblock { border-radius: 0; }
+
+/* ------------------------------------------------------------------ unfinished setup: a recovery notice, not a Project row */
+.pjxc-row.is-unfinished { border: 1px dashed color-mix(in srgb, var(--pmg-ink-attention, var(--pmu-ink-2)) 60%, transparent); }
+.pjxc-group.is-unfinished .pjxc-ghead { color: var(--pmg-ink-attention, var(--pmu-ink-2)); }
+
+/* ------------------------------------------------------------------ the chosen library row's second line in light looks:
+   its tone colours (working, idle, attention) sat dark on the blue selection fill; on the chosen row the line takes the
+   selection's own ink, like the name above it (Retro and NieR keep their own chosen-row inks) */
+html[data-theme$="-light"]:not([data-theme^="retro"]):not([data-o55-nier="on"]) #pjxc .pjxc-row[aria-current="true"] .pjxc-row-line,
+html[data-theme$="-light"]:not([data-theme^="retro"]):not([data-o55-nier="on"]) #pjxc .pjxc-row[aria-current="true"] .pjxc-row-line[data-tone],
+html[data-theme$="-light"]:not([data-theme^="retro"]):not([data-o55-nier="on"]) #pjxc .pjxc-row[aria-current="true"] .pjxc-row-ico { color: var(--pm-switch-ink-on, var(--pmu-ink)) !important; }
+
+/* a fact line placed straight in a form keeps its mark beside its words (np.css stacks a form's direct children) */
+.pjxc-form > div.pjx-np-line { display: grid; flex-direction: initial; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 8px; }
