@@ -685,6 +685,7 @@ def build_text() -> str:
         except layer.LayerError as exc:
             raise BuildError(f'{folder} layer: {exc}') from exc
         text = injected[0] if isinstance(injected, tuple) else injected
+    text = _layer('projects-redesign', 'projects_layer').apply(text, need)
     text = emit_nier_lists(text, need)
     # Preserve the historical publication note byte for byte. Live edit locations are documented above.
     note = ('<!-- TestOpus5.5PmConcept (Opus 5.5): TestPMConcept.html with a rebuilt Product Onboarding and Guided Tour. '
@@ -891,6 +892,7 @@ def syntax_check(built: str) -> list[str]:
         if r.returncode:
             out.append(f'syntax error in {sid}: ' + ' | '.join(r.stderr.strip().splitlines()[-4:])[:600])
     out.extend(usage_layer.syntax_check(built))
+    out.extend(_layer('projects-redesign', 'projects_layer').syntax_check(built))
     return out
 
 

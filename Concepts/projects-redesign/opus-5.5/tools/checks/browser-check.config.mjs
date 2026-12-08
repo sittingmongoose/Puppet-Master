@@ -9,11 +9,48 @@ import { pathToFileURL } from 'node:url';
 
 export const LOOKS = ['basic', 'friendly', 'retro', 'glass', 'nier'].flatMap((f) => [`${f}-dark`, `${f}-light`]);
 
+function integratedMoment(name) {
+	const { emit, np, split } = window.PJX;
+	const entry = {
+		agent: { text: 'https://github.com/maplecraft/plant-journal' },
+		contribute: { text: 'https://github.com/maplecraft/plant-journal' },
+		foundonline: { way: 'folder', folder: '~/Code/budget-tracker' },
+		gamejam: { way: 'folder', folder: '~/Code/game-jam' },
+		newdevice: { way: 'device', device: 'office' },
+	}[name];
+	if (entry) {
+		emit('need-new', { ...entry, fresh: true });
+		if (name === 'agent') {
+			const s = split.session();
+			np.set(s, 'backup.dest', 'gdrive', true);
+			s.ui.agent = { allowed: false };
+			s.ui.open = null;
+			s.ui.entered = true;
+			s.changed();
+		}
+		return;
+	}
+	if (name === 'fromchat' || name === 'chatmove') {
+		emit('need-chat', { id: 'chat-printer', kind: name === 'fromchat' ? 'chooser' : 'move' });
+		return;
+	}
+	if (name === 'backupsetup') {
+		emit('need-backup', { id: 'docs-site', step: 'setup' });
+		return;
+	}
+	const project = { work: 'tastebook', photosorter: 'photo-sorter' }[name];
+	if (!project) throw new Error(`unknown integrated Projects moment ${name}`);
+	split.select(project, { focus: 'page' });
+	const plate = document.querySelector(`#pjxc [data-plate="${name === 'work' ? 'work' : 'online'}"]`);
+	plate?.scrollIntoView({ block: 'nearest' });
+}
+
 export default (ctx) => {
 	const page = ctx.args.page;
 	if (!page) throw new Error('pass --set page=<dir>/projects-concepts.html (build it with tools/build_standalone.py <dir>)');
 	const url = /^[a-z][a-z0-9+.-]+:/i.test(page) ? page : pathToFileURL(path.resolve(page)).href;
 	if (/^file:/.test(url) && !fs.existsSync(new URL(url))) throw new Error(`no built page at ${page}`);
+	const integrated = ctx.args.integrated === '1';
 	ctx.log(`page ${url}`);
 	let cb = 0;
 	return {
@@ -27,10 +64,22 @@ export default (ctx) => {
 		failedRequests: { fail: false },
 		helpers: {
 			/* Load the review page fresh, wait for the layer to answer, and return PMConcept7's frame (a Playwright Frame). */
-			async open(t, { width = null, reduced = true } = {}) {
+			async open(t, { width = null, reduced = true, currentPage = null } = {}) {
 				// P-J1113-T1: reduced:false used to skip emulate. The previous test's reduce stays on
 				// run.media, and the next goto puts it back, so "without Reduced Motion" still ran reduced.
 				await t.emulate({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+				if (integrated) {
+					await t.goto(`${url}${url.includes('?') ? '&' : '?'}o55=off&cb=${Date.now()}-${++cb}`, { settleMs: 200 });
+					const f = t.page;
+					await f.waitForFunction(() => window.PJX?.booted && window.PJX?.split && window.PM_PAGES?.current, null, { timeout: 60000 });
+					if (width) await t.app.width(t, width);
+					if (currentPage !== 'boot') {
+						const name = currentPage || 'projects';
+						await t.app.page(t, f, name);
+						await f.locator(name === 'projects' ? '#panel-projects.active #pjxc' : `#panel-${name}.active`).waitFor({ state: 'visible' });
+					}
+					return f;
+				}
 				await t.goto(`${url}${url.includes('?') ? '&' : '?'}cb=${Date.now()}-${++cb}`, { settleMs: 200 });
 				await t.until('layer ready', () => !!(window.PJX_HOST && window.PJX_HOST.isLive()), null, { timeout: 90000, hard: true });
 				if (width) await t.page.selectOption('#width', String(width));
@@ -38,7 +87,7 @@ export default (ctx) => {
 				await f.waitForFunction(() => !!(window.PJX && window.PJX.split && document.querySelector('#pjxc')), null, { timeout: 60000 });
 				return f;
 			},
-			frame(t) { return t.page.frames().find((x) => x !== t.page.mainFrame()); },
+			frame(t) { return integrated ? t.page : t.page.frames().find((x) => x !== t.page.mainFrame()); },
 			/* a real mouse press on a control inside PMConcept7's frame. The frame keeps animating (the chat's working card,
 			   Home's live readings), so Playwright's two-still-frames wait never settles there: press it the way a person does */
 			async click(t, f, sel, o = {}) {
@@ -80,13 +129,45 @@ export default (ctx) => {
 			},
 			async menuPick(t, f, text) { await t.app.click(t, f, '.pmr-menu.is-open [role="menuitem"]', { hasText: text, wait: 350, noScroll: true }); },
 			/* the review strip's own controls (outside the frame) */
-			async moment(t, name) { await t.page.selectOption('#moment', name); await t.page.waitForTimeout(250); },
-			async act(t, name) { await t.page.click(`.pc-bar [data-act="${name}"]`); await t.page.waitForTimeout(250); },
+			async moment(t, name) {
+				if (integrated) await t.page.evaluate(integratedMoment, name);
+				else await t.page.selectOption('#moment', name);
+				await t.page.waitForTimeout(250);
+			},
+			async act(t, name) {
+				if (integrated && name === 'new') {
+					await t.app.click(t, t.page, t.page.locator('[data-c-key="lib:new"]:visible, [data-c-key="h:new"]:visible').first());
+				} else if (integrated) throw new Error(`unknown integrated Projects action ${name}`);
+				else await t.page.click(`.pc-bar [data-act="${name}"]`);
+				await t.page.waitForTimeout(250);
+			},
+			async width(t, width) {
+				if (integrated) await t.viewport(Number(width || 1920), t.page.viewportSize().height);
+				else await t.page.selectOption('#width', String(width));
+			},
+			async scenario(t, scenario) {
+				if (integrated) await t.page.evaluate((x) => window.PJX.setScenario(x), scenario);
+				else await t.page.selectOption('#scenario', scenario);
+			},
 			async page(t, f, name) { await f.evaluate((n) => window.PM_PAGES && window.PM_PAGES.go(n), name); await t.page.waitForTimeout(350); },
 			/* one of the ten looks through the strip's Look menu (PMConcept7's own theme menu inside) */
 			async look(t, name) {
-				await t.page.selectOption('#look', name);
-				await t.page.waitForFunction(() => !document.getElementById('look').disabled, null, { timeout: 20000 }).catch(() => {});
+				if (integrated) {
+					await t.page.evaluate(async (look) => {
+						const [family, mode] = look.split('-'), opts = { persist: false };
+						if (family === 'nier') {
+							window.PM_THEME.setMode(mode, opts);
+							await window.PM_NIER.set(true, opts);
+						} else {
+							if (window.PM_NIER?.on()) await window.PM_NIER.set(false, opts);
+							window.PM_THEME.set(look, opts);
+						}
+					}, name);
+					await t.page.waitForFunction((look) => window.PJX.look() === look && !window.PM_LOOK_COVERED?.(), name, { timeout: 20000 });
+				} else {
+					await t.page.selectOption('#look', name);
+					await t.page.waitForFunction(() => !document.getElementById('look').disabled, null, { timeout: 20000 }).catch(() => {});
+				}
 				await t.page.waitForTimeout(400);
 			}
 		}
