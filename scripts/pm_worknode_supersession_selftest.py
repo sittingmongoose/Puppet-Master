@@ -14908,7 +14908,7 @@ def r11_yaml_lines_case(found: dict[str, Any], case: str) -> list[str]:
         packet = fixture["budget"]["packet"] or ""
         stats = r11_stats(fixture, "budget")
         labels = stats.get("after_fence_labels") or {}
-        return [] if ("YL-003 (YamlLines.md, requirement, criteria placeholder_only) [heading only: context budget]" in packet and
+        return [] if ("YL-003 (YamlLines.md, requirement, criteria placeholder_only) [binding sentence only: context budget]" in packet and
                       R11_LINES_BUDGET[0] not in packet and labels.get("dropped_not_printed") == 1 and
                       labels.get("available") == labels.get("printed", 0) + labels.get("dropped_not_printed", 0) and
                       stats.get("dropped_labels") == 2) else [
@@ -14926,8 +14926,8 @@ def r11_yaml_lines_case(found: dict[str, Any], case: str) -> list[str]:
 
 R11_PLAIN_BASELINE_SHA256 = {
     "WN-T-001.context.md": "56df22c698b404c204fa8daf4e9c08623e59e9ae2f1ee473d2d37553c035e540",
-    "WN-T-001.json": "11f745b06e366a65940ec668a4a477f47bb4eddbc09cbf07ed50309302aee776",
-    "compile-receipt.json": "b782152c2da8fc8c9af86d80f3d0c643b7f8913df42c489659ffd2e2190f249f",
+    "WN-T-001.json": "9d02777edffd3f1b9ab86151e62e7030064a3805df777cdc60ba884dec4fd563",
+    "compile-receipt.json": "9b36ae70166053d3850ccc3e5037a77005122d8acaa75078afa8fe936cdda0de",
 }
 
 
@@ -15041,7 +15041,7 @@ def r11_followup_check(found: dict[str, Any], case: str) -> list[str]:
         text = tests["brief"]
         return [] if (tests["brief_cli"][0] == 0 and text and tests["brief_plain"] and
                       r11_recover_packet(text) == tests["brief_plain"] and "Preserve the saved route." in text and
-                      "[heading only: context budget]" in text and "The other keeper entry 11" not in text) else [
+                      "[binding sentence only: context budget]" in text and "The other keeper entry 11" not in text) else [
             f"annotating the saved brief changed its selection or attachment: {tests['brief_cli']!r}"]
     if case == "brief-standalone":
         text = tests["standalone_brief"]
@@ -15402,7 +15402,7 @@ def r11_budget_case(found: dict[str, Any]) -> list[str]:
         problems.append(f"budget cuts differ with the option: {cut('budget_good')!r} against {cut('budget_plain')!r}")
     for key in ("budget_good", "budget_plain"):
         packet = (found.get(key) or {}).get("packet") or ""
-        if "OW-002" not in packet or "[heading only" not in packet:
+        if "OW-002" not in packet or "[binding sentence only: context budget]" not in packet:
             problems.append(f"{key} does not show the budget binding on OW-002")
     return problems
 
@@ -16035,9 +16035,9 @@ def r13_boolean_case(found: dict[str, Any]) -> list[str]:
     problems = []
     if not card:
         problems.append("the packet has no card for the boolean-definition schema")
-    if "anything_goes: true: any value allowed" not in card:
+    if not re.search(r"anything_goes\b[^\n]*: true: any value allowed", card):
         problems.append("the card does not show the true definition as anything allowed")
-    if "nothing_goes: false: no value allowed" not in card:
+    if not re.search(r"nothing_goes\b[^\n]*: false: no value allowed", card):
         problems.append("the card does not show the false definition as nothing allowed")
     if "kept_id" not in card:
         problems.append("the card drops the object definition beside the boolean ones")
@@ -16337,6 +16337,295 @@ R13_CASES = [
     {"id": "r13-gui-boilerplate-kept", "source": "round 13 H11: gui_related is derived apart from the acceptance "
      "filter, so a GUI unit with only boilerplate GUI criteria stays GUI", "compiled": r13_gui_case},
 ]
+
+
+R13_CARDS_SCHEMA = {
+    "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "pm.r13.cards.v1",
+    "$defs": {
+        **{f"keeper_{name}": {"type": "object", "properties": {"keeper": {"type": "string"}, "record": {"type": "string"},
+                                                              "payload": {"type": "string"}, "card": {"type": "string"}}}
+           for name in ("alpha", "beta", "gamma", "delta", "epsilon")},
+        "verdict_record": {"type": "object", "required": ["verdict"],
+                           "properties": {"verdict": {"oneOf": [{"const": "joined"}, {"const": "refused"}]}},
+                           "if": {"properties": {"verdict": {"const": "refused"}}},
+                           "then": {"required": ["reason"]}}}}
+R13_FRESH_SCHEMA = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "pm.r13.fresh.v1",
+                    "type": "object", "required": ["fresh_id"], "additionalProperties": False,
+                    "properties": {"fresh_id": {"type": "string"}}}
+R13_RULE_SCHEMA = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "pm.r13.rule.v1",
+                   "type": "object", "required": ["rule_id"], "properties": {"rule_id": {"type": "string"}}}
+R13_TOOL_SCHEMA = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "pm.r13.tools.v1",
+                   "$defs": {"tool_request": {"type": "object", "required": ["name", "args"], "allOf": [
+                       {"if": {"properties": {"name": {"const": "keeper_write"}}},
+                        "then": {"properties": {"args": {"type": "object",
+                                                         "properties": {"body": {"type": "string", "maxLength": 65536}}}}}},
+                       {"if": {"properties": {"name": {"const": "keeper_other"}}},
+                        "then": {"properties": {"args": {"type": "object"}}}}]}}}
+R13_REGISTRY = {"schema_version": "1", "families": [
+    {"family_id": "keeper.saved_extra", "family_revision": "1", "event_type": "keeper.saved_extra"},
+    {"family_id": "keeper.save", "family_revision": "1", "event_type": "keeper.save"},
+    {"family_id": "keeper.saved", "family_revision": "2", "event_type": "keeper.saved"},
+    {"family_id": "keeper.owned", "family_revision": "1", "event_type": "keeper.owned",
+     "payload_owner_doc": "Plans/R13Cards.md#R13-201"}]}
+R13_CARD_TEXT = ("The card keeper writes the closed Plans/r13_cards.schema.json payload; its `verdict_record` is the join "
+                 "verdict. Digests follow SHA-256 and ISO-8601 "
+                 "stamps; retention per RET-30D; rows recorded by L005-02 and MIG-021. Logical operations (registered in "
+                 "`Plans/R13Tools.md`): `keeper_write` (bounded body) and `keeper_read` (exact read). Event entries in "
+                 "Plans/r13_event_registry.json name `keeper.saved` for each card keeper record.")
+R13_FRESH_TEXT = "The fresh record is the Plans/r13_fresh.schema.json payload, and the fresh record keeps one fresh_id."
+R13_RULE_LINE = ("Every card keeper record must carry its rule_id, and every fresh record payload must follow "
+                 "Plans/r13_rule.schema.json.")
+R13_CARD_PRECEDING = "The keepers below follow R13-202 for the fresh record."
+
+
+def r13_cards_plan(module: ModuleType, budget: int | None = None) -> dict[str, Any]:
+    root = r13_base("wn-r13-cards-")
+    for name, document in (("r13_cards", R13_CARDS_SCHEMA), ("r13_fresh", R13_FRESH_SCHEMA),
+                           ("r13_rule", R13_RULE_SCHEMA), ("r13_tools", R13_TOOL_SCHEMA)):
+        (root / f"Plans/{name}.schema.json").write_text(json.dumps(document, indent=1) + "\n", encoding="utf-8")
+    (root / "Plans/r13_event_registry.json").write_text(json.dumps(R13_REGISTRY, indent=1) + "\n", encoding="utf-8")
+    (root / "Plans/R13Tools.md").write_text("\n".join([
+        "# R13 tools", "", "### Registered tools", "",
+        "**`keeper_write` — bounded write.** Input: `{ body }`. Body at most 64 KiB UTF-8.", "",
+        "**`keeper_read` — exact read.** Input: `{ id }`.", ""]), encoding="utf-8")
+    doc = "Plans/R13Cards.md"
+    lines = ["# R13 cards", "", R13_RULE_LINE, "", "## Keeper section", "", R13_CARD_PRECEDING, ""]
+    place = r12_unit(lines, "R13-201", "Card keeper", R13_CARD_TEXT, [R12_REAL_CRITERION])
+    fresh = r12_unit(lines, "R13-202", "Fresh record", R13_FRESH_TEXT, [R12_REAL_CRITERION])
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    r12_record(root, doc, "R13-201", "Card keeper", R13_CARD_TEXT, [R12_REAL_CRITERION], place,
+               {"validation_surfaces": ["python3 scripts/r13_check.py --strict https://example.com/r13.json"]})
+    r12_record(root, doc, "R13-202", "Fresh record", R13_FRESH_TEXT, [R12_REAL_CRITERION], fresh, {})
+    index = module.PlanIndex(root, None)
+    name = "r13-cards" if budget is None else "r13-cards-cut"
+    return {"root": root, "index": index, "compiled": r11_compile(module, index, root, ["R13-201"], name, None, budget)}
+
+
+def r13_cards_found(found: dict[str, Any], budget: int | None = None) -> tuple[dict[str, Any], list[str]]:
+    held = r13_cached(found, "cards" if budget is None else "cards-cut", lambda: r13_cards_plan(found["module"], budget))
+    if held.get("error"):
+        return {}, [f"the card plan could not be built: {held['error']}"]
+    compiled = held["compiled"]
+    if compiled.get("error"):
+        return {}, [f"the card plan does not compile: {compiled['error']}"]
+    entry = ((compiled.get("receipt") or {}).get("worknodes") or [{}])[0]
+    return {"packet": compiled.get("packet") or "", "entry": entry, "worknode": compiled.get("worknode") or {},
+            "files": compiled.get("files") or []}, []
+
+
+def r13_card_of(packet: str, title: str) -> str:
+    at = packet.find(title)
+    if at < 0:
+        return ""
+    end = re.search(r"\n(?:### |Schema card: |Registry card: |Surfaces of |## )", packet[at + len(title):])
+    return packet[at:at + len(title) + (end.start() if end else len(packet))]
+
+
+def r13_tool_rows_case(found: dict[str, Any]) -> list[str]:
+    held, problems = r13_cards_found(found)
+    if problems:
+        return problems
+    packet = held["packet"]
+    rows = r13_card_of(packet, "Registry card: Plans/R13Tools.md tool rows")
+    branch = r13_card_of(packet, "Schema card: Plans/r13_tools.schema.json branches for tool keeper_write")
+    if "keeper_write (Plans/R13Tools.md:L5)" not in rows or "keeper_read (Plans/R13Tools.md:L7)" not in rows:
+        problems.append("the tool names registered in another document get no rows with their line anchors")
+    if not re.search(r"body \(L\d+-L\d+\): type string, maxLength 65536 characters, not UTF-8 bytes \(L\d+\)", branch):
+        problems.append("the tool's schema branch is not carded with its body limit, its line and its unit")
+    if "keeper_other" in branch:
+        problems.append("the tool card carries a branch for another tool")
+    if "Plans/r13_tools.schema.json#tool:keeper_write" not in (held["entry"].get("schema_cards") or {}).get("carded", []):
+        problems.append("the receipt does not record the tool branch card")
+    return problems
+
+
+def r13_fresh_card_case(found: dict[str, Any]) -> list[str]:
+    held, problems = r13_cards_found(found)
+    if problems:
+        return problems
+    cards = held["entry"].get("schema_cards") or {}
+    if "Plans/r13_fresh.schema.json" not in cards.get("cited", []):
+        problems.append("a schema cited by a fresh cited unit does not enter card discovery")
+    if "Schema card: Plans/r13_fresh.schema.json" not in held["packet"]:
+        problems.append("the fresh cited unit's schema gets no card")
+    return problems
+
+
+def r13_registry_case(found: dict[str, Any]) -> list[str]:
+    held, problems = r13_cards_found(found)
+    if problems:
+        return problems
+    card = r13_card_of(held["packet"], "Registry card: Plans/r13_event_registry.json")
+    if not re.search(r"- keeper\.saved, keeper\.saved revision 2 \(Plans/r13_event_registry\.json:L\d+-L\d+\)", card):
+        problems.append("the registry card does not print the named entry by exact identity with its revision and lines")
+    if "keeper.saved_extra" in card or '"keeper.save"' in card:
+        problems.append("the registry card prints entries whose names only contain the named one")
+    if "keeper.owned" not in card:
+        problems.append("the registry card misses the entry whose owner anchor is the citing unit")
+    return problems
+
+
+def r13_named_definition_case(found: dict[str, Any]) -> list[str]:
+    held, problems = r13_cards_found(found)
+    if problems:
+        return problems
+    card = r13_card_of(held["packet"], "Schema card: Plans/r13_cards.schema.json")
+    if "verdict_record [named by the citing text]" not in card:
+        problems.append("the definition the citing text names is not carded")
+    if not re.search(r"verdict \(L\d+-L\d+\): oneOf \[const \"joined\" \| const \"refused\"\]", card):
+        problems.append("the named definition's oneOf is not summarised")
+    if not re.search(r"- if verdict = \"refused\" \(L\d+-L\d+\):", card) or "required [reason]" not in card:
+        problems.append("the named definition's if/then requirement is not summarised")
+    if "no constraint stated" in card:
+        problems.append("the card says no constraint is stated for a keyword it did not handle")
+    return problems
+
+
+def r13_typed_ids_case(found: dict[str, Any]) -> list[str]:
+    held, problems = r13_cards_found(found)
+    if problems:
+        return problems
+    cited = held["entry"].get("cited_units") or {}
+    reasons = {entry["unit"]: entry["reason"] for entry in cited.get("not_carried", [])}
+    expected = {"RET-30D": "retention_code", "L005-02": "row_id", "MIG-021": "row_id"}
+    for unit, reason in expected.items():
+        if reasons.get(unit) != reason:
+            problems.append(f"{unit} is recorded as {reasons.get(unit)!r}, not {reason!r}")
+    if any(reason == "not_in_index" for reason in reasons.values()):
+        problems.append(f"typed identifiers are counted as missing plan units: {reasons}")
+    if "SHA-256" in reasons and reasons["SHA-256"] != "standard":
+        problems.append("a standard name is counted as a cited unit")
+    return problems
+
+
+def r13_cut_card_case(found: dict[str, Any]) -> list[str]:
+    held, problems = r13_cards_found(found, 1)
+    if problems:
+        return problems
+    packet, entry = held["packet"], held["entry"]
+    block = packet.split("### R13-202 ")[-1] if "### R13-202 " in packet else ""
+    if "[binding sentence only: context budget]" not in block:
+        problems.append("the cut cited unit is not marked as cut to its binding sentence")
+    if not re.search(r"Binding sentence \(Plans/R13Cards\.md:L\d+\): The fresh record is the Plans/r13_fresh", block):
+        problems.append("the cut cited unit does not print its anchored binding sentence")
+    if "lookup R13-202" not in block:
+        problems.append("the cut cited unit does not name the lookup command for its full text")
+    if "Schema card: Plans/r13_fresh.schema.json" not in packet:
+        problems.append("the card cited by a cut unit is not printed")
+    cards = entry.get("schema_cards") or {}
+    printed = re.findall(r"^(?:Schema|Registry) card: (\S+)", packet, re.M)
+    if "Plans/r13_fresh.schema.json" not in cards.get("carded", []) or not cards.get("card_bytes"):
+        problems.append("the receipt does not record the printed card with its bytes")
+    if (entry.get("cited_units") or {}).get("printed", {}).get("R13-202") != "binding_sentence":
+        problems.append("the receipt does not record that the cited unit printed only its binding sentence")
+    cut = [held for held in entry.get("cuts") or [] if held.get("unit") == "R13-202"]
+    if not cut or not cut[0].get("anchor", "").startswith("Plans/R13Cards.md:L") or "lookup" not in cut[0].get("where", ""):
+        problems.append("the receipt does not record the cut with its anchor, disposition and where the text went")
+    if not (entry.get("section_bytes") or {}).get("section_2"):
+        problems.append("the receipt has no section_bytes")
+    if not printed:
+        problems.append("no card was printed at all")
+    return problems
+
+
+def r13_read_set_case(found: dict[str, Any]) -> list[str]:
+    held, problems = r13_cards_found(found)
+    if problems:
+        return problems
+    read_set = (held["worknode"].get("request") or {}).get("read_set") or []
+    for path in ("scripts/r13_check.py", "Plans/r13_fresh.schema.json", "Plans/r13_cards.schema.json",
+                 "Plans/r13_event_registry.json", "Plans/R13Tools.md"):
+        if path not in read_set:
+            problems.append(f"read_set misses the carried surface {path}")
+    if any(path.startswith("-") or "://" in path for path in read_set):
+        problems.append(f"read_set carries an option or a URL: {read_set}")
+    return problems
+
+
+def r13_rule_passage_case(found: dict[str, Any]) -> list[str]:
+    held, problems = r13_cards_found(found)
+    if problems:
+        return problems
+    packet = held["packet"]
+    rules = packet.split("## 4. Plan-wide rules")[-1]
+    if R13_RULE_LINE not in rules:
+        return ["the fixture's front-matter rule passage is not in section 4, so the case cannot judge it"]
+    if "Plans/r13_rule.schema.json" not in (held["entry"].get("schema_cards") or {}).get("cited", []):
+        problems.append("a schema cited only by a section-4 rule passage does not enter card discovery")
+    if "Schema card: Plans/r13_rule.schema.json" not in packet:
+        problems.append("the section-4 rule passage's schema gets no card")
+    return problems
+
+
+R13_CASES_S2 = [
+    {"id": "r13-tool-registry-rows", "source": "round 13 H02: tool names registered in another document get their "
+     "rows and schema branches with line anchors", "compiled": r13_tool_rows_case},
+    {"id": "r13-fresh-cited-cards", "source": "round 13 H04: schemas cited by fresh cited units enter card discovery",
+     "compiled": r13_fresh_card_case},
+    {"id": "r13-registry-exact-identity", "source": "round 13 H05: registry cards select entries by exact identity "
+     "and revision", "compiled": r13_registry_case},
+    {"id": "r13-named-definitions-summarised", "source": "round 13 H06: named definitions come first and every "
+     "keyword is summarised", "compiled": r13_named_definition_case},
+    {"id": "r13-typed-cited-ids", "source": "round 13 M03: typed identifiers near a cue keep their own categories",
+     "compiled": r13_typed_ids_case},
+    {"id": "r13-cut-unit-card-printed", "source": "round 13 H03, H07, M07: a cut unit prints its binding sentence "
+     "and its cards, and the receipt records what was printed", "compiled": r13_cut_card_case},
+    {"id": "r13-read-set-carried", "source": "round 13 M06: read_set comes from every carried surface",
+     "compiled": r13_read_set_case},
+    {"id": "r13-rule-passage-citations", "source": "round 13 H02: section-4 rule passages enter citation discovery",
+     "compiled": r13_rule_passage_case},
+]
+
+def r13_companion_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r13-companion-")
+    doc = "Plans/R13Big.md"
+    lines = ["# R13 big", "", "## Big section", ""]
+    texts = {unit_id: f"The {name} keeper stores the {name} sentinel record. " + " ".join(
+        f"{name}{number:06d}" for number in range(14000)) for unit_id, name in (("R13-301", "alpha"), ("R13-302", "beta"))}
+    places = {unit_id: r12_unit(lines, unit_id, f"Big keeper {unit_id}", text, [R12_REAL_CRITERION])
+              for unit_id, text in texts.items()}
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    for unit_id, text in texts.items():
+        r12_record(root, doc, unit_id, f"Big keeper {unit_id}", text, [R12_REAL_CRITERION], places[unit_id], {})
+    index = module.PlanIndex(root, None)
+    compiled = r11_compile(module, index, root, list(texts), "r13-companion", None)
+    out = Path(compiled["out"])
+    compiled["companions"] = {path.name: path.read_text(encoding="utf-8") for path in sorted(out.glob("*.context-*.md"))}
+    return {"root": root, "index": index, "compiled": compiled}
+
+
+def r13_companion_case(found: dict[str, Any]) -> list[str]:
+    held = r13_cached(found, "companion", lambda: r13_companion_plan(found["module"]))
+    if held.get("error"):
+        return [f"the companion plan could not be built: {held['error']}"]
+    compiled = held["compiled"]
+    if compiled.get("error"):
+        return [f"a packet over the ceiling stops the compile: {compiled['error']}"]
+    packet = compiled.get("packet") or ""
+    companions = compiled.get("companions") or {}
+    entry = ((compiled.get("receipt") or {}).get("worknodes") or [{}])[0]
+    read_set = ((compiled.get("worknode") or {}).get("request") or {}).get("read_set") or []
+    problems = []
+    if "WN-T-001.context-2.md" not in companions:
+        return ["a packet over the 256,000-byte ceiling gets no companion file"]
+    if "WN-T-001.context-2.md" not in packet.split("\n")[1]:
+        problems.append("the packet's first lines do not name its companion file")
+    if len(packet.encode("utf-8")) > 256000:
+        problems.append("the main packet is still over the 256,000-byte ceiling")
+    if "WN-T-001.context-2.md" not in read_set:
+        problems.append("read_set does not name the companion file")
+    if [held.get("path") for held in entry.get("companions") or []] != sorted(companions):
+        problems.append("the receipt does not list the companion files")
+    joined = packet + "".join(companions.values())
+    for name in ("alpha013999", "beta013999", "## 5. Exact tokens"):
+        if joined.count(name) != 1:
+            problems.append(f"{name} is not carried exactly once across the packet and its companions")
+    return problems
+
+R13_CASES += R13_CASES_S2
+R13_CASES.append({"id": "r13-companion-over-ceiling", "source": "round 13 M07: a packet over the 256,000-byte ceiling "
+                  "continues in a companion file named in its first lines, read_set and receipt",
+                  "compiled": r13_companion_case})
 
 
 def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]:
