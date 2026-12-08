@@ -248,22 +248,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1215",
-       "line_start": 62023,
-       "line_end": 62023,
+       "line_start": 62031,
+       "line_end": 62031,
        "quote": "Generation invariants for forge.repository.created: correct ID recipes, actual seed-issuance provenance,",
        "quote_check": "exact",
        "quote_scope": "unit SP-1215, Plans/storage-plan.md:61901-62090",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121"
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1215",
-       "line_start": 61968,
-       "line_end": 61968,
+       "line_start": 61976,
+       "line_end": 61976,
        "quote": "The forge.repository.created count-equality oracle uses a completely covered prefix with one exact",
        "quote_check": "exact",
        "quote_scope": "unit SP-1215, Plans/storage-plan.md:61901-62090",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121"
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f"
       }
      ],
      "carried_from": {

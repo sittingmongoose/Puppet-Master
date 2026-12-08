@@ -248,22 +248,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1201",
-       "line_start": 59357,
-       "line_end": 59357,
+       "line_start": 59365,
+       "line_end": 59365,
        "quote": "Generation invariants for forge.connection.capabilities_changed: correct ID recipes, actual seed-issuance",
        "quote_check": "exact",
        "quote_scope": "unit SP-1201, Plans/storage-plan.md:59232-59424",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121"
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1201",
-       "line_start": 59302,
-       "line_end": 59302,
+       "line_start": 59310,
+       "line_end": 59310,
        "quote": "The forge.connection.capabilities_changed count-equality oracle uses a completely covered prefix with one",
        "quote_check": "exact",
        "quote_scope": "unit SP-1201, Plans/storage-plan.md:59232-59424",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121"
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f"
       }
      ],
      "carried_from": {

@@ -47,7 +47,7 @@
        "line_start": 14213,
        "line_end": 14213,
        "quote": "canonical_text: 'NEWLY AUTHORED owner contract for `testing.runtime_enabled_for_adapter@1.0.0`, prepared without",
-       "file_sha256": "5af8637203f45a6aa6c555fb268c7ccdabcbcf86c8df053558e848dec0df440b",
+       "file_sha256": "313d96efb45184615ddb7dc7d4348ef04ae9ed0885648c057ed50516ce07fb13",
        "quote_check": "exact",
        "quote_scope": "unit ATS-1220, Plans/Automated_Testing_System.md:14206-14396"
       }
@@ -70,17 +70,17 @@
        "line_start": 14251,
        "line_end": 14251,
        "quote": "Producer ordering: validate admission, physical schema, scope, permission, resource, currentness and authoritative",
-       "file_sha256": "5af8637203f45a6aa6c555fb268c7ccdabcbcf86c8df053558e848dec0df440b",
+       "file_sha256": "313d96efb45184615ddb7dc7d4348ef04ae9ed0885648c057ed50516ce07fb13",
        "quote_check": "exact",
        "quote_scope": "unit ATS-1220, Plans/Automated_Testing_System.md:14206-14396"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1320",
-       "line_start": 71125,
-       "line_end": 71125,
+       "line_start": 71133,
+       "line_end": 71133,
        "quote": "Original producer preimage custody: intent is the immutable pre-effect request described by ATS-1220, not",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "quote_check": "exact",
        "quote_scope": "unit SP-1320, Plans/storage-plan.md:71049-71194"
       }
@@ -100,32 +100,32 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1320",
-       "line_start": 50462,
-       "line_end": 50462,
+       "line_start": 50470,
+       "line_end": 50470,
        "quote": "Pre-effect request schema: project request Plans/w3c_test_capture_event_contracts.schema.json#/$defs/testing_runtime_enabled_for_adapter_request",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
        "quote_check": "exact",
        "quote_scope": "unit CV-1320, Plans/Contracts_V0.md:50430-50514"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1320",
-       "line_start": 50437,
-       "line_end": 50441,
+       "line_start": 50445,
+       "line_end": 50449,
        "quote": "canonical_text: 'NEWLY AUTHORED exact payload for `testing.runtime_enabled_for_adapter@1.0.0`: schema_id `pm.event_payload.testing.runtime_enabled_for_adapter.v1`,\n  schema version 1.0.0; sole closed root at Plans/w3c_test_capture_event_contracts.schema.json#/$defs/testing_runtime_enabled_for_adapter.\n  Required properties are schema_id, schema_version, event_type, owner_operation_id, scope, source_record,\n  before_record, permission_snapshot_ref, adapter_id, project_id, capability_probe_ref, permission_snapshot_id,\n  enabled_at_utc, reason_code. All nested records are closed; extra keys refuse. Source record semantics and",
        "quote_check": "exact",
        "quote_scope": "unit CV-1320, Plans/Contracts_V0.md:50430-50514",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219"
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1320",
-       "line_start": 50443,
-       "line_end": 50446,
+       "line_start": 50451,
+       "line_end": 50454,
        "quote": "  and CV-339, not a copied envelope. Scope is project_only; validate WorkflowScopeV2 from shared_integration_runtime.schema.json\n  and recompute the reversible Project partition. Whole-string and exact-type checks apply after resolving\n  every referenced schema, even unvisited branches; inherited pattern-only and format-only annotations never\n  suffice. Schema validation is necessary but owner source joins, current admission, custody, transition and",
        "quote_check": "exact",
        "quote_scope": "unit CV-1320, Plans/Contracts_V0.md:50430-50514",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219"
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037"
       },
       {
        "path": "reports/event-authority-20261105/W3C-checks.json",
@@ -164,7 +164,7 @@
        "line_start": 14278,
        "line_end": 14278,
        "quote": "Identity and replay: adopt Contracts_V0.md#EventRecord, CV-317, CV-339 and CV-366 by name. Capture one owner_operation_id",
-       "file_sha256": "5af8637203f45a6aa6c555fb268c7ccdabcbcf86c8df053558e848dec0df440b",
+       "file_sha256": "313d96efb45184615ddb7dc7d4348ef04ae9ed0885648c057ed50516ce07fb13",
        "quote_check": "exact",
        "quote_scope": "unit ATS-1220, Plans/Automated_Testing_System.md:14206-14396"
       }
@@ -187,7 +187,7 @@
        "line_start": 14335,
        "line_end": 14335,
        "quote": "Phase-aware recovery: compare a retry with the complete original request and pre-effect inputs first, excluding",
-       "file_sha256": "5af8637203f45a6aa6c555fb268c7ccdabcbcf86c8df053558e848dec0df440b",
+       "file_sha256": "313d96efb45184615ddb7dc7d4348ef04ae9ed0885648c057ed50516ce07fb13",
        "quote_check": "exact",
        "quote_scope": "unit ATS-1220, Plans/Automated_Testing_System.md:14206-14396"
       }
@@ -210,7 +210,7 @@
        "line_start": 14294,
        "line_end": 14294,
        "quote": "Retention: `RP-AUTHORITY-INDEFINITE`. This exact saved fact is approval/receipt authority or raw/derived",
-       "file_sha256": "5af8637203f45a6aa6c555fb268c7ccdabcbcf86c8df053558e848dec0df440b",
+       "file_sha256": "313d96efb45184615ddb7dc7d4348ef04ae9ed0885648c057ed50516ce07fb13",
        "quote_check": "exact",
        "quote_scope": "unit ATS-1220, Plans/Automated_Testing_System.md:14206-14396"
       }
@@ -233,7 +233,7 @@
        "line_start": 14304,
        "line_end": 14304,
        "quote": "Custody: exact media bytes stay immutable under SP-343 and SP-337; metadata contains only bounded safe refs/IDs,",
-       "file_sha256": "5af8637203f45a6aa6c555fb268c7ccdabcbcf86c8df053558e848dec0df440b",
+       "file_sha256": "313d96efb45184615ddb7dc7d4348ef04ae9ed0885648c057ed50516ce07fb13",
        "quote_check": "exact",
        "quote_scope": "unit ATS-1220, Plans/Automated_Testing_System.md:14206-14396"
       }
@@ -256,17 +256,17 @@
        "line_start": 14243,
        "line_end": 14243,
        "quote": "Family-specific predicates: (1) The exact adapter is configured and its current exact-target capability probe",
-       "file_sha256": "5af8637203f45a6aa6c555fb268c7ccdabcbcf86c8df053558e848dec0df440b",
+       "file_sha256": "313d96efb45184615ddb7dc7d4348ef04ae9ed0885648c057ed50516ce07fb13",
        "quote_check": "exact",
        "quote_scope": "unit ATS-1220, Plans/Automated_Testing_System.md:14206-14396"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1320",
-       "line_start": 71125,
-       "line_end": 71125,
+       "line_start": 71133,
+       "line_end": 71133,
        "quote": "Original producer preimage custody: intent is the immutable pre-effect request described by ATS-1220, not",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "quote_check": "exact",
        "quote_scope": "unit SP-1320, Plans/storage-plan.md:71049-71194"
       }
@@ -289,17 +289,17 @@
        "line_start": 14348,
        "line_end": 14348,
        "quote": "Empty-history checkpoint: use only the explicit {mode: empty} projection and paired null last-event cursors",
-       "file_sha256": "5af8637203f45a6aa6c555fb268c7ccdabcbcf86c8df053558e848dec0df440b",
+       "file_sha256": "313d96efb45184615ddb7dc7d4348ef04ae9ed0885648c057ed50516ce07fb13",
        "quote_check": "exact",
        "quote_scope": "unit ATS-1220, Plans/Automated_Testing_System.md:14206-14396"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1320",
-       "line_start": 71086,
-       "line_end": 71086,
+       "line_start": 71094,
+       "line_end": 71094,
        "quote": "with predecessor CAS only after all source proof is complete. Empty filtered history uses exactly projection={mode:",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "quote_check": "exact",
        "quote_scope": "unit SP-1320, Plans/storage-plan.md:71049-71194"
       }
@@ -322,7 +322,7 @@
        "line_start": 14322,
        "line_end": 14322,
        "quote": "Compatibility and withdrawal: current proposed schema/reader version is 1.0.0 and no historical capture event",
-       "file_sha256": "5af8637203f45a6aa6c555fb268c7ccdabcbcf86c8df053558e848dec0df440b",
+       "file_sha256": "313d96efb45184615ddb7dc7d4348ef04ae9ed0885648c057ed50516ce07fb13",
        "quote_check": "exact",
        "quote_scope": "unit ATS-1220, Plans/Automated_Testing_System.md:14206-14396"
       }
@@ -345,7 +345,7 @@
        "line_start": 14446,
        "line_end": 14446,
        "quote": "Phase 2 (2026-11-13, executable synthetic oracles). scripts/pm_w3c_event_oracles.py is the complete",
-       "file_sha256": "5af8637203f45a6aa6c555fb268c7ccdabcbcf86c8df053558e848dec0df440b",
+       "file_sha256": "313d96efb45184615ddb7dc7d4348ef04ae9ed0885648c057ed50516ce07fb13",
        "quote_check": "exact",
        "quote_scope": "unit ATS-1221, Plans/Automated_Testing_System.md:14397-14508"
       }

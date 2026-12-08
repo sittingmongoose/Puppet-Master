@@ -266,12 +266,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1409",
-       "line_start": 51299,
-       "line_end": 51305,
+       "line_start": 51307,
+       "line_end": 51313,
        "quote": "  Current selected assignment (2026-11-19): remote_access.route_test_completed@1.0.0 is registered for application_only\n  in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2368. Its event history selects RP-OPERATIONAL-SECURITY-APPLICATION-2555D@1.0.0;\n  Plans/storage-plan.md#SP-1409 owns the event policy''s existing anchors, counts, holds and deletion rules. Original\n  sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to\n  them. Current append/publication still requires the exact selected schema/scope, original custody, current permission,\n  receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native\n  execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.'",
        "quote_check": "exact",
        "quote_scope": "unit CV-1409, Plans/Contracts_V0.md:51266-51347",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-1409",
@@ -310,10 +310,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1409",
-       "line_start": 72224,
-       "line_end": 72224,
+       "line_start": 72232,
+       "line_end": 72232,
        "quote": "Current selected assignment (2026-11-19): remote_access.route_test_completed@1.0.0 is registered for application_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2368. Its event history selects RP-OPERATIONAL-SECURITY-APPLICATION-2555D@1.0.0; exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "quote_check": "exact",
        "quote_scope": "unit SP-1409, Plans/storage-plan.md:72125-72224",
        "source_citation": {
@@ -425,10 +425,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1409",
-       "line_start": 72157,
-       "line_end": 72157,
+       "line_start": 72165,
+       "line_end": 72165,
        "quote": "The exact checkpoint in derived redb checkpoints is w3e_remote_access_route_test_completed_checkpoint.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "quote_check": "exact",
        "quote_scope": "unit SP-1409, Plans/storage-plan.md:72125-72224",
        "source_citation": {
@@ -487,10 +487,10 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1409",
-       "line_start": 51289,
-       "line_end": 51293,
+       "line_start": 51297,
+       "line_end": 51301,
        "quote": "Phase 2 (2026-11-13) runs the executable synthetic oracles of\n  this family in scripts/pm_w3e_event_oracles.py; every refusal is one named single-predicate row of a generated\n  Method B guard table (scripts/pm_w3e_table_*.py) proved by the gated shared scripts/pm_guard_isolation.py through\n  scripts/pm-w3e-guard-proof.py, and rows no input can refuse first stay alone in their own table with a written\n  pr",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
        "quote_check": "exact",
        "quote_scope": "unit CV-1409, Plans/Contracts_V0.md:51266-51347",
        "source_citation": {

@@ -61,7 +61,7 @@
        "quote": "**OSI-680: `config.validation.failed@1.0.0` — newly authored owner contract (DL-045), prepared without admission.** This exact family alone adopts the contract below. No current ap",
        "quote_check": "exact",
        "quote_scope": "unit OSI-680, Plans/orchestrator-subagent-integration.md:33056-33130",
-       "file_sha256": "7abfa3aceb89dc36e15511dc3821f8c59c3130a9b66baf1f03e331362fb30f83",
+       "file_sha256": "13a03307f8c0d17a63defa1a66edba9f6afb314ca75b0bfbd89c2bf1599274ae",
        "source_citation": {
         "path": "Plans/orchestrator-subagent-integration.md",
         "unit": "OSI-680",
@@ -92,7 +92,7 @@
        "quote": "**Producer and ordering.** `Orchestrator backend config validator / reject unknown subagent` owns the occurrence. Predicate: validation -> refused before child dispatch; invalid_na",
        "quote_check": "exact",
        "quote_scope": "unit OSI-680, Plans/orchestrator-subagent-integration.md:33056-33130",
-       "file_sha256": "7abfa3aceb89dc36e15511dc3821f8c59c3130a9b66baf1f03e331362fb30f83",
+       "file_sha256": "13a03307f8c0d17a63defa1a66edba9f6afb314ca75b0bfbd89c2bf1599274ae",
        "source_citation": {
         "path": "Plans/orchestrator-subagent-integration.md",
         "unit": "OSI-680",
@@ -123,7 +123,7 @@
        "quote": "**Payload and scope.** `Plans/orchestrator_event_payloads.schema.json#/$defs/config_validation_failed` (`pm.event_payload.config_validation_failed.v1@1.0.0`) is the closed payload.",
        "quote_check": "exact",
        "quote_scope": "unit OSI-680, Plans/orchestrator-subagent-integration.md:33056-33130",
-       "file_sha256": "7abfa3aceb89dc36e15511dc3821f8c59c3130a9b66baf1f03e331362fb30f83",
+       "file_sha256": "13a03307f8c0d17a63defa1a66edba9f6afb314ca75b0bfbd89c2bf1599274ae",
        "source_citation": {
         "path": "Plans/orchestrator-subagent-integration.md",
         "unit": "OSI-680",
@@ -154,7 +154,7 @@
        "quote": "**Identity and replay.** scope_partition is `app` or the exact EventRecord project~ encoding. Identity preimage is `JCS([\"ea-do-v1\",scope_partition,server_id,thread_id,run_id,\"conf",
        "quote_check": "exact",
        "quote_scope": "unit OSI-680, Plans/orchestrator-subagent-integration.md:33056-33130",
-       "file_sha256": "7abfa3aceb89dc36e15511dc3821f8c59c3130a9b66baf1f03e331362fb30f83",
+       "file_sha256": "13a03307f8c0d17a63defa1a66edba9f6afb314ca75b0bfbd89c2bf1599274ae",
        "source_citation": {
         "path": "Plans/orchestrator-subagent-integration.md",
         "unit": "OSI-680",
@@ -172,7 +172,7 @@
        "quote": "The current writing recipe is `ea-do-rfc8785-v2`; only new writes use it.",
        "quote_check": "exact",
        "quote_scope": "unit OSI-680, Plans/orchestrator-subagent-integration.md:33056-33130",
-       "file_sha256": "7abfa3aceb89dc36e15511dc3821f8c59c3130a9b66baf1f03e331362fb30f83",
+       "file_sha256": "13a03307f8c0d17a63defa1a66edba9f6afb314ca75b0bfbd89c2bf1599274ae",
        "source_citation": {
         "path": "Plans/orchestrator-subagent-integration.md",
         "unit": "OSI-680",
@@ -203,7 +203,7 @@
        "quote": "**Identity and replay.** scope_partition is `app` or the exact EventRecord project~ encoding. Identity preimage is `JCS([\"ea-do-v1\",scope_partition,server_id,thread_id,run_id,\"conf",
        "quote_check": "exact",
        "quote_scope": "unit OSI-680, Plans/orchestrator-subagent-integration.md:33056-33130",
-       "file_sha256": "7abfa3aceb89dc36e15511dc3821f8c59c3130a9b66baf1f03e331362fb30f83",
+       "file_sha256": "13a03307f8c0d17a63defa1a66edba9f6afb314ca75b0bfbd89c2bf1599274ae",
        "source_citation": {
         "path": "Plans/orchestrator-subagent-integration.md",
         "unit": "OSI-680",
@@ -221,7 +221,7 @@
        "quote": "Recovery verifies the original and returns its exact complete receipt before any retry;",
        "quote_check": "exact",
        "quote_scope": "unit OSI-680, Plans/orchestrator-subagent-integration.md:33056-33130",
-       "file_sha256": "7abfa3aceb89dc36e15511dc3821f8c59c3130a9b66baf1f03e331362fb30f83",
+       "file_sha256": "13a03307f8c0d17a63defa1a66edba9f6afb314ca75b0bfbd89c2bf1599274ae",
        "source_citation": {
         "path": "Plans/orchestrator-subagent-integration.md",
         "unit": "OSI-680",
@@ -252,7 +252,7 @@
        "quote": "Event history `retention_policy_ref = RP-RUNTIME-365D@1.0.0`, under DL-086.",
        "quote_check": "exact",
        "quote_scope": "unit OSI-680, Plans/orchestrator-subagent-integration.md:33056-33130",
-       "file_sha256": "7abfa3aceb89dc36e15511dc3821f8c59c3130a9b66baf1f03e331362fb30f83",
+       "file_sha256": "13a03307f8c0d17a63defa1a66edba9f6afb314ca75b0bfbd89c2bf1599274ae",
        "source_citation": {
         "path": "Plans/orchestrator-subagent-integration.md",
         "unit": "OSI-680",
@@ -268,7 +268,7 @@
        "line_start": 33062,
        "line_end": 33062,
        "quote": "**Payload and scope.** `Plans/orchestrator_event_payloads.schema.json#/$defs/config_validation_failed` (`pm.event_payload.config_validation_failed.v1@1.0.0`) is the closed payload. Project scope only; use the actual Orchestrator/interview Project. Envelope scope, project_id, run_id, thread_id and occurred_at_utc equal payload values; actor_ref identifies the actual producer. No invented Project/root, null partition or focus-derived scope. Parent/child/crew identities join their original admitted canonical records, not text labels. Requested/effective runtime references resolve retained immutable snapshots when different.",
-       "file_sha256": "7abfa3aceb89dc36e15511dc3821f8c59c3130a9b66baf1f03e331362fb30f83",
+       "file_sha256": "13a03307f8c0d17a63defa1a66edba9f6afb314ca75b0bfbd89c2bf1599274ae",
        "quote_check": "exact",
        "quote_scope": "unit OSI-680, Plans/orchestrator-subagent-integration.md:33056-33130",
        "source_citation": {
@@ -310,7 +310,7 @@
        "quote": "**Retention and custody.** `retention_policy_ref = RP-RUNTIME-365D@1.0.0` under DL-086, as materialized in the landed `Plans/storage_value_registry.json` (Storage retention landing `4d52bd2758526cd0e8a56358baaa73049c1d4bdd`), report `reports/event-autho",
        "quote_check": "exact",
        "quote_scope": "unit OSI-680, Plans/orchestrator-subagent-integration.md:33056-33130",
-       "file_sha256": "7abfa3aceb89dc36e15511dc3821f8c59c3130a9b66baf1f03e331362fb30f83",
+       "file_sha256": "13a03307f8c0d17a63defa1a66edba9f6afb314ca75b0bfbd89c2bf1599274ae",
        "source_citation": {
         "path": "Plans/orchestrator-subagent-integration.md",
         "unit": "OSI-680",
@@ -341,7 +341,7 @@
        "quote": "**Producer and ordering.** `Orchestrator backend config validator / reject unknown subagent` owns the occurrence. Predicate: validation -> refused before child dispatch; invalid_na",
        "quote_check": "exact",
        "quote_scope": "unit OSI-680, Plans/orchestrator-subagent-integration.md:33056-33130",
-       "file_sha256": "7abfa3aceb89dc36e15511dc3821f8c59c3130a9b66baf1f03e331362fb30f83",
+       "file_sha256": "13a03307f8c0d17a63defa1a66edba9f6afb314ca75b0bfbd89c2bf1599274ae",
        "source_citation": {
         "path": "Plans/orchestrator-subagent-integration.md",
         "unit": "OSI-680",
@@ -372,7 +372,7 @@
        "quote": "**Operating consumer and checkpoint.** `reader.orchestrator.config_validation_failed.history.v1@1.0.0` serves the existing Orchestrator diagnostic inspector for this exact family. ",
        "quote_check": "exact",
        "quote_scope": "unit OSI-680, Plans/orchestrator-subagent-integration.md:33056-33130",
-       "file_sha256": "7abfa3aceb89dc36e15511dc3821f8c59c3130a9b66baf1f03e331362fb30f83",
+       "file_sha256": "13a03307f8c0d17a63defa1a66edba9f6afb314ca75b0bfbd89c2bf1599274ae",
        "source_citation": {
         "path": "Plans/orchestrator-subagent-integration.md",
         "unit": "OSI-680",
@@ -403,7 +403,7 @@
        "quote": "**Compatibility and withdrawal.** Accept only this exact schema/version; old sketches or aliases do not self-upgrade or become lawful history. A historical read requires proof of i",
        "quote_check": "exact",
        "quote_scope": "unit OSI-680, Plans/orchestrator-subagent-integration.md:33056-33130",
-       "file_sha256": "7abfa3aceb89dc36e15511dc3821f8c59c3130a9b66baf1f03e331362fb30f83",
+       "file_sha256": "13a03307f8c0d17a63defa1a66edba9f6afb314ca75b0bfbd89c2bf1599274ae",
        "source_citation": {
         "path": "Plans/orchestrator-subagent-integration.md",
         "unit": "OSI-680",
@@ -421,7 +421,7 @@
        "quote": "**Historical-read admission oracle — config.validation.failed.** Newly authored exact-family binding uses the closed `Plans/orchestrator_historical_read.schema.json` witness with r",
        "quote_check": "exact",
        "quote_scope": "unit OSI-680, Plans/orchestrator-subagent-integration.md:33056-33130",
-       "file_sha256": "7abfa3aceb89dc36e15511dc3821f8c59c3130a9b66baf1f03e331362fb30f83",
+       "file_sha256": "13a03307f8c0d17a63defa1a66edba9f6afb314ca75b0bfbd89c2bf1599274ae",
        "source_citation": {
         "path": "Plans/orchestrator-subagent-integration.md",
         "unit": "OSI-680",
@@ -439,7 +439,7 @@
        "quote": "A custody refusal, or missing, unverified, contradictory, unsupported or foreign recipe evidence, refuses.",
        "quote_check": "exact",
        "quote_scope": "unit OSI-680, Plans/orchestrator-subagent-integration.md:33056-33130",
-       "file_sha256": "7abfa3aceb89dc36e15511dc3821f8c59c3130a9b66baf1f03e331362fb30f83",
+       "file_sha256": "13a03307f8c0d17a63defa1a66edba9f6afb314ca75b0bfbd89c2bf1599274ae",
        "source_citation": {
         "path": "Plans/orchestrator-subagent-integration.md",
         "unit": "OSI-680",
@@ -466,7 +466,7 @@
        "path": "Plans/orchestrator-subagent-integration.md",
        "line": 33056,
        "sha256": "7abfa3aceb89dc36e15511dc3821f8c59c3130a9b66baf1f03e331362fb30f83",
-       "file_sha256": "7abfa3aceb89dc36e15511dc3821f8c59c3130a9b66baf1f03e331362fb30f83",
+       "file_sha256": "13a03307f8c0d17a63defa1a66edba9f6afb314ca75b0bfbd89c2bf1599274ae",
        "unit": "OSI-680",
        "line_start": 33056,
        "line_end": 33056,
@@ -496,7 +496,7 @@
        "line_end": 33076,
        "quote_check": "exact",
        "quote_scope": "unit OSI-680, Plans/orchestrator-subagent-integration.md:33056-33130",
-       "file_sha256": "7abfa3aceb89dc36e15511dc3821f8c59c3130a9b66baf1f03e331362fb30f83",
+       "file_sha256": "13a03307f8c0d17a63defa1a66edba9f6afb314ca75b0bfbd89c2bf1599274ae",
        "unit": "OSI-680",
        "source_citation": {
         "path": "Plans/orchestrator-subagent-integration.md",

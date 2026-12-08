@@ -61,7 +61,7 @@
        "quote": "Newly authored owner contract under DL-045 for gate.failed@1.0.0 only",
        "quote_check": "exact",
        "quote_scope": "unit CV-606, Plans/Contracts_V0.md:35735-35775",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-606",
@@ -87,12 +87,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-586",
-       "line_start": 40457,
-       "line_end": 40457,
+       "line_start": 40459,
+       "line_end": 40459,
        "quote": "For gate.failed alone, the newly authored original-source custody",
        "quote_check": "exact",
        "quote_scope": "unit SP-586, Plans/storage-plan.md:40448-40490",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-586",
@@ -142,7 +142,7 @@
        "quote": "Exposing either scalar requires both dispatch fields and the matching node_id.",
        "quote_check": "exact",
        "quote_scope": "unit CV-606, Plans/Contracts_V0.md:35735-35775",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-606",
@@ -196,7 +196,7 @@
        "quote": "For gate.failed alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-606, Plans/Contracts_V0.md:35735-35775",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-606",
@@ -222,12 +222,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-586",
-       "line_start": 40459,
-       "line_end": 40459,
+       "line_start": 40461,
+       "line_end": 40461,
        "quote": "For gate.failed alone, source codec",
        "quote_check": "exact",
        "quote_scope": "unit SP-586, Plans/storage-plan.md:40448-40490",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-586",
@@ -258,7 +258,7 @@
        "quote": "For gate.failed alone, current writer and retry paths refuse",
        "quote_check": "exact",
        "quote_scope": "unit CV-606, Plans/Contracts_V0.md:35735-35775",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-606",
@@ -312,7 +312,7 @@
        "quote": "For gate.failed alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-606, Plans/Contracts_V0.md:35735-35775",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-606",
@@ -338,12 +338,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-586",
-       "line_start": 40466,
-       "line_end": 40466,
+       "line_start": 40468,
+       "line_end": 40468,
        "quote": "  Current selected assignment (2026-11-19): gate.failed@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2316. Its event history selects RP-RUNTIME-365D@1.0.0; Plans/storage-plan.md#SP-586 owns the event policy's existing anchors, counts, holds and deletion rules. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
        "quote_check": "exact",
        "quote_scope": "unit SP-586, Plans/storage-plan.md:40448-40490",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-586",
@@ -399,12 +399,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-586",
-       "line_start": 40457,
-       "line_end": 40457,
+       "line_start": 40459,
+       "line_end": 40459,
        "quote": "Source stages, original owner outcomes, referenced bodies and full-value receipt custody form one mandatory coherent backup closure.",
        "quote_check": "exact",
        "quote_scope": "unit SP-586, Plans/storage-plan.md:40448-40490",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-586",
@@ -435,7 +435,7 @@
        "quote": "For gate.failed alone, the explicit lifecycle transition is",
        "quote_check": "exact",
        "quote_scope": "unit CV-606, Plans/Contracts_V0.md:35735-35775",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-606",
@@ -461,12 +461,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-586",
-       "line_start": 40458,
-       "line_end": 40458,
+       "line_start": 40460,
+       "line_end": 40460,
        "quote": "For gate.failed alone, its SP-278/DL-076 checkpoint",
        "quote_check": "exact",
        "quote_scope": "unit SP-586, Plans/storage-plan.md:40448-40490",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-586",
@@ -510,12 +510,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-586",
-       "line_start": 40456,
-       "line_end": 40456,
+       "line_start": 40458,
+       "line_end": 40458,
        "quote": "Withdrawal first cuts off this family's append admission",
        "quote_check": "exact",
        "quote_scope": "unit SP-586, Plans/storage-plan.md:40448-40490",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-586",
@@ -551,7 +551,7 @@
        "quote": "For gate.failed alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-606, Plans/Contracts_V0.md:35735-35775",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-606",
@@ -582,7 +582,7 @@
        "unit": "ATS-293",
        "quote_check": "exact",
        "quote_scope": "unit ATS-293, Plans/Automated_Testing_System.md:9188-9226",
-       "file_sha256": "5af8637203f45a6aa6c555fb268c7ccdabcbcf86c8df053558e848dec0df440b",
+       "file_sha256": "313d96efb45184615ddb7dc7d4348ef04ae9ed0885648c057ed50516ce07fb13",
        "source_citation": {
         "line_end": 9157,
         "line_start": 9157,
@@ -612,14 +612,14 @@
        "json_pointer": "#/families/6"
       },
       {
-       "line_end": 40460,
-       "line_start": 40460,
+       "line_end": 40462,
+       "line_start": 40462,
        "path": "Plans/storage-plan.md",
        "quote": "For gate.failed, boolean authority/context flags are exact booleans",
        "unit": "SP-586",
        "quote_check": "exact",
        "quote_scope": "unit SP-586, Plans/storage-plan.md:40448-40490",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "source_citation": {
         "line_end": 38681,
         "line_start": 38681,

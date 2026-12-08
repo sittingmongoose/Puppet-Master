@@ -59,7 +59,7 @@
        "quote": "  Check 11 is at individual predicate granularity, including each checkpoint key/source/identity/digest join.",
        "quote_check": "exact",
        "quote_scope": "unit ATS-380, Plans/Automated_Testing_System.md:11661-11747",
-       "file_sha256": "5af8637203f45a6aa6c555fb268c7ccdabcbcf86c8df053558e848dec0df440b"
+       "file_sha256": "313d96efb45184615ddb7dc7d4348ef04ae9ed0885648c057ed50516ce07fb13"
       }
      ],
      "carried_from": {
@@ -77,22 +77,22 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-785",
-       "line_start": 43300,
-       "line_end": 43300,
+       "line_start": 43308,
+       "line_end": 43308,
        "quote": "admission, order is authenticated owner acceptance/reservation, canonical owner body commit and durable event",
        "quote_check": "exact",
        "quote_scope": "unit CV-785, Plans/Contracts_V0.md:43270-43386",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219"
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-785",
-       "line_start": 43316,
-       "line_end": 43316,
+       "line_start": 43324,
+       "line_end": 43324,
        "quote": "  Before retry returns or recovers an original, authenticate its exact EventRecord from Storage and validate",
        "quote_check": "exact",
        "quote_scope": "unit CV-785, Plans/Contracts_V0.md:43270-43386",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219"
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037"
       },
       {
        "path": "Plans/assistant-memory-subsystem.md",
@@ -140,12 +140,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-785",
-       "line_start": 43327,
-       "line_end": 43327,
+       "line_start": 43335,
+       "line_end": 43335,
        "quote": "Numbers, sweep 2026-11-10 (CV-1100 beside the unchanged CV-317 and CV-366 recipes): memory.gist_state_changed",
        "quote_check": "exact",
        "quote_scope": "unit CV-785, Plans/Contracts_V0.md:43270-43386",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219"
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037"
       },
       {
        "path": "scripts/pm_card2_events.py",
@@ -173,22 +173,22 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-785",
-       "line_start": 43280,
-       "line_end": 43292,
+       "line_start": 43288,
+       "line_end": 43300,
        "quote": "  routing is Plans/card2_event_payloads.schema.json#/$defs/memory_gist_state_changed; Project pm.memory.gist_state_changed.payload.v1\n  and application pm.memory.gist_state_changed.payload.application.v1, version 1.0.0, must match actual scope. Envelope\n  Project/thread/Run/Attempt joins match the genuine source; non-execution manual operations have Run/Attempt null\n  together and no invented node. The existing owner first reserves one original operation ID with its immutable\n  source and event obligation; that ID is unique for the lifetime of its actual Home Server and survives restart/recovery/backup.\n  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID, and that exact string is\n  the effect''s owner_operation_id. Application idempotency is exactly application@1:{hex(server_id)}:{hex(owner_operation_id)}\n  under CV-366; Project uses card2@1:{hex(server_id)}:{hex(owner_operation_id)}\n  within the unchanged (scope_partition,event_type,idempotency_key) lifetime. Project partition is project~ plus\n  unpadded base64url of exact UTF-8 project_id; application is app. Global event_id is ''card2:'' followed by colon-separated\n  lowercase UTF-8 hex of storage_instance_id, server_id, original operation ID and exact event_type. It is reserved\n  once, never regenerated from observation/retry time, and cannot be reused for another semantic event. Lost original\n  identity never authorizes a new one.",
        "quote_check": "exact",
        "quote_scope": "unit CV-785, Plans/Contracts_V0.md:43270-43386",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219"
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-785",
-       "line_start": 43316,
-       "line_end": 43316,
+       "line_start": 43324,
+       "line_end": 43324,
        "quote": "  Before retry returns or recovers an original, authenticate its exact EventRecord from Storage and validate",
        "quote_check": "exact",
        "quote_scope": "unit CV-785, Plans/Contracts_V0.md:43270-43386",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219"
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037"
       }
      ],
      "carried_from": {
@@ -206,12 +206,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-785",
-       "line_start": 43340,
-       "line_end": 43340,
+       "line_start": 43348,
+       "line_end": 43348,
        "quote": "SP-1101 RetainedDispatcher from Storage''s sealed write custody (static stand-in",
        "quote_check": "exact",
        "quote_scope": "unit CV-785, Plans/Contracts_V0.md:43270-43386",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219"
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037"
       },
       {
        "path": "scripts/pm_card2_events.py",
@@ -236,12 +236,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-765",
-       "line_start": 53459,
-       "line_end": 53459,
+       "line_start": 53467,
+       "line_end": 53467,
        "quote": "Under SP-1101 the recipe comes only from the one sealed receipt Storage wrote for that exact original (Store, scope, event type and event id): an original of a custody Store without one, or whose receipt is bound to another original, refuses as original_unavailable, more than one receipt refuses as recipe_ambiguous, and the Store never supplies a default recipe.",
        "quote_check": "exact",
        "quote_scope": "unit SP-765, Plans/storage-plan.md:53371-53503",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121"
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f"
       }
      ],
      "carried_from": {
@@ -259,22 +259,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-765",
-       "line_start": 53397,
-       "line_end": 53397,
+       "line_start": 53405,
+       "line_end": 53405,
        "quote": "  Exact retention_policy_ref is RP-AUTHORITY-INDEFINITE@1.0.0, by the per-name G03/G10 assignment landed as",
        "quote_check": "exact",
        "quote_scope": "unit SP-765, Plans/storage-plan.md:53371-53503",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121"
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-765",
-       "line_start": 53398,
-       "line_end": 53398,
+       "line_start": 53406,
+       "line_end": 53406,
        "quote": "  Plans/Decision_Log.md#DL-401 in Case L-3, Card 1 retention assignments (G03 exactly memory.gist_state_changed);",
        "quote_check": "exact",
        "quote_scope": "unit SP-765, Plans/storage-plan.md:53371-53503",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121"
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f"
       }
      ],
      "carried_from": {
@@ -292,12 +292,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-765",
-       "line_start": 53455,
-       "line_end": 53455,
+       "line_start": 53463,
+       "line_end": 53463,
        "quote": "least 1. SP-278 binding values stay uint-only. Retained originals, sweep 2026-11-11 (SP-1101 beside SP-236,",
        "quote_check": "exact",
        "quote_scope": "unit SP-765, Plans/storage-plan.md:53371-53503",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121"
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f"
       },
       {
        "path": "scripts/pm_card2_events.py",
@@ -312,12 +312,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-765",
-       "line_start": 53459,
-       "line_end": 53459,
+       "line_start": 53467,
+       "line_end": 53467,
        "quote": "Under SP-1101 the recipe comes only from the one sealed receipt Storage wrote for that exact original (Store, scope, event type and event id): an original of a custody Store without one, or whose receipt is bound to another original, refuses as original_unavailable, more than one receipt refuses as recipe_ambiguous, and the Store never supplies a default recipe.",
        "quote_check": "exact",
        "quote_scope": "unit SP-765, Plans/storage-plan.md:53371-53503",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121"
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f"
       },
       {
        "path": "Plans/card2_event_p2a_cases.json",
@@ -418,22 +418,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-765",
-       "line_start": 53428,
-       "line_end": 53428,
+       "line_start": 53436,
+       "line_end": 53436,
        "quote": "transaction remains SP-278''s, not this reader''s. Family checkpoint disposition is none_required: the family",
        "quote_check": "exact",
        "quote_scope": "unit SP-765, Plans/storage-plan.md:53371-53503",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121"
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-765",
-       "line_start": 53440,
-       "line_end": 53440,
+       "line_start": 53448,
+       "line_end": 53448,
        "quote": "  Recompute checkpoint commitments from genuine Storage source bytes and records, never from two matching",
        "quote_check": "exact",
        "quote_scope": "unit SP-765, Plans/storage-plan.md:53371-53503",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121"
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f"
       }
      ],
      "carried_from": {
@@ -451,12 +451,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-785",
-       "line_start": 43334,
-       "line_end": 43334,
+       "line_start": 43342,
+       "line_end": 43342,
        "quote": "key recipes are unchanged. Timestamps and retained originals, sweep 2026-11-11 (CV-1101 beside CV-253 and CV-317;",
        "quote_check": "exact",
        "quote_scope": "unit CV-785, Plans/Contracts_V0.md:43270-43386",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219"
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037"
       },
       {
        "path": "scripts/pm_card2_events.py",
@@ -499,7 +499,7 @@
        "quote": "Since sweep part 2B (2026-11-11) every timestamp field is checked by the shared CV-1101 date_time predicate with",
        "quote_check": "exact",
        "quote_scope": "unit ATS-380, Plans/Automated_Testing_System.md:11661-11747",
-       "file_sha256": "5af8637203f45a6aa6c555fb268c7ccdabcbcf86c8df053558e848dec0df440b"
+       "file_sha256": "313d96efb45184615ddb7dc7d4348ef04ae9ed0885648c057ed50516ce07fb13"
       },
       {
        "path": "scripts/pm_card2_events.py",

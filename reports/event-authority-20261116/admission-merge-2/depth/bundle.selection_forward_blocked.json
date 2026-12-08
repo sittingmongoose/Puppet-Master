@@ -56,12 +56,12 @@
       {
        "path": "Plans/assistant-chat-design.md",
        "unit": "ACD-610",
-       "line_start": 31896,
-       "line_end": 31896,
+       "line_start": 31936,
+       "line_end": 31936,
        "quote": "Newly authored owner contract under DL-045",
        "quote_check": "exact",
        "quote_scope": "unit ACD-610, Plans/assistant-chat-design.md:31894-31962",
-       "file_sha256": "90c6f529f2ae1379fd2b06870a558e01845f09b5c78a67e7b000b1c88e667adc",
+       "file_sha256": "b7c1863b8b705adfe50c2cbbc68c93724b821844bdc103b0ba7aa48f3c65a29d",
        "source_citation": {
         "path": "Plans/assistant-chat-design.md",
         "unit": "ACD-610",
@@ -87,12 +87,12 @@
       {
        "path": "Plans/assistant-chat-design.md",
        "unit": "ACD-610",
-       "line_start": 31896,
-       "line_end": 31896,
+       "line_start": 31936,
+       "line_end": 31936,
        "quote": "Exact producer:",
        "quote_check": "exact",
        "quote_scope": "unit ACD-610, Plans/assistant-chat-design.md:31894-31962",
-       "file_sha256": "90c6f529f2ae1379fd2b06870a558e01845f09b5c78a67e7b000b1c88e667adc",
+       "file_sha256": "b7c1863b8b705adfe50c2cbbc68c93724b821844bdc103b0ba7aa48f3c65a29d",
        "source_citation": {
         "path": "Plans/assistant-chat-design.md",
         "unit": "ACD-610",
@@ -105,12 +105,12 @@
       {
        "path": "Plans/assistant-chat-design.md",
        "unit": "ACD-610",
-       "line_start": 31896,
-       "line_end": 31896,
+       "line_start": 31936,
+       "line_end": 31936,
        "quote": "Adopt SP-286 and CV-339 full-value first-AppendReceipt custody by name",
        "quote_check": "exact",
        "quote_scope": "unit ACD-610, Plans/assistant-chat-design.md:31894-31962",
-       "file_sha256": "90c6f529f2ae1379fd2b06870a558e01845f09b5c78a67e7b000b1c88e667adc",
+       "file_sha256": "b7c1863b8b705adfe50c2cbbc68c93724b821844bdc103b0ba7aa48f3c65a29d",
        "source_citation": {
         "path": "Plans/assistant-chat-design.md",
         "unit": "ACD-610",
@@ -141,7 +141,7 @@
        "quote": "The root and both payload editions are closed",
        "quote_check": "exact",
        "quote_scope": "unit CV-630, Plans/Contracts_V0.md:36364-36560",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-630",
@@ -159,7 +159,7 @@
        "quote": "Adopt SP-337 for this exact event body.",
        "quote_check": "exact",
        "quote_scope": "unit CV-630, Plans/Contracts_V0.md:36364-36560",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-630",
@@ -190,7 +190,7 @@
        "quote": "Application explicitly adopts CV-366:",
        "quote_check": "exact",
        "quote_scope": "unit CV-630, Plans/Contracts_V0.md:36364-36560",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-630",
@@ -208,7 +208,7 @@
        "quote": "unpadded base64url(UTF-8(project_id))",
        "quote_check": "exact",
        "quote_scope": "unit CV-630, Plans/Contracts_V0.md:36364-36560",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-630",
@@ -221,12 +221,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-610",
-       "line_start": 41694,
-       "line_end": 41694,
+       "line_start": 41696,
+       "line_end": 41696,
        "quote": "For bundle.selection_forward_blocked, the complete encoded checkpoint includes every retained history entry and projection reference.",
        "quote_check": "exact",
        "quote_scope": "unit SP-610, Plans/storage-plan.md:41678-42017",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-610",
@@ -239,12 +239,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-610",
-       "line_start": 41696,
-       "line_end": 41696,
+       "line_start": 41698,
+       "line_end": 41698,
        "quote": "Before any source resolution or identity hashing",
        "quote_check": "exact",
        "quote_scope": "unit SP-610, Plans/storage-plan.md:41678-42017",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-610",
@@ -275,7 +275,7 @@
        "quote": "Same operation and semantic digest returns the original result and first receipt without a new effect",
        "quote_check": "exact",
        "quote_scope": "unit CV-630, Plans/Contracts_V0.md:36364-36560",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-630",
@@ -288,12 +288,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-610",
-       "line_start": 41680,
-       "line_end": 41680,
+       "line_start": 41682,
+       "line_end": 41682,
        "quote": "Replay of this event through",
        "quote_check": "exact",
        "quote_scope": "unit SP-610, Plans/storage-plan.md:41678-42017",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-610",
@@ -311,7 +311,7 @@
        "quote": "This family selects current replay_policy=dedupe_by_idempotency_key",
        "quote_check": "exact",
        "quote_scope": "unit CV-630, Plans/Contracts_V0.md:36364-36560",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-630",
@@ -329,7 +329,7 @@
        "quote": "For new writes and current identity/idempotency inputs",
        "quote_check": "exact",
        "quote_scope": "unit CV-630, Plans/Contracts_V0.md:36364-36560",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-630",
@@ -347,7 +347,7 @@
        "quote": "For new writes and current identity/idempotency inputs",
        "quote_check": "exact",
        "quote_scope": "unit CV-630, Plans/Contracts_V0.md:36364-36560",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-630",
@@ -365,7 +365,7 @@
        "quote": "no 2^53 ceiling applies to Storage metadata",
        "quote_check": "exact",
        "quote_scope": "unit CV-630, Plans/Contracts_V0.md:36364-36560",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-630",
@@ -391,12 +391,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-610",
-       "line_start": 41953,
-       "line_end": 41963,
+       "line_start": 41955,
+       "line_end": 41965,
        "quote": "  Current selected assignment (2026-11-19): bundle.selection_forward_blocked@1.0.0 is registered for application_or_project\n  in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2231. Its event history selects Application\n  = RP-AUTHORITY-INDEFINITE@1.0.0 (anchor_kind=creation, cardinality_scope=null), Project = RP-AUTHORITY-INDEFINITE@1.0.0\n  (anchor_kind=creation, cardinality_scope=null); Plans/storage-plan.md#SP-610 owns the event policy''s existing\n  anchors, counts, holds and deletion rules. Separate checkpoint assignment: dch_bundle_selection_forward_blocked_checkpoint\n  uses RP-PROJECTION-3GEN@1.0.0 under its existing Plans/storage-plan.md#SP-610 contract; checkpoint retention grants\n  no event/source deletion. Original sources and coherent backups retain their independent owner policies; the event\n  lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope,\n  original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved\n  required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance\n  seal follows.'",
        "quote_check": "exact",
        "quote_scope": "unit SP-610, Plans/storage-plan.md:41678-42017",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-610",
@@ -448,12 +448,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-610",
-       "line_start": 41680,
-       "line_end": 41680,
+       "line_start": 41682,
+       "line_end": 41682,
        "quote": "coherent backup/restore includes those dependencies and deletion records before any visible read.",
        "quote_check": "exact",
        "quote_scope": "unit SP-610, Plans/storage-plan.md:41678-42017",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-610",
@@ -479,12 +479,12 @@
       {
        "path": "Plans/assistant-chat-design.md",
        "unit": "ACD-610",
-       "line_start": 31896,
-       "line_end": 31896,
+       "line_start": 31936,
+       "line_end": 31936,
        "quote": "Exact producer:",
        "quote_check": "exact",
        "quote_scope": "unit ACD-610, Plans/assistant-chat-design.md:31894-31962",
-       "file_sha256": "90c6f529f2ae1379fd2b06870a558e01845f09b5c78a67e7b000b1c88e667adc",
+       "file_sha256": "b7c1863b8b705adfe50c2cbbc68c93724b821844bdc103b0ba7aa48f3c65a29d",
        "source_citation": {
         "path": "Plans/assistant-chat-design.md",
         "unit": "ACD-610",
@@ -510,12 +510,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-610",
-       "line_start": 41684,
-       "line_end": 41684,
+       "line_start": 41686,
+       "line_end": 41686,
        "quote": "domain projection binding (newly authored owner contract)",
        "quote_check": "exact",
        "quote_scope": "unit SP-610, Plans/storage-plan.md:41678-42017",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-610",
@@ -528,12 +528,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-610",
-       "line_start": 41680,
-       "line_end": 41680,
+       "line_start": 41682,
+       "line_end": 41682,
        "quote": "Explicitly adopt SP-278 including DL-076 nine-field durable read token",
        "quote_check": "exact",
        "quote_scope": "unit SP-610, Plans/storage-plan.md:41678-42017",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-610",
@@ -546,12 +546,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-610",
-       "line_start": 41692,
-       "line_end": 41692,
+       "line_start": 41694,
+       "line_end": 41694,
        "quote": "Checkpoint acceptance compares original source facts independently of the candidate:",
        "quote_check": "exact",
        "quote_scope": "unit SP-610, Plans/storage-plan.md:41678-42017",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-610",
@@ -587,7 +587,7 @@
        "quote": "Review round 3 requires exact object equality",
        "quote_check": "exact",
        "quote_scope": "unit ATS-305, Plans/Automated_Testing_System.md:9415-9659",
-       "file_sha256": "5af8637203f45a6aa6c555fb268c7ccdabcbcf86c8df053558e848dec0df440b",
+       "file_sha256": "313d96efb45184615ddb7dc7d4348ef04ae9ed0885648c057ed50516ce07fb13",
        "source_citation": {
         "path": "Plans/Automated_Testing_System.md",
         "unit": "ATS-305",
@@ -600,12 +600,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-610",
-       "line_start": 41694,
-       "line_end": 41694,
+       "line_start": 41696,
+       "line_end": 41696,
        "quote": "For bundle.selection_forward_blocked, the complete encoded checkpoint includes every retained history entry and projection reference.",
        "quote_check": "exact",
        "quote_scope": "unit SP-610, Plans/storage-plan.md:41678-42017",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-610",
@@ -631,12 +631,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-610",
-       "line_start": 41680,
-       "line_end": 41680,
+       "line_start": 41682,
+       "line_end": 41682,
        "quote": "Withdrawal cuts off this exact family before new operations",
        "quote_check": "exact",
        "quote_scope": "unit SP-610, Plans/storage-plan.md:41678-42017",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-610",
@@ -654,7 +654,7 @@
        "quote": "A payload change requires a new version/edition and governed migration",
        "quote_check": "exact",
        "quote_scope": "unit CV-630, Plans/Contracts_V0.md:36364-36560",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-630",
@@ -667,12 +667,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-610",
-       "line_start": 41694,
-       "line_end": 41694,
+       "line_start": 41696,
+       "line_end": 41696,
        "quote": "For bundle.selection_forward_blocked, the complete encoded checkpoint includes every retained history entry and projection reference.",
        "quote_check": "exact",
        "quote_scope": "unit SP-610, Plans/storage-plan.md:41678-42017",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-610",
@@ -685,12 +685,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-610",
-       "line_start": 41700,
-       "line_end": 41700,
+       "line_start": 41702,
+       "line_end": 41702,
        "quote": "Retained and compatibility originals use the schema, numeric domain, runtime type policy, format validator and physical encoder in force when written.",
        "quote_check": "exact",
        "quote_scope": "unit SP-610, Plans/storage-plan.md:41678-42017",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-610",
@@ -726,7 +726,7 @@
        "quote": "Each retained read composes the shared SP-1101",
        "quote_check": "exact",
        "quote_scope": "unit CV-630, Plans/Contracts_V0.md:36364-36560",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-630",
@@ -739,12 +739,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-610",
-       "line_start": 41700,
-       "line_end": 41700,
+       "line_start": 41702,
+       "line_end": 41702,
        "quote": "A skipped format check never authenticates invalid history",
        "quote_check": "exact",
        "quote_scope": "unit SP-610, Plans/storage-plan.md:41678-42017",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-610",
@@ -768,15 +768,15 @@
      "finding": "Exact-family C12 PASS from reports/event-authority-20261114/c12-ch2/C12-GRADES.json",
      "evidence": [
       {
-       "line": 31896,
+       "line": 31936,
        "path": "Plans/assistant-chat-design.md",
        "quote": "Newly authored owner contract under DL-045",
        "unit": "ACD-610",
-       "line_start": 31896,
-       "line_end": 31896,
+       "line_start": 31936,
+       "line_end": 31936,
        "quote_check": "exact",
        "quote_scope": "unit ACD-610, Plans/assistant-chat-design.md:31894-31962",
-       "file_sha256": "90c6f529f2ae1379fd2b06870a558e01845f09b5c78a67e7b000b1c88e667adc",
+       "file_sha256": "b7c1863b8b705adfe50c2cbbc68c93724b821844bdc103b0ba7aa48f3c65a29d",
        "source_citation": {
         "line": 31782,
         "path": "Plans/assistant-chat-design.md",
@@ -796,7 +796,7 @@
        "line_end": 36366,
        "quote_check": "exact",
        "quote_scope": "unit CV-630, Plans/Contracts_V0.md:36364-36560",
-       "file_sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
        "source_citation": {
         "line": 32231,
         "path": "Plans/Contracts_V0.md",
@@ -808,15 +808,15 @@
        }
       },
       {
-       "line": 41680,
+       "line": 41682,
        "path": "Plans/storage-plan.md",
        "quote": "Newly authored persistence/read contract",
        "unit": "SP-610",
-       "line_start": 41680,
-       "line_end": 41680,
+       "line_start": 41682,
+       "line_end": 41682,
        "quote_check": "exact",
        "quote_scope": "unit SP-610, Plans/storage-plan.md:41678-42017",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
        "source_citation": {
         "line": 34159,
         "path": "Plans/storage-plan.md",

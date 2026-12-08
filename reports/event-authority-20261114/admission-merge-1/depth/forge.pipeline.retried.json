@@ -248,22 +248,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1212",
-       "line_start": 61451,
-       "line_end": 61451,
+       "line_start": 61459,
+       "line_end": 61459,
        "quote": "Generation invariants for forge.pipeline.retried: correct ID recipes, actual seed-issuance provenance,",
        "quote_check": "exact",
        "quote_scope": "unit SP-1212, Plans/storage-plan.md:61329-61518",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121"
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1212",
-       "line_start": 61396,
-       "line_end": 61396,
+       "line_start": 61404,
+       "line_end": 61404,
        "quote": "The forge.pipeline.retried count-equality oracle uses a completely covered prefix with one exact matching",
        "quote_check": "exact",
        "quote_scope": "unit SP-1212, Plans/storage-plan.md:61329-61518",
-       "file_sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121"
+       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f"
       }
      ],
      "carried_from": {
