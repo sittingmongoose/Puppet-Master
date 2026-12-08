@@ -14600,15 +14600,21 @@ def r11_sha(path: Path) -> str:
 
 
 def r11_plan(root: Path, doc: str, title: str, intro: list[str],
-             units: list[tuple[str, str, str, list[str], list[str], dict[str, Any]]]) -> dict[str, tuple[int, int]]:
+             units: list[tuple[str, str, str, list[str], list[str], dict[str, Any]]],
+             post_yaml: dict[str, str] | None = None, yaml_canonical: bool = False) -> dict[str, tuple[int, int]]:
     lines = [f"# {title}", ""] + intro + ["## PlanUnits", ""]
     places: dict[str, tuple[int, int]] = {}
-    for unit_id, name, text, _, doc_criteria, _ in units:
+    for unit_id, name, text, _, doc_criteria, extra in units:
         heading = len(lines) + 1
         lines += [f"### {unit_id} - {name}", "", text, ""]
         places[unit_id] = (heading, len(lines) + 1)
-        lines += ["```yaml", f"plan_unit_id: {unit_id}", "acceptance_criteria:"] + [
-            f"  - {json.dumps(item)}" for item in doc_criteria] + ["```", ""]
+        lines += ["```yaml", f"plan_unit_id: {unit_id}"]
+        if yaml_canonical:
+            value = extra.get("canonical_text", text).replace("'", "''")
+            lines.append(f"canonical_text: '{value}'")
+        lines += ["acceptance_criteria:"] + [f"  - {json.dumps(item)}" for item in doc_criteria] + ["```", ""]
+        if post_yaml and unit_id in post_yaml:
+            lines += [post_yaml[unit_id], ""]
     (root / doc).parent.mkdir(parents=True, exist_ok=True)
     (root / doc).write_text("\n".join(lines), encoding="utf-8")
     records = []
@@ -14819,6 +14825,104 @@ def r11_fix_fixture(module: ModuleType, root: Path) -> dict[str, Any]:
     return found
 
 
+R11_LINES_COMMON = "The serialized workspace carries the exact durable replay and keeps each shared decision independently."
+R11_LINES_BODY = "This paragraph precedes the YAML in the source and follows the canonical excerpt in the packet."
+R11_LINES_POST = "The first unit has a post-YAML passage that the packet retains."
+R11_LINES_CRITERION = "The emitted record keeps its separate key."
+R11_LINES_FIRST = (
+    ' ⟦line in canonical_text: “The serialized workspace…”⟧ ⟦first exact label⟧',
+    ' ⟦bare label after the first fence⟧',
+)
+R11_LINES_SECOND = (' ⟦line in canonical_text: “The serialized workspace…”⟧ ⟦second exact label⟧',)
+R11_LINES_BUDGET = (' ⟦line in canonical_text: “The budget-only…”⟧ ⟦budget-only label⟧',)
+R11_LINES_OLD_TEXT = R11_LINES_COMMON + " It keeps the old-result."
+R11_LINES_NEW_TEXT = R11_LINES_COMMON + " It keeps the new-result."
+
+
+def r11_yaml_lines_fixture(module: ModuleType, root: Path, good: Path) -> dict[str, Any]:
+    doc = "Plans/YamlLines.md"
+    units = [
+        ("YL-001", "First", R11_LINES_BODY, [R11_LINES_CRITERION], [R11_LINES_CRITERION],
+         {"canonical_text": R11_LINES_OLD_TEXT, "depends_on": ["YL-003"]}),
+        ("YL-002", "Sibling", R11_LINES_BODY, [R11_LINES_CRITERION], [R11_LINES_CRITERION],
+         {"canonical_text": R11_LINES_NEW_TEXT}),
+        ("YL-003", "Budget only", "The budget-only context is different. " * 20, [], [], {}),
+    ]
+    places = r11_plan(root, doc, "YAML labels", [], units, post_yaml={"YL-001": R11_LINES_POST}, yaml_canonical=True)
+    raw = (root / doc).read_text(encoding="utf-8").split("\n")
+    for unit, labels in reversed(list(zip(places, (R11_LINES_FIRST, R11_LINES_SECOND, R11_LINES_BUDGET)))):
+        _, opening = places[unit]
+        closed = raw.index("```", opening)
+        raw[closed + 1:closed + 1] = labels
+    copy = root / "yaml-lines.txt"
+    copy.write_text(R11_LEGEND_WHOLE + "\n\n" + "\n".join(raw), encoding="utf-8")
+    manifest = root / "yaml-lines.json"
+    manifest.write_text(json.dumps({doc: {"file": str(copy), "sha256": r11_sha(copy)}}), encoding="utf-8")
+    index = module.PlanIndex(root, None)
+    found = {
+        "full": r11_compile(module, index, root, ["YL-001"], "yaml-lines-full", manifest),
+        "plain": r11_compile(module, index, root, ["YL-001"], "yaml-lines-plain", None),
+        "no_prose": r11_compile(module, index, root, ["YL-002"], "yaml-lines-no-prose", manifest),
+        "shorthand": r11_compile(module, index, root, ["YL-001", "YL-002"], "yaml-lines-shorthand", manifest),
+        "budget": r11_compile(module, index, root, ["YL-001"], "yaml-lines-budget", manifest, budget=100),
+    }
+    stats = module.ConvertedStats()
+    reader = module.ConvertedPlans(good, root)
+    renderer = module.ContextRenderer(index, 100000, reader, stats)
+    first = renderer.block("YL-001", False)
+    second = renderer.block("YL-002", False)
+    plain = module.ContextRenderer(index, 100000)
+    found["delta"] = (first + second, stats.receipt(len(first + second)), plain.block("YL-001", False) +
+                      plain.block("YL-002", False))
+    return found
+
+
+def r11_yaml_lines_case(found: dict[str, Any], case: str) -> list[str]:
+    fixture = found["yaml_lines"]
+    if case == "position":
+        packet = fixture["full"]["packet"] or ""
+        expected = R11_LINES_OLD_TEXT + "\n" + "\n".join(R11_LINES_FIRST) + "\n\n" + R11_LINES_BODY
+        return [] if (expected in packet and packet.index(expected) < packet.index("Text of YL-001 after its YAML block:") <
+                      packet.index("Acceptance criteria:") and r11_recover_packet(packet) == fixture["plain"]["packet"]) else [
+            "the exact pointer and bare lines did not stay after the canonical paragraphs and before post-YAML text"]
+    if case == "no-prose":
+        packet = fixture["no_prose"]["packet"] or ""
+        expected = "\n".join([R11_LINES_NEW_TEXT, *R11_LINES_SECOND, "", R11_LINES_BODY, "Acceptance criteria:"])
+        return [] if expected in packet and "Text of YL-002 after its YAML block:" not in packet else [
+            "the own-line run is missing or out of order before the criterion"]
+    if case == "sibling":
+        packet = (fixture["full"]["packet"] or "").split("## 3. Cross-plan context")[0]
+        return [] if all(line in packet for line in R11_LINES_FIRST) and not any(line in packet for line in R11_LINES_SECOND) else [
+            "the first unit failed to keep only the lines from its own fence"]
+    if case == "shorthand":
+        packet = fixture["shorthand"]["packet"] or ""
+        stats = r11_stats(fixture, "shorthand")
+        labels = stats.get("after_fence_labels") or {}
+        return [] if ("Same text as YL-001, except:" in packet and R11_LINES_FIRST[0] in packet and
+                      R11_LINES_SECOND[0] not in packet and labels.get("dropped_shorthand") == 1 and
+                      labels.get("available") == labels.get("printed", 0) + labels.get("dropped_shorthand", 0) and
+                      stats.get("dropped_labels") == 2) else [
+            "shorthand did not keep the head's lines and count the omitted sibling run"]
+    if case == "budget":
+        packet = fixture["budget"]["packet"] or ""
+        stats = r11_stats(fixture, "budget")
+        labels = stats.get("after_fence_labels") or {}
+        return [] if ("YL-003 (YamlLines.md, requirement, criteria placeholder_only) [heading only: context budget]" in packet and
+                      R11_LINES_BUDGET[0] not in packet and labels.get("dropped_not_printed") == 1 and
+                      labels.get("available") == labels.get("printed", 0) + labels.get("dropped_not_printed", 0) and
+                      stats.get("dropped_labels") == 2) else [
+            "a budget-cut unit did not drop and count its own-line run"]
+    if case == "delta-markers":
+        packet, stats, plain = fixture["delta"]
+        marker = f"#### {R11_MARKER}\n"
+        delta = f"{marker}- `old-result.` -> `new-result.`"
+        return [] if (delta in packet and packet.count(marker) == stats.get("not_yet_converted_passages") and
+                      r11_recover_packet(packet) == plain) else [
+            f"not-yet receipt count {stats.get('not_yet_converted_passages')} does not match {packet.count(marker)} "
+            "packet marks or the delta words changed"]
+    raise ValueError(case)
+
+
 def converted_fixture(module: ModuleType, compiler: Path) -> dict[str, Any]:
     found: dict[str, Any] = {}
     folder = tempfile.mkdtemp(prefix="wn-r11-")
@@ -14937,6 +15041,7 @@ def converted_fixture(module: ModuleType, compiler: Path) -> dict[str, Any]:
     found["refusals"]["yaml_near_miss"] = r11_yaml_compile(
         module, root, "yaml-near-miss", "'Read the policys signed copy.'", indexed="Read the policy's signed copy.")
     found["fix"] = r11_fix_fixture(module, root)
+    found["yaml_lines"] = r11_yaml_lines_fixture(module, root, paths["good"])
     return found
 
 
@@ -15258,6 +15363,17 @@ def r11_fix_check(found: dict[str, Any], case: str) -> list[str]:
 
 
 R11_CASES = [
+    {"id": f"r11-yaml-lines-{case}", "source": description,
+     "compiled": lambda found, case=case: r11_yaml_lines_case(found, case)}
+    for case, description in {
+        "position": "exact after-fence lines are printed after the YAML-derived text before post-YAML prose",
+        "no-prose": "without post-YAML prose, the lines still precede acceptance criteria",
+        "sibling": "a matching sibling pointer cannot appear in another unit's block",
+        "shorthand": "only the full block gets its after-fence lines and shorthand omissions are counted",
+        "budget": "heading-only budget cuts count their omitted after-fence lines",
+        "delta-markers": "the not-yet-converted receipt counts one passage per emitted marker",
+    }.items()
+] + [
     {"id": f"r11-fix-{case}", "source": description, "compiled": lambda found, case=case: r11_fix_check(found, case)}
     for case, description in {
         "invariant": "stripping annotations gives the exact plain packet bytes",

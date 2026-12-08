@@ -502,6 +502,8 @@ LABEL_OPEN = "\u27e6"
 LABEL_CLOSE = "\u27e7"
 LABEL_ONE = re.escape(LABEL_OPEN) + "[^" + re.escape(LABEL_CLOSE) + "]*" + re.escape(LABEL_CLOSE)
 LABEL_RUN = re.compile(LABEL_ONE + r"(?: " + LABEL_ONE + r")*")
+LABEL_TOKEN = re.compile(LABEL_ONE)
+UNIT_YAML_FENCE = re.compile(r"(?:`{3,}|~{3,})[ \t]*ya?ml", re.IGNORECASE)
 CONVERTED_HEADING = "## Converted plan text: the plan's words win over the labels"
 NOT_CONVERTED_HEADING = "Not yet converted: original words"
 TITLE_LINE = re.compile(r"^#[ \t]+")
@@ -717,6 +719,21 @@ class SingleConvertedPlan:
         self.interval_starts = [first for first, _, _ in self.intervals]
         self.insertion_positions = sorted(self.insertions)
 
+    def after_unit_fence(self, line: int, owned: tuple[tuple[int, int], ...]) -> tuple[str | None, tuple[str, ...]]:
+        if not 1 <= line <= len(self.lines) or UNIT_YAML_FENCE.fullmatch(self.lines[line - 1].strip()) is None:
+            return None, ()
+        opening = self.starts[line - 1]
+        at = next((closed[1] for opened, closed in self.blocks if opened[0] == opening), None)
+        if at is None or not any(first <= line <= bisect.bisect_right(self.starts, at) <= last for first, last in owned):
+            return None, ()
+        insertion = self.insertions.get(at, "")
+        runs = tuple(insertion[match.start() - 2:match.end()] for match in LABEL_RUN.finditer(insertion)
+                     if match.start() >= 2 and insertion[match.start() - 2:match.start()] == "\n ")
+        if not runs:
+            return None, ()
+        legend = next((part for _, _, part in self.segments(at - 1, at) if part is not None), None)
+        return (legend, runs) if legend is not None else (None, ())
+
     def line_range(self, first: int, last: int) -> tuple[int, int]:
         first = max(first, 1)
         last = min(last, len(self.lines))
@@ -867,6 +884,7 @@ class ConvertedPlans:
         self.plans: dict[str, SingleConvertedPlan] = {}
         self.cache: dict[tuple[str, str, tuple[tuple[int, int], ...]], ConvertedQuote] = {}
         self.units: dict[str, ConvertedQuote] = {}
+        self.after_fence: dict[str, tuple[str | None, tuple[str, ...]]] = {}
         for doc, entry in manifest.items():
             self.plans[str(doc)] = self.load_plan(str(doc), entry)
 
@@ -998,6 +1016,15 @@ class ConvertedPlans:
         quote = self.quote(doc, text, (hint,) if hint else ())
         return quote.render(), quote.matched()
 
+    def after_unit_fence(self, index: PlanIndex, unit_id: str) -> tuple[str | None, tuple[str, ...]]:
+        if unit_id not in self.after_fence:
+            location = index.units[unit_id]["source_location"]
+            plan = self.plans.get(location["path"])
+            self.after_fence[unit_id] = (plan.after_unit_fence(location.get("line") or 0,
+                                                              converted_unit_spans(index, unit_id))
+                                         if plan is not None else (None, ()))
+        return self.after_fence[unit_id]
+
     def unit_problem(self, index: Any, unit_id: str) -> str | None:
         unit = index.units[unit_id]
         doc = unit["source_location"]["path"]
@@ -1018,9 +1045,20 @@ class ConvertedStats:
         self.criteria_index: list[dict[str, Any]] = []
         self.unlocated: list[dict[str, Any]] = []
         self.dropped_labels = 0
+        self.after_fence_labels = dict(available=0, printed=0, dropped_shorthand=0, dropped_not_printed=0)
 
-    def record(self, quote: ConvertedQuote, kind: str, doc: str, unit: str | None) -> list[int]:
-        markers = []
+    def record_after_fence(self, doc: str, legend: str | None, runs: tuple[str, ...], disposition: str) -> None:
+        self.after_fence_labels["available"] += len(runs)
+        self.after_fence_labels[disposition] += len(runs)
+        if disposition == "printed":
+            if legend is not None and runs:
+                self.parts[doc].add(legend)
+        else:
+            self.dropped_labels += sum(len(LABEL_TOKEN.findall(run)) for run in runs)
+
+    def marker_fragments(self, quote: ConvertedQuote, kind: str, doc: str,
+                         unit: str | None) -> dict[int, list[dict[str, Any]]]:
+        markers: dict[int, list[dict[str, Any]]] = collections.defaultdict(list)
         gaps: list[tuple[int, int]] = []
         for start, end, part in quote.spans:
             if part is not None:
@@ -1030,18 +1068,32 @@ class ConvertedStats:
             else:
                 gaps.append((start, end))
         for start, end in gaps:
-            self.note_not_yet(kind, doc, unit, len(quote.text[start:end].strip("\n")))
-            markers.append(quote.text.rfind("\n", 0, start) + 1)
-        return sorted(set(markers))
+            before = quote.text.rfind("\n", 0, start) + 1
+            markers[before].append({"kind": kind, "plan": doc, "unit": unit,
+                                    "chars": len(quote.text[start:end].strip("\n"))})
+        return markers
+
+    def record_marker(self, fragments: list[dict[str, Any]], subject: tuple[str, str, str | None] | None = None) -> None:
+        head = fragments[0]
+        kind, doc, unit = subject or (head["kind"], head["plan"], head["unit"])
+        entry = {"kind": kind, "plan": doc, "unit": unit, "chars": sum(fragment["chars"] for fragment in fragments)}
+        if len(fragments) > 1 or entry != head:
+            entry["fragments"] = fragments
+        self.not_yet.append(entry)
+
+    def record(self, quote: ConvertedQuote, kind: str, doc: str, unit: str | None, whole_block: bool = False) -> list[int]:
+        markers = self.marker_fragments(quote, kind, doc, unit)
+        if whole_block and markers:
+            markers = {0: list(itertools.chain.from_iterable(markers.values()))}
+        for fragments in markers.values():
+            self.record_marker(fragments)
+        return sorted(markers)
 
     def render(self, quote: ConvertedQuote, kind: str, doc: str, unit: str | None, own: bool = False) -> str:
         if own and not quote.matched():
             raise ConvertedRefused(f"{unit} in {doc}: its {kind} text cannot be cut from the converted copy, so the "
                                    "packet would quote the original words as converted")
         return quote.render(self.record(quote, kind, doc, unit))
-
-    def note_not_yet(self, kind: str, doc: str, unit: str | None, chars: int) -> None:
-        self.not_yet.append({"kind": kind, "plan": doc, "unit": unit, "chars": chars})
 
     def note_criterion(self, unit: str, doc: str, criterion: str) -> None:
         self.criteria_index.append({"unit": unit, "plan": doc, "criterion": criterion})
@@ -1052,7 +1104,8 @@ class ConvertedStats:
                 "not_yet_converted_percent": round(100 * chars / packet_chars, 1) if packet_chars else 0.0,
                 "not_yet_converted": list(self.not_yet), "criteria_in_index_words": len(self.criteria_index),
                 "criteria_index": list(self.criteria_index), "unlocated_passages": len(self.unlocated),
-                "unlocated": list(self.unlocated), "dropped_labels": self.dropped_labels}
+                "unlocated": list(self.unlocated), "dropped_labels": self.dropped_labels,
+                "after_fence_labels": self.after_fence_labels.copy()}
 
 
 class PlanIndex:
@@ -5218,9 +5271,8 @@ class ConvertedHistory:
             doc = current["doc"]
             quote = self.converted.quote(doc, current["text"], ((current["start"], current["end"]),))
             block = ConvertedQuote.join([ConvertedQuote("```"), quote, ConvertedQuote("```")])
-            markers = [0 if not quote.matched() else at for at in
-                       self.stats.record(block, "current_owner", doc, current["unit"])]
-            lines[-1] = block.render(sorted(set(markers)))
+            markers = self.stats.record(block, "current_owner", doc, current["unit"], whole_block=not quote.matched())
+            lines[-1] = block.render(markers)
         return lines
 
 
@@ -5241,6 +5293,32 @@ class ContextRenderer:
         return (f"### {unit_id} ({unit['owner_doc'].removeprefix('Plans/')}, {unit['unit_type']}, "
                 f"criteria {self.index.criteria_state(unit_id)}){note}\n{unit['source_location']['heading']}\n")
 
+    def consumer_heading(self, unit_id: str, note: str = "") -> str:
+        self.after_fence(unit_id, "dropped_not_printed")
+        return self.heading(unit_id, note)
+
+    def after_fence(self, unit_id: str, disposition: str) -> tuple[str, ...]:
+        if self.converted is None:
+            return ()
+        legend, runs = self.converted.after_unit_fence(self.index, unit_id)
+        doc = self.index.units[unit_id]["source_location"]["path"]
+        self.stats.record_after_fence(doc, legend, runs, disposition)
+        return runs
+
+    def with_after_fence(self, unit_id: str, quote: ConvertedQuote) -> ConvertedQuote:
+        canonical = self.index.units[unit_id]["canonical_text"]
+        runs = self.after_fence(unit_id, "printed" if canonical.strip() and quote.text.strip() else "dropped_not_printed")
+        if not runs or not canonical.strip() or not quote.text.strip():
+            return quote
+        at = quote.text.find(canonical)
+        if at >= 0:
+            end = at + len(canonical.rstrip("\n"))
+            line_end = quote.text.find("\n", end)
+            at = len(quote.text) if line_end < 0 else line_end
+        else:
+            at = len(quote.text.rstrip("\n"))
+        return ConvertedQuote(quote.text, quote.labels + [(at, "".join(runs))], quote.spans)
+
     def delta_lines(self, head: str, unit_id: str, own: bool) -> list[str]:
         lines = [f"Same text as {head}, except:"]
         if self.converted is None:
@@ -5259,9 +5337,11 @@ class ContextRenderer:
             old = previous.word_slice(i1, i2, old_offsets)
             new = current.word_slice(j1, j2, new_offsets)
             retained += sum(label.count(LABEL_OPEN) for _, label in new.labels)
-            old_markers = self.stats.record(old, "unit_delta", previous_doc, head)
-            new_markers = self.stats.record(new, "unit_delta", current_doc, unit_id)
+            old_markers = self.stats.marker_fragments(old, "unit_delta", previous_doc, head)
+            new_markers = self.stats.marker_fragments(new, "unit_delta", current_doc, unit_id)
             if old_markers or new_markers:
+                fragments = list(itertools.chain.from_iterable((*old_markers.values(), *new_markers.values())))
+                self.stats.record_marker(fragments, subject=("unit_delta", current_doc, unit_id))
                 lines.append(f"#### {NOT_CONVERTED_HEADING}")
             lines.append(f"- `{old.render()}` -> `{new.render()}`")
         self.stats.dropped_labels += sum(label.count(LABEL_OPEN) for _, label in current.labels) - retained
@@ -5275,6 +5355,7 @@ class ContextRenderer:
         criteria_chars = sum(len(item) for item in criteria)
         if enforce_budget and self.used + cost + criteria_chars > self.budget:
             self.truncated.append(unit_id)
+            self.after_fence(unit_id, "dropped_not_printed")
             return self.heading(unit_id, " [heading only: context budget]")
         prose = self.index.references.unit_prose(unit_id)[0]
         note = ""
@@ -5289,6 +5370,8 @@ class ContextRenderer:
             self.heads.append(unit_id)
             marked = self.index.references.body_history(unit_id)
             quote = converted_unit_quote(self.index, unit_id, self.converted) if self.converted is not None else None
+            if quote is not None:
+                quote = self.with_after_fence(unit_id, quote)
             if marked:
                 history = ConvertedHistory(self.converted, self.stats, doc, unit_id, quote, own) if self.converted else None
                 lines.extend(history_text({"doc": doc, "history": marked, "text": self.index.text(unit_id), "rows": []},
@@ -5301,6 +5384,7 @@ class ContextRenderer:
                 lines.append(self.stats.render(quote, "unit", doc, unit_id, own) if quote is not None
                              else self.index.text(unit_id))
         else:
+            self.after_fence(unit_id, "dropped_shorthand")
             lines.extend(self.delta_lines(head, unit_id, own))
         if prose:
             shown = prose
@@ -5447,7 +5531,8 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
             sections.append(unit_block(ref["decision_id"], ref["decision_id"] not in named))
     if context["consumer_ids"]:
         sections.append("Units that consume these (headings only):\n")
-        sections.extend(renderer.heading(unit_id, mark_of(unit_id) if marked else "") for unit_id in context["consumer_ids"])
+        sections.extend(renderer.consumer_heading(unit_id, mark_of(unit_id) if marked else "")
+                        for unit_id in context["consumer_ids"])
     sections.append("## 4. Plan-wide rules\n")
     for unit_id in context["plan_wide_rule_ids"]:
         if unit_id in index.units:
