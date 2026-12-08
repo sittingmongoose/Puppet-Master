@@ -3904,7 +3904,7 @@
        "line_end": 28236,
        "quote": "Admitting a family never back-fills, aliases or re-reads a sibling.",
        "excerpt_sha256": "0a4e7e83e97eee96cd394761003b7e3974a076c6f2cd0d4279c1683fb4530ceb",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       }
      ],
@@ -3976,8 +3976,8 @@
        "line_start": 7996,
        "line_end": 7996,
        "quote": "<a id=\"closed-coordination-payload-schema-dl-045-2026-09-25\"></a>",
-       "excerpt_sha256": "f0ebe3148747259be5a5644740132924c005348edad54b79d690770f237ad592",
-       "file_sha256": "5b62717db4954cfe215a41e8cac3c636791b9fb887698c6aa85b42f809df4a50",
+       "excerpt_sha256": "51d344025473ea6c7052cbe0589332913900f94ad2e657f9d340f802d4925699",
+       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f",
        "quote_check": "exact"
       },
       {
@@ -3987,7 +3987,7 @@
        "line_end": 8007,
        "quote": "| `agent_registered` | `pm.coordination_event.agent_registered.schema.v1` | `coordination.agent_registered` |",
        "excerpt_sha256": "d79db4f187d81dd367277505e4e97c43a18ef0b35b1a4c56b9aefde5e713e600",
-       "file_sha256": "5b62717db4954cfe215a41e8cac3c636791b9fb887698c6aa85b42f809df4a50",
+       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f",
        "quote_check": "exact"
       }
      ],
@@ -4060,7 +4060,7 @@
        "line_end": 28161,
        "quote": "`storage.coordination_append.v1@1.0.0` admits one event at a time, under the existing Storage append-writer lock, in this order:",
        "excerpt_sha256": "901d8ad437efe8e9b3b802d9b07d90d2f51ea4e051985e5d9d0053ea66c3c0f6",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4070,7 +4070,7 @@
        "line_end": 28205,
        "quote": "For every append of the seven families, `storage.coordination_append.v1@1.0.0` and its caller `AgentCoordinator` explicitly adopt SP-286/CV-339's `storage.first_append_receipt.resolve.v2`.",
        "excerpt_sha256": "2dc1747a9f268d3502c24249d0112191540ee27984b8762f60f535c13d29551c",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4080,7 +4080,7 @@
        "line_end": 28211,
        "quote": "At the final publication boundary, when the receipt is returned to the caller, the coordinator rechecks that the resolved receipt and `original_append_result` still join the original request and event",
        "excerpt_sha256": "88375f8ffa109b0d214ee6d432dcafc9c4e56ff382bcf0913f2ce08b01a20ca9",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4090,7 +4090,7 @@
        "line_end": 28211,
        "quote": "so it does not rely on `storage.first_append_receipt.resolve_full_value.v1`",
        "excerpt_sha256": "88375f8ffa109b0d214ee6d432dcafc9c4e56ff382bcf0913f2ce08b01a20ca9",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4163,7 +4163,7 @@
        "line_end": 8016,
        "quote": "Each family definition is a closed object (`additionalProperties: false`).",
        "excerpt_sha256": "a65aa6ca5fb28cf34c59a62cd74f8857c34a4465f2e664e9ee561772b5b2ffbc",
-       "file_sha256": "5b62717db4954cfe215a41e8cac3c636791b9fb887698c6aa85b42f809df4a50",
+       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f",
        "quote_check": "exact"
       },
       {
@@ -4173,7 +4173,7 @@
        "line_end": 8020,
        "quote": "An optional field without a value is omitted; `null` is never used.",
        "excerpt_sha256": "a341d094e23b3d52f044f5b6ac2cfc99e3bc44d2a5b0412aa01492a03b2d953c",
-       "file_sha256": "5b62717db4954cfe215a41e8cac3c636791b9fb887698c6aa85b42f809df4a50",
+       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f",
        "quote_check": "exact"
       },
       {
@@ -4183,7 +4183,7 @@
        "line_end": 8021,
        "quote": "`coordination.agent_registered` has `agent_revision` 1 and carries neither `expected_previous_revision` nor `last_applied_event_id`.",
        "excerpt_sha256": "1168b579ab59de9c3ee6aff819680ae223f71a8ddba9cdf400ca67a862dc0ea7",
-       "file_sha256": "5b62717db4954cfe215a41e8cac3c636791b9fb887698c6aa85b42f809df4a50",
+       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f",
        "quote_check": "exact"
       },
       {
@@ -4193,7 +4193,7 @@
        "line_end": 7961,
        "quote": "| `coordination.agent_registered` | `project_id`, `run_id`, `thread_id?`, `agent_id`, `agent_type`,",
        "excerpt_sha256": "716e12b9ebf105f7e4e28405c528dd7481eee79edc0ea817af53fa23ee4d39ab",
-       "file_sha256": "5b62717db4954cfe215a41e8cac3c636791b9fb887698c6aa85b42f809df4a50",
+       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f",
        "quote_check": "exact"
       },
       {
@@ -4246,7 +4246,7 @@
        "line_end": 8025,
        "quote": "A coordination EventRecord has `scope_kind` `project` and the payload's `project_id` and `run_id`.",
        "excerpt_sha256": "c79347154bf3d3bb1ed6b802170df2573a1afe3fe1060a7c120b252c94379747",
-       "file_sha256": "5b62717db4954cfe215a41e8cac3c636791b9fb887698c6aa85b42f809df4a50",
+       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f",
        "quote_check": "exact"
       },
       {
@@ -4256,7 +4256,7 @@
        "line_end": 8025,
        "quote": "`occurred_at_utc` equals the payload's family timestamp: `started_at_utc`",
        "excerpt_sha256": "c79347154bf3d3bb1ed6b802170df2573a1afe3fe1060a7c120b252c94379747",
-       "file_sha256": "5b62717db4954cfe215a41e8cac3c636791b9fb887698c6aa85b42f809df4a50",
+       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f",
        "quote_check": "exact"
       },
       {
@@ -4266,7 +4266,7 @@
        "line_end": 28173,
        "quote": "`idempotency_key` is `coordination:{event_type}:{project_id}:{agent_id}:{recovery_epoch}:{agent_revision}`",
        "excerpt_sha256": "15f3001d40d008eb3b1b71cab4f9badae8e7a94b995191a6d5cf89ddbd5716f3",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4276,7 +4276,7 @@
        "line_end": 28174,
        "quote": "`event_id` is `evt_coordination_` followed by the lowercase hex SHA-256 of the RFC 8785 JSON array of strings `[storage_instance_id, recovery_epoch, project_id, event_type, agent_id, agent_revision]`",
        "excerpt_sha256": "d8dd81e06e158d494544ea47c731b6c2cc8ca3724025105a96c4244a0335b378",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4286,7 +4286,7 @@
        "line_end": 28175,
        "quote": "The registering component allocates it from fresh entropy, or derives it only from owner-issued identities that are themselves never reused.",
        "excerpt_sha256": "926aee564c5b08908cb11101a4337914f895603c79d51f12c703aeab354fd9e7",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4306,7 +4306,7 @@
        "line_end": 28176,
        "quote": "Every later event repeats the lineage its registration fixed.",
        "excerpt_sha256": "ee8f85f85dfe3ffd856a927c6d77acea93af7a160b14c850753d63968e97a5dd",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       }
      ],
@@ -4329,7 +4329,7 @@
        "line_end": 28163,
        "quote": "The existing dedupe policy resolves an exact retry, with the same `(scope_partition, event_type, idempotency_key)` and producer semantic digest, to the original event and result",
        "excerpt_sha256": "f33a4b134848e4e573e2d65ef49535122ab92933f42641728cc753b91c37ef20",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4339,7 +4339,7 @@
        "line_end": 28163,
        "quote": "The same identity with a different digest is `idempotency_conflict` and never appends.",
        "excerpt_sha256": "f33a4b134848e4e573e2d65ef49535122ab92933f42641728cc753b91c37ef20",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4348,8 +4348,8 @@
        "line_start": 28207,
        "line_end": 28207,
        "quote": "After a lost acknowledgement, the coordinator returns the resolved original receipt and appends nothing new.",
-       "excerpt_sha256": "001d1b35b3b1c4031839ec274abcf1bef4d3e7ee0a763acb05710dbe3645ccdf",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "excerpt_sha256": "15af7ffddfaa40835cdbc2975619d7fb33c6ff03c0c3f16b0371a5cb33664cc2",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4358,8 +4358,8 @@
        "line_start": 28207,
        "line_end": 28207,
        "quote": "An uncertain append stays fenced until Storage resolves the original identity",
-       "excerpt_sha256": "001d1b35b3b1c4031839ec274abcf1bef4d3e7ee0a763acb05710dbe3645ccdf",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "excerpt_sha256": "15af7ffddfaa40835cdbc2975619d7fb33c6ff03c0c3f16b0371a5cb33664cc2",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4379,7 +4379,7 @@
        "line_end": 28234,
        "quote": "It only rebuilds projection rows and never re-runs an effect: no scheduling, prompt, notification, mirror write, command or append follows from replay.",
        "excerpt_sha256": "e500d7af46a998d70aa13e6b7d417eadcc0d4dbff1f7d7aeba8ff54a01c5b222",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4389,7 +4389,7 @@
        "line_end": 28193,
        "quote": "Replay after a terminal event is a no-op: an exact retry returns the original result.",
        "excerpt_sha256": "36b94986ca12bcbc40ef3790830ec3f5a2731758bbdac00422181de7d9015785",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4472,7 +4472,7 @@
        "line_end": 28227,
        "quote": "The seven families use `RP-COORDINATION-180D@1.0.0`, as the registry family `coordination_event_records` already binds it.",
        "excerpt_sha256": "7e2fef38899fedc054b7b0169786e0c0cb82ba9b67edd5d512fe69a4744ed2d4",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4482,7 +4482,7 @@
        "line_end": 28228,
        "quote": "`run_completion` binds the first durable terminal canonical record of the Run that the event's `run_id` names",
        "excerpt_sha256": "4bf667ad92c3d9e6d2ef5c8d7ff77d288947d8649af88782eda9bb9c48b81e22",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4492,7 +4492,7 @@
        "line_end": 28228,
        "quote": "Until the Run's terminal record resolves, its coordination records are not eligible for expiry.",
        "excerpt_sha256": "4bf667ad92c3d9e6d2ef5c8d7ff77d288947d8649af88782eda9bb9c48b81e22",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4502,7 +4502,7 @@
        "line_end": 28229,
        "quote": "They use `RP-PROJECTION-3GEN@1.0.0`",
        "excerpt_sha256": "8b8c2cf3c103834b89de8d90356d51da62384e370b7835612c73da1a09fc3385",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4555,7 +4555,7 @@
        "line_end": 8025,
        "quote": "`payload_ref` is null, `redaction_profile` is `no_secrets` and `replay_policy` is `dedupe_by_idempotency_key`.",
        "excerpt_sha256": "c79347154bf3d3bb1ed6b802170df2573a1afe3fe1060a7c120b252c94379747",
-       "file_sha256": "5b62717db4954cfe215a41e8cac3c636791b9fb887698c6aa85b42f809df4a50",
+       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f",
        "quote_check": "exact"
       },
       {
@@ -4565,7 +4565,7 @@
        "line_end": 28215,
        "quote": "The seven families' EventRecords in seglog are the only coordination history. They are canonical, belong to the canonical backup, and are never rebuilt from projections.",
        "excerpt_sha256": "ca101b5c0fc4a25cb5b3fde7ccfb0988928bff7a3efa65811840e60599d8d991",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4575,7 +4575,7 @@
        "line_end": 28215,
        "quote": "First receipts live in SP-286's `event_append_receipt_custody`.",
        "excerpt_sha256": "ca101b5c0fc4a25cb5b3fde7ccfb0988928bff7a3efa65811840e60599d8d991",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4585,7 +4585,7 @@
        "line_end": 28216,
        "quote": "No prompt, model output, file content, diff, tool argument, command line, environment value, credential, account identifier, token or local absolute path is stored.",
        "excerpt_sha256": "d272b552d36e024ec67d92a80a7c641d4404451571c45fb42056b25447e2834f",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4595,7 +4595,7 @@
        "line_end": 28223,
        "quote": "Every reader applies current Project and thread permission and the existing deletion tombstones before disclosing a row.",
        "excerpt_sha256": "1cdf2eb130481abf78e5d8fdefd4e3da444a3fd5622e00982550ef066ca8ad6e",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4605,7 +4605,7 @@
        "line_end": 28209,
        "quote": "A verified older restore does not make omitted coordination work fresh.",
        "excerpt_sha256": "a60ad63b1657e1f29946a2d3bff619575325e2d39edecbf102bc581ceb904bae",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4648,7 +4648,7 @@
        "line_end": 28184,
        "quote": "| no event | `coordination.agent_registered` | `agent_revision` 1, with no `expected_previous_revision` | agent row created with status `queued`; lineage fixed |",
        "excerpt_sha256": "c7a96d55cf3a35fb3419fb8b5612ec349cb987d848b832a229221f3be934aff1",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4658,7 +4658,7 @@
        "line_end": 28186,
        "quote": "| registered, not terminal | `coordination.agent_registered` | never, unless it is an exact retry | `already_registered` |",
        "excerpt_sha256": "ea4e098f42f6d4233140fbf76fd19d6534fc0ac73338e84b94d57fe3e5603718",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4668,7 +4668,7 @@
        "line_end": 28191,
        "quote": "| terminal | any event | never, unless it is an exact retry | `already_terminal` |",
        "excerpt_sha256": "c3c905808528e9a3a51ae777f62de9338968de5d1d9dc8a240d725e61460ce83",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4678,7 +4678,7 @@
        "line_end": 28167,
        "quote": "for a registration of an agent that already has one, `already_terminal` when the agent is terminal and `already_registered` otherwise, before the revision rule",
        "excerpt_sha256": "67bacbd9b221535793955cf9962ee0dba55594a9450d533ddf26429790c277e6",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4708,7 +4708,7 @@
        "line_end": 28676,
        "quote": "a missing registration never creates an agent.",
        "excerpt_sha256": "8cd64db411a642d689f7421e4c28716830770dd042cd14e217871fd036672fd3",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4718,7 +4718,7 @@
        "line_end": 28238,
        "quote": "the `AgentCoordinator` append path is activated natively only when all seven families are admitted, because the transition table needs registration and every terminal family.",
        "excerpt_sha256": "a6ca58d4bbfde4a6e4f8c503c66c79415153e11a8606a6c13f60c6123e6e425b",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       }
      ],
@@ -4741,7 +4741,7 @@
        "line_end": 28105,
        "quote": "`storage.coordination_projector.v1@1.0.0` is the only direct consumer of the seven families' events.",
        "excerpt_sha256": "9a68ead1c35612fd4b7f1607d794aff6faa04ac964620b9df4ad980e324e957f",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4750,8 +4750,8 @@
        "line_start": 28107,
        "line_end": 28107,
        "quote": "`storage.coordination_reader.scheduler.v1@1.0.0` for the Orchestrator scheduler;",
-       "excerpt_sha256": "a2fbdc6ff2ff0b1c1c6cd243a0643ed07eb8ea7f5e1812f7fe313ec56566a672",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "excerpt_sha256": "0c01c52092a666a81a4db9c7de38db9b97523f821f5535ace0e498e73e81d839",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4761,7 +4761,7 @@
        "line_end": 28117,
        "quote": "The key stays `projector.checkpoint.coordination:{project_id}`, one per Project, in redb's existing `checkpoints` table.",
        "excerpt_sha256": "078fdc954a4cc0280e248e05659a229d32300b06c07d991596efc5415f449656",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4771,7 +4771,7 @@
        "line_end": 28117,
        "quote": "The value is canonical MessagePack `pm.storage_value.coordination_projector_checkpoint.v1@1.0.0`, defined at `Plans/coordination_projection_contracts.schema.json#/$defs/checkpoint`.",
        "excerpt_sha256": "078fdc954a4cc0280e248e05659a229d32300b06c07d991596efc5415f449656",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4781,7 +4781,7 @@
        "line_end": 28137,
        "quote": "The projector explicitly adopts SP-278's generic index checkpoint and its reader.",
        "excerpt_sha256": "ca01d60d850ea12d4e18404657eb35377c20b29c110c85cafccb3aaf294923c6",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4791,7 +4791,7 @@
        "line_end": 28141,
        "quote": "The projector commits the changed projection rows and the checkpoint in one redb write transaction, with exact prior-value compare-and-swap on the checkpoint",
        "excerpt_sha256": "122d2b6398f08d42d9beed7f1bc48701cad388b637d634519e585f830fe78233",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4801,7 +4801,7 @@
        "line_end": 28144,
        "quote": "`index_read_token` stores the nine-field durable read token that SP-278 defines on 2026-09-24, so no `redb_snapshot_id` is stored (DL-076).",
        "excerpt_sha256": "1fadbeea6e90a1e3788bdbecbe0de9836b0a045c5c209ab09a5f322d9da9e79e",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4811,7 +4811,7 @@
        "line_end": 28197,
        "quote": "the registration's lineage, `agent_type`, `platform`, `model_id` and `started_at_utc`",
        "excerpt_sha256": "a747898da82b577a845e16380eb524c17742c337c48b0c482f5e36f07f69edff",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4864,7 +4864,7 @@
        "line_end": 8018,
        "quote": "A later payload change needs a new definition and version, and readers reject an unsupported one.",
        "excerpt_sha256": "9a2f199f809701c9a3751c7face8bc6e58e3bde40d9c9027323fc8b29a9d989a",
-       "file_sha256": "5b62717db4954cfe215a41e8cac3c636791b9fb887698c6aa85b42f809df4a50",
+       "file_sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f",
        "quote_check": "exact"
       },
       {
@@ -4894,7 +4894,7 @@
        "line_end": 28154,
        "quote": "accepts only rows whose `publication_id` equals the current checkpoint core's, and only schema IDs and versions it supports;",
        "excerpt_sha256": "d8f10d0576229d7b73b4c3a89b685e7d9979305d26e431cce1712aec66aec6bb",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4904,7 +4904,7 @@
        "line_end": 28237,
        "quote": "First the writer is cut off: the append admission refuses new events of that family, and because the lifecycle needs all seven, it also refuses new registrations.",
        "excerpt_sha256": "ab71d21469e51533fc474899566c233ab57331f43600a5c114d69372c62212a2",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4914,7 +4914,7 @@
        "line_end": 28237,
        "quote": "Then the projector and readers are fenced: the current checkpoint core is withdrawn, with `withdrawn_at_utc` set once, the projector stops ordinary advance, and every reader returns unavailable.",
        "excerpt_sha256": "ab71d21469e51533fc474899566c233ab57331f43600a5c114d69372c62212a2",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4924,7 +4924,7 @@
        "line_end": 28237,
        "quote": "No silent zero-cursor reset, sibling reuse, history rewrite or deletion of seglog records follows.",
        "excerpt_sha256": "ab71d21469e51533fc474899566c233ab57331f43600a5c114d69372c62212a2",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       },
       {
@@ -4934,7 +4934,7 @@
        "line_end": 28236,
        "quote": "`admitted_event_types` changes only through a governed rebuild",
        "excerpt_sha256": "0a4e7e83e97eee96cd394761003b7e3974a076c6f2cd0d4279c1683fb4530ceb",
-       "file_sha256": "e22879f0b7da1e27228cdad35e18943acc48a217ce871fa4236d4170844a033e",
+       "file_sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
        "quote_check": "exact"
       }
      ],
@@ -4957,7 +4957,7 @@
        "line_end": 5440,
        "quote": "| `coordination.agent_registered` | 10 | 12. Schema, 10: a sketch field, the legacy `worktree_path`, no `project_id`, no `agent_type`,",
        "excerpt_sha256": "2a27998a89c61f29b4117d278e8daa7b93e961c132fdc681b26ec0b1a6a6943c",
-       "file_sha256": "86d7739c405a3d78a104ba84164a2aad597b89b4fa8571860eb92fef9e81ae65",
+       "file_sha256": "a14faaeeff125d0ccc2775d3f1bcc4372b8ff689a01b632bcd508e52a2e5d14e",
        "quote_check": "exact"
       },
       {
@@ -4967,7 +4967,7 @@
        "line_end": 5440,
        "quote": "`registration_retry_and_conflict`, `repeat_registration_of_registered_agent_refused`, `repeat_registration_of_terminal_agent_refused`, `registration_not_admitted`",
        "excerpt_sha256": "2a27998a89c61f29b4117d278e8daa7b93e961c132fdc681b26ec0b1a6a6943c",
-       "file_sha256": "86d7739c405a3d78a104ba84164a2aad597b89b4fa8571860eb92fef9e81ae65",
+       "file_sha256": "a14faaeeff125d0ccc2775d3f1bcc4372b8ff689a01b632bcd508e52a2e5d14e",
        "quote_check": "exact"
       },
       {
@@ -4977,7 +4977,7 @@
        "line_end": 5454,
        "quote": "| `coordination.agent_registered` | `event_valid_agent_registered`, on `a7_registered_full` | 4: `occurred_at_join`, `payload_schema_id`, `identity_recipe`,",
        "excerpt_sha256": "fa21053b5ee6ab1ae15b5dc244425ddd1c10f2ef7838a76d4ac066136f0832c7",
-       "file_sha256": "86d7739c405a3d78a104ba84164a2aad597b89b4fa8571860eb92fef9e81ae65",
+       "file_sha256": "a14faaeeff125d0ccc2775d3f1bcc4372b8ff689a01b632bcd508e52a2e5d14e",
        "quote_check": "exact"
       },
       {
@@ -4987,7 +4987,7 @@
        "line_end": 5433,
        "quote": "The checker, `python3 scripts/pm_coordination_events.py`, and its unittest module `tests/test_pm_coordination_events.py`.",
        "excerpt_sha256": "37738bbba0fbef080bf952f1d5c2c0d1d790294d3a312fc4719588b0421cf25f",
-       "file_sha256": "86d7739c405a3d78a104ba84164a2aad597b89b4fa8571860eb92fef9e81ae65",
+       "file_sha256": "a14faaeeff125d0ccc2775d3f1bcc4372b8ff689a01b632bcd508e52a2e5d14e",
        "quote_check": "exact"
       },
       {
@@ -4997,7 +4997,7 @@
        "line_end": 5466,
        "quote": "| `COORD-APPEND-01` | An admitted registration from the Orchestrator before node execution |",
        "excerpt_sha256": "7213d0848d25df1b3b84b7f4a8f58c5b4ad3be9dfad695afdbbc9a0c2b7a448b",
-       "file_sha256": "86d7739c405a3d78a104ba84164a2aad597b89b4fa8571860eb92fef9e81ae65",
+       "file_sha256": "a14faaeeff125d0ccc2775d3f1bcc4372b8ff689a01b632bcd508e52a2e5d14e",
        "quote_check": "exact"
       },
       {
