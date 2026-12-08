@@ -4,7 +4,7 @@ Source: `Plans/Decision_Log.md`
 
 Source lines: L28747-L64708
 
-Source SHA256: `6447cdede389b82b8cb830ffebd60c34b322854153b945c2757d29c20fdeb96b`
+Source SHA256: `22c5ea62596355861b35a47a7c5e58fa688dbad8baa0a5b603a795d4ee861d91`
 
 ---
 
@@ -35933,7 +35933,7 @@ canonical_text: |-
 
   The AI Account Center measurements back these choices. On 2026-11-24 thin LTO for shipped binaries built about twice as fast on the 5950X, while mold, cargo-nextest and sccache as configured gave no win. On 2026-12-05 rust-lld gave no win over the Microsoft linker on Windows because those test builds write no debug info, which is why the test profile keeps debug info off or at line tables only. Speed checks run on a quiet host under the run-validity rules of ATS-024 and ATS-086 and the WorkNode format; INV-028 adds that they build with the release profile, the settings their budgets are meant for. The rules also settle crate placement: non-UI modules that the FinalGUISpec section 14.1 tree and the LSPS-045 example put in the Slint desktop crate live in core or service crates, with their names, behavior and owners unchanged.
 
-  Outside the plans, tools-lead owns `fleet-build`: its slot routing, per-host caps, the wrappers' host-name refusal, the warm per-host copy and the quiet-host filter that speed checks need. worknode-lead owns the WorkNode format's checks, including the clock scan and the refusal of a named host in a WorkNode. pm-build-coord owns how attempts reuse warm builds per host, the capacity check against the build slots, and naming the clock seam's crate and type.
+  Outside the plans, tools-lead owns `fleet-build`: its slot routing, per-host caps, the wrappers' host-name refusal, the warm per-host copy and the quiet-host filter that speed checks need. worknode-lead owns the WorkNode format's checks, including the clock scan and the refusal of a named host in a WorkNode, and brings the format in line with INV-028 before the first pilot crate: a speed check's release-profile test or benchmark command, and an additional test program's own root, command, manifest entry and proof that its runner ran the named check. pm-build-coord owns how attempts reuse warm builds per host, the capacity check against the build slots, and naming the clock seam's crate and type.
 gui_related: false
 gui_classification_reason: Records why the Rust workspace build rules exist; it has no visible surface.
 split_recommended: false
