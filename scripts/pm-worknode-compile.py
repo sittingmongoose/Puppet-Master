@@ -1770,6 +1770,12 @@ class OwnerRules:
         self.weights: dict[str, dict[str, float]] = {}
         self.unresolved: dict[str, list[dict[str, Any]]] = {}
         self.kept_history: dict[str, dict[int, dict[str, Any]]] = {}
+        self.text_only_loads: set[str] = set()
+        self.rule_loads: set[str] = set()
+
+    def new_document_notes(self) -> list[dict[str, Any]]:
+        return [finding for doc in sorted(self.text_only_loads - self.rule_loads)
+                for finding in self.retirement_findings(doc)]
 
     def unit_spans(self, doc: str, lines: list[str]) -> list[str | None]:
         heads = [(number, len(match.group(1))) for number, line in enumerate(lines, 1)
@@ -2264,6 +2270,7 @@ class OwnerRules:
         docs = list(dict.fromkeys(self.index.units[unit_id]["owner_doc"] for unit_id in group))
         ranked_by_doc: dict[str, list[tuple[bool, float, int, int, dict[str, Any]]]] = {}
         for position, doc in enumerate(docs):
+            self.rule_loads.add(doc)
             passages = self.passages(doc)
             weights = self.weights[doc]
             ranked = []
@@ -2326,7 +2333,11 @@ class OwnerRules:
                 lines.setdefault(number, {**entry, "start": passage["start"], "end": passage["end"]})
         return lines
 
-    def history(self, doc: str) -> dict[int, dict[str, Any]]:
+    def history(self, doc: str, for_text: bool = False) -> dict[int, dict[str, Any]]:
+        if not for_text:
+            self.rule_loads.add(doc)
+        elif doc not in self.by_doc:
+            self.text_only_loads.add(doc)
         self.passages(doc)
         return self.kept_history[doc]
 
@@ -2336,6 +2347,7 @@ class OwnerRules:
 
     def lookup(self, ref: str) -> dict[str, Any] | None:
         doc = ref.split(":L", 1)[0]
+        self.rule_loads.add(doc)
         return next((passage for passage in self.passages(doc) if passage["ref"] == ref), None)
 
 
@@ -2827,7 +2839,7 @@ class BindingReferences:
         depths = self.heading_depths(doc)
         if not any(lines[number - 1].strip() and number not in depths for number in numbers):
             return "", [], set()
-        history = self.index.owner_rules.history(doc)
+        history = self.index.owner_rules.history(doc, for_text=True)
         historical = {number for number in numbers
                       if history.get(number, {}).get("out") not in (None, *LIVE_MARKS)}
         text = "\n".join(("[history] " if number in historical and lines[number - 1].strip() else "")
@@ -5527,6 +5539,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
     uncovered_detail = [uncovered_entry(index, unit_id, context_only[unit_id]) for unit_id in uncovered]
     retirement_findings = [finding for doc in sorted(index.owner_rules.by_doc)
                            for finding in index.owner_rules.retirement_findings(doc)]
+    new_document_notes = index.owner_rules.new_document_notes()
     states = collections.Counter(entry["status"] for entry in context_only.values())
     gaps = {key: sum(entry["binding_references"][key] for entry in worknodes)
             for key in ("resolved", "heading_only", "missing", "cut_by_budget")}
@@ -5576,6 +5589,10 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
         "uncovered_requirements": uncovered,
         "uncovered_detail": uncovered_detail,
         "findings": retirement_findings,
+        "retirement_notes_new_documents": {
+            "count": len(new_document_notes), "documents": sorted({finding["note"].split(":", 1)[0]
+                                                                   for finding in new_document_notes}),
+            "finding_ids": [finding["finding_id"] for finding in new_document_notes]},
         "rebatched_to_break_cycles": [{"worknode_id": plan["worknode_id"], "split_from": plan["split_from"],
                                        "would_cycle_with": plan["split_toward"], "units": plan["units"]}
                                       for plan in planned if plan.get("split_from")],

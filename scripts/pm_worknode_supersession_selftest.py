@@ -14927,7 +14927,7 @@ def r11_yaml_lines_case(found: dict[str, Any], case: str) -> list[str]:
 R11_PLAIN_BASELINE_SHA256 = {
     "WN-T-001.context.md": "56df22c698b404c204fa8daf4e9c08623e59e9ae2f1ee473d2d37553c035e540",
     "WN-T-001.json": "9d02777edffd3f1b9ab86151e62e7030064a3805df777cdc60ba884dec4fd563",
-    "compile-receipt.json": "092ac2cc4d1cdfd8478944bfa17f4b5c169f675a81b55695ef16d1f23f94576a",
+    "compile-receipt.json": "b7c2a9fd6945a21e7876f350b7c25e14efb65c5aa2bc02f508daea3ed27d92eb",
 }
 
 
@@ -17041,10 +17041,47 @@ def r13_set_case(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+def r13_new_document_notes_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    root = r13_base("wn-r13-notes-")
+    for name in ("Side", "Rules"):
+        doc = f"Plans/R13{name}.md"
+        lines = [f"# R13 {name.lower()}", "", "## 8. Routing notes", "", "Every upload keeps its identity and must carry the "
+                 "batch id.", "", "The routing below is retired.", "", "## PlanUnits", ""]
+        place = r12_unit(lines, f"RN-{name.upper()}", f"{name} keeper", f"The {name.lower()} keeper keeps one record.",
+                         [R12_REAL_CRITERION])
+        (root / doc).write_text("\n".join(lines), encoding="utf-8")
+        r12_record(root, doc, f"RN-{name.upper()}", f"{name} keeper", f"The {name.lower()} keeper keeps one record.",
+                   [R12_REAL_CRITERION], place, {})
+    index = module.PlanIndex(root, None)
+    rules = index.owner_rules
+    rules.history("Plans/R13Side.md", for_text=True)
+    rules.history("Plans/R13Rules.md")
+    rules.history("Plans/R13Rules.md", for_text=True)
+    problems = []
+    notes = rules.new_document_notes()
+    side = [finding for finding in rules.retirement_findings("Plans/R13Side.md")]
+    every = [finding for doc in sorted(rules.by_doc) for finding in rules.retirement_findings(doc)]
+    if not side or [finding["finding_id"] for finding in notes] != [finding["finding_id"] for finding in side]:
+        problems.append(f"the notes of a document loaded only for section text are not counted apart: {notes}")
+    if len(every) != 2:
+        problems.append(f"both documents' notes are not kept among the findings: {len(every)}")
+    if any(finding["note"] != "Plans/R13Side.md:L7" or not finding["text"].startswith("Unresolved retirement note")
+           or finding.get("disposition") != "open_gap" for finding in notes):
+        problems.append(f"a counted note lost its anchor or open status: {notes}")
+    rules.history("Plans/R13Side.md")
+    if rules.new_document_notes():
+        problems.append("a document later read for its rules still counts as newly loaded")
+    return problems
+
+
 R13_CASES_S7 = [
     {"id": "r13-set-names-whole", "source": "round 13 H17: the set test requires the schema fixture, validates a whole "
      "WN-G with item and nested ids, runs the folder check and the set consumer, and exhausts valid and refused ids "
      "on every matcher", "compiled": r13_set_case},
+    {"id": "r13-retirement-notes-new-documents", "source": "round 13 kept item: retirement notes from documents loaded "
+     "only for section text are counted apart and keep their anchor and open status",
+     "compiled": r13_new_document_notes_case},
 ]
 
 
