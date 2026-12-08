@@ -598,17 +598,26 @@
     W.PM12_KIMI?.navigate(domain, workspace, exact ? { ...options, detailSetting: exact } : options);
   }
   function openSettingsAfterProjectPick(id, domain, workspace) {
-    if (!setActive(id)) return;
+    if (!canOpenProject(get(id)) || !setActive(id)) return;
     queueMicrotask(() => {
       if (get(id)?.active) openSettings(domain, workspace);
     });
   }
+  function projectOpenBlock(p) {
+    if (!p) return 'unknown';
+    if (p.lifecycle === 'archived') return 'archived';
+    if (p.where.missing) return 'repair';
+    if (p.attention.some((a) => a.code === 'device_offline')) return 'offline';
+    if (p.lifecycle === 'recovery') return 'resume';
+    return '';
+  }
   function canOpenProject(p) {
-    if (!p) return false;
-    if (p.lifecycle === 'archived') { toast(p.name + ' is archived', 'Unarchive it to open it.', 'info'); return false; }
-    if (p.where.missing) { emit('need-repair', { id: p.id }); return false; }
-    if (p.attention.some((a) => a.code === 'device_offline')) { toast('Can’t open ' + p.name, (p.where.device || 'The device') + ' isn’t answering. Its files live there.', 'warn'); return false; }
-    if (p.lifecycle === 'recovery') { emit('need-resume', { id: p.id }); return false; }
+    const block = projectOpenBlock(p);
+    if (block === 'unknown') return false;
+    if (block === 'archived') { toast(p.name + ' is archived', 'Unarchive it to open it.', 'info'); return false; }
+    if (block === 'repair') { emit('need-repair', { id: p.id }); return false; }
+    if (block === 'offline') { toast('Can’t open ' + p.name, (p.where.device || 'The device') + ' isn’t answering. Its files live there.', 'warn'); return false; }
+    if (block === 'resume') { emit('need-resume', { id: p.id }); return false; }
     return true;
   }
   function openProjectWorkflow(id, page) {
@@ -1327,7 +1336,7 @@
     /* cmd.settings.open with a pm.settings_route_request.v1 naming the settings-transfer manager */
     copySettingsInto(id) {
       const p = get(id); if (!p) return;
-      if (p.lifecycle === 'listed') openSettingsAfterProjectPick(id, 'system', 'settings-transfer');
+      if (!projectOpenBlock(p)) openSettingsAfterProjectPick(id, 'system', 'settings-transfer');
       else openSettings('system', 'settings-transfer', null, { transferProjectId: id });
     },
     /* the copied settings from New Project, undone (SSYS-007 restore point) */
