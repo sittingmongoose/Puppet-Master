@@ -79,6 +79,8 @@
   }
   var reverbs = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
   var irs = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  var cueSends = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  var liveRoom = null;
   function reverbBuffer(ctx) {
     if (irs && irs.has(ctx)) return irs.get(ctx);
     var len = Math.ceil(ctx.sampleRate * 1.6), ir = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -87,12 +89,25 @@
     return ir;
   }
   function reverb(ctx, out) {
-    var key = out || ctx;
-    if (reverbs && reverbs.has(key)) return reverbs.get(key).conv;
+    if (ctx === S.ctx && S.master && out && out !== S.master) {
+      if (!liveRoom || liveRoom.ctx !== ctx) {
+        var lc = ctx.createConvolver();
+        lc.buffer = reverbBuffer(ctx);
+        var lw = ctx.createGain(); lw.gain.value = 0.28;
+        var lo = ctx.createGain(); lo.gain.value = 1;
+        lc.connect(lw); lw.connect(lo); lo.connect(S.master);
+        liveRoom = { ctx: ctx, conv: lc, wet: lw, out: lo };
+      }
+      if (cueSends && cueSends.has(out)) return cueSends.get(out);
+      var sg = ctx.createGain(); sg.gain.value = out.gain.value; sg.connect(liveRoom.conv);
+      if (cueSends) cueSends.set(out, sg);
+      return sg;
+    }
+    if (reverbs && reverbs.has(ctx)) return reverbs.get(ctx);
     var conv = ctx.createConvolver();
     conv.buffer = reverbBuffer(ctx);
     var wet = ctx.createGain(); wet.gain.value = 0.28; conv.connect(wet); wet.connect(out);
-    if (reverbs) reverbs.set(key, { conv: conv, wet: wet });
+    if (reverbs) reverbs.set(ctx, conv);
     return conv;
   }
   function marimba(ctx, out, t0, midi, g) {
@@ -173,6 +188,15 @@
   }
   var liveNodes = [];
   function retireLive(t) {
+    if (liveRoom) {
+      var oldRoom = liveRoom;
+      liveRoom = null;
+      liveNodes.push(oldRoom.out);
+      setTimeout(function () {
+        try { oldRoom.conv.disconnect(); } catch (e) { }
+        try { oldRoom.wet.disconnect(); } catch (e) { }
+      }, 4000);
+    }
     if (!liveNodes.length) return;
     var old = liveNodes.slice();
     liveNodes.length = 0;
@@ -240,11 +264,8 @@
       setTimeout(function () {
         var idx = liveNodes.indexOf(g);
         if (idx >= 0) liveNodes.splice(idx, 1);
-        var rm = reverbs && reverbs.get(g);
-        if (rm) {
-          try { rm.conv.disconnect(); } catch (e) { }
-          try { rm.wet.disconnect(); } catch (e) { }
-        }
+        var sg = cueSends && cueSends.get(g);
+        if (sg) { try { sg.disconnect(); } catch (e) { } }
         try { g.disconnect(); } catch (e) { }
       }, 4000);
     }
