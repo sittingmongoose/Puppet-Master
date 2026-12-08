@@ -16176,6 +16176,103 @@ def r13_gui_case(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+R13_FRONT = "Front matter line that binds the whole document and no single section."
+R13_ALPHA = "Alpha intro prose that only the first alpha keeper summarises."
+R13_GOVERN = "Governance prose that the third keeper summarises in its YAML block."
+R13_BETA = "The beta section binds every keeper below: each one keeps its beta name."
+R13_GAMMA = "Gamma notes that the last keeper summarises."
+
+
+def r13_prefix_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r13-prefix-")
+    doc = "Plans/R13Prefix.md"
+    lines = ["# R13 prefix", "", R13_FRONT, "", "## Alpha section", "", R13_ALPHA, ""]
+    places: dict[str, tuple[int, int]] = {}
+    texts = {unit_id: f"The keeper {unit_id} stores one record of its own kind." for unit_id in
+             ("R13-301", "R13-302", "R13-303", "R13-304", "R13-305", "R13-306")}
+    places["R13-301"] = r12_unit(lines, "R13-301", "First alpha keeper", texts["R13-301"], [R12_REAL_CRITERION])
+    places["R13-302"] = r12_unit(lines, "R13-302", "Second alpha keeper", texts["R13-302"], [R12_REAL_CRITERION])
+    lines += ["### Governance notes", "", R13_GOVERN, ""]
+    places["R13-303"] = r12_unit(lines, "R13-303", "Third alpha keeper", texts["R13-303"], [R12_REAL_CRITERION])
+    lines += ["## Beta section", "", R13_BETA, ""]
+    places["R13-304"] = r12_unit(lines, "R13-304", "First beta keeper", texts["R13-304"], [R12_REAL_CRITERION])
+    places["R13-305"] = r12_unit(lines, "R13-305", "Second beta keeper", texts["R13-305"], [R12_REAL_CRITERION])
+    lines += ["## Gamma notes", "", R13_GAMMA, ""]
+    heading = len(lines) + 1
+    lines += ["## R13-306 - Last keeper", "", texts["R13-306"], ""]
+    fence = len(lines) + 1
+    lines += ["```yaml", "plan_unit_id: R13-306", "acceptance_criteria:", f"  - {json.dumps(R12_REAL_CRITERION)}",
+              "```", ""]
+    places["R13-306"] = (heading, fence)
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    for unit_id, name in (("R13-301", "First alpha keeper"), ("R13-302", "Second alpha keeper"),
+                          ("R13-303", "Third alpha keeper"), ("R13-304", "First beta keeper"),
+                          ("R13-305", "Second beta keeper")):
+        r12_record(root, doc, unit_id, name, texts[unit_id], [R12_REAL_CRITERION], places[unit_id], {})
+    r12_record(root, doc, "R13-306", "Last keeper", texts["R13-306"], [R12_REAL_CRITERION], places["R13-306"], {})
+    rows = root / "Plans/.plan_index/plan_units.jsonl"
+    held = [json.loads(line) for line in rows.read_text(encoding="utf-8").splitlines() if line.strip()]
+    for row in held:
+        if row["plan_unit_id"] == "R13-306":
+            row["source_location"]["heading_level"] = 2
+    rows.write_text("".join(json.dumps(row) + "\n" for row in held), encoding="utf-8")
+    index = module.PlanIndex(root, None)
+    units = ["R13-301", "R13-302", "R13-303", "R13-304", "R13-305", "R13-306"]
+    return {"root": root, "index": index, "compiled": r11_compile(module, index, root, units, "r13-prefix", None)}
+
+
+def r13_unit_block(packet: str, unit_id: str) -> str:
+    start = packet.find(f"### {unit_id} (")
+    if start < 0:
+        return ""
+    later = re.search(r"(?m)^### [A-Z][A-Z0-9]*-\d+ \(", packet[start + 4:])
+    return packet[start:start + 4 + later.start()] if later else packet[start:]
+
+
+def r13_prefix_case(found: dict[str, Any]) -> list[str]:
+    held = r13_cached(found, "prefix", lambda: r13_prefix_plan(found["module"]))
+    if held.get("error") or (held.get("compiled") or {}).get("error"):
+        return [f"the prefix plan did not compile: {held.get('error') or held['compiled']['error']}"]
+    packet = held["compiled"].get("packet") or ""
+    problems = []
+    if R13_FRONT in packet:
+        problems.append("front matter from line 1 is printed as a unit's section text")
+    first = r13_unit_block(packet, "R13-301")
+    if R13_ALPHA not in first:
+        problems.append("the first alpha keeper lacks its section intro")
+    second = r13_unit_block(packet, "R13-302")
+    if R13_ALPHA in second:
+        problems.append("the alpha intro is printed again under the second keeper without an explicit shared scope")
+    third = r13_unit_block(packet, "R13-303")
+    if R13_GOVERN not in third:
+        problems.append("the third keeper lacks the governance prose directly before its heading")
+    if R13_ALPHA in third:
+        problems.append("the third keeper prints the first keeper's intro instead of its own prose")
+    last = r13_unit_block(packet, "R13-306")
+    if R13_GAMMA not in last:
+        problems.append("the last keeper lacks the gamma prose directly before its heading")
+    for needle in (R13_ALPHA, R13_GOVERN, "Beta section"):
+        if needle in last:
+            problems.append(f"the last keeper's section text crosses a sibling heading and prints {needle[:30]!r}")
+    return problems
+
+
+def r13_shared_case(found: dict[str, Any]) -> list[str]:
+    held = r13_cached(found, "prefix", lambda: r13_prefix_plan(found["module"]))
+    if held.get("error") or (held.get("compiled") or {}).get("error"):
+        return [f"the prefix plan did not compile: {held.get('error') or held['compiled']['error']}"]
+    packet = held["compiled"].get("packet") or ""
+    problems = []
+    if packet.count(R13_BETA) != 1:
+        problems.append(f"the shared beta intro is printed {packet.count(R13_BETA)} times, not once")
+    if R13_BETA not in r13_unit_block(packet, "R13-304"):
+        problems.append("the first beta keeper lacks the beta intro")
+    second = r13_unit_block(packet, "R13-305")
+    if "printed above before R13-304" not in second:
+        problems.append("the second beta keeper does not link to the shared beta intro printed before R13-304")
+    return problems
+
+
 R13_CASES = [
     {"id": "r13-boolean-definition-card", "source": "round 13 H01: a boolean $defs entry is carded as anything or "
      "nothing allowed and never stops the compile", "compiled": r13_boolean_case},
@@ -16185,6 +16282,10 @@ R13_CASES = [
      "reported once and the valid neighbour is still checked", "compiled": r13_fixture_object_case},
     {"id": "r13-fixture-problem-once", "source": "round 13 L01: a string fixture is reported once by the shared "
      "validator", "compiled": r13_fixture_once_case},
+    {"id": "r13-prefix-bounded", "source": "round 13 H08/H09: section text before a unit stops at peer headings and "
+     "unit boundaries, and each unit gets its own adjacent prose", "compiled": r13_prefix_case},
+    {"id": "r13-shared-intro-once", "source": "round 13 M01: a shared parent intro with an explicit shared scope "
+     "prints once and later siblings link to it", "compiled": r13_shared_case},
     {"id": "r13-gui-boilerplate-kept", "source": "round 13 H11: gui_related is derived apart from the acceptance "
      "filter, so a GUI unit with only boilerplate GUI criteria stays GUI", "compiled": r13_gui_case},
 ]

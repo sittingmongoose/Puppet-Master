@@ -486,6 +486,12 @@ def anchor_or_blank(line: str) -> bool:
     return not line.strip() or ANCHOR_ONLY.match(line) is not None
 
 
+SHARED_SCOPE = re.compile(
+    r"\b(?:every|each|all|the)\s+(?:[\w-]+\s+){0,2}?(?:below|that follows?|in this section|under this "
+    r"(?:heading|section))\b|\b(?:binds|applies to|governs)\s+(?:every|each|all)\b|\b(?:units?|sections?|entries) below\b",
+    re.I)
+
+
 def heading_top(lines: list[str], heading: int) -> int:
     top = heading
     number = heading - 1
@@ -2508,7 +2514,9 @@ class BindingReferences:
         self.prose: dict[str, tuple[str, list[tuple[str, int, int, str]]]] = {}
         self.prose_quotes: dict[str, list[tuple[str, tuple[int, int] | None]]] = {}
         self.preceding: dict[str, tuple[str, list[int], set[int]]] = {}
-        self.preceding_by_doc: dict[str, dict[int, tuple[str, list[int], set[int]]]] = {}
+        self.preceding_spans: dict[tuple[str, int, int], tuple[str, list[int], set[int]]] = {}
+        self.shared: dict[str, tuple[str, list[int], set[int]]] = {}
+        self.depths: dict[str, dict[int, int]] = {}
         self.with_prose: dict[str, set[str]] = {}
         self.cache: dict[str, list[dict[str, Any]]] = {}
         self.bodies: dict[str, list[tuple[int, dict[str, Any]]]] = {}
@@ -2782,38 +2790,40 @@ class BindingReferences:
                 parent = number
         return parent
 
-    def preceding_intros(self, doc: str) -> dict[int, tuple[str, list[int], set[int]]]:
-        if doc in self.preceding_by_doc:
-            return self.preceding_by_doc[doc]
-        intros: dict[int, tuple[str, list[int], set[int]]] = {}
-        self.preceding_by_doc[doc] = intros
+    def heading_depths(self, doc: str) -> dict[int, int]:
+        if doc not in self.depths:
+            self.depths[doc] = {number: depth for number, depth, _ in self.headings(doc)}
+        return self.depths[doc]
+
+    def prose_block(self, doc: str, numbers: list[int]) -> tuple[str, list[int], set[int]]:
         lines = self.doc_lines(doc)
-        if not lines or not doc.endswith(".md"):
-            return intros
-        firsts: dict[int, int] = {}
-        for heading_line, unit_id in self.unit_heads.get(doc, []):
-            level = self.index.units[unit_id]["source_location"].get("heading_level", 3)
-            parent = self.parent_heading(doc, heading_line, level)
-            if parent is not None:
-                firsts[parent] = min(firsts.get(parent, heading_line), heading_line)
-        owners = self.line_owners(doc)
+        while numbers and not lines[numbers[0] - 1].strip():
+            numbers = numbers[1:]
+        while numbers and not lines[numbers[-1] - 1].strip():
+            numbers = numbers[:-1]
+        depths = self.heading_depths(doc)
+        if not any(lines[number - 1].strip() and number not in depths for number in numbers):
+            return "", [], set()
         history = self.index.owner_rules.history(doc)
-        for parent, first in firsts.items():
-            end = heading_top(lines, first) - 1
-            numbers = [number for number in range(parent, end + 1)
-                       if number == parent or owners[number] is None]
-            while numbers and not lines[numbers[0] - 1].strip():
-                numbers.pop(0)
-            while numbers and not lines[numbers[-1] - 1].strip():
-                numbers.pop()
-            if not any(lines[number - 1].strip() and not HEADING.match(lines[number - 1]) for number in numbers):
-                continue
-            historical = {number for number in numbers
-                          if history.get(number, {}).get("out") not in (None, *LIVE_MARKS)}
-            text = "\n".join(("[history] " if number in historical and lines[number - 1].strip() else "")
-                             + lines[number - 1] for number in numbers).strip()
-            intros[parent] = (text, numbers, historical)
-        return intros
+        historical = {number for number in numbers
+                      if history.get(number, {}).get("out") not in (None, *LIVE_MARKS)}
+        text = "\n".join(("[history] " if number in historical and lines[number - 1].strip() else "")
+                         + lines[number - 1] for number in numbers).strip()
+        return text, numbers, historical
+
+    def adjacent_numbers(self, doc: str, heading_line: int, level: int) -> list[int]:
+        lines = self.doc_lines(doc)
+        owners = self.line_owners(doc)
+        depths = self.heading_depths(doc)
+        numbers: list[int] = []
+        number = heading_top(lines, heading_line) - 1
+        while number >= 1 and owners[number] is None:
+            numbers.append(number)
+            if depths.get(number, level + 1) <= level:
+                break
+            number -= 1
+        numbers.reverse()
+        return numbers
 
     def preceding_prose(self, unit_id: str) -> tuple[str, list[int], set[int]]:
         if unit_id in self.preceding:
@@ -2821,12 +2831,39 @@ class BindingReferences:
         self.preceding[unit_id] = ("", [], set())
         location = self.index.units[unit_id]["source_location"]
         doc = location.get("path", "")
-        if "heading_line" not in location or not doc.endswith(".md"):
+        if "heading_line" not in location or not doc.endswith(".md") or not self.doc_lines(doc):
             return self.preceding[unit_id]
-        parent = self.parent_heading(doc, location["heading_line"], location.get("heading_level", 3))
-        if parent is not None:
-            self.preceding[unit_id] = self.preceding_intros(doc).get(parent, ("", [], set()))
+        key = (doc, location["heading_line"], location.get("heading_level", 3))
+        if key not in self.preceding_spans:
+            self.preceding_spans[key] = self.prose_block(doc, self.adjacent_numbers(*key))
+        self.preceding[unit_id] = self.preceding_spans[key]
         return self.preceding[unit_id]
+
+    def shared_intro(self, unit_id: str) -> tuple[str, list[int], set[int]]:
+        if unit_id in self.shared:
+            return self.shared[unit_id]
+        self.shared[unit_id] = ("", [], set())
+        location = self.index.units[unit_id]["source_location"]
+        doc = location.get("path", "")
+        if "heading_line" not in location or not doc.endswith(".md") or not self.doc_lines(doc):
+            return self.shared[unit_id]
+        parent = self.parent_heading(doc, location["heading_line"], location.get("heading_level", 3))
+        own = self.preceding_prose(unit_id)[1]
+        if parent is None or parent in own:
+            return self.shared[unit_id]
+        lines = self.doc_lines(doc)
+        owners = self.line_owners(doc)
+        depths = self.heading_depths(doc)
+        numbers = [parent]
+        number = parent + 1
+        while number <= len(lines) and owners[number] is None and number not in depths:
+            numbers.append(number)
+            number += 1
+        block = self.prose_block(doc, numbers)
+        body = "\n".join(lines[number - 1] for number in block[1] if number not in depths)
+        if block[0] and SHARED_SCOPE.search(body):
+            self.shared[unit_id] = block
+        return self.shared[unit_id]
 
     def definitions(self) -> dict[str, list[dict[str, Any]]]:
         if self.rows is not None:
@@ -5566,6 +5603,7 @@ class ContextRenderer:
         self.truncated: list[str] = []
         self.prose_cut: list[str] = []
         self.preceding_cut: list[str] = []
+        self.printed_spans: dict[tuple[str, int, int], str] = {}
         self.surface_fence: dict[str, tuple[str, str | None, tuple[str, ...]]] = {}
         self.card_entries: list[dict[str, Any]] = []
         self.carded_keys: set[str] = set()
@@ -5622,11 +5660,22 @@ class ContextRenderer:
             at = len(quote.text.rstrip("\n"))
         return ConvertedQuote(quote.text, quote.labels + [(at, "".join(runs))], quote.spans)
 
-    def preceding_lines(self, unit_id: str, doc: str, preceding: tuple[str, list[int], set[int]]) -> list[str]:
+    def span_printed(self, doc: str, block: tuple[str, list[int], set[int]]) -> str | None:
+        return self.printed_spans.get((doc, block[1][0], block[1][-1])) if block[0] else None
+
+    def preceding_lines(self, unit_id: str, doc: str, preceding: tuple[str, list[int], set[int]],
+                        shared: bool = False) -> list[str]:
         text, numbers, historical = preceding
         if not text:
             return []
-        header = f"Text before {unit_id} in its section ({doc} L{numbers[0]}-L{numbers[-1]}):"
+        span = f"{doc} L{numbers[0]}-L{numbers[-1]}"
+        first = self.span_printed(doc, preceding)
+        if first is not None:
+            return [f"{'Shared section text' if shared else 'Text before'} {unit_id}: the same {span} text as "
+                    f"printed above before {first}."]
+        self.printed_spans[(doc, numbers[0], numbers[-1])] = unit_id
+        header = (f"Section text shared by the units under its heading, before {unit_id} ({span}):" if shared
+                  else f"Text before {unit_id} in its section ({span}):")
         if self.converted is None:
             return [header, text]
         lines = self.index.references.doc_lines(doc)
@@ -5733,9 +5782,13 @@ class ContextRenderer:
             heading = self.heading(unit_id, " [heading only: context budget]")
             return saved.apply(heading) if saved else heading
         prose = self.index.references.unit_prose(unit_id)[0]
+        doc_of = unit["source_location"]["path"]
         surfaces = unit_surfaces(self.index, unit_id) if self.round12 else []
         surfaces_chars = sum(len(kind) + len(entry) + 4 for kind, entry in surfaces)
-        preceding = self.index.references.preceding_prose(unit_id) if self.round12 else ("", [], set())
+        empty: tuple[str, list[int], set[int]] = ("", [], set())
+        preceding = self.index.references.preceding_prose(unit_id) if self.round12 else empty
+        shared = self.index.references.shared_intro(unit_id) if self.round12 else empty
+        preceding_chars = sum(len(block[0]) for block in (shared, preceding) if self.span_printed(doc_of, block) is None)
         note = ""
         prose_cut = saved.prose_cut if saved else (
             enforce_budget and self.used + cost + len(prose) + criteria_chars > self.budget)
@@ -5744,14 +5797,16 @@ class ContextRenderer:
             prose = ""
             note = " [its text after the YAML block left out: context budget]"
         preceding_cut = saved.preceding_cut if saved else (
-            enforce_budget and bool(preceding[0]) and self.used + cost + len(prose) + criteria_chars
-            + surfaces_chars + len(preceding[0]) > self.budget)
-        if preceding[0] and preceding_cut:
+            enforce_budget and bool(preceding_chars) and self.used + cost + len(prose) + criteria_chars
+            + surfaces_chars + preceding_chars > self.budget)
+        if (preceding[0] or shared[0]) and preceding_cut:
             self.preceding_cut.append(unit_id)
-            preceding = ("", [], set())
+            preceding = shared = empty
+            preceding_chars = 0
             note += " [its section text before the heading left out: context budget]"
         lines = [self.heading(unit_id, note)]
         doc = unit["source_location"]["path"]
+        lines.extend(self.preceding_lines(unit_id, doc, shared, True))
         lines.extend(self.preceding_lines(unit_id, doc, preceding))
         own = role == "source"
         if head is None:
@@ -5795,7 +5850,7 @@ class ContextRenderer:
                 if unit_id in entry["citers"] and entry["key"] not in self.carded_keys:
                     self.carded_keys.add(entry["key"])
                     lines.extend(schema_card_lines(self.index, entry, self.card_worknode, self.card_binding))
-        self.used += cost + len(prose) + criteria_chars + surfaces_chars + len(preceding[0])
+        self.used += cost + len(prose) + criteria_chars + surfaces_chars + preceding_chars
         block = "\n".join(lines) + "\n"
         return saved.apply(block) if saved else block
 
@@ -5897,6 +5952,7 @@ def carried_texts(index: PlanIndex, worknode: dict[str, Any], binding: dict[str,
         texts.append(index.text(unit_id))
         texts.append(index.references.unit_prose(unit_id)[0])
         texts.append(index.references.preceding_prose(unit_id)[0])
+        texts.append(index.references.shared_intro(unit_id)[0])
         texts.extend(criterion_text(item) for item in index.units[unit_id]["acceptance_criteria"])
     if binding:
         texts.extend(passage["text"] for passage in binding["passages"])
@@ -6039,6 +6095,7 @@ def schema_citations(index: PlanIndex, worknode: dict[str, Any],
         scan(index.text(unit_id), unit_id)
         scan(index.references.unit_prose(unit_id)[0], unit_id)
         scan(index.references.preceding_prose(unit_id)[0], unit_id)
+        scan(index.references.shared_intro(unit_id)[0], unit_id)
         for item in index.units[unit_id]["acceptance_criteria"]:
             scan(criterion_text(item), unit_id)
     if binding:
@@ -6225,7 +6282,7 @@ def schema_prose_conflicts(index: PlanIndex, worknode: dict[str, Any],
     for unit_id in planned:
         unit_texts[unit_id] = "\n".join(
             [index.text(unit_id), index.references.unit_prose(unit_id)[0],
-             index.references.preceding_prose(unit_id)[0]]
+             index.references.preceding_prose(unit_id)[0], index.references.shared_intro(unit_id)[0]]
             + [criterion_text(item) for item in index.units[unit_id]["acceptance_criteria"]])
     flags: list[dict[str, Any]] = []
     seen: set[tuple[str, str, str, str]] = set()
