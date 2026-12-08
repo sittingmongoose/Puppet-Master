@@ -118,7 +118,8 @@
       { label: 'Load settings from a file', help: 'You see every change before anything is applied. Older files are converted first.', control: PM51.bound.action('system.advanced.import-settings', { label: 'Load a file…', icon: 'upload' }) }
     ]) });
     const projectId = context.project?.id;
-    const hist = PM51.section({ title: context.state !== state ? 'Transfer history for ' + context.project.label : 'History', help: last ? 'A copy or load can be rolled back while its restore point is kept.' : '', body: H.length ? PM51.list(H.map((x, i) => ({
+    const detached = context.state !== state;
+    const hist = PM51.section({ title: detached ? 'Transfer history for ' + context.project.label : 'History', help: last ? (detached ? '' : 'Transfers for ' + (context.project?.label || 'No project') + '. ') + 'A copy or load can be rolled back while its restore point is kept.' : '', body: H.length ? PM51.list(H.map((x, i) => ({
       data: { 'project-id': projectId, 'receipt-id': transferReceiptId(x) },
       title: x.action, meta: `${x.time} · ${x.categories != null ? plural(x.categories, 'kind') + ' of settings · ' : ''}${String(x.result || '').replace(/concept fixture/gi, 'example data').replace(/Detached snapshot · /i, '')}`, avatar: icon(/save|export/i.test(x.action) ? 'download' : /load|import/i.test(x.action) ? 'upload' : 'copy'),
       end: (x.rollback_available ? PM51.btn({ label: 'Roll back', small: true, icon: 'restore', action: 'pm51-transfer-rollback', data: { index: i, 'project-id': projectId, 'receipt-id': transferReceiptId(x), 'rollback-ref': x.rollback_ref } }) : '')
