@@ -36,7 +36,8 @@
     if (b) b.click();
   }
   function newMenu(anchor) {
-    const here = projectName(), others = PJX.listed().filter((p) => p.name !== here && p.lifecycle === 'listed').slice(0, 4);
+    const here = projectName(), id = W.PM_ACTIVE_PROJECT_ID || D.querySelector('#projectMenu .is-selected[data-project]')?.dataset.project;
+    const others = PJX.listed().filter((p) => p.id !== id && p.lifecycle === 'listed').slice(0, 4);
     PJX.menu(anchor, [
       { label: w('nc.new.cap'), items: [
         { label: w('nc.new.here', { project: here }), icon: 'folder', meta: w('nc.new.hereMeta'), run: () => newThreadHere() },
@@ -321,10 +322,14 @@
     else newDraft();
   }
 
-  function blockWorkflow(page, subtab) {
+  function blockWorkflow(page, subtab, context) {
     if (!V || V.moved || D.documentElement.matches('[data-o55-open], [data-o55-tour]')) return false;
     const kind = page === 'wizard' && subtab === 'prd_builder' ? 'prd' : { wizard: 'plan', prd: 'prd', orchestrator: 'orch' }[page];
     if (!kind) return false;
+    if (context?.projectId && PJX.get(context.projectId)?.active) {
+      if (V.notice) { V.notice = null; paint(); }
+      return false;
+    }
     showChat();
     if (V.draft) {
       PJX.toast(w('nc.need.tag'), 'Send a first message before making this draft a project.', 'info');

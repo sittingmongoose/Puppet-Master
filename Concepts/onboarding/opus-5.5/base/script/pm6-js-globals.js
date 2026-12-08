@@ -629,8 +629,8 @@
     _subtabs: {},
     current: null,
     registerSubtab: function (pageId, fn) { this._subtabs[pageId] = fn; },
-    go: function (pageId, subTab) {
-      if (!pageId || window.PM_PROJECTS?.chat?.blockWorkflow(pageId, subTab)) return;
+    go: function (pageId, subTab, context) {
+      if (!pageId || window.PM_PROJECTS?.chat?.blockWorkflow(pageId, subTab, context)) return;
       try {
         document.querySelectorAll('.page-tab').forEach(function (t) {
           var on = t.getAttribute('data-page') === pageId;
@@ -1182,7 +1182,7 @@
       });
     }
     var origGo = window.PM_PAGES.go;
-    window.PM_PAGES.go = function (pageId, subTab) {
+    window.PM_PAGES.go = function (pageId, subTab, context) {
       var prev = window.PM_PAGES.current;
       var changed = !!(prev && prev !== pageId);
       var oldP = changed ? panelFor(prev) : null;
@@ -1194,7 +1194,7 @@
       var tab = tabFor(pageId);
       var tabMetrics = tab ? measureTab(tab) : null;
       var whole = changed && newP && oldP !== newP && (reduced() || window.PM_PAGES.instant) && /^(wizard|orchestrator)$/.test(pageId);   /* O55 */
-      origGo.call(window.PM_PAGES, pageId, subTab);
+      origGo.call(window.PM_PAGES, pageId, subTab, context);
       if (whole) requestAnimationFrame(function () { finishEntrances(newP); });
       if (tab && window.PM_PAGES.__answered !== pageId) (changed ? springTo : snap)(tab, tabMetrics);   /* O55: the answer already started it */
       window.PM_PAGES.__answered = null;

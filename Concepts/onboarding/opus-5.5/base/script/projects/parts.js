@@ -241,14 +241,29 @@
     const body = h('div');
     let dlg = null;
     const problem = () => { const v = name.trim(); if (!v) return 'Give it a name'; if (v.length > 60) return 'Use 60 characters or fewer'; const t = PJX.all().find((x) => x !== p && x.name.toLowerCase() === v.toLowerCase()); return t ? t.name + ' is already a Project' : ''; };
-    const draw = () => {
-      body.innerHTML = '';
-      body.appendChild(F().field('Name', F().keyed(F().textInput(name, p.name, (v) => { name = v; draw(); paint(); }, { autofocus: true }), 'rename'), 'Only the name you see changes. Its folder, history and online copy keep theirs.', name !== p.name ? problem() : ''));
-      const el = body.querySelector('[data-pjx-key="rename"]'); if (el && W.document.activeElement !== el) { el.focus(); el.setSelectionRange(name.length, name.length); }
-    };
+    const hint = 'Only the name you see changes. Its folder, history and online copy keep theirs.';
+    const input = F().keyed(F().textInput(name, p.name, (v) => { name = v; draw(); paint(); }), 'rename');
+    const field = F().field('Name', input, hint);
+    const feedback = field.lastElementChild;
+    body.appendChild(field);
+    function draw() {
+      const reason = name !== p.name && problem();
+      field.classList.toggle('has-problem', !!reason);
+      input.toggleAttribute('aria-invalid', !!reason);
+      feedback.className = reason ? 'pjx-field-problem' : 'pjx-field-hint';
+      if (reason) {
+        input.setAttribute('aria-invalid', 'true');
+        feedback.setAttribute('role', 'alert');
+        feedback.innerHTML = PJX.mark('warning', 13) + '<span>' + PJX.esc(reason) + '</span>';
+      } else {
+        feedback.removeAttribute('role');
+        feedback.textContent = hint;
+      }
+    }
     function paint() { dlg && dlg.setActions([{ spacer: true }, { label: 'Cancel', run: () => dlg.close('cancel') }, { label: 'Rename', primary: true, cmd: 'gap:cmd.project.rename (P10)', disabled: name === p.name || problem() ? 'Type a new name' : null, run: () => { dlg.close('ok'); ACT.rename(id, name.trim()); } }]); }
     dlg = PJX.dialog({ title: 'Rename ' + p.name, body });
-    draw(); paint();
+    input.setSelectionRange(name.length, name.length);
+    paint();
     return dlg;
   }
 

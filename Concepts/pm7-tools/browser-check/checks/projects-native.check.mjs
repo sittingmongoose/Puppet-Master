@@ -159,6 +159,84 @@ export const tests = {
 			await t.visible(target, workspace + ' paints its working control');
 		}
 	},
+	async 'A real new Project sends Sign in now to its own Providers manager'(t) {
+		await t.emulate({ reducedMotion: 'reduce' });
+		await t.viewport(1920, 1080);
+		const f = await t.app.open();
+		await f.locator('#tab-projects').click();
+		await f.locator('#pjxc .pjxc-row[data-pid="tastebook"]').click();
+		await f.locator('[data-c-key="h:more"]').click();
+		await f.getByRole('menu', { name: 'More for tastebook', exact: true }).getByText(/New project like this/i).click();
+		await f.locator('[data-c-key="way:new"]').click();
+		const name = f.locator('[data-pjx-key="name"]:visible');
+		if (!await name.count()) await f.locator('[data-c-key="sec:where"]').click();
+		await name.fill('Pine desk');
+		await f.waitForFunction(() => window.PM_PROJECTS.split.state().s.d.name === 'Pine desk');
+		if (!await f.evaluate(() => window.PM_PROJECTS.np.needsAfter(window.PM_PROJECTS.split.state().s))) {
+			await f.locator('[data-c-key="where:runsOn:studio"]').click();
+		}
+		await f.locator('[data-c-key="rv:go"]').click();
+		const signIn = f.locator('[data-c-key="f:signin"]');
+		await signIn.waitFor({ state: 'visible', timeout: 12000 });
+		const created = await f.evaluate(() => {
+			const { split, get } = window.PM_PROJECTS;
+			const p = get(split.state().sel);
+			return { id: p.id, name: p.name };
+		});
+		await t.equal('the completion banner belongs to the created Project', created.name, 'Pine desk');
+		await t.equal('tastebook is still open before using Sign in now', await f.locator('#projectMenuLabel').textContent(), 'tastebook');
+		await signIn.click();
+		await f.locator('#panel-settings.active [data-continuous-workspace-body="providers"][data-workspace-mounted="true"]').waitFor({ state: 'visible' });
+		const receipt = await f.evaluate(() => {
+			const { domain, workspace, home } = window.PM12_KIMI.getState();
+			return { domain, workspace, home, id: window.PM7_SETTINGS_TOME.project()?.id };
+		});
+		await t.check('Sign in now paints Providers for Pine desk, not tastebook', !receipt.home && receipt.domain === 'ai' && receipt.workspace === 'providers' && receipt.id === created.id, JSON.stringify(receipt));
+	},
+	async 'Copy settings keeps archived and recovering destinations distinct from the open Project'(t) {
+		await t.emulate({ reducedMotion: 'reduce' });
+		await t.viewport(1920, 1080);
+		for (const [id, lifecycle] of [['old-portfolio', 'archived'], ['recipe-app', 'recovery']]) {
+			const f = await t.app.open();
+			const key = 'general.interaction.sound-effects';
+			const fixture = await f.evaluate(([id, key]) => {
+				const active = window.PM7_SETTINGS_TOME.shellProject().id;
+				const setting = window.PM12_REFERENCE.byCat.general.settings.find((row) => row.id === key);
+				const current = window.PM7_SETTINGS_TOME.projectSnapshot(id)?.settings[key] ?? setting.default;
+				const value = !(current === true || current === 'On');
+				window.PM_SETTINGS_PROJECT_SNAPSHOTS ||= {};
+				window.PM_SETTINGS_PROJECT_SNAPSHOTS['transfer-proof'] = { label: 'Transfer proof source', settings: { [key]: value } };
+				return { active, value, activeValue: window.PM12_KIMI.getState().settings[key] };
+			}, [id, key]);
+			await f.locator('#tab-projects').click();
+			const row = f.locator('#pjxc .pjxc-row[data-pid="' + id + '"]');
+			if (!await row.isVisible()) await f.locator('[data-c-key="g:archived"]').click();
+			await row.click();
+			await f.locator('[data-c-key="h:more"]').click();
+			await f.getByRole('menu', { name: 'More for ' + id, exact: true }).getByText('Copy settings from another Project…', { exact: true }).click();
+			await f.locator('#panel-settings.active .o55-xfer-start [data-action="pm51-transfer-start"][data-mode="copy"]').click();
+			const dialog = f.locator('.o55g-win').last();
+			const copiedInto = dialog.getByText('Copied into', { exact: true });
+			await copiedInto.waitFor({ state: 'visible' });
+			await t.check('Copied into names ' + id, (await copiedInto.evaluate(el => el.parentElement.parentElement.innerText)).includes(id));
+			await dialog.locator('[data-action="pm51-transfer-w-source"][data-source="transfer-proof"]').click();
+			const next = dialog.locator('.o55g-primary');
+			await dialog.locator('.o55-xfer-cats').waitFor({ state: 'visible' });
+			await next.click();
+			await dialog.getByText('1 setting would change in ' + id + '.', { exact: false }).waitFor({ state: 'visible' });
+			await next.click();
+			await dialog.getByText('Use theirs', { exact: true }).waitFor({ state: 'visible' });
+			await next.click();
+			await dialog.getByText('Transfer proof source → ' + id, { exact: true }).waitFor({ state: 'visible' });
+			await next.click();
+			await dialog.waitFor({ state: 'hidden' });
+			const result = await f.evaluate(([id, key]) => {
+				const snapshot = window.PM7_SETTINGS_TOME.projectSnapshot(id);
+				return { lifecycle: window.PM_PROJECTS.get(id).lifecycle, selected: window.PM7_SETTINGS_TOME.shellProject().id, openValue: window.PM12_KIMI.getState().settings[key], value: snapshot?.settings[key], destination: snapshot?.settingsSourceSnapshot?.destination_project_id };
+			}, [id, key]);
+			await t.check(id + ' receives the applied copy without opening it or writing the previously open Project', result.lifecycle === lifecycle && result.selected === fixture.active && result.openValue === fixture.activeValue && result.value === fixture.value && result.destination === id, JSON.stringify({ fixture, result }));
+		}
+	},
 	async 'No-project chat gates Planning Wizard, PRD Builder and Orchestrator and keeps the active Project'(t) {
 		await t.emulate({ reducedMotion: 'reduce' });
 		const f = await t.app.open();
