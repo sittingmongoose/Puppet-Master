@@ -37,7 +37,7 @@
   }
   function newMenu(anchor) {
     const here = projectName(), id = W.PM_ACTIVE_PROJECT_ID || D.querySelector('#projectMenu .is-selected[data-project]')?.dataset.project;
-    const others = PJX.listed().filter((p) => p.id !== id && p.lifecycle === 'listed').slice(0, 4);
+    const others = PJX.listed().filter((p) => p.id !== id && !PJX.projectOpenBlock(p)).slice(0, 4);
     PJX.menu(anchor, [
       { label: w('nc.new.cap'), items: [
         { label: w('nc.new.here', { project: here }), icon: 'folder', meta: w('nc.new.hereMeta'), run: () => newThreadHere() },
@@ -49,8 +49,8 @@
   /* (ACD-508) another Project: switch to it through PMConcept7's own project switcher, then its own New thread opens an
      empty chat there (the concept has one project tab, the title-bar box, so the switch happens in it) */
   function openOther(p) {
+    if (!PJX.setActive(p.id)) return;
     close();
-    PJX.setActive(p.id);
     setTimeout(() => {
       showChat();
       const b = ROOT() && ROOT().querySelector('#pmRoot .chat-stage > .chat-header [data-action="new-thread"]');
