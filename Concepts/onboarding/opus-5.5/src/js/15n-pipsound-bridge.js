@@ -201,12 +201,21 @@
     if (btn._pmSoundHtml !== html) { btn._pmSoundHtml = html; btn.innerHTML = html; }
   }
 
-  function wireBarButton() {
+  function keepNextToTheme() {
     const wrap = document.getElementById('pmSoundWrap');
-    const btn = document.getElementById('pmSoundBtn');
     const themeWrap = document.getElementById('themeMenuWrap');
     if (wrap && themeWrap && wrap.parentNode === themeWrap.parentNode && wrap.nextElementSibling !== themeWrap) {
       themeWrap.parentNode.insertBefore(wrap, themeWrap);
+    }
+  }
+
+  function wireBarButton() {
+    const btn = document.getElementById('pmSoundBtn');
+    keepNextToTheme();
+    const bar = document.querySelector('.title-bar');
+    if (bar && !bar._pmSoundOrderObs && typeof MutationObserver === 'function') {
+      bar._pmSoundOrderObs = new MutationObserver(keepNextToTheme);
+      bar._pmSoundOrderObs.observe(bar, { childList: true });
     }
     if (!btn || btn._pmSoundWired) return;
     btn._pmSoundWired = true;
