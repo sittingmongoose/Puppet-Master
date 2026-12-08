@@ -1388,7 +1388,7 @@ def bind_nested_resource(row, document):
 
 
 @lru_cache(maxsize=1)
-def resource_selections():
+def _resource_selections():
     """Exact resource digest -> ALL classified paths, after integrity checks."""
     inventory = json.loads((ROOT / INVENTORY).read_text())
     errors = validate_inventory(inventory)
@@ -1403,6 +1403,30 @@ def resource_selections():
         relative_pointer = row["pointer"][len(row["resource_pointer"]):]
         selections.setdefault(row["resource_sha256"], {})[relative_pointer] = row
     return selections
+
+
+_RESOURCE_SELECTION_OUTCOME = {}
+
+
+def resource_selections():
+    if "outcome" not in _RESOURCE_SELECTION_OUTCOME:
+        try:
+            _RESOURCE_SELECTION_OUTCOME["outcome"] = (True, _resource_selections())
+        except DatetimeAdmissionError as error:
+            _RESOURCE_SELECTION_OUTCOME["outcome"] = (False, error)
+    passed, outcome = _RESOURCE_SELECTION_OUTCOME["outcome"]
+    if not passed:
+        raise outcome
+    return outcome
+
+
+def _clear_resource_selections():
+    _RESOURCE_SELECTION_OUTCOME.clear()
+    _resource_selections.cache_clear()
+
+
+resource_selections.cache_clear = _clear_resource_selections
+resource_selections.__wrapped__ = _resource_selections
 
 
 class StorageSelection:
