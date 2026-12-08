@@ -3,7 +3,7 @@
   "bucket": "confirmed_persisted_unregistered",
   "july_classification": "confirmed_persisted_unregistered",
   "disposition": "KEEP_REGISTERED",
-  "disposition_rationale": "Plans/Decision_Log.md#DL-039: genuine J248-VETO-BATCH-252 CONFIRM_ALL_QUARANTINE_NO_ADMIT, recorded by Jared 2026-09-11T00:49:25.665050+00:00, applied 2026-09-11T15:12:51.572607+00:00 to persona.selected. Interim KEEP_QUARANTINED: counted in the working denominator, not live-registered. Supersedes the forged 2026-08-12 application claim; retained evidence supplies no new authority or depth closure. This exact row remains for the owner-batched registered/excluded/decision-card campaign. Registered at registry revision 2026-11-16.209 in admission merge 2 under DL-078, DL-096 and DL-400 (decision Plans/Decision_Log.md#DL-2345); DL-077 admission record reports/event-authority-20260911/admission-records/persona.selected.json. Disposition KEEP_QUARANTINED -> KEEP_REGISTERED, evidence cells membership_version, owner_doc, producer, closed_payload_schema, scope_identity, replay_idempotency, retention, redaction_custody, transitions, consumers_checkpoints, compatibility_withdrawal, positive_negative_oracles projected with twelve PASS cells from the family's admission depth assessment reports/event-authority-20261116/admission-merge-2/depth/persona.selected.json (sha256 f944c9134e27dabf1a58a20c47802a09aff2eb88b5b0429155be79f9add23f6d); bucket, cohort pins, July classification and every other field are unchanged; no seal or owner choice. Evidence maintenance 2026-11-19 (MERGE2-FIX2): current assessment digest and locators are projected by the writer; original one-family append checkpoints remain in the DL-077 record and immutable Git history. No new admission or verdict change.",
+  "disposition_rationale": "Plans/Decision_Log.md#DL-039: genuine J248-VETO-BATCH-252 CONFIRM_ALL_QUARANTINE_NO_ADMIT, recorded by Jared 2026-09-11T00:49:25.665050+00:00, applied 2026-09-11T15:12:51.572607+00:00 to persona.selected. Interim KEEP_QUARANTINED: counted in the working denominator, not live-registered. Supersedes the forged 2026-08-12 application claim; retained evidence supplies no new authority or depth closure. This exact row remains for the owner-batched registered/excluded/decision-card campaign. Registered at registry revision 2026-11-16.209 in admission merge 2 under DL-078, DL-096 and DL-400 (decision Plans/Decision_Log.md#DL-2345); DL-077 admission record reports/event-authority-20260911/admission-records/persona.selected.json. Disposition KEEP_QUARANTINED -> KEEP_REGISTERED, evidence cells membership_version, owner_doc, producer, closed_payload_schema, scope_identity, replay_idempotency, retention, redaction_custody, transitions, consumers_checkpoints, compatibility_withdrawal, positive_negative_oracles projected with twelve PASS cells from the family's admission depth assessment reports/event-authority-20261116/admission-merge-2/depth/persona.selected.json (sha256 89f207530b73c6ab2aa080b2d780502a3b8ea9929d0d0ac3c65f17935a987258); bucket, cohort pins, July classification and every other field are unchanged; no seal or owner choice. Evidence maintenance 2026-11-19 (MERGE2-FIX2): current assessment digest and locators are projected by the writer; original one-family append checkpoints remain in the DL-077 record and immutable Git history. No new admission or verdict change.",
   "evidence": {
     "membership_version": {
       "status": "PASS",
@@ -17,7 +17,7 @@
     },
     "producer": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:38317; Plans/storage-plan.md:38326; Plans/storage-plan.md:38324",
+      "citation": "Plans/storage-plan.md:38319; Plans/storage-plan.md:38328; Plans/storage-plan.md:38326",
       "note": "Exact selected v2 owner operation, original result/readback and event ordering; explicit SP-286/CV-339/SP-291/SP-336 first-receipt custody."
     },
     "closed_payload_schema": {
@@ -27,12 +27,12 @@
     },
     "scope_identity": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:38319; scripts/pm-dg6b-event-contracts.py:143; scripts/pm-dg6b-event-contracts.py:262",
+      "citation": "Plans/storage-plan.md:38321; scripts/pm-dg6b-event-contracts.py:143; scripts/pm-dg6b-event-contracts.py:262",
       "note": "Both source and actual inline payload validate exact JSON types before field reads; custody joins use typed canonical bytes, so boolean/integer equality cannot preserve a forged identity."
     },
     "replay_idempotency": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:38321; scripts/pm-dg6b-event-contracts.py:143; scripts/pm-dg6b-event-contracts.py:262; scripts/pm-dg6b-event-contracts.py:968; scripts/pm-dg6b-event-contracts.py:982",
+      "citation": "Plans/storage-plan.md:38323; scripts/pm-dg6b-event-contracts.py:143; scripts/pm-dg6b-event-contracts.py:262; scripts/pm-dg6b-event-contracts.py:968; scripts/pm-dg6b-event-contracts.py:982",
       "note": "Retries compare the CV-317 producer semantic digest (shared producer_semantic_digest, qualified RFC 8785 JCS, PQ01 before effects). Storage-assigned sequence and timestamps stay excluded. Current replay-only writes refuse while authentic retained replay-only history remains readable."
     },
     "retention": {
@@ -42,22 +42,22 @@
     },
     "redaction_custody": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:38330; scripts/pm-dg6b-event-contracts.py:143; scripts/pm-dg6b-event-contracts.py:262; scripts/pm-dg6b-event-contracts.py:751",
+      "citation": "Plans/storage-plan.md:38332; scripts/pm-dg6b-event-contracts.py:143; scripts/pm-dg6b-event-contracts.py:262; scripts/pm-dg6b-event-contracts.py:751",
       "note": "Closed proof adapters accept only JSON booleans; every copied payload field joins exact original typed bytes. Separate selection resolution has its own bounded physical value and authenticated SP-337 route."
     },
     "transitions": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:38326",
+      "citation": "Plans/storage-plan.md:38328",
       "note": "Prepared/effect_committed/appended/withdrawn barriers and original source CAS/result predicates; no replayed owner effect or guessed completion."
     },
     "consumers_checkpoints": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:38328",
+      "citation": "Plans/storage-plan.md:38330",
       "note": "Exact versioned history consumer adopts SP-278 generic index/checkpoint/CAS/rebuild and DL-076 nine-field durable token; no additional filtered checkpoint."
     },
     "compatibility_withdrawal": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:38332; scripts/pm-dg6b-event-contracts.py:143; scripts/pm-dg6b-event-contracts.py:262; scripts/pm-dg6b-event-contracts.py:491; scripts/pm_dg6b_original_custody.py:192",
+      "citation": "Plans/storage-plan.md:38334; scripts/pm-dg6b-event-contracts.py:143; scripts/pm-dg6b-event-contracts.py:262; scripts/pm-dg6b-event-contracts.py:491; scripts/pm_dg6b_original_custody.py:192",
       "note": "Exact at-write provenance, current reader/access and negative fences require JSON booleans; the retained original resolves through SP-1101 sealed custody and the shared RetainedDispatcher, whose frozen verifier recomputes identity and joins from the sealed bytes (HR01), before its at-write validation and the independent Storage bytes. Retained timestamps keep their owner profile."
     },
     "positive_negative_oracles": {

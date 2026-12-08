@@ -7,16 +7,16 @@
   ],
   "working_bucket": "confirmed_persisted_unregistered",
   "disposition": "KEEP_REGISTERED",
-  "disposition_rationale": "Plans/Decision_Log.md#DL-039: genuine J248-VETO-BATCH-252 CONFIRM_ALL_QUARANTINE_NO_ADMIT, recorded by Jared 2026-09-11T00:49:25.665050+00:00, applied 2026-09-11T15:12:51.572607+00:00 to coordination.agent_unregistered. Interim KEEP_QUARANTINED: counted in the working denominator, not live-registered. Supersedes the forged 2026-08-12 application claim; retained evidence supplies no new authority or depth closure. This exact row remains for the owner-batched registered/excluded/decision-card campaign. Registered at registry revision 2026-11-15.13 in admission merge 1 under DL-078, DL-096 and DL-400 (decision Plans/Decision_Log.md#DL-532); DL-077 admission record reports/event-authority-20260911/admission-records/coordination.agent_unregistered.json. Disposition KEEP_QUARANTINED -> KEEP_REGISTERED, evidence cells membership_version, owner_doc, producer, closed_payload_schema, scope_identity, replay_idempotency, retention, redaction_custody, transitions, consumers_checkpoints, compatibility_withdrawal, positive_negative_oracles projected with twelve PASS cells from the family's admission depth assessment reports/event-authority-20261114/admission-merge-1/depth/coordination.agent_unregistered.json (sha256 63f4e32e9aa13681242e3ea1e97491e3dc5a414b8c65061b72a78e67ae715f25); bucket, cohort pins, July classification and every other field are unchanged; no seal or owner choice.",
+  "disposition_rationale": "Plans/Decision_Log.md#DL-039: genuine J248-VETO-BATCH-252 CONFIRM_ALL_QUARANTINE_NO_ADMIT, recorded by Jared 2026-09-11T00:49:25.665050+00:00, applied 2026-09-11T15:12:51.572607+00:00 to coordination.agent_unregistered. Interim KEEP_QUARANTINED: counted in the working denominator, not live-registered. Supersedes the forged 2026-08-12 application claim; retained evidence supplies no new authority or depth closure. This exact row remains for the owner-batched registered/excluded/decision-card campaign. Registered at registry revision 2026-11-15.13 in admission merge 1 under DL-078, DL-096 and DL-400 (decision Plans/Decision_Log.md#DL-532); DL-077 admission record reports/event-authority-20260911/admission-records/coordination.agent_unregistered.json. Disposition KEEP_QUARANTINED -> KEEP_REGISTERED, evidence cells membership_version, owner_doc, producer, closed_payload_schema, scope_identity, replay_idempotency, retention, redaction_custody, transitions, consumers_checkpoints, compatibility_withdrawal, positive_negative_oracles projected with twelve PASS cells from the family's admission depth assessment reports/event-authority-20261114/admission-merge-1/depth/coordination.agent_unregistered.json (sha256 15b20d6d00adc4ee8e7db42fffec4c3b16bd6ae69c39ad8e0680dc0e6c1dca5c); bucket, cohort pins, July classification and every other field are unchanged; no seal or owner choice.",
   "evidence": {
     "owner_doc": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:34084",
+      "citation": "Plans/storage-plan.md:34086",
       "note": "SP-545 governs this exact family, reusing current OSI-438/CV-353/SP-320 and explicitly keeping application scope separate."
     },
     "producer": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:34088",
+      "citation": "Plans/storage-plan.md:34090",
       "note": "AgentCoordinator.unregister_agent(AgentTerminalUpdate) uses the sole coordinator admission, no separate owner body, first receipt before continuation and explicit SP-286/CV-339 lost-ack custody."
     },
     "membership_version": {
@@ -26,47 +26,47 @@
     },
     "closed_payload_schema": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:34090; Plans/coordination_event_payloads.schema.json:429",
+      "citation": "Plans/storage-plan.md:34092; Plans/coordination_event_payloads.schema.json:429",
       "note": "This family has its own closed CV-353 definition, 1.0.0, with bounded fields and exact EventRecord joins."
     },
     "scope_identity": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:34092",
+      "citation": "Plans/storage-plan.md:34094",
       "note": "Project scope only, actual captured epoch and instance, exact family in the identity recipe and registration lineage checks."
     },
     "replay_idempotency": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:34092",
+      "citation": "Plans/storage-plan.md:34094",
       "note": "Exact scoped retry returns the original result; changed digest refuses. Inclusive replay rebuilds rows without effects."
     },
     "retention": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:34098; Plans/storage-plan.md:18477",
+      "citation": "Plans/storage-plan.md:34100; Plans/storage-plan.md:18479",
       "note": "Case L-3 explicitly names Coordination; SP-320 assigns RP-COORDINATION-180D and RP-PROJECTION-3GEN with anchors, holds and bounds. No pending retention cell."
     },
     "redaction_custody": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:34098",
+      "citation": "Plans/storage-plan.md:34100",
       "note": "Canonical seglog and coherent mandatory backup custody, bounded no-secret/ref-only payloads and current access/tombstone checks before disclosure."
     },
     "transitions": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:34094",
+      "citation": "Plans/storage-plan.md:34096",
       "note": "Terminal. A registered, non-terminal agent at the agent's revision plus 1. The agent row takes terminal_status, every claim of the agent is released in the same transaction and the agent leaves every snapshot. Each agent has exactly one terminal event: a racing terminal event with the same revision is stale_revision, a later one already_terminal."
     },
     "consumers_checkpoints": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:34096",
+      "citation": "Plans/storage-plan.md:34098",
       "note": "Exact versioned projector and readers, SP-278 adoption, closed checkpoint, atomic CAS and nine-field stored token; mirror_export is on-request only under SP-339."
     },
     "compatibility_withdrawal": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:34100",
+      "citation": "Plans/storage-plan.md:34102",
       "note": "Closed version dispatch and explicit writer cutoff, checkpoint withdrawal, fenced readers and verified successor rebuild."
     },
     "positive_negative_oracles": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:34102",
+      "citation": "Plans/storage-plan.md:34104",
       "note": "Own ATS-058 payload/EventRecord/identity/transition cases remain; both static checkers pass with unknown projection, Project-to-app reference and missing/empty heartbeat negative probes. Native NOT_RUN; only the two known helper-pin subtests fail."
     }
   },
