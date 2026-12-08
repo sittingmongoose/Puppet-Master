@@ -18,7 +18,7 @@ import shlex
 import subprocess
 import sys
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Any, Iterable
 
 import jsonschema
 import yaml
@@ -628,6 +628,75 @@ def converted_expected_part(text: str, lines: list[str], starts: list[int],
     return expected, slice_start, slice_end, rest_start, dropped
 
 
+class ConvertedQuote:
+    def __init__(self, text: str, labels: list[tuple[int, str]] | None = None,
+                 spans: list[tuple[int, int, str | None]] | None = None) -> None:
+        self.text = text
+        self.labels = labels or []
+        self.spans = spans or []
+
+    @classmethod
+    def original(cls, text: str) -> ConvertedQuote:
+        return cls(text, spans=[(0, len(text), None)] if text.strip() else [])
+
+    @classmethod
+    def join(cls, passages: list[ConvertedQuote], sep: str = "\n") -> ConvertedQuote:
+        offset = 0
+        labels = []
+        spans = []
+        for passage in passages:
+            labels.extend((offset + at, label) for at, label in passage.labels)
+            spans.extend((offset + start, offset + end, part) for start, end, part in passage.spans)
+            offset += len(passage.text) + len(sep)
+        return cls(sep.join(passage.text for passage in passages), labels, spans)
+
+    def slice(self, first: int, last: int) -> ConvertedQuote:
+        return ConvertedQuote(self.text[first:last], [(at - first, label) for at, label in self.labels if first < at <= last],
+                              [(max(start, first) - first, min(end, last) - first, part)
+                               for start, end, part in self.spans
+                               if start < last and first < end and self.text[max(first, start):min(last, end)].strip()])
+
+    def strip(self) -> ConvertedQuote:
+        return self.slice(len(self.text) - len(self.text.lstrip()), len(self.text.rstrip()))
+
+    def matched(self) -> bool:
+        return all(part is not None for _, _, part in self.spans)
+
+    def word_slice(self, start: int, end: int, offsets: list[tuple[int, int]]) -> ConvertedQuote:
+        if start == end:
+            return ConvertedQuote("")
+        first, last = offsets[start][0], offsets[end - 1][1]
+        return self.slice(first, last).collapse_spaces()
+
+    def collapse_spaces(self) -> ConvertedQuote:
+        if not re.search(r"(?:[^\S ]| {2})", self.text):
+            return self
+        words = list(re.finditer(r"\S+", self.text))
+        starts = [word.start() for word in words]
+        compressed = list(itertools.accumulate([0] + [len(word[0]) + 1 for word in words]))
+
+        def project(at: int) -> int:
+            pos = bisect.bisect_right(starts, at) - 1
+            return compressed[pos] + min(at - starts[pos], len(words[pos][0])) if pos >= 0 else 0
+
+        return ConvertedQuote(" ".join(word[0] for word in words),
+                              [(project(at), label) for at, label in self.labels],
+                              [(project(start), project(end), part) for start, end, part in self.spans])
+
+    def render(self, markers: list[int] | None = None) -> str:
+        edits: dict[int, list[str]] = collections.defaultdict(list)
+        for at, label in self.labels:
+            edits[at].append(label)
+        for at in markers or []:
+            edits[at].append(f"#### {NOT_CONVERTED_HEADING}\n")
+        out = []
+        cursor = 0
+        for at, additions in sorted(edits.items()):
+            out.extend((self.text[cursor:at], *additions))
+            cursor = at
+        return "".join(out) + self.text[cursor:]
+
+
 class SingleConvertedPlan:
     def __init__(self, doc: str, text: str) -> None:
         self.doc = doc
@@ -635,24 +704,18 @@ class SingleConvertedPlan:
         self.lines = text.split("\n")
         self.starts = converted_line_starts(text)
         self.blocks = converted_fence_blocks(text)
-        self.covered = bytearray(len(text))
-        self.intervals: list[tuple[int, int]] = []
+        self.intervals: list[tuple[int, int, str]] = []
         self.interval_starts: list[int] = []
         self.insertions: dict[int, str] = {}
+        self.insertion_positions: list[int] = []
         self.legends: list[str] = []
         self.files: list[dict[str, Any]] = []
         self.normalized: tuple[str, list[int]] | None = None
-        self.tokens: tuple[list[int], list[int], dict[str, list[int]]] | None = None
 
     def finish(self) -> None:
-        merged: list[tuple[int, int]] = []
-        for first, last in sorted(self.intervals):
-            if merged and first <= merged[-1][1]:
-                merged[-1] = (merged[-1][0], max(merged[-1][1], last))
-            else:
-                merged.append((first, last))
-        self.intervals = merged
-        self.interval_starts = [first for first, _ in merged]
+        self.intervals.sort()
+        self.interval_starts = [first for first, _, _ in self.intervals]
+        self.insertion_positions = sorted(self.insertions)
 
     def line_range(self, first: int, last: int) -> tuple[int, int]:
         first = max(first, 1)
@@ -661,28 +724,37 @@ class SingleConvertedPlan:
             return (0, 0)
         return (self.starts[first - 1], self.starts[last] if last < len(self.starts) else len(self.text))
 
-    def range_covered(self, start: int, end: int) -> bool:
-        at = start
-        index = bisect.bisect_right(self.interval_starts, at) - 1
-        while at < end:
-            if index >= 0 and self.intervals[index][0] <= at < self.intervals[index][1]:
-                at = min(end, self.intervals[index][1])
+    def segments(self, start: int, end: int) -> Iterable[tuple[int, int, str | None]]:
+        index = max(0, bisect.bisect_right(self.interval_starts, start) - 1)
+        while index < len(self.intervals):
+            first, last, part = self.intervals[index]
+            if last <= start:
                 index += 1
                 continue
-            stop = min(end, self.intervals[index + 1][0] if index + 1 < len(self.intervals) else end)
-            if self.text[at:stop].strip():
-                return False
-            at = stop
+            if first >= end:
+                break
+            if start < first:
+                yield start, first, None
+                start = first
+            stop = min(end, last)
+            if start < stop:
+                yield start, stop, part
+                start = stop
+            if start >= end:
+                return
             index += 1
-        return True
+        if start < end:
+            yield start, end, None
+
+    def range_covered(self, start: int, end: int) -> bool:
+        return all(part is not None or not self.text[first:last].strip() for first, last, part in self.segments(start, end))
 
     def line_covered(self, number: int) -> bool:
         if not 1 <= number <= len(self.lines):
             return False
-        start, end = self.line_range(number, number)
-        return self.range_covered(start, end)
+        return self.range_covered(*self.line_range(number, number))
 
-    def cut_yaml_canonical(self, unit_id: str, line: int, canonical: str) -> str | None:
+    def yaml_canonical(self, unit_id: str, line: int, canonical: str) -> ConvertedQuote | None:
         if not 1 <= line < len(self.lines) or self.lines[line - 1] != "```yaml":
             return None
         block_start = self.starts[line]
@@ -707,19 +779,11 @@ class SingleConvertedPlan:
         if (not isinstance(scalar, yaml.ScalarNode) or scalar.tag != "tag:yaml.org,2002:str"
                 or scalar.style != "'" or scalar.value != canonical):
             return None
-        start = block_start + scalar.start_mark.index
-        end = block_start + scalar.end_mark.index
-        if self.text[start] != "'" or not self.range_covered(start + 1, end - 1):
+        start = block_start + scalar.start_mark.index + 1
+        end = block_start + scalar.end_mark.index - 1
+        if not self.range_covered(start, end):
             return None
-        start += 1
-        end -= 1
-        chunks = []
-        at = start
-        for position in sorted(position for position in self.insertions if start < position <= end):
-            chunks.extend((self.text[at:position], self.insertions[position]))
-            at = position
-        chunks.append(self.text[at:end])
-        return "".join(chunks)
+        return self.project(canonical, start, end, re.finditer(r"''|\S", self.text[start:end]))
 
     def normalized_text(self) -> tuple[str, list[int]]:
         if self.normalized is None:
@@ -728,113 +792,61 @@ class SingleConvertedPlan:
             for match in re.finditer(r"\S+", self.text):
                 if words:
                     words.append(" ")
-                    offsets.append(match.start() - 1 if self.text[match.start() - 1:match.start()].isspace()
-                                   else match.start())
+                    offsets.append(match.start() - 1)
                 words.append(match.group(0))
                 offsets.extend(range(match.start(), match.end()))
             offsets.append(len(self.text))
             self.normalized = ("".join(words), offsets)
         return self.normalized
 
-    def token_index(self) -> tuple[list[int], list[int], dict[str, list[int]]]:
-        if self.tokens is None:
-            starts: list[int] = []
-            ends: list[int] = []
-            positions: dict[str, list[int]] = {}
-            for index, match in enumerate(re.finditer(r"\S+", self.text)):
-                starts.append(match.start())
-                ends.append(match.end())
-                positions.setdefault(match.group(0), []).append(index)
-            self.tokens = (starts, ends, positions)
-        return self.tokens
-
-    def locate(self, needle: str, hint: tuple[int, int] | None) -> tuple[int, int] | None:
+    def locate(self, needle: str, hint: tuple[int, int]) -> tuple[int, int] | None:
         wanted = " ".join(needle.split())
         if not wanted:
             return None
         held, offsets = self.normalized_text()
-        windows: list[tuple[int, int]] = []
-        if hint:
-            low, high = self.line_range(*hint)
-            windows.append((bisect.bisect_left(offsets, low), min(bisect.bisect_right(offsets, high), len(held))))
-        windows.append((0, len(held)))
-        tried: list[tuple[int, int]] = []
-        for low, high in windows:
-            if (low, high) in tried:
-                continue
-            tried.append((low, high))
-            at = held.find(wanted, low, high)
-            while at >= 0:
-                start = offsets[at]
-                end = offsets[at + len(wanted) - 1] + 1
-                left_ok = at == 0 or held[at - 1] == " " or not (held[at - 1].isalnum() and wanted[0].isalnum())
-                right = at + len(wanted)
-                right_ok = right >= len(held) or held[right] == " " or not (held[right].isalnum() and wanted[-1].isalnum())
-                if left_ok and right_ok and self.range_covered(start, end):
-                    return (start, end)
-                at = held.find(wanted, at + 1, high)
+        first, last = self.line_range(*hint)
+        low, high = bisect.bisect_left(offsets, first), bisect.bisect_left(offsets, last)
+        at = held.find(wanted, low, high)
+        while at >= 0:
+            after = at + len(wanted)
+            if ((at == 0 or not (held[at - 1].isalnum() and wanted[0].isalnum())) and
+                    (after >= len(held) or not (held[after].isalnum() and wanted[-1].isalnum()))):
+                return offsets[at], offsets[after - 1] + 1
+            at = held.find(wanted, at + 1, high)
         return None
 
-    def emit(self, needle: str, start: int, end: int) -> str:
-        grouped: dict[int, list[str]] = collections.defaultdict(list)
-        held = 0
-        at = start
-        for position in sorted(at for at in self.insertions if start < at <= end):
-            held += sum(1 for char in self.text[at:position] if not char.isspace())
-            at = position
-            grouped[held].append(self.insertions[position])
-        out: list[str] = []
-        count = 0
-        for index, char in enumerate(needle):
-            out.append(char)
-            if char.isspace():
-                continue
-            count += 1
-            if count in grouped and (index + 1 >= len(needle) or needle[index + 1].isspace()):
-                out.extend(grouped.pop(count))
-        for threshold in sorted(grouped):
-            out.extend(grouped[threshold])
-        return "".join(out)
+    def project(self, excerpt: str, start: int, end: int,
+                glyphs: Iterable[re.Match[str]] | None = None) -> ConvertedQuote:
+        segments = list(self.segments(start, end))
+        if self.text[start:end] == excerpt:
+            anchor = lambda at: at - start
+            spans = [(first - start, last - start, part) for first, last, part in segments
+                     if self.text[first:last].strip()]
+        else:
+            source_glyphs = list(glyphs if glyphs is not None else re.finditer(r"\S", self.text[start:end]))
+            projected = list(re.finditer(r"\S", excerpt))
+            if len(source_glyphs) != len(projected):
+                return ConvertedQuote.original(excerpt)
+            starts = [start + match.start() for match in source_glyphs]
+            ends = [start + match.end() for match in source_glyphs]
 
-    def aligned(self, needle: str, hint: tuple[int, int] | None) -> list[tuple[int, int, int, int]] | None:
-        words = [(match.group(0), match.start(), match.end()) for match in re.finditer(r"\S+", needle)]
-        if not words:
-            return None
-        starts, ends, positions = self.token_index()
-        windows: list[tuple[int, int]] = []
-        if hint:
-            low, high = self.line_range(*hint)
-            windows.append((bisect.bisect_right(ends, low), bisect.bisect_left(starts, high)))
-        windows.append((0, len(starts)))
-        tried: list[tuple[int, int]] = []
-        for first_at, stop_at in windows:
-            if (first_at, stop_at) in tried:
-                continue
-            tried.append((first_at, stop_at))
-            out: list[tuple[int, int, int, int]] = []
-            at = first_at - 1
-            for word, first, last in words:
-                held = positions.get(word)
-                if not held:
-                    break
-                spot = bisect.bisect_right(held, at)
-                if spot >= len(held) or held[spot] >= stop_at:
-                    break
-                at = held[spot]
-                out.append((first, last, starts[at], ends[at]))
-            if len(out) == len(words) and all(self.range_covered(first, last) for _, _, first, last in out):
-                return out
-        return None
+            def anchor(at: int) -> int:
+                index = bisect.bisect_left(ends, at)
+                if index == len(ends) or starts[index] >= at:
+                    index -= 1
+                return projected[index].end() if index >= 0 else 0
 
-    def emit_aligned(self, needle: str, held: list[tuple[int, int, int, int]]) -> str:
-        out: list[str] = []
-        cursor = 0
-        for _, last, _, other_last in held:
-            out.append(needle[cursor:last])
-            out.append(self.insertions.get(other_last, ""))
-            cursor = last
-        out.append(needle[cursor:])
-        return "".join(out)
+            spans = []
+            for first, last, part in segments:
+                low = bisect.bisect_left(starts, first)
+                high = bisect.bisect_left(starts, last)
+                if low < high:
+                    spans.append((projected[low].start(), projected[high - 1].end(), part))
+
+        low = bisect.bisect_right(self.insertion_positions, start)
+        high = bisect.bisect_right(self.insertion_positions, end)
+        labels = [(anchor(at), self.insertions[at]) for at in self.insertion_positions[low:high]]
+        return ConvertedQuote(excerpt, labels, spans)
 
 
 class ConvertedPlans:
@@ -853,8 +865,8 @@ class ConvertedPlans:
         if not isinstance(manifest, dict):
             raise ConvertedRefused(f"--converted-plans {self.manifest_path} does not map plan paths to converted copies")
         self.plans: dict[str, SingleConvertedPlan] = {}
-        self.cache: dict[tuple[str, str, str, tuple[int, int] | None], tuple[str, bool]] = {}
-        self.owned_cache: dict[str, dict[str, list[int]]] = {}
+        self.cache: dict[tuple[str, str, tuple[tuple[int, int], ...]], ConvertedQuote] = {}
+        self.units: dict[str, ConvertedQuote] = {}
         for doc, entry in manifest.items():
             self.plans[str(doc)] = self.load_plan(str(doc), entry)
 
@@ -931,8 +943,7 @@ class ConvertedPlans:
             if stripped != plan.text:
                 raise ConvertedRefused(f"{doc}: converted file {target} without its labels is not the plan; "
                                        + converted_first_difference(stripped, plan.text))
-            plan.covered[:] = b"\x01" * len(plan.text)
-            plan.intervals.append((0, len(plan.text)))
+            plan.intervals.append((0, len(plan.text), legend))
             for position, inserted in inserts:
                 plan.insertions[position] = plan.insertions.get(position, "") + inserted
         else:
@@ -944,10 +955,9 @@ class ConvertedPlans:
                 raise ConvertedRefused(f"{doc}: converted file {target} without its labels is not lines "
                                        f"{first}..{last} of the plan under its heading lines; "
                                        + converted_first_difference(stripped, expected))
-            plan.covered[slice_start + dropped:slice_end] = b"\x01" * (slice_end - slice_start - dropped)
-            plan.intervals.append((slice_start + dropped, slice_end))
+            plan.intervals.append((slice_start + dropped, slice_end, legend))
             for position, inserted in inserts:
-                if position >= rest_start:
+                if rest_start < position <= rest_start + slice_end - slice_start - dropped:
                     other = slice_start + dropped + position - rest_start
                     plan.insertions[other] = plan.insertions.get(other, "") + inserted
         plan.files.append(record)
@@ -964,108 +974,71 @@ class ConvertedPlans:
                 "legends": [{"sha256": sha256_bytes(legend.encode("utf-8")), "plans": docs}
                             for legend, docs in grouped.items()]}
 
-    def legend_groups(self, docs: set[str]) -> list[tuple[str, list[str]]]:
-        grouped: dict[str, list[str]] = collections.OrderedDict()
+    def legend_groups(self, used: dict[str, set[str]]) -> list[tuple[str, list[str]]]:
+        grouped: dict[str, list[str]] = {}
         for doc, plan in self.plans.items():
-            if doc not in docs:
-                continue
             for legend in plan.legends:
-                grouped.setdefault(legend, [])
-                if doc not in grouped[legend]:
-                    grouped[legend].append(doc)
+                if legend in used.get(doc, ()):
+                    grouped.setdefault(legend, []).append(doc)
         return list(grouped.items())
 
+    def quote(self, doc: str, text: str, spans: tuple[tuple[int, int], ...]) -> ConvertedQuote:
+        key = (doc, text, spans)
+        if key not in self.cache:
+            plan = self.plans.get(doc)
+            located = next((location for span in spans for location in [plan.locate(text, span)] if location),
+                           None) if plan is not None else None
+            self.cache[key] = plan.project(text, *located) if located is not None else ConvertedQuote.original(text)
+        return self.cache[key]
+
+    def quote_lines(self, doc: str, pieces: Iterable[tuple[int, str]]) -> ConvertedQuote:
+        return ConvertedQuote.join([self.quote(doc, text, ((line, line),)) for line, text in pieces])
+
     def passage(self, doc: str, text: str, hint: tuple[int, int] | None = None) -> tuple[str, bool]:
-        key = ("passage", doc, text, hint)
-        if key in self.cache:
-            return self.cache[key]
-        held = self.cut_passage(doc, text, hint)
-        self.cache[key] = held
-        return held
-
-    def cut_passage(self, doc: str, text: str, hint: tuple[int, int] | None = None) -> tuple[str, bool]:
-        plan = self.plans.get(doc)
-        if plan is None or not text.strip():
-            return text, False
-        located = plan.locate(text, hint)
-        if located is not None:
-            return plan.emit(text, *located), True
-        held = plan.aligned(text, hint)
-        if held is not None:
-            return plan.emit_aligned(text, held), True
-        if "\n" in text.strip():
-            out: list[str] = []
-            complete = True
-            for line in text.split("\n"):
-                prefix = "[history] " if line.startswith("[history] ") else ""
-                rest = line[len(prefix):]
-                if not rest.strip():
-                    out.append(line)
-                    continue
-                if prefix:
-                    shown, ok = self.passage(doc, rest, hint)
-                else:
-                    found_at = plan.locate(rest, hint)
-                    aligned_at = None if found_at is not None else plan.aligned(rest, hint)
-                    shown, ok = ((plan.emit(rest, *found_at), True) if found_at is not None else
-                                 (plan.emit_aligned(rest, aligned_at), True) if aligned_at is not None else
-                                 (rest, False))
-                complete = complete and ok
-                out.append(prefix + shown if ok else line)
-            if complete:
-                return "\n".join(out), True
-        return text, False
-
-    def criterion(self, doc: str, text: str, hint: tuple[int, int] | None = None) -> tuple[str, bool]:
-        key = ("criterion", doc, text, hint)
-        if key in self.cache:
-            return self.cache[key]
-        plan = self.plans.get(doc)
-        if plan is None or not text.strip():
-            held = (text, False)
-        else:
-            located = plan.locate(text, hint)
-            held = (plan.emit(text, *located), True) if located is not None else (text, False)
-        self.cache[key] = held
-        return held
+        quote = self.quote(doc, text, (hint,) if hint else ())
+        return quote.render(), quote.matched()
 
     def unit_problem(self, index: Any, unit_id: str) -> str | None:
         unit = index.units[unit_id]
-        doc = unit["owner_doc"]
+        doc = unit["source_location"]["path"]
         plan = self.plans.get(doc)
         if plan is None:
             return f"{unit_id} in {doc} has no converted copy in the manifest"
-        if doc not in self.owned_cache:
-            try:
-                owners = index.references.line_owners(doc)
-            except Exception:
-                owners = []
-            grouped: dict[str, list[int]] = collections.defaultdict(list)
-            for number, owner in enumerate(owners):
-                if owner:
-                    grouped[owner].append(number)
-            self.owned_cache[doc] = grouped
-        owned = self.owned_cache[doc].get(unit_id, [])
-        if not owned:
-            location = unit["source_location"]
-            first = location.get("heading_line") or location.get("line") or 1
-            last = location.get("line") or first
-            owned = list(range(first, last + 1))
-        for number in owned:
-            if 1 <= number <= len(plan.lines) and plan.lines[number - 1].strip() and not plan.line_covered(number):
-                return f"{unit_id} in {doc} holds line {number} outside every converted part"
+        for first, last in converted_unit_spans(index, unit_id):
+            for number in range(first, last + 1):
+                if not plan.line_covered(number):
+                    return f"{unit_id} in {doc} holds line {number} outside every converted part"
         return None
 
 
 class ConvertedStats:
     def __init__(self) -> None:
-        self.docs: set[str] = set()
+        self.parts: dict[str, set[str]] = collections.defaultdict(set)
         self.not_yet: list[dict[str, Any]] = []
         self.criteria_index: list[dict[str, Any]] = []
         self.unlocated: list[dict[str, Any]] = []
+        self.dropped_labels = 0
 
-    def note_converted(self, doc: str) -> None:
-        self.docs.add(doc)
+    def record(self, quote: ConvertedQuote, kind: str, doc: str, unit: str | None) -> list[int]:
+        markers = []
+        gaps: list[tuple[int, int]] = []
+        for start, end, part in quote.spans:
+            if part is not None:
+                self.parts[doc].add(part)
+            elif gaps and not quote.text[gaps[-1][1]:start].strip():
+                gaps[-1] = (gaps[-1][0], end)
+            else:
+                gaps.append((start, end))
+        for start, end in gaps:
+            self.note_not_yet(kind, doc, unit, len(quote.text[start:end].strip("\n")))
+            markers.append(quote.text.rfind("\n", 0, start) + 1)
+        return sorted(set(markers))
+
+    def render(self, quote: ConvertedQuote, kind: str, doc: str, unit: str | None, own: bool = False) -> str:
+        if own and not quote.matched():
+            raise ConvertedRefused(f"{unit} in {doc}: its {kind} text cannot be cut from the converted copy, so the "
+                                   "packet would quote the original words as converted")
+        return quote.render(self.record(quote, kind, doc, unit))
 
     def note_not_yet(self, kind: str, doc: str, unit: str | None, chars: int) -> None:
         self.not_yet.append({"kind": kind, "plan": doc, "unit": unit, "chars": chars})
@@ -1079,7 +1052,7 @@ class ConvertedStats:
                 "not_yet_converted_percent": round(100 * chars / packet_chars, 1) if packet_chars else 0.0,
                 "not_yet_converted": list(self.not_yet), "criteria_in_index_words": len(self.criteria_index),
                 "criteria_index": list(self.criteria_index), "unlocated_passages": len(self.unlocated),
-                "unlocated": list(self.unlocated)}
+                "unlocated": list(self.unlocated), "dropped_labels": self.dropped_labels}
 
 
 class PlanIndex:
@@ -1329,12 +1302,15 @@ class TextCost:
             return 0.0
         return matcher.ratio()
 
+    def change_ranges(self, head_id: str, unit_id: str) -> list[tuple[int, int, int, int]]:
+        matcher = difflib.SequenceMatcher(None, self.tokens(head_id), self.tokens(unit_id), autojunk=False)
+        return [(i1, i2, j1, j2) for tag, i1, i2, j1, j2 in matcher.get_opcodes() if tag != "equal"]
+
     def changes(self, head_id: str, unit_id: str) -> list[tuple[str, str]]:
         head = self.tokens(head_id)
         words = self.tokens(unit_id)
-        matcher = difflib.SequenceMatcher(None, head, words, autojunk=False)
-        return [(" ".join(head[i1:i2]), " ".join(words[j1:j2])) for tag, i1, i2, j1, j2 in matcher.get_opcodes()
-                if tag != "equal"]
+        return [(" ".join(head[i1:i2]), " ".join(words[j1:j2]))
+                for i1, i2, j1, j2 in self.change_ranges(head_id, unit_id)]
 
     def incremental(self, heads: list[str], unit_id: str) -> tuple[int, str | None]:
         full = len(self.index.text(unit_id))
@@ -1654,7 +1630,7 @@ class OwnerRules:
         path: list[tuple[int, str]] = []
         fenced = False
         current: dict[str, Any] | None = None
-        table_head: str | None = None
+        table_head: tuple[int, str] | None = None
         lead_in = False
         anchors: list[tuple[int, str]] = []
 
@@ -1725,9 +1701,10 @@ class OwnerRules:
                     continue
                 close()
                 if table_head is None:
-                    table_head = stripped
+                    table_head = (number, stripped)
                     continue
-                current = begin(number, [table_head, stripped])
+                current = begin(number, [table_head[1], stripped])
+                current["quote_numbers"] = (table_head[0], number)
                 current["block"] = True
                 close()
                 continue
@@ -2241,31 +2218,41 @@ def current_lines(number: int, current: dict[str, Any] | None) -> list[str]:
             "an open_gap asks the managing AI."]
 
 
-def history_text(passage: dict[str, Any]) -> list[str]:
+def history_text(passage: dict[str, Any], annotated: ConvertedHistory | None = None) -> list[str]:
     marked = dict(passage["history"])
     out: list[str] = []
     grouped = lambda numbers: itertools.groupby(sorted(numbers), key=lambda number: history_reason(marked[number]))
+    show_current = annotated.current if annotated else current_lines
+
+    def show_row(number: int, text: str, historical: bool) -> str:
+        if annotated:
+            return annotated.row(text, number, historical)
+        return f"[history] {text}" if historical else text
+
     if passage.get("rows"):
         rows = dict(zip(passage["rows"], passage["text"].split("\n")[1:]))
         gone = [number for number in passage["rows"] if number in marked and marked[number]["out"] not in LIVE_MARKS]
         live = [number for number in passage["rows"] if number not in gone]
         if live:
-            out.append("\n".join([passage["head"]] + [rows[number] for number in live]))
+            out.append("\n".join([show_row(passage["table"], passage["head"], False)] +
+                                  [show_row(number, rows[number], False) for number in live]))
         for reason, numbers in grouped([number for number in live if number in marked]):
             numbers = list(numbers)
             out.append(f"Live, with a mark: {span_names(passage['doc'], numbers)}, {reason}.")
             for number in numbers:
                 if marked[number]["out"] == "column":
-                    out.extend(current_lines(number, marked[number].get("current")))
+                    out.extend(show_current(number, marked[number].get("current")))
         for reason, numbers in grouped(gone):
             numbers = list(numbers)
             out.append(f"History, not binding: {span_names(passage['doc'], numbers)}, {reason}.")
-            out.extend(f"[history] {line}" for line in [passage["head"]] + [rows[number] for number in numbers])
+            out.append(show_row(passage["table"], passage["head"], True))
+            out.extend(show_row(number, rows[number], True) for number in numbers)
             for number in numbers:
-                out.extend(current_lines(number, marked[number].get("current")))
+                out.extend(show_current(number, marked[number].get("current")))
         return out
     text_lines = passage["text"].split("\n")
     cursor = 0
+    historical: set[int] = set()
     for number in sorted(marked):
         wanted = marked[number]["line"].strip()
         if not wanted or marked[number]["out"] in LIVE_MARKS:
@@ -2273,9 +2260,10 @@ def history_text(passage: dict[str, Any]) -> list[str]:
         for position in range(cursor, len(text_lines)):
             if text_lines[position].strip() == wanted:
                 text_lines[position] = f"[history] {text_lines[position]}"
+                historical.add(position)
                 cursor = position + 1
                 break
-    out.append("\n".join(text_lines))
+    out.append(annotated.body(historical) if annotated else "\n".join(text_lines))
     for reason, numbers in grouped(marked):
         numbers = list(numbers)
         entry = marked[numbers[0]]
@@ -2372,6 +2360,7 @@ class BindingReferences:
         self.lineage: dict[tuple[str, str], set[str]] | None = None
         self.lineage_places: dict[str, tuple[str, int, int, str]] | None = None
         self.prose: dict[str, tuple[str, list[tuple[str, int, int, str]]]] = {}
+        self.prose_quotes: dict[str, list[tuple[str, tuple[int, int] | None]]] = {}
         self.with_prose: dict[str, set[str]] = {}
         self.cache: dict[str, list[dict[str, Any]]] = {}
         self.bodies: dict[str, list[tuple[int, dict[str, Any]]]] = {}
@@ -2597,6 +2586,12 @@ class BindingReferences:
             groups.append(region[position:stop + 1])
             position = stop + 1
         kept: list[str] = []
+        quotes: list[tuple[str, tuple[int, int] | None]] = []
+
+        def keep(text: str, span: tuple[int, int] | None) -> None:
+            kept.append(text)
+            quotes.append((text, span))
+
         cut: list[tuple[str, int, int, str]] = []
         written: set[int] = set()
         for group in groups:
@@ -2610,13 +2605,14 @@ class BindingReferences:
                 if reason:
                     cut.append((doc, number, number, reason))
                 elif passage is None or passage["block"] or passage["text"] is None:
-                    kept.append(lines[number - 1])
+                    keep(lines[number - 1], (number, number))
                 elif id(passage) not in written:
                     written.add(id(passage))
-                    kept.append(passage["text"])
+                    keep(passage["text"], (passage["start"], passage["end"]))
                     cut.append((doc, passage["start"], passage["end"], "retired_in_part"))
                 if not reason and passage and passage.get("marks") and number == passage["end"]:
-                    kept.extend(f"[history] {line}" for line in retirement_lines({"retired_by": passage["marks"]}))
+                    for line in retirement_lines({"retired_by": passage["marks"]}):
+                        keep(f"[history] {line}", None)
                     cut.append((doc, passage["start"], passage["end"], "marked"))
         merged: list[tuple[str, int, int, str]] = []
         for entry in cut:
@@ -2626,6 +2622,7 @@ class BindingReferences:
             else:
                 merged.append(entry)
         self.prose[unit_id] = ("\n".join(kept).strip(), merged)
+        self.prose_quotes[unit_id] = quotes
         return self.prose[unit_id]
 
     def definitions(self) -> dict[str, list[dict[str, Any]]]:
@@ -2721,7 +2718,8 @@ class BindingReferences:
                 number, key = table["caption"]
                 self.add_definition(doc, key, path, {
                     "start": number, "end": table["end"], "kind": "table",
-                    "text": "\n".join([lines[number - 1].strip()] + table["lines"])})
+                    "text": "\n".join([lines[number - 1].strip()] + table["lines"]),
+                    "quote_numbers": [number] + table["numbers"]})
             table = None
 
         for number, line in enumerate(lines, 1):
@@ -2757,10 +2755,11 @@ class BindingReferences:
             if TABLE_RULE.match(stripped):
                 continue
             if table is None:
-                table = {"head": stripped, "start": number, "end": number, "lines": [stripped], "caption": caption}
+                table = {"head": stripped, "start": number, "end": number, "lines": [stripped], "numbers": [number], "caption": caption}
                 caption = None
                 continue
             table["lines"].append(stripped)
+            table["numbers"].append(number)
             table["end"] = number
             key = stripped.strip("|").split("|", 1)[0].strip().strip("`").strip()
             self.add_definition(doc, key, path, {"start": number, "end": number, "kind": "row", "table": table["start"],
@@ -2772,14 +2771,15 @@ class BindingReferences:
         units = self.units_within(doc, start, end)
         stop = heading_top(lines, min(self.index.units[unit_id]["source_location"]["heading_line"]
                                       for unit_id in units)) - 1 if units else end
-        lead = [line for line in lines[start - 1:stop] if not ANCHOR_ONLY.match(line)]
+        quote_numbers = [number for number in range(start, stop + 1) if not ANCHOR_ONLY.match(lines[number - 1])]
+        lead = [lines[number - 1] for number in quote_numbers]
         body = [line for line in lead[1:] if line.strip() and not HEADING.match(line) and not CONTRACT_REF_LINE.match(line)
                 and not line.strip().startswith("```")]
         if not body:
             return ("resolved" if units else "heading_only"), units, None
         owner = self.owner_at(doc, start)
         return "resolved", units, {"doc": doc, "start": start, "end": stop, "text": "\n".join(lead).strip(),
-                                   "heading": self.heading_path(doc, start), "owner": owner,
+                                   "heading": self.heading_path(doc, start), "owner": owner, "quote_numbers": quote_numbers,
                                    "lineage": [unit_id for unit_id in self.lineage_units(doc, title) if unit_id != owner]}
 
     def section_ref(self, doc: str | None, numbers: list[str], written: str) -> dict[str, Any]:
@@ -5112,95 +5112,116 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
     return receipt
 
 
-def converted_unit_hint(index: PlanIndex, unit_id: str) -> tuple[int, int] | None:
-    held = index.__dict__.setdefault("converted_hints", {})
-    if unit_id in held:
-        return held[unit_id]
-    unit = index.units[unit_id]
-    doc = unit["owner_doc"]
-    grouped = index.__dict__.setdefault("converted_owned", {})
-    if doc not in grouped:
-        try:
-            owners = index.references.line_owners(doc)
-        except Exception:
-            owners = []
+def converted_unit_spans(index: PlanIndex, unit_id: str) -> tuple[tuple[int, int], ...]:
+    spans = index.__dict__.setdefault("converted_owned_spans", {})
+    location = index.units[unit_id]["source_location"]
+    doc = location["path"]
+    if doc not in spans:
         by_unit: dict[str, list[int]] = collections.defaultdict(list)
-        for number, owner in enumerate(owners):
+        for number, owner in enumerate(index.references.line_owners(doc)):
             if owner:
                 by_unit[owner].append(number)
-        grouped[doc] = by_unit
-    owned = grouped[doc].get(unit_id, [])
-    if owned:
-        hint = (owned[0], owned[-1])
-        held[unit_id] = hint
-        return hint
-    location = unit["source_location"]
-    if "heading_line" in location:
-        try:
-            first, last, _ = index.references.span(doc, location["heading_line"])
-            held[unit_id] = (first, last)
-            return held[unit_id]
-        except Exception:
-            pass
+        spans[doc] = {owner: tuple(line_spans(numbers)) for owner, numbers in by_unit.items()}
+    if unit_id in spans[doc]:
+        return spans[doc][unit_id]
     line = location.get("line") or location.get("heading_line")
-    held[unit_id] = (line, line) if line else None
-    return held[unit_id]
+    return ((line, line),) if line else ()
+
+
+def converted_unit_hint(index: PlanIndex, unit_id: str) -> tuple[int, int] | None:
+    spans = converted_unit_spans(index, unit_id)
+    return (spans[0][0], spans[-1][1]) if spans else None
+
+
+def converted_unit_quote(index: PlanIndex, unit_id: str, converted: ConvertedPlans) -> ConvertedQuote:
+    if unit_id in converted.units:
+        return converted.units[unit_id]
+    unit = index.units[unit_id]
+    location = unit["source_location"]
+    doc = location["path"]
+    body = index.section_bodies.get(unit_id, "")
+    canon = unit["canonical_text"]
+    spans = converted_unit_spans(index, unit_id)
+    quotes = []
+    if not body or canon[:80] not in body:
+        plan = converted.plans.get(doc)
+        canonical = converted.quote(doc, canon, spans)
+        if not canonical.matched() and plan is not None:
+            canonical = plan.yaml_canonical(unit_id, location.get("line") or 0, canon) or canonical
+        quotes.append(canonical)
+    if body:
+        lines = index.references.doc_lines(doc)
+        first = index.section_starts[unit_id] + 1
+        last = location["line"] - 1
+        selected = [(number, lines[number - 1]) for number in range(first, last + 1)
+                    if not lines[number - 1].startswith("```")]
+        owned = {number for start, end in spans for number in range(max(first, start), min(last, end) + 1)}
+        if all(number in owned or not line.strip() for number, line in selected):
+            body_quote = converted.quote_lines(doc, selected).strip()
+        else:
+            body_quote = ConvertedQuote.original(body)
+        quotes.append(body_quote if body_quote.text == body else ConvertedQuote.original(body))
+    quote = ConvertedQuote.join(quotes, "\n\n")
+    converted.units[unit_id] = quote
+    return quote
 
 
 def converted_unit_text(index: PlanIndex, unit_id: str, converted: ConvertedPlans) -> tuple[str, bool]:
-    unit = index.units[unit_id]
-    body = index.section_bodies.get(unit_id, "")
-    canon = unit["canonical_text"]
-    pieces = [body or canon] if not body or canon[:80] in body else [canon, body]
-    hint = converted_unit_hint(index, unit_id)
-    shown: list[str] = []
-    for piece in pieces:
-        held, ok = converted.passage(unit["owner_doc"], piece, hint)
-        if not ok and piece == canon:
-            plan = converted.plans.get(unit["owner_doc"])
-            location = unit["source_location"]
-            if plan is not None and location["path"] == plan.doc:
-                folded = plan.cut_yaml_canonical(unit_id, location.get("line") or 0, canon)
-                if folded is not None:
-                    held, ok = folded, True
-        if not ok:
-            return index.text(unit_id), False
-        shown.append(held)
-    return "\n\n".join(shown), True
+    quote = converted_unit_quote(index, unit_id, converted)
+    return quote.render(), quote.matched()
 
 
 def converted_criterion(index: PlanIndex, unit_id: str, criterion: str, converted: ConvertedPlans,
                         stats: ConvertedStats) -> str:
-    doc = index.units[unit_id]["owner_doc"]
-    held, ok = converted.criterion(doc, criterion, converted_unit_hint(index, unit_id))
-    if ok:
-        stats.note_converted(doc)
-        return held + criterion_suffix(criterion)
+    doc = index.units[unit_id]["source_location"]["path"]
+    quote = converted.quote(doc, criterion, converted_unit_spans(index, unit_id))
+    if quote.matched():
+        stats.record(quote, "criterion", doc, unit_id)
+        return quote.render() + criterion_suffix(criterion)
     stats.note_criterion(unit_id, doc, criterion)
     return shown_criterion(criterion)
 
 
-def converted_history_lines(held: list[str], doc: str, hint: tuple[int, int] | None,
-                            converted: ConvertedPlans, stats: ConvertedStats) -> list[str]:
-    notes = ("Live,", "History,", "Current owner", "No current", "Marked by", "This passage", "This row",
-             "Live text of", "Marked as")
-    out: list[str] = []
-    for block in held:
-        lines: list[str] = []
-        for line in block.split("\n"):
-            prefix = "[history] " if line.startswith("[history] ") else ""
-            rest = line[len(prefix):]
-            if not rest.strip() or rest.lstrip().startswith("```") or rest.startswith(notes):
-                lines.append(line)
-                continue
-            shown, ok = converted.passage(doc, rest, hint)
-            if ok:
-                stats.note_converted(doc)
-                lines.append(prefix + shown)
-            else:
-                lines.append(line)
-        out.append("\n".join(lines))
-    return out
+class ConvertedHistory:
+    def __init__(self, converted: ConvertedPlans, stats: ConvertedStats, doc: str, unit: str | None,
+                 quote: ConvertedQuote | None = None, own: bool = False) -> None:
+        self.converted = converted
+        self.stats = stats
+        self.doc = doc
+        self.unit = unit
+        self.quote = quote
+        self.own = own
+
+    def row(self, text: str, number: int, historical: bool) -> str:
+        quote = self.converted.quote(self.doc, text, ((number, number),))
+        if historical:
+            quote = ConvertedQuote.join([ConvertedQuote("[history] "), quote], "")
+        return self.stats.render(quote, "history" if historical else "owner", self.doc, self.unit, self.own)
+
+    def body(self, marked: set[int]) -> str:
+        if self.quote is None:
+            raise ValueError("history body needs the quoted passage")
+        parts = []
+        at = 0
+        for number, line in enumerate(self.quote.text.split("\n")):
+            piece = self.quote.slice(at, at + len(line))
+            if number in marked:
+                piece = ConvertedQuote.join([ConvertedQuote("[history] "), piece], "")
+            parts.append(piece)
+            at += len(line) + 1
+        quote = ConvertedQuote.join(parts)
+        return self.stats.render(quote, "history", self.doc, self.unit, self.own)
+
+    def current(self, number: int, current: dict[str, Any] | None) -> list[str]:
+        lines = current_lines(number, current)
+        if current:
+            doc = current["doc"]
+            quote = self.converted.quote(doc, current["text"], ((current["start"], current["end"]),))
+            block = ConvertedQuote.join([ConvertedQuote("```"), quote, ConvertedQuote("```")])
+            markers = [0 if not quote.matched() else at for at in
+                       self.stats.record(block, "current_owner", doc, current["unit"])]
+            lines[-1] = block.render(sorted(set(markers)))
+        return lines
 
 
 class ContextRenderer:
@@ -5220,6 +5241,32 @@ class ContextRenderer:
         return (f"### {unit_id} ({unit['owner_doc'].removeprefix('Plans/')}, {unit['unit_type']}, "
                 f"criteria {self.index.criteria_state(unit_id)}){note}\n{unit['source_location']['heading']}\n")
 
+    def delta_lines(self, head: str, unit_id: str, own: bool) -> list[str]:
+        lines = [f"Same text as {head}, except:"]
+        if self.converted is None:
+            lines.extend(f"- `{old}` -> `{new}`" for old, new in self.index.text_cost.changes(head, unit_id))
+            return lines
+        previous = converted_unit_quote(self.index, head, self.converted)
+        current = converted_unit_quote(self.index, unit_id, self.converted)
+        previous_doc = self.index.units[head]["source_location"]["path"]
+        current_doc = self.index.units[unit_id]["source_location"]["path"]
+        if own and not current.matched():
+            self.stats.render(current, "unit", current_doc, unit_id, True)
+        offsets = lambda quote: [(match.start(), match.end()) for match in re.finditer(r"\S+", quote.text)]
+        old_offsets, new_offsets = offsets(previous), offsets(current)
+        retained = 0
+        for i1, i2, j1, j2 in self.index.text_cost.change_ranges(head, unit_id):
+            old = previous.word_slice(i1, i2, old_offsets)
+            new = current.word_slice(j1, j2, new_offsets)
+            retained += sum(label.count(LABEL_OPEN) for _, label in new.labels)
+            old_markers = self.stats.record(old, "unit_delta", previous_doc, head)
+            new_markers = self.stats.record(new, "unit_delta", current_doc, unit_id)
+            if old_markers or new_markers:
+                lines.append(f"#### {NOT_CONVERTED_HEADING}")
+            lines.append(f"- `{old.render()}` -> `{new.render()}`")
+        self.stats.dropped_labels += sum(label.count(LABEL_OPEN) for _, label in current.labels) - retained
+        return lines
+
     def block(self, unit_id: str, enforce_budget: bool, role: str = "cross") -> str:
         unit = self.index.units[unit_id]
         cost, head = self.index.text_cost.incremental(self.heads, unit_id)
@@ -5236,59 +5283,32 @@ class ContextRenderer:
             prose = ""
             note = " [its text after the YAML block left out: context budget]"
         lines = [self.heading(unit_id, note)]
-        doc = unit["owner_doc"]
+        doc = unit["source_location"]["path"]
+        own = role == "source"
         if head is None:
             self.heads.append(unit_id)
-        if self.converted is not None and head is None and self.index.references.body_history(unit_id):
             marked = self.index.references.body_history(unit_id)
-            held_doc = unit["source_location"]["path"]
-            held = history_text({"doc": held_doc, "history": marked, "text": self.index.text(unit_id), "rows": []})
-            lines.extend(converted_history_lines(held, held_doc, converted_unit_hint(self.index, unit_id),
-                                                 self.converted, self.stats))
-            for number, entry in marked:
-                if entry["line"].lstrip().startswith("|") and entry["out"] in ("pointed", "column"):
-                    lines.extend(converted_history_lines(current_lines(number, entry.get("current")), held_doc,
-                                                         converted_unit_hint(self.index, unit_id), self.converted,
-                                                         self.stats))
-        elif self.converted is not None:
-            shown, ok = converted_unit_text(self.index, unit_id, self.converted)
-            if ok:
-                self.stats.note_converted(doc)
-                lines.append(shown)
-            elif role == "source":
-                raise ConvertedRefused(f"{unit_id} in {doc}: its text cannot be cut from the converted copy, so the "
-                                       "packet would quote the original words as converted")
-            else:
-                self.stats.note_not_yet("unit", doc, unit_id, len(self.index.text(unit_id)))
-                lines.append(f"#### {NOT_CONVERTED_HEADING}")
-                lines.append(self.index.text(unit_id))
-        elif head is None:
-            marked = self.index.references.body_history(unit_id)
+            quote = converted_unit_quote(self.index, unit_id, self.converted) if self.converted is not None else None
             if marked:
-                doc = unit["source_location"]["path"]
-                lines.extend(history_text({"doc": doc, "history": marked, "text": self.index.text(unit_id), "rows": []}))
+                history = ConvertedHistory(self.converted, self.stats, doc, unit_id, quote, own) if self.converted else None
+                lines.extend(history_text({"doc": doc, "history": marked, "text": self.index.text(unit_id), "rows": []},
+                                          history))
+                current = history.current if history else current_lines
                 for number, entry in marked:
                     if entry["line"].lstrip().startswith("|") and entry["out"] in ("pointed", "column"):
-                        lines.extend(current_lines(number, entry.get("current")))
+                        lines.extend(current(number, entry.get("current")))
             else:
-                lines.append(self.index.text(unit_id))
+                lines.append(self.stats.render(quote, "unit", doc, unit_id, own) if quote is not None
+                             else self.index.text(unit_id))
         else:
-            lines.append(f"Same text as {head}, except:")
-            lines.extend(f"- `{old}` -> `{new}`" for old, new in self.index.text_cost.changes(head, unit_id))
+            lines.extend(self.delta_lines(head, unit_id, own))
         if prose:
+            shown = prose
             if self.converted is not None:
-                shown, ok = self.converted.passage(doc, prose, converted_unit_hint(self.index, unit_id))
-                if ok:
-                    self.stats.note_converted(doc)
-                    lines += [f"Text of {unit_id} after its YAML block:", shown]
-                elif role == "source":
-                    raise ConvertedRefused(f"{unit_id} in {doc}: its text after the YAML block cannot be cut from the "
-                                           "converted copy, so the packet would quote the original words as converted")
-                else:
-                    self.stats.note_not_yet("prose", doc, unit_id, len(prose))
-                    lines += [f"#### {NOT_CONVERTED_HEADING}", f"Text of {unit_id} after its YAML block:", prose]
-            else:
-                lines += [f"Text of {unit_id} after its YAML block:", prose]
+                quotes = [self.converted.quote(doc, text, (span,)) if span is not None else ConvertedQuote(text)
+                          for text, span in self.index.references.prose_quotes[unit_id]]
+                shown = self.stats.render(ConvertedQuote.join(quotes).strip(), "prose", doc, unit_id, own)
+            lines += [f"Text of {unit_id} after its YAML block:", shown]
         if criteria:
             lines.append("Acceptance criteria:")
             if self.converted is not None:
@@ -5313,6 +5333,25 @@ def prioritised_neighbours(index: PlanIndex, context: dict[str, Any], coverage: 
                                                    index.units[unit_id]["gui_related"], index.order[unit_id]))
 
 
+def converted_bound_passage(converted: ConvertedPlans, passage: dict[str, Any]) -> ConvertedQuote:
+    doc, text = passage["doc"], passage["text"]
+    if passage.get("rows"):
+        return converted.quote_lines(doc, zip([passage["table"]] + passage["rows"], text.split("\n"), strict=True))
+    numbers = passage.get("quote_numbers") or passage.get("numbers")
+    if numbers and doc in converted.plans:
+        plan = converted.plans[doc]
+        if len(set(numbers)) == len(numbers) and all(1 <= number <= len(plan.lines) for number in numbers):
+            pieces = [(number, plan.lines[number - 1]) for number in numbers]
+            quote = converted.quote_lines(doc, pieces).strip()
+            if quote.text == text:
+                return quote
+            pieces = [(number, line.strip()) for number, line in pieces]
+            quote = converted.quote_lines(doc, pieces).strip()
+            if quote.text == text:
+                return quote
+    return converted.quote(doc, text, ((passage["start"], passage["end"]),))
+
+
 def render_owner_passages(index: PlanIndex, binding: dict[str, Any],
                           whole_units: set[str], converted: ConvertedPlans | None = None,
                           stats: ConvertedStats | None = None) -> tuple[list[str], list[tuple[str, int]]]:
@@ -5326,24 +5365,15 @@ def render_owner_passages(index: PlanIndex, binding: dict[str, Any],
         header = f"#### {where}" + (f" (owner {', '.join(owners)})" if owners else " (no owning unit)") + "\n"
         named_line = f"Named by {', '.join(passage['named_by'])} as \"{passage['written']}\"."
         if converted is not None:
-            hint = (min(passage.get("table") or passage["start"], passage["start"]), passage["end"])
+            doc = passage["doc"]
+            owner = owners[0] if owners else None
             if passage.get("history"):
-                if passage["doc"] in converted.plans:
-                    lines = [named_line] + converted_history_lines(history_text(passage), passage["doc"], hint,
-                                                                    converted, held_stats)
-                else:
-                    held_stats.note_not_yet("owner", passage["doc"], owners[0] if owners else None,
-                                            len(passage["text"]))
-                    lines = [named_line, f"#### {NOT_CONVERTED_HEADING}"] + history_text(passage)
+                quote = None if passage.get("rows") else converted_bound_passage(converted, passage)
+                history = ConvertedHistory(converted, held_stats, doc, owner, quote)
+                lines = [named_line] + history_text(passage, history)
             else:
-                shown, ok = converted.passage(passage["doc"], passage["text"], hint)
-                if ok:
-                    held_stats.note_converted(passage["doc"])
-                    lines = [named_line, shown]
-                else:
-                    held_stats.note_not_yet("owner", passage["doc"], owners[0] if owners else None,
-                                            len(passage["text"]))
-                    lines = [named_line, f"#### {NOT_CONVERTED_HEADING}", passage["text"]]
+                quote = converted_bound_passage(converted, passage)
+                lines = [named_line, held_stats.render(quote, "owner", doc, owner)]
         else:
             lines = [named_line] + (history_text(passage) if passage.get("history") else [passage["text"]])
         for unit_id in owners:
@@ -5436,25 +5466,19 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
             sections.append(f"#### {passage['heading'] or passage['doc']}{owner}\n")
             heading = where
         shown_text = passage["text"]
-        marker = ""
         if converted is not None:
-            shown_text, ok = converted.passage(passage["doc"], passage["text"], (passage["start"], passage["end"]))
-            if ok:
-                held_stats.note_converted(passage["doc"])
-            else:
-                held_stats.note_not_yet("rule", passage["doc"], passage["unit"], len(passage["text"]))
-                shown_text = passage["text"]
-                marker = f"#### {NOT_CONVERTED_HEADING}\n"
-        sections.append(marker + "\n".join([f"{shown_text} [L{passage['start']}]"] + [
+            quote = converted_bound_passage(converted, passage)
+            shown_text = held_stats.render(quote, "rule", passage["doc"], passage["unit"])
+        sections.append("\n".join([f"{shown_text} [L{passage['start']}]"] + [
             f"> {line}" for line in retirement_lines(passage)]) + "\n")
     sections.append("- No comments in code except the kept kinds; no unasked documents; no silenced or skipped checks.\n")
     sections.append("## 5. Exact tokens and negative constraints\n")
     sections.append("Exact tokens: " + ", ".join(f"`{token}`" for token in worknode["exact_tokens"]) + "\n")
     sections.extend(f"- {item['plan_unit_id']}: {item['text']}\n" for item in worknode["negative_constraints"])
     sections += prerequisites_section(worknode)
-    if converted is not None and held_stats.docs:
+    if converted is not None and held_stats.parts:
         held = [CONVERTED_HEADING + "\n"]
-        for legend, docs in converted.legend_groups(held_stats.docs):
+        for legend, docs in converted.legend_groups(held_stats.parts):
             held.append(f"{', '.join(docs)}:\n{legend}\n")
         sections.insert(1, "\n".join(held))
     return "\n".join(sections), renderer.truncated, named_sizes, renderer.prose_cut

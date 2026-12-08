@@ -14738,6 +14738,87 @@ def r11_yaml_compile(module: ModuleType, root: Path, name: str, scalar: str, ind
     return r11_compile(module, module.PlanIndex(root, None), root, [unit_id], "out", manifest)
 
 
+R11_DELTA_COMMON = "Read the configured workspace with the agreed defaults and keep each local record exactly once."
+R11_DELTA_NEIGHBOUR = "The second unit is ready."
+
+
+def r11_recover_packet(packet: str) -> str:
+    packet = re.sub(r"(?ms)^## Converted plan text: the plan's words win over the labels\n.*?(?=^## [1-9]\.)", "", packet)
+    packet = re.sub(r"(?m)^#### Not yet converted: original words\n", "", packet)
+    return re.sub(r"(?:\n)? ⟦[^⟧]+⟧(?: ⟦[^⟧]+⟧)*", "", packet)
+
+
+def r11_fix_fixture(module: ModuleType, root: Path) -> dict[str, Any]:
+    found: dict[str, Any] = {}
+    doc = "Plans/Delta.md"
+    first = R11_DELTA_COMMON + " The build uses shell.default settings and emits an old-result."
+    second = R11_DELTA_COMMON + " The build uses shell.default settings and emits a new-result."
+    places = r11_plan(root, doc, "Delta", [], [
+        ("DT-001", "Old result", first, [R11_DELTA_NEIGHBOUR], [], {}),
+        ("DT-002", "New result", second, [], [R11_DELTA_NEIGHBOUR], {}),
+    ])
+    delta_raw = (root / doc).read_text(encoding="utf-8")
+    delta_body = r11_insert(delta_raw, "shell", r11_label("punctuation"))
+    delta_body = r11_insert(delta_body, "an old-result.", r11_label("old"))
+    delta_body = r11_insert(delta_body, "a new-result.", r11_label("new"))
+    delta_body = delta_body.replace(R11_DELTA_COMMON + " The build uses shell.default",
+                                    R11_DELTA_COMMON + " " + r11_label("omitted") + " The build uses shell.default", 1)
+    delta_body = r11_insert(delta_body, R11_DELTA_NEIGHBOUR, r11_label("sibling"))
+    delta_file = root / "delta-converted.txt"
+    delta_file.write_text(R11_LEGEND_WHOLE + "\n\n" + delta_body, encoding="utf-8")
+    boundary = "Plans/Boundary.md"
+    boundary_raw = "# Boundary\n\n## Rules\n\nKeep this entry.\nKeep this entry.\nGap stays.\nLater rule.\nTail stays.\n"
+    (root / boundary).write_text(boundary_raw, encoding="utf-8")
+    parts = []
+    for number, needle, legend in [(5, "Keep this entry.", "Legend One"), (8, "Later rule.", "Legend Two")]:
+        target = root / f"boundary-part-{number}.txt"
+        part = r11_part_file(root, boundary, number, number, needle, target)
+        target.write_text(target.read_text(encoding="utf-8").replace(R11_LEGEND_PART, legend, 1), encoding="utf-8")
+        parts.append(dict(part, sha256=r11_sha(target)))
+    manifest = root / "fix-manifest.json"
+    manifest.write_text(json.dumps({doc: {"file": str(delta_file), "sha256": r11_sha(delta_file)}, boundary: parts}),
+                        encoding="utf-8")
+    index = module.PlanIndex(root, None)
+    reader = module.ConvertedPlans(manifest, root)
+    found["criteria"] = r11_compile(module, index, root, ["DT-001"], "fix-criteria", manifest)
+    found["delta_plain"] = r11_compile(module, index, root, ["DT-001", "DT-002"], "fix-delta-plain", None)
+    found["delta_converted"] = r11_compile(module, index, root, ["DT-001", "DT-002"], "fix-delta-converted", manifest)
+    found["duplicate"] = reader.passage(boundary, "Keep this entry.", (6, 6))
+
+    def owner_quote(text: str, start: int, end: int, history: list[Any] | None = None) -> tuple[str, dict[str, Any]]:
+        stats = module.ConvertedStats()
+        passage = {"doc": boundary, "start": start, "end": end, "heading": "Rules", "named_by": ["DT-001"],
+                   "written": "Rules", "text": text, "rows": [], "history": history or []}
+        dummy = {"worknode_id": "WN-T-001", "context": {"source_unit_ids": [], "depends_outside_ids": [],
+                 "owner_contract_ids": [], "consumer_ids": [], "plan_wide_rule_ids": []},
+                 "decision_records": [], "exact_tokens": [], "negative_constraints": []}
+        packet = module.render_context(index, dummy, {}, 10000, {"named": [], "passages": [passage]}, reader, stats)[0]
+        return packet, stats.receipt(len(packet))
+
+    found["single_part"] = owner_quote("Keep this entry.", 5, 5)
+    found["combined_legends"] = owner_quote("Keep this entry.\nKeep this entry.\nGap stays.\nLater rule.", 5, 8)
+    try:
+        found["gap"] = owner_quote("Later rule.\nTail stays.", 8, 9)
+    except Exception as error:
+        found["gap"] = (f"{type(error).__name__}: {error}", {})
+    current = {"key": "new-result", "note": "test note", "via": "DT-002", "unit": "DT-002", "doc": doc,
+               "start": places["DT-002"][0] + 2, "end": places["DT-002"][0] + 2, "text": second}
+    stats = module.ConvertedStats()
+    passage = {"doc": boundary, "start": 6, "end": 6, "table": 5, "heading": "Rules", "named_by": ["DT-001"],
+               "written": "Rules", "text": "Keep this entry.\nKeep this entry.", "head": "Keep this entry.", "rows": [6],
+               "history": [(6, {"out": "pointed", "notes": [], "line": "Keep this entry.", "current": current})]}
+    history, _ = module.render_owner_passages(index, {"passages": [passage]}, set(index.units), reader, stats)
+    found["history"] = ("\n".join(history), stats.receipt(0))
+    index.units["DT-001"]["canonical_text"] = "This unlocated indexed fragment belongs to the source unit."
+    index.references.bodies["DT-001"] = [(places["DT-001"][0] + 2, {"out": "column", "notes": [], "line": first})]
+    try:
+        module.ContextRenderer(index, 10000, reader).block("DT-001", False, "source")
+        found["own_history_refusal"] = None
+    except module.ConvertedRefused as error:
+        found["own_history_refusal"] = str(error)
+    return found
+
+
 def converted_fixture(module: ModuleType, compiler: Path) -> dict[str, Any]:
     found: dict[str, Any] = {}
     folder = tempfile.mkdtemp(prefix="wn-r11-")
@@ -14814,7 +14895,10 @@ def converted_fixture(module: ModuleType, compiler: Path) -> dict[str, Any]:
     try:
         converted = module.ConvertedPlans(paths["good"], root)
         hint = (parted["PT-001"][0], parted["PT-003"][0] - 1)
-        direct["across"] = converted.passage(
+        start, end = parted["PT-001"][0] + 2, parted["PT-002"][0] + 2
+        excerpts = (root / "Plans/Parted.md").read_text(encoding="utf-8").split("\n")
+        direct["across"] = converted.passage("Plans/Parted.md", "\n".join(excerpts[start - 1:end]), (start, end))
+        direct["noncontiguous"] = converted.passage(
             "Plans/Parted.md", "The first parted keeper holds the first key. The second parted keeper holds the second key.",
             hint)
         direct["inside"] = converted.passage("Plans/Parted.md", "The first parted keeper holds the first key.",
@@ -14825,9 +14909,8 @@ def converted_fixture(module: ModuleType, compiler: Path) -> dict[str, Any]:
         main_hint = (places["Plans/Main.md"]["MN-001"][0], places["Plans/Main.md"]["MN-001"][0] + 12)
         direct["trailing"] = converted.passage("Plans/Main.md", R11_MAIN_CRITERION, main_hint)
         direct["code"] = converted.passage("Plans/Other.md", "```\npark(record)\n```", (1, 30))
-        direct["lines"] = converted.passage(
-            "Plans/Parted.md",
-            "The second parted keeper holds the second key.\nThe first parted keeper holds the first key.", hint)
+        reordered = converted.quote_lines("Plans/Parted.md", [(end, excerpts[end - 1]), (start, excerpts[start - 1])])
+        direct["lines"] = (reordered.render(), reordered.matched())
     except Exception as error:
         direct["error"] = f"{type(error).__name__}: {error}"
     found["direct"] = direct
@@ -14853,6 +14936,7 @@ def converted_fixture(module: ModuleType, compiler: Path) -> dict[str, Any]:
                                            labelled_word="policy''s")
     found["refusals"]["yaml_near_miss"] = r11_yaml_compile(
         module, root, "yaml-near-miss", "'Read the policys signed copy.'", indexed="Read the policy's signed copy.")
+    found["fix"] = r11_fix_fixture(module, root)
     return found
 
 
@@ -14995,7 +15079,7 @@ def r11_parts_case(found: dict[str, Any]) -> list[str]:
     lined, lined_ok = direct.get("lines") or ("", False)
     if not lined_ok or lined.count(r11_label()) < 2:
         problems.append(f"a passage cut line by line is not converted: {direct.get('lines')!r}")
-    for key in ("outside", "title"):
+    for key in ("outside", "title", "noncontiguous"):
         _, ok = direct.get(key) or ("", True)
         if ok:
             problems.append(f"{key} passage claims a converted copy: {direct.get(key)!r}")
@@ -15122,11 +15206,71 @@ def r11_yaml_excerpt_case(key: str, expected: str) -> Any:
         if expected in (result["packet"] or ""):
             return []
         refusal = (result["receipt"] or {}).get("converted_refused")
-        return [f"{key} did not emit the raw labelled excerpt {expected!r}: {result['error'] or refusal!r}"]
+        return [f"{key} did not emit the labelled index excerpt {expected!r}: {result['error'] or refusal!r}"]
     return check
 
 
+def r11_fix_check(found: dict[str, Any], case: str) -> list[str]:
+    fix = found["fix"]
+    if case == "invariant":
+        pairs = [(found["main_plain"], found["main_good"]), (found["budget_plain"], found["budget_good"]),
+                 (fix["delta_plain"], fix["delta_converted"])]
+        return [f"pair {n} does not recover the exact plain packet" for n, (plain, converted) in enumerate(pairs, 1)
+                if not plain["packet"] or not converted["packet"] or
+                r11_recover_packet(converted["packet"]) != plain["packet"]]
+    if case == "sibling":
+        packet = fix["criteria"]["packet"] or ""
+        stats = r11_stats(fix, "criteria")
+        return [] if (f"- {R11_DELTA_NEIGHBOUR}\n" in packet and
+                      any(item["criterion"] == R11_DELTA_NEIGHBOUR for item in stats.get("criteria_index", []))) else [
+            "criterion borrowed its sibling's words or was not counted as index words"]
+    if case == "duplicate":
+        return [] if fix["duplicate"] == ("Keep this entry.", False) else [f"covered twin was used: {fix['duplicate']!r}"]
+    if case == "legend":
+        packet, _ = fix["single_part"]
+        return [] if packet.count("Legend One") == 1 and "Legend Two" not in packet else [
+            "legend includes a part that contributed no text"]
+    if case == "punctuation":
+        packet = fix["criteria"]["packet"] or ""
+        return [] if f"shell {r11_label('punctuation')}.default" in packet else [
+            "label moved away from the punctuation boundary"]
+    if case == "gap":
+        packet, stats = fix["gap"]
+        return [] if (f"Later rule. {r11_label()}\n#### {R11_MARKER}\nTail stays." in packet and
+                      stats.get("not_yet_converted_chars") == len("Tail stays.")) else [
+            f"last interval loses the converted slice or the exact gap count: {packet[:450]!r}"]
+    if case == "history":
+        packet, stats = fix["history"]
+        return [] if (f"#### {R11_MARKER}\n[history] Keep this entry." in packet and
+                      f"new-result. {r11_label('new')}" in packet and stats.get("not_yet_converted_passages") == 1) else [
+            "history is unmarked or current-owner words lack their own label"]
+    if case == "own-history":
+        return [] if "DT-001 in Plans/Delta.md" in (fix["own_history_refusal"] or "") else [
+            "a WorkNode with an unlocated own history fragment was not refused"]
+    if case == "delta":
+        packet = fix["delta_converted"]["packet"] or ""
+        stats = r11_stats(fix, "delta_converted")
+        return [] if ("Same text as DT-001, except:" in packet and r11_label("omitted") not in packet and
+                      f"old-result. {r11_label('old')}`" in packet and f"new-result. {r11_label('new')}`" in packet and
+                      stats.get("dropped_labels") == 1) else [
+            "dedup expanded the body, misplaced a delta label or failed to count dropped labels"]
+    raise ValueError(case)
+
+
 R11_CASES = [
+    {"id": f"r11-fix-{case}", "source": description, "compiled": lambda found, case=case: r11_fix_check(found, case)}
+    for case, description in {
+        "invariant": "stripping annotations gives the exact plain packet bytes",
+        "sibling": "index-only criterion cannot borrow text from a sibling",
+        "duplicate": "an uncovered identical line cannot borrow a covered twin",
+        "legend": "an unquoted part cannot supply its legend",
+        "punctuation": "a label stays before the punctuation it precedes in the copy",
+        "gap": "the last part and following uncovered slice stay separate",
+        "history": "historical and current-owner text retain independent provenance",
+        "own-history": "unlocated own historical fragments refuse the WorkNode",
+        "delta": "dedup prints only original deltas with their own labels",
+    }.items()
+] + [
     {"id": "r11-whole-packet-quotes-labelled-words-and-legend-once",
      "source": "round 11 item 1: with --converted-plans a packet quotes labelled source, cross-plan and plan-wide "
                "words under the files' own legend once, and the brief carries it", "compiled": r11_packet_case},
@@ -15179,9 +15323,9 @@ R11_CASES = [
      "once naming the plans it applies to", "compiled": r11_legends_case},
     {"id": "r11-brief-takes-converted-plans", "source": "round 11 item 1 step 1: brief --converted-plans quotes "
      "converted words and its receipt records them", "compiled": r11_brief_case},
-    {"id": "r11-yaml-single-quote-keeps-raw-escape-and-label",
-     "source": "a source unit's YAML single-quote escape matches the decoded index and keeps its raw escape and label",
-     "compiled": r11_yaml_excerpt_case("yaml_single", f"Read the policy''s {r11_label()} signed copy.")},
+    {"id": "r11-yaml-single-quote-keeps-index-words-and-label",
+     "source": "a source unit's YAML single-quote escape matches the decoded index and keeps the index words with the label",
+     "compiled": r11_yaml_excerpt_case("yaml_single", f"Read the policy's {r11_label()} signed copy.")},
     {"id": "r11-yaml-near-miss-still-refuses",
      "source": "a source scalar whose decoded words differ from the index still refuses without packet files",
      "compiled": r11_source_refusal_case("yaml_near_miss", "QT-001")},
