@@ -2,7 +2,7 @@
 
    A copy of the onboarding concept's own rules on the PM7-build integration branch (25-fixtures.js FORGES and
    71-screens-safe.js ACCESS / CHECK / DEMO_ACCESS), because the PMConcept7 framed on main still offers retired services.
-   Services follow DL-273 and the branch: no Codeberg, no Gitea Cloud, no Cursor Origin, no GitHub Pages; Forgejo and
+   Services follow DL-273 and the branch: no Codeberg, no GitHub Pages and none of the retired hosted services; Forgejo and
    Gitea are servers of your own only. One shared rule table for onboarding and this flow is a Plans ask (spec 18).
 
      SERVICES                  one row per service: kinds (hosted or own server), sign-in methods per kind, the owner and
