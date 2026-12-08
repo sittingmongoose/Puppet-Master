@@ -200,7 +200,7 @@
   }
 
   /* ------------------------------------------------------------------ the live page */
-  const S = { theme: 'friendly-dark', kit: 'friendly', muted: false, unlocked: false, reduced: false, sigOnLook: true, jukebox: false, vol: Object.assign({}, PS.MIX), song: {}, juke: null, bag: [], voice: {}, want: { bed: 0, work: 0, power: 0, snore: 0, swing: 0 }, chapter: 0, index: 0, asleep: true };
+  const S = { theme: 'friendly-dark', kit: 'friendly', muted: false, unlocked: false, reduced: false, sigOnLook: true, jukebox: false, vol: Object.assign({}, PS.MIX), song: {}, juke: null, jukePlayed: false, bag: [], voice: {}, want: { bed: 0, work: 0, power: 0, snore: 0, swing: 0 }, chapter: 0, index: 0, asleep: true };
   let E = null, sess = null, clock = 0, snoreT = 0, swingN = null, making = null, lookT = 0;
   const pending = [], subs = {};
   const fire = (type, data) => (subs[type] || []).forEach((f) => { try { f(data); } catch (e) { PS.errors.push(String((e && e.stack) || e)); } });
@@ -307,9 +307,9 @@
       if (making !== p) return; making = null;
       if (!audible() || !(S.want.bed > 0.001)) return;
       // (the jukebox's song stays on through a change of look from its first song on, not only from its first draw)
-      if (S.jukebox && !S.juke) {
-        sess.guest = S.juke = { kit: en.kit, id: en.id };
-        if (!S.bag.length) S.bag = buildJukeBag(en, true);
+      if (S.jukebox) {
+        if (!S.juke) sess.guest = S.juke = { kit: en.kit, id: en.id };
+        if (!S.jukePlayed) { S.jukePlayed = true; S.bag = buildJukeBag(en, true); }
       }
       p.onRound = (tEnd) => { if (!S.jukebox || sess.player !== p) return false; jukeNext(tEnd); return true; };
       sess.swap(p, Math.max(E.now() + 0.08, after || 0)); startClock(); tick();
@@ -346,8 +346,16 @@
   }
   function jukePick() {
     const cur = current();
-    const firstRestored = !S.juke;
-    if (!S.bag.length) S.bag = buildJukeBag(cur, firstRestored);
+    const live = !!(sess && sess.player && sess.player.playing);
+    if (!live && !S.jukePlayed) {
+      const pick = buildJukeBag(cur, false)[0];
+      S.juke = { kit: pick.kit, id: pick.id }; if (sess) sess.guest = S.juke;
+      S.bag = [];
+      fire('jukebox', { on: true, kit: pick.kit, id: pick.id });
+      return pick;
+    }
+    if (!S.bag.length) S.bag = buildJukeBag(cur, false);
+    S.jukePlayed = true;
     const pick = S.bag.shift();
     S.juke = { kit: pick.kit, id: pick.id }; if (sess) sess.guest = S.juke;
     fire('jukebox', { on: true, kit: pick.kit, id: pick.id });
@@ -421,11 +429,11 @@
     /* the four songs of a look (this look's if none is named): [{ id, title, family, isDefault, chosen, playing }] */
     songs(kit) { kit = kit ? kitOf(kit) : S.kit; const chosen = S.song[kit] || PS.DEFAULT_SONG[kit], now = sess && sess.player && sess.player.playing ? sess.entry() : null; return PS.SONGS[kit].map((e) => ({ id: e.id, kit, title: e.id === 'original' ? 'Original' : e.title, family: e.family, bpm: e.song.bpm, isDefault: e.id === PS.DEFAULT_SONG[kit], chosen: e.id === chosen, playing: e === now })); },
     /* choose a look's song: it comes on at once if that look is showing (and the jukebox, if it is on, carries on from it) */
-    setSong(id, kit) { kit = kit ? kitOf(kit) : S.kit; if (!PS.songOf(kit, id)) return false; S.song[kit] = id; if (kit === S.kit) { S.juke = S.jukebox ? { kit, id } : null; if (S.jukebox) S.bag = buildJukeBag(PS.songOf(kit, id), true); } save(); if (sess) sess.setSong(id, kit); if (kit === S.kit) refresh(); fire('song', { kit, id }); return true; },
+    setSong(id, kit) { kit = kit ? kitOf(kit) : S.kit; if (!PS.songOf(kit, id)) return false; S.song[kit] = id; if (kit === S.kit) { const live = !!(sess && sess.player && sess.player.playing); S.juke = S.jukebox ? { kit, id } : null; S.jukePlayed = !!(S.jukebox && live); S.bag = S.jukebox && live ? buildJukeBag(PS.songOf(kit, id), true) : []; } save(); if (sess) sess.setSong(id, kit); if (kit === S.kit) refresh(); fire('song', { kit, id }); return true; },
     get jukebox() { return S.jukebox; },
     /* On: the song that is playing is the jukebox's first, and from here the look on show no longer decides the song (a
        change of look leaves the jukebox's song on). Off: the look's own chosen song comes back. */
-    setJukebox(on) { const cur = current(); S.jukebox = !!on; S.juke = S.jukebox ? { kit: cur.kit, id: cur.id } : null; S.bag = S.jukebox ? buildJukeBag(cur, true) : []; save(); refresh(); fire('jukebox', { on: S.jukebox }); return S.jukebox; },
+    setJukebox(on) { const cur = current(), live = !!(sess && sess.player && sess.player.playing); S.jukebox = !!on; S.juke = S.jukebox ? { kit: cur.kit, id: cur.id } : null; S.jukePlayed = !!(S.jukebox && live); S.bag = S.jukebox && live ? buildJukeBag(cur, true) : []; save(); refresh(); fire('jukebox', { on: S.jukebox }); return S.jukebox; },
     /* the next song now, without waiting for the end of the round: the jukebox's next draw, or (jukebox off) the next of the look's four */
     skip() {
       if (!audible() || !ensure()) return;
@@ -449,7 +457,7 @@
     say(text, o) {
       o = o || {};
       const kit = o.kit ? kitOf(o.kit) : S.kit, alt = S.voice[kit], V = Object.assign({}, PS.voice.VOX[kit], alt && PS.voice.ALT[kit] && PS.voice.ALT[kit][alt] || {});
-      if (!audible() || !ensure() || !ready()) { if (sess) sess.hush(); return PS.voice.timing(V, text, o.mood, o.crew); }
+      if (!audible() || S.vol.voice <= 0.001 || !ensure() || !ready()) { if (sess) sess.hush(); return PS.voice.timing(V, text, o.mood, o.crew); }
       if (API.trace && text) API.trace.push({ t: +E.now().toFixed(3), kind: 'say', text: String(text), mood: o.mood || null, ok: true });
       return sess.say(text, o);
     },

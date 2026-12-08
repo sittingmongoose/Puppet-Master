@@ -99,8 +99,8 @@
       const k = e.target.dataset && e.target.dataset.psmVol;
       const S = P();
       if (!S) return;
-      if (k === 'sfx') S.play('select');
-      else if (k === 'voice') S.say('Like this?', { mood: 'wonder' });
+      if (k === 'sfx' && S.volume('sfx') > 0.001) S.play('select');
+      else if (k === 'voice' && S.volume('voice') > 0.001) S.say('Like this?', { mood: 'wonder' });
     });
     document.addEventListener('pointerdown', (e) => {
       if (shown && !el.contains(e.target) && !(anchor && anchor.contains(e.target))) hide();
