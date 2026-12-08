@@ -4,7 +4,7 @@
  "family_id": "event-family-session-prompt-cancelled",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-646",
- "decision_section_sha256": "a09bf1043e8f7183c227153c34aff4fcc96f4e8f5ec350ee349cf3e8545a7dc1",
+ "decision_section_sha256": "0244eef54cb9e3ac48c2af223d8c6ae9ab46412ba1a7d57933f78ba6734084e4",
  "registry_before": {
   "revision": "2026-11-15.126",
   "sha256": "1bc0ebc638d3573c4a07542c441bc895b78c145dbf078daaa6f7a50f7fba4406",

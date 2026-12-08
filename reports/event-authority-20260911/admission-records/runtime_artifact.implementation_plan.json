@@ -4,7 +4,7 @@
  "family_id": "event-family-runtime-artifact-implementation-plan",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2386",
- "decision_section_sha256": "7981e2526f605925a4a8cbbf9ddf84c62e3206880f69919faf3d21c431c8bbe0",
+ "decision_section_sha256": "aeeb41f9f08bd9d15b73cca91d95fdc7b7acba425d53b473da3751f18e286439",
  "registry_before": {
   "revision": "2026-11-16.249",
   "sha256": "597525c3b7647f69a062f7cb1147649b6012fa205dcb5bbe12fb91002b0af491",

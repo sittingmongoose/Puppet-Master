@@ -4,7 +4,7 @@
  "family_id": "event-family-testing-capture-health-degraded",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-671",
- "decision_section_sha256": "2bc026b7936f60d5eb622e64ebd117a16f10610f991bbb13722bf88b3ac61cea",
+ "decision_section_sha256": "77817b8958eaa4579ce7f8eb37ddb895eaa95aaf2db68adc2797e71f32a6787a",
  "registry_before": {
   "revision": "2026-11-15.151",
   "sha256": "e5d10929b8c0cbdf6c7bcc48954bf86a986c37041304a6ce9ee0c71bff4efde7",

@@ -4,7 +4,7 @@
  "family_id": "event-family-config-migrated",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2499",
- "decision_section_sha256": "52249de338d2e2d03ecaa347cae44dc09cce8b0a9a6d24d08fdf74bb68b1edeb",
+ "decision_section_sha256": "1ae0619d3d12c70739e16474079732163a19592844e5c024bb899b0bd018085a",
  "registry_before": {
   "revision": "2026-11-16.137",
   "sha256": "bbe44daa64e385c0833b4ba8dfcd61ba6ec0821b1e5ab4463f4b2e06c4c43046",

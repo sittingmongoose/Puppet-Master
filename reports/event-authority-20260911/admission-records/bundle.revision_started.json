@@ -4,7 +4,7 @@
  "family_id": "event-family-bundle-revision-started",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2467",
- "decision_section_sha256": "fc1794b70aab8a82d1d60259bd6218ceff0c8f8822b2dbad205936ea5b6b5e15",
+ "decision_section_sha256": "004388d34977e62eb270cf78e8b4f4cbf052ba09cb3fbbef43d6ed1e84387d24",
  "registry_before": {
   "revision": "2026-11-16.93",
   "sha256": "b792a9c1340cdeb0877068ddf67bd603cd29c85cfa8c1608628550992fecbbe7",

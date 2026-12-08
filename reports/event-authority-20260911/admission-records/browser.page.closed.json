@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-page-closed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2168",
- "decision_section_sha256": "f7c6c811c19227dd47dece5711fd86bc3769e40b26dde7c17e6c1c50fd497304",
+ "decision_section_sha256": "ce2135f7493a3c1aa950101d5a6732609b2f9ce1cd186eff80590cd394186ad9",
  "registry_before": {
   "revision": "2026-11-16.31",
   "sha256": "66fd253aef61690b55ad7ea3149dff23b61b3f89ae098b3a067b0a472baa3400",

@@ -4,7 +4,7 @@
  "family_id": "event-family-bsd-advice-emitted",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2209",
- "decision_section_sha256": "e217a10cc39d2b9770fae444fe2c29b26a705f36126aaef791598d5e1afe9c57",
+ "decision_section_sha256": "55b6f58fa297df00c0a1e62626af7f49b62c5c5c8fee078000fb2cd3767c4c68",
  "registry_before": {
   "revision": "2026-11-16.72",
   "sha256": "295087acdd31891d5e2db8129994305368a359ecb535c7f2d72b2f5bcefa2384",

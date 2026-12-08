@@ -4,7 +4,7 @@
  "family_id": "event-family-bsd-review-failed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2220",
- "decision_section_sha256": "f31e899659924a7d81355aa04ac26089148ea004ec509edf8cb7a3bbc6a95fc9",
+ "decision_section_sha256": "3cf4adc1a2fb939876f5ec9c2846c5248b89f7f342df67ace9a3f872e2ee29b2",
  "registry_before": {
   "revision": "2026-11-16.83",
   "sha256": "26040c231c9ae5d581a6b4e3cdc38d6c09a1254f7f34c248a35920e7dab68d1b",

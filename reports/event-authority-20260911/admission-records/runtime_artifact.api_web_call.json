@@ -4,7 +4,7 @@
  "family_id": "event-family-runtime-artifact-api-web-call",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2375",
- "decision_section_sha256": "7c4eef719f7380a4d4dfd0da86bdf92858fe4cab43b24bcad04c6284386372a9",
+ "decision_section_sha256": "de77c2095a90a4c8a4d4ae4a453b5de2da6e354c7a83a89d9704bad77aac3b92",
  "registry_before": {
   "revision": "2026-11-16.238",
   "sha256": "00ee0f0b2999b95c5cf144b1ba9b70fdda03a9e0e14f0d1a2e6e5a6554c0ada2",

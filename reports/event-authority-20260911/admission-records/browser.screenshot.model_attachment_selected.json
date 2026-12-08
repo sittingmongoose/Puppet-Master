@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-screenshot-model-attachment-selected",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2201",
- "decision_section_sha256": "133aa3b6f8248eb9a81f17e8fe2ed851e2e19f28e10bef269e4afcc92d97109b",
+ "decision_section_sha256": "af603c74713cd3c5776ecc9fd315b438d1f10fda09986ef1ec92af7c65b90745",
  "registry_before": {
   "revision": "2026-11-16.64",
   "sha256": "8c2e96452cce44befe76370b9153638c2352423069fdeb9eaf361c1eed16937b",

@@ -4,7 +4,7 @@
  "family_id": "event-family-memory-index-lexical-rebuild-started",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2328",
- "decision_section_sha256": "a389209a8803864e35b1b91dcdee90271ee05933b60adf3ed48c4cdb4c6dd670",
+ "decision_section_sha256": "9576de50cd66db7805adda00590748ff09f5d54d9cdd01fe4f1118c0f02b5d20",
  "registry_before": {
   "revision": "2026-11-16.191",
   "sha256": "7d6785ebee1aacdda4f78be9199ef28e88d73f92be64b00b60d1e0ab0f49b732",

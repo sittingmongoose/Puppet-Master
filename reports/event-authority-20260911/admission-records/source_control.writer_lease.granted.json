@@ -4,7 +4,7 @@
  "family_id": "event-family-source-control-writer-lease-granted",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-666",
- "decision_section_sha256": "aef8b670d303c21105e3ecbb3b08361cddfef6b0d1ce72cf537ea2d31a1ea986",
+ "decision_section_sha256": "95868de7d586b5078eb725e528bb92721faa5c9aff8134a826926e33556b0208",
  "registry_before": {
   "revision": "2026-11-15.146",
   "sha256": "44a7eda35889a943b0bc12d4d546cf96c827aecc1d22d7d229f075d057b0c61d",
