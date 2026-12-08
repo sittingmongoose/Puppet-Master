@@ -167,10 +167,16 @@ def run_check(name, context):
     return result is True
 
 
-def run_all(root=ROOT, *, names=None):
+def run_all(root=ROOT, *, names=None, progress=None):
     context = Context(root)
     try:
-        return {name: run_check(name, context) is True for name in (names or CHECKS)}
+        selected = list(names or CHECKS)
+        results = {}
+        for index, name in enumerate(selected, 1):
+            if progress:
+                progress(index, len(selected), name)
+            results[name] = run_check(name, context) is True
+        return results
     finally:
         context.close()
 

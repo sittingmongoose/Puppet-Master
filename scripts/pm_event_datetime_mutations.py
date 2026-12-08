@@ -1338,7 +1338,8 @@ def _judge(row, entry, run, problems, label):
         problems.append("%s: witness %s did not fail; the mutation survived" % (label, entry["witness"]))
 
 
-def run_mutations(root=None, *, only=None, time_limit=180, survivor_time_limit=3600, progress=None):
+def run_mutations(root=None, *, only=None, time_limit=180, survivor_time_limit=3600, progress=None,
+                  self_check_progress=None):
     """Replay every committed mutant. Pass means: every self-check passes on the
     intact code, the committed set is fresh, every mutant builds and makes its
     witness fail, and every declared survivor survives every self-check and
@@ -1348,7 +1349,7 @@ def run_mutations(root=None, *, only=None, time_limit=180, survivor_time_limit=3
     spec = load_spec(root)
     sources = _sources(root)
     problems = []
-    intact = selfcheck.run_all(root)
+    intact = selfcheck.run_all(root, progress=self_check_progress)
     for name, ok in intact.items():
         if not ok:
             problems.append("intact self-check fails: " + name)
@@ -1438,15 +1439,19 @@ def run_mutations(root=None, *, only=None, time_limit=180, survivor_time_limit=3
             "statements": statements, "native_authority": "NOT_RUN"}
 
 
-def self_test(root=None):
+def self_test(root=None, progress=None):
     """The fast self-check: every self-check passes and the committed set is fresh."""
     import pm_event_datetime_selfcheck as selfcheck
-    checks = selfcheck.run_all(root or ROOT)
+    checks = selfcheck.run_all(root or ROOT, progress=progress)
     flags, problems, totals = freshness_checks(root)
     checks.update(flags)
     failures = sorted(name for name, ok in checks.items() if not ok)
     return {"status": "fail" if failures else "pass", "checks": len(checks), "failures": failures,
             "freshness_problems": problems, "totals": totals}
+
+
+def _print_self_check_progress(index, total, name):
+    print("self-check %d of %d %s" % (index, total, name), file=sys.stderr, flush=True)
 
 
 def main(argv=None):
@@ -1459,9 +1464,10 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.mutations:
         result = run_mutations(only=args.only, progress=lambda r: print(
-            "%-8s %s" % (r.get("result"), r.get("key") or r.get("id")), file=sys.stderr, flush=True))
+            "%-8s %s" % (r.get("result"), r.get("key") or r.get("id")), file=sys.stderr, flush=True),
+            self_check_progress=_print_self_check_progress)
     else:
-        result = self_test()
+        result = self_test(progress=_print_self_check_progress)
     text = json.dumps(result, indent=2)
     if args.out:
         args.out.write_text(text + "\n")
