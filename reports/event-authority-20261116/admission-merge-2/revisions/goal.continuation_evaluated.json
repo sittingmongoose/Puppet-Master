@@ -374,12 +374,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1558",
-       "line_start": 76733,
-       "line_end": 76733,
+       "line_start": 76781,
+       "line_end": 76781,
        "quote": "Bind this exact event to `RP-GOAL-THREAD-LIFETIME@1.0.0`, approved deck-1 Card 1 `G29` (DL-401).",
        "quote_check": "exact",
        "quote_scope": "unit SP-1558, Plans/storage-plan.md:76431-76502",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -394,12 +394,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1558",
-       "line_start": 76733,
-       "line_end": 76733,
+       "line_start": 76781,
+       "line_end": 76781,
        "quote": "Bind this exact event to `RP-GOAL-THREAD-LIFETIME@1.0.0`, approved deck-1 Card 1 `G29` (DL-401).",
        "quote_check": "exact",
        "quote_scope": "unit SP-1558, Plans/storage-plan.md:76431-76502",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -540,34 +540,34 @@
        "quote": "Phase 2 (wave 3 phase 2, 2026-11-13) implements these plans as a static reference oracle. `scripts/pm_w3h_events.py` derives one boolean observation per guard row from the complete boundary input (pub",
        "quote_check": "exact",
        "quote_scope": "unit ATS-1270, Plans/Automated_Testing_System.md:14998-15118",
-       "file_sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1"
+       "file_sha256": "9f081dc37a8f61fd97b8306d677276026bdfd912e5ebe6b598540d9d61f468cd"
       },
       {
        "path": "scripts/pm_w3h_events.py",
-       "line_start": 1240,
-       "line_end": 1240,
+       "line_start": 1255,
+       "line_end": 1255,
        "quote": "def verify_publication(w, mode='current'):",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "b5bdc2d8d107df163eedd6ae2c70fb02f6417503cf3e3be40ca23454f4b32d76"
+       "file_sha256": "e7bf9fa5d4729a3db274b4b50edd4104732d18eefff1f223035b051ae53b3ff4"
       },
       {
        "path": "scripts/pm_w3h_events.py",
-       "line_start": 1485,
-       "line_end": 1485,
+       "line_start": 1500,
+       "line_end": 1500,
        "quote": "def retained_read(w, read):",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "b5bdc2d8d107df163eedd6ae2c70fb02f6417503cf3e3be40ca23454f4b32d76"
+       "file_sha256": "e7bf9fa5d4729a3db274b4b50edd4104732d18eefff1f223035b051ae53b3ff4"
       },
       {
        "path": "scripts/pm_w3h_events.py",
-       "line_start": 1214,
-       "line_end": 1214,
+       "line_start": 1229,
+       "line_end": 1229,
        "quote": "ENTAILED = {",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "b5bdc2d8d107df163eedd6ae2c70fb02f6417503cf3e3be40ca23454f4b32d76"
+       "file_sha256": "e7bf9fa5d4729a3db274b4b50edd4104732d18eefff1f223035b051ae53b3ff4"
       }
      ],
      "carried_from": {

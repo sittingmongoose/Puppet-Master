@@ -3774,7 +3774,7 @@
        "line_end": 131,
        "quote": "\"$id\": \"pm.coordination_event.agent_registered.schema.v1\",",
        "excerpt_sha256": "6633f021ba1eacf35fc769ad2c0a5b95696cc740ba754ea411143a942ec99a24",
-       "file_sha256": "3f97c1a674a29fbfa67c965f83176121ed6bb0b05be3bfc7f239da33a2d0ac18",
+       "file_sha256": "eb60c0f2266c67741a5bf92f4bdcd45b7f9faec4d8930434066c1fc8178e2942",
        "quote_check": "exact"
       },
       {
@@ -3784,7 +3784,7 @@
        "line_end": 155,
        "quote": "\"const\": \"1.0.0\"",
        "excerpt_sha256": "3b7c4504fa7d3058d16568da658b953192177b7192a3a3fe8f6365f5fbd76b16",
-       "file_sha256": "3f97c1a674a29fbfa67c965f83176121ed6bb0b05be3bfc7f239da33a2d0ac18",
+       "file_sha256": "eb60c0f2266c67741a5bf92f4bdcd45b7f9faec4d8930434066c1fc8178e2942",
        "quote_check": "exact"
       },
       {
@@ -4041,7 +4041,7 @@
        "line_end": 140,
        "quote": "\"additionalProperties\": false,",
        "excerpt_sha256": "f5d1d00ea2aa4702c1ee804ffec360480a991fadf70ddcbc57fe3a96fc8ceba1",
-       "file_sha256": "3f97c1a674a29fbfa67c965f83176121ed6bb0b05be3bfc7f239da33a2d0ac18",
+       "file_sha256": "eb60c0f2266c67741a5bf92f4bdcd45b7f9faec4d8930434066c1fc8178e2942",
        "quote_check": "exact"
       },
       {
@@ -4051,7 +4051,7 @@
        "line_end": 133,
        "quote": "The first event of an agent: agent_revision is 1 and neither expected_previous_revision nor last_applied_event_id is present (CV-353 rule 4).",
        "excerpt_sha256": "8cdfbec099d396f6965874d60c0e4aee67c554ee579b8037b574d48e0fff17dd",
-       "file_sha256": "3f97c1a674a29fbfa67c965f83176121ed6bb0b05be3bfc7f239da33a2d0ac18",
+       "file_sha256": "eb60c0f2266c67741a5bf92f4bdcd45b7f9faec4d8930434066c1fc8178e2942",
        "quote_check": "exact"
       },
       {
@@ -4061,7 +4061,7 @@
        "line_end": 169,
        "quote": "\"const\": 1",
        "excerpt_sha256": "9e63da6c9a64afe72fbc6fb18d09f5c3084516cb21aa33e375ca97d28068c8c7",
-       "file_sha256": "3f97c1a674a29fbfa67c965f83176121ed6bb0b05be3bfc7f239da33a2d0ac18",
+       "file_sha256": "eb60c0f2266c67741a5bf92f4bdcd45b7f9faec4d8930434066c1fc8178e2942",
        "quote_check": "exact"
       },
       {
@@ -4071,7 +4071,7 @@
        "line_end": 173,
        "quote": "\"pattern\": \"^coordination:coordination\\\\.agent_registered:[\\\\s\\\\S]+:1$\"",
        "excerpt_sha256": "ec72d352406e5f7e3ec8d2bc61c6479ecbfcd76d7a6c89270d94d71053535893",
-       "file_sha256": "3f97c1a674a29fbfa67c965f83176121ed6bb0b05be3bfc7f239da33a2d0ac18",
+       "file_sha256": "eb60c0f2266c67741a5bf92f4bdcd45b7f9faec4d8930434066c1fc8178e2942",
        "quote_check": "exact"
       },
       {
@@ -4349,21 +4349,21 @@
       {
        "path": "Plans/storage_value_registry.json",
        "unit": "#/retention_policies RP-COORDINATION-180D",
-       "line_start": 329,
-       "line_end": 333,
+       "line_start": 333,
+       "line_end": 337,
        "quote": "\"anchor_kind\": \"run_completion\",",
        "excerpt_sha256": "8c1d57b7094dbf39650a46cf92816d48e8b9e68bbbe1e4c66c4d54c463cdc8cb",
-       "file_sha256": "89b03cc5cf961c24d432b5acc825552fc556b3e8e2bf0681131570792da90a8c",
+       "file_sha256": "702c80ee202e92f37e50df767e0a1ee6912d2c8563ef1d8a60bda20f21249ffe",
        "quote_check": "exact"
       },
       {
        "path": "Plans/storage_value_registry.json",
        "unit": "#/retention_policies RP-COORDINATION-180D",
-       "line_start": 333,
-       "line_end": 336,
+       "line_start": 337,
+       "line_end": 340,
        "quote": "\"ttl_seconds\": 15552000,",
        "excerpt_sha256": "5a7f0602580eb178c229f4d0fdd59e7e4e014b31c4158726c6471a7e74ad52cb",
-       "file_sha256": "89b03cc5cf961c24d432b5acc825552fc556b3e8e2bf0681131570792da90a8c",
+       "file_sha256": "702c80ee202e92f37e50df767e0a1ee6912d2c8563ef1d8a60bda20f21249ffe",
        "quote_check": "exact"
       },
       {
@@ -4746,7 +4746,7 @@
        "line_end": 822,
        "quote": "\"$ref\": \"#/$defs/durable_read_token\"",
        "excerpt_sha256": "2fc656f1f92ac55d17709f549c1c4fc449cdd0ef39ca112a58a17ef07c17d62e",
-       "file_sha256": "c4b3a52492d23b5325e07e3fb97a6d04f785d3beff3a81465dc9ed3653b3963d",
+       "file_sha256": "1cdcc256711d9ca0fb607a74144ea81e9e185bbc907b650262ade7cac92b1ee8",
        "quote_check": "exact"
       },
       {
@@ -4756,7 +4756,7 @@
        "line_end": 1259,
        "quote": "\"source_selection\"",
        "excerpt_sha256": "3cc01a861777f348d123bc258456c7d57bad9e37a13b8380607ac6bed6711529",
-       "file_sha256": "c4b3a52492d23b5325e07e3fb97a6d04f785d3beff3a81465dc9ed3653b3963d",
+       "file_sha256": "1cdcc256711d9ca0fb607a74144ea81e9e185bbc907b650262ade7cac92b1ee8",
        "quote_check": "exact"
       },
       {
@@ -4933,7 +4933,7 @@
        "line_end": 875,
        "quote": "\"case_id\": \"registered_with_expected_previous_revision\",",
        "excerpt_sha256": "462d375eaccd482d7433a89b45c44718ef0e578277f89634b323ce3e5c04562d",
-       "file_sha256": "8a7b247966926b213fce134cbc48c9836bacfe7972830c50e45262b744bcfe37",
+       "file_sha256": "f22696aef016150bd60ea2971c4a022aa022da898937c35e139ce575fde8c626",
        "quote_check": "exact"
       },
       {
@@ -4943,7 +4943,7 @@
        "line_end": 914,
        "quote": "\"expected_rejection\": \"identity_recipe\",",
        "excerpt_sha256": "f9f2534092d7b3e38e83db07be69f016d5d311137cf67477eceec80ad6028c38",
-       "file_sha256": "8a7b247966926b213fce134cbc48c9836bacfe7972830c50e45262b744bcfe37",
+       "file_sha256": "f22696aef016150bd60ea2971c4a022aa022da898937c35e139ce575fde8c626",
        "quote_check": "exact"
       },
       {
@@ -4953,7 +4953,7 @@
        "line_end": 2178,
        "quote": "\"expected_event_id\": \"evt_coordination_49a4280d7f29128baa0e5a0c11fe511e079452eba26e871675942e4de8ce4d91\"",
        "excerpt_sha256": "2f7dfcf97f5d5f1b08937cea5aa35033c7dcc17775f0ff1ff2dca50673bcb533",
-       "file_sha256": "8a7b247966926b213fce134cbc48c9836bacfe7972830c50e45262b744bcfe37",
+       "file_sha256": "f22696aef016150bd60ea2971c4a022aa022da898937c35e139ce575fde8c626",
        "quote_check": "exact"
       },
       {
@@ -4963,7 +4963,7 @@
        "line_end": 2561,
        "quote": "\"expected\": \"coordination_conflict:already_terminal\"",
        "excerpt_sha256": "3244d868a9e9f3c9965a78273fb4fc6ef83d7d2a200c1177f43983fa12fa0338",
-       "file_sha256": "8a7b247966926b213fce134cbc48c9836bacfe7972830c50e45262b744bcfe37",
+       "file_sha256": "f22696aef016150bd60ea2971c4a022aa022da898937c35e139ce575fde8c626",
        "quote_check": "exact"
       },
       {
@@ -4973,7 +4973,7 @@
        "line_end": 3310,
        "quote": "\"expected\": \"quarantined_before_append\"",
        "excerpt_sha256": "f69fc40265ddf9106851b1bd35f9148d3f2252b8ecd14fc33b71efa853a896d7",
-       "file_sha256": "8a7b247966926b213fce134cbc48c9836bacfe7972830c50e45262b744bcfe37",
+       "file_sha256": "f22696aef016150bd60ea2971c4a022aa022da898937c35e139ce575fde8c626",
        "quote_check": "exact"
       },
       {

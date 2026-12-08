@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/144",
-       "line_start": 10330,
-       "line_end": 10410,
+       "line_start": 10336,
+       "line_end": 10416,
        "quote": "\"event_type\": \"forge.webhook.rejected\"",
        "quote_line": 10333,
-       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+       "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51",
        "quote_check": "exact"
       }
      ]
@@ -248,22 +248,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1234",
-       "line_start": 65954,
-       "line_end": 65954,
+       "line_start": 65961,
+       "line_end": 65961,
        "quote": "Generation invariants for forge.webhook.rejected: correct ID recipes, actual seed-issuance provenance,",
        "quote_check": "exact",
        "quote_scope": "unit SP-1234, Plans/storage-plan.md:65552-65741",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1234",
-       "line_start": 65899,
-       "line_end": 65899,
+       "line_start": 65906,
+       "line_end": 65906,
        "quote": "The forge.webhook.rejected count-equality oracle uses a completely covered prefix with one exact matching",
        "quote_check": "exact",
        "quote_scope": "unit SP-1234, Plans/storage-plan.md:65552-65741",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       }
      ],
      "carried_from": {

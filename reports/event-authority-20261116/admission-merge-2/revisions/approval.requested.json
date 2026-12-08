@@ -250,46 +250,46 @@
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-580",
-        "line_start": 38438,
-        "line_end": 38438,
+        "line_start": 40497,
+        "line_end": 40497,
         "quote": "For approval.requested alone, source codec",
-        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+        "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
        }
       },
       {
        "path": "scripts/pm-dt-event-contracts.py",
        "unit": "identity_subjects",
-       "line_start": 633,
-       "line_end": 633,
+       "line_start": 665,
+       "line_end": 665,
        "quote": "return [canonical(payload[k]).decode('utf-8') if k == 'blocked_sequence' else payload[k]",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
         "path": "scripts/pm-dt-event-contracts.py",
         "unit": "identity_subjects",
-        "line_start": 633,
-        "line_end": 633,
+        "line_start": 665,
+        "line_end": 665,
         "quote": "return [canonical(payload[k]).decode('utf-8') if k == 'blocked_sequence' else payload[k]",
-        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+        "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264"
        }
       },
       {
        "path": "scripts/pm-dt-event-contracts.py",
        "unit": "sweep2b",
-       "line_start": 626,
-       "line_end": 626,
+       "line_start": 658,
+       "line_end": 658,
        "quote": "'blocked_valid': unsigned_integer_valid(payload['blocked_sequence']) if blocked else True,",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
         "path": "scripts/pm-dt-event-contracts.py",
         "unit": "sweep2b",
-        "line_start": 626,
-        "line_end": 626,
+        "line_start": 658,
+        "line_end": 658,
         "quote": "'blocked_valid': unsigned_integer_valid(payload['blocked_sequence']) if blocked else True,",
-        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+        "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264"
        }
       },
       {
@@ -304,10 +304,10 @@
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-600",
-        "line_start": 34895,
-        "line_end": 34895,
+        "line_start": 35730,
+        "line_end": 35730,
         "quote": "For approval.requested alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
-        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+        "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
        }
       }
      ],
@@ -326,12 +326,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-600",
-       "line_start": 35598,
-       "line_end": 35598,
+       "line_start": 35729,
+       "line_end": 35729,
        "quote": "For approval.requested alone, current writer and retry paths refuse",
        "quote_check": "exact",
        "quote_scope": "unit CV-600, Plans/Contracts_V0.md:35492-35531",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-600",
@@ -344,73 +344,73 @@
       {
        "path": "scripts/pm-dt-event-contracts.py",
        "unit": "identity_subjects",
-       "line_start": 633,
-       "line_end": 633,
+       "line_start": 665,
+       "line_end": 665,
        "quote": "return [canonical(payload[k]).decode('utf-8') if k == 'blocked_sequence' else payload[k]",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
         "path": "scripts/pm-dt-event-contracts.py",
         "unit": "identity_subjects",
-        "line_start": 633,
-        "line_end": 633,
+        "line_start": 665,
+        "line_end": 665,
         "quote": "return [canonical(payload[k]).decode('utf-8') if k == 'blocked_sequence' else payload[k]",
-        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+        "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264"
        }
       },
       {
        "path": "scripts/pm-dt-event-contracts.py",
        "unit": "sweep2b",
-       "line_start": 515,
-       "line_end": 515,
+       "line_start": 542,
+       "line_end": 542,
        "quote": "return pm_event_numbers.producer_semantic_digest(event)",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
         "path": "scripts/pm-dt-event-contracts.py",
         "unit": "sweep2b",
-        "line_start": 515,
-        "line_end": 515,
+        "line_start": 542,
+        "line_end": 542,
         "quote": "return pm_event_numbers.producer_semantic_digest(event)",
-        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+        "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264"
        }
       },
       {
        "path": "scripts/pm-dt-event-contracts.py",
        "unit": "sweep2b",
-       "line_start": 882,
-       "line_end": 882,
+       "line_start": 1061,
+       "line_end": 1061,
        "quote": "yield 'src_replay', {'historical': historical, 'replay_policy': event['replay_policy'], 'producer_refusal': producer_refusal(event)}",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
         "path": "scripts/pm-dt-event-contracts.py",
         "unit": "sweep2b",
-        "line_start": 882,
-        "line_end": 882,
+        "line_start": 1061,
+        "line_end": 1061,
         "quote": "yield 'src_replay', {'historical': historical, 'replay_policy': event['replay_policy'], 'producer_refusal': producer_refusal(event)}",
-        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+        "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264"
        }
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-600",
-       "line_start": 35599,
-       "line_end": 35599,
+       "line_start": 35730,
+       "line_end": 35730,
        "quote": "For approval.requested alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-600, Plans/Contracts_V0.md:35492-35531",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-600",
-        "line_start": 34895,
-        "line_end": 34895,
+        "line_start": 35730,
+        "line_end": 35730,
         "quote": "For approval.requested alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
-        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+        "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
        }
       }
      ],
@@ -438,10 +438,10 @@
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-580",
-        "line_start": 38435,
-        "line_end": 38435,
+        "line_start": 40494,
+        "line_end": 40494,
         "quote": "retention_policy_ref = RP-AUTHORITY-INDEFINITE",
-        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+        "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
        },
        "locator_maintenance": {
         "authority": "MERGE2-FIX3",
@@ -464,19 +464,19 @@
       {
        "path": "scripts/pm-dt-event-contracts.py",
        "unit": "sweep2b",
-       "line_start": 2576,
-       "line_end": 2576,
+       "line_start": 2724,
+       "line_end": 2724,
        "quote": "now_refusal, now = exact_instant(value['now'])",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "22600bbd03cdd58a65de95caac79d0a206c34a51a3055cccabbf6c1be9a2b9e1",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
         "path": "scripts/pm-dt-event-contracts.py",
         "unit": "sweep2b",
-        "line_start": 2486,
-        "line_end": 2486,
+        "line_start": 2724,
+        "line_end": 2724,
         "quote": "now_refusal, now = exact_instant(value['now'])",
-        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+        "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264"
        }
       }
      ],
@@ -526,19 +526,19 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-600",
-       "line_start": 35597,
-       "line_end": 35597,
+       "line_start": 35728,
+       "line_end": 35728,
        "quote": "For approval.requested alone, the explicit lifecycle transition is",
        "quote_check": "exact",
        "quote_scope": "unit CV-600, Plans/Contracts_V0.md:35492-35531",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-600",
-        "line_start": 34893,
-        "line_end": 34893,
+        "line_start": 35728,
+        "line_end": 35728,
         "quote": "For approval.requested alone, the explicit lifecycle transition is",
-        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+        "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
        }
       }
      ],
@@ -557,19 +557,19 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-580",
-       "line_start": 40458,
-       "line_end": 40458,
+       "line_start": 40496,
+       "line_end": 40496,
        "quote": "For approval.requested alone, its SP-278/DL-076 checkpoint",
        "quote_check": "exact",
        "quote_scope": "unit SP-580, Plans/storage-plan.md:40196-40237",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-580",
-        "line_start": 38437,
-        "line_end": 38437,
+        "line_start": 40496,
+        "line_end": 40496,
         "quote": "For approval.requested alone, its SP-278/DL-076 checkpoint",
-        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+        "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
        }
       },
       {
@@ -623,28 +623,28 @@
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-580",
-        "line_start": 38435,
-        "line_end": 38435,
+        "line_start": 40494,
+        "line_end": 40494,
         "quote": "Withdrawal first cuts off this family's append admission",
-        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+        "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
        }
       },
       {
        "path": "scripts/pm-dt-event-contracts.py",
        "unit": "sweep2b",
-       "line_start": 1247,
-       "line_end": 1247,
+       "line_start": 1458,
+       "line_end": 1458,
        "quote": "custody = _CUSTODY['dispatcher'].resolve(original_ref(completed, event), binding, disclose=lambda b: True)",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
         "path": "scripts/pm-dt-event-contracts.py",
         "unit": "sweep2b",
-        "line_start": 1224,
-        "line_end": 1224,
+        "line_start": 1458,
+        "line_end": 1458,
         "quote": "custody = _CUSTODY['dispatcher'].resolve(original_ref(completed, event), binding, disclose=lambda b: True)",
-        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+        "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264"
        }
       },
       {
@@ -659,10 +659,10 @@
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-600",
-        "line_start": 34895,
-        "line_end": 34895,
+        "line_start": 35730,
+        "line_end": 35730,
         "quote": "For approval.requested alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
-        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+        "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
        }
       }
      ],
@@ -694,32 +694,32 @@
        "unit": "ATS-290",
        "quote_check": "exact",
        "quote_scope": "unit ATS-290, Plans/Automated_Testing_System.md:9075-9111",
-       "file_sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1",
+       "file_sha256": "9f081dc37a8f61fd97b8306d677276026bdfd912e5ebe6b598540d9d61f468cd",
        "source_citation": {
-        "line_end": 9044,
-        "line_start": 9044,
+        "line_end": 9114,
+        "line_start": 9114,
         "path": "Plans/Automated_Testing_System.md",
         "quote": "For approval.requested alone, round-1 fixtures refuse",
         "unit": "ATS-290",
-        "file_sha256": "e1c8a84c145a3aaaa0738971f76db5fa0bf94f59c0149e76f4131e8579a6971d"
+        "file_sha256": "9f081dc37a8f61fd97b8306d677276026bdfd912e5ebe6b598540d9d61f468cd"
        }
       },
       {
-       "line_end": 8207,
-       "line_start": 8207,
+       "line_end": 8239,
+       "line_start": 8239,
        "path": "Plans/dt_event_contract_fixtures.json",
        "quote": "\"producer_semantic_digest\": \"be977f69cdf90e0f89f918f17a4fde8361bd58661f54483527ebf6675b105eed\"",
        "unit": "#/families/0",
        "quote_check": "exact",
        "quote_scope": "unit #/families/0, Plans/dt_event_contract_fixtures.json:4-8756",
-       "file_sha256": "dfffb41693d0ff84794855c680a139ded4395efe289c6aca3c529741c7321f4e",
+       "file_sha256": "6b538ef47419ed9889b6478b3c16d346fba1d97b4901609c750130a7f4f31bac",
        "source_citation": {
-        "line_end": 8207,
-        "line_start": 8207,
+        "line_end": 8239,
+        "line_start": 8239,
         "path": "Plans/dt_event_contract_fixtures.json",
         "quote": "\"producer_semantic_digest\": \"be977f69cdf90e0f89f918f17a4fde8361bd58661f54483527ebf6675b105eed\"",
         "unit": "approval.requested retry_oracle",
-        "file_sha256": "b3432bfcdfc68263dcf0b00b8ed0c7d9ee518ed63f4132e146edc18ceca40365"
+        "file_sha256": "6b538ef47419ed9889b6478b3c16d346fba1d97b4901609c750130a7f4f31bac"
        },
        "json_pointer": "#/families/0"
       },
@@ -733,48 +733,48 @@
        "quote_scope": "unit SP-580, Plans/storage-plan.md:40196-40237",
        "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
        "source_citation": {
-        "line_end": 38439,
-        "line_start": 38439,
+        "line_end": 40498,
+        "line_start": 40498,
         "path": "Plans/storage-plan.md",
         "quote": "For approval.requested, boolean authority/context flags are exact booleans",
         "unit": "SP-580",
-        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+        "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
        }
       },
       {
-       "line_end": 2595,
-       "line_start": 2595,
+       "line_end": 3148,
+       "line_start": 3148,
        "path": "scripts/pm-dt-event-contracts.py",
        "quote": "def family_checks(c, inputs, check):",
        "unit": "complete original suite",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
-        "line_end": 2572,
-        "line_start": 2572,
+        "line_end": 3148,
+        "line_start": 3148,
         "path": "scripts/pm-dt-event-contracts.py",
         "quote": "def family_checks(c, inputs, check):",
         "unit": "complete original suite",
-        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+        "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264"
        }
       },
       {
-       "line_end": 1411,
-       "line_start": 1411,
+       "line_end": 1625,
+       "line_start": 1625,
        "path": "scripts/pm-dt-event-contracts.py",
        "quote": "def retained_custody_checks(c, f, schemas, check):",
        "unit": "sealed receipt and store",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
-        "line_end": 1388,
-        "line_start": 1388,
+        "line_end": 1625,
+        "line_start": 1625,
         "path": "scripts/pm-dt-event-contracts.py",
         "quote": "def retained_custody_checks(c, f, schemas, check):",
         "unit": "sealed receipt and store",
-        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+        "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264"
        }
       },
       {
@@ -803,50 +803,50 @@
        "unit": "coverage control",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "fedacd8204d3579d61670ce2156b078fd3e2325b18ea7e74c1457b00eee96404",
+       "file_sha256": "a5af77df88ce7554626401e6ee823b979c14e3e26a6dc38a96f8574efc41abc8",
        "source_citation": {
         "line_end": 44,
         "line_start": 44,
         "path": "scripts/pm-dt-c12-closure.py",
         "quote": "check(schema['uncontrolled_rules'] == 0",
         "unit": "coverage control",
-        "file_sha256": "fedacd8204d3579d61670ce2156b078fd3e2325b18ea7e74c1457b00eee96404"
+        "file_sha256": "a5af77df88ce7554626401e6ee823b979c14e3e26a6dc38a96f8574efc41abc8"
        }
       },
       {
-       "line_end": 2283,
-       "line_start": 2283,
+       "line_end": 2498,
+       "line_start": 2498,
        "path": "scripts/pm-dt-event-contracts.py",
        "quote": "def number_corpus_checks(c, f, schemas, check):",
        "unit": "shared numbers",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
-        "line_end": 2260,
-        "line_start": 2260,
+        "line_end": 2498,
+        "line_start": 2498,
         "path": "scripts/pm-dt-event-contracts.py",
         "quote": "def number_corpus_checks(c, f, schemas, check):",
         "unit": "shared numbers",
-        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+        "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264"
        }
       },
       {
-       "line_end": 2134,
-       "line_start": 2134,
+       "line_end": 2349,
+       "line_start": 2349,
        "path": "scripts/pm-dt-event-contracts.py",
        "quote": "def datetime_checks(c, f, schemas, check):",
        "unit": "shared datetime",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
-        "line_end": 2111,
-        "line_start": 2111,
+        "line_end": 2349,
+        "line_start": 2349,
         "path": "scripts/pm-dt-event-contracts.py",
         "quote": "def datetime_checks(c, f, schemas, check):",
         "unit": "shared datetime",
-        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+        "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264"
        }
       }
      ],

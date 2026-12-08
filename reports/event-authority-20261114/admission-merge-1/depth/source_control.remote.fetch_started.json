@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/180",
-       "line_start": 12895,
-       "line_end": 12937,
+       "line_start": 12902,
+       "line_end": 12944,
        "quote": "\"event_type\": \"source_control.remote.fetch_started\"",
        "quote_line": 12898,
-       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+       "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51",
        "quote_check": "exact"
       }
      ]
@@ -179,11 +179,11 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1255",
-       "line_start": 66663,
-       "line_end": 66663,
+       "line_start": 66670,
+       "line_end": 66670,
        "quote": "Retention of the original source fact source_control_remote_fetch_started_fact is the same as its saved event history (DL-510",
        "quote_check": "exact",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
        "quote_scope": "unit SP-1255, Plans/storage-plan.md:66314-66427"
       },
       {

@@ -61,7 +61,7 @@
        "quote": "live.session.started 1.0.0 — newly authored owner contract, prepared without admission.",
        "quote_check": "exact",
        "quote_scope": "unit N2-219, Plans/newtools.md:9550-9736",
-       "file_sha256": "e62584d95cc3c790553b46d5994350c3633a63aac91f71788102160d5d88a443",
+       "file_sha256": "078c3f41bf3512a038e97020ee7698e855069404fbc64a9fb398ef7b5e4236a4",
        "source_citation": {
         "path": "Plans/newtools.md",
         "unit": "N2-219",
@@ -92,7 +92,7 @@
        "quote": "Producer: Unified live-visualization orchestrator launch hook. After successful target launch, record its actual\n  target identity before reporting session start to chat. Do not emit",
        "quote_check": "exact",
        "quote_scope": "unit N2-219, Plans/newtools.md:9550-9736",
-       "file_sha256": "e62584d95cc3c790553b46d5994350c3633a63aac91f71788102160d5d88a443",
+       "file_sha256": "078c3f41bf3512a038e97020ee7698e855069404fbc64a9fb398ef7b5e4236a4",
        "source_citation": {
         "path": "Plans/newtools.md",
         "unit": "N2-219",
@@ -110,7 +110,7 @@
        "quote": "Round 7 authenticated history for live.session.started: retained read, checkpoint and rebuild accept supported\n  1.0.0 originals written with projector_replay_only as well as dedupe_",
        "quote_check": "exact",
        "quote_scope": "unit N2-219, Plans/newtools.md:9550-9736",
-       "file_sha256": "e62584d95cc3c790553b46d5994350c3633a63aac91f71788102160d5d88a443",
+       "file_sha256": "078c3f41bf3512a038e97020ee7698e855069404fbc64a9fb398ef7b5e4236a4",
        "source_citation": {
         "path": "Plans/newtools.md",
         "unit": "N2-219",
@@ -208,7 +208,7 @@
        "quote": "Idempotency key is sha256(canonical MessagePack\n  array [\"live.session.started\", \"1.0.0\", actual project_id, live_session_id]); the ordered tuple is unambiguous,\n  never delimiter conc",
        "quote_check": "exact",
        "quote_scope": "unit N2-219, Plans/newtools.md:9550-9736",
-       "file_sha256": "e62584d95cc3c790553b46d5994350c3633a63aac91f71788102160d5d88a443",
+       "file_sha256": "078c3f41bf3512a038e97020ee7698e855069404fbc64a9fb398ef7b5e4236a4",
        "source_citation": {
         "path": "Plans/newtools.md",
         "unit": "N2-219",
@@ -239,7 +239,7 @@
        "quote": "Replay: event delivery and passive reads execute no external action; exact duplicates leave the index state unchanged.\n  Actual original run/Doctor source custody plus canonical even",
        "quote_check": "exact",
        "quote_scope": "unit N2-219, Plans/newtools.md:9550-9736",
-       "file_sha256": "e62584d95cc3c790553b46d5994350c3633a63aac91f71788102160d5d88a443",
+       "file_sha256": "078c3f41bf3512a038e97020ee7698e855069404fbc64a9fb398ef7b5e4236a4",
        "source_citation": {
         "path": "Plans/newtools.md",
         "unit": "N2-219",
@@ -257,7 +257,7 @@
        "quote": "Round 7 authenticated history for live.session.started: retained read, checkpoint and rebuild accept supported\n  1.0.0 originals written with projector_replay_only as well as dedupe_",
        "quote_check": "exact",
        "quote_scope": "unit N2-219, Plans/newtools.md:9550-9736",
-       "file_sha256": "e62584d95cc3c790553b46d5994350c3633a63aac91f71788102160d5d88a443",
+       "file_sha256": "078c3f41bf3512a038e97020ee7698e855069404fbc64a9fb398ef7b5e4236a4",
        "source_citation": {
         "path": "Plans/newtools.md",
         "unit": "N2-219",
@@ -283,12 +283,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-642",
-       "line_start": 50207,
-       "line_end": 50217,
+       "line_start": 50214,
+       "line_end": 50224,
        "quote": "  Current selected assignment (2026-11-19): live.session.started@1.0.0 is registered for project_only in Plans/event_family_registry.json,\n  as recorded by Plans/Decision_Log.md#DL-2322. Its event history selects RP-RUNTIME-365D@1.0.0; Plans/storage-plan.md#SP-642\n  owns the event policy''s existing anchors, counts, holds and deletion rules. Separate stored-value assignment:\n  ds15_live_session_started_checkpoint uses RP-PROJECTION-3GEN@1.0.0 under Plans/Decision_Log.md#DL-500; this assigns\n  that stored value, not event history. Separate checkpoint assignment: ds15_live_session_started_checkpoint uses\n  RP-PROJECTION-3GEN@1.0.0 under its existing Plans/storage-plan.md#SP-642 contract; checkpoint retention grants\n  no event/source deletion. Original sources and coherent backups retain their independent owner policies; the event\n  lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope,\n  original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved\n  required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance\n  seal follows.'",
        "quote_check": "exact",
        "quote_scope": "unit SP-642, Plans/storage-plan.md:49862-49968",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-642",
@@ -358,7 +358,7 @@
        "quote": "backup/restore covers original\n  log, receipts and the source closure; mandatory original custody missing or unverifiable fences retry and disclosure.\n  The derived checkpoint is rebui",
        "quote_check": "exact",
        "quote_scope": "unit N2-219, Plans/newtools.md:9550-9736",
-       "file_sha256": "e62584d95cc3c790553b46d5994350c3633a63aac91f71788102160d5d88a443",
+       "file_sha256": "078c3f41bf3512a038e97020ee7698e855069404fbc64a9fb398ef7b5e4236a4",
        "source_citation": {
         "path": "Plans/newtools.md",
         "unit": "N2-219",
@@ -376,7 +376,7 @@
        "quote": "Round 7 authenticated history for live.session.started: retained read, checkpoint and rebuild accept supported\n  1.0.0 originals written with projector_replay_only as well as dedupe_",
        "quote_check": "exact",
        "quote_scope": "unit N2-219, Plans/newtools.md:9550-9736",
-       "file_sha256": "e62584d95cc3c790553b46d5994350c3633a63aac91f71788102160d5d88a443",
+       "file_sha256": "078c3f41bf3512a038e97020ee7698e855069404fbc64a9fb398ef7b5e4236a4",
        "source_citation": {
         "path": "Plans/newtools.md",
         "unit": "N2-219",
@@ -407,7 +407,7 @@
        "quote": "Producer: Unified live-visualization orchestrator launch hook. After successful target launch, record its actual\n  target identity before reporting session start to chat. Do not emit",
        "quote_check": "exact",
        "quote_scope": "unit N2-219, Plans/newtools.md:9550-9736",
-       "file_sha256": "e62584d95cc3c790553b46d5994350c3633a63aac91f71788102160d5d88a443",
+       "file_sha256": "078c3f41bf3512a038e97020ee7698e855069404fbc64a9fb398ef7b5e4236a4",
        "source_citation": {
         "path": "Plans/newtools.md",
         "unit": "N2-219",
@@ -438,7 +438,7 @@
        "quote": "reader.ds15.live_session_started.v1@1.0.0, operating as Chat live_run_card started reader, reads only\n  this exact admitted event type at 1.0.0. It adopts SP-278 by name and DL-076''s",
        "quote_check": "exact",
        "quote_scope": "unit N2-219, Plans/newtools.md:9550-9736",
-       "file_sha256": "e62584d95cc3c790553b46d5994350c3633a63aac91f71788102160d5d88a443",
+       "file_sha256": "078c3f41bf3512a038e97020ee7698e855069404fbc64a9fb398ef7b5e4236a4",
        "source_citation": {
         "path": "Plans/newtools.md",
         "unit": "N2-219",
@@ -469,7 +469,7 @@
        "quote": "Round 7 authenticated history for live.session.started: retained read, checkpoint and rebuild accept supported\n  1.0.0 originals written with projector_replay_only as well as dedupe_",
        "quote_check": "exact",
        "quote_scope": "unit N2-219, Plans/newtools.md:9550-9736",
-       "file_sha256": "e62584d95cc3c790553b46d5994350c3633a63aac91f71788102160d5d88a443",
+       "file_sha256": "078c3f41bf3512a038e97020ee7698e855069404fbc64a9fb398ef7b5e4236a4",
        "source_citation": {
         "path": "Plans/newtools.md",
         "unit": "N2-219",
@@ -500,7 +500,7 @@
        "quote": "withdrawal definition was found for live.session.started.\n  This family is explicitly inside DL-045''s exact scope. No sibling definition is adopted.",
        "quote_check": "exact",
        "quote_scope": "unit N2-219, Plans/newtools.md:9550-9736",
-       "file_sha256": "e62584d95cc3c790553b46d5994350c3633a63aac91f71788102160d5d88a443",
+       "file_sha256": "078c3f41bf3512a038e97020ee7698e855069404fbc64a9fb398ef7b5e4236a4",
        "source_citation": {
         "path": "Plans/newtools.md",
         "unit": "N2-219",
@@ -531,7 +531,7 @@
        "quote": "Round 7 authenticated history for live.session.started: retained read, checkpoint and rebuild accept supported\n  1.0.0 originals written with projector_replay_only as well as dedupe_",
        "quote_check": "exact",
        "quote_scope": "unit N2-219, Plans/newtools.md:9550-9736",
-       "file_sha256": "e62584d95cc3c790553b46d5994350c3633a63aac91f71788102160d5d88a443",
+       "file_sha256": "078c3f41bf3512a038e97020ee7698e855069404fbc64a9fb398ef7b5e4236a4",
        "source_citation": {
         "path": "Plans/newtools.md",
         "unit": "N2-219",
@@ -562,7 +562,7 @@
        "quote": "Oracles: ATS-322 and scripts/pm-ds15-event-contracts.py exercise this exact closed payload and checkpoint identity.\n  Native obligations: original-outcome/append crash boundaries, re",
        "quote_check": "exact",
        "quote_scope": "unit N2-219, Plans/newtools.md:9550-9736",
-       "file_sha256": "e62584d95cc3c790553b46d5994350c3633a63aac91f71788102160d5d88a443",
+       "file_sha256": "078c3f41bf3512a038e97020ee7698e855069404fbc64a9fb398ef7b5e4236a4",
        "source_citation": {
         "path": "Plans/newtools.md",
         "unit": "N2-219",
@@ -580,7 +580,7 @@
        "quote": "Round 7 authenticated history for live.session.started: retained read, checkpoint and rebuild accept supported\n  1.0.0 originals written with projector_replay_only as well as dedupe_",
        "quote_check": "exact",
        "quote_scope": "unit N2-219, Plans/newtools.md:9550-9736",
-       "file_sha256": "e62584d95cc3c790553b46d5994350c3633a63aac91f71788102160d5d88a443",
+       "file_sha256": "078c3f41bf3512a038e97020ee7698e855069404fbc64a9fb398ef7b5e4236a4",
        "source_citation": {
         "path": "Plans/newtools.md",
         "unit": "N2-219",

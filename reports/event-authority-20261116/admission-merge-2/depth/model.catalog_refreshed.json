@@ -56,10 +56,10 @@
       {
        "path": "Plans/Models_System.md",
        "unit": "MS-199",
-       "line_start": 10585,
-       "line_end": 10585,
+       "line_start": 10621,
+       "line_end": 10621,
        "quote": "model.catalog_refreshed 1.0.0 — newly authored owner contract under DL-045.",
-       "file_sha256": "94fe510a10cb62e3da32b4c0c9294e1bf8d7a8a83a3ab457e67ce5901d236cdd",
+       "file_sha256": "8177e9f5a99eef162e8bfbace968cb21ea0e03e85752976faa2f25ae8fed2a3f",
        "quote_check": "exact",
        "quote_scope": "unit MS-199, Plans/Models_System.md:10585-10784",
        "source_citation": {
@@ -87,10 +87,10 @@
       {
        "path": "Plans/Models_System.md",
        "unit": "MS-199",
-       "line_start": 10611,
-       "line_end": 10612,
+       "line_start": 10647,
+       "line_end": 10648,
        "quote": "Adopt SP-286 first-AppendReceipt custody and CV-339 full-value v2 successor by name, including SP-336/SP-347 current\n  group-commit rules. Validate admission before append; absent membership, unresolved",
-       "file_sha256": "94fe510a10cb62e3da32b4c0c9294e1bf8d7a8a83a3ab457e67ce5901d236cdd",
+       "file_sha256": "8177e9f5a99eef162e8bfbace968cb21ea0e03e85752976faa2f25ae8fed2a3f",
        "quote_check": "exact",
        "quote_scope": "unit MS-199, Plans/Models_System.md:10585-10784",
        "source_citation": {
@@ -136,10 +136,10 @@
       {
        "path": "Plans/Models_System.md",
        "unit": "MS-199",
-       "line_start": 10631,
-       "line_end": 10632,
+       "line_start": 10667,
+       "line_end": 10668,
        "quote": "Exact envelope joins for model.catalog_refreshed: actor_ref is the non-empty non-secret actor reference retained\n  by the original Models manual or automatic catalog refresh: the accepted cmd.model.refr",
-       "file_sha256": "94fe510a10cb62e3da32b4c0c9294e1bf8d7a8a83a3ab457e67ce5901d236cdd",
+       "file_sha256": "8177e9f5a99eef162e8bfbace968cb21ea0e03e85752976faa2f25ae8fed2a3f",
        "quote_check": "exact",
        "quote_scope": "unit MS-199, Plans/Models_System.md:10585-10784",
        "source_citation": {
@@ -167,10 +167,10 @@
       {
        "path": "Plans/Models_System.md",
        "unit": "MS-199",
-       "line_start": 10631,
-       "line_end": 10632,
+       "line_start": 10667,
+       "line_end": 10668,
        "quote": "Exact envelope joins for model.catalog_refreshed: actor_ref is the non-empty non-secret actor reference retained\n  by the original Models manual or automatic catalog refresh: the accepted cmd.model.refr",
-       "file_sha256": "94fe510a10cb62e3da32b4c0c9294e1bf8d7a8a83a3ab457e67ce5901d236cdd",
+       "file_sha256": "8177e9f5a99eef162e8bfbace968cb21ea0e03e85752976faa2f25ae8fed2a3f",
        "quote_check": "exact",
        "quote_scope": "unit MS-199, Plans/Models_System.md:10585-10784",
        "source_citation": {
@@ -185,10 +185,10 @@
       {
        "path": "Plans/Models_System.md",
        "unit": "MS-199",
-       "line_start": 10618,
-       "line_end": 10619,
+       "line_start": 10654,
+       "line_end": 10655,
        "quote": "Identity digest is SHA-256 of UTF-8 compact JSON array [\"model.catalog_refreshed\", \"1.0.0\", storage_instance_id,\n  payload.project_id, payload.operation_id], with ensure_ascii=false, no whitespace and a",
-       "file_sha256": "94fe510a10cb62e3da32b4c0c9294e1bf8d7a8a83a3ab457e67ce5901d236cdd",
+       "file_sha256": "8177e9f5a99eef162e8bfbace968cb21ea0e03e85752976faa2f25ae8fed2a3f",
        "quote_check": "exact",
        "quote_scope": "unit MS-199, Plans/Models_System.md:10585-10784",
        "source_citation": {
@@ -203,10 +203,10 @@
       {
        "path": "Plans/Models_System.md",
        "unit": "MS-199",
-       "line_start": 10620,
-       "line_end": 10621,
+       "line_start": 10656,
+       "line_end": 10657,
        "quote": "application idempotency_key=application@1:{hex(server_id)}:{hex(owner_operation_id)}\n  exactly under CV-366.",
-       "file_sha256": "94fe510a10cb62e3da32b4c0c9294e1bf8d7a8a83a3ab457e67ce5901d236cdd",
+       "file_sha256": "8177e9f5a99eef162e8bfbace968cb21ea0e03e85752976faa2f25ae8fed2a3f",
        "quote_check": "exact",
        "quote_scope": "unit MS-199, Plans/Models_System.md:10585-10784",
        "source_citation": {
@@ -234,10 +234,10 @@
       {
        "path": "Plans/Models_System.md",
        "unit": "MS-199",
-       "line_start": 10618,
-       "line_end": 10619,
+       "line_start": 10654,
+       "line_end": 10655,
        "quote": "Identity digest is SHA-256 of UTF-8 compact JSON array [\"model.catalog_refreshed\", \"1.0.0\", storage_instance_id,\n  payload.project_id, payload.operation_id], with ensure_ascii=false, no whitespace and a",
-       "file_sha256": "94fe510a10cb62e3da32b4c0c9294e1bf8d7a8a83a3ab457e67ce5901d236cdd",
+       "file_sha256": "8177e9f5a99eef162e8bfbace968cb21ea0e03e85752976faa2f25ae8fed2a3f",
        "quote_check": "exact",
        "quote_scope": "unit MS-199, Plans/Models_System.md:10585-10784",
        "source_citation": {
@@ -252,10 +252,10 @@
       {
        "path": "Plans/Models_System.md",
        "unit": "MS-199",
-       "line_start": 10714,
-       "line_end": 10714,
+       "line_start": 10750,
+       "line_end": 10750,
        "quote": "model.catalog_refreshed append and current retry reject replay_policy=projector_replay_only as replay_only_not_appendable",
-       "file_sha256": "94fe510a10cb62e3da32b4c0c9294e1bf8d7a8a83a3ab457e67ce5901d236cdd",
+       "file_sha256": "8177e9f5a99eef162e8bfbace968cb21ea0e03e85752976faa2f25ae8fed2a3f",
        "quote_check": "exact",
        "quote_scope": "unit MS-199, Plans/Models_System.md:10585-10784",
        "source_citation": {
@@ -283,12 +283,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-602",
-       "line_start": 54570,
-       "line_end": 54578,
+       "line_start": 54577,
+       "line_end": 54585,
        "quote": "  Current selected assignment (2026-11-19): model.catalog_refreshed@1.0.0 is registered for application_or_project\n  in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2337. Its event history selects Application\n  = RP-MODEL-CATALOG-APPLICATION-90D@1.0.0 (anchor_kind=creation, cardinality_scope=instance), Project = RP-TELEMETRY-90D@1.0.0\n  (anchor_kind=creation, cardinality_scope=project); Plans/storage-plan.md#SP-602 owns the event policy''s existing\n  anchors, counts, holds and deletion rules. Original sources and coherent backups retain their independent owner\n  policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected\n  schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration\n  or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice\n  or governance seal follows.'",
        "quote_check": "exact",
        "quote_scope": "unit SP-602, Plans/storage-plan.md:54073-54318",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-602",
@@ -327,12 +327,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-602",
-       "line_start": 54570,
-       "line_end": 54578,
+       "line_start": 54577,
+       "line_end": 54585,
        "quote": "  Current selected assignment (2026-11-19): model.catalog_refreshed@1.0.0 is registered for application_or_project\n  in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2337. Its event history selects Application\n  = RP-MODEL-CATALOG-APPLICATION-90D@1.0.0 (anchor_kind=creation, cardinality_scope=instance), Project = RP-TELEMETRY-90D@1.0.0\n  (anchor_kind=creation, cardinality_scope=project); Plans/storage-plan.md#SP-602 owns the event policy''s existing\n  anchors, counts, holds and deletion rules. Original sources and coherent backups retain their independent owner\n  policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected\n  schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration\n  or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice\n  or governance seal follows.'",
        "quote_check": "exact",
        "quote_scope": "unit SP-602, Plans/storage-plan.md:54073-54318",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-602",
@@ -384,10 +384,10 @@
       {
        "path": "Plans/Models_System.md",
        "unit": "MS-199",
-       "line_start": 10666,
-       "line_end": 10667,
+       "line_start": 10702,
+       "line_end": 10703,
        "quote": "Profile rationale for model.catalog_refreshed: provider status bodies and sensitive provider/account details remain\n  behind authorized refs; account_id is an opaque Models identifier, never credentials",
-       "file_sha256": "94fe510a10cb62e3da32b4c0c9294e1bf8d7a8a83a3ab457e67ce5901d236cdd",
+       "file_sha256": "8177e9f5a99eef162e8bfbace968cb21ea0e03e85752976faa2f25ae8fed2a3f",
        "quote_check": "exact",
        "quote_scope": "unit MS-199, Plans/Models_System.md:10585-10784",
        "source_citation": {
@@ -402,10 +402,10 @@
       {
        "path": "Plans/Models_System.md",
        "unit": "MS-199",
-       "line_start": 10670,
-       "line_end": 10671,
+       "line_start": 10706,
+       "line_end": 10707,
        "quote": "Custody remains with shared model capability resolver refresh completion adapter and Storage''s original seglog/payload\n  owners. Store only bounded metadata and opaque authorized source refs; no transcr",
-       "file_sha256": "94fe510a10cb62e3da32b4c0c9294e1bf8d7a8a83a3ab457e67ce5901d236cdd",
+       "file_sha256": "8177e9f5a99eef162e8bfbace968cb21ea0e03e85752976faa2f25ae8fed2a3f",
        "quote_check": "exact",
        "quote_scope": "unit MS-199, Plans/Models_System.md:10585-10784",
        "source_citation": {
@@ -446,10 +446,10 @@
       {
        "path": "Plans/Models_System.md",
        "unit": "MS-199",
-       "line_start": 10600,
-       "line_end": 10601,
+       "line_start": 10636,
+       "line_end": 10637,
        "quote": "Producer: shared model capability resolver refresh completion adapter. Capture completion of cmd.model.refresh,\n  or the already specified automatic refresh, after the resolver publishes its exact catal",
-       "file_sha256": "94fe510a10cb62e3da32b4c0c9294e1bf8d7a8a83a3ab457e67ce5901d236cdd",
+       "file_sha256": "8177e9f5a99eef162e8bfbace968cb21ea0e03e85752976faa2f25ae8fed2a3f",
        "quote_check": "exact",
        "quote_scope": "unit MS-199, Plans/Models_System.md:10585-10784",
        "source_citation": {
@@ -477,10 +477,10 @@
       {
        "path": "Plans/Models_System.md",
        "unit": "MS-199",
-       "line_start": 10654,
-       "line_end": 10655,
+       "line_start": 10690,
+       "line_end": 10691,
        "quote": "Operating consumer reader.models.catalog_refresh@1.0.0 uses reader.storage.event_record_index@1.0.0 and projector.storage.event_record_index@1.0.0,\n  explicitly adopting SP-278. It reads this exact even",
-       "file_sha256": "94fe510a10cb62e3da32b4c0c9294e1bf8d7a8a83a3ab457e67ce5901d236cdd",
+       "file_sha256": "8177e9f5a99eef162e8bfbace968cb21ea0e03e85752976faa2f25ae8fed2a3f",
        "quote_check": "exact",
        "quote_scope": "unit MS-199, Plans/Models_System.md:10585-10784",
        "source_citation": {
@@ -495,10 +495,10 @@
       {
        "path": "Plans/Models_System.md",
        "unit": "MS-199",
-       "line_start": 10723,
-       "line_end": 10724,
+       "line_start": 10759,
+       "line_end": 10760,
        "quote": "Checkpoint identity for model.catalog_refreshed: before atomic rebuild publication, validate the nine-field durable\n  token",
-       "file_sha256": "94fe510a10cb62e3da32b4c0c9294e1bf8d7a8a83a3ab457e67ce5901d236cdd",
+       "file_sha256": "8177e9f5a99eef162e8bfbace968cb21ea0e03e85752976faa2f25ae8fed2a3f",
        "quote_check": "exact",
        "quote_scope": "unit MS-199, Plans/Models_System.md:10585-10784",
        "source_citation": {
@@ -544,10 +544,10 @@
       {
        "path": "Plans/Models_System.md",
        "unit": "MS-199",
-       "line_start": 10684,
-       "line_end": 10685,
+       "line_start": 10720,
+       "line_end": 10721,
        "quote": "Compatibility: only this exact 1.0.0 schema is a current writer candidate. Historical names/bytes remain unchanged;\n  unknown future revisions halt the consumer before advance, never normalize by guesse",
-       "file_sha256": "94fe510a10cb62e3da32b4c0c9294e1bf8d7a8a83a3ab457e67ce5901d236cdd",
+       "file_sha256": "8177e9f5a99eef162e8bfbace968cb21ea0e03e85752976faa2f25ae8fed2a3f",
        "quote_check": "exact",
        "quote_scope": "unit MS-199, Plans/Models_System.md:10585-10784",
        "source_citation": {
@@ -575,10 +575,10 @@
       {
        "path": "Plans/Models_System.md",
        "unit": "MS-199",
-       "line_start": 10691,
-       "line_end": 10692,
+       "line_start": 10727,
+       "line_end": 10728,
        "quote": "Exact-family oracle matrix for model.catalog_refreshed: Plans/small_owner_event_fixtures.json owns its full EventRecord,\n  independent original owner operation/result, original eleven-field receipt and",
-       "file_sha256": "94fe510a10cb62e3da32b4c0c9294e1bf8d7a8a83a3ab457e67ce5901d236cdd",
+       "file_sha256": "8177e9f5a99eef162e8bfbace968cb21ea0e03e85752976faa2f25ae8fed2a3f",
        "quote_check": "exact",
        "quote_scope": "unit MS-199, Plans/Models_System.md:10585-10784",
        "source_citation": {
@@ -611,10 +611,10 @@
       {
        "path": "Plans/Models_System.md",
        "unit": "MS-199",
-       "line_start": 10714,
-       "line_end": 10714,
+       "line_start": 10750,
+       "line_end": 10750,
        "quote": "model.catalog_refreshed append and current retry reject replay_policy=projector_replay_only as replay_only_not_appendable",
-       "file_sha256": "94fe510a10cb62e3da32b4c0c9294e1bf8d7a8a83a3ab457e67ce5901d236cdd",
+       "file_sha256": "8177e9f5a99eef162e8bfbace968cb21ea0e03e85752976faa2f25ae8fed2a3f",
        "quote_check": "exact",
        "quote_scope": "unit MS-199, Plans/Models_System.md:10585-10784",
        "source_citation": {
@@ -629,10 +629,10 @@
       {
        "path": "Plans/Models_System.md",
        "unit": "MS-199",
-       "line_start": 10640,
-       "line_end": 10641,
+       "line_start": 10676,
+       "line_end": 10677,
        "quote": "At most 16 KiB stays inline with payload_ref=null. Above 16 KiB,\n  SP-337 owns the pack bytes/index:",
-       "file_sha256": "94fe510a10cb62e3da32b4c0c9294e1bf8d7a8a83a3ab457e67ce5901d236cdd",
+       "file_sha256": "8177e9f5a99eef162e8bfbace968cb21ea0e03e85752976faa2f25ae8fed2a3f",
        "quote_check": "exact",
        "quote_scope": "unit MS-199, Plans/Models_System.md:10585-10784",
        "source_citation": {
@@ -647,10 +647,10 @@
       {
        "path": "Plans/Models_System.md",
        "unit": "MS-199",
-       "line_start": 10723,
-       "line_end": 10724,
+       "line_start": 10759,
+       "line_end": 10760,
        "quote": "Checkpoint identity for model.catalog_refreshed: before atomic rebuild publication, validate the nine-field durable\n  token",
-       "file_sha256": "94fe510a10cb62e3da32b4c0c9294e1bf8d7a8a83a3ab457e67ce5901d236cdd",
+       "file_sha256": "8177e9f5a99eef162e8bfbace968cb21ea0e03e85752976faa2f25ae8fed2a3f",
        "quote_check": "exact",
        "quote_scope": "unit MS-199, Plans/Models_System.md:10585-10784",
        "source_citation": {

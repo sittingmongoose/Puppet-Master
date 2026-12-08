@@ -275,9 +275,9 @@
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-610",
         "quote": "DL-430 resolves FileSafe non-emission: a FileSafe block saves only its dedicated FileSafe refusal entry, never tool.denied.",
-        "line_start": 35277,
-        "line_end": 35277,
-        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+        "line_start": 36344,
+        "line_end": 36345,
+        "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
        }
       },
       {
@@ -293,9 +293,9 @@
         "path": "Plans/Tools.md",
         "unit": "section 12",
         "quote": "Per DL-430, save only the dedicated FileSafe refusal entry for a FileSafe block; do not emit `tool.denied`.",
-        "line_start": 1496,
-        "line_end": 1496,
-        "file_sha256": "71c6920b3d7d5974d2b69814640300405bef873087fda23a02bbaef57c6c0035"
+        "line_start": 1512,
+        "line_end": 1512,
+        "file_sha256": "8cf00f59915a950366c2384a213bf8ed41e5d167147334b9e360bc79787386e0"
        },
        "locator_maintenance": {
         "authority": "MERGE2-FIX2 / R1 Astra real-input lineage evidence",
@@ -315,9 +315,9 @@
         "path": "Plans/FileSafe.md",
         "unit": "Runtime Blocked-State Integration Addendum",
         "quote": "Per DL-430, a FileSafe block saves only its dedicated FileSafe refusal entry and never emits `tool.denied`",
-        "line_start": 2845,
-        "line_end": 2845,
-        "file_sha256": "89becad1a1bce7ab45ca2d49609e6364167aa8470ed0165926afcbd64e400f2c"
+        "line_start": 2943,
+        "line_end": 2943,
+        "file_sha256": "876463b0abad39f3f5e8da5f29b18131d1a209893c0db704a351d16098a33aca"
        },
        "locator_maintenance": {
         "authority": "MERGE2-FIX2 / R1 Astra real-input lineage evidence",
@@ -386,10 +386,10 @@
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-610",
-        "line_start": 35283,
-        "line_end": 35283,
+        "line_start": 36350,
+        "line_end": 36350,
         "quote": "All mapping fields and both blocked-episode fields join before exactly before append",
-        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+        "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
        }
       }
      ],
@@ -408,12 +408,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-610",
-       "line_start": 36212,
-       "line_end": 36212,
+       "line_start": 36349,
+       "line_end": 36349,
        "quote": "For tool.denied alone, current writer and retry paths refuse",
        "quote_check": "exact",
        "quote_scope": "unit CV-610, Plans/Contracts_V0.md:35902-35944",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-610",
@@ -426,55 +426,55 @@
       {
        "path": "scripts/pm-dt-event-contracts.py",
        "unit": "sweep2b",
-       "line_start": 515,
-       "line_end": 515,
+       "line_start": 542,
+       "line_end": 542,
        "quote": "return pm_event_numbers.producer_semantic_digest(event)",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
         "path": "scripts/pm-dt-event-contracts.py",
         "unit": "sweep2b",
-        "line_start": 515,
-        "line_end": 515,
+        "line_start": 542,
+        "line_end": 542,
         "quote": "return pm_event_numbers.producer_semantic_digest(event)",
-        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+        "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264"
        }
       },
       {
        "path": "scripts/pm-dt-event-contracts.py",
        "unit": "sweep2b",
-       "line_start": 882,
-       "line_end": 882,
+       "line_start": 1061,
+       "line_end": 1061,
        "quote": "yield 'src_replay', {'historical': historical, 'replay_policy': event['replay_policy'], 'producer_refusal': producer_refusal(event)}",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
         "path": "scripts/pm-dt-event-contracts.py",
         "unit": "sweep2b",
-        "line_start": 882,
-        "line_end": 882,
+        "line_start": 1061,
+        "line_end": 1061,
         "quote": "yield 'src_replay', {'historical': historical, 'replay_policy': event['replay_policy'], 'producer_refusal': producer_refusal(event)}",
-        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+        "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264"
        }
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-610",
-       "line_start": 36215,
-       "line_end": 36215,
+       "line_start": 36352,
+       "line_end": 36352,
        "quote": "For tool.denied alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-610, Plans/Contracts_V0.md:35902-35944",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-610",
-        "line_start": 35285,
-        "line_end": 35285,
+        "line_start": 36352,
+        "line_end": 36352,
         "quote": "For tool.denied alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
-        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+        "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
        }
       }
      ],
@@ -538,19 +538,19 @@
       {
        "path": "scripts/pm-dt-event-contracts.py",
        "unit": "sweep2b",
-       "line_start": 2576,
-       "line_end": 2576,
+       "line_start": 2724,
+       "line_end": 2724,
        "quote": "now_refusal, now = exact_instant(value['now'])",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "22600bbd03cdd58a65de95caac79d0a206c34a51a3055cccabbf6c1be9a2b9e1",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
         "path": "scripts/pm-dt-event-contracts.py",
         "unit": "sweep2b",
-        "line_start": 2486,
-        "line_end": 2486,
+        "line_start": 2724,
+        "line_end": 2724,
         "quote": "now_refusal, now = exact_instant(value['now'])",
-        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+        "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264"
        }
       },
       {
@@ -610,10 +610,10 @@
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-590",
-        "line_start": 38994,
-        "line_end": 38994,
+        "line_start": 41092,
+        "line_end": 41092,
         "quote": "Source stages, original owner outcomes, referenced bodies and full-value receipt custody form one mandatory coherent backup closure.",
-        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+        "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
        }
       }
      ],
@@ -642,9 +642,9 @@
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-610",
         "quote": "DL-430 resolves FileSafe non-emission: a FileSafe block saves only its dedicated FileSafe refusal entry, never tool.denied.",
-        "line_start": 35277,
-        "line_end": 35277,
-        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+        "line_start": 36344,
+        "line_end": 36345,
+        "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
        }
       },
       {
@@ -660,9 +660,9 @@
         "path": "Plans/Tools.md",
         "unit": "section 12",
         "quote": "Per DL-430, save only the dedicated FileSafe refusal entry for a FileSafe block; do not emit `tool.denied`.",
-        "line_start": 1496,
-        "line_end": 1496,
-        "file_sha256": "71c6920b3d7d5974d2b69814640300405bef873087fda23a02bbaef57c6c0035"
+        "line_start": 1512,
+        "line_end": 1512,
+        "file_sha256": "8cf00f59915a950366c2384a213bf8ed41e5d167147334b9e360bc79787386e0"
        },
        "locator_maintenance": {
         "authority": "MERGE2-FIX2 / R1 Astra real-input lineage evidence",
@@ -682,9 +682,9 @@
         "path": "Plans/FileSafe.md",
         "unit": "Runtime Blocked-State Integration Addendum",
         "quote": "Per DL-430, a FileSafe block saves only its dedicated FileSafe refusal entry and never emits `tool.denied`",
-        "line_start": 2845,
-        "line_end": 2845,
-        "file_sha256": "89becad1a1bce7ab45ca2d49609e6364167aa8470ed0165926afcbd64e400f2c"
+        "line_start": 2943,
+        "line_end": 2943,
+        "file_sha256": "876463b0abad39f3f5e8da5f29b18131d1a209893c0db704a351d16098a33aca"
        },
        "locator_maintenance": {
         "authority": "MERGE2-FIX2 / R1 Astra real-input lineage evidence",
@@ -707,19 +707,19 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-590",
-       "line_start": 41055,
-       "line_end": 41055,
+       "line_start": 41093,
+       "line_end": 41093,
        "quote": "For tool.denied alone, its SP-278/DL-076 checkpoint",
        "quote_check": "exact",
        "quote_scope": "unit SP-590, Plans/storage-plan.md:40793-40834",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-590",
-        "line_start": 38995,
-        "line_end": 38995,
+        "line_start": 41093,
+        "line_end": 41093,
         "quote": "For tool.denied alone, its SP-278/DL-076 checkpoint",
-        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+        "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
        }
       },
       {
@@ -773,28 +773,28 @@
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-590",
-        "line_start": 38993,
-        "line_end": 38993,
+        "line_start": 41091,
+        "line_end": 41091,
         "quote": "Withdrawal first cuts off this family's append admission",
-        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+        "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
        }
       },
       {
        "path": "scripts/pm-dt-event-contracts.py",
        "unit": "sweep2b",
-       "line_start": 1247,
-       "line_end": 1247,
+       "line_start": 1458,
+       "line_end": 1458,
        "quote": "custody = _CUSTODY['dispatcher'].resolve(original_ref(completed, event), binding, disclose=lambda b: True)",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
         "path": "scripts/pm-dt-event-contracts.py",
         "unit": "sweep2b",
-        "line_start": 1224,
-        "line_end": 1224,
+        "line_start": 1458,
+        "line_end": 1458,
         "quote": "custody = _CUSTODY['dispatcher'].resolve(original_ref(completed, event), binding, disclose=lambda b: True)",
-        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+        "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264"
        }
       },
       {
@@ -809,10 +809,10 @@
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-610",
-        "line_start": 35285,
-        "line_end": 35285,
+        "line_start": 36352,
+        "line_end": 36352,
         "quote": "For tool.denied alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
-        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+        "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
        }
       }
      ],
@@ -844,32 +844,32 @@
        "unit": "ATS-295",
        "quote_check": "exact",
        "quote_scope": "unit ATS-295, Plans/Automated_Testing_System.md:9264-9302",
-       "file_sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1",
+       "file_sha256": "9f081dc37a8f61fd97b8306d677276026bdfd912e5ebe6b598540d9d61f468cd",
        "source_citation": {
-        "line_end": 9233,
-        "line_start": 9233,
+        "line_end": 9303,
+        "line_start": 9303,
         "path": "Plans/Automated_Testing_System.md",
         "quote": "For tool.denied alone, round-1 fixtures refuse",
         "unit": "ATS-295",
-        "file_sha256": "e1c8a84c145a3aaaa0738971f76db5fa0bf94f59c0149e76f4131e8579a6971d"
+        "file_sha256": "9f081dc37a8f61fd97b8306d677276026bdfd912e5ebe6b598540d9d61f468cd"
        }
       },
       {
-       "line_end": 104080,
-       "line_start": 104080,
+       "line_end": 104186,
+       "line_start": 104186,
        "path": "Plans/dt_event_contract_fixtures.json",
        "quote": "\"producer_semantic_digest\": \"adc41858b6ae79d17050c9606b8a0cb74c934b542b12a2cc78fe71f3626b8df4\"",
        "unit": "#/families/10",
        "quote_check": "exact",
        "quote_scope": "unit #/families/10, Plans/dt_event_contract_fixtures.json:92113-104724",
-       "file_sha256": "dfffb41693d0ff84794855c680a139ded4395efe289c6aca3c529741c7321f4e",
+       "file_sha256": "6b538ef47419ed9889b6478b3c16d346fba1d97b4901609c750130a7f4f31bac",
        "source_citation": {
-        "line_end": 103857,
-        "line_start": 103857,
+        "line_end": 104186,
+        "line_start": 104186,
         "path": "Plans/dt_event_contract_fixtures.json",
         "quote": "\"producer_semantic_digest\": \"adc41858b6ae79d17050c9606b8a0cb74c934b542b12a2cc78fe71f3626b8df4\"",
         "unit": "tool.denied retry_oracle",
-        "file_sha256": "b3432bfcdfc68263dcf0b00b8ed0c7d9ee518ed63f4132e146edc18ceca40365"
+        "file_sha256": "6b538ef47419ed9889b6478b3c16d346fba1d97b4901609c750130a7f4f31bac"
        },
        "json_pointer": "#/families/10"
       },
@@ -883,48 +883,48 @@
        "quote_scope": "unit SP-590, Plans/storage-plan.md:40793-40834",
        "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
        "source_citation": {
-        "line_end": 38997,
-        "line_start": 38997,
+        "line_end": 41095,
+        "line_start": 41095,
         "path": "Plans/storage-plan.md",
         "quote": "For tool.denied, boolean authority/context flags are exact booleans",
         "unit": "SP-590",
-        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+        "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
        }
       },
       {
-       "line_end": 2595,
-       "line_start": 2595,
+       "line_end": 3148,
+       "line_start": 3148,
        "path": "scripts/pm-dt-event-contracts.py",
        "quote": "def family_checks(c, inputs, check):",
        "unit": "complete original suite",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
-        "line_end": 2572,
-        "line_start": 2572,
+        "line_end": 3148,
+        "line_start": 3148,
         "path": "scripts/pm-dt-event-contracts.py",
         "quote": "def family_checks(c, inputs, check):",
         "unit": "complete original suite",
-        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+        "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264"
        }
       },
       {
-       "line_end": 1411,
-       "line_start": 1411,
+       "line_end": 1625,
+       "line_start": 1625,
        "path": "scripts/pm-dt-event-contracts.py",
        "quote": "def retained_custody_checks(c, f, schemas, check):",
        "unit": "sealed receipt and store",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
-        "line_end": 1388,
-        "line_start": 1388,
+        "line_end": 1625,
+        "line_start": 1625,
         "path": "scripts/pm-dt-event-contracts.py",
         "quote": "def retained_custody_checks(c, f, schemas, check):",
         "unit": "sealed receipt and store",
-        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+        "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264"
        }
       },
       {
@@ -953,50 +953,50 @@
        "unit": "coverage control",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "fedacd8204d3579d61670ce2156b078fd3e2325b18ea7e74c1457b00eee96404",
+       "file_sha256": "a5af77df88ce7554626401e6ee823b979c14e3e26a6dc38a96f8574efc41abc8",
        "source_citation": {
         "line_end": 44,
         "line_start": 44,
         "path": "scripts/pm-dt-c12-closure.py",
         "quote": "check(schema['uncontrolled_rules'] == 0",
         "unit": "coverage control",
-        "file_sha256": "fedacd8204d3579d61670ce2156b078fd3e2325b18ea7e74c1457b00eee96404"
+        "file_sha256": "a5af77df88ce7554626401e6ee823b979c14e3e26a6dc38a96f8574efc41abc8"
        }
       },
       {
-       "line_end": 2283,
-       "line_start": 2283,
+       "line_end": 2498,
+       "line_start": 2498,
        "path": "scripts/pm-dt-event-contracts.py",
        "quote": "def number_corpus_checks(c, f, schemas, check):",
        "unit": "shared numbers",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
-        "line_end": 2260,
-        "line_start": 2260,
+        "line_end": 2498,
+        "line_start": 2498,
         "path": "scripts/pm-dt-event-contracts.py",
         "quote": "def number_corpus_checks(c, f, schemas, check):",
         "unit": "shared numbers",
-        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+        "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264"
        }
       },
       {
-       "line_end": 2134,
-       "line_start": 2134,
+       "line_end": 2349,
+       "line_start": 2349,
        "path": "scripts/pm-dt-event-contracts.py",
        "quote": "def datetime_checks(c, f, schemas, check):",
        "unit": "shared datetime",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
-        "line_end": 2111,
-        "line_start": 2111,
+        "line_end": 2349,
+        "line_start": 2349,
         "path": "scripts/pm-dt-event-contracts.py",
         "quote": "def datetime_checks(c, f, schemas, check):",
         "unit": "shared datetime",
-        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+        "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264"
        }
       }
      ],

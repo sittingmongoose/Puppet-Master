@@ -266,12 +266,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1412",
-       "line_start": 52409,
-       "line_end": 52415,
+       "line_start": 52417,
+       "line_end": 52423,
        "quote": "  Current selected assignment (2026-11-19): server.client_pairing_state_changed@1.0.0 is registered for application_only\n  in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2397. Its event history selects RP-OPERATIONAL-SECURITY-APPLICATION-2555D@1.0.0;\n  Plans/storage-plan.md#SP-1412 owns the event policy''s existing anchors, counts, holds and deletion rules. Original\n  sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to\n  them. Current append/publication still requires the exact selected schema/scope, original custody, current permission,\n  receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native\n  execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.'",
        "quote_check": "exact",
        "quote_scope": "unit CV-1412, Plans/Contracts_V0.md:51520-51601",
-       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-1412",
@@ -310,10 +310,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1412",
-       "line_start": 72809,
-       "line_end": 72809,
+       "line_start": 72816,
+       "line_end": 72816,
        "quote": "Current selected assignment (2026-11-19): server.client_pairing_state_changed@1.0.0 is registered for application_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2397. Its event history selects RP-OPERATIONAL-SECURITY-APPLICATION-2555D@1.0.0; exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
        "quote_check": "exact",
        "quote_scope": "unit SP-1412, Plans/storage-plan.md:72422-72521",
        "source_citation": {
@@ -425,10 +425,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1412",
-       "line_start": 72742,
-       "line_end": 72742,
+       "line_start": 72749,
+       "line_end": 72749,
        "quote": "The exact checkpoint in derived redb checkpoints is w3e_server_client_pairing_state_changed_checkpoint.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
        "quote_check": "exact",
        "quote_scope": "unit SP-1412, Plans/storage-plan.md:72430-72529",
        "source_citation": {
@@ -487,10 +487,10 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1412",
-       "line_start": 52399,
-       "line_end": 52403,
+       "line_start": 52407,
+       "line_end": 52411,
        "quote": "Phase 2 (2026-11-13) runs the executable synthetic oracles of\n  this family in scripts/pm_w3e_event_oracles.py; every refusal is one named single-predicate row of a generated\n  Method B guard table (scripts/pm_w3e_table_*.py) proved by the gated shared scripts/pm_guard_isolation.py through\n  scripts/pm-w3e-guard-proof.py, and rows no input can refuse first stay alone in their own table with a written\n  pr",
-       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
        "quote_check": "exact",
        "quote_scope": "unit CV-1412, Plans/Contracts_V0.md:51512-51593",
        "source_citation": {

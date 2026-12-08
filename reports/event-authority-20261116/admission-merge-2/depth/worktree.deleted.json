@@ -56,12 +56,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-616",
-       "line_start": 37103,
-       "line_end": 37103,
+       "line_start": 37111,
+       "line_end": 37111,
        "quote": "Newly authored owner contract under DL-045 for worktree.deleted@1.0.0 only",
        "quote_check": "exact",
        "quote_scope": "unit CV-616, Plans/Contracts_V0.md:36320-36363",
-       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-616",
@@ -87,12 +87,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-596",
-       "line_start": 41913,
-       "line_end": 41913,
+       "line_start": 41920,
+       "line_end": 41920,
        "quote": "For worktree.deleted alone, the newly authored original-source custody",
        "quote_check": "exact",
        "quote_scope": "unit SP-596, Plans/storage-plan.md:41621-41677",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-596",
@@ -118,12 +118,12 @@
       {
        "path": "Plans/dt_event_contracts.schema.json",
        "unit": "#/$defs/worktree_deleted",
-       "line_start": 7523,
-       "line_end": 7523,
+       "line_start": 8781,
+       "line_end": 8781,
        "quote": "\"const\": \"pm.event_payload.worktree_deleted.v1\"",
        "quote_check": "exact",
        "quote_scope": "unit #/$defs/worktree_deleted, Plans/dt_event_contracts.schema.json:7508-7594",
-       "file_sha256": "b1dc66b262c4b4762a8972b777e9d1aac609d44be0401cf179167ef91b092a52",
+       "file_sha256": "ca7aa52feab9480b4e993e2b206e52a08cd5954bf2ca74fb812e7b3964c8754b",
        "source_citation": {
         "path": "Plans/dt_event_contracts.schema.json",
         "unit": "Plans/dt_event_contracts.schema.json#/$defs/worktree_deleted",
@@ -137,12 +137,12 @@
       {
        "path": "scripts/pm-dt-event-contracts.py",
        "unit": "sweep2b",
-       "line_start": 198,
-       "line_end": 198,
+       "line_start": 207,
+       "line_end": 207,
        "quote": "DATE_TIME_FORMAT = format_checker(profile=EVENT_RECORD)",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
         "path": "scripts/pm-dt-event-contracts.py",
         "unit": "sweep2b",
@@ -155,12 +155,12 @@
       {
        "path": "scripts/pm-dt-event-contracts.py",
        "unit": "sweep2b",
-       "line_start": 214,
-       "line_end": 214,
+       "line_start": 223,
+       "line_end": 223,
        "quote": "Draft202012Validator, type_checker=Draft202012Validator.TYPE_CHECKER.redefine('integer', exact_integer_type))",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
         "path": "scripts/pm-dt-event-contracts.py",
         "unit": "sweep2b",
@@ -173,12 +173,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-616",
-       "line_start": 37109,
-       "line_end": 37109,
+       "line_start": 37117,
+       "line_end": 37117,
        "quote": "For worktree.deleted alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-616, Plans/Contracts_V0.md:36320-36363",
-       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-616",
@@ -204,12 +204,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-596",
-       "line_start": 41915,
-       "line_end": 41915,
+       "line_start": 41922,
+       "line_end": 41922,
        "quote": "For worktree.deleted alone, source codec",
        "quote_check": "exact",
        "quote_scope": "unit SP-596, Plans/storage-plan.md:41621-41677",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-596",
@@ -235,12 +235,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-616",
-       "line_start": 37107,
-       "line_end": 37107,
+       "line_start": 37115,
+       "line_end": 37115,
        "quote": "For worktree.deleted alone, current writer and retry paths refuse",
        "quote_check": "exact",
        "quote_scope": "unit CV-616, Plans/Contracts_V0.md:36320-36363",
-       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-616",
@@ -253,12 +253,12 @@
       {
        "path": "scripts/pm-dt-event-contracts.py",
        "unit": "sweep2b",
-       "line_start": 515,
-       "line_end": 515,
+       "line_start": 542,
+       "line_end": 542,
        "quote": "return pm_event_numbers.producer_semantic_digest(event)",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
         "path": "scripts/pm-dt-event-contracts.py",
         "unit": "sweep2b",
@@ -271,12 +271,12 @@
       {
        "path": "scripts/pm-dt-event-contracts.py",
        "unit": "sweep2b",
-       "line_start": 882,
-       "line_end": 882,
+       "line_start": 1061,
+       "line_end": 1061,
        "quote": "yield 'src_replay', {'historical': historical, 'replay_policy': event['replay_policy'], 'producer_refusal': producer_refusal(event)}",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
         "path": "scripts/pm-dt-event-contracts.py",
         "unit": "sweep2b",
@@ -289,12 +289,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-616",
-       "line_start": 37109,
-       "line_end": 37109,
+       "line_start": 37117,
+       "line_end": 37117,
        "quote": "For worktree.deleted alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-616, Plans/Contracts_V0.md:36320-36363",
-       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-616",
@@ -320,12 +320,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-596",
-       "line_start": 41936,
-       "line_end": 41936,
+       "line_start": 41943,
+       "line_end": 41943,
        "quote": "  Current selected assignment (2026-11-19): worktree.deleted@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2434. Its event history selects RP-WORKTREE-TOMBSTONE-365D@1.0.0; Plans/storage-plan.md#SP-596 owns the event policy's existing anchors, counts, holds and deletion rules. Separate stored-value assignment: dt_worktree_deleted_source uses RP-WORKTREE-TOMBSTONE-365D@1.0.0 under Plans/Decision_Log.md#DL-507; this assigns that stored value, not event history. Separate checkpoint assignment: dt_worktree_deleted_checkpoint uses RP-PROJECTION-3GEN@1.0.0 under its existing Plans/storage-plan.md#SP-596 contract; checkpoint retention grants no event/source deletion. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
        "quote_check": "exact",
        "quote_scope": "unit SP-596, Plans/storage-plan.md:41625-41681",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-596",
@@ -363,10 +363,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-596",
-       "line_start": 41913,
-       "line_end": 41913,
+       "line_start": 41920,
+       "line_end": 41920,
        "quote": "Source stages, original owner outcomes, referenced bodies and full-value receipt custody form one mandatory coherent backup closure.",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
        "quote_check": "exact",
        "quote_scope": "unit SP-596, Plans/storage-plan.md:41621-41677",
        "source_citation": {
@@ -407,12 +407,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-616",
-       "line_start": 37106,
-       "line_end": 37106,
+       "line_start": 37114,
+       "line_end": 37114,
        "quote": "For worktree.deleted alone, the explicit lifecycle transition is",
        "quote_check": "exact",
        "quote_scope": "unit CV-616, Plans/Contracts_V0.md:36320-36363",
-       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-616",
@@ -438,10 +438,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-596",
-       "line_start": 41914,
-       "line_end": 41914,
+       "line_start": 41921,
+       "line_end": 41921,
        "quote": "For worktree.deleted alone, its SP-278/DL-076 checkpoint",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
        "quote_check": "exact",
        "quote_scope": "unit SP-596, Plans/storage-plan.md:41621-41677",
        "source_citation": {
@@ -500,10 +500,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-596",
-       "line_start": 41912,
-       "line_end": 41912,
+       "line_start": 41919,
+       "line_end": 41919,
        "quote": "Withdrawal first cuts off this family's append admission",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
        "quote_check": "exact",
        "quote_scope": "unit SP-596, Plans/storage-plan.md:41621-41677",
        "source_citation": {
@@ -531,12 +531,12 @@
       {
        "path": "scripts/pm-dt-event-contracts.py",
        "unit": "sweep2b",
-       "line_start": 1247,
-       "line_end": 1247,
+       "line_start": 1458,
+       "line_end": 1458,
        "quote": "custody = _CUSTODY['dispatcher'].resolve(original_ref(completed, event), binding, disclose=lambda b: True)",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
         "path": "scripts/pm-dt-event-contracts.py",
         "unit": "sweep2b",
@@ -549,12 +549,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-616",
-       "line_start": 37109,
-       "line_end": 37109,
+       "line_start": 37117,
+       "line_end": 37117,
        "quote": "For worktree.deleted alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-616, Plans/Contracts_V0.md:36320-36363",
-       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-616",
@@ -585,7 +585,7 @@
        "unit": "ATS-298",
        "quote_check": "exact",
        "quote_scope": "unit ATS-298, Plans/Automated_Testing_System.md:9381-9414",
-       "file_sha256": "830e7e0171da55c1915900dab7ed0b06677c6b455c93f688f0efd4071e02c1e8",
+       "file_sha256": "9f081dc37a8f61fd97b8306d677276026bdfd912e5ebe6b598540d9d61f468cd",
        "source_citation": {
         "line_end": 9348,
         "line_start": 9348,
@@ -596,14 +596,14 @@
        }
       },
       {
-       "line_end": 182525,
-       "line_start": 182525,
+       "line_end": 182907,
+       "line_start": 182907,
        "path": "Plans/dt_event_contract_fixtures.json",
        "quote": "\"producer_semantic_digest\": \"9054332c7f9ae2b49b190cbd7408cc6237313461721dd5bb715628fd4f55d436\"",
        "unit": "#/families/16",
        "quote_check": "exact",
        "quote_scope": "unit #/families/16, Plans/dt_event_contract_fixtures.json:174384-183094",
-       "file_sha256": "dfffb41693d0ff84794855c680a139ded4395efe289c6aca3c529741c7321f4e",
+       "file_sha256": "6b538ef47419ed9889b6478b3c16d346fba1d97b4901609c750130a7f4f31bac",
        "source_citation": {
         "line_end": 175432,
         "line_start": 175432,
@@ -615,12 +615,12 @@
        "json_pointer": "#/families/16"
       },
       {
-       "line_end": 41916,
-       "line_start": 41916,
+       "line_end": 41923,
+       "line_start": 41923,
        "path": "Plans/storage-plan.md",
        "quote": "For worktree.deleted, boolean authority/context flags are exact booleans",
        "unit": "SP-596",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26",
        "quote_check": "exact",
        "quote_scope": "unit SP-596, Plans/storage-plan.md:41621-41677",
        "source_citation": {
@@ -646,14 +646,14 @@
        }
       },
       {
-       "line_end": 2595,
-       "line_start": 2595,
+       "line_end": 3148,
+       "line_start": 3148,
        "path": "scripts/pm-dt-event-contracts.py",
        "quote": "def family_checks(c, inputs, check):",
        "unit": "complete original suite",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
         "line_end": 2572,
         "line_start": 2572,
@@ -664,14 +664,14 @@
        }
       },
       {
-       "line_end": 1411,
-       "line_start": 1411,
+       "line_end": 1625,
+       "line_start": 1625,
        "path": "scripts/pm-dt-event-contracts.py",
        "quote": "def retained_custody_checks(c, f, schemas, check):",
        "unit": "sealed receipt and store",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
         "line_end": 1388,
         "line_start": 1388,
@@ -718,14 +718,14 @@
        }
       },
       {
-       "line_end": 2283,
-       "line_start": 2283,
+       "line_end": 2498,
+       "line_start": 2498,
        "path": "scripts/pm-dt-event-contracts.py",
        "quote": "def number_corpus_checks(c, f, schemas, check):",
        "unit": "shared numbers",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
         "line_end": 2260,
         "line_start": 2260,
@@ -736,14 +736,14 @@
        }
       },
       {
-       "line_end": 2134,
-       "line_start": 2134,
+       "line_end": 2349,
+       "line_start": 2349,
        "path": "scripts/pm-dt-event-contracts.py",
        "quote": "def datetime_checks(c, f, schemas, check):",
        "unit": "shared datetime",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "5eeb5189ad17e6b93cb5a020802bed5b125684c3d7f1650faacfd0759df1a264",
        "source_citation": {
         "line_end": 2111,
         "line_start": 2111,

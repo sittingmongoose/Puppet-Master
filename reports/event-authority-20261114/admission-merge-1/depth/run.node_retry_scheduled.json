@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/74",
-       "line_start": 4983,
-       "line_end": 5031,
+       "line_start": 4989,
+       "line_end": 5037,
        "quote": "\"event_type\": \"run.node_retry_scheduled\"",
        "quote_line": 4986,
-       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+       "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51",
        "quote_check": "exact"
       }
      ]
@@ -44,12 +44,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-514",
-       "line_start": 41466,
-       "line_end": 41466,
+       "line_start": 41474,
+       "line_end": 41474,
        "quote": "run.node_retry_scheduled@1.0.0` uses the independently closed schema `Plans/event_payload_run_node_retry_scheduled.schema.json` (schema id `https://puppetmaster.local/schemas/event_payloads/",
        "quote_check": "exact",
        "quote_scope": "unit CV-514, Plans/Contracts_V0.md:40608-40661",
-       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
       }
      ],
      "carried_from": {
@@ -67,12 +67,12 @@
       {
        "path": "Plans/Executor_Protocol.md",
        "unit": "EP-224",
-       "line_start": 12408,
-       "line_end": 12408,
+       "line_start": 12409,
+       "line_end": 12409,
        "quote": "Sequence is owner admission -> immutable dependency/body commit -> validate/append -> first receipt -> terminal publication and dependent dispatch. This exact family explicitly adopts SP-286",
        "quote_check": "exact",
        "quote_scope": "unit EP-224, Plans/Executor_Protocol.md:12387-12497",
-       "file_sha256": "fff1b3c6a5d738bdea9b228ec14e90d5ab128c5b1224b4a94649bd72877e5bdc"
+       "file_sha256": "874e24d57563582f1ff275e50b322cf0287e090b3a63de6c5a23f3aa6c389a57"
       }
      ],
      "carried_from": {
@@ -90,12 +90,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-514",
-       "line_start": 41466,
-       "line_end": 41466,
+       "line_start": 41474,
+       "line_end": 41474,
        "quote": "independently closed schema `Plans/event_payload_run_node_retry_scheduled.schema.json` (schema id `https://puppetmaster.local/schemas/event_payloads/run_node_retry_scheduled/1.0.0`). It is a",
        "quote_check": "exact",
        "quote_scope": "unit CV-514, Plans/Contracts_V0.md:40608-40661",
-       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
       }
      ],
      "carried_from": {
@@ -113,32 +113,32 @@
       {
        "path": "Plans/Executor_Protocol.md",
        "unit": "EP-224",
-       "line_start": 12433,
-       "line_end": 12433,
+       "line_start": 12434,
+       "line_end": 12434,
        "quote": "Every payload field below has this independently bound source read. Dot paths name normalized observations of those owners, not new physical keys:",
        "quote_check": "exact",
        "quote_scope": "unit EP-224, Plans/Executor_Protocol.md:12387-12497",
-       "file_sha256": "fff1b3c6a5d738bdea9b228ec14e90d5ab128c5b1224b4a94649bd72877e5bdc"
+       "file_sha256": "874e24d57563582f1ff275e50b322cf0287e090b3a63de6c5a23f3aa6c389a57"
       },
       {
        "path": "Plans/Executor_Protocol.md",
        "unit": "EP-224",
-       "line_start": 12449,
-       "line_end": 12449,
+       "line_start": 12450,
+       "line_end": 12450,
        "quote": "The original reserved observation determines conditional **presence as well as value**: where the selected closed payload schema carries the field, schema optionality never permits omitting a real verification/reviewer, auth realm/missing scope, time",
        "quote_check": "exact",
        "quote_scope": "unit EP-224, Plans/Executor_Protocol.md:12387-12497",
-       "file_sha256": "fff1b3c6a5d738bdea9b228ec14e90d5ab128c5b1224b4a94649bd72877e5bdc"
+       "file_sha256": "874e24d57563582f1ff275e50b322cf0287e090b3a63de6c5a23f3aa6c389a57"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-514",
-       "line_start": 49043,
-       "line_end": 49043,
+       "line_start": 49050,
+       "line_end": 49050,
        "quote": "For `run.node_retry_scheduled` independently, select numeric and format rules from authenticated write-time Storage custody, per retained original and per stored source/dependency record. Ne",
        "quote_check": "exact",
        "quote_scope": "unit SP-514, Plans/storage-plan.md:48757-48821",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       }
      ],
      "carried_from": {
@@ -156,12 +156,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-514",
-       "line_start": 49024,
-       "line_end": 49024,
+       "line_start": 49031,
+       "line_end": 49031,
        "quote": "Same scoped identity and semantic digest returns the exact original SP-286/CV-339 first receipt and full original result; different digest is idempotency_conflict; unavailable proof is dedup",
        "quote_check": "exact",
        "quote_scope": "unit SP-514, Plans/storage-plan.md:48757-48821",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       }
      ],
      "carried_from": {
@@ -179,12 +179,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-514",
-       "line_start": 49035,
-       "line_end": 49035,
+       "line_start": 49042,
+       "line_end": 49042,
        "quote": "Source event retention_policy_ref = `{\"policy_id\": \"RP-RUNTIME-365D\", \"policy_version\": \"1.0.0\", \"registry_schema_id\": \"pm.storage_value_registry.v2\"}`. Case L-3 explicitly names Runtime/run",
        "quote_check": "exact",
        "quote_scope": "unit SP-514, Plans/storage-plan.md:48757-48821",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       }
      ],
      "carried_from": {
@@ -202,12 +202,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-514",
-       "line_start": 49037,
-       "line_end": 49037,
+       "line_start": 49044,
+       "line_end": 49044,
        "quote": "Storage holds the immutable EventRecord and exact original first receipt under SP-286 full-value v2 custody; referenced bodies remain with their existing owners and policies. Settled coheren",
        "quote_check": "exact",
        "quote_scope": "unit SP-514, Plans/storage-plan.md:48757-48821",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       }
      ],
      "carried_from": {
@@ -225,22 +225,22 @@
       {
        "path": "Plans/Executor_Protocol.md",
        "unit": "EP-224",
-       "line_start": 12451,
-       "line_end": 12451,
+       "line_start": 12452,
+       "line_end": 12452,
        "quote": "The lifecycle table for `run.node_retry_scheduled` is exhaustive for this prepared version. States are normalized reads of the existing owner lifecycle, not a new canonical enum. Every row a",
        "quote_check": "exact",
        "quote_scope": "unit EP-224, Plans/Executor_Protocol.md:12387-12497",
-       "file_sha256": "fff1b3c6a5d738bdea9b228ec14e90d5ab128c5b1224b4a94649bd72877e5bdc"
+       "file_sha256": "874e24d57563582f1ff275e50b322cf0287e090b3a63de6c5a23f3aa6c389a57"
       },
       {
        "path": "Plans/Executor_Protocol.md",
        "unit": "EP-224",
-       "line_start": 12467,
-       "line_end": 12467,
+       "line_start": 12468,
+       "line_end": 12468,
        "quote": "Ordering barrier for `run.node_retry_scheduled`: admission -> immutable dependency commit -> immutable body commit -> append -> original first receipt -> owner revision CAS/post-state -> pub",
        "quote_check": "exact",
        "quote_scope": "unit EP-224, Plans/Executor_Protocol.md:12387-12497",
-       "file_sha256": "fff1b3c6a5d738bdea9b228ec14e90d5ab128c5b1224b4a94649bd72877e5bdc"
+       "file_sha256": "874e24d57563582f1ff275e50b322cf0287e090b3a63de6c5a23f3aa6c389a57"
       }
      ],
      "carried_from": {
@@ -258,12 +258,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-514",
-       "line_start": 49031,
-       "line_end": 49031,
+       "line_start": 49038,
+       "line_end": 49038,
        "quote": "The exact operating consumer is `executor.run_node_retry_scheduled.history_reader.v1@1.0.0`: an on-demand read-only history/recovery-evidence view for this family, never a command dispatcher",
        "quote_check": "exact",
        "quote_scope": "unit SP-514, Plans/storage-plan.md:48757-48821",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       }
      ],
      "carried_from": {
@@ -281,22 +281,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-514",
-       "line_start": 49039,
-       "line_end": 49039,
+       "line_start": 49046,
+       "line_end": 49046,
        "quote": "Withdrawal closes this family's emitter admission under the writer fence, drains/reconciles existing original operations and retains their original receipts, then fences `executor.run_node_r",
        "quote_check": "exact",
        "quote_scope": "unit SP-514, Plans/storage-plan.md:48757-48821",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-514",
-       "line_start": 49043,
-       "line_end": 49043,
+       "line_start": 49050,
+       "line_end": 49050,
        "quote": "For `run.node_retry_scheduled` independently, select numeric and format rules from authenticated write-time Storage custody, per retained original and per stored source/dependency record. Ne",
        "quote_check": "exact",
        "quote_scope": "unit SP-514, Plans/storage-plan.md:48757-48821",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       }
      ],
      "carried_from": {
@@ -314,42 +314,42 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-514",
-       "line_start": 49024,
-       "line_end": 49024,
+       "line_start": 49031,
+       "line_end": 49031,
        "quote": "Before admission, dedupe lookup, receipt return or any effect, reject projector_replay_only as replay_only_not_appendable and reject any other policy for this current writer.",
        "quote_check": "exact",
        "quote_scope": "unit SP-514, Plans/storage-plan.md:48757-48821",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-514",
-       "line_start": 49028,
-       "line_end": 49028,
+       "line_start": 49035,
+       "line_end": 49035,
        "quote": "For `run.node_retry_scheduled` independently, adopt EventRecord and SP-337 before append: the uncompressed canonical MessagePack logical body (SP-1100 `pm.seglog_frame_v2.event_value.canonical_msgpack",
        "quote_check": "exact",
        "quote_scope": "unit SP-514, Plans/storage-plan.md:48757-48821",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-514",
-       "line_start": 41468,
-       "line_end": 41468,
+       "line_start": 41476,
+       "line_end": 41476,
        "quote": "For `run.node_retry_scheduled` independently, every timestamp (including nested score observations) must consume its entire RFC3339 UTC string through the final Z,",
        "quote_check": "exact",
        "quote_scope": "unit CV-514, Plans/Contracts_V0.md:40608-40661",
-       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-514",
-       "line_start": 49037,
-       "line_end": 49037,
+       "line_start": 49044,
+       "line_end": 49044,
        "quote": "At every read/disclosure/export recheck viewer access, Project/scope, lawful deletion, holds and source availability. Event retention grants no linked-body access or extra body lifetime.",
        "quote_check": "exact",
        "quote_scope": "unit SP-514, Plans/storage-plan.md:48757-48821",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       },
       {
        "path": "scripts/pm_executor_event_semantics.py",
@@ -384,12 +384,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-514",
-       "line_start": 49043,
-       "line_end": 49043,
+       "line_start": 49050,
+       "line_end": 49050,
        "quote": "For `run.node_retry_scheduled` independently, select numeric and format rules from authenticated write-time Storage custody, per retained original and per stored source/dependency record. Ne",
        "quote_check": "exact",
        "quote_scope": "unit SP-514, Plans/storage-plan.md:48757-48821",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       },
       {
        "path": "scripts/pm_executor_table_post_effects.py",
@@ -439,17 +439,17 @@
        "quote": "`run.node_retry_scheduled` sweep acceptance independently runs every refusal of the DX checkers for this family through named rows of the Method B guard tables (`scripts/pm_executo",
        "quote_check": "exact",
        "quote_scope": "unit ATS-257, Plans/Automated_Testing_System.md:10069-10115",
-       "file_sha256": "830e7e0171da55c1915900dab7ed0b06677c6b455c93f688f0efd4071e02c1e8"
+       "file_sha256": "9f081dc37a8f61fd97b8306d677276026bdfd912e5ebe6b598540d9d61f468cd"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-514",
-       "line_start": 49043,
-       "line_end": 49043,
+       "line_start": 49050,
+       "line_end": 49050,
        "quote": "writes and current identity inputs use `executor-jcs-binary64-v1`: RFC8785 bytes qualified under CV-1100 (each integer's binary64 value and its emitted JCS decimal must both equal the original integer",
        "quote_check": "exact",
        "quote_scope": "unit SP-514, Plans/storage-plan.md:48757-48821",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       },
       {
        "path": "scripts/pm_executor_event_semantics.py",

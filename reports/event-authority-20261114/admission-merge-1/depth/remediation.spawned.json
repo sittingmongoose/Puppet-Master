@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/68",
-       "line_start": 4689,
-       "line_end": 4737,
+       "line_start": 4695,
+       "line_end": 4743,
        "quote": "\"event_type\": \"remediation.spawned\"",
        "quote_line": 4692,
-       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+       "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51",
        "quote_check": "exact"
       }
      ]
@@ -44,12 +44,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-508",
-       "line_start": 41142,
-       "line_end": 41142,
+       "line_start": 41150,
+       "line_end": 41150,
        "quote": "remediation.spawned@1.0.0` uses the independently closed schema `Plans/event_payload_remediation_spawned.schema.json` (schema id `https://puppetmaster.local/schemas/event_payloads/remediatio",
        "quote_check": "exact",
        "quote_scope": "unit CV-508, Plans/Contracts_V0.md:40284-40337",
-       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
       }
      ],
      "carried_from": {
@@ -67,12 +67,12 @@
       {
        "path": "Plans/Executor_Protocol.md",
        "unit": "EP-218",
-       "line_start": 11785,
-       "line_end": 11785,
+       "line_start": 11786,
+       "line_end": 11786,
        "quote": "Sequence is owner admission -> immutable dependency/body commit -> validate/append -> first receipt -> terminal publication and dependent dispatch. This exact family explicitly adopts SP-286",
        "quote_check": "exact",
        "quote_scope": "unit EP-218, Plans/Executor_Protocol.md:11764-11870",
-       "file_sha256": "fff1b3c6a5d738bdea9b228ec14e90d5ab128c5b1224b4a94649bd72877e5bdc"
+       "file_sha256": "874e24d57563582f1ff275e50b322cf0287e090b3a63de6c5a23f3aa6c389a57"
       }
      ],
      "carried_from": {
@@ -90,12 +90,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-508",
-       "line_start": 41142,
-       "line_end": 41142,
+       "line_start": 41150,
+       "line_end": 41150,
        "quote": "independently closed schema `Plans/event_payload_remediation_spawned.schema.json` (schema id `https://puppetmaster.local/schemas/event_payloads/remediation_spawned/1.0.0`). It is a proposed ",
        "quote_check": "exact",
        "quote_scope": "unit CV-508, Plans/Contracts_V0.md:40284-40337",
-       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
       }
      ],
      "carried_from": {
@@ -113,32 +113,32 @@
       {
        "path": "Plans/Executor_Protocol.md",
        "unit": "EP-218",
-       "line_start": 11810,
-       "line_end": 11810,
+       "line_start": 11811,
+       "line_end": 11811,
        "quote": "Every payload field below has this independently bound source read. Dot paths name normalized observations of those owners, not new physical keys:",
        "quote_check": "exact",
        "quote_scope": "unit EP-218, Plans/Executor_Protocol.md:11764-11870",
-       "file_sha256": "fff1b3c6a5d738bdea9b228ec14e90d5ab128c5b1224b4a94649bd72877e5bdc"
+       "file_sha256": "874e24d57563582f1ff275e50b322cf0287e090b3a63de6c5a23f3aa6c389a57"
       },
       {
        "path": "Plans/Executor_Protocol.md",
        "unit": "EP-218",
-       "line_start": 11828,
-       "line_end": 11828,
+       "line_start": 11829,
+       "line_end": 11829,
        "quote": "The original reserved observation determines conditional **presence as well as value**: where the selected closed payload schema carries the field, schema optionality never permits omitting a real verification/reviewer, auth realm/missing scope, time",
        "quote_check": "exact",
        "quote_scope": "unit EP-218, Plans/Executor_Protocol.md:11764-11870",
-       "file_sha256": "fff1b3c6a5d738bdea9b228ec14e90d5ab128c5b1224b4a94649bd72877e5bdc"
+       "file_sha256": "874e24d57563582f1ff275e50b322cf0287e090b3a63de6c5a23f3aa6c389a57"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-508",
-       "line_start": 48653,
-       "line_end": 48653,
+       "line_start": 48660,
+       "line_end": 48660,
        "quote": "For `remediation.spawned` independently, select numeric and format rules from authenticated write-time Storage custody, per retained original and per stored source/dependency record. New wri",
        "quote_check": "exact",
        "quote_scope": "unit SP-508, Plans/storage-plan.md:48367-48431",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       }
      ],
      "carried_from": {
@@ -156,12 +156,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-508",
-       "line_start": 48634,
-       "line_end": 48634,
+       "line_start": 48641,
+       "line_end": 48641,
        "quote": "Same scoped identity and semantic digest returns the exact original SP-286/CV-339 first receipt and full original result; different digest is idempotency_conflict; unavailable proof is dedup",
        "quote_check": "exact",
        "quote_scope": "unit SP-508, Plans/storage-plan.md:48367-48431",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       }
      ],
      "carried_from": {
@@ -179,12 +179,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-508",
-       "line_start": 48645,
-       "line_end": 48645,
+       "line_start": 48652,
+       "line_end": 48652,
        "quote": "Source event retention_policy_ref = `{\"policy_id\": \"RP-RUNTIME-365D\", \"policy_version\": \"1.0.0\", \"registry_schema_id\": \"pm.storage_value_registry.v2\"}`. Case L-3 explicitly names Runtime/run",
        "quote_check": "exact",
        "quote_scope": "unit SP-508, Plans/storage-plan.md:48367-48431",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       }
      ],
      "carried_from": {
@@ -202,12 +202,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-508",
-       "line_start": 48647,
-       "line_end": 48647,
+       "line_start": 48654,
+       "line_end": 48654,
        "quote": "Storage holds the immutable EventRecord and exact original first receipt under SP-286 full-value v2 custody; referenced bodies remain with their existing owners and policies. Settled coheren",
        "quote_check": "exact",
        "quote_scope": "unit SP-508, Plans/storage-plan.md:48367-48431",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       }
      ],
      "carried_from": {
@@ -225,22 +225,22 @@
       {
        "path": "Plans/Executor_Protocol.md",
        "unit": "EP-218",
-       "line_start": 11830,
-       "line_end": 11830,
+       "line_start": 11831,
+       "line_end": 11831,
        "quote": "The lifecycle table for `remediation.spawned` is exhaustive for this prepared version. States are normalized reads of the existing owner lifecycle, not a new canonical enum. Every row additi",
        "quote_check": "exact",
        "quote_scope": "unit EP-218, Plans/Executor_Protocol.md:11764-11870",
-       "file_sha256": "fff1b3c6a5d738bdea9b228ec14e90d5ab128c5b1224b4a94649bd72877e5bdc"
+       "file_sha256": "874e24d57563582f1ff275e50b322cf0287e090b3a63de6c5a23f3aa6c389a57"
       },
       {
        "path": "Plans/Executor_Protocol.md",
        "unit": "EP-218",
-       "line_start": 11840,
-       "line_end": 11840,
+       "line_start": 11841,
+       "line_end": 11841,
        "quote": "Ordering barrier for `remediation.spawned`: admission -> immutable dependency commit -> immutable body commit -> append -> original first receipt -> owner revision CAS/post-state -> publicat",
        "quote_check": "exact",
        "quote_scope": "unit EP-218, Plans/Executor_Protocol.md:11764-11870",
-       "file_sha256": "fff1b3c6a5d738bdea9b228ec14e90d5ab128c5b1224b4a94649bd72877e5bdc"
+       "file_sha256": "874e24d57563582f1ff275e50b322cf0287e090b3a63de6c5a23f3aa6c389a57"
       }
      ],
      "carried_from": {
@@ -258,12 +258,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-508",
-       "line_start": 48641,
-       "line_end": 48641,
+       "line_start": 48648,
+       "line_end": 48648,
        "quote": "The exact operating consumer is `executor.remediation_spawned.history_reader.v1@1.0.0`: an on-demand read-only history/recovery-evidence view for this family, never a command dispatcher. It ",
        "quote_check": "exact",
        "quote_scope": "unit SP-508, Plans/storage-plan.md:48367-48431",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       }
      ],
      "carried_from": {
@@ -281,22 +281,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-508",
-       "line_start": 48649,
-       "line_end": 48649,
+       "line_start": 48656,
+       "line_end": 48656,
        "quote": "Withdrawal closes this family's emitter admission under the writer fence, drains/reconciles existing original operations and retains their original receipts, then fences `executor.remediatio",
        "quote_check": "exact",
        "quote_scope": "unit SP-508, Plans/storage-plan.md:48367-48431",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-508",
-       "line_start": 48653,
-       "line_end": 48653,
+       "line_start": 48660,
+       "line_end": 48660,
        "quote": "For `remediation.spawned` independently, select numeric and format rules from authenticated write-time Storage custody, per retained original and per stored source/dependency record. New wri",
        "quote_check": "exact",
        "quote_scope": "unit SP-508, Plans/storage-plan.md:48367-48431",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       }
      ],
      "carried_from": {
@@ -314,42 +314,42 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-508",
-       "line_start": 48634,
-       "line_end": 48634,
+       "line_start": 48641,
+       "line_end": 48641,
        "quote": "Before admission, dedupe lookup, receipt return or any effect, reject projector_replay_only as replay_only_not_appendable and reject any other policy for this current writer.",
        "quote_check": "exact",
        "quote_scope": "unit SP-508, Plans/storage-plan.md:48367-48431",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-508",
-       "line_start": 48638,
-       "line_end": 48638,
+       "line_start": 48645,
+       "line_end": 48645,
        "quote": "For `remediation.spawned` independently, adopt EventRecord and SP-337 before append: the uncompressed canonical MessagePack logical body (SP-1100 `pm.seglog_frame_v2.event_value.canonical_msgpack.v1`)",
        "quote_check": "exact",
        "quote_scope": "unit SP-508, Plans/storage-plan.md:48367-48431",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-508",
-       "line_start": 41144,
-       "line_end": 41144,
+       "line_start": 41152,
+       "line_end": 41152,
        "quote": "For `remediation.spawned` independently, every timestamp (including nested score observations) must consume its entire RFC3339 UTC string through the final Z,",
        "quote_check": "exact",
        "quote_scope": "unit CV-508, Plans/Contracts_V0.md:40284-40337",
-       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-508",
-       "line_start": 48647,
-       "line_end": 48647,
+       "line_start": 48654,
+       "line_end": 48654,
        "quote": "At every read/disclosure/export recheck viewer access, Project/scope, lawful deletion, holds and source availability. Event retention grants no linked-body access or extra body lifetime.",
        "quote_check": "exact",
        "quote_scope": "unit SP-508, Plans/storage-plan.md:48367-48431",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       },
       {
        "path": "scripts/pm_executor_event_semantics.py",
@@ -384,12 +384,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-508",
-       "line_start": 48653,
-       "line_end": 48653,
+       "line_start": 48660,
+       "line_end": 48660,
        "quote": "For `remediation.spawned` independently, select numeric and format rules from authenticated write-time Storage custody, per retained original and per stored source/dependency record. New wri",
        "quote_check": "exact",
        "quote_scope": "unit SP-508, Plans/storage-plan.md:48367-48431",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       },
       {
        "path": "scripts/pm_executor_table_post_effects.py",
@@ -429,17 +429,17 @@
        "quote": "`remediation.spawned` sweep acceptance independently runs every refusal of the DX checkers for this family through named rows of the Method B guard tables (`scripts/pm_executor_tab",
        "quote_check": "exact",
        "quote_scope": "unit ATS-254, Plans/Automated_Testing_System.md:9927-9973",
-       "file_sha256": "830e7e0171da55c1915900dab7ed0b06677c6b455c93f688f0efd4071e02c1e8"
+       "file_sha256": "9f081dc37a8f61fd97b8306d677276026bdfd912e5ebe6b598540d9d61f468cd"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-508",
-       "line_start": 48653,
-       "line_end": 48653,
+       "line_start": 48660,
+       "line_end": 48660,
        "quote": "writes and current identity inputs use `executor-jcs-binary64-v1`: RFC8785 bytes qualified under CV-1100 (each integer's binary64 value and its emitted JCS decimal must both equal the original integer",
        "quote_check": "exact",
        "quote_scope": "unit SP-508, Plans/storage-plan.md:48367-48431",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       },
       {
        "path": "scripts/pm_executor_event_semantics.py",

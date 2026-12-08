@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/116",
-       "line_start": 8062,
-       "line_end": 8142,
+       "line_start": 8068,
+       "line_end": 8148,
        "quote": "\"event_type\": \"forge.mirror.detached\"",
        "quote_line": 8065,
-       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+       "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51",
        "quote_check": "exact"
       }
      ]
@@ -248,22 +248,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1206",
-       "line_start": 60589,
-       "line_end": 60589,
+       "line_start": 60596,
+       "line_end": 60596,
        "quote": "Generation invariants for forge.mirror.detached: correct ID recipes, actual seed-issuance provenance,",
        "quote_check": "exact",
        "quote_scope": "unit SP-1206, Plans/storage-plan.md:60187-60376",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1206",
-       "line_start": 60534,
-       "line_end": 60534,
+       "line_start": 60541,
+       "line_end": 60541,
        "quote": "The forge.mirror.detached count-equality oracle uses a completely covered prefix with one exact matching",
        "quote_check": "exact",
        "quote_scope": "unit SP-1206, Plans/storage-plan.md:60187-60376",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       }
      ],
      "carried_from": {

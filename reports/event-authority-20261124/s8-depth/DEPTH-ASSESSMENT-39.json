@@ -44,11 +44,11 @@
        "source_citation": {
         "path": "Plans/event_family_registry.json",
         "json_pointer": "#/families/6",
-        "line_start": 407,
-        "line_end": 498,
+        "line_start": 490,
+        "line_end": 581,
         "quote": "\"event_type\": \"goal.blocked\"",
         "quote_line": 410,
-        "file_sha256": "7aa480fcc27a5c71df8ff247b32336791ce23a6c3df7146811066c3ce0cbca9d"
+        "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51"
        },
        "unit": "#/families/6",
        "reanchor": {
@@ -101,7 +101,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "owner_doc",
       "status": "PASS"
      }
@@ -274,7 +274,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "producer",
       "status": "PASS"
      }
@@ -347,7 +347,7 @@
      ],
      "source_grade": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "closed_payload_schema",
       "status": "PARTIAL",
       "finding": "goal.blocked: GRS-203, SP-429, CV-422 individually specify original scope/schema/source predicates, custody, identity, consumers, retention and withdrawal. The Project successor preserves the old whole-v2 reader and sole body CAS; unbound original host-source, paused/resolution edges  remain refused. The registered Project selector/source adoption is still incomplete."
@@ -414,7 +414,7 @@
      ],
      "source_grade": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "scope_identity",
       "status": "PARTIAL",
       "finding": "goal.blocked: GRS-203, SP-429, CV-422 individually specify original scope/schema/source predicates, custody, identity, consumers, retention and withdrawal. The Project successor preserves the old whole-v2 reader and sole body CAS; unbound original host-source, paused/resolution edges  remain refused. The registered Project selector/source adoption is still incomplete."
@@ -456,7 +456,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "replay_idempotency",
       "status": "PASS"
      }
@@ -496,7 +496,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "retention",
       "status": "PASS"
      }
@@ -536,7 +536,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "redaction_custody",
       "status": "PASS"
      }
@@ -581,7 +581,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "transitions",
       "status": "PASS"
      }
@@ -626,7 +626,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "consumers_checkpoints",
       "status": "PASS"
      }
@@ -666,7 +666,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "compatibility_withdrawal",
       "status": "PASS"
      }
@@ -692,7 +692,7 @@
         "line_end": 163,
         "quote": "\"open_rows\": 0",
         "excerpt_sha256": "8317e57fa00a2a5c08c3983d0f360aee93599e775e373a19a9da25b3a2f63522",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -718,7 +718,7 @@
         "line_end": 180,
         "quote": "\"tool_proved\": 100",
         "excerpt_sha256": "48c6c7f1d916cdfad0711d150010c39b5d2c76461e4b39012df06192eb357027",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -744,7 +744,7 @@
         "line_end": 161,
         "quote": "\"justified_singletons\": 20",
         "excerpt_sha256": "353dadc2d5eaa3e3f00979db201adba812ef3479dbb208897b91025fbc403172",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -770,7 +770,7 @@
         "line_end": 171,
         "quote": "\"retained_store_changed\": 0",
         "excerpt_sha256": "ea30079af2d99f4651d5d68780dbb544fc91ebdd71219917e0f68896108b9757",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -796,7 +796,7 @@
         "line_end": 159,
         "quote": "\"corpus_cases\": 121",
         "excerpt_sha256": "871ac78907d95d1e0264791b27baaa0c066a1b7e356075ec96a188eda2f2ebbb",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -822,7 +822,7 @@
         "line_end": 160,
         "quote": "\"join_cases\": 13",
         "excerpt_sha256": "26e27d6df29f71209e2899b1b089a72b6125bd66999c1a3bb9780e3da6d22965",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -848,7 +848,7 @@
         "line_end": 177,
         "quote": "\"schema_uncovered\": 0",
         "excerpt_sha256": "b239c37db1a429e840e6806a6e9f2332a5187afcede8e7e811c3269858c24feb",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -874,7 +874,7 @@
         "line_end": 176,
         "quote": "\"schema_clauses_killed\": 1206",
         "excerpt_sha256": "722b5143279bba063c541ee1551b9e0f554847c772d7b09546eda03d105f62a9",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -900,7 +900,7 @@
         "line_end": 9,
         "quote": "with only that clause cut it ACCEPTS",
         "excerpt_sha256": "2a0b2e74b32b269c3bfc6e6c6dd241d693e3db0e1998b4f40beb1d9ee4f86e21",
-        "file_sha256": "537b293d735816dd12b42bdb31a1fcdd313a16d8146b8113a88500fbb48d211b"
+        "file_sha256": "e4cb41c7cc424de004863a9f9207de6f1e4be6d1f48edd1291bfb607ce15911f"
        },
        "reanchor": {
         "method": "diff_mapped",
@@ -926,7 +926,7 @@
         "line_end": 13,
         "quote": "A kill is counted only when the cut complete checker ACCEPTS",
         "excerpt_sha256": "be17b404d0791670c06b2d63e57cf7fef646caa45e0afc69aae7a8ede25f3df6",
-        "file_sha256": "8b5e11d4f0451295f7ae1b7b542a501634b8bbaf79ca7aceb15920bb8e55a357"
+        "file_sha256": "ed65bf6c8c67b8e6e7d6650c38f3edb10bf5c1cc9bb06985be6fa7830103e6a9"
        },
        "reanchor": {
         "method": "diff_mapped",
@@ -952,7 +952,7 @@
         "line_end": 19,
         "quote": "real observation vectors: controls",
         "excerpt_sha256": "b1818d75009acd0fbb0f6527ff7562db3394876935d08534398d9e6c1ab9ca48",
-        "file_sha256": "8b5e11d4f0451295f7ae1b7b542a501634b8bbaf79ca7aceb15920bb8e55a357"
+        "file_sha256": "ed65bf6c8c67b8e6e7d6650c38f3edb10bf5c1cc9bb06985be6fa7830103e6a9"
        },
        "reanchor": {
         "method": "diff_mapped",
@@ -1004,7 +1004,7 @@
         "line_end": 532,
         "quote": "adapter.retained_reason(",
         "excerpt_sha256": "336e6ed073d987aa427fe01deae1fd4661eded9495d775dce9ddb9aecd1252e4",
-        "file_sha256": "84addf582a50316b910d47531bce82037073354197c3d9f185df88c082d164e0"
+        "file_sha256": "785f5478ef6e3a06e845517bcccafa2f337c63e441066547f2a0626f03b889ff"
        },
        "reanchor": {
         "method": "unchanged",
@@ -1030,7 +1030,7 @@
         "line_end": 1044,
         "quote": "corpus = ",
         "excerpt_sha256": "ad1473dfc8b4888e2f55c764a5af870d59e8d8bffc7d4b460ae2b7b1484d6c60",
-        "file_sha256": "84addf582a50316b910d47531bce82037073354197c3d9f185df88c082d164e0"
+        "file_sha256": "785f5478ef6e3a06e845517bcccafa2f337c63e441066547f2a0626f03b889ff"
        },
        "reanchor": {
         "method": "unchanged",
@@ -1077,7 +1077,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "positive_negative_oracles",
       "status": "PASS"
      }
@@ -1114,11 +1114,11 @@
        "source_citation": {
         "path": "Plans/event_family_registry.json",
         "json_pointer": "#/families/9",
-        "line_start": 624,
-        "line_end": 715,
+        "line_start": 707,
+        "line_end": 798,
         "quote": "\"event_type\": \"goal.completed\"",
         "quote_line": 627,
-        "file_sha256": "a634791fb3f7ebaaa86f5b9c37971ac150ab7454f32c92043ab9de1e308be10b"
+        "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51"
        },
        "unit": "#/families/9",
        "reanchor": {
@@ -1171,7 +1171,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "owner_doc",
       "status": "PASS"
      }
@@ -1312,7 +1312,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "producer",
       "status": "PASS"
      }
@@ -1385,7 +1385,7 @@
      ],
      "source_grade": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "closed_payload_schema",
       "status": "PARTIAL",
       "finding": "goal.completed: GRS-204, SP-430, CV-423 individually specify original scope/schema/source predicates, custody, identity, consumers, retention and withdrawal. The Project successor preserves the old whole-v2 reader and sole body CAS; unbound original host-source, paused/resolution edges  remain refused. The registered Project selector/source adoption is still incomplete."
@@ -1452,7 +1452,7 @@
      ],
      "source_grade": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "scope_identity",
       "status": "PARTIAL",
       "finding": "goal.completed: GRS-204, SP-430, CV-423 individually specify original scope/schema/source predicates, custody, identity, consumers, retention and withdrawal. The Project successor preserves the old whole-v2 reader and sole body CAS; unbound original host-source, paused/resolution edges  remain refused. The registered Project selector/source adoption is still incomplete."
@@ -1494,7 +1494,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "replay_idempotency",
       "status": "PASS"
      }
@@ -1534,7 +1534,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "retention",
       "status": "PASS"
      }
@@ -1574,7 +1574,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "redaction_custody",
       "status": "PASS"
      }
@@ -1619,7 +1619,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "transitions",
       "status": "PASS"
      }
@@ -1664,7 +1664,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "consumers_checkpoints",
       "status": "PASS"
      }
@@ -1704,7 +1704,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "compatibility_withdrawal",
       "status": "PASS"
      }
@@ -1730,7 +1730,7 @@
         "line_end": 187,
         "quote": "\"open_rows\": 0",
         "excerpt_sha256": "8317e57fa00a2a5c08c3983d0f360aee93599e775e373a19a9da25b3a2f63522",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -1756,7 +1756,7 @@
         "line_end": 204,
         "quote": "\"tool_proved\": 149",
         "excerpt_sha256": "0b96bef27b229c956207296a6f02756d9cd7b36cf4c34d8d36babb6581d1d16c",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -1782,7 +1782,7 @@
         "line_end": 185,
         "quote": "\"justified_singletons\": 24",
         "excerpt_sha256": "9c40c59afcecac68237c43ae62be8f8c2a6748be6a7427a5b736539020434dd7",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -1808,7 +1808,7 @@
         "line_end": 195,
         "quote": "\"retained_store_changed\": 0",
         "excerpt_sha256": "ea30079af2d99f4651d5d68780dbb544fc91ebdd71219917e0f68896108b9757",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -1834,7 +1834,7 @@
         "line_end": 183,
         "quote": "\"corpus_cases\": 242",
         "excerpt_sha256": "84ae582eb62ca21a0b73934f5e5b395a18bdaa475dbbec8e1ec020fb0372a026",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -1860,7 +1860,7 @@
         "line_end": 184,
         "quote": "\"join_cases\": 26",
         "excerpt_sha256": "818fcb7074a112d49c3e297d437b7ae67b1044aa0481544211b3e451c4cca08e",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -1886,7 +1886,7 @@
         "line_end": 201,
         "quote": "\"schema_uncovered\": 0",
         "excerpt_sha256": "b239c37db1a429e840e6806a6e9f2332a5187afcede8e7e811c3269858c24feb",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -1912,7 +1912,7 @@
         "line_end": 200,
         "quote": "\"schema_clauses_killed\": 3075",
         "excerpt_sha256": "69479ed2e5e12b3d7dae57a4354fda86414bb4cfb1ac378768d4fe8da999cdf3",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -1938,7 +1938,7 @@
         "line_end": 9,
         "quote": "with only that clause cut it ACCEPTS",
         "excerpt_sha256": "2a0b2e74b32b269c3bfc6e6c6dd241d693e3db0e1998b4f40beb1d9ee4f86e21",
-        "file_sha256": "537b293d735816dd12b42bdb31a1fcdd313a16d8146b8113a88500fbb48d211b"
+        "file_sha256": "e4cb41c7cc424de004863a9f9207de6f1e4be6d1f48edd1291bfb607ce15911f"
        },
        "reanchor": {
         "method": "diff_mapped",
@@ -1964,7 +1964,7 @@
         "line_end": 13,
         "quote": "A kill is counted only when the cut complete checker ACCEPTS",
         "excerpt_sha256": "be17b404d0791670c06b2d63e57cf7fef646caa45e0afc69aae7a8ede25f3df6",
-        "file_sha256": "8b5e11d4f0451295f7ae1b7b542a501634b8bbaf79ca7aceb15920bb8e55a357"
+        "file_sha256": "ed65bf6c8c67b8e6e7d6650c38f3edb10bf5c1cc9bb06985be6fa7830103e6a9"
        },
        "reanchor": {
         "method": "diff_mapped",
@@ -1990,7 +1990,7 @@
         "line_end": 19,
         "quote": "real observation vectors: controls",
         "excerpt_sha256": "b1818d75009acd0fbb0f6527ff7562db3394876935d08534398d9e6c1ab9ca48",
-        "file_sha256": "8b5e11d4f0451295f7ae1b7b542a501634b8bbaf79ca7aceb15920bb8e55a357"
+        "file_sha256": "ed65bf6c8c67b8e6e7d6650c38f3edb10bf5c1cc9bb06985be6fa7830103e6a9"
        },
        "reanchor": {
         "method": "diff_mapped",
@@ -2042,7 +2042,7 @@
         "line_end": 532,
         "quote": "adapter.retained_reason(",
         "excerpt_sha256": "336e6ed073d987aa427fe01deae1fd4661eded9495d775dce9ddb9aecd1252e4",
-        "file_sha256": "84addf582a50316b910d47531bce82037073354197c3d9f185df88c082d164e0"
+        "file_sha256": "785f5478ef6e3a06e845517bcccafa2f337c63e441066547f2a0626f03b889ff"
        },
        "reanchor": {
         "method": "unchanged",
@@ -2068,7 +2068,7 @@
         "line_end": 1044,
         "quote": "corpus = ",
         "excerpt_sha256": "ad1473dfc8b4888e2f55c764a5af870d59e8d8bffc7d4b460ae2b7b1484d6c60",
-        "file_sha256": "84addf582a50316b910d47531bce82037073354197c3d9f185df88c082d164e0"
+        "file_sha256": "785f5478ef6e3a06e845517bcccafa2f337c63e441066547f2a0626f03b889ff"
        },
        "reanchor": {
         "method": "unchanged",
@@ -2115,7 +2115,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "positive_negative_oracles",
       "status": "PASS"
      }
@@ -2156,7 +2156,7 @@
         "line_end": 121,
         "quote": "\"event_type\": \"goal_run.blocked\"",
         "quote_line": 12,
-        "file_sha256": "48ad8de5c1639db6c254db2352dc5d70acc4d70ccfdab4cdf2c169477f8ff534"
+        "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51"
        },
        "unit": "#/families/0",
        "reanchor": {
@@ -2237,7 +2237,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "owner_doc",
       "status": "PASS"
      }
@@ -2418,7 +2418,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "producer",
       "status": "PASS"
      }
@@ -2619,7 +2619,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "closed_payload_schema",
       "status": "PASS"
      }
@@ -2692,7 +2692,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "scope_identity",
       "status": "PASS"
      }
@@ -2791,7 +2791,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "replay_idempotency",
       "status": "PASS"
      }
@@ -2868,7 +2868,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "retention",
       "status": "PASS"
      }
@@ -2945,7 +2945,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "redaction_custody",
       "status": "PASS"
      }
@@ -2990,7 +2990,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "transitions",
       "status": "PASS"
      }
@@ -3409,7 +3409,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "consumers_checkpoints",
       "status": "PASS"
      }
@@ -3454,7 +3454,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "compatibility_withdrawal",
       "status": "PASS"
      }
@@ -3480,7 +3480,7 @@
         "line_end": 211,
         "quote": "\"open_rows\": 0",
         "excerpt_sha256": "8317e57fa00a2a5c08c3983d0f360aee93599e775e373a19a9da25b3a2f63522",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -3506,7 +3506,7 @@
         "line_end": 229,
         "quote": "\"tool_proved\": 136",
         "excerpt_sha256": "09c1be818f555de503a4608cb87e839e12a27b144fa89297b7473b4de56d04fa",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -3532,7 +3532,7 @@
         "line_end": 209,
         "quote": "\"justified_singletons\": 14",
         "excerpt_sha256": "df772be4099c82cc8e72b20e01d6f8c24a108657a294972be92e54129c251305",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -3558,7 +3558,7 @@
         "line_end": 220,
         "quote": "\"retained_store_changed\": 0",
         "excerpt_sha256": "ea30079af2d99f4651d5d68780dbb544fc91ebdd71219917e0f68896108b9757",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -3584,7 +3584,7 @@
         "line_end": 207,
         "quote": "\"corpus_cases\": 126",
         "excerpt_sha256": "d1e151d6b1cbf54c136f452cf0d629bb905039b6b96082ccd2ce621cefb3216b",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -3610,7 +3610,7 @@
         "line_end": 208,
         "quote": "\"join_cases\": 20",
         "excerpt_sha256": "ef5efb245d0dcb4a9aa005d6f70df27fc246e84dc81f4522aea680aca47cd6ee",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -3636,7 +3636,7 @@
         "line_end": 226,
         "quote": "\"schema_uncovered\": 0",
         "excerpt_sha256": "b239c37db1a429e840e6806a6e9f2332a5187afcede8e7e811c3269858c24feb",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -3662,7 +3662,7 @@
         "line_end": 225,
         "quote": "\"schema_clauses_killed\": 1236",
         "excerpt_sha256": "09ee977fd58f6543ff7c7e67e24d264ef13082879449076381ab92b2bcf279d7",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -3688,7 +3688,7 @@
         "line_end": 9,
         "quote": "with only that clause cut it ACCEPTS",
         "excerpt_sha256": "2a0b2e74b32b269c3bfc6e6c6dd241d693e3db0e1998b4f40beb1d9ee4f86e21",
-        "file_sha256": "537b293d735816dd12b42bdb31a1fcdd313a16d8146b8113a88500fbb48d211b"
+        "file_sha256": "e4cb41c7cc424de004863a9f9207de6f1e4be6d1f48edd1291bfb607ce15911f"
        },
        "reanchor": {
         "method": "diff_mapped",
@@ -3714,7 +3714,7 @@
         "line_end": 13,
         "quote": "A kill is counted only when the cut complete checker ACCEPTS",
         "excerpt_sha256": "be17b404d0791670c06b2d63e57cf7fef646caa45e0afc69aae7a8ede25f3df6",
-        "file_sha256": "8b5e11d4f0451295f7ae1b7b542a501634b8bbaf79ca7aceb15920bb8e55a357"
+        "file_sha256": "ed65bf6c8c67b8e6e7d6650c38f3edb10bf5c1cc9bb06985be6fa7830103e6a9"
        },
        "reanchor": {
         "method": "diff_mapped",
@@ -3740,7 +3740,7 @@
         "line_end": 19,
         "quote": "real observation vectors: controls",
         "excerpt_sha256": "b1818d75009acd0fbb0f6527ff7562db3394876935d08534398d9e6c1ab9ca48",
-        "file_sha256": "8b5e11d4f0451295f7ae1b7b542a501634b8bbaf79ca7aceb15920bb8e55a357"
+        "file_sha256": "ed65bf6c8c67b8e6e7d6650c38f3edb10bf5c1cc9bb06985be6fa7830103e6a9"
        },
        "reanchor": {
         "method": "diff_mapped",
@@ -3865,7 +3865,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "positive_negative_oracles",
       "status": "PASS"
      }
@@ -3906,7 +3906,7 @@
         "line_end": 299,
         "quote": "\"event_type\": \"goal_run.replanned\"",
         "quote_line": 260,
-        "file_sha256": "26c1a6bd69b0cbdddbccc86b253ac5b91f4111db60a8ad24684d7c6aa33e5ad2"
+        "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51"
        },
        "unit": "#/families/3",
        "reanchor": {
@@ -3942,7 +3942,7 @@
         "line_end": 218,
         "quote": "\"semantic_owner_doc\": \"Plans/Goal_Runtime_System.md#goal-and-goalrun-payload-minima\"",
         "excerpt_sha256": "91bf44995150698a250e61e6c9537fb9c667da5d6766d837dc38ea542d2f22cb",
-        "file_sha256": "48ad8de5c1639db6c254db2352dc5d70acc4d70ccfdab4cdf2c169477f8ff534"
+        "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51"
        },
        "locator_maintenance": {
         "authority": "MERGE2-FIX2 / approved S5b successor",
@@ -4004,7 +4004,7 @@
         "line_end": 219,
         "quote": "\"payload_owner_doc\": \"Plans/storage-plan.md#sp-214---goal-runtime-persistence-consumer\"",
         "excerpt_sha256": "8a56f9ea8fd0001d6045b55116400600fead64f75505be23b9feac0e3a619ddc",
-        "file_sha256": "48ad8de5c1639db6c254db2352dc5d70acc4d70ccfdab4cdf2c169477f8ff534"
+        "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51"
        },
        "locator_maintenance": {
         "authority": "MERGE2-FIX2 / approved S5b successor",
@@ -4286,7 +4286,7 @@
         "line_end": 217,
         "quote": "\"scope_policy\": \"project_only\"",
         "excerpt_sha256": "8472a5d51eb53462551949130f1f8bd4f09280814f6c7f854cccadb4de30bc95",
-        "file_sha256": "48ad8de5c1639db6c254db2352dc5d70acc4d70ccfdab4cdf2c169477f8ff534"
+        "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51"
        },
        "json_pointer": "#/families/3",
        "reanchor": {
@@ -4510,11 +4510,11 @@
        "source_citation": {
         "path": "Plans/event_family_registry.json",
         "unit": "#/families/3",
-        "line_start": 295,
-        "line_end": 295,
+        "line_start": 296,
+        "line_end": 296,
         "quote": "\"policy_id\": \"RP-RUNTIME-365D\"",
         "excerpt_sha256": "ff4d0a8da38a8f3056162d8a1f66e9cc6a187fe4827aa9f5f6c952963259f7b3",
-        "file_sha256": "48ad8de5c1639db6c254db2352dc5d70acc4d70ccfdab4cdf2c169477f8ff534"
+        "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51"
        },
        "json_pointer": "#/families/3",
        "reanchor": {
@@ -4614,7 +4614,7 @@
         "line_end": 239,
         "quote": "\"mode\": \"reject_unhandled_secrets\"",
         "excerpt_sha256": "91c21aae18a31744144bca6d3504227098463bc391436ab5b9042a5b03d04763",
-        "file_sha256": "48ad8de5c1639db6c254db2352dc5d70acc4d70ccfdab4cdf2c169477f8ff534"
+        "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51"
        },
        "json_pointer": "#/families/3",
        "reanchor": {
@@ -5059,11 +5059,11 @@
        "source_citation": {
         "path": "Plans/Wiring_Matrix.production.json",
         "unit": "catalog.runtime_replan",
-        "line_start": 61877,
-        "line_end": 61877,
+        "line_start": 62212,
+        "line_end": 62212,
         "quote": "goal.replanned is historical-only (GRS-070) and is never its effect or an alias",
         "excerpt_sha256": "fe250873001644d29a659f1aefba62a72776b3eb4a161cef9398772c318fbb42",
-        "file_sha256": "464184b2020ce5a60cef73a5fe1f971115efa947942ad419457cfdf0ea6f88c6"
+        "file_sha256": "47da675d24e773f463c796481a6d6a619f9499a08ec0e4418a761de37afb61e4"
        },
        "reanchor": {
         "method": "diff_mapped",
@@ -5246,11 +5246,11 @@
        "source_citation": {
         "path": "Plans/event_family_registry.json",
         "json_pointer": "#/families/5",
-        "line_start": 365,
-        "line_end": 458,
+        "line_start": 396,
+        "line_end": 489,
         "quote": "\"event_type\": \"goal_run.stopped\"",
         "quote_line": 368,
-        "file_sha256": "be075e429cc8fb5c47b8c06bee6153bee597ce7320f14292e001d0e16a5008ed"
+        "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51"
        },
        "unit": "#/families/5",
        "reanchor": {
@@ -5331,7 +5331,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "owner_doc",
       "status": "PASS"
      }
@@ -5512,7 +5512,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "producer",
       "status": "PASS"
      }
@@ -5713,7 +5713,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "closed_payload_schema",
       "status": "PASS"
      }
@@ -5786,7 +5786,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "scope_identity",
       "status": "PASS"
      }
@@ -5831,7 +5831,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "replay_idempotency",
       "status": "PASS"
      }
@@ -5853,11 +5853,11 @@
        "excerpt_digest_convention": "whole_line",
        "source_citation": {
         "path": "Plans/event_family_registry.json",
-        "line_start": 47,
-        "line_end": 47,
+        "line_start": 77,
+        "line_end": 77,
         "quote": "\"policy_id\": \"RP-AUTHORITY-INDEFINITE\"",
         "excerpt_sha256": "218a403b240aa548ad151a5d5401bf2a73e2a57cbfe0c0ceb2f649d6f0ebc652",
-        "file_sha256": "a634791fb3f7ebaaa86f5b9c37971ac150ab7454f32c92043ab9de1e308be10b"
+        "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51"
        },
        "unit": "#/families/5",
        "json_pointer": "#/families/5",
@@ -5881,11 +5881,11 @@
        "excerpt_digest_convention": "whole_line",
        "source_citation": {
         "path": "Plans/event_family_registry.json",
-        "line_start": 48,
-        "line_end": 48,
+        "line_start": 78,
+        "line_end": 78,
         "quote": "\"policy_version\": \"1.0.0\"",
         "excerpt_sha256": "42ad19f2cac0b98558f527227ff8377def128614a9bb06e731c74185ee4dc978",
-        "file_sha256": "a634791fb3f7ebaaa86f5b9c37971ac150ab7454f32c92043ab9de1e308be10b"
+        "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51"
        },
        "unit": "#/families/5",
        "json_pointer": "#/families/5",
@@ -5996,7 +5996,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "retention",
       "status": "PASS"
      }
@@ -6073,7 +6073,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "redaction_custody",
       "status": "PASS"
      }
@@ -6118,7 +6118,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "transitions",
       "status": "PASS"
      }
@@ -6537,7 +6537,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "consumers_checkpoints",
       "status": "PASS"
      }
@@ -6582,7 +6582,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "compatibility_withdrawal",
       "status": "PASS"
      }
@@ -6608,7 +6608,7 @@
         "line_end": 236,
         "quote": "\"open_rows\": 0",
         "excerpt_sha256": "8317e57fa00a2a5c08c3983d0f360aee93599e775e373a19a9da25b3a2f63522",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -6634,7 +6634,7 @@
         "line_end": 254,
         "quote": "\"tool_proved\": 128",
         "excerpt_sha256": "be4e257a2d7d52ebd2bdb3525ab3e403b1556077071bd8faedfb21b1db59ce45",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -6660,7 +6660,7 @@
         "line_end": 234,
         "quote": "\"justified_singletons\": 14",
         "excerpt_sha256": "df772be4099c82cc8e72b20e01d6f8c24a108657a294972be92e54129c251305",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -6686,7 +6686,7 @@
         "line_end": 245,
         "quote": "\"retained_store_changed\": 0",
         "excerpt_sha256": "ea30079af2d99f4651d5d68780dbb544fc91ebdd71219917e0f68896108b9757",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -6712,7 +6712,7 @@
         "line_end": 232,
         "quote": "\"corpus_cases\": 126",
         "excerpt_sha256": "d1e151d6b1cbf54c136f452cf0d629bb905039b6b96082ccd2ce621cefb3216b",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -6738,7 +6738,7 @@
         "line_end": 233,
         "quote": "\"join_cases\": 18",
         "excerpt_sha256": "6ae7bf8c389a22e6023d07af8fb91ff671e84e4e0693e79beb548b1224510f59",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -6764,7 +6764,7 @@
         "line_end": 251,
         "quote": "\"schema_uncovered\": 0",
         "excerpt_sha256": "b239c37db1a429e840e6806a6e9f2332a5187afcede8e7e811c3269858c24feb",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -6790,7 +6790,7 @@
         "line_end": 250,
         "quote": "\"schema_clauses_killed\": 1230",
         "excerpt_sha256": "d05862f5fb3a10111fafa6813b7fa5094ca438e094cfa0dcad45336a6e705254",
-        "file_sha256": "e80285e238733704a301da4580388233d987277d55cdee96cd1ff2784f5cfc06"
+        "file_sha256": "fb3d97ab295b5a0bdf030e0e1cb57ea74f1e6635d79c83d56bcc0c01cc0a3cf5"
        },
        "reanchor": {
         "method": "unchanged",
@@ -6816,7 +6816,7 @@
         "line_end": 9,
         "quote": "with only that clause cut it ACCEPTS",
         "excerpt_sha256": "2a0b2e74b32b269c3bfc6e6c6dd241d693e3db0e1998b4f40beb1d9ee4f86e21",
-        "file_sha256": "537b293d735816dd12b42bdb31a1fcdd313a16d8146b8113a88500fbb48d211b"
+        "file_sha256": "e4cb41c7cc424de004863a9f9207de6f1e4be6d1f48edd1291bfb607ce15911f"
        },
        "reanchor": {
         "method": "diff_mapped",
@@ -6842,7 +6842,7 @@
         "line_end": 13,
         "quote": "A kill is counted only when the cut complete checker ACCEPTS",
         "excerpt_sha256": "be17b404d0791670c06b2d63e57cf7fef646caa45e0afc69aae7a8ede25f3df6",
-        "file_sha256": "8b5e11d4f0451295f7ae1b7b542a501634b8bbaf79ca7aceb15920bb8e55a357"
+        "file_sha256": "ed65bf6c8c67b8e6e7d6650c38f3edb10bf5c1cc9bb06985be6fa7830103e6a9"
        },
        "reanchor": {
         "method": "diff_mapped",
@@ -6868,7 +6868,7 @@
         "line_end": 19,
         "quote": "real observation vectors: controls",
         "excerpt_sha256": "b1818d75009acd0fbb0f6527ff7562db3394876935d08534398d9e6c1ab9ca48",
-        "file_sha256": "8b5e11d4f0451295f7ae1b7b542a501634b8bbaf79ca7aceb15920bb8e55a357"
+        "file_sha256": "ed65bf6c8c67b8e6e7d6650c38f3edb10bf5c1cc9bb06985be6fa7830103e6a9"
        },
        "reanchor": {
         "method": "diff_mapped",
@@ -6993,7 +6993,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261115/PNC019-C12-GC-grades.json",
-      "sha256": "7ed5bc9192405b6582e21184cd3d5234751dd76d377d76e08eb5c52dc85044f8",
+      "sha256": "1bff507668723e4d681d35f285b89cf8af6c8bdddb9438fedb8f4a591f9281e5",
       "field": "positive_negative_oracles",
       "status": "PASS"
      }

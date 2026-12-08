@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/158",
-       "line_start": 11270,
-       "line_end": 11354,
+       "line_start": 11277,
+       "line_end": 11361,
        "quote": "\"event_type\": \"notebook.transition_state_changed\"",
        "quote_line": 11273,
-       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+       "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51",
        "quote_check": "exact"
       }
      ]

@@ -27,11 +27,11 @@
       {
        "path": "Plans/event_family_registry.json",
        "json_pointer": "#/families/168",
-       "line_start": 12089,
-       "line_end": 12173,
+       "line_start": 12096,
+       "line_end": 12180,
        "quote": "\"event_type\": \"scheduled_dispatch.failed\"",
        "quote_line": 12092,
-       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+       "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51",
        "quote_check": "exact"
       }
      ]
@@ -77,22 +77,22 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1572",
-       "line_start": 57159,
-       "line_end": 57159,
+       "line_start": 57169,
+       "line_end": 57169,
        "quote": "`scheduled_dispatch.failed` has closed required fields",
        "quote_check": "exact",
        "quote_scope": "unit CV-1572, Plans/Contracts_V0.md:56243-56302",
-       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1572",
-       "line_start": 57159,
-       "line_end": 57159,
+       "line_start": 57169,
+       "line_end": 57169,
        "quote": "`scheduled_dispatch.failed` has closed required fields",
        "quote_check": "exact",
        "quote_scope": "unit CV-1572, Plans/Contracts_V0.md:56243-56302",
-       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
       }
      ],
      "carried_from": {
@@ -199,22 +199,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1572",
-       "line_start": 77776,
-       "line_end": 77776,
+       "line_start": 77783,
+       "line_end": 77783,
        "quote": "| `ea_w3h_scheduled_dispatch_failed_publication` |",
        "quote_check": "exact",
        "quote_scope": "unit SP-1572, Plans/storage-plan.md:77439-77510",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1572",
-       "line_start": 77776,
-       "line_end": 77776,
+       "line_start": 77783,
+       "line_end": 77783,
        "quote": "| `ea_w3h_scheduled_dispatch_failed_publication` |",
        "quote_check": "exact",
        "quote_scope": "unit SP-1572, Plans/storage-plan.md:77439-77510",
-       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       }
      ],
      "carried_from": {
@@ -329,7 +329,7 @@
        "quote": "Phase 2 (wave 3 phase 2, 2026-11-13) implements these plans as a static reference oracle. `scripts/pm_w3h_events.py` derives one boolean observation per guard row from the complete boundary input (pub",
        "quote_check": "exact",
        "quote_scope": "unit ATS-1270, Plans/Automated_Testing_System.md:14998-15118",
-       "file_sha256": "830e7e0171da55c1915900dab7ed0b06677c6b455c93f688f0efd4071e02c1e8"
+       "file_sha256": "9f081dc37a8f61fd97b8306d677276026bdfd912e5ebe6b598540d9d61f468cd"
       },
       {
        "path": "scripts/pm_w3h_events.py",
