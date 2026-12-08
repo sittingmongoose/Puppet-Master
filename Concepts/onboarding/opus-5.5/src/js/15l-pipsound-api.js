@@ -344,6 +344,7 @@
   function refresh() {
     // sound switched on or off, a new look or a new song: bring everything that should be sounding into line
     if (!audible()) { stopMusic(); if (sess) sess.hush(); swingLoop(0); return; }
+    if (!sess && !(S.want.bed > 0.001) && !(S.want.snore > 0.001)) return;
     if (!ensure()) return;
     sess.setKit(S.kit); sess.reduced = S.reduced; sess.guest = guest(); KITS.forEach((k) => sess.setSong(songOf(k), k));
     sess.progress({ chapter: S.chapter, index: S.index, asleep: S.asleep });
@@ -384,7 +385,7 @@
     setJukebox(on) { const cur = current(); S.jukebox = !!on; S.juke = S.jukebox ? { kit: cur.kit, id: cur.id } : null; S.bag = []; save(); refresh(); fire('jukebox', { on: S.jukebox }); return S.jukebox; },
     /* the next song now, without waiting for the end of the round: the jukebox's next draw, or (jukebox off) the next of the look's four */
     skip() {
-      if (!sess || !audible()) return;
+      if (!audible() || !ensure()) return;
       if (S.jukebox) jukePick();
       else { const list = PS.SONGS[S.kit], i = list.findIndex((e) => e.id === songOf(S.kit)), pick = list[(i + 1) % list.length]; S.song[S.kit] = pick.id; save(); sess.setSong(pick.id, S.kit); }
       refresh();
