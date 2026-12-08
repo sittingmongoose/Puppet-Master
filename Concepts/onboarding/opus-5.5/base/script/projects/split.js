@@ -495,7 +495,7 @@
     if (fl.undoCopy && p.copied) acts.push(act(W_('np.done.undoCopy'), { cls: 'pmu-textbtn', icon: 'reset', key: 'f:undocopy', run: () => PJX.ACT.undoCopied(p.id) }));
     acts.push(act(W_('np.done.ok'), { cls: 'pmu-textbtn', key: 'f:done', run: () => { delete C.flash[p.id]; render(); focusTitle(); } }));
     const more = fl.accounts ? h('div.pjx-notice-text.pjxc-flash-acc', null, h('span', { text: (fl.accounts === 1 ? W_('np.done.accountsOne', { computer: fl.computer }) : W_('np.done.accounts', { n: fl.accounts, computer: fl.computer })) + ' ' }),
-      act(W_('np.done.accountsGo'), { cls: 'pjx-link', key: 'f:signin', run: () => PJX.openSettings('ai', 'providers') })) : null;
+      act(W_('np.done.accountsGo'), { cls: 'pjx-link', key: 'f:signin', run: () => PJX.openSettingsAfterProjectPick(p.id, 'ai', 'providers') })) : null;
     // (Astra max A1) a move's report, title and summary are read from its operation record at every draw, so Try again
     // (or anything else that changes the record) can never leave them saying something the record doesn't
     const live = fl.moved ? PJX.np.moveReport(fl.moved) : null, rep = live ? live.report : fl.chat && p.fromChatRec ? newChatReport(p, p.fromChatRec, fl) : fl.report;
@@ -1920,6 +1920,7 @@
   }
 
   PJX.split = {
+    setVisible(on) { C?.watchNotes?.(on); },
     session: () => C && C.s,
     state: () => C,
     select: (id) => C && select(id),
@@ -1989,17 +1990,28 @@
       }));
       D.addEventListener('keydown', onDocKey);
       C.offs.push(() => D.removeEventListener('keydown', onDocKey));
-      // the notes move when one arrives or leaves, when the page shows or hides, and when the window changes size
-      if (W.MutationObserver) {
-        const mo = new W.MutationObserver(() => W.requestAnimationFrame(placeNotes));
-        const rs = D.getElementById('rsStage'), pnl = D.getElementById('panel-projects');
-        if (rs) mo.observe(rs, { childList: true, subtree: false });
-        if (pnl) mo.observe(pnl, { attributes: true, attributeFilter: ['class'] });
-        C.offs.push(() => mo.disconnect());
-      }
-      const onResize = () => placeNotes();
-      W.addEventListener('resize', onResize);
-      C.offs.push(() => W.removeEventListener('resize', onResize));
+      const rs = D.getElementById('rsStage');
+      let watching = false, noteFrame = null;
+      const observer = rs && W.MutationObserver ? new W.MutationObserver(() => {
+        if (noteFrame !== null) W.cancelAnimationFrame(noteFrame);
+        noteFrame = W.requestAnimationFrame(placeNotes);
+      }) : null;
+      C.watchNotes = (on) => {
+        if (watching === on) return;
+        watching = on;
+        if (on) {
+          observer?.observe(rs, { childList: true });
+          W.addEventListener('resize', placeNotes);
+        } else {
+          observer?.disconnect();
+          W.removeEventListener('resize', placeNotes);
+          if (noteFrame !== null) W.cancelAnimationFrame(noteFrame);
+          noteFrame = null;
+        }
+        placeNotes();
+      };
+      C.offs.push(() => C.watchNotes(false));
+      C.watchNotes(D.getElementById('panel-projects')?.classList.contains('active') === true);
       C.offs.push(() => { D.body.removeAttribute('data-pjxc-page'); D.body.style.removeProperty('--pjxc-rs-x'); D.body.style.removeProperty('--pjxc-rs-y'); D.documentElement.removeAttribute('data-pjx-roomy'); });
       if (!PJX.all().length) startNew({}, true);
       render();

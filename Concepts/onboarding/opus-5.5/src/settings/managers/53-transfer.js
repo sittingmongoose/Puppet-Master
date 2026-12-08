@@ -38,9 +38,9 @@
   ];
   const h = PM51.h, a = PM51.a;
 
-  const tr = () => { const s = PM51.s(); if (!s.transfer) s.transfer = { source: '', sourceLabel: '', cats: CATS.map(c => c[0]), previewed: false, previewCount: 0 }; return s.transfer; };
-  const history = () => { if (!Array.isArray(state.settingsTransferHistory)) state.settingsTransferHistory = []; return state.settingsTransferHistory; };
-  const refresh = () => { saveState(); PM51.refresh(ID, { swap: false }); };
+  const tr = (target = settingsTransferContext().state) => { const s = target === state ? PM51.s() : (target.pm51 ||= {}); if (!s.transfer) s.transfer = { source: '', sourceLabel: '', cats: CATS.map(c => c[0]), previewed: false, previewCount: 0 }; return s.transfer; };
+  const history = (target = settingsTransferContext().state) => (target.settingsTransferHistory ||= []);
+  const refresh = () => { saveTransferContext(settingsTransferContext()); PM51.refresh(ID, { swap: false }); };
   const engineCatsOf = cats => [...new Set(cats.flatMap(name => (CATS.find(c => c[0] === name) || [null, []])[1]))];
   const invalidate = () => { tr().previewed = false; tr().previewCount = 0; };
   const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + 's')}`;
@@ -95,7 +95,7 @@
     if (!snaps[file.id]) snaps[file.id] = exampleSnapshot(file.name, file.offset, file.step);
     return file.id;
   }
-  const projects = () => { ensureExampleSources(); return settingsCopySources().filter(s => !String(s.value).startsWith('file:')); };
+  const projects = (id = settingsTransferContext().project?.id) => { ensureExampleSources(); return settingsCopySources(id).filter(s => !String(s.value).startsWith('file:')); };
 
   /* Two categories that copy the same settings (the engine groups them together) turn on and off together. */
   const twinsOf = name => { const mine = (CATS.find(c => c[0] === name) || [, []])[1].join('|'); return CATS.filter(c => c[1].join('|') === mine).map(c => c[0]); };
@@ -108,7 +108,7 @@
 
   function render() {
     ensureExampleSources();
-    const T = tr(), H = history(), last = H[0];
+    const target = settingsTransferContext().state, T = tr(target), H = history(target), last = H[0];
     const start = PM51.section({ title: 'Copy, save or load settings', help: 'Each one shows exactly what changes before anything happens. Passwords, keys and sign-ins never move.', cls: 'o55-xfer-start',
       body: PM51.rows([
         { label: 'Copy from another project', help: T.sourceLabel ? `Last time from ${T.sourceLabel}. That project is only read.` : 'Bring over the setup you already like. That project is only read.', action: { label: 'Start', icon: 'copy', action: 'pm51-transfer-start', data: { mode: 'copy' } } }
@@ -123,10 +123,10 @@
         + PM51.iconBtn({ icon: 'more', label: `More for ${x.action}`, callback: el => PM51.menu(el, [
           { label: 'Details', icon: 'info', onClick: () => historyPanel(i) },
           { separator: true },
-          { label: 'Remove from history', icon: 'trash', danger: true, meta: x.rollback_available ? 'Its restore point goes too' : '', onClick: () => PM51.confirm(`Remove “${x.action}” from history?`, x.rollback_available ? 'Its restore point is deleted, so it can no longer be rolled back. Your settings stay as they are now.' : 'Only the entry is removed. Your settings stay as they are now.', 'Remove', () => { if (x.rollback_ref && state.settingsTransferRollbacks) delete state.settingsTransferRollbacks[x.rollback_ref]; history().splice(i, 1); refresh(); }, true) }
+          { label: 'Remove from history', icon: 'trash', danger: true, meta: x.rollback_available ? 'Its restore point goes too' : '', onClick: () => PM51.confirm(`Remove “${x.action}” from history?`, x.rollback_available ? 'Its restore point is deleted, so it can no longer be rolled back. Your settings stay as they are now.' : 'Only the entry is removed. Your settings stay as they are now.', 'Remove', () => { if (x.rollback_ref && target.settingsTransferRollbacks) delete target.settingsTransferRollbacks[x.rollback_ref]; H.splice(i, 1); refresh(); }, true) }
         ], x.action) })
     }))) : PM51.empty('No transfers yet.', 'Copies, saved files and loaded files show up here.') });
-    const snap = state.settingsSourceSnapshot;
+    const snap = target.settingsSourceSnapshot;
     const advanced = PM51.advanced([
       PM51.section({ title: 'What is never copied', body: PM51.kv([['Credentials', 'Passwords, API keys, and sign-in sessions stay with their own workspace.'], ['Device pairings', 'Each device pairs with a server on its own.'], ['Server identity', 'Which server is home is decided per workspace.'], ['Account choices', 'Which account a provider uses is kept as it is here.']]) }),
       PM51.section({ title: 'Receipts', body: PM51.kv(snap ? [['Last copy from', snap.source_project_id], ['Settings copied', String((snap.copied_setting_ids || []).length)], ['Receipt', snap.receipt_id || 'Not supplied'], ['Restore point', snap.rollback_ref || 'None'], ['Copied at', snap.copied_at ? new Date(snap.copied_at).toLocaleString() : '—']] : [['Last copy', 'No copy receipt yet'], ['Restore point', 'None']]) }),
@@ -145,33 +145,35 @@
   }
 
   /* ---------- the guided transfer --------------------------------------------------------------------------------- */
+  const destinationContext = d => boundTransferContext({ destinationProjectId: d.destinationId });
+  const destinationLabel = d => destinationContext(d)?.project.label || d.destinationLabel;
   const sourceId = d => d.mode === 'load' ? d.fileId : d.source;
   const sourceLabel = d => d.mode === 'load' ? (FILES.find(f => f.id === d.fileId) || {}).name || d.fileName || 'the file' : d.sourceLabel || d.source;
   function prepare(d) {
     d.prepared = null; d.prepError = '';
     if (!sourceId(d) || !d.cats.length) { d.prepError = !d.cats.length ? 'Choose at least one kind of settings first.' : 'Choose where the settings come from first.'; return null; }
-    const p = prepareDetachedSettingsCopy(sourceId(d), engineCatsOf(d.cats), { conflicts: 'Preview every changed value', rollback: true });
+    const p = prepareDetachedSettingsCopy(sourceId(d), engineCatsOf(d.cats), { conflicts: 'Preview every changed value', rollback: true, destinationProjectId: d.destinationId });
     if (!p.ok) { d.prepError = friendly(p.reason); return null; }
     d.prepared = p; return p;
   }
   const catOf = c => (CATS.find(x => x[1].includes(c.category)) || [c.category])[0];
-  const mineChanged = id => !!(state.changed && state.changed[id]);
+  const mineChanged = (d, id) => !!destinationContext(d)?.state.changed?.[id];
   function keptIds(d) {
     const p = d.prepared; if (!p) return [];
-    if (d.conflict === 'mine') return p.changes.filter(c => mineChanged(c.id)).map(c => c.id);
+    if (d.conflict === 'mine') return p.changes.filter(c => mineChanged(d, c.id)).map(c => c.id);
     if (d.conflict === 'each') return (d.keep || []).filter(id => p.changes.some(c => c.id === id));
     return [];
   }
   function whereStep(d) {
     if (d.mode === 'copy') {
-      const list = projects();
+      const list = projects(d.destinationId);
       return (list.length ? PM51.tiles(list.map(s => ({ title: s.label, text: 'Its settings are read, never changed.', icon: 'folder', selected: d.source === s.value, data: { source: s.value, label: s.label } })), { action: 'pm51-transfer-w-source' }) : PM51.note('No other projects with readable settings on this device. Open another workspace once, then come back.', 'attention'))
-        + PM51.panelSection('Copied into', PM51.kv([['This project', projectDisplayName()]]), 'A restore point is saved here first.', { icon: 'arrowRight' });
+        + PM51.panelSection('Copied into', PM51.kv([['This project', destinationLabel(d)]]), 'A restore point is saved here first.', { icon: 'arrowRight' });
     }
     if (d.mode === 'load') {
       return PM51.tiles(FILES.map(f => ({ title: f.name, text: f.text, icon: f.icon, meta: 'Example file', selected: d.fileId === f.id, data: { file: f.id } })), { action: 'pm51-transfer-w-file' })
         + `<div class="o55-setup-fields">${PM51.field('Or choose a file on this computer', '<input class="text-control o55-tw-file" type="file" accept=".pmsettings,.json,.yaml,.toml"/>', 'Files from older versions are converted first. This preview reads it as example settings.')}</div>`
-        + PM51.panelSection('Loaded into', PM51.kv([['This project', projectDisplayName()]]), 'A restore point is saved here first.', { icon: 'arrowRight' });
+        + PM51.panelSection('Loaded into', PM51.kv([['This project', destinationLabel(d)]]), 'A restore point is saved here first.', { icon: 'arrowRight' });
     }
     return `<div class="o55-setup-fields">${PM51.field('File name', `<input class="text-control o55-tw-name o55-setup-mono" value="${a(d.saveName)}" autocomplete="off" spellcheck="false"/>`)}${PM51.field('Save it in', PM51.select(d.saveWhere, [['Downloads', 'Downloads'], ['Documents', 'Documents'], ['Project', 'This project’s folder']], { cls: 'o55-tw-where', label: 'Save it in' }))}</div>`
       + PM51.rows([{ label: 'Protect the file with a password', help: 'Someone opening it needs the password. Secrets are still never in it.', control: PM51.toggle(!!d.protect, { action: 'pm51-transfer-w-flag', data: { key: 'protect' }, label: 'Protect the file with a password' }) }]);
@@ -196,13 +198,13 @@
     const snap = window.PM7_SETTINGS_TOME.projectSnapshot(sourceId(d)) || { settings: {} };
     const creds = credentialIn(engineCatsOf(d.cats));
     const sameCount = Object.keys(snap.settings || {}).filter(id => p.selection.ids.has(id) && !creds.includes(id)).length - p.changes.length;
-    return PM51.note(`${plural(p.changes.length, 'setting')} would change in ${projectDisplayName()}. Nothing has changed yet.`, 'info')
+    return PM51.note(`${plural(p.changes.length, 'setting')} would change in ${destinationLabel(d)}. Nothing has changed yet.`, 'info')
       + Object.entries(byCat).map(([cat, list]) => PM51.panelSection(cat, PM51.kv(list.map(c => [rowLabel(c.id) || c.label, `${plainValue(c.id, c.destinationValue)}  →  ${plainValue(c.id, c.sourceValue)}`])), '', { icon: (CATS.find(x => x[0] === cat) || [, , 'sliders'])[2] })).join('')
       + PM51.panelSection('Skipped', PM51.kv([['Passwords, keys and sign-ins', creds.length ? `Never copied (${plural(creds.length, 'setting')})` : 'Never copied'], ['Already the same', plural(Math.max(0, sameCount), 'setting')], ['Kinds you did not pick', String(CATS.length - d.cats.length)], ['Device pairings and server choice', 'Never copied']]), '', { icon: 'lock' });
   }
   function conflictStep(d) {
     const p = d.prepared; if (!p) return PM51.note(d.prepError || 'Go back and preview first.', 'attention');
-    const mineN = p.changes.filter(c => mineChanged(c.id)).length;
+    const mineN = p.changes.filter(c => mineChanged(d, c.id)).length;
     const tiles = PM51.tiles([
       { title: 'Use theirs', text: `Every one of the ${plural(p.changes.length, 'difference')} takes the value from ${sourceLabel(d)}.`, icon: 'download', key: 'theirs' },
       { title: 'Keep what I changed here', text: mineN ? `${plural(mineN, 'setting')} you changed yourself stay as they are; the rest take their value.` : 'You have not changed any of these here, so this is the same as Use theirs.', icon: 'lock', key: 'mine' },
@@ -214,7 +216,7 @@
   function recapStep(d) {
     if (d.mode === 'save') return PM51.panelSection(d.saveName, PM51.kv([['Saved in', d.saveWhere === 'Project' ? 'This project’s folder' : d.saveWhere], ['Kinds of settings', d.cats.length === CATS.length ? 'All of them' : d.cats.join(', ')], ['Password', d.protect ? 'Asked for when the file is opened' : 'None'], ['Never in it', 'Passwords, keys, sign-ins and device pairings']]), '', { icon: 'download' });
     const p = d.prepared, kept = keptIds(d), n = p ? p.changes.length - kept.length : 0;
-    return PM51.panelSection(`${sourceLabel(d)} → ${projectDisplayName()}`, PM51.kv([['Kinds of settings', d.cats.length === CATS.length ? 'All of them' : d.cats.join(', ')], ['Will change', plural(n, 'setting')], ['Stay as they are', kept.length ? `${plural(kept.length, 'setting')}: ${kept.slice(0, 3).map(rowLabel).join(', ')}${kept.length > 3 ? '…' : ''}` : 'None'], ['Never copied', 'Passwords, keys, sign-ins and device pairings'], ['Afterwards', 'The two are independent; changing one never changes the other']]), '', { icon: MODES[d.mode].icon })
+    return PM51.panelSection(`${sourceLabel(d)} → ${destinationLabel(d)}`, PM51.kv([['Kinds of settings', d.cats.length === CATS.length ? 'All of them' : d.cats.join(', ')], ['Will change', plural(n, 'setting')], ['Stay as they are', kept.length ? `${plural(kept.length, 'setting')}: ${kept.slice(0, 3).map(rowLabel).join(', ')}${kept.length > 3 ? '…' : ''}` : 'None'], ['Never copied', 'Passwords, keys, sign-ins and device pairings'], ['Afterwards', 'The two are independent; changing one never changes the other']]), '', { icon: MODES[d.mode].icon })
       + PM51.note('A restore point is saved first. Roll back any time from History.', 'info');
   }
   function skipFor(pred) {
@@ -223,8 +225,8 @@
   const trackStep = (wrap, d, api) => { d._last = api.step(); };
   function transferWizard(mode) {
     ensureExampleSources();
-    const T = tr(), proj = projectDisplayName();
-    const draft = { mode: mode || null, source: T.source && projects().some(s => s.value === T.source) ? T.source : '', sourceLabel: T.sourceLabel, fileId: '', fileName: '', cats: T.cats.length ? T.cats.slice() : CATS.map(c => c[0]), conflict: 'theirs', keep: [], saveName: `${String(proj || 'project').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'project'}-settings.pmsettings`, saveWhere: 'Downloads', protect: false };
+    const context = settingsTransferContext(), T = tr(context.state), proj = context.project?.label || 'No project';
+    const draft = { destinationId: context.project?.id, destinationLabel: proj, mode: mode || null, source: T.source && projects().some(s => s.value === T.source) ? T.source : '', sourceLabel: T.sourceLabel, fileId: '', fileName: '', cats: T.cats.length ? T.cats.slice() : CATS.map(c => c[0]), conflict: 'theirs', keep: [], saveName: `${String(proj || 'project').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'project'}-settings.pmsettings`, saveWhere: 'Downloads', protect: false };
     const steps = [];
     if (!mode) steps.push({ label: 'Task', icon: 'layers', title: 'What would you like to do?', lead: 'You see every change before anything happens.', render: d => PM51.tiles(Object.entries(MODES).map(([k, m]) => ({ title: m.title, text: m.text, icon: m.icon, selected: d.mode === k, data: { mode: k } })), { action: 'pm51-transfer-w-mode' }), check: d => d.mode ? '' : 'Pick one to go on.', onShow: trackStep });
     steps.push({ label: 'Where', icon: 'folder', title: d => d.mode === 'copy' ? 'Which project should the settings come from?' : d.mode === 'load' ? 'Which settings file?' : 'Where should the file go?', lead: d => d.mode === 'save' ? 'The file holds settings only: no files, history, chats or secrets.' : 'Settings come into this project. Nothing is changed where they come from.',
@@ -251,34 +253,25 @@
     });
   }
   function finish(d) {
-    const T = tr();
+    const context = destinationContext(d) || (d.mode === 'save' && !d.destinationId && !settingsTransferContext().project ? settingsTransferContext() : null);
+    if (!context) { PM51.toast('Settings were not transferred', 'Open Settings Transfer again for the intended project.', 'error'); return false; }
+    const T = tr(context.state);
     if (d.mode === 'save') {
-      history().unshift({ time: `Today · ${nowLabel()}`, action: `Saved settings to ${d.saveName}`, categories: d.cats.length, result: `${d.saveWhere === 'Project' ? 'This project’s folder' : d.saveWhere}${d.protect ? ' · password-protected' : ''} · example data`, rollback_available: false });
+      history(context.state).unshift({ time: `Today · ${nowLabel()}`, action: `Saved settings to ${d.saveName}`, categories: d.cats.length, result: `${d.saveWhere === 'Project' ? 'This project’s folder' : d.saveWhere}${d.protect ? ' · password-protected' : ''} · example data`, rollback_available: false });
       T.cats = d.cats.slice(); refresh();
       PM51.toast('Settings file saved', 'Example only: no file was written in this preview.', 'info');
       return true;
     }
     if (!prepare(d)) { PM51.toast('Settings were not copied', d.prepError, 'error'); return false; }
-    const kept = keptIds(d);
-    const applied = applyDetachedSettingsCopy(sourceId(d), engineCatsOf(d.cats), { conflicts: 'Preview every changed value', rollback: true });
+    const applied = applyDetachedSettingsCopy(sourceId(d), engineCatsOf(d.cats), {
+      conflicts: 'Preview every changed value', rollback: true, destinationProjectId: d.destinationId, keepSettingIds: keptIds(d)
+    });
     if (!applied.ok) { PM51.toast('Settings were not copied', friendly(applied.reason), 'error'); return false; }
-    /* "keep mine": the restore point holds every prior value, so the kept ones go back to it */
-    const prior = applied.fixtureMode && applied.rollbackRef ? (state.settingsTransferRollbacks || {})[applied.rollbackRef] : null;
-    const reverted = [];
-    if (prior && kept.length) {
-      kept.forEach(id => {
-        if (prior.settings[id] === undefined) delete state.settings[id]; else state.settings[id] = clone(prior.settings[id]);
-        if (prior.changed[id] === undefined) delete state.changed[id]; else state.changed[id] = prior.changed[id];
-        reverted.push(id);
-      });
-      if (state.settingsSourceSnapshot) state.settingsSourceSnapshot.copied_setting_ids = (state.settingsSourceSnapshot.copied_setting_ids || []).filter(id => !reverted.includes(id));
-      try { window.PM7_SETTINGS_TOME.applyPaint(state); } catch (_e) { /* paint only */ }
-    }
-    const count = applied.count - reverted.length;
-    history().unshift({ time: `Today · ${nowLabel()}`, action: d.mode === 'load' ? `Loaded from ${sourceLabel(d)}` : `Copied from ${sourceLabel(d)}`, source_project_id: sourceId(d), categories: d.cats.length, result: `${plural(count, 'setting')} ${d.mode === 'load' ? 'loaded' : 'copied'}${reverted.length ? ` · ${reverted.length} kept as they were` : ''}`, kept: reverted, receipt_id: applied.receiptId, rollback_ref: applied.rollbackRef, rollback_available: !!applied.rollbackRef, fixture_mode: applied.fixtureMode });
+    const count = applied.count, kept = applied.kept;
+    history(context.state).unshift({ time: `Today · ${nowLabel()}`, action: d.mode === 'load' ? `Loaded from ${sourceLabel(d)}` : `Copied from ${sourceLabel(d)}`, source_project_id: sourceId(d), categories: d.cats.length, result: `${plural(count, 'setting')} ${d.mode === 'load' ? 'loaded' : 'copied'}${kept.length ? ` · ${kept.length} kept as they were` : ''}`, kept, receipt_id: applied.receiptId, rollback_ref: applied.rollbackRef, rollback_available: !!applied.rollbackRef, fixture_mode: applied.fixtureMode });
     if (d.mode === 'copy') { T.source = d.source; T.sourceLabel = d.sourceLabel; }
     T.cats = d.cats.slice(); T.previewed = false; T.previewCount = 0;
-    saveState(); PM51.refreshAll();
+    saveTransferContext(context); PM51.refreshAll();
     PM51.toast(`${plural(count, 'setting')} ${d.mode === 'load' ? 'loaded' : 'copied'}`, 'A restore point was saved. Use Roll back in History to undo.');
     return true;
   }
@@ -306,15 +299,15 @@
   });
   PM51.on('transfer-w-flag', el => { const w = PM51.wizardOf(el); if (!w) return; const k = ds(el, 'key'); w.draft[k] = !w.draft[k]; el.classList.toggle('on', !!w.draft[k]); el.setAttribute('aria-checked', String(!!w.draft[k])); });
   PM51.on('transfer-rollback', el => {
-    const i = Number(ds(el, 'index')), item = history()[i]; if (!item) return;
+    const context = settingsTransferContext(), i = Number(ds(el, 'index')), item = history(context.state)[i]; if (!item) return;
     PM51.confirm('Roll back this change?', `Settings go back to how they were before “${item.action}”.`, 'Roll back', () => {
-      const r = rollbackDetachedSettingsCopy(i);
+      const r = rollbackDetachedSettingsCopy(i, { destinationProjectId: context.project?.id });
       if (!r.ok) { PM51.toast('Could not roll back', friendly(r.reason), 'error'); return; }
       item.rollback_available = false; item.result = `${item.result} · rolled back ${nowLabel()}`;
-      invalidate(); saveState(); PM51.refreshAll(); PM51.toast('Settings restored', 'Everything is back to how it was before.');
+      invalidate(); saveTransferContext(context); PM51.refreshAll(); PM51.toast('Settings restored', 'Everything is back to how it was before.');
     });
   });
-  PM51.on('transfer-reset', () => { const s = PM51.s(); s.transfer = { source: '', sourceLabel: '', cats: CATS.map(c => c[0]), previewed: false, previewCount: 0 }; refresh(); PM51.toast('Transfer choices reset', 'Source cleared and every kind of settings selected again.'); });
+  PM51.on('transfer-reset', () => { const T = tr(); Object.assign(T, { source: '', sourceLabel: '', cats: CATS.map(c => c[0]), previewed: false, previewCount: 0 }); refresh(); PM51.toast('Transfer choices reset', 'Source cleared and every kind of settings selected again.'); });
   PM51.on('transfer-help', () => PM51.panel({
     title: 'How settings transfer works',
     body: PM51.panelSection('In short', '<p class="pm51-ps-text">Copy the settings you like from another project, load them from a file, or save them to one. You pick the kinds of settings, see exactly what would change and what is skipped, choose whose value wins where they differ, then go ahead. A restore point is saved first so you can undo.</p>')

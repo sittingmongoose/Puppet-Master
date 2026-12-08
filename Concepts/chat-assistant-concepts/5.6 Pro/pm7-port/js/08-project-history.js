@@ -45,8 +45,7 @@
   }
 
   /* ------------------------------------------------------------------ History: the No project group */
-  function groupNode() {
-    const L = chat().list();
+  function groupNode(L) {
     // PMConcept7's own section material (History's section head and label), so the group reads as one of its sections
     const sec = h('section.history-section.pjx-npg', { 'aria-label': w('nc.group') });
     const nb = h('button.icon-button.pjx-npg-new', { type: 'button', 'data-c-key': 'npg:new', html: icon('plus', 14) });
@@ -72,11 +71,14 @@
     if (FM && !FM.anchor.isConnected) flyMenuClose();
     const hosts = D.querySelectorAll('#pmRoot .pjx-history-slot, #pmOverlayRoot .pjx-history-slot');
     if (!hosts.length) return;
-    const sig = JSON.stringify([chat().list().map((c) => [c.id, c.when, c.title, c.last]), chat().view()?.id]);
+    const chats = chat().list(), active = chat().view()?.id;
     hosts.forEach((host) => {
+      const q = host.dataset.query || '';
+      const matches = q ? chats.filter(c => [c.title, c.last, ...(c.transcript || []).map(([, text]) => text)].join(' ').toLowerCase().includes(q)) : chats;
+      const sig = JSON.stringify([q, matches.map((c) => [c.id, c.when, c.title, c.last]), active]);
       if (host.dataset.sig === sig || (host.firstChild && chat().deferHistory())) return;
       if (FM && host.contains(FM.anchor)) flyMenuClose();
-      host.replaceChildren(groupNode());
+      host.replaceChildren(groupNode(matches));
       host.dataset.sig = sig;
     });
   }

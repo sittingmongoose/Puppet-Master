@@ -857,7 +857,7 @@ write overhead       +4.8%</div><h2>Subgoals</h2><p>1. Measure the current path.
         `<div class="section-body">${items.length?items.map(renderThreadRow).join(''):`<div class="section-empty">No matching ${name.toLowerCase()} threads.</div>`}</div></section>`;
     });
     if (HOSTED && window.PM56_PROJECT_CHAT) {
-      sectionHtml.splice(2, 0, '<div class="pjx-history-slot" data-k="project-chat-history" data-pm-keep></div>');
+      sectionHtml.splice(2, 0, '<div class="pjx-history-slot" data-k="project-chat-history" data-query="'+esc(q)+'" data-pm-keep></div>');
     }
     /* historyChrome still receives [name,items] pairs for any extension chrome. */
     const chromeGroups=groups.map(([,name,items])=>[name,items]);

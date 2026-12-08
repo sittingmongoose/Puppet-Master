@@ -590,18 +590,21 @@
     S.runMode = String(saved ?? 'Regular').toLowerCase() === 'yolo' ? 'yolo' : 'regular';
   }
 
-  function openSettings(domain, workspace, exact) {
+  function openSettings(domain, workspace, exact, options = {}) {
     const activeDialog = dialogs[dialogs.length - 1];
     activeDialog?.close('settings');
     if (exact && W.PM7_SETTINGS_OPEN_BLOOM?.(domain, exact)) return;
     W.PM_PAGES?.go('settings');
-    W.PM12_KIMI?.navigate(domain, workspace, exact ? { detailSetting: exact } : {});
+    W.PM12_KIMI?.navigate(domain, workspace, exact ? { ...options, detailSetting: exact } : options);
   }
   function openSettingsAfterProjectPick(id, domain, workspace) {
     if (!setActive(id)) return;
     queueMicrotask(() => {
       if (get(id)?.active) openSettings(domain, workspace);
     });
+  }
+  function openProjectWorkflow(id, page) {
+    if (setActive(id)) W.PM_PAGES?.go(page, undefined, { projectId: id });
   }
   const listeners = {};
   const on = (ev, fn) => { (listeners[ev] = listeners[ev] || []).push(fn); return () => { listeners[ev] = listeners[ev].filter((f) => f !== fn); }; };
@@ -1093,8 +1096,8 @@
       }, { cmd: 'cmd.forge.repository.delete' });
       toast(repo + ' was deleted on ' + svc, 'This can’t be undone. The Project here is unchanged.', 'success');
     },
-    replan(id) { const p = get(id); if (!p) return; toast('Planning Wizard', 'Re-planning ' + p.name + ' from its current settings.', 'info'); if (W.PM_PAGES) W.PM_PAGES.go('wizard'); },
-    orchestrator(id) { const p = get(id); if (!p) return; if (W.PM_PAGES) W.PM_PAGES.go('orchestrator'); },
+    replan(id) { const p = get(id); if (!p) return; toast('Planning Wizard', 'Re-planning ' + p.name + ' from its current settings.', 'info'); openProjectWorkflow(id, 'wizard'); },
+    orchestrator(id) { openProjectWorkflow(id, 'orchestrator'); },
     reveal(id) { const p = get(id); if (p) toast('Shown in your file manager', p.where.path, 'info'); },
     async copyPath(id) {
       const p = get(id);
@@ -1109,7 +1112,17 @@
         requestAnimationFrame(() => input.select());
       }
     },
-    rename(id, name) { const p = get(id); if (!p || !name) return; p.name = name; emit('change', { why: 'rename', id }); toast('Renamed to ' + name, 'Only the name changed. Its folder and history are the same.', 'success'); },
+    rename(id, name) {
+      const p = get(id); if (!p || !name) return;
+      p.name = name;
+      const row = Array.from(D.querySelectorAll('#projectMenu [data-project]')).find((el) => el.dataset.project === id);
+      if (row) {
+        row.dataset.projectName = name;
+        W.PM_PROJECT_BOX?.refresh();
+      }
+      emit('change', { why: 'rename', id });
+      toast('Renamed to ' + name, 'Only the name changed. Its folder and history are the same.', 'success');
+    },
     /* the project created by the New Project flow (flow.js calls this with the reviewed draft) */
     add(p) { S.world.projects.push(p); emit('change', { why: 'add', id: p.id }); },
 
@@ -1306,7 +1319,7 @@
     copySettingsInto(id) {
       const p = get(id); if (!p) return;
       if (p.lifecycle === 'listed') openSettingsAfterProjectPick(id, 'system', 'settings-transfer');
-      else openSettings('system', 'settings-transfer');
+      else openSettings('system', 'settings-transfer', null, { transferProjectId: id });
     },
     /* the copied settings from New Project, undone (SSYS-007 restore point) */
     async undoCopied(id) {
@@ -1413,6 +1426,7 @@
       if (S.mounted) rerender();
       else mount();
     }
+    PJX.split?.setVisible(page === 'projects');
   }
 
   function openNew(options) {
@@ -1439,7 +1453,7 @@
       emit('change', { why: 'runmode' });
     },
     all, get, listed, archived, primary, safety, counts, statusWord, moreItems, deleteItem, setActive,
-    busy, refresh, mount, rerender, openNew, openSettings, resetFixture
+    busy, refresh, mount, rerender, openNew, openSettings, openSettingsAfterProjectPick, resetFixture
   };
 
   W.PM_DEMO?.actions?.register('proj.refresh', () => {
