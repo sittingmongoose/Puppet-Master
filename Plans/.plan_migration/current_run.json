@@ -2,17 +2,17 @@
   "batch_size": 10,
   "conversion_performed": false,
   "doc_count": 96,
-  "final_validation_summary_sha256": "e2e456d70776a6bb43f7e04573ea3b3627f4e0ce0d46b6786ef46e35dda7bc01",
-  "generated_at_utc": "2026-12-07T22:42:10Z",
-  "inventory_sha256": "b8ebed7b0791af8b2560d9d733e8fae6e96a61af1d5811cc8ad2027cfd88ec03",
+  "final_validation_summary_sha256": "4e910ed258e71b4ae39b25989fe1434e1c7e8eee9030ae7d16dc18e682c99240",
+  "generated_at_utc": "2026-12-08T01:50:47Z",
+  "inventory_sha256": "70822cd3d6880151c759b6441511a700168f93308338b14647049cad5fb6620e",
   "plans_manifest_sha256": "a44725b6a64dbc47adf4875d0538a49442738e3c57607c258371e4275f1371fd",
-  "run_id": "pds-20261207-006-current-planunit-snapshot",
-  "run_path": "Plans/.plan_migration/pds-20261207-006-current-planunit-snapshot",
+  "run_id": "pds-20261208-007-current-planunit-snapshot",
+  "run_path": "Plans/.plan_migration/pds-20261208-007-current-planunit-snapshot",
   "schema_id": "pm.plan_migration.current_run_pointer.v1",
   "snapshot_mode": "current_planunit_state_snapshot",
   "status": "COMPLETE",
   "supersedes_run_ids": [
     "pds-20260611-002-atomize-planunits",
-    "pds-20261206-005-current-planunit-snapshot"
+    "pds-20261207-006-current-planunit-snapshot"
   ]
 }

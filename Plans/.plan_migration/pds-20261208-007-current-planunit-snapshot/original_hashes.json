@@ -137,7 +137,7 @@
       "bytes": 5793007,
       "line_count": 64656,
       "path": "Plans/Decision_Log.md",
-      "sha256": "365fa79d86f4434f0ae46e8ee8cb45b0c0f4d1d707809ffd98b1a5bb8bf9a280"
+      "sha256": "d576b0ef8fc606670ee769bfc5082745eff4dd250e24d4e40d65709a692ea58c"
     },
     {
       "bytes": 183651,
@@ -578,9 +578,9 @@
       "sha256": "6a1581022976a8491e479cca06ba71124ca542cce1273804a5da04e18c0ed1dd"
     }
   ],
-  "generated_at_utc": "2026-12-06T06:31:21Z",
-  "plans_manifest_sha256": "4c7f56677c66b5840b49c9f6d458b41c9a11e5889d0f51e8f352f42b2efcbc28",
-  "run_id": "pds-20261206-005-current-planunit-snapshot",
+  "generated_at_utc": "2026-12-08T01:50:47Z",
+  "plans_manifest_sha256": "a44725b6a64dbc47adf4875d0538a49442738e3c57607c258371e4275f1371fd",
+  "run_id": "pds-20261208-007-current-planunit-snapshot",
   "schema_id": "pm.plan_migration.original_hashes.v1",
   "scope": "exact current top-level Plans/*.md"
 }
