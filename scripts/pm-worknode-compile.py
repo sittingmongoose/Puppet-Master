@@ -3855,6 +3855,11 @@ def uncovered_entry(index: "PlanIndex", unit_id: str, entry: dict[str, Any]) -> 
     }
 
 
+def converted_refused_lines(receipt: dict[str, Any]) -> list[str]:
+    return [f"converted refused: {entry['worknode_id']} ({', '.join(entry['unit_ids'])}): {'; '.join(entry['reasons'])}"
+            for entry in receipt.get("converted_refused", [])]
+
+
 def dangling_lines(receipt: dict[str, Any]) -> list[str]:
     return [f"dangling leftover: {entry['worknode_id']} ({entry['file']}) leaves {entry['acceptance_unit_id']} over to "
             f"{entry['names']}, which this regroup moved, and {entry['why']}" for entry in receipt.get("leftover_unresolved", [])]
@@ -4621,13 +4626,14 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
         raise ScopeRefused(f"set {scope['set']} would get {len(planned)} WorkNodes, numbered up to {max(numbers)}; a set's "
                            f"WorkNode ids hold three digits, so it holds at most {SET_NUMBERS}. Compile the scope as sets "
                            "S1..Sn of fewer than 1,000 WorkNodes each; no file was written")
+    refused_reasons: dict[str, list[str]] = {}
     if converted is not None:
-        held_problems = [problem for plan in planned for unit_id in plan["units"]
-                         for problem in [converted.unit_problem(index, unit_id)] if problem]
-        if held_problems:
-            shown = "; ".join(held_problems[:10])
-            more = f"; and {len(held_problems) - 10} more" if len(held_problems) > 10 else ""
-            raise ScopeRefused(f"converted plans refuse this compile: {shown}{more}; no file was written")
+        for plan in planned:
+            held_problems = [problem for unit_id in plan["units"]
+                             for problem in [converted.unit_problem(index, unit_id)] if problem]
+            if held_problems:
+                refused_reasons[plan["worknode_id"]] = held_problems
+    converted_refused: list[dict[str, Any]] = []
     out_dir.mkdir(parents=True, exist_ok=True)
     edges = workgraph_edges(index, planned, coverage)
     shared_folders: dict[tuple[str, str], list[str]] = collections.defaultdict(list)
@@ -4667,6 +4673,11 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
     for plan in planned:
         worknode_id = plan["worknode_id"]
         group = plan["units"]
+        if worknode_id in refused_reasons:
+            converted_refused.append({"worknode_id": worknode_id, "unit_ids": list(group),
+                                      "reasons": refused_reasons[worknode_id]})
+            continue
+        t3_counts = (len(t3_waiting_entries), len(t3_refused_entries))
         part = plan["part"]
         plan_text = bool(plan.get("plan_text"))
         kind = "core" if plan_text and part["kind"] == "screen" else part["kind"]
@@ -4801,7 +4812,16 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
         packet_stats: ConvertedStats | None = None
         if converted is not None:
             packet_stats = ConvertedStats()
-            packet_text = render_context(index, worknode, coverage, budget, binding, converted, packet_stats)[0]
+            try:
+                packet_text = render_context(index, worknode, coverage, budget, binding, converted, packet_stats)[0]
+            except ConvertedRefused as error:
+                del t3_waiting_entries[t3_counts[0]:]
+                del t3_refused_entries[t3_counts[1]:]
+                for held_id in [key for key, value in holds.items() if value == worknode_id]:
+                    del holds[held_id]
+                converted_refused.append({"worknode_id": worknode_id, "unit_ids": list(group),
+                                          "reasons": [str(error)]})
+                continue
         t3_section = (t3_context(group, t3_tags, t3_references) if t3_tags is not None and t3_references is not None
                       else None)
         if t3_section:
@@ -4979,6 +4999,11 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
         "compiled_at": stamp,
         **({"converted_plans": converted.receipt()} if converted is not None else {}),
     }
+    if converted is not None:
+        receipt["converted_refused"] = converted_refused
+        if converted_refused:
+            receipt["status"] = "fail"
+            receipt["summary"] += f"; {len(converted_refused)} WorkNodes refused for want of a converted copy"
     (out_dir / "compile-receipt.json").write_text(json.dumps(receipt, indent=1) + "\n", encoding="utf-8")
     return receipt
 
@@ -13744,7 +13769,8 @@ def main(argv: list[str] | None = None) -> int:
         for entry in receipt.get("leftover_links") or []:
             print(f"{entry['worknode_id']}: leftovers link {'written' if entry.get('written') else 'matched'}: "
                   f"{entry['link']}" if entry["link"] else f"{entry['worknode_id']}: no leftovers link: {entry['why']}")
-        for line in uncovered_lines(receipt) + dangling_lines(receipt) + t3_waiting_lines(receipt) + t3_refused_lines(receipt):
+        for line in (uncovered_lines(receipt) + dangling_lines(receipt) + converted_refused_lines(receipt)
+                     + t3_waiting_lines(receipt) + t3_refused_lines(receipt)):
             print(line)
         if receipt["status"] == "fail":
             print(f"compile receipt {args.out / 'compile-receipt.json'} says fail; its outputs are written", file=sys.stderr)

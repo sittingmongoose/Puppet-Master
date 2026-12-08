@@ -14686,6 +14686,28 @@ def r11_compile(module: ModuleType, index: Any, root: Path, units: list[str], na
     return result
 
 
+def r11_compile_mixed(module: ModuleType, index: Any, root: Path, name: str,
+                      manifest: Path | None) -> dict[str, Any]:
+    out = root / name
+    scope: dict[str, Any] = {"compile_id": "pc-r11", "set": "T", "layout": {}, "parts": [
+        {"part_id": "main", "kind": "core", "one_group": True, "select": {"units": ["MN-001"]},
+         "write_folder": "src/main.rs"},
+        {"part_id": "parted", "kind": "core", "one_group": True, "select": {"units": ["PT-003"]},
+         "write_folder": "src/parted.rs"}]}
+    result: dict[str, Any] = {"error": None, "files": [], "receipt": None, "worknodes": {}, "packets": {}}
+    try:
+        converted = module.ConvertedPlans(manifest, root) if manifest is not None else None
+        result["receipt"] = module.compile_scope(index, scope, out, converted=converted)
+    except Exception as error:
+        result["error"] = f"{type(error).__name__}: {error}"
+    if out.is_dir():
+        result["files"] = sorted(path.name for path in out.iterdir() if path.is_file())
+        result["worknodes"] = {path.stem: json.loads(path.read_text(encoding="utf-8"))
+                               for path in sorted(out.glob("WN-*.json"))}
+        result["packets"] = {path.name: path.read_text(encoding="utf-8") for path in sorted(out.glob("*.context.md"))}
+    return result
+
+
 def r11_cli(compiler: Path, args: list[str]) -> tuple[int, list[str]]:
     done = subprocess.run([os.sys.executable, str(compiler), *args], capture_output=True, text=True)
     return done.returncode, (done.stdout + done.stderr).splitlines()
@@ -14761,6 +14783,8 @@ def converted_fixture(module: ModuleType, compiler: Path) -> dict[str, Any]:
     found["refusals"] = {name: r11_compile(module, index, root, ["MN-001"], f"out-refuse-{name}", paths[name])
                          for name in ("bad_sha", "missing", "bad_text", "overlap", "outside", "bracket", "no_main")}
     found["refusals"]["source_outside"] = r11_compile(module, index, root, ["PT-003"], "out-refuse-source", paths["good"])
+    found["mixed_good"] = r11_compile_mixed(module, index, root, "out-mixed-good", paths["good"])
+    found["mixed_plain"] = r11_compile_mixed(module, index, root, "out-mixed-plain", None)
     direct: dict[str, Any] = {}
     try:
         converted = module.ConvertedPlans(paths["good"], root)
@@ -14840,6 +14864,62 @@ def r11_refusal_case(name: str, words: tuple[str, ...]) -> Any:
             problems.append(f"{name} refusal {held['error']!r} lacks {missing!r}")
         return problems
     return judge
+
+
+def r11_source_refusal_case(name: str, unit: str) -> Any:
+    def judge(found: dict[str, Any]) -> list[str]:
+        held = (found.get("refusals") or {}).get(name) or {}
+        receipt = held.get("receipt") or {}
+        refused = receipt.get("converted_refused") or []
+        problems = []
+        if held.get("error"):
+            problems.append(f"{name} aborted the whole compile instead of refusing one WorkNode: {held['error']!r}")
+        if held.get("files") != ["compile-receipt.json"]:
+            problems.append(f"{name} wrote {held.get('files')!r}, expected only the receipt")
+        if receipt.get("status") != "fail":
+            problems.append(f"{name} receipt status is {receipt.get('status')!r}, expected fail")
+        if len(refused) != 1 or unit not in json.dumps(refused):
+            problems.append(f"{name} refused list is {refused!r}, expected one entry naming {unit}")
+        return problems
+    return judge
+
+
+def r11_same_json(left: Any, right: Any) -> bool:
+    def held(value: Any) -> Any:
+        if isinstance(value, dict):
+            return {key: held(item) for key, item in value.items() if key != "at"}
+        if isinstance(value, list):
+            return [held(item) for item in value]
+        return value
+    return held(left) == held(right)
+
+
+def r11_mixed_case(found: dict[str, Any]) -> list[str]:
+    good = found.get("mixed_good") or {}
+    plain = found.get("mixed_plain") or {}
+    receipt = good.get("receipt") or {}
+    refused = receipt.get("converted_refused") or []
+    problems = []
+    if good.get("error"):
+        problems.append(f"the mixed scope aborted instead of compiling its converted WorkNode: {good['error']!r}")
+    if sorted((plain.get("worknodes") or {})) != ["WN-T-001", "WN-T-002"]:
+        problems.append(f"without the option the mixed scope made {sorted((plain.get('worknodes') or {}))!r}")
+    if sorted((good.get("worknodes") or {})) != ["WN-T-001"]:
+        problems.append(f"with the option the mixed scope wrote {sorted((good.get('worknodes') or {}))!r} skeletons")
+    if "WN-T-002.json" in (good.get("files") or []) or "WN-T-002.context.md" in (good.get("files") or []):
+        problems.append(f"the refused WorkNode still has files: {good.get('files')!r}")
+    if len(refused) != 1 or refused[0].get("worknode_id") != "WN-T-002" or "PT-003" not in json.dumps(refused):
+        problems.append(f"the receipt lists refusals as {refused!r}")
+    if receipt.get("status") != "fail":
+        problems.append(f"the mixed receipt status is {receipt.get('status')!r}, expected fail")
+    held_good = (good.get("worknodes") or {}).get("WN-T-001")
+    held_plain = (plain.get("worknodes") or {}).get("WN-T-001")
+    if held_good is None or held_plain is None or not r11_same_json(held_good, held_plain):
+        problems.append("the compiled WorkNode's skeleton JSON differs with the option")
+    packet = (good.get("packets") or {}).get("WN-T-001.context.md") or ""
+    if R11_MAIN_CRITERION + " " + r11_label() not in packet:
+        problems.append("the compiled WorkNode's packet is not converted")
+    return problems
 
 
 def r11_cli_refusal_case(found: dict[str, Any]) -> list[str]:
@@ -15028,10 +15108,14 @@ R11_CASES = [
     {"id": "r11-skeleton-cli-refusal-writes-nothing", "source": "round 11 item 1 checks: skeleton --converted-plans "
      "with a bad sha exits refused and writes no file", "compiled": r11_cli_refusal_case},
     {"id": "r11-source-in-unlisted-plan-is-refused", "source": "round 11 item 1 step 5: a WorkNode whose source "
-     "plan the manifest does not list is refused while the option is given",
-     "compiled": r11_refusal_case("no_main", ("MN-001",))},
+     "plan the manifest does not list is refused while the option is given, listed in the receipt with its reason "
+     "and no files of its own", "compiled": r11_source_refusal_case("no_main", "MN-001")},
     {"id": "r11-source-outside-every-part-is-refused", "source": "round 11 item 1 step 5: a WorkNode whose source "
-     "lines sit outside every part is refused", "compiled": r11_refusal_case("source_outside", ("PT-003",))},
+     "lines sit outside every part is refused, listed in the receipt with its reason and no files of its own",
+     "compiled": r11_source_refusal_case("source_outside", "PT-003")},
+    {"id": "r11-mixed-scope-refuses-per-worknode", "source": "round 11 item 1 step 5: in one scope the converted "
+     "WorkNode compiles with the same skeleton JSON and id as without the option, and only the unconverted "
+     "WorkNode is refused and listed in the receipt", "compiled": r11_mixed_case},
     {"id": "r11-unconverted-cross-plan-passage-is-marked-and-counted", "source": "round 11 item 1 step 5: a "
      "cross-plan passage without a converted copy keeps its original words under a marked heading, counted with "
      "its share of the packet", "compiled": r11_marked_case},
