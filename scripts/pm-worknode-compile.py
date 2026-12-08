@@ -5281,7 +5281,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                                           for ref in binding["refs"] if ref["status"] != "resolved"],
                               "cut": truncated + binding["cut_rules"], "prose_cut": prose_cut,
                               "preceding_cut": preceding_cut, "lineage_flagged": lineage_flagged,
-                              "open_gap": bool(gap), "budget_note": bool(note), "size_flag": bool(oversize)}})
+                              "open_gap": bool(gap), "budget_note": bool(note), "size_flag": bool(oversize)},
+                          "cited_units": cited_receipt(index, worknode, binding)})
         if packet_stats is not None:
             worknodes[-1]["converted"] = packet_stats.receipt(len(packet_text))
     joined_documents = dict(known)
@@ -5849,6 +5850,88 @@ def render_owner_passages(index: PlanIndex, binding: dict[str, Any],
     return sections, sizes
 
 
+CITE_CUE = re.compile(
+    r"\b(under|per|follows?|following|adopt\w*|govern\w*|bound by|registered in|recorded by|as recorded|"
+    r"supersed\w*|in full)\b", re.I)
+ANCHOR_CITE = re.compile(r"Plans/[\w./-]+\.md#([A-Z][A-Z0-9]{0,7}-\d{2,4}[A-Z]?)")
+DOC_CITE = re.compile(r"registered in\s+`?(Plans/[\w./-]+\.md)`?", re.I)
+
+
+def planned_units(index: PlanIndex, worknode: dict[str, Any]) -> list[str]:
+    context = worknode["context"]
+    held = (list(context["source_unit_ids"]) + list(context["depends_outside_ids"])
+            + list(context["owner_contract_ids"])
+            + [ref["decision_id"] for ref in worknode["decision_records"] if ref["source"] == "decision_log"]
+            + [unit_id for unit_id in context["plan_wide_rule_ids"] if unit_id in index.units])
+    return list(dict.fromkeys(unit_id for unit_id in held if unit_id in index.units))
+
+
+def carried_texts(index: PlanIndex, worknode: dict[str, Any], binding: dict[str, Any] | None) -> list[str]:
+    texts = []
+    for unit_id in planned_units(index, worknode):
+        texts.append(index.text(unit_id))
+        texts.append(index.references.unit_prose(unit_id)[0])
+        texts.append(index.references.preceding_prose(unit_id)[0])
+        texts.extend(criterion_text(item) for item in index.units[unit_id]["acceptance_criteria"])
+    if binding:
+        texts.extend(passage["text"] for passage in binding["passages"])
+    return [text for text in texts if text]
+
+
+def cited_entries(index: PlanIndex, worknode: dict[str, Any], binding: dict[str, Any] | None) -> list[dict[str, Any]]:
+    cache = index.__dict__.setdefault("cited_cache", {})
+    planned = planned_units(index, worknode)
+    key = (worknode["worknode_id"], tuple(planned))
+    if key in cache:
+        return cache[key]
+    planned_set = set(planned)
+    found: dict[str, None] = {}
+    for text in carried_texts(index, worknode, binding):
+        for sentence in re.split(r"(?<=[.;])\s+|\n", text):
+            anchors = ANCHOR_CITE.findall(sentence)
+            if anchors or CITE_CUE.search(sentence):
+                for unit_id in UNIT_ID.findall(sentence) + anchors:
+                    found.setdefault(unit_id)
+        for doc in DOC_CITE.findall(text):
+            scored = []
+            for other_id, other in index.units.items():
+                if other["owner_doc"] != doc:
+                    continue
+                held = [plain_text(raw).replace("`", "").strip()
+                        for raw in other.get("preserved_exact_tokens") or []]
+                score = sum(1 for token in held if token and token in text)
+                if score:
+                    scored.append((score, other_id))
+            if scored:
+                best = max(score for score, _ in scored)
+                if best >= 2:
+                    for score, other_id in sorted(scored, key=lambda held: index.order[held[1]]):
+                        if score == best:
+                            found.setdefault(other_id)
+    entries = []
+    for unit_id in found:
+        if unit_id not in index.units:
+            entries.append({"unit": unit_id, "carried": False, "reason": "not_in_index"})
+        elif index.kind(unit_id) == "retired":
+            entries.append({"unit": unit_id, "carried": False, "reason": "retired"})
+        elif unit_id in planned_set:
+            entries.append({"unit": unit_id, "carried": True, "reason": "already_in_packet"})
+        else:
+            entries.append({"unit": unit_id, "carried": True, "reason": "cited_section"})
+    entries.sort(key=lambda entry: (entry["unit"] not in index.units,
+                                    index.order.get(entry["unit"], 0), entry["unit"]))
+    cache[key] = entries
+    return entries
+
+
+def cited_receipt(index: PlanIndex, worknode: dict[str, Any], binding: dict[str, Any] | None) -> dict[str, Any]:
+    entries = cited_entries(index, worknode, binding)
+    return {"cited": [entry["unit"] for entry in entries],
+            "carried": [entry["unit"] for entry in entries if entry["carried"]],
+            "not_carried": [{"unit": entry["unit"], "reason": entry["reason"]}
+                            for entry in entries if not entry["carried"]]}
+
+
 def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[str, str], budget: int,
                    binding: dict[str, Any] | None = None, converted: ConvertedPlans | None = None,
                    stats: ConvertedStats | None = None, selection: SavedContextSelection | None = None) -> tuple[str, list[str], list[tuple[str, int]], list[str], list[str]]:
@@ -5903,12 +5986,24 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
         for ref in worknode["decision_records"]:
             if ref["source"] == "decision_log":
                 sections.append(unit_block(ref["decision_id"], ref["decision_id"] not in named))
+        if renderer.round12:
+            fresh = [entry["unit"] for entry in cited_entries(index, worknode, binding)
+                     if entry["reason"] == "cited_section"]
+            if fresh:
+                sections.append("Cited units the carried text names as the rule it follows:\n")
+                sections.extend(unit_block(unit_id, False) for unit_id in fresh)
         if context["consumer_ids"]:
             sections.append(PACKET_CONSUMERS_HEADING)
             sections.extend(renderer.consumer_heading(unit_id, mark_of(unit_id) if marked else "")
                             for unit_id in context["consumer_ids"])
     else:
         sections.extend(unit_block(heading.unit, False, heading) for heading in selection.cross)
+        if renderer.round12:
+            fresh = [entry["unit"] for entry in cited_entries(index, worknode, binding)
+                     if entry["reason"] == "cited_section"]
+            if fresh:
+                sections.append("Cited units the carried text names as the rule it follows:\n")
+                sections.extend(unit_block(unit_id, False) for unit_id in fresh)
         if selection.consumers:
             sections.append(PACKET_CONSUMERS_HEADING)
             sections.extend(heading.apply(renderer.consumer_heading(heading.unit)) for heading in selection.consumers)

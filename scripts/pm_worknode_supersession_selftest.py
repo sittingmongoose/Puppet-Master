@@ -14927,7 +14927,7 @@ def r11_yaml_lines_case(found: dict[str, Any], case: str) -> list[str]:
 R11_PLAIN_BASELINE_SHA256 = {
     "WN-T-001.context.md": "56df22c698b404c204fa8daf4e9c08623e59e9ae2f1ee473d2d37553c035e540",
     "WN-T-001.json": "11f745b06e366a65940ec668a4a477f47bb4eddbc09cbf07ed50309302aee776",
-    "compile-receipt.json": "74ac71e6c14cb8293cf2d0c3557d4c6bf5ebf3b0af86fb43d16535766d8eff2c",
+    "compile-receipt.json": "ea0eac0712daad83a695f1734a1fc4412d6e0a7e43abf3158f24d48d2a54abf6",
 }
 
 
@@ -15698,8 +15698,9 @@ def r12_fixture(module: ModuleType, compiler: Path) -> dict[str, Any]:
                                  [R12_REAL_CRITERION, R12_BOILERPLATE])
     places["R12-002"] = r12_unit(lines, "R12-002", "Head keeper", R12_HEAD_TEXT, [R12_REAL_CRITERION])
     places["R12-003"] = r12_unit(lines, "R12-003", "Inserted keeper", R12_INSERT_TEXT, [R12_REAL_CRITERION])
-    cite_text = "The fourth keeper uses RP-KEEP-7D under DL-901 for every record it keeps."
+    cite_text = "The fourth keeper keeps every record it is given."
     places["R12-004"] = r12_unit(lines, "R12-004", "Citing keeper", cite_text, [R12_REAL_CRITERION])
+    lines += ["The fourth keeper uses RP-KEEP-7D under DL-901 for every record it keeps.", ""]
     places["R12-005"] = r12_unit(lines, "R12-005", "Schema keeper", R12_SCHEMA_TEXT, [R12_REAL_CRITERION])
     (root / doc).write_text("\n".join(lines), encoding="utf-8")
     r12_record(root, doc, "R12-001", "First keeper", R12_CANON_ONE, [R12_REAL_CRITERION, R12_BOILERPLATE],
@@ -15722,7 +15723,8 @@ def r12_fixture(module: ModuleType, compiler: Path) -> dict[str, Any]:
     index = module.PlanIndex(root, None)
     return {"folder": folder, "root": root, "index": index,
             "first": r11_compile(module, index, root, ["R12-001"], "r12-first", None),
-            "pair": r11_compile(module, index, root, ["R12-002", "R12-003"], "r12-pair", None)}
+            "pair": r11_compile(module, index, root, ["R12-002", "R12-003"], "r12-pair", None),
+            "citing": r11_compile(module, index, root, ["R12-004"], "r12-citing", None)}
 
 
 def r12_surfaces_case(found: dict[str, Any]) -> list[str]:
@@ -15779,6 +15781,20 @@ def r12_insertion_case(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+def r12_cited_case(found: dict[str, Any]) -> list[str]:
+    held = found["citing"]
+    packet = held.get("packet") or ""
+    receipt = held.get("receipt") or {}
+    rows = {row["worknode_id"]: row for row in receipt.get("worknodes") or []}
+    cited = next(iter(rows.values()), {}).get("cited_units") or {}
+    problems = []
+    if "supersedes earlier pending keeper statements" not in packet:
+        problems.append("DL-901's binding sentence is missing from the citing packet")
+    if "DL-901" not in (cited.get("carried") or []):
+        problems.append(f"the receipt does not count DL-901 as carried: {cited!r}")
+    return problems
+
+
 R12_CASES = [
     {"id": "r12-surfaces-carried", "source": "round 12 fix 1: a unit's YAML surfaces reach its packet text and read_set",
      "compiled": r12_surfaces_case},
@@ -15788,6 +15804,8 @@ R12_CASES = [
      "and its retiring line reaches the packet", "compiled": r12_retired_token_case},
     {"id": "r12-insertion-neighbours", "source": "round 12 fix 3: a pure insertion is shown with its neighbouring words, "
      "never as a bare arrow", "compiled": r12_insertion_case},
+    {"id": "r12-cited-dl-carried", "source": "round 12 fix 4: a DL unit cited as the rule reaches the packet and the receipt",
+     "compiled": r12_cited_case},
 ]
 
 
