@@ -5354,8 +5354,8 @@ SNAPSHOT_RULE_CASES = (
     "accept_history_under_git_hook_environment", "gate_reports_inventory_and_scan_failures",
     "gate_refuses_inventory_row_without_a_classification",
     "gate_refuses_inventory_row_with_a_non_string_pointer",
-    "gate_binds_inventory_row_with_a_string_pointer",
     "gate_refuses_a_malformed_row_after_the_first",
+    "gate_binds_inventory_row_with_a_string_pointer",
     "accept_plan_unit_fence_mentioning_fields", "plan_unit_declaration_is_a_node",
     "plan_unit_embedded_schema_is_a_node", "plan_unit_declaration_is_not_excludable",
     "only_builder_plan_unit_fences_are_readable", "only_direct_plans_children_are_plan_docs",
@@ -5364,7 +5364,8 @@ SNAPSHOT_RULE_CASES = (
     "refuse_shard_owners_under_skipped_paths",
     "accept_index_rows_derived_from_their_owner",
     "refuse_index_rows_that_differ_from_their_owner", "skip_gitignored_untracked_audit_files",
-    "scan_audit_files_without_a_git_repository", "refuse_snapshot_owners_under_skipped_paths",
+    "scan_audit_files_without_a_git_repository", "query_each_ignored_audit_symlink_once",
+    "ignore_only_the_repositorys_tracked_rules", "refuse_snapshot_owners_under_skipped_paths",
 )
 
 
