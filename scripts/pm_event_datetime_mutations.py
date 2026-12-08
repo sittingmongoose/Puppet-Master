@@ -1365,7 +1365,7 @@ def _intact_witnesses(root, checks):
 
 
 def _intact_passing_witnesses(witnesses, intact):
-    return [witness for witness in witnesses if intact.get(witness) is True]
+    return [witness for witness in witnesses if intact.get(witness) is not False]
 
 
 def _judge(row, entry, run, problems, label):

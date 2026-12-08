@@ -77,6 +77,12 @@ class ReplayCoverage(unittest.TestCase):
             finally:
                 inventory.resource_selections.cache_clear()
 
+    def test_unknown_witness_reaches_the_runner_instead_of_the_intact_filter(self):
+        self.assertEqual(replay._intact_passing_witnesses(
+            ["check:unknown", "check:failed"], {"check:failed": False, "check:passed": True}), ["check:unknown"])
+        with self.assertRaisesRegex(ValueError, "unknown self-check"):
+            replay.run_witness("check:does_not_exist", checks.Context())
+
     def test_run_all_reports_self_check_progress(self):
         seen = []
 
