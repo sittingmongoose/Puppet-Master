@@ -18513,7 +18513,7 @@
       "result": "PASS"
     },
     {
-      "details": "PNC-019 remains blocked. No runtime/readiness certification is granted by this evidence.",
+      "details": "Boundary recorded when this bundle was created (commit 2cd6f0f4fc, 2026-09-07): PNC-019 was blocked then. This evidence grants no runtime or readiness certification; the current PNC-019 state is recorded only in Plans/.implementation_readiness/pnc019_certification_receipt.json.",
       "name": "implementation-readiness-boundary",
       "result": "FAIL"
     },
@@ -18647,7 +18647,7 @@
   "files_changed": [
     {
       "change_type": "modified",
-      "note": "Generator-owned manifests and bodies for 98 source documents.",
+      "note": "Generator-owned manifests and bodies for 99 source documents.",
       "path": "Plans/_shards/**"
     },
     {
@@ -18669,7 +18669,7 @@
     "snapshot_ref": "c99872170dab69b46d82f0d0f0abb1e8d408fc1f"
   },
   "schema_id": "pm.evidence.schema.v1",
-  "summary": "Live-current authorized Assistant v3 governance inventory: 98 source documents, 2138 source-exact shards; 6395 PlanUnits and 24239 acceptance units. Runtime readiness remains blocked.",
+  "summary": "Live-current authorized Assistant v3 governance inventory: 99 source documents, 4299 source-exact shards; 9655 PlanUnits and 40873 acceptance units. This evidence grants no runtime or readiness certification; the current PNC-019 state is recorded only in Plans/.implementation_readiness/pnc019_certification_receipt.json.",
   "tool_calls": [
     {
       "count": 4,
