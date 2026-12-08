@@ -118,14 +118,14 @@
       { label: 'Load settings from a file', help: 'You see every change before anything is applied. Older files are converted first.', control: PM51.bound.action('system.advanced.import-settings', { label: 'Load a file…', icon: 'upload' }) }
     ]) });
     const projectId = context.project?.id;
-    const hist = PM51.section({ title: 'History', help: last ? 'Transfers for ' + (context.project?.label || 'No project') + '. A copy or load can be rolled back while its restore point is kept.' : '', body: H.length ? PM51.list(H.map((x, i) => ({
+    const hist = PM51.section({ title: context.state !== state ? 'Transfer history for ' + context.project.label : 'History', help: last ? 'A copy or load can be rolled back while its restore point is kept.' : '', body: H.length ? PM51.list(H.map((x, i) => ({
       data: { 'project-id': projectId, 'receipt-id': transferReceiptId(x) },
       title: x.action, meta: `${x.time} · ${x.categories != null ? plural(x.categories, 'kind') + ' of settings · ' : ''}${String(x.result || '').replace(/concept fixture/gi, 'example data').replace(/Detached snapshot · /i, '')}`, avatar: icon(/save|export/i.test(x.action) ? 'download' : /load|import/i.test(x.action) ? 'upload' : 'copy'),
       end: (x.rollback_available ? PM51.btn({ label: 'Roll back', small: true, icon: 'restore', action: 'pm51-transfer-rollback', data: { index: i, 'project-id': projectId, 'receipt-id': transferReceiptId(x), 'rollback-ref': x.rollback_ref } }) : '')
         + PM51.iconBtn({ icon: 'more', label: `More for ${x.action}`, callback: el => PM51.menu(el, [
           { label: 'Details', icon: 'info', onClick: () => historyPanel(i) },
           { separator: true },
-          { label: 'Remove from history', icon: 'trash', danger: true, meta: x.rollback_available ? 'Its restore point goes too' : '', onClick: () => PM51.confirm(`Remove “${x.action}” from history?`, x.rollback_available ? 'Its restore point is deleted, so it can no longer be rolled back. Your settings stay as they are now.' : 'Only the entry is removed. Your settings stay as they are now.', 'Remove', () => { if (x.rollback_ref && target.settingsTransferRollbacks) delete target.settingsTransferRollbacks[x.rollback_ref]; H.splice(i, 1); refresh(); }, true) }
+          { label: 'Remove from history', icon: 'trash', danger: true, meta: x.rollback_available ? 'Its restore point goes too' : '', onClick: () => confirmHistoryRemoval(context, x) }
         ], x.action) })
     }))) : PM51.empty('No transfers yet.', 'Copies, saved files and loaded files show up here.') });
     const snap = target.settingsSourceSnapshot;
@@ -301,6 +301,23 @@
   });
   PM51.on('transfer-w-flag', el => { const w = PM51.wizardOf(el); if (!w) return; const k = ds(el, 'key'); w.draft[k] = !w.draft[k]; el.classList.toggle('on', !!w.draft[k]); el.setAttribute('aria-checked', String(!!w.draft[k])); });
   function transferReceiptId(item) { return item?.receipt_id || item?.rollback_ref; }
+  function confirmHistoryRemoval(context, item) {
+    const projectId = context.project?.id, receiptId = transferReceiptId(item);
+    PM51.confirm(`Remove “${item.action}” from history?`, item.rollback_available ? 'Its restore point is deleted, so it can no longer be rolled back. Your settings stay as they are now.' : 'Only the entry is removed. Your settings stay as they are now.', 'Remove', () => {
+      const current = boundTransferContext({ destinationProjectId: projectId });
+      const rows = current?.state === context.state ? history(current.state) : null;
+      const index = rows?.indexOf(item) ?? -1;
+      if (index < 0 || transferReceiptId(item) !== receiptId) {
+        const reason = !rows ? 'The destination changed. Open Settings Transfer again for the intended project.' : 'This history entry is no longer available.';
+        PM51.toast('Could not remove the history entry', reason, 'error');
+        return false;
+      }
+      if (item.rollback_ref && current.state.settingsTransferRollbacks) delete current.state.settingsTransferRollbacks[item.rollback_ref];
+      rows.splice(index, 1);
+      saveTransferContext(current);
+      PM51.refresh(ID, { swap: false });
+    }, true);
+  }
   PM51.on('transfer-rollback', el => {
     const { projectId, receiptId, rollbackRef } = el.dataset;
     const context = boundTransferContext({ destinationProjectId: projectId });

@@ -598,7 +598,7 @@
     W.PM12_KIMI?.navigate(domain, workspace, exact ? { ...options, detailSetting: exact } : options);
   }
   function openSettingsAfterProjectPick(id, domain, workspace) {
-    if (!canOpenProject(get(id)) || !setActive(id)) return;
+    if (!setActive(id)) return;
     queueMicrotask(() => {
       if (get(id)?.active) openSettings(domain, workspace);
     });
@@ -622,7 +622,7 @@
   }
   function openProjectWorkflow(id, page) {
     const p = get(id);
-    if (!canOpenProject(p) || !setActive(id)) return;
+    if (!setActive(id)) return;
     if (page === 'wizard') toast('Planning Wizard', 'Re-planning ' + p.name + ' from its current settings.', 'info');
     W.PM_PAGES?.go(page, undefined, { projectId: id });
   }
@@ -845,7 +845,7 @@
 
   function setActive(id) {
     const p = get(id), box = W.PM_PROJECT_BOX;
-    if (!p || !box) return false;
+    if (!canOpenProject(p) || !box) return false;
     const row = box.add(id, projectBoxInfo(p));
     if (!row || !box.select(id)) return false;
     projectPicked(id);
@@ -931,7 +931,7 @@
     /* cmd.project.open: navigation only; it never pauses work in another project (§4) */
     open(id, opts) {
       const p = get(id);
-      if (!canOpenProject(p) || !setActive(id)) return;
+      if (!setActive(id)) return;
       toast('Opened ' + p.name, p.activity && p.activity.key === 'working' ? 'Its work kept running.' : '', 'success');
       if (!opts || opts.go !== false) setTimeout(() => { if (W.PM_PAGES) W.PM_PAGES.go('dashboard'); }, reduced() ? 0 : 280);
     },
@@ -1471,7 +1471,7 @@
       emit('change', { why: 'runmode' });
     },
     all, get, listed, archived, primary, safety, counts, statusWord, moreItems, deleteItem, setActive,
-    busy, refresh, mount, rerender, openNew, openSettings, openSettingsAfterProjectPick, resetFixture
+    busy, refresh, mount, rerender, openNew, openSettings, openSettingsAfterProjectPick, projectOpenBlock, resetFixture
   };
 
   W.PM_DEMO?.actions?.register('proj.refresh', () => {
