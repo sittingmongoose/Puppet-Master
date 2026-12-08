@@ -595,7 +595,10 @@
    "site:datetime_inventory:check_inventory:inventory_node_changed#1": {
     "witness": "check:datetime_unit_gate_changed_node"
    },
-   "site:datetime_inventory:resource_selections:DatetimeAdmissionError:datetime_inventory_invalid#1": {
+   "site:datetime_inventory:_resource_selections:DatetimeAdmissionError:datetime_inventory_invalid#1": {
+    "witness": "check:datetime_unit_resource_selections_refuses_invalid_inventory"
+   },
+   "site:datetime_inventory:resource_selections:outcome#1": {
     "witness": "check:datetime_unit_resource_selections_refuses_invalid_inventory"
    },
    "site:datetime_inventory:StorageSelection.pin:DatetimeAdmissionError:datetime_resource_fingerprint_unclassified#1": {
@@ -3679,7 +3682,8 @@
    "owner": "guide",
    "rule": "Runtime selections are built only from a validated inventory; an invalid inventory refuses (datetime_inventory_invalid).",
    "mutations": [
-    "site:datetime_inventory:resource_selections:DatetimeAdmissionError:datetime_inventory_invalid#1"
+    "site:datetime_inventory:_resource_selections:DatetimeAdmissionError:datetime_inventory_invalid#1",
+    "site:datetime_inventory:resource_selections:outcome#1"
    ]
   },
   {
