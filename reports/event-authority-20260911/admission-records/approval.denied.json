@@ -4,7 +4,7 @@
  "family_id": "event-family-approval-denied",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2141",
- "decision_section_sha256": "723c1ba4111fbe931ebd459eea70ff03d9f7a295221f8dda5425446d14795ccf",
+ "decision_section_sha256": "75f4da198dc97fb111799e21467be2d2f5166f0639cc9acb283ea9b43074372f",
  "registry_before": {
   "revision": "2026-11-16.4",
   "sha256": "22ad70bc92a7f3e3f182910477eef56c918874f94eef031e3713cedcbd655c39",

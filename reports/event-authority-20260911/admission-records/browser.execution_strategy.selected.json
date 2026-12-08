@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-execution-strategy-selected",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2165",
- "decision_section_sha256": "b175c0473e14fcb1d07a6591b199cf1b9feb6620c987b3c3e3554ef66b2a88b2",
+ "decision_section_sha256": "7464736d5a2a0cac90edea755559ab72965ec3c8622d70099a666685c5946d6f",
  "registry_before": {
   "revision": "2026-11-16.28",
   "sha256": "11d6ba540bda46df0ff0d46d266cd5d9d546572eab5c3e995ba8e0889333f886",

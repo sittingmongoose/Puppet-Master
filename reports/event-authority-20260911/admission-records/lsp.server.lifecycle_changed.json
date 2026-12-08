@@ -4,7 +4,7 @@
  "family_id": "event-family-lsp-server-lifecycle-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2324",
- "decision_section_sha256": "6ab594e2d777baa7f927a90edcb5f56f4a7cc7d933cf37e9eba72c90f01c5bdc",
+ "decision_section_sha256": "c90ecadb14ea4ad073ccc5ad52269c99a0c4c615c1a504a8a7f446a927ad31e2",
  "registry_before": {
   "revision": "2026-11-16.187",
   "sha256": "bdc47259bc566aae55e34b5960a078efe3342791379d567f55c952a2411501e1",

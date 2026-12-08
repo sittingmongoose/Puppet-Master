@@ -4,7 +4,7 @@
  "family_id": "event-family-continuity-provenance-recorded",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2277",
- "decision_section_sha256": "9f406ef6c50f89b07fe57e71832a34a7c64c0eed1aef36e83c9e062f26fd1dad",
+ "decision_section_sha256": "a9dc4f8e17bfdb9ef18ca3143daef009961b3f256db45c9a9cd9844865cf2185",
  "registry_before": {
   "revision": "2026-11-16.140",
   "sha256": "6233109a1eee5ea9f432e3f0fac4709c95644c8b7ed303b6586ea2a921d37867",

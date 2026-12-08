@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-navigation-generation-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2166",
- "decision_section_sha256": "9120ae43543147ff13eac1ef6d9fc5d31cef4486c2aca6da2d7a5817e69c28f1",
+ "decision_section_sha256": "a0ff21fd36467f42872348f0cf74acbfafebc976b429427db138181d12b736a2",
  "registry_before": {
   "revision": "2026-11-16.29",
   "sha256": "57278bff6de2460780cfbcef6ee454e51a955fd44120f1349033fa53926dfc32",

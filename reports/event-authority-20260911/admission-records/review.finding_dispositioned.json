@@ -4,7 +4,7 @@
  "family_id": "event-family-review-finding-dispositioned",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2373",
- "decision_section_sha256": "79621f0e4bd5fc263031f1b1e7cbd7aa6fb121a17e04bccbb1ffc94585b7ed3e",
+ "decision_section_sha256": "fe447538f7ccb8c9dde174db33f5d893cdd427f5dbfc722f00bfccafe0885fd2",
  "registry_before": {
   "revision": "2026-11-16.236",
   "sha256": "8caa77849778bef5649b20de052938c9da0169c6d7b8c02c9ff2adfc23cfd3f8",

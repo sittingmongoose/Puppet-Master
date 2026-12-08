@@ -4,7 +4,7 @@
  "family_id": "event-family-bsd-policy-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2219",
- "decision_section_sha256": "f5135f1dcf28b0ca58c81258d92020d1c9e841cdd7e267ac84c63e3ba7686434",
+ "decision_section_sha256": "630b637cf01c98254c6a572c623d3fafb17884a297b48fd0a443750e9c16c429",
  "registry_before": {
   "revision": "2026-11-16.82",
   "sha256": "347ac0f782ad96436a10f5d79531d1dfb3711eca743217f71b878340f0667e8d",

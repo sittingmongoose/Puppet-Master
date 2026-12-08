@@ -4,7 +4,7 @@
  "family_id": "event-family-discovery-candidates-returned",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-565",
- "decision_section_sha256": "05731b7e90ce83bad5c825a954772a15f64fb0f8d8a2514a9c8f37a6265155c1",
+ "decision_section_sha256": "f4816cb010ac2457d8bd2c48484a55ee42f9ae85c9a9586b504aefbf96b30391",
  "registry_before": {
   "revision": "2026-11-15.45",
   "sha256": "021917704e518b75fe90941e3711aa8cd6e89872ca3c19b4680a995332a292dd",

@@ -4,7 +4,7 @@
  "family_id": "event-family-source-control-remote-sync-started",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-658",
- "decision_section_sha256": "1a3629e7ea3382e2b7d43a38a2d276c07fcc9ac245c5c61c5fc4ad9eaede2f6b",
+ "decision_section_sha256": "c1fabcfe07e8428161ac2f05d3cada6a4a3c47dbf36a905205bc4c99cf739e95",
  "registry_before": {
   "revision": "2026-11-15.138",
   "sha256": "a7d9eaab73338b10cf5a1ceabafc93bf7f71395a244fddd2579b76cde73f1018",

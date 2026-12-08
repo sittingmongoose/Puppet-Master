@@ -4,7 +4,7 @@
  "family_id": "event-family-server-endpoint-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2566",
- "decision_section_sha256": "64d915c47f8007bd8b188110f9fc240c541c31cffd094e14413e49f09cf3cfc5",
+ "decision_section_sha256": "694783912421b343f14cd3a009fbc49e74cf4ece2e01288b8879806825210c1c",
  "registry_before": {
   "revision": "2026-11-16.266",
   "sha256": "d9fd2890899f1a3539708806d797b90afcd5998c35d56abadc75bdfa27be2def",

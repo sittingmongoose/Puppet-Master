@@ -4,7 +4,7 @@
  "family_id": "event-family-wizard-deferred-payload-loaded",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2593",
- "decision_section_sha256": "cbe6c1554a60b44021f8b5ed508b52c38264b3c616c181068b6e31b5d5ee2e1f",
+ "decision_section_sha256": "78ad7e8623814d34cd6742e2295d24dcbb09ce139f4287a4110b1ada97428334",
  "registry_before": {
   "revision": "2026-11-16.293",
   "sha256": "73f62c4fdddca145f2e7881c30541cf32d2f4dc1cbb1c8fb8e9428bb5aca6173",

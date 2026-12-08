@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-representation-delta-created",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2191",
- "decision_section_sha256": "6da5e2040c8f69f399fa04c38c568fa3f9ea492cf942aee2e7aaf04aac66be46",
+ "decision_section_sha256": "2e8b3eeba47e7c33e2ef6f4291bdad8d36b2772630a3df8187f2e8c7917b8f74",
  "registry_before": {
   "revision": "2026-11-16.54",
   "sha256": "4d6b70ef01294e8b891a73e4606a0e30e1d525c04302cc9b96482c7c6cfad0b9",

@@ -4,7 +4,7 @@
  "family_id": "event-family-browser-program-segment-checkpointed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2176",
- "decision_section_sha256": "c5534186053faf40216682dc17941f329627e6455b6a6e3f3f961ea3aaf12f5e",
+ "decision_section_sha256": "f5f132ee862e04e43f40be38d67c7a0f0c5890d20aef0d1147a41a15c8378ce7",
  "registry_before": {
   "revision": "2026-11-16.39",
   "sha256": "6bdaf686def0affb04d51e05e0079b3aeb062c19394010129270026a855ce56a",

@@ -4,7 +4,7 @@
  "family_id": "event-family-run-completed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-543",
- "decision_section_sha256": "caab2c7c52b742d08d84a84cedee244a787bda3a133d7227ceaa996f53264849",
+ "decision_section_sha256": "b2af8afcb32699466ccefa2963189e27864da4ff6a37ce5e7a997224f51133dc",
  "registry_before": {
   "revision": "2026-11-15.23",
   "sha256": "0f722a139606367c73270739c1c1435629b77ceb1662aa040623900d39a9adb6",

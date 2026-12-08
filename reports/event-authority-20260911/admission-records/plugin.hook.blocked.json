@@ -4,7 +4,7 @@
  "family_id": "event-family-plugin-hook-blocked",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2538",
- "decision_section_sha256": "98fc819a058140f9e94ba117d23cffaf9097c447fe3615090de2b059cd5ac73b",
+ "decision_section_sha256": "426304284b95c3fbd7e8c83bb6b425c850625225e73562ba387daffe352efe06",
  "registry_before": {
   "revision": "2026-11-16.211",
   "sha256": "d9a26f75ceefbb6fc3e0b843a50347d75968b005aad18a3861c76fb845a51b91",
