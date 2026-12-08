@@ -310,7 +310,11 @@
     PM51.confirm('Roll back this change?', `Settings for ${context.project.label} go back to how they were before “${item.action}”.`, 'Roll back', () => {
       const current = boundTransferContext({ destinationProjectId: projectId });
       const index = current?.state === context.state ? history(current.state).indexOf(item) : -1;
-      if (index < 0 || !matchesReceipt()) return false;
+      if (index < 0 || !matchesReceipt()) {
+        const reason = current?.state !== context.state ? 'The destination changed. Open Settings Transfer again for the intended project.' : 'This restore point is no longer available.';
+        PM51.toast('Could not roll back', reason, 'error');
+        return false;
+      }
       const r = rollbackDetachedSettingsCopy(index, { destinationProjectId: projectId });
       if (!r.ok) { PM51.toast('Could not roll back', friendly(r.reason), 'error'); return; }
       item.rollback_available = false; item.result = `${item.result} · rolled back ${nowLabel()}`;

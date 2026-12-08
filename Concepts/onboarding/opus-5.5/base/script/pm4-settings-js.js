@@ -2237,7 +2237,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
         source='owner_registry';
       }else if(CONCEPT_FIXTURE_MODE){
         var fixture=window.PM_SETTINGS_PROJECT_SNAPSHOTS&&window.PM_SETTINGS_PROJECT_SNAPSHOTS[p.id];
-        var stored=destination?JSON.parse(projectStore.getItem(k)||'null'):null;
+        var stored=destination||fixture?.example===true?JSON.parse(projectStore.getItem(k)||'null'):null;
         if(stored&&stored.settings){projection=stored;source='local_concept_fixture';}
         else if(fixture&&fixture.settings){projection=fixture;source='supplied_concept_fixture';}
         if(!projection){projection=JSON.parse(projectStore.getItem(k)||'{}');source=projection&&projection.settings?'local_concept_fixture':'concept_default_fixture';}
@@ -2293,8 +2293,9 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     }
     if(!CONCEPT_FIXTURE_MODE)return null;
     var fixture=window.PM_SETTINGS_PROJECT_SNAPSHOTS&&window.PM_SETTINGS_PROJECT_SNAPSHOTS[projectId];
-    if(fixture&&fixture.settings)return scrubCredentialSettings(fixture);
-    try{var saved=JSON.parse(projectStore.getItem(PREFIX+encodeURIComponent(projectId))||'null');return saved&&saved.settings?scrubCredentialSettings(saved):null;}catch(_e){return null;}
+    if(fixture?.settings&&fixture.example!==true)return scrubCredentialSettings(fixture);
+    try{var saved=JSON.parse(projectStore.getItem(PREFIX+encodeURIComponent(projectId))||'null');if(saved?.settings)return scrubCredentialSettings(saved);}catch(_e){}
+    return fixture?.settings?scrubCredentialSettings(fixture):null;
   }
   function commandId(prefix){commandSeq+=1;return prefix+'-'+Date.now().toString(36)+'-'+commandSeq.toString(36);}
   function dispatch(canonicalCommandId,operationFields,continuation){
