@@ -305,8 +305,8 @@
   function confirmHistoryRemoval(context, item) {
     const projectId = context.project?.id, receiptId = transferReceiptId(item);
     PM51.confirm(`Remove “${item.action}” from history?`, item.rollback_available ? 'Its restore point is deleted, so it can no longer be rolled back. Your settings stay as they are now.' : 'Only the entry is removed. Your settings stay as they are now.', 'Remove', () => {
-      const current = boundTransferContext({ destinationProjectId: projectId });
-      const rows = current?.state === context.state ? history(current.state) : null;
+      const current = projectId ? boundTransferContext({ destinationProjectId: projectId }) : settingsTransferContext();
+      const rows = current?.state === context.state && current.project?.id === projectId ? history(current.state) : null;
       const index = rows?.indexOf(item) ?? -1;
       if (index < 0 || transferReceiptId(item) !== receiptId) {
         const reason = !rows ? 'The destination changed. Open Settings Transfer again for the intended project.' : 'This history entry is no longer available.';
