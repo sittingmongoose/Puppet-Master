@@ -328,6 +328,45 @@ export const tests = {
 		await t.equal('the already-mounted Settings pill shows the renamed Project', (await pill.first().innerText()).trim(), 'Kitchen notebook');
 		await t.equal('renaming does not reset the Settings route', JSON.stringify(await route()), JSON.stringify(before));
 	},
+	async 'Settings routes do not implicitly open Projects with unavailable folders or Computers'(t) {
+		await t.emulate({ reducedMotion: 'reduce' });
+		await t.viewport(1920, 1080);
+		const f = await t.app.open();
+		await f.locator('#tab-projects').click();
+		const state = () => f.evaluate(() => ({
+			page: window.PM_PAGES.current,
+			active: window.PM_PROJECTS.all().find(p => p.active)?.id,
+			shell: window.PM7_SETTINGS_TOME.project()?.id,
+			target: window.PM12_KIMI.transferProject()?.id,
+			menu: Array.from(document.querySelectorAll('#projectMenu [data-project]'), row => row.dataset.project)
+		}));
+		const before = await state();
+		for (const id of ['experiment', 'garden-notes']) {
+			const row = f.locator('#pjxc .pjxc-row[data-pid="' + id + '"]');
+			const guard = id === 'experiment' ? f.locator('[data-plate="repair"] .pjx-choice').first() : f.locator('#rsStage .pmn-title').filter({ hasText: 'Can’t open garden-notes' }).last();
+			for (const [name, open] of [
+				['Project settings', () => f.locator('[data-c-key="h:settings"]').click()],
+				['Backup settings', () => f.evaluate(id => window.PM_PROJECTS.ACTIONS.backup_settings.run(id), id)]
+			]) {
+				await row.click();
+				await open();
+				await guard.waitFor({ state: 'visible' });
+				await t.visible(guard, id + ' ' + name + ' uses the same response as Open');
+				await t.equal(id + ' ' + name + ' leaves the shell and picker unchanged', JSON.stringify(await state()), JSON.stringify(before));
+			}
+			await f.locator('[data-c-key="h:more"]').click();
+			await f.getByRole('menu', { name: 'More for ' + id, exact: true }).getByText('Copy settings from another Project…', { exact: true }).click();
+			await f.locator('#panel-settings.active .o55-xfer-start [data-action="pm51-transfer-start"][data-mode="copy"]').click();
+			const wizard = f.locator('.o55g-win').last();
+			const into = wizard.getByText('Copied into', { exact: true });
+			await into.waitFor({ state: 'visible' });
+			await t.check('Copy settings still names ' + id + ' in Copied into', (await into.evaluate(el => el.parentElement.parentElement.innerText)).includes(id));
+			await t.equal(id + ' copy opens only the detached Transfer destination', JSON.stringify(await state()), JSON.stringify({ ...before, page: 'settings', target: id }));
+			await wizard.locator('.o55g-close').click();
+			await wizard.waitFor({ state: 'hidden' });
+			await f.locator('#tab-projects').click();
+		}
+	},
 	async 'No-project chat gates Planning Wizard, PRD Builder and Orchestrator and keeps the active Project'(t) {
 		await t.emulate({ reducedMotion: 'reduce' });
 		const f = await t.app.open();
