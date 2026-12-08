@@ -44,12 +44,12 @@
       {
        "path": "Plans/Containers_Registry_and_Unraid.md",
        "unit": "CRAU-1553",
-       "line_start": 10090,
-       "line_end": 10090,
+       "line_start": 10093,
+       "line_end": 10093,
        "quote": "2. **Owner.** This unit owns the semantic fact: cmd.docker.compose.scenario.run records the original owner-confirmed launch/run activity receipt for the exact validated scenario and compose ",
        "quote_check": "exact",
        "quote_scope": "unit CRAU-1553, Plans/Containers_Registry_and_Unraid.md:10034-10103",
-       "file_sha256": "dbaf6a207b35f5a527dddcd010c1bbf5da6fe8aac7b1033d57077d9196cb1e4b"
+       "file_sha256": "57d3cb4fc2c08fae137a994b7c19de6e9268e0844047c8f025cbac06d4081296"
       }
      ],
      "carried_from": {
@@ -67,32 +67,32 @@
       {
        "path": "Plans/Containers_Registry_and_Unraid.md",
        "unit": "CRAU-1553",
-       "line_start": 10091,
-       "line_end": 10091,
+       "line_start": 10094,
+       "line_end": 10094,
        "quote": "3. **Producer.** Sole producer `ComposeScenarioController::run` calls `storage.w3h.docker_compose_scenario_run.append.v1@1.0.0`. Source is CRAU-096 original project-state scenario, resolved ",
        "quote_check": "exact",
        "quote_scope": "unit CRAU-1553, Plans/Containers_Registry_and_Unraid.md:10034-10103",
-       "file_sha256": "dbaf6a207b35f5a527dddcd010c1bbf5da6fe8aac7b1033d57077d9196cb1e4b"
+       "file_sha256": "57d3cb4fc2c08fae137a994b7c19de6e9268e0844047c8f025cbac06d4081296"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1553",
-       "line_start": 55890,
-       "line_end": 55890,
+       "line_start": 56019,
+       "line_end": 56019,
        "quote": "`docker.compose.scenario.run` has closed required fields",
        "quote_check": "exact",
        "quote_scope": "unit CV-1553, Plans/Contracts_V0.md:55103-55162",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1553",
-       "line_start": 55890,
-       "line_end": 55890,
+       "line_start": 56019,
+       "line_end": 56019,
        "quote": "`docker.compose.scenario.run` has closed required fields",
        "quote_check": "exact",
        "quote_scope": "unit CV-1553, Plans/Contracts_V0.md:55103-55162",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
       }
      ],
      "carried_from": {
@@ -110,12 +110,12 @@
       {
        "path": "Plans/Containers_Registry_and_Unraid.md",
        "unit": "CRAU-1553",
-       "line_start": 10092,
-       "line_end": 10092,
+       "line_start": 10095,
+       "line_end": 10095,
        "quote": "4. **Payload.** `Plans/event_payloads/w3h/docker_compose_scenario_run.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original",
        "quote_check": "exact",
        "quote_scope": "unit CRAU-1553, Plans/Containers_Registry_and_Unraid.md:10034-10103",
-       "file_sha256": "dbaf6a207b35f5a527dddcd010c1bbf5da6fe8aac7b1033d57077d9196cb1e4b"
+       "file_sha256": "57d3cb4fc2c08fae137a994b7c19de6e9268e0844047c8f025cbac06d4081296"
       },
       {
        "path": "Plans/event_payloads/w3h/docker_compose_scenario_run.schema.json",
@@ -143,12 +143,12 @@
       {
        "path": "Plans/Containers_Registry_and_Unraid.md",
        "unit": "CRAU-1553",
-       "line_start": 10093,
-       "line_end": 10093,
+       "line_start": 10096,
+       "line_end": 10096,
        "quote": "5. **Scope/identity.** Scope is `project_only`. `project_id`, actual Server and thread match the original source and EventRecord; absent Project means explicit application only where an app ",
        "quote_check": "exact",
        "quote_scope": "unit CRAU-1553, Plans/Containers_Registry_and_Unraid.md:10034-10103",
-       "file_sha256": "dbaf6a207b35f5a527dddcd010c1bbf5da6fe8aac7b1033d57077d9196cb1e4b"
+       "file_sha256": "57d3cb4fc2c08fae137a994b7c19de6e9268e0844047c8f025cbac06d4081296"
       }
      ],
      "carried_from": {
@@ -166,12 +166,12 @@
       {
        "path": "Plans/Containers_Registry_and_Unraid.md",
        "unit": "CRAU-1553",
-       "line_start": 10094,
-       "line_end": 10094,
+       "line_start": 10097,
+       "line_end": 10097,
        "quote": "6. **Replay/idempotency.** Freeze `replay_policy=dedupe_by_idempotency_key` and Contracts’ exact producer-semantic digest over only its named caller fields. Current write/retry refuses `proj",
        "quote_check": "exact",
        "quote_scope": "unit CRAU-1553, Plans/Containers_Registry_and_Unraid.md:10034-10103",
-       "file_sha256": "dbaf6a207b35f5a527dddcd010c1bbf5da6fe8aac7b1033d57077d9196cb1e4b"
+       "file_sha256": "57d3cb4fc2c08fae137a994b7c19de6e9268e0844047c8f025cbac06d4081296"
       }
      ],
      "carried_from": {
@@ -189,32 +189,32 @@
       {
        "path": "Plans/Containers_Registry_and_Unraid.md",
        "unit": "CRAU-1553",
-       "line_start": 10095,
-       "line_end": 10095,
+       "line_start": 10098,
+       "line_end": 10098,
        "quote": "7. **Retention.** Bind this exact event to `RP-AUTHORITY-INDEFINITE@1.0.0`, approved deck-1 Card 1 `G21` (DL-401). No TTL or count cap. For Project entries only explicit Delete Puppet Master",
        "quote_check": "exact",
        "quote_scope": "unit CRAU-1553, Plans/Containers_Registry_and_Unraid.md:10034-10103",
-       "file_sha256": "dbaf6a207b35f5a527dddcd010c1bbf5da6fe8aac7b1033d57077d9196cb1e4b"
+       "file_sha256": "57d3cb4fc2c08fae137a994b7c19de6e9268e0844047c8f025cbac06d4081296"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1553",
-       "line_start": 76367,
-       "line_end": 76367,
+       "line_start": 76408,
+       "line_end": 76408,
        "quote": "| `ea_w3h_docker_compose_scenario_run_publication` |",
        "quote_check": "exact",
        "quote_scope": "unit SP-1553, Plans/storage-plan.md:76071-76142",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1553",
-       "line_start": 76367,
-       "line_end": 76367,
+       "line_start": 76408,
+       "line_end": 76408,
        "quote": "| `ea_w3h_docker_compose_scenario_run_publication` |",
        "quote_check": "exact",
        "quote_scope": "unit SP-1553, Plans/storage-plan.md:76071-76142",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
       }
      ],
      "carried_from": {
@@ -232,12 +232,12 @@
       {
        "path": "Plans/Containers_Registry_and_Unraid.md",
        "unit": "CRAU-1553",
-       "line_start": 10096,
-       "line_end": 10096,
+       "line_start": 10099,
+       "line_end": 10099,
        "quote": "8. **Redaction/custody.** Use `secret_refs_only` for current events; verify all refs with the original owner’s access and no-secret rules. The sole native adapter must prove actual original ",
        "quote_check": "exact",
        "quote_scope": "unit CRAU-1553, Plans/Containers_Registry_and_Unraid.md:10034-10103",
-       "file_sha256": "dbaf6a207b35f5a527dddcd010c1bbf5da6fe8aac7b1033d57077d9196cb1e4b"
+       "file_sha256": "57d3cb4fc2c08fae137a994b7c19de6e9268e0844047c8f025cbac06d4081296"
       }
      ],
      "carried_from": {
@@ -255,12 +255,12 @@
       {
        "path": "Plans/Containers_Registry_and_Unraid.md",
        "unit": "CRAU-1553",
-       "line_start": 10097,
-       "line_end": 10097,
+       "line_start": 10100,
+       "line_end": 10100,
        "quote": "9. **Transitions.** cmd.docker.compose.scenario.run records the original owner-confirmed launch/run activity receipt for the exact validated scenario and compose config-hash. Dispatch accept",
        "quote_check": "exact",
        "quote_scope": "unit CRAU-1553, Plans/Containers_Registry_and_Unraid.md:10034-10103",
-       "file_sha256": "dbaf6a207b35f5a527dddcd010c1bbf5da6fe8aac7b1033d57077d9196cb1e4b"
+       "file_sha256": "57d3cb4fc2c08fae137a994b7c19de6e9268e0844047c8f025cbac06d4081296"
       }
      ],
      "carried_from": {
@@ -278,12 +278,12 @@
       {
        "path": "Plans/Containers_Registry_and_Unraid.md",
        "unit": "CRAU-1553",
-       "line_start": 10098,
-       "line_end": 10098,
+       "line_start": 10101,
+       "line_end": 10101,
        "quote": "10. **Consumers/checkpoints.** The exact read-only operating consumer is `storage.w3h.docker_compose_scenario_run.recovery_read.v1@1.0.0`, called by `ComposeScenarioController` for existing ",
        "quote_check": "exact",
        "quote_scope": "unit CRAU-1553, Plans/Containers_Registry_and_Unraid.md:10034-10103",
-       "file_sha256": "dbaf6a207b35f5a527dddcd010c1bbf5da6fe8aac7b1033d57077d9196cb1e4b"
+       "file_sha256": "57d3cb4fc2c08fae137a994b7c19de6e9268e0844047c8f025cbac06d4081296"
       }
      ],
      "carried_from": {
@@ -301,12 +301,12 @@
       {
        "path": "Plans/Containers_Registry_and_Unraid.md",
        "unit": "CRAU-1553",
-       "line_start": 10099,
-       "line_end": 10099,
+       "line_start": 10102,
+       "line_end": 10102,
        "quote": "11. **Compatibility/withdrawal.** No alias, automatic legacy converter or historical emission is asserted for this newly prepared family. Preserve actual old admitted shapes and original rec",
        "quote_check": "exact",
        "quote_scope": "unit CRAU-1553, Plans/Containers_Registry_and_Unraid.md:10034-10103",
-       "file_sha256": "dbaf6a207b35f5a527dddcd010c1bbf5da6fe8aac7b1033d57077d9196cb1e4b"
+       "file_sha256": "57d3cb4fc2c08fae137a994b7c19de6e9268e0844047c8f025cbac06d4081296"
       }
      ],
      "carried_from": {
@@ -329,7 +329,7 @@
        "quote": "Phase 2 (wave 3 phase 2, 2026-11-13) implements these plans as a static reference oracle. `scripts/pm_w3h_events.py` derives one boolean observation per guard row from the complete boundary input (pub",
        "quote_check": "exact",
        "quote_scope": "unit ATS-1270, Plans/Automated_Testing_System.md:14998-15118",
-       "file_sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1"
+       "file_sha256": "830e7e0171da55c1915900dab7ed0b06677c6b455c93f688f0efd4071e02c1e8"
       },
       {
        "path": "scripts/pm_w3h_events.py",

@@ -56,12 +56,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-616",
-       "line_start": 36974,
-       "line_end": 36974,
+       "line_start": 37103,
+       "line_end": 37103,
        "quote": "Newly authored owner contract under DL-045 for worktree.deleted@1.0.0 only",
        "quote_check": "exact",
        "quote_scope": "unit CV-616, Plans/Contracts_V0.md:36320-36363",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-616",
@@ -87,12 +87,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-596",
-       "line_start": 41882,
-       "line_end": 41882,
+       "line_start": 41913,
+       "line_end": 41913,
        "quote": "For worktree.deleted alone, the newly authored original-source custody",
        "quote_check": "exact",
        "quote_scope": "unit SP-596, Plans/storage-plan.md:41621-41677",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-596",
@@ -173,12 +173,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-616",
-       "line_start": 36980,
-       "line_end": 36980,
+       "line_start": 37109,
+       "line_end": 37109,
        "quote": "For worktree.deleted alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-616, Plans/Contracts_V0.md:36320-36363",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-616",
@@ -204,12 +204,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-596",
-       "line_start": 41884,
-       "line_end": 41884,
+       "line_start": 41915,
+       "line_end": 41915,
        "quote": "For worktree.deleted alone, source codec",
        "quote_check": "exact",
        "quote_scope": "unit SP-596, Plans/storage-plan.md:41621-41677",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-596",
@@ -235,12 +235,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-616",
-       "line_start": 36978,
-       "line_end": 36978,
+       "line_start": 37107,
+       "line_end": 37107,
        "quote": "For worktree.deleted alone, current writer and retry paths refuse",
        "quote_check": "exact",
        "quote_scope": "unit CV-616, Plans/Contracts_V0.md:36320-36363",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-616",
@@ -289,12 +289,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-616",
-       "line_start": 36980,
-       "line_end": 36980,
+       "line_start": 37109,
+       "line_end": 37109,
        "quote": "For worktree.deleted alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-616, Plans/Contracts_V0.md:36320-36363",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-616",
@@ -320,12 +320,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-596",
-       "line_start": 41905,
-       "line_end": 41905,
+       "line_start": 41936,
+       "line_end": 41936,
        "quote": "  Current selected assignment (2026-11-19): worktree.deleted@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2434. Its event history selects RP-WORKTREE-TOMBSTONE-365D@1.0.0; Plans/storage-plan.md#SP-596 owns the event policy's existing anchors, counts, holds and deletion rules. Separate stored-value assignment: dt_worktree_deleted_source uses RP-WORKTREE-TOMBSTONE-365D@1.0.0 under Plans/Decision_Log.md#DL-507; this assigns that stored value, not event history. Separate checkpoint assignment: dt_worktree_deleted_checkpoint uses RP-PROJECTION-3GEN@1.0.0 under its existing Plans/storage-plan.md#SP-596 contract; checkpoint retention grants no event/source deletion. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
        "quote_check": "exact",
        "quote_scope": "unit SP-596, Plans/storage-plan.md:41625-41681",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-596",
@@ -363,10 +363,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-596",
-       "line_start": 41882,
-       "line_end": 41882,
+       "line_start": 41913,
+       "line_end": 41913,
        "quote": "Source stages, original owner outcomes, referenced bodies and full-value receipt custody form one mandatory coherent backup closure.",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "quote_check": "exact",
        "quote_scope": "unit SP-596, Plans/storage-plan.md:41621-41677",
        "source_citation": {
@@ -407,12 +407,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-616",
-       "line_start": 36977,
-       "line_end": 36977,
+       "line_start": 37106,
+       "line_end": 37106,
        "quote": "For worktree.deleted alone, the explicit lifecycle transition is",
        "quote_check": "exact",
        "quote_scope": "unit CV-616, Plans/Contracts_V0.md:36320-36363",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-616",
@@ -438,10 +438,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-596",
-       "line_start": 41883,
-       "line_end": 41883,
+       "line_start": 41914,
+       "line_end": 41914,
        "quote": "For worktree.deleted alone, its SP-278/DL-076 checkpoint",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "quote_check": "exact",
        "quote_scope": "unit SP-596, Plans/storage-plan.md:41621-41677",
        "source_citation": {
@@ -500,10 +500,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-596",
-       "line_start": 41881,
-       "line_end": 41881,
+       "line_start": 41912,
+       "line_end": 41912,
        "quote": "Withdrawal first cuts off this family's append admission",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "quote_check": "exact",
        "quote_scope": "unit SP-596, Plans/storage-plan.md:41621-41677",
        "source_citation": {
@@ -549,12 +549,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-616",
-       "line_start": 36980,
-       "line_end": 36980,
+       "line_start": 37109,
+       "line_end": 37109,
        "quote": "For worktree.deleted alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-616, Plans/Contracts_V0.md:36320-36363",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-616",
@@ -585,7 +585,7 @@
        "unit": "ATS-298",
        "quote_check": "exact",
        "quote_scope": "unit ATS-298, Plans/Automated_Testing_System.md:9381-9414",
-       "file_sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1",
+       "file_sha256": "830e7e0171da55c1915900dab7ed0b06677c6b455c93f688f0efd4071e02c1e8",
        "source_citation": {
         "line_end": 9348,
         "line_start": 9348,
@@ -615,12 +615,12 @@
        "json_pointer": "#/families/16"
       },
       {
-       "line_end": 41885,
-       "line_start": 41885,
+       "line_end": 41916,
+       "line_start": 41916,
        "path": "Plans/storage-plan.md",
        "quote": "For worktree.deleted, boolean authority/context flags are exact booleans",
        "unit": "SP-596",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "quote_check": "exact",
        "quote_scope": "unit SP-596, Plans/storage-plan.md:41621-41677",
        "source_citation": {

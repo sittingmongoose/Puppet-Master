@@ -44,10 +44,10 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1455",
-       "line_start": 53365,
-       "line_end": 53365,
+       "line_start": 53494,
+       "line_end": 53494,
        "quote": "2. Owner and semantic boundary. records the accepted discovery request context before search. Receipt commits before the accepted search is published; invoked is not evidence of re",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "quote_check": "exact",
        "quote_scope": "unit CV-1455, Plans/Contracts_V0.md:52620-52708"
       }
@@ -67,10 +67,10 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1455",
-       "line_start": 53367,
-       "line_end": 53367,
+       "line_start": 53496,
+       "line_end": 53496,
        "quote": "3. Producer and publication. Only `DiscoveryService discover_paths admission@1.0.0` may prepare this exact fact after the actual owner gate. Immutable original input and original o",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "quote_check": "exact",
        "quote_scope": "unit CV-1455, Plans/Contracts_V0.md:52620-52708"
       }
@@ -90,10 +90,10 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1455",
-       "line_start": 53369,
-       "line_end": 53369,
+       "line_start": 53498,
+       "line_end": 53498,
        "quote": "4. Closed payload. `Plans/event_payloads/w3f/discovery_invoked.schema.json` is the family's complete, independently closed 1.0.0 resolved-body schema. Every required-present nullab",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "quote_check": "exact",
        "quote_scope": "unit CV-1455, Plans/Contracts_V0.md:52620-52708"
       }
@@ -113,10 +113,10 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1455",
-       "line_start": 53371,
-       "line_end": 53371,
+       "line_start": 53500,
+       "line_end": 53500,
        "quote": "5. Scope and identity. This family's candidate payload is `pm.event_payload.discovery.invoked.v1@1.0.0` at `Plans/event_payloads/w3f/discovery_invoked.schema.json`. The schema clos",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "quote_check": "exact",
        "quote_scope": "unit CV-1455, Plans/Contracts_V0.md:52620-52708"
       },
@@ -146,10 +146,10 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1455",
-       "line_start": 53373,
-       "line_end": 53373,
+       "line_start": 53502,
+       "line_end": 53502,
        "quote": "6. Replay and idempotency. Adopt the unchanged EventRecord producer_semantic_digest field set and SP-286 full-value comparison, never Storage-assigned sequence/timestamps as caller",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "quote_check": "exact",
        "quote_scope": "unit CV-1455, Plans/Contracts_V0.md:52620-52708"
       }
@@ -169,10 +169,10 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1455",
-       "line_start": 53375,
-       "line_end": 53375,
+       "line_start": 53504,
+       "line_end": 53504,
        "quote": "7. Retention. `retention_policy_ref=RP-AUTHORITY-INDEFINITE@1.0.0`. Storage Case L-3 exact class applies: receipt/audit authority, indefinite and no count eviction, storage pressur",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "quote_check": "exact",
        "quote_scope": "unit CV-1455, Plans/Contracts_V0.md:52620-52708"
       }
@@ -192,10 +192,10 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1455",
-       "line_start": 53377,
-       "line_end": 53377,
+       "line_start": 53506,
+       "line_end": 53506,
        "quote": "8. Redaction and custody. Seglog is the only canonical event history; original full-value first-receipt custody belongs to SP-286/CV-339 and survives coherent mandatory backup with",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "quote_check": "exact",
        "quote_scope": "unit CV-1455, Plans/Contracts_V0.md:52620-52708"
       }
@@ -215,10 +215,10 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1455",
-       "line_start": 53379,
-       "line_end": 53379,
+       "line_start": 53508,
+       "line_end": 53508,
        "quote": "9. Transitions and ordering. Use only this family's semantic predicates in paragraph 2. Source identity, state, policy, exact payload, full-value custody and current writer admissi",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "quote_check": "exact",
        "quote_scope": "unit CV-1455, Plans/Contracts_V0.md:52620-52708"
       }
@@ -238,10 +238,10 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1455",
-       "line_start": 53381,
-       "line_end": 53381,
+       "line_start": 53510,
+       "line_end": 53510,
        "quote": "10. Consumers/checkpoints. This family explicitly adopts `SP-1455` and SP-278 `reader.storage.event_record_index@1.0.0`, including its nine-field durable token (DL-076), full ten-f",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "quote_check": "exact",
        "quote_scope": "unit CV-1455, Plans/Contracts_V0.md:52620-52708"
       }
@@ -261,10 +261,10 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1455",
-       "line_start": 53383,
-       "line_end": 53383,
+       "line_start": 53512,
+       "line_end": 53512,
        "quote": "11. Compatibility and withdrawal. Current writes require this exact family/version/schema/source grant and normal replay policy; unknown future versions are unavailable. No deploye",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "quote_check": "exact",
        "quote_scope": "unit CV-1455, Plans/Contracts_V0.md:52620-52708"
       }
@@ -284,10 +284,10 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1455",
-       "line_start": 53385,
-       "line_end": 53385,
+       "line_start": 53514,
+       "line_end": 53514,
        "quote": "12. Oracles. `Plans/w3f_event_oracle_plan.json` holds this family's predicate inventory. Phase 2 (2026-11-13) implements it",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "quote_check": "exact",
        "quote_scope": "unit CV-1455, Plans/Contracts_V0.md:52620-52708"
       }

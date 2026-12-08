@@ -77,22 +77,22 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1577",
-       "line_start": 57330,
-       "line_end": 57330,
+       "line_start": 57459,
+       "line_end": 57459,
        "quote": "`todo.removed_from_current_list` has closed required fields",
        "quote_check": "exact",
        "quote_scope": "unit CV-1577, Plans/Contracts_V0.md:56543-56602",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1577",
-       "line_start": 57330,
-       "line_end": 57330,
+       "line_start": 57459,
+       "line_end": 57459,
        "quote": "`todo.removed_from_current_list` has closed required fields",
        "quote_check": "exact",
        "quote_scope": "unit CV-1577, Plans/Contracts_V0.md:56543-56602",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
       }
      ],
      "carried_from": {
@@ -327,7 +327,7 @@
        "quote": "Phase 2 (wave 3 phase 2, 2026-11-13) implements these plans as a static reference oracle. `scripts/pm_w3h_events.py` derives one boolean observation per guard row from the complete boundary input (pub",
        "quote_check": "exact",
        "quote_scope": "unit ATS-1270, Plans/Automated_Testing_System.md:14998-15118",
-       "file_sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1"
+       "file_sha256": "830e7e0171da55c1915900dab7ed0b06677c6b455c93f688f0efd4071e02c1e8"
       },
       {
        "path": "scripts/pm_w3h_events.py",

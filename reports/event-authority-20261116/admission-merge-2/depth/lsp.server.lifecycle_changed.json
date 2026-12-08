@@ -59,7 +59,7 @@
        "line_start": 7505,
        "line_end": 7505,
        "quote": "lsp.server.lifecycle_changed 1.0.0 — newly authored owner contract under DL-045.",
-       "file_sha256": "00f86016019bbdb432d2ab964d9d2d465043eb2a24b67bf972b0cf9a44895992",
+       "file_sha256": "53f318249f7e41e2d18e09490ceb3302f36ba54eb6662e8ff8f7cfc28ffde764",
        "quote_check": "exact",
        "quote_scope": "unit LSPS-173, Plans/LSPSupport.md:7505-7558",
        "source_citation": {
@@ -90,7 +90,7 @@
        "line_start": 7517,
        "line_end": 7517,
        "quote": "Adopt SP-286 first-AppendReceipt custody and CV-339 full-value v2 successor by name, including SP-336/SP-347 current group-commit rules. Validate admission before append; absent membership, unresolved",
-       "file_sha256": "00f86016019bbdb432d2ab964d9d2d465043eb2a24b67bf972b0cf9a44895992",
+       "file_sha256": "53f318249f7e41e2d18e09490ceb3302f36ba54eb6662e8ff8f7cfc28ffde764",
        "quote_check": "exact",
        "quote_scope": "unit LSPS-173, Plans/LSPSupport.md:7505-7558",
        "source_citation": {
@@ -139,7 +139,7 @@
        "line_start": 7519,
        "line_end": 7519,
        "quote": "Exact envelope joins for lsp.server.lifecycle_changed: actor_ref is the non-empty non-secret actor reference retained by the original LspSupervisor Host/server/root/session observation identifying the",
-       "file_sha256": "00f86016019bbdb432d2ab964d9d2d465043eb2a24b67bf972b0cf9a44895992",
+       "file_sha256": "53f318249f7e41e2d18e09490ceb3302f36ba54eb6662e8ff8f7cfc28ffde764",
        "quote_check": "exact",
        "quote_scope": "unit LSPS-173, Plans/LSPSupport.md:7505-7558",
        "source_citation": {
@@ -170,7 +170,7 @@
        "line_start": 7519,
        "line_end": 7519,
        "quote": "Exact envelope joins for lsp.server.lifecycle_changed: actor_ref is the non-empty non-secret actor reference retained by the original LspSupervisor Host/server/root/session observation identifying the",
-       "file_sha256": "00f86016019bbdb432d2ab964d9d2d465043eb2a24b67bf972b0cf9a44895992",
+       "file_sha256": "53f318249f7e41e2d18e09490ceb3302f36ba54eb6662e8ff8f7cfc28ffde764",
        "quote_check": "exact",
        "quote_scope": "unit LSPS-173, Plans/LSPSupport.md:7505-7558",
        "source_citation": {
@@ -188,7 +188,7 @@
        "line_start": 7518,
        "line_end": 7518,
        "quote": "Identity digest is SHA-256 of UTF-8 compact JSON array [\"lsp.server.lifecycle_changed\", \"1.0.0\", storage_instance_id, payload.project_id, payload.operation_id], with ensure_ascii=false, no whitespace ",
-       "file_sha256": "00f86016019bbdb432d2ab964d9d2d465043eb2a24b67bf972b0cf9a44895992",
+       "file_sha256": "53f318249f7e41e2d18e09490ceb3302f36ba54eb6662e8ff8f7cfc28ffde764",
        "quote_check": "exact",
        "quote_scope": "unit LSPS-173, Plans/LSPSupport.md:7505-7558",
        "source_citation": {
@@ -219,7 +219,7 @@
        "line_start": 7518,
        "line_end": 7518,
        "quote": "Identity digest is SHA-256 of UTF-8 compact JSON array [\"lsp.server.lifecycle_changed\", \"1.0.0\", storage_instance_id, payload.project_id, payload.operation_id], with ensure_ascii=false, no whitespace ",
-       "file_sha256": "00f86016019bbdb432d2ab964d9d2d465043eb2a24b67bf972b0cf9a44895992",
+       "file_sha256": "53f318249f7e41e2d18e09490ceb3302f36ba54eb6662e8ff8f7cfc28ffde764",
        "quote_check": "exact",
        "quote_scope": "unit LSPS-173, Plans/LSPSupport.md:7505-7558",
        "source_citation": {
@@ -237,7 +237,7 @@
        "line_start": 7527,
        "line_end": 7527,
        "quote": "lsp.server.lifecycle_changed append and current retry reject replay_policy=projector_replay_only as replay_only_not_appendable",
-       "file_sha256": "00f86016019bbdb432d2ab964d9d2d465043eb2a24b67bf972b0cf9a44895992",
+       "file_sha256": "53f318249f7e41e2d18e09490ceb3302f36ba54eb6662e8ff8f7cfc28ffde764",
        "quote_check": "exact",
        "quote_scope": "unit LSPS-173, Plans/LSPSupport.md:7505-7558",
        "source_citation": {
@@ -265,12 +265,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-601",
-       "line_start": 54292,
-       "line_end": 54292,
+       "line_start": 54332,
+       "line_end": 54332,
        "quote": "  Current selected assignment (2026-11-19): lsp.server.lifecycle_changed@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2324. Its event history selects RP-TELEMETRY-90D@1.0.0; Plans/storage-plan.md#SP-601 owns the event policy's existing anchors, counts, holds and deletion rules. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
        "quote_check": "exact",
        "quote_scope": "unit SP-601, Plans/storage-plan.md:54005-54072",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-601",
@@ -314,7 +314,7 @@
        "line_start": 7521,
        "line_end": 7521,
        "quote": "Profile rationale for lsp.server.lifecycle_changed: only opaque attachment identities, canonical states and a sanitized bounded reason code are inline; raw logs, URIs, paths and server stderr are forb",
-       "file_sha256": "00f86016019bbdb432d2ab964d9d2d465043eb2a24b67bf972b0cf9a44895992",
+       "file_sha256": "53f318249f7e41e2d18e09490ceb3302f36ba54eb6662e8ff8f7cfc28ffde764",
        "quote_check": "exact",
        "quote_scope": "unit LSPS-173, Plans/LSPSupport.md:7505-7558",
        "source_citation": {
@@ -332,7 +332,7 @@
        "line_start": 7522,
        "line_end": 7522,
        "quote": "Custody remains with LspSupervisor lifecycle adapter and Storage's original seglog/payload owners. Store only bounded metadata and opaque authorized source refs; no transcript, diff body, secrets, pro",
-       "file_sha256": "00f86016019bbdb432d2ab964d9d2d465043eb2a24b67bf972b0cf9a44895992",
+       "file_sha256": "53f318249f7e41e2d18e09490ceb3302f36ba54eb6662e8ff8f7cfc28ffde764",
        "quote_check": "exact",
        "quote_scope": "unit LSPS-173, Plans/LSPSupport.md:7505-7558",
        "source_citation": {
@@ -363,7 +363,7 @@
        "line_start": 7515,
        "line_end": 7515,
        "quote": "Producer: LspSupervisor lifecycle adapter. Observe one LspSupervisor transition for the exact Host/server/root attachment. Use canonical states Starting, Initializing, Ready, RestartBackoff, Degraded,",
-       "file_sha256": "00f86016019bbdb432d2ab964d9d2d465043eb2a24b67bf972b0cf9a44895992",
+       "file_sha256": "53f318249f7e41e2d18e09490ceb3302f36ba54eb6662e8ff8f7cfc28ffde764",
        "quote_check": "exact",
        "quote_scope": "unit LSPS-173, Plans/LSPSupport.md:7505-7558",
        "source_citation": {
@@ -394,7 +394,7 @@
        "line_start": 7520,
        "line_end": 7520,
        "quote": "Operating consumer reader.lsp.lifecycle@1.0.0 uses reader.storage.event_record_index@1.0.0 and projector.storage.event_record_index@1.0.0, explicitly adopting SP-278. It reads this exact event_type/re",
-       "file_sha256": "00f86016019bbdb432d2ab964d9d2d465043eb2a24b67bf972b0cf9a44895992",
+       "file_sha256": "53f318249f7e41e2d18e09490ceb3302f36ba54eb6662e8ff8f7cfc28ffde764",
        "quote_check": "exact",
        "quote_scope": "unit LSPS-173, Plans/LSPSupport.md:7505-7558",
        "source_citation": {
@@ -412,7 +412,7 @@
        "line_start": 7528,
        "line_end": 7528,
        "quote": "Checkpoint identity for lsp.server.lifecycle_changed: before atomic rebuild publication, validate the nine-field durable token",
-       "file_sha256": "00f86016019bbdb432d2ab964d9d2d465043eb2a24b67bf972b0cf9a44895992",
+       "file_sha256": "53f318249f7e41e2d18e09490ceb3302f36ba54eb6662e8ff8f7cfc28ffde764",
        "quote_check": "exact",
        "quote_scope": "unit LSPS-173, Plans/LSPSupport.md:7505-7558",
        "source_citation": {
@@ -461,7 +461,7 @@
        "line_start": 7524,
        "line_end": 7524,
        "quote": "Compatibility: only this exact 1.0.0 schema is a current writer candidate. Historical names/bytes remain unchanged; unknown future revisions halt the consumer before advance, never normalize by guesse",
-       "file_sha256": "00f86016019bbdb432d2ab964d9d2d465043eb2a24b67bf972b0cf9a44895992",
+       "file_sha256": "53f318249f7e41e2d18e09490ceb3302f36ba54eb6662e8ff8f7cfc28ffde764",
        "quote_check": "exact",
        "quote_scope": "unit LSPS-173, Plans/LSPSupport.md:7505-7558",
        "source_citation": {
@@ -492,7 +492,7 @@
        "line_start": 7525,
        "line_end": 7525,
        "quote": "Exact-family oracle matrix for lsp.server.lifecycle_changed: Plans/small_owner_event_fixtures.json owns its full EventRecord, independent original owner operation/result, original eleven-field receipt",
-       "file_sha256": "00f86016019bbdb432d2ab964d9d2d465043eb2a24b67bf972b0cf9a44895992",
+       "file_sha256": "53f318249f7e41e2d18e09490ceb3302f36ba54eb6662e8ff8f7cfc28ffde764",
        "quote_check": "exact",
        "quote_scope": "unit LSPS-173, Plans/LSPSupport.md:7505-7558",
        "source_citation": {
@@ -528,7 +528,7 @@
        "line_start": 7527,
        "line_end": 7527,
        "quote": "lsp.server.lifecycle_changed append and current retry reject replay_policy=projector_replay_only as replay_only_not_appendable",
-       "file_sha256": "00f86016019bbdb432d2ab964d9d2d465043eb2a24b67bf972b0cf9a44895992",
+       "file_sha256": "53f318249f7e41e2d18e09490ceb3302f36ba54eb6662e8ff8f7cfc28ffde764",
        "quote_check": "exact",
        "quote_scope": "unit LSPS-173, Plans/LSPSupport.md:7505-7558",
        "source_citation": {
@@ -546,7 +546,7 @@
        "line_start": 7528,
        "line_end": 7528,
        "quote": "Checkpoint identity for lsp.server.lifecycle_changed: before atomic rebuild publication, validate the nine-field durable token",
-       "file_sha256": "00f86016019bbdb432d2ab964d9d2d465043eb2a24b67bf972b0cf9a44895992",
+       "file_sha256": "53f318249f7e41e2d18e09490ceb3302f36ba54eb6662e8ff8f7cfc28ffde764",
        "quote_check": "exact",
        "quote_scope": "unit LSPS-173, Plans/LSPSupport.md:7505-7558",
        "source_citation": {

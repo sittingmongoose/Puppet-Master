@@ -44,12 +44,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1511",
-       "line_start": 979,
-       "line_end": 979,
+       "line_start": 980,
+       "line_end": 980,
        "quote": "plan_unit_id: ERS-1511",
        "quote_check": "exact",
        "quote_scope": "unit ERS-1511, Plans/External_Research.md:959-1017",
-       "file_sha256": "b10278b70bc2aa6d7c4bc99afa508728f6e9399a03601cb43ded1e970a5e89ee"
+       "file_sha256": "e8b6eb62c66e468ef12fa4f2c3b24def4f6ef686926b5573d44daf646d2981eb"
       }
      ],
      "carried_from": {
@@ -67,12 +67,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1511",
-       "line_start": 1023,
-       "line_end": 1023,
+       "line_start": 1024,
+       "line_end": 1024,
        "quote": "**Producer and original source.** ExternalResearch topic admission host, before first job admission. Reuse ERS-002/003/014, exact real Project, frozen plans snapshot, product brief and origi",
        "quote_check": "exact",
        "quote_scope": "unit ERS-1511, Plans/External_Research.md:959-1017",
-       "file_sha256": "b10278b70bc2aa6d7c4bc99afa508728f6e9399a03601cb43ded1e970a5e89ee"
+       "file_sha256": "e8b6eb62c66e468ef12fa4f2c3b24def4f6ef686926b5573d44daf646d2981eb"
       }
      ],
      "carried_from": {
@@ -90,12 +90,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1511",
-       "line_start": 1025,
-       "line_end": 1025,
+       "line_start": 1026,
+       "line_end": 1026,
        "quote": "**Payload and scope.** CV-1511 selects `Plans/event_authority_w3g/payloads/external_research_topic_started.schema.json` at each named closed selector in `Plans/event_authority_w3g/contracts.",
        "quote_check": "exact",
        "quote_scope": "unit ERS-1511, Plans/External_Research.md:959-1017",
-       "file_sha256": "b10278b70bc2aa6d7c4bc99afa508728f6e9399a03601cb43ded1e970a5e89ee"
+       "file_sha256": "e8b6eb62c66e468ef12fa4f2c3b24def4f6ef686926b5573d44daf646d2981eb"
       }
      ],
      "carried_from": {
@@ -113,12 +113,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1511",
-       "line_start": 1025,
-       "line_end": 1025,
+       "line_start": 1026,
+       "line_end": 1026,
        "quote": "**Payload and scope.** CV-1511 selects `Plans/event_authority_w3g/payloads/external_research_topic_started.schema.json` at each named closed selector in `Plans/event_authority_w3g/contracts.",
        "quote_check": "exact",
        "quote_scope": "unit ERS-1511, Plans/External_Research.md:959-1017",
-       "file_sha256": "b10278b70bc2aa6d7c4bc99afa508728f6e9399a03601cb43ded1e970a5e89ee"
+       "file_sha256": "e8b6eb62c66e468ef12fa4f2c3b24def4f6ef686926b5573d44daf646d2981eb"
       }
      ],
      "carried_from": {
@@ -136,12 +136,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1511",
-       "line_start": 1027,
-       "line_end": 1027,
+       "line_start": 1028,
+       "line_end": 1028,
        "quote": "**Replay, consumer and checkpoints.** SP-1511 adopts SP-286/CV-339 strict stored-v2 first-receipt custody and `storage.first_append_receipt.resolve_full_value.v1`, preserving the original el",
        "quote_check": "exact",
        "quote_scope": "unit ERS-1511, Plans/External_Research.md:959-1017",
-       "file_sha256": "b10278b70bc2aa6d7c4bc99afa508728f6e9399a03601cb43ded1e970a5e89ee"
+       "file_sha256": "e8b6eb62c66e468ef12fa4f2c3b24def4f6ef686926b5573d44daf646d2981eb"
       }
      ],
      "carried_from": {
@@ -159,12 +159,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1511",
-       "line_start": 1029,
-       "line_end": 1029,
+       "line_start": 1030,
+       "line_end": 1030,
        "quote": "SP-1511 binds retention as `RP-AUTHORITY-INDEFINITE@1.0.0` in its Project scope, assign",
        "quote_check": "exact",
        "quote_scope": "unit ERS-1511, Plans/External_Research.md:959-1017",
-       "file_sha256": "b10278b70bc2aa6d7c4bc99afa508728f6e9399a03601cb43ded1e970a5e89ee"
+       "file_sha256": "e8b6eb62c66e468ef12fa4f2c3b24def4f6ef686926b5573d44daf646d2981eb"
       }
      ],
      "carried_from": {
@@ -182,12 +182,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1511",
-       "line_start": 1029,
-       "line_end": 1029,
+       "line_start": 1030,
+       "line_end": 1030,
        "quote": "**Custody, retention and withdrawal.** Original custody means the genuine original owner-issued record/result and transaction, not an event-shaped caller object, digest alone, current cache ",
        "quote_check": "exact",
        "quote_scope": "unit ERS-1511, Plans/External_Research.md:959-1017",
-       "file_sha256": "b10278b70bc2aa6d7c4bc99afa508728f6e9399a03601cb43ded1e970a5e89ee"
+       "file_sha256": "e8b6eb62c66e468ef12fa4f2c3b24def4f6ef686926b5573d44daf646d2981eb"
       }
      ],
      "carried_from": {
@@ -205,12 +205,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1511",
-       "line_start": 984,
-       "line_end": 984,
+       "line_start": 985,
+       "line_end": 985,
        "quote": "The host freezes the exact Project/snapshot/brief and original protocol/runtime identities",
        "quote_check": "exact",
        "quote_scope": "unit ERS-1511, Plans/External_Research.md:959-1017",
-       "file_sha256": "b10278b70bc2aa6d7c4bc99afa508728f6e9399a03601cb43ded1e970a5e89ee"
+       "file_sha256": "e8b6eb62c66e468ef12fa4f2c3b24def4f6ef686926b5573d44daf646d2981eb"
       }
      ],
      "carried_from": {
@@ -228,12 +228,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1511",
-       "line_start": 1027,
-       "line_end": 1027,
+       "line_start": 1028,
+       "line_end": 1028,
        "quote": "reader.external_research.topic_started.history.v1@1.0.0` is the sole newly authored family history reader for External Research status/packet history under the research and chat owners. It a",
        "quote_check": "exact",
        "quote_scope": "unit ERS-1511, Plans/External_Research.md:959-1017",
-       "file_sha256": "b10278b70bc2aa6d7c4bc99afa508728f6e9399a03601cb43ded1e970a5e89ee"
+       "file_sha256": "e8b6eb62c66e468ef12fa4f2c3b24def4f6ef686926b5573d44daf646d2981eb"
       }
      ],
      "carried_from": {
@@ -251,12 +251,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1511",
-       "line_start": 1029,
-       "line_end": 1029,
+       "line_start": 1030,
+       "line_end": 1030,
        "quote": "Withdrawal first fences this exact producer/schema selector at append admission, drains or preserves original pending operations without undoing committed native effects, and records the cut",
        "quote_check": "exact",
        "quote_scope": "unit ERS-1511, Plans/External_Research.md:959-1017",
-       "file_sha256": "b10278b70bc2aa6d7c4bc99afa508728f6e9399a03601cb43ded1e970a5e89ee"
+       "file_sha256": "e8b6eb62c66e468ef12fa4f2c3b24def4f6ef686926b5573d44daf646d2981eb"
       }
      ],
      "carried_from": {
@@ -274,12 +274,12 @@
       {
        "path": "Plans/External_Research.md",
        "unit": "ERS-1511",
-       "line_start": 1031,
-       "line_end": 1031,
+       "line_start": 1032,
+       "line_end": 1032,
        "quote": "**Criterion 12.** `ATS-1261` and the `external_research.topic_started` entry in `Plans/event_authority_w3g/oracle_plan.json` name each planned positive and single-defect negative. Executable",
        "quote_check": "exact",
        "quote_scope": "unit ERS-1511, Plans/External_Research.md:959-1017",
-       "file_sha256": "b10278b70bc2aa6d7c4bc99afa508728f6e9399a03601cb43ded1e970a5e89ee"
+       "file_sha256": "e8b6eb62c66e468ef12fa4f2c3b24def4f6ef686926b5573d44daf646d2981eb"
       }
      ],
      "carried_from": {

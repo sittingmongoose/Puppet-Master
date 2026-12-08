@@ -44,12 +44,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-515",
-       "line_start": 41391,
-       "line_end": 41391,
+       "line_start": 41520,
+       "line_end": 41520,
        "quote": "scheduler.pass@1.0.0` uses the independently closed schema `Plans/event_payload_scheduler_pass.schema.json` (schema id `https://puppetmaster.local/schemas/event_payloads/scheduler_pass/1.0.0",
        "quote_check": "exact",
        "quote_scope": "unit CV-515, Plans/Contracts_V0.md:40662-40715",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
       }
      ],
      "carried_from": {
@@ -67,12 +67,12 @@
       {
        "path": "Plans/Executor_Protocol.md",
        "unit": "EP-225",
-       "line_start": 12508,
-       "line_end": 12508,
+       "line_start": 12521,
+       "line_end": 12521,
        "quote": "Sequence is owner admission -> immutable dependency/body commit -> validate/append -> first receipt -> terminal publication and dependent dispatch. This exact family explicitly adopts SP-286",
        "quote_check": "exact",
        "quote_scope": "unit EP-225, Plans/Executor_Protocol.md:12498-12603",
-       "file_sha256": "d36449ee88df5314ebdbd7124c830b5520532186b7ba3651ba7fae5ceac4da64"
+       "file_sha256": "fff1b3c6a5d738bdea9b228ec14e90d5ab128c5b1224b4a94649bd72877e5bdc"
       }
      ],
      "carried_from": {
@@ -90,12 +90,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-515",
-       "line_start": 41391,
-       "line_end": 41391,
+       "line_start": 41520,
+       "line_end": 41520,
        "quote": "independently closed schema `Plans/event_payload_scheduler_pass.schema.json` (schema id `https://puppetmaster.local/schemas/event_payloads/scheduler_pass/1.0.0`). It is a proposed payload ve",
        "quote_check": "exact",
        "quote_scope": "unit CV-515, Plans/Contracts_V0.md:40662-40715",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
       }
      ],
      "carried_from": {
@@ -113,32 +113,32 @@
       {
        "path": "Plans/Executor_Protocol.md",
        "unit": "EP-225",
-       "line_start": 12529,
-       "line_end": 12529,
+       "line_start": 12542,
+       "line_end": 12542,
        "quote": "Every payload field below has this independently bound source read. Dot paths name normalized observations of those owners, not new physical keys:",
        "quote_check": "exact",
        "quote_scope": "unit EP-225, Plans/Executor_Protocol.md:12498-12603",
-       "file_sha256": "d36449ee88df5314ebdbd7124c830b5520532186b7ba3651ba7fae5ceac4da64"
+       "file_sha256": "fff1b3c6a5d738bdea9b228ec14e90d5ab128c5b1224b4a94649bd72877e5bdc"
       },
       {
        "path": "Plans/Executor_Protocol.md",
        "unit": "EP-225",
-       "line_start": 12549,
-       "line_end": 12549,
+       "line_start": 12562,
+       "line_end": 12562,
        "quote": "The original reserved observation determines conditional **presence as well as value**: where the selected closed payload schema carries the field, schema optionality never permits omitting a real verification/reviewer, auth realm/missing scope, time",
        "quote_check": "exact",
        "quote_scope": "unit EP-225, Plans/Executor_Protocol.md:12498-12603",
-       "file_sha256": "d36449ee88df5314ebdbd7124c830b5520532186b7ba3651ba7fae5ceac4da64"
+       "file_sha256": "fff1b3c6a5d738bdea9b228ec14e90d5ab128c5b1224b4a94649bd72877e5bdc"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-515",
-       "line_start": 49079,
-       "line_end": 49079,
+       "line_start": 49110,
+       "line_end": 49110,
        "quote": "For `scheduler.pass` independently, select numeric and format rules from authenticated write-time Storage custody, per retained original and per stored source/dependency record. New writes a",
        "quote_check": "exact",
        "quote_scope": "unit SP-515, Plans/storage-plan.md:48822-48888",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
       }
      ],
      "carried_from": {
@@ -156,12 +156,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-515",
-       "line_start": 49058,
-       "line_end": 49058,
+       "line_start": 49089,
+       "line_end": 49089,
        "quote": "Same scoped identity and semantic digest returns the exact original SP-286/CV-339 first receipt and full original result; different digest is idempotency_conflict; unavailable proof is dedup",
        "quote_check": "exact",
        "quote_scope": "unit SP-515, Plans/storage-plan.md:48822-48888",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
       }
      ],
      "carried_from": {
@@ -179,12 +179,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-515",
-       "line_start": 49069,
-       "line_end": 49069,
+       "line_start": 49100,
+       "line_end": 49100,
        "quote": "Source event retention_policy_ref = `{\"policy_id\": \"RP-RUNTIME-365D\", \"policy_version\": \"1.0.0\", \"registry_schema_id\": \"pm.storage_value_registry.v2\"}`. Contracts_V0 explicitly classifies scheduler.pa",
        "quote_check": "exact",
        "quote_scope": "unit SP-515, Plans/storage-plan.md:48822-48888",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
       },
       {
        "path": "Plans/Contracts_V0.md",
@@ -194,27 +194,27 @@
        "quote": "Canonical runtime event families include `scheduler.pass`, `node.blocked`, `safe_point.*`, and `remediation.*`;",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "#/",
-       "line_start": 18474,
-       "line_end": 18474,
+       "line_start": 18500,
+       "line_end": 18500,
        "quote": "| Runtime/run/node/attempt | 365 days after run completion; 1,000,000/run and 5,000,000/project | successor compaction |",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "#/",
-       "line_start": 19605,
-       "line_end": 19605,
+       "line_start": 19631,
+       "line_end": 19631,
        "quote": "| `RP-RUNTIME-365D@1.0.0` | `fixed_ttl`, `run_completion`, 31,536,000 seconds | 1,000,000/run plus 5,000,000/project | `roll_successor`, hold eligible, `compact` |",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
       }
      ],
      "carried_from": {
@@ -232,12 +232,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-515",
-       "line_start": 49071,
-       "line_end": 49071,
+       "line_start": 49102,
+       "line_end": 49102,
        "quote": "Storage holds the immutable EventRecord and exact original first receipt under SP-286 full-value v2 custody; referenced bodies remain with their existing owners and policies. Settled coheren",
        "quote_check": "exact",
        "quote_scope": "unit SP-515, Plans/storage-plan.md:48822-48888",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
       }
      ],
      "carried_from": {
@@ -255,22 +255,22 @@
       {
        "path": "Plans/Executor_Protocol.md",
        "unit": "EP-225",
-       "line_start": 12551,
-       "line_end": 12551,
+       "line_start": 12564,
+       "line_end": 12564,
        "quote": "The lifecycle table for `scheduler.pass` is exhaustive for this prepared version. States are normalized reads of the existing owner lifecycle, not a new canonical enum. Every row additionall",
        "quote_check": "exact",
        "quote_scope": "unit EP-225, Plans/Executor_Protocol.md:12498-12603",
-       "file_sha256": "d36449ee88df5314ebdbd7124c830b5520532186b7ba3651ba7fae5ceac4da64"
+       "file_sha256": "fff1b3c6a5d738bdea9b228ec14e90d5ab128c5b1224b4a94649bd72877e5bdc"
       },
       {
        "path": "Plans/Executor_Protocol.md",
        "unit": "EP-225",
-       "line_start": 12561,
-       "line_end": 12561,
+       "line_start": 12574,
+       "line_end": 12574,
        "quote": "Ordering barrier for `scheduler.pass`: admission -> immutable dependency commit -> immutable body commit -> append -> original first receipt -> owner revision CAS/post-state -> publication/d",
        "quote_check": "exact",
        "quote_scope": "unit EP-225, Plans/Executor_Protocol.md:12498-12603",
-       "file_sha256": "d36449ee88df5314ebdbd7124c830b5520532186b7ba3651ba7fae5ceac4da64"
+       "file_sha256": "fff1b3c6a5d738bdea9b228ec14e90d5ab128c5b1224b4a94649bd72877e5bdc"
       }
      ],
      "carried_from": {
@@ -288,12 +288,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-515",
-       "line_start": 49065,
-       "line_end": 49065,
+       "line_start": 49096,
+       "line_end": 49096,
        "quote": "The exact operating consumer is `executor.scheduler_pass.history_reader.v1@1.0.0`: an on-demand read-only history/recovery-evidence view for this family, never a command dispatcher. It adopt",
        "quote_check": "exact",
        "quote_scope": "unit SP-515, Plans/storage-plan.md:48822-48888",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
       }
      ],
      "carried_from": {
@@ -311,22 +311,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-515",
-       "line_start": 49073,
-       "line_end": 49073,
+       "line_start": 49104,
+       "line_end": 49104,
        "quote": "Withdrawal closes this family's emitter admission under the writer fence, drains/reconciles existing original operations and retains their original receipts, then fences `executor.scheduler_",
        "quote_check": "exact",
        "quote_scope": "unit SP-515, Plans/storage-plan.md:48822-48888",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-515",
-       "line_start": 49079,
-       "line_end": 49079,
+       "line_start": 49110,
+       "line_end": 49110,
        "quote": "For `scheduler.pass` independently, select numeric and format rules from authenticated write-time Storage custody, per retained original and per stored source/dependency record. New writes a",
        "quote_check": "exact",
        "quote_scope": "unit SP-515, Plans/storage-plan.md:48822-48888",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
       }
      ],
      "carried_from": {
@@ -344,42 +344,42 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-515",
-       "line_start": 49058,
-       "line_end": 49058,
+       "line_start": 49089,
+       "line_end": 49089,
        "quote": "Before admission, dedupe lookup, receipt return or any effect, reject projector_replay_only as replay_only_not_appendable and reject any other policy for this current writer.",
        "quote_check": "exact",
        "quote_scope": "unit SP-515, Plans/storage-plan.md:48822-48888",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-515",
-       "line_start": 49062,
-       "line_end": 49062,
+       "line_start": 49093,
+       "line_end": 49093,
        "quote": "For `scheduler.pass` independently, adopt EventRecord and SP-337 before append: the uncompressed canonical MessagePack logical body (SP-1100 `pm.seglog_frame_v2.event_value.canonical_msgpack.v1`) may ",
        "quote_check": "exact",
        "quote_scope": "unit SP-515, Plans/storage-plan.md:48822-48888",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-515",
-       "line_start": 41393,
-       "line_end": 41393,
+       "line_start": 41522,
+       "line_end": 41522,
        "quote": "For `scheduler.pass` independently, every timestamp (including nested score observations) must consume its entire RFC3339 UTC string through the final Z,",
        "quote_check": "exact",
        "quote_scope": "unit CV-515, Plans/Contracts_V0.md:40662-40715",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-515",
-       "line_start": 49071,
-       "line_end": 49071,
+       "line_start": 49102,
+       "line_end": 49102,
        "quote": "At every read/disclosure/export recheck viewer access, Project/scope, lawful deletion, holds and source availability. Event retention grants no linked-body access or extra body lifetime.",
        "quote_check": "exact",
        "quote_scope": "unit SP-515, Plans/storage-plan.md:48822-48888",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
       },
       {
        "path": "scripts/pm_executor_event_semantics.py",
@@ -414,12 +414,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-515",
-       "line_start": 49079,
-       "line_end": 49079,
+       "line_start": 49110,
+       "line_end": 49110,
        "quote": "For `scheduler.pass` independently, select numeric and format rules from authenticated write-time Storage custody, per retained original and per stored source/dependency record. New writes a",
        "quote_check": "exact",
        "quote_scope": "unit SP-515, Plans/storage-plan.md:48822-48888",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
       },
       {
        "path": "scripts/pm_executor_table_post_effects.py",
@@ -459,17 +459,17 @@
        "quote": "`scheduler.pass` sweep acceptance independently runs every refusal of the DX checkers for this family through named rows of the Method B guard tables (`scripts/pm_executor_table_*.",
        "quote_check": "exact",
        "quote_scope": "unit ATS-257, Plans/Automated_Testing_System.md:10069-10115",
-       "file_sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1"
+       "file_sha256": "830e7e0171da55c1915900dab7ed0b06677c6b455c93f688f0efd4071e02c1e8"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-515",
-       "line_start": 49079,
-       "line_end": 49079,
+       "line_start": 49110,
+       "line_end": 49110,
        "quote": "writes and current identity inputs use `executor-jcs-binary64-v1`: RFC8785 bytes qualified under CV-1100 (each integer's binary64 value and its emitted JCS decimal must both equal the original integer",
        "quote_check": "exact",
        "quote_scope": "unit SP-515, Plans/storage-plan.md:48822-48888",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
       },
       {
        "path": "scripts/pm_executor_event_semantics.py",
@@ -544,12 +544,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-515",
-       "line_start": 41402,
-       "line_end": 41402,
+       "line_start": 41531,
+       "line_end": 41531,
        "quote": "Backoff clock observations require canonical uppercase T and final Z",
        "quote_check": "exact",
        "quote_scope": "unit CV-515, Plans/Contracts_V0.md:40662-40715",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
       },
       {
        "path": "scripts/pm_executor_event_semantics.py",
