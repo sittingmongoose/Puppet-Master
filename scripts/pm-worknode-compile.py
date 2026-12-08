@@ -1125,11 +1125,11 @@ class ConvertedStats:
 
     def record_after_fence(self, doc: str, legend: str | None, runs: tuple[str, ...], disposition: str) -> None:
         self.after_fence_labels["available"] += len(runs)
-        self.after_fence_labels[disposition] += len(runs)
+        self.after_fence_labels[disposition] = self.after_fence_labels.get(disposition, 0) + len(runs)
         if disposition == "printed":
             if legend is not None and runs:
                 self.parts[doc].add(legend)
-        else:
+        elif disposition != "labelled_elsewhere":
             self.dropped_labels += sum(len(LABEL_TOKEN.findall(run)) for run in runs)
 
     def marker_fragments(self, quote: ConvertedQuote, kind: str, doc: str,
@@ -5849,6 +5849,34 @@ def utf8_len(text: str) -> int:
     return len(text.encode("utf-8"))
 
 
+RUN_EXCERPT = re.compile("\u201c([^\u201d]+)\u201d")
+
+
+def run_probe(run: str, least: int = 3) -> str:
+    match = RUN_EXCERPT.search(run)
+    if match is None:
+        return ""
+    words = match.group(1).removesuffix("\u2026").split()
+    complete = not match.group(1).endswith("\u2026")
+    return " ".join(words) if words and (len(words) >= least or complete) else ""
+
+
+def run_complete(run: str) -> bool:
+    match = RUN_EXCERPT.search(run)
+    return bool(match) and not match.group(1).endswith("\u2026")
+
+
+def find_words(tokens: list[str], words: list[str]) -> int | None:
+    if not words:
+        return None
+    size = len(words)
+    first = words[0]
+    for position, token in enumerate(tokens):
+        if token == first and tokens[position:position + size] == words:
+            return position
+    return None
+
+
 def binding_sentence(index: PlanIndex, unit_id: str, needles: Iterable[str] = ()) -> tuple[str, int]:
     location = index.units[unit_id]["source_location"]
     text = " ".join(index.text(unit_id).split())
@@ -5881,6 +5909,7 @@ class ContextRenderer:
         self.decisions: dict[str, str] | None = None
         self.cut_optional = False
         self.pool_left = 0
+        self.pending_runs: list[tuple[str, str | None, tuple[str, ...], str, str]] = []
         self.stats = stats if stats is not None else ConvertedStats()
         self.used = 0
         self.heads: list[str] = []
@@ -5897,11 +5926,52 @@ class ContextRenderer:
     def snapshot(self) -> tuple[Any, ...]:
         return (self.used, list(self.heads), list(self.truncated), list(self.prose_cut), list(self.preceding_cut),
                 dict(self.printed_spans), dict(self.surface_fence), set(self.carded_keys), dict(self.card_bytes),
-                dict(self.printed), list(self.cuts))
+                dict(self.printed), list(self.cuts), list(self.pending_runs))
 
     def restore(self, held: tuple[Any, ...]) -> None:
         (self.used, self.heads, self.truncated, self.prose_cut, self.preceding_cut, self.printed_spans,
-         self.surface_fence, self.carded_keys, self.card_bytes, self.printed, self.cuts) = held
+         self.surface_fence, self.carded_keys, self.card_bytes, self.printed, self.cuts, self.pending_runs) = held
+
+    def record_runs(self, doc: str, legend: str | None, runs: tuple[str, ...], disposition: str, unit_id: str) -> None:
+        if self.round13 and self.converted is not None and disposition != "printed" and runs:
+            self.pending_runs.append((doc, legend, tuple(runs), disposition, unit_id))
+        else:
+            self.stats.record_after_fence(doc, legend, runs, disposition)
+
+    def reconcile_runs(self, sections: list[str]) -> list[str]:
+        if not self.pending_runs:
+            return sections
+        stripped = [" ".join(strip_converted_labels(section).split()) for section in sections]
+        for doc, legend, runs, disposition, unit_id in self.pending_runs:
+            printed: list[str] = []
+            dropped: list[str] = []
+            duplicate: list[str] = []
+            own = next((number for number, section in enumerate(sections) if section.startswith(f"### {unit_id} (")),
+                       None)
+            for run in runs:
+                if RUN_EXCERPT.search(run) and any(run.strip() in section for section in sections):
+                    duplicate.append(run)
+                    continue
+                probe = run_probe(run)
+                target = None
+                if probe:
+                    if own is not None and probe in stripped[own]:
+                        target = own
+                    else:
+                        target = next((number for number, text in enumerate(stripped) if probe in text), None)
+                if target is None:
+                    dropped.append(run)
+                    continue
+                sections[target] = sections[target].rstrip("\n") + "\n" + run.lstrip("\n") + "\n"
+                printed.append(run)
+            if printed:
+                self.stats.record_after_fence(doc, legend, tuple(printed), "printed")
+            if dropped:
+                self.stats.record_after_fence(doc, legend, tuple(dropped), disposition)
+            if duplicate:
+                self.stats.record_after_fence(doc, legend, tuple(duplicate), "labelled_elsewhere")
+        self.pending_runs = []
+        return sections
 
     def card_lines_for(self, unit_id: str | None) -> list[str]:
         if not self.cards or self.card_worknode is None:
@@ -5987,7 +6057,7 @@ class ContextRenderer:
             return ()
         legend, runs = self.converted.after_unit_fence(self.index, unit_id)
         doc = self.index.units[unit_id]["source_location"]["path"]
-        self.stats.record_after_fence(doc, legend, runs, disposition)
+        self.record_runs(doc, legend, runs, disposition, unit_id)
         return runs
 
     def fence_parts(self, unit_id: str) -> tuple[str, str | None, tuple[str, ...], tuple[str, ...]]:
@@ -6004,7 +6074,7 @@ class ContextRenderer:
     def stash_surface_fence(self, unit_id: str, disposition: str) -> tuple[str, ...]:
         doc, legend, other, surface = self.fence_parts(unit_id)
         if self.converted is not None:
-            self.stats.record_after_fence(doc, legend, other, disposition)
+            self.record_runs(doc, legend, other, disposition, unit_id)
             self.surface_fence[unit_id] = (doc, legend, surface)
         return other
 
@@ -6056,7 +6126,7 @@ class ContextRenderer:
         if not surfaces:
             if stashed is not None:
                 held_doc, legend, runs = stashed
-                self.stats.record_after_fence(held_doc, legend, runs, "dropped_not_printed")
+                self.record_runs(held_doc, legend, runs, "dropped_not_printed", unit_id)
             return []
         lines = [f"Surfaces of {unit_id}:"]
         if self.converted is None:
@@ -6106,6 +6176,40 @@ class ContextRenderer:
             lines.append(f"- `{old.render()}` -> `{new.render()}`")
         self.stats.dropped_labels += sum(label.count(LABEL_OPEN) for _, label in current.labels) - retained
         return lines, shown
+
+    def shorthand_runs(self, unit_id: str, head: str, criteria: list[str]) -> tuple[list[str], list[str]]:
+        doc, legend, other, surface = self.fence_parts(unit_id)
+        self.surface_fence[unit_id] = (doc, legend, surface)
+        tokens = self.index.text_cost.tokens(unit_id)
+        displayed = [(j1, j2) for _, _, j1, j2 in self.index.text_cost.expanded_ranges(head, unit_id) if j2 > j1]
+        flat_criteria = [" ".join(strip_converted_labels(text).split()) for text in criteria]
+        starts = {}
+        for run in other:
+            if fence_field(run) == "canonical_text":
+                probe = run_probe(run, 1)
+                starts[run] = find_words(tokens, probe.split()) if probe else None
+        canonical: list[str] = []
+        after_criteria: list[str] = []
+        dropped: list[str] = []
+        for run in other:
+            field = fence_field(run)
+            probe = run_probe(run, 1)
+            if field == "canonical_text":
+                start = starts[run]
+                if start is None:
+                    canonical.append(run)
+                    continue
+                complete = run_complete(run)
+                end = (start + len(probe.split()) if complete else
+                       min([held for held in starts.values() if held is not None and held > start] + [len(tokens)]))
+                (canonical if any(j1 < end and j2 > start for j1, j2 in displayed) else dropped).append(run)
+            elif field == "acceptance_criteria" and probe and any(probe in text for text in flat_criteria):
+                after_criteria.append(run)
+            else:
+                dropped.append(run)
+        self.stats.record_after_fence(doc, legend, tuple(canonical + after_criteria), "printed")
+        self.record_runs(doc, legend, tuple(dropped), "dropped_shorthand", unit_id)
+        return [run.lstrip("\n") for run in canonical], [run.lstrip("\n") for run in after_criteria]
 
     def shorthand_fence_lines(self, unit_id: str, shown: list[str]) -> list[str]:
         if self.converted is None or not self.round12:
@@ -6173,6 +6277,7 @@ class ContextRenderer:
             preceding_chars = 0
             note += " [its section text before the heading left out: context budget]"
         lines = [self.heading(unit_id, note)]
+        criteria_runs: list[str] = []
         doc = unit["source_location"]["path"]
         lines.extend(self.preceding_lines(unit_id, doc, shared, True))
         lines.extend(self.preceding_lines(unit_id, doc, preceding))
@@ -6197,7 +6302,11 @@ class ContextRenderer:
         else:
             delta, shown = self.delta_lines(head, unit_id, own)
             lines.extend(delta)
-            lines.extend(self.shorthand_fence_lines(unit_id, shown))
+            if self.round13 and self.converted is not None:
+                canonical_runs, criteria_runs = self.shorthand_runs(unit_id, head, criteria)
+                lines.extend(canonical_runs)
+            else:
+                lines.extend(self.shorthand_fence_lines(unit_id, shown))
         if prose:
             shown = prose
             if self.converted is not None:
@@ -6212,6 +6321,7 @@ class ContextRenderer:
                              for item in criteria)
             else:
                 lines.extend(f"- {shown_criterion(item)}" for item in criteria)
+        lines.extend(criteria_runs)
         lines.extend(self.surfaces_lines(unit_id, doc, surfaces))
         self.printed[unit_id] = "full"
         lines.extend(self.card_lines_for(unit_id))
@@ -7600,6 +7710,8 @@ def assemble_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[
                         sections.append(held_stats.render(joined, "scoped_token", held["doc"],
                                                          context["source_unit_ids"][0]) + "\n")
     sections += prerequisites_section(worknode)
+    if renderer.round13 and converted is not None:
+        sections = renderer.reconcile_runs(sections)
     if converted is not None and held_stats.parts:
         held = [CONVERTED_HEADING + "\n"]
         for legend, docs in converted.legend_groups(held_stats.parts):
@@ -7694,7 +7806,33 @@ def render_saved_converted_context(index: PlanIndex, worknode: dict[str, Any], p
         raise ConvertedRefused(f"{worknode['worknode_id']}: the saved context cannot be reproduced from these plans; "
                                "restore the compile's pinned plans and packet")
     annotated = render_context(index, worknode, {}, 0, binding, converted, stats, selection=selection)[0]
-    return annotated.rpartition(PACKET_EXACT_HEADING)[0] + split + tail
+    annotated_front, _, annotated_tail = annotated.rpartition(PACKET_EXACT_HEADING)
+    return annotated_front + split + replace_generated_tokens(tail, annotated_tail)
+
+
+GENERATED_TOKENS_START = re.compile(r"(?m)^(?:Retired exact tokens \(not live; do not use\):|Exact tokens with a scoped or "
+                                    r"retired use \(live only as these lines say\):)$")
+
+
+def generated_tokens_span(text: str) -> tuple[int, int] | None:
+    match = GENERATED_TOKENS_START.search(text)
+    if match is None:
+        return None
+    later = re.search(r"(?m)^## ", text[match.start():])
+    return match.start(), match.start() + later.start() if later else len(text)
+
+
+def replace_generated_tokens(saved: str, annotated: str) -> str:
+    fresh = generated_tokens_span(annotated)
+    generated = annotated[fresh[0]:fresh[1]] if fresh else ""
+    held = generated_tokens_span(saved)
+    if held is not None:
+        return saved[:held[0]] + generated + saved[held[1]:]
+    if not generated:
+        return saved
+    later = re.search(r"(?m)^## ", saved)
+    at = later.start() if later else len(saved)
+    return saved[:at] + generated + saved[at:]
 
 
 def prerequisites_section(worknode: dict[str, Any]) -> list[str]:

@@ -14900,10 +14900,10 @@ def r11_yaml_lines_case(found: dict[str, Any], case: str) -> list[str]:
         stats = r11_stats(fixture, "shorthand")
         labels = stats.get("after_fence_labels") or {}
         return [] if ("Same text as YL-001, except:" in packet and R11_LINES_FIRST[0] in packet and
-                      R11_LINES_SECOND[0] not in packet and labels.get("dropped_shorthand") == 1 and
-                      labels.get("available") == labels.get("printed", 0) + labels.get("dropped_shorthand", 0) and
-                      stats.get("dropped_labels") == 2) else [
-            "shorthand did not keep the head's lines and count the omitted sibling run"]
+                      R11_LINES_SECOND[0] in packet and not labels.get("dropped_shorthand") and
+                      labels.get("available") == labels.get("printed", 0) and
+                      stats.get("dropped_labels") == 0) else [
+            "shorthand did not keep the head's lines and print the sibling run whose labelled words it displays"]
     if case == "budget":
         packet = fixture["budget"]["packet"] or ""
         stats = r11_stats(fixture, "budget")
@@ -15530,7 +15530,7 @@ R11_CASES = [
         "position": "exact after-fence lines are printed after the YAML-derived text before post-YAML prose",
         "no-prose": "without post-YAML prose, the lines still precede acceptance criteria",
         "sibling": "a matching sibling pointer cannot appear in another unit's block",
-        "shorthand": "only the full block gets its after-fence lines and shorthand omissions are counted",
+        "shorthand": "a shorthand block prints the after-fence runs whose labelled words it displays (round 13 H12)",
         "budget": "heading-only budget cuts count their omitted after-fence lines",
         "delta-markers": "the not-yet-converted receipt counts one passage per emitted marker",
     }.items()
@@ -16709,7 +16709,209 @@ def r13_lint_case(found: dict[str, Any]) -> list[str]:
         problems.append("the character limit against the byte size is not listed as an ambiguity")
     return problems
 
+R13_LABEL_COMMON = "The serialized ledger carries the exact durable replay and keeps each shared decision independently."
+R13_LABEL_BODY = "This paragraph precedes the YAML in the source."
+R13_LABEL_FIRST_CRITERION = "The ledger record keeps its first key."
+R13_LABEL_SECOND_CRITERION = "The sibling record keeps its second key."
+R13_LABEL_RULE = "The ledger keeper writes the durable budget entry first and must never skip one."
+R13_LABEL_BUDGET_TEXT = ("The ledger keeper writes the durable budget entry first. It must stay apart. "
+                         + "Filler words describe the budget history at length. " * 30).strip()
+R13_LABEL_RUNS = {
+    "LB-001": (" \u27e6line in canonical_text: \u201cThe serialized ledger\u2026\u201d\u27e7 \u27e6first canonical label\u27e7",),
+    "LB-002": (" \u27e6line in canonical_text: \u201cThe serialized ledger\u2026\u201d\u27e7 \u27e6sibling canonical label\u27e7",
+               " \u27e6line in acceptance_criteria: \u201cThe sibling record keeps\u2026\u201d\u27e7 \u27e6sibling criterion label\u27e7"),
+    "LB-003": (" \u27e6line in canonical_text: \u201cThe ledger keeper writes\u2026\u201d\u27e7 \u27e6budget rule label\u27e7",),
+}
+R13_REPLAY_RETIRE = "- The separate `old.name` name is retired, with no alias; live writes use `new_name` instead."
+R13_REPLAY_TEXT = "The replay keeper writes `new_name` on every record it keeps."
+
+
+def r13_labels_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r13-labels-")
+    doc = "Plans/R13Labels.md"
+    units = [
+        ("LB-001", "First", R13_LABEL_BODY, [R13_LABEL_FIRST_CRITERION], [R13_LABEL_FIRST_CRITERION],
+         {"canonical_text": R13_LABEL_COMMON + " It keeps the old-result.", "depends_on": ["LB-003"]}),
+        ("LB-002", "Sibling", R13_LABEL_BODY, [R13_LABEL_SECOND_CRITERION], [R13_LABEL_SECOND_CRITERION],
+         {"canonical_text": R13_LABEL_COMMON + " It keeps the new-result."}),
+        ("LB-003", "Budget neighbour", "The budget neighbour body is described here.", [], [],
+         {"canonical_text": R13_LABEL_BUDGET_TEXT}),
+    ]
+    places = r11_plan(root, doc, "R13 labels", [R13_LABEL_RULE, ""], units, yaml_canonical=True)
+    raw = (root / doc).read_text(encoding="utf-8").split("\n")
+    for unit in sorted(places, key=lambda name: places[name][1], reverse=True):
+        closed = raw.index("```", places[unit][1])
+        raw[closed + 1:closed + 1] = list(R13_LABEL_RUNS[unit])
+    copy_file = root / "r13-labels.txt"
+    copy_file.write_text(R11_LEGEND_WHOLE + "\n\n" + "\n".join(raw), encoding="utf-8")
+    replay_doc = "Plans/R13Replay.md"
+    replay_lines = ["# R13 replay", "", R13_REPLAY_RETIRE, "", "## Replay section", "",
+                    "The replay keepers below share one ledger.", ""]
+    replay_place = r12_unit(replay_lines, "RP-001", "Replay keeper", R13_REPLAY_TEXT, [R12_REAL_CRITERION])
+    (root / replay_doc).write_text("\n".join(replay_lines), encoding="utf-8")
+    r12_record(root, replay_doc, "RP-001", "Replay keeper", R13_REPLAY_TEXT, [R12_REAL_CRITERION], replay_place,
+               {"preserved_exact_tokens": ["new_name", "old.name"]})
+    parts = [r11_part_file(root, replay_doc, 3, 3, "retired,", root / "r13-replay-retire.txt"),
+             r11_part_file(root, replay_doc, replay_place[0], len(replay_lines) - 1, "every record",
+                           root / "r13-replay-unit.txt")]
+    manifest = root / "r13-labels.json"
+    manifest.write_text(json.dumps({doc: {"file": str(copy_file), "sha256": r11_sha(copy_file)}, replay_doc: parts}),
+                        encoding="utf-8")
+    index = module.PlanIndex(root, None)
+    found = {"root": root, "index": index, "manifest": manifest,
+             "shorthand": r11_compile(module, index, root, ["LB-001", "LB-002"], "r13-labels-shorthand", manifest),
+             "rule": r11_compile(module, index, root, ["LB-001"], "r13-labels-rule", manifest, budget=100),
+             "direct": r11_compile(module, index, root, ["RP-001"], "r13-replay-direct", manifest),
+             "plain": r11_compile(module, index, root, ["RP-001"], "r13-replay-plain", None)}
+    stats = module.ConvertedStats()
+    plain = found["plain"]
+    try:
+        replayed = module.render_saved_converted_context(index, plain["worknode"], plain["packet"] or "",
+                                                         module.ConvertedPlans(manifest, root), stats)
+        found["replay"] = {"packet": replayed, "converted": stats.receipt(len(replayed)), "error": None}
+    except Exception as error:
+        found["replay"] = {"packet": "", "converted": {}, "error": f"{type(error).__name__}: {error}"}
+    return found
+
+
+def r13_labels_found(found: dict[str, Any], key: str) -> tuple[dict[str, Any], list[str]]:
+    held = r13_cached(found, "labels", lambda: r13_labels_plan(found["module"]))
+    if held.get("error"):
+        return {}, [f"the label plan could not be built: {held['error']}"]
+    compiled = held[key]
+    if compiled.get("error"):
+        return {}, [f"the label plan's {key} compile failed: {compiled['error']}"]
+    return held, []
+
+
+def r13_label_counts(compiled: dict[str, Any]) -> dict[str, int]:
+    entry = ((compiled.get("receipt") or {}).get("worknodes") or [{}])[0]
+    return (entry.get("converted") or {}).get("after_fence_labels") or {}
+
+
+def r13_shorthand_labels_case(found: dict[str, Any]) -> list[str]:
+    held, problems = r13_labels_found(found, "shorthand")
+    if problems:
+        return problems
+    packet = held["shorthand"].get("packet") or ""
+    block = r13_unit_block(packet, "LB-002")
+    counts = r13_label_counts(held["shorthand"])
+    if "Same text as LB-001, except:" not in block:
+        problems.append("the sibling is not printed as a shorthand block, so the case does not test the shorthand")
+    if "\u27e6sibling canonical label\u27e7" not in block:
+        problems.append("the canonical run whose source range meets the displayed delta is dropped from the shorthand")
+    if R13_LABEL_SECOND_CRITERION not in block:
+        problems.append("the sibling's own criterion is not printed in its block")
+    elif "\u27e6sibling criterion label\u27e7" not in block:
+        problems.append("the criterion run is dropped although the shorthand prints that criterion")
+    if counts.get("dropped_shorthand"):
+        problems.append(f"the receipt counts {counts.get('dropped_shorthand')} shorthand drops for printed words")
+    return problems
+
+
+def r13_rule_labels_case(found: dict[str, Any]) -> list[str]:
+    held, problems = r13_labels_found(found, "rule")
+    if problems:
+        return problems
+    packet = held["rule"].get("packet") or ""
+    counts = r13_label_counts(held["rule"])
+    cut = "LB-003 (R13Labels.md, requirement, criteria placeholder_only) [binding sentence only: context budget]"
+    if cut not in packet:
+        problems.append("the neighbour is not cut to its binding sentence, so the case does not test a cut unit")
+    rule_at = packet.find(R13_LABEL_RULE)
+    label_at = packet.find("\u27e6budget rule label\u27e7")
+    if rule_at < 0:
+        problems.append("the owner rule that repeats the cut unit's words is not printed")
+    elif label_at < 0:
+        problems.append("the cut unit's run is dropped although a printed rule passage repeats its words")
+    elif not (rule_at < label_at and "### " not in packet[rule_at:label_at]
+              and "\n## " not in packet[rule_at:label_at]):
+        problems.append("the run is not placed with the rule passage that prints its words")
+    if packet.count("\u27e6budget rule label\u27e7") > 1:
+        problems.append("the run is printed more than once")
+    if counts.get("dropped_not_printed"):
+        problems.append(f"the receipt counts {counts.get('dropped_not_printed')} runs as not printed although their "
+                        "words are printed")
+    if counts.get("available") != sum(value for name, value in counts.items() if name != "available"):
+        problems.append(f"the after-fence counts do not add up: {counts}")
+    return problems
+
+
+def r13_replay_case(found: dict[str, Any]) -> list[str]:
+    held, problems = r13_labels_found(found, "direct")
+    if problems:
+        return problems
+    if held["plain"].get("error"):
+        return [f"the plain compile failed: {held['plain']['error']}"]
+    replay = held["replay"]
+    if replay["error"]:
+        return [f"the saved packet does not replay: {replay['error']}"]
+    direct = held["direct"].get("packet") or ""
+    direct_converted = ((held["direct"].get("receipt") or {}).get("worknodes") or [{}])[0].get("converted") or {}
+    label = "\u27e6must | required | firm\u27e7"
+    tail = direct.rpartition("Retired exact tokens")[2]
+    if label not in tail:
+        problems.append("the direct converted packet carries no label on the retired-token line, so the case does "
+                        "not test replay")
+    if replay["packet"].rpartition("Retired exact tokens")[2].count(label) != tail.count(label):
+        problems.append("the replayed retired-token section drops the labels the direct conversion prints")
+    marker = "#### Not yet converted: original words"
+    if marker not in direct:
+        problems.append("the direct packet has no missing-span marker, so the case does not test markers")
+    if replay["packet"] != direct:
+        first = next((at for at, (left, right) in enumerate(zip(replay["packet"], direct)) if left != right),
+                     min(len(replay["packet"]), len(direct)))
+        problems.append(f"the replayed packet differs from the direct conversion at offset {first}: "
+                        f"{replay['packet'][first:first + 80]!r} versus {direct[first:first + 80]!r}")
+    for name in ("not_yet_converted_passages", "not_yet_converted_chars", "not_yet_converted", "dropped_labels",
+                 "after_fence_labels", "unlocated_passages"):
+        if replay["converted"].get(name) != direct_converted.get(name):
+            problems.append(f"the replay receipt's {name} {replay['converted'].get(name)} differs from the direct "
+                            f"conversion's {direct_converted.get(name)}")
+    return problems
+
+
+def r13_duplicate_labels_case(found: dict[str, Any]) -> list[str]:
+    held, problems = r13_labels_found(found, "rule")
+    if problems:
+        return problems
+    module = found["module"]
+    index = held["index"]
+    stats = module.ConvertedStats()
+    renderer = module.ContextRenderer(index, 100000, module.ConvertedPlans(held["manifest"], held["root"]), stats,
+                                      cards=True, round13=True)
+    labelled, missing = R13_LABEL_RUNS["LB-002"][0], R13_LABEL_RUNS["LB-002"][1]
+    printed = (f"### LB-001 (R13Labels.md, requirement, criteria placeholder_only)\n{R13_LABEL_COMMON}\n"
+               f"{labelled.strip()}\n")
+    renderer.pending_runs.append(("Plans/R13Labels.md", None, (labelled, missing), "dropped_not_printed", "LB-002"))
+    sections = renderer.reconcile_runs([printed, "## 4. Rules\n", "Unrelated words.\n"])
+    counts = stats.after_fence_labels
+    if "\n".join(sections).count(labelled.strip()) != 1:
+        problems.append("a run whose labelled copy is already printed is printed again")
+    if counts.get("labelled_elsewhere") != 1:
+        problems.append(f"a dropped placement with a labelled copy is not counted apart: {counts}")
+    if counts.get("dropped_not_printed") != 1 or stats.dropped_labels != missing.count("\u27e6"):
+        problems.append(f"the run whose words are not printed is not the only dropped run: {counts}, "
+                        f"{stats.dropped_labels} dropped labels")
+    return problems
+
+
+R13_CASES_S6 = [
+    {"id": "r13-shorthand-labels", "source": "round 13 H12: a shorthand block keeps the canonical runs whose source "
+     "range meets the displayed words and the runs of the criteria it prints", "compiled": r13_shorthand_labels_case},
+    {"id": "r13-rule-passage-labels", "source": "round 13 M02: a cut unit's run follows the printed rule passage that "
+     "repeats its words, once, and the receipt does not count printed words as dropped", "compiled": r13_rule_labels_case},
+    {"id": "r13-labelled-duplicate-apart", "source": "round 13 M02: a dropped placement whose labelled copy is "
+     "printed elsewhere is counted apart from dropped words and never printed twice",
+     "compiled": r13_duplicate_labels_case},
+    {"id": "r13-replay-parity", "source": "round 13 H16: replaying a saved packet with converted plans matches direct "
+     "conversion in text and receipt, retired-token labels and missing-span markers included",
+     "compiled": r13_replay_case},
+]
+
+
 R13_CASES += R13_CASES_S2
+R13_CASES += R13_CASES_S6
 R13_CASES.append({"id": "r13-lint-exact-objects", "source": "round 13 H15, M04, M05: the lint reads the exact "
                   "schema object, the claim's polarity and field tokens, anchors each occurrence and keyword, and lists "
                   "ambiguity apart", "compiled": r13_lint_case})
