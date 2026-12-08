@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28747-L64704
+Source lines: L28747-L64708
 
-Source SHA256: `b5ebdc77c55e51dff5b98b49349400fec59b787202cf1697abca745b2edb1f9e`
+Source SHA256: `44e280a5a04a3a945bd0822394e880fe6804d7581c326cd42528ba16861102ba`
 
 ---
 
@@ -35929,9 +35929,11 @@ owner_doc: Plans/Decision_Log.md
 canonical_text: |-
   On 2026-12-05 Jared asked the AI Account Center, tools and Puppet Master leads, the Planning Wizard thread and the Agent-First workflow thread to make slow Rust builds and slot waits stop. His words: "I keep trying to address them but they keep coming back, especially the waiting for a slot." The AI Account Center builds showed four problems that keep coming back: builds waiting for a slot on one host while another sat idle, shared target folders that shipped stale output or broke green runs, overloaded hosts failing timing tests, and every new worktree compiling about 309 crates from scratch. The Planning Wizard lead split the Puppet Master part, and pm7-build gave the plan rules to the thin-spec lead.
 
-  Puppet Master builds these rules in from the first pilot crate, as INV-028 and AI-070 in the Architecture Invariants: a test profile apart from the shipped release profile, one integration-test program per crate laid out as the WorkNode format's test program, the Slint UI in its own crates, an injectable clock for timing tests that keeps every speed or latency budget, and every build and test job sent through `fleet-build` instead of a named host.
+  Puppet Master builds these rules in from the first pilot crate, as INV-028 and AI-070 in the Architecture Invariants: a test profile for ordinary tests apart from the shipped release profile, one default integration-test program per crate laid out as the WorkNode format's test program, the Slint UI in its own crates, an injectable clock for timing tests that keeps every speed or latency budget as a real-clock speed check on a quiet host, and every build and test job sent through `fleet-build` instead of a named host.
 
-  The AI Account Center measurements back these choices. On 2026-11-24 thin LTO for shipped binaries built about twice as fast on the 5950X, while mold, cargo-nextest and sccache as configured gave no win. On 2026-12-05 rust-lld gave no win over the Microsoft linker on Windows because those test builds write no debug info, which is why the test profile keeps debug info off or at line tables only. The fleet build command's slot routing, host-name refusal and per-host warm copy belong to tools-lead, the WorkNode gate's real-clock check belongs to worknode-lead, and naming the clock seam's crate and type belongs to pm-build-coord.
+  The AI Account Center measurements back these choices. On 2026-11-24 thin LTO for shipped binaries built about twice as fast on the 5950X, while mold, cargo-nextest and sccache as configured gave no win. On 2026-12-05 rust-lld gave no win over the Microsoft linker on Windows because those test builds write no debug info, which is why the test profile keeps debug info off or at line tables only. Speed checks keep the release settings their budgets are meant for and run on a quiet host, as the WorkNode format and ATS-024 already require. The rules also settle crate placement: non-UI modules that the FinalGUISpec section 14.1 tree and the LSPS-045 example put in the Slint desktop crate live in core or service crates, with their names, behavior and owners unchanged.
+
+  Outside the plans, tools-lead owns `fleet-build`: its slot routing, per-host caps, the wrappers' host-name refusal, the warm per-host copy and the quiet-host filter that speed checks need. worknode-lead owns the WorkNode format's checks, including the clock scan and the refusal of a named host in a WorkNode. pm-build-coord owns how attempts reuse warm builds per host, the capacity check against the build slots, and naming the clock seam's crate and type.
 gui_related: false
 gui_classification_reason: Records why the Rust workspace build rules exist; it has no visible surface.
 split_recommended: false
@@ -35940,6 +35942,7 @@ unblocks: []
 acceptance_criteria:
 - "Architecture Invariants INV-028 and AI-070 state the five rules: test profile, one test program per crate, Slint UI crates, injectable clock and `fleet-build`."
 - "The test program layout in INV-028 matches the WorkNode format's test program root and registration lines."
+- "Non-UI modules in the FinalGUISpec section 14.1 tree and the LSPS-045 example sit in core or service crates, with their names, behavior and owners unchanged."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 risk_class: build_throughput_and_host_neutrality
@@ -35955,6 +35958,7 @@ source_lineage:
 - "pm-mail 1205214208-e4eb (rust-build-speed, 2026-12-05), relaying Jared's words"
 - "pm-mail 1205214410-0768 (opus-typed-decisions, 2026-12-05)"
 - "pm-mail 1205215759-cf35 (rust-build-speed, 2026-12-05)"
+- "pm-mail 1205225345-f73d (tools-lead, 2026-12-05): fleet-build and its Dec 12 and Dec 14 parts"
 - "pm-mail 1205235524-39a6 (pm7-build, 2026-12-05): forwards the three mails and gives the plan rules to thinspec-fix"
 - "/mnt/Cursor/share/ai-account-center/2026-11-24-build-speed/REPORT.md, SHA-256 e233e3afd516377cb325770f0903487695e5d8258f72d20b01d9abd5b333d76c"
 preserved_exact_tokens: [DL-2622, INV-028, fleet-build]
@@ -35965,4 +35969,4 @@ owner_hints: [Plans/Decision_Log.md, Plans/Architecture_Invariants.md]
 
 DL-2622 records why INV-028 holds from the first pilot crate, why every build and test job goes through `fleet-build`, and who owns each part outside the plans.
 
-ContractRef: ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Plan_To_Node_Compilation.md
+ContractRef: ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/FinalGUISpec.md#F3-583, ContractName:Plans/LSPSupport.md#LSPS-045
