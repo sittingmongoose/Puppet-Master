@@ -162,14 +162,31 @@
     }
     return S.level;
   }
+  var liveNodes = [];
+  function retireLive(t) {
+    if (!liveNodes.length) return;
+    var old = liveNodes.slice();
+    liveNodes.length = 0;
+    old.forEach(function (n) {
+      try {
+        n.gain.cancelScheduledValues(t);
+        n.gain.setValueAtTime(n.gain.value, t);
+        n.gain.linearRampToValueAtTime(0, t + 0.015);
+      } catch (e) { }
+      setTimeout(function () { try { n.disconnect(); } catch (e) { } }, 45);
+    });
+  }
   function applyMaster() {
     if (!S.master || !S.ctx) return;
     var target = S.muted ? 0 : 0.9 * liveGain();
     var t = S.ctx.currentTime;
+    var g = S.master.gain;
     try {
-      S.master.gain.cancelScheduledValues(t);
-      S.master.gain.setTargetAtTime(target, t, 0.015);
-    } catch (e) { S.master.gain.value = target; }
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(g.value, t);
+      g.linearRampToValueAtTime(target, t + (target <= 0.0001 ? 0.015 : 0.018));
+    } catch (e) { g.value = target; }
+    if (target <= 0.0001) retireLive(t);
   }
   function ensure() {
     if (S.ctx) { if (S.ctx.state === 'suspended') S.ctx.resume().catch(function () { }); return S.ctx; }
@@ -206,9 +223,17 @@
   };
   function trimmed(ctx, dest, fam, ev) {
     var db = (TRIM[fam] && TRIM[fam][ev]) || 0;
-    if (!db) return dest;
-    var g = ctx.createGain(); g.gain.value = Math.pow(10, db / 20); g.connect(dest);
-    if (ctx.state !== undefined && !(ctx instanceof (window.OfflineAudioContext || Object))) setTimeout(function () { try { g.disconnect(); } catch (e) { } }, 4000);
+    var isLive = ctx === S.ctx && ctx.state !== undefined && !(ctx instanceof (window.OfflineAudioContext || Object));
+    if (!db && !isLive) return dest;
+    var g = ctx.createGain(); g.gain.value = db ? Math.pow(10, db / 20) : 1; g.connect(dest);
+    if (isLive) {
+      liveNodes.push(g);
+      setTimeout(function () {
+        var idx = liveNodes.indexOf(g);
+        if (idx >= 0) liveNodes.splice(idx, 1);
+        try { g.disconnect(); } catch (e) { }
+      }, 4000);
+    }
     return g;
   }
 
@@ -297,6 +322,7 @@
   });
   EXT.action('chat-sound-toggle', function (ctx) {
     S.muted = !S.muted;
+    applyMaster();
     if (!window.PM56_HOST) { try { localStorage.setItem(KEY, S.muted ? 'off' : 'on'); } catch (e) { } }
     if (!S.muted) { armed = true; ensure(); play('complete'); }
     ctx.renderApp();

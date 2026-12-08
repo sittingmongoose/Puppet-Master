@@ -270,7 +270,7 @@
      its play's chain (chainOf, set by voice(); else the out node's level, as in a render or a preview): trim,
      intensity and jitter scale the room with the sound, and a quiet sound's room is as dark and as far left or right
      as the sound, so the dry-to-room balance is the same at every level */
-  const reverbs = new WeakMap(), roomOut = new WeakMap(), roomWet = new WeakMap(), sendOf = new WeakMap(), chainOf = new WeakMap();
+  const reverbs = new WeakMap(), previewReverbs = new WeakMap(), previewOuts = new WeakSet(), roomOut = new WeakMap(), roomWet = new WeakMap(), sendOf = new WeakMap(), chainOf = new WeakMap();
   function roomBuffer(ctx) {
     const key = 'room:' + ctx.sampleRate, cached = bufferOf(key);
     if (cached) return cached;
@@ -279,12 +279,14 @@
     return keepBuffer(key, ir);
   }
   function room(ctx, out) {
-    let conv = reverbs.get(ctx);
+    const isPreview = !!(out && previewOuts.has(out));
+    const map = isPreview ? previewReverbs : reverbs;
+    let conv = map.get(ctx);
     if (!conv) {
       conv = ctx.createConvolver();
       conv.buffer = roomBuffer(ctx); const wet = ctx.createGain(); wet.gain.value = 0.32; conv.connect(wet); wet.connect(roomOut.get(ctx) || out);
-      reverbs.set(ctx, conv);
-      roomWet.set(ctx, wet);
+      map.set(ctx, conv);
+      if (!isPreview) roomWet.set(ctx, wet);
     }
     return conv;
   }
@@ -2183,6 +2185,7 @@
     if (ctx.state !== 'running') return { ok: false, id, code: 'audio_not_running' };
     S.stopPreview();
     const g = ctx.createGain(); g.gain.value = dB(trimOf(e.kit, e.event)) * Math.max(0, Math.min(1, (o.volume == null ? 100 : +o.volume) / 100)); g.connect(S.master);
+    previewOuts.add(g);
     const k = mk(e.kit, e.event, {}, true, e.variant, O55.util.rng('render:' + e.kit + ':' + e.event + ':' + e.variant));
     try { run(poolOf(e.kit, e.event)[e.variant], ctx, g, ctx.currentTime + 0.02, 1, k); } catch (err) { return { ok: false, id, code: 'audio_start_failed', message: String(err && err.message || err) }; }
     const mine = previewing = { id, gain: g }, spec = chainOf.get(g);
