@@ -46,7 +46,8 @@ def part_text(part, need):
     /* cmd.project.archive""", need)
         source = replace(source, """      if (W.PM_PAGES) W.PM_PAGES.go('settings');
     },
-    /* the copied settings""", """      openSettings('system', 'settings-transfer');
+    /* the copied settings""", """      setActive(id);
+      openSettings('system', 'settings-transfer');
     },
     /* the copied settings""", need)
         source = splice(source, '  /* host-facing actions from the review strip */',

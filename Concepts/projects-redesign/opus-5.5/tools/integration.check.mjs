@@ -98,14 +98,17 @@ export const tests = {
 				const expectedDomain = workspace === 'servers' && await f.locator('#pm-settings-root[data-rf-explain]').count()
 					? 'servers-access' : domain;
 				await click(t, f, key);
-				if (key === 'h:more') await t.app.menuPick(t, f, 'Copy settings into');
+				if (key === 'h:more') {
+					const copy = f.locator('.pmr-menu.is-open [role="menuitem"]', { hasText: 'Copy settings from another Project' }).first();
+					await t.app.click(t, f, copy, { wait: 350 });
+				}
 				await t.visible(f.locator('#panel-settings.active #pm-settings-root'), `${label} opens Settings (no-project chat ${noProject ? 'open' : 'closed'})`);
 				const route = await f.evaluate(() => {
 					const { domain, workspace } = window.PM12_KIMI.getState();
 					return { page: window.PM_PAGES.current, domain, workspace, project: window.PM7_SETTINGS_TOME.project()?.id };
 				});
 				await t.check(`${label} lands in ${expectedDomain}/${workspace}`, route.page === 'settings' && route.workspace === workspace && route.domain === expectedDomain, JSON.stringify(route));
-				if (workspace === 'project-settings') await t.equal('Settings uses the selected Project', route.project, project);
+				if (workspace === 'project-settings' || workspace === 'settings-transfer') await t.equal('Settings uses the selected Project', route.project, project);
 			}
 		}
 	},
