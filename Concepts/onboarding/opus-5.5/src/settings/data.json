@@ -2023,7 +2023,7 @@
               "checked": "5 min ago",
               "fix": "Create New Code",
               "impact": "New devices cannot pair until you make a new code.",
-              "todo": "Create a new pairing code from Server & Project Location."
+              "todo": "Create a new pairing code from Servers & Remote Access."
             },
             {
               "id": "push",

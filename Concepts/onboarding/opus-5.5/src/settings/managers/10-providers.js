@@ -405,7 +405,10 @@
   }
   /* One line of whole-list actions under the summary: each is a real inventory action, drawn where it is used. */
   function toolbar() {
-    return `<div class="o55-toolbar o55-providers-tools">${PM51.bound.action('ai.usage.provider-health', { label: 'Check every service', icon: 'test' })}${PM51.bound.action('ai.usage.refresh-models', { label: 'Refresh model lists', icon: 'refresh' })}${PM51.bound.action('system.advanced.binary-rescan', { label: 'Find installed apps again', icon: 'search' })}</div>`;
+    /* Refine: there were two "Check every service": this button, which opened a general preview, and a link at the foot
+       of the page, which opened the check itself (services listed, ready, needing a step, free routes, keychain). One
+       is left, here, and it opens the check. It is still the inventory's action row (data-setting-id). */
+    return `<div class="o55-toolbar o55-providers-tools"><span class="o55-bound" data-setting-id="ai.usage.provider-health">${PM51.btn({ label: 'Check every service', icon: 'test', small: true, action: 'pm51-providers-diagnostics' })}</span>${PM51.bound.action('ai.usage.refresh-models', { label: 'Refresh model lists', icon: 'refresh' })}${PM51.bound.action('system.advanced.binary-rescan', { label: 'Find installed apps again', icon: 'search' })}</div>`;
   }
 
   /* Readiness is four separate truths. When all four hold it is one calm line; otherwise the steps, with the next one
@@ -518,7 +521,7 @@
     if (!catalog.length) return PM51.note((p.readiness || {}).installed ? 'Models appear here after sign-in.' : 'Models appear here after you install and sign in.');
     if (!accountReady(p, acc)) return `<div class="pm51-row-value is-muted o55-acc-wait">${h(modelWaitFor(p, acc))}</div>`;
     const on = accEnabled(p, acc);
-    const rows = [{ label: 'Default model', help: 'Used unless a job or a Goal picks another.', control: on.length ? PM51.dropdown(acc.defaultModel, on.map(m => [m.id, m.name]), { action: 'pm51-providers-account-model-default', data, label: 'Default model' }) : muted('Turn on a model first') }];
+    const rows = [{ label: 'Default model', help: 'Used unless a chat or a job picks another.', control: on.length ? PM51.dropdown(acc.defaultModel, on.map(m => [m.id, m.name]), { action: 'pm51-providers-account-model-default', data, label: 'Default model' }) : muted('Turn on a model first') }];
     catalog.forEach(m => {
       const am = accModel(acc, m.id);
       rows.push({
@@ -634,7 +637,7 @@
         : PM51.scoped.row('ai.models.provider-enabled', p.status !== 'disabled', { scope: SVC, data, label: 'Use this service', help: 'Off sends it nothing new. Accounts and choices are kept.' }),
       p.id === 'github-copilot' ? plainRow('Copilot plan', 'Separate from the GitHub account you use for your code.', PM51.dropdown(p.entitlement || 'Individual', ['Individual', 'Organization', 'Enterprise'], { action: 'pm51-providers-entitlement', data, label: 'Copilot plan' })) : '',
       plainRow('When it runs out', (RUNS_OUT[cur] || [])[1] + (!auto && cur === 'next-account' ? ' Automatic switching is off for this service, so work stops and asks.' : ''), PM51.dropdown(cur, choices.map(c => ({ value: c, label: RUNS_OUT[c][0], meta: RUNS_OUT[c][1] })), { action: 'pm51-providers-exhaustion', data, label: 'When it runs out' })),
-      policyRows(p),
+      /* Refine: its switching rules are on Limits & switching, on this service's line (they were here as well) */
       p.id === 'free-models' ? PM51.bound.row('ai.usage.free-models-auto-apply', { label: 'Add newly free models by themselves', help: 'The list follows the community free-coding-models list.' }) : ''
     ];
     return PM51.section({ title: 'This service', body: PM51.scoped.rows(rows) });
@@ -756,15 +759,21 @@
       const at = usedText(policyOf(p, 'ai.accounts.hard-switch-level')), warn = usedText(policyOf(p, 'ai.accounts.soft-warning-level'));
       const own = POLICY_IDS.filter(id => ownPolicy(p, id) !== undefined);
       const desc = `${autoOf(p) ? `Switches at ${at}` : 'Off'} · warns at ${warn} · ${own.length ? 'its own setting' : 'shared setting'} · ${(p.accounts || []).length} accounts`;
-      return `<div class="setting-row o55-row o55-scoped o55-policy-row${own.length ? ' is-own' : ''}" data-setting-id="ai.accounts.multi-account-switching" data-provider="${a(p.id)}">
-        <div class="setting-copy"><div class="setting-label">${h(p.name)}</div><div class="setting-description">${h(desc)}</div></div>
-        <div class="setting-control o55-policy-ctl">${PM51.toggle(autoOf(p), { action: 'pm51-scoped-toggle', data, label: `Auto-switch for ${p.name}` })}${levelControl(p, 'ai.accounts.hard-switch-level', SWITCH_LEFT, 'Switch when this much is left')}</div>
-        <button type="button" class="icon-btn details-btn o55-about" data-action="pm51-providers-policy-open" data-provider="${a(p.id)}" aria-label="${a('Open ' + p.name)}" data-pm-hover-label="${a('Open ' + p.name)}" data-pm-hover-detail="All of its choices, under Services.">${icon('arrowRight')}</button>
+      /* Refine: a service's own switching rules had two homes: this line (the switch and one level, with an arrow that
+         only opened the service) and "This service" under Services (the switch again and three levels). They live here
+         only now, all on the service's line: on or off, when to switch, when to warn, how long to rest. */
+      const reset = own.length ? PM51.link({ label: 'Use shared', action: 'pm51-providers-policy-shared', data: { provider: p.id }, cls: 'rf-policy-reset' }) : '';
+      return `<div class="setting-row o55-row o55-scoped o55-policy-row rf-policy-row${own.length ? ' is-own' : ''}" data-setting-id="ai.accounts.multi-account-switching" data-provider="${a(p.id)}">
+        <div class="setting-copy"><div class="setting-label">${h(p.name)}${reset}</div><div class="setting-description">${h(desc)}</div></div>
+        <div class="setting-control o55-policy-ctl">${PM51.toggle(autoOf(p), { action: 'pm51-scoped-toggle', data, label: `Auto-switch for ${p.name}` })}${levelControl(p, 'ai.accounts.hard-switch-level', SWITCH_LEFT, 'Switch when this much is left')}${levelControl(p, 'ai.accounts.soft-warning-level', WARN_LEFT, 'Warn when this much is left')}${levelControl(p, 'ai.accounts.cooldown-policy', [], 'Rest after a rate limit')}</div>
+        <span></span>
       </div>`;
     });
+    /* Refine 3: the headings are a row of the same list, so each one sits over its own control whatever the width */
+    const head = '<div class="setting-row o55-row rf-policy-row rf-policy-headrow" aria-hidden="true"><div class="setting-copy"></div><div class="setting-control o55-policy-ctl"><span class="rf-policy-h">On</span><span class="rf-policy-h">Switch at</span><span class="rf-policy-h">Warn at</span><span class="rf-policy-h">Rest after a limit</span></div><span></span></div>';
     const quiet = single.length ? `<p class="o55-quiet-line o55-policy-quiet">${h(single.map(p => p.name).join(', '))}: one account each. Auto-switch is off until a second account is signed in.</p>` : '';
-    const body = (rows.length ? `<div class="setting-list o55-bound-rows o55-policies">${rows.join('')}</div>` : PM51.note('No service has two accounts yet. Auto-switch starts once a second account is signed in.')) + quiet;
-    return PM51.section({ title: 'Auto-switch policies', help: 'Each service with two or more accounts switches on its own terms. One without its own choice follows the shared setting below.', body, id: 'o55-auto-switch-policies' });
+    const body = (rows.length ? `<div class="setting-list o55-bound-rows o55-policies">${head}${rows.join('')}</div>` : PM51.note('No service has two accounts yet. Auto-switch starts once a second account is signed in.')) + quiet;
+    return PM51.section({ title: 'Each service', help: 'Each service with two or more accounts switches on its own terms. One without its own choice follows the shared setting below.', body, id: 'o55-auto-switch-policies' });
   }
   /* The switch level always stays below the warn level (MA-073, Settings_System section 8), held here at the owner's
      write point as well as in the choices, so a write that does not come from a choice (the Usage page's transaction, a
@@ -1120,13 +1129,16 @@
       items: all().map(x => ({ id: x.id, title: x.name, meta: statusLabelFor(x), tone: tone(x), selected: x.id === p.id, group: x.bill || 'own', data: { provider: x.id } })),
       detail: detailFor(p)
     }).replace('<aside class="resource-roster pm51-roster"', '<aside data-setting-id="ai.accounts.provider-connections" class="resource-roster pm51-roster"');
-    return stats() + toolbar() + split;
+    /* Refine: the list and the service you picked come first. The three whole-list jobs (check every service, refresh
+       model lists, find installed apps again) sit under the list as quiet buttons instead of between the counters and
+       the list, where they looked like the thing to press. */
+    return stats() + split + toolbar();
   }
 
   function render() {
     const tab = PM51.tab(ID, 'services');
     const body = tab === 'services' ? servicesTab() : `<p class="o55-quiet-line">${h(TAB_LEADS[tab] || '')}</p>` + (tab === 'limits' ? policiesSection() : '');
-    return PM51.page({ id: ID, key: KEY, tabs: TABS, active: tab, body, quiet: [{ label: 'How AI services work', action: 'pm51-providers-help' }, { label: 'Check every service', action: 'pm51-providers-diagnostics' }, { label: 'Reset services to the example defaults', action: 'pm51-providers-reset' }] });
+    return PM51.page({ id: ID, key: KEY, tabs: TABS, active: tab, body, quiet: [{ label: 'How AI services work', action: 'pm51-providers-help' }, { label: 'Reset services to the example defaults', action: 'pm51-providers-reset' }] });
   }
   const TAB_LEADS = {
     models: 'Which model answers by default, and which one does each kind of job. Each account also has its own default model, under Services.',
@@ -1454,8 +1466,61 @@
     POLICY_IDS.forEach(id => setPolicy(p, id, null)); save();
     PM51.toast('Saved', `${p.name} follows the shared auto-switch settings.`);
   });
-  PM51.on('providers-add', () => openDialog({
-    title: 'Add a service', subtitle: 'For a service that is not in the list, such as a server that speaks the OpenAI format.',
+  /* Refine 3 (Jared: "the add a new service pop up menu is not at all sufficient"). Add a service is the whole
+     catalogue, grouped by how you pay, with a search and one next step per service. The form for a service that is
+     not in the catalogue is its last row, so nothing that was offered before is gone. */
+  const ADD_GROUPS = [
+    { id: 'plan', label: 'Plans you already pay for' },
+    { id: 'use', label: 'Pay as you go' },
+    { id: 'own', label: 'Free, or on your own computer' }
+  ];
+  function addRow(p) {
+    const fresh = p.status === 'setup' || p.status === 'not-installed';
+    return `<div class="rf-add-row" data-rf-add-text="${a(`${p.name} ${p.connect || ''} ${p.vendor || ''} ${p.product || ''}`.toLowerCase())}">
+      <span class="resource-avatar rf-add-mark">${h(PM51.initials(p.name))}</span>
+      <span class="rf-add-copy"><b class="rf-add-name">${h(p.name)}</b><small class="rf-add-how">${h(p.connect || '')}</small></span>
+      <span class="rf-add-state">${PM51.status(plain(p))}</span>
+      ${PM51.btn({ label: fresh ? 'Set up' : 'Open', small: true, action: 'pm51-providers-add-pick', data: { provider: p.id, setup: fresh ? '1' : '' } })}
+    </div>`;
+  }
+  function addSheet() {
+    const groups = ADD_GROUPS.map(g => {
+      const list = all().filter(p => (p.bill || 'own') === g.id);
+      return list.length ? `<section class="rf-add-group"><h4 class="rf-add-title">${h(g.label)}<i class="rf-add-n">${list.length}</i></h4>${list.map(addRow).join('')}</section>` : '';
+    }).join('');
+    PM51.panel({
+      title: 'Add a service', icon: 'plus', width: 760, cls: 'rf-add-panel', closeLabel: 'Close',
+      body: `<div class="rf-add">
+        <div class="rf-add-search"><input type="search" class="rf-add-input" placeholder="Search services" aria-label="Search services" data-action="pm51-providers-add-filter" autocomplete="off"/></div>
+        ${groups}
+        <p class="rf-add-none" hidden>No service by that name.</p>
+        <section class="rf-add-group rf-add-other"><h4 class="rf-add-title">Not in the list</h4>
+          <div class="rf-add-row"><span class="resource-avatar rf-add-mark">${icon('plus')}</span><span class="rf-add-copy"><b class="rf-add-name">Another service</b><small class="rf-add-how">A server that speaks the OpenAI format, a sign-in, a key or a command-line tool</small></span><span class="rf-add-state"></span>${PM51.btn({ label: 'Add…', small: true, action: 'pm51-providers-add-custom' })}</div>
+        </section>
+      </div>`
+    });
+    requestAnimationFrame(() => { const i = document.querySelector('.rf-add-panel .rf-add-input'); if (i) i.focus({ preventScroll: true }); });
+  }
+  PM51.on('providers-add', addSheet);
+  PM51.onInput('providers-add-filter', el => {
+    const q = String(el.value || '').trim().toLowerCase(), box = el.closest('.rf-add'); if (!box) return;
+    let shown = 0;
+    box.querySelectorAll('.rf-add-group:not(.rf-add-other)').forEach(g => {
+      let n = 0;
+      g.querySelectorAll('.rf-add-row').forEach(r => { const hit = !q || (r.getAttribute('data-rf-add-text') || '').includes(q); r.hidden = !hit; if (hit) n++; });
+      g.hidden = !n; shown += n;
+    });
+    const none = box.querySelector('.rf-add-none'); if (none) none.hidden = shown > 0;
+  });
+  PM51.on('providers-add-pick', el => {
+    const p = find(el.dataset.provider); if (!p) return;
+    const setup = !!el.dataset.setup;
+    state.selectedProvider = p.id; closeOverlay(false); save();
+    /* "Set up" goes straight on to the service's own first step (install, sign in, key or address) */
+    if (setup) window.setTimeout(() => { const b = document.querySelector('#pm-settings-root #provider-roster ~ .pm51-detail .pm51-detail-actions .btn.primary'); if (b) b.click(); }, 80);
+  });
+  PM51.on('providers-add-custom', () => openDialog({
+    title: 'Add another service', subtitle: 'For a service that is not in the list, such as a server that speaks the OpenAI format.',
     body: PM51.form([
       { label: 'Service name', name: 'name', placeholder: 'e.g. My model server', autofocus: true, full: true },
       { label: 'How it connects', name: 'kind', type: 'select', choices: ['API key', 'Sign in', 'Address on your network', 'Command-line tool'] },

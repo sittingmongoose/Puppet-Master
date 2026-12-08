@@ -837,7 +837,7 @@ PM51.onInput('filter', el => { PM51.s().filters = PM51.s().filters || {}; PM51.s
   const sys = find('system');
   if (sys) {
     const srv = sys.workspaces.find(w => w.id === 'servers');
-    if (srv) { srv.label = 'Server & Project Location'; srv.type = 'serverLocation'; }
+    if (srv) { srv.label = 'Servers & Remote Access'; srv.type = 'serverLocation'; }
     const backup = sys.workspaces.find(w => w.id === 'backup'); if (backup) backup.label = 'Backup & Restore';
     const doctor = sys.workspaces.find(w => w.id === 'doctor'); if (doctor) doctor.label = 'Readiness & Doctor';
     const order = ['settings-transfer', 'servers', 'backup', 'doctor', 'updates', 'advanced'];

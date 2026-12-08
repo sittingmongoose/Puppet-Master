@@ -230,7 +230,7 @@
         "title": "Puppet Master Remote Link",
         "sub": "Paste the link or type the code your Server shows",
         "label": "Remote Link or its code",
-        "where": "Your Server shows its link and short code when Remote Link is set up, and in Settings › Server & Project Location › Away From Home"
+        "where": "Your Server shows its link and short code when Remote Link is set up, and in Settings › Servers & Remote Access › Away From Home"
       },
       "local": "On this network",
       "vpnLine": "You can connect through a VPN too. When this device is on one, Puppet Masters there show up here as well.",
@@ -252,7 +252,7 @@
       },
       "code": {
         "title": "Enter the code it shows",
-        "sub": "On a device that already uses {name}: Settings › Server & Project Location › Pair a device. At home, also {address}/pair."
+        "sub": "On a device that already uses {name}: Settings › Servers & Remote Access › Pair a device. At home, also {address}/pair."
       },
       "qr": {
         "title": "Scan its QR code",
@@ -1173,7 +1173,7 @@
       "ask": "Nothing is set up until you press Set it up.",
       "start": "Set it up",
       "later": "Do this later",
-      "laterNote": "Not set up yet. Finish it any time in Settings › Server & Project Location › Away From Home.",
+      "laterNote": "Not set up yet. Finish it any time in Settings › Servers & Remote Access › Away From Home.",
       "done": "Done. You can reach {name} away from home now.",
       "person": {
         "tsSignIn": "Sign in to Tailscale",
@@ -1197,13 +1197,13 @@
       "px": {
         "file": "Making the {kind} settings file",
         "install": "Waiting for you to add the settings to {kind}",
-        "installWait": "The settings file is ready: download it from Settings › Server & Project Location › Away From Home, add it to your {kind}, then press I've added it. Certificates stay with your proxy.",
+        "installWait": "The settings file is ready: download it from Settings › Servers & Remote Access › Away From Home, add it to your {kind}, then press I've added it. Certificates stay with your proxy.",
         "dns": "Checking {host} points to {name}",
         "reach": "Checking it can be reached from the internet",
         "reaches": "Checking {host} reaches {name}",
         "test": "Testing sign-in, the app and the live connection",
         "download": "Download settings file",
-        "installWaitHere": "Here is the settings file. Download or copy it, add it to your {kind}, then press I've added it. It stays in Settings › Server & Project Location › Away From Home too. Certificates stay with your proxy."
+        "installWaitHere": "Here is the settings file. Download or copy it, add it to your {kind}, then press I've added it. It stays in Settings › Servers & Remote Access › Away From Home too. Certificates stay with your proxy."
       },
       "rl": {
         "create": "{name} is making its link",

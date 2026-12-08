@@ -239,7 +239,7 @@
       orow({ label: 'Last check', help: off ? (r.lastCheck || r.status === 'ready' ? 'From before it was turned off. Turn the ability on to check it again.' : 'Turn the ability on to check it.') : 'One small request, start to finish.', control: valueWith(lastCheck(r), { label: 'Check', icon: 'test', action: 'pm51-web-check', data, disabled: off || r.status !== 'ready', reason: off ? 'Turn the ability on first.' : 'Choose a model first.' }) })
     ];
     const limits = LIMITS[r.id] || [];
-    const browserProfile = r.id === 'browser' ? PM51.scoped.rows([orow({ label: 'Browser profile', help: `${PM51.valueLabel('web.fetch.browser-session-profile', PM51.value('web.fetch.browser-session-profile'))}. Set with the other browser choices.`, control: PM51.btn({ label: 'Open Browser & SCM', icon: 'arrowRight', small: true, action: 'pm51-web-browser-settings' }) })]) : '';
+    const browserProfile = r.id === 'browser' ? PM51.scoped.rows([orow({ label: 'Browser profile', help: `${PM51.valueLabel('web.fetch.browser-session-profile', PM51.value('web.fetch.browser-session-profile'))}. Set with the other browser choices.`, control: PM51.btn({ label: 'Open Browser & Recordings', icon: 'arrowRight', small: true, action: 'pm51-web-browser-settings' }) })]) : '';
     const pol = policyRows(r);
     return {
       title: r.name, pill: PM51.pill(plain(r)), subtitle: SHORT[r.id] || r.description,

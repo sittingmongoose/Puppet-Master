@@ -1,24 +1,6 @@
 {
- "_about": "Goals rows (settings audit, 2026-09-27; user review 2026-09-27: defaults only, nothing here starts a Goal).",
+ "_about": "Goals & Schedules, and the checks that moved to Planning (refine, seventh pass, 2026-11-24): plain labels for the rows of the simple Goal; the wording of the five ids DL-478 retired is gone with their rows.",
  "rows": {
-  "planning.verification.goal-template": {
-   "label": "Kind of job",
-   "options": {
-    "bug_fix": "Fix a bug",
-    "feature_build": "Build a feature",
-    "test_until_pass": "Test until it passes",
-    "doc_update": "Update docs",
-    "repo_research": "Research the code",
-    "refactor": "Tidy up code",
-    "migration": "Migrate",
-    "audit_and_repair": "Audit and fix",
-    "ledger_to_plan_transfer": "Turn a ledger into a plan",
-    "governance_seal": "Seal records"
-   },
-   "help": "Set in each template. A Goal started from a template begins with its kind of job.",
-   "per": "template",
-   "perWhere": "Change it in each template: Memory & Automation › Goals & Automation › Templates."
-  },
   "planning.verification.goal-write-mode": {
    "label": "What new Goals may change",
    "options": {
@@ -26,8 +8,7 @@
     "proposal_only": "Suggest changes only",
     "patch_only": "Prepare patches",
     "isolated_worktree": "Work in their own copy",
-    "leased_writer": "Edit files, one writer at a time",
-    "parent_writer": "Hand edits to the main assistant"
+    "leased_writer": "Edit files, one writer at a time"
    },
    "help": "From read only up to editing files. Each step down gives a Goal more room."
   },
@@ -89,24 +70,8 @@
     "on_milestone": "At each milestone",
     "frequent": "Often",
     "continuous": "All the time"
-   }
-  },
-  "planning.verification.goal-replan-behavior": {
-   "label": "Rethink the plan",
-   "options": {
-    "never": "Never",
-    "on_failure": "After a failure",
-    "on_divergence": "When work drifts off course",
-    "always": "After every step"
-   }
-  },
-  "planning.verification.goal-replan-events": {
-   "label": "If I change my mind mid-Goal",
-   "options": {
-    "pause_and_replan": "Pause and replan",
-    "immediate_hard_constraint": "Apply it as a firm rule now",
-    "notify_only": "Just note it"
-   }
+   },
+   "help": "How often a Goal saves where it is, so it can pick up again."
   },
   "planning.verification.goal-interruption": {
    "label": "If I step in",
@@ -117,7 +82,8 @@
    }
   },
   "planning.verification.interrupt-settlement": {
-   "label": "Stop cleanly"
+   "label": "Stop cleanly",
+   "help": "A stopped Goal finishes the step it is on and leaves nothing half done."
   },
   "planning.verification.review-strategy": {
    "label": "Reviewers",
@@ -172,28 +138,6 @@
     "strict": "Strict",
     "certification": "Certification-grade"
    }
-  },
-  "planning.verification.certification-level": {
-   "label": "Proof needed",
-   "options": {
-    "lightweight": "Light",
-    "standard": "Standard",
-    "strong": "Strong"
-   }
-  },
-  "planning.verification.receipt-type": {
-   "label": "Receipt strength",
-   "help": "Earned from the checks a Goal passed, not chosen. Shown on each finished Goal in the assistant chat.",
-   "options": {
-    "lightweight": "Light",
-    "standard": "Standard",
-    "strong": "Strong",
-    "degraded": "Finished, not fully checked",
-    "blocked": "Blocked"
-   },
-   "control": "status",
-   "tone": "neutral",
-   "readout": "Earned from the checks"
   },
   "planning.verification.repair-loop": {
    "label": "Fix attempts",
@@ -257,7 +201,8 @@
    "pair": [
     "What",
     "Allowed"
-   ]
+   ],
+   "help": "What a background Goal may touch. Anything else is blocked."
   },
   "planning.verification.gate-enforcement": {
    "label": "Block work until checks pass"
@@ -331,7 +276,7 @@
   },
   "planning.verification.completion-receipts": {
    "label": "Write a receipt when a Goal finishes",
-   "help": "What was checked, how, and what is left."
+   "help": "What it did, what backs that up, and what is left."
   },
   "planning.verification.auditor-loop": {
    "label": "Audit the work after each fix",

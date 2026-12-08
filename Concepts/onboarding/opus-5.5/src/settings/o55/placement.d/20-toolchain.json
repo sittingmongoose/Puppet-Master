@@ -52,7 +52,7 @@
    "help": "Which container engine Puppet Master uses, and when the Docker tools show.",
    "order": 5,
    "owner": {
-    "text": "Running containers, their logs and images live in the Docker Manager. The computers that run them are listed under Servers in Server & Project Location.",
+    "text": "Running containers, their logs and images live in the Docker Manager. The computers that run them are listed under Servers in Servers & Remote Access.",
     "buttons": [
      {
       "label": "Open Docker Manager",

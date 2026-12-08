@@ -385,12 +385,13 @@
    }
   },
   "planning.verification.evidence-span": {
-   "label": "How much proof a Goal keeps",
+   "label": "How much each piece of proof includes",
+   "help": "How much of its surroundings a piece of proof carries with it.",
    "options": {
-    "point": "Only the moment it passed",
-    "section": "The section of work",
-    "full": "The whole Goal",
-    "custom": "Custom (set per Goal)"
+    "point": "Just the spot",
+    "section": "The section around it",
+    "full": "The whole document",
+    "custom": "Custom"
    }
   },
   "planning.verification.source-evidence-layers": {
@@ -406,7 +407,8 @@
    }
   },
   "planning.verification.evidence-detail": {
-   "label": "How much detail Goal mode saves",
+   "label": "How much detail a Goal saves",
+   "help": "What a Goal saves as it works, from short notes to everything.",
    "options": {
     "minimal": "The minimum",
     "standard": "Standard",

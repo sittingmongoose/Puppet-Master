@@ -17,7 +17,7 @@
   const KEYS = 'code.execution.ssh-keys';
   const TAB_UI = 'ui.settings.server_tab.select';
   const TABS = [
-    { id: 'home', label: 'Home & Location', ui: TAB_UI },
+    { id: 'home', label: 'Overview', ui: TAB_UI },
     { id: 'servers', label: 'Servers', ui: TAB_UI },
     { id: 'devices', label: 'Devices', ui: TAB_UI },
     { id: 'away', label: 'Away From Home', ui: TAB_UI },
@@ -25,6 +25,9 @@
   ];
   const FILE_KINDS = ['Server folder', 'Another computer or NAS', 'Existing checkout', 'Clone from a code service', 'Folder on an SSH computer', 'Restored backup'];
   const CONFLICT_POLICIES = ['Preserve both, pause affected work, and show a three-way comparison', 'Keep the server copy and save this device’s copy beside it', 'Keep this device’s copy and save the server copy beside it'];
+  /* Refine 3: the closed field showed "Preserve both, pause affected work, a..." cut off. The choices have short names;
+     what is stored is unchanged, and the choice's full sentence is still the dialog's. */
+  const CONFLICT_SHORT = { [CONFLICT_POLICIES[0]]: 'Keep both and compare', [CONFLICT_POLICIES[1]]: 'Use the server’s copy', [CONFLICT_POLICIES[2]]: 'Use this device’s copy' };
   const h = PM51.h, a = PM51.a;
 
   PM51.style(`
@@ -826,46 +829,93 @@
   PM51.sysSsh = { keys, keyById, keyUses, forgeKeyId, keyPick, keyCollect, keyCheck, pubOf, keyLabel, commitKey, placeStep, placeCollect, placeCheck, checkStep, keyWizard, copyBox, keyFp };
 
   /* ---------- Home & Location -------------------------------------------- */
+  /* Refine 3 (Jared, 2026-11-23: "It isnt clear where my files are stored, where work is being done. For example, in
+     my setup, the project is stored on my Truenas Nas, but I run work on 7 different computers."). The first screen is
+     a map that answers three things in order: where the files are kept, which computers do the work, and what you
+     steer from; how it is reached from away sits under them. Each setting lives in the card it is about (home
+     server and folder with the files, "new work starts on" with the computers), so nothing is shown twice. The
+     example has a few more computers than it had, so the map shows a setup of that size. */
+  const RF_DEMO_SERVERS = [
+    { id: 'studio', name: 'Studio PC', role: 'Computer on your network', address: 'studio-pc.home', state: 'Connected', version: '0.8.0', updateReady: false, runsWork: true, default: false, lastCheck: '2 min ago', deployment: 'Native app', environments: ['Native Windows'] },
+    { id: 'macmini', name: 'Mac mini', role: 'Computer on your network', address: 'mac-mini.home', state: 'Connected', version: '0.8.0', updateReady: false, runsWork: true, default: false, lastCheck: '2 min ago', deployment: 'Native app', environments: ['macOS'] },
+    { id: 'linuxpc', name: 'Linux PC', role: 'Computer on your network', address: 'linux-pc.home', state: 'Connected', version: '0.8.0', updateReady: false, runsWork: true, default: false, lastCheck: '4 min ago', deployment: 'Native app', environments: ['Linux'] },
+    { id: 'buildbox', name: 'Build box', role: 'Computer on your network', address: 'build-box.home', state: 'Offline', version: '0.8.0', updateReady: false, runsWork: true, default: false, lastCheck: '3 h ago', deployment: 'Native app', environments: ['Linux'] }
+  ];
+  function rfSeed() {
+    const S = sp(); if (!S || !Array.isArray(S.servers)) return;
+    /* (the first build of this pass named one example like an SSH computer that was already there) */
+    const was = S.servers.find(x => x.id === 'ubuntu' && x.address === 'ubuntu-vm.home'); if (was) { was.id = 'linuxpc'; was.name = 'Linux PC'; was.address = 'linux-pc.home'; }
+    if (S.rfSeed3) return;
+    S.rfSeed3 = true;
+    for (const d of RF_DEMO_SERVERS) if (!S.servers.some(x => x.id === d.id)) S.servers.push(clone(d));
+    saveState();
+  }
+  /* every computer that may do work, once: the servers that run work, then a device that also runs work */
+  const workComputers = () => {
+    const S = sp(), out = [];
+    for (const x of S.servers) if (isClaimed(x) && x.runsWork !== false) out.push({ tab: 'servers', id: x.id, name: x.name, tag: x.id === S.homeServer ? 'Home server' : x.role === 'This computer' ? 'This computer' : '', state: x.state });
+    for (const d of S.devices) if (/runs work/i.test(d.role) && !out.some(o => o.name === d.name)) out.push({ tab: 'devices', id: d.id, name: d.name, tag: 'Device', state: d.state });
+    return out;
+  };
+  const mapRow = o => `<button type="button" class="rf-map-row" data-action="pm51-servers-rf-open" data-tab="${a(o.tab)}" data-id="${a(o.id)}">${PM51.dot(PM51.tone(o.state))}<span class="rf-map-name">${h(o.name)}</span>${o.tag ? `<span class="rf-map-tag">${h(o.tag)}</span>` : ''}${o.state === 'Connected' ? '' : `<span class="rf-map-state">${h(o.state)}</span>`}</button>`;
+  const countWord = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   function renderHome() {
-    const S = sp(), home = homeServer(), connected = S.devices.filter(d => d.state === 'Connected').length;
+    const S = sp(), home = homeServer();
     const thisDevice = S.devices.find(d => d.current || d.thisDevice) || S.devices.find(d => d.name === 'Windows Workstation') || S.devices[0];
-    const exec = runLabel();
-    const workspace = PM51.section({
-      title: 'Your workspace',
-      body: PM51.rows([
-        { label: 'Home server', help: 'Where your workspace lives.', control: PM51.select(S.homeServer, S.servers.filter(isClaimed).map(s => [s.id, s.name]), { action: 'pm51-servers-home', label: 'Home server' }) },
-        { label: 'Runs on', help: 'Where work runs.', control: PM51.select(S.executionHost, runOptions(), { action: 'pm51-servers-exec', label: 'Runs on' }) },
-        { label: 'Files', value: `${S.sourceLocation.kind} · ${S.sourceLocation.path}`, action: { label: 'Change…', action: 'pm51-servers-files', data: { 'command-id': 'cmd.project.source_location.update' } } },
-        { label: 'This device', value: thisDevice ? thisDevice.name : 'Unknown', pill: thisDevice ? PM51.status(thisDevice.state) : '' }
-      ])
-    });
-    const status = PM51.section({
-      title: 'Status',
-      body: PM51.rows([
-        { label: 'Connection', help: 'The route your devices are using right now.', control: `<span class="pm51-row-value">${h(`Connected · ${actualRoute().name}`)}</span>${routeToken(actualRoute())}` },
-        { label: 'Away from home', help: 'The first route that is set up and turned on for when you are not at home.', control: awayValue(), action: { label: preferredRoute() ? 'Manage routes' : 'Set up a route', action: 'pm51-tab', data: { manager: ID, tab: 'away' } } },
-        { label: 'Work in progress', help: 'Goals, chats, and editors saved from your last session.', value: S.status.work ? 'Saved from this device' : 'None', pill: S.status.work ? PM51.status(S.status.work) : '' },
-        { label: 'Last change', value: S.status.lastChange }
-      ])
-    });
+    const work = workComputers(), up = work.filter(o => o.state === 'Connected').length;
+    const preferred = preferredRoute(), actual = actualRoute();
+    const files = `<section class="panel-card rf-map-card rf-map-files" aria-label="Files are kept on">
+      <div class="rf-map-q">${icon('folder')}<span class="rf-map-qt">Files are kept on</span></div>
+      <div class="rf-map-pick">${PM51.select(S.homeServer, S.servers.filter(isClaimed).map(x => [x.id, x.name]), { action: 'pm51-servers-home', label: 'Home server' })}</div>
+      <div class="rf-map-kv">
+        <div class="rf-map-kvrow is-wide"><span class="rf-map-k">Folder</span><code class="rf-map-code">${h(S.sourceLocation.path)}</code></div>
+        <div class="rf-map-kvrow"><span class="rf-map-k">Kind</span><span class="rf-map-v">${h(S.sourceLocation.kind)}</span></div>
+        <div class="rf-map-kvrow"><span class="rf-map-k">Last change</span><span class="rf-map-v">${h(S.status.lastChange)}</span></div>
+      </div>
+      <div class="rf-map-actions">${PM51.btn({ label: 'Change folder…', small: true, action: 'pm51-servers-files', data: { 'command-id': 'cmd.project.source_location.update' } })}</div>
+    </section>`;
+    const computers = `<section class="panel-card rf-map-card rf-map-work" aria-label="Work runs on">
+      <div class="rf-map-q">${icon('server')}<span class="rf-map-qt">Work runs on</span><span class="rf-map-count">${up} of ${work.length} connected</span></div>
+      <div class="rf-map-a">${h(countWord(work.length, 'computer', 'computers'))}</div>
+      <div class="rf-map-list">${work.map(mapRow).join('')}</div>
+      <div class="rf-map-set"><span class="rf-map-setlabel">New work starts on</span>${PM51.select(S.executionHost, runOptions(), { action: 'pm51-servers-exec', label: 'Runs on' })}</div>
+      <div class="rf-map-actions">${PM51.btn({ label: 'Link a server', icon: 'plus', small: true, action: 'pm51-servers-add', data: { 'command-id': 'cmd.server.claim' } })}</div>
+    </section>`;
+    const devices = `<section class="panel-card rf-map-card rf-map-devices" aria-label="You steer from">
+      <div class="rf-map-q">${icon('system')}<span class="rf-map-qt">You steer from</span>${S.pending.length ? `<span class="rf-map-count is-ask">${h(countWord(S.pending.length, 'device is', 'devices are'))} asking to join</span>` : ''}</div>
+      <div class="rf-map-a">${h(countWord(S.devices.length, 'device', 'devices'))}</div>
+      <div class="rf-map-list">${S.devices.map(d => mapRow({ tab: 'devices', id: d.id, name: d.name, tag: thisDevice && d.id === thisDevice.id ? 'This device' : '', state: d.state })).join('')}</div>
+      <div class="rf-map-actions">${PM51.btn({ label: 'Connect a device', icon: 'plus', small: true, action: 'pm51-servers-pair', data: { 'command-id': 'cmd.client.pair.start' } })}</div>
+    </section>`;
+    const away = `<section class="panel-card rf-map-away" aria-label="Away from home">
+      <div class="rf-map-q">${icon('network')}<span class="rf-map-qt">Away from home</span></div>
+      <div class="rf-map-awayfacts"><span class="rf-map-fact"><i class="rf-map-fl">Right now</i><b class="rf-map-fv">${h(actual.name)}</b>${routeToken(actual)}</span><span class="rf-map-fact"><i class="rf-map-fl">When away</i><b class="rf-map-fv">${h(preferred ? preferred.name : 'Nothing set up yet')}</b>${preferred ? routeToken(preferred) : ''}</span></div>
+      ${preferred ? PM51.btn({ label: 'Ways in', small: true, action: 'pm51-servers-rf-open', data: { tab: 'away' } }) : PM51.btn({ label: 'Set up a way in', icon: 'plus', small: true, primary: true, action: 'pm51-servers-away-new' })}
+    </section>`;
+    const map = `<div class="rf-map-wrap"><div class="rf-map">${files}${computers}${devices}</div>${away}</div>`;
     const P = state.projectSync || {};
     const advanced = PM51.advanced([
       PM51.rows([
         { label: 'Execution environments', help: 'Runtimes available where work runs.', value: [...new Set(S.servers.flatMap(s => s.environments || []))].join(' · ') || P.executionEnvironment || 'WSL2 · Ubuntu' },
         { label: 'File authority', help: 'Which copy of the files wins when they differ.', value: P.fileAuthority || 'Server host' },
-        { label: 'Sync mode', value: P.syncMode || 'Continuous metadata + on-demand artifacts' }
+        { label: 'Sync mode', value: P.syncMode || 'Continuous metadata + on-demand artifacts' },
+        S.status.work ? { label: 'Work in progress', value: 'Saved from this device' } : null
       ]),
       PM51.section({ title: 'Technical details', body: PM51.kv([['Server identity', fingerprint(home)], ['Home server address', home.address], ['Project path', S.sourceLocation.path], ['Diagnostics', 'Reachability, identity, file authority, continuity']]) + `<div class="pm51-servers-actions" style="margin-top:10px">${pm7ConsumerButton('local', 'ui.project.open_details', 'Project details')}${pm7ConsumerButton('local', 'ui.project.source_location.open_details', 'Where the files are')}</div>` })
     ].join(''));
-    return workspace + status + advanced;
+    return map + advanced;
   }
+  PM51.on('servers-rf-open', el => { const t = el.dataset.tab || 'servers'; if (el.dataset.id && t === 'servers') PM51.setSel(ID, el.dataset.id); PM51.setTab(ID, t); refresh(); });
 
   /* ---------- Servers ----------------------------------------------------- */
   function renderServers() {
     const S = sp();
     const selId = PM51.sel(ID, S.homeServer);
     const srv = serverById(selId) || S.servers[0];
-    const items = S.servers.map(s => ({ id: s.id, title: s.name, meta: `${roleLabel(s)} · ${s.state}`, tone: PM51.tone(s.state), selected: s.id === srv.id }));
+    /* Refine 3: the line under a server's name says what it does for you (keeps the files, runs work); its kind and
+       address are in the opened server's own line, and the light says whether it is connected. */
+    const does = x => [x.id === S.homeServer ? 'Keeps your files' : x.role === 'This computer' ? 'This computer' : null, !isClaimed(x) ? 'Not yours yet' : x.runsWork !== false ? 'Runs work' : 'Does not run work', x.state !== 'Connected' ? x.state : null].filter(Boolean).join(' · ');
+    const items = S.servers.map(s => ({ id: s.id, title: s.name, meta: does(s), tone: PM51.tone(s.state), selected: s.id === srv.id }));
     let body;
     if (!isClaimed(srv)) {
       const cs = srv.claimSteps || {};
@@ -879,29 +929,30 @@
         ])
       });
     } else {
-      body = PM51.section({
-        title: 'Details',
-        body: PM51.rows([
-          { label: 'Role', value: roleLabel(srv) },
-          { label: 'Address', value: srv.address },
+      /* Refine: role and address are in the line under the server's name, so they are not rows as well; the rows
+         are the things you can change or act on. */
+      body = `<div class="rf-detail-rows">${PM51.rows([
           { label: 'Version', value: srv.version, pill: srv.updateReady ? PM51.status('Update ready') : '', action: srv.updateReady ? { label: 'App Updates', action: 'pm51-go', data: { domain: 'system', workspace: 'updates' }, icon: 'arrowRight' } : null },
           { label: 'Runs work', help: 'Allow Goals and tasks to run on this server.', control: PM51.toggle(!!srv.runsWork, { action: 'pm51-servers-runs', data: { id: srv.id }, label: 'Runs work' }) },
           { label: 'Default for new workspaces', control: PM51.toggle(!!srv.default, { action: 'pm51-servers-default', data: { id: srv.id }, label: 'Default for new workspaces' }) },
           { label: 'Signs in with', data: { 'setting-id': 'code.execution.server-sign-in' }, value: signInText(srv), action: srv.role === 'This computer' ? null : { label: srv.signIn && srv.signIn.keyId ? 'Change key' : 'Attach a key', icon: 'key', action: 'pm51-servers-attach-key', data: { id: srv.id } } },
-          { label: 'Connection', value: `Checked ${srv.lastCheck}`, action: { label: 'Test connection', icon: 'test', action: 'pm51-servers-test', data: { id: srv.id, 'command-id': 'cmd.execution_host.test' } } }
-        ])
-      });
+          { label: 'Connection', value: `Checked ${srv.lastCheck}`, action: { label: testing.has(srv.id) ? 'Checking…' : 'Test connection', icon: 'test', action: 'pm51-servers-test', data: { id: srv.id, 'command-id': 'cmd.execution_host.test' }, busy: testing.has(srv.id), reason: 'Already checking this server.' } }
+        ])}</div>`;
     }
+    /* Refine: More options held five boxes; two were buttons already on the page (add a server, check this server,
+       and "Claim this server", which shows as steps when a server is not yours yet), one only led to Backup & Restore
+       (now "Back up this server…" in the server's menu) and one counted servers, devices and routes. What is left is
+       what an expert reads: one list. */
     const advanced = PM51.advanced([
-      PM51.section({ title: 'Claim and bootstrap', body: PM51.kv([['Claimed', isClaimed(srv) ? 'Yes · identity confirmed' : 'Not yet'], ['Identity', fingerprint(srv)], ['Trust', isClaimed(srv) ? 'Owner' : 'None until claimed'], ['Bootstrap', srv.role === 'This computer' ? 'Installed with the app' : 'Claimed from an existing install']]) + `<div class="pm51-servers-actions" style="margin-top:10px">${PM51.btn({ label: 'Claim this server', small: true, icon: 'lock', action: 'pm51-servers-claim', data: { id: srv.id }, disabled: isClaimed(srv), reason: 'This server is already yours.' })}${PM51.btn({ label: 'Set up a new server', small: true, icon: 'plus', action: 'pm51-servers-add' })}</div>` }),
-      PM51.section({ title: 'Deployment', body: PM51.kv([['How it runs', srv.deployment || 'Unknown'], ['Image', /container/i.test(srv.deployment || '') ? 'puppetmaster/server:0.8.0' : 'Not a container'], ['Environments', (srv.environments || []).join(' · ') || 'None reported']]) }),
-      PM51.section({ title: 'Full server backup', help: 'Backs up everything on this server, not just this workspace.', body: PM51.rows([{ label: 'Whole-server backup', help: 'Set up and run from Backup & Restore.', action: { label: 'Open Backup & Restore', action: 'pm51-go', data: { domain: 'system', workspace: 'backup' }, icon: 'arrowRight' } }]) }),
-      PM51.section({ title: 'Host and environment details', body: `<div class="pm51-servers-actions">${PM51.btn({ label: testing.has(srv.id) ? 'Checking…' : 'Check this server', small: true, icon: 'test', action: 'pm51-servers-test', data: { id: srv.id }, busy: testing.has(srv.id), reason: 'Already checking this server.' })}${PM51.btn({ label: 'Add another server', small: true, icon: 'plus', action: 'pm51-servers-add' })}</div>` }),
-      PM51.section({ title: 'Topology diagnostics', body: PM51.kv([['Servers', String(S.servers.length)], ['Devices', String(S.devices.length)], ['Routes ready', String(readyRoutes().length)]]) + `<div style="margin-top:10px"></div>` })
+      PM51.section({ title: 'Technical details', body: PM51.kv([
+        ['Claimed', isClaimed(srv) ? 'Yes · identity confirmed' : 'Not yet'], ['Identity', fingerprint(srv)], ['Trust', isClaimed(srv) ? 'Owner' : 'None until claimed'],
+        ['Set up', srv.role === 'This computer' ? 'Installed with the app' : 'Claimed from an existing install'],
+        ['How it runs', srv.deployment || 'Unknown'], ['Image', /container/i.test(srv.deployment || '') ? 'puppetmaster/server:0.8.0' : 'Not a container'], ['Environments', (srv.environments || []).join(' · ') || 'None reported']
+      ]) })
     ].join(''));
     return PM51.listDetail({
       id: ID, rosterTitle: 'Servers', count: S.servers.length,
-      add: { action: 'pm51-servers-add', label: 'Add a server', data: { 'command-id': 'cmd.server.claim' } },
+      add: { action: 'pm51-servers-add', label: 'Link a server', data: { 'command-id': 'cmd.server.claim' } },
       items,
       detail: {
         title: srv.name, subtitle: `${roleLabel(srv)} · ${srv.address}`, pill: srv.state === 'Checking' ? PM51.waiting('Checking') : PM51.status(srv.state),
@@ -911,6 +962,7 @@
           { label: 'Rename', icon: 'edit', onClick: () => renameServer(srv) },
           { label: 'Restart', icon: 'refresh', onClick: () => PM51.confirm(`Restart ${srv.name}?`, 'Running work pauses and resumes after the restart. Devices reconnect on their own.', 'Restart', () => PM51.toast('Restart not sent', 'Example data only. Nothing restarted in this preview.', 'info')) },
           { label: 'Update…', icon: 'download', meta: srv.updateReady ? '0.8.1 ready' : 'Up to date', disabled: !srv.updateReady, onClick: () => PM51.go('system', 'updates') },
+          { label: 'Back up this server…', icon: 'archive', meta: 'In Backup & Restore', onClick: () => PM51.go('system', 'backup') },
           { separator: true },
           { label: 'Remove', icon: 'trash', danger: true, disabled: srv.id === S.homeServer, meta: srv.id === S.homeServer ? 'This is your home server' : '', onClick: () => PM51.confirm(`Remove ${srv.name}?`, 'Your devices stop using this server. Nothing on the server itself is deleted.', 'Remove', () => { S.servers = S.servers.filter(s => s.id !== srv.id); PM51.setSel(ID, S.homeServer); refresh(); }, true) }
         ], srv.name),
@@ -923,13 +975,13 @@
   function renderDevices() {
     const S = sp();
     const devices = PM51.section({
-      title: 'Paired devices', help: 'Devices that can open this workspace.',
-      action: { label: 'Pair Another Device', icon: 'plus', action: 'pm51-servers-pair', data: { 'command-id': 'cmd.client.pair.start' } },
+      title: 'Your devices', help: 'Devices that can open this workspace.',
+      action: { label: 'Connect a device', icon: 'plus', primary: true, action: 'pm51-servers-pair', data: { 'command-id': 'cmd.client.pair.start' } },
       body: S.devices.length ? PM51.list(S.devices.map(d => ({
         title: d.name, meta: `${d.platform} · ${d.role}`, avatar: icon(d.platform === 'Web' ? 'browser' : 'system'),
         pill: PM51.status(d.state), end: `<span class="pm51-row-value is-muted">${h(d.lastSeen)}</span>${icon('chevron')}`,
         action: 'pm51-servers-device', data: { id: d.id }
-      }))) : PM51.empty('No devices paired yet', 'Pair a device to open this workspace from it.', { label: 'Pair Another Device', action: 'pm51-servers-pair' })
+      }))) : PM51.empty('No devices paired yet', 'Pair a device to open this workspace from it.', { label: 'Connect a device', action: 'pm51-servers-pair' })
     });
     const pending = PM51.section({
       title: 'Pending requests', help: 'Devices asking to join.',
@@ -951,19 +1003,25 @@
   }
 
   /* ---------- Away From Home ---------------------------------------------- */
-  const moveBtn = (r, dir, off, reason) => `<button type="button" class="icon-btn pm51-icon-btn pm51-servers-move-btn" data-action="${off ? 'pm51-disabled' : 'pm51-servers-route-move'}" data-id="${a(r.id)}" data-dir="${dir}" aria-label="${a(`Move ${r.name} ${dir}`)}" data-pm-hover-label="${a(dir === 'up' ? 'Try earlier' : 'Try later')}"${off ? ` aria-disabled="true" data-pm51-disabled="1" data-disabled-reason="${a(reason)}" data-pm-hover-detail="${a(reason)}"` : ''}>${icon(dir)}</button>`;
+  const moveBtn = (r, dir, off, reason) => `<button type="button" class="icon-btn pm51-icon-btn pm51-servers-move-btn" data-action="${off ? 'pm51-disabled' : 'pm51-servers-route-move'}" data-id="${a(r.id)}" data-dir="${dir}" aria-label="${a(`Move ${r.name} ${dir}`)}" data-pm-hover-label="${a(dir === 'up' ? 'Try earlier' : 'Try later')}"${off ? ` aria-disabled="true" data-pm51-disabled="1" data-disabled-reason="${a(reason)}" data-pm-hover-detail="${a(reason)}"` : ''}>${icon(dir === 'up' ? 'arrowUp' : 'arrowDown')}</button>`;
   /* Exactly one primary per state; the row owns the check for ready / needs-attention routes and the
      sheet owns it for active / off routes, so each route has one Check control across row + sheet. */
   function routePrimary(r) {
     const data = { id: r.id };
-    if (r.status === 'not-set-up') return PM51.btn({ label: r.setupLabel || 'Set Up', small: true, primary: !!r.recommended, action: 'pm51-servers-remote', data });
+    if (r.status === 'not-set-up') return PM51.btn({ label: 'Set up', small: true, action: 'pm51-servers-remote', data });
     if (r.status === 'needs-sign-in') return PM51.btn({ label: r.kind === 'remote-link' ? 'Continue pairing' : 'Continue sign-in', small: true, primary: true, action: 'pm51-servers-remote', data });
     if (r.status === 'testing') return PM51.btn({ label: 'Checking…', small: true, icon: 'test', action: 'pm51-servers-route-check', data, busy: true, reason: 'A check is already running.' });
     if (r.status === 'ready' || r.status === 'needs-attention' || r.status === 'offline') return PM51.btn({ label: 'Check route', small: true, icon: 'test', action: 'pm51-servers-route-check', data });
     return PM51.btn({ label: 'Manage', small: true, action: 'pm51-servers-remote', data });
   }
   function routeRowEnd(r, i, sorted) {
-    const parts = [routeToken(r)];
+    /* Refine, fifth pass: every row's end has the same places (its state, the two order arrows, its switch, its
+       button, its menu), so the states start under one another and the buttons end under one another. A place a row
+       has nothing for stays empty; the switch's and the menu's places exist only once some way in is set up. */
+    const any = sorted.some(x => !x.locked && routeConfigured(x));
+    const parts = [`<span class="rf-way-state">${routeToken(r)}</span>`];
+    if (r.locked) parts.push('<span class="pm51-servers-move rf-way-none" aria-hidden="true"></span>');
+    if (any && (r.locked || !routeConfigured(r))) parts.push('<span class="rf-way-gap rf-way-switch" aria-hidden="true"></span>');
     if (!r.locked) {
       const prev = sorted[i - 1], next = sorted[i + 1];
       parts.push(`<span class="pm51-servers-move">${moveBtn(r, 'up', !prev || !!prev.locked, prev && prev.locked ? 'Local network is always first' : 'Already first')}${moveBtn(r, 'down', !next, 'Already last')}</span>`);
@@ -976,6 +1034,7 @@
       { separator: true },
       { label: 'Remove this way in', icon: 'trash', danger: true, onClick: () => removeRoute(r) }
     ], r.name) }));
+    else if (any) parts.push('<span class="rf-way-gap rf-way-menu" aria-hidden="true"></span>');
     return parts.join('');
   }
   function routeItems(sorted) {
@@ -1000,18 +1059,17 @@
   }
   function renderAway() {
     const R = ra(), sorted = routesSorted(), actual = actualRoute(), preferred = preferredRoute();
-    const overview = PM51.section({
-      title: 'Away from home', help: 'Puppet Master tries these in order, private and local first. You can change the order.',
-      action: { label: 'Set up a way in', icon: 'plus', small: true, action: 'pm51-servers-away-new' },
-      body: PM51.rows([
-        { label: 'Right now', help: 'The route your devices are using at this moment.', control: `<span class="pm51-row-value">${h(actual.status === 'active' ? `Connected · ${actual.name}` : actual.name)}</span>${routeToken(actual)}` },
-        { label: 'Preferred when away', help: 'The first route that is set up and turned on.', control: preferred ? `<span class="pm51-row-value">${h(preferred.name)}</span>${routeToken(preferred)}` : `<span class="pm51-row-value is-muted">None set up yet — set one up below</span>` }
-      ])
-    });
+    /* Refine: this tab was two cards, the first of which held two status rows and a button. It is one card now: the
+       ways in, in the order they are tried, with what is true right now as a line of facts above them. The guided
+       setup is the tab's one filled button; each way in keeps its own quiet "Set up". */
     const routes = PM51.section({
-      title: 'Routes, in the order they are tried', help: 'Local network stays first. Move the others to choose what is tried next when you are away.',
-      action: R.order === 'custom' ? PM51.link({ label: 'Use recommended order', action: 'pm51-servers-order-reset', cls: 'pm51-servers-order-reset' }) : `<span class="pm51-servers-order-mode">Recommended order</span>`,
-      body: PM51.list(routeItems(sorted), { cls: 'pm51-servers-routes' })
+      title: 'Ways in, in the order they are tried', help: 'Local network stays first. Move the others to choose what is tried next when you are away.',
+      action: { label: 'Set up a way in', icon: 'plus', small: true, primary: true, action: 'pm51-servers-away-new' },
+      body: PM51.facts([
+        { label: 'Right now', value: actual.name, end: routeToken(actual) },
+        { label: 'When away', value: preferred ? preferred.name : 'Nothing set up yet', end: preferred ? routeToken(preferred) : '' }
+      ], { action: R.order === 'custom' ? PM51.link({ label: 'Use recommended order', action: 'pm51-servers-order-reset', cls: 'pm51-servers-order-reset' }) : `<span class="pm51-servers-order-mode">Recommended order</span>` })
+        + PM51.list(routeItems(sorted), { cls: 'pm51-servers-routes' })
     });
     const hs = R.headscale || {}, pub = !!(R.funnel && R.funnel.enabled), headscaleOn = !!String(hs.address || '').trim();
     const advanced = PM51.advanced([
@@ -1033,7 +1091,7 @@
         ['Public access', pub ? 'On · Funnel' : 'Off']
       ]) + `<div class="pm51-servers-subhead">Route lifecycle names</div>` + PM51.kv(sorted.map(r => [r.name, `${r.status} → ${routeLifecycle(r)}`])) + `<div style="margin-top:10px"></div>` })
     ].join(''));
-    return overview + routes + advanced;
+    return routes + advanced;
   }
 
   /* ---------- Move & Copy ------------------------------------------------- */
@@ -1060,7 +1118,7 @@
     const conflicts = PM51.section({
       title: 'Conflicts',
       body: PM51.rows([
-        { label: 'When both sides changed', help: 'The same file changed on two devices.', control: PM51.dropdown(S.conflicts.policy, (CONFLICT_POLICIES.includes(S.conflicts.policy) ? CONFLICT_POLICIES : [S.conflicts.policy, ...CONFLICT_POLICIES]).map(x => ({ value: x, label: x })), { action: 'pm51-servers-conflict-set', label: 'When both sides changed' }) },
+        { label: 'When both sides changed', help: 'The same file changed on two devices.', control: PM51.dropdown(S.conflicts.policy, (CONFLICT_POLICIES.includes(S.conflicts.policy) ? CONFLICT_POLICIES : [S.conflicts.policy, ...CONFLICT_POLICIES]).map(x => ({ value: x, label: CONFLICT_SHORT[x] || x })), { action: 'pm51-servers-conflict-set', label: 'When both sides changed' }) },
         { label: 'Open conflicts', value: String(S.conflicts.open || 0), action: { label: 'View', action: 'pm51-servers-conflicts-view' } }
       ])
     });
@@ -1071,11 +1129,11 @@
   }
 
   function render() {
+    rfSeed();
     const tab = PM51.tab(ID, 'home');
     const body = tab === 'servers' ? renderServers() + sshSection() + keysSection() : tab === 'devices' ? renderDevices() : tab === 'away' ? renderAway() : tab === 'move' ? renderMove() : renderHome();
     return PM51.page({ id: ID, key: KEY, tabs: TABS, active: tab, body, quiet: [
       { label: 'Check server and devices', action: 'pm51-servers-diagnostics', data: { scope: tab } },
-      { label: 'Open Readiness & Doctor', action: 'pm51-go', data: { domain: 'system', workspace: 'doctor' } },
       { label: 'How servers and devices work', action: 'pm51-servers-help' }
     ] });
   }
@@ -1306,7 +1364,7 @@
       ]; })(),
       move: [{ title: 'Destination reachable', desc: S.move.destination || 'No destination chosen' }, { title: 'Open conflicts', desc: String(S.conflicts.open || 0) }, { title: 'SSH computers reachable', desc: `${sshRemotes().length} saved`, status: 'Example', tone: 'info' }]
     }[scope] || [];
-    PM51.check({ title: 'Server & Project Location diagnostics', steps });
+    PM51.check({ title: 'Servers & Remote Access check', steps });
   }
 
   /* ---------- actions ------------------------------------------------------ */

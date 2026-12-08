@@ -1,0 +1,163 @@
+/* Refine · every manager easier to look at (Concepts/settings-managers/fable-5.2-refine; managers/90-refine-frame.js).
+   A row is its name and its control. The sentence under a row, a section or a page shows when "Explain" is on. */
+
+/* ---- explanations on request ---- */
+#panel-settings > #pm-settings-root:not([data-rf-explain="on"]) :is(.setting-description, .pm51-row-help, .pm51-section-help, .o55-group-help, .workspace-separator > p, .pm51-stat-help, .pm51-field-help) { display: none; }
+
+/* ---- the Explain button, beside Page options ---- */
+#panel-settings .rf-explain { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 11px; border: 1px solid var(--k3-line); border-radius: var(--k3-radius-md, 8px); background: transparent; color: var(--k3-text-2); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+#panel-settings .rf-explain .icon, #panel-settings .rf-explain svg { width: 14px; height: 14px; }
+#panel-settings .rf-explain:is(:hover, :focus-visible) { color: var(--k3-text-1); border-color: var(--k3-line-strong, var(--k3-line)); }
+#panel-settings .rf-explain.is-on { color: var(--k3-accent); border-color: color-mix(in srgb, var(--k3-accent) 55%, transparent); background: color-mix(in srgb, var(--k3-accent) 10%, transparent); }
+
+/* ---- the rail: chapters by name ---- */
+#panel-settings .domain-list .domain-link .domain-sub { display: none; }
+#panel-settings .domain-list .domain-link { align-items: center; min-height: 36px; }
+#panel-settings .rf-rail-count { margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; display: inline-grid; place-items: center; border-radius: 9px; background: color-mix(in srgb, var(--k3-warn, #f7bd63) 26%, transparent); color: color-mix(in srgb, var(--k3-warn, #f7bd63) 45%, var(--k3-text-1)); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---- a manager's heading: its name, once (centred, as the tab strips are: Jared's FO-184) ---- */
+#panel-settings .workspace-separator { padding: 14px 4px 10px; margin: 0; border-bottom: 0; }
+#panel-settings .workspace-separator h2 { margin: 0; font-size: 17px; font-weight: 720; letter-spacing: -.015em; }
+#panel-settings .workspace-separator > p { margin: 4px auto 0; max-width: 72ch; }
+
+/* ---- rows: one line each ---- */
+#panel-settings > #pm-settings-root:not([data-rf-explain="on"]) .setting-row.o55-row { min-height: 42px; padding-top: 6px; padding-bottom: 6px; }
+#panel-settings > #pm-settings-root:not([data-rf-explain="on"]) .pm51-row { min-height: 40px; padding: 5px 0; }
+#panel-settings > #pm-settings-root:not([data-rf-explain="on"]) .pm51-section-head { padding: 11px 16px 9px; }
+/* (fifth pass, Jared 2026-11-23: "some spots where the text seems uneven ... the alignment, spacing")
+   A section inside a list's detail, inside More options or inside an opened row has no side padding of its own: its
+   title starts where its rows start. The rule above had pushed those titles 16 px to the right of their rows. */
+#panel-settings > #pm-settings-root:not([data-rf-explain="on"]) :is(.pm51-detail-content, .pm51-advanced-body, .pm51-acc-inner) .pm51-section .pm51-section-head { padding: 12px 0 6px; }
+/* A card's own rows start under its title: the body had 18 px of side padding against the title's 16. */
+#panel-settings .pm51-mgr .pm51-section-body { padding-left: 16px; padding-right: 16px; }
+/* Every one-line row of a page is one height, whatever its control (a switch made a 42 px row, a menu 46, a number
+   box 48, a plain value 40, so a card's lines were unevenly spaced). Pages only: the Customize dialogs keep theirs. */
+#panel-settings > #pm-settings-root:not([data-rf-explain="on"]) .workspace-block .setting-row.o55-row:not(.rf-policy-headrow) { min-height: 48px; }
+#panel-settings > #pm-settings-root:not([data-rf-explain="on"]) .workspace-block .pm51-rows > .pm51-row { min-height: 48px; }
+#panel-settings > #pm-settings-root:not([data-rf-explain="on"]) .o55-group-head { padding-top: 12px; padding-bottom: 2px; }
+
+/* ---- one tab strip per level: a chapter with one manager shows no chapter strip (the strips stay centred) ---- */
+#panel-settings .workspace-tabs.rf-one { display: none; }
+/* the first manager's name is already lit in the strip above it */
+#panel-settings .workspace-separator > .rf-first-title { display: none; }
+#panel-settings > #pm-settings-root:not([data-rf-explain="on"]) .workspace-separator.rf-first { padding: 0; }
+
+/* ---- facts: what is true right now ---- */
+#panel-settings .rf-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; min-height: 34px; padding: 2px 4px; font-size: 12.5px; color: var(--k3-text-2); }
+#panel-settings .rf-fact { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+#panel-settings .rf-fact-label { color: var(--k3-text-3); }
+#panel-settings .rf-fact-value { color: var(--k3-text-1); font-weight: 600; }
+#panel-settings .rf-facts-end { margin-left: auto; display: inline-flex; gap: 8px; }
+
+/* ---- More options: a quiet line, not a dashed box ---- */
+#panel-settings .pm51-mgr .pm51-advanced, #panel-settings .pm51-mgr .pm51-advanced[open] { border: 0; border-radius: 0; background: none; }
+#panel-settings .pm51-mgr .pm51-advanced > summary { display: inline-flex; min-height: 30px; padding: 0; color: var(--k3-text-3); font-weight: 600; }
+#panel-settings .pm51-mgr .pm51-advanced > summary:is(:hover, :focus-visible) { color: var(--k3-text-1); }
+#panel-settings .pm51-mgr .pm51-advanced[open] > .pm51-advanced-body { margin-top: 6px; padding: 2px 16px 12px; border: 1px solid var(--k3-line); border-radius: var(--k3-radius-md, 10px); background: var(--k3-surface-1); }
+
+/* ---- nothing here yet: one line ---- */
+#panel-settings .pm51-mgr .empty-state.pm51-empty { min-height: 0; padding: 8px 0 4px; border: 0; background: none; display: block; place-items: start stretch; justify-items: stretch; text-align: left; }
+#panel-settings .pm51-mgr .empty-state.pm51-empty > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px 8px; text-align: left; width: 100%; max-width: none; margin: 0; }
+#panel-settings .pm51-mgr .pm51-empty > div > :is(.icon, svg) { width: 14px; height: 14px; margin: 0; color: var(--k3-text-3); }
+#panel-settings .pm51-mgr .pm51-empty .empty-title { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--k3-text-2); }
+#panel-settings .pm51-mgr .pm51-empty .empty-copy { margin: 0; }
+#panel-settings .pm51-mgr .pm51-empty .empty-actions { margin: 0 0 0 auto; }
+#panel-settings > #pm-settings-root:not([data-rf-explain="on"]) .pm51-mgr .pm51-empty .empty-copy { display: none; }
+
+/* ---- counters: one line ---- */
+#panel-settings .pm51-mgr .pm51-stat { display: flex; align-items: baseline; gap: 8px; padding: 9px 16px; flex-wrap: wrap; }
+#panel-settings .pm51-mgr .pm51-stat-value { order: -1; margin: 0; font-size: 17px; }
+#panel-settings .pm51-mgr .pm51-stat-help { flex-basis: 100%; }
+
+/* ---- the list's add button says what it adds ---- */
+#panel-settings .pm51-mgr .pm51-roster .roster-head > .pm51-icon-btn[aria-label] { display: inline-flex; flex-direction: row; align-items: center; width: auto; height: 30px; padding: 0 10px 0 7px; gap: 5px; font-size: 12px; font-weight: 620; color: var(--k3-text-2); }
+#panel-settings .pm51-mgr .pm51-roster .roster-head > .pm51-icon-btn[aria-label]::after { content: attr(aria-label); white-space: nowrap; }
+
+/* ---- a list's detail starts with its rows (no "Details" heading over them) ---- */
+#panel-settings .pm51-mgr .pm51-detail-content > .rf-detail-rows { padding-top: 4px; }
+#panel-settings .pm51-mgr .pm51-section-body > .rf-facts { padding: 6px 0 2px; }
+#panel-settings .pm51-mgr .pm51-scroll > .rf-facts { margin-bottom: -6px; }
+
+/* ---- a page is a column you can read: a row's name and its control stay within reach on a wide window ---- */
+#panel-settings .domain-document { max-width: 1080px; margin-inline: auto; }
+
+/* ---- Providers: a tab's opening sentence is an explanation; the "other way to pay" note is a line, not a box;
+   the whole-list jobs are quiet ---- */
+/* only a tab's opening sentence: the same class also marks counts and short notes inside a manager, which stay */
+#panel-settings > #pm-settings-root:not([data-rf-explain="on"]) .pm51-mgr :is(.pm51-scroll > .o55-quiet-line, .o55-mgp-lead, .o55-tab-lead) { display: none; }
+#panel-settings .pm51-mgr .o55-pair { border: 0; background: none; padding: 2px 0 0; min-height: 0; }
+#panel-settings .pm51-mgr .o55-providers-tools { justify-content: flex-start; gap: 6px; }
+#panel-settings .pm51-mgr .o55-providers-tools .btn { min-height: 28px; padding: 0 9px; border-color: transparent; background: none; color: var(--k3-text-3); font-size: 12px; box-shadow: none; }
+#panel-settings .pm51-mgr .o55-providers-tools .btn:is(:hover, :focus-visible) { color: var(--k3-text-1); border-color: var(--k3-line); }
+
+/* ---- Customize Pip and Adjust NieR: the picture stays beside the parts ----
+   The picture, its meter, the presets and Play were the top of a long sheet; a small copy followed the scroll. Now the
+   parts scroll in the left column and the picture stays in the right one, at full size, in a wider sheet. */
+/* side by side from 900 px of window; below that, one column and the small copy that follows, as before */
+@media (min-width: 900px) {
+  /* the picture's column is no narrower than the picture was (Jared, 2026-11-21: narrower boxes cut off what happens
+     at the right) */
+  :is(#panel-settings, .pipe-host) .pipe { grid-template-columns: minmax(0, 1fr) minmax(360px, 46%); column-gap: 18px; row-gap: 0; }
+  :is(#panel-settings, .pipe-host) .pipe > * { grid-column: 1; }
+  :is(#panel-settings, .pipe-host) .pipe > * + * { margin-top: 16px; }
+  :is(#panel-settings, .pipe-host) .pipe > .pipe-top { grid-column: 2; grid-row: 1 / span 30; margin-top: 0; position: sticky; top: 0; align-self: start; grid-template-columns: minmax(0, 1fr); }
+  :is(#panel-settings, .pipe-host) .pipe > .pipe-dock { display: none; }
+  :is(#panel-settings, .pipe-host) .pipe > .pipe-reach { margin-top: 0; }
+  :is(#panel-settings, .o55nc-host) .o55nc { grid-template-columns: minmax(0, 1fr) minmax(360px, 46%); column-gap: 18px; row-gap: 0; }
+  :is(#panel-settings, .o55nc-host) .o55nc > * { grid-column: 1; }
+  :is(#panel-settings, .o55nc-host) .o55nc > * + * { margin-top: 18px; }
+  :is(#panel-settings, .o55nc-host) .o55nc > .o55nc-top { grid-column: 2; grid-row: 1 / span 30; margin-top: 0; position: sticky; top: 0; align-self: start; grid-template-columns: minmax(0, 1fr); }
+}
+/* what you just changed, under the picture, and a short ring around it */
+:is(#panel-settings, .pipe-host, .o55nc-host) .rf-changed { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; min-height: 20px; font-size: 12px; color: var(--k3-text-2); }
+:is(#panel-settings, .pipe-host, .o55nc-host) .rf-changed > i { font-style: normal; font-weight: 650; color: var(--accent-primary, var(--k3-accent)); }
+:is(#panel-settings, .pipe-host, .o55nc-host) .rf-changed > b { font-weight: 650; color: var(--k3-text-1); }
+:is(#panel-settings, .pipe-host, .o55nc-host) .rf-changed > small { flex-basis: 100%; font-size: 11.5px; color: var(--k3-text-3); }
+:is(#panel-settings, .pipe-host, .o55nc-host) .rf-pulse { outline: 2px solid var(--accent-primary, var(--k3-accent)); outline-offset: 2px; }
+
+/* ---- Limits & switching: each service on one line, with all of its own switching rules ---- */
+#panel-settings .setting-row.o55-row.rf-policy-row .setting-control { max-width: none; flex-wrap: wrap; }
+#panel-settings .rf-policy-row .rf-policy-reset { font-size: 11.5px; font-weight: 500; }
+/* the columns are the row's own: a 44 px switch and three 196 px fields, 12 px apart (61-providers.css) */
+#panel-settings .rf-policy-head { display: grid; grid-template-columns: 44px repeat(3, 196px); gap: 12px; justify-content: end; padding: 0 60px 2px 0; font-size: 11px; font-weight: 600; color: var(--k3-text-3); }
+
+/* ---- Settings Home: the search box leads ----
+   The headline and its paragraph said what the search box already says; the paragraph shows with Explain on. */
+#panel-settings .home-hero > :is(.home-eyebrow, .home-title) { display: none; }
+#panel-settings > #pm-settings-root:not([data-rf-explain="on"]) .home-hero > .home-lede { display: none; }
+#panel-settings .domain-rail .side-link.active .rf-rail-count { background: color-mix(in srgb, currentColor 20%, transparent); color: inherit; }
+
+/* ---- Customize Pip: the six places Pip appears, each a small scene (kit.d/29-pip-editor.js whereScenes) ----
+   A scene is a few lines of the place (a sheet with its close cross, list rows, the Orbit's ring, a plan's page, a menu,
+   an empty box); Pip is in it while that part is on, and the scene is dimmed while it is off. */
+:is(#panel-settings, .pipe-host) .rf-where { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+:is(#panel-settings, .pipe-host) .rf-where-tile { margin: 0; display: grid; justify-items: center; gap: 2px; padding: 7px 4px 5px; border: 1px solid var(--k3-line); border-radius: 10px; opacity: .5; }
+:is(#panel-settings, .pipe-host) .rf-where-tile.is-on { opacity: 1; }
+:is(#panel-settings, .pipe-host) .rf-where-tile figcaption { font-size: 11px; line-height: 1.3; color: var(--k3-text-3); }
+:is(#panel-settings, .pipe-host) .rf-where-tile.is-on figcaption { color: var(--k3-text-2); }
+:is(#panel-settings, .pipe-host) .rf-where-art { position: relative; width: 66px; height: 42px; --rf-ink: color-mix(in srgb, var(--k3-text-1) 46%, transparent); }
+:is(#panel-settings, .pipe-host) .rf-where-art::before, :is(#panel-settings, .pipe-host) .rf-where-art::after { content: ''; position: absolute; box-sizing: border-box; }
+:is(#panel-settings, .pipe-host) .rf-where-pip { position: absolute; display: none; line-height: 0; }
+:is(#panel-settings, .pipe-host) .rf-where-tile.is-on .rf-where-pip { display: block; }
+:is(#panel-settings, .pipe-host) .rf-where-pip .pmx-mark[data-size] { --pmx-mark-size: 22px; }
+/* a sheet: its top edge and the close cross; Pip sits by the cross */
+:is(#panel-settings, .pipe-host) .rf-w-sheet-hosts::before { inset: 14px 3px 0 3px; border: 1.5px solid var(--rf-ink); border-bottom: 0; border-radius: 7px 7px 0 0; }
+:is(#panel-settings, .pipe-host) .rf-w-sheet-hosts::after { right: 9px; top: 20px; width: 8px; height: 8px; background: linear-gradient(45deg, transparent 43%, var(--rf-ink) 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, var(--rf-ink) 43% 57%, transparent 57%); }
+:is(#panel-settings, .pipe-host) .rf-w-sheet-hosts .rf-where-pip { right: 20px; top: 2px; }
+/* a list: three rows, each with a status mark; Pip's face is the first row's mark */
+:is(#panel-settings, .pipe-host) .rf-w-status-faces::before { left: 26px; right: 4px; top: 9px; height: 28px; background: linear-gradient(var(--rf-ink), var(--rf-ink)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--rf-ink), var(--rf-ink)) 0 13px / 78% 2px no-repeat, linear-gradient(var(--rf-ink), var(--rf-ink)) 0 26px / 90% 2px no-repeat; }
+:is(#panel-settings, .pipe-host) .rf-w-status-faces::after { left: 11px; top: 20px; width: 5px; height: 5px; border-radius: 50%; background: var(--rf-ink); box-shadow: 0 13px 0 var(--rf-ink); }
+:is(#panel-settings, .pipe-host) .rf-w-status-faces .rf-where-pip { left: 2px; top: -3px; }
+/* the Orbit: its ring and one helper on it; Pip in the middle */
+:is(#panel-settings, .pipe-host) .rf-w-working-orbit::before { left: 12px; top: 0; width: 42px; height: 42px; border: 1.5px dashed var(--rf-ink); border-radius: 50%; }
+:is(#panel-settings, .pipe-host) .rf-w-working-orbit::after { left: 49px; top: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-primary, var(--k3-accent)); }
+:is(#panel-settings, .pipe-host) .rf-w-working-orbit .rf-where-pip { left: 22px; top: 8px; }
+/* a plan: a page of lines; Pip holds it up */
+:is(#panel-settings, .pipe-host) .rf-w-plans::before { left: 6px; top: 2px; width: 34px; height: 40px; border: 1.5px solid var(--rf-ink); border-radius: 4px; background: linear-gradient(var(--rf-ink), var(--rf-ink)) 6px 8px / 18px 2px no-repeat, linear-gradient(var(--rf-ink), var(--rf-ink)) 6px 16px / 13px 2px no-repeat, linear-gradient(var(--rf-ink), var(--rf-ink)) 6px 24px / 18px 2px no-repeat; }
+:is(#panel-settings, .pipe-host) .rf-w-plans .rf-where-pip { left: 38px; top: 14px; }
+/* the wand menu: a menu of three lines; Pip at its top */
+:is(#panel-settings, .pipe-host) .rf-w-wand-menu::before { left: 8px; right: 8px; top: 18px; bottom: 0; border: 1.5px solid var(--rf-ink); border-bottom: 0; border-radius: 6px 6px 0 0; background: linear-gradient(var(--rf-ink), var(--rf-ink)) 7px 7px / 26px 2px no-repeat, linear-gradient(var(--rf-ink), var(--rf-ink)) 7px 15px / 20px 2px no-repeat; }
+:is(#panel-settings, .pipe-host) .rf-w-wand-menu .rf-where-pip { left: 22px; top: -4px; }
+/* an empty list: a dashed box with nothing in it; Pip rests there */
+:is(#panel-settings, .pipe-host) .rf-w-empty-lists::before { inset: 3px 5px; border: 1.5px dashed var(--rf-ink); border-radius: 7px; }
+:is(#panel-settings, .pipe-host) .rf-w-empty-lists .rf-where-pip { left: 22px; top: 9px; }

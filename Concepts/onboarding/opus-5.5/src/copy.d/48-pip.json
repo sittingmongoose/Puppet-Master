@@ -109,7 +109,7 @@
         },
         "pairing:code": {
           "title": "Enter the code it shows",
-          "text": "Read the code on a device that already uses it (Settings › Server & Project Location › Pair a device), or on its own page at home, and type it here. Good when no other device is at hand.",
+          "text": "Read the code on a device that already uses it (Settings › Servers & Remote Access › Pair a device), or on its own page at home, and type it here. Good when no other device is at hand.",
           "expert": "Pairing by code: the one-time 8-character code from Pair a device in Settings, or the Server's own page; entering it proves this device is with you before it is trusted."
         },
         "pairing:qr": {
@@ -429,8 +429,8 @@
         },
         "field:link": {
           "title": "Remote Link or its code",
-          "text": "The link your Server made, or the short code it shows. Your Server shows them in Settings › Server & Project Location › Away From Home.",
-          "expert": "The Server-issued Remote Link (or its short code) from Settings › Server & Project Location › Away From Home; pairing still follows."
+          "text": "The link your Server made, or the short code it shows. Your Server shows them in Settings › Servers & Remote Access › Away From Home.",
+          "expert": "The Server-issued Remote Link (or its short code) from Settings › Servers & Remote Access › Away From Home; pairing still follows."
         },
         "tsSignIn": {
           "title": "Sign in to Tailscale",
@@ -1432,7 +1432,7 @@
         "summary:away": {
           "title": "Away from home",
           "text": "Reaching it when you're out isn't set up yet. Finish it any time in Settings.",
-          "expert": "The remote route was left for later; Settings › Server & Project Location › Away From Home sets it up."
+          "expert": "The remote route was left for later; Settings › Servers & Remote Access › Away From Home sets it up."
         }
       },
       "nas-find": {
@@ -1657,7 +1657,7 @@
         "later": {
           "title": "Do this later",
           "text": "Stops here without setting it up. Nothing else changes. Finish it any time in Settings.",
-          "expert": "Leaves the route not set up; Settings › Server & Project Location › Away From Home resumes it."
+          "expert": "Leaves the route not set up; Settings › Servers & Remote Access › Away From Home resumes it."
         },
         "person:tsSignIn": {
           "title": "Sign in to Tailscale",
