@@ -6,7 +6,7 @@
 - **Base:** frozen main `29b05adb999da563377a8ffe645f5b1535e21317`. R2 first ran on `363ffc93ef` (DG5's follow-up head). T406 then moved main to `29b05adb99`, so R2 reran from scratch on that head, as the runbook requires; the `363ffc93ef` run is a cross-check that never lands.
 - **Driver:** `/mnt/Cursor/PuppetMaster-Evidence/governance-reseal-r2-20261208/reseal.py`, sha256 `927b7bfbccf89be1cfbeda2be06027289b0d0899d2658e9a9294790171343a7a` (`driver.sha256`). It is S11's driver (`reseal.py.s11`, identical sha256 to S11's) with census paths gated off unless `R2_CENSUS=1`; R2 ran with `R2_CENSUS=0`, where the driver keeps S11's allowlists and stops on any shard change.
 - **Run scripts:** `r2-run-v2.sh` (sha256 `9185fe716cf8cc0da171fb0f867de385e1b44959ad871b31e068bc0d09b60333`), then the post-step `r2-post-summary-v2.sh` (sha256 `100badfc0ba5f4d94766d18fddfe0a58418dd8894850981353f3a8c06d38aca1`) with `r2-evidence-summary-v2.py` (sha256 `80714b12005c6fecc3eced5a151aa3822a31220e47dd984b32f191dd102a14e1`), all in the same folder.
-- **Runbook:** `streams/P-reseal/r2-20261208/R2-RUNBOOK-v9.md` in the program share.
+- **Runbook:** `streams/P-reseal/r2-20261208/R2-RUNBOOK-v9.md` in the program share for the run; `R2-RUNBOOK-v10.md` for the landing (§D).
 
 ## The chain on main
 `git merge-base --is-ancestor` holds for each of these, in this order:
@@ -58,7 +58,8 @@
 
 After the post-step, `after-summary/summary.json` shows spec-lock, evidence, plan-graph, readiness, migration-002 and migration-current at 0.
 
-## Residuals (not governance staleness; not R2's)
+## Residuals (outside R2's reseal scope)
+Most of these rows are staleness of the audit closure registry and the audit status index, which stream C owns and S13 re-audits: the landing check's own classifier reads 545 of the 546 closure rows and 1 of the 2 status-index rows as stale. They are outside the seven governed paths a reseal refreshes, so R2 leaves them as the baseline at `29b05adb99` records them.
 - **run-gates and audit-governance, 2 each:** the 600-second subprocess timeouts of `validate-audit-closure` and `validate-audit-status-index` while two R2 runs shared the machine. Their standalone reruns (`proof/rerun-audit-closure.*`, `proof/rerun-audit-status-index.*`) exit 1 with 545 closure validator errors plus 1 aggregate finding for 64 reopened rows (546), and 2 status-index findings (`stale_audit_status_index`, `stale_current_audit_status_markdown`): the baseline's 546 + 2. They equal the cross-check run's reruns row for row, except the current hash in 4 stale-evidence rows (registry lines 471 and 735) that name the buildability report and the node readiness report, which R2 rewrote. These are stream C's closure rows (S13 re-audit) and the audit status index; on the cross-check run, the Astra review matched all 548 rerun rows to the landing baseline at `29b05adb99`, 0 added and 0 missing.
 - **datetime-inventory, 101:** 11 `inventory_node_changed`, 45 `stale_scan_exclusion`, 45 `unclassified_mentioning_container`, the same multiset before and after. They belong to the datetime inventory owner, outside the reseal.
 
@@ -67,11 +68,12 @@ Per Jared's rule: at most 3 cheap rounds, then exactly one Astra max on codex_pa
 - `R2-LINT-neon.md` (Neon xhigh, 2/14/5) and `R2-RECHECK-r2-neon.md` (Neon xhigh, 0/6/5), on the runbook and run scripts;
 - `R2-REVIEW-astra.md` (Astra 6.2 max, 2/2/3, on the cross-check commit `8a9006a892`), fixed in runbook v8 and the post-step;
 - `R2-CONFIRM-wonder.md` (Wonder Full max, PASS, 0/0/4 new) and `R2-FRESH-neon.md` (Neon xhigh, 0/2/6), fixed in runbook v9 and the v2 post-step;
-- the final round on this commit, Sol 6.2 max (`R2-FINAL-sol.md`) and Neon xhigh (`R2-FINAL-neon.md`).
+- the final round on the first record commit `46031c3644`: Sol 6.2 max (`R2-FINAL-sol.md`, 1/1/3) and Neon xhigh (`R2-FINAL-neon.md`, 0/2/2). Their findings were in the landing steps and this record's residual wording; the governed outputs passed. Fixed in runbook v10 and this record;
+- the second final round on this commit, Sol 6.2 max (`R2-FINAL2-sol.md`) and Neon xhigh (`R2-FINAL2-neon.md`).
 
 ## Landing
-- Under the lock, per runbook v9 §D.
-- The landing check must report only the residuals above, judged against its bound baseline. The reseal itself clears every governance staleness.
+- Under the lock, per runbook v10 §D.
+- The landing check must report only the residuals above, judged against its bound baseline. The reseal clears the staleness of its own targets (Spec Lock, evidence, plan graph, readiness and both migration checks); the residual staleness rows above are outside its scope.
 - Publish to GitHub and the NAS backup before releasing the lock.
 - Then a snapshot-current (`pds-20261208-008-current-planunit-snapshot`, `--expected-doc-count` from `current_run.json`, `--supersedes-run-id pds-20261208-007-current-planunit-snapshot`) and baseline follow-up.
 - `recorded-at` = the reseal commit; `landed-as` = the follow-up commit. Both are filled in by the landing mail.
