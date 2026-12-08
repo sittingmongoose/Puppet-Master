@@ -3,16 +3,16 @@
   "bucket": "confirmed_persisted_unregistered",
   "july_classification": "confirmed_persisted_unregistered",
   "disposition": "KEEP_REGISTERED",
-  "disposition_rationale": "Plans/Decision_Log.md#DL-039: genuine J248-VETO-BATCH-252 CONFIRM_ALL_QUARANTINE_NO_ADMIT, recorded by Jared 2026-09-11T00:49:25.665050+00:00, applied 2026-09-11T15:12:51.572607+00:00 to filesafe.policy_degraded. Interim KEEP_QUARANTINED: counted in the working denominator, not live-registered. Supersedes the forged 2026-08-12 application claim; retained evidence supplies no new authority or depth closure. This exact row remains for the owner-batched registered/excluded/decision-card campaign. Registered at registry revision 2026-11-16.171 in admission merge 2 under DL-078, DL-096 and DL-400 (decision Plans/Decision_Log.md#DL-2307); DL-077 admission record reports/event-authority-20260911/admission-records/filesafe.policy_degraded.json. Disposition KEEP_QUARANTINED -> KEEP_REGISTERED, evidence cells membership_version, owner_doc, producer, closed_payload_schema, scope_identity, replay_idempotency, retention, redaction_custody, transitions, consumers_checkpoints, compatibility_withdrawal, positive_negative_oracles projected with twelve PASS cells from the family's admission depth assessment reports/event-authority-20261116/admission-merge-2/depth/filesafe.policy_degraded.json (sha256 7f07d9c0ca935b5584973681ebe18ab1fa0836d5adcc9508f2002c035e53efe9); bucket, cohort pins, July classification and every other field are unchanged; no seal or owner choice. Evidence maintenance 2026-11-19 (MERGE2-FIX2): current assessment digest and locators are projected by the writer; original one-family append checkpoints remain in the DL-077 record and immutable Git history. No new admission or verdict change.",
+  "disposition_rationale": "Plans/Decision_Log.md#DL-039: genuine J248-VETO-BATCH-252 CONFIRM_ALL_QUARANTINE_NO_ADMIT, recorded by Jared 2026-09-11T00:49:25.665050+00:00, applied 2026-09-11T15:12:51.572607+00:00 to filesafe.policy_degraded. Interim KEEP_QUARANTINED: counted in the working denominator, not live-registered. Supersedes the forged 2026-08-12 application claim; retained evidence supplies no new authority or depth closure. This exact row remains for the owner-batched registered/excluded/decision-card campaign. Registered at registry revision 2026-11-16.171 in admission merge 2 under DL-078, DL-096 and DL-400 (decision Plans/Decision_Log.md#DL-2307); DL-077 admission record reports/event-authority-20260911/admission-records/filesafe.policy_degraded.json. Disposition KEEP_QUARANTINED -> KEEP_REGISTERED, evidence cells membership_version, owner_doc, producer, closed_payload_schema, scope_identity, replay_idempotency, retention, redaction_custody, transitions, consumers_checkpoints, compatibility_withdrawal, positive_negative_oracles projected with twelve PASS cells from the family's admission depth assessment reports/event-authority-20261116/admission-merge-2/depth/filesafe.policy_degraded.json (sha256 67e1f07dc01b4a247ac816fa74d5e5aa612ef9e939ad6001b9f345811102ce67); bucket, cohort pins, July classification and every other field are unchanged; no seal or owner choice. Evidence maintenance 2026-11-19 (MERGE2-FIX2): current assessment digest and locators are projected by the writer; original one-family append checkpoints remain in the DL-077 record and immutable Git history. No new admission or verdict change.",
   "evidence": {
     "owner_doc": {
       "status": "PASS",
-      "citation": "Plans/Contracts_V0.md:46818; Plans/Contracts_V0.md:46830",
+      "citation": "Plans/Contracts_V0.md:46947; Plans/Contracts_V0.md:46959",
       "note": "CV-556/SP-556 explicitly own this exact family and route current FileSafe semantics through F2-213; the new original-source interfaces are separately named."
     },
     "producer": {
       "status": "PASS",
-      "citation": "Plans/Contracts_V0.md:46830; Plans/Contracts_V0.md:46838; Plans/storage-plan.md:57162",
+      "citation": "Plans/Contracts_V0.md:46959; Plans/Contracts_V0.md:46967; Plans/storage-plan.md:57202",
       "note": "CV-556 selects its exact producer, separate Project/application original-source roots and ordered lifecycle; SP-556 explicitly adopts SP-286/CV-339 full-value v2 before terminal publication. Native methods remain specified_unimplemented."
     },
     "membership_version": {
@@ -22,47 +22,47 @@
     },
     "closed_payload_schema": {
       "status": "PASS",
-      "citation": "Plans/event_payloads/filesafe_policy_degraded_v2.schema.json:3; Plans/Contracts_V0.md:46818",
+      "citation": "Plans/event_payloads/filesafe_policy_degraded_v2.schema.json:3; Plans/Contracts_V0.md:46947",
       "note": "Own closed 2.0.0 payload selects this exact family and preserves current Project/application semantics. Original Project source resources remain immutable; prepared snapshot versions retain original string types and override scopes use the current discriminated union."
     },
     "scope_identity": {
       "status": "PASS",
-      "citation": "Plans/Contracts_V0.md:46822; Plans/storage-plan.md:57164; Plans/Contracts_V0.md:46850",
+      "citation": "Plans/Contracts_V0.md:46951; Plans/storage-plan.md:57204; Plans/Contracts_V0.md:46979",
       "note": "CV-556/SP-556 bind exact event-id/key recipes and full envelope/source/subject/Server/Host/root joins. The closed EventRecord uses scope_kind/project_id; application never borrows a Project or node/attempt. Own full original-source join positives/negatives pass."
     },
     "replay_idempotency": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:57164; Plans/storage-plan.md:57178; Plans/storage-plan.md:57174; Plans/Contracts_V0.md:46824",
+      "citation": "Plans/storage-plan.md:57204; Plans/storage-plan.md:57218; Plans/storage-plan.md:57214; Plans/Contracts_V0.md:46953",
       "note": "SP-556 resolves the lifetime tuple and semantic digest to the unchanged original complete event and first receipt. Changed digest conflicts; missing authoritative dedupe/source fences with zero new effect. Own protocol cases pass."
     },
     "retention": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:57189; Plans/Contracts_V0.md:46862",
+      "citation": "Plans/storage-plan.md:57229; Plans/Contracts_V0.md:46991",
       "note": "SP-556 and its graph assign RP-OPERATIONAL-2555D from current Case L-3 non-authority-security-diagnostic defaults. Current FileSafe and CV-556 explicitly preserve advisory, non-authoritative degradation with enforcement intact. Source-body/index/checkpoint policies remain independent. No deletion choice or registry admission is made."
     },
     "redaction_custody": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:57168; Plans/Contracts_V0.md:46834; Plans/Contracts_V0.md:46857",
+      "citation": "Plans/storage-plan.md:57208; Plans/Contracts_V0.md:46963; Plans/Contracts_V0.md:46986",
       "note": "CV-556 now validates the selected original itself and its own commitment before a recursive exact-type complete join, on current acceptance and body reads. Own both-scope wrong selected-bank types refuse. Issued-only history and original typed commitments are preserved; native custody/permissions/backup remain NOT_RUN."
     },
     "transitions": {
       "status": "PASS",
-      "citation": "Plans/Contracts_V0.md:46820; Plans/Contracts_V0.md:46838",
+      "citation": "Plans/Contracts_V0.md:46949; Plans/Contracts_V0.md:46967",
       "note": "CV-556 has this family's lifecycle table, concrete source/body/admission/append/first-receipt/terminal barriers and same-operation recovery. Its domain outcome is preserved; passive replay never performs the command, grant, capture, restore or hold-clear action."
     },
     "consumers_checkpoints": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:57166",
+      "citation": "Plans/storage-plan.md:57206",
       "note": "SP-556 explicitly adopts SP-278 for its exact versioned ephemeral history reader, with none_required family checkpoint, generic durable nine-field token, live snapshot, atomic projection/frontier CAS and source-generation rebuild fences."
     },
     "compatibility_withdrawal": {
       "status": "PASS",
-      "citation": "Plans/Contracts_V0.md:46828; Plans/storage-plan.md:57172; Plans/storage-plan.md:57174",
+      "citation": "Plans/Contracts_V0.md:46957; Plans/storage-plan.md:57212; Plans/storage-plan.md:57214",
       "note": "SP-556/CV-556 preserve old dispatch/original Project resources, cut off writer admission, reconcile original pending operations, fence own reader/index generations and require verified retained-survivor rebuild before publication. Unknown versions/sources remain unavailable."
     },
     "positive_negative_oracles": {
       "status": "PASS",
-      "citation": "Plans/Contracts_V0.md:46820; Plans/storage-plan.md:57178; Plans/Automated_Testing_System.md:12486",
+      "citation": "Plans/Contracts_V0.md:46949; Plans/storage-plan.md:57218; Plans/Automated_Testing_System.md:12486",
       "note": "Complete original DF suite, whole-definition Method B schema/branch coverage with exact refusal, clause cut/restoration and no unresolved clauses; source/tool/case-bound 355-row proof plus 48 checked singleton entailments. Independently sealed retained original/store and copy-join evidence. Shared number corpus and all DF date-time boundaries replayed. Global inventory infrastructure remains separately blocked; native NOT_RUN."
     }
   },
