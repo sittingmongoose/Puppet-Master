@@ -23,7 +23,7 @@
  "registry_row_sha256": "13437b318ad8908779bb78a6740b9c0b0eb79b63b991913b73e42654cfe0ad56",
  "depth_assessment": {
   "path": "reports/event-authority-20261116/admission-merge-2/revisions/approval.chat_tool_resolved.json",
-  "sha256": "9e116c3ae0c284b80947418edb8803c88034fbce9632f2f40bdfc46fa8093723"
+  "sha256": "1bac994448dd8e15d55bc41f05a6ee0e3fd5db60f08cb825f9958dd5d9f54761"
  },
  "admission_landing": {
   "commit": "102a7e99e80aa159f98e685a6730b2245056a49b",

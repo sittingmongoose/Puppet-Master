@@ -3,7 +3,7 @@
   "bucket": "confirmed_persisted_unregistered",
   "july_classification": "confirmed_persisted_unregistered",
   "disposition": "KEEP_REGISTERED",
-  "disposition_rationale": "Plans/Decision_Log.md#DL-039: genuine J248-VETO-BATCH-252 CONFIRM_ALL_QUARANTINE_NO_ADMIT, recorded by Jared 2026-09-11T00:49:25.665050+00:00, applied 2026-09-11T15:12:51.572607+00:00 to memory.gist_state_changed. Interim KEEP_QUARANTINED: counted in the working denominator, not live-registered. Supersedes the forged 2026-08-12 application claim; retained evidence supplies no new authority or depth closure. This exact row remains for the owner-batched registered/excluded/decision-card campaign. Registered at registry revision 2026-11-15.16 in admission merge 1 under DL-078, DL-096 and DL-400 (decision Plans/Decision_Log.md#DL-535); DL-077 admission record reports/event-authority-20260911/admission-records/memory.gist_state_changed.json. Disposition KEEP_QUARANTINED -> KEEP_REGISTERED, evidence cells membership_version, owner_doc, producer, closed_payload_schema, scope_identity, replay_idempotency, retention, redaction_custody, transitions, consumers_checkpoints, compatibility_withdrawal, positive_negative_oracles projected with twelve PASS cells from the family's admission depth assessment reports/event-authority-20261114/admission-merge-1/depth/memory.gist_state_changed.json (sha256 7c8ad07d7836b5da57a9b2d83c6738355975dd11bcab8e6c748c43eee3cd7028); bucket, cohort pins, July classification and every other field are unchanged; no seal or owner choice.",
+  "disposition_rationale": "Plans/Decision_Log.md#DL-039: genuine J248-VETO-BATCH-252 CONFIRM_ALL_QUARANTINE_NO_ADMIT, recorded by Jared 2026-09-11T00:49:25.665050+00:00, applied 2026-09-11T15:12:51.572607+00:00 to memory.gist_state_changed. Interim KEEP_QUARANTINED: counted in the working denominator, not live-registered. Supersedes the forged 2026-08-12 application claim; retained evidence supplies no new authority or depth closure. This exact row remains for the owner-batched registered/excluded/decision-card campaign. Registered at registry revision 2026-11-15.16 in admission merge 1 under DL-078, DL-096 and DL-400 (decision Plans/Decision_Log.md#DL-535); DL-077 admission record reports/event-authority-20260911/admission-records/memory.gist_state_changed.json. Disposition KEEP_QUARANTINED -> KEEP_REGISTERED, evidence cells membership_version, owner_doc, producer, closed_payload_schema, scope_identity, replay_idempotency, retention, redaction_custody, transitions, consumers_checkpoints, compatibility_withdrawal, positive_negative_oracles projected with twelve PASS cells from the family's admission depth assessment reports/event-authority-20261114/admission-merge-1/depth/memory.gist_state_changed.json (sha256 6da6850c824a5b2a94874477602b6218013cdfe7a193746eaefc0c04c01b6982); bucket, cohort pins, July classification and every other field are unchanged; no seal or owner choice.",
   "working_bucket": "confirmed_persisted_unregistered",
   "cohort_pins": [
     "july248"
@@ -11,7 +11,7 @@
   "evidence": {
     "owner_doc": {
       "status": "PASS",
-      "citation": "Plans/assistant-memory-subsystem.md:4804; Plans/Automated_Testing_System.md:11710",
+      "citation": "Plans/assistant-memory-subsystem.md:4804; Plans/Automated_Testing_System.md:11711",
       "note": "Exact per-family semantic, Contracts and Storage units govern this draft."
     },
     "producer": {
@@ -41,12 +41,12 @@
     },
     "retention": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:53684; Plans/storage-plan.md:53685",
+      "citation": "Plans/storage-plan.md:53686; Plans/storage-plan.md:53687",
       "note": "Adopts the exact per-name G03/G10 indefinite assignment landed as Plans/Decision_Log.md#DL-401 (Case L-3, Card 1 retention assignments); lineage pin kept, integration prerequisite discharged by the batch-1 landing."
     },
     "redaction_custody": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:53742; scripts/pm_card2_events.py:1293",
+      "citation": "Plans/storage-plan.md:53744; scripts/pm_card2_events.py:1293",
       "note": "B2 and the Browser numeric ranges closed in part 2A; SP-1101 retained custody closed in part 2B: retained reads resolve through the shared RetainedDispatcher from the sealed custody catalogue before any original check, the sealed card2@1 tuple pins the EventRecord and payload schema bytes and field profiles, and a Store outside custody or an unsupported sealed recipe refuses with no fallback, whatever the case's own authentic/verified flags say (p2b/sp1101/unsealed-store/*, p2b/sp1101/unsupported-recipe/*, p2b/sp1101/case-recipe-label-ignored). Large-metadata originals stay readable (p2b/sp1101/large-sequence/*, sequence_id 2^64-1). Residual, stated: in this static model the binding's source commitment is computed from the single copy of the original bytes (the original's value is verified by the orig_* and historical_record rows), and an original with no sealed receipt of its own takes its Store's sealed default card2@1, the only recipe. Native custody NOT_RUN."
     },
     "transitions": {
@@ -56,7 +56,7 @@
     },
     "consumers_checkpoints": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:53715; Plans/storage-plan.md:53727",
+      "citation": "Plans/storage-plan.md:53717; Plans/storage-plan.md:53729",
       "note": "Exact ephemeral history reader adopts actual complete SP-278 index/token/fences; no independent family projection or checkpoint exists."
     },
     "compatibility_withdrawal": {
@@ -66,7 +66,7 @@
     },
     "positive_negative_oracles": {
       "status": "PASS",
-      "citation": "Plans/Automated_Testing_System.md:11722; scripts/pm_card2_events.py:73",
+      "citation": "Plans/Automated_Testing_System.md:11723; scripts/pm_card2_events.py:73",
       "note": "Every refusal is one of 569 named guard-table rows; the gated tool (004bdedd63) rerun at the part 2B head credits the proved rows exactly as reported in DCN.md \"Sweep part 2B\"; entailed rows sit alone with written proofs. The timestamp review is no longer interim: each field is checked by the shared date_time with its named profile, and each run requires every lane-recorded leak to refuse at every field with the shared Refusal reason as the validator's error cause. SP-1101 has retained positives (owner-valid lowercase, offset, leap-second, long-fraction and 2^64-1 sequence originals) and forgery negatives (unsealed Store, unsupported sealed recipe), plus replaced-resource, weakened-profile and caller-override trials. Witnesses: 112 p2b witnesses and 68 p2b controls in Plans/card2_event_p2a_cases.json."
     }
   },
