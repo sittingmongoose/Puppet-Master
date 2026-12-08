@@ -248,22 +248,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1208",
-       "line_start": 60914,
-       "line_end": 60914,
+       "line_start": 60931,
+       "line_end": 60931,
        "quote": "Generation invariants for forge.mirror.sync_completed: correct ID recipes, actual seed-issuance",
        "quote_check": "exact",
        "quote_scope": "unit SP-1208, Plans/storage-plan.md:60568-60758",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1208",
-       "line_start": 60859,
-       "line_end": 60859,
+       "line_start": 60876,
+       "line_end": 60876,
        "quote": "The forge.mirror.sync_completed count-equality oracle uses a completely covered prefix with one exact",
        "quote_check": "exact",
        "quote_scope": "unit SP-1208, Plans/storage-plan.md:60568-60758",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
       }
      ],
      "carried_from": {

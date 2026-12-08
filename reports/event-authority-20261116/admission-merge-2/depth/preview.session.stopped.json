@@ -61,7 +61,7 @@
        "quote": "preview.session.stopped owner contract",
        "quote_check": "exact",
        "quote_scope": "unit SMPFS-317, Plans/Section15_MVP_Promoted_Features_Spec.md:17710-17901",
-       "file_sha256": "ac4d2661092b6885dba23a125fb0c8ea2dcbf680d8614a64e640ba0a5b7097ba",
+       "file_sha256": "8706e3e9e43d6f941670d17915308f6edd598d40e303f66a28749b31cee3c2b4",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "SMPFS-317",
@@ -92,7 +92,7 @@
        "quote": "Producer: PreviewSession owner consumes cmd.orchestrator.preview_stop and records actual runtime closure as runtime_state\n  closed after managed resources settle. UI restore intent s",
        "quote_check": "exact",
        "quote_scope": "unit SMPFS-317, Plans/Section15_MVP_Promoted_Features_Spec.md:17710-17901",
-       "file_sha256": "ac4d2661092b6885dba23a125fb0c8ea2dcbf680d8614a64e640ba0a5b7097ba",
+       "file_sha256": "8706e3e9e43d6f941670d17915308f6edd598d40e303f66a28749b31cee3c2b4",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "SMPFS-317",
@@ -110,7 +110,7 @@
        "quote": "Round 7 authenticated history for preview.session.stopped: retained read, checkpoint and rebuild accept supported\n  1.0.0 originals written with projector_replay_only as well as dedu",
        "quote_check": "exact",
        "quote_scope": "unit SMPFS-317, Plans/Section15_MVP_Promoted_Features_Spec.md:17710-17901",
-       "file_sha256": "ac4d2661092b6885dba23a125fb0c8ea2dcbf680d8614a64e640ba0a5b7097ba",
+       "file_sha256": "8706e3e9e43d6f941670d17915308f6edd598d40e303f66a28749b31cee3c2b4",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "SMPFS-317",
@@ -208,7 +208,7 @@
        "quote": "Idempotency key is sha256(canonical MessagePack array [\"preview.session.stopped\",\n  \"1.0.0\", actual project_id, preview_subject_id, preview_session_id, preview_revision]). Changed by",
        "quote_check": "exact",
        "quote_scope": "unit SMPFS-317, Plans/Section15_MVP_Promoted_Features_Spec.md:17710-17901",
-       "file_sha256": "ac4d2661092b6885dba23a125fb0c8ea2dcbf680d8614a64e640ba0a5b7097ba",
+       "file_sha256": "8706e3e9e43d6f941670d17915308f6edd598d40e303f66a28749b31cee3c2b4",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "SMPFS-317",
@@ -239,7 +239,7 @@
        "quote": "Replay: lost acknowledgement returns original receipt, event_id and frozen payload; retry uses original outcome\n  custody without repeating capture, thread creation, launch, stop, re",
        "quote_check": "exact",
        "quote_scope": "unit SMPFS-317, Plans/Section15_MVP_Promoted_Features_Spec.md:17710-17901",
-       "file_sha256": "ac4d2661092b6885dba23a125fb0c8ea2dcbf680d8614a64e640ba0a5b7097ba",
+       "file_sha256": "8706e3e9e43d6f941670d17915308f6edd598d40e303f66a28749b31cee3c2b4",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "SMPFS-317",
@@ -257,7 +257,7 @@
        "quote": "Round 7 authenticated history for preview.session.stopped: retained read, checkpoint and rebuild accept supported\n  1.0.0 originals written with projector_replay_only as well as dedu",
        "quote_check": "exact",
        "quote_scope": "unit SMPFS-317, Plans/Section15_MVP_Promoted_Features_Spec.md:17710-17901",
-       "file_sha256": "ac4d2661092b6885dba23a125fb0c8ea2dcbf680d8614a64e640ba0a5b7097ba",
+       "file_sha256": "8706e3e9e43d6f941670d17915308f6edd598d40e303f66a28749b31cee3c2b4",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "SMPFS-317",
@@ -283,12 +283,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-654",
-       "line_start": 51402,
-       "line_end": 51412,
+       "line_start": 51419,
+       "line_end": 51429,
        "quote": "  Current selected assignment (2026-11-19): preview.session.stopped@1.0.0 is registered for project_only in Plans/event_family_registry.json,\n  as recorded by Plans/Decision_Log.md#DL-2358. Its event history selects RP-TELEMETRY-90D@1.0.0; Plans/storage-plan.md#SP-654\n  owns the event policy''s existing anchors, counts, holds and deletion rules. Separate stored-value assignment:\n  ds15_preview_session_stopped_checkpoint uses RP-PROJECTION-3GEN@1.0.0 under Plans/Decision_Log.md#DL-500; this\n  assigns that stored value, not event history. Separate checkpoint assignment: ds15_preview_session_stopped_checkpoint\n  uses RP-PROJECTION-3GEN@1.0.0 under its existing Plans/storage-plan.md#SP-654 contract; checkpoint retention grants\n  no event/source deletion. Original sources and coherent backups retain their independent owner policies; the event\n  lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope,\n  original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved\n  required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance\n  seal follows.'",
        "quote_check": "exact",
        "quote_scope": "unit SP-654, Plans/storage-plan.md:51111-51211",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-654",
@@ -345,7 +345,7 @@
        "quote": "backup/restore of the full original source/log/receipt\n  closure. Checkpoints are derived and grant no access. Every read rechecks current subject/thread/Project permissions\n  and sour",
        "quote_check": "exact",
        "quote_scope": "unit SMPFS-317, Plans/Section15_MVP_Promoted_Features_Spec.md:17710-17901",
-       "file_sha256": "ac4d2661092b6885dba23a125fb0c8ea2dcbf680d8614a64e640ba0a5b7097ba",
+       "file_sha256": "8706e3e9e43d6f941670d17915308f6edd598d40e303f66a28749b31cee3c2b4",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "SMPFS-317",
@@ -363,7 +363,7 @@
        "quote": "Round 7 authenticated history for preview.session.stopped: retained read, checkpoint and rebuild accept supported\n  1.0.0 originals written with projector_replay_only as well as dedu",
        "quote_check": "exact",
        "quote_scope": "unit SMPFS-317, Plans/Section15_MVP_Promoted_Features_Spec.md:17710-17901",
-       "file_sha256": "ac4d2661092b6885dba23a125fb0c8ea2dcbf680d8614a64e640ba0a5b7097ba",
+       "file_sha256": "8706e3e9e43d6f941670d17915308f6edd598d40e303f66a28749b31cee3c2b4",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "SMPFS-317",
@@ -394,7 +394,7 @@
        "quote": "Producer: PreviewSession owner consumes cmd.orchestrator.preview_stop and records actual runtime closure as runtime_state\n  closed after managed resources settle. UI restore intent s",
        "quote_check": "exact",
        "quote_scope": "unit SMPFS-317, Plans/Section15_MVP_Promoted_Features_Spec.md:17710-17901",
-       "file_sha256": "ac4d2661092b6885dba23a125fb0c8ea2dcbf680d8614a64e640ba0a5b7097ba",
+       "file_sha256": "8706e3e9e43d6f941670d17915308f6edd598d40e303f66a28749b31cee3c2b4",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "SMPFS-317",
@@ -425,7 +425,7 @@
        "quote": "reader.ds15.preview_session_stopped.v1@1.0.0, operating as Preview subject history reader, reads only\n  preview.session.stopped@1.0.0. It adopts SP-278 by name and DL-076 nine-field",
        "quote_check": "exact",
        "quote_scope": "unit SMPFS-317, Plans/Section15_MVP_Promoted_Features_Spec.md:17710-17901",
-       "file_sha256": "ac4d2661092b6885dba23a125fb0c8ea2dcbf680d8614a64e640ba0a5b7097ba",
+       "file_sha256": "8706e3e9e43d6f941670d17915308f6edd598d40e303f66a28749b31cee3c2b4",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "SMPFS-317",
@@ -443,7 +443,7 @@
        "quote": "Round 7 authenticated history for preview.session.stopped: retained read, checkpoint and rebuild accept supported\n  1.0.0 originals written with projector_replay_only as well as dedu",
        "quote_check": "exact",
        "quote_scope": "unit SMPFS-317, Plans/Section15_MVP_Promoted_Features_Spec.md:17710-17901",
-       "file_sha256": "ac4d2661092b6885dba23a125fb0c8ea2dcbf680d8614a64e640ba0a5b7097ba",
+       "file_sha256": "8706e3e9e43d6f941670d17915308f6edd598d40e303f66a28749b31cee3c2b4",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "SMPFS-317",
@@ -474,7 +474,7 @@
        "quote": "withdrawal: exact 1.0.0 event/reader only; refuse unknown fields/version before effects or checkpoint.\n  No alias or deployed event predecessor is assumed. Value migrations are expli",
        "quote_check": "exact",
        "quote_scope": "unit SMPFS-317, Plans/Section15_MVP_Promoted_Features_Spec.md:17710-17901",
-       "file_sha256": "ac4d2661092b6885dba23a125fb0c8ea2dcbf680d8614a64e640ba0a5b7097ba",
+       "file_sha256": "8706e3e9e43d6f941670d17915308f6edd598d40e303f66a28749b31cee3c2b4",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "SMPFS-317",
@@ -492,7 +492,7 @@
        "quote": "Round 7 authenticated history for preview.session.stopped: retained read, checkpoint and rebuild accept supported\n  1.0.0 originals written with projector_replay_only as well as dedu",
        "quote_check": "exact",
        "quote_scope": "unit SMPFS-317, Plans/Section15_MVP_Promoted_Features_Spec.md:17710-17901",
-       "file_sha256": "ac4d2661092b6885dba23a125fb0c8ea2dcbf680d8614a64e640ba0a5b7097ba",
+       "file_sha256": "8706e3e9e43d6f941670d17915308f6edd598d40e303f66a28749b31cee3c2b4",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "SMPFS-317",
@@ -523,7 +523,7 @@
        "quote": "Oracles: ATS-329 and exact family cases in Plans/ds15_event_contract_fixtures.json execute via scripts/pm-ds15-event-contracts.py:\n  valid/invalid transition, scope joins, original r",
        "quote_check": "exact",
        "quote_scope": "unit SMPFS-317, Plans/Section15_MVP_Promoted_Features_Spec.md:17710-17901",
-       "file_sha256": "ac4d2661092b6885dba23a125fb0c8ea2dcbf680d8614a64e640ba0a5b7097ba",
+       "file_sha256": "8706e3e9e43d6f941670d17915308f6edd598d40e303f66a28749b31cee3c2b4",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "SMPFS-317",
@@ -541,7 +541,7 @@
        "quote": "Round 7 authenticated history for preview.session.stopped: retained read, checkpoint and rebuild accept supported\n  1.0.0 originals written with projector_replay_only as well as dedu",
        "quote_check": "exact",
        "quote_scope": "unit SMPFS-317, Plans/Section15_MVP_Promoted_Features_Spec.md:17710-17901",
-       "file_sha256": "ac4d2661092b6885dba23a125fb0c8ea2dcbf680d8614a64e640ba0a5b7097ba",
+       "file_sha256": "8706e3e9e43d6f941670d17915308f6edd598d40e303f66a28749b31cee3c2b4",
        "source_citation": {
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "unit": "SMPFS-317",
