@@ -119,9 +119,12 @@ def source_corpus(dt, c, f, schemas):
         x, y, z = closure(dt, f)
         y['payload']['usage_event_ref'] = z['payload']['usage_event_ref'] = 'evt_dt_wrong_usage'
         add('usage/event_ref', [x, y, z])
-    ref = dict(e, payload={}, payload_ref='payload:fixture-verified-pack-body')
+    ref = dict(e, payload={}, payload_ref=dt.pack_reference(b['payload']))
     add('payload_ref/unverified', [a, b, ref], resolved_payload=b['payload'], payload_ref_verified=False)
     add('payload_ref/changed', [a, b, ref], resolved_payload={}, payload_ref_verified=True)
+    for label, malformed in [('legacy_literal', 'payload:fixture-verified-pack-body'),
+                             ('json_media_type', ref['payload_ref'].rsplit(':', 1)[0] + ':application/json')]:
+        add('payload_ref/malformed/' + label, [a, b, dict(ref, payload_ref=malformed)], resolved_payload=b['payload'], payload_ref_verified=True)
     for label, base, bad, kwargs in dt.payload_type_cases(f):
         add('payload_type/' + label, bad, base, **kwargs)
     variants = [dict(prepared=a, completed=b, event=e)]

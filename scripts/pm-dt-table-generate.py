@@ -84,6 +84,8 @@ phase('src_project_only', 'source_valid: project-only scope (SV07 and SV17 decid
      "value['scope_policy'] == 'project_only' and value['event_scope_kind'] != 'project'"),
 ])
 phase('src_payload', 'source_valid: inline body join or verified SP-337 pack body.', [
+    ('SV20A_ref_binding', '/event/payload_ref', 'equals the SP-610 reference recomputed from the captured payload bytes', 'payload_unavailable',
+     "value['route'] == 'ref' and value['payload_ref'] != value['expected_payload_ref']"),
     ('SV20_ref_verified', '/payload_ref_verified', 'a referenced body is verified exactly True', 'payload_unavailable',
      "value['route'] == 'ref' and value['payload_ref_verified'] is not True"),
     ('SV21_ref_body', '/resolved_payload', 'the resolved body equals the captured payload bytes', 'payload_unavailable',
