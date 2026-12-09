@@ -255,8 +255,8 @@
      generated demonstration tone, and its card says so. */
   const APP_SETUP = 'Setup & tour';
   const APP_NIER = 'NieR';
-  const APP_LOOKS = ['basic', 'friendly', 'glass', 'retro'];
-  const LOOK_NAME = { basic: 'Basic', friendly: 'Friendly', glass: 'Glass', retro: 'Retro', nier: 'NieR' };
+  const APP_LOOKS = ['basic', 'friendly', 'glass', 'retro', 'retro-light'];
+  const LOOK_NAME = { basic: 'Basic', friendly: 'Friendly', glass: 'Glass', retro: 'Retro Dark', 'retro-light': 'Retro Light', nier: 'NieR' };
   const APP_SOURCE = 'Built-in · generated demonstration tone';
   const APP_UNPLAYABLE = 'The player for setup and tour sounds did not load on this page, so this sound cannot play here.';
   const appPlayer = () => { const o = window.O55; return o && o.sound && typeof o.sound === 'object' ? o.sound : null; };
@@ -298,7 +298,7 @@
   /* The looks that have setup sounds, the four families first in their usual order, then any other look the catalog names. */
   const looksIn = list => { const kits = []; list.forEach(s => { if (isAppSound(s) && s.o55.kit !== 'nier' && !kits.includes(s.o55.kit)) kits.push(s.o55.kit); }); return [...APP_LOOKS.filter(k => kits.includes(k)), ...kits.filter(k => !APP_LOOKS.includes(k))]; };
   const lookName = k => LOOK_NAME[k] || cap(String(k));
-  const currentLook = () => { try { const t = window.O55 && typeof window.O55.theme === 'function' ? window.O55.theme() : null; if (t && APP_LOOKS.includes(t.chosen)) return t.chosen; } catch (err) { /* the look is a default only */ } const f = String(document.documentElement.getAttribute('data-theme') || '').split('-')[0]; return APP_LOOKS.includes(f) ? f : 'basic'; };
+  const currentLook = () => { try { const t = window.O55 && typeof window.O55.theme === 'function' ? window.O55.theme() : null; if (t && t.chosen === 'retro' && t.mode === 'light') return 'retro-light'; if (t && APP_LOOKS.includes(t.chosen)) return t.chosen; } catch (err) { /* the look is a default only */ } const f = String(document.documentElement.getAttribute('data-theme') || '').split('-')[0]; return APP_LOOKS.includes(f) ? f : 'basic'; };
   /* Alerts choose a sound by name, so every name in the library is different: a name the catalog gives more than one
      set ("Next step" in each look) carries its look ("Next step · Glass"), and one another sound already has gets a
      number. */
@@ -397,7 +397,7 @@
     const handleOf = r => r && typeof r === 'object' && typeof r.stop === 'function' ? () => r.stop() : null;
     async function fromBuffer(s, token) {
       const p = appPlayer(); const Ctx = AC(); if (!p || typeof p.renderBuffer !== 'function' || !Ctx) return false;
-      const buffer = await p.renderBuffer(s.o55.kit, s.o55.event, s.o55.variant);
+      const buffer = await (typeof p.libraryBuffer === 'function' ? p.libraryBuffer(s.o55.kit, s.o55.event, s.o55.variant) : p.renderBuffer(s.o55.kit, s.o55.event, s.o55.variant));
       if (token !== cur.token) return true;
       if (!buffer || typeof buffer.duration !== 'number' || !buffer.duration) return false;
       const ctx = new Ctx();

@@ -504,7 +504,7 @@
   API.render = function (spec) {
     const sr = spec.sr || 48000, ctx = new OfflineAudioContext(2, Math.ceil(sr * spec.seconds), sr), kit = kitOf(spec.kit);
     const e = new PS.Engine(ctx, { offline: true, seed: 7, limit: spec.limit }); Object.keys(S.vol).forEach((n) => e.setVolume(n, spec.vol && spec.vol[n] != null ? spec.vol[n] : PS.MIX[n], true));
-    const s = new Session(e, { kit, song: spec.song || PS.DEFAULT_SONG[kit], voices: spec.voice ? { [kit]: spec.voice } : {}, chapter: spec.chapter || 0, index: spec.index || 0, asleep: !!spec.asleep, seed: 5 });
+    const s = new Session(e, { kit, song: spec.song || PS.DEFAULT_SONG[kit], voices: spec.voice ? { [kit]: spec.voice } : {}, chapter: spec.chapter || 0, index: spec.index || 0, asleep: !!spec.asleep, seed: spec.seed == null ? 5 : spec.seed });
     const script = (spec.script || []).slice().sort((a, b) => a.at - b.at);
     let p = null;
     const begin = (at) => { p = s.make(); PS.inst.prewarm(e, p.notesNeeded().map((n) => [n[0], n[1]])); s.swap(p, at); };
