@@ -1806,6 +1806,7 @@ class OwnerRules:
         self.kept_history: dict[str, dict[int, dict[str, Any]]] = {}
         self.new_reader_loads: set[str] = set()
         self.body_loads: set[str] = set()
+        self.body_units: set[str] = set()
         self.printed_docs: set[str] = set()
         self.rule_loads: set[str] = set()
 
@@ -1814,9 +1815,8 @@ class OwnerRules:
                 for finding in self.retirement_findings(doc)]
 
     def printed_in_full(self, printed: dict[str, str]) -> None:
-        read = self.index.references.bodies
         self.printed_docs.update(self.index.units[unit_id]["source_location"].get("path", "")
-                                 for unit_id, state in printed.items() if state == "full" and unit_id in read)
+                                 for unit_id, state in printed.items() if state == "full" and unit_id in self.body_units)
 
     def unit_spans(self, doc: str, lines: list[str]) -> list[str | None]:
         heads = [(number, len(match.group(1))) for number, line in enumerate(lines, 1)
@@ -2786,6 +2786,7 @@ class BindingReferences:
         doc = location.get("path", "")
         if unit_id not in self.index.section_bodies or unit_id not in self.index.section_starts or not doc.endswith(".md"):
             return self.bodies[unit_id]
+        self.index.owner_rules.body_units.add(unit_id)
         kept = self.index.owner_rules.history(doc, for_body=True)
         lines = self.doc_lines(doc)
         for number in range(self.index.section_starts[unit_id] + 1, min(location.get("line", 0), len(lines) + 1)):

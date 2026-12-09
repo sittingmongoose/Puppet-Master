@@ -17295,6 +17295,8 @@ def r13_trial_render_notes_case(found: dict[str, Any]) -> list[str]:
     commit = getattr(rules, "printed_in_full", None)
     rules.history("Plans/R13Own.md")
     rules.history("Plans/R13Short.md", for_text=True)
+    index.section_bodies.pop("RR-SHORT", None)
+    index.references.body_history("RR-SHORT")
     index.references.body_history("RR-OWN")
     index.references.body_history("RR-TRIAL")
     problems = []
@@ -17307,8 +17309,8 @@ def r13_trial_render_notes_case(found: dict[str, Any]) -> list[str]:
         problems.append("the notes of a document read only to trial-render a unit later cut to its binding sentence are "
                         f"not counted apart: {counted}")
     if not short or not set(short) <= set(counted):
-        problems.append("a unit printed in full without reading its owner rules (a shorthand delta) makes its document "
-                        f"count as already loaded: {counted}")
+        problems.append("a unit printed in full without reading its owner rules makes its document count as already "
+                        f"loaded: {counted}")
     if commit is None:
         problems.append("the compiler does not tell a trial render from a unit printed in full")
     else:
