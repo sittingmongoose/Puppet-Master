@@ -2271,7 +2271,9 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     if(seeded||published){
       const changes=Object.keys(stored?.changed||{}).filter(id=>stored.changed[id]===true);
       const settings={...stored?.settings};
-      if(fixture?.settings&&!stored?.settings){
+      const seedFirstMet=!!stored?.settings&&seeded&&fixture.example!==true&&stored.settingsSeedInitialized!==true&&stored.settingsExampleInitialized!==true;
+      const fromFixture=!!fixture?.settings&&(!stored?.settings||seedFirstMet);
+      if(fromFixture){
         for(const [id,value] of Object.entries(fixture.settings))if(stored?.changed?.[id]!==true&&!Object.hasOwn(restored,id))settings[id]=value;
       }
       const keys=new Set([...(published?.keys||Object.keys(fixture.settings)),...changes,...(forTransfer?Object.keys(restored):[])]);
@@ -2279,10 +2281,10 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
       const projection={...fixture,...stored,settings:visible};
       if(seeded)projection.settingsSeedInitialized=true;
       if(published)Object.assign(projection,{settingsPublishedCopy:published,fixture:true,receipt_id:published.receipt_id,label:published.label});
-      return {projection,source:fixture?.settings||!stored?.settings?'supplied_concept_fixture':'local_concept_fixture'};
+      return {projection,source:fromFixture||!stored?.settings?'supplied_concept_fixture':'local_concept_fixture',storedRead:!!stored?.settings};
     }
-    if(stored?.settings)return {projection:stored,source:'local_concept_fixture'};
-    return {projection:stored,source:'concept_default_fixture'};
+    if(stored?.settings)return {projection:stored,source:'local_concept_fixture',storedRead:true};
+    return {projection:stored,source:'concept_default_fixture',storedRead:false};
   }
   function load(defaults,merge,destination){
     var base=clone(defaults),p=destination||projectRecord(),k=key(p);
@@ -2290,7 +2292,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     if(!k){base.settings['general.visual.theme']='Basic Dark';base.settings['general.visual.theme-mode']='Dark';base.settings['general.visual.glass-transparency']=.55;return base;}
     base.settings['general.visual.theme']='Basic Dark';base.settings['general.visual.theme-mode']='Dark';base.settings['general.visual.glass-transparency']=.55;
     try{
-      var registry=window.PM_SETTINGS_REGISTRY,getCurrent=registry&&registry.getProjectSnapshot,projection=null,source='concept_default_fixture';
+      var registry=window.PM_SETTINGS_REGISTRY,getCurrent=registry&&registry.getProjectSnapshot,projection=null,source='concept_default_fixture',storedRead=false;
       if(registry){
         if(typeof getCurrent!=='function'){base.settingsProjectionSource='owner_registry_read_unavailable';base.settingsProjectionReadOnly=true;return base;}
         projection=getCurrent({project_id:p.id});
@@ -2299,18 +2301,18 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
         source='owner_registry';
       }else if(CONCEPT_FIXTURE_MODE){
         const local=conceptProjectProjection(p.id,true);
-        projection=local.projection;source=local.source;
+        projection=local.projection;source=local.source;storedRead=local.storedRead;
       }
       var saved=merge(base,scrubCredentialSettings(projection||{}));saved.settingsProjectionSource=source;saved.settingsProjectionReadOnly=false;credentialSettingIds.forEach(function(id){delete saved.settings[id];});
       if(projection&&projection.settings&&projection.settings['general.visual.theme']&&!Object.prototype.hasOwnProperty.call(projection.settings,'general.visual.theme-mode')){var legacyMode=themeSlug(projection.settings['general.visual.theme']).split('-')[1];if(legacyMode==='light'||legacyMode==='dark')saved.settings['general.visual.theme-mode']=themeLabel(legacyMode);}
       /* Chat Layout is retired (D3, D32): a stored value is ignored and cleared on first read */
       var retiredChat='general.visual.chat-layout-mode';
-      if(projection&&projection.settings&&Object.prototype.hasOwnProperty.call(projection.settings,retiredChat)){delete projection.settings[retiredChat];if(projection.changed)delete projection.changed[retiredChat];if(Object.prototype.hasOwnProperty.call(base.settings,retiredChat))saved.settings[retiredChat]=base.settings[retiredChat];else delete saved.settings[retiredChat];if(saved.changed)delete saved.changed[retiredChat];if(source==='local_concept_fixture')try{projectStore.setItem(k,JSON.stringify(scrubCredentialSettings(projection)));}catch(_e){}}
+      if(projection&&projection.settings&&Object.prototype.hasOwnProperty.call(projection.settings,retiredChat)){delete projection.settings[retiredChat];if(projection.changed)delete projection.changed[retiredChat];if(Object.prototype.hasOwnProperty.call(base.settings,retiredChat))saved.settings[retiredChat]=base.settings[retiredChat];else delete saved.settings[retiredChat];if(saved.changed)delete saved.changed[retiredChat];if(storedRead)try{projectStore.setItem(k,JSON.stringify(scrubCredentialSettings(projection)));}catch(_e){}}
       /* DL-2608: the retired interview switch is never a current value or change. A copy this page stored is cleared on
          first read; a supplied fixture or the owner's projection is input and is kept as it was */
-      scrubRetiredSettings(saved);if(source==='local_concept_fixture'&&scrubRetiredSettings(projection))try{projectStore.setItem(k,JSON.stringify(scrubCredentialSettings(projection)));}catch(_e){}
+      scrubRetiredSettings(saved);if(storedRead&&scrubRetiredSettings(projection))try{projectStore.setItem(k,JSON.stringify(scrubCredentialSettings(projection)));}catch(_e){}
       var priorAlpha=saved.settings['general.visual.glass-transparency'],alpha=clampGlassAlpha(saved.settings,priorAlpha);saved.settings['general.visual.glass-transparency']=alpha;
-      if(source==='local_concept_fixture'&&projection&&projection.settings&&Number(priorAlpha)!==alpha){var repaired=scrubCredentialSettings(projection);repaired.settings['general.visual.glass-transparency']=alpha;try{projectStore.setItem(k,JSON.stringify(repaired));}catch(_e){}}
+      if(storedRead&&projection&&projection.settings&&Number(priorAlpha)!==alpha){var repaired=scrubCredentialSettings(projection);repaired.settings['general.visual.glass-transparency']=alpha;try{projectStore.setItem(k,JSON.stringify(repaired));}catch(_e){}}
       if(!destination&&!registry&&CONCEPT_FIXTURE_MODE)rememberLoadedProject(p.id);
       return saved;
     }catch(_e){base.settingsProjectionSource=window.PM_SETTINGS_REGISTRY?'owner_registry_read_failed':'concept_default_fixture';base.settingsProjectionReadOnly=!!window.PM_SETTINGS_REGISTRY;return base;}
