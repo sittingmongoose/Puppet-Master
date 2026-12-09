@@ -60,15 +60,19 @@ export const tests = {
 		await t.check('the home server choice took (Windows Workstation)', (await sel.count()) > 0 && await f.evaluate(() => PM51.s().serverProject.homeServer === 'this'), '');
 		await toTab(f, 'servers');
 		const roster = await f.evaluate((B) => [...document.querySelectorAll(`${B} [data-action="pm51-select"]`)].filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ').trim()), BLOCK);
-		const homes = roster.filter((x) => /Home server/.test(x));
+		const homes = roster.filter((x) => /Keeps your files/.test(x));
 		t.log(JSON.stringify(roster));
-		await t.check('one roster line says Home server', homes.length === 1, JSON.stringify(roster));
+		await t.check('one roster line says it keeps your files, the home server\'s line', homes.length === 1, JSON.stringify(roster));
 		await t.check('it is Windows Workstation', homes.length === 1 && /Windows Workstation/.test(homes[0]), JSON.stringify(homes));
-		await t.check('Home TrueNAS reads as what it is (NAS), not Home server', roster.some((x) => /Home TrueNAS/.test(x) && /\bNAS\b/.test(x) && !/Home server/.test(x)), JSON.stringify(roster));
-		await f.locator(`${BLOCK} [data-action="pm51-select"]`, { hasText: 'Home TrueNAS' }).first().click(); await sleep(f, 600);
-		const role = await f.evaluate((B) => { const r = [...document.querySelectorAll(`${B} .pm51-row`)].find((x) => /^\s*Role/.test(x.innerText)); return r ? r.innerText.replace(/\s+/g, ' ') : ''; }, BLOCK);
-		await t.check('Home TrueNAS details: Role is NAS', /Role NAS$/.test(role.trim()), role);
-		const sub = await f.evaluate((B) => (document.querySelector(`${B} .pm51-detail-sub, ${B} .pm51-ld-sub`) || {}).textContent || '', BLOCK);
+		await t.check('Home TrueNAS\'s roster line no longer claims the home server', roster.some((x) => /Home TrueNAS/.test(x) && !/Keeps your files|Home server/.test(x)), JSON.stringify(roster));
+		const subOf = async (name) => {
+			await f.locator(`${BLOCK} [data-action="pm51-select"]`, { hasText: name }).first().click(); await sleep(f, 600);
+			return f.evaluate((B) => ((document.querySelector(`${B} .pm51-detail-sub, ${B} .pm51-ld-sub`) || {}).textContent || '').replace(/\s+/g, ' ').trim(), BLOCK);
+		};
+		const homeSub = await subOf('Windows Workstation');
+		await t.check('Windows Workstation details: the line under its name says Home server', /(^|· )Home server( ·|$)/.test(homeSub), homeSub);
+		const sub = await subOf('Home TrueNAS');
+		await t.check('Home TrueNAS details: the line under its name reads what it is, NAS', /^NAS( ·|$)/.test(sub), sub);
 		await t.check('its detail head does not say Home server', !/Home server/.test(sub), sub);
 	},
 	async 'B-3: Connect on a server that is not connected connects it; Test connection records what it found'(t) {
