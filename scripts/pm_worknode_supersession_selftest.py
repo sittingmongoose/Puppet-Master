@@ -16622,6 +16622,14 @@ def r13_companion_case(found: dict[str, Any]) -> list[str]:
     for name in ("alpha013999", "beta013999", "## 5. Exact tokens"):
         if joined.count(name) != 1:
             problems.append(f"{name} is not carried exactly once across the packet and its companions")
+    sizes = entry.get("section_bytes") or {}
+    files = [packet] + [companions[name] for name in sorted(companions)]
+    if sum(sizes.values()) != sum(len(text.encode("utf-8")) for text in files):
+        problems.append(f"section_bytes {sum(sizes.values())} does not add up to the packet's files")
+    title_bytes = len(packet.split("## ", 1)[0].encode("utf-8"))
+    if sizes.get("title", 0) > title_bytes:
+        problems.append(f"section_bytes counts {sizes.get('title')} bytes as the title, but the title is {title_bytes} "
+                        "bytes: companion text is not counted under the section it continues")
     return problems
 
 

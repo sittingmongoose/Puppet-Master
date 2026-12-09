@@ -5846,12 +5846,18 @@ PACKET_BLOCK_START = re.compile(PACKET_SECTION_START.pattern + r"|^(?=### [A-Z][
 
 def section_bytes(texts: list[str]) -> dict[str, int]:
     held: dict[str, int] = collections.defaultdict(int)
-    for text in texts:
+    current = "title"
+    for position, text in enumerate(texts):
+        if position:
+            header, line_end, text = text.partition("\n")
+            held["companion_headers"] += utf8_len(header + line_end)
         for piece in PACKET_SECTION_START.split(text):
             match = re.match(r"## (\d+)\. ", piece)
-            key = (f"section_{match.group(1)}" if match else
-                   "converted_legend" if piece.startswith(CONVERTED_HEADING) else "title")
-            held[key] += utf8_len(piece)
+            if match:
+                current = f"section_{match.group(1)}"
+            elif piece.startswith(CONVERTED_HEADING):
+                current = "converted_legend"
+            held[current] += utf8_len(piece)
     return dict(held)
 
 
