@@ -168,28 +168,31 @@ export async function guardPaintedLook(t, f, look, where) {
 		await f.waitForFunction(settled, null, { timeout: 20000 }).catch(() => {});
 		await t.page.waitForTimeout(600);
 	}
-	if (t.args.lookWhite) {
-		await f.evaluate(() => {
-			const sheet = document.createElement('div');
-			sheet.id = 'bc-look-white-bite';
-			sheet.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:2147483647;pointer-events:none';
-			document.body.appendChild(sheet);
-		});
+	try {
+		if (t.args.lookWhite) {
+			await f.evaluate(() => {
+				const sheet = document.createElement('div');
+				sheet.id = 'bc-look-white-bite';
+				sheet.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:2147483647;pointer-events:none';
+				document.body.appendChild(sheet);
+			});
+		}
+		const got = await painted(f);
+		const attr = lookHeld(look, got);
+		const s = await steadySample(t, f).catch(() => null);
+		if (readNote(s)) t.log(`${where}: ${readNote(s)}`);
+		const base = baselines.get(t);
+		const mode = look.split('-')[1];
+		const modeOk = !!s && (mode === 'light' ? s.lum > 0.5 : s.lum < 0.5);
+		const dist = s && base ? Math.max(...s.rgb.map((v, i) => Math.abs(v - base.rgb[i]))) : null;
+		const notBasic = look === 'basic-dark' ? true : dist !== null && dist > 3;   // Friendly Dark samples 6 levels from Basic Dark
+		const ok = attr && modeOk && notBasic;
+		await t.check(`${where}: measured under ${look} (painted ${got.theme}${got.nier ? ', NieR on' : ''}; sample rgb(${s ? s.rgb.join(',') : '?'}), ${s ? (s.lum > 0.5 ? 'light' : 'dark') : '?'}${look === 'basic-dark' ? '' : `, ${dist === null ? 'no Basic Dark sample' : dist + ' from Basic Dark'}`})`, ok,
+			!attr ? 'the page shows another look than the cell names' : !modeOk ? 'the painted page is not the look\'s light or dark' : 'the painted page is still Basic Dark');
+		return ok;
+	} finally {
+		if (t.args.lookWhite) await f.evaluate(() => document.getElementById('bc-look-white-bite')?.remove()).catch(() => {});
 	}
-	const got = await painted(f);
-	const attr = lookHeld(look, got);
-	const s = await steadySample(t, f).catch(() => null);
-	if (t.args.lookWhite) await f.evaluate(() => document.getElementById('bc-look-white-bite')?.remove());
-	if (readNote(s)) t.log(`${where}: ${readNote(s)}`);
-	const base = baselines.get(t);
-	const mode = look.split('-')[1];
-	const modeOk = !!s && (mode === 'light' ? s.lum > 0.5 : s.lum < 0.5);
-	const dist = s && base ? Math.max(...s.rgb.map((v, i) => Math.abs(v - base.rgb[i]))) : null;
-	const notBasic = look === 'basic-dark' ? true : dist !== null && dist > 3;   // Friendly Dark samples 6 levels from Basic Dark
-	const ok = attr && modeOk && notBasic;
-	await t.check(`${where}: measured under ${look} (painted ${got.theme}${got.nier ? ', NieR on' : ''}; sample rgb(${s ? s.rgb.join(',') : '?'}), ${s ? (s.lum > 0.5 ? 'light' : 'dark') : '?'}${look === 'basic-dark' ? '' : `, ${dist === null ? 'no Basic Dark sample' : dist + ' from Basic Dark'}`})`, ok,
-		!attr ? 'the page shows another look than the cell names' : !modeOk ? 'the painted page is not the look\'s light or dark' : 'the painted page is still Basic Dark');
-	return ok;
 }
 
 /* motion for a Settings check: 'no-preference', 'reduce' (the browser's Reduced Motion media query) or 'app' (the app's
