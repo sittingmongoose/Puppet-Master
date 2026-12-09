@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-09T14:09:51Z",
+  "generated_at_utc": "2026-12-09T14:23:24Z",
   "gui_related_units": {
     "count": 3956,
     "units": [
@@ -47964,7 +47964,7 @@
       {
         "actual": "156364082cfb812fc8684a3ec016c0f4e7122ec96651d2dd08652de8c3e6b25c",
         "error": "pnc019_source_hash_stale",
-        "expected": "0c2e3ff000457b3d883d11a4989ee6cef2d865e11b23db1972249f02a3961ba7",
+        "expected": "6ce176993a274a39a63edce9445636399b734733546ad809c35fcc22e1022592",
         "source_path": "Plans/Executor_Protocol.md"
       },
       {
@@ -47998,7 +47998,7 @@
       {
         "edition_sha256": "475a786220a8f36ace40c22c17be6fc33ad6fb83f0ef9d8fd56f88aa6c43b0aa",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "397a905bc23b32be300fed2ff88c5dec1587709f4d62fbc577ecfbe4eca91c66"
+        "recomputed_sha256": "983c3a28b41f53a317d2aa679984042a96fe1d828afd5845049e0f52a69cc6ad"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
