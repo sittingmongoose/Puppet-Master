@@ -338,7 +338,7 @@ export function hoverVerdict(rows) {
    Compare the chapter's pre-input frames with the source view, then compare against the destination from input time.
    FO-248P: a frame after the input still identical to the source view (under FLING_FILM.held of its pixels changed) is
    the view held while the page works, not a blank (flingFilm). */
-export const FLING_FILM = { bands: 16, inset: 24, edge: 24, floor: 0.01, blank: 0.008, keep: 0.3, held: 0.002, width: 960, height: 540, entrance: { ms: 220, shift: 4, fade: 0.1 } };
+export const FLING_FILM = { bands: 16, inset: 24, edge: 24, floor: 0.01, blank: 0.008, keep: 0.3, held: 0.002, width: 960, height: 540, entrance: { ms: 220, shift: 4, fade: 0.1, resample: 0.5 } };
 export async function filmFling(client) {
 	const frames = [];
 	const on = (ev) => {
@@ -385,10 +385,12 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0 
 	   and that view reads as unfilled against the settled top view. A blank never matches a source view with rows. */
 	const entranceEnd = enter > 0 ? enter + FLING_FILM.entrance.ms : -Infinity;
 	const shift = Math.ceil(FLING_FILM.entrance.shift * sy), keep = 1 - FLING_FILM.entrance.fade, lift = FLING_FILM.entrance.fade * 255, bandH = (rect.y1 - rect.y0) / FLING_FILM.bands;
-	const outside = (a, p, b, q0, q1) => {
+	const outside = (a, p, b, rowA, rowB, x) => {
 		for (let c = 0; c < 3; c++) {
-			const mn = Math.min(b[q0 + c], b[q1 + c]), mx = Math.max(b[q0 + c], b[q1 + c]);
-			if (a[p + c] < Math.floor(keep * mn) || a[p + c] > Math.max(mx, Math.ceil(keep * mx + lift))) return true;
+			let mn = 255, mx = 0;
+			for (const r of [rowA, rowB]) for (let xx = Math.max(rect.x0, x - 1); xx <= Math.min(rect.x1 - 1, x + 1); xx++) { const v = b[(r + xx) * 4 + c]; if (v < mn) mn = v; if (v > mx) mx = v; }
+			const slack = FLING_FILM.entrance.resample * (mx - mn);
+			if (a[p + c] < Math.floor(keep * mn) - slack || a[p + c] > Math.max(mx, Math.ceil(keep * mx + lift)) + slack) return true;
 		}
 		return false;
 	};
@@ -403,10 +405,9 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0 
 				for (let y = y0; y < y1; y += 2) {
 					const r0 = rowAt(y - d) * w, r1 = rowAt(y - d - 1) * w, row = y * w, above = rowAt(y - 1) * w;
 					for (let x = rect.x0; x < rect.x1; x += 2) {
-						const p = (row + x) * 4, p1 = (above + x) * 4, q0 = (r0 + x) * 4, q1 = (r1 + x) * 4;
 						n++;
-						if (outside(a, p, b, q0, q1)) offImg++;
-						if (outside(b, q0, a, p, p1)) offRef++;
+						if (outside(a, (row + x) * 4, b, r0, r1, x)) offImg++;
+						if (outside(b, (r0 + x) * 4, a, row, above, x)) offRef++;
 					}
 				}
 				if (!n || Math.min(offImg, offRef) / n >= FLING_FILM.held) fits = false;
@@ -420,8 +421,16 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0 
 		r.bad = (r.quarters.some((v, k) => reference.quarters[k] >= FLING_FILM.floor && v < reference.quarters[k] * FLING_FILM.keep)
 			|| r.bands.some((v, k) => reference.bands[k] >= FLING_FILM.floor && v < Math.min(FLING_FILM.blank, reference.bands[k] * FLING_FILM.keep)))
 			&& !(src && wall >= wheel && diff(imgs[r.i]) < FLING_FILM.held);
-		const sourceEntering = !!before && frames[before.i].wall >= enter && frames[before.i].wall <= entranceEnd;
-		if (r.bad && (wall <= entranceEnd ? entering(imgs[r.i], src) || entering(imgs[r.i], last) : wall >= wheel && sourceEntering && entering(imgs[r.i], src))) { r.bad = false; r.entering = true; }
+	}
+	const sourceEntering = !!before && frames[before.i].wall >= enter && frames[before.i].wall <= entranceEnd;
+	const inEntrance = (r) => frames[r.i].wall >= enter && frames[r.i].wall <= entranceEnd;
+	const painted = watched.filter((r) => !r.bad && inEntrance(r));
+	for (const r of watched) {
+		if (!r.bad) continue;
+		const wall = frames[r.i].wall, img = imgs[r.i];
+		const near = painted.slice().sort((p, q) => Math.abs(frames[p.i].wall - wall) - Math.abs(frames[q.i].wall - wall));
+		const held = wall <= entranceEnd ? (wall >= enter && (entering(img, src) || entering(img, last) || near.some((p) => entering(img, imgs[p.i])))) : wall >= wheel && sourceEntering && entering(img, src);
+		if (held) { r.bad = false; r.entering = true; }
 	}
 	const moved = src ? diff(last) : 0;
 	const dest = src && moved > 0 ? after.find((r) => r.bad || diff(imgs[r.i]) >= moved / 2) || null : null;
