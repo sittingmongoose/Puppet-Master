@@ -16719,6 +16719,93 @@ def r13_lint_case(found: dict[str, Any]) -> list[str]:
         problems.append("the character limit against the byte size is not listed as an ambiguity")
     return problems
 
+R13_PAIR_SCHEMA = {
+    "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "pm.r13.pair.v1",
+    "$defs": {
+        "alpha_source": {"type": "object", "additionalProperties": False, "required": ["run_id"],
+                         "properties": {"run_id": {"type": "string"}, "runtime_context": {"type": "object"},
+                                        "payload": {"anyOf": [{"$ref": "#/$defs/alpha_payload"},
+                                                              {"type": "object", "additionalProperties": False,
+                                                               "properties": {"meta": {"type": "object"}}}]}}},
+        "alpha_payload": {"type": "object", "additionalProperties": False,
+                          "properties": {"meta": {"type": "object"}, "result_ref": {"type": "string"}}},
+        "beta_source": {"type": "object", "additionalProperties": False, "required": ["run_id"],
+                        "properties": {"run_id": {"type": "string"},
+                                       "payload": {"type": "object", "additionalProperties": False,
+                                                   "properties": {"result_ref": {"type": "string"}}}}}}}
+R13_PAIR_TEXTS = {
+    "R13-411": ("Payload: Plans/r13_pair.schema.json#/$defs/alpha_source is the exact closed payload.\n"
+                "Applicable optional runtime fields equal its captured runtime_context.\n"
+                "The completed result joins payload.meta in full."),
+    "R13-412": ("Payload: Plans/r13_pair.schema.json#/$defs/beta_source is the exact closed payload.\n"
+                "Browser optional fields are paired and never accept AuthBrowserSession.\n"
+                "Applicable optional runtime fields equal its captured runtime_context.\n"
+                "The completed result joins payload.meta in full."),
+}
+
+
+def r13_pair_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r13-pair-")
+    schema_text = json.dumps(R13_PAIR_SCHEMA, indent=1) + "\n"
+    (root / "Plans/r13_pair.schema.json").write_text(schema_text, encoding="utf-8")
+    doc = "Plans/R13Pair.md"
+    lines = ["# R13 pair", "", "## Pair section", ""]
+    places = {}
+    for unit_id, text in R13_PAIR_TEXTS.items():
+        heading = len(lines) + 1
+        lines += [f"### {unit_id} - Pair {unit_id}", ""] + text.split("\n") + [""]
+        fence = len(lines) + 1
+        lines += ["```yaml", f"plan_unit_id: {unit_id}", "acceptance_criteria:", f"  - {json.dumps(R12_REAL_CRITERION)}",
+                  "```", ""]
+        places[unit_id] = (heading, fence)
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    for unit_id, text in R13_PAIR_TEXTS.items():
+        r12_record(root, doc, unit_id, f"Pair {unit_id}", text, [R12_REAL_CRITERION], places[unit_id], {})
+    index = module.PlanIndex(root, None)
+    schema_lines = schema_text.split("\n")
+    beta = next(number for number, line in enumerate(schema_lines, 1) if line == '  "beta_source": {')
+    closures = [number for number, line in enumerate(schema_lines, 1) if line == '   "additionalProperties": false,']
+    payload = next(number for number, line in enumerate(schema_lines, 1) if number > beta and line == '    "payload": {')
+    return {"root": root, "index": index, "beta_closure": next(number for number in closures if number > beta),
+            "beta_payload": payload,
+            "compiled": r11_compile(module, index, root, list(R13_PAIR_TEXTS), "r13-pair", None)}
+
+
+def r13_pair_case(found: dict[str, Any]) -> list[str]:
+    held = r13_cached(found, "pair", lambda: r13_pair_plan(found["module"]))
+    if held.get("error"):
+        return [f"the pairing plan could not be built: {held['error']}"]
+    compiled = held["compiled"]
+    if compiled.get("error"):
+        return [f"the pairing plan does not compile: {compiled['error']}"]
+    entry = ((compiled.get("receipt") or {}).get("worknodes") or [{}])[0]
+    flags = entry.get("schema_prose_conflicts") or []
+    problems = []
+    alpha = [flag for flag in flags if flag.get("prose_unit") == "R13-411"]
+    if alpha:
+        problems.append("prose that names its own definition is linted against a sibling definition, or a payload "
+                        f"field declared in a payload branch is called undefined: {[flag.get('field') for flag in alpha]}"
+                        f" against {sorted({flag.get('schema') for flag in alpha})}")
+    beta = [flag for flag in flags if flag.get("prose_unit") == "R13-412"]
+    if any(not str(flag.get("schema", "")).endswith("#/$defs/beta_source") for flag in beta):
+        problems.append("prose is linted against a definition it does not cite: "
+                        f"{sorted({flag.get('schema') for flag in beta})}")
+    if any(flag.get("field") == "runtime" for flag in beta):
+        problems.append("a quantified category (applicable optional runtime fields) is read as a claim that a field "
+                        "named runtime exists")
+    browser = [flag for flag in beta if flag.get("field") == "Browser"]
+    want = f"Plans/r13_pair.schema.json#/$defs/beta_source/additionalProperties (L{held['beta_closure']})"
+    if [flag.get("schema_anchor") for flag in browser] != [want]:
+        problems.append(f"the closed definition refusing the browser fields is not flagged once at its own closure: "
+                        f"{[flag.get('schema_anchor') for flag in browser]} against {want}")
+    meta = [flag for flag in beta if flag.get("field") == "meta"]
+    if len(meta) != 1 or not str(meta[0].get("schema_anchor", "")).startswith(
+            f"Plans/r13_pair.schema.json#/$defs/beta_source/properties/payload (L{held['beta_payload']}"):
+        problems.append("a payload field missing from the closed payload is not flagged at the payload property: "
+                        f"{[flag.get('schema_anchor') for flag in meta]}")
+    return problems
+
+
 R13_LABEL_COMMON = "The serialized ledger carries the exact durable replay and keeps each shared decision independently."
 R13_LABEL_BODY = "This paragraph precedes the YAML in the source."
 R13_LABEL_FIRST_CRITERION = "The ledger record keeps its first key."
@@ -17099,6 +17186,9 @@ R13_CASES += R13_CASES_S6
 R13_CASES.append({"id": "r13-lint-exact-objects", "source": "round 13 H15, M04, M05: the lint reads the exact "
                   "schema object, the claim's polarity and field tokens, anchors each occurrence and keyword, and lists "
                   "ambiguity apart", "compiled": r13_lint_case})
+R13_CASES.append({"id": "r13-lint-adopted-pairing", "source": "round 13 M05: prose is linted only against the "
+                  "schema definition it cites, category words match field tokens, and payload fields resolve inside the "
+                  "payload property's branches", "compiled": r13_pair_case})
 R13_CASES.append({"id": "r13-companion-over-ceiling", "source": "round 13 M07: a packet over the 256,000-byte ceiling "
                   "continues in a companion file named in its first lines, read_set and receipt",
                   "compiled": r13_companion_case})

@@ -7174,10 +7174,13 @@ def schema_citations(index: PlanIndex, worknode: dict[str, Any],
             inline: Any = None, span: tuple[str, int, int] | None = None) -> None:
         if held_key not in found:
             found[held_key] = {"key": held_key, "kind": kind, "path": path, "pointers": [], "cited_by": citer,
-                               "citers": [], "inline": inline, "span": span, "texts": []}
+                               "citers": [], "inline": inline, "span": span, "texts": [], "citer_pointers": {}}
         held = found[held_key]
         if pointer is not None and pointer not in held["pointers"]:
             held["pointers"].append(pointer)
+        cited = held["citer_pointers"].setdefault(citer, [])
+        if pointer not in cited:
+            cited.append(pointer)
         if citer not in held["citers"]:
             held["citers"].append(citer)
         if text and text not in held["texts"]:
@@ -7405,6 +7408,7 @@ LINT_NEGATION = re.compile(r"\b(?:never|not|no|without|refus\w*|reject\w*|forbid
                            r"cannot|must not|may not|nor)\b", re.I)
 LINT_OPTIONAL_FAMILY = re.compile(r"\b([A-Za-z]+(?:/[A-Za-z]+)*)\s+optional\s+(?:fields|ids)\b|"
                                   r"\boptional\s+([A-Za-z]+(?:/[A-Za-z]+)*)\s+(?:fields|ids)\b", re.I)
+LINT_QUANTIFIED = re.compile(r"\b(?:applicable|any|such)\s+$", re.I)
 LINT_PAYLOAD_FIELD = re.compile(r"(?<![\w$/.])payload\.([a-z][a-z0-9_]*)(?![\w.])")
 LINT_FIELD_OPTIONAL = re.compile(r"`([a-z][a-z0-9_]*)`\s*(?:\([^)]*\)\s*)?(?:is|are|stays?|remains?)\s+optional\b|"
                                  r"\boptional\s+`([a-z][a-z0-9_]*)`|`([a-z][a-z0-9_]*)`\s+may be omitted\b")
@@ -7463,21 +7467,23 @@ def lint_objects(index: PlanIndex, entry: dict[str, Any]) -> list[dict[str, Any]
     held = []
     defs_key = "$defs" if isinstance(document.get("$defs"), dict) else "definitions"
 
-    def add(path: tuple[Any, ...], node: Any, payload: bool, named: str | None = None) -> None:
+    def add(path: tuple[Any, ...], node: Any, payload: bool, named: str | None = None,
+            pointer: str | None = None) -> None:
         seen = 0
         while isinstance(node, dict) and set(node) <= {"$ref", "description", "title", "$comment"} and isinstance(
                 node.get("$ref"), str) and node["$ref"].startswith(f"#/{defs_key}/") and seen < 8:
             name = node["$ref"].rsplit("/", 1)[-1]
             node, path, seen = (document.get(defs_key) or {}).get(name), (defs_key, name), seen + 1
         if isinstance(node, dict) and ("properties" in node or node.get("additionalProperties") is False):
-            pointer = "".join(f"/{str(part).replace('~', '~0').replace('/', '~1')}" for part in path)
-            held.append({"key": entry["path"] + (f"#{pointer}" if pointer else ""), "node": node, "path": path,
-                         "spans": spans, "payload": payload, "named": named})
+            key_pointer = "".join(f"/{str(part).replace('~', '~0').replace('/', '~1')}" for part in path)
+            held.append({"key": entry["path"] + (f"#{key_pointer}" if key_pointer else ""), "node": node, "path": path,
+                         "spans": spans, "payload": payload, "named": named, "pointer": pointer,
+                         "document": document})
 
     for pointer in entry["pointers"]:
         node = pointer_node(document, pointer)
         if node is not None:
-            add(spans_path(document, pointer), node, True)
+            add(spans_path(document, pointer), node, True, None, pointer)
     if not entry["pointers"]:
         add((), document, True)
     chosen, reasons = def_names_for(document, entry["texts"])
@@ -7493,6 +7499,36 @@ def keyword_anchor(held: dict[str, Any], *parts: Any) -> str:
     base = held["key"].split("#", 1)[0]
     where = span_text(held["spans"], path)
     return f"{base}#{pointer}" + (f" ({where})" if where else "")
+
+
+def payload_shape(held: dict[str, Any], closure: str) -> tuple[set[str], bool, str]:
+    node = held["node"]
+    props = node.get("properties") or {}
+    if "payload" not in props:
+        closed = node.get("additionalProperties") is False or node.get("unevaluatedProperties") is False
+        return set(props), closed, keyword_anchor(held, closure)
+    names: set[str] = set()
+    closed = True
+    queue = [props["payload"]]
+    visited = 0
+    while queue and visited < 64:
+        part = queue.pop()
+        visited += 1
+        if not isinstance(part, dict):
+            closed = closed and part is False
+            continue
+        ref = part.get("$ref")
+        if isinstance(ref, str) and ref.startswith("#/"):
+            queue.append(pointer_node(held["document"], ref[1:]))
+        branches = [branch for word in ("anyOf", "oneOf", "allOf") for branch in part.get(word) or []]
+        queue.extend(branches)
+        if "properties" in part:
+            names.update(part["properties"])
+            if part.get("additionalProperties") is not False and part.get("unevaluatedProperties") is not False:
+                closed = False
+        elif not branches and not isinstance(ref, str):
+            closed = False
+    return names, closed, keyword_anchor(held, "properties", "payload")
 
 
 def payload_citation(index: PlanIndex, unit_id: str, path: str | None) -> bool:
@@ -7521,7 +7557,8 @@ def lint_unit_facts(index: PlanIndex, unit_id: str) -> tuple[list[dict[str, Any]
             facts = {
                 "sentence": sentence,
                 "families": [(match.group(1) or match.group(2)).split("/")
-                             for match in LINT_OPTIONAL_FAMILY.finditer(text) if live(match)],
+                             for match in LINT_OPTIONAL_FAMILY.finditer(text)
+                             if live(match) and not LINT_QUANTIFIED.search(text[:match.start()])],
                 "payload_fields": [match.group(1) for match in LINT_PAYLOAD_FIELD.finditer(text) if live(match)],
                 "optional_fields": [next(group for group in match.groups() if group)
                                     for match in LINT_FIELD_OPTIONAL.finditer(text) if live(match)],
@@ -7570,8 +7607,11 @@ def schema_prose_lint(index: PlanIndex, worknode: dict[str, Any],
             parts = {part for prop in props for part in prop.lower().split("_")}
             bounded = [(field, spec, re.compile(rf"(?<![\w.]){re.escape(field)}(?!\w)")) for field, spec in props.items()
                        if isinstance(spec, dict) and "maxLength" in spec]
+            payload_names, payload_closed, payload_anchor = payload_shape(held, closure)
             for unit_id in entry["citers"]:
                 if unit_id not in index.units:
+                    continue
+                if held.get("pointer") is not None and held["pointer"] not in entry["citer_pointers"].get(unit_id, ()):
                     continue
                 adopted = held["payload"] and (entry["kind"] == "inline" or payload_citation(index, unit_id, entry["path"]))
                 for facts in lint_sentence_facts(index, unit_id):
@@ -7587,12 +7627,12 @@ def schema_prose_lint(index: PlanIndex, worknode: dict[str, Any],
                                     record(flags, (held["key"], unit_id, "undefined_field", word.lower()), held,
                                            "undefined_field", word, unit_id, sentence,
                                            keyword_anchor(held, closure), {"claim": "optional fields the prose names"})
+                    if payload_closed and (adopted or named is not None):
                         for field in facts["payload_fields"]:
-                            if field in props:
+                            if field in payload_names:
                                 continue
                             record(flags, (held["key"], unit_id, "undefined_field", field), held, "undefined_field",
-                                   field, unit_id, sentence, keyword_anchor(held, closure),
-                                   {"claim": "payload field the prose names"})
+                                   field, unit_id, sentence, payload_anchor, {"claim": "payload field the prose names"})
                     for field in facts["optional_fields"]:
                         if field in required and field in props:
                             record(flags, (held["key"], unit_id, "required_optional", field), held, "required_optional",
