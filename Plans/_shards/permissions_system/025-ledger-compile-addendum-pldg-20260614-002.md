@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L8232-L8313
+Source lines: L8232-L8317
 
-Source SHA256: `b51134208f10b7101da88cbf2c28ac62c1c13dfb14369b72f27d1df9c2ea7cdb`
+Source SHA256: `ed5c448ad62fe2e5a78a070e60d01eb64f3701ee0e0d32695e1b196bcfdb431e`
 
 ---
 
@@ -28,7 +28,11 @@ canonical_text: approval_scope_key includes explicit scope_kind/project_id, tagg
   read/send grants and PS-147 build grants are not values of it and stay exactly as written. once covers one
   invocation. session is ephemeral under approval_scope_key and lasts for the current session as section 6 defines it
   (every run of an Assistant Chat session, otherwise the run it was granted in); it never crosses lane, project,
-  account or mode. always_project, always_computer and always_everywhere are the person-created
+  account or mode. An eligible session grant, an Assistant Chat grant at approval_scope_level session, covers a new
+  run of the same chat only through the chat-session reuse projection, the exact blocked-episode approval_scope_key
+  with only run removed, until that chat session ends or the app restarts; every other comparison, including the
+  blocked episode, audit and reject cascade, stays exact on the full run-bound key, and drift in any other member
+  still invalidates reuse. always_project, always_computer and always_everywhere are the person-created
   durable rules through create_project_rule, create_computer_rule and create_global_rule normalized to Everywhere;
   Package, Seam and Lane durable scopes are the scope_key of an always_project rule. No level is preselected,
   no-project hides always_project, YOLO never yields an always_* level, path rules never offer always_everywhere, and

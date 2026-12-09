@@ -12732,7 +12732,7 @@
         "implementation_readiness",
         "migration_lineage"
       ],
-      "sha256": "43553c7c9a8721ca4867aad0ef2176edf75b928b07eed2fdcd435256d10bd2be",
+      "sha256": "7650844181a4eafbc462fbcd7575e60c3025d8dbcf769fcad5a5c5d6ab387ad8",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 40
@@ -16437,7 +16437,7 @@
         "future notification credential custody",
         "future permission settings"
       ],
-      "line_count": 11589,
+      "line_count": 11593,
       "path": "Plans/Permissions_System.md",
       "plan_unit_count": 151,
       "plan_unit_ids": [
@@ -16634,7 +16634,7 @@
         "visualizer_sandbox_escape",
         "wholesale_browser_state_or_auth_export"
       ],
-      "sha256": "b51134208f10b7101da88cbf2c28ac62c1c13dfb14369b72f27d1df9c2ea7cdb",
+      "sha256": "ed5c448ad62fe2e5a78a070e60d01eb64f3701ee0e0d32695e1b196bcfdb431e",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 151
@@ -25365,7 +25365,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-09T19:55:04Z",
+  "generated_at_utc": "2026-12-09T20:10:48Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
