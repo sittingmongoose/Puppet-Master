@@ -361,6 +361,10 @@ const modeSpread = (img, rect) => {
 		const rows = flingRetryVerdict([{ k: 1, ...flingAttempt(fling({}), run(late)) }]);
 		assert.equal(rows[4].ok, false, `FO-265: a move first shown 133.6 ms after the wheel is late: ${rows[4].detail}`);
 		assert.equal(flingVerdict(fling({}), run(late), 'end').length, 4, 'FO-265 reads the wheel routes only');
+		const blankFirst = [...at(-83.5, 5, SRC), ...at(16.7, 1, BLANK), ...at(133.6, 20, DST)];
+		const blankRows = flingRetryVerdict([{ k: 1, ...flingAttempt(fling({}), run(blankFirst)) }]);
+		assert.equal(blankRows[4].ok, false, `FO-265: a blank frame is not the move on screen: ${blankRows[4].detail}`);
+		assert.match(blankRows[4].detail, /at 133\.6 ms after the wheel/, 'FO-265 times the first frame that shows the moved view');
 	}
 	{
 		const d = await drive([lost, lost, good]);
