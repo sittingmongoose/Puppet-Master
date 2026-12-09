@@ -553,6 +553,7 @@ export const tests = {
 			await f.locator('#panel-settings .detail-inspector .o55-insp-block [role="combobox"]').first().focus();
 			await t.page.keyboard.press('ArrowDown'); await t.page.waitForTimeout(300);
 			await t.page.keyboard.type(name); await t.page.waitForTimeout(250);
+			await t.page.keyboard.press('ArrowDown'); await t.page.waitForTimeout(250);
 			await t.page.keyboard.press('Enter'); await t.page.waitForTimeout(600);
 		};
 		/* the persona's own model (personas.tuning.default-model) is retired by Settings batch 3 (DL-476, MD2 'neither'); the Goal template's Kind of job (planning.verification.goal-template) is retired by DL-478: a Goal has no template. The living per-thing model is an account's own default model. */
@@ -583,7 +584,7 @@ export const tests = {
 			await pickByName(target.label.split(' · ')[0]);
 			let after = await f.evaluate(SNAP, id);
 			if (after.owner !== target.value) {
-				await f.locator('[role="option"]').filter({ hasText: target.label.split(' · ')[0] }).first().click({ timeout: 5000 }).catch(() => {});
+				await f.evaluate((name) => { const o = [...document.querySelectorAll('[role="option"]')].find((x) => x.getClientRects().length && (x.textContent || '').replace(/\s+/g, ' ').trim().startsWith(name)); if (o) o.click(); }, target.label.split(' · ')[0]).catch(() => {});
 				await t.settle();
 				after = await f.evaluate(SNAP, id);
 			}
@@ -595,7 +596,7 @@ export const tests = {
 			await pickByName(before.ownerLabel);
 			let back = await f.evaluate(SNAP, id);
 			if (back.owner !== before.owner) {
-				await f.locator('[role="option"]').filter({ hasText: before.ownerLabel }).first().click({ timeout: 5000 }).catch(() => {});
+				await f.evaluate((name) => { const o = [...document.querySelectorAll('[role="option"]')].find((x) => x.getClientRects().length && (x.textContent || '').replace(/\s+/g, ' ').trim().startsWith(name)); if (o) o.click(); }, before.ownerLabel).catch(() => {});
 				await t.settle();
 				back = await f.evaluate(SNAP, id);
 			}
