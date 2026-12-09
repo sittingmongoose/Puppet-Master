@@ -2289,13 +2289,13 @@ This traceability table now records what moved into the main body without claimi
 
 The competitive-comparison traceability stays intact.
 
-Gap identifiers come from the former §23.1 gap table (replaced 2026-03-23) and the former §23.5 rows (removed 2026-04-17). A row is Closed only where a live section, owner document, or PlanUnit beyond the §23.4 list units (ACD-227 to ACD-232) specifies the item; every other row stays Open and says what is missing.
+Gap identifiers come from the former §23.1 gap table (replaced 2026-03-23) and the former §23.5 rows (removed 2026-04-17). A row is Closed only where a live section, owner document, or PlanUnit beyond the §23.4 list units (ACD-227 to ACD-232) specifies the item; an Out of scope row records the ACD-226 exclusion; every other row stays Open and says what is missing.
 
 | Gap or enhancement | Live owner | Disposition | Source note |
 |--------------------|------------|-------------|-------------|
 | **Thinking/reasoning toggle** | ACD-221; ACD-227 | Closed: ACD-221 specifies the thinking toggle | §23.4 item 1; former §23.1 gap *Thinking/reasoning visibility* |
 | **Slash commands** | §5; ACD-014; ACD-227 | Closed: §5 | §23.4 item 2; former §23.1 gap *Slash commands* |
-| **Export conversation** | `cmd.chat.export` in `Plans/UI_Command_Catalog.md`; ACD-637; ACD-227 | Closed: the `cmd.chat.export` catalog row | §23.4 item 3 (its §6 reference does not carry export); former §23.1 gap *Session export / share* |
+| **Export conversation** | `cmd.chat.export` in `Plans/UI_Command_Catalog.md`; ACD-637; ACD-227 | Closed for the command (the `cmd.chat.export` catalog row); Open for the export format, which ACD-637 records as a gap (`format`) | §23.4 item 3 (its §6 reference does not carry export); former §23.1 gap *Session export / share* |
 | **Up to 2 queued messages, FIFO** | §4; ACD-012; ACD-219; ACD-228 | Closed: §4 | §23.4 item 4; former §23.1 gap *Multiple queued messages* |
 | **Interrupt != Stop** | §4; ACD-471; ACD-228 | Closed: §4 and ACD-471 | §23.4 item 5; former §23.1 gap *Interrupt vs. steer semantics* |
 | **Model/platform change UI** | §1.1; ACD-229 | Closed: §1.1 (changes apply to the next turn) | §23.4 item 6; former §23.1 gap *Model switch mid-thread* |
@@ -2306,24 +2306,24 @@ Gap identifiers come from the former §23.1 gap table (replaced 2026-03-23) and 
 | **HITL: new thread spawned** | §21; ACD-205; ACD-230 | Closed: §21 | §23.4 item 11 |
 | **No project selected** | §1; ACD-508 | Closed: §1 and ACD-508 | §23.4 item 12 |
 | **Queued messages** | §4; ACD-471; ACD-228 | Closed: §4 and ACD-471 | §23.4 item 13 |
-| **Keyboard shortcuts** | ACD-229 | Open: no live owner found beyond ACD-229 | §23.4 item 14 (its §4 and `newfeatures.md` §11 references do not carry shortcuts) |
-| **Streaming** | ACD-470; §24; ACD-229 | Closed for streaming (ACD-470, §24); Open for fallback to batch, which no live owner beyond ACD-229 carries | §23.4 item 15 (its §12 reference does not carry streaming) |
+| **Keyboard shortcuts** | `Plans/FinalGUISpec.md` §4.4 Keyboard Shortcuts (F3-058, F3-059); `Plans/Commands_System.md` AC-CMD09; ACD-229 | Closed: `Plans/FinalGUISpec.md` §4.4 registers chat shortcuts and the command palette, and AC-CMD09 puts User Commands in the palette | §23.4 item 14 (its §4 and `newfeatures.md` §11 references do not carry shortcuts) |
+| **Streaming** | ACD-470; §24; `Plans/CLI_Bridged_Providers.md` PROVIDER-004 (`streaming_events`); ACD-229 | Closed for streaming and for how a fallback batch reply is shown (ACD-470, §24); Open for the trigger that switches a chat reply to batch: PROVIDER-004 publishes `streaming_events`, but no live owner beyond ACD-229 ties it to the chat reply | §23.4 item 15 (its §12 reference does not carry streaming) |
 | **Paste / drag-drop** | §7.1; ACD-229 | Closed for pasted content (§7.1); Open for drag-drop, which no live owner beyond ACD-229 carries | §23.4 item 16 |
-| **Rate limit hit** | ACD-229 | Open: no live owner found beyond ACD-229 | §23.4 item 17 (its §12 reference does not carry the switch option) |
+| **Rate limit hit** | `Plans/usage-feature.md` §2 (UF-009); `Plans/FinalGUISpec.md` CTA Card Contracts (`rate_limit`); `cmd.provider.switch_route` in `Plans/UI_Command_Catalog.md` (UCC-116); ACD-229 | Closed for the rate-limit message and the platform or route switch (UF-009, the `rate_limit` card, `cmd.provider.switch_route`); Open for a chat-inline model-switch prompt, which no live owner beyond ACD-229 carries | §23.4 item 17 (its §12 reference does not carry the switch option) |
 | **Task running** | §4; ACD-471; ACD-228 | Closed: §4 (send/stop morph) and ACD-471 | §23.4 item 18 |
 | **Delete thread** | §11 Thread Lifecycle State Machine; ACD-344; `cmd.chat.delete` (ACD-637) | Closed: §11 and ACD-344 (delete confirmation) | §23.4 item 19 |
-| **Copy message** | §4; `cmd.chat.copy_message` in `Plans/Commands_System.md`; ACD-012 | Closed: §4 | §23.4 item 20 (its §11 reference does not carry copy) |
-| **Run-complete notification** | ACD-230 | Open: no live owner found beyond ACD-230 | §23.4 item 21 (its §11 reference does not carry the notification or its setting) |
+| **Copy message** | §4; `cmd.chat.copy_message` in `Plans/UI_Command_Catalog.md` (UCC-073); ACD-638; ACD-012 | Closed: §4 | §23.4 item 20 (its §11 reference does not carry copy) |
+| **Run-complete notification** | `Plans/FinalGUISpec.md` §3.3 System Tray (F3-037), F3-405, F3-460, F3-564; `Plans/human-in-the-loop.md`; ACD-475; `general.interaction.notifications-enabled`, `general.interaction.tray-notifications` and `general.interaction.notification-mapping` in `Plans/settings_inventory.json`; ACD-230 | Closed for the run-complete notification and its settings (F3-037, F3-405, F3-460, F3-564, ACD-475, the three settings keys); Open for limiting it to runs in another thread, which no live owner beyond ACD-230 carries | §23.4 item 21 (its §11 reference does not carry the notification or its setting) |
 | **Concurrent threads** | ACD-231 | Open: no live owner found beyond ACD-231; global ceilings stay with `Plans/orchestrator-subagent-integration.md` and `Plans/Run_Modes.md` | §23.4 item 22 (its §11 reference does not carry the setting) |
-| **Custom vs built-in commands** | §5; §5.4; `Plans/Commands_System.md` reserved-name validation; ACD-014; ACD-232 | Closed for no conflicting names (§5, §5.4, `Plans/Commands_System.md`); Open for the explanation copy, which no live owner beyond ACD-232 carries | §23.4 item 23 |
-| **Plan panel scope** | `Plans/FinalGUISpec.md` §15.4; §8.4; ACD-232; `Plans/UI_Wiring_Rules.md` §0 (GATE-010) | Closed: per-thread plan panel (`Plans/FinalGUISpec.md` §15.4); the GATE-010 accessibility baseline applies at launch and only polish beyond it is deferred (ACD-232) | §23.4 item 24; replaces the former §23.5 verdict that accessibility was not MVP |
+| **Custom vs built-in commands** | §5; §5.4; `Plans/Commands_System.md` §6.1.6, AC-CMD07 and CS-033; ACD-014; ACD-232 | Closed: §5 and §5.4 forbid conflicting names, and `Plans/Commands_System.md` §6.1.6, AC-CMD07 and CS-033 show the inline error that explains a reserved-name conflict | §23.4 item 23 |
+| **Plan panel scope** | `Plans/FinalGUISpec.md` §15.4 Planning panel widget (sticky sidebar) (F3-374); §8.4; ACD-232; `Plans/UI_Wiring_Rules.md` §0 (GATE-010) | Closed: per-thread plan panel (`Plans/FinalGUISpec.md` §15.4 Planning panel widget (sticky sidebar), F3-374); the `Plans/UI_Wiring_Rules.md` §0 (GATE-010) accessibility baseline applies at launch and only polish beyond it is deferred (ACD-232) | §23.4 item 24; replaces the former §23.5 verdict that accessibility was not MVP |
 | **Error and failure UX** | §4; ACD-470; ACD-471; ACD-228; ACD-232 | Closed for error state, Resend, and held queue (§4, ACD-470, ACD-471); Open for the platform or model switch suggestion, which no live owner beyond ACD-232 carries | Former §23.5 gap *Error and failure UX*; §23.4 item 25 |
 | **Orchestrator to Assistant handoff** | §21; ACD-205; ACD-230 | Closed: §21 | Former §23.5 gap *Orchestrator → Assistant handoff*; §23.4 item 26 |
 | **Permission granularity** | §1.0; §1.0C; ACD-005 | Closed: Ask and Plan are read-only modes (§1.0, §1.0C) | Former §23.1 gap *Permission granularity* |
 | **LSP / language intelligence** | §9; W.13; ACD-226; `Plans/LSPSupport.md` §5.1 | Closed: in MVP (ACD-226); `Plans/LSPSupport.md` §5.1 owns chat LSP | Former §23.1 gap *LSP / language intelligence* |
 | **Agent skills (Gemini-style)** | §5.2 (`/skill`); ACD-016; `Plans/Skills_System.md` §4.2A and §6.3 | Closed: §5.2 routes `/skill`; `Plans/Skills_System.md` owns on-demand loading and invocation | Former §23.1 gap *Agent skills (Gemini-style)* |
-| **Inbox / per-agent threads** | ACD-226 | Open: out of initial desktop MVP scope (ACD-226) | Former §23.1 gap *Inbox / per-agent threads* |
-| **Real-time collaboration** | ACD-226 | Open: out of initial desktop MVP scope (ACD-226) | Former §23.1 gap *Real-time collaboration* |
+| **Inbox / per-agent threads** | ACD-226 | Out of scope (initial desktop MVP; ACD-226) | Former §23.1 gap *Inbox / per-agent threads* |
+| **Real-time collaboration** | ACD-226 | Out of scope (initial desktop MVP; ACD-226) | Former §23.1 gap *Real-time collaboration* |
 
 ### 23.6 Git & GitHub parity
 
