@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3315,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-13T08:04:42Z",
+  "generated_at_utc": "2026-12-13T09:27:22Z",
   "gui_related_units": {
     "count": 3962,
     "units": [
@@ -48109,88 +48109,30 @@
         "pin": "ledger_sha256"
       },
       {
-        "count": 1665,
-        "error": "event_authority_closure_token_ledger_stale",
+        "error": "event_authority_closure_token_coverage_mismatch",
+        "extra_count": 4,
+        "extra_sample": [
+          "pm.goal.created.cursor.v1",
+          "projector.checkpoint.dt.run_background_enqueued",
+          "projector.checkpoint.dt.tool_execution_completed",
+          "projector.checkpoint.dt.tool_execution_started"
+        ],
+        "missing_count": 0,
+        "missing_sample": []
+      },
+      {
+        "count": 2,
+        "error": "event_authority_closure_token_source_invalid",
         "sample": [
           {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "active_generation.v1"
+            "detail": "the context rule does not match the token's census classification",
+            "disposition": "SCHEMA_FIXTURE_CONTEXT_REFERENCE",
+            "exact_token": "projector.checkpoint.dt.config_migrated"
           },
           {
-            "detail": "stale pin: Plans/Executor_Protocol.md",
-            "exact_token": "all_writers.stop_block.v1"
-          },
-          {
-            "detail": "stale pin: Plans/Automated_Testing_System.md",
-            "exact_token": "all_writers.v7"
-          },
-          {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "all_writers.v8"
-          },
-          {
-            "detail": "stale pin: Plans/Automated_Testing_System.md",
-            "exact_token": "anchor.retained_event_count"
-          },
-          {
-            "detail": "stale pin: Plans/agent-rules-context.md",
-            "exact_token": "app.agent_rules.application_markdown"
-          },
-          {
-            "detail": "stale pin: Plans/Settings_System.md",
-            "exact_token": "app.agent_rules.dry_method_default_guard"
-          },
-          {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "app.coordination_append.v2"
-          },
-          {
-            "detail": "stale pin: Plans/Executor_Protocol.md",
-            "exact_token": "append_original.v3"
-          },
-          {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "application.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "application_automation_pause.v1"
-          },
-          {
-            "detail": "stale pin: Plans/Automated_Testing_System.md",
-            "exact_token": "application_workflow_contracts.schema.json"
-          },
-          {
-            "detail": "stale pin: Plans/Executor_Protocol.md",
-            "exact_token": "apply_native.v3"
-          },
-          {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "assistant.multi_agent.chat_room.pause_between_rounds"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_chat.restore_point_application.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_chat.restore_point_corruption.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_memory.redb"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_memory_derived.redb"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_plan_cancel_result.application.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_plan_cancel_result.v1"
+            "detail": "the context rule does not match the token's census classification",
+            "disposition": "SCHEMA_FIXTURE_CONTEXT_REFERENCE",
+            "exact_token": "projector.checkpoint.dt.run_background_enqueued"
           }
         ]
       },
@@ -48254,7 +48196,8 @@
       {
         "error": "event_authority_closure_evidence_mismatch",
         "sections": [
-          "depth"
+          "depth",
+          "token_ledger"
         ]
       },
       {
