@@ -8866,8 +8866,7 @@ LEFTOVER_RULES = {
 
 class LeftoverDecision:
     def __init__(self, rule: str, kind: str, routes: list[tuple[list[str], str]] | None = None,
-                 unresolved: list[tuple[str, str]] | None = None, reason: str | None = None,
-                 writes: list[tuple[str, str, str]] | None = None) -> None:
+                 unresolved: list[tuple[str, str]] | None = None, reason: str | None = None) -> None:
         if rule not in LEFTOVER_RULES or kind not in ("keep", "move", "split", "refuse"):
             raise ValueError(f"no leftover decision {kind} by rule {rule}")
         self.rule = rule
@@ -8875,7 +8874,6 @@ class LeftoverDecision:
         self.routes = routes or []
         self.unresolved = unresolved or []
         self.reason = reason
-        self.writes = writes or []
 
 
 def saved_share_receivers(graph: "WorkGraph | None", known: dict[str, dict[str, Any]]) -> dict[str, set[str]]:
@@ -8896,10 +8894,9 @@ def grouped_routes(ids: list[str], routes: dict[str, str]) -> list[tuple[list[st
     return [(group_ids, node) for node, group_ids in groups.items()]
 
 
-def receipt_share_writes(rule: str, kind: str, routes: list[tuple[list[str], str]], by_receipt: dict[str, str],
-                         shares: dict[str, str | None], own: str, target: str, built: dict[str, dict[str, Any]],
-                         saved_all: dict[str, dict[str, Any]]) -> LeftoverDecision:
-    writes: list[tuple[str, str, str]] = []
+def receipt_share_held(rule: str, kind: str, routes: list[tuple[list[str], str]], by_receipt: dict[str, str],
+                       shares: dict[str, str | None], own: str, target: str, built: dict[str, dict[str, Any]],
+                       saved_all: dict[str, dict[str, Any]]) -> LeftoverDecision:
     unheld: list[str] = []
     for acceptance_id, node in by_receipt.items():
         share = str(shares[acceptance_id])
@@ -8908,15 +8905,13 @@ def receipt_share_writes(rule: str, kind: str, routes: list[tuple[list[str], str
                         if acceptance_id in (item.get("source_acceptance_unit_ids") or [])]
             if not carrying:
                 unheld.append(f"{node} carries no item for {acceptance_id} in this compile, so it cannot list {share}")
-            elif share not in traced_shares(built[node]):
-                writes.append((node, acceptance_id, share))
         elif share not in traced_shares(saved_all.get(node) or {}):
             unheld.append(f"{node} is not rebuilt by this compile and its saved file does not list {share}")
     if unheld:
         return LeftoverDecision(rule, "refuse", reason=(
             f"{own}'s saved leftover entry naming {target} follows a saved receipt, but " + "; ".join(unheld)
             + "; a moved entry needs both ends to list its share, so no file was written"))
-    return LeftoverDecision(rule, kind, routes, writes=writes)
+    return LeftoverDecision(rule, kind, routes)
 
 
 def standing_share_writes(decision: LeftoverDecision, entry: dict[str, Any], own: str,
@@ -8974,9 +8969,9 @@ def leftover_decision(entry: dict[str, Any], target: str, own: str, unit_id: str
         routes = grouped_routes(ids, proven)
         if len(routes) == 1:
             node = routes[0][1]
-            return receipt_share_writes("saved-share-route", "keep" if node == target else "move", routes, by_receipt,
-                                        shares, own, target, built, saved_all)
-        return receipt_share_writes("per-id-split", "split", routes, by_receipt, shares, own, target, built, saved_all)
+            return receipt_share_held("saved-share-route", "keep" if node == target else "move", routes, by_receipt,
+                                      shares, own, target, built, saved_all)
+        return receipt_share_held("per-id-split", "split", routes, by_receipt, shares, own, target, built, saved_all)
     holders = {acceptance_id: set(carriers.get(acceptance_id) or set()) for acceptance_id in ids}
     several = {acceptance_id: found for acceptance_id, found in holders.items()
                if acceptance_id not in sent and len(found) > 1}
@@ -9007,9 +9002,9 @@ def leftover_decision(entry: dict[str, Any], target: str, own: str, unit_id: str
     groups = grouped_routes(ids, routes_by_id)
     if len(groups) == 1:
         node = groups[0][1]
-        return receipt_share_writes("one-carrier", "keep" if node == target else "move", groups,
-                                    {acceptance_id: by_receipt[acceptance_id] for acceptance_id in ids
-                                     if acceptance_id in by_receipt}, shares, own, target, built, saved_all)
+        return receipt_share_held("one-carrier", "keep" if node == target else "move", groups,
+                                  {acceptance_id: by_receipt[acceptance_id] for acceptance_id in ids
+                                   if acceptance_id in by_receipt}, shares, own, target, built, saved_all)
     shareless = [acceptance_id for acceptance_id, share in pairs if share is None]
     if shareless:
         return LeftoverDecision("no-share", "refuse", reason=(
@@ -9060,7 +9055,7 @@ def plan_leftover_regrouping(paths: list[Path], built: dict[str, dict[str, Any]]
                     rewritten.append(entry)
                     continue
                 if share_writes is not None:
-                    share_writes.extend(decision.writes + standing)
+                    share_writes.extend(standing)
                 pairs = dict(entry_shares(entry))
                 for ids, route in decision.routes:
                     fresh = dict(entry, acceptance_unit_ids=ids, worknode_id=route)
