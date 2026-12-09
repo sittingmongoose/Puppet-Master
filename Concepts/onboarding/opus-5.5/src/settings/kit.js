@@ -126,8 +126,11 @@ PM51.link = ({ label, action, data, callback, cls, ui }) => {
 const normOption = o => (o && typeof o === 'object' && !Array.isArray(o)) ? o : (Array.isArray(o) ? { value: o[0], label: o[1] } : { value: o, label: o });
 PM51.dropdown = (value, options, { action, data, cls, label, name, id, search, width, placeholder, disabled, reason } = {}) => {
   const list = (options || []).map(normOption);
-  const sel = `<select class="select-control pm51-select${cls ? ' ' + cls : ''}" data-action="${a(action || 'pm51-noop')}" ${dataAttrs(data)} ${name ? `name="${a(name)}"` : ''} ${id ? `id="${a(id)}"` : ''} ${label ? `aria-label="${a(label)}"` : ''} ${search ? 'data-dd-search="1"' : ''} ${width ? `data-dd-width="${Number(width)}"` : ''} ${placeholder ? `data-dd-placeholder="${a(placeholder)}"` : ''} ${disabled ? `aria-disabled="true" data-disabled-reason="${a(reason || 'This cannot be changed here.')}"` : ''}>${list.map(o => `<option value="${a(o.value)}"${String(o.value) === String(value) ? ' selected' : ''}${o.meta ? ` data-meta="${a(o.meta)}"` : ''}${o.icon ? ` data-icon="${a(o.icon)}"` : ''}${o.group ? ` data-group="${a(o.group)}"` : ''}${o.disabled ? ' data-disabled="1"' : ''}${o.reason ? ` data-reason="${a(o.reason)}"` : ''}${o.why ? ' data-why="1"' : ''}>${h(o.label)}</option>`).join('')}</select>`;
-  return PM51.upgradeSelects(sel);
+  const classes = `select-control pm51-select${cls ? ' ' + cls : ''}`;
+  const attrs = `data-action="${a(action || 'pm51-noop')}" ${dataAttrs(data)} ${name ? `name="${a(name)}"` : ''} ${id ? `id="${a(id)}"` : ''} ${label ? `aria-label="${a(label)}"` : ''} ${search ? 'data-dd-search="1"' : ''} ${width ? `data-dd-width="${Number(width)}"` : ''} ${placeholder ? `data-dd-placeholder="${a(placeholder)}"` : ''} ${disabled ? `aria-disabled="true" data-disabled-reason="${a(reason || 'This cannot be changed here.')}"` : ''}`;
+  const opts = list.map(o => `<option value="${a(o.value)}"${String(o.value) === String(value) ? ' selected' : ''}${o.meta ? ` data-meta="${a(o.meta)}"` : ''}${o.icon ? ` data-icon="${a(o.icon)}"` : ''}${o.group ? ` data-group="${a(o.group)}"` : ''}${o.disabled ? ' data-disabled="1"' : ''}${o.reason ? ` data-reason="${a(o.reason)}"` : ''}${o.why ? ' data-why="1"' : ''}>${h(o.label)}</option>`).join('');
+  return upgradedDropdown({ value, list, classes, attrs, opts, data, label, width, placeholder, disabled, reason })
+    ?? PM51.upgradeSelects(`<select class="${classes}" ${attrs}>${opts}</select>`);
 };
 PM51.select = (value, options, opts) => PM51.dropdown(value, options, opts || {});
 /* Wrap every native <select> in an HTML string (engine rows, dialogs, facets) with the dropdown trigger. */
@@ -147,6 +150,23 @@ function upgradeSelectNode(sel) {
   if (sel.dataset.ddWidth) btn.style.width = Number(sel.dataset.ddWidth) + 'px';
   btn.innerHTML = `<span class="pm51-dd-value">${h(cur ? cur.textContent : (sel.dataset.ddPlaceholder || ''))}</span>${icon('down')}`;
   wrap.appendChild(btn);
+}
+const DROPDOWN_DATA_READ_BY_UPGRADE = ['action', 'disabled-reason', 'dd-width', 'dd-placeholder', 'dd-search'];
+function upgradedDropdown({ value, list, classes, attrs, opts, data, label, width, placeholder, disabled, reason }) {
+  if (!/^[\w -]*$/.test(classes)) return null;
+  if (data && DROPDOWN_DATA_READ_BY_UPGRADE.some(k => Object.prototype.hasOwnProperty.call(data, k))) return null;
+  const px = width ? Number(width) : 0;
+  if (width && !(Number.isInteger(px) && px > 0 && px < 100000)) return null;
+  const tokens = [...new Set(classes.split(' ').filter(Boolean))];
+  if (tokens.includes('pm51-dd-native')) return null;
+  let cur = -1;
+  list.forEach((o, i) => { if (String(o.value) === String(value)) cur = i; });
+  if (cur < 0 && list.length) cur = 0;
+  const face = cur >= 0 ? h(list[cur].label) : h(String(placeholder || '').replace(/\0/g, '\uFFFD'));
+  const named = label ? String(label) : '';
+  const off = disabled ? ` aria-disabled="true" data-disabled-reason="${a(reason || 'This cannot be changed here.')}"` : '';
+  const trigger = `<button type="button" class="pm51-dd-trigger" data-action="${disabled ? 'pm51-disabled' : 'pm51-dd-open'}" role="combobox" aria-haspopup="listbox" aria-expanded="false" data-pm-hover-exempt="dropdown"${named ? ` aria-label="${a(named.trim())}"` : ''}${off}${px ? ` style="width: ${px}px;"` : ''}><span class="pm51-dd-value">${face}</span>${icon('down')}</button>`;
+  return `<span class="pm51-dd${tokens.includes('form-select') ? ' pm51-dd-form' : ''}"><select class="${tokens.concat('pm51-dd-native').join(' ')}" ${attrs} aria-hidden="true" tabindex="-1">${opts}</select>${trigger}</span>`;
 }
 PM51.upgradeSelects = html => {
   if (!html || typeof html !== 'string' || html.indexOf('<select') < 0) return html;

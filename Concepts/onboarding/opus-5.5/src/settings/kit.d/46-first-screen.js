@@ -126,14 +126,28 @@ function o55fsFillThrough(id) {
 function o55fsFillAll() { if (o55fs.pending.size) o55fsFillThrough(null); }
 /* Scroll events run before the frame's rAF/layout/paint. A fling can outrun IntersectionObserver delivery, so fill
    sections entering the view plus one viewport now (R93 #4). Read section boxes, retaining far content skipping. */
-function o55fsFillNear(sc) {
-  if (!o55fs.pending.size) return;
-  const view = sc.getBoundingClientRect(), margin = sc.clientHeight;
-  for (const sec of sc.querySelectorAll('[data-section-id]')) {
-    if (!o55fs.pending.has(sec.dataset.sectionId) || sec.closest('details:not([open])')) continue;
-    const box = sec.getBoundingClientRect();
-    if (box.height && box.bottom >= view.top - margin && box.top <= view.bottom + margin) o55fsFill(sec.dataset.sectionId);
+function o55fsFillNear(sc, margin = sc.clientHeight) {
+  let filled = 0;
+  for (let pass = 0; pass < 8 && o55fs.pending.size; pass++) {
+    const view = sc.getBoundingClientRect(), near = [];
+    for (const sec of sc.querySelectorAll('[data-section-id]')) {
+      if (!o55fs.pending.has(sec.dataset.sectionId) || sec.closest('details:not([open])')) continue;
+      const box = sec.getBoundingClientRect();
+      if (box.height && box.bottom >= view.top - margin && box.top <= view.bottom + margin) near.push(sec.dataset.sectionId);
+    }
+    if (!near.length) break;
+    for (const id of near) if (o55fsFill(id)) filled++;
   }
+  return filled;
+}
+let o55fsAfterFrame = 0;
+function o55fsFillNearAfterFrame(sc) {
+  if (!o55fs.pending.size || o55fsAfterFrame) return;
+  const ticket = o55fs.ticket;
+  o55fsAfterFrame = requestAnimationFrame(() => setTimeout(() => {
+    o55fsAfterFrame = 0;
+    if (ticket === o55fs.ticket && sc.isConnected && sc === root.querySelector('#settings-document')) o55fsFillNear(sc);
+  }, 0));
 }
 function o55fsDone() {
   if (o55fs.observer) { o55fs.observer.disconnect(); o55fs.observer = null; }
@@ -274,22 +288,32 @@ function o55fsShowFor(shown) {
 }
 const o55fsInView = (box, view) => box.height > 0 && box.bottom > view.top && box.top < view.bottom;
 function o55fsShowNear(sc) {
-  if (!o55fsSkipped.size && !o55fsFresh.size) return;
-  const view = sc.getBoundingClientRect(), shown = [];
-  for (const s of o55fsSkipped) {
-    if (!s.isConnected) { o55fsSkipped.delete(s); continue; }
-    if (!sc.contains(s) || s.closest('details:not([open])')) continue;
-    if (o55fsInView(s.getBoundingClientRect(), view)) { s.style.contentVisibility = 'visible'; o55fsSkipped.delete(s); o55fsLaid.add(s); o55fsUnseen.delete(s); shown.push(s); }
-  }
-  /* a page mounted in the last two frames: its sections have not been judged by content-visibility yet (r3, below) */
-  for (const body of o55fsFresh) {
-    if (!body.isConnected) { o55fsFresh.delete(body); continue; }
-    if (!sc.contains(body)) continue;
-    body.querySelectorAll(':scope > .settings-section').forEach(s => {
-      if (s.style.contentVisibility !== 'visible' && !s.closest('details:not([open])') && o55fsInView(s.getBoundingClientRect(), view)) { s.style.contentVisibility = 'visible'; shown.push(s); }
-    });
+  if (!o55fsSkipped.size && !o55fsFresh.size) return 0;
+  const shown = [];
+  for (let pass = 0; pass < 4; pass++) {
+    const view = sc.getBoundingClientRect(), now = [];
+    for (const s of o55fsSkipped) {
+      if (!s.isConnected) { o55fsSkipped.delete(s); continue; }
+      if (!sc.contains(s) || s.closest('details:not([open])')) continue;
+      if (o55fsInView(s.getBoundingClientRect(), view)) now.push(s);
+    }
+    /* a page mounted in the last two frames: its sections have not been judged by content-visibility yet (r3, below) */
+    for (const body of o55fsFresh) {
+      if (!body.isConnected) { o55fsFresh.delete(body); continue; }
+      if (!sc.contains(body)) continue;
+      body.querySelectorAll(':scope > .settings-section').forEach(s => {
+        if (s.style.contentVisibility !== 'visible' && !now.includes(s) && !s.closest('details:not([open])') && o55fsInView(s.getBoundingClientRect(), view)) now.push(s);
+      });
+    }
+    if (!now.length) break;
+    for (const s of now) {
+      s.style.contentVisibility = 'visible';
+      if (o55fsSkipped.delete(s)) { o55fsLaid.add(s); o55fsUnseen.delete(s); }
+      shown.push(s);
+    }
   }
   o55fsShowFor(shown);
+  return shown.length;
 }
 /* FO-245 r3: a page of the chapter that is still a lazy placeholder (data-workspace-mounted="false") is mounted by an
    IntersectionObserver whose mount waits for a later animation frame, so a long wheel, End or a fling that lands on it
@@ -581,22 +605,30 @@ function o55fsEdgeScroll(sc) {
   return true;
 }
 const o55fsScrollTops = new WeakMap();
-function o55fsRevealJump(sc) {
-  const was = o55fsScrollTops.get(sc) || 0, top = sc.scrollTop;
-  o55fsScrollTops.set(sc, top);
-  if (Math.abs(top - was) < sc.clientHeight * O55FS_JUMP) return;
-  const view = sc.getBoundingClientRect();
-  for (const s of sc.querySelectorAll('.section-block.will-reveal')) {
-    if (s.closest('details:not([open])') || !o55fsInView(s.getBoundingClientRect(), view)) continue;
-    s.classList.remove('will-reveal'); s.classList.add('is-revealed', 'pm51-instant');
+const o55fsJumpedSinceLastScroll = sc => Math.abs(sc.scrollTop - (o55fsScrollTops.get(sc) || 0)) >= sc.clientHeight * O55FS_JUMP;
+function o55fsFillAndShowInView(sc) {
+  for (let round = 0; round < 4; round++) {
+    const filled = o55fsFillNear(sc, 0), shown = o55fsShowNear(sc);
+    if (!filled && !shown) return;
   }
 }
+function o55fsRevealInView(sc) {
+  const view = sc.getBoundingClientRect(), reached = [];
+  for (const s of sc.querySelectorAll('.section-block.will-reveal')) {
+    if (!s.closest('details:not([open])') && o55fsInView(s.getBoundingClientRect(), view)) reached.push(s);
+  }
+  for (const s of reached) { s.classList.remove('will-reveal'); s.classList.add('is-revealed', 'pm51-instant'); }
+}
 root.addEventListener('scroll', e => {
-  if (e.target.id !== 'settings-document') { o55fsEdge = null; return; }
-  o55fsEdgeScroll(e.target);
-  if (o55fsWheeling()) o55fsMountNear(e.target);
-  else if (o55fsStepping()) o55fsMountNear(e.target, o55fsStepDir);
-  o55fsFillNear(e.target); o55fsShowNear(e.target); o55fsRevealJump(e.target);
+  const sc = e.target;
+  if (sc.id !== 'settings-document') { o55fsEdge = null; return; }
+  o55fsEdgeScroll(sc);
+  const jumped = o55fsJumpedSinceLastScroll(sc);
+  if (o55fsWheeling()) o55fsMountNear(sc);
+  else if (o55fsStepping()) o55fsMountNear(sc, o55fsStepDir);
+  if (jumped) { o55fsFillAndShowInView(sc); o55fsRevealInView(sc); o55fsFillNearAfterFrame(sc); }
+  else { o55fsFillNear(sc); o55fsShowNear(sc); }
+  o55fsScrollTops.set(sc, sc.scrollTop);
 }, true);
 /* FO-250: the show and mount above run in the scroll event, before the main thread's frame, which only helps when that
    frame is the first to draw the new position. Where the settings document is a composited scroller (macOS always,
