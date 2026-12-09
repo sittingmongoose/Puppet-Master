@@ -401,16 +401,16 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0 
 			let fits = true;
 			for (let k = 0; k < FLING_FILM.bands && fits; k++) {
 				const y0 = rect.y0 + Math.round(k * bandH), y1 = rect.y0 + Math.round((k + 1) * bandH);
-				let n = 0, offImg = 0, offRef = 0;
-				for (let y = y0; y < y1; y += 2) {
+				const n = Math.ceil((y1 - y0) / 2) * Math.ceil((rect.x1 - rect.x0) / 2), limit = n * FLING_FILM.held;
+				let offImg = 0, offRef = 0;
+				for (let y = y0; y < y1 && Math.min(offImg, offRef) < limit; y += 2) {
 					const r0 = rowAt(y - d) * w, r1 = rowAt(y - d - 1) * w, row = y * w, above = rowAt(y - 1) * w;
 					for (let x = rect.x0; x < rect.x1; x += 2) {
-						n++;
 						if (outside(a, (row + x) * 4, b, r0, r1, x)) offImg++;
 						if (outside(b, (r0 + x) * 4, a, row, above, x)) offRef++;
 					}
 				}
-				if (!n || Math.min(offImg, offRef) / n >= FLING_FILM.held) fits = false;
+				if (!n || Math.min(offImg, offRef) >= limit) fits = false;
 			}
 			if (fits) return true;
 		}
@@ -429,7 +429,7 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0 
 		if (!r.bad) continue;
 		const wall = frames[r.i].wall, img = imgs[r.i];
 		const near = painted.slice().sort((p, q) => Math.abs(frames[p.i].wall - wall) - Math.abs(frames[q.i].wall - wall));
-		const held = wall <= entranceEnd ? (wall >= enter && (entering(img, src) || entering(img, last) || near.some((p) => entering(img, imgs[p.i])))) : wall >= wheel && sourceEntering && entering(img, src);
+		const held = wall <= entranceEnd ? (wall >= enter && (entering(img, src) || entering(img, last) || near.some((p) => entering(img, imgs[p.i])))) : wall >= wheel && sourceEntering && (entering(img, src) || near.some((p) => entering(img, imgs[p.i])));
 		if (held) { r.bad = false; r.entering = true; }
 	}
 	const moved = src ? diff(last) : 0;
