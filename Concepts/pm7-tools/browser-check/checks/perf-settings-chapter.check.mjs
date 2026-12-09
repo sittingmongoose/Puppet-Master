@@ -445,9 +445,9 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0,
 		return false;
 	};
 	for (const r of watched) {
-		const wall = frames[r.i].wall, reference = wall < wheel ? before || lastRow : lastRow;
+		const wall = frames[r.i].wall, reference = wall < wheel ? before || lastRow : lastRow, content = dom && dom[reference === before ? 'source' : 'settled'];
 		r.bad = (r.quarters.some((v, k) => reference.quarters[k] >= FLING_FILM.floor && v < reference.quarters[k] * FLING_FILM.keep)
-			|| r.bands.some((v, k) => reference.bands[k] >= FLING_FILM.floor && v < Math.min(FLING_FILM.blank, reference.bands[k] * FLING_FILM.keep)))
+			|| r.bands.some((v, k) => (!content || content[k]) && reference.bands[k] >= FLING_FILM.floor && v < Math.min(FLING_FILM.blank, reference.bands[k] * FLING_FILM.keep)))
 			&& !(src && wall >= wheel && diff(imgs[r.i]) < FLING_FILM.held);
 	}
 	const moved = src ? diff(last) : 0;

@@ -198,6 +198,16 @@ const modeSpread = (img, rect) => {
 	const blank = [...at(-83.5, 5, SRC), ...at(16.7, 3, BLANK), ...at(66.8, 20, DST)];
 	const b = v(blank);
 	assert.equal(b.ok, false, 'Astra\'s case: blank frames between the source and the destination rows fail');
+	{
+		const RIMLESS = frame(5, { wipe: [165, 192] }), rimLate = [...at(-83.5, 5, SRC), ...at(16.7, 4, RIMLESS), ...at(83.5, 20, DST)];
+		const everyBand = Array(FLING_FILM.bands).fill(1), plainBand = everyBand.map((v, k) => (k === 3 ? 0 : 1));
+		assert.equal(run(rimLate).bad.length, 4, 'one band blank in four destination frames fails when the DOM was not read');
+		assert.equal(run(rimLate, { dom: { source: everyBand, settled: everyBand } }).bad.length, 4, 'one band blank in four destination frames fails where the DOM shows content in it at the settled view');
+		assert.equal(run(rimLate, { dom: { source: everyBand, settled: plainBand } }).bad.length, 0, 'a band the DOM shows empty at the settled view is not unfilled when only its pixels arrive late (a Glass card\'s baked rim under the last row, End on alexis)');
+		assert.equal(run(rimLate, { dom: { source: everyBand, settled: null } }).bad.length, 4, 'with no settled read the band is judged on its pixels');
+		const HALF = frame(5, { wipe: [84, 300] }), halfLate = [...at(-83.5, 5, SRC), ...at(16.7, 4, HALF), ...at(83.5, 20, DST)];
+		assert.equal(run(halfLate, { dom: { source: everyBand, settled: everyBand.map((v, k) => (k < 8 ? 0 : 1)) } }).bad.length, 4, 'a view whose top half is blank still fails on its quarters when the DOM shows nothing there');
+	}
 	assert.match(b.detail, /first destination frame 5 at 16\.7 ms \[(?:0, )+0\] BLANK; 3 blank or unfilled frame\(s\)/);
 	const hole = [...at(-83.5, 5, SRC), ...at(16.7, 2, HOLE), ...at(50.1, 20, DST)];
 	assert.equal(v(hole).ok, false, 'a frame whose rows are missing in one band of the view (an unfilled list) fails');
