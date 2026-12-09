@@ -891,7 +891,35 @@ def accounting_totals(p):
     return {'input': incoming, 'output': outgoing, 'provider_total': p['provider_total'], 'cost_microdollars': p['cost_microdollars']}
 
 
-def source_steps(c, prepared, completed, event, schemas, resolved_payload, payload_ref_verified, historical):
+def batch_child_request(prepared):
+    if prepared['event_type'] == 'tool.invoked':
+        request = prepared['before']['web_request']
+        if request is not None and request.get('batch_role') == 'child':
+            return request
+    return None
+
+
+def joined_provider_attempt_refs(event_id, tool_use_id, url, facts):
+    return {fact['provider_attempt_ref'] for fact in facts
+            if (fact.get('event_id'), fact['tool_use_id'], fact['url']) == (event_id, tool_use_id, url)}
+
+
+def batch_child_provider_join(prepared, request, completed, verified_attempt_facts):
+    if verified_attempt_facts is None:
+        return False
+    joined = joined_provider_attempt_refs(prepared['event_id'], prepared['subject']['tool_use_id'], request['url'],
+                                          verified_attempt_facts)
+    ref = completed['runtime_context']['provider_attempt_ref']
+    payload = completed['payload']
+    if ref is None:
+        return not joined and 'provider_attempt_ref' not in payload
+    meta = payload.get('meta') or {}
+    return (ref == payload.get('provider_attempt_ref') and ref in joined
+            and bool(meta.get('execution_path')) and meta.get('cache_state') != 'hit')
+
+
+def source_steps(c, prepared, completed, event, schemas, resolved_payload, payload_ref_verified, historical,
+                 verified_attempt_facts=()):
     yield 'src_envelope', {'historical_type': type_name(historical), 'event_schema_errors': event_schema_errors(event)}
     yield 'src_replay', {'historical': historical, 'replay_policy': event['replay_policy'], 'producer_refusal': producer_refusal(event)}
     inline = event['payload_ref'] is None
@@ -911,12 +939,20 @@ def source_steps(c, prepared, completed, event, schemas, resolved_payload, paylo
     validator = lane_validator(schemas[source_definition])
     yield 'src_schema', {'prepared_errors': schema_error_count(validator, prepared), 'completed_errors': schema_error_count(validator, completed)}
     yield 'src_size', {'prepared_size': len(source_bytes(prepared)), 'completed_size': len(source_bytes(completed))}
-    immutable = (['application_scope', 'original_owner_operation_id', 'owner_operation_id'] if source_is_app else []) + ['storage_instance_id', 'scope_partition', 'event_type', 'event_id', 'idempotency_key', 'producer', 'owner_ref', 'owner_revision', 'subject', 'before', 'captured_at_utc', 'runtime_context']
+    immutable = (['application_scope', 'original_owner_operation_id', 'owner_operation_id'] if source_is_app else []) + ['storage_instance_id', 'scope_partition', 'event_type', 'event_id', 'idempotency_key', 'producer', 'owner_ref', 'owner_revision', 'subject', 'before', 'captured_at_utc']
+    child_request = batch_child_request(prepared) if c['event_type'] == 'tool.invoked' else None
+    if child_request is None:
+        immutable.append('runtime_context')
+    immutable_mismatches = copy_mismatches(prepared, completed, immutable)
+    if child_request is not None:
+        x, y = prepared['runtime_context'], completed['runtime_context']
+        if x['provider_attempt_ref'] is not None or copy_mismatches(x, y, CAPTURE_SETTLED_FIELDS):
+            immutable_mismatches.append('runtime_context')
     a, b = prepared['envelope_context'], completed['envelope_context']
     yield 'src_prepared_stage', {'prepared_stage': prepared['stage']}
     yield 'src_completed_stage', {'completed_stage': completed['stage']}
     yield 'src_original', {'prepared_commitment': completed['prepared_sha256'], 'recomputed_commitment': source_digest(prepared),
-                           'immutable_mismatches': copy_mismatches(prepared, completed, immutable),
+                           'immutable_mismatches': immutable_mismatches,
                            'envelope_mismatches': [k for k in a if k != 'occurred_at_utc' and canonical(a[k]) != canonical(b[k])]}
     p = completed['payload']
     partition = partition_for(event)
@@ -941,19 +977,25 @@ def source_steps(c, prepared, completed, event, schemas, resolved_payload, paylo
     yield 'src_identity', {'key': key, 'eid': eid, 'event_key': event['idempotency_key'], 'event_id': event['event_id'],
                            'captured_key': completed['idempotency_key'], 'captured_event_id': completed['event_id']}
     web = completed['before'].get('web_request') if c['event_type'] == 'tool.invoked' else None
+    runtime_mismatches = [k for k, v in completed['runtime_context'].items() if canonical(p.get(k)) != canonical(v)]
+    if (child_request is not None and 'provider_attempt_ref' not in runtime_mismatches
+            and not batch_child_provider_join(prepared, child_request, completed, verified_attempt_facts)):
+        runtime_mismatches.append('provider_attempt_ref')
     yield 'src_context', {
         'payload_envelope_mismatches': [k for k in ['run_id', 'thread_id', 'node_id', 'attempt_id', 'project_id'] if k in p and p[k] != event[k]],
         'occurred_at_utc': event['occurred_at_utc'], 'payload_time': p.get('ts', p.get('observed_at_utc')),
-        'runtime_mismatches': [k for k, v in completed['runtime_context'].items() if canonical(p.get(k)) != canonical(v)],
+        'runtime_mismatches': runtime_mismatches,
         'family': c['event_type'], 'usage_event_ref': p['usage_event_ref'] if c['event_type'] == 'usage.event' else None,
         'event_id': event['event_id'], 'web_parent_applies': web is not None, 'event_parent_event_id': event['parent_event_id'],
         'web_parent_event_id': web.get('parent_event_id') if web is not None else None}
     yield from transition_steps(c['event_type'], p, completed['before'], completed['owner_result'])
 
 
-def source_valid(c, prepared, completed, event, schemas, resolved_payload=None, payload_ref_verified=False, *, historical=False):
+def source_valid(c, prepared, completed, event, schemas, resolved_payload=None, payload_ref_verified=False, *, historical=False,
+                 verified_attempt_facts=()):
     try:
-        run_steps(source_steps(c, prepared, completed, event, schemas, resolved_payload, payload_ref_verified, historical))
+        run_steps(source_steps(c, prepared, completed, event, schemas, resolved_payload, payload_ref_verified, historical,
+                               verified_attempt_facts))
     except TableRefusal as refusal:
         if refusal.phase == 'id_inputs':
             return 'identity_refused'
@@ -978,8 +1020,7 @@ def batch_steps(parent, children, attempt_facts=()):
     for index, child in enumerate(children):
         e = child['event']; q = e['payload']; cm = q['meta']
         supplied = q.get('provider_attempt_ref') if isinstance(q.get('provider_attempt_ref'), str) and q.get('provider_attempt_ref') else None
-        joined = {fact['provider_attempt_ref'] for fact in attempt_facts
-                  if fact['tool_use_id'] == q['tool_use_id'] and fact['url'] == cm.get('url') and fact.get('event_id') == e['event_id']}
+        joined = joined_provider_attempt_refs(e['event_id'], q['tool_use_id'], cm.get('url'), attempt_facts)
         routed_not_hit = bool(cm.get('execution_path')) and cm.get('cache_state') != 'hit'
         unjoined = (routed_not_hit and (
             (supplied is None and bool(joined)) or (supplied is not None and supplied not in joined))) or (
@@ -1015,15 +1056,20 @@ def batch_join(parent, children, attempt_facts=()):
     return True
 
 
-def recovery(c, f, case, schemas=None):
+def verified_fixture_attempt_facts(fixture, child_case):
+    return tuple(fact for case in fixture.get('batch_cases', ()) if case['expected'] and child_case in case['child_cases']
+                 for fact in case.get('attempt_facts', ()))
+
+
+def recovery(c, f, case, schemas=None, *, verified_attempt_facts=()):
     """Original-owner/receipt adapters are supplied witnesses, not native authentication."""
     try:
-        return recovery_flow(c, f, case, schemas)
+        return recovery_flow(c, f, case, schemas, verified_attempt_facts=verified_attempt_facts)
     except TableRefusal as refusal:
         return {'result': refusal.code, 'external_effects': 0, 'append_count': 0, 'value': None}
 
 
-def recovery_flow(c, f, case, schemas):
+def recovery_flow(c, f, case, schemas, *, verified_attempt_facts=()):
     admitted = case['admitted']
     require('rec_gate', {'replay_policy': case.get('replay_policy', f['event_record']['replay_policy']),
                          'admitted_type': type_name(admitted), 'admitted': admitted})
@@ -1036,7 +1082,8 @@ def recovery_flow(c, f, case, schemas):
                            'event_schema_errors': event_schema_errors(event)})
     # The complete source chain decides the candidate; its refusal is a source row.
     if source_valid(c, prepared, completed, event, schemas,
-                    case.get('resolved_payload'), case.get('payload_ref_verified', False)) != 'accepted':
+                    case.get('resolved_payload'), case.get('payload_ref_verified', False),
+                    verified_attempt_facts=verified_attempt_facts) != 'accepted':
         return {'result': 'unavailable', 'external_effects': 0, 'append_count': 0, 'value': None}
     require('rec_original', {'prepared_digest': source_digest(prepared), 'original_prepared_digest': source_digest(original['prepared']),
                              'completed_digest': source_digest(completed), 'original_completed_digest': source_digest(original['completed']),
@@ -1282,7 +1329,7 @@ def retained_source_digest(value):
         return None
 
 
-def historical_read(c, prepared, completed, event, schemas, context):
+def historical_read(c, prepared, completed, event, schemas, context, *, verified_attempt_facts=()):
     """Inspect a retained original under SP-580..596 and SP-1101, without live admission.
 
     Disclosure (HR02..HR05) is decided first, then the shared dispatcher resolves
@@ -1315,7 +1362,8 @@ def historical_read(c, prepared, completed, event, schemas, context):
         return unavailable
     # The complete source chain in historical mode, on the frozen resources; its refusal is a source row.
     if source_valid(c, prepared, completed, event, frozen['schemas'],
-                    context.get('resolved_payload'), context.get('payload_ref_verified', False), historical=True) != 'accepted':
+                    context.get('resolved_payload'), context.get('payload_ref_verified', False), historical=True,
+                    verified_attempt_facts=verified_attempt_facts) != 'accepted':
         return unavailable
     return {'result': 'retained', 'value': event, 'external_effects': 0, 'append_count': 0}
 
@@ -1329,9 +1377,9 @@ def historical_results(c, f, schemas):
     prepared, completed, event = (copy.deepcopy(f[key]) for key in ['prepared_source', 'completed_source', 'event_record'])
     context = dict(f['historical_reader_oracle']['context'],
                    live_before=copy.deepcopy(f['historical_reader_oracle']['live_before']))
-    def read(a=prepared, b=completed, e=event, ctx=context, sealed=None):
+    def read(a=prepared, b=completed, e=event, ctx=context, sealed=None, verified_attempt_facts=()):
         with retained_world(*([sealed] if sealed is not None else [])):
-            result = historical_read(c, a, b, e, schemas, ctx)
+            result = historical_read(c, a, b, e, schemas, ctx, verified_attempt_facts=verified_attempt_facts)
         return {'result': result['result'], 'exact_value': result['value'] == e if result['result'] == 'retained' else result['value'] is None,
                 'external_effects': result['external_effects'], 'append_count': result['append_count']}
     results = {'live_transition_no_longer_valid': not transition(c['event_type'], completed['payload'], context['live_before'], completed['owner_result']),
@@ -1364,7 +1412,9 @@ def historical_results(c, f, schemas):
     results['variants'] = []
     for variant in f['positive_variants']:
         a, b, e = (variant[key] for key in ['prepared', 'completed', 'event'])
-        results['variants'].append({'case': variant['case'], **read(a, b, e, context, sealed=(a, b, e))})
+        results['variants'].append({'case': variant['case'],
+                                    **read(a, b, e, context, sealed=(a, b, e),
+                                           verified_attempt_facts=verified_fixture_attempt_facts(f, variant['case']))})
     return results
 
 
@@ -1937,7 +1987,8 @@ def round6_corpus(c, f, schemas):
                 if not bool(replacement):
                     for observation in [record['event']['payload']['meta'], record['completed']['payload']['meta'], record['completed']['owner_result']['meta']]:
                         observation['error_code'] = 'fixture-batch-failure'
-                assert source_valid(c, record['prepared'], record['completed'], record['event'], schemas) == 'accepted'
+                assert source_valid(c, record['prepared'], record['completed'], record['event'], schemas,
+                                    verified_attempt_facts=verified_fixture_attempt_facts(f, record['case'])) == 'accepted'
             assert batch_join(parent, children, [{'tool_use_id': 'tool-url-1', 'url': 'https://example.com/1', 'provider_attempt_ref': 'provider-attempt-url-1', 'event_id': children[0]['event']['event_id']}])
             # This helper consumes event observations only; pass no stale
             # unused source snapshots alongside the one-field type defect.
@@ -2688,9 +2739,12 @@ def family_checks(c, inputs, check):
         check(source_valid(c, a, bad, event, schemas) != 'accepted', name + ': wrong source subject ' + field)
     for case in f['positive_variants']:
         check(schema_accepts(event_validator, case['event']), name + ': variant complete envelope ' + case['case'])
-        check(source_valid(c, case['prepared'], case['completed'], case['event'], schemas) == 'accepted', name + ': ' + case['case'])
+        check(source_valid(c, case['prepared'], case['completed'], case['event'], schemas,
+                           verified_attempt_facts=verified_fixture_attempt_facts(f, case['case'])) == 'accepted', name + ': ' + case['case'])
+    routed_fixture_facts = verified_fixture_attempt_facts(f, 'batch_url_1')
     for case in f.get('source_join_negatives', []):
-        check(source_valid(c, case['prepared'], case['completed'], case['event'], schemas) == case['expected'], name + ': ' + case['case'])
+        check(source_valid(c, case['prepared'], case['completed'], case['event'], schemas,
+                           verified_attempt_facts=routed_fixture_facts) == case['expected'], name + ': ' + case['case'])
     replay = copy.deepcopy(event); replay['replay_policy'] = 'projector_replay_only'
     check(source_valid(c, prep, done, replay, schemas) == 'replay_only_not_appendable', name + ': current writer refuses compatibility-only replay policy')
     retry = dict(f['recovery_cases'][0]['input'], replay_policy='projector_replay_only')
@@ -2763,24 +2817,15 @@ CAPTURE_SETTLED_FIELDS = ('lane_id', 'package_id', 'execution_role', 'effective_
                           'actor_kind', 'actor_ref', 'requested_account_id', 'requested_account_binding')
 
 
-def capture_corroborates(capture, variant, attempt_facts=()):
-    event = variant['event']; meta = event['payload'].get('meta') or {}
-    for stage in ('prepared', 'completed'):
-        source = variant[stage]['runtime_context']
-        if any(source[field] != capture[field] for field in CAPTURE_SETTLED_FIELDS):
-            return False
-        if meta.get('batch_role') != 'child':
-            if source['provider_attempt_ref'] != capture['provider_attempt_ref']:
-                return False
-            continue
-        if capture['provider_attempt_ref'] is not None:
-            return False
-        joined = {fact['provider_attempt_ref'] for fact in attempt_facts
-                  if fact['tool_use_id'] == event['payload']['tool_use_id'] and fact['url'] == meta.get('url')
-                  and fact.get('event_id') == event['event_id']}
-        if (source['provider_attempt_ref'] not in joined) if source['provider_attempt_ref'] is not None else bool(joined):
-            return False
-    return True
+def capture_corroborates(capture, variant, verified_attempt_facts=()):
+    prepared, completed = variant['prepared'], variant['completed']
+    child_request = batch_child_request(prepared)
+    if child_request is None:
+        return all(canonical(stage['runtime_context']) == canonical(capture) for stage in (prepared, completed))
+    return (capture['provider_attempt_ref'] is None and prepared['runtime_context']['provider_attempt_ref'] is None
+            and not any(copy_mismatches(stage['runtime_context'], capture, CAPTURE_SETTLED_FIELDS)
+                        for stage in (prepared, completed))
+            and batch_child_provider_join(prepared, child_request, completed, verified_attempt_facts))
 
 
 def capture_corroboration_checks(web, check):
@@ -2805,6 +2850,68 @@ def capture_corroboration_checks(web, check):
     check(not capture_corroborates(child_capture, fallback, []), 'tool.invoked capture: child provider_attempt_ref without a per-URL fact refuses')
     check(not capture_corroborates(child_capture, variants['batch_child_cache_hit'], facts['batch_child_provider_fallback']),
           'tool.invoked capture: per-URL fact on a child with a null provider_attempt_ref refuses')
+
+
+def staged_batch_child_checks(contract, web, schemas, check):
+    parent = next(v for v in web['positive_variants'] if v['case'] == 'batch_parent')
+    capture = dict(parent['prepared']['runtime_context'], provider_attempt_ref=None)
+    fallback = next(v for v in web['positive_variants'] if v['case'] == 'batch_child_provider_fallback')
+    prepared = copy.deepcopy(fallback['prepared'])
+    prepared_bytes = source_bytes(prepared)
+    prepared_digest = hashlib.sha256(prepared_bytes).hexdigest()
+    check(prepared['runtime_context']['provider_attempt_ref'] is None and prepared['owner_result'] is None,
+          'tool.invoked staged child: durable prepare has no provider attempt or owner outcome')
+    completed = copy.deepcopy(fallback['completed'])
+    event = copy.deepcopy(fallback['event'])
+    facts = verified_fixture_attempt_facts(web, fallback['case'])
+    staged = dict(prepared=prepared, completed=completed, event=event)
+
+    def validate(a=prepared, b=completed, e=event, proof=facts):
+        return source_valid(contract, a, b, e, schemas, verified_attempt_facts=proof)
+
+    source_result = validate()
+    check(source_result == 'accepted',
+          'tool.invoked staged child: prepare before send, then authenticated completion (source: ' + source_result + ')')
+    check(capture_corroborates(capture, staged, facts),
+          'tool.invoked staged child: pre-send prepare and routed completion corroborate step 1')
+    for reason, proof in (
+        ('missing', ()), ('unavailable', None),
+        ('wrong event', [dict(facts[0], event_id=parent['event']['event_id'])]),
+        ('wrong tool use', [dict(facts[0], tool_use_id='tool-url-2')]),
+        ('wrong URL', [dict(facts[0], url='https://example.com/2')]),
+        ('wrong ref', [dict(facts[0], provider_attempt_ref='provider-attempt-url-2')]),
+    ):
+        check(validate(proof=proof) == 'join_refused' and not capture_corroborates(capture, staged, proof),
+              'tool.invoked staged child: ' + reason + ' completed evidence refuses')
+    no_ref_completed, no_ref_event = copy.deepcopy((completed, event))
+    no_ref_completed['runtime_context']['provider_attempt_ref'] = None
+    for payload in (no_ref_completed['payload'], no_ref_event['payload']):
+        del payload['provider_attempt_ref']
+    check(validate(b=no_ref_completed, e=no_ref_event) == 'join_refused',
+          'tool.invoked staged child: the actual attempt cannot be suppressed in context and payload')
+    changed = copy.deepcopy(completed)
+    changed['runtime_context']['lane_id'] = 'other-lane'
+    check(validate(b=changed) == 'original_source_refused',
+          'tool.invoked staged child: completion cannot change a settled lane')
+    check(not capture_corroborates(dict(capture, lane_id='other-lane'), staged, facts),
+          'tool.invoked staged child: the prepared and completed lane must corroborate step 1')
+    after_send = copy.deepcopy(prepared)
+    after_send['runtime_context']['provider_attempt_ref'] = completed['runtime_context']['provider_attempt_ref']
+    check(validate(a=after_send, b=dict(completed, prepared_sha256=source_digest(after_send))) == 'original_source_refused',
+          'tool.invoked staged child: moving the actual attempt into prepare refuses even with a matching digest')
+    check(validate(b=dict(completed, prepared_sha256=source_digest(after_send))) == 'original_source_refused',
+          'tool.invoked staged child: the digest of a rewritten prepare does not bind the original bytes')
+    check(source_bytes(prepared) == prepared_bytes and completed['prepared_sha256'] == prepared_digest,
+          'tool.invoked staged child: completion commits the unchanged pre-send bytes')
+    recovery_fixture = dict(web, prepared_source=prepared, completed_source=completed, event_record=event,
+                            recovery_original=copy.deepcopy(staged))
+    recovery_input = next(case['input'] for case in web['recovery_cases']
+                          if case['case'] == 'after_owner_commit_before_source_promotion')
+    check(recovery(contract, recovery_fixture, recovery_input, schemas, verified_attempt_facts=facts)
+          == {'result': 'finalize_original', 'external_effects': 0, 'append_count': 0, 'value': completed},
+          'tool.invoked staged child: recovery finalizes the proven outcome without repeating the request')
+    check(recovery(contract, recovery_fixture, recovery_input, schemas, verified_attempt_facts=None)['result'] == 'unavailable',
+          'tool.invoked staged child: recovery without original router evidence stays fenced')
 
 
 def tool_denied_successor_checks(schemas, historical_payload, successor, check):
@@ -2926,6 +3033,7 @@ def shared_checks(inputs, check, block=None):
                     del target[change['path'][-1]]
             check(batch_join(parent, children, case.get('attempt_facts', [])) == case['expected'], 'tool.invoked batch: ' + case['case'])
         capture_corroboration_checks(web, check)
+        staged_batch_child_checks(next(c for c in inputs['contracts'] if c['event_type'] == 'tool.invoked'), web, inputs['schemas'], check)
     if block in (None, 'usage.event'):
         usage = fixtures['usage.event']
         usage_event_successor_checks(inputs['schemas'], usage['valid_payload'], usage['successor_edition'], check)
