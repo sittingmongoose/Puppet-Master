@@ -385,6 +385,13 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0 
 	   and that view reads as unfilled against the settled top view. A blank never matches a source view with rows. */
 	const entranceEnd = enter > 0 ? enter + FLING_FILM.entrance.ms : -Infinity;
 	const shift = Math.ceil(FLING_FILM.entrance.shift * sy), keep = 1 - FLING_FILM.entrance.fade, lift = FLING_FILM.entrance.fade * 255, bandH = (rect.y1 - rect.y0) / FLING_FILM.bands;
+	const outside = (a, p, b, q0, q1) => {
+		for (let c = 0; c < 3; c++) {
+			const mn = Math.min(b[q0 + c], b[q1 + c]), mx = Math.max(b[q0 + c], b[q1 + c]);
+			if (a[p + c] < Math.floor(keep * mn) || a[p + c] > Math.max(mx, Math.ceil(keep * mx + lift))) return true;
+		}
+		return false;
+	};
 	const entering = (img, ref) => {
 		if (!ref) return false;
 		const a = img.data, b = ref.data, w = img.width, rowAt = (y) => Math.max(0, Math.min(img.height - 1, y));
@@ -392,19 +399,17 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0 
 			let fits = true;
 			for (let k = 0; k < FLING_FILM.bands && fits; k++) {
 				const y0 = rect.y0 + Math.round(k * bandH), y1 = rect.y0 + Math.round((k + 1) * bandH);
-				let n = 0, off = 0;
+				let n = 0, offImg = 0, offRef = 0;
 				for (let y = y0; y < y1; y += 2) {
-					const r0 = rowAt(y - d) * w, r1 = rowAt(y - d - 1) * w, row = y * w;
+					const r0 = rowAt(y - d) * w, r1 = rowAt(y - d - 1) * w, row = y * w, above = rowAt(y - 1) * w;
 					for (let x = rect.x0; x < rect.x1; x += 2) {
-						const p = (row + x) * 4, q0 = (r0 + x) * 4, q1 = (r1 + x) * 4;
+						const p = (row + x) * 4, p1 = (above + x) * 4, q0 = (r0 + x) * 4, q1 = (r1 + x) * 4;
 						n++;
-						for (let c = 0; c < 3; c++) {
-							const mn = Math.min(b[q0 + c], b[q1 + c]), mx = Math.max(b[q0 + c], b[q1 + c]), lo = Math.floor(keep * mn), hi = Math.max(mx, Math.ceil(keep * mx + lift));
-							if (a[p + c] < lo || a[p + c] > hi) { off++; break; }
-						}
+						if (outside(a, p, b, q0, q1)) offImg++;
+						if (outside(b, q0, a, p, p1)) offRef++;
 					}
 				}
-				if (!n || off / n >= FLING_FILM.held) fits = false;
+				if (!n || Math.min(offImg, offRef) / n >= FLING_FILM.held) fits = false;
 			}
 			if (fits) return true;
 		}
