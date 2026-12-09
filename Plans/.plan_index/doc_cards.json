@@ -535,7 +535,7 @@
         "wiring_matrix_rule_two_coverage",
         "worktree_source_control_runtime_visibility"
       ],
-      "sha256": "e0b9f133bee85caa60d6cf18fc2b693029f9021955d7d39fdc8a787e81d65540",
+      "sha256": "c7874533fc47aea1f9a9481ed0ac7aecdb50ff8b43d5bda9d04ac332c1f569ba",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 70
@@ -25365,7 +25365,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-08T23:19:43Z",
+  "generated_at_utc": "2026-12-09T00:05:15Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

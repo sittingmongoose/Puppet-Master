@@ -1,10 +1,10 @@
-# Shard 034: Owner / Consumer Map
+# Shard 033: Owner / Consumer Map
 
 Source: `Plans/Architecture_Invariants.md`
 
-Source lines: L452-L456
+Source lines: L439-L443
 
-Source SHA256: `e0b9f133bee85caa60d6cf18fc2b693029f9021955d7d39fdc8a787e81d65540`
+Source SHA256: `c7874533fc47aea1f9a9481ed0ac7aecdb50ff8b43d5bda9d04ac332c1f569ba`
 
 ---
 
