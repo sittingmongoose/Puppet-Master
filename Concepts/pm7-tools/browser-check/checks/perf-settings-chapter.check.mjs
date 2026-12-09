@@ -338,7 +338,7 @@ export function hoverVerdict(rows) {
    Compare the chapter's pre-input frames with the source view, then compare against the destination from input time.
    FO-248P: a frame after the input still identical to the source view (under FLING_FILM.held of its pixels changed) is
    the view held while the page works, not a blank (flingFilm). */
-export const FLING_FILM = { bands: 16, inset: 24, edge: 24, floor: 0.01, blank: 0.008, keep: 0.3, held: 0.002, width: 960, height: 540 };
+export const FLING_FILM = { bands: 16, inset: 24, edge: 24, floor: 0.01, blank: 0.008, keep: 0.3, held: 0.002, width: 960, height: 540, entrance: { ms: 220, shift: 4, fade: 0.1 } };
 export async function filmFling(client) {
 	const frames = [];
 	const on = (ev) => {
@@ -383,11 +383,40 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel }) {
 	/* FO-248P: a frame after the input that is still the source view (under FLING_FILM.held of its pixels changed) is the
 	   view held while the page works, not a blank: Home from the end of a page holds the end view, whose foot is empty,
 	   and that view reads as unfilled against the settled top view. A blank never matches a source view with rows. */
+	const entranceEnd = commit < wheel ? commit + FLING_FILM.entrance.ms : -Infinity;
+	const shift = Math.ceil(FLING_FILM.entrance.shift * sy), fade = Math.ceil(FLING_FILM.entrance.fade * 255), bandH = (rect.y1 - rect.y0) / FLING_FILM.bands;
+	const entering = (img, ref) => {
+		if (!ref) return false;
+		const a = img.data, b = ref.data, w = img.width, rowAt = (y) => Math.max(0, Math.min(img.height - 1, y));
+		for (let d = -shift; d <= shift; d++) {
+			let fits = true;
+			for (let k = 0; k < FLING_FILM.bands && fits; k++) {
+				const y0 = rect.y0 + Math.round(k * bandH), y1 = rect.y0 + Math.round((k + 1) * bandH);
+				let n = 0, off = 0;
+				for (let y = y0; y < y1; y += 2) {
+					const r0 = rowAt(y - d) * w, r1 = rowAt(y - d - 1) * w, row = y * w;
+					for (let x = rect.x0; x < rect.x1; x += 2) {
+						const p = (row + x) * 4, q0 = (r0 + x) * 4, q1 = (r1 + x) * 4;
+						n++;
+						for (let c = 0; c < 3; c++) {
+							const lo = Math.min(b[q0 + c], b[q1 + c]) - fade, hi = Math.max(b[q0 + c], b[q1 + c]) + fade;
+							if (a[p + c] < lo || a[p + c] > hi) { off++; break; }
+						}
+					}
+				}
+				if (!n || off / n >= FLING_FILM.held) fits = false;
+			}
+			if (fits) return true;
+		}
+		return false;
+	};
 	for (const r of watched) {
-		const reference = frames[r.i].wall < wheel ? before || lastRow : lastRow;
+		const wall = frames[r.i].wall, reference = wall < wheel ? before || lastRow : lastRow;
 		r.bad = (r.quarters.some((v, k) => reference.quarters[k] >= FLING_FILM.floor && v < reference.quarters[k] * FLING_FILM.keep)
 			|| r.bands.some((v, k) => reference.bands[k] >= FLING_FILM.floor && v < Math.min(FLING_FILM.blank, reference.bands[k] * FLING_FILM.keep)))
-			&& !(src && frames[r.i].wall >= wheel && diff(imgs[r.i]) < FLING_FILM.held);
+			&& !(src && wall >= wheel && diff(imgs[r.i]) < FLING_FILM.held);
+		const sourceEntering = !!before && frames[before.i].wall >= commit && frames[before.i].wall <= entranceEnd;
+		if (r.bad && (wall <= entranceEnd ? entering(imgs[r.i], src) || entering(imgs[r.i], last) : wall >= wheel && sourceEntering && entering(imgs[r.i], src))) { r.bad = false; r.entering = true; }
 	}
 	const moved = src ? diff(last) : 0;
 	const dest = src && moved > 0 ? after.find((r) => r.bad || diff(imgs[r.i]) >= moved / 2) || null : null;
@@ -405,7 +434,7 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel }) {
 	return { frames: frames.length, scale: +sx.toFixed(3), rect, settled, moved: +moved.toFixed(4), judged, judgedQuarters, source: before ? before.bands : null,
 		after: after.length, dest, median, spanGap: spanGap == null ? null : +spanGap.toFixed(1), resolved, unwitnessed,
 		timeline: rows.filter((r) => r.dt > -250 && r.dt < 500).map((r) => `${r.dt}:${r.bands.map((v) => Math.round(v * 1000)).join('/')}${r.bad ? '!' : ''}`).join(' '),
-		bad: watched.filter((r) => r.bad).map(({ i, dt, bands }) => ({ i, dt, bands })), maxGap: gaps.length ? Math.max(...gaps) : null };
+		bad: watched.filter((r) => r.bad).map(({ i, dt, bands }) => ({ i, dt, bands })), entering: watched.filter((r) => r.entering).length, maxGap: gaps.length ? Math.max(...gaps) : null };
 }
 /* R93 #4's fling rows (exported for tools/settings-chapter.selftest.mjs). R97 #3: Terminal look must still be pending
    when the wheel is delivered (the commit's sample is logged only), and the scroll frame's sample must have Terminal look
