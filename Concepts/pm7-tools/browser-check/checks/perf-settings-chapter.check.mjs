@@ -1626,13 +1626,14 @@ export function pgdnVerdict(list, { pixels = true } = {}) {
 		...(pixels ? [{ name: 'a held PageDown never shows a page placeholder: no frame from the first key to the settled view has half its bands empty (screencast pixels)', ok: clean, detail: holds.map(line).join(' | ') || 'no hold ran' }] : [])
 	];
 }
-export async function pgdnRoute(t, surface) {
+export async function pgdnRoute(t, surface, opts = {}) {
 	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
 	const looks = flingLooks(t.args);
 	await t.viewport(1920, 1080); await muteSound(t.page);
 	await t.emulate({reducedMotion:t.args.motion === 'reduce' ? 'reduce' : 'no-preference'});
 	const f = await t.app.open({sandbox:surface === 'sandbox'});
 	await t.app.resetLayout().catch(() => {}); await f.locator('#tab-settings').click(); await t.settle();
+	if (opts.composite) await f.addStyleTag({content:FLING_COMPOSITE});
 	const holds = [], per = Number(t.args.pgdnHolds || PGDN.holds);
 	for (const look of looks) {
 		await setLookBySetting(t,f,look);
@@ -1675,6 +1676,239 @@ export async function pgdnRoute(t, surface) {
 	const pixels = surface === 'normal';
 	if (!pixels) t.log(`${surface} PageDown screencast, logged and not judged on this surface (pgdnVerdict): ${holds.map((h) => `${h.n} ${h.attempts.map((a) => a.bad).join('/')}`).join(', ')} placeholder frame(s) per attempt`);
 	for (const row of pgdnVerdict(holds, { pixels })) await t.check(`${surface}: ${row.name}`,row.ok,row.detail);
+}
+export const STEP_OWNER = { settle: 350 };
+export const STEP_OWNER_KINDS = {
+	switch: { domain: 'code', keys: ['Space', 'Shift+Space'], label: 'a focused switch', effect: 'click' },
+	button: { domain: 'code', keys: ['Space', 'Shift+Space'], label: 'a focused button', effect: 'click' },
+	checkbox: { domain: 'code', keys: ['Space', 'Shift+Space'], label: 'a focused checkbox (placed in the chapter)', effect: 'click', fixture: 'checkbox' },
+	tabs: { domain: 'ai', keys: ['ArrowDown', 'ArrowUp'], label: 'a focused tab strip', effect: 'focus' },
+	radio: { domain: 'general', keys: ['ArrowDown', 'ArrowUp'], label: 'the focused radio swatches', effect: 'focus' },
+	roster: { domain: 'ai', keys: ['ArrowDown', 'ArrowUp'], label: 'a focused roster row', effect: 'focus' },
+	menu: { domain: 'code', keys: ['ArrowDown', 'ArrowUp'], label: 'an open dropdown menu', effect: 'menu' },
+	slider: { domain: 'code', keys: ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown'], label: 'a focused slider (placed in the chapter)', effect: 'value', fixture: 'range' },
+	text: { domain: 'ai', keys: ['Space', 'PageDown', 'PageUp'], label: 'a focused text field', effect: 'text' },
+	textarea: { domain: 'code', keys: ['Space', 'PageDown', 'PageUp'], label: 'a focused textarea (placed in the chapter)', effect: 'text', fixture: 'textarea' }
+};
+export function stepOwnerVerdict(kind, r) {
+	const spec = STEP_OWNER_KINDS[kind], keys = r && Array.isArray(r.keys) ? r.keys : [];
+	const ready = !!r && !!r.control && keys.length === spec.keys.length && keys.every((k) => k.cold > 0 && k.focusIn);
+	const line = (k) => `${k.key}: ${k.cold} unmounted, focus on the control ${k.focusIn}, document ${k.top0} -> ${k.top1} in the dispatch${k.stopped ? ', propagation stopped by the control' : `, cancelled by the control ${k.dpCtl}, after it ${k.dpEnd}`}; ${JSON.stringify(k.effect)}`;
+	const reached = (k) => {
+		if (!k.effect || !k.effect.focusKept) return false;
+		if (spec.effect === 'click') return k.effect.clicks === 1;
+		if (spec.effect === 'value') return k.effect.before !== k.effect.after;
+		if (spec.effect === 'text') return k.key !== 'Space' || (typeof k.effect.after === 'string' && typeof k.effect.before === 'string' && k.effect.after.length === k.effect.before.length + 1);
+		if (spec.effect === 'menu') return k.effect.open === true;
+		return true;
+	};
+	const want = { click: 'the control was clicked once and kept focus', value: 'the value changed and the control kept focus', text: 'Space typed a space; every key left focus in the field', menu: 'the menu stayed open with focus inside', focus: 'focus stayed in the control' }[spec.effect];
+	return [
+		{ name: `${spec.label}: the chapter had unmounted pages and the control held focus at every key (${spec.keys.join(', ')})`, ok: ready, detail: r && r.control ? `${r.control}; ${keys.map(line).join(' | ')}` : (r && r.missing) || 'no reading' },
+		...spec.keys.map((key) => {
+			const k = keys.find((x) => x.key === key);
+			const kept = !!k && (k.stopped || (!(k.dpEnd && !k.dpCtl) && k.top1 === k.top0));
+			return { name: `${spec.label}: ${key} stays with the control while pages are unmounted (the page neither cancels it after the control nor steps the document)`, ok: ready && kept, detail: k ? line(k) : 'no key seen' };
+		}),
+		...spec.keys.map((key) => {
+			const k = keys.find((x) => x.key === key);
+			return { name: `${spec.label}: ${key} reaches the control (${want})`, ok: ready && !!k && reached(k), detail: k ? line(k) : 'no key seen' };
+		})
+	];
+}
+function stepOwnerPick(kind) {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), v = sc.getBoundingClientRect();
+	const shown = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top >= v.top + 8 && r.bottom <= v.bottom - 8 && getComputedStyle(e).visibility === 'visible'; };
+	document.querySelectorAll('[data-psc-own]').forEach((e) => e.removeAttribute('data-psc-own'));
+	document.getElementById('psc-step-fixture')?.remove();
+	const fixtures = {
+		checkbox: '<label style="display:inline-flex;gap:8px;align-items:center"><input type="checkbox" data-psc-own> step-key fixture</label>',
+		range: '<input type="range" min="0" max="100" value="50" step="1" data-psc-own style="width:320px">',
+		textarea: `<textarea rows="4" cols="48" data-psc-own>${Array.from({ length: 40 }, (_, i) => 'line ' + (i + 1)).join('\n')}</textarea>`
+	};
+	const fx = { checkbox: 'checkbox', slider: 'range', textarea: 'textarea' }[kind];
+	let ctl = null;
+	if (fx) {
+		const host = sc.querySelector('[data-continuous-workspace-body][data-workspace-mounted="true"]');
+		if (!host) return { missing: 'no mounted page to hold the fixture' };
+		const d = document.createElement('div');
+		d.id = 'psc-step-fixture'; d.style.cssText = 'margin:160px 24px 24px;padding:12px';
+		d.innerHTML = fixtures[fx];
+		host.prepend(d);
+		ctl = d.querySelector('[data-psc-own]');
+	} else {
+		const pick = {
+			switch: () => [...sc.querySelectorAll('[role="switch"]')].find(shown),
+			button: () => [...sc.querySelectorAll('button:not([role]):not(.toggle):not([aria-haspopup])')].find((e) => shown(e) && !e.closest('[role="tablist"], [role="toolbar"], .roster-list')),
+			tabs: () => [...sc.querySelectorAll('[role="tablist"] [role="tab"]')].find((e) => shown(e) && e !== [...e.closest('[role="tablist"]').querySelectorAll('[role="tab"]')].at(-1)),
+			radio: () => [...sc.querySelectorAll('[role="radio"], input[type="radio"]')].find((e) => shown(e) && (e.getAttribute('aria-checked') === 'true' || e.checked)) || [...sc.querySelectorAll('[role="radio"], input[type="radio"]')].find(shown),
+			roster: () => { const rl = sc.querySelector('.roster-list'); return rl ? [...rl.querySelectorAll('button, [tabindex]:not([tabindex="-1"]), a[href], [role="option"]')].find((e) => e.getClientRects().length) : null; },
+			menu: () => [...sc.querySelectorAll('.pm51-dd-trigger, [aria-haspopup="listbox"], [aria-haspopup="menu"]')].find(shown),
+			text: () => [...sc.querySelectorAll('input[type="text"], input[type="search"], input:not([type])')].find(shown)
+		}[kind];
+		ctl = pick ? pick() : null;
+		if (!ctl && kind === 'roster') { const rl = sc.querySelector('.roster-list'); if (rl) { rl.scrollIntoView({ block: 'center', behavior: 'instant' }); ctl = [...rl.querySelectorAll('button, [tabindex]:not([tabindex="-1"]), a[href], [role="option"]')].find((e) => e.getClientRects().length); } }
+		if (!ctl) return { missing: `no ${kind} in the chapter's view` };
+	}
+	ctl.setAttribute('data-psc-own', '');
+	const r0 = ctl.getBoundingClientRect(), y = sc.scrollTop + r0.top - v.top;
+	const want = y - v.height * 0.6 > 0 ? y - v.height * 0.6 : Math.max(0, y - 24);
+	if (kind !== 'menu' && want > 0) sc.scrollTop = Math.round(want);
+	const desc = (e) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${e.getAttribute('role') ? '[' + e.getAttribute('role') + ']' : ''} "${(e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 32)}"`;
+	return { control: desc(ctl), top: Math.round(sc.scrollTop) };
+}
+function stepOwnerArm() {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), ctl = document.querySelector('[data-psc-own]');
+	const menu = () => [...document.querySelectorAll('[role="listbox"], [role="menu"]')].find((m) => m.getClientRects().length && getComputedStyle(m).visibility === 'visible' && !sc.contains(m)) || [...document.querySelectorAll('[role="listbox"], [role="menu"]')].find((m) => m.getClientRects().length && getComputedStyle(m).visibility === 'visible');
+	const owner = () => { const m = ctl && ctl.getAttribute('aria-expanded') === 'true' ? menu() : null; return m ? { contains: (n) => !!n && (n === ctl || ctl.contains(n) || m.contains(n)), menu: m } : ctl; };
+	if (ctl && document.activeElement !== ctl && !ctl.contains(document.activeElement) && !(menu() && menu().contains(document.activeElement))) ctl.focus({ preventScroll: true });
+	const R = window.__pscOwn = window.__pscOwn || { keys: [], clicks: 0 };
+	R.cur = null; R.owner = owner;
+	if (!R.armed) {
+		R.armed = true;
+		const cold = () => sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]').length;
+		window.addEventListener('keydown', (e) => { if (!e.isTrusted || e.key === 'Escape' || e.key === 'Shift') return; const o = R.owner(), a = document.activeElement; R.cur = { key: e.shiftKey && e.key === ' ' ? 'Shift+Space' : e.key === ' ' ? 'Space' : e.key, cold: cold(), top0: Math.round(sc.scrollTop), focusIn: !!o && (a === o || o.contains(a)), menuFocus: !!(o && o.menu), stopped: true }; }, true);
+		document.addEventListener('keydown', (e) => { if (R.cur) R.cur.dpCtl = e.defaultPrevented; });
+		window.addEventListener('keydown', (e) => { if (!R.cur) return; R.cur.stopped = false; R.cur.dpEnd = e.defaultPrevented; R.cur.top1 = Math.round(sc.scrollTop); });
+		window.addEventListener('click', (e) => { const c = document.querySelector('[data-psc-own]'); if (c && e.target instanceof Node && (e.target === c || c.contains(e.target)) && R.blockClicks) { R.clicks++; e.stopPropagation(); e.preventDefault(); } }, true);
+	}
+	return { focused: !!ctl && (document.activeElement === ctl || ctl.contains(document.activeElement) || !!(menu() && menu().contains(document.activeElement))) };
+}
+function stepOwnerRead(effect) {
+	const R = window.__pscOwn, ctl = document.querySelector('[data-psc-own]'), a = document.activeElement, o = R.owner();
+	const k = R.cur || {};
+	if (k.stopped) k.top1 = k.top0;
+	const val = ctl ? ('value' in ctl ? String(ctl.value) : ctl.getAttribute('aria-valuenow')) : null;
+	const out = { ...k, effect: { focusKept: !!o && (a === o || o.contains(a)), clicks: R.clicks, after: val, before: R.before, open: effect === 'menu' ? !!(o && o.menu && o.menu.getClientRects().length > 0) : undefined } };
+	R.keys.push(out); R.cur = null; R.clicks = 0; R.before = val;
+	return out;
+}
+export async function stepOwnerRoute(t, surface, kind) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	const spec = STEP_OWNER_KINDS[kind];
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({reducedMotion:t.args.motion === 'reduce' ? 'reduce' : 'no-preference'});
+	const f = await t.app.open({sandbox:surface === 'sandbox'});
+	await t.app.resetLayout().catch(() => {}); await f.locator('#tab-settings').click(); await t.settle();
+	await f.locator(`#pm-settings-root .domain-link[data-domain="${spec.domain === 'general' ? 'code' : 'general'}"]`).first().click(); await t.page.waitForTimeout(700);
+	await f.locator(`#pm-settings-root .domain-link[data-domain="${spec.domain}"]`).first().click();
+	await f.waitForFunction((d)=>document.querySelector('#pm-settings-root .domain-link.active')?.dataset.domain===d,spec.domain,{timeout:5000}).catch(()=>{});
+	await t.page.waitForTimeout(700);
+	const pick = await f.evaluate(stepOwnerPick, kind);
+	let r = { ...pick, keys: [] };
+	if (pick.control) {
+		await t.page.waitForTimeout(250);
+		if (kind === 'menu') { await f.locator('[data-psc-own]').click(); await t.page.waitForTimeout(400); }
+		await f.evaluate(stepOwnerArm);
+		await f.evaluate((block) => { const R = window.__pscOwn, c = document.querySelector('[data-psc-own]'); R.blockClicks = block; R.clicks = 0; R.before = c ? ('value' in c ? String(c.value) : c.getAttribute('aria-valuenow')) : null; }, spec.effect === 'click');
+		for (const key of spec.keys) {
+			await f.evaluate(stepOwnerArm);
+			await t.page.keyboard.press(key);
+			await t.page.waitForTimeout(STEP_OWNER.settle);
+			r.keys.push(await f.evaluate(stepOwnerRead, spec.effect));
+		}
+		if (kind === 'menu') await t.page.keyboard.press('Escape').catch(() => {});
+		if (kind === 'text') await f.evaluate(() => { const c = document.querySelector('[data-psc-own]'); if (c) { c.value = ''; c.dispatchEvent(new Event('input', { bubbles: true })); } });
+	}
+	t.log(`${surface} ${spec.label} step keys: ${JSON.stringify(r)}`);
+	for (const row of stepOwnerVerdict(kind, r)) await t.check(`${surface}: ${row.name}`, row.ok, row.detail);
+}
+export const HELD = { repeats: 45, every: 33, minRepeats: 20, minCold: 3, inFlight: 1 };
+export function heldVerdict(r) {
+	const route = !!r && r.keys.length >= HELD.minRepeats && r.focus === 'body' && r.coldAtKey >= HELD.minCold && r.release != null;
+	const keys = route ? r.keys : [], cold = keys.filter((k) => k.cold > 0);
+	const stepped = cold.filter((k) => k.moved !== 0), odd = stepped.filter((k) => Math.abs(Math.abs(k.moved) - r.step) > 2 && !k.atEnd), native = cold.filter((k) => !k.dp);
+	const after = keys.filter((k) => k.at > r.release && (k.moved !== 0 || !k.dp));
+	const sum = r ? `${r.keys.length} keydowns (${r.keys.filter((k) => k.repeat).length} repeats), focus ${r.focus}, ${r.coldAtKey} unmounted at the first key, ${r.coldAtEnd} at the end, page step ${r.step} px, release at ${r.release == null ? 'unseen' : Math.round(r.release)}; ${cold.length} keys while pages were unmounted: ${stepped.length} stepped, ${cold.length - stepped.length - native.length} held back, ${native.length} left to the browser; ${odd.length} steps off one page step${odd.length ? ' [' + odd.slice(0, 4).map((k) => k.moved).join(', ') + ']' : ''}; acted on after the release: ${after.length}${after.length ? ' [' + after.slice(0, 4).map((k) => `${Math.round(k.at - r.release)} ms late, sent ${Math.round(r.release - k.t)} ms before the release, ${k.dp ? 'stepped ' + k.moved : 'left to the browser'}`).join('; ') + ']' : ''}` : 'no reading';
+	return [
+		{ name: `a held PageDown over a fresh Code & Tools: ${HELD.minRepeats}+ auto-repeats from body focus with ${HELD.minCold}+ unmounted pages, and its release seen`, ok: route, detail: sum },
+		{ name: 'while pages are unmounted, each auto-repeat the page acts on moves the document exactly one page step, and none is left to the browser', ok: route && stepped.length > 0 && odd.length === 0 && native.length === 0, detail: sum },
+		{ name: `no backlog: after the release at most ${HELD.inFlight} key event (the one in flight) moves the document or is left to the browser`, ok: route && after.length <= HELD.inFlight, detail: sum }
+	];
+}
+function plainTextAt() { const d=document.querySelector('#pm-settings-root #settings-document'),v=d.getBoundingClientRect();const own='button, a, input, select, textarea, label, summary, [tabindex], [contenteditable], [data-action], .is-clickable, [role="button"], [role="link"], [role="tab"], [role="option"], [role="menuitem"], [role="switch"], [role="checkbox"]';let p=null;for(const q of ['.pm51-section-title','.setting-label','p']){p=[...d.querySelectorAll(q)].find(x=>{const r=x.getBoundingClientRect(),o=x.closest(own);return r.height>8&&r.width>40&&r.top>=v.top+40&&r.bottom<v.bottom-40&&!(o&&d.contains(o))&&x.textContent.trim().length>8&&getComputedStyle(x).visibility==='visible'&&getComputedStyle(x).display!=='none';});if(p)break;}if(!p)return null;const r=p.getBoundingClientRect(),x=r.left+Math.min(20,r.width/3),y=r.top+r.height/2,h=document.elementFromPoint(x,y);return h&&(h===p||p.contains(h))?{x,y}:null; }
+async function freshCodeText(t, f, surface) {
+	await f.locator('#pm-settings-root .domain-link[data-domain="general"]').first().click(); await t.page.waitForTimeout(700);
+	await f.locator('#pm-settings-root .domain-link[data-domain="code"]').first().click();
+	await f.waitForFunction(()=>document.querySelector('#pm-settings-root .domain-link.active')?.dataset.domain==='code',null,{timeout:5000}).catch(()=>{});
+	await t.page.waitForTimeout(700);
+	const off=surface==='sandbox'?await f.frameElement().then((h)=>h.boundingBox()).catch(()=>null):null;
+	const at=await f.evaluate(plainTextAt);
+	if(at){await t.page.mouse.click((off?off.x:0)+at.x,(off?off.y:0)+at.y);await t.page.waitForTimeout(200);}
+	return !!at;
+}
+export async function heldRepeatRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({reducedMotion:t.args.motion === 'reduce' ? 'reduce' : 'no-preference'});
+	const f = await t.app.open({sandbox:surface === 'sandbox'});
+	await t.app.resetLayout().catch(() => {}); await f.locator('#tab-settings').click(); await t.settle();
+	await freshCodeText(t, f, surface);
+	await f.evaluate(() => {
+		const sc = document.querySelector('#pm-settings-root #settings-document'), cold = () => sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]').length;
+		const cs = getComputedStyle(sc), R = window.__pscHeld = { keys: [], step: Math.max(1, Math.floor((sc.clientHeight - (parseFloat(cs.scrollPaddingTop) || 0) - (parseFloat(cs.scrollPaddingBottom) || 0)) * 0.875)), release: null, focus: null, coldAtKey: null, cur: null };
+		window.addEventListener('keydown', (e) => { if (e.key !== 'PageDown' || !e.isTrusted) return; if (R.focus == null) { R.focus = document.activeElement === document.body ? 'body' : (document.activeElement?.tagName || 'none').toLowerCase(); R.coldAtKey = cold(); } R.cur = { t: e.timeStamp, at: performance.now(), repeat: e.repeat, top0: sc.scrollTop, cold: cold() }; }, true);
+		window.addEventListener('keydown', (e) => { if (e.key !== 'PageDown' || !R.cur) return; const k = R.cur; R.cur = null; k.dp = e.defaultPrevented; k.moved = Math.round(sc.scrollTop - k.top0); k.atEnd = sc.scrollTop >= sc.scrollHeight - sc.clientHeight - 1; R.keys.push(k); });
+		window.addEventListener('keyup', (e) => { if (e.key === 'PageDown' && e.isTrusted) R.release = e.timeStamp; }, true);
+	});
+	const client = await t.page.context().newCDPSession(t.page);
+	try {
+		const key = (type, autoRepeat) => client.send('Input.dispatchKeyEvent', { type, key: 'PageDown', code: 'PageDown', windowsVirtualKeyCode: 34, nativeVirtualKeyCode: 34, autoRepeat }).catch(() => {});
+		const sent = [key('rawKeyDown', false)];
+		for (let i = 0; i < HELD.repeats; i++) { await new Promise((res) => setTimeout(res, HELD.every)); sent.push(key('rawKeyDown', true)); }
+		await new Promise((res) => setTimeout(res, HELD.every));
+		sent.push(key('keyUp', false));
+		await Promise.all(sent);
+	} finally { await client.detach().catch(() => {}); }
+	await f.waitForFunction(()=>new Promise(res=>{const sc=document.querySelector('#pm-settings-root #settings-document');let top=sc.scrollTop,t0=performance.now();const step=()=>{if(sc.scrollTop!==top){top=sc.scrollTop;t0=performance.now();}if(performance.now()-t0>=1000)return res(true);requestAnimationFrame(step);};requestAnimationFrame(step);}),null,{timeout:20000}).catch(()=>{});
+	const r = await f.evaluate(() => { const sc = document.querySelector('#pm-settings-root #settings-document'), R = window.__pscHeld; return { keys: R.keys, step: R.step, release: R.release, focus: R.focus, coldAtKey: R.coldAtKey, coldAtEnd: sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]').length, top: Math.round(sc.scrollTop) }; });
+	t.log(`${surface} held PageDown auto-repeat: ${JSON.stringify({ ...r, keys: r.keys.map((k) => [Math.round(k.t), Math.round(k.at - k.t), k.repeat ? 1 : 0, k.cold, k.dp ? 1 : 0, k.moved]) })}`);
+	for (const row of heldVerdict(r)) await t.check(`${surface}: ${row.name}`, row.ok, row.detail);
+}
+export const SMOOTH = { minMid: 3, minMs: 30, tol: 8, mountSteps: 80 };
+export function smoothBackVerdict(r) {
+	const route = !!r && r.coldAtKey === 0 && r.focus === 'body' && r.key === true;
+	const mid = route ? r.tops.filter(([, top]) => top > r.start + 2 && top < r.end - 2) : [];
+	const span = mid.length ? mid.at(-1)[0] - mid[0][0] : 0;
+	const sum = r ? `${r.coldAtKey} unmounted at the key (${r.mountedBy} steps to mount them), focus ${r.focus}; the key ${r.key ? `left ${r.dpEnd ? 'cancelled' : 'uncancelled'} after the control, ${r.sync} px moved in its dispatch` : 'unseen'}; document ${r.start} -> ${r.end} (page step ${r.step}), ${mid.length} intermediate frames over ${Math.round(span)} ms: ${r.tops.slice(0, 14).map(([dt, top]) => `${Math.round(dt)}:${top}`).join(' ')}` : 'no reading';
+	return [
+		{ name: 'every page of Code & Tools was mounted before PageDown, and the key came from body focus', ok: route, detail: sum },
+		{ name: 'once every page is mounted the page leaves PageDown to the browser (nothing after the control cancels it, and the document does not move in its dispatch)', ok: route && r.dpEnd === false && r.sync === 0, detail: sum },
+		{ name: `the browser's own PageDown is smooth again: ${SMOOTH.minMid}+ intermediate positions over ${SMOOTH.minMs}+ ms, ending one page step down (within ${SMOOTH.tol} px)`, ok: route && mid.length >= SMOOTH.minMid && span >= SMOOTH.minMs && Math.abs(r.end - r.start - r.step) <= SMOOTH.tol, detail: sum }
+	];
+}
+export async function smoothBackRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({reducedMotion:t.args.motion === 'reduce' ? 'reduce' : 'no-preference'});
+	const f = await t.app.open({sandbox:surface === 'sandbox'});
+	await t.app.resetLayout().catch(() => {}); await f.locator('#tab-settings').click(); await t.settle();
+	await f.locator('#pm-settings-root .domain-link[data-domain="general"]').first().click(); await t.page.waitForTimeout(700);
+	await f.locator('#pm-settings-root .domain-link[data-domain="code"]').first().click();
+	await f.waitForFunction(()=>document.querySelector('#pm-settings-root .domain-link.active')?.dataset.domain==='code',null,{timeout:5000}).catch(()=>{});
+	await t.page.waitForTimeout(700);
+	let mountedBy = 0;
+	for (; mountedBy < SMOOTH.mountSteps; mountedBy++) {
+		const left = await f.evaluate(() => new Promise((res) => { const sc = document.querySelector('#pm-settings-root #settings-document'); const cold = () => sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]').length; if (!cold()) return res(0); sc.scrollTo({ top: sc.scrollTop >= sc.scrollHeight - sc.clientHeight - 1 ? 0 : sc.scrollTop + Math.round(sc.clientHeight * 0.8), behavior: 'instant' }); requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => res(cold()), 120))); }));
+		if (!left) break;
+	}
+	await f.evaluate(() => { const sc = document.querySelector('#pm-settings-root #settings-document'); sc.scrollTo({ top: 0, behavior: 'instant' }); });
+	await t.page.waitForTimeout(600);
+	const off=surface==='sandbox'?await f.frameElement().then((h)=>h.boundingBox()).catch(()=>null):null;
+	const at=await f.evaluate(plainTextAt);
+	if(at){await t.page.mouse.click((off?off.x:0)+at.x,(off?off.y:0)+at.y);await t.page.waitForTimeout(300);}
+	await f.evaluate(() => {
+		const sc = document.querySelector('#pm-settings-root #settings-document');
+		const cs = getComputedStyle(sc), R = window.__pscSmooth = { key: false, tops: [], step: Math.max(1, Math.floor((sc.clientHeight - (parseFloat(cs.scrollPaddingTop) || 0) - (parseFloat(cs.scrollPaddingBottom) || 0)) * 0.875)), start: Math.round(sc.scrollTop) };
+		window.addEventListener('keydown', (e) => { if (e.key !== 'PageDown' || !e.isTrusted || R.key) return; R.key = true; R.focus = document.activeElement === document.body ? 'body' : (document.activeElement?.tagName || 'none').toLowerCase(); R.coldAtKey = sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]').length; R.top0 = sc.scrollTop; R.t0 = performance.now(); const tick = () => { const dt = performance.now() - R.t0; R.tops.push([dt, Math.round(sc.scrollTop)]); if (dt < 900) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, true);
+		window.addEventListener('keydown', (e) => { if (e.key !== 'PageDown' || R.dpEnd != null) return; R.dpEnd = e.defaultPrevented; R.sync = Math.round(sc.scrollTop - R.top0); });
+	});
+	await t.page.keyboard.press('PageDown');
+	await t.page.waitForTimeout(1200);
+	const r = await f.evaluate(() => { const sc = document.querySelector('#pm-settings-root #settings-document'), R = window.__pscSmooth; return { key: R.key, focus: R.focus, coldAtKey: R.coldAtKey, dpEnd: R.dpEnd ?? null, sync: R.sync ?? null, start: R.start, end: Math.round(sc.scrollTop), step: R.step, tops: R.tops }; });
+	r.mountedBy = mountedBy; r.textClick = !!at;
+	t.log(`${surface} PageDown once every page is mounted: ${JSON.stringify(r)}`);
+	for (const row of smoothBackVerdict(r)) await t.check(`${surface}: ${row.name}`, row.ok, row.detail);
 }
 /* One fling route (FLING_ROUTES) on one surface, in every fling look (exported for the selftest's live pins). */
 /* FO-250: on macOS the settings document is a composited scroller, so the compositor draws a long wheel's destination
@@ -2154,6 +2388,10 @@ for (const surface of ['normal', 'sandbox']) {
 	tests[`R93 #4 Home after End from a fresh Code & Tools paints its first page, composited scrolling (${surface})`] = (t) => flingRoute(t, surface, 'home', {composite:true});
 	/* FO-248P (R143 medium): a held PageDown mounts the pages it reaches before their frame (pgdnRoute) */
 	tests[`R93 #4 a held PageDown down a fresh Code & Tools never shows a page placeholder (${surface})`] = (t) => pgdnRoute(t, surface);
+	tests[`R93 #4 a held PageDown down a fresh Code & Tools never shows a page placeholder, composited scrolling (${surface})`] = (t) => pgdnRoute(t, surface, {composite:true});
+	tests[`R93 #4 a held PageDown key's auto-repeat steps once per repeat with no backlog after the release (${surface})`] = (t) => heldRepeatRoute(t, surface);
+	tests[`R93 #4 PageDown is the browser's own smooth scroll again once every page is mounted (${surface})`] = (t) => smoothBackRoute(t, surface);
+	for (const kind of Object.keys(STEP_OWNER_KINDS)) tests[`R93 #4 step keys on ${STEP_OWNER_KINDS[kind].label} stay with the control while pages are unmounted (${surface})`] = (t) => stepOwnerRoute(t, surface, kind);
 	/* FO-245 round 4 (R143 medium 2) and round 5 (R144): guards that main's widget End/Home behaviour is back. Main is
 	   the reference; the roster and picker guards are red on r4 (0f771f44a3), the tab guard on r3 (2df46917b3), whose
 	   listeners overrode the widget; all three are green on main. */
