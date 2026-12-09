@@ -8264,7 +8264,8 @@ canonical_text: approval_scope_key includes explicit scope_kind/project_id, tagg
   account-bound (a credential, a provider route, an account switch) has a different target under another account, so
   scoped key coverage fails and it asks again. No level is preselected,
   no-project hides always_project, YOLO never yields an always_* level, path rules never offer always_everywhere, and
-  Deny is a decision, not a level.
+  Deny is a decision, not a level. Plans/approval_scope_contracts.schema.json mirrors this closed enum as its
+  approval_scope_level definition, owned by this unit.
 gui_related: false
 gui_classification_reason: Approval scope keys and reject-cascade behavior are permission/runtime contracts,
   not visual presentation.
@@ -8317,6 +8318,8 @@ negative_constraints:
 - Do not allow implicit cross-lane, cross-run, cross-project, or cross-account approval carryover.
 - Do not preserve single-session/single-lane reject-cascade behavior without actor/lane/run/account identity
   scope.
+preserved_contractrefs:
+- 'ContractRef: SchemaID:pm.approval_scope_contracts.v1'
 owner_hints:
 - Plans/Permissions_System.md
 - Plans/Prompt_Pipeline.md
