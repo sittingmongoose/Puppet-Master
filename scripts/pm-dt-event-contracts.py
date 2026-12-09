@@ -2811,6 +2811,30 @@ def usage_event_successor_checks(schemas, historical_payload, successor, check):
     expected['properties']['type_payload']['properties']['reasoning_tokens'] = dict({'$ref': '#/$defs/nonNegativeIntegerOrNull'}, **alias)
     check(cost2 == expected, 'cost_usage v2: v1 plus token-count cache_write_ttl and nullable required reasoning_tokens')
     check('reasoning_tokens' in cost2['properties']['type_payload']['required'], 'cost_usage v2: reasoning_tokens stays required')
+    envelope, envelope2 = load('Plans/runtime_artifact_envelope.schema.json'), load('Plans/runtime_artifact_envelope_v2.schema.json')
+    expected = copy.deepcopy(envelope)
+    expected['$id'] = 'pm.runtime_artifact.envelope.v2'
+    expected['properties']['schema_id']['pattern'] = '^pm\\.runtime_artifact\\.cost_usage\\.schema\\.v2$'
+    check(envelope2 == expected, 'runtime artifact envelope v2: the v1 envelope with schema_id limited to the registered cost_usage v2 edition')
+    editions = {'v1': [Draft202012Validator(envelope), Draft202012Validator(cost)], 'v2': [Draft202012Validator(envelope2), Draft202012Validator(cost2)]}
+    def composed(edition, value):
+        return all(schema_accepts(v, value) for v in editions[edition])
+    golden = successor['cost_usage_v2_golden']
+    check(golden['schema_id'] == cost2['$id'] and golden['type_payload']['reasoning_tokens'] is None
+          and golden['type_payload']['usage']['reasoning_tokens'] is None, 'cost_usage v2 golden: v2 edition with both reasoning mirrors null')
+    check(composed('v2', golden), 'cost_usage v2 golden: passes the v2 envelope and the v2 type schema')
+    check(not composed('v1', golden), 'cost_usage v2 golden: the v1 envelope and type schema refuse it')
+    check(not schema_accepts(editions['v2'][0], dict(golden, schema_id='pm.runtime_artifact.code_diff.schema.v2')),
+          'runtime artifact envelope v2: a type without a registered v2 schema stays v1-only')
+    historical_artifact = copy.deepcopy(golden)
+    historical_artifact['schema_id'] = cost['$id']
+    historical_artifact['type_payload']['reasoning_tokens'] = historical_artifact['type_payload']['usage']['reasoning_tokens'] = 12
+    check(composed('v1', historical_artifact), 'cost_usage v1: an integer reasoning_tokens artifact passes the v1 envelope and type schema')
+    check(not composed('v2', historical_artifact), 'cost_usage v1: the v2 envelope and type schema refuse a v1 artifact')
+    check(not composed('v1', dict(historical_artifact, type_payload=golden['type_payload'])), 'cost_usage v1: reasoning_tokens stays an integer')
+    for value in (-1, '0', 1.5):
+        negative = copy.deepcopy(golden); negative['type_payload']['reasoning_tokens'] = value
+        check(not composed('v2', negative), 'cost_usage v2: invalid reasoning_tokens ' + repr(value))
 
 
 SHARED_BLOCKS = ('shared/source_codec', 'shared/messagepack', 'tool.denied', 'tool.invoked', 'usage.event')
