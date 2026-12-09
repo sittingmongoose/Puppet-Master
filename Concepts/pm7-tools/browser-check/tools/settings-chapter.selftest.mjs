@@ -307,6 +307,11 @@ const modeSpread = (img, rect) => {
 		assert.equal(run(paintsLate(soft2), afterInput).bad.length, 0, 'FO-258: when the chapter first paints after the wheel, an entrance frame that matches a painted frame of the same entrance is held');
 		assert.equal(run(paintsLate(LOWHOLE), afterInput).bad.length, 1, 'FO-258: a blank band still fails when the chapter first paints after the wheel');
 		assert.equal(run(paintsLate(LOWHALF), afterInput).bad.length, 1, 'FO-258: a half-painted frame still fails when the chapter first paints after the wheel');
+		const heldOn = [...at(-100.2, 6, OLD), [16.7, LOW], ...at(33.4, 2, soft2), ...at(233.8, 4, soft2), ...at(300.6, 20, DST)];
+		assert.equal(run(heldOn, { commit: wheel - 100 }).bad.length, 6, 'FO-258: a softened chapter view held while the wheel waits reads as unfilled without the entrance');
+		assert.equal(run(heldOn, afterInput).bad.length, 0, 'FO-258: after the entrance window, the chapter view held while the wheel waits matches the view the entrance showed and is held');
+		const blankAfter = [...at(-100.2, 6, OLD), [16.7, LOW], ...at(33.4, 2, soft2), ...at(233.8, 4, LOWHOLE), ...at(300.6, 20, DST)];
+		assert.equal(run(blankAfter, afterInput).bad.length, 4, 'FO-258: a blank band after the entrance window still fails');
 	}
 	const dropped = run(single.filter(([dt]) => dt !== 0));
 	assert.equal(dropped.resolved, true, 'the three-median policy still accepts this gap');

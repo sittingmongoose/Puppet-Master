@@ -425,12 +425,18 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0 
 	const sourceEntering = !!before && frames[before.i].wall >= enter && frames[before.i].wall <= entranceEnd;
 	const inEntrance = (r) => frames[r.i].wall >= enter && frames[r.i].wall <= entranceEnd;
 	const painted = watched.filter((r) => !r.bad && inEntrance(r));
+	const nearest = (list, wall) => list.slice().sort((p, q) => Math.abs(frames[p.i].wall - wall) - Math.abs(frames[q.i].wall - wall));
 	for (const r of watched) {
-		if (!r.bad) continue;
-		const wall = frames[r.i].wall, img = imgs[r.i];
-		const near = painted.slice().sort((p, q) => Math.abs(frames[p.i].wall - wall) - Math.abs(frames[q.i].wall - wall));
-		const held = wall <= entranceEnd ? (wall >= enter && (entering(img, src) || entering(img, last) || near.some((p) => entering(img, imgs[p.i])))) : wall >= wheel && sourceEntering && (entering(img, src) || near.some((p) => entering(img, imgs[p.i])));
-		if (held) { r.bad = false; r.entering = true; }
+		if (!r.bad || !inEntrance(r)) continue;
+		const img = imgs[r.i];
+		if (entering(img, src) || entering(img, last) || nearest(painted, frames[r.i].wall).some((p) => entering(img, imgs[p.i]))) { r.bad = false; r.entering = true; }
+	}
+	const entranceViews = watched.filter((r) => !r.bad && inEntrance(r));
+	for (const r of watched) {
+		const wall = frames[r.i].wall;
+		if (!r.bad || wall <= entranceEnd || wall < wheel) continue;
+		const img = imgs[r.i];
+		if ((sourceEntering && entering(img, src)) || nearest(entranceViews, wall).some((p) => entering(img, imgs[p.i]))) { r.bad = false; r.entering = true; }
 	}
 	const moved = src ? diff(last) : 0;
 	const dest = src && moved > 0 ? after.find((r) => r.bad || diff(imgs[r.i]) >= moved / 2) || null : null;
