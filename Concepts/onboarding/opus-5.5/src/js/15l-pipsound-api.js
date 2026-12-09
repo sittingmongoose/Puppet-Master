@@ -347,15 +347,8 @@
   function jukePick() {
     const cur = current();
     const live = !!(sess && sess.player && sess.player.playing);
-    if (!live && !S.jukePlayed) {
-      const pick = buildJukeBag(cur, false)[0];
-      S.juke = { kit: pick.kit, id: pick.id }; if (sess) sess.guest = S.juke;
-      S.bag = [];
-      fire('jukebox', { on: true, kit: pick.kit, id: pick.id });
-      return pick;
-    }
     if (!S.bag.length) S.bag = buildJukeBag(cur, false);
-    S.jukePlayed = true;
+    if (live) S.jukePlayed = true;
     const pick = S.bag.shift();
     S.juke = { kit: pick.kit, id: pick.id }; if (sess) sess.guest = S.juke;
     fire('jukebox', { on: true, kit: pick.kit, id: pick.id });
