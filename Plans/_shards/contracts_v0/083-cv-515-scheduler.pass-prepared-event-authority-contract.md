@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L40662-L44104
+Source lines: L40662-L44108
 
-Source SHA256: `77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219`
+Source SHA256: `1b779494298bda6cad2062c3bc959459dc6a17985c2a882bdb3a279dd556c47a`
 
 ---
 
@@ -1197,6 +1197,7 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- CV-675
 unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
@@ -1248,6 +1249,7 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- CV-675
 unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
@@ -1299,6 +1301,7 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- CV-675
 unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
@@ -1350,6 +1353,7 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- CV-675
 unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
@@ -1549,7 +1553,7 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
-unblocks: []
+unblocks: [CV-668, CV-669, CV-670, CV-671]
 acceptance_criteria:
 - Exact family closure is checked by scripts/pm-ds15-event-contracts.py; production admission remains absent.
 validation_surfaces:
@@ -1711,7 +1715,7 @@ canonical_text: |-
 gui_related: false
 gui_classification_reason: Storage/event contract, no new UI.
 split_recommended: false
-depends_on: []
+depends_on: [CV-253]
 unblocks: []
 acceptance_criteria:
   - "alert.acknowledged is denied until its own admission; exact identity, custody, recovery and negative paths are checked."
@@ -1752,7 +1756,7 @@ canonical_text: |-
 gui_related: false
 gui_classification_reason: Storage/event contract, no new UI.
 split_recommended: false
-depends_on: []
+depends_on: [CV-253]
 unblocks: []
 acceptance_criteria:
   - "alert.dismissed is denied until its own admission; exact identity, custody, recovery and negative paths are checked."
@@ -1793,7 +1797,7 @@ canonical_text: |-
 gui_related: false
 gui_classification_reason: Storage/event contract, no new UI.
 split_recommended: false
-depends_on: []
+depends_on: [CV-253]
 unblocks: []
 acceptance_criteria:
   - "alert.rule_muted is denied until its own admission; exact identity, custody, recovery and negative paths are checked."
@@ -1834,7 +1838,7 @@ canonical_text: |-
 gui_related: false
 gui_classification_reason: Storage/event contract, no new UI.
 split_recommended: false
-depends_on: []
+depends_on: [CV-253]
 unblocks: []
 acceptance_criteria:
   - "alert.snoozed is denied until its own admission; exact identity, custody, recovery and negative paths are checked."

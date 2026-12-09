@@ -21073,7 +21073,7 @@ gui_related: true
 gui_classification_reason: This unit defines user-visible timestamp display and hover/detail behavior.
 split_recommended: false
 depends_on: []
-unblocks: [CV-254]
+unblocks: [CV-254, CV-600, CV-601, CV-602, CV-603, CV-604, CV-608, CV-609, CV-610, CV-611, CV-612, CV-613, CV-680, CV-681, CV-682, CV-683]
 acceptance_criteria:
   - "Temporal records distinguish source_occurred_at, observed_at, and recorded_at."
   - "Persisted timestamps are UTC ISO-8601 values with Z."
@@ -35507,7 +35507,7 @@ canonical_text: |-
   For approval.requested alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply beside CV-317, CV-339, CV-366, SP-236, SP-286, SP-337 and this family's own text, and change no recipe ID, preimage, field or schema range. Every schema integer slot admits only an exact integer (never 1.0 or a boolean) within its own owner bounds; before any append or effect the current writer qualifies the complete CV-317 producer projection through the shared RFC 8785 route, so an exact integer that route cannot preserve (for example producer_sequence_id or a payload counter above 2^53) refuses, while the logical range and pm.dt.source.json.v1 bytes stay unchanged and integers of any length are read and written exactly. Storage sequence ids are exact uint64 (SP-1100); CV-366 application source files use pm.application.physical_messagepack.v1 and the SP-337 inline limit measures the body's SP-236 EventRecord value bytes. Every date-time field of this family's payload, sources and checkpoint, and EventRecord occurred_at_utc, uses the CV-1101 EventRecord profile (lowercase, offsets, real leap seconds and any fraction length remain valid and keep their exact spelling); the two Storage-assigned EventRecord times use CV-253's storage_utc_z profile; deadline and retention-age comparisons use exact instants with offsets and complete fractions. A retained original is read only after SP-1101 dispatch resolves its sealed custody and frozen recipe and resources for the binding the record claims; no request flag, caller original or current writer guard selects or narrows that recipe.
 gui_related: false
 gui_classification_reason: Technical event persistence and contract custody.
-depends_on: [DL-045]
+depends_on: [DL-045, CV-253]
 unblocks: []
 acceptance_criteria:
   - Exact family contract and closed schema are checked without granting admission.
@@ -35547,7 +35547,7 @@ canonical_text: |-
   Current registration (2026-11-19): Plans/Decision_Log.md#DL-2142 registers only approval.granted; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Technical event persistence and contract custody.
-depends_on: [DL-045]
+depends_on: [DL-045, CV-253]
 unblocks: []
 acceptance_criteria:
   - Exact family contract and closed schema are checked without granting admission.
@@ -35587,7 +35587,7 @@ canonical_text: |-
   Current registration (2026-11-19): Plans/Decision_Log.md#DL-2141 registers only approval.denied; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Technical event persistence and contract custody.
-depends_on: [DL-045]
+depends_on: [DL-045, CV-253]
 unblocks: []
 acceptance_criteria:
   - Exact family contract and closed schema are checked without granting admission.
@@ -35627,7 +35627,7 @@ canonical_text: |-
   Current registration (2026-11-19): Plans/Decision_Log.md#DL-2144 registers only approval.timeout; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Technical event persistence and contract custody.
-depends_on: [DL-045]
+depends_on: [DL-045, CV-253]
 unblocks: []
 acceptance_criteria:
   - Exact family contract and closed schema are checked without granting admission.
@@ -35669,7 +35669,7 @@ canonical_text: |-
   Current registration (2026-11-19): Plans/Decision_Log.md#DL-2274 registers only config.migrated; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Technical event persistence and contract custody.
-depends_on: [DL-045]
+depends_on: [DL-045, CV-253]
 unblocks: []
 acceptance_criteria:
   - Exact family contract and closed schema are checked without granting admission.
@@ -35836,7 +35836,7 @@ canonical_text: |-
   Current selected assignment (2026-11-19): requirements.clarification_requested@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2369. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; Plans/storage-plan.md#SP-588 owns the event policy's existing anchors, counts, holds and deletion rules. Separate stored-value assignment: dt_requirements_clarification_requested_source uses RP-QUESTION-BUDGET-APPLICATION-2555D@1.0.0 under Plans/Decision_Log.md#DL-507; this assigns that stored value, not event history. Separate checkpoint assignment: dt_requirements_clarification_requested_checkpoint uses RP-PROJECTION-3GEN@1.0.0 under its existing Plans/storage-plan.md#SP-588 contract; checkpoint retention grants no event/source deletion. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.
 gui_related: false
 gui_classification_reason: Technical event persistence and contract custody.
-depends_on: [DL-045]
+depends_on: [DL-045, CV-253]
 unblocks: []
 acceptance_criteria:
   - Exact family contract and closed schema are checked without granting admission.
@@ -35877,7 +35877,7 @@ canonical_text: |-
   Current registration (2026-11-19): Plans/Decision_Log.md#DL-2374 registers only run.background_enqueued; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Technical event persistence and contract custody.
-depends_on: [DL-045]
+depends_on: [DL-045, CV-253]
 unblocks: []
 acceptance_criteria:
   - Exact family contract and closed schema are checked without granting admission.
@@ -35920,8 +35920,8 @@ canonical_text: |-
   Current registration (2026-11-19): Plans/Decision_Log.md#DL-2425 registers only tool.denied; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Technical event persistence and contract custody.
-depends_on: [DL-045]
-unblocks: []
+depends_on: [DL-045, CV-253]
+unblocks: [CV-613]
 acceptance_criteria:
   - Exact family contract and closed schema are checked without granting admission.
 validation_surfaces:
@@ -35961,7 +35961,7 @@ canonical_text: |-
   Current registration (2026-11-19): Plans/Decision_Log.md#DL-2426 registers only tool.execution_completed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Technical event persistence and contract custody.
-depends_on: [DL-045]
+depends_on: [DL-045, CV-253]
 unblocks: []
 acceptance_criteria:
   - Exact family contract and closed schema are checked without granting admission.
@@ -36002,7 +36002,7 @@ canonical_text: |-
   Current registration (2026-11-19): Plans/Decision_Log.md#DL-2427 registers only tool.execution_started; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Technical event persistence and contract custody.
-depends_on: [DL-045]
+depends_on: [DL-045, CV-253]
 unblocks: []
 acceptance_criteria:
   - Exact family contract and closed schema are checked without granting admission.
@@ -36045,7 +36045,7 @@ canonical_text: |-
   Current registration (2026-11-19): Plans/Decision_Log.md#DL-2428 registers only tool.invoked; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Technical event persistence and contract custody.
-depends_on: [DL-045]
+depends_on: [DL-045, CV-253, CV-610]
 unblocks: []
 acceptance_criteria:
   - Exact family contract and closed schema are checked without granting admission.
@@ -41848,6 +41848,7 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- CV-675
 unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
@@ -41899,6 +41900,7 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- CV-675
 unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
@@ -41950,6 +41952,7 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- CV-675
 unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
@@ -42001,6 +42004,7 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- CV-675
 unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
@@ -42200,7 +42204,7 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
-unblocks: []
+unblocks: [CV-668, CV-669, CV-670, CV-671]
 acceptance_criteria:
 - Exact family closure is checked by scripts/pm-ds15-event-contracts.py; production admission remains absent.
 validation_surfaces:
@@ -42362,7 +42366,7 @@ canonical_text: |-
 gui_related: false
 gui_classification_reason: Storage/event contract, no new UI.
 split_recommended: false
-depends_on: []
+depends_on: [CV-253]
 unblocks: []
 acceptance_criteria:
   - "alert.acknowledged is denied until its own admission; exact identity, custody, recovery and negative paths are checked."
@@ -42403,7 +42407,7 @@ canonical_text: |-
 gui_related: false
 gui_classification_reason: Storage/event contract, no new UI.
 split_recommended: false
-depends_on: []
+depends_on: [CV-253]
 unblocks: []
 acceptance_criteria:
   - "alert.dismissed is denied until its own admission; exact identity, custody, recovery and negative paths are checked."
@@ -42444,7 +42448,7 @@ canonical_text: |-
 gui_related: false
 gui_classification_reason: Storage/event contract, no new UI.
 split_recommended: false
-depends_on: []
+depends_on: [CV-253]
 unblocks: []
 acceptance_criteria:
   - "alert.rule_muted is denied until its own admission; exact identity, custody, recovery and negative paths are checked."
@@ -42485,7 +42489,7 @@ canonical_text: |-
 gui_related: false
 gui_classification_reason: Storage/event contract, no new UI.
 split_recommended: false
-depends_on: []
+depends_on: [CV-253]
 unblocks: []
 acceptance_criteria:
   - "alert.snoozed is denied until its own admission; exact identity, custody, recovery and negative paths are checked."
