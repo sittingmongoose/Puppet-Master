@@ -314,7 +314,13 @@ async function walk(t, f, limits, entries = { retired: [], custom: [] }) {
 			if (await dialogShown(f)) await take(`${place} / ${picked.name.slice(0, 50)}`);
 			else { await dismiss(f); await closeOpened(t, f, `${place} / ${picked.name.slice(0, 50)}`); }
 		}
-		for (let m = 0; m < limits.menus; m++) {
+		for (let pass = 0; pass < 2; pass++) {
+			if (pass === 1) {
+				const moved = await f.evaluate((w) => { const b = document.querySelector(`[data-continuous-workspace-body="${w}"]`); const rows = b ? [...b.querySelectorAll('.resource-roster .resource-row')] : []; if (rows.length < 2) return false; const cur = rows.findIndex((r) => r.classList.contains('is-active') || r.getAttribute('aria-current') === 'true'); const nx = rows[cur >= 0 ? (cur + 1) % rows.length : 1]; if (!nx) return false; nx.click(); return true; }, ws).catch(() => false);
+				if (!moved) break;
+				await t.page.waitForTimeout(700);
+			}
+			for (let m = 0; m < limits.menus; m++) {
 			const more = await pick(f, ws, tab, 'more', [...seen], 'data-fo176more');
 			if (!more) break;
 			seen.add(more.key);
@@ -334,8 +340,9 @@ async function walk(t, f, limits, entries = { retired: [], custom: [] }) {
 				if (await dialogShown(f)) await take(`${place} / ${more.name.slice(0, 40)} / ${item.label.slice(0, 40)}`);
 				else { await dismiss(f); await closeOpened(t, f, `${place} / ${item.label.slice(0, 40)}`); }
 			}
-			await dismiss(f);
-			await closeOpened(t, f, place);
+				await dismiss(f);
+				await closeOpened(t, f, place);
+			}
 		}
 	};
 	const domains = await f.locator('#pm-settings-root .domain-link').evaluateAll((els) => els.map((e) => e.getAttribute('data-domain')).filter(Boolean));
@@ -351,6 +358,13 @@ async function walk(t, f, limits, entries = { retired: [], custom: [] }) {
 			if (!mounted) { await t.check(`mounted ${domain}/${ws}`, false, 'the workspace body never mounted'); continue; }
 			const managers = await f.locator(`[data-continuous-workspace-body="${ws}"] .manager-tab`).evaluateAll((els) => els.map((e) => e.getAttribute('data-tab')).filter(Boolean));
 			for (const tab of [null, ...managers]) {
+				if (tab) {
+					const here = await f.evaluate(([d, w]) => { const a = document.querySelector('#pm-settings-root .domain-link.active'); const b = document.querySelector(`[data-continuous-workspace-body="${w}"]`); return !!a && a.getAttribute('data-domain') === d && !!b && b.getAttribute('data-workspace-mounted') === 'true'; }, [domain, ws]).catch(() => false);
+					if (!here && (await openChapter(f, domain))) {
+						await f.locator(`#pm-settings-root .workspace-tab[data-workspace="${ws}"]`).click({ timeout: 8000 }).catch(() => {});
+						await f.waitForFunction((id) => { const body = document.querySelector(`[data-continuous-workspace-body="${id}"]`); return !!(body && body.getAttribute('data-workspace-mounted') === 'true'); }, ws, { timeout: 8000 }).catch(() => {});
+					}
+				}
 				if (tab && !(await openManagerTab(f, ws, tab))) { await t.check(`opened manager tab ${domain}/${ws}/${tab}`, false, 'the tab never became the drawn one'); continue; }
 				await expand(f, ws);
 				await scan(ws, tab, `${domain}/${ws}${tab ? `/${tab}` : ''}`);

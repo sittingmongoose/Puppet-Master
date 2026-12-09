@@ -248,8 +248,10 @@ const CONFIRM_IN_PAGE = /^(delete|remove|forget|reset|disconnect|revoke|clear|si
 
 // These tabs have no direct confirm candidates on a fresh page. Scan them anyway so new candidates are judged.
 const EMPTY_MANAGER_TABS = {
-	'system/servers/home': 'Home & Location has settings, navigation and a location form',
-	'system/servers/move': 'Move & Copy has wizard entry points and an empty move history',
+	'servers-access/servers/home': 'Overview has settings, navigation and a location form',
+	'servers-access/servers/move': 'Move & Copy has wizard entry points and an empty move history',
+	'memory/goals/schedules': 'Schedules rows are switches and choices set in the assistant chat; no confirm button on a fresh page',
+	'memory/goals/proof': 'Proof is the receipt switch, a read-only example and keeping choices; no confirm button on a fresh page',
 };
 
 /* A press that still opens the dialog when Playwright's own click cannot land (a covered or just re-rendered
@@ -477,6 +479,13 @@ export default async function (t) {
 			/* a workspace's manager tabs each draw their own confirms; the drawn-tab first, then every other */
 			const managers = await f.locator(`[data-continuous-workspace-body="${ws}"] .manager-tab`).evaluateAll((els) => els.map((e) => e.getAttribute('data-tab')).filter(Boolean));
 			for (const tab of [null, ...managers]) {
+				if (tab) {
+					const here = await f.evaluate(([d, w]) => { const a = document.querySelector('#pm-settings-root .domain-link.active'); const b = document.querySelector(`[data-continuous-workspace-body="${w}"]`); return !!a && a.getAttribute('data-domain') === d && !!b && b.getAttribute('data-workspace-mounted') === 'true'; }, [domain, ws]).catch(() => false);
+					if (!here && (await openChapter(f, domain))) {
+						await f.locator(`#pm-settings-root .workspace-tab[data-workspace="${ws}"]`).click({ timeout: 8000 }).catch(() => {});
+						await f.waitForFunction((id) => { const body = document.querySelector(`[data-continuous-workspace-body="${id}"]`); return !!(body && body.getAttribute('data-workspace-mounted') === 'true'); }, ws, { timeout: 8000 }).catch(() => {});
+					}
+				}
 				if (tab && !(await openManagerTab(f, ws, tab))) {
 					await t.check(`opened manager tab ${domain}/${ws}/${tab}`, false, 'the tab never became the drawn one');
 					continue;

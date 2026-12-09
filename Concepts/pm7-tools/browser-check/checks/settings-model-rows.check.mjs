@@ -492,7 +492,8 @@ export const tests = {
 		const TABS = () => {
 			const nav = [...document.querySelectorAll('#pm-settings-root .workspace-tabs')].find((n) => n.checkVisibility());
 			if (!nav) return null;
-			const tabs = [...nav.querySelectorAll(':scope > .workspace-tab')].filter((b) => b.getClientRects().length);
+			const tabs = [...nav.querySelectorAll('.rf-bar-track > .workspace-tab')].filter((b) => b.getClientRects().length);
+			if (!tabs.length) return null;
 			const nb = nav.getBoundingClientRect(), a = tabs[0].getBoundingClientRect(), z = tabs[tabs.length - 1].getBoundingClientRect();
 			const page = [...document.querySelectorAll('#pm-settings-root .pm51-mgr > .pm51-tabs')].find((n) => n.checkVisibility());
 			/* the page tabs (Services / Models / ...): their middle against the middle of the page they head (the manager's
@@ -508,8 +509,18 @@ export const tests = {
 					clipped: pt.filter((b) => { const r = b.getBoundingClientRect(); return r.left < pb.left - 0.5 || r.right > pb.right + 0.5 || b.scrollWidth > b.clientWidth + 1; }).map((b) => b.textContent.trim())
 				};
 			}
+			const ncs = getComputedStyle(nav);
+			const cols = getComputedStyle(nav).gridTemplateColumns.split(' ').map((x) => parseFloat(x));
+			const sideEnd = nb.left + (parseFloat(ncs.paddingLeft) || 0) + (cols.length === 4 && Number.isFinite(cols[0]) ? cols[0] : 0);
+			let centre;
+			if (nav.classList.contains('rf-bar-stack')) centre = (sideEnd + nb.right - (parseFloat(ncs.paddingRight) || 0)) / 2;
+			else {
+				const tools = nav.querySelector(':scope > .rf-bar-tools');
+				const toolsLeft = tools ? tools.getBoundingClientRect().left + (parseFloat(getComputedStyle(tools).paddingLeft) || 0) : nb.right;
+				centre = (sideEnd + toolsLeft) / 2;
+			}
 			return {
-				labels: tabs.map((b) => b.textContent.trim()), off: Math.round(((a.left + z.right) / 2 - (nb.left + nb.right) / 2) * 100) / 100,
+				labels: tabs.map((b) => b.textContent.trim()), off: Math.round((((a.left + z.right) / 2 - centre)) * 100) / 100,
 				lines: new Set(tabs.map((b) => Math.round(b.getBoundingClientRect().top))).size, scroll: nav.scrollWidth - nav.clientWidth,
 				clipped: tabs.filter((b) => { const r = b.getBoundingClientRect(); return r.left < nb.left - 0.5 || r.right > nb.right + 0.5 || b.scrollWidth > b.clientWidth + 1; }).map((b) => b.textContent.trim()),
 				pageTabs
@@ -542,7 +553,7 @@ export const tests = {
 					if (!m) { await t.check(`${cell}: the top tab strip is drawn`, false); continue; }
 					await t.check(`${cell}: the strip is the ${domain} chapter's (it has the '${first}' tab)`, m.labels.some((l) => l.startsWith(first)), m.labels.join(' / '));
 					if (ws && !m.pageTabs) await t.check(`${cell}: the ${ws} page tabs are drawn`, false);
-					await t.check(`${cell}: FO-184 the top tabs stand in the middle of their strip (${m.off} px off; ${m.labels.join(' / ')})`, Math.abs(m.off) <= 1, `${m.off} px`);
+					await t.check(`${cell}: FO-184 the top tabs stand in the middle of their page (${m.off} px off; ${m.labels.join(' / ')})`, Math.abs(m.off) <= 1, `${m.off} px`);
 					await t.check(`${cell}: FO-184 the top tabs are one line, nothing clipped`, m.lines === 1 && m.scroll <= 1 && !m.clipped.length, `lines ${m.lines}, overflow ${m.scroll} px, clipped ${m.clipped.join(', ') || 'none'}`);
 					if (ws && m.pageTabs) {
 						await t.check(`${cell}: FO-184 the page tabs stand in the middle of their page (${m.pageTabs.off} px off; ${m.pageTabs.labels.join(' / ')})`, Math.abs(m.pageTabs.off) <= 1, `${m.pageTabs.off} px`);

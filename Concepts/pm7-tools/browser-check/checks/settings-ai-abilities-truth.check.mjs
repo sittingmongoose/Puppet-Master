@@ -66,9 +66,9 @@ for (const surface of ['normal', 'sandbox']) {
 		// row 8: the Browser ability gets no card of the other abilities' rows
 		const WEB_ROWS = ['web.providers.web-search-enable', 'web.providers.capability-matrix', 'web.fetch.search-max-results', 'web.fetch.research-max-sources', 'web.fetch.research-auto-read-pages', 'web.fetch.pdf-mode', 'web.fetch.request-timeout', 'web.fetch.crawl-max-pages', 'web.fetch.crawl-max-depth', 'web.fetch.map-max-pages', 'web.fetch.map-max-depth'];
 		const shownRows = (ws, ids) => f.evaluate(([ws, ids]) => ids.filter((id) => [...document.querySelectorAll(`[data-continuous-workspace-body="${ws}"] #setting-${CSS.escape(id)}, [data-continuous-workspace-body="${ws}"] .setting-row[data-setting-id="${id}"]`)].some((r) => r.getClientRects().length && !r.closest('details:not([open])'))), [ws, ids]);
-		// the card came after a link landed elsewhere with Browser shown: Browser › "Open Browser & SCM", then back
+		// the card came after a link landed elsewhere with Browser shown: Browser › "Open Browser & Recordings", then back
 		await pick(t, f, 'web', 'browser', 'Browser');
-		await f.evaluate(() => { const b = [...document.querySelectorAll('[data-continuous-workspace-body="web"] .pm51-detail button')].find((x) => /Open Browser & SCM/.test(x.textContent)); b.click(); });
+		await f.evaluate(() => { const b = [...document.querySelectorAll('[data-continuous-workspace-body="web"] .pm51-detail button')].find((x) => /Open Browser & Recordings/.test(x.textContent)); b.click(); });
 		await t.page.waitForTimeout(1800);
 		await go(t, f, 'web');
 		const OWN = { browser: [], crawl: ['web.providers.capability-matrix', 'web.fetch.crawl-max-pages', 'web.fetch.crawl-max-depth'], search: ['web.providers.web-search-enable', 'web.providers.capability-matrix', 'web.fetch.search-max-results', 'web.fetch.research-max-sources', 'web.fetch.research-auto-read-pages'] };

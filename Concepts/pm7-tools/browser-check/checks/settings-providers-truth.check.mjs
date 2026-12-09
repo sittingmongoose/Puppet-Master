@@ -121,7 +121,7 @@ for (const surface of ['normal', 'sandbox']) {
 			const rows = att ? [...att.querySelectorAll('.attention-row')].map((b) => ({ provider: b.dataset.provider || '', label: b.querySelector('.setup-label').textContent.trim(), meta: b.querySelector('.setup-meta').textContent.trim() })) : [];
 			const meta = att ? att.querySelector('.home-panel-meta').textContent.trim() : '';
 			const ai = [...document.querySelectorAll('#panel-settings .home-page .setup-row[data-workspace="providers"] .setup-meta')].map((x) => x.textContent.trim())[0] || '';
-			const rail = document.querySelector('#panel-settings .side-health')?.textContent.trim() || '';
+			const rail = document.querySelector('#panel-settings .rf-rail-count')?.textContent.trim() || '';
 			return { rows, meta, ai, rail };
 		});
 		const wrong = [];

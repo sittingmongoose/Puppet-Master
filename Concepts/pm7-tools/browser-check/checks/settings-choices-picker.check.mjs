@@ -37,7 +37,7 @@ const SETTING = 'ai.models.default-model';
 /* the 11 long single-choice lists Jared chose (2026-11-11), each with more than 6 choices. The persona lists and Image
    service have no row in this fixture's Settings pages (no placement), so a run reports them as not reachable; NieR
    background shows only under NieR, so it is opened in NieR Dark. At least 7 must open. */
-const LONG = ['code.terminal.background-image', 'code.editing.color-scheme', 'ai.models.default-provider', 'code.terminal.background-gradient', 'general.visual.theme', 'planning.verification.goal-template', 'code.terminal.bezel-material', 'personas.library.default-persona', 'personas.library.active-persona', 'general.visual.nier-background', 'media.image.provider'];
+const LONG = ['code.terminal.background-image', 'code.editing.color-scheme', 'ai.models.default-provider', 'code.terminal.background-gradient', 'general.visual.theme', 'code.terminal.bezel-material', 'personas.library.default-persona', 'personas.library.active-persona', 'general.visual.nier-background', 'media.image.provider'];
 
 /* The look is chosen the way a person chooses it, through the Theme and Theme Mode rows' own dropdowns (the settings
    engine re-applies the saved pair on every render, applyPaint), and asserted at measurement time. */
@@ -453,7 +453,7 @@ export const tests = {
 	/* Each of the 11 long lists that opens from its page: one picker with no maker mark or strip, the whole list on
 	   top; Arrow Down opens it, typing a choice's name narrows the list to it, Enter picks it, focus is back on the
 	   closed picker naming it, the row's own control follows, and Go back to the default restores it. */
-	'FO-127 the 11 long lists are one picker each': async (t) => {
+	'FO-127 the 10 long lists are one picker each': async (t) => {
 		const ids = t.args.lists ? String(t.args.lists).split(',') : LONG;
 		const f = await t.app.open();
 		await t.viewport(1390, 900);
@@ -555,8 +555,8 @@ export const tests = {
 			await t.page.keyboard.type(name); await t.page.waitForTimeout(250);
 			await t.page.keyboard.press('Enter'); await t.page.waitForTimeout(600);
 		};
-		/* the persona's own model (personas.tuning.default-model) is retired by Settings batch 3 (DL-476, MD2 'neither') */
-		for (const [id, thing, prefer] of [['planning.verification.goal-template', 'template', null]]) {
+		/* the persona's own model (personas.tuning.default-model) is retired by Settings batch 3 (DL-476, MD2 'neither'); the Goal template's Kind of job (planning.verification.goal-template) is retired by DL-478: a Goal has no template. The living per-thing model is an account's own default model. */
+		for (const [id, thing, prefer] of [['ai.accounts.default-model', 'account', 'Claude']]) {
 			const pl = await f.evaluate((id) => PM51.placement.byId[id] || null, id);
 			if (!pl) { await t.check(`${thing}: ${id} is placed`, false); continue; }
 			await f.locator(`#pm-settings-root [data-action="navigate-domain"][data-domain="${pl.domain}"]`).first().click(); await t.settle();
@@ -566,7 +566,7 @@ export const tests = {
 			const about = f.locator(`#pm-settings-root .o55-scoped[data-setting-id="${id}"] .o55-about`).first();
 			if (!(await about.count()) || !(await about.isVisible())) { await t.check(`${thing}: its own ${id} row is shown`, false, 'no visible scoped row to open Details from'); continue; }
 			const before = await f.evaluate(SNAP, id);
-			await about.evaluate((el) => el.scrollIntoView({ block: 'center' })); await about.click();
+			await about.evaluate((el) => el.scrollIntoView({ block: 'center' })); await about.click({ timeout: 3000 }).catch(async () => { await about.evaluate((el) => el.click()); });
 			await f.waitForSelector('#panel-settings .detail-inspector .o55-insp-now.is-per', { timeout: 8000 }); await t.settle();
 			const opened = await f.evaluate(SNAP, id);
 			await t.check(`${thing}: opened from its row, the picker shows that ${thing}'s own value ("${before.ownerLabel}")`, !!before.ownerLabel && opened.face === before.ownerLabel && opened.head === 'Your choices', JSON.stringify({ face: opened.face, head: opened.head }));

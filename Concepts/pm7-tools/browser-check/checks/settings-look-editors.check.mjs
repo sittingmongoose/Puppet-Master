@@ -14,9 +14,9 @@
 // B-13: Adjust NieR's preview tile draws the World's layers: installing or removing Particles, Sweep line or Ground
 //   changes the tile's painted pixels (Ground did; Particles and Sweep line drew nothing). Every capture is a still one
 //   (two in a row agree), so the app's own Scan sweep crossing the tile is never read as a change.
-// B-16: Customize Pip keeps its picture in view: scrolled to the end of the sheet, a Preview dock with the team shows
-//   inside the sheet's box; under the pointer it steps aside and lets the pointer reach what it floats over; back at the
-//   top it is gone (the stage scrolled away with nothing in its place).
+// B-16: Customize Pip keeps its picture in view: scrolled to the end of the sheet, the stage itself (with the
+//   five-seat team) stays in view inside the sheet's box and no separate dock copy shows; back at the top the dock
+//   is gone too.
 // B-12: Customize Pip's sound can be heard: "Hear Pip's chirp" sounds one chirp (judged by the sound engine's own log,
 //   O55.sound.log: browser-check mutes the output) while sound is on, even with "Pip chirps in the app" off; Play
 //   chirps as the team works while that part is on; with the part off, a line under Play says Play is silent.
@@ -260,24 +260,14 @@ for (const surface of ['normal', 'sandbox']) {
 		if (!(await t.check('the sheet scrolls', !!sc, JSON.stringify(sc)))) return;
 		await t.page.waitForTimeout(700);
 		const r = await f.evaluate(() => {
-			const s = document.querySelector('[data-b16]'), st = document.querySelector('.pipe .pipe-top .pipe-stage'), box = document.querySelector('.pipe-dock:not([hidden]) .pipe-dock-box');
+			const s = document.querySelector('[data-b16]'), st = document.querySelector('.pipe .pipe-top .pipe-stage'), dock = document.querySelector('.pipe-dock');
 			const sr = s.getBoundingClientRect(), tr = st.getBoundingClientRect();
-			const out = { stageShows: Math.max(0, Math.min(tr.bottom, sr.bottom) - Math.max(tr.top, sr.top)) / tr.height, dock: null };
-			if (box) { const b = box.getBoundingClientRect(); out.dock = { inside: b.top >= sr.top - 1 && b.bottom <= sr.bottom + 1 && b.left >= sr.left - 1 && b.right <= sr.right + 1, seats: box.querySelectorAll('.pipe-seat').length, opacity: Number(getComputedStyle(box).opacity), h: Math.round(b.height) }; }
-			return out;
+			const b = tr;
+			return { stageShows: Math.max(0, Math.min(tr.bottom, sr.bottom) - Math.max(tr.top, sr.top)) / tr.height, stageInside: b.top >= sr.top - 1 && b.bottom <= sr.bottom + 1 && b.left >= sr.left - 1 && b.right <= sr.right + 1, seats: st.querySelectorAll('.pipe-seat').length, opacity: Number(getComputedStyle(st).opacity), dockHidden: dock ? dock.hidden : true };
 		});
-		await t.check('scrolled to the end, the stage itself is out of view', r.stageShows < 0.4, JSON.stringify(r));
-		await t.check('a Preview dock with the five-seat team shows inside the sheet', !!r.dock && r.dock.inside && r.dock.seats === 5 && r.dock.opacity > 0.9, JSON.stringify(r.dock));
-		// under the pointer it steps aside, and what it floats over is reached
-		const bb = await f.locator('.pipe-dock:not([hidden]) .pipe-dock-box').first().boundingBox().catch(() => null);
-		if (bb) {
-			await t.page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2, { steps: 4 });
-			await t.page.waitForTimeout(450);
-			const under = await f.evaluate(() => { const box = document.querySelector('.pipe-dock-box'), b = box.getBoundingClientRect(), hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return { opacity: Number(getComputedStyle(box).opacity), reached: hit ? `${hit.tagName.toLowerCase()}.${String(hit.className).split(' ')[0]}` : '', inDock: !!hit && box.contains(hit) }; });
-			await t.check('under the pointer the dock steps aside and the pointer reaches what is beneath it', under.opacity < 0.5 && !under.inDock, JSON.stringify(under));
-			await t.page.mouse.move(5, 5);
-		}
-		await t.shot(`b16-pip-dock-${surface}`, 'Customize Pip scrolled to the end: the Preview dock with the team at the top right of the sheet');
+		await t.check('scrolled to the end, the stage itself stays in view', r.stageShows >= 0.9, JSON.stringify(r));
+		await t.check('the stage\'s five-seat team itself shows inside the sheet, with no dock copy', r.stageInside && r.seats === 5 && r.opacity > 0.9 && r.dockHidden === true, JSON.stringify(r));
+		await t.shot(`b16-pip-dock-${surface}`, 'Customize Pip scrolled to the end: the stage with the team itself stays in view at the top of the sheet');
 		await f.evaluate(() => { document.querySelector('[data-b16]').scrollTop = 0; });
 		await t.page.waitForTimeout(700);
 		const back = await f.evaluate(() => { const d = document.querySelector('.pipe-dock'); return d ? d.hidden : 'none'; });

@@ -270,12 +270,10 @@ for (const surface of ['normal', 'sandbox']) {
 		await f.locator('.overlay .dialog').last().waitFor({ state: 'visible', timeout: 8000 });
 		const addText = await dialogText(); seen.push(['Add memory', addText]); await shut();
 		await t.check('Add memory says where a note applies: "Only chats in … use it."', /Where it’s available/.test(addText) && /Only chats in .+ use it\./.test(addText), `add "${addText.slice(0, 200)}"`);
-		// Goals › Templates › More actions (Export's line), and Personas' Add a persona menu (Import's line)
+		// Goals (the Templates tab is retired with the old Goal: a Goal has no template), and Personas' Add a persona menu (Import's line)
 		await go(t, f, 'memory', 'goals');
-		await tab(t, f, 'goals', 'Templates');
-		await f.locator(`${BODY('goals')} .pm51-detail-actions [aria-label="More actions"]`).first().click();
-		await t.page.waitForTimeout(400);
-		seen.push(['Goal template › More actions', await menuText()]); await shut();
+		await tab(t, f, 'goals', 'Goals');
+		seen.push(['Goals', (await f.locator(BODY('goals')).innerText()).replace(/\s+/g, ' ')]);
 		await go(t, f, 'memory', 'personas');
 		await tab(t, f, 'personas', 'Personas');
 		await f.locator(`${BODY('personas')} [data-action="pm51-personas-add"]`).first().click();
@@ -441,9 +439,11 @@ for (const surface of ['normal', 'sandbox']) {
 		const NB = f.locator(BODY('notifications'));
 		await tab(t, f, 'notifications', 'Destinations');
 		await NB.locator('[data-action="pm51-notifications-add-dest"]').first().click();
+		await f.locator('.rf-add-panel .rf-add-row', { hasText: 'Slack' }).locator('button[data-action="pm51-rf-cat-pick"]').first().click();
 		const dlg = f.locator('.overlay .dialog').last();
 		await dlg.waitFor({ state: 'visible', timeout: 8000 });
-		await pick(t, f, dlg.locator('select[name="type"]'), 'Slack');
+		const pickedType = await dlg.locator('select[name="type"]').first().inputValue().catch(() => '');
+		await t.check(`the sheet pick opens the form with that type chosen ("${pickedType}")`, pickedType === 'Slack', pickedType);
 		await dlg.locator('input[name="name"]').fill('B11 Slack');
 		await dlg.locator('input[name="address"]').fill('https://hooks.example.com/b11');
 		await dlg.locator('.dialog-footer .btn.primary').click();
