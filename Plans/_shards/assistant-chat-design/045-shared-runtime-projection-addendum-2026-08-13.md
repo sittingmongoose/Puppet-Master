@@ -4,7 +4,7 @@ Source: `Plans/assistant-chat-design.md`
 
 Source lines: L3784-L23217
 
-Source SHA256: `72e28453b201e2259fe72669a4b000788efdc3b1bde636f22f821591db6f4ed5`
+Source SHA256: `210d2a9e15ca26b8409649316327c59c39ef1522e1d8d6aae6f4df263d46feed`
 
 ---
 
@@ -10457,13 +10457,13 @@ plan_unit_id: ACD-215
 unit_type: decision
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
-canonical_text: All gaps listed in section 23 are adopted as MVP and reflected in the main body sections 1-22.
+canonical_text: All gaps listed in section 23 are adopted as MVP. Section 23.5 records each gap's disposition; a gap whose row is Closed is specified in the main body sections 1-22 or in the live owner document or PlanUnit that row names, and a gap whose row is Open is not yet specified there and its row says what is missing.
 gui_related: true
 gui_classification_reason: Adopted gaps include user-visible chat behavior and UI controls.
 depends_on: []
 unblocks: [ACD-216]
 acceptance_criteria:
-  - Section 23 gap review is treated as adopted MVP scope.
+  - Section 23 gap review is treated as adopted MVP scope; a gap whose Section 23.5 row is Open is not described as specified in sections 1-22 and stays listed with what is missing.
   - Main body sections 1-22 remain the normative location for adopted behavior.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
