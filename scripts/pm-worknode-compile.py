@@ -5879,6 +5879,10 @@ def fence_field(run: str) -> str | None:
 
 
 BINDING_CUT_NOTE = " [binding sentence only: context budget]"
+BOILERPLATE_CRITERION_MARK = "\u27e6background: boilerplate criterion\u27e7"
+ACCEPTANCE_LABEL_LINE = re.compile(
+    "(\u27e6line in acceptance_criteria: \u201c(?P<quote>[^\u201d]*)\u201d\u27e7)(?P<tail>(?: \u27e6[^\u27e7]*\u27e7)*)")
+NEGATIVE_LABEL_LINE = re.compile("(\u27e6line in negative_constraints: \u201c)(?P<quote>[^\u201d]*)(\u201d\u27e7)")
 FRESH_CITED_HEADING = "Cited units the carried text names as the rule it follows:\n"
 CARDS_TAIL_HEADING = "### Schema and registry cards for citations whose citing text has no unit block above\n"
 
@@ -7742,6 +7746,45 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
     return text, truncated, named_sizes, prose_cut, preceding_cut
 
 
+def negative_constraint_texts(index: PlanIndex) -> list[tuple[str, str]]:
+    held = getattr(index, "negative_constraint_texts", None)
+    if held is None:
+        seen: set[str] = set()
+        held = []
+        for unit in index.units.values():
+            for text in unit.get("negative_constraints") or []:
+                plain = plain_text(text)
+                flat = " ".join(plain.split())
+                if flat and flat not in seen:
+                    seen.add(flat)
+                    held.append((flat, plain))
+        index.negative_constraint_texts = held
+    return held
+
+
+def mark_cut_criteria(index: PlanIndex, sections: list[str]) -> list[str]:
+    portable = " ".join(strip_converted_labels("\n".join(sections)).split())
+    texts = negative_constraint_texts(index)
+
+    def acceptance(match: re.Match[str]) -> str:
+        labels = LABEL_TOKEN.findall(match.group("tail"))
+        forced = [label for label in labels if not label.startswith("\u27e6background")]
+        if not forced or " ".join(match.group("quote").removesuffix("\u2026").split()) in portable:
+            return match.group(0)
+        kept = [BOILERPLATE_CRITERION_MARK if label in forced else label for label in labels]
+        return match.group(1) + "".join(" " + label for label in kept)
+
+    def negative(match: re.Match[str]) -> str:
+        quote = match.group("quote")
+        if not quote.endswith("\u2026"):
+            return match.group(0)
+        prefix = " ".join(quote.removesuffix("\u2026").split())
+        found = [plain for flat, plain in texts if flat != prefix and flat.startswith(prefix)]
+        return match.group(0) if len(found) != 1 else match.group(1) + found[0] + match.group(3)
+
+    return [NEGATIVE_LABEL_LINE.sub(negative, ACCEPTANCE_LABEL_LINE.sub(acceptance, section)) for section in sections]
+
+
 def assemble_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[str, str], budget: int,
                      binding: dict[str, Any] | None, converted: ConvertedPlans | None, stats: ConvertedStats | None,
                      selection: SavedContextSelection | None, decisions: dict[str, str] | None, cut_optional: bool,
@@ -7899,6 +7942,8 @@ def assemble_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[
     sections += prerequisites_section(worknode)
     if renderer.round13 and converted is not None:
         sections = renderer.reconcile_runs(sections)
+    if converted is not None:
+        sections = mark_cut_criteria(index, sections)
     if converted is not None and held_stats.parts:
         held = [CONVERTED_HEADING + "\n"]
         for legend, docs in converted.legend_groups(held_stats.parts):
@@ -12384,13 +12429,19 @@ def draw_sample(index: PlanIndex, size: int, seed: int, map_path: Path | None, b
     return sample, scope
 
 
-def lookup_text(index: PlanIndex, ids: list[str], pattern: str | None, doc: str | None, limit: int) -> str:
+def lookup_text(index: PlanIndex, ids: list[str], pattern: str | None, doc: str | None, limit: int,
+                converted: ConvertedPlans | None = None) -> str:
     out: list[str] = []
+    stats = ConvertedStats() if converted is not None else None
+    shown_docs: list[str] = []
     by_acceptance = {record["acceptance_unit_id"]: record for records in index.acceptance.values() for record in records}
     for wanted in ids:
         if wanted in by_acceptance:
             record = by_acceptance[wanted]
-            out.append(f"{wanted} (of {record['plan_unit_id']}): {record['criterion']}")
+            criterion = (converted_criterion(index, record["plan_unit_id"], record["criterion"], converted, stats)
+                         if converted is not None else record["criterion"])
+            out.append(f"{wanted} (of {record['plan_unit_id']}): {criterion}")
+            shown_docs.append(record["owner_doc"])
             continue
         if wanted not in index.units:
             out.append(f"{wanted}: unknown id")
@@ -12398,11 +12449,20 @@ def lookup_text(index: PlanIndex, ids: list[str], pattern: str | None, doc: str 
         unit = index.units[wanted]
         out.append(f"### {wanted} ({unit['owner_doc']}, {unit['unit_type']}, status {unit['status']}, kind "
                    f"{index.kind(wanted)}, criteria {index.criteria_state(wanted)})")
-        out.append(index.text(wanted).strip())
+        if converted is None:
+            out.append(index.text(wanted).strip())
+        else:
+            shown_words, _ = converted_unit_text(index, wanted, converted)
+            out.append(shown_words.strip())
+        if unit["owner_doc"] not in shown_docs:
+            shown_docs.append(unit["owner_doc"])
         out.append("Acceptance units:")
-        out.extend(f"- {record['acceptance_unit_id']}{' (boilerplate)' if is_boilerplate(record['criterion']) else ''}"
-                   f"{' (retired)' if historical_label(record['criterion']) else ''}: "
-                   f"{record['criterion']}" for record in index.acceptance[wanted])
+        for record in index.acceptance[wanted]:
+            mark = (" (boilerplate)" if is_boilerplate(record["criterion"]) else "") + (
+                " (retired)" if historical_label(record["criterion"]) else "")
+            criterion = (converted_criterion(index, wanted, record["criterion"], converted, stats)
+                         if converted is not None else record["criterion"])
+            out.append(f"- {record['acceptance_unit_id']}{mark}: {criterion}")
         if wanted in index.deferrals:
             out.append(f"Deferral item: {index.deferrals[wanted]['item_id']}")
         out.append(f"depends_on: {', '.join(unit['depends_on']) or 'none'}")
@@ -12422,6 +12482,12 @@ def lookup_text(index: PlanIndex, ids: list[str], pattern: str | None, doc: str 
             if found >= limit:
                 out.append(f"stopped at {limit} units; narrow the pattern or pass --doc")
                 break
+    if converted is not None and shown_docs:
+        held = [CONVERTED_HEADING + "\n"]
+        for legend, docs in converted.legend_groups({doc: set(converted.plans[doc].legends) for doc in shown_docs
+                                                    if doc in converted.plans}):
+            held.append(f"{', '.join(docs)}:\n{legend}\n")
+        out = held + out
     return "\n".join(out)
 
 
@@ -16248,6 +16314,10 @@ def main(argv: list[str] | None = None) -> int:
     lookup.add_argument("--search", default=None, help="regular expression over each unit's text")
     lookup.add_argument("--doc", default=None, help="limit the search to one owner doc")
     lookup.add_argument("--limit", type=int, default=40)
+    lookup.add_argument("--converted-plans", type=Path, default=None,
+                        help="JSON manifest mapping Plans/<name>.md to its converted copy ({file, sha256}) or its "
+                             "converted parts ([{file, sha256, lines}]); each unit prints the converted words and labels "
+                             "the converted packet prints, under the files' legend")
     args = parser.parse_args(argv)
     if getattr(args, "worknodes", None):
         args.worknodes, trouble = worknode_files(args.worknodes)
@@ -16559,7 +16629,12 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(count_worknodes(index, args.by, limits, args.threshold, args.doc), indent=1))
         return 0
     if args.command == "lookup":
-        print(lookup_text(index, args.ids, args.search, args.doc, args.limit))
+        try:
+            held_converted = ConvertedPlans(args.converted_plans, args.root) if args.converted_plans else None
+        except ConvertedRefused as error:
+            print(f"lookup refused: {error}", file=sys.stderr)
+            return 2
+        print(lookup_text(index, args.ids, args.search, args.doc, args.limit, held_converted))
         return 0
     if args.command == "sample":
         limits = {"max_units": 30, "min_units": 5, "max_chars": 60000, "hard_chars": 120000, "max_items": args.max_items}
