@@ -369,26 +369,28 @@ export function domBands({ bands, inset, line, sourceTop }) {
 	if (!sc) return Promise.resolve(null);
 	const read = () => {
 		const v = sc.getBoundingClientRect(), top = v.top + inset, h = (v.height - 2 * inset) / bands, x0 = v.left + inset, x1 = v.right - inset, bottom = top + bands * h;
-		const out = Array(bands).fill(0);
-		const mark = (r) => { if (r.width < 1 || r.height < 1 || r.right <= x0 || r.left >= x1) return; for (let k = 0; k < bands; k++) { const a = top + k * h, o = Math.min(a + h, r.bottom) - Math.max(a, r.top); if (o >= Math.min(r.height, h) * line) out[k] = 1; } };
+		const out = Array(bands).fill(0), who = Array(bands).fill('');
+		const label = (el) => (el.id ? '#' + el.id : el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/)[0] : '')).slice(0, 28);
+		const mark = (r, el, text) => { if (r.width < 1 || r.height < 1 || r.right <= x0 || r.left >= x1) return; for (let k = 0; k < bands; k++) { const a = top + k * h, o = Math.min(a + h, r.bottom) - Math.max(a, r.top); if (o >= Math.min(r.height, h) * line) { out[k] = 1; if (!who[k]) who[k] = `${label(el)}${text ? ` "${text.slice(0, 16)}"` : ''} ${Math.round(r.top - top - k * h)}+${Math.round(r.height)}`; } } };
 		const walk = (el) => {
 			const cs = getComputedStyle(el);
 			if (cs.display === 'none' || cs.visibility !== 'visible' || +cs.opacity === 0) return;
 			const r = el.getBoundingClientRect();
 			if (cs.display !== 'contents' && (r.bottom <= top || r.top >= bottom || r.right <= x0 || r.left >= x1)) return;
-			if (/^(input|select|textarea|img|svg|canvas|video)$/i.test(el.tagName)) { mark(r); return; }
+			if (/^(input|select|textarea|img|svg|canvas|video)$/i.test(el.tagName)) { mark(r, el); return; }
 			for (const n of el.childNodes) {
-				if (n.nodeType === 3 && n.textContent.trim()) { const g = document.createRange(); g.selectNodeContents(n); for (const q of g.getClientRects()) mark(q); }
+				if (n.nodeType === 3 && n.textContent.trim()) { const g = document.createRange(); g.selectNodeContents(n); for (const q of g.getClientRects()) mark(q, el, n.textContent.trim()); }
 				else if (n.nodeType === 1) walk(n);
 			}
 		};
 		walk(sc);
+		out.who = who;
 		return out;
 	};
 	const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 	const settled = read(), was = sc.scrollTop, goal = Math.max(0, Math.min(sourceTop, sc.scrollHeight - sc.clientHeight));
 	sc.scrollTo({ top: goal, behavior: 'instant' });
-	return frame().then(() => { const at = sc.scrollTop, source = Math.abs(at - goal) <= 1 ? read() : null; sc.scrollTo({ top: was, behavior: 'instant' }); return frame().then(() => ({ source, settled, sourceTop: goal, readAt: at, settledAt: was })); });
+	return frame().then(() => { const at = sc.scrollTop, source = Math.abs(at - goal) <= 1 ? read() : null; sc.scrollTo({ top: was, behavior: 'instant' }); return frame().then(() => ({ source: source && [...source], settled: [...settled], sourceWho: source && source.who, settledWho: settled.who, sourceTop: goal, readAt: at, settledAt: was })); });
 }
 /* Frames are sorted {wall, png} pairs. The box and viewport are in top-page CSS pixels. Wheel and commit
    are the input and Code chapter commit times on the capture clock (epoch ms). */
@@ -1563,7 +1565,7 @@ export async function runFlingLook(t, f, look, surface, route, hooks = {}) {
 			const view=t.page.viewportSize()||await t.page.evaluate(()=>({width:innerWidth,height:innerHeight}));
 			const dom=await f.evaluate(domBands,{bands:FLING_FILM.bands,inset:FLING_FILM.inset,line:FLING_FILM.entrance.line,sourceTop:r.sourceTop??r.start??0}).catch(()=>null);
 			const px=flingFilm(frames,{box,view,wheel:r.wheelEpoch,commit:r.commitEpoch,enter:r.enterEpoch,dom});
-			t.log(`${look} ${surface} ${route} fling attempt ${k}: ${r.pending} pending at commit, target pending ${r.targetPending}; at input delivery ${r.wheel?`${r.wheelPending} pending, target pending ${r.wheelTargetPending}`:'no input seen'}; moved ${r.moved} px (${r.height} px view), target in view ${!!r.targetInView}; empty at scroll-frame rAF: ${r.empty.join(',')||'none'}; screencast: ${px.frames} frames, first destination ${px.dest?`frame ${px.dest.i} at ${px.dest.dt} ms${px.dest.bad?' BLANK':''}`:'none'}, ${px.bad?px.bad.length:'?'} blank or unfilled from the commit, ${px.entering??'?'} held as the chapter entrance; visible content per band (DOM) at the source view ${dom&&dom.source?dom.source.join(''):'unread'} (scrollTop ${dom?`${dom.readAt} for ${dom.sourceTop}`:'?'}), settled ${dom&&dom.settled?dom.settled.join(''):'unread'} (scrollTop ${dom?dom.settledAt:'?'})`);
+			t.log(`${look} ${surface} ${route} fling attempt ${k}: ${r.pending} pending at commit, target pending ${r.targetPending}; at input delivery ${r.wheel?`${r.wheelPending} pending, target pending ${r.wheelTargetPending}`:'no input seen'}; moved ${r.moved} px (${r.height} px view), target in view ${!!r.targetInView}; empty at scroll-frame rAF: ${r.empty.join(',')||'none'}; screencast: ${px.frames} frames, first destination ${px.dest?`frame ${px.dest.i} at ${px.dest.dt} ms${px.dest.bad?' BLANK':''}`:'none'}, ${px.bad?px.bad.length:'?'} blank or unfilled from the commit, ${px.entering??'?'} held as the chapter entrance; visible content per band (DOM) at the source view ${dom&&dom.source?dom.source.join(''):'unread'} (scrollTop ${dom?`${dom.readAt} for ${dom.sourceTop}`:'?'}), settled ${dom&&dom.settled?dom.settled.join(''):'unread'} (scrollTop ${dom?dom.settledAt:'?'}); first visible content in band 0 at the source view: ${dom&&dom.sourceWho?dom.sourceWho[0]||'none':'unread'}, settled: ${dom&&dom.settledWho?dom.settledWho[0]||'none':'unread'}`);
 			t.log(`${look} ${surface} ${route} attempt ${k} screencast timeline (document box ${[box.x,box.y,box.width,box.height].map(Math.round).join(',')}; ms from the input: band detail per mille, ! blank or unfilled, ~ held as the chapter entrance): ${px.timeline||'none'}`);
 			return {r,px};
 		} finally {await t.page.evaluate(()=>document.getElementById('psc-vsync-marker')?.remove()).catch(()=>{});if(film&&!frames.length)await film.stop().catch(()=>{});await client.detach().catch(()=>{});await f.evaluate(()=>window.__pscFling.stop());}
