@@ -24,7 +24,7 @@ import jsonschema
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPILER_VERSION = "0.14.0"
+COMPILER_VERSION = "0.14.1"
 FORMAT_CHECKS_FROM = (0, 5, 0)
 AMENDMENT_CHECKS_FROM = (0, 6, 0)
 ROUND4_CHECKS_FROM = (0, 7, 0)
@@ -33,6 +33,7 @@ ROUND6_CHECKS_FROM = (0, 9, 0)
 ROUND7_CHECKS_FROM = (0, 10, 0)
 ROUND8_CHECKS_FROM = (0, 11, 0)
 ROUND10_CHECKS_FROM = (0, 13, 0)
+LINE_SLICE_CHECKS_FROM = (0, 14, 1)
 COORDINATOR_STATES = ("ready", "started", "landed", "done", "reopened", "revoked", "blocked")
 EXPORTED_STATES = ("intake_pending",) + COORDINATOR_STATES
 SCREENSHOT_HARNESS = "slint_headless_screenshot"
@@ -3252,6 +3253,13 @@ def item_chunks(index: PlanIndex, unit_ids: list[str], limits: dict[str, int]) -
     return chunks
 
 
+def unit_item_sources(index: PlanIndex, unit_id: str) -> list[list[str]]:
+    if index.criteria_state(unit_id) == "real":
+        return [[record["acceptance_unit_id"]] for record in index.real_acceptance(unit_id)]
+    return [[record["acceptance_unit_id"] for record in index.acceptance[unit_id]
+             if not historical_label(record["criterion"])] or [f"{unit_id}-A000"]]
+
+
 def acceptance_slices(index: PlanIndex, unit_id: str, cap: int) -> list[list[str] | None]:
     ids = [record["acceptance_unit_id"] for record in index.real_acceptance(unit_id)]
     if not cap or len(ids) <= cap:
@@ -4378,12 +4386,8 @@ def item_skeletons(index: PlanIndex, worknode_id: str, group: list[str], left: s
     for unit_id in group:
         state = index.criteria_state(unit_id)
         rule = index.plan_text_rule(unit_id) if plan_text else None
-        if state == "real":
-            sources = [[record["acceptance_unit_id"]] for record in index.real_acceptance(unit_id)
-                       if record["acceptance_unit_id"] not in left]
-        else:
-            sources = [[record["acceptance_unit_id"] for record in index.acceptance[unit_id]
-                        if not historical_label(record["criterion"])] or [f"{unit_id}-A000"]]
+        sources = ([[record["acceptance_unit_id"]] for record in index.real_acceptance(unit_id)
+                    if record["acceptance_unit_id"] not in left] if state == "real" else unit_item_sources(index, unit_id))
         for source in sources:
             item = {
                 "item_id": f"{worknode_id}-I{len(items) + 1:02d}",
@@ -4427,6 +4431,8 @@ def unit_part(unit_id: str, declared: dict[str, dict[str, Any]]) -> dict[str, An
         part = {"plan_unit_id": unit_id, "coverage": "part", "covers": declared[unit_id]["covers"],
                 "leftover": declared[unit_id]["leftover"],
                 "left_acceptance_unit_ids": declared[unit_id].get("left_acceptance_unit_ids", [])}
+        if declared[unit_id].get("lines"):
+            part["lines"] = declared[unit_id]["lines"]
         if declared[unit_id].get("leftovers"):
             part["leftovers"] = declared[unit_id]["leftovers"]
         return part
@@ -4447,6 +4453,54 @@ def piece_leftovers(carriers: dict[str, str], left: list[str],
             entry["share_ids"] = [shares[acceptance_id] for acceptance_id in ids]
         entries.append(entry)
     return entries
+
+
+def slice_header_note(plan: dict[str, Any], siblings: list[dict[str, Any]]) -> str:
+    first, last = plan["line_slice"]
+    others = [other for other in siblings if other["worknode_id"] != plan["worknode_id"]]
+    return (f" [this WorkNode builds lines {first}-{last} of its text; "
+            + "; ".join(f"lines {other['line_slice'][0]}-{other['line_slice'][1]} are built by {other['worknode_id']}"
+                        for other in others) + "]")
+
+
+def line_slice_part(index: PlanIndex, unit_id: str, plan: dict[str, Any], siblings: list[dict[str, Any]],
+                    shares: dict[str, str]) -> dict[str, Any]:
+    first, last = plan["line_slice"]
+    others = [other for other in siblings if other["worknode_id"] != plan["worknode_id"]]
+    part: dict[str, Any] = {
+        "covers": f"lines {first}-{last} of its text", "lines": [first, last],
+        "leftover": ("lines " + " and ".join(f"{other['line_slice'][0]}-{other['line_slice'][1]}" for other in others)
+                     + " are built by " + " and ".join(other["worknode_id"] for other in others)),
+        "left_acceptance_unit_ids": []}
+    following = next((other for other in others if other["worknode_id"] == plan.get("slice_next")), None)
+    if following is not None:
+        ids = [entry[0] for entry in unit_item_sources(index, unit_id)]
+        part["leftovers"] = [{
+            "acceptance_unit_ids": ids, "share_ids": [shares[acceptance_id] for acceptance_id in ids],
+            "what": (f"the obligations at lines {following['line_slice'][0]}-{following['line_slice'][1]} "
+                     f"of {unit_id}"),
+            "worknode_id": following["worknode_id"], "wake": None}]
+    return part
+
+
+def line_slice_shares(index: PlanIndex, planned: list[dict[str, Any]]) -> tuple[
+        dict[str, dict[str, str]], dict[str, dict[str, list[str]]]]:
+    numbers: dict[str, int] = collections.Counter()
+    sent: dict[str, dict[str, str]] = {}
+    received: dict[str, dict[str, list[str]]] = collections.defaultdict(lambda: collections.defaultdict(list))
+    for plan in planned:
+        if plan.get("line_slice") is None:
+            continue
+        sent[plan["worknode_id"]] = {}
+        following = plan.get("slice_next")
+        if not following:
+            continue
+        for source in unit_item_sources(index, plan["units"][0]):
+            numbers[source[0]] += 1
+            share = f"{source[0]}#{numbers[source[0]]}"
+            sent[plan["worknode_id"]][source[0]] = share
+            received[following][source[0]].append(share)
+    return sent, received
 
 
 def piece_shares(index: PlanIndex, planned: list[dict[str, Any]],
@@ -4652,7 +4706,8 @@ def without_batch_cycles(index: PlanIndex, batches: list[dict[str, Any]]) -> lis
                                   "units": moved, "split_from": batch, "split_toward": batches[right]})
 
 
-def group_scope(index: PlanIndex, scope: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, str]]:
+def group_scope(index: PlanIndex, scope: dict[str, Any],
+                converted: ConvertedPlans | None = None) -> tuple[list[dict[str, Any]], dict[str, str]]:
     limits = {"max_units": 30, "min_units": 5, "max_chars": 60000, "hard_chars": 120000, "max_items": 8} | scope.get(
         "limits", {})
     excluded = set(scope.get("shown_not_built", []))
@@ -4660,11 +4715,14 @@ def group_scope(index: PlanIndex, scope: dict[str, Any]) -> tuple[list[dict[str,
     batches: list[dict[str, Any]] = []
     plan_batches: list[dict[str, Any]] = []
     claimed: set[str] = set()
+    part_cuts: dict[str, tuple[str, list[int]]] = {}
     for part in scope["parts"]:
         product = []
+        selected: list[str] = []
         checks: dict[tuple[str, ...], list[str]] = {}
         native: dict[tuple[str, ...], list[str]] = {}
         for unit_id in select_units(index, part["select"]):
+            selected.append(unit_id)
             unit_kind = index.kind(unit_id)
             if unit_id in coverage or unit_id in claimed:
                 continue
@@ -4684,6 +4742,9 @@ def group_scope(index: PlanIndex, scope: dict[str, Any]) -> tuple[list[dict[str,
                     coverage[unit_id] = "excluded:contract_only"
         families = template_families(index, product, scope.get("template_threshold", 0.9))
         packed = [product] if part.get("one_group") and product else pack_groups(index, families, limits)
+        unit_cut = checked_line_cuts(index, part, selected, product, converted, limits)
+        if unit_cut:
+            part_cuts[part["part_id"]] = unit_cut
         plan_units = [unit_id for group in packed for unit_id in group if index.plan_text_rule(unit_id)]
         groups: list[tuple[list[str], list[str] | None, bool]] = [
             (built, None, False)
@@ -4702,13 +4763,20 @@ def group_scope(index: PlanIndex, scope: dict[str, Any]) -> tuple[list[dict[str,
     counter = scope.get("first_number", 1)
     for batch in without_batch_cycles(index, batches):
         group, part, check_scripts, gated = batch["units"], batch["part"], batch["check_scripts"], batch["gated"]
-        slices = acceptance_slices(index, group[0], limits["max_items"]) if len(group) == 1 else [None]
+        unit_cut = part_cuts.get(part["part_id"])
+        line_slices = (line_slice_spans(index, unit_cut[0], unit_cut[1], converted)
+                       if unit_cut and group == [unit_cut[0]] else None)
+        slices = [None] * len(line_slices) if line_slices else (
+            acceptance_slices(index, group[0], limits["max_items"]) if len(group) == 1 else [None])
+        ids = [f"WN-{scope['set']}-{counter + position:03d}" for position in range(len(slices))]
+        counter += len(slices)
         pieces: list[dict[str, Any]] = []
-        for acceptance in slices:
-            worknode_id = f"WN-{scope['set']}-{counter:03d}"
-            counter += 1
-            pieces.append({"worknode_id": worknode_id, "part": part, "units": group, "acceptance": acceptance,
+        for position, acceptance in enumerate(slices):
+            pieces.append({"worknode_id": ids[position], "part": part, "units": group, "acceptance": acceptance,
                            "after": pieces[-1]["worknode_id"] if pieces else None})
+            if line_slices:
+                pieces[-1]["line_slice"] = line_slices[position]
+                pieces[-1]["slice_next"] = ids[position + 1] if position + 1 < len(ids) else None
             if check_scripts:
                 pieces[-1]["check_scripts"] = check_scripts
             if batch.get("plan_text"):
@@ -4835,7 +4903,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
     variant = scope.get("variant", "with_scout")
     budget = scope.get("context_budget_chars", 100000)
     size_flag = scope.get("context_size_flag_chars", CONTEXT_SIZE_FLAG)
-    planned, coverage = group_scope(index, scope)
+    planned, coverage = group_scope(index, scope, converted)
     numbers = [int(plan["worknode_id"].rsplit("-", 1)[1]) for plan in planned]
     if numbers and max(numbers) > SET_NUMBERS:
         raise ScopeRefused(f"set {scope['set']} would get {len(planned)} WorkNodes, numbered up to {max(numbers)}; a set's "
@@ -4885,6 +4953,15 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
     static_home = {unit_id: plan["worknode_id"] for plan in planned if plan.get("check_scripts") for unit_id in plan["units"]}
     carriers = {acceptance_id: plan["worknode_id"] for plan in planned for acceptance_id in plan.get("acceptance") or []}
     shares_sent, shares_received = piece_shares(index, planned, carriers)
+    slice_sent, slice_received = line_slice_shares(index, planned)
+    shares_sent.update(slice_sent)
+    for node_id, by_source in slice_received.items():
+        for acceptance_id, shares in by_source.items():
+            shares_received[node_id][acceptance_id].extend(shares)
+    slices_by_unit: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
+    for plan in planned:
+        if plan.get("line_slice") is not None:
+            slices_by_unit[plan["units"][0]].append(plan)
     for plan in planned:
         worknode_id = plan["worknode_id"]
         group = plan["units"]
@@ -4937,6 +5014,9 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                 "leftover": f"its other acceptance units are built by {', '.join(others)}",
                 "left_acceptance_unit_ids": unit_left,
                 "leftovers": piece_leftovers(carriers, unit_left, shares_sent.get(worknode_id, {}))}
+        elif plan.get("line_slice") is not None:
+            declared_parts[group[0]] = line_slice_part(index, group[0], plan, slices_by_unit[group[0]],
+                                                       shares_sent.get(worknode_id, {}))
         left = {source for declared in declared_parts.values() for source in declared.get("left_acceptance_unit_ids", [])}
         request = build_request(index, group, kind, layout, is_risky, chars, blockers, context, part.get("write_folder"),
                                 left, plan.get("check_scripts"))
@@ -5022,13 +5102,16 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
             if unit_id in native_home and unit_id in static_home and not unit_shares(index, unit_id):
                 worknode["findings"] += share_findings(index, worknode_id, unit_id, static_home[unit_id], native_home[unit_id])
         binding = context["binding"]
-        text, truncated, named_sizes, prose_cut = render_context(index, worknode, coverage, budget, binding)
+        notes = ({group[0]: slice_header_note(plan, slices_by_unit[group[0]])}
+                 if plan.get("line_slice") is not None else None)
+        text, truncated, named_sizes, prose_cut = render_context(index, worknode, coverage, budget, binding, notes=notes)
         packet_text = text
         packet_stats: ConvertedStats | None = None
         if converted is not None:
             packet_stats = ConvertedStats()
             try:
-                packet_text = render_context(index, worknode, coverage, budget, binding, converted, packet_stats)[0]
+                packet_text = render_context(index, worknode, coverage, budget, binding, converted, packet_stats,
+                                             notes=notes)[0]
             except ConvertedRefused as error:
                 del t3_waiting_entries[t3_counts[0]:]
                 del t3_refused_entries[t3_counts[1]:]
@@ -5283,6 +5366,62 @@ def converted_unit_text(index: PlanIndex, unit_id: str, converted: ConvertedPlan
     return quote.render(), quote.matched()
 
 
+def unit_text_lines(index: PlanIndex, unit_id: str, converted: ConvertedPlans | None) -> int | None:
+    plan = converted.plans.get(index.units[unit_id]["source_location"]["path"]) if converted is not None else None
+    spans = converted_unit_spans(index, unit_id)
+    if plan is None or not spans:
+        return None
+    quotes = [plan.project(plan.text[start:end], start, end) for start, end in
+              [(plan.starts[first - 1], plan.starts[last] if last < len(plan.starts) else len(plan.text))
+               for first, last in spans]]
+    return len(ConvertedQuote.join(quotes, "\n").render().split("\n"))
+
+
+def line_slice_spans(index: PlanIndex, unit_id: str, cuts: list[int],
+                     converted: ConvertedPlans | None) -> list[tuple[int, int]]:
+    last = unit_text_lines(index, unit_id, converted) or 0
+    bounds = [1, *cuts, last + 1]
+    return [(bounds[position], bounds[position + 1] - 1) for position in range(len(bounds) - 1)]
+
+
+def checked_line_cuts(index: PlanIndex, part: dict[str, Any], selected: list[str], product: list[str],
+                      converted: ConvertedPlans | None, limits: dict[str, int]) -> tuple[str, list[int]] | None:
+    cuts = part.get("line_cuts")
+    if cuts is None:
+        return None
+    named = f"scope part {part['part_id']}"
+    if not isinstance(cuts, list) or not cuts or not all(
+            isinstance(cut, int) and not isinstance(cut, bool) for cut in cuts):
+        raise ScopeRefused(f"{named}: line_cuts {cuts!r} is not a list of whole line numbers; it names ascending "
+                           "line numbers, each the first line of a new slice; no file was written")
+    if len(selected) != 1 or len(product) != 1:
+        raise ScopeRefused(f"{named}: line_cuts on a part that selects {len(selected)} units "
+                           f"({', '.join(selected) or 'none'}), {len(product)} of them product units; a part names "
+                           "line_cuts only when it selects exactly one product unit; no file was written")
+    unit_id = product[0]
+    if unit_text_lines(index, unit_id, converted) is None:
+        raise ScopeRefused(f"{named}: line_cuts on {unit_id}, which has no converted copy, so its lines cannot be "
+                           "numbered; compile with --converted-plans and a manifest that lists its plan; no file was "
+                           "written")
+    cap = limits.get("max_items", 0)
+    units = len(unit_item_sources(index, unit_id))
+    if cap and units > cap:
+        raise ScopeRefused(f"{named}: line_cuts on {unit_id}, whose {units} acceptance units are over the item cap of "
+                           f"{cap}, so the item cap would cut it too; a unit is never cut two ways; no file was written")
+    last = unit_text_lines(index, unit_id, converted)
+    for position, cut in enumerate(cuts):
+        if position and cut <= cuts[position - 1]:
+            raise ScopeRefused(f"{named}: line_cuts {cuts} do not ascend; each cut is the first line of a new slice, "
+                               "above the one before it, and no file was written")
+        if cut < 2:
+            raise ScopeRefused(f"{named}: line_cuts names line {cut}; a cut is line 2 or later, since line 1 begins "
+                               "the unit's text and no file was written")
+        if cut > last:
+            raise ScopeRefused(f"{named}: line_cuts names line {cut} of {unit_id}, above its last line {last}; no file "
+                               "was written")
+    return (unit_id, list(cuts))
+
+
 def converted_criterion(index: PlanIndex, unit_id: str, criterion: str, converted: ConvertedPlans,
                         stats: ConvertedStats) -> str:
     doc = index.units[unit_id]["source_location"]["path"]
@@ -5407,7 +5546,7 @@ class ContextRenderer:
         return lines
 
     def block(self, unit_id: str, enforce_budget: bool, role: str = "cross",
-              saved: SavedContextHeading | None = None) -> str:
+              saved: SavedContextHeading | None = None, prefix: str = "") -> str:
         unit = self.index.units[unit_id]
         cost, head = self.index.text_cost.incremental(self.heads, unit_id)
         criteria = [criterion_text(item) for item in unit["acceptance_criteria"]
@@ -5417,7 +5556,7 @@ class ContextRenderer:
         if cut:
             self.truncated.append(unit_id)
             self.after_fence(unit_id, "dropped_not_printed")
-            heading = self.heading(unit_id, " [heading only: context budget]")
+            heading = self.heading(unit_id, prefix + " [heading only: context budget]")
             return saved.apply(heading) if saved else heading
         prose = self.index.references.unit_prose(unit_id)[0]
         note = ""
@@ -5427,7 +5566,7 @@ class ContextRenderer:
             self.prose_cut.append(unit_id)
             prose = ""
             note = " [its text after the YAML block left out: context budget]"
-        lines = [self.heading(unit_id, note)]
+        lines = [self.heading(unit_id, prefix + note)]
         doc = unit["source_location"]["path"]
         own = role == "source"
         if head is None:
@@ -5546,7 +5685,8 @@ def render_owner_passages(index: PlanIndex, binding: dict[str, Any],
 
 def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[str, str], budget: int,
                    binding: dict[str, Any] | None = None, converted: ConvertedPlans | None = None,
-                   stats: ConvertedStats | None = None, selection: SavedContextSelection | None = None) -> tuple[str, list[str], list[tuple[str, int]], list[str]]:
+                   stats: ConvertedStats | None = None, selection: SavedContextSelection | None = None,
+                   notes: dict[str, str] | None = None) -> tuple[str, list[str], list[tuple[str, int]], list[str]]:
     held_stats = stats if stats is not None else ConvertedStats()
     context = worknode["context"]
     named = set(binding["named"]) if binding else set()
@@ -5570,7 +5710,7 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
                 sections.append(f"- {ref['decision_id']} ({', '.join(ref['plan_unit_ids'])}): {records[0]['answer_text']}\n")
     sections.append("## 2. Source units\n")
     for unit_id in context["source_unit_ids"]:
-        sections.append(renderer.block(unit_id, False, "source"))
+        sections.append(renderer.block(unit_id, False, "source", None, (notes or {}).get(unit_id, "")))
     sections.append(PACKET_CROSS_HEADING)
     neighbours = (prioritised_neighbours(index, context, coverage, named) if selection is None else
                   context["depends_outside_ids"] + context["owner_contract_ids"])
@@ -6242,6 +6382,42 @@ def share_chain_problems(known: dict[str, dict[str, Any]], graph: WorkGraph | No
             if not sent_here:
                 problems.append(([node_id], f"{node_id} lists share {share} in share_ids, but no leftover entry in the set "
                                             "or the WorkGraph sends that share to it"))
+    return problems
+
+
+def line_slice_problems(known: dict[str, dict[str, Any]]) -> list[tuple[list[str], str]]:
+    spans: dict[str, list[tuple[int, int, str]]] = collections.defaultdict(list)
+    for worknode_id, document in known.items():
+        for part in document.get("unit_parts") or []:
+            lines = part.get("lines")
+            if isinstance(lines, list) and len(lines) == 2 and all(isinstance(number, int) for number in lines):
+                spans[str(part.get("plan_unit_id"))].append((lines[0], lines[1], worknode_id))
+    problems: list[tuple[list[str], str]] = []
+    for unit_id, held in sorted(spans.items()):
+        places = sorted(worknode_id for _, _, worknode_id in held)
+        if len(held) < 2:
+            problems.append((places, f"{unit_id}'s lines are built by one WorkNode only; the slices of a unit are two "
+                                     "or more WorkNodes that tile its text from line 1"))
+            continue
+        ordered = sorted(held)
+        if ordered[0][0] != 1:
+            problems.append((places, f"{unit_id}'s slices start at line {ordered[0][0]} ({ordered[0][2]}); the slices "
+                                     "of a unit tile its text from line 1"))
+        for (first, last, node), (next_first, next_last, next_node) in zip(ordered, ordered[1:]):
+            if last < first or next_last < next_first:
+                problems.append(([node, next_node], f"{unit_id}'s slices {node} lines {first}-{last} and {next_node} "
+                                                    f"lines {next_first}-{next_last} name no lines; a slice runs from "
+                                                    "its first line to its last"))
+            elif next_first > last + 1:
+                problems.append(([node, next_node], f"{unit_id}'s slices {node} lines {first}-{last} and {next_node} "
+                                                    f"lines {next_first}-{next_last} leave lines {last + 1}-"
+                                                    f"{next_first - 1} built by no WorkNode; the slices of a unit tile "
+                                                    "its text with no gap"))
+            elif next_first <= last:
+                problems.append(([node, next_node], f"{unit_id}'s slices {node} lines {first}-{last} and {next_node} "
+                                                    f"lines {next_first}-{next_last} both build lines "
+                                                    f"{next_first}-{last}; the slices of a unit tile its text with no "
+                                                    "overlap"))
     return problems
 
 
@@ -9062,6 +9238,9 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         for places, text in share_chain_problems(known, graph):
             bound = handing or any(compiled_from(known[place], ROUND8_CHECKS_FROM) for place in places if place in known)
             (problems if bound else notes).append(f"{', '.join(places)}: {text}")
+    for places, text in line_slice_problems(known):
+        bound = handing or any(compiled_from(known[place], LINE_SLICE_CHECKS_FROM) for place in places if place in known)
+        (problems if bound else notes).append(f"{', '.join(places)}: {text}")
     ordered = collections.defaultdict(set)
     for path in paths:
         worknode = json.loads(path.read_text(encoding="utf-8"))
@@ -12673,6 +12852,11 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
     ("unfilled", ANY_VERSION, FILLED, "", "no __fill__ gap remains"),
     ("unit-parts", ANY_VERSION, EVERY_RUN, "", "unit_parts name exactly the source units"),
     ("unit-held-once", ANY_VERSION, EVERY_RUN, "", "no source unit is held whole by two WorkNodes"),
+    ("line-slices", LINE_SLICE_CHECKS_FROM, EVERY_RUN, "", "the slices of one unit, the WorkNodes whose unit_parts "
+                                                            "entry for it carries lines, are two or more and tile its "
+                                                            "text from line 1 with no gap and no overlap; from 0.14.1 "
+                                                            "an earlier file's slices are a note naming the managing "
+                                                            "step and bind on the hand-off runs"),
     ("product-unit", ANY_VERSION, EVERY_RUN, "", "every source unit exists and is a product unit"),
     ("native-adoption", ANY_VERSION, EVERY_RUN, "", "native criteria wait blocked on producer adoption in a ticket that "
                                                     "maps them and writes no static checker; a script ticket builds the rest"),
