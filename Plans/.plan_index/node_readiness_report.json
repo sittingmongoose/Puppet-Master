@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-09T14:59:38Z",
+  "generated_at_utc": "2026-12-09T15:10:17Z",
   "gui_related_units": {
     "count": 3956,
     "units": [
@@ -48022,7 +48022,7 @@
       {
         "edition_sha256": "475a786220a8f36ace40c22c17be6fc33ad6fb83f0ef9d8fd56f88aa6c43b0aa",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "fd46e04c63054ceb76cee5a932d910520a0efd8941ba215c0dcfd5c1bb82fecd"
+        "recomputed_sha256": "303d0d1cd6007a61992f24b576a343badc14060ba2d4a998dbbdc499d656fdb4"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
