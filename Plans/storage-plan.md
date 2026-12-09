@@ -18663,7 +18663,7 @@ Publication order is:
 1. persist redb `pending_generation` plus complete target refs/manifest hash, retaining source visibility;
 2. under SP-295, seal the unchanged carrier, replace pending with the complete final candidate, then publish and synchronize the single native manifest containing exact source and sealed-target entries; source CURRENT still selects source;
 3. atomically replace same-directory `storage/seglog/CURRENT` and synchronize its parent; this alone changes visibility to target;
-4. activate target redb generation/index and clear pending in one original transaction, then finalize and create the next target active segment. SP-296 governs required observation receipts and its narrow internal post-CURRENT continuation.
+4. activate target redb generation/index and clear pending in two commits under SP-340: the derived index activation first, then the canonical pointer change and pending clear, with a crash between leaving a derived orphan that is rebuilt or discarded. Then finalize and create the next target active segment. SP-296 governs required observation receipts and its narrow internal post-CURRENT continuation.
 
 Before `CURRENT`, source wins. After `CURRENT`, target wins and startup finalizes or blocks; it never chooses newest by mtime. Old source deletion waits for target verification and cleared refs. Checkpoints translate by semantic identity or rebuild; index rows never retain retired physical refs.
 
@@ -30211,14 +30211,16 @@ canonical_text: >-
   The original installed Compaction source role authenticates exact CURRENT, manifest,
   sequence allocator and pending/active generation controls. It preserves whole source
   and receipt custody while publishing the dual-entry manifest before CURRENT and
-  activating the complete target in one original index transaction.
+  activating the complete target by committing the derived index activation first,
+  then the canonical pointer change and pending clear; a crash between leaves a derived
+  orphan that is rebuilt or discarded.
 gui_related: false
 gui_classification_reason: Defines native source and storage authority without visual presentation.
-depends_on: [SP-182, SP-236, SP-278, SP-279, SP-286, CV-339, DL-045]
+depends_on: [SP-182, SP-236, SP-278, SP-279, SP-286, CV-339, DL-045, SP-340]
 unblocks: []
 acceptance_criteria:
   - Five exact closed canonical MessagePack families bind original native source controls; actual installation and complete source membership are required beyond schema/hash equality.
-  - CURRENT remains sole visibility authority; exact dual-entry manifest precedes its synchronized replacement, and one original transaction activates target and clears pending.
+  - CURRENT remains sole visibility authority; exact dual-entry manifest precedes its synchronized replacement; activation commits the derived index activation first, then the canonical pointer change and pending clear, and a crash between leaves a derived orphan that is rebuilt or discarded.
   - Active carrier is excluded from closed-input policy/removals and carried unchanged with original receipt coordinates and exact segment-generation joins.
   - Fresh original SP-278 seed allocation, complete roots/datasets/frontiers and exact durable 4096-ID assignment custody preserve unrelated and historical authority.
   - Actual native publishers enforce complete independent original expectations after every returning helper; third-state controls fence without rollback of genuine effects.
@@ -51614,8 +51616,8 @@ canonical_text: "Newly authored technical custody binding: original_command is t
   \ checkpoint is not a current schema; if encountered as an installation input it requires a governed rebuild,\
   \ never truncation or in-place relabeling.\n\nCurrent append and original retry select replay_policy=dedupe_by_idempotency_key;\
   \ projector_replay_only is compatibility-reader-only and must fail replay_only_not_appendable before any canonical\
-  \ write or effect. EventRecord inline bodies at most 16 KiB; above that use the SP-337 BLAKE3/size/media-type\
-  \ payload_ref, never base64 body stuffing. This does not relax the 16384-byte closed operation/checkpoint maximum:\
+  \ write or effect. EventRecord inline bodies at most 16 KiB; this family keeps the 2.0.0 edition of Plans/event_record.schema.json, so a body that does not fit refuses `payload_inline_limit` before append;\
+  \ it is never truncated, split, base64-encoded or moved to an unresolved reference, and the schema is not narrowed. The EventRecord 3.0.0 reference route of Contracts_V0 section 1.2.1 (a BLAKE3 id, byte size and media type `payload_ref`, adopted only for Browser created, Browser reset and workspace layout changes) is not adopted for this family: SP-286 custody pins `event_schema_version` to 2.0.0, so that route needs its own reviewed custody edition first. This does not relax the 16384-byte closed operation/checkpoint maximum:\
   \ oversized metadata is refused before effects. Identifier patterns require full-string matching, including rejection\
   \ of a trailing LF; no trimming or normalization. History response is exactly the closed object {publication_id,\
   \ index_read_token, after_sequence_id, event_refs, complete}; index_read_token is the full nine-field durable\
@@ -51690,6 +51692,7 @@ source_lineage:
 preserved_exact_tokens:
 - alert.acknowledged
 - PENDING_RETENTION_DECISION
+- payload_inline_limit
 negative_constraints:
 - No append, native activation, checkpoint advance or admission from this preparation.
 ```
@@ -51822,8 +51825,8 @@ canonical_text: "Newly authored technical custody binding: original_command is t
   \ schema; if encountered as an installation input it requires a governed rebuild, never truncation or in-place\
   \ relabeling.\n\nCurrent append and original retry select replay_policy=dedupe_by_idempotency_key; projector_replay_only\
   \ is compatibility-reader-only and must fail replay_only_not_appendable before any canonical write or effect.\
-  \ EventRecord inline bodies at most 16 KiB; above that use the SP-337 BLAKE3/size/media-type payload_ref, never\
-  \ base64 body stuffing. This does not relax the 16384-byte closed operation/checkpoint maximum: oversized metadata\
+  \ EventRecord inline bodies at most 16 KiB; this family keeps the 2.0.0 edition of Plans/event_record.schema.json, so a body that does not fit refuses `payload_inline_limit` before append;\
+  \ it is never truncated, split, base64-encoded or moved to an unresolved reference, and the schema is not narrowed. The EventRecord 3.0.0 reference route of Contracts_V0 section 1.2.1 (a BLAKE3 id, byte size and media type `payload_ref`, adopted only for Browser created, Browser reset and workspace layout changes) is not adopted for this family: SP-286 custody pins `event_schema_version` to 2.0.0, so that route needs its own reviewed custody edition first. This does not relax the 16384-byte closed operation/checkpoint maximum: oversized metadata\
   \ is refused before effects. Identifier patterns require full-string matching, including rejection of a trailing\
   \ LF; no trimming or normalization. History response is exactly the closed object {publication_id, index_read_token,\
   \ after_sequence_id, event_refs, complete}; index_read_token is the full nine-field durable token. Measure canonical\
@@ -51899,6 +51902,7 @@ source_lineage:
 preserved_exact_tokens:
 - alert.dismissed
 - PENDING_RETENTION_DECISION
+- payload_inline_limit
 negative_constraints:
 - No append, native activation, checkpoint advance or admission from this preparation.
 ```
@@ -52034,8 +52038,8 @@ canonical_text: "Newly authored technical custody binding: original_command is t
   \ checkpoint is not a current schema; if encountered as an installation input it requires a governed rebuild,\
   \ never truncation or in-place relabeling.\n\nCurrent append and original retry select replay_policy=dedupe_by_idempotency_key;\
   \ projector_replay_only is compatibility-reader-only and must fail replay_only_not_appendable before any canonical\
-  \ write or effect. EventRecord inline bodies at most 16 KiB; above that use the SP-337 BLAKE3/size/media-type\
-  \ payload_ref, never base64 body stuffing. This does not relax the 16384-byte closed operation/checkpoint maximum:\
+  \ write or effect. EventRecord inline bodies at most 16 KiB; this family keeps the 2.0.0 edition of Plans/event_record.schema.json, so a body that does not fit refuses `payload_inline_limit` before append;\
+  \ it is never truncated, split, base64-encoded or moved to an unresolved reference, and the schema is not narrowed. The EventRecord 3.0.0 reference route of Contracts_V0 section 1.2.1 (a BLAKE3 id, byte size and media type `payload_ref`, adopted only for Browser created, Browser reset and workspace layout changes) is not adopted for this family: SP-286 custody pins `event_schema_version` to 2.0.0, so that route needs its own reviewed custody edition first. This does not relax the 16384-byte closed operation/checkpoint maximum:\
   \ oversized metadata is refused before effects. Identifier patterns require full-string matching, including rejection\
   \ of a trailing LF; no trimming or normalization. History response is exactly the closed object {publication_id,\
   \ index_read_token, after_sequence_id, event_refs, complete}; index_read_token is the full nine-field durable\
@@ -52111,6 +52115,7 @@ source_lineage:
 preserved_exact_tokens:
 - alert.rule_muted
 - PENDING_RETENTION_DECISION
+- payload_inline_limit
 negative_constraints:
 - No append, native activation, checkpoint advance or admission from this preparation.
 ```
@@ -52244,8 +52249,8 @@ canonical_text: "Newly authored technical custody binding: original_command is t
   \ schema; if encountered as an installation input it requires a governed rebuild, never truncation or in-place\
   \ relabeling.\n\nCurrent append and original retry select replay_policy=dedupe_by_idempotency_key; projector_replay_only\
   \ is compatibility-reader-only and must fail replay_only_not_appendable before any canonical write or effect.\
-  \ EventRecord inline bodies at most 16 KiB; above that use the SP-337 BLAKE3/size/media-type payload_ref, never\
-  \ base64 body stuffing. This does not relax the 16384-byte closed operation/checkpoint maximum: oversized metadata\
+  \ EventRecord inline bodies at most 16 KiB; this family keeps the 2.0.0 edition of Plans/event_record.schema.json, so a body that does not fit refuses `payload_inline_limit` before append;\
+  \ it is never truncated, split, base64-encoded or moved to an unresolved reference, and the schema is not narrowed. The EventRecord 3.0.0 reference route of Contracts_V0 section 1.2.1 (a BLAKE3 id, byte size and media type `payload_ref`, adopted only for Browser created, Browser reset and workspace layout changes) is not adopted for this family: SP-286 custody pins `event_schema_version` to 2.0.0, so that route needs its own reviewed custody edition first. This does not relax the 16384-byte closed operation/checkpoint maximum: oversized metadata\
   \ is refused before effects. Identifier patterns require full-string matching, including rejection of a trailing\
   \ LF; no trimming or normalization. History response is exactly the closed object {publication_id, index_read_token,\
   \ after_sequence_id, event_refs, complete}; index_read_token is the full nine-field durable token. Measure canonical\
@@ -52321,6 +52326,7 @@ source_lineage:
 preserved_exact_tokens:
 - alert.snoozed
 - PENDING_RETENTION_DECISION
+- payload_inline_limit
 negative_constraints:
 - No append, native activation, checkpoint advance or admission from this preparation.
 ```
@@ -52352,7 +52358,7 @@ canonical_text: |-
   Compatibility and withdrawal: immutable Plans/event_payloads/panel_redocked.schema.json is the original 1.0.0 reader only. Its generic hosts, durable settled_panel_state_ref, layout revisions and optional co-emission are historical interpretation, never current chat authority or a new writer. Dispatch reads by the stored payload schema id/version, without rewriting events or treating v1 as v2; unknown versions and unverifiable historical originals remain unavailable. Current writes require only the exact 2.0.0 schema/contract and their own future admission. StorageMigrationCoordinator must install exact new value schemas before activation, with no invented store version. Withdrawal closes writer admission first, fences host moves, settles original in-flight obligations without repeating OS effects, then CAS marks checkpoint withdrawn. Readers refuse staged/withdrawn publications and stale continuations; successor versions require own contract/admission and verified rebuild, never layout aliasing.
 
   SP-340 physical binding: panel_redocked_operation uses canonical MessagePack in canonical redb, settings_and_layout advisory canonical budget, maximum 16384 encoded bytes checked before effect/commit; panel_redocked_checkpoint uses canonical MessagePack in derived redb, event_log hard derived budget, same maximum. The operation is one bounded original receipt, not an accumulating host/history store; oversized metadata is invalid before effects. Budget pressure never prunes canonical audit or refuses a canonical write; derived pressure evicts/rebuilds. Historical preparation snapshot (2026-11-19, stale wording in received dfea17a6c4): «Retention remains PENDING_RETENTION_DECISION independently for event, operation and checkpoint.» Case L-3 audit-authority/receipt versus telemetry and RP-PROJECTION-3GEN are candidates, not assignments; the saved-layout class is not silently applied to this restart-unsaved host transition. No deletion policy is invented. Fixtures Plans/panel_event_contracts/panel_redocked.fixtures.json and python3 scripts/pm-panel-event-contracts-check.py supply this family's positive/negative schema, identity, retry, original-custody, history boundary and withdrawal oracles. Native OS/storage atomicity, receipt authenticity, SP-278 source proof, crash/recovery, permissions and backup tests remain NOT_RUN.
-  Current append and original retry select replay_policy=dedupe_by_idempotency_key; projector_replay_only is compatibility-reader-only and must fail replay_only_not_appendable before any canonical write or effect. EventRecord inline bodies at most 16 KiB; above that use the SP-337 BLAKE3/size/media-type payload_ref, never base64 body stuffing. This does not relax the 16384-byte closed operation/checkpoint maximum: oversized metadata is refused before effects. Identifier patterns require full-string matching, including rejection of a trailing LF; no trimming or normalization. History response is exactly the closed object {publication_id, index_read_token, after_sequence_id, event_refs, complete}; index_read_token is the full nine-field durable token. Measure canonical MessagePack of that entire object for every candidate response, including an empty completion/continuation. Metadata or one matching ref that cannot individually fit returns unavailable without advancing past the match. Static large-valid-token, exact-response-boundary, unpageable-metadata and replay-only negatives do not replace native authorization/byte/CAS proofs.
+  Current append and original retry select replay_policy=dedupe_by_idempotency_key; projector_replay_only is compatibility-reader-only and must fail replay_only_not_appendable before any canonical write or effect. EventRecord inline bodies at most 16 KiB; this family keeps the 2.0.0 edition of Plans/event_record.schema.json, so a body that does not fit refuses `payload_inline_limit` before append; it is never truncated, split, base64-encoded or moved to an unresolved reference, and the schema is not narrowed. The EventRecord 3.0.0 reference route of Contracts_V0 section 1.2.1 (a BLAKE3 id, byte size and media type `payload_ref`, adopted only for Browser created, Browser reset and workspace layout changes) is not adopted for this family: SP-286 custody pins `event_schema_version` to 2.0.0, so that route needs its own reviewed custody edition first. This does not relax the 16384-byte closed operation/checkpoint maximum: oversized metadata is refused before effects. Identifier patterns require full-string matching, including rejection of a trailing LF; no trimming or normalization. History response is exactly the closed object {publication_id, index_read_token, after_sequence_id, event_refs, complete}; index_read_token is the full nine-field durable token. Measure canonical MessagePack of that entire object for every candidate response, including an empty completion/continuation. Metadata or one matching ref that cannot individually fit returns unavailable without advancing past the match. Static large-valid-token, exact-response-boundary, unpageable-metadata and replay-only negatives do not replace native authorization/byte/CAS proofs.
   For an application-scope invocation, CV-366 idempotency_key is exactly application@1:{hex(server_id)}:{hex(interaction_transaction_id)}. interaction_transaction_id is the original shell owner operation identity, not a retry timestamp; hex encodes the exact UTF-8 bytes in lowercase. An arbitrary caller key is refused. Project-scope original keys retain their existing format. Numbers follow CV-1100 and SP-1100 beside the SP-278, SP-286 and CV-339 profile owners: each schema integer slot admits current_integer within its own bounds with no lane-wide cap, Storage sequences are uint64, and the producer route is qualified JCS; a retained original keeps its write-time recipe, whose authenticated selection is SP-1101. Every retained read and retained retry first resolves its original through the SP-1101 RetainedDispatcher: the sealed Storage custody at the original event_ref, the exact sealed binding and an installed frozen recipe tuple that pins the exact schema bytes of the edition and selects its payload validator; the frozen verifier recomputes the value commitment, family and event identity of the original. An original without custody, with unsealed bytes, a foreign binding or an uninstalled or foreign recipe refuses as unavailable or unsupported, with no fallback, caller selection or current-then-legacy probing. Timestamps follow CV-1101 with the owner profile of each field (CV-253 storage_utc_z for the two Storage-assigned EventRecord instants it binds).
 
   PNC-019 s4r retention binding for `panel.redocked` (2026-11-14).
@@ -52404,6 +52410,7 @@ preserved_exact_tokens:
 - PENDING_RETENTION_DECISION
 - SP-278
 - SP-286
+- payload_inline_limit
 negative_constraints:
 - No event admission, saved pop-out host, Home revision advance, replayed OS window effect, retention decision or
   native execution proof.
@@ -52434,7 +52441,7 @@ canonical_text: |-
   Compatibility and withdrawal: immutable Plans/event_payloads/panel_undocked.schema.json is the original 1.0.0 reader only. Its generic hosts, durable settled_panel_state_ref, layout revisions and optional co-emission are historical interpretation, never current chat authority or a new writer. Dispatch reads by the stored payload schema id/version, without rewriting events or treating v1 as v2; unknown versions and unverifiable historical originals remain unavailable. Current writes require only the exact 2.0.0 schema/contract and their own future admission. StorageMigrationCoordinator must install exact new value schemas before activation, with no invented store version. Withdrawal closes writer admission first, fences host moves, settles original in-flight obligations without repeating OS effects, then CAS marks checkpoint withdrawn. Readers refuse staged/withdrawn publications and stale continuations; successor versions require own contract/admission and verified rebuild, never layout aliasing.
 
   SP-340 physical binding: panel_undocked_operation uses canonical MessagePack in canonical redb, settings_and_layout advisory canonical budget, maximum 16384 encoded bytes checked before effect/commit; panel_undocked_checkpoint uses canonical MessagePack in derived redb, event_log hard derived budget, same maximum. The operation is one bounded original receipt, not an accumulating host/history store; oversized metadata is invalid before effects. Budget pressure never prunes canonical audit or refuses a canonical write; derived pressure evicts/rebuilds. Historical preparation snapshot (2026-11-19, stale wording in received dfea17a6c4): «Retention remains PENDING_RETENTION_DECISION independently for event, operation and checkpoint.» Case L-3 audit-authority/receipt versus telemetry and RP-PROJECTION-3GEN are candidates, not assignments; the saved-layout class is not silently applied to this restart-unsaved host transition. No deletion policy is invented. Fixtures Plans/panel_event_contracts/panel_undocked.fixtures.json and python3 scripts/pm-panel-event-contracts-check.py supply this family's positive/negative schema, identity, retry, original-custody, history boundary and withdrawal oracles. Native OS/storage atomicity, receipt authenticity, SP-278 source proof, crash/recovery, permissions and backup tests remain NOT_RUN.
-  Current append and original retry select replay_policy=dedupe_by_idempotency_key; projector_replay_only is compatibility-reader-only and must fail replay_only_not_appendable before any canonical write or effect. EventRecord inline bodies at most 16 KiB; above that use the SP-337 BLAKE3/size/media-type payload_ref, never base64 body stuffing. This does not relax the 16384-byte closed operation/checkpoint maximum: oversized metadata is refused before effects. Identifier patterns require full-string matching, including rejection of a trailing LF; no trimming or normalization. History response is exactly the closed object {publication_id, index_read_token, after_sequence_id, event_refs, complete}; index_read_token is the full nine-field durable token. Measure canonical MessagePack of that entire object for every candidate response, including an empty completion/continuation. Metadata or one matching ref that cannot individually fit returns unavailable without advancing past the match. Static large-valid-token, exact-response-boundary, unpageable-metadata and replay-only negatives do not replace native authorization/byte/CAS proofs.
+  Current append and original retry select replay_policy=dedupe_by_idempotency_key; projector_replay_only is compatibility-reader-only and must fail replay_only_not_appendable before any canonical write or effect. EventRecord inline bodies at most 16 KiB; this family keeps the 2.0.0 edition of Plans/event_record.schema.json, so a body that does not fit refuses `payload_inline_limit` before append; it is never truncated, split, base64-encoded or moved to an unresolved reference, and the schema is not narrowed. The EventRecord 3.0.0 reference route of Contracts_V0 section 1.2.1 (a BLAKE3 id, byte size and media type `payload_ref`, adopted only for Browser created, Browser reset and workspace layout changes) is not adopted for this family: SP-286 custody pins `event_schema_version` to 2.0.0, so that route needs its own reviewed custody edition first. This does not relax the 16384-byte closed operation/checkpoint maximum: oversized metadata is refused before effects. Identifier patterns require full-string matching, including rejection of a trailing LF; no trimming or normalization. History response is exactly the closed object {publication_id, index_read_token, after_sequence_id, event_refs, complete}; index_read_token is the full nine-field durable token. Measure canonical MessagePack of that entire object for every candidate response, including an empty completion/continuation. Metadata or one matching ref that cannot individually fit returns unavailable without advancing past the match. Static large-valid-token, exact-response-boundary, unpageable-metadata and replay-only negatives do not replace native authorization/byte/CAS proofs.
   For an application-scope invocation, CV-366 idempotency_key is exactly application@1:{hex(server_id)}:{hex(interaction_transaction_id)}. interaction_transaction_id is the original shell owner operation identity, not a retry timestamp; hex encodes the exact UTF-8 bytes in lowercase. An arbitrary caller key is refused. Project-scope original keys retain their existing format. Numbers follow CV-1100 and SP-1100 beside the SP-278, SP-286 and CV-339 profile owners: each schema integer slot admits current_integer within its own bounds with no lane-wide cap, Storage sequences are uint64, and the producer route is qualified JCS; a retained original keeps its write-time recipe, whose authenticated selection is SP-1101. Every retained read and retained retry first resolves its original through the SP-1101 RetainedDispatcher: the sealed Storage custody at the original event_ref, the exact sealed binding and an installed frozen recipe tuple that pins the exact schema bytes of the edition and selects its payload validator; the frozen verifier recomputes the value commitment, family and event identity of the original. An original without custody, with unsealed bytes, a foreign binding or an uninstalled or foreign recipe refuses as unavailable or unsupported, with no fallback, caller selection or current-then-legacy probing. Timestamps follow CV-1101 with the owner profile of each field (CV-253 storage_utc_z for the two Storage-assigned EventRecord instants it binds).
 
   PNC-019 s4r retention binding for `panel.undocked` (2026-11-14).
@@ -52486,6 +52493,7 @@ preserved_exact_tokens:
 - PENDING_RETENTION_DECISION
 - SP-278
 - SP-286
+- payload_inline_limit
 negative_constraints:
 - No event admission, saved pop-out host, Home revision advance, replayed OS window effect, retention decision or
   native execution proof.
