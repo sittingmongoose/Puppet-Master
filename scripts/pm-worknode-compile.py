@@ -4975,6 +4975,25 @@ class ShareAllocator:
         return share
 
 
+def list_receipt_shares(writes: list[tuple[str, str, str]], built: dict[str, dict[str, Any]],
+                        pending: list[tuple[Path, str]], worknodes: list[dict[str, Any]],
+                        out_dir: Path) -> list[tuple[Path, str]]:
+    changed: set[str] = set()
+    for node, acceptance_id, share in writes:
+        item = next(item for item in built[node]["acceptance_items"]
+                    if acceptance_id in (item.get("source_acceptance_unit_ids") or []))
+        listed = list(item.get("share_ids") or [])
+        if share not in listed:
+            item["share_ids"] = listed + [share]
+            changed.add(node)
+    for entry in worknodes:
+        if entry["worknode_id"] in changed:
+            entry["traced_share_ids"] = sorted(traced_shares(built[entry["worknode_id"]]))
+    rewritten = {out_dir / f"{node}.json": json.dumps(built[node], indent=1, ensure_ascii=False) + "\n"
+                 for node in changed}
+    return [(target, rewritten.get(target, body)) for target, body in pending]
+
+
 def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalogue: ScreenCatalogue | None = None,
                   graph: WorkGraph | None = None, known_paths: list[Path] | None = None,
                   update_paths: list[Path] | None = None, hosts: HostNames | None = None,
@@ -5303,9 +5322,11 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
     if journey_failures:
         raise ScopeRefused("the WorkGraph's journeys fail journey-targets, journey-cycle or journey-phase, so no file is "
                            "written: " + "; ".join(journey_failures))
+    receipt_shares: list[tuple[str, str, str]] = []
     leftover_plans = plan_leftover_regrouping(list(update_paths or []), built, saved_worknodes(graph, known),
                                               share_receivers, regrouped_ids(graph, coverage),
-                                              saved_share_receivers(graph, known))
+                                              saved_share_receivers(graph, known), receipt_shares)
+    pending = list_receipt_shares(receipt_shares, built, pending, worknodes, out_dir)
     for target, body in pending:
         target.write_text(body, encoding="utf-8")
     context_only: dict[str, dict[str, Any]] = {}
@@ -8829,20 +8850,24 @@ LEFTOVER_RULES = {
     "exact-relation": "a saved entry is routed only by its exact saved share and slice relationship, so an entry naming "
                       "no WorkNode this compile regroups stands as saved",
     "unchanged-slice": "an edge whose target slice this compile rebuilds unchanged is kept",
-    "saved-share-route": "when this compile sends the entry's share, the entry goes to that share's receiver",
+    "saved-share-route": "when this compile sends the entry's share, the entry goes to that share's receiver; when a saved "
+                         "WorkGraph or --worknodes document lists each share as received by exactly one WorkNode, and "
+                         "all name the same one, the whole entry goes there, whatever carries its ids",
     "one-carrier": "a whole entry with no route from the unchanged-slice and saved-share rules moves only to the single "
                    "WorkNode of this compile that carries all its ids",
     "several-carriers": "an entry whose ids this compile carries in more than one WorkNode, with no share proving the "
-                        "targets, is refused",
+                        "targets, is refused, and so is one whose saved shares the receipts give to more than one WorkNode",
     "per-id-split": "a split stands only where a share proves each id's target: this compile sends that share there, or "
-                    "a saved WorkGraph or --worknodes document lists it as received there",
+                    "a saved WorkGraph or --worknodes document lists it as received there; a target a saved receipt "
+                    "proves must list that share too, written by this compile when it rebuilds the target",
     "no-share": "a split where any id has no share is refused",
 }
 
 
 class LeftoverDecision:
     def __init__(self, rule: str, kind: str, routes: list[tuple[list[str], str]] | None = None,
-                 unresolved: list[tuple[str, str]] | None = None, reason: str | None = None) -> None:
+                 unresolved: list[tuple[str, str]] | None = None, reason: str | None = None,
+                 writes: list[tuple[str, str, str]] | None = None) -> None:
         if rule not in LEFTOVER_RULES or kind not in ("keep", "move", "split", "refuse"):
             raise ValueError(f"no leftover decision {kind} by rule {rule}")
         self.rule = rule
@@ -8850,6 +8875,7 @@ class LeftoverDecision:
         self.routes = routes or []
         self.unresolved = unresolved or []
         self.reason = reason
+        self.writes = writes or []
 
 
 def saved_share_receivers(graph: "WorkGraph | None", known: dict[str, dict[str, Any]]) -> dict[str, set[str]]:
@@ -8870,10 +8896,36 @@ def grouped_routes(ids: list[str], routes: dict[str, str]) -> list[tuple[list[st
     return [(group_ids, node) for node, group_ids in groups.items()]
 
 
+def receipt_share_writes(rule: str, kind: str, routes: list[tuple[list[str], str]], by_receipt: dict[str, str],
+                         shares: dict[str, str | None], own: str, target: str, built: dict[str, dict[str, Any]],
+                         saved_all: dict[str, dict[str, Any]]) -> LeftoverDecision:
+    writes: list[tuple[str, str, str]] = []
+    unheld: list[str] = []
+    for acceptance_id, node in by_receipt.items():
+        share = str(shares[acceptance_id])
+        if node in built:
+            carrying = [item for item in built[node].get("acceptance_items") or []
+                        if acceptance_id in (item.get("source_acceptance_unit_ids") or [])]
+            if not carrying:
+                unheld.append(f"{node} carries no item for {acceptance_id} in this compile, so it cannot list {share}")
+            elif share not in traced_shares(built[node]):
+                writes.append((node, acceptance_id, share))
+        elif share not in traced_shares(saved_all.get(node) or {}):
+            unheld.append(f"{node} is not rebuilt by this compile and its saved file does not list {share}")
+    if unheld:
+        return LeftoverDecision(rule, "refuse", reason=(
+            f"{own}'s saved leftover entry naming {target} follows a saved receipt, but " + "; ".join(unheld)
+            + "; a moved entry needs both ends to list its share, so no file was written"))
+    return LeftoverDecision(rule, kind, routes, writes=writes)
+
+
 def leftover_decision(entry: dict[str, Any], target: str, own: str, unit_id: str, built: dict[str, dict[str, Any]],
                       saved: dict[str, Any] | None, receivers: dict[str, str], carriers: dict[str, set[str]],
-                      regrouped: set[str], listed: dict[str, set[str]]) -> LeftoverDecision:
+                      regrouped: set[str], listed: dict[str, set[str]],
+                      saved_all: dict[str, dict[str, Any]] | None = None) -> LeftoverDecision:
+    saved_all = saved_all or {}
     pairs = entry_shares(entry)
+    shares = dict(pairs)
     ids = [acceptance_id for acceptance_id, _ in pairs]
     if target not in regrouped:
         return LeftoverDecision("exact-relation", "keep", [(ids, target)])
@@ -8882,70 +8934,78 @@ def leftover_decision(entry: dict[str, Any], target: str, own: str, unit_id: str
         return LeftoverDecision("unchanged-slice", "keep", [(ids, target)])
     sent = {acceptance_id: receivers[share] for acceptance_id, share in pairs
             if share is not None and share in receivers}
-    if ids and len(sent) == len(ids) and len(set(sent.values())) == 1:
-        receiver = sent[ids[0]]
-        return LeftoverDecision("saved-share-route", "keep" if receiver == target else "move", [(ids, receiver)])
-    holders = {acceptance_id: set(carriers.get(acceptance_id) or set()) for acceptance_id in ids}
+    receipts = {acceptance_id: set(listed.get(share, set())) - {own} for acceptance_id, share in pairs
+                if share is not None and acceptance_id not in sent and listed.get(share)}
+    disputed = {acceptance_id: found for acceptance_id, found in receipts.items() if len(found) > 1}
+    if disputed:
+        acceptance_id, found = next(iter(disputed.items()))
+        return LeftoverDecision("several-carriers", "refuse", reason=(
+            f"{own}'s saved leftover entry for {acceptance_id} names {target}, and the saved receipts give its share "
+            f"{shares[acceptance_id]} to {', '.join(sorted(found))}; a leftover entry moves only where one saved share "
+            "decides it, so no file was written"))
+    by_receipt = {acceptance_id: next(iter(found)) for acceptance_id, found in receipts.items() if found}
     proven = dict(sent)
-    for acceptance_id, share in pairs:
-        if acceptance_id not in proven and share is not None:
-            receipts = listed.get(share, set()) & holders[acceptance_id]
-            if len(receipts) == 1:
-                proven[acceptance_id] = next(iter(receipts))
+    proven.update(by_receipt)
+    if ids and len(proven) == len(ids):
+        routes = grouped_routes(ids, proven)
+        if len(routes) == 1:
+            node = routes[0][1]
+            return receipt_share_writes("saved-share-route", "keep" if node == target else "move", routes, by_receipt,
+                                        shares, own, target, built, saved_all)
+        return receipt_share_writes("per-id-split", "split", routes, by_receipt, shares, own, target, built, saved_all)
+    holders = {acceptance_id: set(carriers.get(acceptance_id) or set()) for acceptance_id in ids}
     several = {acceptance_id: found for acceptance_id, found in holders.items()
-               if acceptance_id not in sent and len(found) > 1}
+               if acceptance_id not in proven and len(found) > 1}
     if several:
-        if len(proven) == len(ids) and len(set(proven.values())) > 1:
-            return LeftoverDecision("per-id-split", "split", grouped_routes(ids, proven))
         acceptance_id, found = next(iter(several.items()))
         return LeftoverDecision("several-carriers", "refuse", reason=(
             f"{own}'s saved leftover entry for {acceptance_id} names {target}, and this compile carries the acceptance "
             f"unit in {', '.join(sorted(found))}; a leftover entry moves only where its own share or one carrier proves "
             "the move, so no file was written"))
-    routes: dict[str, str] = {}
+    routes_by_id: dict[str, str] = {}
     idle: list[tuple[str, str]] = []
     for acceptance_id in ids:
         found = holders[acceptance_id]
-        if acceptance_id in sent:
-            routes[acceptance_id] = sent[acceptance_id]
+        if acceptance_id in proven:
+            routes_by_id[acceptance_id] = proven[acceptance_id]
         elif not found:
             idle.append((acceptance_id, "no WorkNode of this compile carries it"))
         elif found == {own}:
             idle.append((acceptance_id, "this compile builds it in the WorkNode that leaves it over"))
         else:
-            routes[acceptance_id] = next(iter(found))
-    if idle and routes:
+            routes_by_id[acceptance_id] = next(iter(found))
+    if idle and routes_by_id:
         return LeftoverDecision("one-carrier", "refuse", reason=(
             f"{own}'s saved leftover entry naming {target} proves no single WorkNode of this compile: "
             + "; ".join(f"{acceptance_id} {why}" for acceptance_id, why in idle) + ", so no file was written"))
     if idle:
         return LeftoverDecision("one-carrier", "keep", [(ids, target)], idle)
-    groups = grouped_routes(ids, routes)
+    groups = grouped_routes(ids, routes_by_id)
     if len(groups) == 1:
         node = groups[0][1]
-        return LeftoverDecision("one-carrier", "keep" if node == target else "move", groups)
+        return receipt_share_writes("one-carrier", "keep" if node == target else "move", groups,
+                                    {acceptance_id: by_receipt[acceptance_id] for acceptance_id in ids
+                                     if acceptance_id in by_receipt}, shares, own, target, built, saved_all)
     shareless = [acceptance_id for acceptance_id, share in pairs if share is None]
     if shareless:
         return LeftoverDecision("no-share", "refuse", reason=(
             f"{own}'s saved leftover entry hands {', '.join(ids)} to {target}, and this compile's WorkNodes carry them in "
             f"{', '.join(sorted(node for _, node in groups))}; an entry splits only where each acceptance unit names its "
             f"own share, and {', '.join(shareless)} names none, so no file was written"))
-    unproven = [acceptance_id for acceptance_id in ids if proven.get(acceptance_id) != routes[acceptance_id]]
-    if unproven:
-        shares = dict(pairs)
-        return LeftoverDecision("per-id-split", "refuse", reason=(
-            f"{own}'s saved leftover entry hands {', '.join(ids)} to {target}, and this compile's WorkNodes carry them in "
-            f"{', '.join(sorted(node for _, node in groups))}; an entry splits only where a share proves each acceptance "
-            "unit's target, sent there by this compile or listed as received there by a saved WorkGraph or --worknodes "
-            "document, and " + ", ".join(f"{acceptance_id}'s share {shares[acceptance_id]} proves no target (its "
-                                         f"{routes[acceptance_id]} comes only from its one carrier)"
-                                         for acceptance_id in unproven) + ", so no file was written"))
-    return LeftoverDecision("per-id-split", "split", groups)
+    unproven = [acceptance_id for acceptance_id in ids if acceptance_id not in proven]
+    return LeftoverDecision("per-id-split", "refuse", reason=(
+        f"{own}'s saved leftover entry hands {', '.join(ids)} to {target}, and this compile's WorkNodes carry them in "
+        f"{', '.join(sorted(node for _, node in groups))}; an entry splits only where a share proves each acceptance "
+        "unit's target, sent there by this compile or listed as received there by a saved WorkGraph or --worknodes "
+        "document, and " + ", ".join(f"{acceptance_id}'s share {shares[acceptance_id]} proves no target (its "
+                                     f"{routes_by_id[acceptance_id]} comes only from its one carrier)"
+                                     for acceptance_id in unproven) + ", so no file was written"))
 
 
 def plan_leftover_regrouping(paths: list[Path], built: dict[str, dict[str, Any]],
                              saved: dict[str, dict[str, Any]], receivers: dict[str, str],
-                             regrouped: set[str], listed: dict[str, set[str]] | None = None) -> list[dict[str, Any]]:
+                             regrouped: set[str], listed: dict[str, set[str]] | None = None,
+                             share_writes: list[tuple[str, str, str]] | None = None) -> list[dict[str, Any]]:
     carriers = leftover_carriers(built)
     plans: list[dict[str, Any]] = []
     refusals: list[str] = []
@@ -8965,11 +9025,13 @@ def plan_leftover_regrouping(paths: list[Path], built: dict[str, dict[str, Any]]
             for entry in container["leftovers"]:
                 target = entry.get("worknode_id", "")
                 decision = leftover_decision(entry, target, own, unit_id, built, saved.get(target), receivers,
-                                             carriers, regrouped, listed or {})
+                                             carriers, regrouped, listed or {}, saved)
                 if decision.kind == "refuse":
                     refusals.append(str(decision.reason))
                     rewritten.append(entry)
                     continue
+                if share_writes is not None:
+                    share_writes.extend(decision.writes)
                 pairs = dict(entry_shares(entry))
                 for ids, route in decision.routes:
                     fresh = dict(entry, acceptance_unit_ids=ids, worknode_id=route)

@@ -4476,6 +4476,12 @@ def round8_variants(module: ModuleType, index: Any, root: Path, paths: dict[str,
         except Exception as error:
             found["r8_regroup_receipt"] = {"refused": f"{type(error).__name__}: {error}"}
         found["r8_regrouped"] = json.loads(moved.read_text(encoding="utf-8"))
+        written = {path.stem: json.loads(path.read_text(encoding="utf-8"))
+                   for path in sorted((root / "r8_regroup").glob("WN-*.json"))}
+        made_graph = root / "r8_regroup/compile-receipt.json"
+        found["r8_regroup_dangling"] = module.leftover_target_problems(
+            found["r8_regrouped"], written, module.WorkGraph([made_graph])) if made_graph.is_file() else [
+            "no compile receipt was written"]
 
     attempt("regroup", regroup_section)
     unproven = r8_saved("drafted8-unproven")
@@ -6540,6 +6546,8 @@ def r8_regroup_shares(found: dict[str, Any]) -> list[str]:
     problems = [] if sorted(got) == sorted(wanted) else [f"--update-leftovers wrote {got!r}, expected {wanted!r}"]
     if found.get("r8_regroup_receipt", {}).get("refused"):
         problems.append(f"the proven split was refused: {found['r8_regroup_receipt']['refused']}")
+    if found.get("r8_regroup_dangling"):
+        problems.append(f"leftover_target_problems on the moved entries: {found['r8_regroup_dangling']!r}")
     if any(entry.get("what") != "the reads after a restart" for entry in entries):
         problems.append(f"--update-leftovers lost the entry's what: {entries!r}")
     return problems
@@ -15994,6 +16002,39 @@ def slice_route_cli(module: ModuleType, root: Path, manifest: Path) -> dict[str,
         (copies / source.name).write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
     results["saved-share-route"] = slice_route_run(
         module, root, manifest, "route-share", slice_scope([6, 20]), sorted(copies.glob("WN-*.json")), [graph], three)
+    bare_graph = root / "route-share-bare-graph/compile-receipt.json"
+    bare_graph.parent.mkdir(parents=True)
+    held = json.loads(graph.read_text(encoding="utf-8"))
+    for node in held.get("worknodes") or []:
+        node.pop("traced_share_ids", None)
+    bare_graph.write_text(json.dumps(held), encoding="utf-8")
+    bare_copies = root / "route-share-bare-saved"
+    bare_copies.mkdir()
+    for source in three:
+        (bare_copies / source.name).write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+    results["saved-share-route-bare"] = slice_route_run(
+        module, root, manifest, "route-share-bare", slice_scope([6, 20]), sorted(bare_copies.glob("WN-*.json")),
+        [bare_graph], [])
+
+    def receipt(name: str, listed: list[tuple[str, str]]) -> Path:
+        target = root / f"{name}-receipt/compile-receipt.json"
+        target.parent.mkdir(parents=True)
+        nodes: dict[str, list[str]] = {}
+        for node, share in listed:
+            nodes.setdefault(node, []).append(f"{SLICE_WIDE}-{share}")
+        target.write_text(json.dumps({"stage": "workgraph_construction", "coverage": {}, "worknodes": [
+            {"worknode_id": node, "unit_ids": [SLICE_WIDE], "traced_share_ids": held_shares}
+            for node, held_shares in nodes.items()]}), encoding="utf-8")
+        return target
+
+    results["receipt-whole"] = slice_route_run(
+        module, root, manifest, "route-receipt-whole", slice_scope([6, 20]),
+        outside("route-receipt-whole", slice_route_entry(["A001"], ["A001#9"], "WN-W-002")),
+        [graph, receipt("route-receipt-whole", [("WN-W-003", "A001#9")])], three)
+    results["receipt-disputed"] = slice_route_run(
+        module, root, manifest, "route-receipt-disputed", slice_scope([6, 20]),
+        outside("route-receipt-disputed", slice_route_entry(["A001"], ["A001#9"], "WN-W-002")),
+        [graph, receipt("route-receipt-disputed", [("WN-W-002", "A001#9"), ("WN-W-003", "A001#9")])], three)
     results["several-carriers"] = slice_route_run(
         module, root, manifest, "route-several", slice_scope([6, 20]),
         outside("route-several", slice_route_entry(["A001"], ["A001#9"], "WN-W-003")), [graph], three)
@@ -16019,6 +16060,14 @@ def slice_route_cli(module: ModuleType, root: Path, manifest: Path) -> dict[str,
         module, root, manifest, "route-split-unproven", pieces,
         outside("route-split-unproven", slice_route_entry(["A001", "A002"], ["A001#9", "A002#9"], "WN-W-001")),
         [whole_graph], [])
+    results["split-unrebuilt-target"] = slice_route_run(
+        module, root, manifest, "route-split-unrebuilt", pieces,
+        outside("route-split-unrebuilt", slice_route_entry(["A001", "A002"], ["A001#9", "A002#9"], "WN-W-001")),
+        [whole_graph, receipt("route-split-unrebuilt", [("WN-W-001", "A001#9"), ("WN-W-009", "A002#9")])], [])
+    results["split-uncarried-target"] = slice_route_run(
+        module, root, manifest, "route-split-uncarried", pieces,
+        outside("route-split-uncarried", slice_route_entry(["A001", "A002"], ["A001#9", "A002#9"], "WN-W-001")),
+        [whole_graph, receipt("route-split-uncarried", [("WN-W-001", "A001#9"), ("WN-W-001", "A002#9")])], [])
     results["no-share"] = slice_route_run(
         module, root, manifest, "route-no-share", pieces,
         outside("route-no-share", slice_route_entry(["A001", "A002"], None, "WN-W-001")), [whole_graph], [])
@@ -16771,6 +16820,70 @@ def slice_route_refused(found: dict[str, Any], rule: str, text: str) -> list[str
     return problems
 
 
+def slice_route_both_ends(found: dict[str, Any], rule: str, listed: dict[str, list[str]]) -> list[str]:
+    result, problems = slice_route_result(found, rule)
+    if problems:
+        return problems
+    out = Path(result["out"])
+    files = {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in sorted(out.glob("WN-*.json"))}
+    for node, shares in listed.items():
+        held = {str(share) for item in (files.get(node) or {}).get("acceptance_items") or []
+                for share in item.get("share_ids") or []}
+        missing = [f"{SLICE_WIDE}-{share}" for share in shares if f"{SLICE_WIDE}-{share}" not in held]
+        if missing:
+            problems.append(f"the rebuilt {node} does not list {missing}, the share a saved receipt says it received")
+    receipt = out / "compile-receipt.json"
+    module = found.get("module")
+    if module is None or not receipt.is_file():
+        return problems + [f"no compile receipt to follow the moved entry against: {result['lines'][-2:]!r}"]
+    graph = module.WorkGraph([receipt])
+    for name, document in (result.get("saved") or {}).items():
+        dangling = module.leftover_target_problems(document, files, graph)
+        if dangling:
+            problems.append(f"leftover_target_problems on the moved {name}: {dangling!r}")
+    return problems
+
+
+def slice_route_receipt_whole_case(found: dict[str, Any]) -> list[str]:
+    result, problems = slice_route_result(found, "receipt-whole")
+    if problems:
+        return problems
+    if result["code"] != 0:
+        problems.append(f"skeleton exits {result['code']!r} on a whole entry a saved receipt decides: "
+                        f"{result['lines'][-2:]!r}")
+    updates = [(update.get("acceptance_unit_ids"), update.get("from"), update.get("to"))
+               for update in result["receipt"].get("leftover_updates") or []]
+    if updates != [([f"{SLICE_WIDE}-A001"], "WN-W-002", "WN-W-003")]:
+        problems.append(f"the compile records the moves {updates!r}, not SL-001-A001 from WN-W-002 to WN-W-003")
+    entries = slice_route_saved_entries(result)
+    if entries != [([f"{SLICE_WIDE}-A001"], [f"{SLICE_WIDE}-A001#9"], "WN-W-003", ["WN-W-003"])]:
+        problems.append(f"the whole entry became {entries!r}, not moved to WN-W-003, the receipt's receiver")
+    if result["code"] == 0:
+        problems += slice_route_both_ends(found, "receipt-whole", {"WN-W-003": ["A001#9"]})
+    return problems + slice_route_refused(found, "receipt-disputed", "the saved receipts give its share")
+
+
+def slice_route_split_both_ends_case(found: dict[str, Any]) -> list[str]:
+    result, problems = slice_route_result(found, "per-id-split")
+    if problems:
+        return problems
+    if result["code"] != 0:
+        return [f"skeleton exits {result['code']!r} on a split a saved WorkGraph proves: {result['lines'][-2:]!r}"]
+    return slice_route_both_ends(found, "per-id-split", {"WN-W-001": ["A001#9"], "WN-W-002": ["A002#9"]})
+
+
+def slice_route_split_unheld_case(found: dict[str, Any]) -> list[str]:
+    text = "a moved entry needs both ends to list its share"
+    problems = slice_route_refused(found, "split-unrebuilt-target", text)
+    problems += slice_route_refused(found, "split-uncarried-target", text)
+    for rule, why in (("split-unrebuilt-target", "WN-W-009 is not rebuilt by this compile"),
+                      ("split-uncarried-target", "WN-W-001 carries no item for SL-001-A002")):
+        result, _ = slice_route_result(found, rule)
+        if result and not any(why in line for line in result["lines"]):
+            problems.append(f"the {rule} refusal does not say {why!r}: {result['lines'][-1:]!r}")
+    return problems
+
+
 def slice_route_exact_case(found: dict[str, Any]) -> list[str]:
     problems = slice_route_kept(found, "exact-relation", 6)
     result, _ = slice_route_result(found, "exact-relation")
@@ -16807,6 +16920,23 @@ def slice_route_share_case(found: dict[str, Any]) -> list[str]:
                               for path in sorted(Path(result["out"]).glob("WN-*.json"))]}
     if lines.get("WN-W-002") != [6, 19]:
         problems.append(f"the recut does not move WN-W-002 off its saved lines: {lines!r}")
+    return problems
+
+
+def slice_route_share_bare_case(found: dict[str, Any]) -> list[str]:
+    problems = slice_route_kept(found, "saved-share-route-bare", 6)
+    result, _ = slice_route_result(found, "saved-share-route-bare")
+    if not result:
+        return problems
+    for name, entries in {"WN-W-001.json": [([f"{SLICE_WIDE}-A001", f"{SLICE_WIDE}-A002"],
+                                             [f"{SLICE_WIDE}-A001#1", f"{SLICE_WIDE}-A002#1"], "WN-W-002",
+                                             ["WN-W-002"])],
+                          "WN-W-002.json": [([f"{SLICE_WIDE}-A001", f"{SLICE_WIDE}-A002"],
+                                             [f"{SLICE_WIDE}-A001#2", f"{SLICE_WIDE}-A002#2"], "WN-W-003",
+                                             ["WN-W-003"])]}.items():
+        got = slice_route_saved_entries(result, name)
+        if got != entries:
+            problems.append(f"with a receipt that records no shares, the saved {name} leaves {got!r}, not {entries!r}")
     return problems
 
 
@@ -16919,7 +17049,7 @@ SLICE_CASES = [
     {"id": "saved-leftovers-rule-saved-share-route",
      "source": "fix round 4 rule 3: through the public skeleton, re-cutting [6,14] to [6,20] with the scope's own saved "
                "files keeps each saved edge because this compile sends its share to the same receiver",
-     "compiled": slice_route_share_case},
+     "compiled": lambda found: slice_route_share_case(found) + slice_route_share_bare_case(found)},
     {"id": "saved-leftovers-rule-one-carrier",
      "source": "fix round 4 rule 4: through the public skeleton, a whole saved entry with no share moves to the one "
                "acceptance piece of this compile that carries its id",
@@ -16936,6 +17066,20 @@ SLICE_CASES = [
      "source": "fix round 4 rule 7: through the public skeleton, a split whose ids name no share is refused by the "
                "no-share rule, nothing is written and the entry is untouched",
      "compiled": slice_route_no_share_case},
+    {"id": "saved-leftovers-proven-split-lists-the-share-at-both-ends",
+     "source": "lead ruling 1: through the public skeleton, a split a saved receipt proves writes each share into the "
+               "rebuilt target the receipt names, so leftover_target_problems reads 0 on the moved entries",
+     "compiled": slice_route_split_both_ends_case},
+    {"id": "saved-leftovers-proven-split-refused-when-a-target-cannot-list-the-share",
+     "source": "lead ruling 1: through the public skeleton, a split whose receipt names a target this compile does not "
+               "rebuild and whose saved file lacks the share, or a rebuilt target carrying no item for the id, is "
+               "refused, nothing is written and the saved entry is untouched",
+     "compiled": slice_route_split_unheld_case},
+    {"id": "saved-leftovers-receipt-routes-a-whole-entry",
+     "source": "lead ruling 2: through the public skeleton, a saved receipt naming one receiver for a whole entry's "
+               "share moves the entry there although every slice carries its id, writes the share into that "
+               "receiver, and receipts naming two receivers are refused with nothing written",
+     "compiled": slice_route_receipt_whole_case},
     {"id": "share-numbers-start-above-the-reservations-through-check",
      "source": "fix round 3 new 1: check accepts the chains the share allocator numbers above a reservation, and "
                "refuses a chain that counts no further than the slice before it",
