@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 import argparse
+import array
 import bisect
 import collections
-import collections.abc
 import copy
 import datetime
 import difflib
@@ -18,6 +18,7 @@ import re
 import shlex
 import subprocess
 import sys
+import zlib
 from pathlib import Path, PurePosixPath
 from typing import Any, Iterable
 
@@ -1430,7 +1431,7 @@ class TextCost:
 
     def tokens(self, unit_id: str) -> list[str]:
         if unit_id not in self.words:
-            self.words[unit_id] = self.index.text(unit_id).split()
+            self.words[unit_id] = list(map(sys.intern, self.index.text(unit_id).split()))
         return self.words[unit_id]
 
     def similarity(self, left_id: str, right_id: str) -> float:
@@ -1512,7 +1513,7 @@ class TextCost:
 
 
 def rule_terms(text: str) -> set[str]:
-    return {term.rstrip(".:/-") for term in RULE_TERM.findall(text.lower())} - {""}
+    return {sys.intern(term.rstrip(".:/-")) for term in RULE_TERM.findall(text.lower())} - {""}
 
 
 def content_terms(text: str) -> set[str]:
@@ -4842,8 +4843,10 @@ def token_occurrences(index: PlanIndex, token: str, home: list[str]) -> list[dic
 
 
 def unfenced_doc_text(index: PlanIndex, doc: str) -> tuple[str, list[int], list[int]]:
-    cache = index.__dict__.setdefault("unfenced_doc_text_cache", {})
-    if doc not in cache:
+    cache = index.__dict__.setdefault("unfenced_doc_text_cache", collections.OrderedDict())
+    if doc in cache:
+        cache.move_to_end(doc)
+    else:
         kept: list[str] = []
         numbers: list[int] = []
         starts: list[int] = []
@@ -4860,7 +4863,12 @@ def unfenced_doc_text(index: PlanIndex, doc: str) -> tuple[str, list[int], list[
             kept.append(line)
             at += len(line) + 1
         cache[doc] = ("\n".join(kept), starts, numbers)
+        while len(cache) > UNFENCED_DOCS_KEPT:
+            cache.popitem(last=False)
     return cache[doc]
+
+
+UNFENCED_DOCS_KEPT = 12
 
 
 def doc_token_occurrences(index: PlanIndex, doc: str, token: str) -> list[dict[str, Any]]:
@@ -5176,6 +5184,10 @@ class ScopeRefused(Exception):
     pass
 
 
+def held_body(text: str) -> bytes:
+    return zlib.compress(text.encode("utf-8"), 1)
+
+
 def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalogue: ScreenCatalogue | None = None,
                   graph: WorkGraph | None = None, known_paths: list[Path] | None = None,
                   update_paths: list[Path] | None = None, hosts: HostNames | None = None,
@@ -5249,7 +5261,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
         for target in targets:
             unblocks[target].add(source)
     worknodes = []
-    pending: list[tuple[Path, str]] = []
+    pending: list[tuple[Path, bytes]] = []
     built: dict[str, dict[str, Any]] = {}
     carried: dict[str, list[str]] = collections.defaultdict(list)
     context_only_ids = {unit_id for unit_id, value in coverage.items() if value == "excluded:contract_only"}
@@ -5460,9 +5472,9 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
             if companions:
                 worknode["request"]["read_set"] = sorted(set(worknode["request"]["read_set"])
                                                          | {name for name, _ in companions})
-        pending.append((out_dir / f"{worknode_id}.json", json.dumps(worknode, indent=1, ensure_ascii=False) + "\n"))
-        pending.append((out_dir / f"{worknode_id}.context.md", packet_text))
-        pending.extend((out_dir / name, body) for name, body in companions)
+        pending.append((out_dir / f"{worknode_id}.json", held_body(json.dumps(worknode, indent=1, ensure_ascii=False) + "\n")))
+        pending.append((out_dir / f"{worknode_id}.context.md", held_body(packet_text)))
+        pending.extend((out_dir / name, held_body(body)) for name, body in companions)
         built[worknode_id] = worknode
         for unit_id in rendered_unit_ids(text) & context_only_ids:
             if carries_unit(text, unit_id, live_requirements(index, unit_id)):
@@ -5515,7 +5527,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
         raise ScopeRefused("the WorkGraph's journeys fail journey-targets, journey-cycle or journey-phase, so no file is "
                            "written: " + "; ".join(journey_failures))
     for target, body in pending:
-        target.write_text(body, encoding="utf-8")
+        target.write_text(zlib.decompress(body).decode("utf-8"), encoding="utf-8")
     context_only: dict[str, dict[str, Any]] = {}
     for unit_id, value in coverage.items():
         if value != "excluded:contract_only":
@@ -6459,8 +6471,8 @@ REGISTRY_CITE = re.compile(r"Plans/[\w./-]*registry[\w./-]*\.json")
 INLINE_JSON = re.compile(r"```json\s*\n(.*?)```", re.S)
 DEF_MENTION = re.compile(r"(?:\$defs[./]|#/\$defs/|\bdefinitions/)([A-Za-z_][\w-]*)")
 NAMED_IDENT = re.compile(r"`([A-Za-z_][\w.:@/-]*)`|\b([a-z][a-z0-9]*(?:_[a-z0-9]+)+)\b|\b([A-Z][a-z0-9]+(?:[A-Z][a-z0-9]*)+)\b")
-JSON_NUMBER = re.compile(r"-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][-+]?\d+)?")
 JSON_SPACE = re.compile(r"[ \t\n\r]*")
+JSON_DECODER = json.JSONDecoder()
 STANDARD_PREFIXES = {"SHA", "ISO", "RFC", "UTF", "CRC", "FNV", "IEEE", "ECMA", "BLAKE", "TLS", "HTTP", "UUID", "X"}
 RETENTION_CODE = re.compile(r"[A-Z][A-Z0-9]*-\d+[DHMYW]")
 ROW_ID = re.compile(r"[A-Z]\d+-\d+")
@@ -6479,123 +6491,139 @@ SCHEMA_LIMITS = ("minLength", "maxLength", "minimum", "maximum", "exclusiveMinim
                  "maxItems", "minProperties", "maxProperties", "minContains", "maxContains", "multipleOf")
 
 
-def json_with_spans(text: str) -> tuple[Any, dict[tuple[Any, ...], tuple[int, int]]]:
-    starts = [0] + [match.end() for match in re.finditer("\n", text)]
-    spans: dict[tuple[Any, ...], tuple[int, int]] = {}
-    scan = json.decoder.scanstring
-
-    def skip(position: int) -> int:
-        return JSON_SPACE.match(text, position).end()
-
-    def value(position: int, path: tuple[Any, ...]) -> tuple[Any, int]:
-        position = skip(position)
-        start = position
-        char = text[position]
-        held: Any
-        if char == "{":
-            held = {}
-            position = skip(position + 1)
-            if text[position] == "}":
-                position += 1
-            else:
-                while True:
-                    position = skip(position)
-                    if text[position] != '"':
-                        raise ValueError(f"object key expected at offset {position}")
-                    key, position = scan(text, position + 1)
-                    position = skip(position)
-                    if text[position] != ":":
-                        raise ValueError(f"colon expected at offset {position}")
-                    held[key], position = value(position + 1, path + (key,))
-                    position = skip(position)
-                    if text[position] == ",":
-                        position += 1
-                        continue
-                    if text[position] != "}":
-                        raise ValueError(f"object end expected at offset {position}")
-                    position += 1
-                    break
-        elif char == "[":
-            held = []
-            position = skip(position + 1)
-            if text[position] == "]":
-                position += 1
-            else:
-                while True:
-                    item, position = value(position, path + (len(held),))
-                    held.append(item)
-                    position = skip(position)
-                    if text[position] == ",":
-                        position += 1
-                        continue
-                    if text[position] != "]":
-                        raise ValueError(f"array end expected at offset {position}")
-                    position += 1
-                    break
-        elif char == '"':
-            held, position = scan(text, position + 1)
-        elif text.startswith("true", position):
-            held, position = True, position + 4
-        elif text.startswith("false", position):
-            held, position = False, position + 5
-        elif text.startswith("null", position):
-            held, position = None, position + 4
-        else:
-            match = JSON_NUMBER.match(text, position)
-            if match is None:
-                raise ValueError(f"value expected at offset {position}")
-            raw = match.group(0)
-            held = float(raw) if any(mark in raw for mark in ".eE") else int(raw)
-            position = match.end()
-        spans[path] = (bisect.bisect_right(starts, start), bisect.bisect_right(starts, position - 1))
-        return held, position
-
-    document, end = value(0, ())
-    if skip(end) != len(text):
-        raise ValueError("trailing text after the JSON value")
-    return document, spans
+SCHEMA_DOCUMENTS_KEPT = 32
 
 
 def schema_document(index: PlanIndex, path: str) -> tuple[Any, dict[tuple[Any, ...], tuple[int, int]], str | None]:
-    cache = index.__dict__.setdefault("schema_document_cache", {})
-    if path not in cache:
-        target = index.root / path
-        if not target.is_file():
-            cache[path] = (None, {}, "not_defined_in_plans")
-        else:
-            try:
-                text = target.read_text(encoding="utf-8")
-                cache[path] = (json.loads(text, parse_constant=reject_json_constant), LazySpans(text), None)
-            except (OSError, UnicodeDecodeError, ValueError, IndexError, RecursionError):
-                cache[path] = (None, {}, "unparseable")
-    return cache[path]
+    cache = index.__dict__.setdefault("schema_document_cache", collections.OrderedDict())
+    digests = index.__dict__.setdefault("schema_document_digests", {})
+    if path in cache:
+        cache.move_to_end(path)
+        return cache[path]
+    target = index.root / path
+    if not target.is_file():
+        held = (None, {}, "not_defined_in_plans")
+    else:
+        try:
+            text = target.read_text(encoding="utf-8")
+            digest = sha256_bytes(text.encode("utf-8"))
+            if digests.setdefault(path, digest) != digest:
+                raise ValueError(f"{path} changed during the compile")
+            spans = index.__dict__.setdefault("schema_spans", {})
+            if path not in spans:
+                spans[path] = LazySpans(target, digest, index.__dict__.setdefault("schema_texts", SchemaTexts()))
+            held = (json.loads(text, parse_constant=reject_json_constant), spans[path], None)
+        except (OSError, UnicodeDecodeError, ValueError, IndexError, RecursionError):
+            held = (None, {}, "unparseable")
+    cache[path] = held
+    while len(cache) > SCHEMA_DOCUMENTS_KEPT:
+        cache.popitem(last=False)
+    return held
 
 
 def reject_json_constant(name: str) -> Any:
     raise ValueError(f"{name} is not JSON")
 
 
-class LazySpans(collections.abc.Mapping):
-    def __init__(self, text: str) -> None:
-        self.text = text
-        self.held: dict[tuple[Any, ...], tuple[int, int]] | None = None
+SCHEMA_TEXT_BYTES_KEPT = 8_000_000
 
-    def data(self) -> dict[tuple[Any, ...], tuple[int, int]]:
-        if self.held is None:
+
+class SchemaTexts:
+    def __init__(self) -> None:
+        self.held: collections.OrderedDict[Path, tuple[str, array.array]] = collections.OrderedDict()
+        self.size = 0
+
+    def load(self, path: Path, digest: str) -> tuple[str, array.array] | None:
+        if path in self.held:
+            self.held.move_to_end(path)
+            return self.held[path]
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            return None
+        if sha256_bytes(text.encode("utf-8")) != digest:
+            return None
+        starts = array.array("q", [0])
+        starts.extend(itertools.accumulate(len(line) + 1 for line in text.split("\n")[:-1]))
+        self.held[path] = (text, starts)
+        self.size += sys.getsizeof(text) + sys.getsizeof(starts)
+        while self.size > SCHEMA_TEXT_BYTES_KEPT and len(self.held) > 1:
+            _, (old_text, old_starts) = self.held.popitem(last=False)
+            self.size -= sys.getsizeof(old_text) + sys.getsizeof(old_starts)
+        return self.held[path]
+
+
+class LazySpans:
+    def __init__(self, path: Path, digest: str, texts: SchemaTexts) -> None:
+        self.path = path
+        self.digest = digest
+        self.texts = texts
+        self.offsets: dict[tuple[Any, ...], tuple[int, int]] = {}
+        self.scanned: set[tuple[Any, ...]] = set()
+        self.lines: dict[tuple[Any, ...], tuple[int, int] | None] = {}
+
+    def __bool__(self) -> bool:
+        return True
+
+    def get(self, path: tuple[Any, ...], default: Any = None) -> Any:
+        if path not in self.lines:
+            loaded = self.texts.load(self.path, self.digest)
+            place = self.locate(loaded[0], path) if loaded is not None else None
+            self.lines[path] = None if place is None else (bisect.bisect_right(loaded[1], place[0]),
+                                                            bisect.bisect_right(loaded[1], place[1] - 1))
+        held = self.lines[path]
+        return default if held is None else held
+
+    def locate(self, text: str, path: tuple[Any, ...]) -> tuple[int, int] | None:
+        if () not in self.offsets:
             try:
-                self.held = json_with_spans(self.text)[1]
+                begin = JSON_SPACE.match(text, 0).end()
+                self.offsets[()] = (begin, JSON_DECODER.raw_decode(text, begin)[1])
             except (ValueError, IndexError, RecursionError):
-                self.held = {}
-        return self.held
+                return None
+        depth = len(path)
+        while path[:depth] not in self.offsets:
+            depth -= 1
+        for step in range(depth, len(path)):
+            parent = path[:step]
+            if parent in self.scanned:
+                return None
+            try:
+                self.scan(text, parent)
+            except (ValueError, IndexError, RecursionError):
+                return None
+            if path[:step + 1] not in self.offsets:
+                return None
+        return self.offsets[path]
 
-    def __getitem__(self, path: tuple[Any, ...]) -> tuple[int, int]:
-        return self.data()[path]
+    def scan(self, text: str, parent: tuple[Any, ...]) -> None:
+        self.scanned.add(parent)
+        position = self.offsets[parent][0]
+        char = text[position]
+        if char not in "{[":
+            return
+        close = "}" if char == "{" else "]"
+        position = JSON_SPACE.match(text, position + 1).end()
+        number = 0
+        while text[position] != close:
+            if char == "{":
+                key, position = json.decoder.scanstring(text, position + 1)
+                position = JSON_SPACE.match(text, JSON_SPACE.match(text, position).end() + 1).end()
+                child: Any = key
+            else:
+                child, number = number, number + 1
+            after = JSON_DECODER.raw_decode(text, position)[1]
+            self.offsets[parent + (child,)] = (position, after)
+            position = JSON_SPACE.match(text, after).end()
+            if text[position] == ",":
+                position = JSON_SPACE.match(text, position + 1).end()
 
-    def __iter__(self) -> Iterable[tuple[Any, ...]]:
-        return iter(self.data())
 
-    def __len__(self) -> int:
-        return len(self.data())
+def schema_trouble(index: PlanIndex, path: str) -> str | None:
+    cache = index.__dict__.setdefault("schema_trouble_cache", {})
+    if path not in cache:
+        cache[path] = schema_document(index, path)[2]
+    return cache[path]
 
 
 def schema_file(index: PlanIndex, path: str) -> tuple[Any, str | None]:
@@ -6937,17 +6965,46 @@ def tool_rows(index: PlanIndex, doc: str, names: list[str]) -> list[tuple[str, i
     return [(name, *rows[name]) for name in names if name in rows]
 
 
-def schema_files_naming(index: PlanIndex, name: str) -> list[str]:
-    cache = index.__dict__.setdefault("schema_text_cache", {})
-    if not cache:
-        plans = index.root / "Plans"
-        for path in sorted(plans.rglob("*.schema.json")) if plans.exists() else []:
+SHORT_JSON_TOKEN = re.compile(r'[^"\s\\]{1,128}')
+
+
+def plan_schema_files(index: PlanIndex) -> list[Path]:
+    plans = index.root / "Plans"
+    return sorted(plans.rglob("*.schema.json")) if plans.exists() else []
+
+
+def schema_token_index(index: PlanIndex) -> dict[str, list[str]]:
+    held = index.__dict__.get("schema_token_index")
+    if held is None:
+        held = {}
+        for path in plan_schema_files(index):
             try:
-                cache[str(path.relative_to(index.root))] = path.read_text(encoding="utf-8")
+                text = path.read_text(encoding="utf-8")
             except (OSError, UnicodeDecodeError):
                 continue
+            relative = sys.intern(str(path.relative_to(index.root)))
+            for token in set(text.split('"')[1:-1]):
+                if SHORT_JSON_TOKEN.fullmatch(token):
+                    held.setdefault(token, []).append(relative)
+        index.__dict__["schema_token_index"] = held
+    return held
+
+
+def schema_files_naming(index: PlanIndex, name: str) -> list[str]:
     needle = json.dumps(name)
-    return [path for path, text in cache.items() if needle in text]
+    if needle == f'"{name}"' and SHORT_JSON_TOKEN.fullmatch(name):
+        return list(schema_token_index(index).get(name, ()))
+    cache = index.__dict__.setdefault("schema_naming_cache", {})
+    if name not in cache:
+        found = []
+        for path in plan_schema_files(index):
+            try:
+                if needle in path.read_text(encoding="utf-8"):
+                    found.append(str(path.relative_to(index.root)))
+            except (OSError, UnicodeDecodeError):
+                continue
+        cache[name] = found
+    return list(cache[name])
 
 
 def binding_key(binding: dict[str, Any] | None) -> tuple[Any, ...]:
@@ -7167,24 +7224,32 @@ def schema_citations(index: PlanIndex, worknode: dict[str, Any],
 
 
 def missing_pointers(index: PlanIndex, entry: dict[str, Any]) -> list[str]:
-    document, _, trouble = schema_document(index, entry["path"]) if entry["path"] else (None, {}, None)
-    if trouble or entry["kind"] != "schema":
+    if not entry["path"] or entry["kind"] != "schema":
         return []
-    return [pointer for pointer in entry["pointers"] if pointer_node(document, pointer) is None]
+    cache = index.__dict__.setdefault("missing_pointer_cache", {})
+    key = (entry["path"], tuple(entry["pointers"]))
+    if key not in cache:
+        document, _, trouble = schema_document(index, entry["path"])
+        cache[key] = [] if trouble else [pointer for pointer in entry["pointers"] if pointer_node(document, pointer) is None]
+    return list(cache[key])
 
 
 def schema_card_status(index: PlanIndex, entry: dict[str, Any],
                        worknode: dict[str, Any], binding: dict[str, Any] | None) -> tuple[bool, str]:
     if entry["kind"] in ("inline", "tools"):
         return True, "carded"
-    document, _, trouble = schema_document(index, entry["path"])
+    trouble = schema_trouble(index, entry["path"])
     if trouble:
         return False, trouble
     if entry["kind"] == "registry":
         chosen, _ = registry_selection(index, entry, entry["texts"])
         return (True, "carded") if chosen else (False, "no_matching_entry")
     if entry["kind"] == "tool_schema":
-        return (True, "carded") if branch_matches(document, {entry["inline"]["tool"]}) else (False, "no_matching_entry")
+        cache = index.__dict__.setdefault("tool_branch_cache", {})
+        key = (entry["path"], entry["inline"]["tool"])
+        if key not in cache:
+            cache[key] = bool(branch_matches(schema_document(index, entry["path"])[0], {entry["inline"]["tool"]}))
+        return (True, "carded") if cache[key] else (False, "no_matching_entry")
     if entry["pointers"] and len(missing_pointers(index, entry)) == len(entry["pointers"]):
         return False, "pointer_missing"
     return True, "carded"
