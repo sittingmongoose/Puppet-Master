@@ -1533,7 +1533,7 @@
         "wrong_chat_owner_or_unproved_dispatch",
         "xss_ssrf_url_smuggling_or_math_dos"
       ],
-      "sha256": "210d2a9e15ca26b8409649316327c59c39ef1522e1d8d6aae6f4df263d46feed",
+      "sha256": "f96689f80f392309b7c9f385411c85ccb94bac8ec19218f692a9ee4c00f1f227",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 521,
@@ -25365,7 +25365,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-09T04:55:19Z",
+  "generated_at_utc": "2026-12-09T05:14:35Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

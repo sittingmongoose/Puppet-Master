@@ -2234,7 +2234,7 @@ ContractRef: ContractName:Plans/FileManager.md, ContractName:Plans/FinalGUISpec.
 | **Context / usage display** | ✅ Desktop | -- | -- | -- | -- | -- | ✅ §12 (OpenCode-like) |
 | **Thinking / reasoning toggle** | ✅ `/thinking` | ✅ Tab toggle | -- | -- | -- | -- | ✅ §13 (show/hide when stream provides thinking) |
 | **Slash commands** | ✅ `/models`, `/share`, `/compact`, `/export`, `/new`, `/thinking` | -- | ✅ `/model`, `/permissions`, `/agent`, etc. | ✅ `/skills`, `/resume`, `/rewind` | -- | -- | ✅ §5 (app/project-wide, customizable) |
-| **Export conversation** | ✅ `/export` Markdown | -- | Transcripts local | -- | -- | -- | ✅ §6 (export thread to Markdown/JSON) |
+| **Export conversation** | ✅ `/export` Markdown | -- | Transcripts local | -- | -- | -- | ✅ `cmd.chat.export` (export thread to Markdown/JSON); its command format detail is Open in §23.5 (ACD-637) |
 | **Session compact** | ✅ `/compact` | -- | -- | -- | -- | -- | ✅ §17 (user-triggered Compact session) |
 | **Resume / rewind** | -- | ✅ `-c`, `-r` | ✅ `/resume` | ✅ `/resume`, `/rewind` | -- | -- | ✅ §11 (resume and rewind) |
 | **Model switch mid-session** | -- | -- | ✅ `/model` | -- | -- | -- | ✅ §1 (chat header or thread settings; applies next turn) |
@@ -2244,11 +2244,11 @@ ContractRef: ContractName:Plans/FileManager.md, ContractName:Plans/FinalGUISpec.
 | **@ file mention** | ✅ Fuzzy | -- | -- | -- | -- | ✅ @ context | ✅ §9 |
 | **Bash / tools in chat** | -- | ✅ Read, Edit, Bash, etc. | -- | -- | -- | ✅ | ✅ §13 |
 | **Activity transparency** | -- | -- | -- | -- | ✅ Artifacts, logs | -- | ✅ §13 (search, bash, files read/changed) |
-| **Agent skills (load by trigger)** | -- | Skills/hooks | -- | ✅ Agent Skills | -- | -- | ⚠️ newfeatures §6; not in this plan |
+| **Agent skills (load by trigger)** | -- | Skills/hooks | -- | ✅ Agent Skills | -- | -- | ✅ §5.2 (`/skill`); `Plans/Skills_System.md` §4.2A and §6.3 own loading and invocation |
 | **Undo / Git for edits** | ✅ Undo/redo + Git | -- | -- | -- | -- | -- | ✅ §9 (revert last agent edit) |
-| **Session sharing** | ✅ `/share` | -- | -- | -- | -- | -- | ✅ §11 (session share) |
+| **Session sharing** | ✅ `/share` | -- | -- | -- | -- | -- | ⚠️ Adopted MVP (§23.4 item 10); the share bundle is Open in §23.5 (no live owner yet) |
 
-**Summary:** All listed features are now in scope: steer/queue (§4), context display (§12), permissions (§3), MCP (§7), @ mention (§9), **LSP-aware chat/editor integration (§9, Plans/LSPSupport.md §5)**, activity transparency (§13), multi-agent (§14-§15), slash commands (§5), export (§6), thinking toggle (§13), model switch (§1), user compact (§17), resume/rewind (§11), revert edit (§9), session share (§11). §23.5 gives each item's verified owner or open detail. **LSP is MVP** (editor + Chat). Inbox-per-agent and real-time collaboration are out of scope for the initial desktop MVP (see glossary in table above).
+**Summary:** All listed features are now in scope: steer/queue (§4), context display (§12), permissions (§3), MCP (§7), @ mention (§9), **LSP-aware chat/editor integration (§9, Plans/LSPSupport.md §5)**, activity transparency (§13), multi-agent (§14-§15), slash commands (§5), agent skills (§5.2, `Plans/Skills_System.md`), export (`cmd.chat.export`; its command format detail is Open in §23.5), thinking toggle (§13), model switch (§1), user compact (§17), resume/rewind (§11), revert edit (§9), session share (adopted; its share bundle is Open in §23.5). §23.5 gives each item's verified owner or open detail. **LSP is MVP** (editor + Chat). Inbox-per-agent and real-time collaboration are out of scope for the initial desktop MVP (see glossary in table above).
 
 ### 23.4 Adopted enhancements (all MVP)
 All of the following are **MVP requirements**. The section named with each item is where it was assigned when adopted; §23.5 gives each item's verified owner or its open disposition, and says where the named section does not carry the item:
@@ -14230,14 +14230,14 @@ plan_unit_id: ACD-215
 unit_type: decision
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
-canonical_text: All gaps listed in section 23 are adopted as MVP. Section 23.5 records each gap's disposition; a gap whose row is Closed is specified in the main body sections 1-22 or in the live owner document or PlanUnit that row names, and a gap whose row is Open is not yet specified there and its row says what is missing.
+canonical_text: All gaps listed below are adopted as MVP (the section 23 statement, covering every gap section 23 lists). MVP adoption is not verified specification; Section 23.5 records each gap's disposition. A Closed disposition is specified in the main body sections 1-22 or in the live owner document or PlanUnit its row cites, and that cited owner is normative for the behavior it specifies. An Open disposition marks only the detail its row names as not yet specified, and the verified part of a mixed row stays specified.
 gui_related: true
 gui_classification_reason: Adopted gaps include user-visible chat behavior and UI controls.
 depends_on: []
 unblocks: [ACD-216]
 acceptance_criteria:
-  - Section 23 gap review is treated as adopted MVP scope; a gap whose Section 23.5 row is Open is not described as specified in sections 1-22 and stays listed with what is missing.
-  - Main body sections 1-22 remain the normative location for adopted behavior.
+  - Section 23 gap review is treated as adopted MVP scope; for a Section 23.5 row with an Open disposition, only the open detail it names is not described as specified, the verified part of a mixed row stays specified, and the open detail stays listed with what is missing.
+  - Main body sections 1-22 remain the normative location for adopted behavior, and a live owner document or PlanUnit cited by a Closed Section 23.5 disposition is normative for the behavior it specifies.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
