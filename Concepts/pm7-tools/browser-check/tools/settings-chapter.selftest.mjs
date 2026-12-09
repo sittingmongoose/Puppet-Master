@@ -205,6 +205,14 @@ const modeSpread = (img, rect) => {
 		assert.equal(run(rimLate, { dom: { source: everyBand, settled: everyBand } }).bad.length, 4, 'one band blank in four destination frames fails where the DOM shows content in it at the settled view');
 		assert.equal(run(rimLate, { dom: { source: everyBand, settled: plainBand } }).bad.length, 0, 'a band the DOM shows empty at the settled view is not unfilled when only its pixels arrive late (a Glass card\'s baked rim under the last row, End on alexis)');
 		assert.equal(run(rimLate, { dom: { source: everyBand, settled: null } }).bad.length, 4, 'with no settled read the band is judged on its pixels');
+		const sourceGap = everyBand.map((v, k) => (k === 6 ? 0 : 1));
+		const PRE6 = frame(0, { wipe: [246, 273] }), preLanding = [...at(-83.5, 5, SRC), ...at(16.7, 4, PRE6), ...at(83.5, 20, DST)];
+		assert.equal(run(preLanding).bad.length, 4, 'a source-view frame after the input with one band blank fails when the DOM was not read');
+		assert.equal(run(preLanding, { dom: { source: everyBand, settled: everyBand } }).bad.length, 4, 'a source-view frame after the input with one band blank fails where the source view\'s DOM shows content in that band');
+		assert.equal(run(preLanding, { dom: { source: sourceGap, settled: everyBand } }).bad.length, 0, 'a frame after the input that still shows the source view (the wheel lands later, alexis fast glass-dark) is judged by the source view\'s DOM: a band empty there is not unfilled, though the settled view has rows in it');
+		const DST6 = frame(5, { wipe: [246, 273] }), destGap = [...at(-83.5, 5, SRC), ...at(16.7, 4, DST6), ...at(83.5, 20, DST)];
+		assert.equal(run(destGap, { dom: { source: sourceGap, settled: everyBand } }).bad.length, 4, 'a destination-view frame is judged by the settled view\'s DOM: the same band blank there still fails');
+		assert.equal(run([...at(-83.5, 5, SRC), ...at(16.7, 4, BLANK), ...at(83.5, 20, DST)], { dom: { source: sourceGap, settled: sourceGap } }).bad.length, 4, 'a blank frame after the input still fails with both views\' DOM read');
 		const HALF = frame(5, { wipe: [84, 300] }), halfLate = [...at(-83.5, 5, SRC), ...at(16.7, 4, HALF), ...at(83.5, 20, DST)];
 		assert.equal(run(halfLate, { dom: { source: everyBand, settled: everyBand.map((v, k) => (k < 8 ? 0 : 1)) } }).bad.length, 4, 'a view whose top half is blank still fails on its quarters when the DOM shows nothing there');
 	}
