@@ -37,6 +37,7 @@
   const FOLEY = new Set(['lower', 'lift', 'land', 'hop', 'swing', 'ghost', 'sparkle', 'degauss', 'slice']);
   const MOMENT = 0.11;
   const wallAt = (at, ahead) => (at == null ? performance.now() / 1000 + ahead : at);
+  const STARTUP_STEP = 0.12, CLOCK_LAG = 0.02;
 
   /* ------------------------------------------------------------------ a session: one look, one engine */
   class Session {
@@ -46,7 +47,7 @@
       this.voices = Object.assign({}, o.voices || {});
       this.chapter = o.chapter || 0; this.index = o.index || 0; this.asleep = !!o.asleep; this.reduced = !!o.reduced;
       this.flags = { work: false, power: false }; this.player = null; this.line = null; this.last = {}; this.at = {}; this.vr = PS.rng(o.seed == null ? 99 : o.seed);
-      this.sfxLevel = o.sfxLevel == null ? 1 : o.sfxLevel; this.recent = []; this.lastUi = null; this.voiceUntil = -1; this.vocalUntil = -1;
+      this.sfxLevel = o.sfxLevel == null ? 1 : o.sfxLevel; this.recent = []; this.lastUi = null; this.voiceUntil = -1; this.vocalUntil = -1; this.lastT = null; this.lastG = null;
       this.cacheL = {}; this.guest = o.guest || null;
       E.setRoom(PS.LOOKS[this.kit].room);
     }
@@ -105,7 +106,9 @@
     play(name, op, at) {
       op = op || {};
       const E = this.E, kit = op.kit ? kitOf(op.kit) : null, K = kit || this.kit;
-      const t = at == null ? E.now() + 0.008 : at, g = wallAt(at, 0.008);
+      const g = wallAt(at, 0.008);
+      let t = at == null ? E.now() + 0.008 : at;
+      if (at == null && this.lastT != null && (g - this.lastG) - (t - this.lastT) > CLOCK_LAG) t = Math.max(t, this.lastT + Math.min(g - this.lastG, STARTUP_STEP));
       // the first step into a new chapter is that chapter's sting; the stage's own sting for the same moment is not a second one
       if (name === 'next' && op.chapter != null && (op.chapter | 0) > this.chapter) name = 'chapter';
       if (name === 'back') this.backAt = g;
@@ -134,7 +137,7 @@
         if (speaking) return false;
         this.foleyAt = g;
       }
-      this.at[rk] = g;
+      this.at[rk] = g; this.lastT = t; this.lastG = g;
       if (name === 'tryOn' || name === 'sig') { const h = this.helper('tryOn', op, t, kit); h.sw({ d: 0.22, f: 600, f2: 2400, gain: 0.035 }); this.look(kit).sig(h, 0.12); this.lastUi = { t, g, pri: PRI.sig, out: h.out }; this.recent.push(g); return true; }
       const fn = this.gesture(name, kit);
       // (NieR thinks and wakes in its own menu's sounds, not in the voice)
@@ -166,7 +169,7 @@
       // a line waits for the click that caused it: the click's answer is heard first and has a breath after it (a
       // chapter's fanfare or the window opening takes longer than a step, a step longer than a tick), then Pip
       const U = this.lastUi, wait = U ? (U.pri >= 8 ? 0.56 : U.pri >= 6 ? 0.32 : 0.2) : 0;
-      if (U && g >= U.g - 1e-3 && g - U.g < wait) { lead = U.g + wait - g; t += lead; g += lead; }
+      if (U && g >= U.g - 1e-3 && g - U.g < wait) { lead = U.g + wait - g; t = Math.max(t + lead, U.t + wait); g += lead; }
       if (this.vocalH && g < this.vocalUntil) { try { this.vocalH.stop(t); } catch (e) { /* gone */ } this.vocalUntil = g; }
       const r = PS.voice.say(E, V, text, { mood: o.mood, crew: o.crew, music: this.player, pan: o.pan, at: t });
       this.line = r.handle; this.voiceUntil = g + r.ms / 1000;
@@ -281,9 +284,10 @@
   function wake(gesture) {
     if (!S.unlocked) return;
     keepAwake();
+    const ua = navigator.userActivation, may = gesture && !(ua && !ua.isActive);
+    if (!E && may && audible()) ensure();
     if (!E || E.ctx.state === 'running' || E.ctx.state === 'closed') return;
-    const ua = navigator.userActivation;
-    if (!gesture || (ua && !ua.isActive)) return;
+    if (!may) return;
     wakeAt = performance.now();
     try {
       const c = E.ctx, s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, c.sampleRate); s.connect(c.destination); s.start(0);
