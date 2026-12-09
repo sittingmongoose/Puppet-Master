@@ -394,7 +394,14 @@ export function domBands({ bands, inset, line, sourceTop }) {
 }
 /* Frames are sorted {wall, png} pairs. The box and viewport are in top-page CSS pixels. Wheel and commit
    are the input and Code chapter commit times on the capture clock (epoch ms). */
-export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0, dom = null }) {
+export const FLING_JUMP = 0.5;
+export function flingJump(r) {
+	const tops = r && Array.isArray(r.tops) ? r.tops : [];
+	if (!tops.length || !(r.height > 0)) return false;
+	const end = tops.at(-1);
+	return tops.every((top) => Math.abs(top - end) <= r.height * FLING_JUMP);
+}
+export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0, dom = null, jump = false }) {
 	if (!frames || !frames.length || !box || !view || !(wheel > 0)) return { frames: frames ? frames.length : 0 };
 	const imgs = frames.map((f) => decodePng(f.png)), sx = imgs[0].width / view.width, sy = imgs[0].height / view.height, i = FLING_FILM.inset;
 	const rect = { x0: Math.max(0, Math.round((box.x + i) * sx)), y0: Math.max(0, Math.round((box.y + i) * sy)), x1: Math.min(imgs[0].width, Math.round((box.x + box.width - i) * sx)), y1: Math.min(imgs[0].height, Math.round((box.y + box.height - i) * sy)) };
@@ -448,7 +455,7 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0,
 	const change = src ? diff(last) : 0;
 	for (const r of watched) {
 		const wall = frames[r.i].wall, reference = wall < wheel ? before || lastRow : lastRow;
-		const content = dom && dom[reference === before || (change > 0 && differs(imgs[r.i], last) >= change / 2) ? 'source' : 'settled'];
+		const content = dom && dom[reference === before || (jump && change > 0 && differs(imgs[r.i], last) >= change / 2) ? 'source' : 'settled'];
 		r.bad = (r.quarters.some((v, k) => reference.quarters[k] >= FLING_FILM.floor && v < reference.quarters[k] * FLING_FILM.keep)
 			|| r.bands.some((v, k) => (!content || content[k]) && reference.bands[k] >= FLING_FILM.floor && v < Math.min(FLING_FILM.blank, reference.bands[k] * FLING_FILM.keep)))
 			&& !(src && wall >= wheel && diff(imgs[r.i]) < FLING_FILM.held);
@@ -1459,6 +1466,7 @@ export function armFling(route) {
 	});
 	const scroll=e=>{
 		const sc=e.target;
+		if(sc.id==='settings-document'&&R.wheel&&(R.tops||(R.tops=[])).length<400)R.tops.push(sc.scrollTop);
 		/* R132-FOLLOWUPS 3: only a scroll after the delivered wheel arms (flingScrollGate mirrors this in node) */
 		if(sc.id!=='settings-document'||!R.committed||!R.wheel||R.sampled||R.armed||Math.abs(sc.scrollTop-R.start)<R.height)return;
 		R.armed=true;
@@ -1574,7 +1582,7 @@ export async function runFlingLook(t, f, look, surface, route, hooks = {}) {
 			const docBox=await inputDocBox(f,surface,r.wheelBox,box);
 			const view=t.page.viewportSize()||await t.page.evaluate(()=>({width:innerWidth,height:innerHeight}));
 			const dom=await f.evaluate(domBands,{bands:FLING_FILM.bands,inset:FLING_FILM.inset,line:FLING_FILM.entrance.line,sourceTop:r.sourceTop??r.start??0}).catch(()=>null);
-			const px=flingFilm(frames,{box:docBox,view,wheel:r.wheelEpoch,commit:r.commitEpoch,enter:r.enterEpoch,dom});
+			const px=flingFilm(frames,{box:docBox,view,wheel:r.wheelEpoch,commit:r.commitEpoch,enter:r.enterEpoch,dom,jump:flingJump(r)});
 			t.log(`${look} ${surface} ${route} fling attempt ${k}: ${r.pending} pending at commit, target pending ${r.targetPending}; at input delivery ${r.wheel?`${r.wheelPending} pending, target pending ${r.wheelTargetPending}`:'no input seen'}; moved ${r.moved} px (${r.height} px view), target in view ${!!r.targetInView}; empty at scroll-frame rAF: ${r.empty.join(',')||'none'}; screencast: ${px.frames} frames, first destination ${px.dest?`frame ${px.dest.i} at ${px.dest.dt} ms${px.dest.bad?' BLANK':''}`:'none'}, ${px.bad?px.bad.length:'?'} blank or unfilled from the commit, ${px.entering??'?'} held as the chapter entrance; visible content per band (DOM) at the source view ${dom&&dom.source?dom.source.join(''):'unread'} (scrollTop ${dom?`${dom.readAt} for ${dom.sourceTop}`:'?'}), settled ${dom&&dom.settled?dom.settled.join(''):'unread'} (scrollTop ${dom?dom.settledAt:'?'}); first visible content in band 0 at the source view: ${dom&&dom.sourceWho?dom.sourceWho[0]||'none':'unread'}, settled: ${dom&&dom.settledWho?dom.settledWho[0]||'none':'unread'}`);
 			t.log(`${look} ${surface} ${route} attempt ${k} screencast timeline (document box ${[docBox.x,docBox.y,docBox.width,docBox.height].map(Math.round).join(',')}; ms from the input: band detail per mille, ! blank or unfilled, ~ held as the chapter entrance): ${px.timeline||'none'}`);
 			return {r,px};
