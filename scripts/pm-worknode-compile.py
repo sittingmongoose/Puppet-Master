@@ -6035,9 +6035,15 @@ class ContextRenderer:
         doc, start, end = entry["span"]
         first = self.span_printed(doc, ("x", [start, end], set()))
         source_lines = self.index.references.doc_lines(doc)[start - 1:end]
-        if first is not None or self.printed.get(entry["cited_by"]) == "full" or len(source_lines) > 60:
-            where = f"printed above in {entry['cited_by']}" if first is None else f"printed above before {first}"
-            return held + [f"Exact text of this inline schema: {doc} L{start}-L{end}, {where}."]
+        owned = self.index.references.line_owners(doc)[start - 1] == entry["cited_by"]
+        if first is not None:
+            return held + [f"Exact text of this inline schema: {doc} L{start}-L{end}, printed above before {first}."]
+        if owned and self.printed.get(entry["cited_by"]) == "full":
+            return held + [f"Exact text of this inline schema: {doc} L{start}-L{end}, printed above in "
+                           f"{entry['cited_by']}."]
+        if len(source_lines) > 60:
+            return held + [f"Exact text of this inline schema: {doc} L{start}-L{end} ({len(source_lines)} lines, "
+                           f"not quoted here; read the plan lines)."]
         if self.converted is None:
             return held + [f"Exact text ({doc} L{start}-L{end}):", "```json"] + source_lines + ["```"]
         quote = self.converted.quote_lines(doc, list(zip(range(start, end + 1), source_lines)))
@@ -7143,22 +7149,27 @@ def fresh_cited_units(index: PlanIndex, worknode: dict[str, Any], binding: dict[
     return [entry["unit"] for entry in cited_entries(index, worknode, binding) if entry["reason"] == "cited_section"]
 
 
-def inline_span(index: PlanIndex, citer: str, block: str) -> tuple[str, int, int] | None:
-    location = index.units[citer]["source_location"]
-    doc = location.get("path", "")
-    if not doc.endswith(".md"):
-        return None
-    lines = index.references.doc_lines(doc)
-    owners = index.references.line_owners(doc)
+def inline_span(index: PlanIndex, citer: str, block: str,
+                docs: list[str] | tuple[str, ...] = ()) -> tuple[str, int, int] | None:
+    own = index.units[citer]["source_location"].get("path", "")
     body = [line.strip() for line in block.strip().split("\n")]
-    for number, line in enumerate(lines, 1):
-        if owners[number] != citer or not line.strip().startswith("```json"):
+    fallback = None
+    for doc in dict.fromkeys([own, *docs]):
+        if not doc.endswith(".md"):
             continue
-        close = next((later for later in range(number + 1, len(lines) + 1) if lines[later - 1].strip().startswith("```")),
-                     None)
-        if close is not None and [held.strip() for held in lines[number:close - 1]] == body:
-            return doc, number + 1, close - 1
-    return None
+        lines = index.references.doc_lines(doc)
+        owners = index.references.line_owners(doc)
+        for number, line in enumerate(lines, 1):
+            if not line.strip().startswith("```json"):
+                continue
+            close = next((later for later in range(number + 1, len(lines) + 1)
+                          if lines[later - 1].strip().startswith("```")), None)
+            if close is None or [held.strip() for held in lines[number:close - 1]] != body:
+                continue
+            if doc == own and owners[number] == citer:
+                return doc, number + 1, close - 1
+            fallback = fallback or (doc, number + 1, close - 1)
+    return fallback
 
 
 def schema_citations(index: PlanIndex, worknode: dict[str, Any],
@@ -7169,6 +7180,14 @@ def schema_citations(index: PlanIndex, worknode: dict[str, Any],
     if key in cache:
         return cache[key]
     found: dict[str, dict[str, Any]] = {}
+    passage_docs: list[str] = []
+
+    def inline_docs() -> list[str]:
+        if not passage_docs:
+            passage_docs.extend(str(passage.get("doc") or str(passage.get("ref", "")).split(":L", 1)[0])
+                                for passage in [*section4_passages(index, worknode), *(binding or {}).get("passages", [])])
+            passage_docs.append("")
+        return passage_docs
 
     def add(kind: str, held_key: str, citer: str, text: str, path: str | None = None, pointer: str | None = None,
             inline: Any = None, span: tuple[str, int, int] | None = None) -> None:
@@ -7198,7 +7217,7 @@ def schema_citations(index: PlanIndex, worknode: dict[str, Any],
             except ValueError:
                 continue
             if isinstance(parsed, dict) and ("properties" in parsed or "$defs" in parsed):
-                span = inline_span(index, citer, block)
+                span = inline_span(index, citer, block, inline_docs())
                 where = f"{span[0]}:L{span[1]}" if span else f"{citer}:{hashlib.sha256(block.encode()).hexdigest()[:12]}"
                 add("inline", f"inline:{where}", citer, "", None, None, parsed, span)
 
@@ -7273,8 +7292,16 @@ def schema_card_body(index: PlanIndex, entry: dict[str, Any]) -> list[str]:
     if entry["kind"] == "inline":
         span = entry.get("span")
         where = f"{span[0]} L{span[1]}-L{span[2]}" if span else "inline block"
-        return [f"Schema card: inline schema in {entry['cited_by']} ({where}; {anchor}):"] + object_lines(
-            "inline schema", entry["inline"]) + tail
+        node = entry["inline"]
+        lines = [f"Schema card: inline schema in {entry['cited_by']} ({where}; {anchor}):"]
+        defs_key = "$defs" if isinstance(node.get("$defs"), dict) else "definitions"
+        defs = node.get(defs_key) if isinstance(node.get(defs_key), dict) else {}
+        if node.get("properties") or node.get("required") or not defs:
+            lines += object_lines("inline schema", {key: held for key, held in node.items()
+                                                    if key not in ("$defs", "definitions")})
+        for name, held in defs.items():
+            lines += object_lines(name, held)
+        return lines + tail
     if entry["kind"] == "tools":
         lines = [f"Registry card: {entry['path']} tool rows ({anchor}; tools {', '.join(entry['inline']['names'])}):"]
         lines += [f"- {name} ({entry['path']}:L{number}): {text}" for name, number, text in entry["inline"]["rows"]]

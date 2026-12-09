@@ -16806,6 +16806,74 @@ def r13_pair_case(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+R13_INLINE_SCHEMA_LINES = [
+    "{", ' "$id": "pm.r13.inline_keeper.v1",', ' "type": "object",', ' "additionalProperties": false,',
+    ' "required": ["keeper_id"],',
+    ' "properties": {"keeper_id": {"type": "string", "description": "The keeper record must carry its key."}},',
+    ' "$defs": {"keeper_note": {"type": "object", "additionalProperties": false, "required": ["note_id"],',
+    '                           "properties": {"note_id": {"type": "string"}}}}', "}"]
+R13_INLINE_TEXT = ("The inline keeper writes one record. The JSON Schema for this record is in section 3, "
+                   "\"Inline keeper schema (R13-501)\".")
+R13_INLINE_LABELLED = "The keeper record must carry its key."
+
+
+def r13_inline_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r13-inline-")
+    doc = "Plans/R13Inline.md"
+    lines = ["# R13 inline", "", "## Keeper section", ""]
+    place = r12_unit(lines, "R13-501", "Inline keeper", R13_INLINE_TEXT, [R12_REAL_CRITERION])
+    lines += ["## 3. Contracts", "", "### Inline keeper schema (R13-501)", "",
+              "Per-operation JSON Schema for the R13-501 record.", "", "```json"]
+    start = len(lines) + 1
+    lines += R13_INLINE_SCHEMA_LINES
+    end = len(lines)
+    lines += ["```", ""]
+    raw = "\n".join(lines)
+    (root / doc).write_text(raw, encoding="utf-8")
+    r12_record(root, doc, "R13-501", "Inline keeper", R13_INLINE_TEXT, [R12_REAL_CRITERION], place, {})
+    copy_file = root / "r13-inline.txt"
+    copy_file.write_text(R11_LEGEND_WHOLE + "\n\n" + r11_insert(raw, R13_INLINE_LABELLED, r11_label()), encoding="utf-8")
+    manifest = root / "manifest.json"
+    manifest.write_text(json.dumps({doc: {"file": str(copy_file), "sha256": r11_sha(copy_file)}}), encoding="utf-8")
+    index = module.PlanIndex(root, None)
+    return {"root": root, "start": start, "end": end,
+            "plain": r11_compile(module, index, root, ["R13-501"], "r13-inline", None),
+            "converted": r11_compile(module, module.PlanIndex(root, None), root, ["R13-501"], "r13-inline-conv",
+                                     manifest)}
+
+
+def r13_inline_case(found: dict[str, Any]) -> list[str]:
+    held = r13_cached(found, "inline", lambda: r13_inline_plan(found["module"]))
+    if held.get("error"):
+        return [f"the inline plan could not be built: {held['error']}"]
+    problems = []
+    span = f"Plans/R13Inline.md L{held['start']}-L{held['end']}"
+    for arm in ("plain", "converted"):
+        compiled = held[arm]
+        if compiled.get("error"):
+            problems.append(f"the inline plan does not compile ({arm}): {compiled['error']}")
+            continue
+        packet = compiled.get("packet") or ""
+        card = r13_card_of(packet, "Schema card: inline schema in R13-501")
+        if not card:
+            problems.append(f"the inline schema in an unowned section gets no card ({arm})")
+            continue
+        if f"({span};" not in card.split("\n", 1)[0]:
+            problems.append(f"the inline card does not carry the definition's own span {span} ({arm}): "
+                            f"{card.split(chr(10), 1)[0]}")
+        if span not in card.split("\n", 1)[-1]:
+            problems.append(f"the inline card neither quotes nor points at the exact text {span} ({arm})")
+        if not re.search(r"\n- keeper_note: required \[note_id\]; additionalProperties False", card):
+            problems.append(f"the inline card does not summarise the schema's own definition keeper_note ({arm})")
+        if "printed above in R13-501" in card:
+            problems.append(f"the inline card says the schema is printed in R13-501, whose own text does not hold it "
+                            f"({arm})")
+    converted = held["converted"].get("packet") or ""
+    if f"{R13_INLINE_LABELLED} {r11_label()}" not in converted:
+        problems.append("the converted packet drops the label on the inline schema's words")
+    return problems
+
+
 R13_LABEL_COMMON = "The serialized ledger carries the exact durable replay and keeps each shared decision independently."
 R13_LABEL_BODY = "This paragraph precedes the YAML in the source."
 R13_LABEL_FIRST_CRITERION = "The ledger record keeps its first key."
@@ -17189,6 +17257,9 @@ R13_CASES.append({"id": "r13-lint-exact-objects", "source": "round 13 H15, M04, 
 R13_CASES.append({"id": "r13-lint-adopted-pairing", "source": "round 13 M05: prose is linted only against the "
                   "schema definition it cites, category words match field tokens, and payload fields resolve inside the "
                   "payload property's branches", "compiled": r13_pair_case})
+R13_CASES.append({"id": "r13-inline-card-span", "source": "round 13 H04: an inline schema in a section no unit "
+                  "owns is carded with the definition's own span, and the converted packet keeps its labels",
+                  "compiled": r13_inline_case})
 R13_CASES.append({"id": "r13-companion-over-ceiling", "source": "round 13 M07: a packet over the 256,000-byte ceiling "
                   "continues in a companion file named in its first lines, read_set and receipt",
                   "compiled": r13_companion_case})
