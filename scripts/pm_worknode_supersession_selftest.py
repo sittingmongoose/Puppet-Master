@@ -10131,7 +10131,7 @@ def r10f_packed(found: dict[str, Any]) -> list[str]:
 
 R10F_LISTED = {
     "reaches-form": ["amendment 17: a rule may name surface_ref, which occurs verbatim in its surface unit's text",
-                     "packed_checks is allowed only on an outside item"],
+                     "packed_checks is allowed on any item"],
     "bind": ["amendment 17: held claims match on rule, surface and surface_ref", "not on L's pinned base",
              "a base module gone at dispatch is refused", "uses providers are compared with the gate receipt per "
              "occurrence", "a WorkNode past the gate gets no gate receipt for any content"],
@@ -15700,6 +15700,68 @@ def slice_scope(cuts: list[int] | None, units: tuple[str, ...] = (SLICE_WIDE,), 
     return scope
 
 
+def slice_null_scope() -> dict[str, Any]:
+    scope = slice_scope([6])
+    scope["parts"][0]["line_cuts"] = None
+    return scope
+
+
+def slice_backdoor_scope() -> dict[str, Any]:
+    scope = slice_scope(None)
+    scope["parts"][0]["unit_parts"] = {SLICE_WIDE: {"covers": "lines 1-6 of its text", "leftover": "the rest",
+                                                    "lines": [1, 6]}}
+    return scope
+
+
+def slice_conflict_scope() -> dict[str, Any]:
+    scope = slice_scope([6])
+    scope["parts"][0]["unit_parts"] = {SLICE_WIDE: {"covers": "part of it", "leftover": f"{SLICE_WIDE}-A002 is left over",
+                                                    "left_acceptance_unit_ids": [f"{SLICE_WIDE}-A002"]}}
+    return scope
+
+
+def slice_twinned_scope() -> dict[str, Any]:
+    scope = slice_scope([6])
+    scope["parts"].append({"part_id": "slice", "kind": "core", "one_group": True,
+                           "select": {"units": [SLICE_SMALL]}, "line_cuts": [3]})
+    return scope
+
+
+def slice_packed_plain_with_outside(document: dict[str, Any]) -> dict[str, Any]:
+    document = copy.deepcopy(document)
+    item = document["acceptance_items"][0]
+    item["packed_checks"] = [dict(item["check"], check_id="slice_extra_check")]
+    document["reaches"] = [{"contract_unit_id": "CV-000", "via": document["request"]["source_plan_unit_ids"],
+                            "side": "outside",
+                            "rules": [{"rule": "criterion:CV-000-A001", "check_ids": ["slice_extra_check"]}]}]
+    return document
+
+
+def slice_brief_replay(module: ModuleType, found: dict[str, Any]) -> dict[str, Any]:
+    made = found["three"]
+    if made["error"] or len(made["worknodes"]) != 3:
+        return {"error": "the three-way compile wrote nothing to replay"}
+    index, converted = found["index"], found["converted"]
+    results: dict[str, Any] = {}
+    for document in made["worknodes"]:
+        packet = made["packets"].get(f"{document['worknode_id']}.context.md") or ""
+        try:
+            text = module.render_saved_converted_context(index, document, packet, converted, module.ConvertedStats())
+            results[document["worknode_id"]] = {"replayed": bool(text), "error": None}
+        except Exception as error:
+            results[document["worknode_id"]] = {"replayed": False, "error": f"{type(error).__name__}: {error}"}
+    changed = copy.deepcopy(made["worknodes"][1])
+    packet = made["packets"].get(f"{changed['worknode_id']}.context.md") or ""
+    first, last = changed["unit_parts"][0]["lines"]
+    tampered = packet.replace(f"lines {first}-{last} of its text", f"lines {first}-{last + 4} of its text", 1)
+    try:
+        module.render_saved_converted_context(index, changed, tampered, converted, module.ConvertedStats())
+        results["tampered-note"] = {"replayed": True, "error": None}
+    except Exception as error:
+        results["tampered-note"] = {"replayed": False, "error": f"{type(error).__name__}: {error}"}
+    return results
+
+
 def slice_compile(module: ModuleType, index: Any, root: Path, name: str, scope: dict[str, Any],
                   converted: Any) -> dict[str, Any]:
     out = root / name
@@ -15716,14 +15778,14 @@ def slice_compile(module: ModuleType, index: Any, root: Path, name: str, scope: 
     return result
 
 
-def slice_check_problems(module: ModuleType, worknodes: list[dict[str, Any]]) -> dict[str, list[str]]:
+def slice_check_problems(module: ModuleType, worknodes: list[dict[str, Any]], found: dict[str, Any]) -> dict[str, list[str]]:
     files = {document["worknode_id"]: document for document in worknodes}
     return {
         "share-form": [problem for document in worknodes for problem in module.share_form_problems(document)],
         "share-chain": [text for _, text in module.share_chain_problems(files, None)],
         "leftover-target": [problem for document in worknodes
                             for problem in module.leftover_target_problems(document, files, None)],
-        "line-slices": [text for _, text in module.line_slice_problems(files)],
+        "line-slices": [text for _, text in module.line_slice_problems(files, None, found["index"], found["converted"])],
     }
 
 
@@ -15760,6 +15822,7 @@ def oversize_fixture(module: ModuleType) -> dict[str, Any]:
     index = module.PlanIndex(root, None)
     converted = module.ConvertedPlans(manifest, root)
     found["index"] = index
+    found["converted"] = converted
     found["two"] = slice_compile(module, index, root, "two", slice_scope([14]), converted)
     found["three"] = slice_compile(module, index, root, "three", slice_scope([6, 14]), converted)
     found["refusals"] = {
@@ -15773,8 +15836,13 @@ def oversize_fixture(module: ModuleType) -> dict[str, Any]:
         "no-converted": slice_compile(module, index, root, "refuse-plain", slice_scope([6]), None),
         "item-cap": slice_compile(module, index, root, "refuse-cap", slice_scope([6], limits={"max_items": 1}),
                                   converted)}
+    found["refusals"]["null-cuts"] = slice_compile(module, index, root, "refuse-null", slice_null_scope(), converted)
+    found["refusals"]["backdoor-lines"] = slice_compile(module, index, root, "refuse-backdoor",
+                                                        slice_backdoor_scope(), converted)
+    found["refusals"]["two-cuts"] = slice_compile(module, index, root, "refuse-twocuts", slice_conflict_scope(), converted)
+    found["twinned"] = slice_compile(module, index, root, "twinned", slice_twinned_scope(), converted)
     three = found["three"]["worknodes"]
-    found["checks"] = slice_check_problems(module, three) if len(three) == 3 else {}
+    found["checks"] = slice_check_problems(module, three, found) if len(three) == 3 else {}
     if len(three) == 3:
         missing = copy.deepcopy(three)
         for item in missing[1]["acceptance_items"]:
@@ -15785,12 +15853,55 @@ def oversize_fixture(module: ModuleType) -> dict[str, Any]:
         overlap = copy.deepcopy(three)
         lines = overlap[1]["unit_parts"][0]["lines"]
         overlap[1]["unit_parts"][0]["lines"] = [lines[0] - 1, lines[1]]
-        found["tampered"] = {"missing-share": slice_check_problems(module, missing),
-                             "gap": slice_check_problems(module, gap),
-                             "overlap": slice_check_problems(module, overlap)}
+        found["tampered"] = {"missing-share": slice_check_problems(module, missing, found),
+                             "gap": slice_check_problems(module, gap, found),
+                             "overlap": slice_check_problems(module, overlap, found)}
+
+        def slices_of(mutate: Any) -> list[str]:
+            held = copy.deepcopy(three)
+            mutate(held)
+            return slice_check_problems(module, held, found)["line-slices"]
+
+        found["false"] = {
+            "covers": slices_of(lambda held: held[0]["unit_parts"][0].__setitem__("covers", "All text, no split.")),
+            "leftover": slices_of(lambda held: held[2]["unit_parts"][0].__setitem__(
+                "leftover", f"lines 1-5 and 6-13 are built by {held[0]['worknode_id']}")),
+            "short-tail": slices_of(lambda held: held[2]["unit_parts"][0].__setitem__("lines", [14, 14])),
+            "far-tail": slices_of(lambda held: held[2]["unit_parts"][0].__setitem__("lines", [14, 999])),
+            "decimal": slices_of(lambda held: [part.__setitem__("lines", [float(value) for value in part["lines"]])
+                                               for document in held for part in document["unit_parts"]]),
+            "deleted": slices_of(lambda held: [part.pop("lines", None) for document in held
+                                               for part in document["unit_parts"]]),
+            "double": slices_of(lambda held: held[0]["unit_parts"].append(
+                dict(held[0]["unit_parts"][0], lines=[6, 13]))),
+            "last-sends": slices_of(lambda held: held[2]["unit_parts"][0].__setitem__("leftovers", [{
+                "acceptance_unit_ids": [f"{SLICE_WIDE}-A001", f"{SLICE_WIDE}-A002"],
+                "share_ids": [f"{SLICE_WIDE}-A001#3", f"{SLICE_WIDE}-A002#3"],
+                "what": f"the obligations at lines 1-13 of {SLICE_WIDE}",
+                "worknode_id": held[0]["worknode_id"],
+                "wake": [{"kind": "dependency_landed", "ref": held[0]["worknode_id"]}]}])),
+            "no-plans": [text for _, text in module.line_slice_problems(
+                {document["worknode_id"]: document for document in three})],
+        }
+        found["chain"] = {
+            "no-entry": slices_of(lambda held: held[0]["unit_parts"][0].pop("leftovers", None)),
+            "bad-wake": slices_of(lambda held: held[0]["unit_parts"][0]["leftovers"][0].__setitem__(
+                "wake", [{"kind": "dependency_landed", "ref": "WN-W-999"}])),
+            "too-little-what": slices_of(lambda held: held[0]["unit_parts"][0]["leftovers"][0].__setitem__(
+                "what", f"the obligations at lines 6-13 of {SLICE_WIDE}")),
+            "no-acceptance": slices_of(lambda held: held[0]["unit_parts"][0]["leftovers"][0].__setitem__(
+                "acceptance_unit_ids", [])),
+            "no-receipt": slices_of(lambda held: [item.pop("share_ids", None)
+                                                  for item in held[1]["acceptance_items"]]),
+            "no-after": slices_of(lambda held: (held[1]["request"]["ordering"].__setitem__("depends_on", []),
+                                                held[1]["request"]["ordering"].__setitem__("required_before_start", []),
+                                                held[1].__setitem__("prerequisites", []))),
+        }
+        found["brief"] = slice_brief_replay(module, found)
     base = copy.deepcopy(found["two"]["worknodes"][0]) if found["two"]["worknodes"] else {}
     found["packed"] = {
         "plain": module.packed_check_problems(slice_packed(base, ["slice_extra_check"], [])) if base else ["no base"],
+        "plain-outside-group": module.packed_check_problems(slice_packed_plain_with_outside(base)) if base else ["no base"],
         "outside-listed": module.packed_check_problems(
             slice_packed(base, ["slice_extra_check"], ["slice_own_check", "slice_extra_check"])) if base else ["no base"],
         "outside-stray": module.packed_check_problems(
@@ -15835,7 +15946,7 @@ def slice_two_case(found: dict[str, Any]) -> list[str]:
         low, high = part["lines"]
         if part["covers"] != f"lines {low}-{high} of its text":
             problems.append(f"covers {part['covers']!r} does not name lines {low}-{high}")
-    last = found["owned"] + 1
+    last = found["owned"]
     if parts[0]["lines"] != [1, 13] or parts[1]["lines"] != [14, last]:
         problems.append(f"the slices cover {[part['lines'] for part in parts]}, not [1, 13] and [14, {last}]")
     if not parts[0].get("leftovers") or len(parts[0]["leftovers"]) != 1:
@@ -15878,13 +15989,18 @@ def slice_three_case(found: dict[str, Any]) -> list[str]:
     if problems:
         return problems
     parts = [document["unit_parts"][0] for document in worknodes]
-    last = found["owned"] + 1
+    last = found["owned"]
     if [part["lines"] for part in parts] != [[1, 5], [6, 13], [14, last]]:
         problems.append(f"the slices cover {[part['lines'] for part in parts]}, not [[1, 5], [6, 13], [14, {last}]]")
     if [entry["worknode_id"] for entry in parts[0]["leftovers"]] != [worknodes[1]["worknode_id"]]:
         problems.append("the first slice does not name the second")
     if [entry["worknode_id"] for entry in parts[1]["leftovers"]] != [worknodes[2]["worknode_id"]]:
         problems.append("the second slice does not name the third")
+    whats = [entry["what"] for document in worknodes for part in document["unit_parts"]
+             for entry in part.get("leftovers") or []]
+    if whats != [f"the obligations at lines 6-{last} of SL-001", f"the obligations at lines 14-{last} of SL-001"]:
+        problems.append(f"the shares say {whats!r}; the first hands on everything from line 6 to line {last}, the second "
+                        f"everything from line 14 to line {last}")
     shares = [entry["share_ids"] for document in worknodes for part in document["unit_parts"]
               for entry in part.get("leftovers") or []]
     if shares != [["SL-001-A001#1", "SL-001-A002#1"], ["SL-001-A001#2", "SL-001-A002#2"]]:
@@ -15908,7 +16024,8 @@ def slice_checks_case(found: dict[str, Any]) -> list[str]:
 def slice_refusals_case(found: dict[str, Any]) -> list[str]:
     wanted = {"not-ascending": "do not ascend", "equal-cuts": "do not ascend", "below-two": "line 2 or later",
               "above-last": "above its last line", "two-units": "selects 2 units", "no-converted": "no converted copy",
-              "item-cap": "over the item cap"}
+              "item-cap": "over the item cap", "null-cuts": "not a list of whole line numbers",
+              "backdoor-lines": "names lines itself", "two-cuts": "never both ways"}
     problems = []
     for name, fragment in wanted.items():
         made = (found.get("refusals") or {}).get(name) or {}
@@ -15917,9 +16034,65 @@ def slice_refusals_case(found: dict[str, Any]) -> list[str]:
             problems.append(f"{name}: refused with {error!r}, not a ScopeRefused")
         elif fragment not in error:
             problems.append(f"{name}: {error!r} does not say {fragment!r}")
+        if "scope part slice" not in error:
+            problems.append(f"{name}: {error!r} does not name the scope part")
         if made.get("wrote"):
             problems.append(f"{name}: wrote {made['wrote']!r}, not nothing")
     return problems
+
+
+def slice_false_case(found: dict[str, Any]) -> list[str]:
+    wanted = {"covers": "does not say lines", "leftover": "so it reads", "short-tail": "tile its text to its end",
+              "far-tail": "tile its text to its end", "decimal": "whole numbers", "deleted": "carries no lines",
+              "double": "unit_parts entries", "last-sends": "last slice", "no-plans": "no converted plans"}
+    problems = []
+    for name, fragment in wanted.items():
+        held = (found.get("false") or {}).get(name) or []
+        if not held:
+            problems.append(f"{name}: the line-slices check accepts it")
+        elif not any(fragment in text for text in held):
+            problems.append(f"{name}: {held[:2]!r} does not say {fragment!r}")
+    return problems
+
+
+def slice_chain_case(found: dict[str, Any]) -> list[str]:
+    wanted = {"no-entry": "leftover entry names the slice after it", "bad-wake": "wakes on the slice it names",
+              "too-little-what": "whole suffix", "no-acceptance": "acceptance units are",
+              "no-receipt": "reach no item", "no-after": "neither depends_on"}
+    problems = []
+    for name, fragment in wanted.items():
+        held = (found.get("chain") or {}).get(name) or []
+        if not held:
+            problems.append(f"{name}: the line-slices check accepts the broken chain")
+        elif not any(fragment in text for text in held):
+            problems.append(f"{name}: {held[:2]!r} does not say {fragment!r}")
+    return problems
+
+
+def slice_brief_case(found: dict[str, Any]) -> list[str]:
+    brief = found.get("brief") or {}
+    if brief.get("error"):
+        return [f"no saved slice heading to replay: {brief['error']}"]
+    problems = []
+    for node_id, entry in sorted(brief.items()):
+        if node_id == "tampered-note":
+            if entry["replayed"]:
+                problems.append("a saved heading whose lines disagree with the pinned slice replays")
+            elif "restore" not in (entry.get("error") or ""):
+                problems.append(f"the tampered heading is refused with {entry.get('error')!r}")
+        elif not entry["replayed"]:
+            problems.append(f"{node_id}: its saved slice heading does not replay: {entry['error']}")
+    return problems
+
+
+def slice_twinned_case(found: dict[str, Any]) -> list[str]:
+    made = found.get("twinned") or {}
+    if made.get("error"):
+        return [f"compile refused: {made['error']}"]
+    units = collections.Counter(document["unit_parts"][0]["plan_unit_id"] for document in made["worknodes"])
+    if units != {SLICE_WIDE: 2, SLICE_SMALL: 2}:
+        return [f"two parts both named slice cut {dict(units)!r}, not two slices of each unit"]
+    return []
 
 
 def slice_tampered_case(found: dict[str, Any]) -> list[str]:
@@ -15974,6 +16147,8 @@ def slice_packed_case(found: dict[str, Any]) -> list[str]:
         problems.append(f"an outside item's listed packed check is refused: {packed['outside-listed']!r}")
     if not packed.get("outside-stray"):
         problems.append("an outside item's unlisted packed check is accepted")
+    if not packed.get("plain-outside-group"):
+        problems.append("a plain primary hides an outside group in its packed checks")
     return problems
 
 
@@ -15995,6 +16170,20 @@ SLICE_CASES = [
      "cut unit's lines are each refused", "compiled": slice_tampered_case},
     {"id": "slice-packets-print-the-whole-unit", "source": "compiler 0.14.1 item 6: each slice's packet prints the "
      "whole unit's text", "compiled": slice_packet_case},
+    {"id": "line-slices-end-at-the-units-last-line", "source": "fix round 1 high 1: every slice's lines end at the "
+     "last line the label checklist numbers for the unit, so the three-way tail runs from 14 to the unit's own count",
+     "compiled": lambda found: slice_three_case(found) + slice_two_case(found)},
+    {"id": "line-slices-refuse-a-false-or-missing-range", "source": "fix round 1 highs 2 and 4: a covers or leftover "
+     "that disagrees with lines, a short or long tail, integral decimals, deleted lines, two part entries, an outgoing "
+     "last slice and a set checked without its converted plans are each refused", "compiled": slice_false_case},
+    {"id": "line-slices-refuse-a-broken-chain", "source": "fix round 1 high 4: a missing leftover entry, a wrong wake, "
+     "a what that stops at the next slice, a lost acceptance unit, an unreceived share and a missing ordering and "
+     "prerequisite edge are each refused", "compiled": slice_chain_case},
+    {"id": "slice-brief-replays-the-saved-heading", "source": "fix round 1 high 5: brief replays a freshly compiled "
+     "slice, and a saved heading whose lines disagree with the pinned slice is refused", "compiled": slice_brief_case},
+    {"id": "line-cuts-refuse-a-null-and-a-back-door", "source": "fix round 1 mediums 3, 6 and 7: an explicit null "
+     "line_cuts, scope-supplied unit_parts lines and a line cut beside an acceptance partition are refused, and two "
+     "parts sharing a part_id keep both cuts", "compiled": slice_twinned_case},
     {"id": "packed-checks-sit-on-any-item", "source": "compiler 0.14.1 item 7: packed_checks on a plain item pass, an "
      "outside item's packed check passes when an outside rule lists it, and is refused when none does",
      "compiled": slice_packed_case},

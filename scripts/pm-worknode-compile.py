@@ -68,6 +68,9 @@ LATER_FEATURE_STATES = ("leftover", "intake_pending", "ready", "started", "lande
 SCREEN_ROUTE = "gui_frontend_worker"
 UNNAMED_LEFTOVER_STEP = ("the managing step names the later WorkNode before the gate, and --for-gate and --for-dispatch "
                          "refuse it unnamed")
+LINE_SLICE_MANAGING_STEP = ("the managing step cuts an over-size unit into slice WorkNodes with the scope part's "
+                            "line_cuts before the gate, and --for-gate and --for-dispatch refuse a unit whose slices do "
+                            "not tile its text")
 CFG_TEST_DECLARATION = re.compile(
     r"#\s*\[\s*cfg\s*\(\s*test\s*\)\s*\]\s*(?:#\s*\[[^\]]*\]\s*)*(?:pub(?:\s*\([^)]*\))?\s+)?mod\s+(\w+)\s*;")
 MODULE_DECLARATION = re.compile(r"(?:#\s*\[[^\]]*\]\s*)*(?:pub(?:\s*\([^)]*\))?\s+)?\bmod\s+(\w+)\s*;")
@@ -3730,10 +3733,17 @@ def packed_check_problems(worknode: dict[str, Any]) -> list[str]:
         if not isinstance(item, dict) or "packed_checks" not in item:
             continue
         own = str((item.get("check") or {}).get("check_id"))
+        packed = [str(check.get("check_id")) for check in item.get("packed_checks") or [] if isinstance(check, dict)]
         if own not in outside:
+            carrying = [check_id for check_id in packed if check_id in outside]
+            if carrying:
+                problems.append(f"acceptance item {item.get('item_id')}: the item's own check {own} is not an outside "
+                                f"check, but its packed {'check' if len(carrying) == 1 else 'checks'} "
+                                f"{', '.join(carrying)} carries this WorkNode's outside groups; an item that carries "
+                                "this WorkNode's outside checks is an outside item, with one packed group of them per "
+                                "check, each listed by an outside rule")
             continue
-        stray = [str(check.get("check_id")) for check in item.get("packed_checks") or []
-                 if isinstance(check, dict) and str(check.get("check_id")) not in outside]
+        stray = [check_id for check_id in packed if check_id not in outside]
         if stray:
             problems.append(f"acceptance item {item.get('item_id')}: packed {'check' if len(stray) == 1 else 'checks'} "
                             f"{', '.join(stray)} no outside rule lists; an item that carries this WorkNode's outside "
@@ -4463,6 +4473,7 @@ def slice_header_note(plan: dict[str, Any], siblings: list[dict[str, Any]]) -> s
 def line_slice_part(index: PlanIndex, unit_id: str, plan: dict[str, Any], siblings: list[dict[str, Any]],
                     shares: dict[str, str]) -> dict[str, Any]:
     first, last = plan["line_slice"]
+    unit_last = max(sibling["line_slice"][1] for sibling in siblings)
     others = [other for other in siblings if other["worknode_id"] != plan["worknode_id"]]
     part: dict[str, Any] = {
         "covers": f"lines {first}-{last} of its text", "lines": [first, last],
@@ -4471,11 +4482,10 @@ def line_slice_part(index: PlanIndex, unit_id: str, plan: dict[str, Any], siblin
         "left_acceptance_unit_ids": []}
     following = next((other for other in others if other["worknode_id"] == plan.get("slice_next")), None)
     if following is not None:
-        ids = [entry[0] for entry in unit_item_sources(index, unit_id)]
+        ids = [acceptance_id for item_ids in unit_item_sources(index, unit_id) for acceptance_id in item_ids]
         part["leftovers"] = [{
             "acceptance_unit_ids": ids, "share_ids": [shares[acceptance_id] for acceptance_id in ids],
-            "what": (f"the obligations at lines {following['line_slice'][0]}-{following['line_slice'][1]} "
-                     f"of {unit_id}"),
+            "what": f"the obligations at lines {following['line_slice'][0]}-{unit_last} of {unit_id}",
             "worknode_id": following["worknode_id"],
             "wake": [{"kind": "dependency_landed", "ref": following["worknode_id"]}]}]
     return part
@@ -4493,11 +4503,12 @@ def line_slice_shares(index: PlanIndex, planned: list[dict[str, Any]]) -> tuple[
         following = plan.get("slice_next")
         if not following:
             continue
-        for source in unit_item_sources(index, plan["units"][0]):
-            numbers[source[0]] += 1
-            share = f"{source[0]}#{numbers[source[0]]}"
-            sent[plan["worknode_id"]][source[0]] = share
-            received[following][source[0]].append(share)
+        for source in dict.fromkeys(acceptance_id for item_ids in unit_item_sources(index, plan["units"][0])
+                                    for acceptance_id in item_ids):
+            numbers[source] += 1
+            share = f"{source}#{numbers[source]}"
+            sent[plan["worknode_id"]][source] = share
+            received[following][source].append(share)
     return sent, received
 
 
@@ -4713,8 +4724,12 @@ def group_scope(index: PlanIndex, scope: dict[str, Any],
     batches: list[dict[str, Any]] = []
     plan_batches: list[dict[str, Any]] = []
     claimed: set[str] = set()
-    part_cuts: dict[str, tuple[str, list[int]]] = {}
     for part in scope["parts"]:
+        for unit_id, declared in (part.get("unit_parts") or {}).items():
+            if isinstance(declared, dict) and "lines" in declared:
+                raise ScopeRefused(f"scope part {part.get('part_id')}: its unit_parts entry for {unit_id} names lines "
+                                   "itself; a scope names line_cuts on the part and the compiler writes the slices, "
+                                   "their lines and the chain between them; no file was written")
         product = []
         selected: list[str] = []
         checks: dict[tuple[str, ...], list[str]] = {}
@@ -4742,7 +4757,12 @@ def group_scope(index: PlanIndex, scope: dict[str, Any],
         packed = [product] if part.get("one_group") and product else pack_groups(index, families, limits)
         unit_cut = checked_line_cuts(index, part, selected, product, converted, limits)
         if unit_cut:
-            part_cuts[part["part_id"]] = unit_cut
+            declared = (part.get("unit_parts") or {}).get(unit_cut[0])
+            if isinstance(declared, dict) and (declared.get("left_acceptance_unit_ids") or declared.get("leftovers")):
+                raise ScopeRefused(f"scope part {part.get('part_id')}: line_cuts cut {unit_cut[0]} between lines, and "
+                                   f"its unit_parts entry leaves acceptance units over to another WorkNode; a unit is "
+                                   "cut between its lines or between its acceptance units, never both ways; no file "
+                                   "was written")
         plan_units = [unit_id for group in packed for unit_id in group if index.plan_text_rule(unit_id)]
         groups: list[tuple[list[str], list[str] | None, bool]] = [
             (built, None, False)
@@ -4750,10 +4770,11 @@ def group_scope(index: PlanIndex, scope: dict[str, Any],
         for gated, by_scripts in ((False, checks), (True, native)):
             for scripts, units in by_scripts.items():
                 groups.extend((chunk, None if gated else list(scripts), gated) for chunk in item_chunks(index, units, limits))
-        batches.extend({"units": group, "part": part, "check_scripts": check_scripts, "gated": gated}
+        batches.extend({"units": group, "part": part, "check_scripts": check_scripts, "gated": gated, "cut": unit_cut}
                        for group, check_scripts, gated in groups)
         claimed.update(unit_id for group, _, _ in groups for unit_id in group)
-        plan_batches.extend({"units": chunk, "part": part, "check_scripts": None, "gated": False, "plan_text": True}
+        plan_batches.extend({"units": chunk, "part": part, "check_scripts": None, "gated": False, "plan_text": True,
+                             "cut": unit_cut}
                             for chunk in item_chunks(index, plan_units, limits))
         claimed.update(plan_units)
     batches.extend(plan_batches)
@@ -4761,7 +4782,7 @@ def group_scope(index: PlanIndex, scope: dict[str, Any],
     counter = scope.get("first_number", 1)
     for batch in without_batch_cycles(index, batches):
         group, part, check_scripts, gated = batch["units"], batch["part"], batch["check_scripts"], batch["gated"]
-        unit_cut = part_cuts.get(part["part_id"])
+        unit_cut = batch.get("cut")
         line_slices = (line_slice_spans(index, unit_cut[0], unit_cut[1], converted)
                        if unit_cut and group == [unit_cut[0]] else None)
         slices = [None] * len(line_slices) if line_slices else (
@@ -5372,7 +5393,7 @@ def unit_text_lines(index: PlanIndex, unit_id: str, converted: ConvertedPlans | 
     quotes = [plan.project(plan.text[start:end], start, end) for start, end in
               [(plan.starts[first - 1], plan.starts[last] if last < len(plan.starts) else len(plan.text))
                for first, last in spans]]
-    return len(ConvertedQuote.join(quotes, "\n").render().split("\n"))
+    return len(ConvertedQuote.join(quotes, "\n").render().splitlines())
 
 
 def line_slice_spans(index: PlanIndex, unit_id: str, cuts: list[int],
@@ -5384,9 +5405,9 @@ def line_slice_spans(index: PlanIndex, unit_id: str, cuts: list[int],
 
 def checked_line_cuts(index: PlanIndex, part: dict[str, Any], selected: list[str], product: list[str],
                       converted: ConvertedPlans | None, limits: dict[str, int]) -> tuple[str, list[int]] | None:
-    cuts = part.get("line_cuts")
-    if cuts is None:
+    if "line_cuts" not in part:
         return None
+    cuts = part["line_cuts"]
     named = f"scope part {part['part_id']}"
     if not isinstance(cuts, list) or not cuts or not all(
             isinstance(cut, int) and not isinstance(cut, bool) for cut in cuts):
@@ -5397,12 +5418,16 @@ def checked_line_cuts(index: PlanIndex, part: dict[str, Any], selected: list[str
                            f"({', '.join(selected) or 'none'}), {len(product)} of them product units; a part names "
                            "line_cuts only when it selects exactly one product unit; no file was written")
     unit_id = product[0]
-    if unit_text_lines(index, unit_id, converted) is None:
+    if converted is None or unit_text_lines(index, unit_id, converted) is None:
         raise ScopeRefused(f"{named}: line_cuts on {unit_id}, which has no converted copy, so its lines cannot be "
                            "numbered; compile with --converted-plans and a manifest that lists its plan; no file was "
                            "written")
+    held = converted.unit_problem(index, unit_id)
+    if held:
+        raise ScopeRefused(f"{named}: line_cuts on {unit_id}, whose converted copy cannot number every line it holds: "
+                           f"{held}; no file was written")
     cap = limits.get("max_items", 0)
-    units = len(unit_item_sources(index, unit_id))
+    units = len([acceptance_id for item_ids in unit_item_sources(index, unit_id) for acceptance_id in item_ids])
     if cap and units > cap:
         raise ScopeRefused(f"{named}: line_cuts on {unit_id}, whose {units} acceptance units are over the item cap of "
                            f"{cap}, so the item cap would cut it too; a unit is never cut two ways; no file was written")
@@ -5817,14 +5842,59 @@ class SavedContextSelection:
             return selected
 
         cross, cross_heading, rules = front.partition(PACKET_RULES_HEADING)
-        _, source_end, cross = cross.partition(PACKET_CROSS_HEADING)
+        source, source_end, cross = cross.partition(PACKET_CROSS_HEADING)
         if not source_end or not cross_heading:
             raise ConvertedRefused(f"{self.worknode}: the saved context is missing its cross-plan or plan-wide section")
         cross, _, consumers = cross.partition(PACKET_CONSUMERS_HEADING)
+        self.notes = self.source_notes(source, renderer, context["source_unit_ids"])
         self.cross = headings(cross, context["depends_outside_ids"] + context["owner_contract_ids"] +
                               [ref["decision_id"] for ref in worknode["decision_records"] if ref["source"] == "decision_log"])
         self.consumers = headings(consumers, context["consumer_ids"])
         self.rules = headings(rules, [unit for unit in context["plan_wide_rule_ids"] if unit in index.units])
+
+    def source_notes(self, section: str, renderer: Any, units: list[str]) -> dict[str, str]:
+        notes: dict[str, str] = {}
+        for match in RENDERED_UNIT.finditer(section):
+            unit_id = match[1]
+            if unit_id not in units or unit_id in notes:
+                continue
+            base = renderer.heading(unit_id).split("\n", 1)[0]
+            if not match[0].startswith(base):
+                raise ConvertedRefused(f"{self.worknode}: the saved context's heading for {unit_id} disagrees with its "
+                                       "source index; restore the compile's pinned plans and packet")
+            notes[unit_id] = match[0][len(base):]
+        missing = [unit_id for unit_id in units if unit_id not in notes]
+        if missing:
+            raise ConvertedRefused(f"{self.worknode}: the saved context holds no heading for {', '.join(missing)}; "
+                                   "restore its compiled context file")
+        return notes
+
+
+SLICE_NOTE = re.compile(r" \[this WorkNode builds lines ([0-9]+)-([0-9]+) of its text; lines [0-9]+-[0-9]+ are built "
+                        r"by [^\]|]+(?: and [^\]|]+)*\]")
+
+
+def saved_slice_note_problem(worknode: dict[str, Any], notes: dict[str, str]) -> str | None:
+    spans = {str(part.get("plan_unit_id")): part.get("lines") for part in worknode.get("unit_parts") or []
+             if isinstance(part, dict) and isinstance(part.get("lines"), list)}
+    for unit_id, note in sorted(notes.items()):
+        if unit_id not in spans:
+            continue
+        match = SLICE_NOTE.fullmatch(note)
+        if match is None:
+            return (f"{worknode['worknode_id']}: the saved context's heading for {unit_id} carries {note!r}, and its "
+                    f"unit_parts pins lines {spans[unit_id][0]}-{spans[unit_id][1]}; a sliced WorkNode's packet names "
+                    "its own lines and its siblings in that note, so the packet is not the one this compile wrote")
+        if [int(match[1]), int(match[2])] != list(spans[unit_id]):
+            return (f"{worknode['worknode_id']}: the saved context's heading for {unit_id} says it builds lines "
+                    f"{match[1]}-{match[2]}, and its unit_parts pins lines {spans[unit_id][0]}-{spans[unit_id][1]}; "
+                    "restore its compiled context file")
+    for unit_id, lines in sorted(spans.items()):
+        if notes.get(unit_id, ""):
+            continue
+        return (f"{worknode['worknode_id']}: its unit_parts pins lines {lines[0]}-{lines[1]} of {unit_id}, and the saved "
+                "context's heading carries no slice note; restore its compiled context file")
+    return None
 
 
 def undecorated_context_packet(packet: str) -> str:
@@ -5847,13 +5917,17 @@ def render_saved_converted_context(index: PlanIndex, worknode: dict[str, Any], p
         raise ConvertedRefused(f"{worknode['worknode_id']}: no complete saved context packet accompanies the WorkNode; "
                                "restore its compiled context file")
     selection = SavedContextSelection(index, worknode, front)
+    problem = saved_slice_note_problem(worknode, selection.notes)
+    if problem:
+        raise ConvertedRefused(problem)
     binding = dict(index.references.for_group(worknode["context"]["source_unit_ids"]), named=[])
-    plain = render_context(index, worknode, {}, 0, binding, selection=selection)[0]
+    plain = render_context(index, worknode, {}, 0, binding, selection=selection, notes=selection.notes)[0]
     plain_front = plain.rpartition(PACKET_EXACT_HEADING)[0]
     if plain_front != front:
         raise ConvertedRefused(f"{worknode['worknode_id']}: the saved context cannot be reproduced from these plans; "
                                "restore the compile's pinned plans and packet")
-    annotated = render_context(index, worknode, {}, 0, binding, converted, stats, selection=selection)[0]
+    annotated = render_context(index, worknode, {}, 0, binding, converted, stats, selection=selection,
+                               notes=selection.notes)[0]
     return annotated.rpartition(PACKET_EXACT_HEADING)[0] + split + tail
 
 
@@ -6383,39 +6457,193 @@ def share_chain_problems(known: dict[str, dict[str, Any]], graph: WorkGraph | No
     return problems
 
 
-def line_slice_problems(known: dict[str, dict[str, Any]]) -> list[tuple[list[str], str]]:
-    spans: dict[str, list[tuple[int, int, str]]] = collections.defaultdict(list)
-    for worknode_id, document in known.items():
-        for part in document.get("unit_parts") or []:
-            lines = part.get("lines")
-            if isinstance(lines, list) and len(lines) == 2 and all(isinstance(number, int) for number in lines):
-                spans[str(part.get("plan_unit_id"))].append((lines[0], lines[1], worknode_id))
+SLICE_COVERS = re.compile(r"lines ([0-9]+)-([0-9]+) of its text")
+
+
+def slice_lines(part: dict[str, Any]) -> tuple[int, int] | None:
+    lines = part.get("lines")
+    if not isinstance(lines, list) or len(lines) != 2:
+        return None
+    first, last = lines
+    if not all(isinstance(number, int) and not isinstance(number, bool) for number in (first, last)):
+        return None
+    if not 1 <= first <= last:
+        return None
+    return first, last
+
+
+def slice_part_text(first: int, last: int) -> str:
+    return f"lines {first}-{last} of its text"
+
+
+def slice_leftover_text(ordered: list[tuple[int, int, str]]) -> str:
+    return ("lines " + " and ".join(f"{first}-{last}" for first, last, _ in ordered)
+            + " are built by " + " and ".join(node for _, _, node in ordered))
+
+
+def slice_share_ids(index: PlanIndex, unit_id: str) -> list[str]:
+    return [acceptance_id for item_ids in unit_item_sources(index, unit_id) for acceptance_id in item_ids]
+
+
+def slice_receiver(known: dict[str, dict[str, Any]], graph: WorkGraph | None, node_id: str) -> dict[str, Any] | None:
+    if node_id in known:
+        return known[node_id]
+    return graph.document(node_id) if graph is not None else None
+
+
+def slice_receipt_problems(receiver: dict[str, Any], node_id: str, shares: list[str]) -> list[str]:
+    held = [share for item in receiver.get("acceptance_items") or [] if isinstance(item, dict)
+            for share in item.get("share_ids") or []]
+    problems = [f"the shares {', '.join(shares)} it is sent reach no item of {receiver.get('worknode_id')}; each later "
+                "slice lists the share it received in the items that carry the acceptance unit"
+                for _ in [0] if not set(shares) <= set(map(str, held))]
+    doubled = sorted(share for share, count in collections.Counter(map(str, held)).items() if count > 1)
+    if doubled:
+        problems.append(f"{receiver.get('worknode_id')} lists the share {', '.join(doubled)} in more than one item; a "
+                        "share is received by the one item that carries its acceptance unit")
+    ordering = receiver.get("request", {}).get("ordering", {})
+    before = set(ordering.get("depends_on") or []) | set(ordering.get("required_before_start") or [])
+    if node_id not in before:
+        problems.append(f"{receiver.get('worknode_id')} names {node_id} in neither depends_on nor required_before_start; "
+                        "a slice starts after the slice before it")
+    if node_id not in {str(entry.get("worknode_id")) for entry in receiver.get("prerequisites") or []
+                       if isinstance(entry, dict)}:
+        problems.append(f"{receiver.get('worknode_id')} lists no prerequisite naming {node_id}; a later slice waits on "
+                        "the slice it receives from")
+    return problems
+
+
+def slice_chain_problems(index: PlanIndex, unit_id: str, ordered: list[tuple[int, int, str, dict[str, Any]]],
+                         known: dict[str, dict[str, Any]], graph: WorkGraph | None,
+                         last: int) -> list[tuple[list[str], str]]:
     problems: list[tuple[list[str], str]] = []
-    for unit_id, held in sorted(spans.items()):
-        places = sorted(worknode_id for _, _, worknode_id in held)
-        if len(held) < 2:
+    expected = slice_share_ids(index, unit_id)
+    sent: dict[str, list[str]] = {}
+    for (first, last_line, node, part), (next_first, _, next_node, _) in zip(ordered, ordered[1:]):
+        places = [node, next_node]
+        entries = [entry for entry in part.get("leftovers") or [] if isinstance(entry, dict)]
+        if len(entries) != 1 or str(entries[0].get("worknode_id")) != next_node:
+            named = [str(entry.get("worknode_id")) for entry in entries]
+            problems.append((places, f"{node} leaves {unit_id} over to {', '.join(named) or 'nothing'}; its one leftover "
+                                     f"entry names the slice after it, {next_node}"))
+            continue
+        entry = entries[0]
+        if entry.get("wake") != [{"kind": "dependency_landed", "ref": next_node}]:
+            problems.append((places, f"{node}'s leftover entry wakes on {entry.get('wake')!r}; it wakes on the slice it "
+                                     "names, {\"kind\": \"dependency_landed\", \"ref\": \"%s\"}" % next_node))
+        wanted = f"the obligations at lines {next_first}-{last} of {unit_id}"
+        if entry.get("what") != wanted:
+            problems.append((places, f"{node}'s leftover entry says {entry.get('what')!r}; the share it hands on is the "
+                                     f"whole suffix {wanted!r}, from the next slice's first line to the unit's last"))
+        if sorted(str(acceptance_id) for acceptance_id in entry.get("acceptance_unit_ids") or []) != sorted(expected):
+            problems.append((places, f"{node}'s leftover entry hands on "
+                                     f"{entry.get('acceptance_unit_ids')!r}; the unit's acceptance units are "
+                                     f"{expected}"))
+        shares = [str(share) for share in entry.get("share_ids") or []]
+        wanted_shares = {f"{acceptance_id}#{len(sent.get(acceptance_id, [])) + 1}" for acceptance_id in expected}
+        if len(shares) != len(expected) or any(SHARE_ID.fullmatch(share) is None for share in shares):
+            problems.append((places, f"{node}'s leftover entry lists shares {shares!r}; every acceptance unit it hands on "
+                                     "gets one <id>#<n>"))
+        else:
+            for acceptance_id in expected:
+                sent.setdefault(acceptance_id, []).append(shares[expected.index(acceptance_id)])
+            named_ids = {SHARE_ID.fullmatch(share)["id"] for share in shares}
+            if named_ids != set(expected):
+                problems.append((places, f"{node}'s shares {shares} are not one per acceptance unit of {unit_id} "
+                                         f"({', '.join(expected)})"))
+        receiver = slice_receiver(known, graph, next_node)
+        if receiver is None:
+            problems.append((places, f"{next_node}, the slice {node} hands {unit_id} on to, has neither a file in this "
+                                     "check nor a document in the WorkGraph receipt, so its receipt of the share is "
+                                     "unknown; pass its file with --worknodes or a receipt that holds it"))
+        else:
+            problems.extend((places, text) for text in slice_receipt_problems(receiver, node, shares))
+        unused = wanted_shares - set(shares)
+        if unused:
+            problems.append((places, f"{node}'s shares {shares} skip {', '.join(sorted(unused))}; each slice numbers its "
+                                     "shares on from the ones the slices before it sent"))
+    first, last_line, node, part = ordered[-1]
+    outgoing = [str(entry.get("worknode_id")) for entry in part.get("leftovers") or [] if isinstance(entry, dict)]
+    siblings = {other for _, _, other, _ in ordered[:-1]}
+    if siblings & set(outgoing):
+        problems.append(([node], f"{node} is the last slice of {unit_id} and still leaves it over to "
+                                 f"{', '.join(sorted(siblings & set(outgoing)))}; the last slice leaves nothing over"))
+    return problems
+
+
+def line_slice_problems(known: dict[str, dict[str, Any]], graph: WorkGraph | None = None,
+                        index: PlanIndex | None = None,
+                        converted: ConvertedPlans | None = None) -> list[tuple[list[str], str]]:
+    held: dict[str, list[tuple[int, int, str, dict[str, Any]]]] = collections.defaultdict(list)
+    problems: list[tuple[list[str], str]] = []
+    for worknode_id, document in known.items():
+        seen: collections.Counter[str] = collections.Counter()
+        for part in document.get("unit_parts") or []:
+            if not isinstance(part, dict):
+                continue
+            unit_id = str(part.get("plan_unit_id"))
+            if "lines" not in part:
+                if SLICE_COVERS.fullmatch(str(part.get("covers") or "")):
+                    problems.append(([worknode_id], f"{worknode_id} says it covers lines of {unit_id} and carries no "
+                                                    "lines; a slice names lines [first, last], two whole numbers "
+                                                    "1-based and inclusive in the label checklist's numbering"))
+                continue
+            seen[unit_id] += 1
+            span = slice_lines(part)
+            if span is None:
+                problems.append(([worknode_id], f"{worknode_id} names lines {part.get('lines')!r} for {unit_id}; lines "
+                                                "is two whole numbers with 1 <= first <= last"))
+                continue
+            held[unit_id].append((span[0], span[1], worknode_id, part))
+        for unit_id, count in sorted(seen.items()):
+            if count > 1:
+                problems.append(([worknode_id], f"{worknode_id} names lines for {unit_id} in {count} unit_parts entries; "
+                                                "a WorkNode holds one slice of a unit"))
+    for unit_id, slices in sorted(held.items()):
+        places = sorted({node for _, _, node, _ in slices})
+        if len(slices) < 2:
             problems.append((places, f"{unit_id}'s lines are built by one WorkNode only; the slices of a unit are two "
                                      "or more WorkNodes that tile its text from line 1"))
             continue
-        ordered = sorted(held)
+        last = unit_text_lines(index, unit_id, converted) if index is not None and converted is not None else None
+        if last is None:
+            problems.append((places, f"{unit_id}'s slices cannot be told from words alone: this check has no converted "
+                                     "plans for it, so the unit's last line is unknown; run check with "
+                                     "--converted-plans and the manifest that lists its plan"))
+            continue
+        ordered = sorted(slices)
         if ordered[0][0] != 1:
             problems.append((places, f"{unit_id}'s slices start at line {ordered[0][0]} ({ordered[0][2]}); the slices "
                                      "of a unit tile its text from line 1"))
-        for (first, last, node), (next_first, next_last, next_node) in zip(ordered, ordered[1:]):
-            if last < first or next_last < next_first:
-                problems.append(([node, next_node], f"{unit_id}'s slices {node} lines {first}-{last} and {next_node} "
-                                                    f"lines {next_first}-{next_last} name no lines; a slice runs from "
-                                                    "its first line to its last"))
-            elif next_first > last + 1:
-                problems.append(([node, next_node], f"{unit_id}'s slices {node} lines {first}-{last} and {next_node} "
-                                                    f"lines {next_first}-{next_last} leave lines {last + 1}-"
+        if ordered[-1][1] != last:
+            problems.append((places, f"{unit_id}'s slices end at line {ordered[-1][1]} ({ordered[-1][2]}); the unit's "
+                                     f"last line is {last}, so the slices tile its text to its end"))
+        for part in [entry[3] for entry in ordered]:
+            first, last_line = part["lines"]
+            if part.get("covers") != slice_part_text(first, last_line):
+                problems.append((places, f"{part.get('covers')!r} does not say lines {first}-{last_line}; a slice's "
+                                         "covers is \"lines <first>-<last> of its text\""))
+        for first, last_line, node, part in ordered:
+            others = [(low, high, other) for low, high, other, _ in ordered if other != node]
+            if not others:
+                continue
+            wanted = slice_leftover_text(others)
+            if part.get("leftover") != wanted:
+                problems.append((places, f"{node}'s leftover is {part.get('leftover')!r}; its lines are built by the "
+                                         f"other slices, so it reads {wanted!r}"))
+        for (first, last_line, node, _), (next_first, next_last, next_node, _) in zip(ordered, ordered[1:]):
+            if next_first > last_line + 1:
+                problems.append(([node, next_node], f"{unit_id}'s slices {node} lines {first}-{last_line} and {next_node} "
+                                                    f"lines {next_first}-{next_last} leave lines {last_line + 1}-"
                                                     f"{next_first - 1} built by no WorkNode; the slices of a unit tile "
                                                     "its text with no gap"))
-            elif next_first <= last:
-                problems.append(([node, next_node], f"{unit_id}'s slices {node} lines {first}-{last} and {next_node} "
+            elif next_first <= last_line:
+                problems.append(([node, next_node], f"{unit_id}'s slices {node} lines {first}-{last_line} and {next_node} "
                                                     f"lines {next_first}-{next_last} both build lines "
-                                                    f"{next_first}-{last}; the slices of a unit tile its text with no "
-                                                    "overlap"))
+                                                    f"{next_first}-{last_line}; the slices of a unit tile its text with "
+                                                    "no overlap"))
+        if index is not None:
+            problems.extend(slice_chain_problems(index, unit_id, ordered, known, graph, last))
     return problems
 
 
@@ -8845,7 +9073,7 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
                    decision_store: Path | None = None, for_gate: bool = False, t3_tags: T3Tags | None = None,
                    prerequisite_paths: list[Path] | None = None, receipt: dict[str, Any] | None = None,
                    t3_refs: T3Refs | None = None, catalogue: ScreenCatalogue | None = None,
-                   bind_folder: Path | None = None) -> list[str]:
+                   bind_folder: Path | None = None, converted: ConvertedPlans | None = None) -> list[str]:
     notes = [] if notes is None else notes
     require_filled = require_filled or for_dispatch or for_gate
     handing = for_gate or for_dispatch
@@ -9236,9 +9464,20 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         for places, text in share_chain_problems(known, graph):
             bound = handing or any(compiled_from(known[place], ROUND8_CHECKS_FROM) for place in places if place in known)
             (problems if bound else notes).append(f"{', '.join(places)}: {text}")
-    for places, text in line_slice_problems(known):
+    slice_known = dict(known)
+    if graph is not None:
+        for unit_id in sorted({str(part.get("plan_unit_id")) for document in known.values()
+                               for part in document.get("unit_parts") or []
+                               if isinstance(part, dict) and "lines" in part}):
+            for node_id in sorted(graph.nodes):
+                if node_id in slice_known:
+                    continue
+                document = graph.document(node_id)
+                if document is not None and unit_id in graph.units_of(node_id):
+                    slice_known[node_id] = document
+    for places, text in line_slice_problems(slice_known, graph, index, converted):
         bound = handing or any(compiled_from(known[place], LINE_SLICE_CHECKS_FROM) for place in places if place in known)
-        (problems if bound else notes).append(f"{', '.join(places)}: {text}")
+        (problems if bound else notes).append(f"{', '.join(places)}: {text}; {LINE_SLICE_MANAGING_STEP}")
     ordered = collections.defaultdict(set)
     for path in paths:
         worknode = json.loads(path.read_text(encoding="utf-8"))
@@ -12850,7 +13089,7 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
     ("unfilled", ANY_VERSION, FILLED, "", "no __fill__ gap remains"),
     ("unit-parts", ANY_VERSION, EVERY_RUN, "", "unit_parts name exactly the source units"),
     ("unit-held-once", ANY_VERSION, EVERY_RUN, "", "no source unit is held whole by two WorkNodes"),
-    ("line-slices", LINE_SLICE_CHECKS_FROM, EVERY_RUN, "", "the slices of one unit, the WorkNodes whose unit_parts "
+    ("line-slices", LINE_SLICE_CHECKS_FROM, EVERY_RUN, HANDING, "the slices of one unit, the WorkNodes whose unit_parts "
                                                             "entry for it carries lines, are two or more and tile its "
                                                             "text from line 1 with no gap and no overlap; from 0.14.1 "
                                                             "an earlier file's slices are a note naming the managing "
@@ -13223,9 +13462,14 @@ CHECK_LIST: tuple[tuple[str, tuple[int, ...] | str, str, str, str], ...] = (
                                                               "check_ids may be empty with no test_gaps when "
                                                               "evidence records that no required runnable case "
                                                               "exists on that surface; packed_checks is allowed "
-                                                              "only on an outside item (one whose check an outside "
-                                                              "rule lists), each packed check one an outside rule "
-                                                              "lists, and is refused on any other item, naming it"
+                                                              "on any item, each packed check a full check in the "
+                                                              "same form as the item's check with its own check id, "
+                                                              "and still one item toward the cap; an item that "
+                                                              "carries this WorkNode's outside groups is an outside "
+                                                              "item (one whose check an outside rule lists), every "
+                                                              "packed check on it is one an outside rule lists, and "
+                                                              "a packed check carrying an outside group on any other "
+                                                              "item is refused, naming the item"
                                                               "; amendment 18: in the set or outside is decided per "
                                                               "callable (contract, rule, surface, surface_ref): a "
                                                               "set-mate holding the unit whole decides only the "
@@ -13862,6 +14106,10 @@ def main(argv: list[str] | None = None) -> int:
                        help="screen catalogue.json: a gui WorkNode without design_source is a problem only when the "
                             "catalogue maps no shot for its context.screen, and --for-dispatch checks design_source.manifest "
                             "against its sha256")
+    check.add_argument("--converted-plans", type=Path, default=None,
+                       help="JSON manifest of the plans' converted copies: the line-slices check then cuts each unit "
+                            "against the last line the label checklist numbers, and refuses a set of slices it cannot "
+                            "measure without it")
     check.add_argument("--bind", type=Path, default=None,
                        help="the bind folder (default bind/ beside the first --workgraph receipt), read on --for-gate "
                             "and --for-dispatch: <worknode_id>/<content_sha256>.g<generation>.gate.<n>.json gate "
@@ -14354,6 +14602,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "check":
         notes: list[str] = []
         receipt: dict[str, Any] = {}
+        converted = None
+        if args.converted_plans is not None:
+            try:
+                converted = ConvertedPlans(args.converted_plans, args.root)
+            except ConvertedRefused as error:
+                print(f"check refused: {error}")
+                return 2
         problems = check_worknodes(index, args.paths, args.schema, args.filled, args.max_items, notes, bind_folder=args.bind,
                                    graph=WorkGraph(args.workgraph) if args.workgraph else None,
                                    for_dispatch=args.for_dispatch, hosts=hosts, skip_registers_in=args.skip_registers_in,
@@ -14361,7 +14616,8 @@ def main(argv: list[str] | None = None) -> int:
                                    t3_tags=T3Tags(args.t3_tags) if args.t3_tags else None,
                                    prerequisite_paths=args.worknodes, receipt=receipt,
                                    t3_refs=T3Refs(args.t3_refs_root) if args.t3_refs_root else None,
-                                   catalogue=ScreenCatalogue(args.screen_catalogue) if args.screen_catalogue else None)
+                                   catalogue=ScreenCatalogue(args.screen_catalogue) if args.screen_catalogue else None,
+                                   converted=converted)
         for note in notes:
             print(f"note: {note}")
         for problem in problems:
