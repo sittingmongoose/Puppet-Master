@@ -6472,7 +6472,7 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+      "sha256": "a3f05adeff8596e771445ca4a93927de25f6ae80521db1d811247cbe7ee74e5e",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 769,
@@ -9339,7 +9339,7 @@
         "unverified_execution_completion",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "156364082cfb812fc8684a3ec016c0f4e7122ec96651d2dd08652de8c3e6b25c",
+      "sha256": "0c2e3ff000457b3d883d11a4989ee6cef2d865e11b23db1972249f02a3961ba7",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 156,
@@ -14588,7 +14588,7 @@
         "future Doctor descriptor registry fixtures",
         "future Doctor report export native handler"
       ],
-      "line_count": 10488,
+      "line_count": 10487,
       "path": "Plans/newtools.md",
       "plan_unit_count": 163,
       "plan_unit_ids": [
@@ -14920,7 +14920,7 @@
         "web_tool_search_site_reader",
         "worktree_config_cleanup_boundary"
       ],
-      "sha256": "caf05fb9dab1e1bc4ebae4a9bf8854defd5f4402ccc8314baeb2d56627a43b2f",
+      "sha256": "0c819e1ea6eee9392c7d25037bf26dae497caff3515ec005cc06749cc485612b",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 163
@@ -20256,7 +20256,7 @@
         "workspace_tab_identity_drift",
         "worktree_owner_boundary_drift"
       ],
-      "sha256": "5f6f8cf2ee00e19b50d8b1db8e0e91dafd94721e2a9cb1e4c2e4cc33d3d64e5a",
+      "sha256": "ac4d2661092b6885dba23a125fb0c8ea2dcbf680d8614a64e640ba0a5b7097ba",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 195,
@@ -21742,7 +21742,7 @@
         "scripts/pm_home_layout_v2_slot_receipt.py",
         "scripts/pm_setup_validation_oracles.py"
       ],
-      "line_count": 80077,
+      "line_count": 80085,
       "path": "Plans/storage-plan.md",
       "plan_unit_count": 804,
       "plan_unit_ids": [
@@ -22731,7 +22731,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+      "sha256": "012f12abe2df0ae1b61c515a1a95ca36994da2705432ce6f76878df45a825148",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 783,
@@ -25365,7 +25365,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-09T00:05:15Z",
+  "generated_at_utc": "2026-12-09T02:01:56Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

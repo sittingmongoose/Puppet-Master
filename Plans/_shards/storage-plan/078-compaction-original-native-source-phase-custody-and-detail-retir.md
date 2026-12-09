@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L30104-L30311
+Source lines: L30104-L30313
 
-Source SHA256: `f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff`
+Source SHA256: `012f12abe2df0ae1b61c515a1a95ca36994da2705432ce6f76878df45a825148`
 
 ---
 
@@ -118,14 +118,16 @@ canonical_text: >-
   The original installed Compaction source role authenticates exact CURRENT, manifest,
   sequence allocator and pending/active generation controls. It preserves whole source
   and receipt custody while publishing the dual-entry manifest before CURRENT and
-  activating the complete target in one original index transaction.
+  activating the complete target by committing the derived index activation first,
+  then the canonical pointer change and pending clear; a crash between leaves a derived
+  orphan that is rebuilt or discarded.
 gui_related: false
 gui_classification_reason: Defines native source and storage authority without visual presentation.
-depends_on: [SP-182, SP-236, SP-278, SP-279, SP-286, CV-339, DL-045]
+depends_on: [SP-182, SP-236, SP-278, SP-279, SP-286, CV-339, DL-045, SP-340]
 unblocks: []
 acceptance_criteria:
   - Five exact closed canonical MessagePack families bind original native source controls; actual installation and complete source membership are required beyond schema/hash equality.
-  - CURRENT remains sole visibility authority; exact dual-entry manifest precedes its synchronized replacement, and one original transaction activates target and clears pending.
+  - CURRENT remains sole visibility authority; exact dual-entry manifest precedes its synchronized replacement; activation commits the derived index activation first, then the canonical pointer change and pending clear, and a crash between leaves a derived orphan that is rebuilt or discarded.
   - Active carrier is excluded from closed-input policy/removals and carried unchanged with original receipt coordinates and exact segment-generation joins.
   - Fresh original SP-278 seed allocation, complete roots/datasets/frontiers and exact durable 4096-ID assignment custody preserve unrelated and historical authority.
   - Actual native publishers enforce complete independent original expectations after every returning helper; third-state controls fence without rollback of genuine effects.

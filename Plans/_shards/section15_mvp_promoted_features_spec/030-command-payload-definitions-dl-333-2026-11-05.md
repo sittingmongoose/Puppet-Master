@@ -4,7 +4,7 @@ Source: `Plans/Section15_MVP_Promoted_Features_Spec.md`
 
 Source lines: L14323-L19428
 
-Source SHA256: `5f6f8cf2ee00e19b50d8b1db8e0e91dafd94721e2a9cb1e4c2e4cc33d3d64e5a`
+Source SHA256: `ac4d2661092b6885dba23a125fb0c8ea2dcbf680d8614a64e640ba0a5b7097ba`
 
 ---
 
@@ -2259,7 +2259,7 @@ canonical_text: 'dev.session.started 1.0.0 — newly authored owner contract, in
   workflow.
 
   Scope: project_only; EventRecord.project_id equals actual payload.project_id; EventRecord.run_id equals payload.run_id
-  when linked and is null when no actual Run is linked. Optional thread/terminal/DAP/browser ids are actual owner
+  when linked and is null when no actual Run is linked. Optional thread/terminal/DAP ids are actual owner
   joins, never guessed or invented.
 
   Identity: stable original event_id allocated once; Idempotency key is sha256(canonical MessagePack array ["dev.session.started",
@@ -2450,7 +2450,7 @@ canonical_text: 'dev.session.stopping 1.0.0 — newly authored owner contract, i
   publication. This is managed workflow intent, not proof a PTY or DAP process terminated.
 
   Scope: project_only; EventRecord.project_id equals actual payload.project_id; EventRecord.run_id equals payload.run_id
-  when linked and is null when no actual Run is linked. Optional thread/terminal/DAP/browser ids are actual owner
+  when linked and is null when no actual Run is linked. Optional thread/terminal/DAP ids are actual owner
   joins, never guessed or invented.
 
   Identity: stable original event_id allocated once; Idempotency key is sha256(canonical MessagePack array ["dev.session.stopping",
@@ -2643,7 +2643,7 @@ canonical_text: 'dev.session.stopped 1.0.0 — newly authored owner contract, in
   path. The BrowserSession may remain open. Never turn a workflow stop into a fabricated terminal exit or DAP termination.
 
   Scope: project_only; EventRecord.project_id equals actual payload.project_id; EventRecord.run_id equals payload.run_id
-  when linked and is null when no actual Run is linked. Optional thread/terminal/DAP/browser ids are actual owner
+  when linked and is null when no actual Run is linked. Optional thread/terminal/DAP ids are actual owner
   joins, never guessed or invented.
 
   Identity: stable original event_id allocated once; Idempotency key is sha256(canonical MessagePack array ["dev.session.stopped",
@@ -2835,7 +2835,7 @@ canonical_text: 'dev.session.restarting 1.0.0 — newly authored owner contract,
   Restart intent is not successful replacement launch; dev.session.started records that later outcome separately.
 
   Scope: project_only; EventRecord.project_id equals actual payload.project_id; EventRecord.run_id equals payload.run_id
-  when linked and is null when no actual Run is linked. Optional thread/terminal/DAP/browser ids are actual owner
+  when linked and is null when no actual Run is linked. Optional thread/terminal/DAP ids are actual owner
   joins, never guessed or invented.
 
   Identity: stable original event_id allocated once; Idempotency key is sha256(canonical MessagePack array ["dev.session.restarting",
