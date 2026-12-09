@@ -63485,7 +63485,7 @@ body[data-ph-drawer][data-ph-resizing] div.pm56-host .history-flyout, body[data-
   
   max-height: max(var(--orbit-dial-w), 232px);
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: auto;
   scrollbar-width: thin;
   opacity: 0;
   transition: opacity 200ms var(--ease) 60ms;
@@ -131311,6 +131311,17 @@ PLACE.sizeEnd = function (sc, end) {
   end.style.height = Math.round(next * 100) / 100 + 'px';
   if (followEnd) o55pWrite(sc, sc.scrollHeight - sc.clientHeight);
 };
+PLACE.sizeEndNow = function (sc) {
+  if (!sc || !sc.isConnected) return;
+  const cs = getComputedStyle(sc);
+  o55pBoxHeights.set(sc, sc.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0));
+  const blocks = sc.querySelectorAll('[data-workspace-block]'), block = blocks[blocks.length - 1];
+  const body = block && block.querySelector('[data-continuous-workspace-body]');
+  if (!body) return;
+  o55pBoxHeights.set(body, body.getBoundingClientRect().height);
+  for (const s of body.querySelectorAll('[data-section-id]')) if (s.parentElement.closest('[data-section-id]') === null) o55pBoxHeights.set(s, s.getBoundingClientRect().height);
+  this.sizeEnd(sc);
+};
 sizeSettingsEndSpace = function (scroller, end) {
   /* The place observer supplies both the scroller and section sizes in one delivery. No live geometry read is
      needed here: a different observer may already have dirtied style by the time this callback runs. */
@@ -134486,16 +134497,19 @@ window.addEventListener('pointerdown', e => { if (e.isTrusted) o55fsPressed = e.
    and the note may still complete. R153 M1: the note read only the key's target, so after a press on the roster's
    background (focus on the body) it was armed while Chrome gave End to the roster, and a pending wheel's move of the
    document was landed as End's (RTX 3090: the document went 5,235 px down in 7 of 9 trials; main 120 px). */
-function o55fsEdgeOwner(e, sc, end) {
-  if (e.shiftKey || e.altKey || (O55FS_MAC ? e.ctrlKey : e.metaKey)) return 'other';
+function o55fsKeyOwner(e, sc, dir, own) {
   const t = e.target;
   if (t && t.nodeType === 1 && (t.isContentEditable || t.closest(O55FS_EDGE_TEXT))) return 'other';
   const from = !t || t === document.body || t === document.documentElement ? o55fsPressed : t;
   if (!(from instanceof Node) || !from.isConnected) return 'unknown';
   if (!sc.contains(from)) return 'other';
   const el = from instanceof Element ? from : from.parentElement;
-  if ((el && el.closest(O55FS_EDGE_OWN)) || o55fsInnerTakes(from, sc, end ? 1 : -1)) return 'other';
+  if ((el && el.closest(own)) || o55fsInnerTakes(from, sc, dir)) return 'other';
   return 'doc';
+}
+function o55fsEdgeOwner(e, sc, end) {
+  if (e.shiftKey || e.altKey || (O55FS_MAC ? e.ctrlKey : e.metaKey)) return 'other';
+  return o55fsKeyOwner(e, sc, end ? 1 : -1, O55FS_EDGE_OWN);
 }
 window.addEventListener('keydown', e => {
   if (!e.isTrusted || e.isComposing || e.defaultPrevented) return;
@@ -134510,6 +134524,41 @@ window.addEventListener('keydown', e => {
   /* the note's take-over, as if the document had started toward that edge: the landing and its three-frame hold */
   o55fsEdge = { at: performance.now(), end, top: sc.scrollTop + (end ? -1 : 1) };
   o55fsEdgeScroll(sc);
+});
+const O55FS_PAGE_STEP = 0.875, O55FS_PAGE_OVERLAP = O55FS_MAC ? 40 : Infinity, O55FS_LINE_STEP = 40;
+const O55FS_STEP_OWN = {
+  page: O55FS_EDGE_OWN + ', select, [role="combobox"]',
+  space: O55FS_EDGE_OWN + ', button, summary, select, input, audio, video, [role="button"], [role="checkbox"], [role="switch"], [role="radio"], [role="combobox"]',
+  line: O55FS_EDGE_OWN + ', select, audio, video, input[type="radio"], [role="radio"], [role="radiogroup"], [role="combobox"], [role="toolbar"]'
+};
+let o55fsStepBusy = false, o55fsStepDone = -Infinity;
+function o55fsStepDrawn() {
+  requestAnimationFrame(() => {
+    const ch = new MessageChannel();
+    ch.port1.onmessage = () => { o55fsStepBusy = false; o55fsStepDone = performance.now(); };
+    ch.port2.postMessage(0);
+  });
+}
+window.addEventListener('keydown', e => {
+  if (!e.isTrusted || e.isComposing || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (!Object.prototype.hasOwnProperty.call(O55FS_STEP_KEYS, e.key)) return;
+  const space = e.key === ' ' || e.key === 'Spacebar', line = e.key === 'ArrowDown' || e.key === 'ArrowUp';
+  if (e.shiftKey && !space) return;
+  const sc = root.querySelector('#settings-document');
+  const queued = e.repeat && (o55fsStepBusy || e.timeStamp < o55fsStepDone);
+  if (!sc || (!queued && !o55fsCold(sc)) || !o55fsInteractive()) return;
+  const dir = space && e.shiftKey ? -1 : O55FS_STEP_KEYS[e.key];
+  if (o55fsKeyOwner(e, sc, dir, space ? O55FS_STEP_OWN.space : line ? O55FS_STEP_OWN.line : O55FS_STEP_OWN.page) !== 'doc') return;
+  const top = sc.scrollTop, max = sc.scrollHeight - sc.clientHeight;
+  if (dir > 0 ? top >= max - 1 : top <= 0) return;
+  e.preventDefault();
+  if (queued) return;
+  const cs = getComputedStyle(sc), view = sc.clientHeight - (parseFloat(cs.scrollPaddingTop) || 0) - (parseFloat(cs.scrollPaddingBottom) || 0);
+  const by = line ? O55FS_LINE_STEP : Math.max(1, Math.floor(Math.max(view * O55FS_PAGE_STEP, view - O55FS_PAGE_OVERLAP)));
+  o55fsStepBusy = true;
+  sc.scrollTo({ top: Math.max(0, Math.min(max, top + dir * by)), behavior: 'instant' });
+  o55fsMountNear(sc, dir); o55fsFillNear(sc); o55fsShowNear(sc);
+  o55fsStepDrawn();
 });
 root.addEventListener('wheel', () => { o55fsEdge = null; o55fsEdgeHeld = null; o55fsStepAt = -Infinity; }, { capture: true, passive: true });
 root.addEventListener('pointerdown', () => { o55fsEdge = null; o55fsEdgeHeld = null; o55fsStepAt = -Infinity; }, { capture: true, passive: true });
@@ -134528,6 +134577,10 @@ function o55fsMountEdge(sc, end) {
 }
 function o55fsEdgeLand(sc, end) {
   o55fsMountEdge(sc, end);
+  if (end) {
+    sc.scrollTo({ top: sc.scrollHeight - sc.clientHeight, behavior: 'instant' });
+    o55fsFillNear(sc); o55fsShowNear(sc); PLACE.sizeEndNow(sc);
+  }
   /* INTEG4 fix 1 (A152 M3): the landing is the page's own scroll, and its last pixel a smooth one. Chrome's keyboard
      End/Home animation keeps running after an instant landing and dragged a wheel up made as the bottom appeared back
      to the bottom (RTX 3090: 6 of 6 view-scale wheels and 6 of 6 120 px notches lost). A programmatic smooth scroll
@@ -134571,12 +134624,23 @@ function o55fsEdgeScroll(sc) {
   requestAnimationFrame(keep);
   return true;
 }
+const o55fsScrollTops = new WeakMap();
+function o55fsRevealJump(sc) {
+  const was = o55fsScrollTops.get(sc) || 0, top = sc.scrollTop;
+  o55fsScrollTops.set(sc, top);
+  if (Math.abs(top - was) < sc.clientHeight * O55FS_JUMP) return;
+  const view = sc.getBoundingClientRect();
+  for (const s of sc.querySelectorAll('.section-block.will-reveal')) {
+    if (s.closest('details:not([open])') || !o55fsInView(s.getBoundingClientRect(), view)) continue;
+    s.classList.remove('will-reveal'); s.classList.add('is-revealed', 'pm51-instant');
+  }
+}
 root.addEventListener('scroll', e => {
   if (e.target.id !== 'settings-document') { o55fsEdge = null; return; }
   o55fsEdgeScroll(e.target);
   if (o55fsWheeling()) o55fsMountNear(e.target);
   else if (o55fsStepping()) o55fsMountNear(e.target, o55fsStepDir);
-  o55fsFillNear(e.target); o55fsShowNear(e.target);
+  o55fsFillNear(e.target); o55fsShowNear(e.target); o55fsRevealJump(e.target);
 }, true);
 /* FO-250: the show and mount above run in the scroll event, before the main thread's frame, which only helps when that
    frame is the first to draw the new position. Where the settings document is a composited scroller (macOS always,
@@ -145516,7 +145580,7 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
     rfSeed();
     const tab = PM51.tab(ID, 'home');
     const body = tab === 'servers' ? renderServers() + sshSection() + keysSection() : tab === 'devices' ? renderDevices() : tab === 'away' ? renderAway() : tab === 'move' ? renderMove() : renderHome();
-    return PM51.page({ id: ID, key: KEY, tabs: TABS, active: tab, body, quiet: [
+    return PM51.page({ id: ID, key: KEY, tabs: TABS, active: tab, owns: ['servers-list'], body, quiet: [
       { label: 'Check server and devices', action: 'pm51-servers-diagnostics', data: { scope: tab } },
       { label: 'How servers and devices work', action: 'pm51-servers-help' }
     ] });
@@ -182501,7 +182565,7 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
      own scrim and cover (round 3), and the page's NieR focus reticle, which has to draw over the window: FO-253 round 4,
      the always-on data-o55-solid hid the reticle with the app, so Tab in NieR onboarding showed no focus mark at all
      (cheap review 3, M1). Nothing else of the page is free: the app beneath and the page's other NieR effects stay held. */
-  const FREE = new Set(['pm-o55-onboarding', 'pm-hover-tag-root', 'o55-demo', SCRIM, 'o55-open-cover', 'o55np-reticle', 'psmMenu']);
+  const FREE = new Set(['pm-o55-onboarding', 'pm-hover-tag-root', 'o55-demo', SCRIM, 'o55-open-cover', 'o55np-reticle', 'psmMenu', 'lg-post']);
   const free = (n) => !!n && (n.tagName === 'SCRIPT' || FREE.has(n.id));
   const html = document.documentElement;
   const raf = (fn) => ((window.O55 && window.O55.motion && window.O55.motion.real && window.O55.motion.real.raf) || window.requestAnimationFrame.bind(window))(fn);
@@ -344295,7 +344359,7 @@ try {
      P1000, 2026-10-16). Only an opening menu syncs at once (hotSync). afterLayout(fn) runs fn there too (a rim bake's
      step). A request made inside that delivery waits for the next frame's layout, as a fresh observation made there
      would be skipped and reported as a ResizeObserver loop error. */
-  var postEl = null, postRO = null, postQ = false, postOn = false, postFns = [], postRunning = false;
+  var postEl = null, postRO = null, postQ = false, postOn = false, postFns = [], postRunning = false, POST_PROBE_DEPTH = 96;
   /* above 0 while a sync runs inside a frame (its frame callback, a follow observer's report; afterLayout's is
      postRunning): what it makes is drawn in that frame (carry) */
   var frameSync = 0;
@@ -344328,9 +344392,16 @@ try {
       } finally { postRunning = false; }
     });
     if (!postEl || !postEl.isConnected) {
-      postEl = el('i', { id: 'lg-post', 'aria-hidden': 'true' });
-      postEl.style.cssText = 'position:fixed;left:-8px;top:-8px;width:2px;height:2px;pointer-events:none;visibility:hidden';
-      document.body.appendChild(postEl);
+      var postHost = el('i', { id: 'lg-post', 'aria-hidden': 'true' });
+      postHost.style.cssText = 'position:fixed;left:-8px;top:-8px;width:2px;height:2px;pointer-events:none;visibility:hidden;contain:strict';
+      postEl = postHost;
+      for (var postDepth = 0; postDepth < POST_PROBE_DEPTH; postDepth++) {
+        var postInner = document.createElement('i');
+        postInner.style.cssText = 'display:block;width:2px;height:2px';
+        postEl.appendChild(postInner);
+        postEl = postInner;
+      }
+      document.body.appendChild(postHost);
     }
     postOn = true;
     if (postRunning) requestAnimationFrame(function () { if (postOn) postRO.observe(postEl); });
@@ -344369,6 +344440,7 @@ try {
      timer and the next frame's layout (100-217 ms, 2 to 13 frames, 8 presses of 10 on the 12e page). In motion the press
      has already moved the chip, and these marks wait as before */
   var CHOSEN_HOT = '.pmw-tab';
+  var CHOSEN_CLASS_HOT = '#pm-settings-root .rail-scroll :is(.side-link[data-action="home"], .domain-link)';
   function generatedMutation(rec) {
     var t = rec.target;
     if (t.nodeType === 1 && t.closest(GENERATED)) return true;
@@ -344420,6 +344492,7 @@ try {
       if (recs[i].attributeName === 'open' && t.tagName === 'DETAILS') { hot = true; dirtyScope(t); if (t.open) bakeSoon(t); }
       if (t.matches(HOT)) { hot = true; if (t.matches(MENU_HOT)) menuHot = true; }
       else if (recs[i].attributeName === 'data-active' && t.matches(CHOSEN_HOT) && (quiet == null ? (quiet = reduced()) : quiet)) hot = true;
+      else if (recs[i].attributeName === 'class' && t.matches(CHOSEN_CLASS_HOT) && /(^|\s)active(\s|$)/.test(recs[i].oldValue || '') !== t.classList.contains('active') && (quiet == null ? (quiet = reduced()) : quiet)) hot = true;
       else for (var j = 0; j < recs[i].addedNodes.length; j++) { var nd = recs[i].addedNodes[j]; if (nd.nodeType === 1 && (nd.matches(HOT) || nd.matches('#panel-usage .pmu-card') || (nd.querySelector && nd.querySelector('.pmr-menu-list, #panel-usage .pmu-card, #pm-settings-root .segmented')))) { hot = true; if (area && (nd.matches(MENU_HOT) || (nd.querySelector && nd.querySelector('.pmr-menu-list')))) menuHot = true; break; } }
     }
     if (!relevant) return;
