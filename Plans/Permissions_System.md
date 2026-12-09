@@ -50,7 +50,7 @@ ContractRef: Primitive:DRYRules, ContractName:Plans/DRY_Rules.md
 
 Permission prompts are no longer session-centric or under-bound: `ask -> deny unless HITL at current tier boundary` is a deprecated tier-era behavior, and the active blocked-overlay flow requires HITL, `/account`, `/lane/run/account`, shared-runtime, actor, lane, run, account, and operational identity scope on approval snapshots and approval caching.
 
-Session-scoped approval logic, permission session cache, reject cascade, and OpenCode SSE/session isolation must resolve through actor/lane-aware boundaries: the explicit `/actor/lane` scope key includes actor, run, lane, account, and package/seam context before approval reuse. The permission layer must not mix tier-boundary governance with tool-level HITL approval semantics; tier-boundary language is compatibility only, while tool-level approval, HITL approval, and blocked-state approval use the shared approval scope and permission snapshot fields.
+Session-scoped approval logic, permission session cache, reject cascade, and OpenCode SSE/session isolation must resolve through actor/lane-aware boundaries: the explicit `/actor/lane` scope key includes actor, run, lane, account, and package/seam context before approval reuse; for a For session approval in an Assistant Chat session, run leaves that key (section 6.1). The permission layer must not mix tier-boundary governance with tool-level HITL approval semantics; tier-boundary language is compatibility only, while tool-level approval, HITL approval, and blocked-state approval use the shared approval scope and permission snapshot fields.
 
 Permission resolution and approval carryover/cascade are execution-entity scoped. Lane, package, `/lane/account`, effective-account, and effective account `/identity` facts remain part of the approval snapshot, and blocked cards must explain which effective account/identity would have executed before any `/cascade` or reject-cascade reuse applies.
 
@@ -510,7 +510,7 @@ ContractRef: Plans/FinalGUISpec.md#15.7 Permission approval card widget
 Core rules:
 - This section owns tool permission-key taxonomy and preset vocabulary.
 - Approval-card summaries and session-approval behavior are owned by `## 6. Ask flow semantics`.
-- The durable approval path owns permanent permission reuse. A `for session` grant expires with the session/run context, while an `always` grant is the only approval shape that can be reused permanently and must remain inspectable through the permission/audit surfaces.
+- The durable approval path owns permanent permission reuse. A `for session` grant lasts for the current session (every run of an Assistant Chat session, otherwise the run it was granted in; section 6.1), while an `always` grant is the only approval shape that can be reused permanently and must remain inspectable through the permission/audit surfaces.
 
 Labels and values:
 - tool permission keys
@@ -553,7 +553,7 @@ Core rules:
 
 ### 6.1 Approval UX, recovery, and audit visibility
 
-The approval UI preserves deny, once, for session and always. Once authorizes one invocation; for session is ephemeral under approval_scope_key. Always is the durable person-choice path through the canonical Project/Computer/Everywhere rule owner with explicit, non-preselected place and pattern; paths never offer Everywhere and no-project hides This project. It never arises from YOLO, a message or a build grant. PS-144 owns origin acceptance/copy and durable rule creation; PS-145 owns app request identity; PS-148 distinguishes actual human, mode and grant authority. FileSafe exact approved-command lists are separate owner records, not implicit side effects of generic permission approval.
+The approval UI preserves deny, once, for session and always. Once authorizes one invocation; for session is ephemeral under approval_scope_key. A For session approval lasts for the current session: in Assistant Chat that is every run of that chat session, until the session ends or the app restarts (`Plans/assistant-chat-design.md`); outside chat, the session is the run it was granted in. Only run leaves the reuse key, and only for chat sessions; actor, lane, package/seam, project, account and mode stay in it, so an account or mode change, or a parallel lane, still gets no carryover. Each new run's permission snapshot still freezes at run start (PS-097) and records these grants with source `session`; session-wide approval stays distinct from blocked-episode approval. Always is the durable person-choice path through the canonical Project/Computer/Everywhere rule owner with explicit, non-preselected place and pattern; paths never offer Everywhere and no-project hides This project. It never arises from YOLO, a message or a build grant. PS-144 owns origin acceptance/copy and durable rule creation; PS-145 owns app request identity; PS-148 distinguishes actual human, mode and grant authority. FileSafe exact approved-command lists are separate owner records, not implicit side effects of generic permission approval.
 
 Blocked-action recovery MUST be direct rather than a passive error string for permission policy, FileSafe, unavailable MCP, unavailable providers or services, and headless ask denial. The blocked payload carries `blocked_reason_code` plus ordered `allowed_action_ids[]`; UI surfaces render only those canonical actions, mapping permission blocks to approval or permission settings, FileSafe blocks to approval or FileSafe settings, unavailable MCP to integration authentication or configuration surfaces, unavailable providers to switch provider or `/model` or open Authentication or `/Health`, and headless ask denial to a message that interactive approval was unavailable plus the user action that can resume execution.
 
@@ -8244,7 +8244,16 @@ canonical_text: approval_scope_key includes explicit scope_kind/project_id, tagg
   grants are deliberate PS-145 scope exceptions; their exact boundaries are recorded and rechecked at source
   and receiver. They never transfer mutation, mode, durable Always, protected consent or build-grant authority.
   Children inherit only a narrower task and ceiling. Conversion reissues destination evidence and any old source
-  approval remains historical.
+  approval remains historical. approval_scope_level is the closed enum once, session, always_project, always_computer
+  or always_everywhere and governs approval reuse and carryover under approval_scope_key only; PS-145 cross-project
+  read/send grants and PS-147 build grants are not values of it and stay exactly as written. once covers one
+  invocation. session is ephemeral under approval_scope_key and lasts for the current session as section 6 defines it
+  (every run of an Assistant Chat session, otherwise the run it was granted in); it never crosses lane, project,
+  account or mode. always_project, always_computer and always_everywhere are the person-created
+  durable rules through create_project_rule, create_computer_rule and create_global_rule normalized to Everywhere;
+  Package, Seam and Lane durable scopes are the scope_key of an always_project rule. No level is preselected,
+  no-project hides always_project, YOLO never yields an always_* level, path rules never offer always_everywhere, and
+  Deny is a decision, not a level.
 gui_related: false
 gui_classification_reason: Approval scope keys and reject-cascade behavior are permission/runtime contracts,
   not visual presentation.
@@ -8259,6 +8268,8 @@ acceptance_criteria:
 - Default carryover remains narrow lane/run/actor scope; crossing lane, run, project, or account boundaries
   requires explicit `approval_scope_level`, scoped key coverage, and permission-class allowance.
 - Reject-cascade is evaluated against scoped keys rather than global session state.
+- approval_scope_level is the closed enum once, session, always_project, always_computer or always_everywhere;
+  PS-145 cross-project grants and PS-147 build grants are not values of it.
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260614-002-part-3-fable-cleanup

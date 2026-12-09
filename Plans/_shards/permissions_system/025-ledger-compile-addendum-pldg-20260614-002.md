@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L8232-L8302
+Source lines: L8232-L8313
 
-Source SHA256: `12fc2dd3160847b6906c7efee5159a1026741f4e07dabbc82c41dfa773b48e34`
+Source SHA256: `b51134208f10b7101da88cbf2c28ac62c1c13dfb14369b72f27d1df9c2ea7cdb`
 
 ---
 
@@ -23,7 +23,16 @@ canonical_text: approval_scope_key includes explicit scope_kind/project_id, tagg
   grants are deliberate PS-145 scope exceptions; their exact boundaries are recorded and rechecked at source
   and receiver. They never transfer mutation, mode, durable Always, protected consent or build-grant authority.
   Children inherit only a narrower task and ceiling. Conversion reissues destination evidence and any old source
-  approval remains historical.
+  approval remains historical. approval_scope_level is the closed enum once, session, always_project, always_computer
+  or always_everywhere and governs approval reuse and carryover under approval_scope_key only; PS-145 cross-project
+  read/send grants and PS-147 build grants are not values of it and stay exactly as written. once covers one
+  invocation. session is ephemeral under approval_scope_key and lasts for the current session as section 6 defines it
+  (every run of an Assistant Chat session, otherwise the run it was granted in); it never crosses lane, project,
+  account or mode. always_project, always_computer and always_everywhere are the person-created
+  durable rules through create_project_rule, create_computer_rule and create_global_rule normalized to Everywhere;
+  Package, Seam and Lane durable scopes are the scope_key of an always_project rule. No level is preselected,
+  no-project hides always_project, YOLO never yields an always_* level, path rules never offer always_everywhere, and
+  Deny is a decision, not a level.
 gui_related: false
 gui_classification_reason: Approval scope keys and reject-cascade behavior are permission/runtime contracts,
   not visual presentation.
@@ -38,6 +47,8 @@ acceptance_criteria:
 - Default carryover remains narrow lane/run/actor scope; crossing lane, run, project, or account boundaries
   requires explicit `approval_scope_level`, scoped key coverage, and permission-class allowance.
 - Reject-cascade is evaluated against scoped keys rather than global session state.
+- approval_scope_level is the closed enum once, session, always_project, always_computer or always_everywhere;
+  PS-145 cross-project grants and PS-147 build grants are not values of it.
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260614-002-part-3-fable-cleanup
