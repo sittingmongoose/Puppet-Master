@@ -1846,7 +1846,7 @@ export async function heldRepeatRoute(t, surface) {
 	await freshCodeText(t, f, surface);
 	await f.evaluate(() => {
 		const sc = document.querySelector('#pm-settings-root #settings-document'), cold = () => sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]').length;
-		const cs = getComputedStyle(sc), R = window.__pscHeld = { keys: [], step: Math.max(1, Math.floor((sc.clientHeight - (parseFloat(cs.scrollPaddingTop) || 0) - (parseFloat(cs.scrollPaddingBottom) || 0)) * 0.875)), release: null, focus: null, coldAtKey: null, cur: null };
+		const cs = getComputedStyle(sc), R = window.__pscHeld = { keys: [], step: Math.max(1, Math.floor(((l) => Math.max(l * 0.875, l - (/^Mac/.test(navigator.platform || '') ? 40 : Infinity)))(sc.clientHeight - (parseFloat(cs.scrollPaddingTop) || 0) - (parseFloat(cs.scrollPaddingBottom) || 0)))), release: null, focus: null, coldAtKey: null, cur: null };
 		window.addEventListener('keydown', (e) => { if (e.key !== 'PageDown' || !e.isTrusted) return; if (R.focus == null) { R.focus = document.activeElement === document.body ? 'body' : (document.activeElement?.tagName || 'none').toLowerCase(); R.coldAtKey = cold(); } R.cur = { t: e.timeStamp, at: performance.now(), repeat: e.repeat, top0: sc.scrollTop, cold: cold() }; }, true);
 		window.addEventListener('keydown', (e) => { if (e.key !== 'PageDown' || !R.cur) return; const k = R.cur; R.cur = null; k.dp = e.defaultPrevented; k.moved = Math.round(sc.scrollTop - k.top0); k.atEnd = sc.scrollTop >= sc.scrollHeight - sc.clientHeight - 1; R.keys.push(k); });
 		window.addEventListener('keyup', (e) => { if (e.key === 'PageDown' && e.isTrusted) R.release = e.timeStamp; }, true);
@@ -1899,7 +1899,7 @@ export async function smoothBackRoute(t, surface) {
 	if(at){await t.page.mouse.click((off?off.x:0)+at.x,(off?off.y:0)+at.y);await t.page.waitForTimeout(300);}
 	await f.evaluate(() => {
 		const sc = document.querySelector('#pm-settings-root #settings-document');
-		const cs = getComputedStyle(sc), R = window.__pscSmooth = { key: false, tops: [], step: Math.max(1, Math.floor((sc.clientHeight - (parseFloat(cs.scrollPaddingTop) || 0) - (parseFloat(cs.scrollPaddingBottom) || 0)) * 0.875)), start: Math.round(sc.scrollTop) };
+		const cs = getComputedStyle(sc), R = window.__pscSmooth = { key: false, tops: [], step: Math.max(1, Math.floor(((l) => Math.max(l * 0.875, l - (/^Mac/.test(navigator.platform || '') ? 40 : Infinity)))(sc.clientHeight - (parseFloat(cs.scrollPaddingTop) || 0) - (parseFloat(cs.scrollPaddingBottom) || 0)))), start: Math.round(sc.scrollTop) };
 		window.addEventListener('keydown', (e) => { if (e.key !== 'PageDown' || !e.isTrusted || R.key) return; R.key = true; R.focus = document.activeElement === document.body ? 'body' : (document.activeElement?.tagName || 'none').toLowerCase(); R.coldAtKey = sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]').length; R.top0 = sc.scrollTop; R.t0 = performance.now(); const tick = () => { const dt = performance.now() - R.t0; R.tops.push([dt, Math.round(sc.scrollTop)]); if (dt < 900) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, true);
 		window.addEventListener('keydown', (e) => { if (e.key !== 'PageDown' || R.dpEnd != null) return; R.dpEnd = e.defaultPrevented; R.sync = Math.round(sc.scrollTop - R.top0); });
 	});
