@@ -453,16 +453,19 @@ window.addEventListener('pointerdown', e => { if (e.isTrusted) o55fsPressed = e.
    and the note may still complete. R153 M1: the note read only the key's target, so after a press on the roster's
    background (focus on the body) it was armed while Chrome gave End to the roster, and a pending wheel's move of the
    document was landed as End's (RTX 3090: the document went 5,235 px down in 7 of 9 trials; main 120 px). */
-function o55fsEdgeOwner(e, sc, end) {
-  if (e.shiftKey || e.altKey || (O55FS_MAC ? e.ctrlKey : e.metaKey)) return 'other';
+function o55fsKeyOwner(e, sc, dir, own) {
   const t = e.target;
   if (t && t.nodeType === 1 && (t.isContentEditable || t.closest(O55FS_EDGE_TEXT))) return 'other';
   const from = !t || t === document.body || t === document.documentElement ? o55fsPressed : t;
   if (!(from instanceof Node) || !from.isConnected) return 'unknown';
   if (!sc.contains(from)) return 'other';
   const el = from instanceof Element ? from : from.parentElement;
-  if ((el && el.closest(O55FS_EDGE_OWN)) || o55fsInnerTakes(from, sc, end ? 1 : -1)) return 'other';
+  if ((el && el.closest(own)) || o55fsInnerTakes(from, sc, dir)) return 'other';
   return 'doc';
+}
+function o55fsEdgeOwner(e, sc, end) {
+  if (e.shiftKey || e.altKey || (O55FS_MAC ? e.ctrlKey : e.metaKey)) return 'other';
+  return o55fsKeyOwner(e, sc, end ? 1 : -1, O55FS_EDGE_OWN);
 }
 window.addEventListener('keydown', e => {
   if (!e.isTrusted || e.isComposing || e.defaultPrevented) return;
@@ -477,6 +480,41 @@ window.addEventListener('keydown', e => {
   /* the note's take-over, as if the document had started toward that edge: the landing and its three-frame hold */
   o55fsEdge = { at: performance.now(), end, top: sc.scrollTop + (end ? -1 : 1) };
   o55fsEdgeScroll(sc);
+});
+const O55FS_PAGE_STEP = 0.875, O55FS_LINE_STEP = 40;
+const O55FS_STEP_OWN = {
+  page: O55FS_EDGE_OWN + ', select, [role="combobox"]',
+  space: O55FS_EDGE_OWN + ', button, summary, select, input, audio, video, [role="button"], [role="checkbox"], [role="switch"], [role="radio"], [role="combobox"]',
+  line: O55FS_EDGE_OWN + ', select, audio, video, input[type="radio"], [role="radio"], [role="radiogroup"], [role="combobox"], [role="toolbar"]'
+};
+let o55fsStepBusy = false, o55fsStepDone = -Infinity;
+function o55fsStepDrawn() {
+  requestAnimationFrame(() => {
+    const ch = new MessageChannel();
+    ch.port1.onmessage = () => { o55fsStepBusy = false; o55fsStepDone = performance.now(); };
+    ch.port2.postMessage(0);
+  });
+}
+window.addEventListener('keydown', e => {
+  if (!e.isTrusted || e.isComposing || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (!Object.prototype.hasOwnProperty.call(O55FS_STEP_KEYS, e.key)) return;
+  const space = e.key === ' ' || e.key === 'Spacebar', line = e.key === 'ArrowDown' || e.key === 'ArrowUp';
+  if (e.shiftKey && !space) return;
+  const sc = root.querySelector('#settings-document');
+  const queued = e.repeat && (o55fsStepBusy || e.timeStamp < o55fsStepDone);
+  if (!sc || (!queued && !o55fsCold(sc)) || !o55fsInteractive()) return;
+  const dir = space && e.shiftKey ? -1 : O55FS_STEP_KEYS[e.key];
+  if (o55fsKeyOwner(e, sc, dir, space ? O55FS_STEP_OWN.space : line ? O55FS_STEP_OWN.line : O55FS_STEP_OWN.page) !== 'doc') return;
+  const top = sc.scrollTop, max = sc.scrollHeight - sc.clientHeight;
+  if (dir > 0 ? top >= max - 1 : top <= 0) return;
+  e.preventDefault();
+  if (queued) return;
+  const cs = getComputedStyle(sc), view = sc.clientHeight - (parseFloat(cs.scrollPaddingTop) || 0) - (parseFloat(cs.scrollPaddingBottom) || 0);
+  const by = line ? O55FS_LINE_STEP : Math.max(1, Math.floor(view * O55FS_PAGE_STEP));
+  o55fsStepBusy = true;
+  sc.scrollTo({ top: Math.max(0, Math.min(max, top + dir * by)), behavior: 'instant' });
+  o55fsMountNear(sc, dir); o55fsFillNear(sc); o55fsShowNear(sc);
+  o55fsStepDrawn();
 });
 root.addEventListener('wheel', () => { o55fsEdge = null; o55fsEdgeHeld = null; o55fsStepAt = -Infinity; }, { capture: true, passive: true });
 root.addEventListener('pointerdown', () => { o55fsEdge = null; o55fsEdgeHeld = null; o55fsStepAt = -Infinity; }, { capture: true, passive: true });
