@@ -9335,8 +9335,7 @@ canonical_text: 'doctor.custom_headless.checked 1.0.0 — newly authored owner c
   equals payload.project_id; live payload.run_id equals the actual EventRecord.run_id. Stable original event_id
   is allocated once and retained with the frozen original payload. Idempotency key is sha256(canonical MessagePack
   array ["doctor.custom_headless.checked", "1.0.0", actual project_id, doctor_invocation_id]); the ordered tuple
-  is unambiguous, never delimiter concatenation. Changed bytes at the same identity refuse. Browser optional fields
-  are paired, require an ordinary actual BrowserSession, and never accept AuthBrowserSession.
+  is unambiguous, never delimiter concatenation. Changed bytes at the same identity refuse.
 
   Payload: Plans/ds15_doctor_custom_headless_checked.schema.json is the exact closed 1.0.0 payload. Refs are opaque
   owner-resolved non-secret identifiers, never local absolute paths, credentials, executable arguments or raw content.

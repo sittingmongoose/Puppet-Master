@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L18186-L19586
 
-Source SHA256: `5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121`
+Source SHA256: `11da3f06d18276889ede5e548d76fca19a9ca11ed4dc405dca1498f1b211f631`
 
 ---
 
@@ -488,7 +488,7 @@ Publication order is:
 1. persist redb `pending_generation` plus complete target refs/manifest hash, retaining source visibility;
 2. under SP-295, seal the unchanged carrier, replace pending with the complete final candidate, then publish and synchronize the single native manifest containing exact source and sealed-target entries; source CURRENT still selects source;
 3. atomically replace same-directory `storage/seglog/CURRENT` and synchronize its parent; this alone changes visibility to target;
-4. activate target redb generation/index and clear pending in one original transaction, then finalize and create the next target active segment. SP-296 governs required observation receipts and its narrow internal post-CURRENT continuation.
+4. activate target redb generation/index and clear pending in two commits under SP-340: the derived index activation first, then the canonical pointer change and pending clear, with a crash between leaving a derived orphan that is rebuilt or discarded. Then finalize and create the next target active segment. SP-296 governs required observation receipts and its narrow internal post-CURRENT continuation.
 
 Before `CURRENT`, source wins. After `CURRENT`, target wins and startup finalizes or blocks; it never chooses newest by mtime. Old source deletion waits for target verification and cleared refs. Checkpoints translate by semantic identity or rebuild; index rows never retain retired physical refs.
 
