@@ -481,7 +481,7 @@ window.addEventListener('keydown', e => {
   o55fsEdge = { at: performance.now(), end, top: sc.scrollTop + (end ? -1 : 1) };
   o55fsEdgeScroll(sc);
 });
-const O55FS_PAGE_STEP = 0.875, O55FS_LINE_STEP = 40;
+const O55FS_PAGE_STEP = 0.875, O55FS_PAGE_OVERLAP = O55FS_MAC ? 40 : Infinity, O55FS_LINE_STEP = 40;
 const O55FS_STEP_OWN = {
   page: O55FS_EDGE_OWN + ', select, [role="combobox"]',
   space: O55FS_EDGE_OWN + ', button, summary, select, input, audio, video, [role="button"], [role="checkbox"], [role="switch"], [role="radio"], [role="combobox"]',
@@ -510,7 +510,7 @@ window.addEventListener('keydown', e => {
   e.preventDefault();
   if (queued) return;
   const cs = getComputedStyle(sc), view = sc.clientHeight - (parseFloat(cs.scrollPaddingTop) || 0) - (parseFloat(cs.scrollPaddingBottom) || 0);
-  const by = line ? O55FS_LINE_STEP : Math.max(1, Math.floor(view * O55FS_PAGE_STEP));
+  const by = line ? O55FS_LINE_STEP : Math.max(1, Math.floor(Math.max(view * O55FS_PAGE_STEP, view - O55FS_PAGE_OVERLAP)));
   o55fsStepBusy = true;
   sc.scrollTo({ top: Math.max(0, Math.min(max, top + dir * by)), behavior: 'instant' });
   o55fsMountNear(sc, dir); o55fsFillNear(sc); o55fsShowNear(sc);
