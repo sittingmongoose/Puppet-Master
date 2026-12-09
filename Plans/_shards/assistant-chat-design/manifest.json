@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-08T23:26:19Z",
+  "generated_at_utc": "2026-12-09T00:59:54Z",
   "index_path": "Plans/_shards/assistant-chat-design/00-index.md",
-  "index_sha256": "7903775f76ae7417c08e19649930f0097c9ebb8e0ed0ee1cfc0fe38f4b7b523d",
+  "index_sha256": "7e444d1c25b252a3715cfa35823d03625c4150ae2a6e6e1cf21506ce1dab21a4",
   "manifest_path": "Plans/_shards/assistant-chat-design/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/assistant-chat-design/001-preamble.md",
-      "sha256": "d809e5aac16e97caec0665e8c24fef01b6c00a05f6812e7462775b9c7f7d662f",
+      "sha256": "99ce42390a55e93b07f2016588b1dde5187932107043f8ae9c982322d8367432",
       "shard_id": "001",
       "source_line_end": 1,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Canonical owner-section requirements",
       "path": "Plans/_shards/assistant-chat-design/002-canonical-owner-section-requirements.md",
-      "sha256": "b6e1c0898b6ae76db02092c1070d55dbbc2f1b76def98f31a3b9805b817b9842",
+      "sha256": "cda996150e77332d751d1170ec4141bc3c61f0021bec7df0c9a0ef8b1df5a9e1",
       "shard_id": "002",
       "source_line_end": 12,
       "source_line_start": 4,
@@ -26,7 +26,7 @@
     {
       "heading": "Change Summary",
       "path": "Plans/_shards/assistant-chat-design/003-change-summary.md",
-      "sha256": "e482a354e7fa983bce10a066837bf5aab5afd27147042372f575e8a1908f34a6",
+      "sha256": "dc229d226ac0da137a59f8c3b000d897d2256642882ab1c85f85235bd1f96804",
       "shard_id": "003",
       "source_line_end": 30,
       "source_line_start": 14,
@@ -35,7 +35,7 @@
     {
       "heading": "Rewrite alignment (2026-02-21)",
       "path": "Plans/_shards/assistant-chat-design/004-rewrite-alignment-2026-02-21.md",
-      "sha256": "12f3cfa15e69dcccbb0f19eb6c903a6c6dfcdc489bbd0972686a322a277c29ce",
+      "sha256": "289bded64c6e47b49180bf995ecbc1d9e42ad87d0715f359f28394fbd4470c59",
       "shard_id": "004",
       "source_line_end": 47,
       "source_line_start": 32,
@@ -44,7 +44,7 @@
     {
       "heading": "Executive Summary",
       "path": "Plans/_shards/assistant-chat-design/005-executive-summary.md",
-      "sha256": "eeb32055458fb70ca6aca6044056d1b730851ba712d3c7ef1fa4158aabaf6c72",
+      "sha256": "415cb08ec040028156c19771ff03eb5020a08689b4dfc1cd3a4f2e0a66a2ab3d",
       "shard_id": "005",
       "source_line_end": 52,
       "source_line_start": 48,
@@ -53,7 +53,7 @@
     {
       "heading": "Table of Contents",
       "path": "Plans/_shards/assistant-chat-design/006-table-of-contents.md",
-      "sha256": "94e9e5764fabecc0a07144fbac0add0140ef4692d0fd690efe355d92332696aa",
+      "sha256": "5a2b58cfcc891efc85adcbf8a25af458a9d04d100d894d8f90ad0412d35445c8",
       "shard_id": "006",
       "source_line_end": 90,
       "source_line_start": 54,
@@ -62,7 +62,7 @@
     {
       "heading": "1. Modes Overview",
       "path": "Plans/_shards/assistant-chat-design/007-1.-modes-overview.md",
-      "sha256": "a6405ee85c1897e4b2a6e87b46ed856dc1ed2b46cdeaed31cf7eeb15224ce969",
+      "sha256": "3aa879164d9f807b20cb7493308d6dc4746f184860dcd220460826cfb23d603c",
       "shard_id": "007",
       "source_line_end": 208,
       "source_line_start": 92,
@@ -71,7 +71,7 @@
     {
       "heading": "2. ELI5 Mode",
       "path": "Plans/_shards/assistant-chat-design/008-2.-eli5-mode.md",
-      "sha256": "3cfbb0989e5e3729e120a693a5cc000a7e994bc7b49adb9433409ae64240e11b",
+      "sha256": "6bcd1b6e9eaf92dbdcafb377ce50b4e27cde61ca9432d614db1ad98f0a927283",
       "shard_id": "008",
       "source_line_end": 233,
       "source_line_start": 210,
@@ -80,7 +80,7 @@
     {
       "heading": "3. Permissions: YOLO vs Regular",
       "path": "Plans/_shards/assistant-chat-design/009-3.-permissions-yolo-vs-regular.md",
-      "sha256": "e65791688389d54bb0dda3b395e5c9854551a87436aefa00aa084a3d0ebf998d",
+      "sha256": "ffea71d381958126534a81859d813091dc2df25e098441584be39bb20593698b",
       "shard_id": "009",
       "source_line_end": 241,
       "source_line_start": 235,
@@ -89,7 +89,7 @@
     {
       "heading": "4. Message submission (Steer vs Queue), queued editing, interrupt, and stop",
       "path": "Plans/_shards/assistant-chat-design/010-4.-message-submission-steer-vs-queue-queued-editing-interrupt-an.md",
-      "sha256": "5fadb00aa9959ab2cd6415eb59ddce6d12be1da48f7316e2a826d4c8f63420ba",
+      "sha256": "c704102f582cdac4e7a7c66d52dca381a41478b805252b9d3295009096223dde",
       "shard_id": "010",
       "source_line_end": 292,
       "source_line_start": 243,
@@ -98,7 +98,7 @@
     {
       "heading": "5. Commands (slash commands and custom commands)",
       "path": "Plans/_shards/assistant-chat-design/011-5.-commands-slash-commands-and-custom-commands.md",
-      "sha256": "62b4a5d13392ec9051fe63b1c6e8dc008f11980fb10c88e93bbd1ec107c23c6b",
+      "sha256": "87a773b8deeee00ac5acd1ca4e3e47514954975c39ed8b75eeca59017a47d52c",
       "shard_id": "011",
       "source_line_end": 441,
       "source_line_start": 293,
@@ -107,7 +107,7 @@
     {
       "heading": "6. Teach",
       "path": "Plans/_shards/assistant-chat-design/012-6.-teach.md",
-      "sha256": "3b214cfbd66b7d4e2f097662b366006c021f483f4cc288c54244c6c093f259ac",
+      "sha256": "830bc7458c3cc8d442bb0de60c6839390a2fadc6d816ff47c033e77f3ae568a0",
       "shard_id": "012",
       "source_line_end": 480,
       "source_line_start": 442,
@@ -116,7 +116,7 @@
     {
       "heading": "7. Attachments, Web Search, and Extensibility",
       "path": "Plans/_shards/assistant-chat-design/013-7.-attachments-web-search-and-extensibility.md",
-      "sha256": "47afe4d6d7ecf09fb989b49cf6e529a86d75ee40463c64a45a56fd58bf1129d3",
+      "sha256": "5105335a71bd19e523afdbbebbcfb78443a3f729da7657272b879d3444099626",
       "shard_id": "013",
       "source_line_end": 668,
       "source_line_start": 482,
@@ -125,7 +125,7 @@
     {
       "heading": "8. Plan Mode, Deep Plan Mode, and Plan Thoroughness (PT)",
       "path": "Plans/_shards/assistant-chat-design/014-8.-plan-mode-deep-plan-mode-and-plan-thoroughness-pt.md",
-      "sha256": "a43cb841e816fa1864e068e12ebe171814955d1fbf8dafc44fa3e00abb08c46d",
+      "sha256": "d5184fc21115c43146ef489c2f515df49ed26244b471e85b3f20dbf2483a017d",
       "shard_id": "014",
       "source_line_end": 960,
       "source_line_start": 669,
@@ -134,7 +134,7 @@
     {
       "heading": "9. File Manager, IDE-style editor, and @ Mention",
       "path": "Plans/_shards/assistant-chat-design/015-9.-file-manager-ide-style-editor-and-mention.md",
-      "sha256": "a4db6728842125f75e7588474e25a335354c1b36ec708c17a2a7ed9fabe33fd4",
+      "sha256": "5e9e62868e8a2f335bc5facba7810144a82927c04d373b8926a3e6e06aa5260a",
       "shard_id": "015",
       "source_line_end": 1004,
       "source_line_start": 962,
@@ -143,7 +143,7 @@
     {
       "heading": "10. Chat History Search",
       "path": "Plans/_shards/assistant-chat-design/016-10.-chat-history-search.md",
-      "sha256": "96e62d455651d67a6633132d96abb5b4b0fc9ba4b07e2a04b35de59655655d43",
+      "sha256": "bba32121a47016d48669209a6f81fafc40c7fa9f0cc86d7859a4c2f7e7e918f8",
       "shard_id": "016",
       "source_line_end": 1077,
       "source_line_start": 1006,
@@ -152,7 +152,7 @@
     {
       "heading": "11. Threads and chat management",
       "path": "Plans/_shards/assistant-chat-design/017-11.-threads-and-chat-management.md",
-      "sha256": "fbe4dd9ea8484ba7946cfdf7ce6044b26920b8eb89f7468407973b5a51d4f862",
+      "sha256": "a0c55a3de2485edb94aa363c48364513a03d80d42db0fda343214139b8bebf4b",
       "shard_id": "017",
       "source_line_end": 1258,
       "source_line_start": 1078,
@@ -161,7 +161,7 @@
     {
       "heading": "12. Context usage display",
       "path": "Plans/_shards/assistant-chat-design/018-12.-context-usage-display.md",
-      "sha256": "a9ba7449a028312f206d81c3aa8fdd53b5359551ed06481a0f4524d86f965797",
+      "sha256": "9efff6b13917d031d9badb0c3fe9f03864604993f1693d9e2b1409e23e6e2947",
       "shard_id": "018",
       "source_line_end": 1365,
       "source_line_start": 1259,
@@ -170,7 +170,7 @@
     {
       "heading": "13. Activity transparency: search, bash, and file activity",
       "path": "Plans/_shards/assistant-chat-design/019-13.-activity-transparency-search-bash-and-file-activity.md",
-      "sha256": "aef043d34ea5a040ab05dbebff996a00c9ea9127c4cabc67c6adc9e28331f482",
+      "sha256": "eca6cf59a475abad373d71d164cc76c3ee72c32c7f42269539f7fd4944a75b9f",
       "shard_id": "019",
       "source_line_end": 1783,
       "source_line_start": 1366,
@@ -179,7 +179,7 @@
     {
       "heading": "14. Subagents & Crew",
       "path": "Plans/_shards/assistant-chat-design/020-14.-subagents-crew.md",
-      "sha256": "15dbd8da9d7f8da1d083b29699bf65912d86a15e2f68d91100e8fd1a50f4d598",
+      "sha256": "38c90a248a6cfcdd8eeeedf7aed636b152df74b6be8ba61f10902e0ad20a9dc1",
       "shard_id": "020",
       "source_line_end": 1901,
       "source_line_start": 1784,
@@ -188,7 +188,7 @@
     {
       "heading": "15. Plan Mode + Crew Mode",
       "path": "Plans/_shards/assistant-chat-design/021-15.-plan-mode-crew-mode.md",
-      "sha256": "9cc6285e48ce75a338283d3d6da512d6494d1d8346db5a00104638119da25db4",
+      "sha256": "0c9f011726833dac82aea6df80d40d9c8e5de922d63b4cf7fe89651fbf40c6ad",
       "shard_id": "021",
       "source_line_end": 1935,
       "source_line_start": 1902,
@@ -197,7 +197,7 @@
     {
       "heading": "16. Interview Phase UX (Chat Surface)",
       "path": "Plans/_shards/assistant-chat-design/022-16.-interview-phase-ux-chat-surface.md",
-      "sha256": "ebddb327dca026e99c8525ed920155a798aa96baa73b2972a1981f323abb6fc9",
+      "sha256": "0b9b9e27abe32461521a90e5e893bf42c362a2ddefb1803465a1cae001b0c853",
       "shard_id": "022",
       "source_line_end": 1975,
       "source_line_start": 1936,
@@ -206,7 +206,7 @@
     {
       "heading": "17. Context & Truncation",
       "path": "Plans/_shards/assistant-chat-design/023-17.-context-truncation.md",
-      "sha256": "6206b168551cf9317328ad36d171524ff9a7fdd0533e9d28039c482e080e77a5",
+      "sha256": "0f263153e394b3d1e61e24a7e55e94d6abcfd9f2cb963cac06a3f71f7253a7d5",
       "shard_id": "023",
       "source_line_end": 2090,
       "source_line_start": 1977,
@@ -215,7 +215,7 @@
     {
       "heading": "18. BrainStorm Mode",
       "path": "Plans/_shards/assistant-chat-design/024-18.-brainstorm-mode.md",
-      "sha256": "ca7da797e0291ea449559cbcd2953d79aac498bb0d7de49b224a29f5efd8fb17",
+      "sha256": "aa3a96b63f6005d532ebd4b91eb8756bb516dde4c5a3c0bdee0be7d07b49f34c",
       "shard_id": "024",
       "source_line_end": 2102,
       "source_line_start": 2091,
@@ -224,7 +224,7 @@
     {
       "heading": "19. Documentation Audience (AI Overseer)",
       "path": "Plans/_shards/assistant-chat-design/025-19.-documentation-audience-ai-overseer.md",
-      "sha256": "d9f66b8dcc278bcffed27b616b87076b517d7162209f3bdcd3db345fe904d8fd",
+      "sha256": "5b7dba05bb5b366fe7a4b35c18ce42f0db56ec6d887679d840261e792652664b",
       "shard_id": "025",
       "source_line_end": 2113,
       "source_line_start": 2104,
@@ -233,7 +233,7 @@
     {
       "heading": "20. References",
       "path": "Plans/_shards/assistant-chat-design/026-20.-references.md",
-      "sha256": "5d824e41703bae091eb4c577960b33fb840546a5262a918db74fc4566a31fe46",
+      "sha256": "629113c6edf3641575885f8ec28af6bd643ad0f5199aa921d5ce70c9a7ea62e8",
       "shard_id": "026",
       "source_line_end": 2144,
       "source_line_start": 2115,
@@ -242,7 +242,7 @@
     {
       "heading": "21. Dashboard Warnings and Calls to Action",
       "path": "Plans/_shards/assistant-chat-design/027-21.-dashboard-warnings-and-calls-to-action.md",
-      "sha256": "ad82ad6dc4f78dc7e3607f6fe0606e523e0f12505deea15b9d5cdf1eb1510e1d",
+      "sha256": "2363c6638b5a117bed36cd46afd5c540bba8ea0cc4003e2982959432497ff3af",
       "shard_id": "027",
       "source_line_end": 2163,
       "source_line_start": 2145,
@@ -251,7 +251,7 @@
     {
       "heading": "22. Live Testing Tools and Hot Reload",
       "path": "Plans/_shards/assistant-chat-design/028-22.-live-testing-tools-and-hot-reload.md",
-      "sha256": "c1bc7142fca561a5a6c24c72f669457af63505cd2b23aff6f39038ee1395fe75",
+      "sha256": "ca3f81e13d5217821c17901121472d595fa4452a722067eb5bacf18785d20b53",
       "shard_id": "028",
       "source_line_end": 2199,
       "source_line_start": 2165,
@@ -260,7 +260,7 @@
     {
       "heading": "23. Gaps, Competitive Comparison, and Enhancements",
       "path": "Plans/_shards/assistant-chat-design/029-23.-gaps-competitive-comparison-and-enhancements.md",
-      "sha256": "640a131032c8200b19ec7a922d2d6def129685fbb89a954097113445b138a762",
+      "sha256": "0d7a7a0027727a343108515ada48fae6cf930dabda0446855667294364b8d22c",
       "shard_id": "029",
       "source_line_end": 2332,
       "source_line_start": 2200,
@@ -269,7 +269,7 @@
     {
       "heading": "24. Chat thread performance, virtualization, and flicker avoidance",
       "path": "Plans/_shards/assistant-chat-design/030-24.-chat-thread-performance-virtualization-and-flicker-avoidance.md",
-      "sha256": "d70e108692f4eb0490428e4df5c825abf8441953b3ae1848ca4e25574393b0e4",
+      "sha256": "11b21e694b43cad2477dacb293b7bf1d4b418bc08f0482b447c39b9723d4857a",
       "shard_id": "030",
       "source_line_end": 2388,
       "source_line_start": 2334,
@@ -278,7 +278,7 @@
     {
       "heading": "25. Context Circle Enhancements (Addendum -- 2026-02-23)",
       "path": "Plans/_shards/assistant-chat-design/031-25.-context-circle-enhancements-addendum-2026-02-23.md",
-      "sha256": "0c80c8eda717fd11eedd60a4562e46e43fd8a12fcfee7d77f1596a61172a69b6",
+      "sha256": "63ca0c6dd753ddec2f5a1fddb0b0b708b05440842e17a636814efa95196e2ff7",
       "shard_id": "031",
       "source_line_end": 2395,
       "source_line_start": 2389,
@@ -287,7 +287,7 @@
     {
       "heading": "26. Auditor Audit-To-Repair Loop Model/Provider Settings (Invariant Sweep) And Loop Specification",
       "path": "Plans/_shards/assistant-chat-design/032-26.-auditor-audit-to-repair-loop-model-provider-settings-invaria.md",
-      "sha256": "460934c54700768638a4ba4b76aa9b2559390e1384016b5dd2cfb4f046ff5e54",
+      "sha256": "f2407af6ca390e7719d12cefd4ea8a7bbf9139639ce7d4610d0b05db6855b0f3",
       "shard_id": "032",
       "source_line_end": 2636,
       "source_line_start": 2396,
@@ -296,7 +296,7 @@
     {
       "heading": "27. Persona Control in Assistant Chat (2026-03-06)",
       "path": "Plans/_shards/assistant-chat-design/033-27.-persona-control-in-assistant-chat-2026-03-06.md",
-      "sha256": "0ab7d084544c9c2073a536f31c30c8f285669cd0c246751fe9b188c167269d96",
+      "sha256": "d578aa4c46e8a72993fc9e318b982ee774edabc9d342f4f5459627de18755704",
       "shard_id": "033",
       "source_line_end": 2774,
       "source_line_start": 2638,
@@ -305,7 +305,7 @@
     {
       "heading": "28. Markdown and Mermaid Rendering in Chat and Planning Surfaces (2026-03-07)",
       "path": "Plans/_shards/assistant-chat-design/034-28.-markdown-and-mermaid-rendering-in-chat-and-planning-surfaces.md",
-      "sha256": "6d044087dad455708acefd253c92a59ef843ef8203d3e3fd5d90cb8f2855fcc1",
+      "sha256": "28fe4cede2158dab85258b9ff31db2cca33647546d492b8a43066b486cf365e3",
       "shard_id": "034",
       "source_line_end": 2821,
       "source_line_start": 2776,
@@ -314,7 +314,7 @@
     {
       "heading": "29. Natural-language Mode Invocation and Wizard Escalation (2026-03-08)",
       "path": "Plans/_shards/assistant-chat-design/035-29.-natural-language-mode-invocation-and-wizard-escalation-2026-.md",
-      "sha256": "6fa525af87cf6915c0b7881142017ea3ce4be9f86508448382f7d437450bde03",
+      "sha256": "8ce505a1066e514271892dc314df3045d16dc557ac14c9073156e2bf2b0415c1",
       "shard_id": "035",
       "source_line_end": 2931,
       "source_line_start": 2822,
@@ -323,7 +323,7 @@
     {
       "heading": "Unified Thread Blocked-State Lifecycle",
       "path": "Plans/_shards/assistant-chat-design/036-unified-thread-blocked-state-lifecycle.md",
-      "sha256": "c00e947a7f93d090fad4fb47cd40e2c21d83b83fc53011b17a698563ab63af2e",
+      "sha256": "9571e727ecbb971a4c2ac11daa39dcfb566b03ae42ed117b79cd9b9f4c0a6c60",
       "shard_id": "036",
       "source_line_end": 2948,
       "source_line_start": 2933,
@@ -332,7 +332,7 @@
     {
       "heading": "Worktrees in Assistant",
       "path": "Plans/_shards/assistant-chat-design/037-worktrees-in-assistant.md",
-      "sha256": "c525f3008cb9c9169d303ab7979cd2a64e85bda867d538215d9b7e8b0eca13d4",
+      "sha256": "7e7faaaff904de93bc187dd910a8f98c5c00ebb68b817895c60bbc8d1ba2b6dc",
       "shard_id": "037",
       "source_line_end": 2961,
       "source_line_start": 2949,
@@ -341,7 +341,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260630-001-feature-intake",
       "path": "Plans/_shards/assistant-chat-design/038-ledger-compile-addendum-pldg-20260630-001-feature-intake.md",
-      "sha256": "331d2bf1a2ec50978da9312f4d3ecf1abe6f97338c3ccbfd3e74e1a37dc5ae54",
+      "sha256": "da2c7810942ff526d05e332fe6616dc078ac3f36bf6ad532d62dc8bd047610bb",
       "shard_id": "038",
       "source_line_end": 3031,
       "source_line_start": 2963,
@@ -350,7 +350,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260624-001-provider-updates",
       "path": "Plans/_shards/assistant-chat-design/039-ledger-compile-addendum-pldg-20260624-001-provider-updates.md",
-      "sha256": "93300627208bf383c7afa2b8e6e35839b2906f50876e47b6892a5b5dabde888a",
+      "sha256": "22e65f5c563e908c2623f94b6ba47513750a435131589ea736d77b9baf77f61d",
       "shard_id": "039",
       "source_line_end": 3670,
       "source_line_start": 3033,
@@ -359,7 +359,7 @@
     {
       "heading": "Shared actor-boundary, route payload, and blocked_notice packet",
       "path": "Plans/_shards/assistant-chat-design/040-shared-actor-boundary-route-payload-and-blocked_notice-packet.md",
-      "sha256": "0261bb548af82b0f9845f3b61ef7b72ed0766f057c7028fa265f4ce127ec99be",
+      "sha256": "7845b0b24eaaf7d32732784337488ba636ae1918f70f307631ee8d31f92a9f91",
       "shard_id": "040",
       "source_line_end": 3691,
       "source_line_start": 3671,
@@ -368,7 +368,7 @@
     {
       "heading": "Shared Conversational Actor Runtime Identity",
       "path": "Plans/_shards/assistant-chat-design/041-shared-conversational-actor-runtime-identity.md",
-      "sha256": "bd88628b6a10b01e71dc75f6763a3ee315e5d796bebae7ee2a0c22f9481ab8eb",
+      "sha256": "2abcde4702cdc4b5b35351deca63c2c3d46c324648a0ab25194c3a956eb04592",
       "shard_id": "041",
       "source_line_end": 3707,
       "source_line_start": 3693,
@@ -377,7 +377,7 @@
     {
       "heading": "Chat Route, Permission, and History Behaviors",
       "path": "Plans/_shards/assistant-chat-design/042-chat-route-permission-and-history-behaviors.md",
-      "sha256": "a30c7d155b2163d237df605fcf45d7b7a0baa976cb2cb60963606bbcfd0b4da2",
+      "sha256": "e9880d28bac58070e8d4802d973bace63028064889caef2c40c8f7db6f0fee5b",
       "shard_id": "042",
       "source_line_end": 3723,
       "source_line_start": 3709,
@@ -386,7 +386,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/assistant-chat-design/043-owner-consumer-map.md",
-      "sha256": "98e28720ff6dd488e353cd72bfca26d8f406a18681af4c350aa98379088c56d9",
+      "sha256": "4029910b80a03a421e4190eb0d08329803d124924efe168fc9104a31da6a8b27",
       "shard_id": "043",
       "source_line_end": 3729,
       "source_line_start": 3725,
@@ -395,7 +395,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/assistant-chat-design/044-planunits.md",
-      "sha256": "5ceaad1aadcf3998b416ef242c7e078b895f8931c631cd04254d3511d03660a8",
+      "sha256": "d9a940026b8409294816416f256a45336ee611032fb56eb58182a0dea976db67",
       "shard_id": "044",
       "source_line_end": 3782,
       "source_line_start": 3731,
@@ -404,7 +404,7 @@
     {
       "heading": "Shared runtime projection addendum (2026-08-13)",
       "path": "Plans/_shards/assistant-chat-design/045-shared-runtime-projection-addendum-2026-08-13.md",
-      "sha256": "78199af62213ad8b854eba2f94b34511c23784829cab43a8144c73f2df298716",
+      "sha256": "9099df1c7784352ada94fe0532924b8e8a5d59e8d68e19656898e451857722b7",
       "shard_id": "045",
       "source_line_end": 23217,
       "source_line_start": 3784,
@@ -413,7 +413,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/assistant-chat-design/046-migration-coverage.md",
-      "sha256": "0d67b81aa4d665a145fb703b2b1312b3c738d2d1c5568cb6a841d10ba5878af8",
+      "sha256": "50891039a6cf783bc14c2efa11c8cc4bb1cbb09a7eb07d02107bb2faf6c76bdc",
       "shard_id": "046",
       "source_line_end": 23249,
       "source_line_start": 23219,
@@ -422,7 +422,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260614-001",
       "path": "Plans/_shards/assistant-chat-design/047-ledger-compile-addendum-pldg-20260614-001.md",
-      "sha256": "e7ef1ebee6f220dfd7e1066fbe8e7cccc1e53d4fa7925649247d96a5613f3bee",
+      "sha256": "1195f501e99d28bde7f467fa3547ce07411a64f0665ddae52cb2bb3419f1ab56",
       "shard_id": "047",
       "source_line_end": 23339,
       "source_line_start": 23251,
@@ -431,7 +431,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260615-001",
       "path": "Plans/_shards/assistant-chat-design/048-ledger-compile-addendum-pldg-20260615-001.md",
-      "sha256": "8d1a0170f6c3b1ef78d1525894586a8299224cabfbceeb76d4729a0c896951c1",
+      "sha256": "0cc5784090a022e0b765d22e665993c1355430c9c6032e49936d699e2b3709c1",
       "shard_id": "048",
       "source_line_end": 23438,
       "source_line_start": 23341,
@@ -440,7 +440,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260616-001",
       "path": "Plans/_shards/assistant-chat-design/049-ledger-compile-addendum-pldg-20260616-001.md",
-      "sha256": "bb62de4ec7c68a1b0a5a21ecd9d07a37d0f9ba113af23eb5b78c41b466f8553d",
+      "sha256": "67d815265be2782c5399a3f02b82048540560e2d447fa7b64ceeb11271e36fb1",
       "shard_id": "049",
       "source_line_end": 23766,
       "source_line_start": 23440,
@@ -449,7 +449,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260616-002",
       "path": "Plans/_shards/assistant-chat-design/050-ledger-compile-addendum-pldg-20260616-002.md",
-      "sha256": "b547d7345af9334a02fcd1269cb56ee7e08822c3321a9d41fcd5e9067df89d9d",
+      "sha256": "335be5b40f43666af3fd3b4c45e4ebe78e1ee6969d896920cda8d12d58df1cca",
       "shard_id": "050",
       "source_line_end": 23841,
       "source_line_start": 23768,
@@ -458,7 +458,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/assistant-chat-design/051-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "044aa9eba3eedafac513336722d2cfa850a2f9646c4c565d8f8d8f1ec0196aee",
+      "sha256": "b404a2338946342e5df0d353e99f7dbed3764dba1e940d2ad43572bfcdbdb4b8",
       "shard_id": "051",
       "source_line_end": 23936,
       "source_line_start": 23844,
@@ -467,7 +467,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260622-001-fff",
       "path": "Plans/_shards/assistant-chat-design/052-ledger-compile-addendum-pldg-20260622-001-fff.md",
-      "sha256": "cbef6f212b576df01134507d406383388004c6e3e2a938bc9dd1c60f61129888",
+      "sha256": "7c8420027455d8ad6307c8ae09ff24157bd889125dfd29ee9e036e973502bb30",
       "shard_id": "052",
       "source_line_end": 24024,
       "source_line_start": 23938,
@@ -476,7 +476,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260626-001-feature-name",
       "path": "Plans/_shards/assistant-chat-design/053-ledger-compile-addendum-pldg-20260626-001-feature-name.md",
-      "sha256": "429a277f4d82376e89b6f314009bb95b0c1e8454a9444aab94564d8e95a50ce2",
+      "sha256": "0229dfbe1454a689bfa0cdd1af7872dfa45c7dc71041ebe294e0895e43912b8c",
       "shard_id": "053",
       "source_line_end": 24371,
       "source_line_start": 24027,
@@ -485,7 +485,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260627-001-feature-intake",
       "path": "Plans/_shards/assistant-chat-design/054-ledger-compile-addendum-pldg-20260627-001-feature-intake.md",
-      "sha256": "79bc17339a8a4fd801ea0947048531a448d8af7d7ea5da8622a12a68760b3490",
+      "sha256": "3d723194a610d17ab1d803cc1ed07211c0203d6b77d3558772d2e6fccc7d651d",
       "shard_id": "054",
       "source_line_end": 24584,
       "source_line_start": 24373,
@@ -494,7 +494,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260701-001-feature-intake",
       "path": "Plans/_shards/assistant-chat-design/055-ledger-compile-addendum-pldg-20260701-001-feature-intake.md",
-      "sha256": "7da40c0e3772c547b49722c95040c1e1a15b0bc29b83c3add981dbbac0804ac6",
+      "sha256": "6b1941c8edce9e63ba72991a24e8cc30e0ddaee804107864d4c40e3bc60484d3",
       "shard_id": "055",
       "source_line_end": 24667,
       "source_line_start": 24586,
@@ -503,7 +503,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260703-001-feature-intake",
       "path": "Plans/_shards/assistant-chat-design/056-ledger-compile-addendum-pldg-20260703-001-feature-intake.md",
-      "sha256": "4d623f57c99b2d053ae37cea8f85ba95cc13ed87d75f4e4936963239ba6f8efc",
+      "sha256": "12b7aaa4ca2daedeb4b1c547fa17b2ca290f04ad816530bb5837fa21bdf351d5",
       "shard_id": "056",
       "source_line_end": 24734,
       "source_line_start": 24669,
@@ -512,7 +512,7 @@
     {
       "heading": "FABLE Residual Chat Mechanics Cleanup Addendum - 2026-07-07",
       "path": "Plans/_shards/assistant-chat-design/057-fable-residual-chat-mechanics-cleanup-addendum-2026-07-07.md",
-      "sha256": "ae0b516e596bbbd81dbfef22ff85d0e8a91a1ff4db4cbfcdf991219fbe3c49f8",
+      "sha256": "1d23e9d7b95309d8af9033d07dd750705dc5eaaed352c9bf86226a9e18b3039b",
       "shard_id": "057",
       "source_line_end": 24807,
       "source_line_start": 24736,
@@ -521,7 +521,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/assistant-chat-design/058-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "33e8ceaa6b291414209b69e4028a490a6046b60b68c9bb9100aa86472e146236",
+      "sha256": "dc3712c076cb4b40e17df9fb5e06cf20ab8ee773fb6aa048ddc7db20151a5768",
       "shard_id": "058",
       "source_line_end": 24858,
       "source_line_start": 24809,
@@ -530,7 +530,7 @@
     {
       "heading": "Usage GUI Propagation Addendum - 2026-07-09",
       "path": "Plans/_shards/assistant-chat-design/059-usage-gui-propagation-addendum-2026-07-09.md",
-      "sha256": "7266298431d8cafdf0c43a48963e3aadc826f1661d6f655d6114287b40143c6b",
+      "sha256": "228d3868d888c7adce0cd190ef49e1bda009c223116f35dc3a69bd9fd08b393e",
       "shard_id": "059",
       "source_line_end": 24947,
       "source_line_start": 24860,
@@ -539,7 +539,7 @@
     {
       "heading": "PMConcept6 Chat Polish Addendum - 2026-07-16",
       "path": "Plans/_shards/assistant-chat-design/060-pmconcept6-chat-polish-addendum-2026-07-16.md",
-      "sha256": "21689da3f8f5ae9815e43c1c3cb1e111c4e2f5ee5ee296cc482a560e82248f46",
+      "sha256": "f11c2798c536354f2d14d9232a008cf27717a19122777dff3339ada837373f93",
       "shard_id": "060",
       "source_line_end": 25184,
       "source_line_start": 24949,
@@ -548,7 +548,7 @@
     {
       "heading": "Immutable conversation restore-point lifecycle - Known-37 completion",
       "path": "Plans/_shards/assistant-chat-design/061-immutable-conversation-restore-point-lifecycle-known-37-completi.md",
-      "sha256": "46d9df0e4c32472387cc1e2fe2e958668a0c68020b33294e5ffcfbc5a4a3dfde",
+      "sha256": "e5e5749e06a30d80c3144d61adb69b667e1c6e151df156ffa9c5ff2911ae3a3a",
       "shard_id": "061",
       "source_line_end": 25204,
       "source_line_start": 25187,
@@ -557,7 +557,7 @@
     {
       "heading": "PMConcept7 Concept Promotion Addendum - 2026-07-23",
       "path": "Plans/_shards/assistant-chat-design/062-pmconcept7-concept-promotion-addendum-2026-07-23.md",
-      "sha256": "af46a52c590df095cb84ad4627f5ca4e73e052b197dfa0bdb55eb0b22aaba1d0",
+      "sha256": "51383ee7c199a93053fa3945820331a353d55ef036a1d09886524e00de58bc9a",
       "shard_id": "062",
       "source_line_end": 25578,
       "source_line_start": 25206,
@@ -566,7 +566,7 @@
     {
       "heading": "PMConcept7 shared Assistant seating and context surfaces addendum - 2026-08-27",
       "path": "Plans/_shards/assistant-chat-design/063-pmconcept7-shared-assistant-seating-and-context-surfaces-addendu.md",
-      "sha256": "5eb47b938a07b60d3d386890bd3ab20839beadb952eab05dd02ffd9de00e6fd8",
+      "sha256": "a1e30ca868a12087f07b8c2fc880ce49171403b879b7d9fed1fd054cd8c841c1",
       "shard_id": "063",
       "source_line_end": 25686,
       "source_line_start": 25580,
@@ -575,7 +575,7 @@
     {
       "heading": "Additive Correction v4 \u2014 Consumed Assistant Behaviour (2026-09-03)",
       "path": "Plans/_shards/assistant-chat-design/064-additive-correction-v4-consumed-assistant-behaviour-2026-09-03.md",
-      "sha256": "f329dbeb5667db3c2f9533b890b6bf0298b48089253b1dce8dda495d42da56e5",
+      "sha256": "b9a291da0bb22626663a92a908620341ac4f68c892854f852257c92f07638004",
       "shard_id": "064",
       "source_line_end": 25736,
       "source_line_start": 25688,
@@ -584,7 +584,7 @@
     {
       "heading": "Working Notebook Surface Addendum (2026-09-05)",
       "path": "Plans/_shards/assistant-chat-design/065-working-notebook-surface-addendum-2026-09-05.md",
-      "sha256": "10d6f43eaa9a7cf11287c14dee0b3c3e2802567edc9689fc36f42932afccc825",
+      "sha256": "134d0d0f034fc957de47641703a0e97a3b7569e2ba8f0fdd4f5653917f20f4ba",
       "shard_id": "065",
       "source_line_end": 25877,
       "source_line_start": 25738,
@@ -593,7 +593,7 @@
     {
       "heading": "Cumulative v3 Assistant Interaction & Surface Specification (2026-09-07)",
       "path": "Plans/_shards/assistant-chat-design/066-cumulative-v3-assistant-interaction-surface-specification-2026-0.md",
-      "sha256": "92c7f257e39274b3a28d88201340fcffe194862f762b1763c298a9ed888ec466",
+      "sha256": "4b689b03381c23dba135264f61b009f0debb34f22ac5c888d4a13600e122e8cd",
       "shard_id": "066",
       "source_line_end": 26272,
       "source_line_start": 25879,
@@ -602,7 +602,7 @@
     {
       "heading": "Research decision packet review",
       "path": "Plans/_shards/assistant-chat-design/067-research-decision-packet-review.md",
-      "sha256": "47394c131296a0075057eda09b0ddb41e442c63a7a485714dca114c97ee3729e",
+      "sha256": "929b37e80915cfce9fccb6363d0efe610b3ea0c2715121915721c970eda939d6",
       "shard_id": "067",
       "source_line_end": 26371,
       "source_line_start": 26276,
@@ -611,7 +611,7 @@
     {
       "heading": "Context Lens Source and Preview Reconciliation \u2014 2026-09-10",
       "path": "Plans/_shards/assistant-chat-design/068-context-lens-source-and-preview-reconciliation-2026-09-10.md",
-      "sha256": "771ce09c5d283900c9fd8ac3f80138310f0aff8bc9e1f5019724f02cb4d7fe33",
+      "sha256": "2a09c7ea9804d417c407cd0fe9c62c327babbf0737f63b5808e110c9cf38c59f",
       "shard_id": "068",
       "source_line_end": 26437,
       "source_line_start": 26373,
@@ -620,7 +620,7 @@
     {
       "heading": "Compaction completion Event Authority (DL-039 and DL-040)",
       "path": "Plans/_shards/assistant-chat-design/069-compaction-completion-event-authority-dl-039-and-dl-040.md",
-      "sha256": "453dfddf418ece398d7e80cdcbac5e16051f6499e2cef6882d91cdef1cb27cd4",
+      "sha256": "6a084c45d9ee62a3ab55e311075894811300e308aed00e13924acd77f4e0c44e",
       "shard_id": "069",
       "source_line_end": 26503,
       "source_line_start": 26439,
@@ -629,7 +629,7 @@
     {
       "heading": "DL-042 \u2014 Historical TODO Event Migration Consumer Boundary (2026-09-11)",
       "path": "Plans/_shards/assistant-chat-design/070-dl-042-historical-todo-event-migration-consumer-boundary-2026-09.md",
-      "sha256": "f410d034e1db2650e7b601c73de74438abf9b93492e00ec21bab7e228b535db8",
+      "sha256": "eeb4d9a05438ab9cad3aab2bb26b8a359c61963b4ee6fb1a5ec5e8f21c48ef63",
       "shard_id": "070",
       "source_line_end": 26561,
       "source_line_start": 26506,
@@ -638,7 +638,7 @@
     {
       "heading": "Restore-point created native and historical consumers",
       "path": "Plans/_shards/assistant-chat-design/071-restore-point-created-native-and-historical-consumers.md",
-      "sha256": "ed72ccaf3471651401fc427e6d7257dbaca4aad76d36e912fc15b41ffc536170",
+      "sha256": "0e6f7b66752b7bf26837e557cd7b1c7d26f887c2ef55187a8b4637aa4982d6b0",
       "shard_id": "071",
       "source_line_end": 26759,
       "source_line_start": 26564,
@@ -647,7 +647,7 @@
     {
       "heading": "Deleted restore-point passive history admission",
       "path": "Plans/_shards/assistant-chat-design/072-deleted-restore-point-passive-history-admission.md",
-      "sha256": "58ee2040f1880a7ad59db7881b12bff9b64060ad4af25df8cc459cc3c193bc08",
+      "sha256": "255c12fd97874dd809afe8dff8f73e612d30eab0bbd6ebe95876e027caccad3e",
       "shard_id": "072",
       "source_line_end": 26828,
       "source_line_start": 26762,
@@ -656,7 +656,7 @@
     {
       "heading": "Expired restore-point passive history admission",
       "path": "Plans/_shards/assistant-chat-design/073-expired-restore-point-passive-history-admission.md",
-      "sha256": "bc2968c6796890ef4722511086777a66ec26b3f53ad32c5d005c839b8f78b526",
+      "sha256": "eae589d078ea3beec1dd4847f17791a3adc79cfe22676796a8c74a8b2e891ccc",
       "shard_id": "073",
       "source_line_end": 26900,
       "source_line_start": 26831,
@@ -665,7 +665,7 @@
     {
       "heading": "External Research Decision Packet Consumer Addendum (2026-09-17)",
       "path": "Plans/_shards/assistant-chat-design/074-external-research-decision-packet-consumer-addendum-2026-09-17.md",
-      "sha256": "b1f1f23b216b9dffa9a2ee1be6ed364e4aa343b1b37d04cacd0f17e9d11c07ac",
+      "sha256": "393fa2aa78b9c471561ce3a74ffacbdb83a9d10a9c96df8ccc9953d16853660b",
       "shard_id": "074",
       "source_line_end": 26952,
       "source_line_start": 26902,
@@ -674,7 +674,7 @@
     {
       "heading": "Chat WOW Turn Presentation Addendum (2026-09-27)",
       "path": "Plans/_shards/assistant-chat-design/075-chat-wow-turn-presentation-addendum-2026-09-27.md",
-      "sha256": "0c3083f13f332ed196cb983cda1f8fb627176f0063cde978c83f242869583093",
+      "sha256": "6d9d4d9ee34c811b448e104b147abd808ff4eb8abe7c97b80c0c66efbfbb15cf",
       "shard_id": "075",
       "source_line_end": 27602,
       "source_line_start": 26954,
@@ -683,7 +683,7 @@
     {
       "heading": "Wand Modules Redesign Addendum (2026-09-27)",
       "path": "Plans/_shards/assistant-chat-design/076-wand-modules-redesign-addendum-2026-09-27.md",
-      "sha256": "e2bbba41f923fbd92f5e188b2e9d2c1c073631f402a211aa296021c086995d34",
+      "sha256": "ac023a1b7c187d8a4fa1aa9bf6938c846c09aab31cfacc45b967379d4723d2d3",
       "shard_id": "076",
       "source_line_end": 28298,
       "source_line_start": 27604,
@@ -692,7 +692,7 @@
     {
       "heading": "Chat Tweaks Addendum (2026-10-08)",
       "path": "Plans/_shards/assistant-chat-design/077-chat-tweaks-addendum-2026-10-08.md",
-      "sha256": "135acaebd11773d7c32607059a2efac373022bd5718ec5e2718fa1d051b28ad2",
+      "sha256": "75b9673c0ad9bb40229219dc3b8ce99181f248cd2a6f6f24a4cf849400e8219b",
       "shard_id": "077",
       "source_line_end": 28376,
       "source_line_start": 28300,
@@ -701,7 +701,7 @@
     {
       "heading": "DL-180, DL-181 and DL-185 \u2014 What The Chat Opens, Its Column, Its Command Card And The Port (2026-10-09)",
       "path": "Plans/_shards/assistant-chat-design/078-dl-180-dl-181-and-dl-185-what-the-chat-opens-its-column-its-comm.md",
-      "sha256": "c6a34e2e95cbd44563f4e74306d860a2157f01f947ac9708939b863d7f5ebb0b",
+      "sha256": "b47935e3d49abd7dc3635e925b27b4613309ffc74139ce5a8a5079f048075885",
       "shard_id": "078",
       "source_line_end": 28869,
       "source_line_start": 28378,
@@ -710,7 +710,7 @@
     {
       "heading": "Grill Me rounds and agreement \u2014 DL-218",
       "path": "Plans/_shards/assistant-chat-design/079-grill-me-rounds-and-agreement-dl-218.md",
-      "sha256": "dadc7fb21c139aea3eea6e078a8f53f3a0facbe29f571675d00feda92750ca9a",
+      "sha256": "9d2b676951410d4d7c149d9d2afbf31b397de09f9d06516635adad055ef3d85f",
       "shard_id": "079",
       "source_line_end": 29644,
       "source_line_start": 28871,
@@ -719,7 +719,7 @@
     {
       "heading": "Command payload definitions (DL-333, 2026-11-05)",
       "path": "Plans/_shards/assistant-chat-design/080-command-payload-definitions-dl-333-2026-11-05.md",
-      "sha256": "1eb31aa0757aed7fc8702c2b0a21ddff5067c0bedb0e2f56e093e478c6be9d2c",
+      "sha256": "bd3146c1cfb3b55175e77714f6f082b8641f01d0a7edb66220807df6d3c99d79",
       "shard_id": "080",
       "source_line_end": 33566,
       "source_line_start": 29646,
@@ -728,7 +728,7 @@
     {
       "heading": "Markdown Pipeline, Streaming Correctness, Sanitization, And Math Addendum (2026-11-23, DL-2601)",
       "path": "Plans/_shards/assistant-chat-design/081-markdown-pipeline-streaming-correctness-sanitization-and-math-ad.md",
-      "sha256": "9ca44cd016b4eacfd43321dfdc86f4c045f2b5b1edb0609c7da7e4f2035268b5",
+      "sha256": "a195b58f6ad83835f6ec55ab72f33cbd7035d831afebadc2f7ec17d0bdbfb3a4",
       "shard_id": "081",
       "source_line_end": 33945,
       "source_line_start": 33568,
@@ -738,6 +738,6 @@
   "source": {
     "line_count": 33945,
     "path": "Plans/assistant-chat-design.md",
-    "sha256": "7f0b0a740b9c434be939c2137b501a2f92d4ae057ee19e620f510c9025226c37"
+    "sha256": "5783584b5effb9ada25eab418151973f4362157d8ea66b6c37ed32576bd436de"
   }
 }
