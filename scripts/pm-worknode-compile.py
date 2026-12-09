@@ -5935,6 +5935,9 @@ class ContextRenderer:
         self.decisions: dict[str, str] | None = None
         self.cut_optional = False
         self.pool_left = 0
+        self.trials: list[tuple[str, int]] = []
+        self.replay_until: int | None = None
+        self.replayed = 0
         self.pending_runs: list[tuple[str, str | None, tuple[str, ...], str, str]] = []
         self.stats = stats if stats is not None else ConvertedStats()
         self.used = 0
@@ -6052,7 +6055,10 @@ class ContextRenderer:
         return saved.apply(block) if saved else block
 
     def budgeted_block(self, unit_id: str, role: str) -> str:
+        if self.decisions is not None and self.replay_until is not None and self.replayed >= self.replay_until:
+            self.decisions = None
         if self.decisions is not None:
+            self.replayed += 1
             return self.cut_block(unit_id) if self.decisions.get(unit_id) == "binding_sentence" else self.block(
                 unit_id, False, role)
         if self.cut_optional:
@@ -6063,6 +6069,7 @@ class ContextRenderer:
         self.restore(before)
         cut = self.cut_block(unit_id)
         extra = utf8_len(full) - utf8_len(cut)
+        self.trials.append((unit_id, extra))
         if extra <= self.pool_left:
             self.pool_left -= max(extra, 0)
             self.restore(after_full)
@@ -7554,6 +7561,20 @@ def schema_prose_lint(index: PlanIndex, worknode: dict[str, Any],
     return cache[key]
 
 
+def shared_trial_prefix(trials: list[tuple[str, int]], first_pool: int, pool: int) -> tuple[dict[str, str], int, int]:
+    first_left, left = first_pool, pool
+    decided: dict[str, str] = {}
+    for count, (unit_id, extra) in enumerate(trials):
+        full = extra <= left
+        if full != (extra <= first_left) or unit_id in decided:
+            return decided, count, left
+        if full:
+            first_left -= max(extra, 0)
+            left -= max(extra, 0)
+        decided[unit_id] = "full" if full else "binding_sentence"
+    return decided, len(trials), left
+
+
 def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[str, str], budget: int,
                    binding: dict[str, Any] | None = None, converted: ConvertedPlans | None = None,
                    stats: ConvertedStats | None = None, selection: SavedContextSelection | None = None,
@@ -7566,7 +7587,9 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
         required = utf8_len(plain[0]) - spent
         pool = max(0, min(OPTIONAL_POOL_BYTES, budget - required))
         if spent > pool:
-            plain = assemble_context(index, worknode, coverage, budget, binding, None, None, None, None, False, pool)
+            shared, count, left = shared_trial_prefix(plain[5].trials, first_pool, pool)
+            plain = assemble_context(index, worknode, coverage, budget, binding, None, None, None, shared, False, left,
+                                     count)
         if converted is None:
             held = plain
         else:
@@ -7586,7 +7609,8 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
 def assemble_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[str, str], budget: int,
                      binding: dict[str, Any] | None, converted: ConvertedPlans | None, stats: ConvertedStats | None,
                      selection: SavedContextSelection | None, decisions: dict[str, str] | None, cut_optional: bool,
-                     pool: int) -> tuple[str, list[str], list[tuple[str, int]], list[str], list[str], ContextRenderer]:
+                     pool: int, replay_until: int | None = None
+                     ) -> tuple[str, list[str], list[tuple[str, int]], list[str], list[str], ContextRenderer]:
     held_stats = stats if stats is not None else ConvertedStats()
     context = worknode["context"]
     named = set(binding["named"]) if binding else set()
@@ -7603,6 +7627,7 @@ def assemble_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[
                                compiled_from(worknode, ROUND12_CARDS_FROM),
                                compiled_from(worknode, ROUND13_PACKET_FROM))
     renderer.decisions = decisions
+    renderer.replay_until = replay_until
     renderer.cut_optional = cut_optional
     renderer.pool_left = pool
     if renderer.cards:
