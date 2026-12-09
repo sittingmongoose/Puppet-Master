@@ -103,10 +103,34 @@ export default async function (t) {
 		await t.page.waitForTimeout(Number(t.args.viewSettle ?? 4000));
 		const tr = await centre('.pm56-host .chat-stage .transcript');
 		if (!tr || !(tr.scrollable > 40)) { await t.check(`${look} chat: the chat's transcript can be scrolled`, false, tr ? `only ${tr.scrollable} px to scroll: could not judge` : 'no .pm56-host .chat-stage .transcript with a box: could not judge'); continue; }
-		const r = await wheel(tr.x, tr.y, 1500), n = fromFile(r.calls);
-		t.log(`${look} chat: ${r.scrolls.n} scroll events (${r.scrolls.chat} the chat's), elementsFromPoint from the Pod's file ${n}`);
-		await t.check(`${look} chat: the wheel scrolled the chat's transcript`, r.scrolls.chat > 0, `${r.scrolls.chat} of ${r.scrolls.n} scroll events${r.scrolls.chat ? '' : ': could not judge'}`);
-		if (r.scrolls.chat > 0) await t.check(`${look} chat: scrolling the transcript still makes the Pod look under itself`, n > 0, `${n} elementsFromPoint calls from ${FILE}`);
+		const chain = await f.evaluate(() => getComputedStyle(document.querySelector('.pm56-host .chat-stage .transcript')).overscrollBehaviorY);
+		await t.check(`${look} chat: the chat's transcript does not chain its scroll to the page`, chain === 'contain', `overscroll-behavior-y ${chain}`);
+		const card = await f.evaluate(() => {
+			const tx = document.querySelector('.pm56-host .chat-stage .transcript'), v = tx.getBoundingClientRect();
+			for (const e of tx.querySelectorAll('.orbit-panel-in')) {
+				const r = e.getBoundingClientRect(), L = Math.max(r.left, v.left), T = Math.max(r.top, v.top), R = Math.min(r.right, v.right), B = Math.min(r.bottom, v.bottom);
+				if (R - L > 40 && B - T > 40 && getComputedStyle(e).visibility === 'visible') return { x: (L + R) / 2, y: (T + B) / 2, scrollable: e.scrollHeight - e.clientHeight, top: tx.scrollTop, max: tx.scrollHeight - tx.clientHeight };
+			}
+			return null;
+		});
+		if (!card) { await t.check(`${look} chat: two wheel gestures over the orbit card scroll the chat's transcript`, false, 'no .orbit-panel-in with a 40 px box in the transcript\'s view: could not judge'); continue; }
+		const dir = card.top > card.max / 2 ? -1 : 1;
+		const transcriptTop = () => f.evaluate(() => document.querySelector('.pm56-host .chat-stage .transcript').scrollTop);
+		const gesture = async () => { for (let i = 0; i < 25; i++) { await t.page.mouse.wheel(0, dir * 40); await new Promise((res) => setTimeout(res, 14)); } };
+		await t.page.mouse.move(Math.round(card.x), Math.round(card.y));
+		await t.page.waitForTimeout(300);
+		await f.evaluate(() => window.__pod.arm());
+		const top0 = await transcriptTop();
+		await gesture();
+		await t.page.waitForTimeout(700);
+		const top1 = await transcriptTop();
+		await gesture();
+		await t.page.waitForTimeout(450);
+		const top2 = await transcriptTop();
+		const r = await f.evaluate(() => window.__pod.read()), n = fromFile(r.calls), moved = Math.abs(top2 - top0);
+		t.log(`${look} chat: two gestures of 25 wheel steps of ${dir * 40} px over the orbit card (it has ${card.scrollable} px to scroll): transcript scrollTop ${top0} -> ${top1} -> ${top2}; ${r.scrolls.n} scroll events, elementsFromPoint from the Pod's file ${n}`);
+		await t.check(`${look} chat: two wheel gestures over the orbit card scroll the chat's transcript`, moved >= 1, `transcript scrollTop ${top0} -> ${top1} -> ${top2}`);
+		if (moved >= 1) await t.check(`${look} chat: scrolling the transcript still makes the Pod look under itself`, n > 0, `${n} elementsFromPoint calls from ${FILE}`);
 		await parkPointer(t.page, W, H);
 	}
 }
