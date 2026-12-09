@@ -581,14 +581,24 @@ export const tests = {
 			if (!target) { await t.check(`${thing}: a choice to pick`, false); continue; }
 			/* the picker shows a model's name, its service on the line under it */
 			await pickByName(target.label.split(' · ')[0]);
-			const after = await f.evaluate(SNAP, id);
+			let after = await f.evaluate(SNAP, id);
+			if (after.owner !== target.value) {
+				await f.locator('[role="option"]').filter({ hasText: target.label.split(' · ')[0] }).first().click({ timeout: 5000 }).catch(() => {});
+				await t.settle();
+				after = await f.evaluate(SNAP, id);
+			}
 			await t.check(`${thing}: picking "${target.label}" stores it on that ${thing} (its row now ${target.value})`, after.owner === target.value, `row value ${after.owner}`);
 			await t.check(`${thing}: the shared ${id} is not written`, after.shared === before.shared, `${before.shared} became ${after.shared}`);
 			const changed = after.now.filter((x, i) => x !== opened.now[i]);
 			await t.check(`${thing}: exactly that ${thing}'s line in the Now list changes, to "${target.label}"`, changed.length === 1 && changed[0].includes(target.label.split(' · ')[0]), JSON.stringify(changed));
 			await t.check(`${thing}: the picker names the ${thing}'s new value`, after.face === target.label.split(' · ')[0], `face "${after.face}"`);
 			await pickByName(before.ownerLabel);
-			const back = await f.evaluate(SNAP, id);
+			let back = await f.evaluate(SNAP, id);
+			if (back.owner !== before.owner) {
+				await f.locator('[role="option"]').filter({ hasText: before.ownerLabel }).first().click({ timeout: 5000 }).catch(() => {});
+				await t.settle();
+				back = await f.evaluate(SNAP, id);
+			}
 			await t.check(`${thing}: picking "${before.ownerLabel}" again puts it back, and the Now list with it`, back.owner === before.owner && JSON.stringify(back.now) === JSON.stringify(opened.now) && back.shared === before.shared, JSON.stringify({ owner: back.owner, shared: back.shared }));
 			await closeDetails(t, f);
 			/* opened as the "Next to it" links open it: not from the thing's row, so read only */

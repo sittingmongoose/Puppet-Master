@@ -251,14 +251,14 @@ async function judge(t, f, m, timing, look, reduced = false) {
    the state move to the last-clicked item while the first-clicked item's detail stays on screen, and the split keeps
    the interrupted morph's data-o55-morph and inline position:relative (the arriving detail never connects, so its
    ResizeObserver never fires and no cleanup runs). Real mouse clicks: item B, then item C 55/85/115 ms later, on
-   Personas, Crews (the Goals > Templates roster is retired with the template) and Servers (two roster items there: B, then back to the first as C), in four looks at
+   Personas, Web abilities (the Goals > Templates roster is retired with the template) and Servers (two roster items there: B, then back to the first as C), in four looks at
    1440x900, both surfaces. Before every rep, resets to the first item and verifies its baseline title, primary/Edit
    target, and active roster row. Asserts after the animation: the visible detail is item C's (its title, primary/Edit
    target, and roster active row), its content drawn, the side index names the open tab and its group anchors are live
    (none stranded in a stale detail), and no .o55-leaving copy or stuck morph state remains on the split. */
 const DETAIL_MANAGERS = [
 	{ domain: 'memory', ws: 'personas', tab: 'personas' },
-	{ domain: 'memory', ws: 'personas', tab: 'crews' },
+	{ domain: 'ai', ws: 'web', tab: 'abilities' },
 	{ domain: 'servers-access', ws: 'servers', tab: 'servers' },
 ];
 const rowBtn = (f, ws, id) => f.locator(`${BODY(ws)} .pm51-mgr > .manager-body:not(.o55-leaving) .resource-roster .resource-row[data-id="${id}"]`).first();

@@ -512,13 +512,7 @@ export const tests = {
 			const ncs = getComputedStyle(nav);
 			const cols = getComputedStyle(nav).gridTemplateColumns.split(' ').map((x) => parseFloat(x));
 			const sideEnd = nb.left + (parseFloat(ncs.paddingLeft) || 0) + (cols.length === 4 && Number.isFinite(cols[0]) ? cols[0] : 0);
-			let centre;
-			if (nav.classList.contains('rf-bar-stack')) centre = (sideEnd + nb.right - (parseFloat(ncs.paddingRight) || 0)) / 2;
-			else {
-				const tools = nav.querySelector(':scope > .rf-bar-tools');
-				const toolsLeft = tools ? tools.getBoundingClientRect().left + (parseFloat(getComputedStyle(tools).paddingLeft) || 0) : nb.right;
-				centre = (sideEnd + toolsLeft) / 2;
-			}
+			const centre = (sideEnd + nb.right - (parseFloat(ncs.paddingRight) || 0)) / 2;
 			return {
 				labels: tabs.map((b) => b.textContent.trim()), off: Math.round((((a.left + z.right) / 2 - centre)) * 100) / 100,
 				lines: new Set(tabs.map((b) => Math.round(b.getBoundingClientRect().top))).size, scroll: nav.scrollWidth - nav.clientWidth,
