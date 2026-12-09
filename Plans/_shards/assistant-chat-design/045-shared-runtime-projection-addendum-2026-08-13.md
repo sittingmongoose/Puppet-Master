@@ -4,7 +4,7 @@ Source: `Plans/assistant-chat-design.md`
 
 Source lines: L3784-L23217
 
-Source SHA256: `718598349e6640cfcf4407962d0396eb99ccaec26a591fb0e54324d3afe03cd4`
+Source SHA256: `0873bbd460c80b0868e7309420e30afca55e515f65a2625db4edb0f72ee4e91c`
 
 ---
 
@@ -10457,14 +10457,14 @@ plan_unit_id: ACD-215
 unit_type: decision
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
-canonical_text: All gaps listed in section 23 are adopted as MVP. Section 23.5 records each gap's disposition; a gap whose row is Closed is specified in the main body sections 1-22 or in the live owner document or PlanUnit that row names, and a gap whose row is Open is not yet specified there and its row says what is missing.
+canonical_text: All gaps listed below are adopted as MVP (the section 23 statement, covering every gap section 23 lists). MVP adoption is not verified specification; Section 23.5 records each gap's disposition. A Closed disposition is specified in the main body sections 1-22 or in the live owner document or PlanUnit its row cites, and that cited owner is normative for the behavior it specifies. An Open disposition marks only the detail its row names as not yet specified, and the verified part of a mixed row stays specified.
 gui_related: true
 gui_classification_reason: Adopted gaps include user-visible chat behavior and UI controls.
 depends_on: []
 unblocks: [ACD-216]
 acceptance_criteria:
-  - Section 23 gap review is treated as adopted MVP scope; a gap whose Section 23.5 row is Open is not described as specified in sections 1-22 and stays listed with what is missing.
-  - Main body sections 1-22 remain the normative location for adopted behavior.
+  - Section 23 gap review is treated as adopted MVP scope; for a Section 23.5 row with an Open disposition, only the open detail it names is not described as specified, the verified part of a mixed row stays specified, and the open detail stays listed with what is missing.
+  - Main body sections 1-22 remain the normative location for adopted behavior, and a live owner document or PlanUnit cited by a Closed Section 23.5 disposition is normative for the behavior it specifies.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
