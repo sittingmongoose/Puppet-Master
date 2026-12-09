@@ -1814,8 +1814,9 @@ class OwnerRules:
                 for finding in self.retirement_findings(doc)]
 
     def printed_in_full(self, printed: dict[str, str]) -> None:
+        read = self.index.references.bodies
         self.printed_docs.update(self.index.units[unit_id]["source_location"].get("path", "")
-                                 for unit_id, state in printed.items() if state == "full")
+                                 for unit_id, state in printed.items() if state == "full" and unit_id in read)
 
     def unit_spans(self, doc: str, lines: list[str]) -> list[str | None]:
         heads = [(number, len(match.group(1))) for number, line in enumerate(lines, 1)

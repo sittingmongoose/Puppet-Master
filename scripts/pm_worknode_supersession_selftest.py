@@ -17279,7 +17279,7 @@ def r13_binding_sentence_case(found: dict[str, Any]) -> list[str]:
 def r13_trial_render_notes_case(found: dict[str, Any]) -> list[str]:
     module = found["module"]
     root = r13_base("wn-r13-trial-notes-")
-    for name in ("Own", "Trial"):
+    for name in ("Own", "Trial", "Short"):
         doc = f"Plans/R13{name}.md"
         lines = [f"# R13 {name.lower()}", "", "## 8. Routing notes", "", "Every upload keeps its identity and must carry the "
                  "batch id.", "", "The routing below is retired.", "", "## PlanUnits", ""]
@@ -17294,22 +17294,28 @@ def r13_trial_render_notes_case(found: dict[str, Any]) -> list[str]:
         return ["the compiler keeps no count of retirement notes from newly loaded documents"]
     commit = getattr(rules, "printed_in_full", None)
     rules.history("Plans/R13Own.md")
+    rules.history("Plans/R13Short.md", for_text=True)
     index.references.body_history("RR-OWN")
     index.references.body_history("RR-TRIAL")
     problems = []
     trial = [finding["finding_id"] for finding in rules.retirement_findings("Plans/R13Trial.md")]
+    short = [finding["finding_id"] for finding in rules.retirement_findings("Plans/R13Short.md")]
     if commit is not None:
-        commit({"RR-OWN": "full", "RR-TRIAL": "binding_sentence"})
+        commit({"RR-OWN": "full", "RR-TRIAL": "binding_sentence", "RR-SHORT": "full"})
     counted = [finding["finding_id"] for finding in rules.new_document_notes()]
-    if not trial or counted != trial:
+    if not trial or not set(trial) <= set(counted):
         problems.append("the notes of a document read only to trial-render a unit later cut to its binding sentence are "
                         f"not counted apart: {counted}")
+    if not short or not set(short) <= set(counted):
+        problems.append("a unit printed in full without reading its owner rules (a shorthand delta) makes its document "
+                        f"count as already loaded: {counted}")
     if commit is None:
         problems.append("the compiler does not tell a trial render from a unit printed in full")
     else:
         commit({"RR-TRIAL": "full"})
-        if rules.new_document_notes():
-            problems.append("a document whose unit printed in full still counts as newly loaded")
+        counted = [finding["finding_id"] for finding in rules.new_document_notes()]
+        if set(trial) & set(counted):
+            problems.append("a document whose unit printed in full from its owner text still counts as newly loaded")
     return problems
 
 def r13_token_scan_notes_case(found: dict[str, Any]) -> list[str]:
