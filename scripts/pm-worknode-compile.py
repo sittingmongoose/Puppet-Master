@@ -6805,17 +6805,12 @@ def closed_references(document: Any, node: Any) -> str:
     if defs_key is None:
         return ""
     values: list[str] = []
-    seen: set[str] = set()
-    queue = [ref.rsplit("/", 1)[-1] for ref in schema_refs(node) if ref.startswith(f"#/{defs_key}/")]
-    while queue:
-        name = queue.pop(0)
-        if name in seen or not isinstance(defs.get(name), dict):
-            continue
-        seen.add(name)
-        held = closed_values(defs[name])
-        if held:
-            values.append(f"#/{defs_key}/{name} = {held}")
-        queue.extend(ref.rsplit("/", 1)[-1] for ref in schema_refs(defs[name]) if ref.startswith(f"#/{defs_key}/"))
+    for name in dict.fromkeys(ref.rsplit("/", 1)[-1] for ref in schema_refs(node)
+                              if ref.startswith(f"#/{defs_key}/")):
+        held = defs.get(name)
+        value = closed_values(held) if isinstance(held, dict) else ""
+        if value:
+            values.append(f"#/{defs_key}/{name} = {value}")
     return ("; " + "; ".join(values)) if values else ""
 
 
