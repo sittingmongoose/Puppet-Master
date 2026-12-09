@@ -305,6 +305,16 @@ async function walk(t, f, limits, entries = { retired: [], custom: [] }) {
 		}
 		await dismiss(f);
 	};
+	const backToPlace = async (ws, tab, place) => {
+		const here = await f.evaluate((w) => { const b = document.querySelector(`[data-continuous-workspace-body="${w}"]`); return !!b && b.getAttribute('data-workspace-mounted') === 'true' && b.getClientRects().length > 0; }, ws).catch(() => false);
+		if (here) return;
+		const dom = place.split('/')[0];
+		if (!(await openChapter(f, dom))) return;
+		await f.locator(`#pm-settings-root .workspace-tab[data-workspace="${ws}"]`).click({ timeout: 8000 }).catch(() => {});
+		await f.waitForFunction((id) => { const body = document.querySelector(`[data-continuous-workspace-body="${id}"]`); return !!(body && body.getAttribute('data-workspace-mounted') === 'true'); }, ws, { timeout: 8000 }).catch(() => {});
+		if (tab) await openManagerTab(f, ws, tab);
+		await expand(f, ws);
+	};
 	const scan = async (ws, tab, place) => {
 		for (let i = 0; i < limits.buttons; i++) {
 			const picked = await pick(f, ws, tab, 'button', [...seen], 'data-fo176btn');
@@ -312,11 +322,11 @@ async function walk(t, f, limits, entries = { retired: [], custom: [] }) {
 			seen.add(picked.key);
 			if (!(await press(f, 'data-fo176btn'))) { bag.skipped += 1; t.log(`unvisited confirm: ${place} / ${picked.name.slice(0, 60)}`); break; }
 			if (await dialogShown(f)) await take(`${place} / ${picked.name.slice(0, 50)}`);
-			else { await dismiss(f); await closeOpened(t, f, `${place} / ${picked.name.slice(0, 50)}`); }
+			else { await dismiss(f); await closeOpened(t, f, `${place} / ${picked.name.slice(0, 50)}`); await backToPlace(ws, tab, place); }
 		}
-		for (let pass = 0; pass < 2; pass++) {
-			if (pass === 1) {
-				const moved = await f.evaluate((w) => { const b = document.querySelector(`[data-continuous-workspace-body="${w}"]`); const rows = b ? [...b.querySelectorAll('.resource-roster .resource-row')] : []; if (rows.length < 2) return false; const cur = rows.findIndex((r) => r.classList.contains('is-active') || r.getAttribute('aria-current') === 'true'); const nx = rows[cur >= 0 ? (cur + 1) % rows.length : 1]; if (!nx) return false; nx.click(); return true; }, ws).catch(() => false);
+		for (let pass = 0; pass < 5; pass++) {
+			if (pass >= 1) {
+				const moved = await f.evaluate(([w, i]) => { const b = document.querySelector(`[data-continuous-workspace-body="${w}"]`); const rows = b ? [...b.querySelectorAll('.resource-roster .resource-row')] : []; if (rows.length < 2 || i >= rows.length) return false; rows[i].click(); return true; }, [ws, pass]).catch(() => false);
 				if (!moved) break;
 				await t.page.waitForTimeout(700);
 			}
@@ -338,7 +348,7 @@ async function walk(t, f, limits, entries = { retired: [], custom: [] }) {
 				const row = await rowPress(f, 'data-fo176more', item.label);
 				if (!row.ok) { bag.skipped += 1; t.log(`unvisited menu row: ${place} / ${item.label.slice(0, 40)} (${row.why})`); continue; }
 				if (await dialogShown(f)) await take(`${place} / ${more.name.slice(0, 40)} / ${item.label.slice(0, 40)}`);
-				else { await dismiss(f); await closeOpened(t, f, `${place} / ${item.label.slice(0, 40)}`); }
+				else { await dismiss(f); await closeOpened(t, f, `${place} / ${item.label.slice(0, 40)}`); await backToPlace(ws, tab, place); }
 			}
 				await dismiss(f);
 				await closeOpened(t, f, place);

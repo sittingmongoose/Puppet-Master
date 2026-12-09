@@ -221,7 +221,7 @@ const SWAP_MGRS = [
 		ws: 'servers', domain: 'servers-access', tab: 'servers', minJudged: 2,
 		groups: ['Servers', 'SSH computers', 'SSH keys', 'Setting up tools on servers'],
 		want: (v) => {
-			const card = v.cards.find((c) => c.title === 'Details');
+			const card = v.cards[0];
 			return card && v.detail && card.top + 40 <= v.line && v.line <= Math.min(card.bottom - 40, v.detail.bottom) ? 'Servers' : null;
 		}
 	}
