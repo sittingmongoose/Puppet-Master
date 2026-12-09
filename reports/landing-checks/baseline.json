@@ -242,10 +242,31 @@
   },
   {
    "check": "audit-governance",
+   "count": 2,
+   "error": "approve_and_build_disabled_reason_missing_open_family",
+   "fingerprints": [
+    "936aadb96cef",
+    "f24f12a0d51a"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
+   "subcheck": "implementation_readiness"
+  },
+  {
+   "check": "audit-governance",
    "count": 1,
    "error": "buildability_gate_report_stale_or_not_canonical",
    "fingerprints": [
     "c6f2600bdef5"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
+   "subcheck": "implementation_readiness"
+  },
+  {
+   "check": "audit-governance",
+   "count": 1,
+   "error": "buildability_passed_with_open_blockers",
+   "fingerprints": [
+    "-"
    ],
    "path": "Plans/.implementation_readiness/buildability_gate_report.json",
    "subcheck": "implementation_readiness"
@@ -262,12 +283,165 @@
   },
   {
    "check": "audit-governance",
+   "count": 3,
+   "error": "buildability_report_node_readiness_field_mismatch",
+   "fingerprints": [
+    "34abf08d19cc",
+    "5cb2fcd871a1",
+    "eacd6bc2eca3"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
+   "subcheck": "implementation_readiness"
+  },
+  {
+   "check": "audit-governance",
+   "count": 1,
+   "error": "event_authority_closure_frozen_pin_stale",
+   "fingerprints": [
+    "f5abdc511584"
+   ],
+   "path": "Plans/Decision_Log.md",
+   "subcheck": "implementation_readiness"
+  },
+  {
+   "check": "audit-governance",
+   "count": 1,
+   "error": "event_authority_closure_token_ledger_stale",
+   "fingerprints": [
+    "63d2c2914b49"
+   ],
+   "path": "",
+   "subcheck": "implementation_readiness"
+  },
+  {
+   "check": "audit-governance",
+   "count": 2,
+   "error": "event_authority_currentness_source_drift",
+   "fingerprints": [
+    "97e212c23116",
+    "f0dac3577936"
+   ],
+   "path": "",
+   "subcheck": "implementation_readiness"
+  },
+  {
+   "check": "audit-governance",
+   "count": 2,
+   "error": "event_denominator_unresolved",
+   "fingerprints": [
+    "c7e9439e897a"
+   ],
+   "path": "Plans/event_family_registry.json",
+   "subcheck": "implementation_readiness"
+  },
+  {
+   "check": "audit-governance",
+   "count": 2,
+   "error": "event_family_contract_depth_unresolved",
+   "fingerprints": [
+    "3949bed3821a"
+   ],
+   "path": "Plans/event_family_registry.json",
+   "subcheck": "implementation_readiness"
+  },
+  {
+   "check": "audit-governance",
+   "count": 1,
+   "error": "executable_proof_family_closed_without_pnc019_evidence",
+   "fingerprints": [
+    "f24f12a0d51a"
+   ],
+   "path": "Plans/.implementation_readiness/readiness_blockers.jsonl:11",
+   "subcheck": "implementation_readiness"
+  },
+  {
+   "check": "audit-governance",
+   "count": 1,
+   "error": "executable_proof_family_closed_without_pnc019_evidence",
+   "fingerprints": [
+    "936aadb96cef"
+   ],
+   "path": "Plans/.implementation_readiness/readiness_blockers.jsonl:5",
+   "subcheck": "implementation_readiness"
+  },
+  {
+   "check": "audit-governance",
+   "count": 1,
+   "error": "non_executable_closure_unexpected_buildability_pass",
+   "fingerprints": [
+    "-"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
+   "subcheck": "implementation_readiness"
+  },
+  {
+   "check": "audit-governance",
+   "count": 1,
+   "error": "open_blocker_count_mismatch",
+   "fingerprints": [
+    "1b8d6a9f5ca2"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
+   "subcheck": "implementation_readiness"
+  },
+  {
+   "check": "audit-governance",
+   "count": 1,
+   "error": "pnc019_executable_blocker_closed_without_valid_certification_receipt",
+   "fingerprints": [
+    "3bfb9bb9231d"
+   ],
+   "path": "Plans/.implementation_readiness/readiness_blockers.jsonl:11",
+   "subcheck": "implementation_readiness"
+  },
+  {
+   "check": "audit-governance",
+   "count": 1,
+   "error": "pnc019_executable_blocker_closed_without_valid_certification_receipt",
+   "fingerprints": [
+    "66401179c2f0"
+   ],
+   "path": "Plans/.implementation_readiness/readiness_blockers.jsonl:5",
+   "subcheck": "implementation_readiness"
+  },
+  {
+   "check": "audit-governance",
    "count": 1,
    "error": "storage_value_registry_spec_lock_hash_stale",
    "fingerprints": [
     "332cb1f846c0"
    ],
    "path": "Plans/Spec_Lock.json",
+   "subcheck": "implementation_readiness"
+  },
+  {
+   "check": "audit-governance",
+   "count": 1,
+   "error": "tier0b_execution_unit_context_unexpected_buildability_pass",
+   "fingerprints": [
+    "-"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
+   "subcheck": "implementation_readiness"
+  },
+  {
+   "check": "audit-governance",
+   "count": 1,
+   "error": "tier0c2_storage_value_registry_unexpected_buildability_pass",
+   "fingerprints": [
+    "-"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
+   "subcheck": "implementation_readiness"
+  },
+  {
+   "check": "audit-governance",
+   "count": 1,
+   "error": "tier0c_event_record_unexpected_buildability_pass",
+   "fingerprints": [
+    "-"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
    "subcheck": "implementation_readiness"
   },
   {
@@ -951,10 +1125,31 @@
   },
   {
    "check": "run-gates",
+   "count": 2,
+   "error": "approve_and_build_disabled_reason_missing_open_family",
+   "fingerprints": [
+    "936aadb96cef",
+    "f24f12a0d51a"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
+   "subcheck": "validate_implementation_readiness"
+  },
+  {
+   "check": "run-gates",
    "count": 1,
    "error": "buildability_gate_report_stale_or_not_canonical",
    "fingerprints": [
     "c6f2600bdef5"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
+   "subcheck": "validate_implementation_readiness"
+  },
+  {
+   "check": "run-gates",
+   "count": 1,
+   "error": "buildability_passed_with_open_blockers",
+   "fingerprints": [
+    "-"
    ],
    "path": "Plans/.implementation_readiness/buildability_gate_report.json",
    "subcheck": "validate_implementation_readiness"
@@ -971,12 +1166,165 @@
   },
   {
    "check": "run-gates",
+   "count": 3,
+   "error": "buildability_report_node_readiness_field_mismatch",
+   "fingerprints": [
+    "34abf08d19cc",
+    "5cb2fcd871a1",
+    "eacd6bc2eca3"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
+   "subcheck": "validate_implementation_readiness"
+  },
+  {
+   "check": "run-gates",
+   "count": 1,
+   "error": "event_authority_closure_frozen_pin_stale",
+   "fingerprints": [
+    "f5abdc511584"
+   ],
+   "path": "Plans/Decision_Log.md",
+   "subcheck": "validate_implementation_readiness"
+  },
+  {
+   "check": "run-gates",
+   "count": 1,
+   "error": "event_authority_closure_token_ledger_stale",
+   "fingerprints": [
+    "63d2c2914b49"
+   ],
+   "path": "",
+   "subcheck": "validate_implementation_readiness"
+  },
+  {
+   "check": "run-gates",
+   "count": 2,
+   "error": "event_authority_currentness_source_drift",
+   "fingerprints": [
+    "97e212c23116",
+    "f0dac3577936"
+   ],
+   "path": "",
+   "subcheck": "validate_implementation_readiness"
+  },
+  {
+   "check": "run-gates",
+   "count": 2,
+   "error": "event_denominator_unresolved",
+   "fingerprints": [
+    "c7e9439e897a"
+   ],
+   "path": "Plans/event_family_registry.json",
+   "subcheck": "validate_implementation_readiness"
+  },
+  {
+   "check": "run-gates",
+   "count": 2,
+   "error": "event_family_contract_depth_unresolved",
+   "fingerprints": [
+    "3949bed3821a"
+   ],
+   "path": "Plans/event_family_registry.json",
+   "subcheck": "validate_implementation_readiness"
+  },
+  {
+   "check": "run-gates",
+   "count": 1,
+   "error": "executable_proof_family_closed_without_pnc019_evidence",
+   "fingerprints": [
+    "f24f12a0d51a"
+   ],
+   "path": "Plans/.implementation_readiness/readiness_blockers.jsonl:11",
+   "subcheck": "validate_implementation_readiness"
+  },
+  {
+   "check": "run-gates",
+   "count": 1,
+   "error": "executable_proof_family_closed_without_pnc019_evidence",
+   "fingerprints": [
+    "936aadb96cef"
+   ],
+   "path": "Plans/.implementation_readiness/readiness_blockers.jsonl:5",
+   "subcheck": "validate_implementation_readiness"
+  },
+  {
+   "check": "run-gates",
+   "count": 1,
+   "error": "non_executable_closure_unexpected_buildability_pass",
+   "fingerprints": [
+    "-"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
+   "subcheck": "validate_implementation_readiness"
+  },
+  {
+   "check": "run-gates",
+   "count": 1,
+   "error": "open_blocker_count_mismatch",
+   "fingerprints": [
+    "1b8d6a9f5ca2"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
+   "subcheck": "validate_implementation_readiness"
+  },
+  {
+   "check": "run-gates",
+   "count": 1,
+   "error": "pnc019_executable_blocker_closed_without_valid_certification_receipt",
+   "fingerprints": [
+    "3bfb9bb9231d"
+   ],
+   "path": "Plans/.implementation_readiness/readiness_blockers.jsonl:11",
+   "subcheck": "validate_implementation_readiness"
+  },
+  {
+   "check": "run-gates",
+   "count": 1,
+   "error": "pnc019_executable_blocker_closed_without_valid_certification_receipt",
+   "fingerprints": [
+    "66401179c2f0"
+   ],
+   "path": "Plans/.implementation_readiness/readiness_blockers.jsonl:5",
+   "subcheck": "validate_implementation_readiness"
+  },
+  {
+   "check": "run-gates",
    "count": 1,
    "error": "storage_value_registry_spec_lock_hash_stale",
    "fingerprints": [
     "332cb1f846c0"
    ],
    "path": "Plans/Spec_Lock.json",
+   "subcheck": "validate_implementation_readiness"
+  },
+  {
+   "check": "run-gates",
+   "count": 1,
+   "error": "tier0b_execution_unit_context_unexpected_buildability_pass",
+   "fingerprints": [
+    "-"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
+   "subcheck": "validate_implementation_readiness"
+  },
+  {
+   "check": "run-gates",
+   "count": 1,
+   "error": "tier0c2_storage_value_registry_unexpected_buildability_pass",
+   "fingerprints": [
+    "-"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
+   "subcheck": "validate_implementation_readiness"
+  },
+  {
+   "check": "run-gates",
+   "count": 1,
+   "error": "tier0c_event_record_unexpected_buildability_pass",
+   "fingerprints": [
+    "-"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
    "subcheck": "validate_implementation_readiness"
   },
   {
@@ -1471,12 +1819,12 @@
  ],
  "checks": {
   "audit-governance": {
-   "failure_total": 9324,
+   "failure_total": 9348,
    "status": "fail",
    "subchecks": {
     "audit_closure": {
-     "exported": 546,
-     "reported": 546,
+     "exported": 547,
+     "reported": 547,
      "sampled": 100
     },
     "audit_status_index": {
@@ -1489,8 +1837,8 @@
      "sampled": 100
     },
     "implementation_readiness": {
-     "reported": 3,
-     "sampled": 3
+     "reported": 26,
+     "sampled": 26
     },
     "plan_graph": {
      "exported": 4365,
@@ -1514,12 +1862,12 @@
    }
   },
   "run-gates": {
-   "failure_total": 9324,
+   "failure_total": 9348,
    "status": "fail",
    "subchecks": {
     "validate_audit_closure": {
-     "exported": 546,
-     "reported": 546,
+     "exported": 547,
+     "reported": 547,
      "sampled": 50
     },
     "validate_audit_status_index": {
@@ -1532,8 +1880,8 @@
      "sampled": 50
     },
     "validate_implementation_readiness": {
-     "reported": 3,
-     "sampled": 3
+     "reported": 26,
+     "sampled": 26
     },
     "validate_plan_graph": {
      "exported": 4365,
@@ -1547,7 +1895,7 @@
    }
   }
  },
- "commit": "a684ad35c4f8077701752e44ff4c9e080e8458b1",
+ "commit": "83650a4d54684a310db8e22bdda0a1f39c09c147",
  "export_buckets": [
   {
    "check": "audit-governance",
@@ -1561,7 +1909,7 @@
   },
   {
    "check": "audit-governance",
-   "count": 545,
+   "count": 546,
    "error": "audit_closure_validator_error",
    "fingerprints": [
     "005245d6aa42",
@@ -1796,6 +2144,7 @@
     "6eaea0fc1878",
     "6ecb4bcc1c6d",
     "6f4d1949b0e1",
+    "6f508ae60503",
     "6fb248ede39a",
     "70073f86b652",
     "70614a538605",
@@ -10893,7 +11242,7 @@
   },
   {
    "check": "run-gates",
-   "count": 545,
+   "count": 546,
    "error": "audit_closure_validator_error",
    "fingerprints": [
     "005245d6aa42",
@@ -11128,6 +11477,7 @@
     "6eaea0fc1878",
     "6ecb4bcc1c6d",
     "6f4d1949b0e1",
+    "6f508ae60503",
     "6fb248ede39a",
     "70073f86b652",
     "70614a538605",
@@ -20238,8 +20588,8 @@
   },
   "schema_id": "pm.landing_check.readiness_audit_inputs.v1"
  },
- "recorded_at_utc": "2026-12-08T02:34:20Z",
- "run_dir": "Plans/.plan_migration/pds-20261208-007-current-planunit-snapshot",
+ "recorded_at_utc": "2026-12-09T01:59:00Z",
+ "run_dir": "Plans/.plan_migration/pds-20261209-008-current-planunit-snapshot",
  "schema_id": "pm.landing_check.baseline.v1",
  "untracked_inputs": [
   "tests/agent_packet_restrictions"
