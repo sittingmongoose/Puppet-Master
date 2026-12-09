@@ -352,8 +352,15 @@ const modeSpread = (img, rect) => {
 	{
 		const d = await drive([lost, good, good]);
 		assert.deepEqual(d.driven, [1, 2], 'an unresolved clean attempt is retried; a resolved one decides');
-		assert.deepEqual(d.rows.map((x) => x.ok), [true, true, true, true], `unresolved, then resolved and clean, passes: ${d.rows[3].detail}`);
+		assert.deepEqual(d.rows.map((x) => x.ok), [true, true, true, true, true], `unresolved, then resolved and clean, passes: ${d.rows[3].detail}`);
+		assert.match(d.rows[4].detail, /at 16\.7 ms after the wheel/, 'FO-265: the move\'s first frame is read from the attempt that decides');
 		assert.match(d.rows[3].detail, /attempt 1: not resolved, span gap 116\.9 ms \/ median 16\.7 ms \(\d+ frames\), 0 bad frame\(s\) -> retry; attempt 2: resolved, span gap 33\.4 ms \/ median 16\.7 ms/, 'every attempt\'s gap and median is logged');
+	}
+	{
+		const late = [...at(-83.5, 5, SRC), ...at(133.6, 20, DST)];
+		const rows = flingRetryVerdict([{ k: 1, ...flingAttempt(fling({}), run(late)) }]);
+		assert.equal(rows[4].ok, false, `FO-265: a move first shown 133.6 ms after the wheel is late: ${rows[4].detail}`);
+		assert.equal(flingVerdict(fling({}), run(late), 'end').length, 4, 'FO-265 reads the wheel routes only');
 	}
 	{
 		const d = await drive([lost, lost, good]);
@@ -397,7 +404,7 @@ const modeSpread = (img, rect) => {
 	{
 		const d = await drive([good, good], (k) => fling(k === 1 ? idleFill : {}));
 		assert.deepEqual(d.driven, [1, 2]);
-		assert.deepEqual(d.rows.map((r) => r.ok), [true, true, true, true], 'an idle-fill miss followed by a qualified attempt passes');
+		assert.deepEqual(d.rows.map((r) => r.ok), [true, true, true, true, true], 'an idle-fill miss followed by a qualified attempt passes');
 		assert.match(d.rows[3].detail, /Terminal look filled before the wheel/);
 		const exhausted = await drive(Array(5).fill(good), () => fling(idleFill));
 		assert.equal(exhausted.rows[0].ok, false, 'idle fills alone never witness the precondition');
@@ -416,7 +423,7 @@ const modeSpread = (img, rect) => {
 		assert.equal(flingAttempt(fling({ moved: 100 }), run(lost)).retry, false, 'too little wheel travel is not a capture gap');
 		assert.equal(flingAttempt(fling({ wheel: 0 }), run(lost)).retry, false, 'no trusted wheel is not a capture gap');
 	}
-	assert.deepEqual(flingRetryVerdict([]).map((x) => x.ok), [false, false, false, false], 'no attempt cannot pass');
+	assert.deepEqual(flingRetryVerdict([]).map((x) => x.ok), [false, false, false, false, false], 'no attempt cannot pass');
 	assert.equal(flingRetryVerdict([{ k: 1, ...flingAttempt(fling({}), run(lostBlank)) }, { k: 2, ...flingAttempt(fling({}), run(good)) }])[3].ok, false, 'a list holding a bad frame in any attempt fails, even when the last attempt is clean');
 	console.log('PASS fling retry: an unresolved clean capture is driven again, five attempts at most; a resolved clean attempt passes, any bad frame or route failure fails at once, five unresolved fail');
 	// the live recorder: a stand-in CDP session that films the constructed sequence once screencasting starts
@@ -584,12 +591,12 @@ const modeSpread = (img, rect) => {
 	assert.equal(driven.receipts[0].wheel, 525, 'the listener records delivery time without an offset');
 	assert.equal(driven.receipts[0].wheelEpoch, wheel, 'the event epoch precedes delayed listener dispatch');
 	assert.equal(driven.receipts[0].commitEpoch, wheel - 50, 'the chapter commit is on the same clock');
-	assert.deepEqual(driven.rows.map((row) => row.ok), [true, true, true, false], 'the live sink receives the real failing pixel verdict');
+	assert.deepEqual(driven.rows.map((row) => row.ok), [true, true, true, false, true], 'the live sink receives the real failing pixel verdict, and the move\'s first frame on time');
 	const deepDrive = await exercise('wheel-bottom', [good]);
 	assert.deepEqual(deepDrive.wheelDeltas, [3712], 'the deep wheel goes past the bottom');
 	assert.equal(deepDrive.receipts[0].wheelPending, 1, 'the deep route counts unmounted pages instead of list rows');
 	assert.equal(deepDrive.receipts[0].wheelTargetPending, true);
-	assert.deepEqual(deepDrive.rows.map((row) => row.ok), [true, true, true, true], 'the real deep runner exercises the cold last page');
+	assert.deepEqual(deepDrive.rows.map((row) => row.ok), [true, true, true, true, true], 'the real deep runner exercises the cold last page');
 	// FO-248P's route pins. INTEG4: FO-248K moved flingRoute's inline attempt into armFling (the page recorder) and
 	// runFlingLook (the driver), so the pins read those two; the keydown gate keeps FO-248K's isTrusted-first form, and
 	// Home's comparison window opens once End has settled (FO-248K's commit epoch)
