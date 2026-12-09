@@ -172,14 +172,14 @@ const modeSpread = (img, rect) => {
 	const fling = (o) => ({ committed: true, pending: 33, targetPending: true, wheel: 1200, wheelPending: 30, wheelTargetPending: true, sampled: true, start: 0, top: 2900, moved: 2900, height: 880, targetInView: true, empty: [], ...o });
 	const view = { width: 1920, height: 1080 }, box = { x: 627, y: 143, width: 685, height: 912 }, W = FLING_FILM.width, H = FLING_FILM.height;
 	// a frame: the list's ground with text-like rules every 12 px from `phase`, leaving `holes` bands (0-3) empty
-	const frame = (phase, { holes = [], blank = false, faint = [], wipe } = {}) => {
+	const frame = (phase, { holes = [], blank = false, faint = [], wipe, inkLevel = 200 } = {}) => {
 		const data = Buffer.alloc(W * H * 4);
 		for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
 			const i = (y * W + x) * 4, inDoc = x >= 313 && x < 656 && y >= 71 && y < 527;
 			const band = Math.floor((y - 83) / Math.floor((515 - 83) / 4));
 			const erased = wipe && y >= wipe[0] && y < wipe[1];
 			const ink = inDoc && !blank && !erased && !holes.includes(band) && (y + phase) % 12 < 2 && (x + phase) % 9 < 6 && (!faint.includes(band) || (x + phase) % 180 < 6);
-			const g = ink ? 200 : inDoc ? 45 : 20;
+			const g = ink ? inkLevel : inDoc ? 45 : 20;
 			data[i] = data[i + 1] = data[i + 2] = g; data[i + 3] = 255;
 		}
 		return encodePng({ width: W, height: H, data });
@@ -284,6 +284,18 @@ const modeSpread = (img, rect) => {
 	assert.equal(run(single).bad.length, 1, 'one witnessed blank is enough');
 	const shifted = run(single, { commit: wheel - 50, wheel: wheel + 8 });
 	assert.equal(shifted.bad.length, 1, 'a blank after commit and before the recorded wheel still fails');
+	{
+		const LOW = frame(0, { inkLevel: 70 }), LOWFADE = frame(0, { inkLevel: 67 }), LOWHOLE = frame(0, { inkLevel: 70, holes: [1] }), LOWHALF = frame(0, { inkLevel: 70, holes: [2, 3] });
+		const entering = (mid) => [...at(-100.2, 3, LOW), ...at(-50.1, 2, mid), [-16.7, LOW], ...at(16.7, 20, DST)];
+		const late = { commit: wheel - 300, enter: wheel - 150 };
+		assert.equal(run(entering(LOWFADE), late).bad.length, 0, 'FO-258: a fully painted frame inside the chapter entrance, within its tenth of opacity of the source view, is held');
+		assert.equal(run(entering(LOWFADE), late).entering, 2, 'FO-258: the held entrance frames are counted');
+		assert.equal(run(entering(LOWFADE), { commit: wheel - 300 }).bad.length, 2, 'FO-258: with no entrance recorded no frame is held');
+		assert.equal(run(entering(LOWFADE), { commit: wheel - 300, enter: wheel - 300 }).bad.length, 2, 'FO-258: the entrance window runs from the entrance animation\'s start, so a frame 250 ms after it is judged');
+		assert.equal(run(entering(LOWHOLE), late).bad.length, 2, 'FO-258: a blank band inside the entrance window still fails');
+		assert.equal(run(entering(LOWHALF), late).bad.length, 2, 'FO-258: a half-painted frame inside the entrance window still fails');
+		assert.equal(run(entering(LOWHOLE), late).entering, 0, 'FO-258: no blank-band frame is counted as held');
+	}
 	const dropped = run(single.filter(([dt]) => dt !== 0));
 	assert.equal(dropped.resolved, true, 'the three-median policy still accepts this gap');
 	assert.equal(dropped.bad.length, 0, 'no pixel verdict for an absent frame');
@@ -508,7 +520,8 @@ const modeSpread = (img, rect) => {
 				'.domain-link.active': { dataset: { domain: 'code' } },
 				'#settings-document': sc, '#section-editor-terminal-look': terminal
 			})[sel],
-			querySelectorAll: (sel) => sel.includes('workspace-body') ? [last] : [{}, {}, {}]
+			querySelectorAll: (sel) => sel.includes('workspace-body') ? [last] : [{}, {}, {}],
+			addEventListener: () => {}, removeEventListener: () => {}
 		};
 		const document = { getElementById: () => root, querySelector: () => sc, body: {} };
 		const MutationObserver = class {

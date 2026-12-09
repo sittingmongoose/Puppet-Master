@@ -366,7 +366,7 @@ export function filmBands(img, rect, bands = FLING_FILM.bands) {
 }
 /* Frames are sorted {wall, png} pairs. The box and viewport are in top-page CSS pixels. Wheel and commit
    are the input and Code chapter commit times on the capture clock (epoch ms). */
-export function flingFilm(frames, { box, view, wheel, commit = wheel }) {
+export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0 }) {
 	if (!frames || !frames.length || !box || !view || !(wheel > 0)) return { frames: frames ? frames.length : 0 };
 	const imgs = frames.map((f) => decodePng(f.png)), sx = imgs[0].width / view.width, sy = imgs[0].height / view.height, i = FLING_FILM.inset;
 	const rect = { x0: Math.max(0, Math.round((box.x + i) * sx)), y0: Math.max(0, Math.round((box.y + i) * sy)), x1: Math.min(imgs[0].width, Math.round((box.x + box.width - i) * sx)), y1: Math.min(imgs[0].height, Math.round((box.y + box.height - i) * sy)) };
@@ -383,8 +383,8 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel }) {
 	/* FO-248P: a frame after the input that is still the source view (under FLING_FILM.held of its pixels changed) is the
 	   view held while the page works, not a blank: Home from the end of a page holds the end view, whose foot is empty,
 	   and that view reads as unfilled against the settled top view. A blank never matches a source view with rows. */
-	const entranceEnd = commit < wheel ? commit + FLING_FILM.entrance.ms : -Infinity;
-	const shift = Math.ceil(FLING_FILM.entrance.shift * sy), fade = Math.ceil(FLING_FILM.entrance.fade * 255), bandH = (rect.y1 - rect.y0) / FLING_FILM.bands;
+	const entranceEnd = enter > 0 ? enter + FLING_FILM.entrance.ms : -Infinity;
+	const shift = Math.ceil(FLING_FILM.entrance.shift * sy), keep = 1 - FLING_FILM.entrance.fade, lift = FLING_FILM.entrance.fade * 255, bandH = (rect.y1 - rect.y0) / FLING_FILM.bands;
 	const entering = (img, ref) => {
 		if (!ref) return false;
 		const a = img.data, b = ref.data, w = img.width, rowAt = (y) => Math.max(0, Math.min(img.height - 1, y));
@@ -399,7 +399,7 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel }) {
 						const p = (row + x) * 4, q0 = (r0 + x) * 4, q1 = (r1 + x) * 4;
 						n++;
 						for (let c = 0; c < 3; c++) {
-							const lo = Math.min(b[q0 + c], b[q1 + c]) - fade, hi = Math.max(b[q0 + c], b[q1 + c]) + fade;
+							const mn = Math.min(b[q0 + c], b[q1 + c]), mx = Math.max(b[q0 + c], b[q1 + c]), lo = Math.floor(keep * mn), hi = Math.max(mx, Math.ceil(keep * mx + lift));
 							if (a[p + c] < lo || a[p + c] > hi) { off++; break; }
 						}
 					}
@@ -415,7 +415,7 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel }) {
 		r.bad = (r.quarters.some((v, k) => reference.quarters[k] >= FLING_FILM.floor && v < reference.quarters[k] * FLING_FILM.keep)
 			|| r.bands.some((v, k) => reference.bands[k] >= FLING_FILM.floor && v < Math.min(FLING_FILM.blank, reference.bands[k] * FLING_FILM.keep)))
 			&& !(src && wall >= wheel && diff(imgs[r.i]) < FLING_FILM.held);
-		const sourceEntering = !!before && frames[before.i].wall >= commit && frames[before.i].wall <= entranceEnd;
+		const sourceEntering = !!before && frames[before.i].wall >= enter && frames[before.i].wall <= entranceEnd;
 		if (r.bad && (wall <= entranceEnd ? entering(imgs[r.i], src) || entering(imgs[r.i], last) : wall >= wheel && sourceEntering && entering(imgs[r.i], src))) { r.bad = false; r.entering = true; }
 	}
 	const moved = src ? diff(last) : 0;
@@ -1388,6 +1388,8 @@ export function armFling(route) {
 	const pendingNow=()=>deep?root.querySelectorAll('#settings-document [data-continuous-workspace-body][data-workspace-mounted="false"]').length:root.querySelectorAll('[data-o55-fill="pending"]').length;
 	/* Home: its target, the first page, is mounted; what it must cross is the pages between, still unmounted */
 	const targetPendingNow=()=>home?pendingNow()>0:deep?lastBody()?.dataset.workspaceMounted==='false':!!root.querySelector('#section-editor-terminal-look')?.querySelector('[data-o55-fill="pending"]');
+	const entrance=(e)=>{if(!R.committed||e.animationName!=='pageIn')return;root.removeEventListener('animationstart',entrance,true);const a=e.target.getAnimations().find((x)=>x.animationName==='pageIn');R.enterEpoch=performance.timeOrigin+(a&&a.startTime!=null?a.startTime:performance.now());};
+	root.addEventListener('animationstart',entrance,true);
 	const mo=new MutationObserver(() => {
 		if(root.querySelector('.domain-link.active')?.dataset.domain!=='code')return;
 		mo.disconnect(); R.commitEpoch=performance.timeOrigin+performance.now(); const sc=root.querySelector('#settings-document'),sec=target();
@@ -1440,7 +1442,7 @@ export function armFling(route) {
 	mo.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 	window.addEventListener('scroll',scroll,true);
 	window.addEventListener(kind,wheel,{capture:true,passive:true});
-	R.stop=()=>{mo.disconnect();window.removeEventListener('scroll',scroll,true);window.removeEventListener(kind,wheel,{capture:true,passive:true});};
+	R.stop=()=>{mo.disconnect();root.removeEventListener('animationstart',entrance,true);window.removeEventListener('scroll',scroll,true);window.removeEventListener(kind,wheel,{capture:true,passive:true});};
 }
 
 export async function runFlingLook(t, f, look, surface, route, hooks = {}) {
@@ -1506,7 +1508,7 @@ export async function runFlingLook(t, f, look, surface, route, hooks = {}) {
 			frames=await film.stop();
 			const r=await f.evaluate(()=>{const {stop,...r}=window.__pscFling;return r;});
 			const view=t.page.viewportSize()||await t.page.evaluate(()=>({width:innerWidth,height:innerHeight}));
-			const px=flingFilm(frames,{box,view,wheel:r.wheelEpoch,commit:r.commitEpoch});
+			const px=flingFilm(frames,{box,view,wheel:r.wheelEpoch,commit:r.commitEpoch,enter:r.enterEpoch});
 			t.log(`${look} ${surface} ${route} fling attempt ${k}: ${r.pending} pending at commit, target pending ${r.targetPending}; at input delivery ${r.wheel?`${r.wheelPending} pending, target pending ${r.wheelTargetPending}`:'no input seen'}; moved ${r.moved} px (${r.height} px view), target in view ${!!r.targetInView}; empty at scroll-frame rAF: ${r.empty.join(',')||'none'}; screencast: ${px.frames} frames, first destination ${px.dest?`frame ${px.dest.i} at ${px.dest.dt} ms${px.dest.bad?' BLANK':''}`:'none'}, ${px.bad?px.bad.length:'?'} blank or unfilled from the commit, ${px.entering??'?'} held as the chapter entrance`);
 			t.log(`${look} ${surface} ${route} attempt ${k} screencast timeline (document box ${[box.x,box.y,box.width,box.height].map(Math.round).join(',')}; ms from the input: band detail per mille, ! blank or unfilled, ~ held as the chapter entrance): ${px.timeline||'none'}`);
 			return {r,px};
