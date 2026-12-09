@@ -312,6 +312,11 @@ const modeSpread = (img, rect) => {
 		assert.equal(run(heldOn, afterInput).bad.length, 0, 'FO-258: after the entrance window, the chapter view held while the wheel waits matches the view the entrance showed and is held');
 		const blankAfter = [...at(-100.2, 6, OLD), [16.7, LOW], ...at(33.4, 2, soft2), ...at(233.8, 4, LOWHOLE), ...at(300.6, 20, DST)];
 		assert.equal(run(blankAfter, afterInput).bad.length, 4, 'FO-258: a blank band after the entrance window still fails');
+		const MASKED = frame(0, { inkLevel: 70, holes: [1] }), MASKED_ON = frame(1, { inkLevel: 70, holes: [1] });
+		const maskedHeld = [...at(-100.2, 6, MASKED), ...at(16.7, 2, MASKED_ON), ...at(100.2, 3, MASKED_ON), ...at(150.3, 20, DST)];
+		assert.equal(run(maskedHeld, { commit: wheel - 300 }).bad.length, 5, 'FO-258: a view held while the wheel waits, with a band the entrance began without, fails without the entrance');
+		assert.equal(run(maskedHeld, late).bad.length, 5, 'FO-258: a frame with a blank band is never held as the entrance, even when the source frame inside the window has the same blank band');
+		assert.equal(run(maskedHeld, late).entering, 0, 'FO-258: a frame held at a source view with a blank band is not counted as the entrance');
 	}
 	const dropped = run(single.filter(([dt]) => dt !== 0));
 	assert.equal(dropped.resolved, true, 'the three-median policy still accepts this gap');
