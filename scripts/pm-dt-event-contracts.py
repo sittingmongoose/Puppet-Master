@@ -2769,6 +2769,33 @@ def tool_denied_successor_checks(schemas, historical_payload, successor, check):
         check(not schema_accepts(validator, negative), 'tool.denied v2: meta ' + key + ' absent')
 
 
+def usage_event_successor_checks(schemas, historical_payload, successor, check):
+    v1, v2 = schemas['usage_event'], schemas[successor['schema_def']]
+    expected = copy.deepcopy(v1)
+    expected['properties'].update({'schema_id': {'const': 'pm.event_payload.usage_event.v2'}, 'schema_version': {'const': '2.0.0'},
+                                   'cache_write_ttl': v1['properties']['cache_write']})
+    for name in ('token_counting_adapter_id', 'token_counting_basis'):
+        expected['properties'][name] = {'type': 'string', 'minLength': 1, 'maxLength': 256}
+        expected['required'].append(name)
+    check(v2 == expected, 'usage.event v2: v1 plus the two token-counting strings and a token-count cache_write_ttl')
+    payload = successor['valid_payload']
+    validator, historical = lane_validator(v2), lane_validator(v1)
+    check(schema_accepts(validator, payload), 'usage.event v2: positive payload')
+    check(schema_accepts(validator, dict(payload, cache_write_ttl=None)) == successor['null_cache_write_ttl_accepted'], 'usage.event v2: null cache_write_ttl')
+    check(not schema_accepts(historical, payload), 'usage.event v2: v1 refuses the successor edition')
+    check(not schema_accepts(historical, dict(historical_payload, cache_write_ttl=payload['cache_write_ttl'])), 'usage.event v1: cache_write_ttl stays a string')
+    for key, value in successor['payload_negatives'].items():
+        check(not schema_accepts(validator, dict(payload, **{key: value})), 'usage.event v2: invalid ' + key)
+    cost, cost2 = load('Plans/runtime_artifact_cost_usage.schema.json'), load('Plans/runtime_artifact_cost_usage_v2.schema.json')
+    expected = copy.deepcopy(cost)
+    expected['$id'] = expected['properties']['schema_id']['const'] = 'pm.runtime_artifact.cost_usage.schema.v2'
+    expected['$defs']['tokenBuckets']['properties']['cache_write_ttl'] = {'$ref': '#/$defs/nonNegativeIntegerOrNull'}
+    alias = {k: v for k, v in expected['properties']['type_payload']['properties']['reasoning_tokens'].items() if k not in ('type', 'minimum')}
+    expected['properties']['type_payload']['properties']['reasoning_tokens'] = dict({'$ref': '#/$defs/nonNegativeIntegerOrNull'}, **alias)
+    check(cost2 == expected, 'cost_usage v2: v1 plus token-count cache_write_ttl and nullable required reasoning_tokens')
+    check('reasoning_tokens' in cost2['properties']['type_payload']['required'], 'cost_usage v2: reasoning_tokens stays required')
+
+
 SHARED_BLOCKS = ('shared/source_codec', 'shared/messagepack', 'tool.denied', 'tool.invoked', 'usage.event')
 
 
@@ -2811,6 +2838,7 @@ def shared_checks(inputs, check, block=None):
             check(batch_join(parent, children, case.get('attempt_facts', [])) == case['expected'], 'tool.invoked batch: ' + case['case'])
     if block in (None, 'usage.event'):
         usage = fixtures['usage.event']
+        usage_event_successor_checks(inputs['schemas'], usage['valid_payload'], usage['successor_edition'], check)
         for case in usage['accounting_cases']:
             check(accounting_totals(case['payload']) == case['expected'], 'usage accounting: ' + case['case'])
         for case in usage['usage_value_negatives']:

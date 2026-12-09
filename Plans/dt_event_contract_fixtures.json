@@ -165934,6 +165934,100 @@
           "manifest_generation": 11,
           "acknowledged_at_utc": "2026-11-04T00:00:01Z"
         }
+      },
+      "successor_edition": {
+        "schema_def": "usage_event_v2",
+        "valid_payload": {
+          "schema_id": "pm.event_payload.usage_event.v2",
+          "schema_version": "2.0.0",
+          "usage_record_id": "usage-1",
+          "usage_event_ref": "evt_dt_d06fc65ebbbd2bfa20ceb31cec1390ba2c416aa46931638688c03339b9283a41",
+          "dedupe_key": "provider-response-1",
+          "run_id": "run-1",
+          "attempt_id": "attempt-1",
+          "provider_id": "provider-1",
+          "provider_route_kind": "fixture-id",
+          "model_id": "model-1",
+          "source_class": "provider_reported",
+          "source_confidence": "high",
+          "source_authority": "provider-response",
+          "settlement_status": "observed",
+          "observed_at_utc": "2026-11-04T00:00:00Z",
+          "redaction_status": "redacted",
+          "provider_payload_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "counting_semantics": {
+            "cache_is_input_subset": true,
+            "reasoning_is_output_subset": true
+          },
+          "input_total": 100,
+          "input_non_cached": 60,
+          "cache_read": 30,
+          "cache_write": 10,
+          "cache_write_1h": 0,
+          "output_total": 50,
+          "output_visible": 40,
+          "reasoning": 10,
+          "provider_total": 150,
+          "context_estimate": null,
+          "cost_microdollars": 1000,
+          "provider_attempt_ref": "provider-attempt-1",
+          "account_id": "account-1",
+          "billing_entity_id": "billing-1",
+          "provider_account_ref": "provider-account-1",
+          "raw_payload_ref": "provider-observation-1",
+          "display_cost_policy": "show",
+          "cost": {
+            "cost_status": "provider_reported",
+            "cost_microdollars": 1000,
+            "cost_minor_units": {
+              "amount": 1,
+              "currency": "USD",
+              "minor_unit_exponent": 2
+            },
+            "currency": "USD",
+            "pricing_snapshot_id": "price-1",
+            "pricing_source": "provider",
+            "pricing_effective_at": "2026-11-01T00:00:00Z",
+            "pricing_version": "price-v1",
+            "bucket_costs_microdollars": {
+              "input_non_cached": 600,
+              "cache_read": 0,
+              "cache_write": 0,
+              "cache_write_1h": 0,
+              "output_visible": 300,
+              "reasoning": 100
+            },
+            "custom_provider_price_row_ref": null
+          },
+          "quota": {
+            "window_kind": "rolling",
+            "window_scope": "account-1",
+            "quota_status": "reported",
+            "evidence_source": "provider_api",
+            "reset_at": null,
+            "cooldown_until": null,
+            "quota_remaining": 80,
+            "quota_used": 20,
+            "quota_limit": 100,
+            "credits_remaining": null,
+            "credits_status": "not_exposed"
+          },
+          "currency": "USD",
+          "cost_status": "provider_reported",
+          "pricing_snapshot_id": "price-1",
+          "pricing_source": "provider",
+          "pricing_effective_at": "2026-11-01T00:00:00Z",
+          "pricing_version": "price-v1",
+          "cache_write_ttl": 10,
+          "token_counting_adapter_id": "adapter-1",
+          "token_counting_basis": "provider_reported"
+        },
+        "null_cache_write_ttl_accepted": true,
+        "payload_negatives": {
+          "cache_write_ttl": "1h",
+          "token_counting_adapter_id": null,
+          "token_counting_basis": ""
+        }
       }
     },
     {
