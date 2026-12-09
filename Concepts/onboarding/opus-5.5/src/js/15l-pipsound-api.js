@@ -36,6 +36,7 @@
   // the stage moving (props, strings, a hop): quiet, one at a time, never right on top of an answer
   const FOLEY = new Set(['lower', 'lift', 'land', 'hop', 'swing', 'ghost', 'sparkle', 'degauss', 'slice']);
   const MOMENT = 0.11;
+  const wallAt = (at, ahead) => (at == null ? performance.now() / 1000 + ahead : at);
 
   /* ------------------------------------------------------------------ a session: one look, one engine */
   class Session {
@@ -104,21 +105,21 @@
     play(name, op, at) {
       op = op || {};
       const E = this.E, kit = op.kit ? kitOf(op.kit) : null, K = kit || this.kit;
-      const t = at == null ? E.now() + 0.008 : at;
+      const t = at == null ? E.now() + 0.008 : at, g = wallAt(at, 0.008);
       // the first step into a new chapter is that chapter's sting; the stage's own sting for the same moment is not a second one
       if (name === 'next' && op.chapter != null && (op.chapter | 0) > this.chapter) name = 'chapter';
-      if (name === 'back') this.backAt = t;
+      if (name === 'back') this.backAt = g;
       if (name === 'chapter') {
-        if (this.stingAt != null && t >= this.stingAt - 1e-3 && t - this.stingAt < 2.5) return false;
-        if (this.backAt != null && t >= this.backAt - 1e-3 && t - this.backAt < 2.5) return false;
-        this.stingAt = t;
+        if (this.stingAt != null && g >= this.stingAt - 1e-3 && g - this.stingAt < 2.5) return false;
+        if (this.backAt != null && g >= this.backAt - 1e-3 && g - this.backAt < 2.5) return false;
+        this.stingAt = g;
       }
       if (op.chapter != null) this.setChapter(op.chapter);
       if (QUIET_UNLESS_NIER.has(name) && K !== 'nier') return false;
       if (this.reduced && MOTION.has(name)) return false;
       const gap = RATE[name], rk = K + name;
-      if (gap && this.at[rk] != null && (t - this.at[rk]) * 1000 < gap) return false;
-      const speaking = t < this.voiceUntil, U = this.lastUi, near = U && t >= U.t - 1e-3 ? t - U.t : 99;
+      if (gap && this.at[rk] != null && (g - this.at[rk]) * 1000 < gap) return false;
+      const speaking = g < this.voiceUntil, U = this.lastUi, near = U && g >= U.g - 1e-3 ? g - U.g : 99;
       let scale = 1;
       if (PRI[name] != null) {
         if (near < MOMENT) {
@@ -126,24 +127,24 @@
           if (U.out) try { U.out.gain.setTargetAtTime(0, t, 0.012); } catch (e) { /* gone */ }
         }
       } else if (FOLEY.has(name)) {
-        if (this.foleyAt != null && t >= this.foleyAt && t - this.foleyAt < 0.24) return false;
+        if (this.foleyAt != null && g >= this.foleyAt && g - this.foleyAt < 0.24) return false;
         if (near < 0.32 && U.pri >= 5) return false;
-        if (this.busy(t) >= 3) return false;
+        if (this.busy(g) >= 3) return false;
         // while Pip speaks the stage moves without a sound: a prop set down never lands on a word
         if (speaking) return false;
-        this.foleyAt = t;
+        this.foleyAt = g;
       }
-      this.at[rk] = t;
-      if (name === 'tryOn' || name === 'sig') { const h = this.helper('tryOn', op, t, kit); h.sw({ d: 0.22, f: 600, f2: 2400, gain: 0.035 }); this.look(kit).sig(h, 0.12); this.lastUi = { t, pri: PRI.sig, out: h.out }; this.recent.push(t); return true; }
+      this.at[rk] = g;
+      if (name === 'tryOn' || name === 'sig') { const h = this.helper('tryOn', op, t, kit); h.sw({ d: 0.22, f: 600, f2: 2400, gain: 0.035 }); this.look(kit).sig(h, 0.12); this.lastUi = { t, g, pri: PRI.sig, out: h.out }; this.recent.push(g); return true; }
       const fn = this.gesture(name, kit);
       // (NieR thinks and wakes in its own menu's sounds, not in the voice)
       if (VOCAL.has(name) && !((name === 'think' || name === 'wake') && fn && PS.LOOKS[K].special === 'nier')) {
         // a wordless sound is Pip's voice: one at a time, and never over a line Pip is saying (the line is the reaction)
-        const voiced = !speaking && !(t < this.vocalUntil);
+        const voiced = !speaking && !(g < this.vocalUntil);
         if (voiced) {
           const V = this.vox(kit), trim = PS.db(V.trims[name] == null ? (V.trims.say || 0) : V.trims[name]);
-          if (name === 'crew') { [['crown', -0.4], ['hardhat', 0], ['glasses', 0.4]].forEach(([crew, pan], i) => PS.voice.vocal(E, V, 'crew', { mood: 'happy', crew, pan, at: t + i * 0.12, level: 0.8, trim })); this.vocalUntil = t + 0.9; }
-          else { this.vocalH = PS.voice.vocal(E, V, name, { mood: MOODS[name], at: t, music: this.player, pan: op.pan, trim }); this.vocalUntil = t + 0.55; }
+          if (name === 'crew') { [['crown', -0.4], ['hardhat', 0], ['glasses', 0.4]].forEach(([crew, pan], i) => PS.voice.vocal(E, V, 'crew', { mood: 'happy', crew, pan, at: t + i * 0.12, level: 0.8, trim })); this.vocalUntil = g + 0.9; }
+          else { this.vocalH = PS.voice.vocal(E, V, name, { mood: MOODS[name], at: t, music: this.player, pan: op.pan, trim }); this.vocalUntil = g + 0.55; }
         }
         if (name !== 'cheer' && name !== 'crew') return voiced;
       }
@@ -151,8 +152,8 @@
       const h = this.helper(name, op, t, kit, scale);
       fn(h);
       if (name === 'snore') this.snoreOut = h.out;
-      if (PRI[name] != null) this.lastUi = { t, pri: PRI[name], out: h.out };
-      this.recent.push(t);
+      if (PRI[name] != null) this.lastUi = { t, g, pri: PRI[name], out: h.out };
+      this.recent.push(g);
       E.emit('sfx', { name, kit: K }, t);
       return true;
     }
@@ -161,21 +162,21 @@
       const E = this.E, V = this.vox(o.kit ? kitOf(o.kit) : null), tm = PS.voice.timing(V, text, o.mood, o.crew);
       this.hush(at);
       if (!text) return tm;
-      let t = at == null ? E.now() + 0.02 : at, lead = 0;
+      let t = at == null ? E.now() + 0.02 : at, g = wallAt(at, 0.02), lead = 0;
       // a line waits for the click that caused it: the click's answer is heard first and has a breath after it (a
       // chapter's fanfare or the window opening takes longer than a step, a step longer than a tick), then Pip
       const U = this.lastUi, wait = U ? (U.pri >= 8 ? 0.56 : U.pri >= 6 ? 0.32 : 0.2) : 0;
-      if (U && t >= U.t - 1e-3 && t - U.t < wait) { lead = U.t + wait - t; t += lead; }
-      if (this.vocalH && t < this.vocalUntil) { try { this.vocalH.stop(t); } catch (e) { /* gone */ } this.vocalUntil = t; }
+      if (U && g >= U.g - 1e-3 && g - U.g < wait) { lead = U.g + wait - g; t += lead; g += lead; }
+      if (this.vocalH && g < this.vocalUntil) { try { this.vocalH.stop(t); } catch (e) { /* gone */ } this.vocalUntil = g; }
       const r = PS.voice.say(E, V, text, { mood: o.mood, crew: o.crew, music: this.player, pan: o.pan, at: t });
-      this.line = r.handle; this.voiceUntil = t + r.ms / 1000;
+      this.line = r.handle; this.voiceUntil = g + r.ms / 1000;
       // the song steps back under Pip: further for a voice of notes or of a chip, which would otherwise sit in the tune's own place
       E.duck(t, t + r.ms / 1000, V.kind === 'pulse' ? 0.26 : V.kind === 'struck' || V.kind === 'tick' ? 0.34 : 0.55);
       E.emit('say', { ms: r.ms, text }, t);
       if (lead > 0.004) { const shown = r.shown; r.shown = (ms) => shown(ms - lead * 1000); r.ms += Math.round(lead * 1000); }
       return r;
     }
-    hush(at) { const t = at == null ? this.E.now() : at; if (this.line) { try { this.line.stop(t); } catch (e) { /* gone */ } this.line = null; } if (this.voiceUntil > t) this.voiceUntil = t; }
+    hush(at) { const t = at == null ? this.E.now() : at, g = wallAt(at, 0); if (this.line) { try { this.line.stop(t); } catch (e) { /* gone */ } this.line = null; } if (this.voiceUntil > g) this.voiceUntil = g; }
     setChapter(ch) { this.chapter = clamp(ch | 0, 0, 4); if (this.player) { this.player.setChapter(this.chapter); this.player.setIntensity(this.intensity()); } }
     progress(s) { if (s.chapter != null) this.chapter = clamp(s.chapter | 0, 0, 4); if (s.index != null) this.index = s.index | 0; if (s.asleep != null) this.asleep = !!s.asleep; if (this.player) { this.player.setChapter(this.chapter); this.player.setIntensity(this.intensity()); } }
     flag(name, on) { this.flags[name] = !!on; if (this.player) this.player.flag(name, on); }
@@ -226,8 +227,14 @@
   // the song that is on, or would be: the jukebox's, or the one chosen for the look on show
   const current = () => (sess ? sess.entry() : (guest() && PS.songOf(guest().kit, guest().id)) || PS.songOf(S.kit, songOf(S.kit)) || PS.SONGS[S.kit][0]);
   const audible = () => !S.muted && S.unlocked;
+  let wakeAt = 0;
+  function resumeCtx(ctx) {
+    try { const p = ctx.resume(); if (p && p.then) p.then(() => { wakeAt = 0; }, () => {}); } catch (e) { return; }
+    const ua = navigator.userActivation;
+    if (!wakeAt && (!ua || ua.hasBeenActive)) wakeAt = performance.now();
+  }
   function ensure() {
-    if (E) { if (E.ctx.state !== 'running' && E.ctx.state !== 'closed') { try { const p = E.ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* closed */ } } return E; }
+    if (E) { if (E.ctx.state !== 'running' && E.ctx.state !== 'closed') resumeCtx(E.ctx); return E; }
     const os = G.O55 && G.O55.sound;
     const isOff = (c) => typeof OfflineAudioContext !== 'undefined' && c instanceof OfflineAudioContext;
     let ctx = os && os.ctx && !isOff(os.ctx) && os.ctx.state !== 'closed' ? os.ctx : null;
@@ -240,7 +247,7 @@
       const AC = G.AudioContext || G.webkitAudioContext; if (!AC) return null;
       ctx = new AC({ latencyHint: 'interactive' });
     }
-    if (ctx.state === 'suspended') { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+    if (ctx.state === 'suspended') resumeCtx(ctx);
     E = new PS.Engine(ctx, dest ? { room: 'felt', dest, muted: S.muted } : { room: 'felt', muted: S.muted });
     Object.keys(S.vol).forEach((n) => E.setVolume(n, S.vol[n], true));
     pending.forEach((rec) => { rec[2] = E.on(rec[0], rec[1]); });
@@ -254,7 +261,7 @@
      session cannot be asked for). And a context may only start in touchend, pointerup, mousedown, click or keydown,
      never in touchstart or pointerdown, which is where the first touch arrives. */
   const APPLE_TOUCH = /iP(hone|ad|od)/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  let keep = null, wakeAt = 0;
+  let keep = null;
   function silentWav(rate) {   // a quarter second of 8-bit silence at the context's own rate, so nothing is resampled to it
     const n = Math.round(rate / 4), b = new Uint8Array(44 + n).fill(128), v = new DataView(b.buffer), put = (o, s) => { for (let i = 0; i < s.length; i++) b[o + i] = s.charCodeAt(i); };
     put(0, 'RIFF'); v.setUint32(4, 36 + n, true); put(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);

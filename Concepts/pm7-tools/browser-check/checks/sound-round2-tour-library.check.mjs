@@ -1,3 +1,5 @@
+import { setLookBySetting } from '../helpers/settings-look.mjs';
+
 export const audio = true;
 
 const TOUR_GESTURE = {
@@ -16,16 +18,30 @@ const ROUND2_CARDS = [
 	['retro-light', 'next', 'teletype', 'next'],
 	['nier', 'toggleOn', 'nier', 'toggleOn']
 ];
+const ANSWERS = ['open', 'next', 'back', 'chapter', 'close', 'warn', 'select', 'toggleOn', 'toggleOff', 'tick'];
+const TIP_MOMENT_MS = 120;
+const FRESH_CLOCK_S = 0.5;
 const CORE_EVENTS = ['pod', 'quest', 'reboot', 'glitch', 'nierOn', 'nierOff', 'spot', 'step', 'showPointer', 'showInterrupt'];
 const NIER_STAGE = ['callout', 'pointer', 'arrive', 'pickup', 'drop', 'checkpoint', 'missing', 'interrupt'];
 
-async function runTour(f, t, look) {
-	await t.app.look(look);
+async function runTour(f, t, look, { saved = false } = {}) {
+	if (!look) return runTourFrom(f, t);
+	if (saved) {
+		await f.locator('#tab-settings').click();
+		await t.settle();
+		await f.waitForSelector('#pm-settings-root', { state: 'attached', timeout: 20000 });
+		await setLookBySetting(t, f, look);
+	}
+	else await t.app.look(look);
+	return runTourFrom(f, t);
+}
+
+async function runTourFrom(f, t) {
 	await f.evaluate(() => {
-		const P = window.PipSound;
+		const P = window.PipSound, core = window.O55.sound.ctx;
+		window.__snd2 = { from: window.O55.sound.log.length, engine: !!P.analyser(), coreClock: core ? +core.currentTime.toFixed(3) : null };
 		P.setMuted(false);
 		P.trace = [];
-		window.__snd2 = { from: window.O55.sound.log.length };
 		try { localStorage.removeItem('pm.o55.tour.v1'); } catch (_) {}
 		window.O55.tour.start({ fresh: true });
 	});
@@ -37,10 +53,10 @@ async function runTour(f, t, look) {
 	await t.page.waitForTimeout(1600);
 	const r = await f.evaluate(() => {
 		const S = window.O55.sound, P = window.PipSound;
-		const log = S.log.slice(window.__snd2.from).map((e) => ({ event: e.event, source: e.source || 'core', played: !!e.played }));
+		const log = S.log.slice(window.__snd2.from).map((e) => ({ event: e.event, source: e.source || 'core', played: !!e.played, kit: e.kit, t: e.t }));
 		const plays = (P.trace || []).filter((x) => x.kind === 'play').map((x) => ({ name: x.name, ok: !!x.ok, t: x.t }));
 		P.trace = null;
-		return { log, plays, step: window.O55.tour.st.step ? window.O55.tour.st.step.index : null };
+		return { log, plays, step: window.O55.tour.st.step ? window.O55.tour.st.step.index : null, engine: window.__snd2.engine, coreClock: window.__snd2.coreClock };
 	});
 	await f.evaluate(() => window.O55.tour.skip && window.O55.tour.skip()).catch(() => {});
 	await f.waitForFunction(() => !document.documentElement.hasAttribute('data-o55-tour'), null, { timeout: 15000 }).catch(() => {});
@@ -92,19 +108,36 @@ async function cardRows(f, round2, core) {
 export const tests = {
 	'SND2 round 2 in the Guided Tour: the Glass tour plays Pip\'s round 2 sounds, none of the old set': async (t) => {
 		const f = await t.app.open();
-		const r = await runTour(f, t, 'glass-dark');
+		const r = await runTour(f, t, 'glass-dark', { saved: true });
 		const mapped = r.log.filter((e) => TOUR_GESTURE[e.event]);
 		const core = mapped.filter((e) => e.source !== 'pipsound');
+		const offKit = mapped.filter((e) => e.kit !== 'glass');
 		const names = new Set(r.plays.filter((p) => p.ok).map((p) => p.name));
-		const answer = (p) => p.ok && ['open', 'next', 'back', 'chapter', 'close', 'warn', 'select', 'toggleOn', 'toggleOff', 'tick'].includes(p.name);
-		const tips = r.plays.filter((p) => p.name === 'tip');
-		const tipFair = tips.length > 0 && tips.every((p) => p.ok || r.plays.some((q) => answer(q) && p.t >= q.t - 1e-3 && p.t - q.t < 0.12));
+		const answers = mapped.filter((e) => e.played && ANSWERS.includes(TOUR_GESTURE[e.event]));
+		const tips = mapped.filter((e) => TOUR_GESTURE[e.event] === 'tip');
+		const tipFair = tips.length > 0 && tips.every((p) => p.played || answers.some((q) => p.t >= q.t && p.t - q.t < TIP_MOMENT_MS));
 		await t.check('the tour ran and its Next button was pressed', r.pressed && r.step >= 1, `pressed ${r.pressed}, step ${r.step}`);
 		await t.check('every tour sound with a round 2 answer went to round 2 (none to the old set)', mapped.length >= 3 && core.length === 0,
 			`${mapped.length} mapped: ${JSON.stringify(mapped)}; to the old set: ${JSON.stringify(core)}`);
+		await t.check('every tour sound played in the saved Glass look\'s kit', mapped.length >= 3 && offKit.length === 0, `${mapped.length} mapped; in another kit: ${JSON.stringify(offKit)}`);
 		await t.check('round 2 played the tour\'s opening and the Next press (open, next)', ['open', 'next'].every((n) => names.has(n)), `round 2 plays ${JSON.stringify(r.plays)}`);
 		await t.check('the step card\'s sound went to round 2 as its tip, heard unless it fell in a bigger answer\'s moment (round 2\'s one sound per moment)', tipFair,
-			`tips ${JSON.stringify(tips)}; round 2 plays ${JSON.stringify(r.plays)}`);
+			`tips ${JSON.stringify(tips)}; answers ${JSON.stringify(answers)}; round 2 plays ${JSON.stringify(r.plays)}`);
+	},
+	'SND2 round 2 in the Guided Tour: on a fresh page the tour\'s opening, its Next press and the step\'s tip are heard while the sound clock starts': async (t) => {
+		const f = await t.app.open();
+		const r = await runTour(f, t, null);
+		const mapped = r.log.filter((e) => TOUR_GESTURE[e.event] && e.source === 'pipsound');
+		const heard = (g) => mapped.some((e) => e.played && TOUR_GESTURE[e.event] === g);
+		const answers = mapped.filter((e) => e.played && ANSWERS.includes(TOUR_GESTURE[e.event]));
+		const tips = mapped.filter((e) => TOUR_GESTURE[e.event] === 'tip');
+		const tipFair = tips.length > 0 && tips.every((p) => p.played || answers.some((q) => p.t >= q.t && p.t - q.t < TIP_MOMENT_MS));
+		await t.check('the tour started before any sound engine ran, so its opening starts the sound clock', !r.engine && (r.coreClock == null || r.coreClock < FRESH_CLOCK_S),
+			`round 2 engine before the tour ${r.engine}; the page\'s sound clock ${r.coreClock}`);
+		await t.check('the tour ran and its Next button was pressed', r.pressed && r.step >= 1, `pressed ${r.pressed}, step ${r.step}`);
+		await t.check('round 2 heard the opening and the Next press (open, next)', heard('open') && heard('next'), `log ${JSON.stringify(mapped)}; round 2 plays ${JSON.stringify(r.plays)}`);
+		await t.check('the step card\'s tip was heard unless it fell in a bigger answer\'s moment by the wall clock', tipFair,
+			`tips ${JSON.stringify(tips)}; answers ${JSON.stringify(answers)}; round 2 plays ${JSON.stringify(r.plays)}`);
 	},
 	'SND2 round 2 in the Guided Tour: in NieR Mode the tour keeps NieR\'s own Pod, quest and stage sounds': async (t) => {
 		const f = await t.app.open();
