@@ -5,7 +5,7 @@
   "complete_denominator_known": false,
   "contract_depth_complete": false,
   "build_or_pnc019_authority": false,
-  "head": "a596d865d44103ad263b69b3f52736cf95f17627",
+  "head": "c6287d9866128e3a51a3d16c2f59421cf38df44e",
   "tokens": 6154,
   "occurrences": 40082,
   "counts_by_class": {
@@ -469,11 +469,11 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.workspace.created.json",
-      "sha256": "f51913b0d67ac3efb9b13ba7d46a03fcd53347fd74c495c8776ecaa4593243eb"
+      "sha256": "be5cb108ec6068222dd4762f01a589fce21e8aacc31082049f2783bbe8c761ec"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.workspace.reset.json",
-      "sha256": "3057f3f9d53522331326f40406d1e437c5db89482f3df1f9737ba39862108f37"
+      "sha256": "2d7ee5bb7aeaa7bc486eb9ea22b4c292a05dc9e856a0132a0c20202bc0fca317"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bsd.advice_emitted.json",
@@ -745,7 +745,7 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/context.compaction.completed.json",
-      "sha256": "2b2a3b853fa475d12e4d997607f3c895d6a3b47d6d7744e9bc19e0318afe06a5"
+      "sha256": "c48a84d2f8121175a46ca659b615407aa0f7bf5d395d82f2c39a07229da03a4d"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/continuity.actor_identified.json",
