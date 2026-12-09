@@ -14,10 +14,10 @@
       "sha256": "d9cfcf4c7165c0e47e4c7849b9879bd359b99be8fd7f5cb771b5b5874f004ea1"
     },
     {
-      "bytes": 250319,
-      "line_count": 4696,
+      "bytes": 265516,
+      "line_count": 4770,
       "path": "Plans/Architecture_Invariants.md",
-      "sha256": "6a2e59530663e7d3c3f5f7768b2702900e96e39895d5b27262c0234e498e880d"
+      "sha256": "c7874533fc47aea1f9a9481ed0ac7aecdb50ff8b43d5bda9d04ac332c1f569ba"
     },
     {
       "bytes": 1953568,
@@ -134,10 +134,10 @@
       "sha256": "59ff156cb3fc076e506f833e6100d34c2e8828cf53340a0c9169e8ac9b783981"
     },
     {
-      "bytes": 5793007,
-      "line_count": 64656,
+      "bytes": 5800098,
+      "line_count": 64710,
       "path": "Plans/Decision_Log.md",
-      "sha256": "d576b0ef8fc606670ee769bfc5082745eff4dd250e24d4e40d65709a692ea58c"
+      "sha256": "da0da8bd880e6a20f0d243699186fb464b305668db44747b7b8d8679e4c14eed"
     },
     {
       "bytes": 183651,
@@ -578,9 +578,9 @@
       "sha256": "6a1581022976a8491e479cca06ba71124ca542cce1273804a5da04e18c0ed1dd"
     }
   ],
-  "generated_at_utc": "2026-12-07T22:42:10Z",
-  "plans_manifest_sha256": "a44725b6a64dbc47adf4875d0538a49442738e3c57607c258371e4275f1371fd",
-  "run_id": "pds-20261207-006-current-planunit-snapshot",
+  "generated_at_utc": "2026-12-09T01:07:31Z",
+  "plans_manifest_sha256": "4179888d72f0e53dc4139c9df9f9b286419dc8afe9691420d4099a5df8c7695e",
+  "run_id": "pds-20261209-008-current-planunit-snapshot",
   "schema_id": "pm.plan_migration.original_hashes.v1",
   "scope": "exact current top-level Plans/*.md"
 }
