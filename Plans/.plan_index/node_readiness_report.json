@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-09T17:20:41Z",
+  "generated_at_utc": "2026-12-09T17:34:13Z",
   "gui_related_units": {
     "count": 3956,
     "units": [
@@ -48013,6 +48013,10 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Tools.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/assistant-chat-design.md"
       },
       {
@@ -48038,7 +48042,7 @@
       {
         "edition_sha256": "475a786220a8f36ace40c22c17be6fc33ad6fb83f0ef9d8fd56f88aa6c43b0aa",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "32e86fe6bf7cb32c33f26614609ccd571bc51cde870621ef2c6fd61d802976d1"
+        "recomputed_sha256": "4b7959ec08a65215375adaee86148c77fb4e09a7964c8136247227cd2a97d2af"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -49976,7 +49980,7 @@
         ]
       },
       {
-        "count": 1836,
+        "count": 1840,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {
