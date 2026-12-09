@@ -4,7 +4,7 @@ Source: `Plans/assistant-chat-design.md`
 
 Source lines: L3747-L23177
 
-Source SHA256: `90c6f529f2ae1379fd2b06870a558e01845f09b5c78a67e7b000b1c88e667adc`
+Source SHA256: `2ade11bb14a8e96437823824b0ede5b4576469327d6c1e3b12dd62176509f6f1`
 
 ---
 
@@ -1563,7 +1563,7 @@ gui_classification_reason: Subagent question routing and default-denial are orch
 depends_on: [ACD-027]
 unblocks: []
 acceptance_criteria:
-  - Subagents cannot address users directly unless explicitly re-enabled by run config.
+  - Subagents cannot address users directly; child-agent `question` denial is architectural and no run config re-enables it.
   - Parent orchestrator owns the user-question surface decision.
   - Headless or HITL-unavailable question flows report unavailable status.
 validation_surfaces:

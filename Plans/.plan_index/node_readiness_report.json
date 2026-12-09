@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-09T15:10:17Z",
+  "generated_at_utc": "2026-12-09T15:20:41Z",
   "gui_related_units": {
     "count": 3956,
     "units": [
@@ -48005,11 +48005,19 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/assistant-chat-design.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/dt_event_contracts.schema.json"
       },
       {
         "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/newtools.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/orchestrator-subagent-integration.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48455,6 +48463,13 @@
       },
       {
         "error": "event_authority_closure_depth_incomplete",
+        "event_type": "config.validation.failed",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
         "event_type": "coordination.agent_aborted",
         "non_pass": [
           "owner_doc",
@@ -48474,6 +48489,7 @@
         "event_type": "coordination.agent_crashed",
         "non_pass": [
           "owner_doc",
+          "producer",
           "scope_identity",
           "replay_idempotency",
           "retention",
@@ -48545,6 +48561,30 @@
           "transitions",
           "consumers_checkpoints",
           "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "crew.board_message_posted",
+        "non_pass": [
+          "retention",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "crew.board_message_read",
+        "non_pass": [
+          "retention",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "crew.board_messages_archived",
+        "non_pass": [
+          "retention",
           "positive_negative_oracles"
         ]
       },
@@ -49006,6 +49046,13 @@
       },
       {
         "error": "event_authority_closure_depth_incomplete",
+        "event_type": "parser.error",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
         "event_type": "persona.created",
         "non_pass": [
           "retention"
@@ -49058,6 +49105,13 @@
           "retention",
           "redaction_custody",
           "compatibility_withdrawal"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "phase.force_completed",
+        "non_pass": [
+          "positive_negative_oracles"
         ]
       },
       {
@@ -49450,6 +49504,139 @@
       },
       {
         "error": "event_authority_closure_depth_incomplete",
+        "event_type": "subagent.budget_warning",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "subagent.cancelled",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "subagent.completed",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "subagent.context_warning",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "subagent.escalated",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "subagent.failed",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "subagent.message_received",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "subagent.message_sent",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "subagent.model_switched",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "subagent.output_truncated",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "subagent.paused",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "subagent.progress",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "subagent.resumed",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "subagent.retried",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "subagent.spawned",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "subagent.started",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "subagent.timeout",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "subagent.tool_called",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "subagent.tool_completed",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.bookmarked",
         "non_pass": [
           "closed_payload_schema",
@@ -49637,7 +49824,7 @@
         ]
       },
       {
-        "count": 1703,
+        "count": 1765,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {
@@ -49659,6 +49846,10 @@
           {
             "detail": "stale pin: Plans/Automated_Testing_System.md",
             "exact_token": "anchor.retained_event_count"
+          },
+          {
+            "detail": "stale pin: Plans/orchestrator-subagent-integration.md",
+            "exact_token": "app.coordination_append.v1"
           },
           {
             "detail": "stale pin: Plans/Contracts_V0.md",
@@ -49689,6 +49880,18 @@
             "exact_token": "assistant.multi_agent.chat_room.pause_between_rounds"
           },
           {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "assistant_chat.compaction_commit.v1"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "assistant_chat.focused_thread_detail.compaction.v1"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "assistant_chat.focused_thread_projector.v1"
+          },
+          {
             "detail": "stale pin: Plans/storage-plan.md",
             "exact_token": "assistant_chat.restore_point_application.v1"
           },
@@ -49703,22 +49906,6 @@
           {
             "detail": "stale pin: Plans/storage-plan.md",
             "exact_token": "assistant_memory_derived.redb"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_plan_cancel_result.application.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_plan_cancel_result.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_plan_document_revision.application.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_plan_record.application.v1"
           }
         ]
       },

@@ -540,7 +540,7 @@ Core rules:
 - The question tool contract is locked to a multi-question envelope, normalized output statuses, object-array options, included answer source, and top-level orchestrator ownership of user questioning.
 - The multi-question lifecycle is `draft → incomplete → ready_to_submit → submitted`, with `paused` as a UI-only overlay for a backgrounded or navigated-away widget and `dismissed`, `timed_out` and `unavailable` as the remaining states of the envelope's closed set: `draft → incomplete` when the user begins answering, `incomplete → ready_to_submit` when all `required` questions are answered, `ready_to_submit → submitted` when the user confirms submit, `dismissed` when the user dismisses without submitting, and `timed_out` / `unavailable` when the flow expires or the surface cannot serve it.
 - Multi-select support is an MVP UX requirement where the schema sets `multi_select`: render options as a checkbox group, preserve selected option IDs in order, show required validation before submit, and keep freeform input additive when `allow_freeform` is true.
-- Subagent question tool access follows default-denial and cannot address users directly unless explicitly re-enabled by run config; subagents escalate to the parent orchestrator, and the parent owns the `assistant-chat-design.md §15.2` user-question surface decision. Subagent-direct question flows are prohibited product behavior, not a configurable local default.
+- Subagent question tool access follows default-denial and cannot address users directly; child-agent `question` denial is architectural and remains in force even when the parent preset is broader (`Plans/Tools.md` §10.4); subagents escalate to the parent orchestrator, and the parent owns the `assistant-chat-design.md §15.2` user-question surface decision. Subagent-direct question flows are prohibited product behavior, not a configurable local default.
 - `allow_freeform` is canonical. `allow_other` is a retired alias, and the historical `allow_freeform? / allow_other?` slash-ambiguity resolves to `allow_freeform`.
 - `default_values` and `draft_value` are different concepts: `default_values` seeds option IDs, while `draft_value` stores the current freeform or draft answer text.
 - `single_question` is legacy syntactic sugar over the questionnaire envelope with exactly one QuestionItem; it uses the same answer source, draft, dismissal, and submit lifecycle as `questionnaire`. Decision #9 resolves the earlier Future Fields / TBD annotation: `response_kind` is LOCKED to `"selection" | "freeform" | "mixed"` and `validation_state` is LOCKED to `"valid" | "invalid" | "pending"`; both fields are optional and omitted when not needed by the question type.
@@ -5299,7 +5299,7 @@ gui_classification_reason: Subagent question routing and default-denial are orch
 depends_on: [ACD-027]
 unblocks: []
 acceptance_criteria:
-  - Subagents cannot address users directly unless explicitly re-enabled by run config.
+  - Subagents cannot address users directly; child-agent `question` denial is architectural and no run config re-enables it.
   - Parent orchestrator owns the user-question surface decision.
   - Headless or HITL-unavailable question flows report unavailable status.
 validation_surfaces:

@@ -1533,7 +1533,7 @@
         "wrong_chat_owner_or_unproved_dispatch",
         "xss_ssrf_url_smuggling_or_math_dos"
       ],
-      "sha256": "90c6f529f2ae1379fd2b06870a558e01845f09b5c78a67e7b000b1c88e667adc",
+      "sha256": "2ade11bb14a8e96437823824b0ede5b4576469327d6c1e3b12dd62176509f6f1",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 521,
@@ -16172,7 +16172,7 @@
         "wake_reason_cascade_semantics",
         "worktree_native_conflict_control_observability"
       ],
-      "sha256": "7abfa3aceb89dc36e15511dc3821f8c59c3130a9b66baf1f03e331362fb30f83",
+      "sha256": "13a03307f8c0d17a63defa1a66edba9f6afb314ca75b0bfbd89c2bf1599274ae",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 471,
@@ -25365,7 +25365,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-09T15:07:27Z",
+  "generated_at_utc": "2026-12-09T15:17:44Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
