@@ -317,6 +317,10 @@ const modeSpread = (img, rect) => {
 		assert.equal(run(maskedHeld, { commit: wheel - 300 }).bad.length, 5, 'FO-258: a view held while the wheel waits, with a band the entrance began without, fails without the entrance');
 		assert.equal(run(maskedHeld, late).bad.length, 5, 'FO-258: a frame with a blank band is never held as the entrance, even when the source frame inside the window has the same blank band');
 		assert.equal(run(maskedHeld, late).entering, 0, 'FO-258: a frame held at a source view with a blank band is not counted as the entrance');
+		const everyBand = Array(FLING_FILM.bands).fill(1), plainTop = everyBand.map((v, k) => (k >= 4 && k <= 7 ? 0 : 1));
+		assert.equal(run(maskedHeld, { ...late, dom: { source: everyBand, settled: everyBand } }).bad.length, 5, 'FO-258: a band the DOM shows content in at the source view stays a blank band when every frame of that view shows it blank');
+		assert.equal(run(maskedHeld, { ...late, dom: { source: plainTop, settled: everyBand } }).bad.length, 0, 'FO-258: a band the DOM shows empty at the source view (a card\'s plain top held while End waits) is not a blank band, so the held source view is held');
+		assert.equal(run(maskedHeld, { ...late, dom: { source: everyBand, settled: plainTop } }).bad.length, 5, 'FO-258: the source view is judged by the source view\'s DOM, not the settled view\'s');
 	}
 	const dropped = run(single.filter(([dt]) => dt !== 0));
 	assert.equal(dropped.resolved, true, 'the three-median policy still accepts this gap');
