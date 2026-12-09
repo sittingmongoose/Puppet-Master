@@ -320,6 +320,8 @@ phase('tr_approval_requested', 'transition approval.requested.', [
     ('AR2_actions_present', '/payload/allowed_action_ids', 'is nonempty', TRANSITION, "value['actions_truthy'] is False"),
     ('AR3_actions_copy', '/payload/allowed_action_ids', 'equals the blocked episode actions', TRANSITION,
      "value['payload_actions'] != value['before_actions']"),
+    ('AR4_outcome_copies', '/payload', 'allowed_action_ids and detail_ref equal the owner result', TRANSITION,
+     "value['outcome_mismatches'] != []"),
 ])
 phase('tr_approval_granted', 'transition approval.granted.', [
     ('AG1_requested', '/before/episode_state', 'is requested', TRANSITION, "value['episode_state'] != 'requested'"),
@@ -327,9 +329,13 @@ phase('tr_approval_granted', 'transition approval.granted.', [
     ('AG3_not_paused', '/before/paused', 'is False', TRANSITION, "value['paused'] is not False"),
     ('AG4_not_revoked', '/before/revoked', 'is False', TRANSITION, "value['revoked'] is not False"),
     ('AG5_listed_action', '/payload/allowed_action_id', 'is a member of the requested actions', TRANSITION, "value['action_listed'] is False"),
+    ('AG6_outcome_copies', '/payload', 'approver_identity, allowed_action_id and rationale_ref equal the owner result', TRANSITION,
+     "value['outcome_mismatches'] != []"),
 ])
 phase('tr_approval_denied', 'transition approval.denied.', [
     ('AD1_requested', '/before/episode_state', 'is requested', TRANSITION, "value['episode_state'] != 'requested'"),
+    ('AD2_outcome_copies', '/payload', 'denial_reason and approver_identity equal the owner result', TRANSITION,
+     "value['outcome_mismatches'] != []"),
 ])
 phase('tr_approval_timeout', 'transition approval.timeout.', [
     ('AT1_requested', '/before/episode_state', 'is requested', TRANSITION, "value['episode_state'] != 'requested'"),
@@ -339,6 +345,7 @@ phase('tr_approval_timeout', 'transition approval.timeout.', [
      "value['deadline_refusal'] is not None"),
     ('AT2_expired', '/payload/ts', 'is at or after the requested deadline, compared as exact instants (offsets and complete fractions)', TRANSITION,
      "value['ts_instant'] is not None and value['deadline_instant'] is not None and value['ts_instant'] < value['deadline_instant']"),
+    ('AT5_outcome_copies', '/payload', 'timeout_class equals the owner result', TRANSITION, "value['outcome_mismatches'] != []"),
 ])
 phase('tr_config_migrated', 'transition config.migrated.', [
     ('CM1_first_load', '/before/first_load', 'is True', TRANSITION, "value['first_load'] is not True"),

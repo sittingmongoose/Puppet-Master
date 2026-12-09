@@ -185,7 +185,11 @@
         },
         "runtime_context": {},
         "owner_result": {
-          "event_type": "approval.requested"
+          "event_type": "approval.requested",
+          "allowed_action_ids": [
+            "approve",
+            "deny"
+          ]
         }
       },
       "first_append_receipt": {
@@ -218,6 +222,26 @@
             "allowed_action_ids"
           ],
           "value": [],
+          "expected": "transition_refused"
+        },
+        {
+          "case": "wrong_owner_actions",
+          "path": [
+            "owner_result",
+            "allowed_action_ids"
+          ],
+          "value": [
+            "approve"
+          ],
+          "expected": "transition_refused"
+        },
+        {
+          "case": "wrong_owner_detail",
+          "path": [
+            "owner_result",
+            "detail_ref"
+          ],
+          "value": "detail-other",
           "expected": "transition_refused"
         }
       ],
@@ -437,7 +461,11 @@
             },
             "runtime_context": {},
             "owner_result": {
-              "event_type": "approval.requested"
+              "event_type": "approval.requested",
+              "allowed_action_ids": [
+                "approve",
+                "deny"
+              ]
             }
           },
           "event": {
@@ -674,7 +702,11 @@
               },
               "runtime_context": {},
               "owner_result": {
-                "event_type": "approval.requested"
+                "event_type": "approval.requested",
+                "allowed_action_ids": [
+                  "approve",
+                  "deny"
+                ]
               }
             }
           }
@@ -8688,7 +8720,11 @@
           },
           "runtime_context": {},
           "owner_result": {
-            "event_type": "approval.requested"
+            "event_type": "approval.requested",
+            "allowed_action_ids": [
+              "approve",
+              "deny"
+            ]
           }
         },
         "event": {
@@ -8945,7 +8981,10 @@
         },
         "runtime_context": {},
         "owner_result": {
-          "event_type": "approval.granted"
+          "event_type": "approval.granted",
+          "approver_identity": "human-1",
+          "allowed_action_id": "approve",
+          "rationale_ref": "fixture-id"
         }
       },
       "first_append_receipt": {
@@ -9007,6 +9046,33 @@
           "value": [
             "deny"
           ],
+          "expected": "transition_refused"
+        },
+        {
+          "case": "wrong_approver",
+          "path": [
+            "owner_result",
+            "approver_identity"
+          ],
+          "value": "human-2",
+          "expected": "transition_refused"
+        },
+        {
+          "case": "wrong_action",
+          "path": [
+            "owner_result",
+            "allowed_action_id"
+          ],
+          "value": "deny",
+          "expected": "transition_refused"
+        },
+        {
+          "case": "wrong_rationale",
+          "path": [
+            "owner_result",
+            "rationale_ref"
+          ],
+          "value": "rationale-other",
           "expected": "transition_refused"
         }
       ],
@@ -9233,7 +9299,10 @@
             },
             "runtime_context": {},
             "owner_result": {
-              "event_type": "approval.granted"
+              "event_type": "approval.granted",
+              "approver_identity": "human-1",
+              "allowed_action_id": "approve",
+              "rationale_ref": "fixture-id"
             }
           },
           "event": {
@@ -9471,7 +9540,10 @@
               },
               "runtime_context": {},
               "owner_result": {
-                "event_type": "approval.granted"
+                "event_type": "approval.granted",
+                "approver_identity": "human-1",
+                "allowed_action_id": "approve",
+                "rationale_ref": "fixture-id"
               }
             }
           }
@@ -17494,7 +17566,10 @@
           },
           "runtime_context": {},
           "owner_result": {
-            "event_type": "approval.granted"
+            "event_type": "approval.granted",
+            "approver_identity": "human-1",
+            "allowed_action_id": "approve",
+            "rationale_ref": "fixture-id"
           }
         },
         "event": {
@@ -17728,7 +17803,8 @@
         },
         "runtime_context": {},
         "owner_result": {
-          "event_type": "approval.denied"
+          "event_type": "approval.denied",
+          "denial_reason": "fixture-id"
         }
       },
       "first_append_receipt": {
@@ -17752,6 +17828,24 @@
             "episode_state"
           ],
           "value": "resolved",
+          "expected": "transition_refused"
+        },
+        {
+          "case": "wrong_reason",
+          "path": [
+            "owner_result",
+            "denial_reason"
+          ],
+          "value": "reason-other",
+          "expected": "transition_refused"
+        },
+        {
+          "case": "wrong_approver",
+          "path": [
+            "owner_result",
+            "approver_identity"
+          ],
+          "value": "human-2",
           "expected": "transition_refused"
         }
       ],
@@ -17962,7 +18056,8 @@
             },
             "runtime_context": {},
             "owner_result": {
-              "event_type": "approval.denied"
+              "event_type": "approval.denied",
+              "denial_reason": "fixture-id"
             }
           },
           "event": {
@@ -18187,7 +18282,8 @@
               },
               "runtime_context": {},
               "owner_result": {
-                "event_type": "approval.denied"
+                "event_type": "approval.denied",
+                "denial_reason": "fixture-id"
               }
             }
           }
@@ -26183,7 +26279,8 @@
           },
           "runtime_context": {},
           "owner_result": {
-            "event_type": "approval.denied"
+            "event_type": "approval.denied",
+            "denial_reason": "fixture-id"
           }
         },
         "event": {
@@ -26446,6 +26543,15 @@
             "deadline_at_utc"
           ],
           "value": "2026-11-05T00:00:00Z",
+          "expected": "transition_refused"
+        },
+        {
+          "case": "wrong_timeout_class",
+          "path": [
+            "owner_result",
+            "timeout_class"
+          ],
+          "value": "class-other",
           "expected": "transition_refused"
         }
       ],

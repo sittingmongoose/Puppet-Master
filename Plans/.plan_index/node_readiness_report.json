@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-09T14:23:24Z",
+  "generated_at_utc": "2026-12-09T14:59:38Z",
   "gui_related_units": {
     "count": 3956,
     "units": [
@@ -47962,14 +47962,30 @@
     "executable_lifecycle_certification_complete": false,
     "executable_lifecycle_certification_failures": [
       {
+        "actual": "331a0946fe09c9e5fbea9ef807efd1b382c0daba49113137b1a658c4251751ef",
+        "error": "pnc019_source_hash_stale",
+        "expected": "dad51a3f28568166e91a606c302d261ac53ccace738d08b8844b82ab1a138b0b",
+        "source_path": "Plans/storage_value_registry.json"
+      },
+      {
         "actual": "156364082cfb812fc8684a3ec016c0f4e7122ec96651d2dd08652de8c3e6b25c",
         "error": "pnc019_source_hash_stale",
         "expected": "6ce176993a274a39a63edce9445636399b734733546ad809c35fcc22e1022592",
         "source_path": "Plans/Executor_Protocol.md"
       },
       {
+        "actual": "c30a88edfec78c67de5ba11a9c63c8e41ef24165373044eedb53f85b71ac7e88",
+        "error": "pnc019_source_hash_stale",
+        "expected": "2a8342abf41fe7f9a6cdff6c626686dd087494d3f3f969a504c09a57107c6d8b",
+        "source_path": "Plans/Automated_Testing_System.md"
+      },
+      {
         "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Architecture_Invariants.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Automated_Testing_System.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -47989,6 +48005,10 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/dt_event_contracts.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/newtools.md"
       },
       {
@@ -47996,9 +48016,13 @@
         "source_path": "Plans/storage-plan.md"
       },
       {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/storage_value_registry.json"
+      },
+      {
         "edition_sha256": "475a786220a8f36ace40c22c17be6fc33ad6fb83f0ef9d8fd56f88aa6c43b0aa",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "983c3a28b41f53a317d2aa679984042a96fe1d828afd5845049e0f52a69cc6ad"
+        "recomputed_sha256": "fd46e04c63054ceb76cee5a932d910520a0efd8941ba215c0dcfd5c1bb82fecd"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -48009,21 +48033,31 @@
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "artifacts.capture_provenance.inspected",
         "non_pass": [
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "positive_negative_oracles"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "artifacts.demonstration_video.created",
         "non_pass": [
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "positive_negative_oracles"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "artifacts.demonstration_video.failed",
         "non_pass": [
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "assistant_plan.schedule_invalidated",
+        "non_pass": [
+          "positive_negative_oracles"
         ]
       },
       {
@@ -48189,7 +48223,8 @@
           "retention",
           "transitions",
           "consumers_checkpoints",
-          "compatibility_withdrawal"
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
         ]
       },
       {
@@ -48760,9 +48795,23 @@
       },
       {
         "error": "event_authority_closure_depth_incomplete",
+        "event_type": "docker.compose.scenario.saved",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
         "event_type": "doctor.custom_headless.checked",
         "non_pass": [
           "retention"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "execution_window.created",
+        "non_pass": [
+          "positive_negative_oracles"
         ]
       },
       {
@@ -49296,6 +49345,27 @@
       },
       {
         "error": "event_authority_closure_depth_incomplete",
+        "event_type": "scheduled_dispatch.cancelled",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "scheduled_dispatch.created",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "scheduled_dispatch.updated",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
         "event_type": "scheduler.pass",
         "non_pass": [
           "owner_doc",
@@ -49382,126 +49452,153 @@
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.bookmarked",
         "non_pass": [
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "positive_negative_oracles"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.clip_saved",
         "non_pass": [
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "positive_negative_oracles"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.effective_quality_changed",
         "non_pass": [
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "positive_negative_oracles"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.health_degraded",
         "non_pass": [
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "positive_negative_oracles"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.health_recovered",
         "non_pass": [
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "positive_negative_oracles"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.interrupted",
         "non_pass": [
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "positive_negative_oracles"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.paused",
         "non_pass": [
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "positive_negative_oracles"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.provenance_rejected",
         "non_pass": [
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "positive_negative_oracles"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.provenance_verified",
         "non_pass": [
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "positive_negative_oracles"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.redaction_applied",
         "non_pass": [
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "positive_negative_oracles"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.resumed",
         "non_pass": [
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "positive_negative_oracles"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.segment_corrupt",
         "non_pass": [
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "positive_negative_oracles"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.segment_finalized",
         "non_pass": [
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "positive_negative_oracles"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.segment_recovered",
         "non_pass": [
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "positive_negative_oracles"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.started",
         "non_pass": [
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "positive_negative_oracles"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.stopped",
         "non_pass": [
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "positive_negative_oracles"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.target_changed",
         "non_pass": [
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "positive_negative_oracles"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.runtime_enabled_for_adapter",
         "non_pass": [
-          "closed_payload_schema"
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
         ]
       },
       {
@@ -49540,7 +49637,7 @@
         ]
       },
       {
-        "count": 1594,
+        "count": 1703,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {
@@ -49552,8 +49649,16 @@
             "exact_token": "all_writers.stop_block.v1"
           },
           {
+            "detail": "stale pin: Plans/Automated_Testing_System.md",
+            "exact_token": "all_writers.v7"
+          },
+          {
             "detail": "stale pin: Plans/Contracts_V0.md",
             "exact_token": "all_writers.v8"
+          },
+          {
+            "detail": "stale pin: Plans/Automated_Testing_System.md",
+            "exact_token": "anchor.retained_event_count"
           },
           {
             "detail": "stale pin: Plans/Contracts_V0.md",
@@ -49570,6 +49675,10 @@
           {
             "detail": "stale pin: Plans/storage-plan.md",
             "exact_token": "application_automation_pause.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Automated_Testing_System.md",
+            "exact_token": "application_workflow_contracts.schema.json"
           },
           {
             "detail": "stale pin: Plans/Executor_Protocol.md",
@@ -49610,18 +49719,6 @@
           {
             "detail": "stale pin: Plans/storage-plan.md",
             "exact_token": "assistant_plan_record.application.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_plan_record.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_plan_run.application.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_plan_run.v1"
           }
         ]
       },
