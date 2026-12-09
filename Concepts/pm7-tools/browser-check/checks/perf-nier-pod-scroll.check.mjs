@@ -105,7 +105,7 @@ export default async function (t) {
 		if (!tr || !(tr.scrollable > 40)) { await t.check(`${look} chat: the chat's transcript can be scrolled`, false, tr ? `only ${tr.scrollable} px to scroll: could not judge` : 'no .pm56-host .chat-stage .transcript with a box: could not judge'); continue; }
 		const chain = await f.evaluate(() => getComputedStyle(document.querySelector('.pm56-host .chat-stage .transcript')).overscrollBehaviorY);
 		await t.check(`${look} chat: the chat's transcript does not chain its scroll to the page`, chain === 'contain', `overscroll-behavior-y ${chain}`);
-		const card = await f.evaluate(() => {
+		const cardInView = () => f.evaluate(() => {
 			const tx = document.querySelector('.pm56-host .chat-stage .transcript'), v = tx.getBoundingClientRect();
 			for (const e of tx.querySelectorAll('.orbit-panel-in')) {
 				const r = e.getBoundingClientRect(), L = Math.max(r.left, v.left), T = Math.max(r.top, v.top), R = Math.min(r.right, v.right), B = Math.min(r.bottom, v.bottom);
@@ -113,6 +113,21 @@ export default async function (t) {
 			}
 			return null;
 		});
+		let card = await cardInView();
+		if (!card) {
+			const brought = await f.evaluate(() => {
+				const tx = document.querySelector('.pm56-host .chat-stage .transcript'), v = tx.getBoundingClientRect();
+				const e = [...tx.querySelectorAll('.orbit-panel-in')].find((n) => { const r = n.getBoundingClientRect(); return r.width > 40 && r.height > 40 && getComputedStyle(n).visibility === 'visible'; });
+				if (!e) return null;
+				const r = e.getBoundingClientRect(), from = tx.scrollTop;
+				tx.scrollTo({ top: from + r.top - v.top - (v.height - r.height) / 2, behavior: 'instant' });
+				return new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => res({ from, to: tx.scrollTop }))));
+			});
+			if (brought) {
+				t.log(`${look} chat: the orbit card was outside the transcript's view; transcript scrollTop ${brought.from} -> ${brought.to} brings it in before the gestures`);
+				card = await cardInView();
+			}
+		}
 		if (!card) { await t.check(`${look} chat: two wheel gestures over the orbit card scroll the chat's transcript`, false, 'no .orbit-panel-in with a 40 px box in the transcript\'s view: could not judge'); continue; }
 		const dir = card.top > card.max / 2 ? -1 : 1;
 		const transcriptTop = () => f.evaluate(() => document.querySelector('.pm56-host .chat-stage .transcript').scrollTop);
