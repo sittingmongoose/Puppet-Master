@@ -1951,6 +1951,86 @@ export async function flingRoute(t, surface, route, opts = {}) {
 		await runFlingLook(t, f, look, surface, route, hooks);
 	}
 }
+export const JUMP_STILL = { cases: [['code', 'ai', 3], ['general', 'code', 3.5], ['general', 'code', 4], ['code', 'general', 2.5]], tol: 2, soon: 150, settle: 1200, wait: 200 };
+export function jumpStillShifts(a, b, tol = JUMP_STILL.tol) {
+	if (!a || !b) return null;
+	const out = [];
+	for (const [id, top] of Object.entries(a.rows)) {
+		const now = b.rows[id];
+		if (now == null) continue;
+		const d = Math.round((now - top) * 10) / 10;
+		if (Math.abs(d) > tol) out.push({ id, was: Math.round(top), now: Math.round(now), d });
+	}
+	return out;
+}
+export function jumpStillVerdict(list, surface) {
+	const rows = list.map((c) => {
+		const soon = jumpStillShifts(c.s0, c.s1), settled = jumpStillShifts(c.s0, c.s2);
+		const name = `FO-265 a ${c.mult}x view wheel into a fresh ${c.ch} leaves every row in view where the jump put it (${surface})`;
+		if (!c.s0) return { name, ok: false, detail: `no jump frame sampled (${c.note || 'no scroll of half a view after the wheel'})` };
+		const show = (s) => s.length ? s.slice(0, 4).map((x) => `${x.id} ${x.was}->${x.now} (${x.d})`).join(', ') : 'none';
+		return { name, ok: !!soon && !!settled && !soon.length && !settled.length,
+			detail: `${Object.keys(c.s0.rows).length} rows in view at the jump frame (scrollTop ${c.s0.top}, ${c.s0.above} pending above, ${c.s0.inView} pending in view); after ${JUMP_STILL.soon} ms scrollTop ${c.s1 ? c.s1.top : '-'}, moved ${soon ? show(soon) : 'not sampled'}; settled scrollTop ${c.s2 ? c.s2.top : '-'}, moved ${settled ? show(settled) : 'not sampled'}` };
+	});
+	rows.push({ name: `FO-265 at least one jump was delivered with lists of the chapter still pending (${surface})`, ok: list.some((c) => c.pending > 0),
+		detail: list.map((c) => `${c.ch} ${c.mult}x: ${c.pending ?? 'no wheel'} pending at the wheel, ${c.s0 ? c.s0.above : '-'} above the view at the jump frame`).join('; ') });
+	return rows;
+}
+export function jumpStillRecorder({ soon }) {
+	const root = document.getElementById('pm-settings-root');
+	const docY = (n) => { let y = 0; for (; n; n = n.offsetParent) y += n.offsetTop; return y; };
+	const sample = (sc) => {
+		const base = docY(sc) + sc.scrollTop, h = sc.clientHeight, rows = {};
+		for (const r of sc.querySelectorAll('.setting-row[id]')) { if (!r.offsetParent) continue; const y = docY(r) - base; if (y + r.offsetHeight > 0 && y < h) rows[r.id] = y; }
+		let above = 0, inView = 0;
+		for (const l of sc.querySelectorAll('[data-o55-fill="pending"]')) { const s = l.closest('[data-section-id]'); if (!s || !s.offsetParent) continue; const y = docY(s) - base; if (y + s.offsetHeight <= 0) above++; else if (y < h) inView++; }
+		return { top: Math.round(sc.scrollTop), rows, above, inView };
+	};
+	const R = window.__pscJump = { wheel: 0, from: 0, armed: false, s0: null, s1: null, sample: () => { const sc = root.querySelector('#settings-document'); return sc ? sample(sc) : null; } };
+	const wheel = (e) => { if (!e.isTrusted || R.wheel) return; const sc = root.querySelector('#settings-document'); R.wheel = performance.now(); R.from = sc ? sc.scrollTop : 0; R.pending = sc ? sc.querySelectorAll('[data-o55-fill="pending"]').length : 0; };
+	const scroll = (e) => {
+		const sc = e.target;
+		if (sc.id !== 'settings-document' || !R.wheel || R.armed || Math.abs(sc.scrollTop - R.from) < sc.clientHeight * 0.5) return;
+		R.armed = true;
+		requestAnimationFrame(() => { R.s0 = sample(sc); setTimeout(() => { R.s1 = sample(sc); }, soon); });
+	};
+	window.addEventListener('wheel', wheel, { capture: true, passive: true });
+	window.addEventListener('scroll', scroll, true);
+	R.stop = () => { window.removeEventListener('wheel', wheel, { capture: true, passive: true }); window.removeEventListener('scroll', scroll, true); };
+	return true;
+}
+export async function jumpStillRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const f = await t.app.open({ sandbox: surface === 'sandbox' });
+	await t.app.resetLayout().catch(() => {}); await f.locator('#tab-settings').click(); await t.settle();
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-dark', 'retro-light'], legacy: ['jumpLooks'], all: ALL });
+	const link = (ch) => f.locator(`#pm-settings-root .domain-link[data-domain="${ch}"]`).first();
+	const still = () => new Promise((res) => { const sc = document.querySelector('#pm-settings-root #settings-document'); let top = sc && sc.scrollTop, t0 = performance.now(); const step = () => { if (!sc) return res(true); if (sc.scrollTop !== top) { top = sc.scrollTop; t0 = performance.now(); } if (performance.now() - t0 >= 800) return res(true); requestAnimationFrame(step); }; requestAnimationFrame(step); });
+	for (const look of looks) {
+		await setLookBySetting(t, f, look);
+		if (!(await guardPaintedLook(t, f, look, `${look} ${surface}`))) return;
+		const list = [];
+		for (const [ch, from, mult] of JUMP_STILL.cases) {
+			await link(from).click(); await t.page.waitForTimeout(700);
+			await link(ch).click();
+			await f.waitForFunction((c) => document.querySelector('#pm-settings-root .domain-link.active')?.dataset.domain === c, ch, { timeout: 5000 }).catch(() => {});
+			await t.page.waitForTimeout(JUMP_STILL.wait);
+			const box = await f.locator('#settings-document').boundingBox();
+			await f.evaluate(jumpStillRecorder, { soon: JUMP_STILL.soon });
+			await t.page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
+			await t.page.mouse.wheel(0, Math.round(box.height * mult));
+			await f.waitForFunction(() => !!window.__pscJump.s1 || (window.__pscJump.wheel && performance.now() - window.__pscJump.wheel > 3000), null, { timeout: 6000 }).catch(() => {});
+			await f.waitForFunction(still, null, { timeout: 8000 }).catch(() => {});
+			await t.page.waitForTimeout(JUMP_STILL.settle);
+			const c = await f.evaluate(() => { const R = window.__pscJump; R.stop(); return { s0: R.s0, s1: R.s1, s2: R.s0 ? R.sample() : null, pending: R.wheel ? R.pending : null, note: R.wheel ? '' : 'no wheel seen' }; });
+			list.push({ ch, mult, ...c });
+			t.log(`${look} ${surface} jump ${ch} ${mult}x: ${JSON.stringify({ s0: c.s0 && { top: c.s0.top, above: c.s0.above, inView: c.s0.inView, rows: Object.keys(c.s0.rows).length }, soon: jumpStillShifts(c.s0, c.s1), settled: jumpStillShifts(c.s0, c.s2) })}`);
+		}
+		for (const row of jumpStillVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
 /* FO-250 round 2 (R149 M1): the long-wheel jump must leave a wheel over a scroller inside the document that contains its
    overscroll to the browser, at that scroller's end too. Main: the AI & Providers and Memory rosters
    (overscroll-behavior: contain) keep a wheel at their end and the document stays still; 07f3a9ef1e jumped the document
@@ -2363,6 +2443,7 @@ export async function chapterLifetimeRoute(t, surface) {
 }
 for (const surface of ['normal', 'sandbox']) {
 	tests[`R93 #4 a fast wheel into lower Code fills visible lists before the frame (${surface})`] = (t) => flingRoute(t, surface, 'terminal');
+	tests[`FO-265 a jump's fill after its frame keeps the landed view still (${surface})`] = (t) => jumpStillRoute(t, surface);
 	/* FO-245 round 3 (A245 high finding 1): the deep routes onto the chapter's unmounted last page */
 	tests[`R93 #4 a single long wheel to the bottom of a fresh Code & Tools paints its last page (${surface})`] = (t) => flingRoute(t, surface, 'wheel-bottom');
 	/* FO-250: the same two routes with the document scrolling on the compositor, as it always does on macOS (FLING_COMPOSITE) */

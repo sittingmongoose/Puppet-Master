@@ -45,6 +45,7 @@ function o55fsReset() {
   if (o55fs.idleJob && o55fs.idleJob.cancel) o55fs.idleJob.cancel();
   o55fs.idleJob = null;
   o55fs.scroller = null;
+  o55fsAfterFrame = null;
 }
 /* the section an arrival lands on: a jump's section, or the section of the setting it opens */
 function o55fsTarget() {
@@ -181,13 +182,16 @@ function o55fsFillRestsInView(sc) {
   }
   return added;
 }
-let o55fsAfterFrame = 0;
+let o55fsAfterFrame = null;
 function o55fsFillNearAfterFrame(sc) {
-  if (!o55fs.pending.size || o55fsAfterFrame) return;
-  const ticket = o55fs.ticket;
-  o55fsAfterFrame = requestAnimationFrame(() => setTimeout(() => {
-    o55fsAfterFrame = 0;
-    if (ticket === o55fs.ticket && sc.isConnected && sc === root.querySelector('#settings-document')) o55fsFillNear(sc);
+  if (o55fsAfterFrame && o55fsAfterFrame.sc === sc) return;
+  const job = o55fsAfterFrame = { sc, ticket: o55fs.ticket };
+  requestAnimationFrame(() => setTimeout(() => {
+    if (o55fsAfterFrame !== job) return;
+    o55fsAfterFrame = null;
+    if (!sc.isConnected || sc !== root.querySelector('#settings-document')) return;
+    if (PLACE.mode === 'user' && !o55fsEdgeHeld && !o55fsLandStep) PLACE.hold('read');
+    if (job.ticket === o55fs.ticket && o55fs.pending.size) o55fsFillNear(sc);
   }, 0));
 }
 function o55fsDone() {
