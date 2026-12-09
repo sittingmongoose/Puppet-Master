@@ -1805,11 +1805,17 @@ class OwnerRules:
         self.unresolved: dict[str, list[dict[str, Any]]] = {}
         self.kept_history: dict[str, dict[int, dict[str, Any]]] = {}
         self.new_reader_loads: set[str] = set()
+        self.body_loads: set[str] = set()
+        self.printed_docs: set[str] = set()
         self.rule_loads: set[str] = set()
 
     def new_document_notes(self) -> list[dict[str, Any]]:
-        return [finding for doc in sorted(self.new_reader_loads - self.rule_loads)
+        return [finding for doc in sorted((self.new_reader_loads | self.body_loads) - self.rule_loads - self.printed_docs)
                 for finding in self.retirement_findings(doc)]
+
+    def printed_in_full(self, printed: dict[str, str]) -> None:
+        self.printed_docs.update(self.index.units[unit_id]["source_location"].get("path", "")
+                                 for unit_id, state in printed.items() if state == "full")
 
     def unit_spans(self, doc: str, lines: list[str]) -> list[str | None]:
         heads = [(number, len(match.group(1))) for number, line in enumerate(lines, 1)
@@ -2366,8 +2372,11 @@ class OwnerRules:
                 lines.setdefault(number, {**entry, "start": passage["start"], "end": passage["end"]})
         return lines
 
-    def history(self, doc: str, for_text: bool = False, for_token_scan: bool = False) -> dict[int, dict[str, Any]]:
-        if not (for_text or for_token_scan):
+    def history(self, doc: str, for_text: bool = False, for_token_scan: bool = False,
+                for_body: bool = False) -> dict[int, dict[str, Any]]:
+        if for_body:
+            self.body_loads.add(doc)
+        elif not (for_text or for_token_scan):
             self.rule_loads.add(doc)
         elif doc not in self.by_doc:
             self.new_reader_loads.add(doc)
@@ -2776,7 +2785,7 @@ class BindingReferences:
         doc = location.get("path", "")
         if unit_id not in self.index.section_bodies or unit_id not in self.index.section_starts or not doc.endswith(".md"):
             return self.bodies[unit_id]
-        kept = self.index.owner_rules.history(doc)
+        kept = self.index.owner_rules.history(doc, for_body=True)
         lines = self.doc_lines(doc)
         for number in range(self.index.section_starts[unit_id] + 1, min(location.get("line", 0), len(lines) + 1)):
             if number not in kept:
@@ -7802,6 +7811,7 @@ def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[st
                                 False, 0)
     text, truncated, named_sizes, prose_cut, preceding_cut, renderer = held
     if report is not None:
+        index.owner_rules.printed_in_full(renderer.printed)
         report.update({"decisions": dict(renderer.printed), "printed": dict(renderer.printed),
                        "cuts": list(renderer.cuts), "card_bytes": dict(renderer.card_bytes),
                        "round13": renderer.round13})
