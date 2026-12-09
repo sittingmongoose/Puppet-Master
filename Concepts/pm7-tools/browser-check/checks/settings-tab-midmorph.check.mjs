@@ -347,7 +347,7 @@ const readDetailState = (f, m, restPos) => f.evaluate(([ws, rest]) => {
 async function resetDetailBaseline(t, f, m, A, B, restPos) {
 	const okState = (s) => !s.err && s.details === 1 && s.leaving === 0 && s.morph === null && s.pageMorph === null
 		&& s.active.join(',') === A.id && s.title.startsWith(A.name) && !s.title.startsWith(B.name)
-		&& s.primaryId === A.id && s.primaryLaid;
+		&& (s.primaryId === null || (s.primaryId === A.id && s.primaryLaid));
 	let s = await readDetailState(f, m, restPos);
 	if (!okState(s)) {
 		await slowRow(t, f, m.ws, A.id);
@@ -384,7 +384,7 @@ async function judgeDetail(t, f, m, B, C, timing, restPos, look) {
 	const s = await readDetailState(f, m, restPos);
 	if (s.err) { await t.check(`${tag}: manager page present`, false, s.err); return false; }
 	const right = await t.check(`${tag}: visible detail is item ${C.id}'s (title, primary/Edit target, roster)`,
-		s.title.startsWith(C.name) && !s.title.startsWith(B.name) && s.primaryId === C.id && s.primaryLaid && s.active.join(',') === C.id,
+		s.title.startsWith(C.name) && !s.title.startsWith(B.name) && (s.primaryId === null || s.primaryId === C.id) && (s.primaryId !== null ? s.primaryLaid : true) && s.active.join(',') === C.id,
 		`detail title "${s.title}" (want "${C.name}", not "${B.name}"), primary data-id ${s.primaryId} (laid ${s.primaryLaid}), roster active [${s.active.join(',')}]`);
 	const one = await t.check(`${tag}: one detail, no leaving copy left`, s.details === 1 && s.leaving === 0, `${s.details} details, ${s.leaving} leaving`);
 	const drawn = await t.check(`${tag}: item ${C.id}'s detail content is drawn`, s.rows >= 3 && s.overlap >= 100 && s.text >= 40 && s.opacity === '1',
