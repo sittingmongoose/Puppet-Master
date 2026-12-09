@@ -19666,7 +19666,7 @@
         "teacher_activity_trace_gap",
         "vision_artifact_lineage_loss"
       ],
-      "sha256": "b06d5484223c8e2ebd6e14d795027e427fc4191888858b633a4d3f10439b28ab",
+      "sha256": "db4c2c9df0a00cd1aec9bbed2e1406654175fa09307af3dad3c72b0713e69ff1",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 78,
@@ -25365,7 +25365,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-09T17:42:34Z",
+  "generated_at_utc": "2026-12-09T17:59:23Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

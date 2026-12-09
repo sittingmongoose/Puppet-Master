@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-09T17:45:56Z",
+  "generated_at_utc": "2026-12-09T18:02:10Z",
   "gui_related_units": {
     "count": 3956,
     "units": [
@@ -48013,6 +48013,10 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Runtime_Artifacts_Panel.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       {
@@ -48046,7 +48050,7 @@
       {
         "edition_sha256": "475a786220a8f36ace40c22c17be6fc33ad6fb83f0ef9d8fd56f88aa6c43b0aa",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "7f27302ee5fd9c25e95d7a0caf83e73031421b8d02404b2d8a75d1aa0d3bc0ba"
+        "recomputed_sha256": "7c80aea888c93b64b50f4a446e908b2bef4d5f739f345b11c7ac34d96d2f9626"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -49984,7 +49988,7 @@
         ]
       },
       {
-        "count": 1840,
+        "count": 1865,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {
@@ -50036,6 +50040,10 @@
             "exact_token": "apply_native.v3"
           },
           {
+            "detail": "stale pin: Plans/Runtime_Artifacts_Panel.md",
+            "exact_token": "artifacts_project_state.v1"
+          },
+          {
             "detail": "stale pin: Plans/Contracts_V0.md",
             "exact_token": "assistant.multi_agent.chat_room.pause_between_rounds"
           },
@@ -50062,10 +50070,6 @@
           {
             "detail": "stale pin: Plans/storage-plan.md",
             "exact_token": "assistant_memory.redb"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_memory_derived.redb"
           }
         ]
       },
