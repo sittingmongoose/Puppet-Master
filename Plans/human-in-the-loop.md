@@ -1776,7 +1776,7 @@ plan_unit_id: HITL-024
 unit_type: requirement
 status: accepted
 owner_doc: Plans/human-in-the-loop.md
-canonical_text: Acceptance carry-through transfers execution_role, requested_account_id, operational_identity, account switch and pressure ownership, blocked_sequence minting, startup recovery handshake, and DAE jail/approval policy into owner and consumer docs; approval_scope_key is the durable blocked-episode scope key across actor, lane, run, node, and account context, reused across permissions, HITL, doom-loop handling, and session approval caching, while provider-native correlation lives in dedicated fields and approver identity persists durably.
+canonical_text: Acceptance carry-through transfers execution_role, requested_account_id, operational_identity, account switch and pressure ownership, blocked_sequence minting, startup recovery handshake, and DAE jail/approval policy into owner and consumer docs; approval_scope_key is the durable blocked-episode scope key across actor, lane, run, node, and account context, reused across permissions, HITL, doom-loop handling, and session approval caching (an eligible Assistant Chat session grant covers a new run of the same chat through the chat-session reuse projection, the key with only run removed, Plans/Permissions_System.md section 6.1), while provider-native correlation lives in dedicated fields and approver identity persists durably.
 gui_related: false
 gui_classification_reason: This unit defines restart recovery, approval-scope identity, provider correlation, and audit persistence rather than GUI presentation.
 split_recommended: false
@@ -1787,7 +1787,7 @@ acceptance_criteria:
 - This behavior is addressable through HITL-024 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- "One approval_scope_key covers a blocked episode across permissions, HITL, doom-loop handling and session approval caching for the same actor, lane, run, node and account context."
+- "One approval_scope_key covers a blocked episode across permissions, HITL, doom-loop handling and session approval caching for the same actor, lane, run, node and account context; for an eligible Assistant Chat session grant, session approval caching compares its chat-session reuse projection, which removes only run."
 - "The approver identity of a blocked episode is persisted durably, and provider-native correlation is kept in dedicated fields of its own."
 - "execution_role, requested_account_id, operational_identity, account switch and pressure ownership, blocked_sequence minting, the startup recovery handshake and DAE jail/approval policy appear in the owner and consumer docs."
 validation_surfaces:
