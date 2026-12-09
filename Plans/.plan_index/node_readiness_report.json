@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-09T22:23:03Z",
+  "generated_at_utc": "2026-12-09T23:37:34Z",
   "gui_related_units": {
     "count": 3956,
     "units": [
@@ -37994,8 +37994,8 @@
         "source_location": {
           "heading": "T-001 - Adding Tool Support Generated Artifact Residual",
           "heading_level": 3,
-          "heading_line": 10955,
-          "line": 10957,
+          "heading_line": 10958,
+          "line": 10960,
           "path": "Plans/Tools.md"
         }
       },
@@ -38005,8 +38005,8 @@
         "source_location": {
           "heading": "T-003 - Tool GUI Settings And Usage Visibility",
           "heading_level": 3,
-          "heading_line": 2675,
-          "line": 2677,
+          "heading_line": 2678,
+          "line": 2680,
           "path": "Plans/Tools.md"
         }
       },
@@ -38016,8 +38016,8 @@
         "source_location": {
           "heading": "T-007 - Central Policy Engine And Result Taxonomy",
           "heading_level": 3,
-          "heading_line": 2881,
-          "line": 2883,
+          "heading_line": 2884,
+          "line": 2886,
           "path": "Plans/Tools.md"
         }
       },
@@ -38027,8 +38027,8 @@
         "source_location": {
           "heading": "T-008 - Tool Routing Audit Gap Carry-Through",
           "heading_level": 3,
-          "heading_line": 2942,
-          "line": 2944,
+          "heading_line": 2945,
+          "line": 2947,
           "path": "Plans/Tools.md"
         }
       },
@@ -38038,8 +38038,8 @@
         "source_location": {
           "heading": "T-010 - Tool Widgets Scope And Node-Native Evidence",
           "heading_level": 3,
-          "heading_line": 3055,
-          "line": 3057,
+          "heading_line": 3058,
+          "line": 3060,
           "path": "Plans/Tools.md"
         }
       },
@@ -38049,8 +38049,8 @@
         "source_location": {
           "heading": "T-011 - Cross-Plan Tool Permission Reference Map",
           "heading_level": 3,
-          "heading_line": 3106,
-          "line": 3108,
+          "heading_line": 3109,
+          "line": 3111,
           "path": "Plans/Tools.md"
         }
       },
@@ -38060,8 +38060,8 @@
         "source_location": {
           "heading": "T-012 - Built-In Tool Registry Target Set",
           "heading_level": 3,
-          "heading_line": 3156,
-          "line": 3158,
+          "heading_line": 3159,
+          "line": 3161,
           "path": "Plans/Tools.md"
         }
       },
@@ -38071,8 +38071,8 @@
         "source_location": {
           "heading": "T-016 - LSP MVP Tool Operations And Compatibility Aliases",
           "heading_level": 3,
-          "heading_line": 3367,
-          "line": 3369,
+          "heading_line": 3370,
+          "line": 3372,
           "path": "Plans/Tools.md"
         }
       },
@@ -38082,8 +38082,8 @@
         "source_location": {
           "heading": "T-017 - Shared Built-In Tool Contract Envelope",
           "heading_level": 3,
-          "heading_line": 3427,
-          "line": 3429,
+          "heading_line": 3430,
+          "line": 3432,
           "path": "Plans/Tools.md"
         }
       },
@@ -38093,8 +38093,8 @@
         "source_location": {
           "heading": "T-020 - Read View Tool Runtime Contract",
           "heading_level": 3,
-          "heading_line": 3601,
-          "line": 3603,
+          "heading_line": 3604,
+          "line": 3606,
           "path": "Plans/Tools.md"
         }
       },
@@ -38104,8 +38104,8 @@
         "source_location": {
           "heading": "T-026 - Question Card Flow And Headless Outcome",
           "heading_level": 3,
-          "heading_line": 3922,
-          "line": 3924,
+          "heading_line": 3925,
+          "line": 3927,
           "path": "Plans/Tools.md"
         }
       },
@@ -38115,8 +38115,8 @@
         "source_location": {
           "heading": "T-028 - TODO Execution Tracker UI Boundary",
           "heading_level": 3,
-          "heading_line": 4042,
-          "line": 4044,
+          "heading_line": 4045,
+          "line": 4047,
           "path": "Plans/Tools.md"
         }
       },
@@ -38126,8 +38126,8 @@
         "source_location": {
           "heading": "T-030 - Web Permission And Support-Tier Visibility",
           "heading_level": 3,
-          "heading_line": 4153,
-          "line": 4155,
+          "heading_line": 4156,
+          "line": 4158,
           "path": "Plans/Tools.md"
         }
       },
@@ -38137,8 +38137,8 @@
         "source_location": {
           "heading": "T-033 - Agent Web Activity And Audit Evidence Surface",
           "heading_level": 3,
-          "heading_line": 4325,
-          "line": 4327,
+          "heading_line": 4328,
+          "line": 4330,
           "path": "Plans/Tools.md"
         }
       },
@@ -38148,8 +38148,8 @@
         "source_location": {
           "heading": "T-034 - WebAction Browser Action And Safety Contract",
           "heading_level": 3,
-          "heading_line": 4379,
-          "line": 4381,
+          "heading_line": 4382,
+          "line": 4384,
           "path": "Plans/Tools.md"
         }
       },
@@ -38159,8 +38159,8 @@
         "source_location": {
           "heading": "T-036 - Web Formats Firecrawl Mapping And Retired Claims",
           "heading_level": 3,
-          "heading_line": 4492,
-          "line": 4494,
+          "heading_line": 4495,
+          "line": 4497,
           "path": "Plans/Tools.md"
         }
       },
@@ -38170,8 +38170,8 @@
         "source_location": {
           "heading": "T-040 - Site Reader Product Boundary And Vocabulary",
           "heading_level": 3,
-          "heading_line": 4722,
-          "line": 4724,
+          "heading_line": 4725,
+          "line": 4727,
           "path": "Plans/Tools.md"
         }
       },
@@ -38181,8 +38181,8 @@
         "source_location": {
           "heading": "T-042 - Webfetch Binary Attachment And Output Contract",
           "heading_level": 3,
-          "heading_line": 4835,
-          "line": 4837,
+          "heading_line": 4838,
+          "line": 4840,
           "path": "Plans/Tools.md"
         }
       },
@@ -38192,8 +38192,8 @@
         "source_location": {
           "heading": "T-051 - Grep Indexing And Search GUI Consumers",
           "heading_level": 3,
-          "heading_line": 5363,
-          "line": 5365,
+          "heading_line": 5366,
+          "line": 5368,
           "path": "Plans/Tools.md"
         }
       },
@@ -38203,8 +38203,8 @@
         "source_location": {
           "heading": "T-059 - Task Delegation Transparency Surface",
           "heading_level": 3,
-          "heading_line": 5800,
-          "line": 5802,
+          "heading_line": 5803,
+          "line": 5805,
           "path": "Plans/Tools.md"
         }
       },
@@ -38214,8 +38214,8 @@
         "source_location": {
           "heading": "T-070 - GUI Tool Catalog And MCP Settings Surfaces",
           "heading_level": 3,
-          "heading_line": 6365,
-          "line": 6367,
+          "heading_line": 6368,
+          "line": 6370,
           "path": "Plans/Tools.md"
         }
       },
@@ -38225,8 +38225,8 @@
         "source_location": {
           "heading": "T-085 - Tool Usage Widget Freshness And Runtime Identity",
           "heading_level": 3,
-          "heading_line": 7165,
-          "line": 7167,
+          "heading_line": 7168,
+          "line": 7170,
           "path": "Plans/Tools.md"
         }
       },
@@ -38236,8 +38236,8 @@
         "source_location": {
           "heading": "T-087 - MCP Name Wildcard Permission Layering",
           "heading_level": 3,
-          "heading_line": 7269,
-          "line": 7271,
+          "heading_line": 7272,
+          "line": 7274,
           "path": "Plans/Tools.md"
         }
       },
@@ -38247,8 +38247,8 @@
         "source_location": {
           "heading": "T-089 - MCP Degraded User Surface",
           "heading_level": 3,
-          "heading_line": 7371,
-          "line": 7373,
+          "heading_line": 7374,
+          "line": 7376,
           "path": "Plans/Tools.md"
         }
       },
@@ -38258,8 +38258,8 @@
         "source_location": {
           "heading": "T-090 - Tool Gap Risk Register",
           "heading_level": 3,
-          "heading_line": 7421,
-          "line": 7423,
+          "heading_line": 7424,
+          "line": 7426,
           "path": "Plans/Tools.md"
         }
       },
@@ -38269,8 +38269,8 @@
         "source_location": {
           "heading": "T-091 - Optional Tool Enhancement Backlog",
           "heading_level": 3,
-          "heading_line": 7479,
-          "line": 7481,
+          "heading_line": 7482,
+          "line": 7484,
           "path": "Plans/Tools.md"
         }
       },
@@ -38280,8 +38280,8 @@
         "source_location": {
           "heading": "T-092 - Permissions Implementation SSOT Boundary",
           "heading_level": 3,
-          "heading_line": 7532,
-          "line": 7534,
+          "heading_line": 7535,
+          "line": 7537,
           "path": "Plans/Tools.md"
         }
       },
@@ -38291,8 +38291,8 @@
         "source_location": {
           "heading": "T-094 - Default Policy Table Consumer Summary",
           "heading_level": 3,
-          "heading_line": 7632,
-          "line": 7634,
+          "heading_line": 7635,
+          "line": 7637,
           "path": "Plans/Tools.md"
         }
       },
@@ -38302,8 +38302,8 @@
         "source_location": {
           "heading": "T-097 - Permission GUI Config Serialization",
           "heading_level": 3,
-          "heading_line": 7790,
-          "line": 7792,
+          "heading_line": 7793,
+          "line": 7795,
           "path": "Plans/Tools.md"
         }
       },
@@ -38313,8 +38313,8 @@
         "source_location": {
           "heading": "T-099 - Assistant Ask Pending Approval Notice",
           "heading_level": 3,
-          "heading_line": 7884,
-          "line": 7886,
+          "heading_line": 7887,
+          "line": 7889,
           "path": "Plans/Tools.md"
         }
       },
@@ -38324,8 +38324,8 @@
         "source_location": {
           "heading": "T-101 - Web Operation Approval Summary Rules",
           "heading_level": 3,
-          "heading_line": 7980,
-          "line": 7982,
+          "heading_line": 7983,
+          "line": 7985,
           "path": "Plans/Tools.md"
         }
       },
@@ -38335,8 +38335,8 @@
         "source_location": {
           "heading": "T-104 - Tools Owner Consumer Reference Map",
           "heading_level": 3,
-          "heading_line": 8130,
-          "line": 8132,
+          "heading_line": 8133,
+          "line": 8135,
           "path": "Plans/Tools.md"
         }
       },
@@ -38346,8 +38346,8 @@
         "source_location": {
           "heading": "T-105 - Tool Implementation Readiness Checklist",
           "heading_level": 3,
-          "heading_line": 8185,
-          "line": 8187,
+          "heading_line": 8188,
+          "line": 8190,
           "path": "Plans/Tools.md"
         }
       },
@@ -38357,8 +38357,8 @@
         "source_location": {
           "heading": "T-107 - Tool Blocked Recovery Metadata",
           "heading_level": 3,
-          "heading_line": 8294,
-          "line": 8296,
+          "heading_line": 8297,
+          "line": 8299,
           "path": "Plans/Tools.md"
         }
       },
@@ -38368,8 +38368,8 @@
         "source_location": {
           "heading": "T-108 - Tool Denied Event Runtime Fields",
           "heading_level": 3,
-          "heading_line": 8341,
-          "line": 8343,
+          "heading_line": 8344,
+          "line": 8346,
           "path": "Plans/Tools.md"
         }
       },
@@ -38379,8 +38379,8 @@
         "source_location": {
           "heading": "T-109 - Tool Denial Canonical Action Alignment",
           "heading_level": 3,
-          "heading_line": 8390,
-          "line": 8392,
+          "heading_line": 8393,
+          "line": 8395,
           "path": "Plans/Tools.md"
         }
       },
@@ -38390,8 +38390,8 @@
         "source_location": {
           "heading": "T-110 - Tool Denial Payload Consolidation",
           "heading_level": 3,
-          "heading_line": 8440,
-          "line": 8442,
+          "heading_line": 8443,
+          "line": 8445,
           "path": "Plans/Tools.md"
         }
       },
@@ -38401,8 +38401,8 @@
         "source_location": {
           "heading": "T-122 - Firecrawl Browser Capability Endpoint Boundary",
           "heading_level": 3,
-          "heading_line": 9063,
-          "line": 9065,
+          "heading_line": 9066,
+          "line": 9068,
           "path": "Plans/Tools.md"
         }
       },
@@ -38412,8 +38412,8 @@
         "source_location": {
           "heading": "T-125 - Firecrawl Progress Cancellation Activity",
           "heading_level": 3,
-          "heading_line": 9203,
-          "line": 9205,
+          "heading_line": 9206,
+          "line": 9208,
           "path": "Plans/Tools.md"
         }
       },
@@ -38423,8 +38423,8 @@
         "source_location": {
           "heading": "T-127 - Firecrawl ZDR And Billing Disclosure",
           "heading_level": 3,
-          "heading_line": 9305,
-          "line": 9307,
+          "heading_line": 9308,
+          "line": 9310,
           "path": "Plans/Tools.md"
         }
       },
@@ -38434,8 +38434,8 @@
         "source_location": {
           "heading": "T-128 - Firecrawl Interact Session Lifecycle",
           "heading_level": 3,
-          "heading_line": 9359,
-          "line": 9361,
+          "heading_line": 9362,
+          "line": 9364,
           "path": "Plans/Tools.md"
         }
       },
@@ -38445,8 +38445,8 @@
         "source_location": {
           "heading": "T-130 - Firecrawl Permission And Deployment Disclosure",
           "heading_level": 3,
-          "heading_line": 9483,
-          "line": 9485,
+          "heading_line": 9486,
+          "line": 9488,
           "path": "Plans/Tools.md"
         }
       },
@@ -38456,8 +38456,8 @@
         "source_location": {
           "heading": "T-132 - Provider Stack And Firecrawl Defaults",
           "heading_level": 3,
-          "heading_line": 9607,
-          "line": 9609,
+          "heading_line": 9610,
+          "line": 9612,
           "path": "Plans/Tools.md"
         }
       },
@@ -38467,8 +38467,8 @@
         "source_location": {
           "heading": "T-134 - Exa Same-Operation Fallback Disclosure",
           "heading_level": 3,
-          "heading_line": 9711,
-          "line": 9713,
+          "heading_line": 9714,
+          "line": 9716,
           "path": "Plans/Tools.md"
         }
       },
@@ -38478,8 +38478,8 @@
         "source_location": {
           "heading": "T-135 - DDG And Google Adapter Boundary",
           "heading_level": 3,
-          "heading_line": 9762,
-          "line": 9764,
+          "heading_line": 9765,
+          "line": 9767,
           "path": "Plans/Tools.md"
         }
       },
@@ -38489,8 +38489,8 @@
         "source_location": {
           "heading": "T-136 - Provider Settings Capability Disclosure",
           "heading_level": 3,
-          "heading_line": 9816,
-          "line": 9818,
+          "heading_line": 9819,
+          "line": 9821,
           "path": "Plans/Tools.md"
         }
       },
@@ -38500,8 +38500,8 @@
         "source_location": {
           "heading": "T-137 - Tavily Settings Controls",
           "heading_level": 3,
-          "heading_line": 9866,
-          "line": 9868,
+          "heading_line": 9869,
+          "line": 9871,
           "path": "Plans/Tools.md"
         }
       },
@@ -38511,8 +38511,8 @@
         "source_location": {
           "heading": "T-141 - Model-Native Auth And Tool-Key Boundary",
           "heading_level": 3,
-          "heading_line": 10073,
-          "line": 10075,
+          "heading_line": 10076,
+          "line": 10078,
           "path": "Plans/Tools.md"
         }
       },
@@ -38522,8 +38522,8 @@
         "source_location": {
           "heading": "T-143 - Site Reader Identity And Browser Labels",
           "heading_level": 3,
-          "heading_line": 10182,
-          "line": 10184,
+          "heading_line": 10185,
+          "line": 10187,
           "path": "Plans/Tools.md"
         }
       },
@@ -38533,8 +38533,8 @@
         "source_location": {
           "heading": "T-144 - Web Provenance And Citation Strength",
           "heading_level": 3,
-          "heading_line": 10234,
-          "line": 10236,
+          "heading_line": 10237,
+          "line": 10239,
           "path": "Plans/Tools.md"
         }
       },
@@ -38544,8 +38544,8 @@
         "source_location": {
           "heading": "T-145 - Cost-Aware Routing And Completion Audit",
           "heading_level": 3,
-          "heading_line": 10293,
-          "line": 10295,
+          "heading_line": 10296,
+          "line": 10298,
           "path": "Plans/Tools.md"
         }
       },
@@ -38555,8 +38555,8 @@
         "source_location": {
           "heading": "T-149 - Batch Permission Session Grant",
           "heading_level": 3,
-          "heading_line": 10524,
-          "line": 10526,
+          "heading_line": 10527,
+          "line": 10529,
           "path": "Plans/Tools.md"
         }
       },
@@ -38566,8 +38566,8 @@
         "source_location": {
           "heading": "T-153 - Tools Web Owner Consumer Boundary",
           "heading_level": 3,
-          "heading_line": 10746,
-          "line": 10748,
+          "heading_line": 10749,
+          "line": 10751,
           "path": "Plans/Tools.md"
         }
       },
@@ -38577,8 +38577,8 @@
         "source_location": {
           "heading": "T-159 - Automated Test Tool Capability Discovery Consumer",
           "heading_level": 3,
-          "heading_line": 11321,
-          "line": 11323,
+          "heading_line": 11324,
+          "line": 11326,
           "path": "Plans/Tools.md"
         }
       },
@@ -38588,8 +38588,8 @@
         "source_location": {
           "heading": "T-163 - Discovery Rollout Scheduler And Backpressure Guardrails",
           "heading_level": 3,
-          "heading_line": 11527,
-          "line": 11529,
+          "heading_line": 11530,
+          "line": 11532,
           "path": "Plans/Tools.md"
         }
       },
@@ -38599,8 +38599,8 @@
         "source_location": {
           "heading": "T-165 - PM Native Vision Bridge Tool Contract",
           "heading_level": 3,
-          "heading_line": 11574,
-          "line": 11576,
+          "heading_line": 11577,
+          "line": 11579,
           "path": "Plans/Tools.md"
         }
       },
@@ -38610,8 +38610,8 @@
         "source_location": {
           "heading": "T-167 - P0-TOOL-RESULT-SETTLEMENT",
           "heading_level": 3,
-          "heading_line": 11749,
-          "line": 11751,
+          "heading_line": 11752,
+          "line": 11754,
           "path": "Plans/Tools.md"
         }
       },
@@ -38621,8 +38621,8 @@
         "source_location": {
           "heading": "T-169 - P0-TOOL-CALL-MALFORMATION-GATE",
           "heading_level": 3,
-          "heading_line": 11909,
-          "line": 11911,
+          "heading_line": 11912,
+          "line": 11914,
           "path": "Plans/Tools.md"
         }
       },
@@ -38632,8 +38632,8 @@
         "source_location": {
           "heading": "T-170 - P1-PROGRESSIVE-DISCLOSURE-TOOLS-SKILLS",
           "heading_level": 3,
-          "heading_line": 11995,
-          "line": 11997,
+          "heading_line": 11998,
+          "line": 12000,
           "path": "Plans/Tools.md"
         }
       },
@@ -38643,8 +38643,8 @@
         "source_location": {
           "heading": "T-171 - P0-COMMAND-INVOCATION-CONTRACT",
           "heading_level": 3,
-          "heading_line": 12081,
-          "line": 12083,
+          "heading_line": 12084,
+          "line": 12086,
           "path": "Plans/Tools.md"
         }
       },
@@ -38654,8 +38654,8 @@
         "source_location": {
           "heading": "T-172 - P0-SESSION-TOOL-NAMESPACE-ACTIVATION",
           "heading_level": 3,
-          "heading_line": 12156,
-          "line": 12158,
+          "heading_line": 12159,
+          "line": 12161,
           "path": "Plans/Tools.md"
         }
       },
@@ -38665,8 +38665,8 @@
         "source_location": {
           "heading": "T-173 - P0-TOOL-RESULT-TRUTHFULNESS-GATE",
           "heading_level": 3,
-          "heading_line": 12244,
-          "line": 12246,
+          "heading_line": 12247,
+          "line": 12249,
           "path": "Plans/Tools.md"
         }
       },
@@ -38676,8 +38676,8 @@
         "source_location": {
           "heading": "T-175 - tool_heartbeat",
           "heading_level": 3,
-          "heading_line": 12385,
-          "line": 12387,
+          "heading_line": 12388,
+          "line": 12390,
           "path": "Plans/Tools.md"
         }
       },
@@ -38687,8 +38687,8 @@
         "source_location": {
           "heading": "T-179 - To-Do Tool Proposal Semantics And Receipted Item Transitions",
           "heading_level": 3,
-          "heading_line": 12930,
-          "line": 12932,
+          "heading_line": 12933,
+          "line": 12935,
           "path": "Plans/Tools.md"
         }
       },
@@ -38698,8 +38698,8 @@
         "source_location": {
           "heading": "T-180 - Canonical Read-Only Tool Profile For Advisors And Reviewers",
           "heading_level": 3,
-          "heading_line": 12996,
-          "line": 12998,
+          "heading_line": 12999,
+          "line": 13001,
           "path": "Plans/Tools.md"
         }
       },
@@ -38709,8 +38709,8 @@
         "source_location": {
           "heading": "T-181 - Collaborative Participant Tool Dispatch Without A Workflow Registry",
           "heading_level": 3,
-          "heading_line": 13050,
-          "line": 13052,
+          "heading_line": 13053,
+          "line": 13055,
           "path": "Plans/Tools.md"
         }
       },
@@ -38720,8 +38720,8 @@
         "source_location": {
           "heading": "T-182 - Research Capability Requests, Provider-Native Tool Order, And Browser Capture Dispatch",
           "heading_level": 3,
-          "heading_line": 13104,
-          "line": 13106,
+          "heading_line": 13107,
+          "line": 13109,
           "path": "Plans/Tools.md"
         }
       },
@@ -38731,8 +38731,8 @@
         "source_location": {
           "heading": "T-185 - Explicit Project Reads And One Coverage Contract",
           "heading_level": 3,
-          "heading_line": 13262,
-          "line": 13264,
+          "heading_line": 13265,
+          "line": 13267,
           "path": "Plans/Tools.md"
         }
       },
@@ -38742,8 +38742,8 @@
         "source_location": {
           "heading": "T-186 - Computer Use Admission, Disclosure And Targeted Stop",
           "heading_level": 3,
-          "heading_line": 13359,
-          "line": 13361,
+          "heading_line": 13362,
+          "line": 13364,
           "path": "Plans/Tools.md"
         }
       },
@@ -38753,8 +38753,8 @@
         "source_location": {
           "heading": "T-188 - Code Mode Is The Default Tool-Calling Mode For Every Provider",
           "heading_level": 3,
-          "heading_line": 13639,
-          "line": 13641,
+          "heading_line": 13642,
+          "line": 13644,
           "path": "Plans/Tools.md"
         }
       },
@@ -38764,8 +38764,8 @@
         "source_location": {
           "heading": "T-191 - Code Mode Can Be Turned Off In Settings",
           "heading_level": 3,
-          "heading_line": 13997,
-          "line": 13999,
+          "heading_line": 14000,
+          "line": 14002,
           "path": "Plans/Tools.md"
         }
       },
@@ -48054,7 +48054,7 @@
       {
         "edition_sha256": "475a786220a8f36ace40c22c17be6fc33ad6fb83f0ef9d8fd56f88aa6c43b0aa",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "c80b562331092387a5c97dcf2a9ad93d4295972849146d215535ae48b171e66e"
+        "recomputed_sha256": "3730cd9db4385d639099e27d482c16ccf67f5eb8c47f5729346a7fdec2c29711"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
