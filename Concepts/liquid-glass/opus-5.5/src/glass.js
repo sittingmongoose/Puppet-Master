@@ -3427,6 +3427,7 @@
      timer and the next frame's layout (100-217 ms, 2 to 13 frames, 8 presses of 10 on the 12e page). In motion the press
      has already moved the chip, and these marks wait as before */
   var CHOSEN_HOT = '.pmw-tab';
+  var CHOSEN_CLASS_HOT = '#pm-settings-root .rail-scroll :is(.side-link[data-action="home"], .domain-link)';
   function generatedMutation(rec) {
     var t = rec.target;
     if (t.nodeType === 1 && t.closest(GENERATED)) return true;
@@ -3478,6 +3479,7 @@
       if (recs[i].attributeName === 'open' && t.tagName === 'DETAILS') { hot = true; dirtyScope(t); if (t.open) bakeSoon(t); }
       if (t.matches(HOT)) { hot = true; if (t.matches(MENU_HOT)) menuHot = true; }
       else if (recs[i].attributeName === 'data-active' && t.matches(CHOSEN_HOT) && (quiet == null ? (quiet = reduced()) : quiet)) hot = true;
+      else if (recs[i].attributeName === 'class' && t.matches(CHOSEN_CLASS_HOT) && /(^|\s)active(\s|$)/.test(recs[i].oldValue || '') !== t.classList.contains('active') && (quiet == null ? (quiet = reduced()) : quiet)) hot = true;
       else for (var j = 0; j < recs[i].addedNodes.length; j++) { var nd = recs[i].addedNodes[j]; if (nd.nodeType === 1 && (nd.matches(HOT) || nd.matches('.pmu-card') || (nd.querySelector && nd.querySelector('.pmr-menu-list, .pmu-card, #pm-settings-root .segmented')))) { hot = true; if (area && (nd.matches(MENU_HOT) || (nd.querySelector && nd.querySelector('.pmr-menu-list')))) menuHot = true; break; } }
     }
     if (!relevant) return;
