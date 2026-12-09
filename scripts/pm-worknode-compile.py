@@ -7356,9 +7356,6 @@ def claim_negated(text: str, start: int, end: int) -> bool:
 
 
 def unit_sentence_spans(index: PlanIndex, unit_id: str) -> list[tuple[str, int, int]]:
-    cache = index.__dict__.setdefault("unit_sentence_cache", {})
-    if unit_id in cache:
-        return cache[unit_id]
     doc = index.units[unit_id]["source_location"]["path"]
     lines = index.references.doc_lines(doc) if doc.endswith(".md") else []
     pieces: list[str] = []
@@ -7386,7 +7383,6 @@ def unit_sentence_spans(index: PlanIndex, unit_id: str) -> list[tuple[str, int, 
                         - 1]
         last = numbers[bisect.bisect_right(starts, max(match.end() - 1, match.start())) - 1]
         found.append((sentence, first, last))
-    cache[unit_id] = found
     return found
 
 
@@ -7434,8 +7430,8 @@ def keyword_anchor(held: dict[str, Any], *parts: Any) -> str:
     return f"{base}#{pointer}" + (f" ({where})" if where else "")
 
 
-def citing_sentences(index: PlanIndex, unit_id: str, path: str | None) -> list[tuple[str, int, int]]:
-    return [sentence for sentence in unit_sentence_spans(index, unit_id) if path and path in sentence[0]]
+def payload_citation(index: PlanIndex, unit_id: str, path: str | None) -> bool:
+    return bool(path) and any(path in text for text in lint_unit_facts(index, unit_id)[1])
 
 
 def schema_prose_conflicts(index: PlanIndex, worknode: dict[str, Any],
@@ -7444,13 +7440,20 @@ def schema_prose_conflicts(index: PlanIndex, worknode: dict[str, Any],
 
 
 def lint_sentence_facts(index: PlanIndex, unit_id: str) -> list[dict[str, Any]]:
+    return lint_unit_facts(index, unit_id)[0]
+
+
+def lint_unit_facts(index: PlanIndex, unit_id: str) -> tuple[list[dict[str, Any]], list[str]]:
     cache = index.__dict__.setdefault("lint_sentence_facts_cache", {})
     if unit_id not in cache:
         held: list[dict[str, Any]] = []
+        payload_sentences: list[str] = []
         for sentence in unit_sentence_spans(index, unit_id):
             text = sentence[0]
+            if "payload" in text.lower():
+                payload_sentences.append(text)
             live = lambda match: not claim_negated(text, match.start(), match.end())
-            held.append({
+            facts = {
                 "sentence": sentence,
                 "families": [(match.group(1) or match.group(2)).split("/")
                              for match in LINT_OPTIONAL_FAMILY.finditer(text) if live(match)],
@@ -7460,8 +7463,10 @@ def lint_sentence_facts(index: PlanIndex, unit_id: str) -> list[dict[str, Any]]:
                 "field_values": ([match.groups() for match in LINT_FIELD_VALUE.finditer(text) if live(match)]
                                  if len(re.findall(r"`[^`]+`", text)) <= 4 else []),
                 "sizes": LINT_SIZE.findall(text),
-            })
-        cache[unit_id] = held
+            }
+            if any(facts[name] for name in ("families", "payload_fields", "optional_fields", "field_values", "sizes")):
+                held.append(facts)
+        cache[unit_id] = (held, payload_sentences)
     return cache[unit_id]
 
 
@@ -7503,8 +7508,7 @@ def schema_prose_lint(index: PlanIndex, worknode: dict[str, Any],
             for unit_id in entry["citers"]:
                 if unit_id not in index.units:
                     continue
-                adopted = held["payload"] and (entry["kind"] == "inline" or any(
-                    "payload" in text.lower() for text, _, _ in citing_sentences(index, unit_id, entry["path"])))
+                adopted = held["payload"] and (entry["kind"] == "inline" or payload_citation(index, unit_id, entry["path"]))
                 for facts in lint_sentence_facts(index, unit_id):
                     sentence = facts["sentence"]
                     text = sentence[0]
