@@ -5303,6 +5303,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
     if journey_failures:
         raise ScopeRefused("the WorkGraph's journeys fail journey-targets, journey-cycle or journey-phase, so no file is "
                            "written: " + "; ".join(journey_failures))
+    leftover_plans = plan_leftover_regrouping(list(update_paths or []), built, saved_worknodes(graph, known),
+                                              share_receivers, regrouped_ids(graph, coverage))
     for target, body in pending:
         target.write_text(body, encoding="utf-8")
     context_only: dict[str, dict[str, Any]] = {}
@@ -5334,8 +5336,9 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
     marked = {key: sum(entry["binding_references"][key] for entry in worknodes) for key in ("open_gap", "budget_note", "size_flag")}
     lineage_units = sum(len(entry["binding_references"]["lineage_flagged"]) for entry in worknodes)
     lineage_worknodes = sum(1 for entry in worknodes if entry["binding_references"]["lineage_flagged"])
-    updates, unresolved, leftover_links = regroup_leftovers(list(update_paths or []), holds, regrouped_ids(graph, coverage),
-                                                           link_folder, share_receivers)
+    updates = [update for plan in leftover_plans for update in plan["updates"]]
+    unresolved = [entry for plan in leftover_plans for entry in plan["unresolved"]]
+    leftover_links = apply_leftover_regrouping(leftover_plans, link_folder)
     host_fields = hosts.receipt()
     t3_waiting_fails = bool(t3_waiting_entries) and bool(BUILT_SET.fullmatch(str(scope["set"])))
     if t3_tags is not None and t3_references is not None:
@@ -6606,7 +6609,7 @@ def slice_chain_problems(index: PlanIndex, unit_id: str, ordered: list[tuple[int
                          last: int) -> list[tuple[list[str], str]]:
     problems: list[tuple[list[str], str]] = []
     expected = slice_share_ids(index, unit_id)
-    sent: dict[str, list[str]] = {}
+    sent: dict[str, int] = {}
     for (first, last_line, node, part), (next_first, _, next_node, _) in zip(ordered, ordered[1:]):
         places = [node, next_node]
         entries = [entry for entry in part.get("leftovers") or [] if isinstance(entry, dict)]
@@ -6628,17 +6631,26 @@ def slice_chain_problems(index: PlanIndex, unit_id: str, ordered: list[tuple[int
                                      f"{entry.get('acceptance_unit_ids')!r}; the unit's acceptance units are "
                                      f"{expected}"))
         shares = [str(share) for share in entry.get("share_ids") or []]
-        wanted_shares = {f"{acceptance_id}#{len(sent.get(acceptance_id, [])) + 1}" for acceptance_id in expected}
         if len(shares) != len(expected) or any(SHARE_ID.fullmatch(share) is None for share in shares):
             problems.append((places, f"{node}'s leftover entry lists shares {shares!r}; every acceptance unit it hands on "
                                      "gets one <id>#<n>"))
         else:
-            for acceptance_id in expected:
-                sent.setdefault(acceptance_id, []).append(shares[expected.index(acceptance_id)])
-            named_ids = {SHARE_ID.fullmatch(share)["id"] for share in shares}
+            numbered = {SHARE_ID.fullmatch(share)["id"]: int(SHARE_ID.fullmatch(share)["n"]) for share in shares}
+            named_ids = set(numbered)
             if named_ids != set(expected):
                 problems.append((places, f"{node}'s shares {shares} are not one per acceptance unit of {unit_id} "
                                          f"({', '.join(expected)})"))
+            else:
+                behind = [acceptance_id for acceptance_id in expected
+                          if acceptance_id in sent and numbered[acceptance_id] <= sent[acceptance_id]]
+                if behind:
+                    problems.append((places, f"{node}'s shares "
+                                             f"{', '.join(f'{acceptance_id}#{numbered[acceptance_id]}' for acceptance_id in behind)} "
+                                             "count no further than the slice before it sent "
+                                             f"({', '.join(f'{acceptance_id}#{sent[acceptance_id]}' for acceptance_id in behind)}); "
+                                             "each slice numbers its shares on above the ones the slices before it sent"))
+                for acceptance_id in expected:
+                    sent[acceptance_id] = numbered[acceptance_id]
         receiver = slice_receiver(known, graph, next_node)
         if receiver is None:
             problems.append((places, f"{next_node}, the slice {node} hands {unit_id} on to, has neither a file in this "
@@ -6646,10 +6658,6 @@ def slice_chain_problems(index: PlanIndex, unit_id: str, ordered: list[tuple[int
                                      "unknown; pass its file with --worknodes or a receipt that holds it"))
         else:
             problems.extend((places, text) for text in slice_receipt_problems(receiver, node, shares))
-        unused = wanted_shares - set(shares)
-        if unused:
-            problems.append((places, f"{node}'s shares {shares} skip {', '.join(sorted(unused))}; each slice numbers its "
-                                     "shares on from the ones the slices before it sent"))
     first, last_line, node, part = ordered[-1]
     outgoing = [str(entry.get("worknode_id")) for entry in part.get("leftovers") or [] if isinstance(entry, dict)]
     siblings = {other for _, _, other, _ in ordered[:-1]}
@@ -8800,67 +8808,143 @@ def regrouped_ids(graph: "WorkGraph | None", coverage: dict[str, str]) -> set[st
             if set(node.get("unit_ids") or []) & compiled}
 
 
-def regroup_leftovers(paths: list[Path], holds: dict[str, str], regrouped: set[str],
-                      links: Path | None = None, receivers: dict[str, str] | None = None
-                      ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
-    updates: list[dict[str, Any]] = []
-    unresolved: list[dict[str, Any]] = []
-    written_links: list[dict[str, Any]] = []
+def leftover_part_lines(document: dict[str, Any] | None, unit_id: str) -> tuple[int, int] | None:
+    for part in (document or {}).get("unit_parts") or []:
+        if isinstance(part, dict) and str(part.get("plan_unit_id")) == unit_id and "lines" in part:
+            return slice_lines(part)
+    return None
+
+
+def leftover_carriers(built: dict[str, dict[str, Any]]) -> dict[str, set[str]]:
+    carriers: dict[str, set[str]] = collections.defaultdict(set)
+    for worknode_id, document in built.items():
+        for item in document.get("acceptance_items") or []:
+            for source in item.get("source_acceptance_unit_ids") or []:
+                carriers[str(source)].add(worknode_id)
+    return carriers
+
+
+def leftover_route(entry: dict[str, Any], target: str, own: str, unit_id: str, built: dict[str, dict[str, Any]],
+                   saved: dict[str, Any] | None, receivers: dict[str, str], carriers: dict[str, set[str]],
+                   regrouped: set[str]) -> tuple[list[tuple[list[str], str]], list[tuple[str, str]]]:
+    pairs = entry_shares(entry)
+    ids = [acceptance_id for acceptance_id, _ in pairs]
+    if target not in regrouped:
+        return [(ids, target)], []
+    saved_lines = leftover_part_lines(saved, unit_id)
+    if saved_lines is not None and target in built and saved_lines == leftover_part_lines(built[target], unit_id):
+        return [(ids, target)], []
+    routes: dict[str, str] = {}
+    idle: list[tuple[str, str]] = []
+    for acceptance_id, share in pairs:
+        receiver = receivers.get(share) if share is not None else None
+        if receiver is not None:
+            routes[acceptance_id] = receiver
+            continue
+        holders = carriers.get(acceptance_id) or set()
+        if len(holders) > 1:
+            raise ScopeRefused(
+                f"{own}'s saved leftover entry for {acceptance_id} names {target}, and this compile carries the "
+                f"acceptance unit in {', '.join(sorted(holders))}; a leftover entry moves only where its own share or "
+                "one carrier proves the move, so no file was written")
+        only = next(iter(holders), None)
+        if only is None:
+            idle.append((acceptance_id, "no WorkNode of this compile carries it"))
+        elif only == own:
+            idle.append((acceptance_id, "this compile builds it in the WorkNode that leaves it over"))
+        else:
+            routes[acceptance_id] = only
+    groups: dict[str, list[str]] = collections.defaultdict(list)
+    for acceptance_id, share in pairs:
+        if acceptance_id in routes:
+            groups[routes[acceptance_id]].append(acceptance_id)
+    if idle and groups:
+        raise ScopeRefused(
+            f"{own}'s saved leftover entry naming {target} proves no single WorkNode of this compile: "
+            + "; ".join(f"{acceptance_id} {why}" for acceptance_id, why in idle) + ", so no file was written")
+    if not groups:
+        return [(ids, target)], idle
+    if len(groups) > 1 and any(share is None for _, share in pairs):
+        raise ScopeRefused(
+            f"{own}'s saved leftover entry hands {', '.join(ids)} to {target}, and this compile's WorkNodes carry them "
+            f"in {', '.join(sorted(groups))}; an entry splits only where one share per acceptance unit proves each "
+            "target, so no file was written")
+    return [(group_ids, node) for node, group_ids in groups.items()], []
+def plan_leftover_regrouping(paths: list[Path], built: dict[str, dict[str, Any]],
+                             saved: dict[str, dict[str, Any]], receivers: dict[str, str],
+                             regrouped: set[str]) -> list[dict[str, Any]]:
+    carriers = leftover_carriers(built)
+    plans: list[dict[str, Any]] = []
     for path in paths:
         document = json.loads(path.read_text(encoding="utf-8"))
         original = copy.deepcopy(document)
         own = document.get("worknode_id", path.stem)
+        updates: list[dict[str, Any]] = []
+        unresolved: list[dict[str, Any]] = []
         changed = False
         containers = [part for part in document.get("unit_parts", [])] + [finding for finding in document.get("findings", [])]
         for container in containers:
             if not container.get("leftovers"):
                 continue
+            unit_id = str(container.get("plan_unit_id"))
             rewritten: list[dict[str, Any]] = []
             for entry in container["leftovers"]:
                 target = entry.get("worknode_id", "")
-                moved: dict[str, list[tuple[str, str | None]]] = collections.defaultdict(list)
-                for acceptance_id, share in entry_shares(entry):
-                    now = (receivers or {}).get(share) if share is not None else None
-                    if now is None:
-                        now = holds.get(acceptance_id)
-                    if target not in regrouped or now == target:
-                        moved[target].append((acceptance_id, share))
-                    elif now is None or now == own:
-                        moved[target].append((acceptance_id, share))
-                        unresolved.append({"file": str(path), "worknode_id": own, "acceptance_unit_id": acceptance_id,
-                                           "names": target, "why": "no WorkNode of this compile carries it" if now is None
-                                           else "this compile builds it in the WorkNode that leaves it over"})
-                    else:
-                        moved[now].append((acceptance_id, share))
-                for new_target, pairs in moved.items():
-                    ids = [acceptance_id for acceptance_id, _ in pairs]
-                    fresh = dict(entry, acceptance_unit_ids=ids, worknode_id=new_target)
-                    if all(share is not None for _, share in pairs) and "share_ids" in entry:
-                        fresh["share_ids"] = [share for _, share in pairs]
-                    if new_target != target:
-                        fresh["wake"] = [dict(wake, ref=new_target) if wake.get("ref") == target else wake
+                groups, idle = leftover_route(entry, target, own, unit_id, built, saved.get(target), receivers,
+                                              carriers, regrouped)
+                pairs = dict(entry_shares(entry))
+                for ids, route in groups:
+                    fresh = dict(entry, acceptance_unit_ids=ids, worknode_id=route)
+                    if "share_ids" in entry and all(pairs[acceptance_id] is not None for acceptance_id in ids):
+                        fresh["share_ids"] = [pairs[acceptance_id] for acceptance_id in ids]
+                    if route != target:
+                        fresh["wake"] = [dict(wake, ref=route) if wake.get("ref") == target else wake
                                          for wake in entry.get("wake", [])]
-                        updates.append({"file": str(path), "worknode_id": own, "acceptance_unit_ids": ids, "from": target,
-                                        "to": new_target})
+                        updates.append({"file": str(path), "worknode_id": own, "acceptance_unit_ids": ids,
+                                        "from": target, "to": route})
                         changed = True
                     rewritten.append(fresh)
+                unresolved += [{"file": str(path), "worknode_id": own, "acceptance_unit_id": acceptance_id,
+                                "names": target, "why": why} for acceptance_id, why in idle]
             container["leftovers"] = rewritten
-        if changed:
-            if handed_off_now(document):
-                document["generation"] = document.get("generation", 0) + 1
-            outside = link_differences(original, document, "leftovers")
-            if outside or links is None:
-                written_links.append({"worknode_id": own, "link": None, "why": (
-                    "it changes " + ", ".join(outside) + ", beyond the leftover entries' worknode_id and wake" if outside
-                    else "no --bind and no --workgraph receipt beside which links/ sits")})
-            else:
-                try:
-                    target, made = write_link(links, own, original, document, "leftovers")
-                    written_links.append({"worknode_id": own, "link": str(target), "written": made})
-                except LinkRefused as error:
-                    written_links.append({"worknode_id": own, "link": None, "why": str(error)})
-            path.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    return updates, unresolved, written_links
+        plans.append({"path": path, "original": original, "document": document, "updates": updates,
+                      "unresolved": unresolved, "changed": changed})
+    return plans
+
+
+def apply_leftover_regrouping(plans: list[dict[str, Any]], links: Path | None = None) -> list[dict[str, Any]]:
+    written_links: list[dict[str, Any]] = []
+    for plan in plans:
+        if not plan["changed"]:
+            continue
+        document = plan["document"]
+        own = document.get("worknode_id", plan["path"].stem)
+        if handed_off_now(document):
+            document["generation"] = document.get("generation", 0) + 1
+        outside = link_differences(plan["original"], document, "leftovers")
+        if outside or links is None:
+            written_links.append({"worknode_id": own, "link": None, "why": (
+                "it changes " + ", ".join(outside) + ", beyond the leftover entries' worknode_id and wake" if outside
+                else "no --bind and no --workgraph receipt beside which links/ sits")})
+        else:
+            try:
+                target, made = write_link(links, own, plan["original"], document, "leftovers")
+                written_links.append({"worknode_id": own, "link": str(target), "written": made})
+            except LinkRefused as error:
+                written_links.append({"worknode_id": own, "link": None, "why": str(error)})
+        plan["path"].write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return written_links
+
+
+def saved_worknodes(graph: "WorkGraph | None", known: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    saved = dict(known)
+    for node_id in sorted(graph.nodes if graph is not None else []):
+        if node_id in saved:
+            continue
+        document = graph.document(node_id)
+        if document is not None:
+            saved[node_id] = document
+    return saved
 
 
 CLOCK_CALL = re.compile(r"(?<![\w:.])((?:::\s*)?[A-Za-z_]\w*(?:\s*::\s*[A-Za-z_]\w*)*)\s*\(")

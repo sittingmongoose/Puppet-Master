@@ -15864,6 +15864,38 @@ def slice_packed(document: dict[str, Any], packed_ids: list[str], outside_ids: l
     return document
 
 
+def slice_numbered(module: ModuleType, worknode: dict[str, Any], index: Any) -> dict[str, Any]:
+    worknode = copy.deepcopy(worknode)
+    for number, item in enumerate(worknode["acceptance_items"], 1):
+        checks = [item["check"]] + list(item.get("packed_checks") or [])
+        for nth, check in enumerate(checks, 1):
+            if check.get("check_id") == module.FILL:
+                check["check_id"] = f"{worknode['worknode_id'].lower().replace('-', '_')}_i{number:02d}_c{nth:02d}"
+    worknode["request"]["acceptance_criteria"] = module.render_criteria(worknode)
+    worknode["request"]["test_binding"] = module.render_test_binding(worknode, index)
+    return worknode
+
+
+def slice_written(module: ModuleType, root: Path, name: str, worknodes: list[dict[str, Any]],
+                  index: Any) -> list[str]:
+    folder = root / name
+    folder.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for document in worknodes:
+        path = folder / f"{document['worknode_id']}.json"
+        path.write_text(json.dumps(slice_numbered(module, document, index)), encoding="utf-8")
+        paths.append(str(path))
+    return paths
+
+
+def slice_saved(root: Path, name: str, unit_id: str, entry: dict[str, Any]) -> Path:
+    path = root / name / "WN-V-001.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"worknode_id": "WN-V-001", "status": "landed", "findings": [],
+                                "unit_parts": [{"plan_unit_id": unit_id, "leftovers": [entry]}]}), encoding="utf-8")
+    return path
+
+
 def oversize_fixture(module: ModuleType) -> dict[str, Any]:
     found: dict[str, Any] = {}
     folder = tempfile.mkdtemp(prefix="wn-slices-")
@@ -16010,6 +16042,53 @@ def oversize_fixture(module: ModuleType) -> dict[str, Any]:
             slice_packed(base, ["slice_extra_check"], ["slice_own_check", "slice_extra_check"])) if base else ["no base"],
         "outside-stray": module.packed_check_problems(
             slice_packed(base, ["slice_extra_check"], ["slice_own_check"])) if base else ["no base"]}
+    outside = slice_saved(root, "outside", SLICE_WIDE, {
+        "acceptance_unit_ids": [f"{SLICE_WIDE}-A001"], "share_ids": [f"{SLICE_WIDE}-A001#9"],
+        "what": "the obligations at lines 14-34 of SL-001", "worknode_id": "WN-W-003",
+        "wake": [{"kind": "dependency_landed", "ref": "WN-W-003"}]})
+    found["outside_leftover"] = slice_compile(module, index, root, "outside-out", slice_scope([6, 14]), converted,
+                                              known_paths=sorted((root / "three").glob("WN-*.json")),
+                                              graph=module.WorkGraph([root / "three/compile-receipt.json"]),
+                                              update_paths=[outside])
+    found["outside_leftover_saved"] = json.loads(outside.read_text(encoding="utf-8"))
+    split = slice_saved(root, "outside-split", SLICE_WIDE, {
+        "acceptance_unit_ids": [f"{SLICE_WIDE}-A001", f"{SLICE_WIDE}-A002"],
+        "what": "the obligations after a restart", "worknode_id": "WN-W-003",
+        "wake": [{"kind": "dependency_landed", "ref": "WN-W-003"}]})
+    found["outside_split"] = slice_compile(module, index, root, "outside-split-out", slice_scope([6]), converted,
+                                           known_paths=sorted((root / "three").glob("WN-*.json")),
+                                           graph=module.WorkGraph([root / "three/compile-receipt.json"]),
+                                           update_paths=[split])
+    found["outside_split_saved"] = json.loads(split.read_text(encoding="utf-8"))
+    found["share_check"] = {}
+    for name in ("share_second", "share_reserved"):
+        made = found[name]
+        paths = slice_written(module, root, f"numbered-{name}", made["worknodes"], index)
+        found["share_check"][name] = cli_runs(module, [["--root", str(root), "check", *paths,
+                                                        "--schema", str(slice_schema(root)),
+                                                        "--converted-plans", str(manifest),
+                                                        "--workgraph", str(Path(made["out"]) / "compile-receipt.json")]])[0]
+    tail = slice_written(module, root, "tail-cut", three, index)
+    held = json.loads(Path(tail[-1]).read_text(encoding="utf-8"))
+    first, last = held["unit_parts"][0]["lines"]
+    held["unit_parts"][0]["lines"] = [first, last - 10]
+    Path(tail[-1]).write_text(json.dumps(held), encoding="utf-8")
+    found["tail_check"] = cli_runs(module, [["--root", str(root), "check", *tail, "--schema", str(slice_schema(root)),
+                                             "--converted-plans", str(manifest),
+                                             "--workgraph", str(root / "three/compile-receipt.json")]])[0]
+    small = slice_compile(module, index, root, "small-plain", slice_scope(None, units=(SLICE_SMALL,)), converted)
+    found["small_plain"] = small
+    if small["worknodes"]:
+        packed_small = slice_packed(small["worknodes"][0], ["slice_extra_check", "slice_extra_two", "slice_extra_three"], [])
+        cap = slice_written(module, root, "cap-check", [packed_small], index)
+        found["cap_check"] = cli_runs(module, [["--root", str(root), "check", *cap, "--schema", str(slice_schema(root)),
+                                                "--max-items", "2", "--converted-plans", str(manifest)]])[0]
+    found["chain_numbers"] = {}
+    for name, number in (("repeat", 1), ("skip", 3)):
+        tampered = copy.deepcopy(three)
+        tampered[1]["unit_parts"][0]["leftovers"][0]["share_ids"] = [
+            f"{SLICE_WIDE}-A001#{number}", f"{SLICE_WIDE}-A002#{number}"]
+        found["chain_numbers"][name] = slice_check_problems(module, tampered, found) if len(three) == 3 else {}
     return found
 
 
@@ -16439,6 +16518,80 @@ def slice_packed_case(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+def slice_saved_edge_case(found: dict[str, Any]) -> list[str]:
+    made = found.get("outside_leftover") or {}
+    if made.get("error"):
+        return [f"the compile refused the saved slice edge: {made['error']}"]
+    problems = []
+    container = (found.get("outside_leftover_saved") or {}).get("unit_parts") or [{}]
+    entry = (container[0].get("leftovers") or [{}])[0]
+    if entry.get("worknode_id") != "WN-W-003":
+        problems.append(f"the saved edge for SL-001-A001 now names {entry.get('worknode_id')!r}; WN-W-003 is the slice "
+                        "it names and this compile rebuilds that slice unchanged")
+    if entry.get("wake") != [{"kind": "dependency_landed", "ref": "WN-W-003"}]:
+        problems.append(f"the saved edge wakes on {entry.get('wake')!r}")
+    receipt = made.get("receipt") or {}
+    if receipt.get("leftover_updates"):
+        problems.append(f"the compile recorded the moves {receipt['leftover_updates']!r}, not none at all")
+    if receipt.get("leftover_unresolved"):
+        problems.append(f"the compile reports {receipt['leftover_unresolved']!r} unresolved")
+    if len(made.get("wrote") or []) != 7:
+        problems.append(f"the compile wrote {made.get('wrote')!r}, not three WorkNodes, three packets and a receipt")
+    split = found.get("outside_split") or {}
+    if not split.get("error"):
+        problems.append("an entry whose ids resolve to different slices was accepted")
+    elif "no file was written" not in split["error"]:
+        problems.append(f"the refusal does not say nothing was written: {split['error']}")
+    if split.get("wrote"):
+        problems.append(f"the refused compile wrote {split['wrote']!r}")
+    saved_split = ((found.get("outside_split_saved") or {}).get("unit_parts") or [{}])[0]
+    if [entry.get("worknode_id") for entry in saved_split.get("leftovers") or []] != ["WN-W-003"]:
+        problems.append(f"the refused compile rewrote the saved entry to "
+                        f"{[entry.get('worknode_id') for entry in saved_split.get('leftovers') or []]!r}")
+    return problems
+
+
+def slice_share_number_case(found: dict[str, Any]) -> list[str]:
+    problems = []
+    for name, (code, lines) in sorted((found.get("share_check") or {}).items()):
+        if code != 0:
+            problems.append(f"check refuses {name}, a compile whose share numbers start above the reserved ones: exit "
+                            f"{code!r}, {[line for line in lines if 'skip' in line or 'problems in' in line]!r}")
+    chains = found.get("chain_numbers") or {}
+    if not chains:
+        return problems + ["no tampered chain was built"]
+    for name, held in sorted(chains.items()):
+        texts = [problem for problems in held.values() for problem in problems]
+        if not texts:
+            problems.append(f"a chain that numbers its shares past a share it truly skips or repeats ({name}) is "
+                            f"accepted: {held!r}")
+        elif name == "repeat" and not any("count no further" in problem for problem in texts):
+            problems.append(f"the number rule does not name the repeated share: {texts!r}")
+    return problems
+
+
+def slice_unowned_tail_case(found: dict[str, Any]) -> list[str]:
+    code, lines = found.get("tail_check") or (None, [])
+    problems = []
+    if code != 2:
+        problems.append(f"check exits {code!r} on slices whose tail stops short; the lines past it belong to no "
+                        f"WorkNode: {lines[-3:]!r}")
+    if not [line for line in lines if "WN-W-003" in line and "the unit's last line is 34" in line]:
+        problems.append(f"no problem names the lines no WorkNode owns: {[line for line in lines if 'line' in line][:2]!r}")
+    return problems
+
+
+def slice_packed_cap_case(found: dict[str, Any]) -> list[str]:
+    made = found.get("small_plain") or {}
+    if made.get("error") or not made.get("worknodes"):
+        return [f"the uncut two-item fixture did not compile: {made.get('error')!r}"]
+    code, lines = found.get("cap_check") or (None, [])
+    if code != 0:
+        return [f"check counts packed checks toward the item cap: exit {code!r}: "
+                f"{[line for line in lines if 'cap' in line or 'problems in' in line]!r}"]
+    return []
+
+
 SLICE_CASES = [
     {"id": "line-slices-cut-a-unit-in-two-worknodes", "source": "compiler 0.14.1 item 2 and 3: a unit cut at line 14 "
      "gives two WorkNodes, each owning its own lines, the first leaving the rest over as one share per acceptance unit "
@@ -16491,6 +16644,23 @@ SLICE_CASES = [
     {"id": "packed-checks-sit-on-any-item", "source": "compiler 0.14.1 item 7: packed_checks on a plain item pass, an "
      "outside item's packed check passes when an outside rule lists it, and is refused when none does",
      "compiled": slice_packed_case},
+    {"id": "saved-leftovers-keep-the-slice-they-name",
+     "source": "fix round 3 medium 2: a saved leftover entry naming a slice this compile rebuilds unchanged keeps that "
+               "edge, its share and its wake, records no move and leaves nothing unresolved, and an entry whose ids "
+               "resolve to different slices is refused before any file is written",
+     "compiled": slice_saved_edge_case},
+    {"id": "share-numbers-start-above-the-reservations-through-check",
+     "source": "fix round 3 new 1: check accepts the chains the share allocator numbers above a reservation, and "
+               "refuses a chain that counts no further than the slice before it",
+     "compiled": slice_share_number_case},
+    {"id": "check-refuses-lines-no-worknode-owns",
+     "source": "fix round 3 medium 11: public check refuses slices whose tail stops ten lines short of the unit's last "
+               "line, the public line-slices call running inside check",
+     "compiled": slice_unowned_tail_case},
+    {"id": "packed-checks-stay-out-of-the-item-cap",
+     "source": "fix round 3 medium 11: public check counts acceptance items, not their packed checks, toward "
+               "--max-items",
+     "compiled": slice_packed_cap_case},
 ]
 
 
