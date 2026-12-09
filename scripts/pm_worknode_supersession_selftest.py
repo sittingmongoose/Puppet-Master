@@ -17238,6 +17238,44 @@ def r13_new_document_notes_case(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+R13_BINDING_UNITS = {
+    "RB-001": ("Retention answer", ['Jared answered the card, verbatim: "Accept all (Recommended)".',
+                                    'The question as asked, verbatim: "Every record must have a keep-rule. Accept them?"',
+                                    "For these values this decision supersedes earlier pending statements."],
+               "For these values this decision supersedes earlier pending statements.", 4),
+    "RB-002": ("Session rows", ['He wrote, verbatim: "Is this kept?" The record keeps one row per session.'],
+               "The record keeps one row per session.", 2),
+}
+
+
+def r13_binding_sentence_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    root = r13_base("wn-r13-binding-")
+    doc = "Plans/R13Binding.md"
+    lines = ["# R13 binding", "", "## PlanUnits", ""]
+    places = {}
+    for unit_id, (name, prose, _, _) in R13_BINDING_UNITS.items():
+        heading = len(lines) + 1
+        lines += [f"### {unit_id} - {name}", ""] + prose + [""]
+        fence = len(lines) + 1
+        lines += ["```yaml", f"plan_unit_id: {unit_id}", "acceptance_criteria:", f"  - {json.dumps(R12_REAL_CRITERION)}",
+                  "```", ""]
+        places[unit_id] = (heading, fence)
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    for unit_id, (name, prose, _, _) in R13_BINDING_UNITS.items():
+        r12_record(root, doc, unit_id, name, " ".join(prose), [R12_REAL_CRITERION], places[unit_id], {})
+    index = module.PlanIndex(root, None)
+    if not hasattr(module, "binding_sentence"):
+        return ["the compiler has no binding sentence for a cut unit"]
+    problems = []
+    for unit_id, (_, _, wanted, offset) in R13_BINDING_UNITS.items():
+        sentence, line = module.binding_sentence(index, unit_id)
+        if sentence != wanted:
+            problems.append(f"{unit_id}'s binding sentence is {sentence!r}, not its own statement {wanted!r}")
+        elif line != places[unit_id][0] + offset:
+            problems.append(f"{unit_id}'s binding sentence is anchored at L{line}, not L{places[unit_id][0] + offset}")
+    return problems
+
 def r13_token_scan_notes_case(found: dict[str, Any]) -> list[str]:
     module = found["module"]
     root = r13_base("wn-r13-token-notes-")
@@ -17282,6 +17320,8 @@ R13_CASES_S7 = [
     {"id": "r13-retirement-notes-new-documents", "source": "round 13 kept item: retirement notes from documents loaded "
      "only for section text are counted apart and keep their anchor and open status",
      "compiled": r13_new_document_notes_case},
+    {"id": "r13-binding-sentence-own-words", "source": "round 13 H07: a cut unit's binding sentence is the unit's own "
+     "statement, never words it quotes, and a quotation ending a sentence ends it", "compiled": r13_binding_sentence_case},
     {"id": "r13-retirement-notes-token-scan", "source": "round 13 kept item: retirement notes from documents loaded "
      "only by the exact-token scan are counted apart too, and keep their anchor and open status",
      "compiled": r13_token_scan_notes_case},

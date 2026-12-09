@@ -5956,11 +5956,16 @@ def find_words(tokens: list[str], words: list[str]) -> int | None:
 def binding_sentence(index: PlanIndex, unit_id: str, needles: Iterable[str] = ()) -> tuple[str, int]:
     location = index.units[unit_id]["source_location"]
     text = " ".join(index.text(unit_id).split())
-    sentences = [sentence for sentence in re.split(r"(?<=[.;!?])\s+", text) if sentence.strip()] or [text]
+    bare = QUOTED_TEXT.sub(lambda match: " " * len(match.group(0)), text)
+    breaks = list(SENTENCE_BREAK.finditer(text))
+    starts = [0] + [match.end() for match in breaks]
+    ends = [match.start() for match in breaks] + [len(text)]
+    pieces = [(text[start:end], bare[start:end]) for start, end in zip(starts, ends) if text[start:end].strip()]
+    pieces = pieces or [(text, bare)]
     wanted = [needle for needle in needles if needle]
-    chosen = next((sentence for sentence in sentences if any(needle in sentence for needle in wanted)), None)
+    chosen = next((sentence for sentence, _ in pieces if any(needle in sentence for needle in wanted)), None)
     if chosen is None:
-        chosen = next((sentence for sentence in sentences if BINDING_VERB.search(sentence)), sentences[0])
+        chosen = next((sentence for sentence, outside in pieces if BINDING_VERB.search(outside)), pieces[0][0])
     doc = location["path"]
     lines = index.references.doc_lines(doc) if doc.endswith(".md") else []
     probe = " ".join(chosen.split()[:6])
@@ -6524,6 +6529,8 @@ LOOKUP_COMMAND = "python3 scripts/pm-worknode-compile.py --root <plans> lookup {
 BINDING_VERB = re.compile(
     r"\b(?:must|never|only|shall|requires?|refuses?|rejects?|owns?|binds?|supersedes?|adopts?|uses|is the|are the|"
     r"defines?|registers?|keeps?|carries|records?)\b", re.I)
+QUOTED_TEXT = re.compile(r"\"[^\"]*\"|\u201c[^\u201d]*\u201d")
+SENTENCE_BREAK = re.compile(r"(?:(?<=[.;!?])|(?<=[.;!?][\"\u201d]))\s+")
 SCHEMA_SUMMARY_KEYS = {
     "$schema", "$id", "$comment", "title", "description", "examples", "default", "type", "properties", "required",
     "additionalProperties", "$ref", "const", "enum", "minLength", "maxLength", "minimum", "maximum", "exclusiveMinimum",
