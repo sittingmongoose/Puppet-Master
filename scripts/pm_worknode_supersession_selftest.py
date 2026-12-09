@@ -14745,6 +14745,47 @@ def r11_yaml_compile(module: ModuleType, root: Path, name: str, scalar: str, ind
     return r11_compile(module, module.PlanIndex(root, None), root, [unit_id], "out", manifest)
 
 
+R11_BLOCK_PROSE = {"folded": "Read the signed\npolicy.", "literal": "Read the\nsigned policy."}
+
+
+def r11_yaml_block_compile(module: ModuleType, root: Path, name: str, scalar: str, marked: str,
+                           prose: str) -> dict[str, Any]:
+    root = root / name
+    doc = "Plans/Quoted.md"
+    unit_id = "QT-001"
+    canonical = module.yaml.safe_load("canonical_text: " + scalar)["canonical_text"]
+    (root / "Plans/.plan_index").mkdir(parents=True)
+    (root / "Plans/deferred_acceptance_criteria_registry.json").write_text('{"items":[]}', encoding="utf-8")
+    (root / "Plans/plans_to_code_handoff.schema.json").write_text(
+        json.dumps({"$defs": {"worknode_request": {}, "build_phase": {"enum": BUILD_PHASES}}}), encoding="utf-8")
+    r11_plan(root, doc, "Quoted", [], [(unit_id, "Quoted rule", prose,
+                                      ["Read the quoted rule."], ["Read the quoted rule."],
+                                      {"canonical_text": canonical})])
+    path = root / doc
+    unit_line = f"plan_unit_id: {unit_id}\n"
+    block = "canonical_text: " + scalar
+    if not block.endswith("\n"):
+        block += "\n"
+    raw = path.read_text(encoding="utf-8").replace(unit_line, unit_line + block)
+    path.write_text(raw, encoding="utf-8")
+    fence = next(number for number, line in enumerate(raw.split("\n"), 1) if line.strip() == "```yaml")
+    for index_name in ("plan_units.jsonl", "acceptance_units.jsonl"):
+        index_path = root / "Plans/.plan_index" / index_name
+        records = [json.loads(held) for held in index_path.read_text(encoding="utf-8").splitlines() if held.strip()]
+        for record in records:
+            record["source_location"]["line"] = fence
+        index_path.write_text("".join(json.dumps(record) + "\n" for record in records), encoding="utf-8")
+    converted = root / "converted.md"
+    held = "canonical_text: " + marked
+    if not held.endswith("\n"):
+        held += "\n"
+    body = raw.replace(block, held).replace("%%", " " + r11_label())
+    converted.write_text(R11_LEGEND_WHOLE + "\n\n" + body, encoding="utf-8")
+    manifest = root / "manifest.json"
+    manifest.write_text(json.dumps({doc: {"file": str(converted), "sha256": r11_sha(converted)}}), encoding="utf-8")
+    return r11_compile(module, module.PlanIndex(root, None), root, [unit_id], "out", manifest)
+
+
 R11_DELTA_COMMON = "Read the configured workspace with the agreed defaults and keep each local record exactly once."
 R11_DELTA_NEIGHBOUR = "The second unit is ready."
 
@@ -14977,10 +15018,10 @@ def r11_followup_fixture(module: ModuleType, compiler: Path, root: Path, found: 
     tests["unreadable"] = validate("unreadable", eof, unreadable)
     tests["yaml_double"] = r11_yaml_compile(module, root, "yaml-double", r'"Read the \"signed\" policy."',
                                             labelled_word=r'\"signed\"')
-    tests["yaml_folded"] = r11_yaml_compile(module, root, "yaml-folded", ">-\n  Read the signed\n  policy.",
-                                            labelled_word="signed")
-    tests["yaml_literal"] = r11_yaml_compile(module, root, "yaml-literal", "|-\n  Read the signed\n  policy.",
-                                             labelled_word="signed")
+    tests["yaml_folded"] = r11_yaml_block_compile(module, root, "yaml-folded", ">-\n  Read the signed\n  policy.",
+                                                  ">-\n  Read the signed%%\n  policy.", R11_BLOCK_PROSE["folded"])
+    tests["yaml_literal"] = r11_yaml_block_compile(module, root, "yaml-literal", "|-\n  Read the signed\n  policy.",
+                                                   "|-\n  Read the signed%%\n  policy.", R11_BLOCK_PROSE["literal"])
     tests["yaml_escape"] = r11_yaml_compile(module, root, "yaml-escape", r'"Read\t\u2603 then\nend."',
                                             labelled_word=r'\u2603')
     tests["yaml_double_near"] = r11_yaml_compile(module, root, "yaml-double-near", r'"Read the \"signed\" policy."',
@@ -15553,9 +15594,15 @@ R11_CASES = [
      "compiled": lambda found, key=key, excerpt=excerpt: r11_yaml_excerpt_case(key, excerpt)(found["followup"])}
     for key, excerpt in {
         "yaml_double": f'Read the "signed" {r11_label()} policy.',
+        "yaml_escape": f"Read\t☃ {r11_label()} then\nend.",
+    }.items()
+] + [
+    {"id": "r11-followup-" + key, "source": "a block scalar's own span places its labels, not the earlier copy of its "
+     "words in the unit's wrapped prose that the searched span also holds",
+     "compiled": lambda found, key=key, excerpt=excerpt: r11_yaml_excerpt_case(key, excerpt)(found["followup"])}
+    for key, excerpt in {
         "yaml_folded": f"Read the signed {r11_label()} policy.",
         "yaml_literal": f"Read the signed {r11_label()}\npolicy.",
-        "yaml_escape": f"Read\t☃ {r11_label()} then\nend.",
     }.items()
 ] + [
     {"id": f"r11-fix-{case}", "source": description, "compiled": lambda found, case=case: r11_fix_check(found, case)}
