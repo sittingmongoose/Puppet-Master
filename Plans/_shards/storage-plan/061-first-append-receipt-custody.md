@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L27466-L27720
 
-Source SHA256: `012f12abe2df0ae1b61c515a1a95ca36994da2705432ce6f76878df45a825148`
+Source SHA256: `f3978a2b922376bda66b059d41056b7a4410c34478a4e47e6e940996fdc44343`
 
 ---
 
@@ -169,7 +169,7 @@ acceptance_criteria:
   - "Settled older restore preserves covered receipts but cannot mint a replacement for missing delivered work."
   - "Actual new owner acceptance is distinct from retry input; an in-place restart finds each group's issuance recoverable from its commit frame or absent, invents no prior acknowledgement and keeps the loss and restore fences."
   - "Settled backup, current restore controls, explicit migration/withdrawal and unchanged app-root identity lifetime remain mandatory."
-  - "Strict stored v2 is derived from actual original full values carried in the group's commit frame; final typed row/source/output guards follow every dependent helper."
+  - "Strict stored v2 is derived from actual original full values carried in the group's authenticated member frames, with the receipt terms from its commit frame; final typed row/source/output guards follow every dependent helper."
   - "Explicit legacy selectors enter the installed v2 owner without new v1 issuance; exact old rows remain immutable and full-value proof never backfills or downgrades."
 validation_surfaces:
   - Plans/event_append_receipt_contract_fixtures.json
