@@ -6498,6 +6498,7 @@ SCHEMA_LIMITS = ("minLength", "maxLength", "minimum", "maximum", "exclusiveMinim
 
 
 SCHEMA_DOCUMENTS_KEPT = 32
+PAYLOAD_SCHEMA_LINES = 120
 
 
 def schema_document(index: PlanIndex, path: str) -> tuple[Any, dict[tuple[Any, ...], tuple[int, int]], str | None]:
@@ -7404,7 +7405,9 @@ def schema_card_body(index: PlanIndex, entry: dict[str, Any]) -> list[str]:
         return lines + tail
     defs_key = "$defs" if isinstance(document, dict) and isinstance(document.get("$defs"), dict) else "definitions"
     whole = (index.root / entry["path"]).read_text(encoding="utf-8").strip()
-    if not entry["pointers"] and len(whole.split("\n")) <= 30:
+    whole_lines = len(whole.split("\n"))
+    if not entry["pointers"] and (whole_lines <= 30 or (whole_lines <= PAYLOAD_SCHEMA_LINES
+                                                        and not isinstance(document.get(defs_key), dict))):
         return [header, f"Whole file (L1-L{len(whole.splitlines())}):", "```json", whole, "```"] + tail
     lines = [header]
     seen: set[str] = set()

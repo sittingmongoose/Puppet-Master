@@ -16625,11 +16625,606 @@ R13_P2A_NAMED_SCHEMA = ('{\n  "$schema": "https://json-schema.org/draft/2020-12/
                         '  "$id": "pm.r13p2a.named_plan_system_contracts",\n'
                         '  "$defs": {\n' + R13_P2A_NAMED_DEFS + "\n  }\n}\n")
 
+R13_P2A_PAYLOADS = {
+    "Plans/ds15_doctor_custom_headless_checked.schema.json": r"""{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "doctor_invocation_id",
+    "outcome"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "doctor_invocation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "outcome": {
+      "enum": [
+        "valid",
+        "invalid",
+        "absent"
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pm.ds15.doctor_custom_headless_checked.payload.v1"
+}
+""",
+    "Plans/event_payload_run_node_backoff_started.schema.json": r"""{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://puppetmaster.local/schemas/event_payloads/run_node_backoff_started/1.0.0",
+  "title": "run.node_backoff_started prepared payload contract",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ts": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?Z(?![\\s\\S])"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "node_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "attempt_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "replan_generation": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "failure_class": {
+      "enum": [
+        "provider_transient",
+        "structured_output_invalid",
+        "verification_failed",
+        "reviewer_findings",
+        "auth_expired",
+        "storage_io",
+        "quota_exceeded",
+        "rate_limited",
+        "graph_integrity"
+      ]
+    },
+    "backoff_until_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?Z(?![\\s\\S])"
+    },
+    "retry_count": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "schema_version",
+    "project_id",
+    "event_sequence",
+    "ts",
+    "run_id",
+    "node_id",
+    "attempt_id",
+    "replan_generation",
+    "failure_class",
+    "backoff_until_utc",
+    "retry_count"
+  ]
+}
+""",
+    "Plans/ds15_dev_session_started.schema.json": r"""{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "dev_session_id",
+    "operation_id",
+    "workflow_revision",
+    "previous_state",
+    "workflow_state",
+    "outcome_ref"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "dev_session_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "operation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "workflow_revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    "previous_state": {
+      "enum": [
+        "created",
+        "restarting"
+      ]
+    },
+    "workflow_state": {
+      "const": "running"
+    },
+    "outcome_ref": {
+      "description": "Stable non-secret reference. Raw credentials, tokens, auth values, credential paths, file contents, and provider-visible bytes are forbidden.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^(?![A-Za-z]:[\\\\/])(?!/)(?!file:)(?!sk-[A-Za-z0-9_-]{8,}$)(?!.*(?:password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|bearer))[A-Za-z][A-Za-z0-9._:/#-]*$(?![\\s\\S])"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "thread_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "workspace_tab_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "terminal_session_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "dap_session_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pm.ds15.dev_session_started.payload.v1"
+}
+""",
+    "Plans/ds15_dev_session_stopping.schema.json": r"""{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "dev_session_id",
+    "operation_id",
+    "workflow_revision",
+    "previous_state",
+    "workflow_state",
+    "outcome_ref"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "dev_session_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "operation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "workflow_revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    "previous_state": {
+      "enum": [
+        "running",
+        "restarting"
+      ]
+    },
+    "workflow_state": {
+      "const": "stopping"
+    },
+    "outcome_ref": {
+      "description": "Stable non-secret reference. Raw credentials, tokens, auth values, credential paths, file contents, and provider-visible bytes are forbidden.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^(?![A-Za-z]:[\\\\/])(?!/)(?!file:)(?!sk-[A-Za-z0-9_-]{8,}$)(?!.*(?:password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|bearer))[A-Za-z][A-Za-z0-9._:/#-]*$(?![\\s\\S])"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "thread_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "workspace_tab_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "terminal_session_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "dap_session_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pm.ds15.dev_session_stopping.payload.v1"
+}
+""",
+    "Plans/ds15_dev_session_stopped.schema.json": r"""{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "dev_session_id",
+    "operation_id",
+    "workflow_revision",
+    "previous_state",
+    "workflow_state",
+    "outcome_ref"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "dev_session_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "operation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "workflow_revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    "previous_state": {
+      "enum": [
+        "running",
+        "restarting",
+        "stopping"
+      ]
+    },
+    "workflow_state": {
+      "const": "stopped"
+    },
+    "outcome_ref": {
+      "description": "Stable non-secret reference. Raw credentials, tokens, auth values, credential paths, file contents, and provider-visible bytes are forbidden.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^(?![A-Za-z]:[\\\\/])(?!/)(?!file:)(?!sk-[A-Za-z0-9_-]{8,}$)(?!.*(?:password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|bearer))[A-Za-z][A-Za-z0-9._:/#-]*$(?![\\s\\S])"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "thread_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "workspace_tab_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "terminal_session_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "dap_session_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pm.ds15.dev_session_stopped.payload.v1"
+}
+""",
+    "Plans/ds15_dev_session_restarting.schema.json": r"""{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "dev_session_id",
+    "operation_id",
+    "workflow_revision",
+    "previous_state",
+    "workflow_state",
+    "outcome_ref"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "dev_session_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "operation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "workflow_revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    "previous_state": {
+      "enum": [
+        "running",
+        "stopped"
+      ]
+    },
+    "workflow_state": {
+      "const": "restarting"
+    },
+    "outcome_ref": {
+      "description": "Stable non-secret reference. Raw credentials, tokens, auth values, credential paths, file contents, and provider-visible bytes are forbidden.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^(?![A-Za-z]:[\\\\/])(?!/)(?!file:)(?!sk-[A-Za-z0-9_-]{8,}$)(?!.*(?:password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|bearer))[A-Za-z][A-Za-z0-9._:/#-]*$(?![\\s\\S])"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "thread_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "workspace_tab_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "terminal_session_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "dap_session_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pm.ds15.dev_session_restarting.payload.v1"
+}
+""",
+}
+
 R13_P2A_REJECTION_CODES = ["wrong_plan_same_project", "wrong_project", "stale_child_revision", "stale_child_hash",
                            "stale_aggregate_revision", "stale_aggregate_hash", "orphan_no_aggregate_edge", "kind_mismatch",
                            "focus_only_no_explicit_identity", "incomplete_join_request", "owner_record_mismatch",
                            "proposed_owner_view_mismatch", "snapshot_mismatch", "edge_claim_mismatch",
                            "historical_edge_mutation_forbidden"]
+R13_P2A_CARRIED = {
+    "doctor": {
+        "schemas": ["Plans/ds15_doctor_custom_headless_checked.schema.json"],
+        "doc": "Plans/R13P2aDoctor.md", "title": "R13 payloads", "section": "Doctor",
+        "owners": [("PAY-801", "Doctor check",
+                    "Exact schema pm.ds15.doctor_custom_headless_checked.payload.v1 at "
+                    "Plans/ds15_doctor_custom_headless_checked.schema.json, revision 1.0.0; the outcome is valid, "
+                    "invalid or absent.")],
+        "carrier": "R13-401", "carrier_doc": "Plans/R13P2aCarrier.md", "carrier_title": "R13 carrier",
+        "carrier_name": "Doctor carrier", "carrier_text": "The doctor result follows PAY-801 in full."},
+    "sessions": {
+        "schemas": ["Plans/ds15_dev_session_started.schema.json", "Plans/ds15_dev_session_stopping.schema.json",
+                    "Plans/ds15_dev_session_stopped.schema.json", "Plans/ds15_dev_session_restarting.schema.json"],
+        "doc": "Plans/Contracts_V0.md", "title": "Contracts", "section": "Dev session",
+        "owners": [("CV-668", "dev.session.started",
+                    "dev.session.started@1.0.0 uses exact closed Plans/ds15_dev_session_started.schema.json."),
+                   ("CV-669", "dev.session.stopping",
+                    "dev.session.stopping@1.0.0 uses exact closed Plans/ds15_dev_session_stopping.schema.json."),
+                   ("CV-670", "dev.session.stopped",
+                    "dev.session.stopped@1.0.0 uses exact closed Plans/ds15_dev_session_stopped.schema.json."),
+                   ("CV-671", "dev.session.restarting",
+                    "dev.session.restarting@1.0.0 uses exact closed Plans/ds15_dev_session_restarting.schema.json.")],
+        "carrier": "R13-402", "carrier_doc": "Plans/R13P2aCarrier.md", "carrier_title": "R13 carrier",
+        "carrier_name": "Session carrier",
+        "carrier_text": "The session records follow CV-668, CV-669, CV-670 and CV-671 in full."},
+    "backoff": {
+        "schemas": ["Plans/event_payload_run_node_backoff_started.schema.json"],
+        "doc": "Plans/R13P2aEvents.md", "title": "R13 events", "section": "Retry",
+        "owners": [("R13-403", "Backoff started",
+                    "The backoff notice is the closed Plans/event_payload_run_node_backoff_started.schema.json "
+                    "payload, registered as run.node_backoff_started.")],
+        "carrier": "R13-403", "carrier_doc": "Plans/R13P2aEvents.md", "carrier_title": "R13 events",
+        "carrier_name": "Backoff started",
+        "carrier_text": "The backoff notice is the closed Plans/event_payload_run_node_backoff_started.schema.json "
+                        "payload, registered as run.node_backoff_started.",
+        "registry": {"schema_version": "1", "families": [
+            {"family_id": "executor.run_node_backoff_started", "family_revision": "1",
+             "event_type": "run.node_backoff_started",
+             "payload_schema_ref": {"path": "Plans/event_payload_run_node_backoff_started.schema.json"},
+             "payload_owner_doc": "Plans/R13P2aEvents.md#R13-403"}]}},
+}
+
+
+def r13_p2a_carried_plan(module: ModuleType, key: str) -> dict[str, Any]:
+    spec = R13_P2A_CARRIED[key]
+    root = r13_base(f"wn-r13-p2a-{key}-")
+    for path in spec["schemas"]:
+        (root / path).write_text(R13_P2A_PAYLOADS[path], encoding="utf-8")
+    if spec.get("registry"):
+        (root / "Plans/event_family_registry.json").write_text(json.dumps(spec["registry"], indent=1) + "\n",
+                                                              encoding="utf-8")
+    doc = spec["doc"]
+    lines = [f"# {spec['title']}", "", f"## {spec['section']}", ""]
+    places = [(unit_id, name, text, r12_unit(lines, unit_id, name, text, [R12_REAL_CRITERION]))
+              for unit_id, name, text in spec["owners"]]
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    for unit_id, name, text, place in places:
+        extra = {"preserved_exact_tokens": ["run.node_backoff_started"]} if key == "backoff" else {}
+        r12_record(root, doc, unit_id, name, text, [R12_REAL_CRITERION], place, extra)
+    carrier_doc = spec["carrier_doc"]
+    if carrier_doc != doc:
+        lines = [f"# {spec['carrier_title']}", "", "## Carrier section", ""]
+        place = r12_unit(lines, spec["carrier"], spec["carrier_name"], spec["carrier_text"], [R12_REAL_CRITERION])
+        (root / carrier_doc).write_text("\n".join(lines), encoding="utf-8")
+        r12_record(root, carrier_doc, spec["carrier"], spec["carrier_name"], spec["carrier_text"],
+                   [R12_REAL_CRITERION], place, {})
+    index = module.PlanIndex(root, None)
+    return {"root": root, "index": index,
+            "compiled": r11_compile(module, index, root, [spec["carrier"]], f"r13-p2a-{key}", None)}
+
+
+def r13_p2a_carried_found(found: dict[str, Any], key: str) -> tuple[dict[str, Any], list[str]]:
+    held = r13_cached(found, f"p2a-{key}", lambda: r13_p2a_carried_plan(found["module"], key))
+    if held.get("error"):
+        return {}, [f"the {key} plan could not be built: {held['error']}"]
+    compiled = held["compiled"]
+    if compiled.get("error"):
+        return {}, [f"the {key} plan does not compile: {compiled['error']}"]
+    return {"packet": compiled.get("packet") or "", "worknode": compiled.get("worknode") or {}}, []
+
+
+def r13_p2a_payload_card(card: str, path: str, citers: list[str], names: list[str]) -> list[str]:
+    text = R13_P2A_PAYLOADS[path]
+    problems = []
+    if not card:
+        return [f"the packet has no card for {path}"]
+    if not card.startswith(f"Schema card: {path} (cited by ") or not any(
+            card.startswith(f"Schema card: {path} (cited by {citer}, ") for citer in citers):
+        problems.append(f"the card for {path} does not name its path and citing unit ({card.splitlines()[0][:120]})")
+    if not re.search(r"\(cited by [A-Z0-9-]+, Plans/[\w./-]+\.md:L\d+; \$id [^)]+\):", card):
+        problems.append(f"the card for {path} does not give the schema's path and plan span")
+    lines = text.strip("\n").split("\n")
+    if f"Whole file (L1-L{len(lines)}):" not in card:
+        problems.append(f"the card for {path} does not carry the schema's own text with its line span")
+    if "\n```json\n" not in card:
+        problems.append(f"the card for {path} does not fence the schema text")
+    missing = [line for line in lines if line.strip() and line not in card]
+    if missing:
+        problems.append(f"the card for {path} drops {len(missing)} of the schema's own lines: {missing[:3]}")
+    for name in names:
+        if name not in card:
+            problems.append(f"the card for {path} does not print the closed name {name}")
+    return problems
+
+
+def r13_p2a_payload_case(found: dict[str, Any], key: str, names: dict[str, list[str]]) -> list[str]:
+    spec = R13_P2A_CARRIED[key]
+    held, problems = r13_p2a_carried_found(found, key)
+    if problems:
+        return problems
+    packet = held["packet"]
+    citers = [unit_id for unit_id, _, _ in spec["owners"]] + [spec["carrier"]]
+    for path in spec["schemas"]:
+        problems += r13_p2a_payload_card(r13_card_of(packet, f"Schema card: {path}"), path, citers,
+                                         names.get(path) or [])
+    if spec["schemas"] and f"Schema card: {spec['schemas'][0]}" not in packet:
+        problems.append(f"the packet does not carry the card for {spec['schemas'][0]}")
+    return problems
+
+
+R13_P2A_SESSION_NAMES = ["schema_version", "project_id", "dev_session_id", "operation_id", "workflow_revision",
+                         "previous_state", "workflow_state", "outcome_ref", "1.0.0"]
+
+
+def r13_p2a_doctor_case(found: dict[str, Any]) -> list[str]:
+    return r13_p2a_payload_case(found, "doctor", {
+        "Plans/ds15_doctor_custom_headless_checked.schema.json": [
+            "schema_version", "project_id", "doctor_invocation_id", "outcome", "valid", "invalid", "absent"]})
+
+
+def r13_p2a_session_case(found: dict[str, Any]) -> list[str]:
+    return r13_p2a_payload_case(found, "sessions", {
+        f"Plans/ds15_dev_session_{state}.schema.json": R13_P2A_SESSION_NAMES + states
+        for state, states in (("started", ["created", "restarting", "running"]),
+                              ("stopping", ["running", "restarting", "stopping"]),
+                              ("stopped", ["running", "restarting", "stopping", "stopped"]),
+                              ("restarting", ["running", "stopped", "restarting"]))})
+
+
+def r13_p2a_backoff_case(found: dict[str, Any]) -> list[str]:
+    return r13_p2a_payload_case(found, "backoff", {
+        "Plans/event_payload_run_node_backoff_started.schema.json": [
+            "required", "failure_class", "backoff_until_utc", "retry_count", "provider_transient",
+            "structured_output_invalid", "verification_failed", "reviewer_findings", "auth_expired", "storage_io",
+            "quota_exceeded", "rate_limited", "graph_integrity"]})
+
+
 def r13_p2a_enum_plan(module: ModuleType) -> dict[str, Any]:
     root = r13_base("wn-r13-p2a-enum-")
     (root / "Plans/named_plan_system_contracts.schema.json").write_text(R13_P2A_NAMED_SCHEMA, encoding="utf-8")
@@ -16693,7 +17288,19 @@ R13_CASES_P2A = [
                "required fields and decision enum (Plans/named_plan_system_contracts.schema.json:242-258), "
                "claimed_edge as the edge enum or null (L221) and every rejection code (L201) untruncated",
      "compiled": r13_p2a_enum_case},
-]
+    {"id": "r13-p2a-payload-doctor",
+     "source": "round 13 Part 2a item 3, WN-P-001 (H04, H06): the payload schema a carried unit names is carded with "
+               "its path, span and closed text (Plans/ds15_doctor_custom_headless_checked.schema.json)",
+     "compiled": r13_p2a_doctor_case},
+    {"id": "r13-p2a-payload-dev-sessions",
+     "source": "round 13 Part 2a item 3, WN-P-002 (H04, H06): the four ds15_dev_session_* payload schemas a carried "
+               "unit names are each carded with path, span, required fields and enums",
+     "compiled": r13_p2a_session_case},
+    {"id": "r13-p2a-payload-backoff",
+     "source": "round 13 Part 2a item 3, WN-G-004 (H04, H06): the event family's payload schema is carded with path, "
+               "span, required fields and the nine failure_class codes "
+               "(Plans/event_payload_run_node_backoff_started.schema.json:40-52)",
+     "compiled": r13_p2a_backoff_case},]
 
 R13_CASES_S2 = [
     {"id": "r13-tool-registry-rows", "source": "round 13 H02: tool names registered in another document get their "
