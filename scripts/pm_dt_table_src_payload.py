@@ -10,7 +10,11 @@ FIELDS names every observation the rows read; the checker passes no other.
 """
 import pm_guard_isolation as g
 
-FIELDS = ('route', 'payload_ref_verified', 'resolved_digest', 'captured_payload_digest', 'event_payload_digest')
+FIELDS = ('route', 'payload_ref', 'expected_payload_ref', 'payload_ref_verified', 'resolved_digest', 'captured_payload_digest', 'event_payload_digest')
+
+
+def SV20A_ref_binding(value, context):
+    return 'payload_unavailable' if value['route'] == 'ref' and value['payload_ref'] != value['expected_payload_ref'] else None
 
 
 def SV20_ref_verified(value, context):
@@ -28,12 +32,14 @@ def SV22_inline_body(value, context):
 def case(value):
     context = None
     table = g.GuardTable([
+        g.Guard('SV20A_ref_binding', g.Invariant('/event/payload_ref', 'equals the SP-610 reference recomputed from the captured payload bytes'), 'payload_unavailable', SV20A_ref_binding),
         g.Guard('SV20_ref_verified', g.Invariant('/payload_ref_verified', 'a referenced body is verified exactly True'), 'payload_unavailable', SV20_ref_verified),
         g.Guard('SV21_ref_body', g.Invariant('/resolved_payload', 'the resolved body equals the captured payload bytes'), 'payload_unavailable', SV21_ref_body),
         g.Guard('SV22_inline_body', g.Invariant('/event/payload', 'the inline body equals the captured payload bytes'), 'join_refused', SV22_inline_body),
     ])
 
     def check(value):
+        table.require('SV20A_ref_binding', value, context)
         table.require('SV20_ref_verified', value, context)
         table.require('SV21_ref_body', value, context)
         table.require('SV22_inline_body', value, context)
