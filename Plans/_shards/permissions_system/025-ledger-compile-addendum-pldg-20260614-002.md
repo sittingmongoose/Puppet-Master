@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L8232-L8317
+Source lines: L8232-L8324
 
-Source SHA256: `ed5c448ad62fe2e5a78a070e60d01eb64f3701ee0e0d32695e1b196bcfdb431e`
+Source SHA256: `1ccb9efe4ede83bd36739c56014b9b56c9259d464d3e4e15f61a29140b0193cb`
 
 ---
 
@@ -34,7 +34,14 @@ canonical_text: approval_scope_key includes explicit scope_kind/project_id, tagg
   blocked episode, audit and reject cascade, stays exact on the full run-bound key, and drift in any other member
   still invalidates reuse. always_project, always_computer and always_everywhere are the person-created
   durable rules through create_project_rule, create_computer_rule and create_global_rule normalized to Everywhere;
-  Package, Seam and Lane durable scopes are the scope_key of an always_project rule. No level is preselected,
+  Package, Seam and Lane durable scopes are the scope_key of an always_project rule. once and session never cross
+  an account, while always_project, always_computer and always_everywhere apply under any account, because they are
+  person-created explicit levels and the section 9 persisted rule fields record no account; that explicit level is
+  the explicit approval_scope_level that crossing requires, and scoped key coverage and permission-class allowance
+  still apply, so implicit cross-account carryover stays forbidden. Each attempt under the new account still captures
+  its own PS-132 admission evidence and a durable rule never reuses an old snapshot, and an operation whose target is
+  account-bound (a credential, a provider route, an account switch) has a different target under another account, so
+  scoped key coverage fails and it asks again. No level is preselected,
   no-project hides always_project, YOLO never yields an always_* level, path rules never offer always_everywhere, and
   Deny is a decision, not a level.
 gui_related: false

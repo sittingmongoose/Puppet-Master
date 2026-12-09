@@ -16437,7 +16437,7 @@
         "future notification credential custody",
         "future permission settings"
       ],
-      "line_count": 11593,
+      "line_count": 11600,
       "path": "Plans/Permissions_System.md",
       "plan_unit_count": 151,
       "plan_unit_ids": [
@@ -16634,7 +16634,7 @@
         "visualizer_sandbox_escape",
         "wholesale_browser_state_or_auth_export"
       ],
-      "sha256": "ed5c448ad62fe2e5a78a070e60d01eb64f3701ee0e0d32695e1b196bcfdb431e",
+      "sha256": "1ccb9efe4ede83bd36739c56014b9b56c9259d464d3e4e15f61a29140b0193cb",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 151
@@ -25365,7 +25365,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-09T20:25:04Z",
+  "generated_at_utc": "2026-12-09T20:38:40Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
