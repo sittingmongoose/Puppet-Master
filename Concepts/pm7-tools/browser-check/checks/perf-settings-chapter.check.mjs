@@ -466,6 +466,7 @@ export const FLING_ROUTES = {
 	home: { input: 'Home', up: true, focus: 'body', target: 'the first page', pending: 'Home after End and a text click was delivered with focus on the page body and unmounted pages between the view and the first page',
 		travel: 'Home crossed at least one viewport and brought the first page into view', empty: 'no visible list or unmounted page is empty at the scroll frame' }
 };
+export const FLING_PRESENT_MS = 100;
 export function flingVerdict(r, film, route = 'terminal') {
 	const R = FLING_ROUTES[route] || FLING_ROUTES.terminal, input = R.input === 'wheel' ? 'wheel' : `${R.input} key`;
 	const f = film && film.settled ? film : { frames: film ? film.frames : 0, bad: [], unread: true };
@@ -479,7 +480,9 @@ export function flingVerdict(r, film, route = 'terminal') {
 		{ name: `no blank or unfilled frames from the Code chapter commit through the ${input} and settle (screencast pixels)`,
 			ok: f.frames > 0 && f.judgedQuarters >= 2 && f.moved > 0 && !!f.dest && f.resolved === true && !f.dest.bad && f.bad.length === 0,
 			detail: !f.frames ? 'no screencast frames' : f.unread ? `${f.frames} screencast frames, not read (no ${input} time, view or document box)` : `${f.frames} frames (${f.after} after the ${input}, largest gap ${f.maxGap} ms, median ${f.median} ms; largest gap from the last source frame to the frame after the first destination frame ${f.spanGap} ms${f.resolved ? '' : ', over three medians or unmeasured: a blank frame could be missing, not judged'}); settled view differs from the source in ${f.moved} of its pixels; settled detail [${(f.settled || []).join(', ')}], ${f.judged} bands in ${f.judgedQuarters} occupied quarters; first destination ${shown(f.dest)}${f.dest && f.dest.bad ? ' BLANK' : ''}; ${f.bad.length} blank or unfilled frame(s) from commit${f.bad.length ? ': ' + f.bad.slice(0, 8).map(shown).join('; ') : ''}; estimated unwitnessed capture intervals ${f.unwitnessed ?? 'unknown'}. An accepted gap can hide a blank shorter than about two capture intervals. The shortest observed real blank was one display frame.` }
-	];
+	].concat(R.input === 'wheel' ? [{ each: true, name: `FO-265 the wheel's move is on screen within ${FLING_PRESENT_MS} ms of its delivery (screencast: the first frame that shows it)`,
+		ok: !!f.dest && !f.unread && f.dest.dt <= FLING_PRESENT_MS,
+		detail: !f.frames ? 'no screencast frames' : f.unread ? 'not read' : f.dest ? `first frame that shows the move at ${f.dest.dt} ms after the wheel (frame ${f.dest.i}, capture median ${f.median} ms)` : 'no frame shows the move' }] : []);
 }
 /* A blank in any attempt fails. Retry a clean unresolved capture or a Terminal look fill that finished
    between the commit and a real wheel, within the same five-attempt budget. All attempts must witness travel
@@ -535,6 +538,7 @@ export function flingRetryVerdict(list, route = 'terminal') {
 	const anyBad = list.some((a) => a.bad > 0);
 	const captureGaps = list.length === FLING_RETRY.attempts && list.every((a) => a.route && !a.resolved && a.bad === 0);
 	return used.rows.map((row, i) => {
+		if (row.each) return { ...row, ok: row.ok && used.resolved, detail: `${row.detail} (attempt ${used.k} of ${list.length}${used.resolved ? '' : ', capture not resolved'})` };
 		if (i < 3) {
 			const ok = row.ok && list.every((a) => a.rows[i].ok || (i === 0 && a.idleFilled));
 			return { ...row, ok, detail: `${row.detail} (attempt ${used.k} of ${list.length})` };
