@@ -21,6 +21,9 @@ const ROUND2_CARDS = [
 const ANSWERS = ['open', 'next', 'back', 'chapter', 'close', 'warn', 'select', 'toggleOn', 'toggleOff', 'tick'];
 const TIP_MOMENT_MS = 120;
 const FRESH_CLOCK_S = 0.5;
+const START_FLOOR_S = 0.1;
+const START_SLACK_S = 0.02;
+const NEXT_DELAYS_MS = [330, 900];
 const CORE_EVENTS = ['pod', 'quest', 'reboot', 'glitch', 'nierOn', 'nierOff', 'spot', 'step', 'showPointer', 'showInterrupt'];
 const NIER_STAGE = ['callout', 'pointer', 'arrive', 'pickup', 'drop', 'checkpoint', 'missing', 'interrupt'];
 
@@ -36,32 +39,73 @@ async function runTour(f, t, look, { saved = false } = {}) {
 	return runTourFrom(f, t);
 }
 
-async function runTourFrom(f, t) {
-	await f.evaluate(() => {
-		const P = window.PipSound, core = window.O55.sound.ctx;
-		window.__snd2 = { from: window.O55.sound.log.length, engine: !!P.analyser(), coreClock: core ? +core.currentTime.toFixed(3) : null };
-		P.setMuted(false);
-		P.trace = [];
-		try { localStorage.removeItem('pm.o55.tour.v1'); } catch (_) {}
-		window.O55.tour.start({ fresh: true });
-	});
+function armTour() {
+	const P = window.PipSound, core = window.O55.sound.ctx;
+	window.__snd2 = { from: window.O55.sound.log.length, engine: !!P.analyser(), coreClock: core ? +core.currentTime.toFixed(3) : null, sfx: [] };
+	P.setMuted(false);
+	P.trace = [];
+	window.__snd2.off = P.on('sfx', (e, at) => window.__snd2.sfx.push({ name: e.name, t: +at.toFixed(4), w: Math.round(performance.now()) }));
+	try { localStorage.removeItem('pm.o55.tour.v1'); } catch (_) {}
+}
+
+async function finishTour(f, t, nextDelay) {
 	await f.waitForFunction(() => document.documentElement.hasAttribute('data-o55-tour') && window.O55.tour.st.step && !window.O55.tour.st.entering, null, { timeout: 20000 }).catch(() => {});
-	await t.page.waitForTimeout(900);
+	await t.page.waitForTimeout(nextDelay);
 	const next = f.locator('[data-o55t="next"]:visible').first();
 	const pressed = await next.click({ timeout: 8000 }).then(() => true).catch(() => false);
 	await f.waitForFunction(() => window.O55.tour.st.step && window.O55.tour.st.step.index >= 1 && !window.O55.tour.st.entering, null, { timeout: 20000 }).catch(() => {});
 	await t.page.waitForTimeout(1600);
 	const r = await f.evaluate(() => {
-		const S = window.O55.sound, P = window.PipSound;
-		const log = S.log.slice(window.__snd2.from).map((e) => ({ event: e.event, source: e.source || 'core', played: !!e.played, kit: e.kit, t: e.t }));
+		const S = window.O55.sound, P = window.PipSound, A = window.__snd2;
+		const log = S.log.slice(A.from).map((e) => ({ event: e.event, source: e.source || 'core', played: !!e.played, kit: e.kit, t: e.t }));
 		const plays = (P.trace || []).filter((x) => x.kind === 'play').map((x) => ({ name: x.name, ok: !!x.ok, t: x.t }));
 		P.trace = null;
-		return { log, plays, step: window.O55.tour.st.step ? window.O55.tour.st.step.index : null, engine: window.__snd2.engine, coreClock: window.__snd2.coreClock };
+		if (A.off) A.off();
+		return { log, plays, sfx: A.sfx, step: window.O55.tour.st.step ? window.O55.tour.st.step.index : null, engine: A.engine, coreClock: A.coreClock };
 	});
 	await f.evaluate(() => window.O55.tour.skip && window.O55.tour.skip()).catch(() => {});
 	await f.waitForFunction(() => !document.documentElement.hasAttribute('data-o55-tour'), null, { timeout: 15000 }).catch(() => {});
 	await t.page.waitForTimeout(500);
 	return { ...r, pressed };
+}
+
+async function runTourFrom(f, t) {
+	await f.evaluate(armTour);
+	await f.evaluate(() => window.O55.tour.start({ fresh: true }));
+	return finishTour(f, t, 900);
+}
+
+async function runTourByClicks(f, t, nextDelay) {
+	await f.evaluate(armTour);
+	await f.locator('#tab-settings').click();
+	await f.locator('[data-action="restart-guided-tour"]:visible').first().click({ timeout: 15000 });
+	return finishTour(f, t, nextDelay);
+}
+
+export function unspacedStarts(sfx, floor = START_FLOOR_S, slack = START_SLACK_S) {
+	const bad = [];
+	for (let i = 1; i < sfx.length; i++) {
+		const a = sfx[i - 1], b = sfx[i], asked = (b.w - a.w) / 1000, got = b.t - a.t;
+		if (got < Math.min(asked, floor) - slack) bad.push(`${a.name} then ${b.name}: asked ${Math.round(asked * 1000)} ms apart, scheduled ${Math.round(got * 1000)} ms apart`);
+	}
+	return bad;
+}
+
+async function coldTourRows(t, r, cold = 'the tour started before any sound engine ran, so its opening starts the sound clock') {
+	const mapped = r.log.filter((e) => TOUR_GESTURE[e.event] && e.source === 'pipsound');
+	const heard = (g) => mapped.some((e) => e.played && TOUR_GESTURE[e.event] === g);
+	const answers = mapped.filter((e) => e.played && ANSWERS.includes(TOUR_GESTURE[e.event]));
+	const tips = mapped.filter((e) => TOUR_GESTURE[e.event] === 'tip');
+	const tipFair = tips.length > 0 && tips.every((p) => p.played || answers.some((q) => p.t >= q.t && p.t - q.t < TIP_MOMENT_MS));
+	const bad = unspacedStarts(r.sfx || []);
+	await t.check(cold, !r.engine && (r.coreClock == null || r.coreClock < FRESH_CLOCK_S),
+		`round 2 engine before the tour ${r.engine}; the page\'s sound clock ${r.coreClock}`);
+	await t.check('the tour ran and its Next button was pressed', r.pressed && r.step >= 1, `pressed ${r.pressed}, step ${r.step}`);
+	await t.check('round 2 heard the opening and the Next press (open, next)', heard('open') && heard('next'), `log ${JSON.stringify(mapped)}; round 2 plays ${JSON.stringify(r.plays)}`);
+	await t.check('the step card\'s tip was heard unless it fell in a bigger answer\'s moment by the wall clock', tipFair,
+		`tips ${JSON.stringify(tips)}; answers ${JSON.stringify(answers)}; round 2 plays ${JSON.stringify(r.plays)}`);
+	await t.check(`each round 2 sound starts at its own time: sounds asked for apart are scheduled apart on the audio clock (at least the smaller of their gap and ${START_FLOOR_S * 1000} ms)`,
+		(r.sfx || []).length >= 2 && !bad.length, `${bad.join('; ') || 'all spaced'}; scheduled ${JSON.stringify(r.sfx)}`);
 }
 
 async function cardRows(f, round2, core) {
@@ -126,18 +170,15 @@ export const tests = {
 	},
 	'SND2 round 2 in the Guided Tour: on a fresh page the tour\'s opening, its Next press and the step\'s tip are heard while the sound clock starts': async (t) => {
 		const f = await t.app.open();
-		const r = await runTour(f, t, null);
-		const mapped = r.log.filter((e) => TOUR_GESTURE[e.event] && e.source === 'pipsound');
-		const heard = (g) => mapped.some((e) => e.played && TOUR_GESTURE[e.event] === g);
-		const answers = mapped.filter((e) => e.played && ANSWERS.includes(TOUR_GESTURE[e.event]));
-		const tips = mapped.filter((e) => TOUR_GESTURE[e.event] === 'tip');
-		const tipFair = tips.length > 0 && tips.every((p) => p.played || answers.some((q) => p.t >= q.t && p.t - q.t < TIP_MOMENT_MS));
-		await t.check('the tour started before any sound engine ran, so its opening starts the sound clock', !r.engine && (r.coreClock == null || r.coreClock < FRESH_CLOCK_S),
-			`round 2 engine before the tour ${r.engine}; the page\'s sound clock ${r.coreClock}`);
-		await t.check('the tour ran and its Next button was pressed', r.pressed && r.step >= 1, `pressed ${r.pressed}, step ${r.step}`);
-		await t.check('round 2 heard the opening and the Next press (open, next)', heard('open') && heard('next'), `log ${JSON.stringify(mapped)}; round 2 plays ${JSON.stringify(r.plays)}`);
-		await t.check('the step card\'s tip was heard unless it fell in a bigger answer\'s moment by the wall clock', tipFair,
-			`tips ${JSON.stringify(tips)}; answers ${JSON.stringify(answers)}; round 2 plays ${JSON.stringify(r.plays)}`);
+		await coldTourRows(t, await runTour(f, t, null));
+	},
+	'SND2 round 2 in the Guided Tour: started by clicks on a fresh page, each sound of the cold start is heard at its own time': async (t) => {
+		for (const delay of NEXT_DELAYS_MS) {
+			const f = await t.app.open();
+			const r = await runTourByClicks(f, t, delay);
+			t.log(`Next ${delay} ms after the step showed: scheduled ${JSON.stringify(r.sfx)}`);
+			await coldTourRows({ check: (name, ok, detail) => t.check(`${name} (Next ${delay} ms after the step)`, ok, detail) }, r, 'the page had no sound engine before its first click (a cold start)');
+		}
 	},
 	'SND2 round 2 in the Guided Tour: in NieR Mode the tour keeps NieR\'s own Pod, quest and stage sounds': async (t) => {
 		const f = await t.app.open();
