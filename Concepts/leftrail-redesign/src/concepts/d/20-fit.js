@@ -66,33 +66,48 @@ function stackStyle(h) {
 function stackHeads(root, force) {
   const heads = Array.from(root.querySelectorAll('.sh-shelf > .sh-head'));
   const widths = heads.map(h => h.offsetWidth);
+  const dirtyHeads = [];
   heads.forEach((h, i) => {
     const c = h.querySelector(':scope > .sh-hcount, :scope > .sh-htrail > .sh-hcount'), l = h.querySelector(':scope > .sh-hlabel');
     if (!c || !l || !widths[i]) return;
     const key = widths[i] + '|' + l.textContent + '|' + c.textContent + '|' + h.parentElement.classList.contains('open');
     if (!force && h._dStackKey === key) return;
     h._dStackKey = key;
-    h.removeAttribute('data-d-stack');
-    if (overflows(l) || headOver(h)) {
+    dirtyHeads.push({ h, l });
+  });
+  if (dirtyHeads.length) {
+    dirtyHeads.forEach(({ h }) => h.removeAttribute('data-d-stack'));
+    const results = dirtyHeads.map(({ h, l }) => {
+      const over = overflows(l) || headOver(h);
+      if (!over) return null;
+      const pad = parseFloat(getComputedStyle(h).paddingLeft) || 0;
+      return Math.max(0, l.offsetLeft - pad) + 'px';
+    });
+    dirtyHeads.forEach(({ h }, idx) => {
+      if (results[idx] == null) return;
       h.setAttribute('data-d-stack', '');
       stackStyle(h);
-      const pad = parseFloat(getComputedStyle(h).paddingLeft) || 0;
-      h.style.setProperty('--d-stack-x', Math.max(0, l.offsetLeft - pad) + 'px');
-    }
-  });
+      h.style.setProperty('--d-stack-x', results[idx]);
+    });
+  }
   /* a summary head ("Fleet summary   9 containers") keeps its label on one line; a count that no longer fits beside it
      (YoRHa capitals, a scrollbar) drops whole under the label */
   const sums = Array.from(root.querySelectorAll('.pm-sumcard-h'));
   const sumW = sums.map(h => h.offsetWidth);
+  const dirtySums = [];
   sums.forEach((h, i) => {
     const c = h.querySelector(':scope > .c');
     if (!c || !sumW[i]) return;
     const key = sumW[i] + '|' + h.textContent;
     if (!force && h._dStackKey === key) return;
     h._dStackKey = key;
-    h.removeAttribute('data-d-stack');
-    if (headOver(h)) h.setAttribute('data-d-stack', '');
+    dirtySums.push(h);
   });
+  if (dirtySums.length) {
+    dirtySums.forEach(h => h.removeAttribute('data-d-stack'));
+    const overSums = dirtySums.map(h => headOver(h));
+    dirtySums.forEach((h, idx) => { if (overSums[idx]) h.setAttribute('data-d-stack', ''); });
+  }
 }
 
 function placeThumb(sw, animate) {
@@ -136,27 +151,43 @@ function clearFit() {
 /* a registry row whose state and account do not fit on one line puts the account on a third line */
 function stackRows(root) {
   /* worktrees: the diff sits beside the branch when the whole branch name fits there, else under it; the owner sits
-     beside the state word when it fits there whole, else on a line of its own under it (a column beside the diff
-     broke "lane-b worker · run #47" into three lines) */
-  root.querySelectorAll('.sh-wt-h').forEach(h => {
+     beside the state word when it fits there whole, else on a line of its own under it */
+  const wts = Array.from(root.querySelectorAll('.sh-wt-h'));
+  const wtW = wts.map(h => h.offsetWidth);
+  const dirtyWts = [];
+  wts.forEach((h, i) => {
     const b = h.querySelector(':scope > .sh-branch'), ow = h.querySelector(':scope > .sh-owner');
-    const w = h.offsetWidth;
+    const w = wtW[i];
     if (!b || !w || h._dStackW === w) return;
     h._dStackW = w;
     if (b._dFull != null && b.textContent !== b._dFull) b.textContent = b._dFull;
     h.removeAttribute('data-d-stack');
     h.removeAttribute('data-d-owner');
-    if (b.scrollWidth > b.clientWidth) h.setAttribute('data-d-stack', '');
-    if (ow && ow.offsetParent && overflows(ow)) h.setAttribute('data-d-owner', '');
+    dirtyWts.push({ h, b, ow });
   });
-  root.querySelectorAll('[data-pane="registries"] .sh-ctr-h').forEach(h => {
+  if (dirtyWts.length) {
+    /* Pass 1: branch overflow -> data-d-stack (narrowing the owner track in CSS grid before owner measurement) */
+    const wtStack = dirtyWts.map(({ b }) => b.scrollWidth > b.clientWidth);
+    dirtyWts.forEach(({ h }, i) => { if (wtStack[i]) h.setAttribute('data-d-stack', ''); });
+    /* Pass 2: owner overflow after grid tracks reflect data-d-stack */
+    const wtOwner = dirtyWts.map(({ ow }) => !!(ow && ow.offsetParent && overflows(ow)));
+    dirtyWts.forEach(({ h }, i) => { if (wtOwner[i]) h.setAttribute('data-d-owner', ''); });
+  }
+  const regs = Array.from(root.querySelectorAll('[data-pane="registries"] .sh-ctr-h'));
+  const regW = regs.map(h => h.offsetWidth);
+  const dirtyRegs = [];
+  regs.forEach((h, i) => {
     const m = h.querySelector('.sh-meta');
-    const w = h.offsetWidth;
+    const w = regW[i];
     if (!m || !w || h._dStackW === w) return;
     h._dStackW = w;
     h.removeAttribute('data-d-stack');
-    if (m.scrollWidth > m.clientWidth) h.setAttribute('data-d-stack', '');
+    dirtyRegs.push({ h, m });
   });
+  if (dirtyRegs.length) {
+    const regOver = dirtyRegs.map(({ m }) => m.scrollWidth > m.clientWidth);
+    dirtyRegs.forEach(({ h }, i) => { if (regOver[i]) h.setAttribute('data-d-stack', ''); });
+  }
 }
 /* --d-sb: the width of a panel scroller's scrollbar, 0 without one. The scrollbar is see-through at rest but still takes
    its width out of the scroller, so the shelves end that much short of the chrome above it; the tab strip's track
@@ -174,7 +205,10 @@ function syncScrollbar(p) {
   p._dSb = v;
   if (v) p.style.setProperty('--d-sb', v); else p.style.removeProperty('--d-sb');
 }
+let solidFitPending = false;
 function fitAll(only) {
+  if (document.documentElement.hasAttribute('data-o55-solid')) { solidFitPending = true; return; }
+  solidFitPending = false;
   panelEls().forEach(p => {
     if (only && p !== only) return;
     if (!p.offsetWidth) return;
@@ -198,7 +232,7 @@ function recheckSoon() {
     if (!D.on) return;
     const recheck = () => {
       if (recheckReady) { recheckReady.disconnect(); recheckReady = null; }
-      if (!D.on) return;
+      if (!D.on || document.documentElement.hasAttribute('data-o55-solid')) return;
       /* A 450 ms timer can still meet the theme's pending style writes. Read after ordinary layout (170 ms of
          forced style on an M3 NieR toggle before this change), and read every panel before any fitting writes. */
       const rows = panelEls().filter(p => p.isConnected && p.offsetWidth).map(p => ({
@@ -240,10 +274,19 @@ function watchFit() {
        icon, widening back to docked) is skinned here, after layout and before paint, so it never shows unskinned
        (landing review SF6-1); the fit follows as before */
     const ro = new ResizeObserver(() => {
+      if (document.documentElement.hasAttribute('data-o55-solid')) { solidFitPending = true; return; }
       if (D.on) panelEls().forEach(p => { if (p._dSkinStale && p.getClientRects().length) { p._dSkinStale = false; applyPanel(p, false); } });
       if (D.on) panelEls().forEach(p => { if (p.offsetWidth) syncScrollbar(p); });
       fitSoon();
     });
+    const onSolidOff = () => {
+      if (!D.on || document.documentElement.hasAttribute('data-o55-solid')) return;
+      let anyStale = false;
+      panelEls().forEach(p => { if (p._dSkinStale && p.getClientRects().length) { p._dSkinStale = false; applyPanel(p, false); anyStale = true; } });
+      if (solidFitPending || anyStale) { solidFitPending = false; fitAll(); }
+    };
+    listen(window, 'o55:solid-off', onSolidOff);
+    listen(window, 'o55:onboarding-gone', onSolidOff);
     ro.observe(slot);
     /* a panel's scroller loses its scrollbar's width when opening a row makes it overflow (the content box shrinks,
        the slot does not): names measured on the wider box would be cut by the narrower one */
@@ -273,13 +316,15 @@ const MID_SEL = '.sh-chg-h .sh-nm-txt, .sh-ctr-h .sh-nm-txt, .sh-wt-h > .sh-bran
 let measureCtx = null;
 /* the element's own face, size and letter spacing (NieR and Glass space their letters; a canvas left at 0 measures
    every name short by a fraction of a pixel per letter) */
-function textWidth(el, text) {
+function fontSpecOf(cs) {
+  return { font: cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily, ls: parseFloat(cs.letterSpacing) || 0 };
+}
+function textWidth(el, text, spec) {
   if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
-  const cs = getComputedStyle(el);
-  measureCtx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-  const ls = parseFloat(cs.letterSpacing) || 0;
-  if ('letterSpacing' in measureCtx) { measureCtx.letterSpacing = ls + 'px'; return measureCtx.measureText(text).width; }
-  return measureCtx.measureText(text).width + ls * Array.from(text).length;
+  const sp = spec || fontSpecOf(getComputedStyle(el));
+  measureCtx.font = sp.font;
+  if ('letterSpacing' in measureCtx) { measureCtx.letterSpacing = sp.ls + 'px'; return measureCtx.measureText(text).width; }
+  return measureCtx.measureText(text).width + sp.ls * Array.from(text).length;
 }
 /* does an element's text run past its content box? To the sub-pixel: scrollWidth and clientWidth are whole pixels, and
    a name 0.3 px too wide still gets the end ellipsis. The text's box is read through a Range (it reports the whole run,
@@ -324,12 +369,13 @@ function midFit(el, strict) {
   if (el.textContent !== full) el.textContent = full;
   /* a folder's box is measured at the whole folder's width (40-rows), so its room is all the line can give it */
   const isDir = el.classList.contains('d-dir-t');
-  if (isDir) el.style.setProperty('--d-full-w', Math.ceil(textWidth(el, full) + 1) + 'px');
   const ecs = getComputedStyle(el);
+  const fspec = fontSpecOf(ecs);
+  if (isDir) el.style.setProperty('--d-full-w', Math.ceil(textWidth(el, full, fspec) + 1) + 'px');
   const pad = (parseFloat(ecs.paddingLeft) || 0) + (parseFloat(ecs.paddingRight) || 0);
   const room = el.clientWidth - pad;
   if (room <= 0 || !overflows(el)) return;
-  const fits = t => textWidth(el, t) <= room - 1;
+  const fits = t => textWidth(el, t, fspec) <= room - 1;
   /* the plain best cut */
   let lo = 4, hi = full.length - 1, best = null, bestN = 0;
   while (lo <= hi) {

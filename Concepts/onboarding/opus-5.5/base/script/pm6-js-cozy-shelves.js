@@ -425,15 +425,23 @@
     requestAnimationFrame(function () { if (typeof window.PMPillFit === 'function') window.PMPillFit(acc); });
   }
   function remeasureOpenAccordions() {
-    var slot = slotEl(); if (!slot) return;
-    slot.querySelectorAll('[data-acc].open').forEach(function (acc) {
+    var html = document.documentElement;
+    if (html.hasAttribute('data-o55-solid') || html.hasAttribute('data-o55-open')) return;
+    var slot = slotEl(); if (!slot || slot.classList.contains('hidden')) return;
+    var activeView = slot.querySelector(':scope > .side-panel-view.active');
+    if (!activeView) return;
+    var items = [];
+    activeView.querySelectorAll('[data-acc].open').forEach(function (acc) {
       var body = acc.querySelector(':scope > .sh-accb, :scope > .sh-wt-b, :scope > .cr-acc-b');
       if (!body) return;
       var inner = body.querySelector(':scope > .pm-acc-inner') || body;
-      void inner.offsetHeight;
-      var h = inner.scrollHeight;
-      body.style.gridTemplateRows = h + 'px';
-      requestAnimationFrame(function () { body.style.gridTemplateRows = ''; });
+      items.push({ body: body, inner: inner, h: 0 });
+    });
+    if (!items.length) return;
+    for (var i = 0; i < items.length; i++) items[i].h = items[i].inner.scrollHeight;
+    for (var j = 0; j < items.length; j++) items[j].body.style.gridTemplateRows = items[j].h + 'px';
+    requestAnimationFrame(function () {
+      for (var k = 0; k < items.length; k++) items[k].body.style.gridTemplateRows = '';
     });
   }
   function wireAccordion() {
@@ -691,29 +699,37 @@
       return !el.closest('.side-panel-view:not(.active), [data-pane].pm-hidden') &&
         isFittable(el) && !!el.getClientRects().length;
     }
-    function fitInput(el, slotBox) {
+    function fitDocPrefix(slotBox) {
+      var H = document.documentElement;
+      return [
+        H.getAttribute('data-theme'), H.getAttribute('data-o55-nier'),
+        H.getAttribute('data-o55-nier-parts'), H.style.cssText,
+        fitFontEpoch, window.devicePixelRatio, document.body.className, slot.className, slot.clientWidth, slotBox.width
+      ].join('|');
+    }
+    function fitInput(el, slotBox, docKey) {
       var row = el.closest(ROW) || el.parentElement;
       var box = el.getBoundingClientRect(), cs = getComputedStyle(el);
       var view = el.closest('.side-panel-view'), pane = el.closest('[data-pane]');
-      return JSON.stringify([
-        document.documentElement.getAttribute('data-theme'), document.documentElement.getAttribute('data-o55-nier'),
-        document.documentElement.getAttribute('data-o55-nier-parts'), document.documentElement.style.cssText,
-        fitFontEpoch, window.devicePixelRatio, document.body.className, slot.className, slot.clientWidth, slotBox.width,
+      return docKey + '|' + [
         view && view.id, pane && pane.getAttribute('data-pane'),
         el.className, el.style.cssText, el.getAttribute('data-fit'), el.getAttribute('data-stack'),
         el.getAttribute('data-narrow'), el.innerHTML,
         cs.fontFamily, cs.fontSize, cs.fontWeight, cs.letterSpacing,
         el.clientWidth, el.scrollWidth, box.width, box.left - slotBox.left,
         row && row.clientWidth, row && row.scrollWidth, row && row.innerHTML
-      ]);
+      ].join('|');
     }
+    var solidFitPending = false;
     function run(scope) {
-      if (!slotPageActive()) return;
+      if (!slotPageActive()) { if (document.documentElement.hasAttribute('data-o55-solid')) solidFitPending = true; return; }
+      solidFitPending = false;
       var root = scope && slot.contains(scope) ? scope : slot;
       var elements = Array.prototype.filter.call(root.querySelectorAll(SELECT), fitVisible);
       if (!elements.length) return;
       var slotBox = slot.getBoundingClientRect();
-      var inputs = elements.map(function (el) { return fitInput(el, slotBox); });
+      var docKey = fitDocPrefix(slotBox);
+      var inputs = elements.map(function (el) { return fitInput(el, slotBox, docKey); });
       if (elements.every(function (el, i) { return fittedInputs.get(el) === inputs[i]; })) return;
       /* Preserve the original sequential dependencies and the complete second pass. All writes and reads below
          finish in this callback, before the pane's first paint; fitting never defers a newly shown label. */
@@ -724,34 +740,44 @@
       elements.filter(function (el) { return el.matches('.sh-launchrow'); }).forEach(fitOne);
       elements.filter(function (el) { return el.matches('.sh-cfgwrap, .sh-sesswrap, .sh-bpedit'); }).forEach(fitOne);
       slotBox = slot.getBoundingClientRect();
-      elements.forEach(function (el) { fittedInputs.set(el, fitInput(el, slotBox)); });
+      docKey = fitDocPrefix(slotBox);
+      elements.forEach(function (el) { fittedInputs.set(el, fitInput(el, slotBox, docKey)); });
     }
     if (document.fonts && document.fonts.addEventListener) {
       document.fonts.addEventListener('loadingdone', function () { fitFontEpoch++; schedule(); });
     }
-    var scheduled = null, pendingScope = null;
+    var scheduled = null, scheduledAfter = false, pendingScope = null;
     function slotPageActive() {
+      if (document.documentElement.hasAttribute('data-o55-solid') || slot.classList.contains('hidden')) return false;
       var page = slot.closest && slot.closest('.primary-content > .page');
       return !page || page.classList.contains('active');
+    }
+    function flushSolidFit() { if (solidFitPending && !document.documentElement.hasAttribute('data-o55-solid')) { solidFitPending = false; schedule(); } }
+    window.addEventListener('o55:solid-off', flushSolidFit);
+    window.addEventListener('o55:onboarding-gone', flushSolidFit);
+    function flushFit() {
+      scheduled = null; scheduledAfter = false;
+      var target = pendingScope;
+      pendingScope = null;
+      run(target === slot ? null : target);
     }
     function schedule(scope) {
       /* A hidden Home/side-panel fitter must not respond to Settings or other
          pages.  Its measurement ladder deliberately forces layout several
          times per control and used to steal the Settings animation frames. */
-      if (!slotPageActive()) return;
+      if (!slotPageActive()) { if (document.documentElement.hasAttribute('data-o55-solid')) solidFitPending = true; return; }
       if (scope && slot.contains(scope)) {
         if (!pendingScope) pendingScope = scope;
         else if (pendingScope !== scope) pendingScope = slot;
       } else {
         pendingScope = slot;
       }
+      if (typeof window.PM_AFTER_LAYOUT === 'function') {
+        if (!scheduledAfter) { scheduledAfter = true; window.PM_AFTER_LAYOUT(flushFit); }
+        return;
+      }
       if (scheduled) cancelAnimationFrame(scheduled);
-      scheduled = requestAnimationFrame(function () {
-        scheduled = null;
-        var target = pendingScope;
-        pendingScope = null;
-        run(target === slot ? null : target);
-      });
+      scheduled = requestAnimationFrame(flushFit);
     }
     window.PMPillFit = schedule;
     var wtierLast = '';
@@ -770,7 +796,7 @@
          attribute stays live: one attribute write, and the panel would look
          wrong without it. */
       if (document.body.classList.contains('pm-resizing')) { resizePending = true; wtier(); return; }
-      wtier(); schedule();
+      wtier(); requestAnimationFrame(function () { schedule(); });
     }
     if (window.ResizeObserver) new ResizeObserver(onSlotResize).observe(slot);
     if (window.PM_ON_DRAGEND) window.PM_ON_DRAGEND(function () {
@@ -1189,7 +1215,9 @@
       if (row.getAttribute('data-ignored') === '1') t.push('ignored by .gitignore');
       return t.join(' · ');
     }
+    var fmHintDirty = false;
     function updateToolbarHint() {
+      if (document.documentElement.hasAttribute('data-o55-solid')) { fmHintDirty = true; return; }
       var hc = byId('fmHintCount'); if (!hc) return;
       var vis = tree.querySelectorAll('.fm-row[data-path]');
       var n = 0; vis.forEach(function (r) { if (r.offsetParent !== null) n++; });
@@ -1197,6 +1225,9 @@
       var hint = byId('fmToolbarHint');
       if (hint) hint.setAttribute('title', selected.size > 0 ? (selected.size + ' selected') : (n + ' items in view'));
     }
+    function flushFmHint() { if (fmHintDirty && !document.documentElement.hasAttribute('data-o55-solid')) { fmHintDirty = false; updateToolbarHint(); } }
+    window.addEventListener('o55:solid-off', flushFmHint);
+    window.addEventListener('o55:onboarding-gone', flushFmHint);
     window.__fmUpdateHint = updateToolbarHint;
     (function tooltips() {
       var KIND = { rs: 'Rust source', ts: 'TypeScript', tsx: 'TypeScript (JSX)', js: 'JavaScript', jsx: 'JavaScript (JSX)', svelte: 'Svelte component', sql: 'SQL', toml: 'TOML config', yml: 'YAML', yaml: 'YAML', xml: 'XML', md: 'Markdown', docker: 'Docker file', generic: 'File', folder: 'Folder' };

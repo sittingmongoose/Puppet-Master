@@ -3,9 +3,11 @@
 (function () {
   function kickSearchDensity() {
     try {
+      if (document.documentElement.hasAttribute('data-o55-solid')) return;
       var wrap = document.getElementById('tbSearchWrap');
       if (wrap) wrap.style.removeProperty('--tb-search-w');
-      window.dispatchEvent(new Event('resize'));
+      if (window.PM_TB_DENSITY && typeof window.PM_TB_DENSITY.schedule === 'function') window.PM_TB_DENSITY.schedule();
+      else window.dispatchEvent(new Event('resize'));
     } catch (e) {}
   }
   if (typeof MutationObserver === 'function') {

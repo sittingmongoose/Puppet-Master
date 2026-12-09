@@ -398,7 +398,7 @@ function schedule(panel) {
     if (!D.on) return;
     list.forEach(p => {
       if (!p.isConnected) return;
-      if (!p.getClientRects().length) { p._dSkinStale = true; return; }
+      if (document.documentElement.hasAttribute('data-o55-solid') || !p.getClientRects().length) { p._dSkinStale = true; return; }
       p._dSkinStale = false;
       applyPanel(p, true); fitAll(p);
     });

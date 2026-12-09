@@ -793,19 +793,57 @@
   /* the heads follow the look: a NieR or Retro switch (or a web font that lands late) changes the face the subtitles and
      titles are measured in, so every card's head is fitted again (Mac NieR 1920: a plate subtitle fitted in the Basic
      face kept its third part and ended in an ellipsis) */
+  function boardHidden(board) {
+    if (document.documentElement.hasAttribute('data-o55-solid') && board.closest('body > [data-o55-held], [data-o55-box]')) return true;
+    var pg = board.closest('.primary-content > .page');
+    return !!(pg && !pg.classList.contains('active') && !pg.hasAttribute('data-pmu-warm'));
+  }
+  function resyncBoardHeads(board) {
+    Array.prototype.forEach.call(board.querySelectorAll(':scope > .pmu-card'), function (card) {
+      var body = card.querySelector('.pmu-cardbody'), ctx = body && body._pmuCtx;
+      if (!ctx || !ctx.def) return;
+      try { withView(card.getAttribute('data-widget'), function () { syncHead(card, ctx); }, card); } catch (error) {}
+    });
+  }
   function resyncHeads() {
-    /* every board's live cards (the Usage board's live element is #pmuBoard), each in its board's view */
+    /* every visible board's live cards; hidden boards (inactive pages or behind onboarding solid backdrop) mark dirty
+       and resync once shown instead of forcing layout during look switches */
     PMU.boards.all().forEach(function (b) {
       var board = b.el(); if (!board) return;
-      Array.prototype.forEach.call(board.querySelectorAll(':scope > .pmu-card'), function (card) {
-        var body = card.querySelector('.pmu-cardbody'), ctx = body && body._pmuCtx;
-        if (!ctx || !ctx.def) return;
-        try { withView(card.getAttribute('data-widget'), function () { syncHead(card, ctx); }, card); } catch (error) {}
-      });
+      if (boardHidden(board)) { b._pmuHeadsDirty = true; return; }
+      b._pmuHeadsDirty = false;
+      resyncBoardHeads(board);
+    });
+  }
+  function flushDirtyHeads() {
+    PMU.boards.all().forEach(function (b) {
+      if (!b._pmuHeadsDirty) return;
+      var board = b.el(); if (!board || boardHidden(board)) return;
+      b._pmuHeadsDirty = false;
+      resyncBoardHeads(board);
     });
   }
   var headT = 0;
-  function resyncSoon() { if (headT) return; headT = requestAnimationFrame(function () { headT = 0; resyncHeads(); }); }
+  function resyncSoon() {
+    if (window.PM_LOOK_HOLD && window.PM_LOOK_HOLD.after && window.PM_LOOK_HOLD.after(resyncSoon)) return;
+    if (headT) return;
+    headT = 1;
+    var run = function () { headT = 0; resyncHeads(); };
+    if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(run);
+    else requestAnimationFrame(run);
+  }
+  if (window.PM_DEMO && window.PM_DEMO.on) window.PM_DEMO.on('page.changed', function () {
+    if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(flushDirtyHeads);
+    else requestAnimationFrame(flushDirtyHeads);
+  });
+  function flushDirtyHeadsSoon() {
+    if (document.documentElement.hasAttribute('data-o55-solid')) return;
+    if (!PMU.boards.all().some(function (b) { return b._pmuHeadsDirty; })) return;
+    if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(flushDirtyHeads);
+    else requestAnimationFrame(flushDirtyHeads);
+  }
+  window.addEventListener('o55:solid-off', flushDirtyHeadsSoon);
+  window.addEventListener('o55:onboarding-gone', flushDirtyHeadsSoon);
   if (PMU.theme && PMU.theme.onChange) PMU.theme.onChange(resyncSoon);
   try { if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', resyncSoon); } catch (error) {}
   if (PMU.charts && PMU.charts.onFaces) PMU.charts.onFaces(resyncSoon);   /* a face that landed after a measure (item 9) */

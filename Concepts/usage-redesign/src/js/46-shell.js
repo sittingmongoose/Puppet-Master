@@ -293,7 +293,12 @@
     if (Math.abs(w - tbW) < 0.5) return;
     tbW = w; fitDesc();
   }).observe(tbEl);
-  if (PMU.theme && PMU.theme.onChange) PMU.theme.onChange(function () { faces = null; requestAnimationFrame(fitDesc); });
+  if (PMU.theme && PMU.theme.onChange) PMU.theme.onChange(function () {
+    faces = null;
+    var pg = document.getElementById('panel-usage');
+    if (!pg || !pg.classList.contains('active') || document.documentElement.hasAttribute('data-o55-solid')) return;
+    if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(fitDesc); else requestAnimationFrame(fitDesc);
+  });
   /* an embedded face that landed after a measure (30-charts-core.js faceReady): measure again in it */
   if (PMU.charts && PMU.charts.onFaces) PMU.charts.onFaces(function () { faces = null; faceKey = null; fitDesc(); });
   var titleAnims = [];

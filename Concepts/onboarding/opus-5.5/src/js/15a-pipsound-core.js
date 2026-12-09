@@ -21,6 +21,8 @@
   /* ------------------------------------------------------------------ rooms
      An impulse response built in code: a few early reflections, then a dense tail whose highs die first. Left and
      right are different noise, so a tail never wobbles in the middle of the head. */
+  const irCache = new WeakMap();
+  const irPending = new WeakMap();
   function makeIR(ctx, r) {
     const sr = ctx.sampleRate, len = Math.ceil(sr * (r.rt * 1.15 + (r.pre || 0) + 0.05)), b = ctx.createBuffer(2, len, sr);
     const pre = Math.round((r.pre || 0) * sr), bright = r.bright == null ? 0.5 : r.bright, hp = r.hp || 220;
@@ -54,6 +56,61 @@
     const k = 1 / Math.sqrt(energy / 2 || 1);
     for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < len; i++) d[i] *= k; }
     return b;
+  }
+  /* Bit-identical chunked IR synthesis for live contexts: caches deterministic AudioBuffers per (ctx, roomName) so
+     muting/unmuting or switching looks back never resynthesizes, and first-time synthesis yields every ~24k samples
+     instead of stalling the main thread for 40-60 ms. */
+  function getIR(ctx, name, r, offline, cb) {
+    let cm = irCache.get(ctx);
+    if (!cm) { cm = new Map(); irCache.set(ctx, cm); }
+    const hit = cm.get(name);
+    if (hit) { cb(hit); return; }
+    if (offline) { const b = makeIR(ctx, r); cm.set(name, b); cb(b); return; }
+    let pm = irPending.get(ctx);
+    if (!pm) { pm = new Map(); irPending.set(ctx, pm); }
+    const pend = pm.get(name);
+    if (pend) { pend.push(cb); return; }
+    const waiters = [cb];
+    pm.set(name, waiters);
+    const sr = ctx.sampleRate, len = Math.ceil(sr * (r.rt * 1.15 + (r.pre || 0) + 0.05)), b = ctx.createBuffer(2, len, sr);
+    const pre = Math.round((r.pre || 0) * sr), bright = r.bright == null ? 0.5 : r.bright, hp = r.hp || 220;
+    const fall = Math.exp(-6.91 / (r.rt * sr)), hpA = 1 / (1 + (2 * Math.PI * hp) / sr), ER = r.er || 0;
+    const taps = [[0.0043, 0.62], [0.0091, 0.5], [0.0137, 0.42], [0.0199, 0.34], [0.0271, 0.27], [0.0353, 0.2], [0.0467, 0.15], [0.0589, 0.1]];
+    const CHUNK = 24576;
+    let ch = 0, i = pre, env = 1, lp = 0, lp2 = 0, hx = 0, hy = 0, energy = 0;
+    let q = PS.rng(9001 + Math.round(r.rt * 100)), d = b.getChannelData(0);
+    const step = () => {
+      if (ctx.state === 'closed') { pm.delete(name); return; }
+      const end = Math.min(len, i + CHUNK);
+      for (; i < end; i++) {
+        const tt = (i - pre) / sr;
+        const k = clamp((0.06 + bright * 0.72) * (0.38 + 0.62 * Math.exp(-tt / (r.rt * 0.45))), 0.02, 0.95);
+        const x = (q() + q() + q() - 1.5) * 1.15;
+        lp += (x - lp) * k; lp2 += (lp - lp2) * Math.min(0.95, k * 1.6);
+        hy = hpA * (hy + lp2 - hx); hx = lp2;
+        d[i] = hy * env * Math.min(1, tt / (r.build || 0.012));
+        env *= fall;
+      }
+      if (i < len) { setTimeout(step, 0); return; }
+      if (ER) {
+        taps.forEach(([s, g], j) => {
+          const idx = pre + Math.round((s * (r.size || 1) * (ch ? 1.07 : 0.95)) * sr);
+          if (idx < len - 2) { const sgn = (j + ch) % 2 ? -1 : 1; d[idx] += g * ER * sgn * 2.2; d[idx + 1] += g * ER * sgn * 1.1; }
+        });
+      }
+      for (let m = 0; m < len; m++) energy += d[m] * d[m];
+      if (ch === 0) {
+        ch = 1; i = pre; env = 1; lp = 0; lp2 = 0; hx = 0; hy = 0;
+        q = PS.rng(9001 + 77 + Math.round(r.rt * 100)); d = b.getChannelData(1);
+        setTimeout(step, 0); return;
+      }
+      const scale = 1 / Math.sqrt(energy / 2 || 1);
+      for (let c2 = 0; c2 < 2; c2++) { const dc = b.getChannelData(c2); for (let m = 0; m < len; m++) dc[m] *= scale; }
+      cm.set(name, b);
+      pm.delete(name);
+      waiters.forEach((fn) => { try { fn(b); } catch (_) {} });
+    };
+    setTimeout(step, 0);
   }
   PS.ROOMS = {
     // name: { rt seconds, pre delay, bright 0..1, er early-reflection level, wet }
@@ -184,8 +241,7 @@
         const c = this.ctx, r = PS.ROOMS[name], input = c.createGain(), conv = c.createConvolver(), wet = c.createGain();
         conv.normalize = false; wet.gain.value = r.wet * 2.4;
         input.connect(conv); conv.connect(wet); wet.connect(this.roomBus);
-        const build = () => { conv.buffer = makeIR(c, r); };
-        if (this.offline) build(); else setTimeout(build, 0);
+        getIR(c, name, r, this.offline, (buf) => { try { conv.buffer = buf; } catch (_) {} });
         this.rooms[name] = { input };
       }
       return this.rooms[name].input;

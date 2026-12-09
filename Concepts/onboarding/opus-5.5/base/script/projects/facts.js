@@ -10,25 +10,48 @@
   const LABEL = 0.46, GAP = 18, LINES = 2, FILL = 0.92;
 
   /* how wide a piece of text is in an element's own face (each look has its own), without touching the layout */
-  let ctx = null;
+  let ctx = null, fontEpoch = '', textWidths = new Map();
+  const H = D.documentElement;
+  function currentEpoch() {
+    return (H.getAttribute('data-theme') || '') + '|' + (H.getAttribute('data-o55-nier') || '') + '|' + (H.getAttribute('data-text-size') || '');
+  }
+  function resetMetrics() { textWidths.clear(); }
+  function specOf(el) {
+    const ep = currentEpoch();
+    if (ep !== fontEpoch) { fontEpoch = ep; resetMetrics(); }
+    const cs = W.getComputedStyle(el);
+    return {
+      font: cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily,
+      ls: parseFloat(cs.letterSpacing) || 0
+    };
+  }
   function widthOf(el) {
     if (!el) return 0;
     const text = el.textContent.trim(); if (!text) return 0;
-    const cs = W.getComputedStyle(el);
+    const sp = specOf(el);
+    const cacheKey = sp.font + '\0' + sp.ls + '\0' + text;
+    const hit = textWidths.get(cacheKey);
+    if (hit !== undefined) return hit;
     if (!ctx) ctx = D.createElement('canvas').getContext('2d');
-    if (!ctx) return text.length * 7.2;
-    ctx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-    return ctx.measureText(text).width + (parseFloat(cs.letterSpacing) || 0) * text.length;
+    const w = ctx ? (ctx.font = sp.font, ctx.measureText(text).width + sp.ls * text.length) : text.length * 7.2;
+    if (textWidths.size > 600) textWidths.clear();
+    textWidths.set(cacheKey, w);
+    return w;
   }
 
-  /* mark the plates and facts. Split draws its plates again on every change, so the marks follow the page:
-     a MutationObserver on the Projects panel. Its callback runs before the next paint, so a plate is never shown first
-     one way and then the other; it writes an attribute only where it differs, and attributes are not observed. The
-     pane changing width (the chat dragged wider, the library folding into its drawer) moves no markup, so a
-     ResizeObserver on the panel and on the page's scroller asks again. */
-  let ro = null, watched = null;
+  /* mark the plates and facts. Coalesce observer notifications into a single post-layout pass while visible so rapid
+     mutations never force layout synchronously mid-render, and skip entirely while #panel-projects is inactive. */
+  let ro = null, watched = null, queued = false, dirty = false;
   const flag = (el, name, on) => { if (on !== el.hasAttribute(name)) el.toggleAttribute(name, on); };
+  function active() {
+    if (H.hasAttribute('data-o55-solid')) return false;
+    const pnl = D.getElementById('panel-projects');
+    return !!(pnl && pnl.classList.contains('active'));
+  }
   function mark() {
+    queued = false;
+    if (!active()) { dirty = true; return; }
+    dirty = false;
     const changes = [];
     D.querySelectorAll('#pjxc .pjxc-facts').forEach((g) => {
       const w = g.clientWidth;
@@ -48,14 +71,28 @@
     const page = D.querySelector('#pjxc .pjxc-scroll');
     if (ro && page !== watched) { if (watched) ro.unobserve(watched); if (page) ro.observe(page); watched = page; }
   }
+  function scheduleMark() {
+    if (!active()) { dirty = true; return; }
+    if (queued) return;
+    queued = true;
+    if (typeof W.PM_AFTER_LAYOUT === 'function') W.PM_AFTER_LAYOUT(mark);
+    else W.requestAnimationFrame(mark);
+  }
   PJX.observeFacts = (root) => {
-    const mo = new W.MutationObserver(mark);
+    const mo = new W.MutationObserver(scheduleMark);
     mo.observe(root, { childList: true, subtree: true, characterData: true });
     if (W.ResizeObserver) {
       ro = new W.ResizeObserver(mark);
       ro.observe(root);
     }
-    mark();
-    D.fonts?.ready.then(mark);
+    const lookMo = new W.MutationObserver(() => { resetMetrics(); if (active()) scheduleMark(); else dirty = true; });
+    lookMo.observe(H, { attributes: true, attributeFilter: ['data-theme', 'data-o55-nier', 'data-text-size'] });
+    W.PM_DEMO?.on('page.changed', ({ page }) => { if (page === 'projects' && dirty) scheduleMark(); });
+    const flushSolid = () => { if (dirty && active()) scheduleMark(); };
+    W.addEventListener('o55:solid-off', flushSolid);
+    W.addEventListener('o55:onboarding-gone', flushSolid);
+    scheduleMark();
+    D.fonts?.ready.then(() => { resetMetrics(); scheduleMark(); });
+    try { D.fonts?.addEventListener('loadingdone', () => { resetMetrics(); if (active()) scheduleMark(); else dirty = true; }); } catch (_) {}
   };
 })(window);

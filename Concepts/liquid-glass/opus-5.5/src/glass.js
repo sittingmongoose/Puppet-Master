@@ -1234,6 +1234,7 @@
     var measured = new Map(), offsets = new Map();
     targets.forEach(function (kind, e) {
       if (!e.isConnected) return;
+      if (requireVisible && solidHeld(e)) { if (!glassSet.has(e) || !e.__lgSig || e.getAttribute('data-lg-kind') !== kind) solidDirty = true; return; }
       if (requireVisible && inClosedDetails(e)) {
         hiddenQ.set(e, kind);
         if (!hiddenT) hiddenT = window.requestIdleCallback ? requestIdleCallback(mountHidden, { timeout: 1500 }) : setTimeout(mountHidden, 400);
@@ -1243,22 +1244,34 @@
       if (W < 4 || H < 4 || (requireVisible && (r.width <= 1 || r.height <= 1))) return;
       var cs = getComputedStyle(e), shown = cs.visibility !== 'hidden';
       if (requireVisible && !shown) return;
-      measured.set(e, { rect: r, W: W, H: H, radius: parseFloat(cs.borderTopLeftRadius) || 0, kind: kind, fresh: e.getAttribute('data-lg-kind') !== kind });
-    });
-    measured.forEach(function (m, e) { if (m.fresh) e.setAttribute('data-lg-kind', m.kind); });
-    measured.forEach(function (m, e) {
-      var bake = KINDS[m.kind] && KINDS[m.kind].bake, cs = (m.fresh || bake) && getComputedStyle(e);
-      if (m.fresh) m.radius = parseFloat(cs.borderTopLeftRadius) || 0;
-      m.R = Math.max(0, Math.min(m.radius, m.W / 2 - 0.5, m.H / 2 - 0.5));
-      if (bake) {
+      var fresh = e.getAttribute('data-lg-kind') !== kind, bake = KINDS[kind] && KINDS[kind].bake;
+      var m = { rect: r, W: W, H: H, radius: parseFloat(cs.borderTopLeftRadius) || 0, kind: kind, fresh: fresh };
+      if (!fresh && bake) {
         m.lp = layoutPos(e, offsets);
-        /* what the frost crossfade needs, read here with the rest (startFrostFade reads nothing): whether the sheet can hold
-           its overlay (a positioned, isolated box: glass.css makes a static sheet relative unless the app sets its position),
-           and, for a sheet that clips or scrolls its own content, the scroll offset the overlay must follow */
         e.__lgXfOk = cs.position !== 'static' && cs.isolation === 'isolate';
         e.__lgScroller = cs.overflowX !== 'visible' && cs.overflowX !== 'clip' || cs.overflowY !== 'visible' && cs.overflowY !== 'clip';
-        if (e.__lgScroller) { var so = offsets.get(e); e.__lgSx = so ? so.x : 0; e.__lgSy = so ? so.y : 0; }
+        if (e.__lgScroller) { var so0 = offsets.get(e); e.__lgSx = so0 ? so0.x : 0; e.__lgSy = so0 ? so0.y : 0; }
       }
+      measured.set(e, m);
+    });
+    var anyFresh = false;
+    measured.forEach(function (m, e) { if (m.fresh) { anyFresh = true; e.setAttribute('data-lg-kind', m.kind); } });
+    measured.forEach(function (m, e) {
+      var bake = KINDS[m.kind] && KINDS[m.kind].bake;
+      if (m.fresh) {
+        var cs = getComputedStyle(e);
+        m.radius = parseFloat(cs.borderTopLeftRadius) || 0;
+        if (bake) {
+          m.lp = layoutPos(e, offsets);
+          /* what the frost crossfade needs, read here with the rest (startFrostFade reads nothing): whether the sheet can hold
+             its overlay (a positioned, isolated box: glass.css makes a static sheet relative unless the app sets its position),
+             and, for a sheet that clips or scrolls its own content, the scroll offset the overlay must follow */
+          e.__lgXfOk = cs.position !== 'static' && cs.isolation === 'isolate';
+          e.__lgScroller = cs.overflowX !== 'visible' && cs.overflowX !== 'clip' || cs.overflowY !== 'visible' && cs.overflowY !== 'clip';
+          if (e.__lgScroller) { var so = offsets.get(e); e.__lgSx = so ? so.x : 0; e.__lgSy = so ? so.y : 0; }
+        }
+      }
+      m.R = Math.max(0, Math.min(m.radius, m.W / 2 - 0.5, m.H / 2 - 0.5));
     });
     measured.forEach(function (m, e) { mount(e, m.kind, m); });
   }
@@ -1270,8 +1283,14 @@
     ['backdrop-filter', '-webkit-backdrop-filter', '--lg-ring', '--lg-spec', '--lg-spec9'].forEach(function (name) { e.style.removeProperty(name); }); e.__lgSpec9 = null;
     if (sizeWatch) sizeWatch.unobserve(e); glassSet.delete(e);
   }
+  var glassUnmounted = false;
   function unmountAll(keepLenses) {
     if (!keepLenses && typeof suspendLensMotion === 'function') suspendLensMotion();
+    if (glassUnmounted && !glassSet.size && !bakeFlight && !bakeQ.size && !bakeT && !bakeFrame && !bakeIdle && !xf && !root.classList.contains('lg-drag-flat') && (!frostJobs || !frostJobs.size)) {
+      if (typeof pruneLensFilters === 'function') pruneLensFilters();
+      return;
+    }
+    glassUnmounted = true;
     endFrostFade();
     bakeEpoch++; bakeFlight = null; bakeQ.clear(); bakeWReady = [];
     /* teardown drops every queue a liftFlat could wait on, so the drag flattening goes with them;
@@ -1703,19 +1722,30 @@
      asked for in idle time (prewarmSoon): run inside the sync, it measured every item of every strip again and built maps
      in the frame of the change that brought them (4 ms of the editor's Customize open, Nas1, B6). The lens's own size is
      built when the lens is shown, as before. */
-  var prewarmQ = new Map(), prewarmIdle = 0;
+  var prewarmQ = new Map(), prewarmSolidQ = new Map(), prewarmIdle = 0, prewarmOnbIdle = 0;
   function prewarmSoon(L, cfg, strip) {
     if (!gpu() || !isGlass()) return;
+    if (solidHeld(strip)) { prewarmSolidQ.set(strip, [L, cfg]); return; }
+    var inOnb = !!(strip && strip.closest && strip.closest('#pm-o55-onboarding'));
     prewarmQ.set(strip, [L, cfg]);
-    if (prewarmIdle) return;
+    if (inOnb ? prewarmOnbIdle : prewarmIdle) return;
     var run = function () {
-      prewarmIdle = 0; var q = Array.from(prewarmQ); prewarmQ.clear();
+      if (inOnb) prewarmOnbIdle = 0; else prewarmIdle = 0;
+      var q = [];
+      prewarmQ.forEach(function (val, st) {
+        if (solidHeld(st)) { prewarmSolidQ.set(st, val); prewarmQ.delete(st); return; }
+        var stOnb = !!(st && st.closest && st.closest('#pm-o55-onboarding'));
+        if (inOnb && !stOnb && root.hasAttribute('data-o55-open')) return;
+        prewarmQ.delete(st);
+        q.push([st, val]);
+      });
       q.forEach(function (e) { var L = e[1][0]; if (L.lens.isConnected && lenses.get(e[0]) === L) prewarm(L, e[1][1], e[0]); });
     };
     // A resize can begin after this prewarm is queued. Shared admission withdraws it until release.
-    prewarmIdle = window.PM_BUSY && typeof window.PM_BUSY.idle === 'function'
-      ? window.PM_BUSY.idle(run, 500)
+    var h = window.PM_BUSY && typeof window.PM_BUSY.idle === 'function'
+      ? window.PM_BUSY.idle(run, 500, inOnb ? { onb: true } : undefined)
       : window.requestIdleCallback ? requestIdleCallback(run, { timeout: 500 }) : setTimeout(run, 100);
+    if (inOnb) prewarmOnbIdle = h; else prewarmIdle = h;
   }
   function prewarm(L, cfg, strip) {
     if (!gpu() || !isGlass() || cfg.under) return;
@@ -2133,6 +2163,7 @@
     try {
       hiddenLenses.forEach(function (cfg, L) {
         if (!L.strip.isConnected || (cfg.kind === 'lensIcon' && !isGlass())) { hiddenLenses.delete(L); showUnwatch(L); return; }
+        if (solidHeld(L.strip)) return;
         if (stripParked(L.strip)) return;
         if (cvSkipped(L.strip)) { hiddenLenses.delete(L); showUnwatch(L); cvSkip(L.strip); return; }
         if (!visible(L.strip)) return;
@@ -2141,8 +2172,10 @@
       });
       syncStrips(shown);
     } finally { cvSeen = null; }
-    /* not over a tick that syncStrips' own awaitShow has just armed (one timer, not two) */
-    if (hiddenLenses.size && !showT) showT = setTimeout(checkShown, 2000);
+    /* Only keep the 2 s safety-net timer alive when an unparked hidden strip exists; parked panels/pages wake via mo. */
+    var anyUnparked = false;
+    hiddenLenses.forEach(function (cfg, L) { if (!anyUnparked && L.strip.isConnected && !solidHeld(L.strip) && !stripParked(L.strip)) anyUnparked = true; });
+    if (anyUnparked && !showT) showT = setTimeout(checkShown, 2000);
   }
   /* A strip whose chip is its own (ownUnder, Settings' segmented choices) shows that chip only while it moves: at rest the
      chosen segment wears the material in place, exactly as it did before the chip existed, so nothing at rest changes
@@ -2247,6 +2280,7 @@
     });
   }
   function syncStripNow(cfg, strip, m) {
+    if (!m && (solidHeld(strip) || stripParked(strip))) return;
     if (!m && cvSkipped(strip)) { cvSkip(strip); return; }
     var L = lensFor(strip, cfg), P0 = L.pending;
     followStrip(strip, cfg);
@@ -3147,6 +3181,7 @@
     var open = [], theme = [], pops = [], lists = [];
     knownMenus.forEach(function (m) {
       if (!m.isConnected) { knownMenus.delete(m); return; }
+      if (solidHeld(m)) return;
       var shown = null;
       function isShown() { if (shown === null) shown = visible(m); return shown; }
       if (m.matches('.pmu-pop.open, .pmr-menu-list, #lg-demo-pop[data-open], .pm6-tb-menu.is-open') && isShown()) open.push({ el: m, r: m.getBoundingClientRect() });
@@ -3221,7 +3256,7 @@
     if (root.hasAttribute('data-lg-demo-host') && document.getElementById('lg-demo-btn')) demo();
     applyWall();
     if (!isGlass()) { unmountAll(switchLook); if (!switchLook) return; }
-    else { syncSurfaces(scopes, sheets); ensureFrost(); }
+    else { glassUnmounted = false; syncSurfaces(scopes, sheets); ensureFrost(); }
     var covered = pageCovered(), todo = [];
     STRIPS.forEach(function (cfg) {
       var found = cfg.many ? scopedNodes(cfg.sel, scopes) : [document.querySelector(cfg.sel)].filter(function (s) {
@@ -3231,6 +3266,9 @@
       /* the activity bar's icon lens is Glass's own rail design; an adopting look keeps its own lit icon there */
       if (cfg.kind === 'lensIcon' && !isGlass()) { found.forEach(function (s) { var L = lenses.get(s); if (L) { disposeLens(L); lenses.delete(s); } }); return; }
       found.forEach(function (s) {
+        /* While onboarding holds the app under html[data-o55-solid] (content-visibility: hidden), skip held app strips
+           without touching layout or clearing their already-placed lenses (so closing when look didn't change is free). */
+        if (solidHeld(s)) { var SL = lenses.get(s); if (!SL || !SL.rect) solidDirty = true; return; }
         /* (a shown chip is put out whatever its box says: a look change clears every lens's box for the next sync to place
            it again, and a screen that left in that same sync kept its chip on screen at full opacity until the screen was
            removed, 2-7 frames over the next one; T3's sandbox, Continue during the reveal of a switch into Glass: SW-24) */
@@ -3263,7 +3301,9 @@
      in the window's lens layer, not in the screen, so they stayed on the spot while the next screen came in under them
      (Glass Dark: the QNAP tab's chip over "Set up truenas.local" for 10 frames; Basic and Friendly until the old screen
      was removed). The wizard's layers are HOT, so the class that starts the leave is synced after that frame's layout. */
-  var STRIP_PARKED = '.pmed-prepared, [hidden], #pm-o55-onboarding .o55-layer.o55-out', busyStrips = new Set(), busySheets = new Set(), busyWait = false;
+  var STRIP_PARKED = '.pmed-prepared, [hidden], #pm-o55-onboarding .o55-layer.o55-out, .primary-content > .page:not(.active):not(.pm8-page-out), #sidePanelSlot.hidden, #sidePanelSlot > .side-panel-view:not(.active), [data-pane].pm-hidden', busyStrips = new Set(), busySheets = new Set(), busyWait = false;
+  var solidDirty = false;
+  function solidHeld(e) { try { return root.hasAttribute('data-o55-solid') && !!e.closest('body > [data-o55-held], [data-o55-box]'); } catch (err) { return false; } }
   function stripParked(s) { try { return !!s.closest(STRIP_PARKED); } catch (e) { return false; } }
   /* B6 packet 1, the Basic path (2026-10-16): a strip inside a content-visibility: auto section the browser is skipping
      (the editor's Customize groups out of view) is not drawn, and any read of it (its scroller walk, its box, even
@@ -3278,22 +3318,19 @@
   var CV_ON = typeof window.ContentVisibilityAutoStateChangeEvent === 'function', cvRelevant = new WeakSet(), cvWait = new Set(), cvSeen = null;
   /* a strip inside a closed <details> (not its summary) is not drawn either: the browser locks that content the same way,
      and is asked nothing about it; opening the <details> syncs its strips (the page observer watches 'open') */
+  var CV_AUTO_SEL = '.pmed-cz.pmed-contained [data-pmed-sized], #panel-settings .workspace-block-body > .settings-section:nth-child(n+3)';
   function cvSkipped(s) {
     if (inClosedDetails(s)) return true;
     if (!CV_ON) return false;
-    var up = [];
-    for (var a = s.parentElement; a && a !== document.documentElement; a = a.parentElement) up.push(a);
-    for (var i = up.length - 1; i >= 0; i--) {
-      var c = up[i], cv = cvSeen && cvSeen.get(c);
-      if (cv === undefined) { cv = getComputedStyle(c).contentVisibility; if (cvSeen) cvSeen.set(c, cv); }
-      if (cv === 'visible' || (cv === 'auto' && cvRelevant.has(c))) continue;
-      /* a section that is neither relevant yet nor out of view, or a hidden one, is left to the strip's own reads, as before:
-         nothing below it is asked here */
-      if (cv !== 'auto') return false;
-      var r = c.getBoundingClientRect();
-      return !(r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth);
-    }
-    return false;
+    var c = null;
+    try { c = s.closest ? s.closest(CV_AUTO_SEL) : null; } catch (e) { c = null; }
+    if (!c) return false;
+    if (cvRelevant.has(c)) return false;
+    var cv = cvSeen && cvSeen.get(c);
+    if (cv === undefined) { cv = getComputedStyle(c).contentVisibility; if (cvSeen) cvSeen.set(c, cv); }
+    if (cv !== 'auto') return false;
+    var r = c.getBoundingClientRect();
+    return !(r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth);
   }
   function cvSkip(s) {
     var L = lenses.get(s);
@@ -3322,6 +3359,7 @@
   function pageCovered() {
     try {
       if (root.hasAttribute('data-o55-boot-wait') || document.getElementById('o55nw-boot') || tourCovered()) return true;
+      if (typeof window.PM_LOOK_HOLD === 'function' && window.PM_LOOK_HOLD()) return true;
       if (typeof window.PM_LOOK_COVERED === 'function') return !!window.PM_LOOK_COVERED();
       var t = window.PM_THEME_TRANSITION;
       return !!(document.getElementById('o55np-reboot') || document.getElementById('o55np-calm') || (t && typeof t.busy === 'function' && t.busy()));
@@ -3478,7 +3516,7 @@
       if (recs[i].attributeName === 'open' && t.tagName === 'DETAILS') { hot = true; dirtyScope(t); if (t.open) bakeSoon(t); }
       if (t.matches(HOT)) { hot = true; if (t.matches(MENU_HOT)) menuHot = true; }
       else if (recs[i].attributeName === 'data-active' && t.matches(CHOSEN_HOT) && (quiet == null ? (quiet = reduced()) : quiet)) hot = true;
-      else for (var j = 0; j < recs[i].addedNodes.length; j++) { var nd = recs[i].addedNodes[j]; if (nd.nodeType === 1 && (nd.matches(HOT) || nd.matches('.pmu-card') || (nd.querySelector && nd.querySelector('.pmr-menu-list, .pmu-card, #pm-settings-root .segmented')))) { hot = true; if (area && (nd.matches(MENU_HOT) || (nd.querySelector && nd.querySelector('.pmr-menu-list')))) menuHot = true; break; } }
+      else for (var j = 0; j < recs[i].addedNodes.length; j++) { var nd = recs[i].addedNodes[j]; if (nd.nodeType === 1 && (nd.matches(HOT) || nd.matches('#panel-usage .pmu-card') || (nd.querySelector && nd.querySelector('.pmr-menu-list, #panel-usage .pmu-card, #pm-settings-root .segmented')))) { hot = true; if (area && (nd.matches(MENU_HOT) || (nd.querySelector && nd.querySelector('.pmr-menu-list')))) menuHot = true; break; } }
     }
     if (!relevant) return;
     var page = document.querySelector('.page-tabs .page-tab.active'); page = page && page.id;
@@ -3488,7 +3526,7 @@
        keyframe at once (MENU_HOT). A look that adopts the switcher has no glass to keep in step: its strips sync after
        the frame's own layout too (Q16). A press still moves the lens at once (pointerdown). */
     if (area && !menuHot) afterLayout();
-    else if (hot && switchOn()) { if ((menuHot && isGlass()) || !afterLayout()) hotSync(); }
+    else if (hot && switchOn()) { if ((menuHot && isGlass() && !pageCovered()) || !afterLayout()) hotSync(); }
     else lazySync(false);
     if (page !== lastPage) {
       var first = lastPage === null; lastPage = page;
@@ -3506,13 +3544,14 @@
     var th = root.getAttribute('data-theme'), lg = root.getAttribute('data-lg');
     var tier = root.getAttribute('data-lg-tier'), wall = root.getAttribute('data-lg-wall'), motion = root.getAttribute('data-motion');
     /* the onboarding window opening or closing hides or shows the app's strips: every lens is checked again */
-    var o55 = root.hasAttribute('data-o55-open');
-    if (o55 !== lastO55) { lastO55 = o55; dirtyAll = true; queueSync(); }
+    var o55 = root.hasAttribute('data-o55-open'), solid = root.hasAttribute('data-o55-solid');
+    if (o55 !== lastO55) { lastO55 = o55; if (!o55) solidDirty = false; dirtyAll = true; queueSync(); }
     /* NieR Mode paints over a Basic look without changing data-theme: a look's switcher tokens may differ with it on
        (Q16), so they are read again and every strip synced, by the next sync after the frame's own layout (switchStale) */
     var nier = root.getAttribute('data-o55-nier');
-    if (nier !== lastNier) { lastNier = nier; switchStale = true; lenses.forEach(function (L) { L.rect = null; }); dirtyAll = true; queueSync(); }
+    if (nier !== lastNier) { lastNier = nier; switchStale = true; lenses.forEach(function (L) { L.rect = null; }); if (solid) solidDirty = true; dirtyAll = true; queueSync(); }
     if (th === lastTheme && lg === lastLg && tier === lastTier && wall === lastWall && motion === lastMotion) return;
+    if (solid) solidDirty = true;
     /* a look, tier or motion change ends a frost crossfade at once (the wallpapers package drops its print fade too) */
     if (xf && (th !== lastTheme || lg !== lastLg || tier !== lastTier || (motion !== lastMotion && reduced()))) endFrostFade();
     /* the print is about to change under glass that stays glass: hold the one the current frost was made from */
@@ -3541,6 +3580,13 @@
       lastWall = root.getAttribute('data-lg-wall');
     } else { dirtyAll = true; queueSync(); }
   }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-lg', 'data-lg-tier', 'data-lg-wall', 'data-motion', 'data-o55-open', 'data-pmu-moment', 'data-o55-nier'] });
+  window.addEventListener('o55:solid-off', function () {
+    if (solidDirty && !root.hasAttribute('data-o55-solid')) { solidDirty = false; dirtyAll = true; queueSync(); }
+    if (prewarmSolidQ.size && !root.hasAttribute('data-o55-solid')) {
+      var pending = Array.from(prewarmSolidQ); prewarmSolidQ.clear();
+      pending.forEach(function (e) { if (e[0].isConnected && lenses.get(e[0]) === e[1][0]) prewarmSoon(e[1][0], e[1][1], e[0]); });
+    }
+  });
   applyWall();
   window.addEventListener('blur', function () { root.setAttribute('data-lg-inactive', ''); });
   window.addEventListener('focus', function () { root.removeAttribute('data-lg-inactive'); });
@@ -3577,6 +3623,7 @@
         var first = boxW < 0; boxW = w;
         if (first) return;
         if (dragHeld()) { heldBox = true; flushHeldSoon(); return; }
+        if (postOn || pageCovered()) { dirtyAll = true; queueSync(); return; }
         syncAll();
         try { if (window.PM7_PAGE_TAB_INK && window.PM7_PAGE_TAB_INK.resync) window.PM7_PAGE_TAB_INK.resync(); } catch (e) { /* the ink is hidden under the switcher */ }
       }).observe(boxWrap);

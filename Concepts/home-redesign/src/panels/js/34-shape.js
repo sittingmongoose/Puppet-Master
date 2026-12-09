@@ -96,6 +96,7 @@ shape.pathFor = pathFor;
 
 /* the contact model: the painted active tab vs. its neighbours' layout edges, inset to their content */
 function target(host, s) {
+  if (document.documentElement.hasAttribute('data-o55-solid')) return null;
   var p = model.panel(state.layout, s.panelId);
   if (!p || !p.active) return null;
   var active = s.tabEls[p.active];

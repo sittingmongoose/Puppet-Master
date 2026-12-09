@@ -65,6 +65,7 @@ PMR.concepts.register('d', {
         D.shown = p;
         const left = was ? holdLeaving(was) : null;
         requestAnimationFrame(() => {
+          if (document.documentElement.hasAttribute('data-o55-solid')) { if (left) releaseLeaving(left); return; }
           fitAll(p);
           if (info.reason === 'switch' || info.reason === 'concept') enterPanel(p, left);
           else if (left) releaseLeaving(left);

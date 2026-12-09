@@ -3118,7 +3118,7 @@
               var v = this.getAttribute('data-value') || this.value;
               var pm = /^([a-z]+)-(light|dark)$/.exec(v || '');
               if (pm) v = (function(f){var q=f==='nier'?'basic':f;try{var p=typeof window.PM_THEME_PAINT_FAMILY==='function'?window.PM_THEME_PAINT_FAMILY(f):q;return /^(friendly|glass|retro|basic)$/.test(p)?p:q;}catch(e){return q;}})(pm[1]) + '-' + pm[2];
-              if (v) document.documentElement.setAttribute('data-theme', v);
+              if (v && document.documentElement.getAttribute('data-theme') !== v) document.documentElement.setAttribute('data-theme', v);
           });
       }
 

@@ -29,7 +29,7 @@ function slotIn(bar) {
   return s;
 }
 
-var queued = false;
+var queued = false, solidDockDirty = false;
 function place() {
   queued = false;
   var bar = statusBar(), d = demoEl();
@@ -46,6 +46,7 @@ function place() {
   d.style.setProperty('--pmw-demo-h', Math.round(br.height || 25) + 'px');
   d.style.setProperty('--pmw-sb-font', cs.fontFamily);
   if (!d.hasAttribute('data-pmw-docked')) d.setAttribute('data-pmw-docked', '');
+  solidDockDirty = !!doc.documentElement.hasAttribute('data-o55-solid');
 }
 /* a resize or a look change places the dock after a frame's layout (afterLayout: the shell's PM_AFTER_LAYOUT), where
    its rects and the bar's style are already computed: from the panels' frame queue, before the frame's style, place()
@@ -58,7 +59,13 @@ function placeShown() {
 }
 /* through the next animation frame first: schedule is also the dock's own ResizeObserver callback, and asking for an
    after-layout read from inside another observer's delivery is one the browser cannot deliver that frame */
-function schedule() { if (queued) return; queued = true; requestAnimationFrame(function () { afterLayout(placeShown); }); }
+function schedule() {
+  if (doc.documentElement.hasAttribute('data-o55-solid')) { solidDockDirty = true; return; }
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(function () { afterLayout(placeShown); });
+}
+function flushSolidDock() { if (solidDockDirty && !doc.documentElement.hasAttribute('data-o55-solid')) { solidDockDirty = false; schedule(); } }
 
 shell.install = function () {
   if (shell.installed) return true;
@@ -77,6 +84,8 @@ shell.install = function () {
     ro.observe(d);   // the widget re-renders its button in place; the container keeps the button's size
   }
   window.addEventListener('resize', schedule);
+  window.addEventListener('o55:solid-off', flushSolidDock);
+  window.addEventListener('o55:onboarding-gone', flushSolidDock);
   bus.on('look', schedule);
   if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(schedule);
   shell.installNotices();

@@ -1468,7 +1468,7 @@
   }
   /* new AudioContext() is one native call that holds the main thread (54-117 ms on the VM): a press that lands in it
      waits for all of it (SW-01), so it goes once the pointer and keys have been still for 600 ms with no input pending */
-  const aheadSoon = () => (window.PM_BUSY && window.PM_BUSY.idle ? window.PM_BUSY.idle(makeAhead, 4000, { quiet: 600 })
+  const aheadSoon = () => (window.PM_BUSY && window.PM_BUSY.idle ? window.PM_BUSY.idle(makeAhead, 4000, { quiet: 600, onb: true })
     : window.requestIdleCallback ? window.requestIdleCallback(makeAhead, { timeout: 4000 }) : window.setTimeout(makeAhead, 1500));
   if (document.readyState === 'complete') aheadSoon(); else window.addEventListener('load', aheadSoon, { once: true });
   window.addEventListener('o55:sound', (e) => { if (e && e.detail && e.detail.muted === false) aheadSoon(); });
@@ -1558,7 +1558,7 @@
   // the page's one admission for idle work (PM_BUSY.idle): never inside a held drag (F3-3)
   const idle = (fn) => {
     const B = window.PM_BUSY;
-    if (B && typeof B.idle === 'function') return B.idle(fn, 4000);
+    if (B && typeof B.idle === 'function') return B.idle(fn, 4000, { onb: true });
     return window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 4000 }) : later(200, fn);
   };
   /* The dynamic recipes cannot be frozen as whole takes: callout follows its chapter; other sounds follow

@@ -2208,7 +2208,9 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
       // A resolved slug can match while Auto was replaced by an explicit bootstrap mode.
       // Reconcile the complete saved pair even when its family and painted scheme agree.
       if(themeKey!==lastPaintThemeKey||currentSlug!==slug||(window.PM_THEME&&typeof window.PM_THEME.getFamily==='function'&&window.PM_THEME.getFamily()!==family)||(window.PM_THEME&&typeof window.PM_THEME.getMode==='function'&&window.PM_THEME.getMode()!==mode)){
-        if(window.PM_THEME&&typeof window.PM_THEME.setFamily==='function'&&typeof window.PM_THEME.setMode==='function'){
+        if(window.PM_THEME&&typeof window.PM_THEME.setPair==='function'){
+          slug=window.PM_THEME.setPair(family,mode,{persist:false,dispatch:false});
+        }else if(window.PM_THEME&&typeof window.PM_THEME.setFamily==='function'&&typeof window.PM_THEME.setMode==='function'){
           window.PM_THEME.setFamily(family,{persist:false,dispatch:false});
           window.PM_THEME.setMode(mode,{persist:false,dispatch:false});
           slug=window.PM_THEME.get();
@@ -2859,7 +2861,13 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   let hostWidth=0;
   function hostIsNarrow(){return hostWidth>0&&hostWidth<=720;}
   function installHostWidthObserver(){
-    const themeObserver=new MutationObserver(()=>{tabInkGeometryCache=new WeakMap();requestAnimationFrame(()=>moveTabInks(measureTabInks(true)));});themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    let tabInkDirty=false;
+    const syncTabInks=()=>{const panel=document.getElementById('panel-settings');if(!panel||!panel.classList.contains('active')||document.documentElement.hasAttribute('data-o55-solid')){tabInkDirty=true;return;}tabInkDirty=false;const run=()=>moveTabInks(measureTabInks(true));if(typeof window.PM_AFTER_LAYOUT==='function')window.PM_AFTER_LAYOUT(run);else requestAnimationFrame(run);};
+    const flushTabInks=()=>{if(tabInkDirty)syncTabInks();};
+    const themeObserver=new MutationObserver(()=>{tabInkGeometryCache=new WeakMap();syncTabInks();});themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    window.addEventListener('o55:solid-off',flushTabInks);
+    window.addEventListener('o55:onboarding-gone',flushTabInks);
+    if(window.PM_DEMO&&window.PM_DEMO.on)window.PM_DEMO.on('page.changed',(ev)=>{if(ev&&ev.page==='settings')flushTabInks();});
     hostWidth=root.clientWidth;if(typeof ResizeObserver!=='function')return;let priorWidth=hostWidth,narrow=hostIsNarrow();
     const observer=new ResizeObserver(entries=>{const width=entries[entries.length-1]?.contentRect?.width||0,next=width>0&&width<=720,activated=priorWidth===0&&width>0,breakpointChanged=next!==narrow,widthChanged=Math.abs(width-priorWidth)>=1;hostWidth=width;priorWidth=width;if(!activated&&!breakpointChanged&&!widthChanged)return;tabInkGeometryCache=new WeakMap();narrow=next;if(breakpointChanged)renderApp({soft:true});else requestAnimationFrame(afterRender);});
     observer.observe(root);

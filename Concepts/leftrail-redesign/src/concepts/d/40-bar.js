@@ -13,15 +13,23 @@ function mountBar(barEl) {
      clips its fixed descendants (it is not their containing block, so the ring's anchor still resolves), on the
      compositor, so a fast wheel never shows the ring past the scroll box. Round 9 set the ring's own clip-path from
      here on the bar's scroll, a frame or more behind the compositor (opus-recheck-f96i F3). Nothing here reads. */
+  let clip = document.getElementById('d-abclip');
   if (!document.getElementById('d-abring')) {
-    const clip = document.getElementById('d-abclip') || document.body.appendChild(PMR.h('i.d-abclip', { id: 'd-abclip', 'aria-hidden': 'true' }));
+    clip = clip || document.body.appendChild(PMR.h('i.d-abclip', { id: 'd-abclip', 'aria-hidden': 'true' }));
     clip.appendChild(PMR.h('i.d-abring', { id: 'd-abring', 'aria-hidden': 'true' }));
   }
+  const syncFocusClip = (on) => { if (clip) clip.classList.toggle('is-focus', !!on); };
+  const onBarFocusIn = (ev) => syncFocusClip(!!(ev.target && ev.target.matches && ev.target.matches(':focus-visible')) || !!(barEl.querySelector && barEl.querySelector(':focus-visible')));
+  const onBarFocusOut = (ev) => { if (!ev.relatedTarget || !barEl.contains(ev.relatedTarget)) syncFocusClip(false); };
+  barEl.addEventListener('focusin', onBarFocusIn);
+  barEl.addEventListener('focusout', onBarFocusOut);
+  if (barEl.querySelector && barEl.querySelector(':focus-visible')) syncFocusClip(true);
   const tile = PMR.h('span.d-abind', { 'aria-hidden': 'true' });
   barEl.insertBefore(tile, barEl.firstChild);
   const chatTile = PMR.h('span.d-abind.d-abind-chat', { 'aria-hidden': 'true' });
   barEl.insertBefore(chatTile, tile.nextSibling);
-  let last = null;
+  let last = null, solidStale = false, placeQueued = 0, placeQueuedAnim = false;
+  const isSolid = () => document.documentElement.hasAttribute('data-o55-solid');
   const slot = document.getElementById('sidePanelSlot');
   const target = () => {
     if (!slot || slot.classList.contains('hidden')) return null;
@@ -44,6 +52,7 @@ function mountBar(barEl) {
   const chatMo = new MutationObserver(() => { if (chatLit() !== chatTile.classList.contains('is-on')) placeChat(true); });
   let chatWatched = null;
   function placeChat(animate) {
+    if (isSolid()) { solidStale = true; return; }
     const icon = chatIcon();
     if (icon && icon !== chatWatched) { chatMo.observe(icon, { attributes: true, attributeFilter: ['class'] }); chatWatched = icon; }
     const r = icon && icon.classList.contains('active') && rectOf(icon);
@@ -57,6 +66,7 @@ function mountBar(barEl) {
     setTimeout(() => icon.classList.remove('d-bump'), 520);
   }
   function place(animate) {
+    if (isSolid()) { solidStale = true; return; }
     placeChat(animate);
     const icon = iconFor(target());
     const r = icon && rectOf(icon);
@@ -128,7 +138,18 @@ function mountBar(barEl) {
     const restInk = rest ? getComputedStyle(rest).color : '';
     if (restInk && tNew > 0) now.animate([{ '--pm-switch-mark-on': restInk }, { '--pm-switch-mark-on': restInk }], { duration: tNew });
   }
-  const mo = new MutationObserver(() => place(true));
+  const schedulePlace = animate => {
+    if (animate) placeQueuedAnim = true;
+    if (placeQueued) return;
+    placeQueued = 1;
+    const run = () => { const anim = placeQueuedAnim; placeQueued = 0; placeQueuedAnim = false; place(anim); };
+    if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(run);
+    else queueMicrotask(run);
+  };
+  const mo = new MutationObserver(() => schedulePlace(true));
+  const onGone = () => { if (solidStale && !isSolid()) { solidStale = false; schedulePlace(false); } };
+  window.addEventListener('o55:solid-off', onGone);
+  window.addEventListener('o55:onboarding-gone', onGone);
   placeChat(false);
   if (slot) {
     mo.observe(slot, { attributes: true, attributeFilter: ['class'] });
@@ -151,8 +172,9 @@ function mountBar(barEl) {
   const onWidthRun = ev => {
     if (ev.target !== barEl || ev.propertyName !== 'width') return;
     cancelAnimationFrame(follow);
+    if (isSolid()) { solidStale = true; follow = 0; return; }
     const until = performance.now() + 1500;   /* a transition that never reports its end stops being followed */
-    const step = () => { place(false); follow = performance.now() < until ? requestAnimationFrame(step) : 0; };
+    const step = () => { if (isSolid()) { solidStale = true; follow = 0; return; } place(false); follow = performance.now() < until ? requestAnimationFrame(step) : 0; };
     follow = requestAnimationFrame(step);
   };
   const onWidthEnd = ev => {
@@ -166,9 +188,14 @@ function mountBar(barEl) {
   const more = lfMountMore();
   requestAnimationFrame(() => place(false));
   return {
-    panel() { place(true); },
+    panel() { schedulePlace(true); },
     destroy() {
       mo.disconnect(); mo2.disconnect(); chatMo.disconnect(); if (ro) ro.disconnect();
+      barEl.removeEventListener('focusin', onBarFocusIn);
+      barEl.removeEventListener('focusout', onBarFocusOut);
+      syncFocusClip(false);
+      window.removeEventListener('o55:solid-off', onGone);
+      window.removeEventListener('o55:onboarding-gone', onGone);
       cancelAnimationFrame(follow);
       barEl.removeEventListener('transitionrun', onWidthRun);
       barEl.removeEventListener('transitionend', onWidthEnd);

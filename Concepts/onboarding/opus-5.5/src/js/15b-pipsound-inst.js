@@ -197,13 +197,15 @@
   function prewarm(E, list, done) {
     const todo = list.filter(([n, m]) => DEF[n] && !E.cache.has(n + ':' + m));
     if (E.offline) { todo.forEach(([n, m]) => noteBuffer(E, n, m)); if (done) done(); return; }
+    if (!todo.length) { if (done) done(); return; }
     let i = 0;
     const step = () => {
+      if (typeof window !== 'undefined' && window.PM_LOOK_HOLD && window.PM_LOOK_HOLD.after && window.PM_LOOK_HOLD.after(step)) return;
       const t0 = performance.now();
-      while (i < todo.length && performance.now() - t0 < 7) { noteBuffer(E, todo[i][0], todo[i][1]); i++; }
+      while (i < todo.length && performance.now() - t0 < 6) { noteBuffer(E, todo[i][0], todo[i][1]); i++; }
       if (i < todo.length) setTimeout(step, 4); else if (done) done();
     };
-    step();
+    setTimeout(step, 0);
   }
 
   /* ------------------------------------------------------------------ live voices: the chip, a whistle of air */

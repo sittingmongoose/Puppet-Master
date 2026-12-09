@@ -18,6 +18,7 @@ function labelWidth(text, font, host, italic, active) {
   var focused = !!(active && host && host.closest && host.closest('.pmw-panel[data-focused]'));
   var key = font + '|' + (italic ? 'i|' : '') + (active ? (focused ? 'af|' : 'a|') : '') + text;
   if (measureCache[key] != null) return measureCache[key];
+  if (doc.documentElement.hasAttribute('data-o55-solid')) { solidStripDirty = true; return Math.ceil(text.length * 7); }
   if (!host) return Math.ceil(text.length * 7);
   var m = host._pmwMeasure;
   if (!m || !m.isConnected) {
@@ -35,7 +36,9 @@ function labelWidth(text, font, host, italic, active) {
 }
 if (doc.fonts && doc.fonts.addEventListener) doc.fonts.addEventListener('loadingdone', function () { measureCache = {}; render.schedule({ animate: false }); });
 var fontCache = { at: 0, value: '' };
+var solidStripDirty = false;
 function stripFont(stripEl) {
+  if (doc.documentElement.hasAttribute('data-o55-solid')) { solidStripDirty = true; return fontCache.value || 'normal 400 12px sans-serif'; }
   var now = Date.now();
   if (fontCache.value && now - fontCache.at < 500) return fontCache.value;
   var probe = stripEl;
@@ -44,6 +47,9 @@ function stripFont(stripEl) {
   fontCache.at = now;
   return fontCache.value;
 }
+function flushSolidStrip() { if (solidStripDirty && !doc.documentElement.hasAttribute('data-o55-solid')) { solidStripDirty = false; measureCache = {}; fontCache.value = ''; render.schedule({ animate: false, afterLayout: true }); } }
+window.addEventListener('o55:solid-off', flushSolidStrip);
+window.addEventListener('o55:onboarding-gone', flushSolidStrip);
 // a look change (theme, NieR and its parts, motion) can change every label's width: measure again and refit
 var insetGen = 0;
 bus.on('look', function () { measureCache = {}; fontCache.value = ''; insetGen++; render.schedule({ animate: false, afterLayout: true }); });

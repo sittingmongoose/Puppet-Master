@@ -692,18 +692,26 @@
       var strip = opts.strip, ink = opts.ink, getActive = opts.getActive;
       var axis = opts.axis === 'v' ? 'v' : 'h';
       if (!strip || !ink || typeof getActive !== 'function') return null;
-      var inkShown = true;   /* O55 (B1): drawn? read after layout, at load and on each look change; hidden, it snaps */
-      var readShown = function () { var was = inkShown; try { inkShown = getComputedStyle(ink).opacity !== '0'; } catch (eI) { inkShown = true; }
-        if (inkShown && !was) { var at = getActive(); if (at) snap(at); } };   /* shown again: on the active item exactly */
+      var inkShown = true, inkSolidDirty = false;   /* O55 (B1): drawn? read after layout, at load and on each look change; hidden, it snaps */
+      var readShown = function () {
+        if (document.documentElement.hasAttribute('data-o55-solid') && ink.closest && ink.closest('body > [data-o55-held], [data-o55-box]')) { inkSolidDirty = true; return; }
+        inkSolidDirty = false;
+        var was = inkShown; try { inkShown = getComputedStyle(ink).opacity !== '0'; } catch (eI) { inkShown = true; }
+        if (inkShown && !was) { var at = getActive(); if (at) snap(at); }
+      };   /* shown again: on the active item exactly */
       var shownSoon = function () { if (!ink.isConnected) return; if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(readShown); else requestAnimationFrame(readShown); };
+      var shownOnGone = function () { if (inkSolidDirty) { inkSolidDirty = false; shownSoon(); } };
       shownSoon();
       /* one observer for every attached ink (a segment strip made again attaches again): an ink no longer in the page
          is dropped from it at the next look change, so nothing keeps its closure alive (landing review SH8-1) */
       var shownReg = attach._o55Shown || (attach._o55Shown = { list: [], mo: null });
-      shownReg.list.push({ ink: ink, soon: shownSoon });
+      shownReg.list.push({ ink: ink, soon: shownSoon, gone: shownOnGone });
       if (!shownReg.mo) try {
         shownReg.mo = new MutationObserver(function () { shownReg.list = shownReg.list.filter(function (r) { return r.ink.isConnected; }); for (var si = 0; si < shownReg.list.length; si++) shownReg.list[si].soon(); });
         shownReg.mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-lg', 'data-o55-nier'] });
+        var flushShownReg = function () { shownReg.list = shownReg.list.filter(function (r) { return r.ink.isConnected; }); for (var si = 0; si < shownReg.list.length; si++) shownReg.list[si].gone(); };
+        window.addEventListener('o55:solid-off', flushShownReg);
+        window.addEventListener('o55:onboarding-gone', flushShownReg);
       } catch (eM) {}
       var pos = {
         a: null, s: null, va: 0, vs: 0, raf: 0,
@@ -893,10 +901,17 @@
   (function () {
     var strip = document.querySelector('.title-bar .page-tabs');
     var ink = strip && strip.querySelector('.page-tab-ink');
-    var inkShown = true;   /* O55 (B1): drawn? read after layout, at load and on each look change */
-    function readInkShown() { var was = inkShown; try { inkShown = !!ink && getComputedStyle(ink).opacity !== '0'; } catch (eI) { inkShown = true; }
-      if (inkShown && !was) { var at = strip.querySelector('.page-tab.active'); if (at) snap(at); } }   /* shown again: on the tab exactly */
+    var inkShown = true, inkSolidDirty = false;   /* O55 (B1): drawn? read after layout, at load and on each look change */
+    function readInkShown() {
+      if (document.documentElement.hasAttribute('data-o55-solid')) { inkSolidDirty = true; return; }
+      inkSolidDirty = false;
+      var was = inkShown; try { inkShown = !!ink && getComputedStyle(ink).opacity !== '0'; } catch (eI) { inkShown = true; }
+      if (inkShown && !was) { var at = strip.querySelector('.page-tab.active'); if (at) snap(at); }
+    }   /* shown again: on the tab exactly */
     function inkSoon() { if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(readInkShown); else requestAnimationFrame(readInkShown); }
+    var flushPageInk = function () { if (inkSolidDirty && !document.documentElement.hasAttribute('data-o55-solid')) { inkSolidDirty = false; inkSoon(); } };
+    window.addEventListener('o55:solid-off', flushPageInk);
+    window.addEventListener('o55:onboarding-gone', flushPageInk);
     if (ink) { inkSoon(); try { new MutationObserver(inkSoon).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-lg', 'data-o55-nier'] }); } catch (eM) {} }
     if (!strip || !ink || !window.PM_PAGES || !window.PM_PAGES.go) return;
 
@@ -1097,6 +1112,7 @@
     }
     function cachePanelRect(panel) {
       if (!panel || !panel.classList.contains('active')) return null;
+      if (document.documentElement.hasAttribute('data-o55-solid')) return pageRects.get(panel) || null;
       var rect = readPanelRect(panel); pageRects.set(panel, rect); return rect;
     }
     function cacheActiveRect() { return cachePanelRect(panelFor(window.PM_PAGES.current)); }

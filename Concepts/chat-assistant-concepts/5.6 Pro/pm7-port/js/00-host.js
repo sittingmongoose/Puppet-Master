@@ -146,20 +146,31 @@
      11-motion-start.js). The hosts take the new data-theme at once, so the chat's colours change with the page's by CSS;
      its hooks (app.js redraws the whole chat for a look: 515 ms on the VM, most of it the first read of the page's new
      layout) wait until the reveal has ended, and then run once for the look the page has then. */
-  var toldTheme = null;
+  var toldTheme = null, themeQueued = false;
   function tellTheme() {
+    themeQueued = false;
     var t = root.getAttribute('data-theme');
     if (t === toldTheme) return;
     toldTheme = t;
     themeFns.forEach(function (fn) { try { fn(t); } catch (err) { console.error('[pm56] theme hook failed', err); } });
+  }
+  function scheduleTellTheme() {
+    if (themeQueued) return;
+    themeQueued = true;
+    /* Run theme hooks in a microtask right after PM_AFTER_LAYOUT's read-only callbacks finish, so any writes never
+       force a synchronous layout on readers that follow in the same flush. PM_LOOK_HOLD still holds them through
+       a look reveal and fires them right after finished (perf-look-change contract). */
+    var kick = function () { queueMicrotask(tellTheme); };
+    if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(kick);
+    else requestAnimationFrame(tellTheme);
   }
   if (typeof MutationObserver === 'function') {
     toldTheme = root.getAttribute('data-theme');
     new MutationObserver(function () {
       syncTheme();
       var L = window.PM_LOOK_HOLD;
-      if (L && L.after && L.after(tellTheme)) return;
-      tellTheme();
+      if (L && L.after && L.after(scheduleTellTheme)) return;
+      scheduleTellTheme();
     }).observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   }
 

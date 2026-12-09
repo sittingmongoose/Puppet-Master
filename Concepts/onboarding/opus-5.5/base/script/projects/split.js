@@ -1758,7 +1758,7 @@
   }
 
   /* ------------------------------------------------------------------ render */
-  function render() {
+  function render(opts) {
     if (!C || !C.els.shell) return;
     const fk = focusKey();
     ensureSelection();
@@ -1778,15 +1778,19 @@
       C.swap = false;
       // a short arrival for the new page's contents (each look's own voice in c.css). The mark is on the shell, never
       // on a sheet: the animation moves what is inside the sheets, not the sheets themselves
-      E.shell.removeAttribute('data-swap');
-      void E.shell.offsetWidth;
-      if (!PJX.reduced()) { E.shell.setAttribute('data-swap', ''); clearTimeout(C.swapT); C.timers.delete(C.swapT); C.swapT = later(() => E.shell.removeAttribute('data-swap'), 460); }
+      const hadSwap = E.shell.hasAttribute('data-swap');
+      if (hadSwap) E.shell.removeAttribute('data-swap');
+      if (!PJX.reduced()) {
+        if (hadSwap) void E.shell.offsetWidth;
+        E.shell.setAttribute('data-swap', ''); clearTimeout(C.swapT); C.timers.delete(C.swapT); C.swapT = later(() => E.shell.removeAttribute('data-swap'), 460);
+      }
     }
     C.lastSel = C.sel;
     C.lastOrder = visualOrder().map((p) => p.id);
     trackReview();
     restoreFocus(fk);
-    fitHead();
+    if (!(opts && opts.fromRO) && typeof W.PM_AFTER_LAYOUT === 'function') W.PM_AFTER_LAYOUT(fitHeadLater);
+    else fitHead();
   }
   function trackReview() {
     const review = C.els.body.querySelector('.pjxc-review');
@@ -1810,6 +1814,7 @@
     if (!t || C.narrow) return;
     if (t.scrollWidth > t.clientWidth + 1) E.head.setAttribute('data-tight', '');
   }
+  const fitHeadLater = () => { if (C) fitHead(); };
   let raf = 0;
   const soon = () => { if (raf) return; raf = W.requestAnimationFrame(() => { raf = 0; render(); }); };
 
@@ -1905,12 +1910,12 @@
   /* The title bar's notes (#rsStage, PM Notify) drop over the page head's actions. While this page shows, they take no
      pointer and sit at the bottom right of the page instead, as they do on Usage (style contract §1). Only the
      standalone translate property is written, so the app's own motion of the stage still composes with it. */
-  function placeNotes() {
+  let notesQueued = false;
+  function placeNotesRects() {
+    notesQueued = false;
     if (!C) return;
     const B = D.body, rs = D.getElementById('rsStage'), pnl = D.getElementById('panel-projects');
-    const on = !!(rs && pnl && pnl.classList.contains('active') && C.root.offsetParent);
-    if (!on) { if (B.hasAttribute('data-pjxc-page')) { B.removeAttribute('data-pjxc-page'); B.style.removeProperty('--pjxc-rs-x'); B.style.removeProperty('--pjxc-rs-y'); } return; }
-    B.setAttribute('data-pjxc-page', '');
+    if (!rs || !pnl || !pnl.classList.contains('active') || !C.root || !C.root.isConnected || !C.els || !C.els.scroll) return;
     const r = rs.getBoundingClientRect(), sc = C.els.scroll.getBoundingClientRect();
     if (!r.height) return;
     const cx = parseFloat(B.style.getPropertyValue('--pjxc-rs-x')) || 0, cy = parseFloat(B.style.getPropertyValue('--pjxc-rs-y')) || 0;
@@ -1918,25 +1923,52 @@
     B.style.setProperty('--pjxc-rs-x', Math.min(0, x) + 'px');
     B.style.setProperty('--pjxc-rs-y', Math.max(0, y) + 'px');
   }
+  function placeNotes() {
+    if (!C) return;
+    const B = D.body, rs = D.getElementById('rsStage'), pnl = D.getElementById('panel-projects');
+    const on = !!(rs && pnl && pnl.classList.contains('active') && C.root && C.root.isConnected);
+    if (!on) {
+      if (B.hasAttribute('data-pjxc-page')) {
+        B.removeAttribute('data-pjxc-page');
+        B.style.removeProperty('--pjxc-rs-x');
+        B.style.removeProperty('--pjxc-rs-y');
+      }
+      return;
+    }
+    if (!B.hasAttribute('data-pjxc-page')) B.setAttribute('data-pjxc-page', '');
+    if (!rs.firstElementChild) return;
+    if (notesQueued) return;
+    notesQueued = true;
+    if (typeof W.PM_AFTER_LAYOUT === 'function') W.PM_AFTER_LAYOUT(placeNotesRects);
+    else W.requestAnimationFrame(placeNotesRects);
+  }
 
   PJX.split = {
     setVisible(on) { C?.watchNotes?.(on); },
+    syncLook() {
+      if (!C) return;
+      if (C.els.paste) setAttr(C.els.paste, 'placeholder', C.narrow ? W_('np.paste.phNarrow') : PJX.stepped() ? W_('np.paste.phStepped') : W_('np.paste.ph'));
+      if (W.PM_PAGES?.current === 'projects' && !D.documentElement.hasAttribute('data-o55-solid')) {
+        if (typeof W.PM_AFTER_LAYOUT === 'function') W.PM_AFTER_LAYOUT(fitHeadLater);
+        else fitHead();
+      } else PJX.S.dirty = true;
+    },
     session: () => C && C.s,
     state: () => C,
     select: (id) => C && select(id),
     openForm(id, kind) { const p = PJX.get(id); if (C && p) openForm(p, kind); },
     mount(root) {
       C = fresh(root);
-      build(root);
       C.width = root.getBoundingClientRect().width;
       C.narrow = C.width > 0 && C.width < NARROW;
+      build(root);
       if (W.ResizeObserver) {
         C.ro = new W.ResizeObserver((ents) => {
           const w = ents[0].contentRect.width; if (!w) return;
           const was = C.width; C.width = w;
           if ((was < 330) !== (w < 330) && (C.mode === 'new' || C.mode === 'move')) soon();
           const n = w < NARROW;
-          if (n !== C.narrow) { C.narrow = n; if (!n) C.drawer = false; render(); } else fitHead();
+          if (n !== C.narrow) { C.narrow = n; if (!n) C.drawer = false; render({ fromRO: true }); } else fitHead();
         });
         C.ro.observe(root);
         C.reviewObserver = new W.ResizeObserver(fitReview);
@@ -1966,11 +1998,16 @@
           if (p && op.kind === 'move') { delete C.repair[p.id]; delete C.repairOpen[p.id]; }
           if (p && op.kind === 'resume') { delete C.resume[p.id]; C.flash[p.id] = { title: p.name + ' is ready', text: 'Setup finished. Nothing was made twice.', plan: true }; }
         }
-        soon();
+        if (W.PM_PAGES?.current === 'projects') soon();
+        else PJX.S.dirty = true;
       }));
       C.offs.push(PJX.on('change', (e) => {
         // the undo strip appears after parts.js has noted the removal, which is after the core's own re-render
-        if (e && e.why === 'remove') { render(); later(render, 15300); }
+        if (e && e.why === 'remove') {
+          if (W.PM_PAGES?.current === 'projects') render();
+          else PJX.S.dirty = true;
+          later(() => { if (W.PM_PAGES?.current === 'projects') render(); else PJX.S.dirty = true; }, 15300);
+        }
       }));
       C.offs.push(PJX.on('need-chat', (e) => {
         if (!C || !e || !e.id) return;

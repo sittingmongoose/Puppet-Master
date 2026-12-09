@@ -235,7 +235,8 @@
        drawn, and a rect read there lays out the whole locked root: the chat's more menus did, 2 reads at +100-140 ms
        after a Settings click on the 3090 (T9b). The selector match reads no style. */
     var PARKED = 'html:not([data-o55-tour]) #chatPanel[data-pm56="on"] > .float-content.pm6-chat-root';
-    function drawn(e) { return !e.closest(PARKED) && e.getClientRects().length > 0; }
+    function solidHeld(e) { return !!(e && root.hasAttribute('data-o55-solid') && e.closest && e.closest('body > [data-o55-held], [data-o55-box]')); }
+    function drawn(e) { return !solidHeld(e) && !e.closest(PARKED) && e.getClientRects().length > 0; }
     function anyPopup() {
       var open = false;
       if (!popWatch) { var l = document.querySelectorAll(POPUP); for (var i = 0; i < l.length && !open; i++) open = drawn(l[i]); return open; }
@@ -306,6 +307,7 @@
       for (var i = 0; i < list.length && out.length < CAP; i++) {
         var el = list[i];
         if (outer && outer.contains(el)) continue;   /* nested: the outer box owns it */
+        if (solidHeld(el)) continue;
         if (valid(el)) { out.push(el); outer = el; }
       }
       return out;
@@ -369,7 +371,9 @@
     function readRects() {
       var changed = false;
       for (var i = 0; i < cands.length; i++) {
-        var c = cands[i], r = c.el.getBoundingClientRect(), s = ST.get(c.el), d = shiftOf(c.el, s), dx = d ? d[0] : 0, dy = d ? d[1] : 0;
+        var c = cands[i];
+        if (solidHeld(c.el)) continue;
+        var r = c.el.getBoundingClientRect(), s = ST.get(c.el), d = shiftOf(c.el, s), dx = d ? d[0] : 0, dy = d ? d[1] : 0;
         stats.rects++;
         /* the rest rect: the rendered rect less the translate on top of it */
         var l = r.left - dx, t = r.top - dy;
@@ -509,9 +513,10 @@
     function start() { if (!running) { running = true; lastT = performance.now(); raf(tick); } }
 
     function tick(now) {
-      /* under a look's cover the moves hold where they are and read nothing (the page's style is the look's restyle,
-         still pending); they go on from there once it starts to go */
-      if (covered()) { lastT = now; raf(tick); return; }
+      /* under a look's cover, or while a look change's post-layout retoken is already queued for this frame, hold reads
+         until layout finishes so we never force a whole-page restyle before the browser's own pass */
+      if (covered() || root.hasAttribute('data-o55-vt-still') || root.hasAttribute('data-pm-page-transition')) { lastT = now; raf(tick); return; }
+      if (tokensDirty && tokenFrame) { lastT = now; running = false; return; }
       var t0 = performance.now();
       phase.tokens = phase.scope = false; phase.rects = stats.rects;
       try { frame(now); } catch (err) {
@@ -615,7 +620,9 @@
       glowUpdate(hc, vis);
       var travelling = frameUpdate(hc, vis, dt, reduced, now);
 
-      if (cached || defer || reread || enter || (wasMoved && now - rectsAt > 1000)) afterFrameSoon();
+      /* Do not immediately re-read every candidate rect via MessageChannel when this frame just ran readRects()
+         (eliminates duplicate 2x getBoundingClientRect bursts during animations and look switches). */
+      if (cached || defer || (!reread && enter) || (!reread && wasMoved && now - rectsAt > 1000)) afterFrameSoon();
       if (springs.size || travelling || moved) raf(tick); else running = false;
     }
 
@@ -1106,7 +1113,7 @@
         for (var k in T) { if (T[k].glow) g = true; if (T[k].frame) f = true; }
         if (g) ensureGlow();
         if (f) ensureFrame();
-        stampBusy = true; stampLast = null; stampUp = null; stampRegion = null;
+        stampBusy = true; solidSkipped = false; stampLast = null; stampUp = null; stampRegion = null;
         stampWalk = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_ELEMENT);
         stampNext = stampWalk.nextNode();
         if (spent()) { idle(stampRun); return; }
@@ -1114,7 +1121,8 @@
       var n = 0, el = stampNext;
       while (el) {
         var next, skip = false;
-        if (el.matches(SEL) && valid(el)) {
+        if (solidHeld(el)) { solidSkipped = true; next = stampAfter(el); skip = true; }
+        else if (el.matches(SEL) && valid(el)) {
           if (!el.hasAttribute('data-pmh-kind')) { el.setAttribute('data-pmh-kind', kindOf(el)); stats.writes++; stats.stamped = (stats.stamped || 0) + 1; n++; }
           next = stampAfter(el); skip = true;
         } else { stampWalk.currentNode = el; next = stampWalk.nextNode(); }
@@ -1126,7 +1134,7 @@
       stampUp = null;
       if (el) { stampUp = []; for (var up = el.parentElement; up; up = up.parentElement) stampUp.push(up); }
       for (var q = kindQueue.length - 1; q >= 0; q--) if (kindQueue[q].hasAttribute('data-pmh-kind')) kindQueue.splice(q, 1);
-      if (el) idle(stampRun); else { stampBusy = false; stampWalk = null; stampLast = null; stampUp = null; stats.stampRuns = (stats.stampRuns || 0) + 1; }
+      if (el) idle(stampRun); else { stampBusy = false; stampWalk = null; stampLast = null; stampUp = null; stats.stampRuns = (stats.stampRuns || 0) + 1; if (solidSkipped && !root.hasAttribute('data-o55-solid')) { solidSkipped = false; stampSoon(300); } }
     }
 
     /* software rendering: asked twice, late and off the main thread (the worker answers within a few seconds; where no
@@ -1139,11 +1147,15 @@
       } catch (_) {}
     }
     /* idle work goes through the page's one admission (PM_BUSY.idle, 11-motion-start.js): never inside a held drag (F3-3) */
+    var solidSkipped = false;
     var idle = function (fn) {
       var B = window.PM_BUSY;
-      if (B && typeof B.idle === 'function') { B.idle(fn, 1500); return; }
+      if (B && typeof B.idle === 'function') { B.idle(fn, 1500, { onb: true }); return; }
       if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 1500 }); else setTimeout(fn, 0);
     };
+    var flushSolidStamp = function () { if (solidSkipped && !root.hasAttribute('data-o55-solid') && !stampBusy && !stampTimer) { solidSkipped = false; stampSoon(300); } };
+    window.addEventListener('o55:solid-off', flushSolidStamp);
+    window.addEventListener('o55:onboarding-gone', flushSolidStamp);
     stampSoon(1200);
     setTimeout(function () { idle(askSoft); }, 2500);
     setTimeout(function () { idle(askSoft); }, 6500);

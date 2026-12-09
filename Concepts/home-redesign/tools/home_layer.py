@@ -105,7 +105,7 @@ APP_PATCHES = [
     # panel body's pending layout in an unrelated rail measurement. Actual rail releases and window resizes retain
     # the original pass; the PointerEvent and its compatibility MouseEvent share the input timestamp.
     ("document.addEventListener('mouseup', function () { remeasureOpenAccordions(); });",
-     "document.addEventListener('mouseup', function (ev) { if (window.PMW && PMW.gesture && PMW.gesture.releasedAt === ev.timeStamp) return; remeasureOpenAccordions(); });",
+     "document.addEventListener('mouseup', function (ev) { if ((window.PMW && PMW.gesture && PMW.gesture.releasedAt === ev.timeStamp) || document.documentElement.hasAttribute('data-o55-solid') || document.documentElement.hasAttribute('data-o55-open')) return; var t = ev.target; if (t && t.closest && !t.closest('#sidePanelSlot')) return; remeasureOpenAccordions(); }); if (window.PM_ON_DRAGEND) window.PM_ON_DRAGEND(remeasureOpenAccordions);",
      'panel release skips unrelated rail accordion measure'),
     ("  function homeActive() { return activePage() === 'dashboard'; }",
      "  function homeActive() { return false; }"

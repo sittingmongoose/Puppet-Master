@@ -19,13 +19,28 @@
     const toasts = page.querySelector('.toast-stack');
     return !!(toasts && toasts.childElementCount && toasts.getClientRects().length);
   }
-  function promote() {
-    clearTimeout(dropTimer);
+  let promoteQueued = false, promoteGen = 0, queuedGen = 0;
+  function promoteNow() {
+    const gen = queuedGen;
+    promoteQueued = false;
+    if (gen !== promoteGen) return;
     const page = pageInFront();
     if (!page || page.classList.contains('pm-page-layer') || page.classList.contains('pm8-page-in') || overlayShown(page)) return;
     page.classList.add('pm-page-layer');
   }
+  function promote() {
+    clearTimeout(dropTimer);
+    const gen = ++promoteGen;
+    queuedGen = gen;
+    if (typeof window.PM_AFTER_LAYOUT === 'function') {
+      if (!promoteQueued) { promoteQueued = true; window.PM_AFTER_LAYOUT(promoteNow); }
+      return;
+    }
+    promoteNow();
+  }
   function drop() {
+    ++promoteGen;
+    promoteQueued = false;
     document.querySelectorAll('.primary-content > .page.pm-page-layer').forEach((p) => {
       if (!p.classList.contains('pm8-page-out')) p.classList.remove('pm-page-layer');
     });
@@ -35,15 +50,27 @@
      film harness reaches the tab 60 ms before its press, and the page's raster then fell on the press, P1000 round 5).
      Its edge is read once and again after a resize, from the title bar's box. */
   const NEAR = 72;
-  let edge = -1, near = false;
-  const readEdge = () => { const bar = document.querySelector('.title-bar'); const r = bar && bar.getBoundingClientRect(); edge = r && r.height ? r.bottom + NEAR : 0; };
+  let edge = -1, edgeQueued = false, near = false;
+  const readEdgeNow = () => {
+    edgeQueued = false;
+    const bar = document.querySelector('.title-bar');
+    const r = bar && bar.getBoundingClientRect();
+    edge = r && r.height ? r.bottom + NEAR : 116;
+  };
+  const queueEdge = () => {
+    if (edgeQueued) return;
+    edgeQueued = true;
+    if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(readEdgeNow);
+    else requestAnimationFrame(readEdgeNow);
+  };
   window.addEventListener('resize', () => { edge = -1; }, { passive: true });
   document.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
-    if (edge < 0) readEdge();
-    const inBand = e.clientY <= edge;
+    if (edge < 0) queueEdge();
+    const curEdge = edge < 0 ? 116 : edge;
+    const inBand = e.clientY <= curEdge;
     if (inBand && !near) { near = true; promote(); }
-    else if (!inBand && near && e.clientY > edge + 40) { near = false; dropSoon(); }
+    else if (!inBand && near && e.clientY > curEdge + 40) { near = false; dropSoon(); }
   }, { capture: true, passive: true });
   document.addEventListener('pointerover', (e) => { if (tabOf(e.target)) promote(); }, true);
   document.addEventListener('pointerout', (e) => { if (tabOf(e.target) && !tabOf(e.relatedTarget) && !near) dropSoon(); }, true);

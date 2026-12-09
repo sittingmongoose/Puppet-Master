@@ -582,8 +582,31 @@
   function fitReset(b) { b._pmuHeadFold = false; b._pmuHidden = 0; b._pmuFitDone = false; b._pmuPre = null; b._pmuFolded = []; b._pmuFoldedNotes = []; b._pmuGrown = false; b._pmuMoreHome = null; }
   C.fitReset = fitReset;
   var NOT_ROW = /pmu-(cfoot|note|factrow|efflegend|effspark|kpitrend|kpifoot|agbeyond|setupnote|effcost|swfam)/;
+  var solidFitDeferred = [];
+  function flushSolidFits() {
+    if (!solidFitDeferred.length || document.documentElement.hasAttribute('data-o55-solid')) return;
+    var run = function () {
+      var todo = solidFitDeferred.splice(0).filter(function (b) { return b && b.isConnected; });
+      if (todo.length) fitFlush(todo);
+    };
+    if (typeof window.PM_AFTER_LAYOUT === 'function') requestAnimationFrame(function () { window.PM_AFTER_LAYOUT(run); });
+    else requestAnimationFrame(run);
+  }
+  window.addEventListener('o55:solid-off', flushSolidFits);
+  window.addEventListener('o55:onboarding-gone', flushSolidFits);
   function fitFlush(list) {
-    var items = list || fitQueue.splice(0), touched = [], items0 = items;
+    var items = list || fitQueue.splice(0), touched = [], items0;
+    if (document.documentElement.hasAttribute('data-o55-solid')) {
+      var live = [];
+      items.forEach(function (b) {
+        if (b && b.closest && b.closest('body > [data-o55-held], [data-o55-box]')) {
+          if (solidFitDeferred.indexOf(b) < 0) solidFitDeferred.push(b);
+        } else live.push(b);
+      });
+      items = live;
+      if (!items.length) return;
+    }
+    items0 = items;
     for (var pass = 0; pass < 12 && items.length; pass++) {
       /* one read phase over every body of the pass (overflow and the rows each one gives up), then the writes */
       var over = items.filter(function (b) { return b.isConnected && b.clientHeight > 0 && b.scrollHeight > b.clientHeight + 1; });   /* the census flags more than 1 px */

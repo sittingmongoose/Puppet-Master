@@ -2663,14 +2663,14 @@
 .d-abring, .d-abclip { display: none; }
 @supports (anchor-name: --d-abfocus) {
   [data-rail-skin="d"] #activityBar:focus-within { anchor-name: --d-abbar; }
-  [data-rail-skin="d"]:not([data-o55-nier-parts~="brackets"]) .d-abclip {
+  [data-rail-skin="d"]:not([data-o55-nier-parts~="brackets"]) .d-abclip.is-focus {
     display: block; position: fixed; z-index: 2147483100; pointer-events: none; margin: 0; padding: 0; border: 0;
     position-anchor: --d-abbar; left: anchor(left, -99px); right: anchor(right, 100vw);
     top: calc(anchor(top, -99px) + var(--d-abbar-b, 0px)); bottom: calc(anchor(bottom, 100vh) + var(--d-abbar-b, 0px));
     clip-path: inset(0);
   }
   [data-rail-skin="d"][data-lg="on"][data-theme^="glass"] .d-abclip { --d-abbar-b: 1px; }
-  [data-rail-skin="d"]:not([data-o55-nier-parts~="brackets"]) .d-abring {
+  [data-rail-skin="d"]:not([data-o55-nier-parts~="brackets"]) .d-abclip.is-focus > .d-abring {
     display: block; position: fixed; z-index: 2147483100; pointer-events: none; margin: 0; padding: 0; border: 0; box-sizing: border-box;
     position-anchor: --d-abfocus; top: anchor(top, -99px); left: anchor(left, -99px); width: anchor-size(width, 0px); height: anchor-size(height, 0px);
     position-visibility: anchors-visible; border-radius: var(--d-Rbar);

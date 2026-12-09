@@ -135,7 +135,7 @@
     // no data-pip-px from the host: the drawing's tier (and the below-12 px still rule) follow the size it renders at
     if (!(+el.getAttribute('data-pip-px') > 0)) { const w = Math.round(el.getBoundingClientRect().width); if (w > 0) el.setAttribute('data-pip-px', String(w)); }
     if (!el.hasAttribute('aria-hidden')) el.setAttribute('aria-hidden', 'true');
-    if (!drawn(el)) draw(el);
+    if (!drawn(el) || el.__pmlStale) { el.__pmlStale = false; draw(el); }
     sweep();
     if (stillFor(el)) { set(el, 'still'); live.add(el); return; }
     if (busyNow(el)) { set(el, 'wait'); waiting.add(el); return; }
@@ -151,7 +151,11 @@
       if (!el.isConnected) { io.unobserve(el); live.delete(el); el.__pmlVis = false; return; }
       el.__pmlVis = e.isIntersecting;
       if (!e.isIntersecting) { pending.delete(el); if (el.getAttribute('data-pml-run') === 'on') set(el, 'off'); }
-      else if (el.getAttribute('data-pml-run') !== 'on' && D.visibilityState !== 'hidden' && !away) start(el);
+      else {
+        if (el.__pmlStale) { el.__pmlStale = false; el.setAttribute('data-pml-redraw', ''); draw(el); }
+        if (stillFor(el)) { set(el, 'still'); return; }
+        if (el.getAttribute('data-pml-run') !== 'on' && D.visibilityState !== 'hidden' && !away) start(el);
+      }
     });
   }
   function sweep() {
@@ -164,8 +168,27 @@
   function holdAll() { live.forEach((el) => { pending.delete(el); if (el.getAttribute('data-pml-run') === 'on') set(el, 'off'); }); }
   function resumeAll() {
     if (D.visibilityState === 'hidden' || away) return;
-    live.forEach((el) => { if (el.isConnected && el.getAttribute('data-pml-run') === 'off' && el.__pmlVis !== false) start(el); });
+    live.forEach((el) => {
+      if (!el.isConnected) return;
+      if (el.__pmlStale && el.__pmlVis !== false && !loaderParked(el)) { el.__pmlStale = false; el.setAttribute('data-pml-redraw', ''); draw(el); }
+      if (el.getAttribute('data-pml-run') === 'off' && el.__pmlVis !== false) start(el);
+    });
   }
+  function loaderParked(el) {
+    if (D.documentElement.hasAttribute('data-o55-solid') && el.closest('body > [data-o55-held], [data-o55-box]')) return true;
+    return !!el.closest('[hidden], .primary-content > .page:not(.active):not(.pm8-page-out), #sidePanelSlot.hidden, #sidePanelSlot > .side-panel-view:not(.active), [data-pane].pm-hidden');
+  }
+  function flushStaleLoaders() {
+    if (D.documentElement.hasAttribute('data-o55-solid')) return;
+    [...live, ...waiting].forEach((el) => {
+      if (!el.isConnected || !el.__pmlStale || loaderParked(el)) return;
+      el.__pmlStale = false; el.setAttribute('data-pml-redraw', ''); draw(el);
+      if (stillFor(el)) { set(el, 'still'); return; }
+      if (el.getAttribute('data-pml-run') === 'on') start(el);
+    });
+  }
+  W.addEventListener('o55:solid-off', flushStaleLoaders);
+  W.addEventListener('o55:onboarding-gone', flushStaleLoaders);
 
   /* the opt-in, found when it is first styled (pm-loader.css runs pml-arm on an unarmed loader) */
   D.addEventListener('animationstart', (e) => { if (e.animationName === 'pml-arm') arm(e.target); }, true);
@@ -204,6 +227,8 @@
     lastSpeed = L.clock.speed();
     [...live, ...waiting].forEach((el) => {
       if (!el.isConnected) return;
+      if (el.__pmlVis === false || loaderParked(el)) { el.__pmlStale = true; return; }
+      el.__pmlStale = false;
       el.setAttribute('data-pml-redraw', '');
       draw(el);
       if (stillFor(el)) { set(el, 'still'); return; }

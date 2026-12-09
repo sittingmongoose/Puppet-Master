@@ -1937,7 +1937,8 @@
     if (warmT || warm || !PMU.board) return;
     warmT = setTimeout(function () {
       warmT = 0;
-      (window.requestIdleCallback || function (fn) { return setTimeout(fn, 0); })(warmNow, { timeout: 4000 });
+      if (window.PM_BUSY && typeof window.PM_BUSY.idle === 'function') window.PM_BUSY.idle(warmNow, 4000, { quiet: 1200 });
+      else (window.requestIdleCallback || function (fn) { return setTimeout(fn, 0); })(warmNow, { timeout: 4000 });
     }, (ms == null ? 1500 : ms) * M.speed());
   }
   function warmNow() {
@@ -1948,7 +1949,7 @@
        where what the board reads can change (leaving it warms again) */
     var sp = document.getElementById('panel-settings');
     if (sp && sp.classList.contains('active')) return;
-    if (document.hidden || root.hasAttribute('data-o55-open') || root.hasAttribute('data-o55-tour') || root.hasAttribute('data-pm-page-transition') || (document.body && document.body.classList.contains('pm-resizing'))) { warmSoon(1200); return; }
+    if (document.hidden || root.hasAttribute('data-o55-open') || root.hasAttribute('data-o55-solid') || root.hasAttribute('data-o55-tour') || root.hasAttribute('data-pm-page-transition') || (document.body && document.body.classList.contains('pm-resizing')) || (window.PM_LOOK_COVERED && window.PM_LOOK_COVERED()) || (window.PM_LOOK_HOLD && window.PM_LOOK_HOLD()) || (window.PM_THEME_TRANSITION && window.PM_THEME_TRANSITION.busy && window.PM_THEME_TRANSITION.busy())) { warmSoon(1200); return; }
     /* no GPU, or the no-GPU profile forced (?pmu-soft=1): nothing is warmed */
     if (typeof softwareRendered === 'function' && softwareRendered()) { rasterLog.skipped = /[?&]pmu-soft=1\b/.test(location.search) ? 'soft' : 'software'; return; }
     var box = warmBox(panel); if (!box) { warmSoon(2000); return; }
@@ -2961,7 +2962,7 @@
      (PM_AFTER_LAYOUT, the shell's), so the check forces no style */
   function pageHeld() {
     var p = document.getElementById('panel-usage');
-    if (!p || !p.getAnimations) return false;
+    if (!p || !p.getAnimations || !p.classList.contains('pm8-page-in')) return false;
     return p.getAnimations().some(function (a) { return a.animationName === 'pm8-page-in' && a.playState === 'paused'; });
   }
   /* the page's own entrance is still to play or playing (not ended, not cut short) */

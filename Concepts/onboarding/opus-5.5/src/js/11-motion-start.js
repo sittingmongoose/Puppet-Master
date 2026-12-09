@@ -63,8 +63,8 @@
       if (!open) return;
       open = false;
       if (--lookHolds > 0) return;
-      /* past the frame of the transition's own end restyle, then the slices */
-      requestAnimationFrame(() => requestAnimationFrame(lookSlice));
+      /* past the frame of the transition's own end restyle, then the slices (and wake any idle jobs parked only on lookHolds) */
+      requestAnimationFrame(() => requestAnimationFrame(() => { lookSlice(); if (idleParked.size) idleResume(); }));
     };
   };
   /* PM_AFTER_LAYOUT(fn): fn runs in the coming frame after its style and layout, before its paint (a ResizeObserver
@@ -255,31 +255,50 @@
      handle: cancel() drops the job wherever it is (asked, or parked for the drag's end). */
   const idleAsked = new Set(), idleParked = new Set();
   let idleWaiting = false;
+  const idleHoldWhy = (allowOnb) => {
+    if (dragging()) return 'drag';
+    if (busyRoot.hasAttribute('data-pm-page-transition')) return 'page';
+    if (!allowOnb && (busyRoot.hasAttribute('data-o55-solid') || busyRoot.hasAttribute('data-o55-open'))) return 'onboarding';
+    try { if (typeof window.PM_LOOK_HOLD === 'function' && window.PM_LOOK_HOLD()) return 'look-hold'; } catch (_) {}
+    try { if (typeof window.PM_LOOK_COVERED === 'function' && window.PM_LOOK_COVERED()) return 'look-cover'; } catch (_) {}
+    try { const t = window.PM_THEME_TRANSITION; if (t && typeof t.busy === 'function' && t.busy()) return 'theme'; } catch (_) {}
+    return '';
+  };
   const idleResume = () => {
     idleWaiting = false;
-    if (dragging()) { idleWait(); return; }
     const jobs = [...idleParked]; idleParked.clear();
-    for (const job of jobs) if (!job.dead) job.ask();
+    let anyLeft = false;
+    for (const job of jobs) {
+      if (job.dead) continue;
+      if (idleHoldWhy(job.onb)) { idleParked.add(job); anyLeft = true; }
+      else job.ask();
+    }
+    if (anyLeft) idleWait();
   };
   const idleWait = () => { if (idleWaiting) return; idleWaiting = true; window.PM_BUSY(); window.addEventListener('pm-idle', idleResume, { once: true }); };
   const idlePark = (job) => { idleParked.add(job); idleWait(); };
   const dragHolds = () => {
-    if (!idleAsked.size || !dragging()) return;
-    const jobs = [...idleAsked]; idleAsked.clear();
-    for (const job of jobs) { job.drop(); idlePark(job); }
+    if (!idleAsked.size) return;
+    const jobs = [...idleAsked];
+    for (const job of jobs) {
+      if (!idleHoldWhy(job.onb)) continue;
+      idleAsked.delete(job); job.drop(); idlePark(job);
+    }
   };
+  window.addEventListener('o55:solid-off', () => { if (idleParked.size) idleResume(); });
+  window.addEventListener('o55:onboarding-gone', () => { if (idleParked.size) idleResume(); });
   // the input clock for quiet jobs: the last pointer move, press, key, wheel or touch, and input already queued
   let inputAt = -1e9;
   ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((t) => window.addEventListener(t, () => { inputAt = performance.now(); }, { capture: true, passive: true }));
   const inputPending = () => { try { const s = navigator.scheduling; return !!(s && s.isInputPending && s.isInputPending({ includeContinuous: true })); } catch (_) { return false; } };
   window.PM_BUSY.idle = function idleWhenStill(fn, timeout, opts) {
     if (typeof fn !== 'function') return null;
-    const job = { dead: false, id: 0, timer: 0 };
+    const job = { dead: false, id: 0, timer: 0, onb: !!(opts && opts.onb) };
     const quiet = opts && opts.quiet > 0 ? opts.quiet : 0;
     const run = (dl) => {
       job.id = 0; job.timer = 0; idleAsked.delete(job);
       if (job.dead) return;
-      if (dragging()) { idlePark(job); return; }
+      if (idleHoldWhy(job.onb)) { idlePark(job); return; }
       if (quiet) {
         const wait = inputAt + quiet - performance.now();
         if (wait > 0 || inputPending()) { job.timer = setTimeout(job.ask, Math.max(50, wait)); return; }
@@ -288,7 +307,7 @@
     };
     job.ask = () => {
       if (job.dead) return;
-      if (dragging()) { idlePark(job); return; }
+      if (idleHoldWhy(job.onb)) { idlePark(job); return; }
       idleAsked.add(job);
       if (window.requestIdleCallback) job.id = window.requestIdleCallback(run, timeout ? { timeout } : undefined);
       else job.timer = setTimeout(() => run({ timeRemaining: () => 50, didTimeout: true }), 0);
@@ -304,8 +323,8 @@
   /* a spell begins or ends: an attribute on html (NieR's own for a switch that paints), a cover added to or taken
      from the body */
   try {
-    const seen = new MutationObserver(() => { dragHolds(); if (busySpell) busyEnded(); else if (busyNow()) busyArm(); });
-    seen.observe(busyRoot, { attributes: true, attributeFilter: BUSY_ATTRS.map((a) => a[0]).concat(['data-o55-nier']) });
+    const seen = new MutationObserver(() => { dragHolds(); if (idleParked.size) idleResume(); if (busySpell) busyEnded(); else if (busyNow()) busyArm(); });
+    seen.observe(busyRoot, { attributes: true, attributeFilter: BUSY_ATTRS.map((a) => a[0]).concat(['data-o55-nier', 'data-o55-solid']) });
     // the body's class: a drag starting or ending (DRAG_CLASSES) begins or ends a spell
     const watchBody = () => { if (document.body) seen.observe(document.body, { childList: true, attributes: true, attributeFilter: ['class'] }); };
     if (document.body) watchBody(); else document.addEventListener('DOMContentLoaded', watchBody, { once: true });
@@ -448,17 +467,25 @@
      warm queue does nothing while the window is open anyway (PM_BUSY: 'onboarding'). */
   const classify = () => {
     warmClassing = false;
+    if (document.hidden || window.PM_BUSY()) return;
     const now = performance.now();
+    /* One document.getAnimations() pass bucketed by target replaces O(N) per-element subtree walks inside PM_AFTER_LAYOUT. */
+    const byTarget = new Map();
+    try {
+      const all = document.getAnimations();
+      for (let i = 0; i < all.length; i++) {
+        const x = all[i], t = x.effect && x.effect.target;
+        if (!t || !warmAnims.has(t)) continue;
+        let arr = byTarget.get(t);
+        if (!arr) { arr = []; byTarget.set(t, arr); }
+        arr.push(x);
+      }
+    } catch (_) {}
     warmAnims.forEach((m, el) => {
-      let list = null;
+      const list = byTarget.get(el) || [];
       m.forEach((a, k) => {
         if (a.fin && now - a.seen <= 1000) return;
-        if (!list) {
-          let sub = false;
-          m.forEach((_, key) => { if (key.charAt(1) === ':') sub = true; });
-          try { list = sub ? el.getAnimations({ subtree: true }) : el.getAnimations(); } catch (_) { list = []; }
-        }
-        const anim = list.find((x) => x.effect && x.effect.target === el && (k[0] === 'a' ? x.animationName != null && 'a' + (x.effect.pseudoElement || '') + '|' + x.animationName === k
+        const anim = list.find((x) => (k[0] === 'a' ? x.animationName != null && 'a' + (x.effect.pseudoElement || '') + '|' + x.animationName === k
           : x.transitionProperty != null && 't' + (x.effect.pseudoElement || '') + '|' + x.transitionProperty === k));
         let gone = true;
         /* v3.4 item 7: an active duration over 1.5 s is ambient (Infinity for a loop) */
@@ -607,6 +634,7 @@
     if (warmBusy || warmStopped || !warmQ.length) return;
     if (!softKnown()) { warmWhy = 'profile'; retry(); return; }
     if (warmSoft) { dropAll('skipped'); return; }
+    if (document.hidden || window.PM_BUSY() || performance.now() - warmInput < 600 || pending()) { if (!quiet()) retry(); return; }
     const a = animState();
     if (a === 'ask' && !document.hidden) { warmWhy = 'animation?'; if (!warmClassing) { warmClassing = true; window.PM_AFTER_LAYOUT(classify); } return; }
     if (!quiet()) { retry(); return; }

@@ -95,14 +95,35 @@
       + (one ? `<span class="rf-bar-title">${h((activeWorkspace || domain.workspaces[0] || {}).label || domain.label)}</span>` : '')
       + `<div class="rf-bar-tools">${renderChromeActions()}</div></nav>`;
   };
-  let rfBarWatch = null;
+  let rfBarWatch = null, rfBarNav = null, rfBarQueued = false, rfBarAfterQueued = false, rfBarDirty = false;
+  const rfBarFitSoon = () => {
+    if (rfBarQueued) return;
+    rfBarQueued = true;
+    queueMicrotask(() => { rfBarQueued = false; rfBarFit(); });
+  };
+  const rfBarFitAfterLayout = () => {
+    if (document.documentElement.hasAttribute('data-o55-solid')) { rfBarDirty = true; return; }
+    if (rfBarAfterQueued) return;
+    rfBarAfterQueued = true;
+    const run = () => { rfBarAfterQueued = false; rfBarFit(); };
+    if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(run);
+    else requestAnimationFrame(run);
+  };
+  const flushRfBar = () => { if (rfBarDirty && !document.documentElement.hasAttribute('data-o55-solid')) { rfBarDirty = false; rfBarFitAfterLayout(); } };
+  window.addEventListener('o55:solid-off', flushRfBar);
+  window.addEventListener('o55:onboarding-gone', flushRfBar);
   const rfBarFit = () => {
+    if (document.documentElement.hasAttribute('data-o55-solid')) { rfBarDirty = true; return; }
+    rfBarDirty = false;
     const nav = root.querySelector('nav.workspace-tabs.rf-bar'); if (!nav) return;
     const mid = nav.querySelector(nav.classList.contains('rf-one') ? ':scope > .rf-bar-title' : ':scope > .rf-bar-track'), tools = nav.querySelector(':scope > .rf-bar-tools');
     if (!mid || !tools || !nav.clientWidth) return;
-    if (!rfBarWatch && typeof ResizeObserver === 'function') rfBarWatch = new ResizeObserver(() => rfBarFit());
+    if (!rfBarWatch && typeof ResizeObserver === 'function') rfBarWatch = new ResizeObserver(rfBarFitSoon);
     const layout = root.querySelector('.document-layout'), index = layout && layout.querySelector(':scope > .page-index');
-    if (rfBarWatch) { rfBarWatch.observe(nav); rfBarWatch.observe(mid); rfBarWatch.observe(tools); if (index) rfBarWatch.observe(index); }
+    if (rfBarWatch && rfBarNav !== nav) {
+      rfBarWatch.disconnect(); rfBarNav = nav;
+      rfBarWatch.observe(nav); rfBarWatch.observe(mid); rfBarWatch.observe(tools); if (index) rfBarWatch.observe(index);
+    }
     /* the track stands in the middle of the page under it, not of the bar: the side column's width is kept clear on its left
        while there is room (a column beside the page, not the row it becomes in a narrow window) */
     const cols = layout ? getComputedStyle(layout).gridTemplateColumns.split(' ').filter(Boolean) : [];
@@ -143,7 +164,7 @@
      Jared had asked for its highlight to follow the scroll (FO-185, 2026-11-13), so it is his, not a repeat to cut.
      The same goes for the centred tab strips (FO-184). ---- */
   const rfRender = renderApp;
-  renderApp = function () { const r = rfRender.apply(this, arguments); paintExplain(); rfBarFit(); requestAnimationFrame(rfBarFit); return r; };
+  renderApp = function () { const r = rfRender.apply(this, arguments); paintExplain(); rfBarFitAfterLayout(); return r; };
 
   /* ---- 6. Facts: what is true right now, on one line (not rows that look like settings) ----------------------- */
   /* A short value ("4 rules", "5 protected") is placed by its own width, as a one-word value already is. The kit gave

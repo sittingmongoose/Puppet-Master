@@ -235,9 +235,34 @@
          the new screen comes in, and its line was written then, so the bubble grew where the old line had stood and was
          painted there, over the page leaving with the old screen, until the stage was let go: Basic Dark at 740x768,
          Begin to Away, FO-34 R1) */
-      if (this.bubbleMO) this.bubbleMO.disconnect();
-      this.bubbleMO = new MutationObserver(() => { const b = this.bubble; if (!b || this.dead) return; const w = b.offsetWidth, h = b.offsetHeight; if (w !== this.bubbleW || h !== this.bubbleH) { this.bubbleW = w; this.bubbleH = h; this.frameT = -1e9; if (this.H && this.famName !== 'nier') this.placeBubble(this.H, this.ang); this.kick(); } });
+      if (this.bubbleMO) { this.bubbleMO.disconnect(); this.bubbleMO = null; }
+      if (this.bubbleRO) { this.bubbleRO.disconnect(); this.bubbleRO = null; }
+      this.bubbleW = 0; this.bubbleH = 0;
+      this.bubbleMO = new MutationObserver(() => {
+        const b = this.bubble; if (!b || this.dead) return;
+        const w = b.offsetWidth, h = b.offsetHeight;
+        if (w !== this.bubbleW || h !== this.bubbleH) {
+          this.bubbleW = w; this.bubbleH = h; this.frameT = -1e9;
+          if (this.H && this.famName !== 'nier') this.placeBubble(this.H, this.ang);
+          this.kick();
+        }
+      });
       this.bubbleMO.observe(this.bubble, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+      if (window.ResizeObserver) {
+        this.bubbleRO = new ResizeObserver((entries) => {
+          const b = this.bubble; if (!b || this.dead) return;
+          const en = entries[entries.length - 1];
+          const bb = en && en.borderBoxSize && en.borderBoxSize[0];
+          const w = Math.round(bb ? bb.inlineSize : en ? en.contentRect.width : 0);
+          const h = Math.round(bb ? bb.blockSize : en ? en.contentRect.height : 0);
+          if (w > 0 && h > 0 && (w !== this.bubbleW || h !== this.bubbleH)) {
+            this.bubbleW = w; this.bubbleH = h; this.frameT = -1e9;
+            if (this.H && this.famName !== 'nier') this.placeBubble(this.H, this.ang);
+            this.kick();
+          }
+        });
+        this.bubbleRO.observe(this.bubble, { box: 'border-box' });
+      }
       /* NieR's kept box is measured again only when its key changes (map, classes, words, fonts; pm7-perf lane W). A
          Text size or Line spacing change restyles the box with none of those changing, so the band kept clear stayed the
          old size under the new words (P1, TOOLS-STAGEREST-K4). Observing the box and its PIP tab (border-box) lets
@@ -969,24 +994,27 @@
       this.sayAt = performance.now(); this.sayMs = text.length / cps * 1000;
       this.minShow = Math.min(1400, 450 + text.length / cps * 1000 * .6);
       this.btext.innerHTML = '<span class="pst-bt-on"></span><span class="pst-bt-off"></span>';
+      this.bubbleW = 0; this.bubbleH = 0;
       const on = this.btext.firstChild, off = this.btext.lastChild;
       if (this.reduced) { on.textContent = text; b.classList.remove('typing'); return; }
       off.textContent = text; b.classList.add('typing');
       if (r && typeof r.shown === 'function') {
         const shown = r.shown;
-        let i = 0, elapsed = 0, lastT = performance.now(), done = false;
-        const tid = setInterval(() => {
+        let i = 0, elapsed = 0, lastT = performance.now(), done = false, rafId = 0;
+        const step = (nowT) => {
+          rafId = 0;
           if (done) return;
-          const nowT = performance.now();
           if (this.live()) {
-            elapsed += Math.min(80, nowT - lastT);
+            elapsed += Math.min(80, Math.max(0, nowT - lastT));
             const n = Math.min(text.length, Math.max(1, shown(elapsed)));
             if (n !== i) { i = n; on.textContent = text.slice(0, i); off.textContent = text.slice(i); }
-            if (i >= text.length) { done = true; clearInterval(tid); this.typeT = null; b.classList.remove('typing'); }
+            if (i >= text.length) { done = true; this.typeT = null; b.classList.remove('typing'); return; }
           }
           lastT = nowT;
-        }, 16);
-        this.typeT = { cancel() { done = true; clearInterval(tid); } };
+          rafId = requestAnimationFrame(step);
+        };
+        rafId = requestAnimationFrame(step);
+        this.typeT = { cancel() { done = true; if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } } };
       } else {
         this.typeT = H.typer(text.length, cps, (i) => { on.textContent = text.slice(0, i); off.textContent = text.slice(i); },
           { paused: () => !this.live(), done: () => { this.typeT = null; b.classList.remove('typing'); } });
@@ -1593,7 +1621,7 @@
       const tall = this.layoutName === 'portrait';
       const head = this.toScreen(this.headXf([32, 34], H, ang, 1, 1));
       const sp = this.toScreen(this.headXf(tall ? [44, 30] : [58, 44], H, ang, 1, 1));
-      const bw = this.bubble.offsetWidth || 160, bh = this.bubble.offsetHeight || 34, bx = this.box ? this.box.width : 400, by = this.box ? this.box.height : 560;
+      const bw = this.bubbleW || (this.bubbleW = this.bubble.offsetWidth || 0) || 160, bh = this.bubbleH || (this.bubbleH = this.bubble.offsetHeight || 0) || 34, bx = this.box ? this.box.width : 400, by = this.box ? this.box.height : 560;
       const pad = this.tube ? 14 : 8, top = this.tube ? (tall ? 44 : 34) : 8, foot = this.tube === 'teletype' ? (tall ? 70 : 48) : this.tube ? (tall ? 44 : 34) : 8;
       let x = clamp(sp[0] + (tall ? -bw * .3 : 6), pad, bx - bw - pad), y = clamp(tall ? sp[1] - bh - 22 : sp[1] - bh / 2, top, by - bh - foot);
       /* the bubble covers no prop and never Pip's face (FO26: the name's sign on Name; RDA-01: Pip's eyes on Review). Where
@@ -1761,10 +1789,12 @@
       }
       /* (its place as `translate`: its pop's `scale` (30-art.css pstBubble) then grows it from its tail where it stands; a
          `transform` here was scaled with it, so the bubble flew in from the stage's corner, over Pip, FO-44) */
-      this.bubble.style.translate = `${R(x)}px ${R(y)}px`;
-      this.bubble.dataset.side = tall ? 'down' : 'left';
-      this.bubble.style.setProperty('--tx', R(clamp(head[0] - x, 16, bw - 16)) + 'px');
-      this.bubble.style.setProperty('--ty', R(clamp(head[1] - y, 12, bh - 12)) + 'px');
+      const bTr = `${R(x)}px ${R(y)}px`, bSide = tall ? 'down' : 'left';
+      const bTx = R(clamp(head[0] - x, 16, bw - 16)) + 'px', bTy = R(clamp(head[1] - y, 12, bh - 12)) + 'px';
+      if (this.bubble.style.translate !== bTr) this.bubble.style.translate = bTr;
+      if (this.bubble.dataset.side !== bSide) this.bubble.dataset.side = bSide;
+      if (this.bubble._tx !== bTx) { this.bubble._tx = bTx; this.bubble.style.setProperty('--tx', bTx); }
+      if (this.bubble._ty !== bTy) { this.bubble._ty = bTy; this.bubble.style.setProperty('--ty', bTy); }
     }
     /* --------------------------------------------------------------- API */
     setTheme(theme) {
@@ -1855,7 +1885,7 @@
       };
       flip();
     }
-    destroy() { if (this.pxUnsubs) { this.pxUnsubs.forEach((u) => { try { u(); } catch (_) {} }); this.pxUnsubs = null; } clearTimeout(this.pxTempoT); if (this.px && this.px.beatRipple && this.px.beatRipple.getAnimations) this.px.beatRipple.getAnimations().forEach((a) => { try { a.cancel(); } catch (_) {} }); if (this.px && this.px.anims) { this.px.anims.forEach((a) => { try { a.cancel(); } catch (_) {} }); this.px.anims = []; } if (this.off) this.off(); if (this.offParts) this.offParts(); clearTimeout(this.questT); cancelAnimationFrame(this.raf); if (this.tryRaf) { cancelAnimationFrame(this.tryRaf); this.tryRaf = 0; } clearTimeout(this.parkT); clearTimeout(this.holdT); clearTimeout(this.sayT); this.dead = true; if (this.ro) this.ro.disconnect(); if (this.nierRO) this.nierRO.disconnect(); if (this.motionMO) this.motionMO.disconnect(); if (this.reduceMq) { if (typeof this.reduceMq.removeEventListener === 'function') this.reduceMq.removeEventListener('change', this.syncMotion); else if (typeof this.reduceMq.removeListener === 'function') this.reduceMq.removeListener(this.syncMotion); } window.removeEventListener('o55:lowresource', this.onLowRes); window.removeEventListener('resize', this.onWinResize); clearTimeout(this.winRT); if (this.bubbleMO) this.bubbleMO.disconnect(); clearTimeout(this.wakeT); [this.tipW, this.typeT, this.decT, this.cmdT, this.bootT].forEach((w) => w && w.cancel()); this.root.innerHTML = ''; }
+    destroy() { if (this.pxUnsubs) { this.pxUnsubs.forEach((u) => { try { u(); } catch (_) {} }); this.pxUnsubs = null; } clearTimeout(this.pxTempoT); if (this.px && this.px.beatRipple && this.px.beatRipple.getAnimations) this.px.beatRipple.getAnimations().forEach((a) => { try { a.cancel(); } catch (_) {} }); if (this.px && this.px.anims) { this.px.anims.forEach((a) => { try { a.cancel(); } catch (_) {} }); this.px.anims = []; } if (this.off) this.off(); if (this.offParts) this.offParts(); clearTimeout(this.questT); cancelAnimationFrame(this.raf); if (this.tryRaf) { cancelAnimationFrame(this.tryRaf); this.tryRaf = 0; } clearTimeout(this.parkT); clearTimeout(this.holdT); clearTimeout(this.sayT); this.dead = true; if (this.ro) this.ro.disconnect(); if (this.nierRO) this.nierRO.disconnect(); if (this.bubbleRO) this.bubbleRO.disconnect(); if (this.motionMO) this.motionMO.disconnect(); if (this.reduceMq) { if (typeof this.reduceMq.removeEventListener === 'function') this.reduceMq.removeEventListener('change', this.syncMotion); else if (typeof this.reduceMq.removeListener === 'function') this.reduceMq.removeListener(this.syncMotion); } window.removeEventListener('o55:lowresource', this.onLowRes); window.removeEventListener('resize', this.onWinResize); clearTimeout(this.winRT); if (this.bubbleMO) this.bubbleMO.disconnect(); clearTimeout(this.wakeT); [this.tipW, this.typeT, this.decT, this.cmdT, this.bootT].forEach((w) => w && w.cancel()); this.root.innerHTML = ''; }
 
     buildPx() {
       const Lay = this.L, w = this.w, W = Lay.w, gy = Lay.ground, id = this.id + 'x', k = Lay.s / 2.6, fam = this.famName;
@@ -2175,8 +2205,9 @@
   };
   /* measured again after a size change; a new window layout (wide, narrow, short) puts Pip at its bead at once, where a
      chapter change lets it travel */
+  const railHidden = (nav) => { const root = nav && nav.closest('#pm-o55-onboarding'); return !!(root && root.hidden); };
   rail.relayout = function relayout() {
-    const nav = rail.nav; if (!nav || !nav.isConnected) return;
+    const nav = rail.nav; if (!nav || !nav.isConnected || railHidden(nav)) return;
     const win = nav.closest('[data-o55-layout]'), layout = win ? win.getAttribute('data-o55-layout') : '';
     const at = Math.max(0, rail.cur), was = rail.xs[at];
     rail.measure();
@@ -2193,7 +2224,7 @@
   rail.kick = function kick() { if (!rail.raf) { rail.last = now(); rail.raf = requestAnimationFrame(rail.tick); } };
   rail.tick = function tick() {
     rail.raf = 0;
-    const nav = rail.nav; if (!nav || !nav.isConnected || !rail.xs.length) return;
+    const nav = rail.nav; if (!nav || !nav.isConnected || !rail.xs.length || railHidden(nav)) return;
     if (!rail.force && (document.body.classList.contains('pm-resizing') || document.hidden)) { setTimeout(rail.kick, 250); return; }
     const tn = now(), dt = Math.min(0.04, tn - rail.last) / H.speed(); rail.last = tn;
     const fam = String(rail.theme || 'basic-dark').split('-')[0], rigid = fam === 'nier', red = O55.motion.reduced();
@@ -2227,28 +2258,34 @@
     /* each bead is threaded on the string, so it sits where the string sags (QA round 2, Q4; set every frame drawn: a
        re-render of the rail drops the inline offset, and the mount that follows draws again). A bead within Pip's reach
        is not drawn, and the string is cut at every bead that is, a hair inside its edge so string and outline meet */
+    const setA = (el, k, v) => { const sv = String(v); if (el.getAttribute(k) !== sv) el.setAttribute(k, sv); };
     const holes = [];
     (rail.nodes || []).forEach((n, i) => {
       const dy = R(yAt(rail.xs[i]) - y0), half = (rail.ws[i] || 0) / 2, under = half > 0 && Math.abs(rail.xs[i] - px) < reach + half + 1;
-      n.style.translate = dy ? `0 ${dy}px` : '';
-      n.style.visibility = under ? 'hidden' : '';
+      const tr = dy ? `0 ${dy}px` : '', vis = under ? 'hidden' : '';
+      if (n.style.translate !== tr) n.style.translate = tr;
+      if (n.style.visibility !== vis) n.style.visibility = vis;
       if (half > 0 && !under) holes.push(`<circle cx="${R(rail.xs[i])}" cy="${R(y0 + dy)}" r="${R(Math.max(0, half - 0.5))}" fill="#000"/>`);
     });
     const svg = nav.querySelector(':scope > .o55-railzip');
     if (svg) {
-      svg.setAttribute('viewBox', `0 0 ${R(W)} 40`);
-      svg.querySelector('.o55-railzip-str').setAttribute('d', d);
-      svg.querySelector('.o55-railzip-hi').setAttribute('d', dip > 0.4 ? `M${x0} ${y0}L${R(px - k)} ${R(yAt(px - k))}Q${R(px)} ${R(y0 + dip)} ${R(px)} ${R(y0 + dip)}` : `M${x0} ${y0}H${R(px)}`);
+      setA(svg, 'viewBox', `0 0 ${R(W)} 40`);
+      setA(svg.querySelector('.o55-railzip-str'), 'd', d);
+      setA(svg.querySelector('.o55-railzip-hi'), 'd', dip > 0.4 ? `M${x0} ${y0}L${R(px - k)} ${R(yAt(px - k))}Q${R(px)} ${R(y0 + dip)} ${R(px)} ${R(y0 + dip)}` : `M${x0} ${y0}H${R(px)}`);
       const all = svg.querySelector('.o55-railzip-cutall'), hg = svg.querySelector('.o55-railzip-holes');
-      if (all) { all.setAttribute('x', '-20'); all.setAttribute('y', '-20'); all.setAttribute('width', R(W + 40)); all.setAttribute('height', '80'); }
-      const mask = all && all.parentNode; if (mask) { mask.setAttribute('x', '-20'); mask.setAttribute('y', '-20'); mask.setAttribute('width', R(W + 40)); mask.setAttribute('height', '80'); }
+      const w40 = R(W + 40);
+      if (all) { setA(all, 'x', '-20'); setA(all, 'y', '-20'); setA(all, 'width', w40); setA(all, 'height', '80'); }
+      const mask = all && all.parentNode; if (mask) { setA(mask, 'x', '-20'); setA(mask, 'y', '-20'); setA(mask, 'width', w40); setA(mask, 'height', '80'); }
       const hs = holes.join(''); if (hg && hg.__h !== hs) { hg.innerHTML = hs; hg.__h = hs; }
       const eyes = svg.querySelectorAll('.o55-railzip-eye');
-      eyes[0].setAttribute('cx', x0); eyes[0].setAttribute('cy', y0); eyes[1].setAttribute('cx', R(x1)); eyes[1].setAttribute('cy', y0);
+      setA(eyes[0], 'cx', x0); setA(eyes[0], 'cy', y0); setA(eyes[1], 'cx', R(x1)); setA(eyes[1], 'cy', y0);
     }
     /* the mark's pin (32, 14.5 of 64) rides the string; at 24 px that is (12, 5.4) */
     const pip = nav.querySelector(':scope > .o55-railpip');
-    if (pip) pip.style.transform = `translate(${R(px - 12)}px, ${R(y0 + dip - 5.4)}px) rotate(${R(ang * 57.3)}deg)`;
+    if (pip) {
+      const ptf = `translate(${R(px - 12)}px, ${R(y0 + dip - 5.4)}px) rotate(${R(ang * 57.3)}deg)`;
+      if (pip.style.transform !== ptf) pip.style.transform = ptf;
+    }
   };
   /* (on the next frame: the window's layout class, 60-ui-core.js layoutClass, is set by a resize listener of its own) */
   window.addEventListener('resize', () => { if (rail.nav && rail.nav.isConnected) requestAnimationFrame(rail.relayout); });

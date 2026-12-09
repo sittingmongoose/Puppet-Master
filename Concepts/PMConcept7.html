@@ -22441,9 +22441,11 @@ html[data-theme^="basic"] :is(.dashboard-view):has(.ed-shape-on) {
 (function () {
   function kickSearchDensity() {
     try {
+      if (document.documentElement.hasAttribute('data-o55-solid')) return;
       var wrap = document.getElementById('tbSearchWrap');
       if (wrap) wrap.style.removeProperty('--tb-search-w');
-      window.dispatchEvent(new Event('resize'));
+      if (window.PM_TB_DENSITY && typeof window.PM_TB_DENSITY.schedule === 'function') window.PM_TB_DENSITY.schedule();
+      else window.dispatchEvent(new Event('resize'));
     } catch (e) {}
   }
   if (typeof MutationObserver === 'function') {
@@ -32804,6 +32806,19 @@ html:not([data-o55-tour]) #chatPanel[data-pm56="on"] > .float-content.pm6-chat-r
 /* The page in front, while a page tab is pointed at or focused (src/js/13-page-layer.js): a layer of its own, rastered
    before the click, so the click's fade of the leaving page runs on the compositor alone. */
 .primary-content > .page.active.pm-page-layer { will-change: opacity; }
+
+/* Contain internal SVG part animations (.nx-p, .sp-orbit) so their per-frame SVG style/layout ticks never propagate
+   out into whole-document layout or CSS anchor re-evaluation (no paint containment, so overflow: visible halos stay
+   intact). On wrapped activity items, anchor the backlight to the static .ab-glyph box rather than the animating svg. */
+svg.nx, svg.sp-mark, .activity-item > .ab-glyph { contain: layout style; }
+html[data-ab-ready] .pm56-host .activity-item[data-hover-domain] > .ab-glyph { anchor-name: --nx-ab-icon; }
+html[data-ab-ready] .pm56-host .activity-item[data-hover-domain] > .ab-glyph > svg.nx { anchor-name: none; }
+.page:not(.active) .pmg-beat > svg.nx,
+.page:not(.active) .pmg-beat > svg.nx .nx-p,
+#sidePanelSlot.hidden .pmg-beat > svg.nx,
+#sidePanelSlot.hidden .pmg-beat > svg.nx .nx-p,
+.side-panel-view:not(.active) .pmg-beat > svg.nx,
+.side-panel-view:not(.active) .pmg-beat > svg.nx .nx-p { animation-play-state: paused; }
 
 /* ---- css/21-shell-still.css ---- */
 /* The still page (PERF-3, Jared's choice B, 2026-11-11; src/js/14-shell-still.js): after 20 s without input the script
@@ -43676,14 +43691,14 @@ html[data-o55-nier="on"] .pmr-view { --pmr-st-ok: var(--o55-nier-ink); --pmr-st-
 .d-abring, .d-abclip { display: none; }
 @supports (anchor-name: --d-abfocus) {
   [data-rail-skin="d"] #activityBar:focus-within { anchor-name: --d-abbar; }
-  [data-rail-skin="d"]:not([data-o55-nier-parts~="brackets"]) .d-abclip {
+  [data-rail-skin="d"]:not([data-o55-nier-parts~="brackets"]) .d-abclip.is-focus {
     display: block; position: fixed; z-index: 2147483100; pointer-events: none; margin: 0; padding: 0; border: 0;
     position-anchor: --d-abbar; left: anchor(left, -99px); right: anchor(right, 100vw);
     top: calc(anchor(top, -99px) + var(--d-abbar-b, 0px)); bottom: calc(anchor(bottom, 100vh) + var(--d-abbar-b, 0px));
     clip-path: inset(0);
   }
   [data-rail-skin="d"][data-lg="on"][data-theme^="glass"] .d-abclip { --d-abbar-b: 1px; }
-  [data-rail-skin="d"]:not([data-o55-nier-parts~="brackets"]) .d-abring {
+  [data-rail-skin="d"]:not([data-o55-nier-parts~="brackets"]) .d-abclip.is-focus > .d-abring {
     display: block; position: fixed; z-index: 2147483100; pointer-events: none; margin: 0; padding: 0; border: 0; box-sizing: border-box;
     position-anchor: --d-abfocus; top: anchor(top, -99px); left: anchor(left, -99px); width: anchor-size(width, 0px); height: anchor-size(height, 0px);
     position-visibility: anchors-visible; border-radius: var(--d-Rbar);
@@ -48601,7 +48616,7 @@ body:is(.pm-resizing, .pm-ab-dragging, .pmw-dragging, .pmu-pointer-op, .pm7u-poi
     // no data-pip-px from the host: the drawing's tier (and the below-12 px still rule) follow the size it renders at
     if (!(+el.getAttribute('data-pip-px') > 0)) { const w = Math.round(el.getBoundingClientRect().width); if (w > 0) el.setAttribute('data-pip-px', String(w)); }
     if (!el.hasAttribute('aria-hidden')) el.setAttribute('aria-hidden', 'true');
-    if (!drawn(el)) draw(el);
+    if (!drawn(el) || el.__pmlStale) { el.__pmlStale = false; draw(el); }
     sweep();
     if (stillFor(el)) { set(el, 'still'); live.add(el); return; }
     if (busyNow(el)) { set(el, 'wait'); waiting.add(el); return; }
@@ -48617,7 +48632,11 @@ body:is(.pm-resizing, .pm-ab-dragging, .pmw-dragging, .pmu-pointer-op, .pm7u-poi
       if (!el.isConnected) { io.unobserve(el); live.delete(el); el.__pmlVis = false; return; }
       el.__pmlVis = e.isIntersecting;
       if (!e.isIntersecting) { pending.delete(el); if (el.getAttribute('data-pml-run') === 'on') set(el, 'off'); }
-      else if (el.getAttribute('data-pml-run') !== 'on' && D.visibilityState !== 'hidden' && !away) start(el);
+      else {
+        if (el.__pmlStale) { el.__pmlStale = false; el.setAttribute('data-pml-redraw', ''); draw(el); }
+        if (stillFor(el)) { set(el, 'still'); return; }
+        if (el.getAttribute('data-pml-run') !== 'on' && D.visibilityState !== 'hidden' && !away) start(el);
+      }
     });
   }
   function sweep() {
@@ -48630,8 +48649,27 @@ body:is(.pm-resizing, .pm-ab-dragging, .pmw-dragging, .pmu-pointer-op, .pm7u-poi
   function holdAll() { live.forEach((el) => { pending.delete(el); if (el.getAttribute('data-pml-run') === 'on') set(el, 'off'); }); }
   function resumeAll() {
     if (D.visibilityState === 'hidden' || away) return;
-    live.forEach((el) => { if (el.isConnected && el.getAttribute('data-pml-run') === 'off' && el.__pmlVis !== false) start(el); });
+    live.forEach((el) => {
+      if (!el.isConnected) return;
+      if (el.__pmlStale && el.__pmlVis !== false && !loaderParked(el)) { el.__pmlStale = false; el.setAttribute('data-pml-redraw', ''); draw(el); }
+      if (el.getAttribute('data-pml-run') === 'off' && el.__pmlVis !== false) start(el);
+    });
   }
+  function loaderParked(el) {
+    if (D.documentElement.hasAttribute('data-o55-solid') && el.closest('body > [data-o55-held], [data-o55-box]')) return true;
+    return !!el.closest('[hidden], .primary-content > .page:not(.active):not(.pm8-page-out), #sidePanelSlot.hidden, #sidePanelSlot > .side-panel-view:not(.active), [data-pane].pm-hidden');
+  }
+  function flushStaleLoaders() {
+    if (D.documentElement.hasAttribute('data-o55-solid')) return;
+    [...live, ...waiting].forEach((el) => {
+      if (!el.isConnected || !el.__pmlStale || loaderParked(el)) return;
+      el.__pmlStale = false; el.setAttribute('data-pml-redraw', ''); draw(el);
+      if (stillFor(el)) { set(el, 'still'); return; }
+      if (el.getAttribute('data-pml-run') === 'on') start(el);
+    });
+  }
+  W.addEventListener('o55:solid-off', flushStaleLoaders);
+  W.addEventListener('o55:onboarding-gone', flushStaleLoaders);
 
   /* the opt-in, found when it is first styled (pm-loader.css runs pml-arm on an unarmed loader) */
   D.addEventListener('animationstart', (e) => { if (e.animationName === 'pml-arm') arm(e.target); }, true);
@@ -48670,6 +48708,8 @@ body:is(.pm-resizing, .pm-ab-dragging, .pmw-dragging, .pmu-pointer-op, .pm7u-poi
     lastSpeed = L.clock.speed();
     [...live, ...waiting].forEach((el) => {
       if (!el.isConnected) return;
+      if (el.__pmlVis === false || loaderParked(el)) { el.__pmlStale = true; return; }
+      el.__pmlStale = false;
       el.setAttribute('data-pml-redraw', '');
       draw(el);
       if (stillFor(el)) { set(el, 'still'); return; }
@@ -88806,7 +88846,8 @@ var PMU_SERIES = {
     if (warmT || warm || !PMU.board) return;
     warmT = setTimeout(function () {
       warmT = 0;
-      (window.requestIdleCallback || function (fn) { return setTimeout(fn, 0); })(warmNow, { timeout: 4000 });
+      if (window.PM_BUSY && typeof window.PM_BUSY.idle === 'function') window.PM_BUSY.idle(warmNow, 4000, { quiet: 1200 });
+      else (window.requestIdleCallback || function (fn) { return setTimeout(fn, 0); })(warmNow, { timeout: 4000 });
     }, (ms == null ? 1500 : ms) * M.speed());
   }
   function warmNow() {
@@ -88817,7 +88858,7 @@ var PMU_SERIES = {
        where what the board reads can change (leaving it warms again) */
     var sp = document.getElementById('panel-settings');
     if (sp && sp.classList.contains('active')) return;
-    if (document.hidden || root.hasAttribute('data-o55-open') || root.hasAttribute('data-o55-tour') || root.hasAttribute('data-pm-page-transition') || (document.body && document.body.classList.contains('pm-resizing'))) { warmSoon(1200); return; }
+    if (document.hidden || root.hasAttribute('data-o55-open') || root.hasAttribute('data-o55-solid') || root.hasAttribute('data-o55-tour') || root.hasAttribute('data-pm-page-transition') || (document.body && document.body.classList.contains('pm-resizing')) || (window.PM_LOOK_COVERED && window.PM_LOOK_COVERED()) || (window.PM_LOOK_HOLD && window.PM_LOOK_HOLD()) || (window.PM_THEME_TRANSITION && window.PM_THEME_TRANSITION.busy && window.PM_THEME_TRANSITION.busy())) { warmSoon(1200); return; }
     /* no GPU, or the no-GPU profile forced (?pmu-soft=1): nothing is warmed */
     if (typeof softwareRendered === 'function' && softwareRendered()) { rasterLog.skipped = /[?&]pmu-soft=1\b/.test(location.search) ? 'soft' : 'software'; return; }
     var box = warmBox(panel); if (!box) { warmSoon(2000); return; }
@@ -89830,7 +89871,7 @@ var PMU_SERIES = {
      (PM_AFTER_LAYOUT, the shell's), so the check forces no style */
   function pageHeld() {
     var p = document.getElementById('panel-usage');
-    if (!p || !p.getAnimations) return false;
+    if (!p || !p.getAnimations || !p.classList.contains('pm8-page-in')) return false;
     return p.getAnimations().some(function (a) { return a.animationName === 'pm8-page-in' && a.playState === 'paused'; });
   }
   /* the page's own entrance is still to play or playing (not ended, not cut short) */
@@ -98776,8 +98817,9 @@ var PMU_SERIES = {
       new MutationObserver(function () {
         var k = lookKey(); if (k === lookSeen) return;
         lookSeen = k;
-        if (dead) return;
-        if (current.mounted && view.w > 0) scheduleHold(); else lookDirty = true;
+        if (dead || !current.mounted) return;
+        var pg = document.getElementById('panel-usage');
+        if (view.w > 0 && pg && pg.classList.contains('active') && !document.documentElement.hasAttribute('data-o55-solid')) scheduleHold(); else lookDirty = true;
       }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-o55-nier'] });
     }
     function setVisible(id, visible) {
@@ -98923,9 +98965,16 @@ var PMU_SERIES = {
     }
     /* the board width decides the class (24 px hysteresis); within a class, bodies re-measure (debounced for dock drags).
        The Usage board hears it from a ResizeObserver on its scroll pane; a hosted board from its host (hostResize). */
-    var roTimer = 0, roPending = 0, ro = null;
+    var roTimer = 0, roPending = 0, ro = null, lastOnWidth = -1;
     function onWidth() {
+      if (document.documentElement.hasAttribute('data-o55-solid')) { sizeDirty = true; return; }
+      if (!hosted) {
+        var up = document.getElementById('panel-usage');
+        if (up && !up.classList.contains('active') && !up.hasAttribute('data-pmu-warm')) { sizeDirty = true; return; }
+      }
       var W = boardWidth(); if (W <= 0) return;
+      if (current.mounted && !current.pending && !lookDirty && Math.abs(W - lastOnWidth) < 0.5) return;
+      lastOnWidth = W;
       if (lookDirty) { lookDirty = false; if (current.mounted) scheduleHold(); }   /* a look change while the page was hidden */
       if (current.pending || !current.mounted) { mount(current.room || st.room, FILM && FILM.holding() ? { held: true, onBuilt: FILM.rehold() } : {}); return; }
       var next = pickClass(W);
@@ -98959,6 +99008,23 @@ var PMU_SERIES = {
         roPending = requestAnimationFrame(function () { roPending = 0; onWidth(); });
       });
       ro.observe(scroll);
+    }
+    function flushSizeDirty() {
+      if (dead || (!sizeDirty && !lookDirty)) return;
+      if (document.documentElement.hasAttribute('data-o55-solid')) return;
+      if (hosted && !shownFlag) return;
+      if (!hosted) {
+        var up = document.getElementById('panel-usage');
+        if (up && !up.classList.contains('active') && !up.hasAttribute('data-pmu-warm')) return;
+      }
+      sizeDirty = false;
+      if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(function () { if (!dead) { if (hosted) readView(); onWidth(); } });
+      else { if (hosted) readView(); onWidth(); }
+    }
+    window.addEventListener('o55:solid-off', flushSizeDirty);
+    window.addEventListener('o55:onboarding-gone', flushSizeDirty);
+    if (!hosted && window.PM_DEMO && window.PM_DEMO.on) {
+      window.PM_DEMO.on('page.changed', function (ev) { if (ev && ev.page === 'usage') flushSizeDirty(); });
     }
 
     /* ---- the hosted board's own members (D10 3.3) ---- */
@@ -99369,6 +99435,8 @@ var PMU_SERIES = {
       if (refreshQ) { refreshQ.cancelled = true; refreshQ = null; }
       liveStop(); liveKeys = null; liveLead = null;
       if (ro) { ro.disconnect(); ro = null; }
+      window.removeEventListener('o55:solid-off', flushSizeDirty);
+      window.removeEventListener('o55:onboarding-gone', flushSizeDirty);
       if (scroll) {
         scroll.removeEventListener('scroll', onScrollView, { passive: true });
         scroll.removeEventListener('pointerdown', onPointerDown);
@@ -100383,19 +100451,57 @@ var PMU_SERIES = {
   /* the heads follow the look: a NieR or Retro switch (or a web font that lands late) changes the face the subtitles and
      titles are measured in, so every card's head is fitted again (Mac NieR 1920: a plate subtitle fitted in the Basic
      face kept its third part and ended in an ellipsis) */
+  function boardHidden(board) {
+    if (document.documentElement.hasAttribute('data-o55-solid') && board.closest('body > [data-o55-held], [data-o55-box]')) return true;
+    var pg = board.closest('.primary-content > .page');
+    return !!(pg && !pg.classList.contains('active') && !pg.hasAttribute('data-pmu-warm'));
+  }
+  function resyncBoardHeads(board) {
+    Array.prototype.forEach.call(board.querySelectorAll(':scope > .pmu-card'), function (card) {
+      var body = card.querySelector('.pmu-cardbody'), ctx = body && body._pmuCtx;
+      if (!ctx || !ctx.def) return;
+      try { withView(card.getAttribute('data-widget'), function () { syncHead(card, ctx); }, card); } catch (error) {}
+    });
+  }
   function resyncHeads() {
-    /* every board's live cards (the Usage board's live element is #pmuBoard), each in its board's view */
+    /* every visible board's live cards; hidden boards (inactive pages or behind onboarding solid backdrop) mark dirty
+       and resync once shown instead of forcing layout during look switches */
     PMU.boards.all().forEach(function (b) {
       var board = b.el(); if (!board) return;
-      Array.prototype.forEach.call(board.querySelectorAll(':scope > .pmu-card'), function (card) {
-        var body = card.querySelector('.pmu-cardbody'), ctx = body && body._pmuCtx;
-        if (!ctx || !ctx.def) return;
-        try { withView(card.getAttribute('data-widget'), function () { syncHead(card, ctx); }, card); } catch (error) {}
-      });
+      if (boardHidden(board)) { b._pmuHeadsDirty = true; return; }
+      b._pmuHeadsDirty = false;
+      resyncBoardHeads(board);
+    });
+  }
+  function flushDirtyHeads() {
+    PMU.boards.all().forEach(function (b) {
+      if (!b._pmuHeadsDirty) return;
+      var board = b.el(); if (!board || boardHidden(board)) return;
+      b._pmuHeadsDirty = false;
+      resyncBoardHeads(board);
     });
   }
   var headT = 0;
-  function resyncSoon() { if (headT) return; headT = requestAnimationFrame(function () { headT = 0; resyncHeads(); }); }
+  function resyncSoon() {
+    if (window.PM_LOOK_HOLD && window.PM_LOOK_HOLD.after && window.PM_LOOK_HOLD.after(resyncSoon)) return;
+    if (headT) return;
+    headT = 1;
+    var run = function () { headT = 0; resyncHeads(); };
+    if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(run);
+    else requestAnimationFrame(run);
+  }
+  if (window.PM_DEMO && window.PM_DEMO.on) window.PM_DEMO.on('page.changed', function () {
+    if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(flushDirtyHeads);
+    else requestAnimationFrame(flushDirtyHeads);
+  });
+  function flushDirtyHeadsSoon() {
+    if (document.documentElement.hasAttribute('data-o55-solid')) return;
+    if (!PMU.boards.all().some(function (b) { return b._pmuHeadsDirty; })) return;
+    if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(flushDirtyHeads);
+    else requestAnimationFrame(flushDirtyHeads);
+  }
+  window.addEventListener('o55:solid-off', flushDirtyHeadsSoon);
+  window.addEventListener('o55:onboarding-gone', flushDirtyHeadsSoon);
   if (PMU.theme && PMU.theme.onChange) PMU.theme.onChange(resyncSoon);
   try { if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', resyncSoon); } catch (error) {}
   if (PMU.charts && PMU.charts.onFaces) PMU.charts.onFaces(resyncSoon);   /* a face that landed after a measure (item 9) */
@@ -101775,7 +101881,12 @@ var PMU_SERIES = {
     if (Math.abs(w - tbW) < 0.5) return;
     tbW = w; fitDesc();
   }).observe(tbEl);
-  if (PMU.theme && PMU.theme.onChange) PMU.theme.onChange(function () { faces = null; requestAnimationFrame(fitDesc); });
+  if (PMU.theme && PMU.theme.onChange) PMU.theme.onChange(function () {
+    faces = null;
+    var pg = document.getElementById('panel-usage');
+    if (!pg || !pg.classList.contains('active') || document.documentElement.hasAttribute('data-o55-solid')) return;
+    if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(fitDesc); else requestAnimationFrame(fitDesc);
+  });
   /* an embedded face that landed after a measure (30-charts-core.js faceReady): measure again in it */
   if (PMU.charts && PMU.charts.onFaces) PMU.charts.onFaces(function () { faces = null; faceKey = null; fitDesc(); });
   var titleAnims = [];
@@ -102575,8 +102686,31 @@ var PMU_SERIES = {
   function fitReset(b) { b._pmuHeadFold = false; b._pmuHidden = 0; b._pmuFitDone = false; b._pmuPre = null; b._pmuFolded = []; b._pmuFoldedNotes = []; b._pmuGrown = false; b._pmuMoreHome = null; }
   C.fitReset = fitReset;
   var NOT_ROW = /pmu-(cfoot|note|factrow|efflegend|effspark|kpitrend|kpifoot|agbeyond|setupnote|effcost|swfam)/;
+  var solidFitDeferred = [];
+  function flushSolidFits() {
+    if (!solidFitDeferred.length || document.documentElement.hasAttribute('data-o55-solid')) return;
+    var run = function () {
+      var todo = solidFitDeferred.splice(0).filter(function (b) { return b && b.isConnected; });
+      if (todo.length) fitFlush(todo);
+    };
+    if (typeof window.PM_AFTER_LAYOUT === 'function') requestAnimationFrame(function () { window.PM_AFTER_LAYOUT(run); });
+    else requestAnimationFrame(run);
+  }
+  window.addEventListener('o55:solid-off', flushSolidFits);
+  window.addEventListener('o55:onboarding-gone', flushSolidFits);
   function fitFlush(list) {
-    var items = list || fitQueue.splice(0), touched = [], items0 = items;
+    var items = list || fitQueue.splice(0), touched = [], items0;
+    if (document.documentElement.hasAttribute('data-o55-solid')) {
+      var live = [];
+      items.forEach(function (b) {
+        if (b && b.closest && b.closest('body > [data-o55-held], [data-o55-box]')) {
+          if (solidFitDeferred.indexOf(b) < 0) solidFitDeferred.push(b);
+        } else live.push(b);
+      });
+      items = live;
+      if (!items.length) return;
+    }
+    items0 = items;
     for (var pass = 0; pass < 12 && items.length; pass++) {
       /* one read phase over every body of the pass (overflow and the rows each one gives up), then the writes */
       var over = items.filter(function (b) { return b.isConnected && b.clientHeight > 0 && b.scrollHeight > b.clientHeight + 1; });   /* the census flags more than 1 px */
@@ -112914,7 +113048,7 @@ status: completed with warnings</pre>
               var v = this.getAttribute('data-value') || this.value;
               var pm = /^([a-z]+)-(light|dark)$/.exec(v || '');
               if (pm) v = (function(f){var q=f==='nier'?'basic':f;try{var p=typeof window.PM_THEME_PAINT_FAMILY==='function'?window.PM_THEME_PAINT_FAMILY(f):q;return /^(friendly|glass|retro|basic)$/.test(p)?p:q;}catch(e){return q;}})(pm[1]) + '-' + pm[2];
-              if (v) document.documentElement.setAttribute('data-theme', v);
+              if (v && document.documentElement.getAttribute('data-theme') !== v) document.documentElement.setAttribute('data-theme', v);
           });
       }
 
@@ -117440,7 +117574,9 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":1084,"inventory_sha256":"be85
       // A resolved slug can match while Auto was replaced by an explicit bootstrap mode.
       // Reconcile the complete saved pair even when its family and painted scheme agree.
       if(themeKey!==lastPaintThemeKey||currentSlug!==slug||(window.PM_THEME&&typeof window.PM_THEME.getFamily==='function'&&window.PM_THEME.getFamily()!==family)||(window.PM_THEME&&typeof window.PM_THEME.getMode==='function'&&window.PM_THEME.getMode()!==mode)){
-        if(window.PM_THEME&&typeof window.PM_THEME.setFamily==='function'&&typeof window.PM_THEME.setMode==='function'){
+        if(window.PM_THEME&&typeof window.PM_THEME.setPair==='function'){
+          slug=window.PM_THEME.setPair(family,mode,{persist:false,dispatch:false});
+        }else if(window.PM_THEME&&typeof window.PM_THEME.setFamily==='function'&&typeof window.PM_THEME.setMode==='function'){
           window.PM_THEME.setFamily(family,{persist:false,dispatch:false});
           window.PM_THEME.setMode(mode,{persist:false,dispatch:false});
           slug=window.PM_THEME.get();
@@ -118215,7 +118351,13 @@ function migrateGlassWallpaper(preference) {
   let hostWidth=0;
   function hostIsNarrow(){return hostWidth>0&&hostWidth<=720;}
   function installHostWidthObserver(){
-    const themeObserver=new MutationObserver(()=>{tabInkGeometryCache=new WeakMap();requestAnimationFrame(()=>moveTabInks(measureTabInks(true)));});themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    let tabInkDirty=false;
+    const syncTabInks=()=>{const panel=document.getElementById('panel-settings');if(!panel||!panel.classList.contains('active')||document.documentElement.hasAttribute('data-o55-solid')){tabInkDirty=true;return;}tabInkDirty=false;const run=()=>moveTabInks(measureTabInks(true));if(typeof window.PM_AFTER_LAYOUT==='function')window.PM_AFTER_LAYOUT(run);else requestAnimationFrame(run);};
+    const flushTabInks=()=>{if(tabInkDirty)syncTabInks();};
+    const themeObserver=new MutationObserver(()=>{tabInkGeometryCache=new WeakMap();syncTabInks();});themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    window.addEventListener('o55:solid-off',flushTabInks);
+    window.addEventListener('o55:onboarding-gone',flushTabInks);
+    if(window.PM_DEMO&&window.PM_DEMO.on)window.PM_DEMO.on('page.changed',(ev)=>{if(ev&&ev.page==='settings')flushTabInks();});
     hostWidth=root.clientWidth;if(typeof ResizeObserver!=='function')return;let priorWidth=hostWidth,narrow=hostIsNarrow();
     const observer=new ResizeObserver(entries=>{const width=entries[entries.length-1]?.contentRect?.width||0,next=width>0&&width<=720,activated=priorWidth===0&&width>0,breakpointChanged=next!==narrow,widthChanged=Math.abs(width-priorWidth)>=1;hostWidth=width;priorWidth=width;if(!activated&&!breakpointChanged&&!widthChanged)return;tabInkGeometryCache=new WeakMap();narrow=next;if(breakpointChanged)renderApp({soft:true});else requestAnimationFrame(afterRender);});
     observer.observe(root);
@@ -148058,14 +148200,35 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
       + (one ? `<span class="rf-bar-title">${h((activeWorkspace || domain.workspaces[0] || {}).label || domain.label)}</span>` : '')
       + `<div class="rf-bar-tools">${renderChromeActions()}</div></nav>`;
   };
-  let rfBarWatch = null;
+  let rfBarWatch = null, rfBarNav = null, rfBarQueued = false, rfBarAfterQueued = false, rfBarDirty = false;
+  const rfBarFitSoon = () => {
+    if (rfBarQueued) return;
+    rfBarQueued = true;
+    queueMicrotask(() => { rfBarQueued = false; rfBarFit(); });
+  };
+  const rfBarFitAfterLayout = () => {
+    if (document.documentElement.hasAttribute('data-o55-solid')) { rfBarDirty = true; return; }
+    if (rfBarAfterQueued) return;
+    rfBarAfterQueued = true;
+    const run = () => { rfBarAfterQueued = false; rfBarFit(); };
+    if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(run);
+    else requestAnimationFrame(run);
+  };
+  const flushRfBar = () => { if (rfBarDirty && !document.documentElement.hasAttribute('data-o55-solid')) { rfBarDirty = false; rfBarFitAfterLayout(); } };
+  window.addEventListener('o55:solid-off', flushRfBar);
+  window.addEventListener('o55:onboarding-gone', flushRfBar);
   const rfBarFit = () => {
+    if (document.documentElement.hasAttribute('data-o55-solid')) { rfBarDirty = true; return; }
+    rfBarDirty = false;
     const nav = root.querySelector('nav.workspace-tabs.rf-bar'); if (!nav) return;
     const mid = nav.querySelector(nav.classList.contains('rf-one') ? ':scope > .rf-bar-title' : ':scope > .rf-bar-track'), tools = nav.querySelector(':scope > .rf-bar-tools');
     if (!mid || !tools || !nav.clientWidth) return;
-    if (!rfBarWatch && typeof ResizeObserver === 'function') rfBarWatch = new ResizeObserver(() => rfBarFit());
+    if (!rfBarWatch && typeof ResizeObserver === 'function') rfBarWatch = new ResizeObserver(rfBarFitSoon);
     const layout = root.querySelector('.document-layout'), index = layout && layout.querySelector(':scope > .page-index');
-    if (rfBarWatch) { rfBarWatch.observe(nav); rfBarWatch.observe(mid); rfBarWatch.observe(tools); if (index) rfBarWatch.observe(index); }
+    if (rfBarWatch && rfBarNav !== nav) {
+      rfBarWatch.disconnect(); rfBarNav = nav;
+      rfBarWatch.observe(nav); rfBarWatch.observe(mid); rfBarWatch.observe(tools); if (index) rfBarWatch.observe(index);
+    }
     /* the track stands in the middle of the page under it, not of the bar: the side column's width is kept clear on its left
        while there is room (a column beside the page, not the row it becomes in a narrow window) */
     const cols = layout ? getComputedStyle(layout).gridTemplateColumns.split(' ').filter(Boolean) : [];
@@ -148106,7 +148269,7 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
      Jared had asked for its highlight to follow the scroll (FO-185, 2026-11-13), so it is his, not a repeat to cut.
      The same goes for the centred tab strips (FO-184). ---- */
   const rfRender = renderApp;
-  renderApp = function () { const r = rfRender.apply(this, arguments); paintExplain(); rfBarFit(); requestAnimationFrame(rfBarFit); return r; };
+  renderApp = function () { const r = rfRender.apply(this, arguments); paintExplain(); rfBarFitAfterLayout(); return r; };
 
   /* ---- 6. Facts: what is true right now, on one line (not rows that look like settings) ----------------------- */
   /* A short value ("4 rules", "5 protected") is placed by its own width, as a one-word value already is. The kit gave
@@ -149013,18 +149176,26 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
       var strip = opts.strip, ink = opts.ink, getActive = opts.getActive;
       var axis = opts.axis === 'v' ? 'v' : 'h';
       if (!strip || !ink || typeof getActive !== 'function') return null;
-      var inkShown = true;   /* O55 (B1): drawn? read after layout, at load and on each look change; hidden, it snaps */
-      var readShown = function () { var was = inkShown; try { inkShown = getComputedStyle(ink).opacity !== '0'; } catch (eI) { inkShown = true; }
-        if (inkShown && !was) { var at = getActive(); if (at) snap(at); } };   /* shown again: on the active item exactly */
+      var inkShown = true, inkSolidDirty = false;   /* O55 (B1): drawn? read after layout, at load and on each look change; hidden, it snaps */
+      var readShown = function () {
+        if (document.documentElement.hasAttribute('data-o55-solid') && ink.closest && ink.closest('body > [data-o55-held], [data-o55-box]')) { inkSolidDirty = true; return; }
+        inkSolidDirty = false;
+        var was = inkShown; try { inkShown = getComputedStyle(ink).opacity !== '0'; } catch (eI) { inkShown = true; }
+        if (inkShown && !was) { var at = getActive(); if (at) snap(at); }
+      };   /* shown again: on the active item exactly */
       var shownSoon = function () { if (!ink.isConnected) return; if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(readShown); else requestAnimationFrame(readShown); };
+      var shownOnGone = function () { if (inkSolidDirty) { inkSolidDirty = false; shownSoon(); } };
       shownSoon();
       /* one observer for every attached ink (a segment strip made again attaches again): an ink no longer in the page
          is dropped from it at the next look change, so nothing keeps its closure alive (landing review SH8-1) */
       var shownReg = attach._o55Shown || (attach._o55Shown = { list: [], mo: null });
-      shownReg.list.push({ ink: ink, soon: shownSoon });
+      shownReg.list.push({ ink: ink, soon: shownSoon, gone: shownOnGone });
       if (!shownReg.mo) try {
         shownReg.mo = new MutationObserver(function () { shownReg.list = shownReg.list.filter(function (r) { return r.ink.isConnected; }); for (var si = 0; si < shownReg.list.length; si++) shownReg.list[si].soon(); });
         shownReg.mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-lg', 'data-o55-nier'] });
+        var flushShownReg = function () { shownReg.list = shownReg.list.filter(function (r) { return r.ink.isConnected; }); for (var si = 0; si < shownReg.list.length; si++) shownReg.list[si].gone(); };
+        window.addEventListener('o55:solid-off', flushShownReg);
+        window.addEventListener('o55:onboarding-gone', flushShownReg);
       } catch (eM) {}
       var pos = {
         a: null, s: null, va: 0, vs: 0, raf: 0,
@@ -149219,10 +149390,17 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
   (function () {
     var strip = document.querySelector('.title-bar .page-tabs');
     var ink = strip && strip.querySelector('.page-tab-ink');
-    var inkShown = true;   /* O55 (B1): drawn? read after layout, at load and on each look change */
-    function readInkShown() { var was = inkShown; try { inkShown = !!ink && getComputedStyle(ink).opacity !== '0'; } catch (eI) { inkShown = true; }
-      if (inkShown && !was) { var at = strip.querySelector('.page-tab.active'); if (at) snap(at); } }   /* shown again: on the tab exactly */
+    var inkShown = true, inkSolidDirty = false;   /* O55 (B1): drawn? read after layout, at load and on each look change */
+    function readInkShown() {
+      if (document.documentElement.hasAttribute('data-o55-solid')) { inkSolidDirty = true; return; }
+      inkSolidDirty = false;
+      var was = inkShown; try { inkShown = !!ink && getComputedStyle(ink).opacity !== '0'; } catch (eI) { inkShown = true; }
+      if (inkShown && !was) { var at = strip.querySelector('.page-tab.active'); if (at) snap(at); }
+    }   /* shown again: on the tab exactly */
     function inkSoon() { if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(readInkShown); else requestAnimationFrame(readInkShown); }
+    var flushPageInk = function () { if (inkSolidDirty && !document.documentElement.hasAttribute('data-o55-solid')) { inkSolidDirty = false; inkSoon(); } };
+    window.addEventListener('o55:solid-off', flushPageInk);
+    window.addEventListener('o55:onboarding-gone', flushPageInk);
     if (ink) { inkSoon(); try { new MutationObserver(inkSoon).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-lg', 'data-o55-nier'] }); } catch (eM) {} }
     if (!strip || !ink || !window.PM_PAGES || !window.PM_PAGES.go) return;
 
@@ -149423,6 +149601,7 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
     }
     function cachePanelRect(panel) {
       if (!panel || !panel.classList.contains('active')) return null;
+      if (document.documentElement.hasAttribute('data-o55-solid')) return pageRects.get(panel) || null;
       var rect = readPanelRect(panel); pageRects.set(panel, rect); return rect;
     }
     function cacheActiveRect() { return cachePanelRect(panelFor(window.PM_PAGES.current)); }
@@ -154982,7 +155161,7 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
   }
 
   function updateMinimapVp(minimap, code) {
-    if (!minimap || !code) return;
+    if (!minimap || !code || document.documentElement.hasAttribute('data-o55-solid')) return;
     var vp = minimap.querySelector('.minimap-viewport');
     if (!vp) return;
     var mmH = minimap.offsetHeight || 200;
@@ -158536,14 +158715,15 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
   };
 
   /* ------------------------------------------------------------------ state, events */
-  const S = { scenario: 'demo', world: null, mounted: false, root: null, ops: {}, runMode: 'regular' };
+  const S = { scenario: 'demo', world: null, mounted: false, dirty: false, root: null, ops: {}, runMode: 'regular' };
   /* the run mode (Plans/Run_Modes.md: runtime mode yolo, "YOLO" on screen; never the Full permission profile). YOLO lets
      agents act without asking: pushes, publishing, making an online copy and forks go ahead and are reported; identity,
      sign-in, trust and FileSafe checks still stop it, and deleting remote data still asks (Jared 2026-11-03; Y1 A) */
   const yolo = () => S.runMode === 'yolo';
   function readRunMode() {
     const saved = W.PM12_KIMI?.getState()?.settings?.['code.execution.run-mode'];
-    S.runMode = String(saved ?? 'Regular').toLowerCase() === 'yolo' ? 'yolo' : 'regular';
+    const next = String(saved ?? 'Regular').toLowerCase() === 'yolo' ? 'yolo' : 'regular';
+    if (next !== S.runMode) { S.runMode = next; S.dirty = true; }
   }
 
   function openSettings(domain, workspace, exact, options = {}) {
@@ -159390,15 +159570,18 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
   }
 
   function rerender() {
-    if (S.mounted && W.PM_PAGES?.current === 'projects') PJX.split.render();
+    if (S.mounted && W.PM_PAGES?.current === 'projects') { S.dirty = false; PJX.split.render(); }
+    else if (S.mounted) S.dirty = true;
   }
 
   function pageChanged(page) {
     D.body.classList.toggle('pjx-page-active', page === 'projects');
     if (page === 'projects') {
       readRunMode();
-      if (S.mounted) rerender();
-      else mount();
+      if (S.mounted) {
+        if (S.dirty) rerender();
+        else PJX.split?.syncLook?.();
+      } else { S.dirty = false; mount(); }
     }
     PJX.split?.setVisible(page === 'projects');
   }
@@ -159413,8 +159596,22 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
   W.PM_DEMO?.on('run.state', (payload) => projectRunState(String(payload?.state || payload?.status || '').toLowerCase()));
   W.PM_DEMO?.on('run.gate', () => projectRunState('attention_required'));
   W.addEventListener('pm7.project.selected', (event) => projectPicked(event.detail.id));
-  const looks = new W.MutationObserver(rerender);
+  let lookSolidDirty = false;
+  const looks = new W.MutationObserver(() => {
+    if (!S.mounted) return;
+    if (H.hasAttribute('data-o55-solid') || W.PM_PAGES?.current !== 'projects') { lookSolidDirty = true; return; }
+    lookSolidDirty = false;
+    PJX.split?.syncLook?.();
+  });
   looks.observe(H, { attributes: true, attributeFilter: ['data-theme', 'data-o55-nier'] });
+  const flushSolidProjects = () => {
+    if (!S.mounted || W.PM_PAGES?.current !== 'projects' || H.hasAttribute('data-o55-solid')) return;
+    if (S.dirty) { lookSolidDirty = false; rerender(); }
+    else if (lookSolidDirty) { lookSolidDirty = false; PJX.split?.syncLook?.(); }
+  };
+  W.addEventListener('o55:solid-off', flushSolidProjects);
+  W.addEventListener('o55:onboarding-gone', flushSolidProjects);
+  W.PM_DEMO?.on('page.changed', (ev) => { if (ev && ev.page === 'projects') flushSolidProjects(); });
   on('change', rerender);
 
   S.world = freshWorld(S.scenario);
@@ -166918,7 +167115,7 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
   }
 
   /* ------------------------------------------------------------------ render */
-  function render() {
+  function render(opts) {
     if (!C || !C.els.shell) return;
     const fk = focusKey();
     ensureSelection();
@@ -166938,15 +167135,19 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
       C.swap = false;
       // a short arrival for the new page's contents (each look's own voice in c.css). The mark is on the shell, never
       // on a sheet: the animation moves what is inside the sheets, not the sheets themselves
-      E.shell.removeAttribute('data-swap');
-      void E.shell.offsetWidth;
-      if (!PJX.reduced()) { E.shell.setAttribute('data-swap', ''); clearTimeout(C.swapT); C.timers.delete(C.swapT); C.swapT = later(() => E.shell.removeAttribute('data-swap'), 460); }
+      const hadSwap = E.shell.hasAttribute('data-swap');
+      if (hadSwap) E.shell.removeAttribute('data-swap');
+      if (!PJX.reduced()) {
+        if (hadSwap) void E.shell.offsetWidth;
+        E.shell.setAttribute('data-swap', ''); clearTimeout(C.swapT); C.timers.delete(C.swapT); C.swapT = later(() => E.shell.removeAttribute('data-swap'), 460);
+      }
     }
     C.lastSel = C.sel;
     C.lastOrder = visualOrder().map((p) => p.id);
     trackReview();
     restoreFocus(fk);
-    fitHead();
+    if (!(opts && opts.fromRO) && typeof W.PM_AFTER_LAYOUT === 'function') W.PM_AFTER_LAYOUT(fitHeadLater);
+    else fitHead();
   }
   function trackReview() {
     const review = C.els.body.querySelector('.pjxc-review');
@@ -166970,6 +167171,7 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
     if (!t || C.narrow) return;
     if (t.scrollWidth > t.clientWidth + 1) E.head.setAttribute('data-tight', '');
   }
+  const fitHeadLater = () => { if (C) fitHead(); };
   let raf = 0;
   const soon = () => { if (raf) return; raf = W.requestAnimationFrame(() => { raf = 0; render(); }); };
 
@@ -167065,12 +167267,12 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
   /* The title bar's notes (#rsStage, PM Notify) drop over the page head's actions. While this page shows, they take no
      pointer and sit at the bottom right of the page instead, as they do on Usage (style contract §1). Only the
      standalone translate property is written, so the app's own motion of the stage still composes with it. */
-  function placeNotes() {
+  let notesQueued = false;
+  function placeNotesRects() {
+    notesQueued = false;
     if (!C) return;
     const B = D.body, rs = D.getElementById('rsStage'), pnl = D.getElementById('panel-projects');
-    const on = !!(rs && pnl && pnl.classList.contains('active') && C.root.offsetParent);
-    if (!on) { if (B.hasAttribute('data-pjxc-page')) { B.removeAttribute('data-pjxc-page'); B.style.removeProperty('--pjxc-rs-x'); B.style.removeProperty('--pjxc-rs-y'); } return; }
-    B.setAttribute('data-pjxc-page', '');
+    if (!rs || !pnl || !pnl.classList.contains('active') || !C.root || !C.root.isConnected || !C.els || !C.els.scroll) return;
     const r = rs.getBoundingClientRect(), sc = C.els.scroll.getBoundingClientRect();
     if (!r.height) return;
     const cx = parseFloat(B.style.getPropertyValue('--pjxc-rs-x')) || 0, cy = parseFloat(B.style.getPropertyValue('--pjxc-rs-y')) || 0;
@@ -167078,25 +167280,52 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
     B.style.setProperty('--pjxc-rs-x', Math.min(0, x) + 'px');
     B.style.setProperty('--pjxc-rs-y', Math.max(0, y) + 'px');
   }
+  function placeNotes() {
+    if (!C) return;
+    const B = D.body, rs = D.getElementById('rsStage'), pnl = D.getElementById('panel-projects');
+    const on = !!(rs && pnl && pnl.classList.contains('active') && C.root && C.root.isConnected);
+    if (!on) {
+      if (B.hasAttribute('data-pjxc-page')) {
+        B.removeAttribute('data-pjxc-page');
+        B.style.removeProperty('--pjxc-rs-x');
+        B.style.removeProperty('--pjxc-rs-y');
+      }
+      return;
+    }
+    if (!B.hasAttribute('data-pjxc-page')) B.setAttribute('data-pjxc-page', '');
+    if (!rs.firstElementChild) return;
+    if (notesQueued) return;
+    notesQueued = true;
+    if (typeof W.PM_AFTER_LAYOUT === 'function') W.PM_AFTER_LAYOUT(placeNotesRects);
+    else W.requestAnimationFrame(placeNotesRects);
+  }
 
   PJX.split = {
     setVisible(on) { C?.watchNotes?.(on); },
+    syncLook() {
+      if (!C) return;
+      if (C.els.paste) setAttr(C.els.paste, 'placeholder', C.narrow ? W_('np.paste.phNarrow') : PJX.stepped() ? W_('np.paste.phStepped') : W_('np.paste.ph'));
+      if (W.PM_PAGES?.current === 'projects' && !D.documentElement.hasAttribute('data-o55-solid')) {
+        if (typeof W.PM_AFTER_LAYOUT === 'function') W.PM_AFTER_LAYOUT(fitHeadLater);
+        else fitHead();
+      } else PJX.S.dirty = true;
+    },
     session: () => C && C.s,
     state: () => C,
     select: (id) => C && select(id),
     openForm(id, kind) { const p = PJX.get(id); if (C && p) openForm(p, kind); },
     mount(root) {
       C = fresh(root);
-      build(root);
       C.width = root.getBoundingClientRect().width;
       C.narrow = C.width > 0 && C.width < NARROW;
+      build(root);
       if (W.ResizeObserver) {
         C.ro = new W.ResizeObserver((ents) => {
           const w = ents[0].contentRect.width; if (!w) return;
           const was = C.width; C.width = w;
           if ((was < 330) !== (w < 330) && (C.mode === 'new' || C.mode === 'move')) soon();
           const n = w < NARROW;
-          if (n !== C.narrow) { C.narrow = n; if (!n) C.drawer = false; render(); } else fitHead();
+          if (n !== C.narrow) { C.narrow = n; if (!n) C.drawer = false; render({ fromRO: true }); } else fitHead();
         });
         C.ro.observe(root);
         C.reviewObserver = new W.ResizeObserver(fitReview);
@@ -167126,11 +167355,16 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
           if (p && op.kind === 'move') { delete C.repair[p.id]; delete C.repairOpen[p.id]; }
           if (p && op.kind === 'resume') { delete C.resume[p.id]; C.flash[p.id] = { title: p.name + ' is ready', text: 'Setup finished. Nothing was made twice.', plan: true }; }
         }
-        soon();
+        if (W.PM_PAGES?.current === 'projects') soon();
+        else PJX.S.dirty = true;
       }));
       C.offs.push(PJX.on('change', (e) => {
         // the undo strip appears after parts.js has noted the removal, which is after the core's own re-render
-        if (e && e.why === 'remove') { render(); later(render, 15300); }
+        if (e && e.why === 'remove') {
+          if (W.PM_PAGES?.current === 'projects') render();
+          else PJX.S.dirty = true;
+          later(() => { if (W.PM_PAGES?.current === 'projects') render(); else PJX.S.dirty = true; }, 15300);
+        }
       }));
       C.offs.push(PJX.on('need-chat', (e) => {
         if (!C || !e || !e.id) return;
@@ -167267,25 +167501,48 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
   const LABEL = 0.46, GAP = 18, LINES = 2, FILL = 0.92;
 
   /* how wide a piece of text is in an element's own face (each look has its own), without touching the layout */
-  let ctx = null;
+  let ctx = null, fontEpoch = '', textWidths = new Map();
+  const H = D.documentElement;
+  function currentEpoch() {
+    return (H.getAttribute('data-theme') || '') + '|' + (H.getAttribute('data-o55-nier') || '') + '|' + (H.getAttribute('data-text-size') || '');
+  }
+  function resetMetrics() { textWidths.clear(); }
+  function specOf(el) {
+    const ep = currentEpoch();
+    if (ep !== fontEpoch) { fontEpoch = ep; resetMetrics(); }
+    const cs = W.getComputedStyle(el);
+    return {
+      font: cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily,
+      ls: parseFloat(cs.letterSpacing) || 0
+    };
+  }
   function widthOf(el) {
     if (!el) return 0;
     const text = el.textContent.trim(); if (!text) return 0;
-    const cs = W.getComputedStyle(el);
+    const sp = specOf(el);
+    const cacheKey = sp.font + '\0' + sp.ls + '\0' + text;
+    const hit = textWidths.get(cacheKey);
+    if (hit !== undefined) return hit;
     if (!ctx) ctx = D.createElement('canvas').getContext('2d');
-    if (!ctx) return text.length * 7.2;
-    ctx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-    return ctx.measureText(text).width + (parseFloat(cs.letterSpacing) || 0) * text.length;
+    const w = ctx ? (ctx.font = sp.font, ctx.measureText(text).width + sp.ls * text.length) : text.length * 7.2;
+    if (textWidths.size > 600) textWidths.clear();
+    textWidths.set(cacheKey, w);
+    return w;
   }
 
-  /* mark the plates and facts. Split draws its plates again on every change, so the marks follow the page:
-     a MutationObserver on the Projects panel. Its callback runs before the next paint, so a plate is never shown first
-     one way and then the other; it writes an attribute only where it differs, and attributes are not observed. The
-     pane changing width (the chat dragged wider, the library folding into its drawer) moves no markup, so a
-     ResizeObserver on the panel and on the page's scroller asks again. */
-  let ro = null, watched = null;
+  /* mark the plates and facts. Coalesce observer notifications into a single post-layout pass while visible so rapid
+     mutations never force layout synchronously mid-render, and skip entirely while #panel-projects is inactive. */
+  let ro = null, watched = null, queued = false, dirty = false;
   const flag = (el, name, on) => { if (on !== el.hasAttribute(name)) el.toggleAttribute(name, on); };
+  function active() {
+    if (H.hasAttribute('data-o55-solid')) return false;
+    const pnl = D.getElementById('panel-projects');
+    return !!(pnl && pnl.classList.contains('active'));
+  }
   function mark() {
+    queued = false;
+    if (!active()) { dirty = true; return; }
+    dirty = false;
     const changes = [];
     D.querySelectorAll('#pjxc .pjxc-facts').forEach((g) => {
       const w = g.clientWidth;
@@ -167305,15 +167562,29 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
     const page = D.querySelector('#pjxc .pjxc-scroll');
     if (ro && page !== watched) { if (watched) ro.unobserve(watched); if (page) ro.observe(page); watched = page; }
   }
+  function scheduleMark() {
+    if (!active()) { dirty = true; return; }
+    if (queued) return;
+    queued = true;
+    if (typeof W.PM_AFTER_LAYOUT === 'function') W.PM_AFTER_LAYOUT(mark);
+    else W.requestAnimationFrame(mark);
+  }
   PJX.observeFacts = (root) => {
-    const mo = new W.MutationObserver(mark);
+    const mo = new W.MutationObserver(scheduleMark);
     mo.observe(root, { childList: true, subtree: true, characterData: true });
     if (W.ResizeObserver) {
       ro = new W.ResizeObserver(mark);
       ro.observe(root);
     }
-    mark();
-    D.fonts?.ready.then(mark);
+    const lookMo = new W.MutationObserver(() => { resetMetrics(); if (active()) scheduleMark(); else dirty = true; });
+    lookMo.observe(H, { attributes: true, attributeFilter: ['data-theme', 'data-o55-nier', 'data-text-size'] });
+    W.PM_DEMO?.on('page.changed', ({ page }) => { if (page === 'projects' && dirty) scheduleMark(); });
+    const flushSolid = () => { if (dirty && active()) scheduleMark(); };
+    W.addEventListener('o55:solid-off', flushSolid);
+    W.addEventListener('o55:onboarding-gone', flushSolid);
+    scheduleMark();
+    D.fonts?.ready.then(() => { resetMetrics(); scheduleMark(); });
+    try { D.fonts?.addEventListener('loadingdone', () => { resetMetrics(); if (active()) scheduleMark(); else dirty = true; }); } catch (_) {}
   };
 })(window);
 </script>
@@ -176028,7 +176299,7 @@ policies for tenant isolation, and add migration script.</textarea>
     themeState.mode = mode;
     var slug = (function(f){var q=f==='nier'?'basic':f;try{var p=typeof window.PM_THEME_PAINT_FAMILY==='function'?window.PM_THEME_PAINT_FAMILY(f):q;return /^(friendly|glass|retro|basic)$/.test(p)?p:q;}catch(e){return q;}})(family) + '-' + themeResolveScheme(mode);
     var prev = document.documentElement.getAttribute('data-theme');
-    document.documentElement.setAttribute('data-theme', slug);
+    if (prev !== slug) document.documentElement.setAttribute('data-theme', slug);
     if (opts.persist !== false) {
       themeLsSet('pm.themeFamily', family);
       themeLsSet('pm.themeMode', mode);
@@ -176130,6 +176401,9 @@ policies for tenant isolation, and add migration script.</textarea>
     getMode: function () { return themeState.mode; },
     setFamily: function (f, opts) {
       return themeApply(f, themeState.mode, opts || {});
+    },
+    setPair: function (f, m, opts) {
+      return themeApply(f, m, opts || {});
     },
     setMode: function (m, opts) {
       return themeApply(themeState.family, m, opts || {});
@@ -176899,7 +177173,10 @@ policies for tenant isolation, and add migration script.</textarea>
       return sum - (bar.clientWidth - pad);
     }
 
+    var densityDirty = false;
     function applyDensity() {
+      if (document.documentElement.hasAttribute('data-o55-solid')) { densityDirty = true; return; }
+      densityDirty = false;
       var SEARCH_MAX = searchMaxPx();
       setSearchMode('full');
       setThemeMode('icon');
@@ -176992,6 +177269,9 @@ policies for tenant isolation, and add migration script.</textarea>
     if (typeof MutationObserver === 'function') {
       new MutationObserver(schedule).observe(bar, { childList: true });
     }
+    function flushDensity() { if (densityDirty && !document.documentElement.hasAttribute('data-o55-solid')) { densityDirty = false; schedule(); } }
+    window.addEventListener('o55:solid-off', flushDensity);
+    window.addEventListener('o55:onboarding-gone', flushDensity);
     window.PM_TB_DENSITY = { apply: applyNow, schedule: schedule };
 
     if (typeof ResizeObserver !== 'undefined') {
@@ -177008,6 +177288,18 @@ policies for tenant isolation, and add migration script.</textarea>
         if (raf) { cancelAnimationFrame(raf); raf = null; }
         applyDensity();
         pageInkResyncPending = false;
+        if (!(window.PM_LOOK_COVERED && window.PM_LOOK_COVERED())) {
+          coverResyncDirty = false;
+          if (window.PM_LG && typeof window.PM_LG.syncScope === 'function' && pageStrip) window.PM_LG.syncScope(pageStrip);
+          if (window.PM7_PAGE_TAB_INK && typeof window.PM7_PAGE_TAB_INK.resync === 'function') window.PM7_PAGE_TAB_INK.resync();
+        } else {
+          coverResyncDirty = true;
+        }
+      });
+      var coverResyncDirty = false;
+      window.addEventListener('pm-idle', function () {
+        if (!coverResyncDirty || (window.PM_LOOK_COVERED && window.PM_LOOK_COVERED())) return;
+        coverResyncDirty = false;
         if (window.PM_LG && typeof window.PM_LG.syncScope === 'function' && pageStrip) window.PM_LG.syncScope(pageStrip);
         if (window.PM7_PAGE_TAB_INK && typeof window.PM7_PAGE_TAB_INK.resync === 'function') window.PM7_PAGE_TAB_INK.resync();
       });
@@ -177479,15 +177771,23 @@ policies for tenant isolation, and add migration script.</textarea>
     requestAnimationFrame(function () { if (typeof window.PMPillFit === 'function') window.PMPillFit(acc); });
   }
   function remeasureOpenAccordions() {
-    var slot = slotEl(); if (!slot) return;
-    slot.querySelectorAll('[data-acc].open').forEach(function (acc) {
+    var html = document.documentElement;
+    if (html.hasAttribute('data-o55-solid') || html.hasAttribute('data-o55-open')) return;
+    var slot = slotEl(); if (!slot || slot.classList.contains('hidden')) return;
+    var activeView = slot.querySelector(':scope > .side-panel-view.active');
+    if (!activeView) return;
+    var items = [];
+    activeView.querySelectorAll('[data-acc].open').forEach(function (acc) {
       var body = acc.querySelector(':scope > .sh-accb, :scope > .sh-wt-b, :scope > .cr-acc-b');
       if (!body) return;
       var inner = body.querySelector(':scope > .pm-acc-inner') || body;
-      void inner.offsetHeight;
-      var h = inner.scrollHeight;
-      body.style.gridTemplateRows = h + 'px';
-      requestAnimationFrame(function () { body.style.gridTemplateRows = ''; });
+      items.push({ body: body, inner: inner, h: 0 });
+    });
+    if (!items.length) return;
+    for (var i = 0; i < items.length; i++) items[i].h = items[i].inner.scrollHeight;
+    for (var j = 0; j < items.length; j++) items[j].body.style.gridTemplateRows = items[j].h + 'px';
+    requestAnimationFrame(function () {
+      for (var k = 0; k < items.length; k++) items[k].body.style.gridTemplateRows = '';
     });
   }
   function wireAccordion() {
@@ -177507,7 +177807,7 @@ policies for tenant isolation, and add migration script.</textarea>
       var head = ev.target && ev.target.closest ? ev.target.closest('[data-collapse]') : null;
       if (head && !ev.target.closest('button, a, input, .pm6-tb-menu-trigger, .pm-minibtn')) { ev.preventDefault(); accToggle(head); }
     });
-    document.addEventListener('mouseup', function (ev) { if (window.PMW && PMW.gesture && PMW.gesture.releasedAt === ev.timeStamp) return; remeasureOpenAccordions(); });
+    document.addEventListener('mouseup', function (ev) { if ((window.PMW && PMW.gesture && PMW.gesture.releasedAt === ev.timeStamp) || document.documentElement.hasAttribute('data-o55-solid') || document.documentElement.hasAttribute('data-o55-open')) return; var t = ev.target; if (t && t.closest && !t.closest('#sidePanelSlot')) return; remeasureOpenAccordions(); }); if (window.PM_ON_DRAGEND) window.PM_ON_DRAGEND(remeasureOpenAccordions);
     window.addEventListener('resize', function () { remeasureOpenAccordions(); });
   }
   function wireTabber() {
@@ -177745,29 +178045,37 @@ policies for tenant isolation, and add migration script.</textarea>
       return !el.closest('.side-panel-view:not(.active), [data-pane].pm-hidden') &&
         isFittable(el) && !!el.getClientRects().length;
     }
-    function fitInput(el, slotBox) {
+    function fitDocPrefix(slotBox) {
+      var H = document.documentElement;
+      return [
+        H.getAttribute('data-theme'), H.getAttribute('data-o55-nier'),
+        H.getAttribute('data-o55-nier-parts'), H.style.cssText,
+        fitFontEpoch, window.devicePixelRatio, document.body.className, slot.className, slot.clientWidth, slotBox.width
+      ].join('|');
+    }
+    function fitInput(el, slotBox, docKey) {
       var row = el.closest(ROW) || el.parentElement;
       var box = el.getBoundingClientRect(), cs = getComputedStyle(el);
       var view = el.closest('.side-panel-view'), pane = el.closest('[data-pane]');
-      return JSON.stringify([
-        document.documentElement.getAttribute('data-theme'), document.documentElement.getAttribute('data-o55-nier'),
-        document.documentElement.getAttribute('data-o55-nier-parts'), document.documentElement.style.cssText,
-        fitFontEpoch, window.devicePixelRatio, document.body.className, slot.className, slot.clientWidth, slotBox.width,
+      return docKey + '|' + [
         view && view.id, pane && pane.getAttribute('data-pane'),
         el.className, el.style.cssText, el.getAttribute('data-fit'), el.getAttribute('data-stack'),
         el.getAttribute('data-narrow'), el.innerHTML,
         cs.fontFamily, cs.fontSize, cs.fontWeight, cs.letterSpacing,
         el.clientWidth, el.scrollWidth, box.width, box.left - slotBox.left,
         row && row.clientWidth, row && row.scrollWidth, row && row.innerHTML
-      ]);
+      ].join('|');
     }
+    var solidFitPending = false;
     function run(scope) {
-      if (!slotPageActive()) return;
+      if (!slotPageActive()) { if (document.documentElement.hasAttribute('data-o55-solid')) solidFitPending = true; return; }
+      solidFitPending = false;
       var root = scope && slot.contains(scope) ? scope : slot;
       var elements = Array.prototype.filter.call(root.querySelectorAll(SELECT), fitVisible);
       if (!elements.length) return;
       var slotBox = slot.getBoundingClientRect();
-      var inputs = elements.map(function (el) { return fitInput(el, slotBox); });
+      var docKey = fitDocPrefix(slotBox);
+      var inputs = elements.map(function (el) { return fitInput(el, slotBox, docKey); });
       if (elements.every(function (el, i) { return fittedInputs.get(el) === inputs[i]; })) return;
       /* Preserve the original sequential dependencies and the complete second pass. All writes and reads below
          finish in this callback, before the pane's first paint; fitting never defers a newly shown label. */
@@ -177778,34 +178086,44 @@ policies for tenant isolation, and add migration script.</textarea>
       elements.filter(function (el) { return el.matches('.sh-launchrow'); }).forEach(fitOne);
       elements.filter(function (el) { return el.matches('.sh-cfgwrap, .sh-sesswrap, .sh-bpedit'); }).forEach(fitOne);
       slotBox = slot.getBoundingClientRect();
-      elements.forEach(function (el) { fittedInputs.set(el, fitInput(el, slotBox)); });
+      docKey = fitDocPrefix(slotBox);
+      elements.forEach(function (el) { fittedInputs.set(el, fitInput(el, slotBox, docKey)); });
     }
     if (document.fonts && document.fonts.addEventListener) {
       document.fonts.addEventListener('loadingdone', function () { fitFontEpoch++; schedule(); });
     }
-    var scheduled = null, pendingScope = null;
+    var scheduled = null, scheduledAfter = false, pendingScope = null;
     function slotPageActive() {
+      if (document.documentElement.hasAttribute('data-o55-solid') || slot.classList.contains('hidden')) return false;
       var page = slot.closest && slot.closest('.primary-content > .page');
       return !page || page.classList.contains('active');
+    }
+    function flushSolidFit() { if (solidFitPending && !document.documentElement.hasAttribute('data-o55-solid')) { solidFitPending = false; schedule(); } }
+    window.addEventListener('o55:solid-off', flushSolidFit);
+    window.addEventListener('o55:onboarding-gone', flushSolidFit);
+    function flushFit() {
+      scheduled = null; scheduledAfter = false;
+      var target = pendingScope;
+      pendingScope = null;
+      run(target === slot ? null : target);
     }
     function schedule(scope) {
       /* A hidden Home/side-panel fitter must not respond to Settings or other
          pages.  Its measurement ladder deliberately forces layout several
          times per control and used to steal the Settings animation frames. */
-      if (!slotPageActive()) return;
+      if (!slotPageActive()) { if (document.documentElement.hasAttribute('data-o55-solid')) solidFitPending = true; return; }
       if (scope && slot.contains(scope)) {
         if (!pendingScope) pendingScope = scope;
         else if (pendingScope !== scope) pendingScope = slot;
       } else {
         pendingScope = slot;
       }
+      if (typeof window.PM_AFTER_LAYOUT === 'function') {
+        if (!scheduledAfter) { scheduledAfter = true; window.PM_AFTER_LAYOUT(flushFit); }
+        return;
+      }
       if (scheduled) cancelAnimationFrame(scheduled);
-      scheduled = requestAnimationFrame(function () {
-        scheduled = null;
-        var target = pendingScope;
-        pendingScope = null;
-        run(target === slot ? null : target);
-      });
+      scheduled = requestAnimationFrame(flushFit);
     }
     window.PMPillFit = schedule;
     var wtierLast = '';
@@ -177824,7 +178142,7 @@ policies for tenant isolation, and add migration script.</textarea>
          attribute stays live: one attribute write, and the panel would look
          wrong without it. */
       if (document.body.classList.contains('pm-resizing')) { resizePending = true; wtier(); return; }
-      wtier(); schedule();
+      wtier(); requestAnimationFrame(function () { schedule(); });
     }
     if (window.ResizeObserver) new ResizeObserver(onSlotResize).observe(slot);
     if (window.PM_ON_DRAGEND) window.PM_ON_DRAGEND(function () {
@@ -178243,7 +178561,9 @@ policies for tenant isolation, and add migration script.</textarea>
       if (row.getAttribute('data-ignored') === '1') t.push('ignored by .gitignore');
       return t.join(' · ');
     }
+    var fmHintDirty = false;
     function updateToolbarHint() {
+      if (document.documentElement.hasAttribute('data-o55-solid')) { fmHintDirty = true; return; }
       var hc = byId('fmHintCount'); if (!hc) return;
       var vis = tree.querySelectorAll('.fm-row[data-path]');
       var n = 0; vis.forEach(function (r) { if (r.offsetParent !== null) n++; });
@@ -178251,6 +178571,9 @@ policies for tenant isolation, and add migration script.</textarea>
       var hint = byId('fmToolbarHint');
       if (hint) hint.setAttribute('title', selected.size > 0 ? (selected.size + ' selected') : (n + ' items in view'));
     }
+    function flushFmHint() { if (fmHintDirty && !document.documentElement.hasAttribute('data-o55-solid')) { fmHintDirty = false; updateToolbarHint(); } }
+    window.addEventListener('o55:solid-off', flushFmHint);
+    window.addEventListener('o55:onboarding-gone', flushFmHint);
     window.__fmUpdateHint = updateToolbarHint;
     (function tooltips() {
       var KIND = { rs: 'Rust source', ts: 'TypeScript', tsx: 'TypeScript (JSX)', js: 'JavaScript', jsx: 'JavaScript (JSX)', svelte: 'Svelte component', sql: 'SQL', toml: 'TOML config', yml: 'YAML', yaml: 'YAML', xml: 'XML', md: 'Markdown', docker: 'Docker file', generic: 'File', folder: 'Folder' };
@@ -180557,8 +180880,8 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
       if (!open) return;
       open = false;
       if (--lookHolds > 0) return;
-      /* past the frame of the transition's own end restyle, then the slices */
-      requestAnimationFrame(() => requestAnimationFrame(lookSlice));
+      /* past the frame of the transition's own end restyle, then the slices (and wake any idle jobs parked only on lookHolds) */
+      requestAnimationFrame(() => requestAnimationFrame(() => { lookSlice(); if (idleParked.size) idleResume(); }));
     };
   };
   /* PM_AFTER_LAYOUT(fn): fn runs in the coming frame after its style and layout, before its paint (a ResizeObserver
@@ -180749,31 +181072,50 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
      handle: cancel() drops the job wherever it is (asked, or parked for the drag's end). */
   const idleAsked = new Set(), idleParked = new Set();
   let idleWaiting = false;
+  const idleHoldWhy = (allowOnb) => {
+    if (dragging()) return 'drag';
+    if (busyRoot.hasAttribute('data-pm-page-transition')) return 'page';
+    if (!allowOnb && (busyRoot.hasAttribute('data-o55-solid') || busyRoot.hasAttribute('data-o55-open'))) return 'onboarding';
+    try { if (typeof window.PM_LOOK_HOLD === 'function' && window.PM_LOOK_HOLD()) return 'look-hold'; } catch (_) {}
+    try { if (typeof window.PM_LOOK_COVERED === 'function' && window.PM_LOOK_COVERED()) return 'look-cover'; } catch (_) {}
+    try { const t = window.PM_THEME_TRANSITION; if (t && typeof t.busy === 'function' && t.busy()) return 'theme'; } catch (_) {}
+    return '';
+  };
   const idleResume = () => {
     idleWaiting = false;
-    if (dragging()) { idleWait(); return; }
     const jobs = [...idleParked]; idleParked.clear();
-    for (const job of jobs) if (!job.dead) job.ask();
+    let anyLeft = false;
+    for (const job of jobs) {
+      if (job.dead) continue;
+      if (idleHoldWhy(job.onb)) { idleParked.add(job); anyLeft = true; }
+      else job.ask();
+    }
+    if (anyLeft) idleWait();
   };
   const idleWait = () => { if (idleWaiting) return; idleWaiting = true; window.PM_BUSY(); window.addEventListener('pm-idle', idleResume, { once: true }); };
   const idlePark = (job) => { idleParked.add(job); idleWait(); };
   const dragHolds = () => {
-    if (!idleAsked.size || !dragging()) return;
-    const jobs = [...idleAsked]; idleAsked.clear();
-    for (const job of jobs) { job.drop(); idlePark(job); }
+    if (!idleAsked.size) return;
+    const jobs = [...idleAsked];
+    for (const job of jobs) {
+      if (!idleHoldWhy(job.onb)) continue;
+      idleAsked.delete(job); job.drop(); idlePark(job);
+    }
   };
+  window.addEventListener('o55:solid-off', () => { if (idleParked.size) idleResume(); });
+  window.addEventListener('o55:onboarding-gone', () => { if (idleParked.size) idleResume(); });
   // the input clock for quiet jobs: the last pointer move, press, key, wheel or touch, and input already queued
   let inputAt = -1e9;
   ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((t) => window.addEventListener(t, () => { inputAt = performance.now(); }, { capture: true, passive: true }));
   const inputPending = () => { try { const s = navigator.scheduling; return !!(s && s.isInputPending && s.isInputPending({ includeContinuous: true })); } catch (_) { return false; } };
   window.PM_BUSY.idle = function idleWhenStill(fn, timeout, opts) {
     if (typeof fn !== 'function') return null;
-    const job = { dead: false, id: 0, timer: 0 };
+    const job = { dead: false, id: 0, timer: 0, onb: !!(opts && opts.onb) };
     const quiet = opts && opts.quiet > 0 ? opts.quiet : 0;
     const run = (dl) => {
       job.id = 0; job.timer = 0; idleAsked.delete(job);
       if (job.dead) return;
-      if (dragging()) { idlePark(job); return; }
+      if (idleHoldWhy(job.onb)) { idlePark(job); return; }
       if (quiet) {
         const wait = inputAt + quiet - performance.now();
         if (wait > 0 || inputPending()) { job.timer = setTimeout(job.ask, Math.max(50, wait)); return; }
@@ -180782,7 +181124,7 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
     };
     job.ask = () => {
       if (job.dead) return;
-      if (dragging()) { idlePark(job); return; }
+      if (idleHoldWhy(job.onb)) { idlePark(job); return; }
       idleAsked.add(job);
       if (window.requestIdleCallback) job.id = window.requestIdleCallback(run, timeout ? { timeout } : undefined);
       else job.timer = setTimeout(() => run({ timeRemaining: () => 50, didTimeout: true }), 0);
@@ -180798,8 +181140,8 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
   /* a spell begins or ends: an attribute on html (NieR's own for a switch that paints), a cover added to or taken
      from the body */
   try {
-    const seen = new MutationObserver(() => { dragHolds(); if (busySpell) busyEnded(); else if (busyNow()) busyArm(); });
-    seen.observe(busyRoot, { attributes: true, attributeFilter: BUSY_ATTRS.map((a) => a[0]).concat(['data-o55-nier']) });
+    const seen = new MutationObserver(() => { dragHolds(); if (idleParked.size) idleResume(); if (busySpell) busyEnded(); else if (busyNow()) busyArm(); });
+    seen.observe(busyRoot, { attributes: true, attributeFilter: BUSY_ATTRS.map((a) => a[0]).concat(['data-o55-nier', 'data-o55-solid']) });
     // the body's class: a drag starting or ending (DRAG_CLASSES) begins or ends a spell
     const watchBody = () => { if (document.body) seen.observe(document.body, { childList: true, attributes: true, attributeFilter: ['class'] }); };
     if (document.body) watchBody(); else document.addEventListener('DOMContentLoaded', watchBody, { once: true });
@@ -180942,17 +181284,25 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
      warm queue does nothing while the window is open anyway (PM_BUSY: 'onboarding'). */
   const classify = () => {
     warmClassing = false;
+    if (document.hidden || window.PM_BUSY()) return;
     const now = performance.now();
+    /* One document.getAnimations() pass bucketed by target replaces O(N) per-element subtree walks inside PM_AFTER_LAYOUT. */
+    const byTarget = new Map();
+    try {
+      const all = document.getAnimations();
+      for (let i = 0; i < all.length; i++) {
+        const x = all[i], t = x.effect && x.effect.target;
+        if (!t || !warmAnims.has(t)) continue;
+        let arr = byTarget.get(t);
+        if (!arr) { arr = []; byTarget.set(t, arr); }
+        arr.push(x);
+      }
+    } catch (_) {}
     warmAnims.forEach((m, el) => {
-      let list = null;
+      const list = byTarget.get(el) || [];
       m.forEach((a, k) => {
         if (a.fin && now - a.seen <= 1000) return;
-        if (!list) {
-          let sub = false;
-          m.forEach((_, key) => { if (key.charAt(1) === ':') sub = true; });
-          try { list = sub ? el.getAnimations({ subtree: true }) : el.getAnimations(); } catch (_) { list = []; }
-        }
-        const anim = list.find((x) => x.effect && x.effect.target === el && (k[0] === 'a' ? x.animationName != null && 'a' + (x.effect.pseudoElement || '') + '|' + x.animationName === k
+        const anim = list.find((x) => (k[0] === 'a' ? x.animationName != null && 'a' + (x.effect.pseudoElement || '') + '|' + x.animationName === k
           : x.transitionProperty != null && 't' + (x.effect.pseudoElement || '') + '|' + x.transitionProperty === k));
         let gone = true;
         /* v3.4 item 7: an active duration over 1.5 s is ambient (Infinity for a loop) */
@@ -181101,6 +181451,7 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
     if (warmBusy || warmStopped || !warmQ.length) return;
     if (!softKnown()) { warmWhy = 'profile'; retry(); return; }
     if (warmSoft) { dropAll('skipped'); return; }
+    if (document.hidden || window.PM_BUSY() || performance.now() - warmInput < 600 || pending()) { if (!quiet()) retry(); return; }
     const a = animState();
     if (a === 'ask' && !document.hidden) { warmWhy = 'animation?'; if (!warmClassing) { warmClassing = true; window.PM_AFTER_LAYOUT(classify); } return; }
     if (!quiet()) { retry(); return; }
@@ -181603,14 +181954,19 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
      next frame), the last two on time; on a computer whose frames never come on time, 1.2 s after the repaint. */
   function whenDrawn(t, done) {
     let last = null, onTime = 0, count = 0, began = performance.now();
+    const afterFinish = () => {
+      if (t !== ticket) return;
+      if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(() => { if (t === ticket) finishColourTransitions(); });
+      else finishColourTransitions();
+    };
     const frame = (now) => {
       if (t !== ticket) return;
       if (job) { runJob(); last = null; onTime = 0; count = 0; began = performance.now(); }   /* a later pick, also under the cover */
-      finishColourTransitions();
+      if (count === 0) afterFinish();
       count++;
       if (last != null) onTime = now - last <= 40 ? onTime + 1 : 0;
       last = now;
-      if (count >= 3 && (onTime >= 2 || performance.now() - began >= 1200)) { done(); return; }
+      if (count >= 3 && (onTime >= 2 || performance.now() - began >= 1200)) { finishColourTransitions(); done(); return; }
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
@@ -181754,13 +182110,28 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
     const toasts = page.querySelector('.toast-stack');
     return !!(toasts && toasts.childElementCount && toasts.getClientRects().length);
   }
-  function promote() {
-    clearTimeout(dropTimer);
+  let promoteQueued = false, promoteGen = 0, queuedGen = 0;
+  function promoteNow() {
+    const gen = queuedGen;
+    promoteQueued = false;
+    if (gen !== promoteGen) return;
     const page = pageInFront();
     if (!page || page.classList.contains('pm-page-layer') || page.classList.contains('pm8-page-in') || overlayShown(page)) return;
     page.classList.add('pm-page-layer');
   }
+  function promote() {
+    clearTimeout(dropTimer);
+    const gen = ++promoteGen;
+    queuedGen = gen;
+    if (typeof window.PM_AFTER_LAYOUT === 'function') {
+      if (!promoteQueued) { promoteQueued = true; window.PM_AFTER_LAYOUT(promoteNow); }
+      return;
+    }
+    promoteNow();
+  }
   function drop() {
+    ++promoteGen;
+    promoteQueued = false;
     document.querySelectorAll('.primary-content > .page.pm-page-layer').forEach((p) => {
       if (!p.classList.contains('pm8-page-out')) p.classList.remove('pm-page-layer');
     });
@@ -181770,15 +182141,27 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
      film harness reaches the tab 60 ms before its press, and the page's raster then fell on the press, P1000 round 5).
      Its edge is read once and again after a resize, from the title bar's box. */
   const NEAR = 72;
-  let edge = -1, near = false;
-  const readEdge = () => { const bar = document.querySelector('.title-bar'); const r = bar && bar.getBoundingClientRect(); edge = r && r.height ? r.bottom + NEAR : 0; };
+  let edge = -1, edgeQueued = false, near = false;
+  const readEdgeNow = () => {
+    edgeQueued = false;
+    const bar = document.querySelector('.title-bar');
+    const r = bar && bar.getBoundingClientRect();
+    edge = r && r.height ? r.bottom + NEAR : 116;
+  };
+  const queueEdge = () => {
+    if (edgeQueued) return;
+    edgeQueued = true;
+    if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(readEdgeNow);
+    else requestAnimationFrame(readEdgeNow);
+  };
   window.addEventListener('resize', () => { edge = -1; }, { passive: true });
   document.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
-    if (edge < 0) readEdge();
-    const inBand = e.clientY <= edge;
+    if (edge < 0) queueEdge();
+    const curEdge = edge < 0 ? 116 : edge;
+    const inBand = e.clientY <= curEdge;
     if (inBand && !near) { near = true; promote(); }
-    else if (!inBand && near && e.clientY > edge + 40) { near = false; dropSoon(); }
+    else if (!inBand && near && e.clientY > curEdge + 40) { near = false; dropSoon(); }
   }, { capture: true, passive: true });
   document.addEventListener('pointerover', (e) => { if (tabOf(e.target)) promote(); }, true);
   document.addEventListener('pointerout', (e) => { if (tabOf(e.target) && !tabOf(e.relatedTarget) && !near) dropSoon(); }, true);
@@ -184869,7 +185252,7 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
   }
   /* new AudioContext() is one native call that holds the main thread (54-117 ms on the VM): a press that lands in it
      waits for all of it (SW-01), so it goes once the pointer and keys have been still for 600 ms with no input pending */
-  const aheadSoon = () => (window.PM_BUSY && window.PM_BUSY.idle ? window.PM_BUSY.idle(makeAhead, 4000, { quiet: 600 })
+  const aheadSoon = () => (window.PM_BUSY && window.PM_BUSY.idle ? window.PM_BUSY.idle(makeAhead, 4000, { quiet: 600, onb: true })
     : window.requestIdleCallback ? window.requestIdleCallback(makeAhead, { timeout: 4000 }) : window.setTimeout(makeAhead, 1500));
   if (document.readyState === 'complete') aheadSoon(); else window.addEventListener('load', aheadSoon, { once: true });
   window.addEventListener('o55:sound', (e) => { if (e && e.detail && e.detail.muted === false) aheadSoon(); });
@@ -184959,7 +185342,7 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
   // the page's one admission for idle work (PM_BUSY.idle): never inside a held drag (F3-3)
   const idle = (fn) => {
     const B = window.PM_BUSY;
-    if (B && typeof B.idle === 'function') return B.idle(fn, 4000);
+    if (B && typeof B.idle === 'function') return B.idle(fn, 4000, { onb: true });
     return window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 4000 }) : later(200, fn);
   };
   /* The dynamic recipes cannot be frozen as whole takes: callout follows its chapter; other sounds follow
@@ -186135,6 +186518,8 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
   /* ------------------------------------------------------------------ rooms
      An impulse response built in code: a few early reflections, then a dense tail whose highs die first. Left and
      right are different noise, so a tail never wobbles in the middle of the head. */
+  const irCache = new WeakMap();
+  const irPending = new WeakMap();
   function makeIR(ctx, r) {
     const sr = ctx.sampleRate, len = Math.ceil(sr * (r.rt * 1.15 + (r.pre || 0) + 0.05)), b = ctx.createBuffer(2, len, sr);
     const pre = Math.round((r.pre || 0) * sr), bright = r.bright == null ? 0.5 : r.bright, hp = r.hp || 220;
@@ -186168,6 +186553,61 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
     const k = 1 / Math.sqrt(energy / 2 || 1);
     for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < len; i++) d[i] *= k; }
     return b;
+  }
+  /* Bit-identical chunked IR synthesis for live contexts: caches deterministic AudioBuffers per (ctx, roomName) so
+     muting/unmuting or switching looks back never resynthesizes, and first-time synthesis yields every ~24k samples
+     instead of stalling the main thread for 40-60 ms. */
+  function getIR(ctx, name, r, offline, cb) {
+    let cm = irCache.get(ctx);
+    if (!cm) { cm = new Map(); irCache.set(ctx, cm); }
+    const hit = cm.get(name);
+    if (hit) { cb(hit); return; }
+    if (offline) { const b = makeIR(ctx, r); cm.set(name, b); cb(b); return; }
+    let pm = irPending.get(ctx);
+    if (!pm) { pm = new Map(); irPending.set(ctx, pm); }
+    const pend = pm.get(name);
+    if (pend) { pend.push(cb); return; }
+    const waiters = [cb];
+    pm.set(name, waiters);
+    const sr = ctx.sampleRate, len = Math.ceil(sr * (r.rt * 1.15 + (r.pre || 0) + 0.05)), b = ctx.createBuffer(2, len, sr);
+    const pre = Math.round((r.pre || 0) * sr), bright = r.bright == null ? 0.5 : r.bright, hp = r.hp || 220;
+    const fall = Math.exp(-6.91 / (r.rt * sr)), hpA = 1 / (1 + (2 * Math.PI * hp) / sr), ER = r.er || 0;
+    const taps = [[0.0043, 0.62], [0.0091, 0.5], [0.0137, 0.42], [0.0199, 0.34], [0.0271, 0.27], [0.0353, 0.2], [0.0467, 0.15], [0.0589, 0.1]];
+    const CHUNK = 24576;
+    let ch = 0, i = pre, env = 1, lp = 0, lp2 = 0, hx = 0, hy = 0, energy = 0;
+    let q = PS.rng(9001 + Math.round(r.rt * 100)), d = b.getChannelData(0);
+    const step = () => {
+      if (ctx.state === 'closed') { pm.delete(name); return; }
+      const end = Math.min(len, i + CHUNK);
+      for (; i < end; i++) {
+        const tt = (i - pre) / sr;
+        const k = clamp((0.06 + bright * 0.72) * (0.38 + 0.62 * Math.exp(-tt / (r.rt * 0.45))), 0.02, 0.95);
+        const x = (q() + q() + q() - 1.5) * 1.15;
+        lp += (x - lp) * k; lp2 += (lp - lp2) * Math.min(0.95, k * 1.6);
+        hy = hpA * (hy + lp2 - hx); hx = lp2;
+        d[i] = hy * env * Math.min(1, tt / (r.build || 0.012));
+        env *= fall;
+      }
+      if (i < len) { setTimeout(step, 0); return; }
+      if (ER) {
+        taps.forEach(([s, g], j) => {
+          const idx = pre + Math.round((s * (r.size || 1) * (ch ? 1.07 : 0.95)) * sr);
+          if (idx < len - 2) { const sgn = (j + ch) % 2 ? -1 : 1; d[idx] += g * ER * sgn * 2.2; d[idx + 1] += g * ER * sgn * 1.1; }
+        });
+      }
+      for (let m = 0; m < len; m++) energy += d[m] * d[m];
+      if (ch === 0) {
+        ch = 1; i = pre; env = 1; lp = 0; lp2 = 0; hx = 0; hy = 0;
+        q = PS.rng(9001 + 77 + Math.round(r.rt * 100)); d = b.getChannelData(1);
+        setTimeout(step, 0); return;
+      }
+      const scale = 1 / Math.sqrt(energy / 2 || 1);
+      for (let c2 = 0; c2 < 2; c2++) { const dc = b.getChannelData(c2); for (let m = 0; m < len; m++) dc[m] *= scale; }
+      cm.set(name, b);
+      pm.delete(name);
+      waiters.forEach((fn) => { try { fn(b); } catch (_) {} });
+    };
+    setTimeout(step, 0);
   }
   PS.ROOMS = {
     // name: { rt seconds, pre delay, bright 0..1, er early-reflection level, wet }
@@ -186298,8 +186738,7 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
         const c = this.ctx, r = PS.ROOMS[name], input = c.createGain(), conv = c.createConvolver(), wet = c.createGain();
         conv.normalize = false; wet.gain.value = r.wet * 2.4;
         input.connect(conv); conv.connect(wet); wet.connect(this.roomBus);
-        const build = () => { conv.buffer = makeIR(c, r); };
-        if (this.offline) build(); else setTimeout(build, 0);
+        getIR(c, name, r, this.offline, (buf) => { try { conv.buffer = buf; } catch (_) {} });
         this.rooms[name] = { input };
       }
       return this.rooms[name].input;
@@ -186579,13 +187018,15 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
   function prewarm(E, list, done) {
     const todo = list.filter(([n, m]) => DEF[n] && !E.cache.has(n + ':' + m));
     if (E.offline) { todo.forEach(([n, m]) => noteBuffer(E, n, m)); if (done) done(); return; }
+    if (!todo.length) { if (done) done(); return; }
     let i = 0;
     const step = () => {
+      if (typeof window !== 'undefined' && window.PM_LOOK_HOLD && window.PM_LOOK_HOLD.after && window.PM_LOOK_HOLD.after(step)) return;
       const t0 = performance.now();
-      while (i < todo.length && performance.now() - t0 < 7) { noteBuffer(E, todo[i][0], todo[i][1]); i++; }
+      while (i < todo.length && performance.now() - t0 < 6) { noteBuffer(E, todo[i][0], todo[i][1]); i++; }
       if (i < todo.length) setTimeout(step, 4); else if (done) done();
     };
-    step();
+    setTimeout(step, 0);
   }
 
   /* ------------------------------------------------------------------ live voices: the chip, a whistle of air */
@@ -191907,7 +192348,8 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
        drawn, and a rect read there lays out the whole locked root: the chat's more menus did, 2 reads at +100-140 ms
        after a Settings click on the 3090 (T9b). The selector match reads no style. */
     var PARKED = 'html:not([data-o55-tour]) #chatPanel[data-pm56="on"] > .float-content.pm6-chat-root';
-    function drawn(e) { return !e.closest(PARKED) && e.getClientRects().length > 0; }
+    function solidHeld(e) { return !!(e && root.hasAttribute('data-o55-solid') && e.closest && e.closest('body > [data-o55-held], [data-o55-box]')); }
+    function drawn(e) { return !solidHeld(e) && !e.closest(PARKED) && e.getClientRects().length > 0; }
     function anyPopup() {
       var open = false;
       if (!popWatch) { var l = document.querySelectorAll(POPUP); for (var i = 0; i < l.length && !open; i++) open = drawn(l[i]); return open; }
@@ -191978,6 +192420,7 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
       for (var i = 0; i < list.length && out.length < CAP; i++) {
         var el = list[i];
         if (outer && outer.contains(el)) continue;   /* nested: the outer box owns it */
+        if (solidHeld(el)) continue;
         if (valid(el)) { out.push(el); outer = el; }
       }
       return out;
@@ -192041,7 +192484,9 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
     function readRects() {
       var changed = false;
       for (var i = 0; i < cands.length; i++) {
-        var c = cands[i], r = c.el.getBoundingClientRect(), s = ST.get(c.el), d = shiftOf(c.el, s), dx = d ? d[0] : 0, dy = d ? d[1] : 0;
+        var c = cands[i];
+        if (solidHeld(c.el)) continue;
+        var r = c.el.getBoundingClientRect(), s = ST.get(c.el), d = shiftOf(c.el, s), dx = d ? d[0] : 0, dy = d ? d[1] : 0;
         stats.rects++;
         /* the rest rect: the rendered rect less the translate on top of it */
         var l = r.left - dx, t = r.top - dy;
@@ -192181,9 +192626,10 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
     function start() { if (!running) { running = true; lastT = performance.now(); raf(tick); } }
 
     function tick(now) {
-      /* under a look's cover the moves hold where they are and read nothing (the page's style is the look's restyle,
-         still pending); they go on from there once it starts to go */
-      if (covered()) { lastT = now; raf(tick); return; }
+      /* under a look's cover, or while a look change's post-layout retoken is already queued for this frame, hold reads
+         until layout finishes so we never force a whole-page restyle before the browser's own pass */
+      if (covered() || root.hasAttribute('data-o55-vt-still') || root.hasAttribute('data-pm-page-transition')) { lastT = now; raf(tick); return; }
+      if (tokensDirty && tokenFrame) { lastT = now; running = false; return; }
       var t0 = performance.now();
       phase.tokens = phase.scope = false; phase.rects = stats.rects;
       try { frame(now); } catch (err) {
@@ -192287,7 +192733,9 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
       glowUpdate(hc, vis);
       var travelling = frameUpdate(hc, vis, dt, reduced, now);
 
-      if (cached || defer || reread || enter || (wasMoved && now - rectsAt > 1000)) afterFrameSoon();
+      /* Do not immediately re-read every candidate rect via MessageChannel when this frame just ran readRects()
+         (eliminates duplicate 2x getBoundingClientRect bursts during animations and look switches). */
+      if (cached || defer || (!reread && enter) || (!reread && wasMoved && now - rectsAt > 1000)) afterFrameSoon();
       if (springs.size || travelling || moved) raf(tick); else running = false;
     }
 
@@ -192778,7 +193226,7 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
         for (var k in T) { if (T[k].glow) g = true; if (T[k].frame) f = true; }
         if (g) ensureGlow();
         if (f) ensureFrame();
-        stampBusy = true; stampLast = null; stampUp = null; stampRegion = null;
+        stampBusy = true; solidSkipped = false; stampLast = null; stampUp = null; stampRegion = null;
         stampWalk = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_ELEMENT);
         stampNext = stampWalk.nextNode();
         if (spent()) { idle(stampRun); return; }
@@ -192786,7 +193234,8 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
       var n = 0, el = stampNext;
       while (el) {
         var next, skip = false;
-        if (el.matches(SEL) && valid(el)) {
+        if (solidHeld(el)) { solidSkipped = true; next = stampAfter(el); skip = true; }
+        else if (el.matches(SEL) && valid(el)) {
           if (!el.hasAttribute('data-pmh-kind')) { el.setAttribute('data-pmh-kind', kindOf(el)); stats.writes++; stats.stamped = (stats.stamped || 0) + 1; n++; }
           next = stampAfter(el); skip = true;
         } else { stampWalk.currentNode = el; next = stampWalk.nextNode(); }
@@ -192798,7 +193247,7 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
       stampUp = null;
       if (el) { stampUp = []; for (var up = el.parentElement; up; up = up.parentElement) stampUp.push(up); }
       for (var q = kindQueue.length - 1; q >= 0; q--) if (kindQueue[q].hasAttribute('data-pmh-kind')) kindQueue.splice(q, 1);
-      if (el) idle(stampRun); else { stampBusy = false; stampWalk = null; stampLast = null; stampUp = null; stats.stampRuns = (stats.stampRuns || 0) + 1; }
+      if (el) idle(stampRun); else { stampBusy = false; stampWalk = null; stampLast = null; stampUp = null; stats.stampRuns = (stats.stampRuns || 0) + 1; if (solidSkipped && !root.hasAttribute('data-o55-solid')) { solidSkipped = false; stampSoon(300); } }
     }
 
     /* software rendering: asked twice, late and off the main thread (the worker answers within a few seconds; where no
@@ -192811,11 +193260,15 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
       } catch (_) {}
     }
     /* idle work goes through the page's one admission (PM_BUSY.idle, 11-motion-start.js): never inside a held drag (F3-3) */
+    var solidSkipped = false;
     var idle = function (fn) {
       var B = window.PM_BUSY;
-      if (B && typeof B.idle === 'function') { B.idle(fn, 1500); return; }
+      if (B && typeof B.idle === 'function') { B.idle(fn, 1500, { onb: true }); return; }
       if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 1500 }); else setTimeout(fn, 0);
     };
+    var flushSolidStamp = function () { if (solidSkipped && !root.hasAttribute('data-o55-solid') && !stampBusy && !stampTimer) { solidSkipped = false; stampSoon(300); } };
+    window.addEventListener('o55:solid-off', flushSolidStamp);
+    window.addEventListener('o55:onboarding-gone', flushSolidStamp);
     stampSoon(1200);
     setTimeout(function () { idle(askSoft); }, 2500);
     setTimeout(function () { idle(askSoft); }, 6500);
@@ -198912,9 +199365,34 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
          the new screen comes in, and its line was written then, so the bubble grew where the old line had stood and was
          painted there, over the page leaving with the old screen, until the stage was let go: Basic Dark at 740x768,
          Begin to Away, FO-34 R1) */
-      if (this.bubbleMO) this.bubbleMO.disconnect();
-      this.bubbleMO = new MutationObserver(() => { const b = this.bubble; if (!b || this.dead) return; const w = b.offsetWidth, h = b.offsetHeight; if (w !== this.bubbleW || h !== this.bubbleH) { this.bubbleW = w; this.bubbleH = h; this.frameT = -1e9; if (this.H && this.famName !== 'nier') this.placeBubble(this.H, this.ang); this.kick(); } });
+      if (this.bubbleMO) { this.bubbleMO.disconnect(); this.bubbleMO = null; }
+      if (this.bubbleRO) { this.bubbleRO.disconnect(); this.bubbleRO = null; }
+      this.bubbleW = 0; this.bubbleH = 0;
+      this.bubbleMO = new MutationObserver(() => {
+        const b = this.bubble; if (!b || this.dead) return;
+        const w = b.offsetWidth, h = b.offsetHeight;
+        if (w !== this.bubbleW || h !== this.bubbleH) {
+          this.bubbleW = w; this.bubbleH = h; this.frameT = -1e9;
+          if (this.H && this.famName !== 'nier') this.placeBubble(this.H, this.ang);
+          this.kick();
+        }
+      });
       this.bubbleMO.observe(this.bubble, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+      if (window.ResizeObserver) {
+        this.bubbleRO = new ResizeObserver((entries) => {
+          const b = this.bubble; if (!b || this.dead) return;
+          const en = entries[entries.length - 1];
+          const bb = en && en.borderBoxSize && en.borderBoxSize[0];
+          const w = Math.round(bb ? bb.inlineSize : en ? en.contentRect.width : 0);
+          const h = Math.round(bb ? bb.blockSize : en ? en.contentRect.height : 0);
+          if (w > 0 && h > 0 && (w !== this.bubbleW || h !== this.bubbleH)) {
+            this.bubbleW = w; this.bubbleH = h; this.frameT = -1e9;
+            if (this.H && this.famName !== 'nier') this.placeBubble(this.H, this.ang);
+            this.kick();
+          }
+        });
+        this.bubbleRO.observe(this.bubble, { box: 'border-box' });
+      }
       /* NieR's kept box is measured again only when its key changes (map, classes, words, fonts; pm7-perf lane W). A
          Text size or Line spacing change restyles the box with none of those changing, so the band kept clear stayed the
          old size under the new words (P1, TOOLS-STAGEREST-K4). Observing the box and its PIP tab (border-box) lets
@@ -199646,24 +200124,27 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
       this.sayAt = performance.now(); this.sayMs = text.length / cps * 1000;
       this.minShow = Math.min(1400, 450 + text.length / cps * 1000 * .6);
       this.btext.innerHTML = '<span class="pst-bt-on"></span><span class="pst-bt-off"></span>';
+      this.bubbleW = 0; this.bubbleH = 0;
       const on = this.btext.firstChild, off = this.btext.lastChild;
       if (this.reduced) { on.textContent = text; b.classList.remove('typing'); return; }
       off.textContent = text; b.classList.add('typing');
       if (r && typeof r.shown === 'function') {
         const shown = r.shown;
-        let i = 0, elapsed = 0, lastT = performance.now(), done = false;
-        const tid = setInterval(() => {
+        let i = 0, elapsed = 0, lastT = performance.now(), done = false, rafId = 0;
+        const step = (nowT) => {
+          rafId = 0;
           if (done) return;
-          const nowT = performance.now();
           if (this.live()) {
-            elapsed += Math.min(80, nowT - lastT);
+            elapsed += Math.min(80, Math.max(0, nowT - lastT));
             const n = Math.min(text.length, Math.max(1, shown(elapsed)));
             if (n !== i) { i = n; on.textContent = text.slice(0, i); off.textContent = text.slice(i); }
-            if (i >= text.length) { done = true; clearInterval(tid); this.typeT = null; b.classList.remove('typing'); }
+            if (i >= text.length) { done = true; this.typeT = null; b.classList.remove('typing'); return; }
           }
           lastT = nowT;
-        }, 16);
-        this.typeT = { cancel() { done = true; clearInterval(tid); } };
+          rafId = requestAnimationFrame(step);
+        };
+        rafId = requestAnimationFrame(step);
+        this.typeT = { cancel() { done = true; if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } } };
       } else {
         this.typeT = H.typer(text.length, cps, (i) => { on.textContent = text.slice(0, i); off.textContent = text.slice(i); },
           { paused: () => !this.live(), done: () => { this.typeT = null; b.classList.remove('typing'); } });
@@ -200270,7 +200751,7 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
       const tall = this.layoutName === 'portrait';
       const head = this.toScreen(this.headXf([32, 34], H, ang, 1, 1));
       const sp = this.toScreen(this.headXf(tall ? [44, 30] : [58, 44], H, ang, 1, 1));
-      const bw = this.bubble.offsetWidth || 160, bh = this.bubble.offsetHeight || 34, bx = this.box ? this.box.width : 400, by = this.box ? this.box.height : 560;
+      const bw = this.bubbleW || (this.bubbleW = this.bubble.offsetWidth || 0) || 160, bh = this.bubbleH || (this.bubbleH = this.bubble.offsetHeight || 0) || 34, bx = this.box ? this.box.width : 400, by = this.box ? this.box.height : 560;
       const pad = this.tube ? 14 : 8, top = this.tube ? (tall ? 44 : 34) : 8, foot = this.tube === 'teletype' ? (tall ? 70 : 48) : this.tube ? (tall ? 44 : 34) : 8;
       let x = clamp(sp[0] + (tall ? -bw * .3 : 6), pad, bx - bw - pad), y = clamp(tall ? sp[1] - bh - 22 : sp[1] - bh / 2, top, by - bh - foot);
       /* the bubble covers no prop and never Pip's face (FO26: the name's sign on Name; RDA-01: Pip's eyes on Review). Where
@@ -200438,10 +200919,12 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
       }
       /* (its place as `translate`: its pop's `scale` (30-art.css pstBubble) then grows it from its tail where it stands; a
          `transform` here was scaled with it, so the bubble flew in from the stage's corner, over Pip, FO-44) */
-      this.bubble.style.translate = `${R(x)}px ${R(y)}px`;
-      this.bubble.dataset.side = tall ? 'down' : 'left';
-      this.bubble.style.setProperty('--tx', R(clamp(head[0] - x, 16, bw - 16)) + 'px');
-      this.bubble.style.setProperty('--ty', R(clamp(head[1] - y, 12, bh - 12)) + 'px');
+      const bTr = `${R(x)}px ${R(y)}px`, bSide = tall ? 'down' : 'left';
+      const bTx = R(clamp(head[0] - x, 16, bw - 16)) + 'px', bTy = R(clamp(head[1] - y, 12, bh - 12)) + 'px';
+      if (this.bubble.style.translate !== bTr) this.bubble.style.translate = bTr;
+      if (this.bubble.dataset.side !== bSide) this.bubble.dataset.side = bSide;
+      if (this.bubble._tx !== bTx) { this.bubble._tx = bTx; this.bubble.style.setProperty('--tx', bTx); }
+      if (this.bubble._ty !== bTy) { this.bubble._ty = bTy; this.bubble.style.setProperty('--ty', bTy); }
     }
     /* --------------------------------------------------------------- API */
     setTheme(theme) {
@@ -200532,7 +201015,7 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
       };
       flip();
     }
-    destroy() { if (this.pxUnsubs) { this.pxUnsubs.forEach((u) => { try { u(); } catch (_) {} }); this.pxUnsubs = null; } clearTimeout(this.pxTempoT); if (this.px && this.px.beatRipple && this.px.beatRipple.getAnimations) this.px.beatRipple.getAnimations().forEach((a) => { try { a.cancel(); } catch (_) {} }); if (this.px && this.px.anims) { this.px.anims.forEach((a) => { try { a.cancel(); } catch (_) {} }); this.px.anims = []; } if (this.off) this.off(); if (this.offParts) this.offParts(); clearTimeout(this.questT); cancelAnimationFrame(this.raf); if (this.tryRaf) { cancelAnimationFrame(this.tryRaf); this.tryRaf = 0; } clearTimeout(this.parkT); clearTimeout(this.holdT); clearTimeout(this.sayT); this.dead = true; if (this.ro) this.ro.disconnect(); if (this.nierRO) this.nierRO.disconnect(); if (this.motionMO) this.motionMO.disconnect(); if (this.reduceMq) { if (typeof this.reduceMq.removeEventListener === 'function') this.reduceMq.removeEventListener('change', this.syncMotion); else if (typeof this.reduceMq.removeListener === 'function') this.reduceMq.removeListener(this.syncMotion); } window.removeEventListener('o55:lowresource', this.onLowRes); window.removeEventListener('resize', this.onWinResize); clearTimeout(this.winRT); if (this.bubbleMO) this.bubbleMO.disconnect(); clearTimeout(this.wakeT); [this.tipW, this.typeT, this.decT, this.cmdT, this.bootT].forEach((w) => w && w.cancel()); this.root.innerHTML = ''; }
+    destroy() { if (this.pxUnsubs) { this.pxUnsubs.forEach((u) => { try { u(); } catch (_) {} }); this.pxUnsubs = null; } clearTimeout(this.pxTempoT); if (this.px && this.px.beatRipple && this.px.beatRipple.getAnimations) this.px.beatRipple.getAnimations().forEach((a) => { try { a.cancel(); } catch (_) {} }); if (this.px && this.px.anims) { this.px.anims.forEach((a) => { try { a.cancel(); } catch (_) {} }); this.px.anims = []; } if (this.off) this.off(); if (this.offParts) this.offParts(); clearTimeout(this.questT); cancelAnimationFrame(this.raf); if (this.tryRaf) { cancelAnimationFrame(this.tryRaf); this.tryRaf = 0; } clearTimeout(this.parkT); clearTimeout(this.holdT); clearTimeout(this.sayT); this.dead = true; if (this.ro) this.ro.disconnect(); if (this.nierRO) this.nierRO.disconnect(); if (this.bubbleRO) this.bubbleRO.disconnect(); if (this.motionMO) this.motionMO.disconnect(); if (this.reduceMq) { if (typeof this.reduceMq.removeEventListener === 'function') this.reduceMq.removeEventListener('change', this.syncMotion); else if (typeof this.reduceMq.removeListener === 'function') this.reduceMq.removeListener(this.syncMotion); } window.removeEventListener('o55:lowresource', this.onLowRes); window.removeEventListener('resize', this.onWinResize); clearTimeout(this.winRT); if (this.bubbleMO) this.bubbleMO.disconnect(); clearTimeout(this.wakeT); [this.tipW, this.typeT, this.decT, this.cmdT, this.bootT].forEach((w) => w && w.cancel()); this.root.innerHTML = ''; }
 
     buildPx() {
       const Lay = this.L, w = this.w, W = Lay.w, gy = Lay.ground, id = this.id + 'x', k = Lay.s / 2.6, fam = this.famName;
@@ -200852,8 +201335,9 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
   };
   /* measured again after a size change; a new window layout (wide, narrow, short) puts Pip at its bead at once, where a
      chapter change lets it travel */
+  const railHidden = (nav) => { const root = nav && nav.closest('#pm-o55-onboarding'); return !!(root && root.hidden); };
   rail.relayout = function relayout() {
-    const nav = rail.nav; if (!nav || !nav.isConnected) return;
+    const nav = rail.nav; if (!nav || !nav.isConnected || railHidden(nav)) return;
     const win = nav.closest('[data-o55-layout]'), layout = win ? win.getAttribute('data-o55-layout') : '';
     const at = Math.max(0, rail.cur), was = rail.xs[at];
     rail.measure();
@@ -200870,7 +201354,7 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
   rail.kick = function kick() { if (!rail.raf) { rail.last = now(); rail.raf = requestAnimationFrame(rail.tick); } };
   rail.tick = function tick() {
     rail.raf = 0;
-    const nav = rail.nav; if (!nav || !nav.isConnected || !rail.xs.length) return;
+    const nav = rail.nav; if (!nav || !nav.isConnected || !rail.xs.length || railHidden(nav)) return;
     if (!rail.force && (document.body.classList.contains('pm-resizing') || document.hidden)) { setTimeout(rail.kick, 250); return; }
     const tn = now(), dt = Math.min(0.04, tn - rail.last) / H.speed(); rail.last = tn;
     const fam = String(rail.theme || 'basic-dark').split('-')[0], rigid = fam === 'nier', red = O55.motion.reduced();
@@ -200904,28 +201388,34 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
     /* each bead is threaded on the string, so it sits where the string sags (QA round 2, Q4; set every frame drawn: a
        re-render of the rail drops the inline offset, and the mount that follows draws again). A bead within Pip's reach
        is not drawn, and the string is cut at every bead that is, a hair inside its edge so string and outline meet */
+    const setA = (el, k, v) => { const sv = String(v); if (el.getAttribute(k) !== sv) el.setAttribute(k, sv); };
     const holes = [];
     (rail.nodes || []).forEach((n, i) => {
       const dy = R(yAt(rail.xs[i]) - y0), half = (rail.ws[i] || 0) / 2, under = half > 0 && Math.abs(rail.xs[i] - px) < reach + half + 1;
-      n.style.translate = dy ? `0 ${dy}px` : '';
-      n.style.visibility = under ? 'hidden' : '';
+      const tr = dy ? `0 ${dy}px` : '', vis = under ? 'hidden' : '';
+      if (n.style.translate !== tr) n.style.translate = tr;
+      if (n.style.visibility !== vis) n.style.visibility = vis;
       if (half > 0 && !under) holes.push(`<circle cx="${R(rail.xs[i])}" cy="${R(y0 + dy)}" r="${R(Math.max(0, half - 0.5))}" fill="#000"/>`);
     });
     const svg = nav.querySelector(':scope > .o55-railzip');
     if (svg) {
-      svg.setAttribute('viewBox', `0 0 ${R(W)} 40`);
-      svg.querySelector('.o55-railzip-str').setAttribute('d', d);
-      svg.querySelector('.o55-railzip-hi').setAttribute('d', dip > 0.4 ? `M${x0} ${y0}L${R(px - k)} ${R(yAt(px - k))}Q${R(px)} ${R(y0 + dip)} ${R(px)} ${R(y0 + dip)}` : `M${x0} ${y0}H${R(px)}`);
+      setA(svg, 'viewBox', `0 0 ${R(W)} 40`);
+      setA(svg.querySelector('.o55-railzip-str'), 'd', d);
+      setA(svg.querySelector('.o55-railzip-hi'), 'd', dip > 0.4 ? `M${x0} ${y0}L${R(px - k)} ${R(yAt(px - k))}Q${R(px)} ${R(y0 + dip)} ${R(px)} ${R(y0 + dip)}` : `M${x0} ${y0}H${R(px)}`);
       const all = svg.querySelector('.o55-railzip-cutall'), hg = svg.querySelector('.o55-railzip-holes');
-      if (all) { all.setAttribute('x', '-20'); all.setAttribute('y', '-20'); all.setAttribute('width', R(W + 40)); all.setAttribute('height', '80'); }
-      const mask = all && all.parentNode; if (mask) { mask.setAttribute('x', '-20'); mask.setAttribute('y', '-20'); mask.setAttribute('width', R(W + 40)); mask.setAttribute('height', '80'); }
+      const w40 = R(W + 40);
+      if (all) { setA(all, 'x', '-20'); setA(all, 'y', '-20'); setA(all, 'width', w40); setA(all, 'height', '80'); }
+      const mask = all && all.parentNode; if (mask) { setA(mask, 'x', '-20'); setA(mask, 'y', '-20'); setA(mask, 'width', w40); setA(mask, 'height', '80'); }
       const hs = holes.join(''); if (hg && hg.__h !== hs) { hg.innerHTML = hs; hg.__h = hs; }
       const eyes = svg.querySelectorAll('.o55-railzip-eye');
-      eyes[0].setAttribute('cx', x0); eyes[0].setAttribute('cy', y0); eyes[1].setAttribute('cx', R(x1)); eyes[1].setAttribute('cy', y0);
+      setA(eyes[0], 'cx', x0); setA(eyes[0], 'cy', y0); setA(eyes[1], 'cx', R(x1)); setA(eyes[1], 'cy', y0);
     }
     /* the mark's pin (32, 14.5 of 64) rides the string; at 24 px that is (12, 5.4) */
     const pip = nav.querySelector(':scope > .o55-railpip');
-    if (pip) pip.style.transform = `translate(${R(px - 12)}px, ${R(y0 + dip - 5.4)}px) rotate(${R(ang * 57.3)}deg)`;
+    if (pip) {
+      const ptf = `translate(${R(px - 12)}px, ${R(y0 + dip - 5.4)}px) rotate(${R(ang * 57.3)}deg)`;
+      if (pip.style.transform !== ptf) pip.style.transform = ptf;
+    }
   };
   /* (on the next frame: the window's layout class, 60-ui-core.js layoutClass, is set by a resize listener of its own) */
   window.addEventListener('resize', () => { if (rail.nav && rail.nav.isConnected) requestAnimationFrame(rail.relayout); });
@@ -201406,7 +201896,7 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
     const mine = { family, mode };
     const apply = () => {
       if (lookPending === mine) lookPending = null;
-      try { window.PM_THEME.setFamily(family, { persist: false }); window.PM_THEME.setMode(mode, { persist: false }); }
+      try { if (typeof window.PM_THEME.setPair === 'function') window.PM_THEME.setPair(family, mode, { persist: false }); else { window.PM_THEME.setFamily(family, { persist: false }); window.PM_THEME.setMode(mode, { persist: false }); } }
       catch (_) { document.documentElement.setAttribute('data-theme', (typeof window.PM_THEME_PAINT_FAMILY === 'function' ? window.PM_THEME_PAINT_FAMILY(family) : family) + '-' + mode); }
       // Auto and an explicit mode can paint the same colours; the controls still changed.
       if (now.slug === O55.theme().slug) { refresh(); renderLook(); }
@@ -201475,8 +201965,8 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
       release();
     };
     const update = () => {
-      apply();
       if (still && !over) document.documentElement.setAttribute('data-o55-vt-still', '');
+      apply();
       if (!document.fonts) return undefined;
       return Promise.resolve().then(() => {
         const F = document.fonts;
@@ -202801,14 +203291,25 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
      back at once: NieR's Pod (#o55np-pod, 180 ms in two steps) sits over the window (the NieR page effects are at
      2147482650) and was still drawn there after the mount, and came back late at the close. In the frames the switch is
      made in, the held parts take no transition (data-o55-unhide, 10-window.css), and the attribute goes two frames on. */
-  let unhide = 0;
+  let unhide = 0, solidOffTimer = 0;
   const setSolid = (on) => {
     const h = document.documentElement;
     if (h.hasAttribute('data-o55-solid') === !!on) return;
+    if (solidOffTimer) { clearTimeout(solidOffTimer); solidOffTimer = 0; }
     h.setAttribute('data-o55-unhide', '');
     h.toggleAttribute('data-o55-solid', !!on);
     const n = ++unhide;
-    O55.motion.real.raf(() => O55.motion.real.raf(() => { if (n === unhide) h.removeAttribute('data-o55-unhide'); }));
+    O55.motion.real.raf(() => O55.motion.real.raf(() => {
+      if (n !== unhide) return;
+      h.removeAttribute('data-o55-unhide');
+      if (!on && !h.hasAttribute('data-o55-solid')) {
+        const emit = () => { solidOffTimer = 0; if (n === unhide && !h.hasAttribute('data-o55-solid')) try { window.dispatchEvent(new CustomEvent('o55:solid-off')); } catch (_) {} };
+        /* During a normal close() (window mounted and exiting), let PM_START_ON_SHOWN clear frames 0-2 before flushing
+           deferred app work so the close animation starts on time (onboarding-close-cost), while still catching up mid-fade. */
+        if (!S.open && S.root && !S.root.hidden) solidOffTimer = setTimeout(emit, 100);
+        else emit();
+      }
+    }));
   };
   O55.solid = { get: () => SOLID, set(v) { SOLID = v == null ? SOLID_DEFAULT : !!v; setSolid(!!SOLID && S.open); } };
 
@@ -219908,7 +220409,7 @@ function schedule(panel) {
     if (!D.on) return;
     list.forEach(p => {
       if (!p.isConnected) return;
-      if (!p.getClientRects().length) { p._dSkinStale = true; return; }
+      if (document.documentElement.hasAttribute('data-o55-solid') || !p.getClientRects().length) { p._dSkinStale = true; return; }
       p._dSkinStale = false;
       applyPanel(p, true); fitAll(p);
     });
@@ -220741,33 +221242,48 @@ function stackStyle(h) {
 function stackHeads(root, force) {
   const heads = Array.from(root.querySelectorAll('.sh-shelf > .sh-head'));
   const widths = heads.map(h => h.offsetWidth);
+  const dirtyHeads = [];
   heads.forEach((h, i) => {
     const c = h.querySelector(':scope > .sh-hcount, :scope > .sh-htrail > .sh-hcount'), l = h.querySelector(':scope > .sh-hlabel');
     if (!c || !l || !widths[i]) return;
     const key = widths[i] + '|' + l.textContent + '|' + c.textContent + '|' + h.parentElement.classList.contains('open');
     if (!force && h._dStackKey === key) return;
     h._dStackKey = key;
-    h.removeAttribute('data-d-stack');
-    if (overflows(l) || headOver(h)) {
+    dirtyHeads.push({ h, l });
+  });
+  if (dirtyHeads.length) {
+    dirtyHeads.forEach(({ h }) => h.removeAttribute('data-d-stack'));
+    const results = dirtyHeads.map(({ h, l }) => {
+      const over = overflows(l) || headOver(h);
+      if (!over) return null;
+      const pad = parseFloat(getComputedStyle(h).paddingLeft) || 0;
+      return Math.max(0, l.offsetLeft - pad) + 'px';
+    });
+    dirtyHeads.forEach(({ h }, idx) => {
+      if (results[idx] == null) return;
       h.setAttribute('data-d-stack', '');
       stackStyle(h);
-      const pad = parseFloat(getComputedStyle(h).paddingLeft) || 0;
-      h.style.setProperty('--d-stack-x', Math.max(0, l.offsetLeft - pad) + 'px');
-    }
-  });
+      h.style.setProperty('--d-stack-x', results[idx]);
+    });
+  }
   /* a summary head ("Fleet summary   9 containers") keeps its label on one line; a count that no longer fits beside it
      (YoRHa capitals, a scrollbar) drops whole under the label */
   const sums = Array.from(root.querySelectorAll('.pm-sumcard-h'));
   const sumW = sums.map(h => h.offsetWidth);
+  const dirtySums = [];
   sums.forEach((h, i) => {
     const c = h.querySelector(':scope > .c');
     if (!c || !sumW[i]) return;
     const key = sumW[i] + '|' + h.textContent;
     if (!force && h._dStackKey === key) return;
     h._dStackKey = key;
-    h.removeAttribute('data-d-stack');
-    if (headOver(h)) h.setAttribute('data-d-stack', '');
+    dirtySums.push(h);
   });
+  if (dirtySums.length) {
+    dirtySums.forEach(h => h.removeAttribute('data-d-stack'));
+    const overSums = dirtySums.map(h => headOver(h));
+    dirtySums.forEach((h, idx) => { if (overSums[idx]) h.setAttribute('data-d-stack', ''); });
+  }
 }
 
 function placeThumb(sw, animate) {
@@ -220811,27 +221327,43 @@ function clearFit() {
 /* a registry row whose state and account do not fit on one line puts the account on a third line */
 function stackRows(root) {
   /* worktrees: the diff sits beside the branch when the whole branch name fits there, else under it; the owner sits
-     beside the state word when it fits there whole, else on a line of its own under it (a column beside the diff
-     broke "lane-b worker · run #47" into three lines) */
-  root.querySelectorAll('.sh-wt-h').forEach(h => {
+     beside the state word when it fits there whole, else on a line of its own under it */
+  const wts = Array.from(root.querySelectorAll('.sh-wt-h'));
+  const wtW = wts.map(h => h.offsetWidth);
+  const dirtyWts = [];
+  wts.forEach((h, i) => {
     const b = h.querySelector(':scope > .sh-branch'), ow = h.querySelector(':scope > .sh-owner');
-    const w = h.offsetWidth;
+    const w = wtW[i];
     if (!b || !w || h._dStackW === w) return;
     h._dStackW = w;
     if (b._dFull != null && b.textContent !== b._dFull) b.textContent = b._dFull;
     h.removeAttribute('data-d-stack');
     h.removeAttribute('data-d-owner');
-    if (b.scrollWidth > b.clientWidth) h.setAttribute('data-d-stack', '');
-    if (ow && ow.offsetParent && overflows(ow)) h.setAttribute('data-d-owner', '');
+    dirtyWts.push({ h, b, ow });
   });
-  root.querySelectorAll('[data-pane="registries"] .sh-ctr-h').forEach(h => {
+  if (dirtyWts.length) {
+    /* Pass 1: branch overflow -> data-d-stack (narrowing the owner track in CSS grid before owner measurement) */
+    const wtStack = dirtyWts.map(({ b }) => b.scrollWidth > b.clientWidth);
+    dirtyWts.forEach(({ h }, i) => { if (wtStack[i]) h.setAttribute('data-d-stack', ''); });
+    /* Pass 2: owner overflow after grid tracks reflect data-d-stack */
+    const wtOwner = dirtyWts.map(({ ow }) => !!(ow && ow.offsetParent && overflows(ow)));
+    dirtyWts.forEach(({ h }, i) => { if (wtOwner[i]) h.setAttribute('data-d-owner', ''); });
+  }
+  const regs = Array.from(root.querySelectorAll('[data-pane="registries"] .sh-ctr-h'));
+  const regW = regs.map(h => h.offsetWidth);
+  const dirtyRegs = [];
+  regs.forEach((h, i) => {
     const m = h.querySelector('.sh-meta');
-    const w = h.offsetWidth;
+    const w = regW[i];
     if (!m || !w || h._dStackW === w) return;
     h._dStackW = w;
     h.removeAttribute('data-d-stack');
-    if (m.scrollWidth > m.clientWidth) h.setAttribute('data-d-stack', '');
+    dirtyRegs.push({ h, m });
   });
+  if (dirtyRegs.length) {
+    const regOver = dirtyRegs.map(({ m }) => m.scrollWidth > m.clientWidth);
+    dirtyRegs.forEach(({ h }, i) => { if (regOver[i]) h.setAttribute('data-d-stack', ''); });
+  }
 }
 /* --d-sb: the width of a panel scroller's scrollbar, 0 without one. The scrollbar is see-through at rest but still takes
    its width out of the scroller, so the shelves end that much short of the chrome above it; the tab strip's track
@@ -220849,7 +221381,10 @@ function syncScrollbar(p) {
   p._dSb = v;
   if (v) p.style.setProperty('--d-sb', v); else p.style.removeProperty('--d-sb');
 }
+let solidFitPending = false;
 function fitAll(only) {
+  if (document.documentElement.hasAttribute('data-o55-solid')) { solidFitPending = true; return; }
+  solidFitPending = false;
   panelEls().forEach(p => {
     if (only && p !== only) return;
     if (!p.offsetWidth) return;
@@ -220873,7 +221408,7 @@ function recheckSoon() {
     if (!D.on) return;
     const recheck = () => {
       if (recheckReady) { recheckReady.disconnect(); recheckReady = null; }
-      if (!D.on) return;
+      if (!D.on || document.documentElement.hasAttribute('data-o55-solid')) return;
       /* A 450 ms timer can still meet the theme's pending style writes. Read after ordinary layout (170 ms of
          forced style on an M3 NieR toggle before this change), and read every panel before any fitting writes. */
       const rows = panelEls().filter(p => p.isConnected && p.offsetWidth).map(p => ({
@@ -220915,10 +221450,19 @@ function watchFit() {
        icon, widening back to docked) is skinned here, after layout and before paint, so it never shows unskinned
        (landing review SF6-1); the fit follows as before */
     const ro = new ResizeObserver(() => {
+      if (document.documentElement.hasAttribute('data-o55-solid')) { solidFitPending = true; return; }
       if (D.on) panelEls().forEach(p => { if (p._dSkinStale && p.getClientRects().length) { p._dSkinStale = false; applyPanel(p, false); } });
       if (D.on) panelEls().forEach(p => { if (p.offsetWidth) syncScrollbar(p); });
       fitSoon();
     });
+    const onSolidOff = () => {
+      if (!D.on || document.documentElement.hasAttribute('data-o55-solid')) return;
+      let anyStale = false;
+      panelEls().forEach(p => { if (p._dSkinStale && p.getClientRects().length) { p._dSkinStale = false; applyPanel(p, false); anyStale = true; } });
+      if (solidFitPending || anyStale) { solidFitPending = false; fitAll(); }
+    };
+    listen(window, 'o55:solid-off', onSolidOff);
+    listen(window, 'o55:onboarding-gone', onSolidOff);
     ro.observe(slot);
     /* a panel's scroller loses its scrollbar's width when opening a row makes it overflow (the content box shrinks,
        the slot does not): names measured on the wider box would be cut by the narrower one */
@@ -220948,13 +221492,15 @@ const MID_SEL = '.sh-chg-h .sh-nm-txt, .sh-ctr-h .sh-nm-txt, .sh-wt-h > .sh-bran
 let measureCtx = null;
 /* the element's own face, size and letter spacing (NieR and Glass space their letters; a canvas left at 0 measures
    every name short by a fraction of a pixel per letter) */
-function textWidth(el, text) {
+function fontSpecOf(cs) {
+  return { font: cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily, ls: parseFloat(cs.letterSpacing) || 0 };
+}
+function textWidth(el, text, spec) {
   if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
-  const cs = getComputedStyle(el);
-  measureCtx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-  const ls = parseFloat(cs.letterSpacing) || 0;
-  if ('letterSpacing' in measureCtx) { measureCtx.letterSpacing = ls + 'px'; return measureCtx.measureText(text).width; }
-  return measureCtx.measureText(text).width + ls * Array.from(text).length;
+  const sp = spec || fontSpecOf(getComputedStyle(el));
+  measureCtx.font = sp.font;
+  if ('letterSpacing' in measureCtx) { measureCtx.letterSpacing = sp.ls + 'px'; return measureCtx.measureText(text).width; }
+  return measureCtx.measureText(text).width + sp.ls * Array.from(text).length;
 }
 /* does an element's text run past its content box? To the sub-pixel: scrollWidth and clientWidth are whole pixels, and
    a name 0.3 px too wide still gets the end ellipsis. The text's box is read through a Range (it reports the whole run,
@@ -220999,12 +221545,13 @@ function midFit(el, strict) {
   if (el.textContent !== full) el.textContent = full;
   /* a folder's box is measured at the whole folder's width (40-rows), so its room is all the line can give it */
   const isDir = el.classList.contains('d-dir-t');
-  if (isDir) el.style.setProperty('--d-full-w', Math.ceil(textWidth(el, full) + 1) + 'px');
   const ecs = getComputedStyle(el);
+  const fspec = fontSpecOf(ecs);
+  if (isDir) el.style.setProperty('--d-full-w', Math.ceil(textWidth(el, full, fspec) + 1) + 'px');
   const pad = (parseFloat(ecs.paddingLeft) || 0) + (parseFloat(ecs.paddingRight) || 0);
   const room = el.clientWidth - pad;
   if (room <= 0 || !overflows(el)) return;
-  const fits = t => textWidth(el, t) <= room - 1;
+  const fits = t => textWidth(el, t, fspec) <= room - 1;
   /* the plain best cut */
   let lo = 4, hi = full.length - 1, best = null, bestN = 0;
   while (lo <= hi) {
@@ -221891,15 +222438,23 @@ function mountBar(barEl) {
      clips its fixed descendants (it is not their containing block, so the ring's anchor still resolves), on the
      compositor, so a fast wheel never shows the ring past the scroll box. Round 9 set the ring's own clip-path from
      here on the bar's scroll, a frame or more behind the compositor (opus-recheck-f96i F3). Nothing here reads. */
+  let clip = document.getElementById('d-abclip');
   if (!document.getElementById('d-abring')) {
-    const clip = document.getElementById('d-abclip') || document.body.appendChild(PMR.h('i.d-abclip', { id: 'd-abclip', 'aria-hidden': 'true' }));
+    clip = clip || document.body.appendChild(PMR.h('i.d-abclip', { id: 'd-abclip', 'aria-hidden': 'true' }));
     clip.appendChild(PMR.h('i.d-abring', { id: 'd-abring', 'aria-hidden': 'true' }));
   }
+  const syncFocusClip = (on) => { if (clip) clip.classList.toggle('is-focus', !!on); };
+  const onBarFocusIn = (ev) => syncFocusClip(!!(ev.target && ev.target.matches && ev.target.matches(':focus-visible')) || !!(barEl.querySelector && barEl.querySelector(':focus-visible')));
+  const onBarFocusOut = (ev) => { if (!ev.relatedTarget || !barEl.contains(ev.relatedTarget)) syncFocusClip(false); };
+  barEl.addEventListener('focusin', onBarFocusIn);
+  barEl.addEventListener('focusout', onBarFocusOut);
+  if (barEl.querySelector && barEl.querySelector(':focus-visible')) syncFocusClip(true);
   const tile = PMR.h('span.d-abind', { 'aria-hidden': 'true' });
   barEl.insertBefore(tile, barEl.firstChild);
   const chatTile = PMR.h('span.d-abind.d-abind-chat', { 'aria-hidden': 'true' });
   barEl.insertBefore(chatTile, tile.nextSibling);
-  let last = null;
+  let last = null, solidStale = false, placeQueued = 0, placeQueuedAnim = false;
+  const isSolid = () => document.documentElement.hasAttribute('data-o55-solid');
   const slot = document.getElementById('sidePanelSlot');
   const target = () => {
     if (!slot || slot.classList.contains('hidden')) return null;
@@ -221922,6 +222477,7 @@ function mountBar(barEl) {
   const chatMo = new MutationObserver(() => { if (chatLit() !== chatTile.classList.contains('is-on')) placeChat(true); });
   let chatWatched = null;
   function placeChat(animate) {
+    if (isSolid()) { solidStale = true; return; }
     const icon = chatIcon();
     if (icon && icon !== chatWatched) { chatMo.observe(icon, { attributes: true, attributeFilter: ['class'] }); chatWatched = icon; }
     const r = icon && icon.classList.contains('active') && rectOf(icon);
@@ -221935,6 +222491,7 @@ function mountBar(barEl) {
     setTimeout(() => icon.classList.remove('d-bump'), 520);
   }
   function place(animate) {
+    if (isSolid()) { solidStale = true; return; }
     placeChat(animate);
     const icon = iconFor(target());
     const r = icon && rectOf(icon);
@@ -222006,7 +222563,18 @@ function mountBar(barEl) {
     const restInk = rest ? getComputedStyle(rest).color : '';
     if (restInk && tNew > 0) now.animate([{ '--pm-switch-mark-on': restInk }, { '--pm-switch-mark-on': restInk }], { duration: tNew });
   }
-  const mo = new MutationObserver(() => place(true));
+  const schedulePlace = animate => {
+    if (animate) placeQueuedAnim = true;
+    if (placeQueued) return;
+    placeQueued = 1;
+    const run = () => { const anim = placeQueuedAnim; placeQueued = 0; placeQueuedAnim = false; place(anim); };
+    if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(run);
+    else queueMicrotask(run);
+  };
+  const mo = new MutationObserver(() => schedulePlace(true));
+  const onGone = () => { if (solidStale && !isSolid()) { solidStale = false; schedulePlace(false); } };
+  window.addEventListener('o55:solid-off', onGone);
+  window.addEventListener('o55:onboarding-gone', onGone);
   placeChat(false);
   if (slot) {
     mo.observe(slot, { attributes: true, attributeFilter: ['class'] });
@@ -222029,8 +222597,9 @@ function mountBar(barEl) {
   const onWidthRun = ev => {
     if (ev.target !== barEl || ev.propertyName !== 'width') return;
     cancelAnimationFrame(follow);
+    if (isSolid()) { solidStale = true; follow = 0; return; }
     const until = performance.now() + 1500;   /* a transition that never reports its end stops being followed */
-    const step = () => { place(false); follow = performance.now() < until ? requestAnimationFrame(step) : 0; };
+    const step = () => { if (isSolid()) { solidStale = true; follow = 0; return; } place(false); follow = performance.now() < until ? requestAnimationFrame(step) : 0; };
     follow = requestAnimationFrame(step);
   };
   const onWidthEnd = ev => {
@@ -222044,9 +222613,14 @@ function mountBar(barEl) {
   const more = lfMountMore();
   requestAnimationFrame(() => place(false));
   return {
-    panel() { place(true); },
+    panel() { schedulePlace(true); },
     destroy() {
       mo.disconnect(); mo2.disconnect(); chatMo.disconnect(); if (ro) ro.disconnect();
+      barEl.removeEventListener('focusin', onBarFocusIn);
+      barEl.removeEventListener('focusout', onBarFocusOut);
+      syncFocusClip(false);
+      window.removeEventListener('o55:solid-off', onGone);
+      window.removeEventListener('o55:onboarding-gone', onGone);
       cancelAnimationFrame(follow);
       barEl.removeEventListener('transitionrun', onWidthRun);
       barEl.removeEventListener('transitionend', onWidthEnd);
@@ -223682,6 +224256,7 @@ PMR.concepts.register('d', {
         D.shown = p;
         const left = was ? holdLeaving(was) : null;
         requestAnimationFrame(() => {
+          if (document.documentElement.hasAttribute('data-o55-solid')) { if (left) releaseLeaving(left); return; }
           fitAll(p);
           if (info.reason === 'switch' || info.reason === 'concept') enterPanel(p, left);
           else if (left) releaseLeaving(left);
@@ -229353,6 +229928,7 @@ function labelWidth(text, font, host, italic, active) {
   var focused = !!(active && host && host.closest && host.closest('.pmw-panel[data-focused]'));
   var key = font + '|' + (italic ? 'i|' : '') + (active ? (focused ? 'af|' : 'a|') : '') + text;
   if (measureCache[key] != null) return measureCache[key];
+  if (doc.documentElement.hasAttribute('data-o55-solid')) { solidStripDirty = true; return Math.ceil(text.length * 7); }
   if (!host) return Math.ceil(text.length * 7);
   var m = host._pmwMeasure;
   if (!m || !m.isConnected) {
@@ -229370,7 +229946,9 @@ function labelWidth(text, font, host, italic, active) {
 }
 if (doc.fonts && doc.fonts.addEventListener) doc.fonts.addEventListener('loadingdone', function () { measureCache = {}; render.schedule({ animate: false }); });
 var fontCache = { at: 0, value: '' };
+var solidStripDirty = false;
 function stripFont(stripEl) {
+  if (doc.documentElement.hasAttribute('data-o55-solid')) { solidStripDirty = true; return fontCache.value || 'normal 400 12px sans-serif'; }
   var now = Date.now();
   if (fontCache.value && now - fontCache.at < 500) return fontCache.value;
   var probe = stripEl;
@@ -229379,6 +229957,9 @@ function stripFont(stripEl) {
   fontCache.at = now;
   return fontCache.value;
 }
+function flushSolidStrip() { if (solidStripDirty && !doc.documentElement.hasAttribute('data-o55-solid')) { solidStripDirty = false; measureCache = {}; fontCache.value = ''; render.schedule({ animate: false, afterLayout: true }); } }
+window.addEventListener('o55:solid-off', flushSolidStrip);
+window.addEventListener('o55:onboarding-gone', flushSolidStrip);
 // a look change (theme, NieR and its parts, motion) can change every label's width: measure again and refit
 var insetGen = 0;
 bus.on('look', function () { measureCache = {}; fontCache.value = ''; insetGen++; render.schedule({ animate: false, afterLayout: true }); });
@@ -230506,6 +231087,7 @@ shape.pathFor = pathFor;
 
 /* the contact model: the painted active tab vs. its neighbours' layout edges, inset to their content */
 function target(host, s) {
+  if (document.documentElement.hasAttribute('data-o55-solid')) return null;
   var p = model.panel(state.layout, s.panelId);
   if (!p || !p.active) return null;
   var active = s.tabEls[p.active];
@@ -233547,7 +234129,7 @@ function slotIn(bar) {
   return s;
 }
 
-var queued = false;
+var queued = false, solidDockDirty = false;
 function place() {
   queued = false;
   var bar = statusBar(), d = demoEl();
@@ -233564,6 +234146,7 @@ function place() {
   d.style.setProperty('--pmw-demo-h', Math.round(br.height || 25) + 'px');
   d.style.setProperty('--pmw-sb-font', cs.fontFamily);
   if (!d.hasAttribute('data-pmw-docked')) d.setAttribute('data-pmw-docked', '');
+  solidDockDirty = !!doc.documentElement.hasAttribute('data-o55-solid');
 }
 /* a resize or a look change places the dock after a frame's layout (afterLayout: the shell's PM_AFTER_LAYOUT), where
    its rects and the bar's style are already computed: from the panels' frame queue, before the frame's style, place()
@@ -233576,7 +234159,13 @@ function placeShown() {
 }
 /* through the next animation frame first: schedule is also the dock's own ResizeObserver callback, and asking for an
    after-layout read from inside another observer's delivery is one the browser cannot deliver that frame */
-function schedule() { if (queued) return; queued = true; requestAnimationFrame(function () { afterLayout(placeShown); }); }
+function schedule() {
+  if (doc.documentElement.hasAttribute('data-o55-solid')) { solidDockDirty = true; return; }
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(function () { afterLayout(placeShown); });
+}
+function flushSolidDock() { if (solidDockDirty && !doc.documentElement.hasAttribute('data-o55-solid')) { solidDockDirty = false; schedule(); } }
 
 shell.install = function () {
   if (shell.installed) return true;
@@ -233595,6 +234184,8 @@ shell.install = function () {
     ro.observe(d);   // the widget re-renders its button in place; the container keeps the button's size
   }
   window.addEventListener('resize', schedule);
+  window.addEventListener('o55:solid-off', flushSolidDock);
+  window.addEventListener('o55:onboarding-gone', flushSolidDock);
   bus.on('look', schedule);
   if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(schedule);
   shell.installNotices();
@@ -234757,6 +235348,15 @@ if (!PM_HOME || !PMW) return;
 
 var doc = document;
 var EDITORS = [];            // live instances (font loads and settings re-measure them)
+var editorHoldFlushQueued = false;
+function flushAllEditors() { EDITORS.forEach(function (v) { if (v.flushDeferred) v.flushDeferred(); }); }
+function queueEditorHoldFlush() {
+  if (editorHoldFlushQueued) return;
+  if (window.PM_LOOK_HOLD && window.PM_LOOK_HOLD.after) {
+    editorHoldFlushQueued = true;
+    if (!window.PM_LOOK_HOLD.after(function () { editorHoldFlushQueued = false; flushAllEditors(); })) editorHoldFlushQueued = false;
+  }
+}
 var lastUsed = null;         // the editor instance the person last typed or clicked in (Customize from Settings opens on it)
 var untitledSeq = 0;
 
@@ -236056,7 +236656,11 @@ function mountEditor(host, st, api) {
   var pageHost = preview ? null : host.closest('#panel-dashboard'), pendingLayout = false;
   var resizeFullAt = 0, resizeTrailT = 0;   // non-final resize deliveries: full row rebuild at most every 120ms
   function isShown() { return visible && (!pageHost || pageHost.classList.contains('active')); }
-  function paintDeferred() { return !!(preview && preview.paintDeferred && preview.paintDeferred()); }
+  function paintDeferred() {
+    if (preview && preview.paintDeferred && preview.paintDeferred()) return true;
+    if (!preview && (document.documentElement.hasAttribute('data-o55-solid') || (window.PM_LOOK_HOLD && window.PM_LOOK_HOLD()))) return true;
+    return false;
+  }
   var pendingLook = null, lookQueued = false, lookGeneration = 0;
   function lookDeferred() { return !isShown() || paintDeferred() || !!(preview && preview.lookDeferred && preview.lookDeferred()); }
   function applyPendingLook(immediate) {
@@ -236070,7 +236674,10 @@ function mountEditor(host, st, api) {
     if (immediate) { ++lookGeneration; lookQueued = false; applyPendingLook(true); return; }
     // A look broadcast dirties the whole page. Hidden editors keep only the
     // latest model; visible editors read after the browser's layout, once.
-    if (lookDeferred() || lookQueued) return;
+    if (lookDeferred() || lookQueued) {
+      if (!preview && window.PM_LOOK_HOLD && window.PM_LOOK_HOLD()) queueEditorHoldFlush();
+      return;
+    }
     if (!window.PM_AFTER_LAYOUT) { applyPendingLook(false); return; }
     lookQueued = true;
     var generation = lookGeneration;
@@ -236298,8 +236905,25 @@ function mountEditor(host, st, api) {
 
   /* ==== code colour scheme (D30): written on the code elements only, so the header row and popovers keep the look ==== */
   var codeEls = [scroller, sticky, track, hbar, fxEl, diagCard];
-  var schemeOn = null, floorOn = null;
+  var schemeOn = null, floorOn = null, schemeDirty = false;
+  function editorHidden() {
+    if (document.documentElement.hasAttribute('data-o55-solid')) return true;
+    var pg = root.closest && root.closest('.primary-content > .page');
+    return !!(pg && !pg.classList.contains('active'));
+  }
+  function flushScheme() {
+    if (!alive || !root.isConnected) return;
+    if (schemeDirty && !editorHidden()) applyScheme();
+    if (!preview && pendingLook && !lookDeferred()) applyPendingLook(false);
+    if (!preview && pendingLayout && isShown() && !paintDeferred()) {
+      pendingLayout = false;
+      if (firstDone) { resolveLayout(false); relayoutAll(); }
+      else firstPaint();
+    }
+  }
   function applyScheme() {
+    if (editorHidden()) { schemeDirty = true; return; }
+    schemeDirty = false;
     hookPmt();
     setAttr(root, 'data-phosphor', retroPhosphor() === 'amber' ? 'amber' : null);
     var id = R.scheme;                     // already the light or dark sibling when Switch with light and dark is on
@@ -238694,6 +239318,7 @@ function mountEditor(host, st, api) {
     },
     relayout: function () { relayoutAll(); },
     scheme: function () { if (!alive) return; if (EL) onLook(EL.resolve(view)); else { applyScheme(); if (firstDone) queueDraw(); } },
+    flushDeferred: flushScheme,
     savedNow: function () { if (alive) setDirty(isDirty()); }
   };
   d.views.push(self);
@@ -239054,7 +239679,19 @@ function setup() {
   /* re-measure every open editor when a font arrives (JetBrains Mono loads on first use) */
   try {
     /* (FO-188: while a look is revealed over the onboarding window, PM_LOOK_HOLD, the re-measure waits for the reveal's end) */
-    if (doc.fonts && doc.fonts.addEventListener) doc.fonts.addEventListener('loadingdone', function fontsArrived() { if (window.PM_LOOK_HOLD && window.PM_LOOK_HOLD.after && window.PM_LOOK_HOLD.after(fontsArrived)) return; primedFontWidths.clear(); EDITORS.forEach(function (v) { v.relayout(); }); });
+    var fontsSolidDirty = false;
+    function runFontsArrived() {
+      if (doc.documentElement.hasAttribute('data-o55-solid')) { fontsSolidDirty = true; return; }
+      fontsSolidDirty = false;
+      if (window.PM_LOOK_HOLD && window.PM_LOOK_HOLD.after && window.PM_LOOK_HOLD.after(runFontsArrived)) return;
+      primedFontWidths.clear(); EDITORS.forEach(function (v) { v.relayout(); });
+    }
+    function onSolidOff() { if (fontsSolidDirty) runFontsArrived(); flushAllEditors(); }
+    window.addEventListener('o55:solid-off', onSolidOff);
+    window.addEventListener('o55:onboarding-gone', onSolidOff);
+    window.addEventListener('pm-idle', flushAllEditors);
+    if (window.PM_DEMO && window.PM_DEMO.on) window.PM_DEMO.on('page.changed', flushAllEditors);
+    if (doc.fonts && doc.fonts.addEventListener) doc.fonts.addEventListener('loadingdone', runFontsArrived);
   } catch (_) {}
   /* PMW.editorPreview(host, { text, base, language, problems, view, caret }): a live editor that draws the given text the
      way an editor tab with that view's look would, as the Customize screen's preview; it takes no input */
@@ -273033,20 +273670,31 @@ window.PM56_CLASS_MAP={"activity-bar": "pm56-activity-bar"};
      11-motion-start.js). The hosts take the new data-theme at once, so the chat's colours change with the page's by CSS;
      its hooks (app.js redraws the whole chat for a look: 515 ms on the VM, most of it the first read of the page's new
      layout) wait until the reveal has ended, and then run once for the look the page has then. */
-  var toldTheme = null;
+  var toldTheme = null, themeQueued = false;
   function tellTheme() {
+    themeQueued = false;
     var t = root.getAttribute('data-theme');
     if (t === toldTheme) return;
     toldTheme = t;
     themeFns.forEach(function (fn) { try { fn(t); } catch (err) { console.error('[pm56] theme hook failed', err); } });
+  }
+  function scheduleTellTheme() {
+    if (themeQueued) return;
+    themeQueued = true;
+    /* Run theme hooks in a microtask right after PM_AFTER_LAYOUT's read-only callbacks finish, so any writes never
+       force a synchronous layout on readers that follow in the same flush. PM_LOOK_HOLD still holds them through
+       a look reveal and fires them right after finished (perf-look-change contract). */
+    var kick = function () { queueMicrotask(tellTheme); };
+    if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(kick);
+    else requestAnimationFrame(tellTheme);
   }
   if (typeof MutationObserver === 'function') {
     toldTheme = root.getAttribute('data-theme');
     new MutationObserver(function () {
       syncTheme();
       var L = window.PM_LOOK_HOLD;
-      if (L && L.after && L.after(tellTheme)) return;
-      tellTheme();
+      if (L && L.after && L.after(scheduleTellTheme)) return;
+      scheduleTellTheme();
     }).observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   }
 
@@ -328434,7 +329082,19 @@ window.PM56_B19DEMO={start:flow=>start(E.ctx(),flow),snapshot:()=>{const r=curre
     return g;
   }
 
-  function schedule() { if (!raf) raf = requestAnimationFrame(draw); }
+  var solidSpineDirty = false;
+  function schedule() {
+    if (document.documentElement.hasAttribute('data-o55-solid')) { solidSpineDirty = true; return; }
+    solidSpineDirty = false;
+    if (raf) return;
+    raf = requestAnimationFrame(function () {
+      if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(draw);
+      else draw();
+    });
+  }
+  function flushSolidSpine() { if (solidSpineDirty && !document.documentElement.hasAttribute('data-o55-solid')) { solidSpineDirty = false; schedule(); } }
+  window.addEventListener('o55:solid-off', flushSolidSpine);
+  window.addEventListener('o55:onboarding-gone', flushSolidSpine);
   function dispose(st) {
     if (st.ro) st.ro.disconnect();
     if (st.mo) st.mo.disconnect();
@@ -328478,29 +329138,15 @@ window.PM56_B19DEMO={start:flow=>start(E.ctx(),flow),snapshot:()=>{const r=curre
     dead.forEach(dispose);
   }
   function drawRoot(st) {
+    if (document.documentElement.hasAttribute('data-o55-solid')) { solidSpineDirty = true; return; }
     var tr = st.tr, inner = st.inner, layer = st.layer, nodes = st.nodes;
     if (tr.getAttribute('data-variant') !== '16') { if (layer.firstChild) { layer.textContent = ''; nodes.clear(); } return; }
-    var svg = layer.firstChild;
-    if (!svg || String(svg.tagName).toLowerCase() !== 'svg') {
-      layer.textContent = ''; nodes.clear(); svg = el('svg', 'sp-svg'); layer.appendChild(svg);
-      group(svg, 'sp-lines'); group(svg, 'sp-ticks'); group(svg, 'sp-marks');   /* paint order: lines, ticks, marks */
-    }
-    var tR = tr.getBoundingClientRect(), sT = tr.scrollTop;
+    /* Phase 1: all layout/style reads before any SVG DOM writes */
+    var tR = tr.getBoundingClientRect();
+    if (!tR.width || !tR.height) return;
+    var sT = tr.scrollTop;
     var gutter = parseFloat(getComputedStyle(inner).getPropertyValue('--tx-gutter')) || 26;
-    /* The SVG is 1px tall and draws everything as paint overflow: paint
-       overflow never counts as scrollable area. A layer sized to the content
-       was one frame stale whenever the content shrank (a card folding), and
-       for that frame it held the scroll height up, then let it drop at once. */
-    layer.style.height = '';
-    if (svg.hasAttribute('viewBox')) svg.removeAttribute('viewBox');
-    /* 1x1 in both axes: everything is drawn as paint overflow. Any width it
-       took from the transcript was one frame stale whenever the pane narrowed
-       (a panel opening beside the chat), and in that frame it overflowed the
-       transcript sideways by the difference (measured 37-120px). */
-    set(svg, { width: 1, height: 1 });
-    nodes.forEach(function (n) { n.__seen = false; });
-    var turns = {}, order = [];
-    var kids = inner.children;
+    var turns = {}, order = [], kids = inner.children;
     for (var i = 0; i < kids.length; i++) {
       var k = kids[i], pos = k.getAttribute('data-turn-pos');
       if (!pos || pos === 'user') continue;
@@ -328508,55 +329154,62 @@ window.PM56_B19DEMO={start:flow=>start(E.ctx(),flow),snapshot:()=>{const r=curre
       if (!turns[t]) { turns[t] = []; order.push(t); }
       turns[t].push(k);
     }
-    order.forEach(function (t) {
-      var list = turns[t];
-      var r0 = list[0].getBoundingClientRect();
+    var feedLive = tr.hasAttribute('data-feed-live');
+    var plan = order.map(function (t) {
+      var list = turns[t], r0 = list[0].getBoundingClientRect();
       var x = Math.round(r0.left - tR.left - gutter + 9) + 0.5;
       var yMark = r0.top - tR.top + sT + 10;
-      var last = list[list.length - 1], rl = last.getBoundingClientRect();
+      var rl = list.length > 1 ? list[list.length - 1].getBoundingClientRect() : r0;
       var yEnd = rl.top - tR.top + sT + 17;
-      var live = null, pending = false;
-      list.forEach(function (it) {
-        var s = it.getAttribute('data-streaming');
+      var live = null, pending = false, ticks = [];
+      for (var j = 0; j < list.length; j++) {
+        var it = list[j], s = it.getAttribute('data-streaming');
         if (s === 'pending') pending = true;
         if ((s && s !== 'pending') || (it.classList.contains('working-card') && !it.classList.contains('is-done')) || it.querySelector(':scope > .working-card:not(.is-done)')) live = it;
-      });
-      /* A working child's feed has no streaming item. The mark still reads live
-         and the comet runs to the latest item. */
-      if (!live && tr.hasAttribute('data-feed-live')) live = list[list.length - 1];
-      var mk = markNode(nodes, svg, 'm' + t);
-      set(mk, { transform: 'translate(' + x + ' ' + yMark.toFixed(1) + ')', 'data-state': pending ? 'pending' : live ? 'live' : 'rest' });
-      if (list.length > 1) {
-        var line = node(nodes, svg, 'l' + t, 'path', 'sp-line');
-        set(line, { d: 'M' + x + ' ' + (yMark + 9).toFixed(1) + 'V' + yEnd.toFixed(1) });
-        var end = node(nodes, svg, 'e' + t, 'circle', 'sp-end');
-        set(end, { cx: x, cy: yEnd.toFixed(1), r: 2.4 });
+        if (j > 0) {
+          var fam = it.getAttribute('data-family');
+          if (TICKED[fam]) {
+            var r = it.getBoundingClientRect(), fill = '';
+            if (fam === 'work') { var src = it.classList.contains('working-card') ? it : (it.querySelector('.working-card') || it); fill = getComputedStyle(src).getPropertyValue('--pm-step').trim(); }
+            ticks.push({ key: 't' + t + ':' + (it.getAttribute('data-k') || j), cy: (r.top - tR.top + sT + 17).toFixed(1), fam: fam, fill: fill });
+          }
+        }
       }
-      list.forEach(function (it, j) {
-        if (j === 0) return;
-        var fam = it.getAttribute('data-family');
-        if (!TICKED[fam]) return;
-        var r = it.getBoundingClientRect();
-        var tk = node(nodes, svg, 't' + t + ':' + (it.getAttribute('data-k') || j), 'circle', 'sp-tick');
-        var attrs = { cx: x, cy: (r.top - tR.top + sT + 17).toFixed(1), r: 3.4, 'data-f': fam };
-        if (fam === 'work') { var src = it.classList.contains('working-card') ? it : (it.querySelector('.working-card') || it); var c = getComputedStyle(src).getPropertyValue('--pm-step').trim(); attrs.style = c ? 'fill:' + c : ''; }
-        set(tk, attrs);
-      });
-      /* the comet: light running from the mark down to what is live */
+      if (!live && feedLive) live = list[list.length - 1];
+      var yLive = null;
       if (live) {
-        /* a streaming reply's live point is its caret (the writing edge), not
-           its box, whose foot is the hover row's reserved space. A comet only
-           once it has real length: a few pixels under the ring read as a glyph
-           (a ring with a tail), not as light travelling. */
-        var rL = live.getBoundingClientRect(), yLive;
+        var rL = live.getBoundingClientRect();
         if (live.getAttribute('data-streaming')) {
           var cr = live.querySelector('.tx-caret'), rc = cr && cr.getBoundingClientRect();
           yLive = rc && rc.height ? rc.top + rc.height / 2 - tR.top + sT : rL.bottom - tR.top + sT - 34;
         } else yLive = rL.top - tR.top + sT + 17;
-        if (yLive - yMark > 40) {
-          var cm = node(nodes, svg, 'c' + t, 'path', 'sp-comet');
-          set(cm, { d: 'M' + x + ' ' + (yMark + 9).toFixed(1) + 'V' + yLive.toFixed(1), pathLength: 100 });
-        }
+      }
+      return { t: t, multi: list.length > 1, x: x, yMark: yMark, yEnd: yEnd, state: pending ? 'pending' : live ? 'live' : 'rest', ticks: ticks, yLive: yLive };
+    });
+    /* Phase 2: all SVG DOM writes */
+    var svg = layer.firstChild;
+    if (!svg || String(svg.tagName).toLowerCase() !== 'svg') {
+      layer.textContent = ''; nodes.clear(); svg = el('svg', 'sp-svg'); layer.appendChild(svg);
+      group(svg, 'sp-lines'); group(svg, 'sp-ticks'); group(svg, 'sp-marks');
+    }
+    if (layer.style.height) layer.style.height = '';
+    if (svg.hasAttribute('viewBox')) svg.removeAttribute('viewBox');
+    set(svg, { width: 1, height: 1 });
+    nodes.forEach(function (n) { n.__seen = false; });
+    plan.forEach(function (p) {
+      var mk = markNode(nodes, svg, 'm' + p.t);
+      set(mk, { transform: 'translate(' + p.x + ' ' + p.yMark.toFixed(1) + ')', 'data-state': p.state });
+      if (p.multi) {
+        set(node(nodes, svg, 'l' + p.t, 'path', 'sp-line'), { d: 'M' + p.x + ' ' + (p.yMark + 9).toFixed(1) + 'V' + p.yEnd.toFixed(1) });
+        set(node(nodes, svg, 'e' + p.t, 'circle', 'sp-end'), { cx: p.x, cy: p.yEnd.toFixed(1), r: 2.4 });
+      }
+      p.ticks.forEach(function (tk0) {
+        var attrs = { cx: p.x, cy: tk0.cy, r: 3.4, 'data-f': tk0.fam };
+        if (tk0.fam === 'work') attrs.style = tk0.fill ? 'fill:' + tk0.fill : '';
+        set(node(nodes, svg, tk0.key, 'circle', 'sp-tick'), attrs);
+      });
+      if (p.yLive != null && p.yLive - p.yMark > 40) {
+        set(node(nodes, svg, 'c' + p.t, 'path', 'sp-comet'), { d: 'M' + p.x + ' ' + (p.yMark + 9).toFixed(1) + 'V' + p.yLive.toFixed(1), pathLength: 100 });
       }
     });
     nodes.forEach(function (n, key) { if (!n.__seen) { if (n.parentNode) n.parentNode.removeChild(n); nodes.delete(key); } });
@@ -329452,22 +330105,22 @@ window.PM56_B19DEMO={start:flow=>start(E.ctx(),flow),snapshot:()=>{const r=curre
   // Room measurements follow this frame's natural layout. Reading the last card in rAF forced a
   // second page layout during a width drag; the room's writes still land before the same frame paints.
   function roomTick(ts) {
-    if (rest.on) { room.raf = 0; return; }   /* (lane C2: a frame asked for as the window opened; wire() wakes it) */
+    if (rest.on || document.documentElement.hasAttribute('data-o55-solid')) { room.raf = 0; return; }
     var pending = room.raf;
     if (window.PM_AFTER_LAYOUT) window.PM_AFTER_LAYOUT(function () { if (room.raf === pending) roomFrame(ts); });
     else roomFrame(ts);
   }
   function roomFrame(ts) {
     room.raf = 0;
+    if (document.documentElement.hasAttribute('data-o55-solid')) return;
     var inner = roomInner();
     if (!room.on || !inner || inner !== room.inner) { dropRoom(); return; }
-    if (room.transient && !room.rel && room.relAt === Infinity && (!runHoldsRoom() || room.h0 - naturalH(inner) > RUN_ROOM_MAX)) room.relAt = now() + SHRINK_HOLD;
+    var natOnce = naturalH(inner);
+    if (room.transient && !room.rel && room.relAt === Infinity && (!runHoldsRoom() || room.h0 - natOnce > RUN_ROOM_MAX)) room.relAt = now() + SHRINK_HOLD;
     if (room.transient && !room.rel && now() >= room.relAt) releaseRoom();
     var still = false;
     if (!room.rel && !roomQuiet()) {
-      /* after the fold the floor only ratchets up: a follow into content past
-         it can then never be clamped back when something above shrinks */
-      var grown = naturalH(inner);
+      var grown = natOnce;
       /* P5: the floor ratchets in whole pixels at or above the content (a floor 0.1 px under it let the list lose a
          pixel when a subject's rows folded, 26.4 s), at most one write per pixel of growth. A tier hold writes only
          once the growth stops (each write restyles the page; written mid-growth it cost a 69 ms frame and a 30 px step). */
@@ -334143,7 +334796,11 @@ write overhead       +4.8%</div><h2>Subgoals</h2><p>1. Measure the current path.
   function invalidateComposerMeasure(){
     composerMeasureCache=null;
     if(window.PM_LOOK_HOLD&&window.PM_LOOK_HOLD.after&&window.PM_LOOK_HOLD.after(invalidateComposerMeasure)) return;
-    if(chromeSyncFrame===null) chromeSyncFrame=requestAnimationFrame(runChromeSync);
+    if(document.documentElement.hasAttribute('data-o55-solid')){ chromeSolidDirty=true; return; }
+    if(chromeSyncFrame===null){
+      if(typeof window.PM_AFTER_LAYOUT==='function'){ chromeSyncFrame=1; window.PM_AFTER_LAYOUT(runChromeSync); }
+      else chromeSyncFrame=requestAnimationFrame(runChromeSync);
+    }
   }
   new MutationObserver(invalidateComposerMeasure).observe(document.documentElement,
     {attributes:true,attributeFilter:['data-theme','data-motion','data-o55-nier']});
@@ -334292,12 +334949,18 @@ write overhead       +4.8%</div><h2>Subgoals</h2><p>1. Measure the current path.
     }
     mirrorForeignActivityItems();
   }
+  var chromeSolidDirty=false;
   function syncChatChrome(){
+    if(document.documentElement.hasAttribute('data-o55-solid')){ chromeSolidDirty=true; return; }
+    chromeSolidDirty=false;
     syncComposerCompact();
     syncChatDock();
     syncActivityCompact();
     syncJumpBottom();
   }
+  function flushChatChrome(){ if(chromeSolidDirty && !document.documentElement.hasAttribute('data-o55-solid')){ chromeSolidDirty=false; if(typeof window.PM_AFTER_LAYOUT==='function') window.PM_AFTER_LAYOUT(syncChatChrome); else requestAnimationFrame(syncChatChrome); } }
+  window.addEventListener('o55:solid-off', flushChatChrome);
+  window.addEventListener('o55:onboarding-gone', flushChatChrome);
   let chromeSyncFrame=null, chromeObserved=new Set(), chromeLastSync=0, chromeTrailT=null;
   function runChromeSync(){
     chromeSyncFrame=null;
@@ -334324,8 +334987,10 @@ write overhead       +4.8%</div><h2>Subgoals</h2><p>1. Measure the current path.
     // getComputedStyle plus one rect for each of the five tool buttons). It waits, then runs once.
     if(!composerRO) composerRO=new ResizeObserver(function onComposerResize(){
       if(window.PM_LOOK_HOLD&&window.PM_LOOK_HOLD.after&&window.PM_LOOK_HOLD.after(onComposerResize))return;
+      if(document.documentElement.hasAttribute('data-o55-solid')){ chromeSolidDirty=true; return; }
       if(chromeSyncFrame!==null)return;
-      chromeSyncFrame=requestAnimationFrame(runChromeSync);
+      if(typeof window.PM_AFTER_LAYOUT==='function'){ chromeSyncFrame=1; window.PM_AFTER_LAYOUT(runChromeSync); }
+      else chromeSyncFrame=requestAnimationFrame(runChromeSync);
     });
     const next=new Set((document.getElementById('pmRoot')||document).querySelectorAll('.composer-box,.composer-tools,.chat-stage>.composer,.decision-host,.activity-wrap,.chat-float,.lens-inline'));
     for(const n of chromeObserved)if(!next.has(n))composerRO.unobserve(n);
@@ -334938,7 +335603,7 @@ write overhead       +4.8%</div><h2>Subgoals</h2><p>1. Measure the current path.
     const letGo=()=>{ if(hold){hold.cancel(); hold=null;} if(a.playState==='paused') a.cancel(); release(); };
     if(suspect) hold=pin();                       // held before this frame paints
     const tick=()=>{
-      if(!el.isConnected){ a.cancel(); letGo(); return; }
+      if(!el.isConnected || document.documentElement.hasAttribute('data-o55-solid') || (window.PM_LOOK_COVERED && window.PM_LOOK_COVERED())){ a.cancel(); letGo(); return; }
       const moved=content()-at0;
       if(hold){
         /* Growth can also arrive before a suspect close starts its clock.
@@ -335042,9 +335707,10 @@ write overhead       +4.8%</div><h2>Subgoals</h2><p>1. Measure the current path.
      (CPU profile, Windows), from the glide, the jump pill and the room's checks. Only renderChat makes this element. */
   var tElNode=null;   /* var, as the other state below: no read before its line runs can throw */
   function tEl(){ if(tElNode&&tElNode.isConnected) return tElNode; tElNode=scrollKeyEl('transcript'); return tElNode; }
-  function tAtBottom(el){
+  function tAtBottom(el, preLimit){
+    if(document.documentElement.hasAttribute('data-o55-solid')) return true;
     el=el||tEl(); if(!el) return true;
-    const limit=el.scrollHeight-el.clientHeight;
+    const limit=preLimit!=null?preLimit:(el.scrollHeight-el.clientHeight);
     /* A close can temporarily exclude its empty height FLIP from the follow.
        Query its endpoint without advancing the close's frame budget. */
     const target=tStick&&followTargetFn?followTargetFn(el,limit,true):null;
@@ -335055,6 +335721,7 @@ write overhead       +4.8%</div><h2>Subgoals</h2><p>1. Measure the current path.
   /* The glide's time constant is real time; a late frame catches up the time it lost instead of falling further behind (P1, 2026-10-23: 302-367 ms on a loaded standalone). */
   function glideStep(ts){
     glideRAF=0;
+    if(document.documentElement.hasAttribute('data-o55-solid') || (window.PM_LOOK_COVERED && window.PM_LOOK_COVERED())){ glideTs=0; return; }
     const el=tEl(); if(!el||!tStick){ glideTs=0; return; }
     if(followHoldFn&&followHoldFn()){ glideTs=0; return; }
     // Hosted resize drag: the transcript is rewrapping every frame and the glide's reads pay that
@@ -335213,19 +335880,20 @@ write overhead       +4.8%</div><h2>Subgoals</h2><p>1. Measure the current path.
     return {total:g, el:big?big.el:null, h0:big?big.h0:0, h1:big?big.h1:0, instant};
   }
   function transcriptAwayFromBottom(){
+    if(document.documentElement.hasAttribute('data-o55-solid')) return false;
     const el=tEl();
     if(!el) return false;
     const max=el.scrollHeight-el.clientHeight;
     if(max<=4) return false;
-    return !tAtBottom(el);
+    return !tAtBottom(el, max);
   }
   var jumpBtnNode=null;
   function syncJumpBottom(){
+    if(document.documentElement.hasAttribute('data-o55-solid')) return;
     const on=transcriptAwayFromBottom();
     jumpBottomVisible=on;
-    /* pm7-perf lane C: kept while it stays in the page (a whole-document query each call; see tEl) */
     const btn=jumpBtnNode&&jumpBtnNode.isConnected?jumpBtnNode:(jumpBtnNode=document.querySelector('.jump-bottom'));
-    if(btn) btn.classList.toggle('is-visible', on);
+    if(btn && btn.classList.contains('is-visible') !== on) btn.classList.toggle('is-visible', on);
   }
   function onTranscriptScroll(){
     /* Stickiness: our own glide writes never change it. Arriving at the bottom
@@ -336397,7 +337065,7 @@ suggested path                    migration 0043, reversible</div></div></sectio
     // Hosted: a shell/Home resize drag owns the frame budget. The demo clock advances a fixed step
     // per tick, so skipping ticks while body.pm-resizing simply pauses the timeline mid-drag; the
     // next tick after release resumes it (no jump, no catch-up render storm).
-    if(document.body && document.body.classList.contains('pm-resizing')) return;
+    if((document.body && document.body.classList.contains('pm-resizing')) || (window.PM_LOOK_COVERED && window.PM_LOOK_COVERED())) return;
     const live=runningRecs();
     if(!live.length){ stopWorkTimer(); return; }
     let transition=false;
@@ -337473,7 +338141,21 @@ suggested path                    migration 0043, reversible</div></div></sectio
       paintBody:hostedPaintBody, label:editorTabLabel, isArtifact:id=>D.artifacts.some(a=>a.id===id),
       modalOpen:hostedModalOpen, dismissOutside:hostedDismissOutside, state:()=>state, render:()=>renderApp()
     });
-    HOST.onTheme(()=>{ state.theme=HOST.theme(); renderApp(); });
+    let themeRenderDirty=false;
+    function flushThemeRender(){
+      if(!themeRenderDirty || document.documentElement.hasAttribute('data-o55-solid')) return;
+      themeRenderDirty=false;
+      state.theme=HOST.theme();
+      renderApp();
+    }
+    window.addEventListener('o55:solid-off', flushThemeRender);
+    window.addEventListener('o55:onboarding-gone', flushThemeRender);
+    HOST.onTheme(()=>{
+      state.theme=HOST.theme();
+      if(document.documentElement.hasAttribute('data-o55-solid')){ themeRenderDirty=true; return; }
+      themeRenderDirty=false;
+      renderApp();
+    });
     const wire=()=>{
       const H=window.PM_HOME;
       if(!H||!H.on) return;
@@ -341162,6 +341844,7 @@ try {
     var measured = new Map(), offsets = new Map();
     targets.forEach(function (kind, e) {
       if (!e.isConnected) return;
+      if (requireVisible && solidHeld(e)) { if (!glassSet.has(e) || !e.__lgSig || e.getAttribute('data-lg-kind') !== kind) solidDirty = true; return; }
       if (requireVisible && inClosedDetails(e)) {
         hiddenQ.set(e, kind);
         if (!hiddenT) hiddenT = window.requestIdleCallback ? requestIdleCallback(mountHidden, { timeout: 1500 }) : setTimeout(mountHidden, 400);
@@ -341171,22 +341854,34 @@ try {
       if (W < 4 || H < 4 || (requireVisible && (r.width <= 1 || r.height <= 1))) return;
       var cs = getComputedStyle(e), shown = cs.visibility !== 'hidden';
       if (requireVisible && !shown) return;
-      measured.set(e, { rect: r, W: W, H: H, radius: parseFloat(cs.borderTopLeftRadius) || 0, kind: kind, fresh: e.getAttribute('data-lg-kind') !== kind });
-    });
-    measured.forEach(function (m, e) { if (m.fresh) e.setAttribute('data-lg-kind', m.kind); });
-    measured.forEach(function (m, e) {
-      var bake = KINDS[m.kind] && KINDS[m.kind].bake, cs = (m.fresh || bake) && getComputedStyle(e);
-      if (m.fresh) m.radius = parseFloat(cs.borderTopLeftRadius) || 0;
-      m.R = Math.max(0, Math.min(m.radius, m.W / 2 - 0.5, m.H / 2 - 0.5));
-      if (bake) {
+      var fresh = e.getAttribute('data-lg-kind') !== kind, bake = KINDS[kind] && KINDS[kind].bake;
+      var m = { rect: r, W: W, H: H, radius: parseFloat(cs.borderTopLeftRadius) || 0, kind: kind, fresh: fresh };
+      if (!fresh && bake) {
         m.lp = layoutPos(e, offsets);
-        /* what the frost crossfade needs, read here with the rest (startFrostFade reads nothing): whether the sheet can hold
-           its overlay (a positioned, isolated box: glass.css makes a static sheet relative unless the app sets its position),
-           and, for a sheet that clips or scrolls its own content, the scroll offset the overlay must follow */
         e.__lgXfOk = cs.position !== 'static' && cs.isolation === 'isolate';
         e.__lgScroller = cs.overflowX !== 'visible' && cs.overflowX !== 'clip' || cs.overflowY !== 'visible' && cs.overflowY !== 'clip';
-        if (e.__lgScroller) { var so = offsets.get(e); e.__lgSx = so ? so.x : 0; e.__lgSy = so ? so.y : 0; }
+        if (e.__lgScroller) { var so0 = offsets.get(e); e.__lgSx = so0 ? so0.x : 0; e.__lgSy = so0 ? so0.y : 0; }
       }
+      measured.set(e, m);
+    });
+    var anyFresh = false;
+    measured.forEach(function (m, e) { if (m.fresh) { anyFresh = true; e.setAttribute('data-lg-kind', m.kind); } });
+    measured.forEach(function (m, e) {
+      var bake = KINDS[m.kind] && KINDS[m.kind].bake;
+      if (m.fresh) {
+        var cs = getComputedStyle(e);
+        m.radius = parseFloat(cs.borderTopLeftRadius) || 0;
+        if (bake) {
+          m.lp = layoutPos(e, offsets);
+          /* what the frost crossfade needs, read here with the rest (startFrostFade reads nothing): whether the sheet can hold
+             its overlay (a positioned, isolated box: glass.css makes a static sheet relative unless the app sets its position),
+             and, for a sheet that clips or scrolls its own content, the scroll offset the overlay must follow */
+          e.__lgXfOk = cs.position !== 'static' && cs.isolation === 'isolate';
+          e.__lgScroller = cs.overflowX !== 'visible' && cs.overflowX !== 'clip' || cs.overflowY !== 'visible' && cs.overflowY !== 'clip';
+          if (e.__lgScroller) { var so = offsets.get(e); e.__lgSx = so ? so.x : 0; e.__lgSy = so ? so.y : 0; }
+        }
+      }
+      m.R = Math.max(0, Math.min(m.radius, m.W / 2 - 0.5, m.H / 2 - 0.5));
     });
     measured.forEach(function (m, e) { mount(e, m.kind, m); });
   }
@@ -341198,8 +341893,14 @@ try {
     ['backdrop-filter', '-webkit-backdrop-filter', '--lg-ring', '--lg-spec', '--lg-spec9'].forEach(function (name) { e.style.removeProperty(name); }); e.__lgSpec9 = null;
     if (sizeWatch) sizeWatch.unobserve(e); glassSet.delete(e);
   }
+  var glassUnmounted = false;
   function unmountAll(keepLenses) {
     if (!keepLenses && typeof suspendLensMotion === 'function') suspendLensMotion();
+    if (glassUnmounted && !glassSet.size && !bakeFlight && !bakeQ.size && !bakeT && !bakeFrame && !bakeIdle && !xf && !root.classList.contains('lg-drag-flat') && (!frostJobs || !frostJobs.size)) {
+      if (typeof pruneLensFilters === 'function') pruneLensFilters();
+      return;
+    }
+    glassUnmounted = true;
     endFrostFade();
     bakeEpoch++; bakeFlight = null; bakeQ.clear(); bakeWReady = [];
     /* teardown drops every queue a liftFlat could wait on, so the drag flattening goes with them;
@@ -341631,19 +342332,30 @@ try {
      asked for in idle time (prewarmSoon): run inside the sync, it measured every item of every strip again and built maps
      in the frame of the change that brought them (4 ms of the editor's Customize open, Nas1, B6). The lens's own size is
      built when the lens is shown, as before. */
-  var prewarmQ = new Map(), prewarmIdle = 0;
+  var prewarmQ = new Map(), prewarmSolidQ = new Map(), prewarmIdle = 0, prewarmOnbIdle = 0;
   function prewarmSoon(L, cfg, strip) {
     if (!gpu() || !isGlass()) return;
+    if (solidHeld(strip)) { prewarmSolidQ.set(strip, [L, cfg]); return; }
+    var inOnb = !!(strip && strip.closest && strip.closest('#pm-o55-onboarding'));
     prewarmQ.set(strip, [L, cfg]);
-    if (prewarmIdle) return;
+    if (inOnb ? prewarmOnbIdle : prewarmIdle) return;
     var run = function () {
-      prewarmIdle = 0; var q = Array.from(prewarmQ); prewarmQ.clear();
+      if (inOnb) prewarmOnbIdle = 0; else prewarmIdle = 0;
+      var q = [];
+      prewarmQ.forEach(function (val, st) {
+        if (solidHeld(st)) { prewarmSolidQ.set(st, val); prewarmQ.delete(st); return; }
+        var stOnb = !!(st && st.closest && st.closest('#pm-o55-onboarding'));
+        if (inOnb && !stOnb && root.hasAttribute('data-o55-open')) return;
+        prewarmQ.delete(st);
+        q.push([st, val]);
+      });
       q.forEach(function (e) { var L = e[1][0]; if (L.lens.isConnected && lenses.get(e[0]) === L) prewarm(L, e[1][1], e[0]); });
     };
     // A resize can begin after this prewarm is queued. Shared admission withdraws it until release.
-    prewarmIdle = window.PM_BUSY && typeof window.PM_BUSY.idle === 'function'
-      ? window.PM_BUSY.idle(run, 500)
+    var h = window.PM_BUSY && typeof window.PM_BUSY.idle === 'function'
+      ? window.PM_BUSY.idle(run, 500, inOnb ? { onb: true } : undefined)
       : window.requestIdleCallback ? requestIdleCallback(run, { timeout: 500 }) : setTimeout(run, 100);
+    if (inOnb) prewarmOnbIdle = h; else prewarmIdle = h;
   }
   function prewarm(L, cfg, strip) {
     if (!gpu() || !isGlass() || cfg.under) return;
@@ -342061,6 +342773,7 @@ try {
     try {
       hiddenLenses.forEach(function (cfg, L) {
         if (!L.strip.isConnected || (cfg.kind === 'lensIcon' && !isGlass())) { hiddenLenses.delete(L); showUnwatch(L); return; }
+        if (solidHeld(L.strip)) return;
         if (stripParked(L.strip)) return;
         if (cvSkipped(L.strip)) { hiddenLenses.delete(L); showUnwatch(L); cvSkip(L.strip); return; }
         if (!visible(L.strip)) return;
@@ -342069,8 +342782,10 @@ try {
       });
       syncStrips(shown);
     } finally { cvSeen = null; }
-    /* not over a tick that syncStrips' own awaitShow has just armed (one timer, not two) */
-    if (hiddenLenses.size && !showT) showT = setTimeout(checkShown, 2000);
+    /* Only keep the 2 s safety-net timer alive when an unparked hidden strip exists; parked panels/pages wake via mo. */
+    var anyUnparked = false;
+    hiddenLenses.forEach(function (cfg, L) { if (!anyUnparked && L.strip.isConnected && !solidHeld(L.strip) && !stripParked(L.strip)) anyUnparked = true; });
+    if (anyUnparked && !showT) showT = setTimeout(checkShown, 2000);
   }
   /* A strip whose chip is its own (ownUnder, Settings' segmented choices) shows that chip only while it moves: at rest the
      chosen segment wears the material in place, exactly as it did before the chip existed, so nothing at rest changes
@@ -342175,6 +342890,7 @@ try {
     });
   }
   function syncStripNow(cfg, strip, m) {
+    if (!m && (solidHeld(strip) || stripParked(strip))) return;
     if (!m && cvSkipped(strip)) { cvSkip(strip); return; }
     var L = lensFor(strip, cfg), P0 = L.pending;
     followStrip(strip, cfg);
@@ -343075,6 +343791,7 @@ try {
     var open = [], theme = [], pops = [], lists = [];
     knownMenus.forEach(function (m) {
       if (!m.isConnected) { knownMenus.delete(m); return; }
+      if (solidHeld(m)) return;
       var shown = null;
       function isShown() { if (shown === null) shown = visible(m); return shown; }
       if (m.matches('.pmu-pop.open, .pmr-menu-list, #lg-demo-pop[data-open], .pm6-tb-menu.is-open') && isShown()) open.push({ el: m, r: m.getBoundingClientRect() });
@@ -343149,7 +343866,7 @@ try {
     if (root.hasAttribute('data-lg-demo-host') && document.getElementById('lg-demo-btn')) demo();
     applyWall();
     if (!isGlass()) { unmountAll(switchLook); if (!switchLook) return; }
-    else { syncSurfaces(scopes, sheets); ensureFrost(); }
+    else { glassUnmounted = false; syncSurfaces(scopes, sheets); ensureFrost(); }
     var covered = pageCovered(), todo = [];
     STRIPS.forEach(function (cfg) {
       var found = cfg.many ? scopedNodes(cfg.sel, scopes) : [document.querySelector(cfg.sel)].filter(function (s) {
@@ -343159,6 +343876,9 @@ try {
       /* the activity bar's icon lens is Glass's own rail design; an adopting look keeps its own lit icon there */
       if (cfg.kind === 'lensIcon' && !isGlass()) { found.forEach(function (s) { var L = lenses.get(s); if (L) { disposeLens(L); lenses.delete(s); } }); return; }
       found.forEach(function (s) {
+        /* While onboarding holds the app under html[data-o55-solid] (content-visibility: hidden), skip held app strips
+           without touching layout or clearing their already-placed lenses (so closing when look didn't change is free). */
+        if (solidHeld(s)) { var SL = lenses.get(s); if (!SL || !SL.rect) solidDirty = true; return; }
         /* (a shown chip is put out whatever its box says: a look change clears every lens's box for the next sync to place
            it again, and a screen that left in that same sync kept its chip on screen at full opacity until the screen was
            removed, 2-7 frames over the next one; T3's sandbox, Continue during the reveal of a switch into Glass: SW-24) */
@@ -343191,7 +343911,9 @@ try {
      in the window's lens layer, not in the screen, so they stayed on the spot while the next screen came in under them
      (Glass Dark: the QNAP tab's chip over "Set up truenas.local" for 10 frames; Basic and Friendly until the old screen
      was removed). The wizard's layers are HOT, so the class that starts the leave is synced after that frame's layout. */
-  var STRIP_PARKED = '.pmed-prepared, [hidden], #pm-o55-onboarding .o55-layer.o55-out', busyStrips = new Set(), busySheets = new Set(), busyWait = false;
+  var STRIP_PARKED = '.pmed-prepared, [hidden], #pm-o55-onboarding .o55-layer.o55-out, .primary-content > .page:not(.active):not(.pm8-page-out), #sidePanelSlot.hidden, #sidePanelSlot > .side-panel-view:not(.active), [data-pane].pm-hidden', busyStrips = new Set(), busySheets = new Set(), busyWait = false;
+  var solidDirty = false;
+  function solidHeld(e) { try { return root.hasAttribute('data-o55-solid') && !!e.closest('body > [data-o55-held], [data-o55-box]'); } catch (err) { return false; } }
   function stripParked(s) { try { return !!s.closest(STRIP_PARKED); } catch (e) { return false; } }
   /* B6 packet 1, the Basic path (2026-10-16): a strip inside a content-visibility: auto section the browser is skipping
      (the editor's Customize groups out of view) is not drawn, and any read of it (its scroller walk, its box, even
@@ -343206,22 +343928,19 @@ try {
   var CV_ON = typeof window.ContentVisibilityAutoStateChangeEvent === 'function', cvRelevant = new WeakSet(), cvWait = new Set(), cvSeen = null;
   /* a strip inside a closed <details> (not its summary) is not drawn either: the browser locks that content the same way,
      and is asked nothing about it; opening the <details> syncs its strips (the page observer watches 'open') */
+  var CV_AUTO_SEL = '.pmed-cz.pmed-contained [data-pmed-sized], #panel-settings .workspace-block-body > .settings-section:nth-child(n+3)';
   function cvSkipped(s) {
     if (inClosedDetails(s)) return true;
     if (!CV_ON) return false;
-    var up = [];
-    for (var a = s.parentElement; a && a !== document.documentElement; a = a.parentElement) up.push(a);
-    for (var i = up.length - 1; i >= 0; i--) {
-      var c = up[i], cv = cvSeen && cvSeen.get(c);
-      if (cv === undefined) { cv = getComputedStyle(c).contentVisibility; if (cvSeen) cvSeen.set(c, cv); }
-      if (cv === 'visible' || (cv === 'auto' && cvRelevant.has(c))) continue;
-      /* a section that is neither relevant yet nor out of view, or a hidden one, is left to the strip's own reads, as before:
-         nothing below it is asked here */
-      if (cv !== 'auto') return false;
-      var r = c.getBoundingClientRect();
-      return !(r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth);
-    }
-    return false;
+    var c = null;
+    try { c = s.closest ? s.closest(CV_AUTO_SEL) : null; } catch (e) { c = null; }
+    if (!c) return false;
+    if (cvRelevant.has(c)) return false;
+    var cv = cvSeen && cvSeen.get(c);
+    if (cv === undefined) { cv = getComputedStyle(c).contentVisibility; if (cvSeen) cvSeen.set(c, cv); }
+    if (cv !== 'auto') return false;
+    var r = c.getBoundingClientRect();
+    return !(r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth);
   }
   function cvSkip(s) {
     var L = lenses.get(s);
@@ -343250,6 +343969,7 @@ try {
   function pageCovered() {
     try {
       if (root.hasAttribute('data-o55-boot-wait') || document.getElementById('o55nw-boot') || tourCovered()) return true;
+      if (typeof window.PM_LOOK_HOLD === 'function' && window.PM_LOOK_HOLD()) return true;
       if (typeof window.PM_LOOK_COVERED === 'function') return !!window.PM_LOOK_COVERED();
       var t = window.PM_THEME_TRANSITION;
       return !!(document.getElementById('o55np-reboot') || document.getElementById('o55np-calm') || (t && typeof t.busy === 'function' && t.busy()));
@@ -343406,7 +344126,7 @@ try {
       if (recs[i].attributeName === 'open' && t.tagName === 'DETAILS') { hot = true; dirtyScope(t); if (t.open) bakeSoon(t); }
       if (t.matches(HOT)) { hot = true; if (t.matches(MENU_HOT)) menuHot = true; }
       else if (recs[i].attributeName === 'data-active' && t.matches(CHOSEN_HOT) && (quiet == null ? (quiet = reduced()) : quiet)) hot = true;
-      else for (var j = 0; j < recs[i].addedNodes.length; j++) { var nd = recs[i].addedNodes[j]; if (nd.nodeType === 1 && (nd.matches(HOT) || nd.matches('.pmu-card') || (nd.querySelector && nd.querySelector('.pmr-menu-list, .pmu-card, #pm-settings-root .segmented')))) { hot = true; if (area && (nd.matches(MENU_HOT) || (nd.querySelector && nd.querySelector('.pmr-menu-list')))) menuHot = true; break; } }
+      else for (var j = 0; j < recs[i].addedNodes.length; j++) { var nd = recs[i].addedNodes[j]; if (nd.nodeType === 1 && (nd.matches(HOT) || nd.matches('#panel-usage .pmu-card') || (nd.querySelector && nd.querySelector('.pmr-menu-list, #panel-usage .pmu-card, #pm-settings-root .segmented')))) { hot = true; if (area && (nd.matches(MENU_HOT) || (nd.querySelector && nd.querySelector('.pmr-menu-list')))) menuHot = true; break; } }
     }
     if (!relevant) return;
     var page = document.querySelector('.page-tabs .page-tab.active'); page = page && page.id;
@@ -343416,7 +344136,7 @@ try {
        keyframe at once (MENU_HOT). A look that adopts the switcher has no glass to keep in step: its strips sync after
        the frame's own layout too (Q16). A press still moves the lens at once (pointerdown). */
     if (area && !menuHot) afterLayout();
-    else if (hot && switchOn()) { if ((menuHot && isGlass()) || !afterLayout()) hotSync(); }
+    else if (hot && switchOn()) { if ((menuHot && isGlass() && !pageCovered()) || !afterLayout()) hotSync(); }
     else lazySync(false);
     if (page !== lastPage) {
       var first = lastPage === null; lastPage = page;
@@ -343434,13 +344154,14 @@ try {
     var th = root.getAttribute('data-theme'), lg = root.getAttribute('data-lg');
     var tier = root.getAttribute('data-lg-tier'), wall = root.getAttribute('data-lg-wall'), motion = root.getAttribute('data-motion');
     /* the onboarding window opening or closing hides or shows the app's strips: every lens is checked again */
-    var o55 = root.hasAttribute('data-o55-open');
-    if (o55 !== lastO55) { lastO55 = o55; dirtyAll = true; queueSync(); }
+    var o55 = root.hasAttribute('data-o55-open'), solid = root.hasAttribute('data-o55-solid');
+    if (o55 !== lastO55) { lastO55 = o55; if (!o55) solidDirty = false; dirtyAll = true; queueSync(); }
     /* NieR Mode paints over a Basic look without changing data-theme: a look's switcher tokens may differ with it on
        (Q16), so they are read again and every strip synced, by the next sync after the frame's own layout (switchStale) */
     var nier = root.getAttribute('data-o55-nier');
-    if (nier !== lastNier) { lastNier = nier; switchStale = true; lenses.forEach(function (L) { L.rect = null; }); dirtyAll = true; queueSync(); }
+    if (nier !== lastNier) { lastNier = nier; switchStale = true; lenses.forEach(function (L) { L.rect = null; }); if (solid) solidDirty = true; dirtyAll = true; queueSync(); }
     if (th === lastTheme && lg === lastLg && tier === lastTier && wall === lastWall && motion === lastMotion) return;
+    if (solid) solidDirty = true;
     /* a look, tier or motion change ends a frost crossfade at once (the wallpapers package drops its print fade too) */
     if (xf && (th !== lastTheme || lg !== lastLg || tier !== lastTier || (motion !== lastMotion && reduced()))) endFrostFade();
     /* the print is about to change under glass that stays glass: hold the one the current frost was made from */
@@ -343469,6 +344190,13 @@ try {
       lastWall = root.getAttribute('data-lg-wall');
     } else { dirtyAll = true; queueSync(); }
   }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-lg', 'data-lg-tier', 'data-lg-wall', 'data-motion', 'data-o55-open', 'data-pmu-moment', 'data-o55-nier'] });
+  window.addEventListener('o55:solid-off', function () {
+    if (solidDirty && !root.hasAttribute('data-o55-solid')) { solidDirty = false; dirtyAll = true; queueSync(); }
+    if (prewarmSolidQ.size && !root.hasAttribute('data-o55-solid')) {
+      var pending = Array.from(prewarmSolidQ); prewarmSolidQ.clear();
+      pending.forEach(function (e) { if (e[0].isConnected && lenses.get(e[0]) === e[1][0]) prewarmSoon(e[1][0], e[1][1], e[0]); });
+    }
+  });
   applyWall();
   window.addEventListener('blur', function () { root.setAttribute('data-lg-inactive', ''); });
   window.addEventListener('focus', function () { root.removeAttribute('data-lg-inactive'); });
@@ -343505,6 +344233,7 @@ try {
         var first = boxW < 0; boxW = w;
         if (first) return;
         if (dragHeld()) { heldBox = true; flushHeldSoon(); return; }
+        if (postOn || pageCovered()) { dirtyAll = true; queueSync(); return; }
         syncAll();
         try { if (window.PM7_PAGE_TAB_INK && window.PM7_PAGE_TAB_INK.resync) window.PM7_PAGE_TAB_INK.resync(); } catch (e) { /* the ink is hidden under the switcher */ }
       }).observe(boxWrap);
@@ -344054,6 +344783,22 @@ window.PM_WALLPAPERS_CATALOG = {"version":1,"families":[{"family":"glass","label
       var e = document.createElement('div'); e.className = 'wpk-print'; e.setAttribute('aria-hidden', 'true');
       document.body.appendChild(e); printLayers.push(e);
     }
+    /* Pre-seed immutable look-default wallpaper URLs once at boot while root style is clean so the first
+       switch into Glass never flushes root style via getComputedStyle(root) inside the theme-transition job. */
+    try {
+      var st = getComputedStyle(root);
+      ['glass', 'basic', 'friendly', 'retro'].forEach(function (fam) {
+        var defId = lookDefault(fam);
+        if (!defId) return;
+        ['dark', 'light'].forEach(function (mode) {
+          var k = defId + '-' + mode;
+          if (imageUrls.has(k)) return;
+          var v = st.getPropertyValue('--lg-wall-' + k).trim();
+          var m = v.match(/url\(["']?(.*?)["']?\)\s*$/);
+          imageUrls.set(k, m ? m[1] : '');
+        });
+      });
+    } catch (_) {}
   }
   function imageUrl(id, style) {
     if (!id) return '';

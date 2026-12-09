@@ -20,6 +20,15 @@
 
 var doc = document;
 var EDITORS = [];            // live instances (font loads and settings re-measure them)
+var editorHoldFlushQueued = false;
+function flushAllEditors() { EDITORS.forEach(function (v) { if (v.flushDeferred) v.flushDeferred(); }); }
+function queueEditorHoldFlush() {
+  if (editorHoldFlushQueued) return;
+  if (window.PM_LOOK_HOLD && window.PM_LOOK_HOLD.after) {
+    editorHoldFlushQueued = true;
+    if (!window.PM_LOOK_HOLD.after(function () { editorHoldFlushQueued = false; flushAllEditors(); })) editorHoldFlushQueued = false;
+  }
+}
 var lastUsed = null;         // the editor instance the person last typed or clicked in (Customize from Settings opens on it)
 var untitledSeq = 0;
 
@@ -1319,7 +1328,11 @@ function mountEditor(host, st, api) {
   var pageHost = preview ? null : host.closest('#panel-dashboard'), pendingLayout = false;
   var resizeFullAt = 0, resizeTrailT = 0;   // non-final resize deliveries: full row rebuild at most every 120ms
   function isShown() { return visible && (!pageHost || pageHost.classList.contains('active')); }
-  function paintDeferred() { return !!(preview && preview.paintDeferred && preview.paintDeferred()); }
+  function paintDeferred() {
+    if (preview && preview.paintDeferred && preview.paintDeferred()) return true;
+    if (!preview && (document.documentElement.hasAttribute('data-o55-solid') || (window.PM_LOOK_HOLD && window.PM_LOOK_HOLD()))) return true;
+    return false;
+  }
   var pendingLook = null, lookQueued = false, lookGeneration = 0;
   function lookDeferred() { return !isShown() || paintDeferred() || !!(preview && preview.lookDeferred && preview.lookDeferred()); }
   function applyPendingLook(immediate) {
@@ -1333,7 +1346,10 @@ function mountEditor(host, st, api) {
     if (immediate) { ++lookGeneration; lookQueued = false; applyPendingLook(true); return; }
     // A look broadcast dirties the whole page. Hidden editors keep only the
     // latest model; visible editors read after the browser's layout, once.
-    if (lookDeferred() || lookQueued) return;
+    if (lookDeferred() || lookQueued) {
+      if (!preview && window.PM_LOOK_HOLD && window.PM_LOOK_HOLD()) queueEditorHoldFlush();
+      return;
+    }
     if (!window.PM_AFTER_LAYOUT) { applyPendingLook(false); return; }
     lookQueued = true;
     var generation = lookGeneration;
@@ -1561,8 +1577,25 @@ function mountEditor(host, st, api) {
 
   /* ==== code colour scheme (D30): written on the code elements only, so the header row and popovers keep the look ==== */
   var codeEls = [scroller, sticky, track, hbar, fxEl, diagCard];
-  var schemeOn = null, floorOn = null;
+  var schemeOn = null, floorOn = null, schemeDirty = false;
+  function editorHidden() {
+    if (document.documentElement.hasAttribute('data-o55-solid')) return true;
+    var pg = root.closest && root.closest('.primary-content > .page');
+    return !!(pg && !pg.classList.contains('active'));
+  }
+  function flushScheme() {
+    if (!alive || !root.isConnected) return;
+    if (schemeDirty && !editorHidden()) applyScheme();
+    if (!preview && pendingLook && !lookDeferred()) applyPendingLook(false);
+    if (!preview && pendingLayout && isShown() && !paintDeferred()) {
+      pendingLayout = false;
+      if (firstDone) { resolveLayout(false); relayoutAll(); }
+      else firstPaint();
+    }
+  }
   function applyScheme() {
+    if (editorHidden()) { schemeDirty = true; return; }
+    schemeDirty = false;
     hookPmt();
     setAttr(root, 'data-phosphor', retroPhosphor() === 'amber' ? 'amber' : null);
     var id = R.scheme;                     // already the light or dark sibling when Switch with light and dark is on
@@ -3957,6 +3990,7 @@ function mountEditor(host, st, api) {
     },
     relayout: function () { relayoutAll(); },
     scheme: function () { if (!alive) return; if (EL) onLook(EL.resolve(view)); else { applyScheme(); if (firstDone) queueDraw(); } },
+    flushDeferred: flushScheme,
     savedNow: function () { if (alive) setDirty(isDirty()); }
   };
   d.views.push(self);
@@ -4317,7 +4351,19 @@ function setup() {
   /* re-measure every open editor when a font arrives (JetBrains Mono loads on first use) */
   try {
     /* (FO-188: while a look is revealed over the onboarding window, PM_LOOK_HOLD, the re-measure waits for the reveal's end) */
-    if (doc.fonts && doc.fonts.addEventListener) doc.fonts.addEventListener('loadingdone', function fontsArrived() { if (window.PM_LOOK_HOLD && window.PM_LOOK_HOLD.after && window.PM_LOOK_HOLD.after(fontsArrived)) return; primedFontWidths.clear(); EDITORS.forEach(function (v) { v.relayout(); }); });
+    var fontsSolidDirty = false;
+    function runFontsArrived() {
+      if (doc.documentElement.hasAttribute('data-o55-solid')) { fontsSolidDirty = true; return; }
+      fontsSolidDirty = false;
+      if (window.PM_LOOK_HOLD && window.PM_LOOK_HOLD.after && window.PM_LOOK_HOLD.after(runFontsArrived)) return;
+      primedFontWidths.clear(); EDITORS.forEach(function (v) { v.relayout(); });
+    }
+    function onSolidOff() { if (fontsSolidDirty) runFontsArrived(); flushAllEditors(); }
+    window.addEventListener('o55:solid-off', onSolidOff);
+    window.addEventListener('o55:onboarding-gone', onSolidOff);
+    window.addEventListener('pm-idle', flushAllEditors);
+    if (window.PM_DEMO && window.PM_DEMO.on) window.PM_DEMO.on('page.changed', flushAllEditors);
+    if (doc.fonts && doc.fonts.addEventListener) doc.fonts.addEventListener('loadingdone', runFontsArrived);
   } catch (_) {}
   /* PMW.editorPreview(host, { text, base, language, problems, view, caret }): a live editor that draws the given text the
      way an editor tab with that view's look would, as the Customize screen's preview; it takes no input */

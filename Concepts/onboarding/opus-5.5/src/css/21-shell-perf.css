@@ -22,3 +22,16 @@ html:not([data-o55-tour]) #chatPanel[data-pm56="on"] > .float-content.pm6-chat-r
 /* The page in front, while a page tab is pointed at or focused (src/js/13-page-layer.js): a layer of its own, rastered
    before the click, so the click's fade of the leaving page runs on the compositor alone. */
 .primary-content > .page.active.pm-page-layer { will-change: opacity; }
+
+/* Contain internal SVG part animations (.nx-p, .sp-orbit) so their per-frame SVG style/layout ticks never propagate
+   out into whole-document layout or CSS anchor re-evaluation (no paint containment, so overflow: visible halos stay
+   intact). On wrapped activity items, anchor the backlight to the static .ab-glyph box rather than the animating svg. */
+svg.nx, svg.sp-mark, .activity-item > .ab-glyph { contain: layout style; }
+html[data-ab-ready] .pm56-host .activity-item[data-hover-domain] > .ab-glyph { anchor-name: --nx-ab-icon; }
+html[data-ab-ready] .pm56-host .activity-item[data-hover-domain] > .ab-glyph > svg.nx { anchor-name: none; }
+.page:not(.active) .pmg-beat > svg.nx,
+.page:not(.active) .pmg-beat > svg.nx .nx-p,
+#sidePanelSlot.hidden .pmg-beat > svg.nx,
+#sidePanelSlot.hidden .pmg-beat > svg.nx .nx-p,
+.side-panel-view:not(.active) .pmg-beat > svg.nx,
+.side-panel-view:not(.active) .pmg-beat > svg.nx .nx-p { animation-play-state: paused; }

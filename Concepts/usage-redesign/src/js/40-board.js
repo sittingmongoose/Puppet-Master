@@ -2560,8 +2560,9 @@
       new MutationObserver(function () {
         var k = lookKey(); if (k === lookSeen) return;
         lookSeen = k;
-        if (dead) return;
-        if (current.mounted && view.w > 0) scheduleHold(); else lookDirty = true;
+        if (dead || !current.mounted) return;
+        var pg = document.getElementById('panel-usage');
+        if (view.w > 0 && pg && pg.classList.contains('active') && !document.documentElement.hasAttribute('data-o55-solid')) scheduleHold(); else lookDirty = true;
       }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-o55-nier'] });
     }
     function setVisible(id, visible) {
@@ -2707,9 +2708,16 @@
     }
     /* the board width decides the class (24 px hysteresis); within a class, bodies re-measure (debounced for dock drags).
        The Usage board hears it from a ResizeObserver on its scroll pane; a hosted board from its host (hostResize). */
-    var roTimer = 0, roPending = 0, ro = null;
+    var roTimer = 0, roPending = 0, ro = null, lastOnWidth = -1;
     function onWidth() {
+      if (document.documentElement.hasAttribute('data-o55-solid')) { sizeDirty = true; return; }
+      if (!hosted) {
+        var up = document.getElementById('panel-usage');
+        if (up && !up.classList.contains('active') && !up.hasAttribute('data-pmu-warm')) { sizeDirty = true; return; }
+      }
       var W = boardWidth(); if (W <= 0) return;
+      if (current.mounted && !current.pending && !lookDirty && Math.abs(W - lastOnWidth) < 0.5) return;
+      lastOnWidth = W;
       if (lookDirty) { lookDirty = false; if (current.mounted) scheduleHold(); }   /* a look change while the page was hidden */
       if (current.pending || !current.mounted) { mount(current.room || st.room, FILM && FILM.holding() ? { held: true, onBuilt: FILM.rehold() } : {}); return; }
       var next = pickClass(W);
@@ -2743,6 +2751,23 @@
         roPending = requestAnimationFrame(function () { roPending = 0; onWidth(); });
       });
       ro.observe(scroll);
+    }
+    function flushSizeDirty() {
+      if (dead || (!sizeDirty && !lookDirty)) return;
+      if (document.documentElement.hasAttribute('data-o55-solid')) return;
+      if (hosted && !shownFlag) return;
+      if (!hosted) {
+        var up = document.getElementById('panel-usage');
+        if (up && !up.classList.contains('active') && !up.hasAttribute('data-pmu-warm')) return;
+      }
+      sizeDirty = false;
+      if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(function () { if (!dead) { if (hosted) readView(); onWidth(); } });
+      else { if (hosted) readView(); onWidth(); }
+    }
+    window.addEventListener('o55:solid-off', flushSizeDirty);
+    window.addEventListener('o55:onboarding-gone', flushSizeDirty);
+    if (!hosted && window.PM_DEMO && window.PM_DEMO.on) {
+      window.PM_DEMO.on('page.changed', function (ev) { if (ev && ev.page === 'usage') flushSizeDirty(); });
     }
 
     /* ---- the hosted board's own members (D10 3.3) ---- */
@@ -3153,6 +3178,8 @@
       if (refreshQ) { refreshQ.cancelled = true; refreshQ = null; }
       liveStop(); liveKeys = null; liveLead = null;
       if (ro) { ro.disconnect(); ro = null; }
+      window.removeEventListener('o55:solid-off', flushSizeDirty);
+      window.removeEventListener('o55:onboarding-gone', flushSizeDirty);
       if (scroll) {
         scroll.removeEventListener('scroll', onScrollView, { passive: true });
         scroll.removeEventListener('pointerdown', onPointerDown);

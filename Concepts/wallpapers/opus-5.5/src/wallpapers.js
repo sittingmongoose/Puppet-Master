@@ -78,6 +78,22 @@
       var e = document.createElement('div'); e.className = 'wpk-print'; e.setAttribute('aria-hidden', 'true');
       document.body.appendChild(e); printLayers.push(e);
     }
+    /* Pre-seed immutable look-default wallpaper URLs once at boot while root style is clean so the first
+       switch into Glass never flushes root style via getComputedStyle(root) inside the theme-transition job. */
+    try {
+      var st = getComputedStyle(root);
+      ['glass', 'basic', 'friendly', 'retro'].forEach(function (fam) {
+        var defId = lookDefault(fam);
+        if (!defId) return;
+        ['dark', 'light'].forEach(function (mode) {
+          var k = defId + '-' + mode;
+          if (imageUrls.has(k)) return;
+          var v = st.getPropertyValue('--lg-wall-' + k).trim();
+          var m = v.match(/url\(["']?(.*?)["']?\)\s*$/);
+          imageUrls.set(k, m ? m[1] : '');
+        });
+      });
+    } catch (_) {}
   }
   function imageUrl(id, style) {
     if (!id) return '';

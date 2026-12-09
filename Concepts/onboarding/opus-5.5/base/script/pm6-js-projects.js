@@ -580,14 +580,15 @@
   };
 
   /* ------------------------------------------------------------------ state, events */
-  const S = { scenario: 'demo', world: null, mounted: false, root: null, ops: {}, runMode: 'regular' };
+  const S = { scenario: 'demo', world: null, mounted: false, dirty: false, root: null, ops: {}, runMode: 'regular' };
   /* the run mode (Plans/Run_Modes.md: runtime mode yolo, "YOLO" on screen; never the Full permission profile). YOLO lets
      agents act without asking: pushes, publishing, making an online copy and forks go ahead and are reported; identity,
      sign-in, trust and FileSafe checks still stop it, and deleting remote data still asks (Jared 2026-11-03; Y1 A) */
   const yolo = () => S.runMode === 'yolo';
   function readRunMode() {
     const saved = W.PM12_KIMI?.getState()?.settings?.['code.execution.run-mode'];
-    S.runMode = String(saved ?? 'Regular').toLowerCase() === 'yolo' ? 'yolo' : 'regular';
+    const next = String(saved ?? 'Regular').toLowerCase() === 'yolo' ? 'yolo' : 'regular';
+    if (next !== S.runMode) { S.runMode = next; S.dirty = true; }
   }
 
   function openSettings(domain, workspace, exact, options = {}) {
@@ -1434,15 +1435,18 @@
   }
 
   function rerender() {
-    if (S.mounted && W.PM_PAGES?.current === 'projects') PJX.split.render();
+    if (S.mounted && W.PM_PAGES?.current === 'projects') { S.dirty = false; PJX.split.render(); }
+    else if (S.mounted) S.dirty = true;
   }
 
   function pageChanged(page) {
     D.body.classList.toggle('pjx-page-active', page === 'projects');
     if (page === 'projects') {
       readRunMode();
-      if (S.mounted) rerender();
-      else mount();
+      if (S.mounted) {
+        if (S.dirty) rerender();
+        else PJX.split?.syncLook?.();
+      } else { S.dirty = false; mount(); }
     }
     PJX.split?.setVisible(page === 'projects');
   }
@@ -1457,8 +1461,22 @@
   W.PM_DEMO?.on('run.state', (payload) => projectRunState(String(payload?.state || payload?.status || '').toLowerCase()));
   W.PM_DEMO?.on('run.gate', () => projectRunState('attention_required'));
   W.addEventListener('pm7.project.selected', (event) => projectPicked(event.detail.id));
-  const looks = new W.MutationObserver(rerender);
+  let lookSolidDirty = false;
+  const looks = new W.MutationObserver(() => {
+    if (!S.mounted) return;
+    if (H.hasAttribute('data-o55-solid') || W.PM_PAGES?.current !== 'projects') { lookSolidDirty = true; return; }
+    lookSolidDirty = false;
+    PJX.split?.syncLook?.();
+  });
   looks.observe(H, { attributes: true, attributeFilter: ['data-theme', 'data-o55-nier'] });
+  const flushSolidProjects = () => {
+    if (!S.mounted || W.PM_PAGES?.current !== 'projects' || H.hasAttribute('data-o55-solid')) return;
+    if (S.dirty) { lookSolidDirty = false; rerender(); }
+    else if (lookSolidDirty) { lookSolidDirty = false; PJX.split?.syncLook?.(); }
+  };
+  W.addEventListener('o55:solid-off', flushSolidProjects);
+  W.addEventListener('o55:onboarding-gone', flushSolidProjects);
+  W.PM_DEMO?.on('page.changed', (ev) => { if (ev && ev.page === 'projects') flushSolidProjects(); });
   on('change', rerender);
 
   S.world = freshWorld(S.scenario);

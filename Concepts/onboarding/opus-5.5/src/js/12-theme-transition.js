@@ -227,14 +227,19 @@
      next frame), the last two on time; on a computer whose frames never come on time, 1.2 s after the repaint. */
   function whenDrawn(t, done) {
     let last = null, onTime = 0, count = 0, began = performance.now();
+    const afterFinish = () => {
+      if (t !== ticket) return;
+      if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(() => { if (t === ticket) finishColourTransitions(); });
+      else finishColourTransitions();
+    };
     const frame = (now) => {
       if (t !== ticket) return;
       if (job) { runJob(); last = null; onTime = 0; count = 0; began = performance.now(); }   /* a later pick, also under the cover */
-      finishColourTransitions();
+      if (count === 0) afterFinish();
       count++;
       if (last != null) onTime = now - last <= 40 ? onTime + 1 : 0;
       last = now;
-      if (count >= 3 && (onTime >= 2 || performance.now() - began >= 1200)) { done(); return; }
+      if (count >= 3 && (onTime >= 2 || performance.now() - began >= 1200)) { finishColourTransitions(); done(); return; }
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);

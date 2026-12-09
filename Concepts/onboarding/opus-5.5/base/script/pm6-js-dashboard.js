@@ -230,7 +230,7 @@
   }
 
   function updateMinimapVp(minimap, code) {
-    if (!minimap || !code) return;
+    if (!minimap || !code || document.documentElement.hasAttribute('data-o55-solid')) return;
     var vp = minimap.querySelector('.minimap-viewport');
     if (!vp) return;
     var mmH = minimap.offsetHeight || 200;

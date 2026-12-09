@@ -287,7 +287,7 @@
     const mine = { family, mode };
     const apply = () => {
       if (lookPending === mine) lookPending = null;
-      try { window.PM_THEME.setFamily(family, { persist: false }); window.PM_THEME.setMode(mode, { persist: false }); }
+      try { if (typeof window.PM_THEME.setPair === 'function') window.PM_THEME.setPair(family, mode, { persist: false }); else { window.PM_THEME.setFamily(family, { persist: false }); window.PM_THEME.setMode(mode, { persist: false }); } }
       catch (_) { document.documentElement.setAttribute('data-theme', (typeof window.PM_THEME_PAINT_FAMILY === 'function' ? window.PM_THEME_PAINT_FAMILY(family) : family) + '-' + mode); }
       // Auto and an explicit mode can paint the same colours; the controls still changed.
       if (now.slug === O55.theme().slug) { refresh(); renderLook(); }
@@ -356,8 +356,8 @@
       release();
     };
     const update = () => {
-      apply();
       if (still && !over) document.documentElement.setAttribute('data-o55-vt-still', '');
+      apply();
       if (!document.fonts) return undefined;
       return Promise.resolve().then(() => {
         const F = document.fonts;
@@ -1682,14 +1682,25 @@
      back at once: NieR's Pod (#o55np-pod, 180 ms in two steps) sits over the window (the NieR page effects are at
      2147482650) and was still drawn there after the mount, and came back late at the close. In the frames the switch is
      made in, the held parts take no transition (data-o55-unhide, 10-window.css), and the attribute goes two frames on. */
-  let unhide = 0;
+  let unhide = 0, solidOffTimer = 0;
   const setSolid = (on) => {
     const h = document.documentElement;
     if (h.hasAttribute('data-o55-solid') === !!on) return;
+    if (solidOffTimer) { clearTimeout(solidOffTimer); solidOffTimer = 0; }
     h.setAttribute('data-o55-unhide', '');
     h.toggleAttribute('data-o55-solid', !!on);
     const n = ++unhide;
-    O55.motion.real.raf(() => O55.motion.real.raf(() => { if (n === unhide) h.removeAttribute('data-o55-unhide'); }));
+    O55.motion.real.raf(() => O55.motion.real.raf(() => {
+      if (n !== unhide) return;
+      h.removeAttribute('data-o55-unhide');
+      if (!on && !h.hasAttribute('data-o55-solid')) {
+        const emit = () => { solidOffTimer = 0; if (n === unhide && !h.hasAttribute('data-o55-solid')) try { window.dispatchEvent(new CustomEvent('o55:solid-off')); } catch (_) {} };
+        /* During a normal close() (window mounted and exiting), let PM_START_ON_SHOWN clear frames 0-2 before flushing
+           deferred app work so the close animation starts on time (onboarding-close-cost), while still catching up mid-fade. */
+        if (!S.open && S.root && !S.root.hidden) solidOffTimer = setTimeout(emit, 100);
+        else emit();
+      }
+    }));
   };
   O55.solid = { get: () => SOLID, set(v) { SOLID = v == null ? SOLID_DEFAULT : !!v; setSolid(!!SOLID && S.open); } };
 
