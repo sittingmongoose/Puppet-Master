@@ -386,9 +386,9 @@ export function domBands({ bands, inset, line, sourceTop }) {
 		return out;
 	};
 	const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-	const settled = read(), was = sc.scrollTop;
-	sc.scrollTop = sourceTop;
-	return frame().then(() => { const source = read(); sc.scrollTop = was; return frame().then(() => ({ source, settled, sourceTop: sc.scrollTop === was ? sourceTop : null })); });
+	const settled = read(), was = sc.scrollTop, goal = Math.max(0, Math.min(sourceTop, sc.scrollHeight - sc.clientHeight));
+	sc.scrollTo({ top: goal, behavior: 'instant' });
+	return frame().then(() => { const at = sc.scrollTop, source = Math.abs(at - goal) <= 1 ? read() : null; sc.scrollTo({ top: was, behavior: 'instant' }); return frame().then(() => ({ source, settled, sourceTop: goal, readAt: at, settledAt: was })); });
 }
 /* Frames are sorted {wall, png} pairs. The box and viewport are in top-page CSS pixels. Wheel and commit
    are the input and Code chapter commit times on the capture clock (epoch ms). */
@@ -1563,7 +1563,7 @@ export async function runFlingLook(t, f, look, surface, route, hooks = {}) {
 			const view=t.page.viewportSize()||await t.page.evaluate(()=>({width:innerWidth,height:innerHeight}));
 			const dom=await f.evaluate(domBands,{bands:FLING_FILM.bands,inset:FLING_FILM.inset,line:FLING_FILM.entrance.line,sourceTop:r.sourceTop??r.start??0}).catch(()=>null);
 			const px=flingFilm(frames,{box,view,wheel:r.wheelEpoch,commit:r.commitEpoch,enter:r.enterEpoch,dom});
-			t.log(`${look} ${surface} ${route} fling attempt ${k}: ${r.pending} pending at commit, target pending ${r.targetPending}; at input delivery ${r.wheel?`${r.wheelPending} pending, target pending ${r.wheelTargetPending}`:'no input seen'}; moved ${r.moved} px (${r.height} px view), target in view ${!!r.targetInView}; empty at scroll-frame rAF: ${r.empty.join(',')||'none'}; screencast: ${px.frames} frames, first destination ${px.dest?`frame ${px.dest.i} at ${px.dest.dt} ms${px.dest.bad?' BLANK':''}`:'none'}, ${px.bad?px.bad.length:'?'} blank or unfilled from the commit, ${px.entering??'?'} held as the chapter entrance; visible content per band (DOM) at the source view ${dom&&dom.source?dom.source.join(''):'unread'}, settled ${dom&&dom.settled?dom.settled.join(''):'unread'}`);
+			t.log(`${look} ${surface} ${route} fling attempt ${k}: ${r.pending} pending at commit, target pending ${r.targetPending}; at input delivery ${r.wheel?`${r.wheelPending} pending, target pending ${r.wheelTargetPending}`:'no input seen'}; moved ${r.moved} px (${r.height} px view), target in view ${!!r.targetInView}; empty at scroll-frame rAF: ${r.empty.join(',')||'none'}; screencast: ${px.frames} frames, first destination ${px.dest?`frame ${px.dest.i} at ${px.dest.dt} ms${px.dest.bad?' BLANK':''}`:'none'}, ${px.bad?px.bad.length:'?'} blank or unfilled from the commit, ${px.entering??'?'} held as the chapter entrance; visible content per band (DOM) at the source view ${dom&&dom.source?dom.source.join(''):'unread'} (scrollTop ${dom?`${dom.readAt} for ${dom.sourceTop}`:'?'}), settled ${dom&&dom.settled?dom.settled.join(''):'unread'} (scrollTop ${dom?dom.settledAt:'?'})`);
 			t.log(`${look} ${surface} ${route} attempt ${k} screencast timeline (document box ${[box.x,box.y,box.width,box.height].map(Math.round).join(',')}; ms from the input: band detail per mille, ! blank or unfilled, ~ held as the chapter entrance): ${px.timeline||'none'}`);
 			return {r,px};
 		} finally {await t.page.evaluate(()=>document.getElementById('psc-vsync-marker')?.remove()).catch(()=>{});if(film&&!frames.length)await film.stop().catch(()=>{});await client.detach().catch(()=>{});await f.evaluate(()=>window.__pscFling.stop());}
