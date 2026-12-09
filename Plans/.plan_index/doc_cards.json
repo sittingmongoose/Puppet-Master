@@ -6472,7 +6472,7 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "7e05ab08372a4b069824a0d02c3e374649a18f936d9afe61cf9a9d68d7bcb243",
+      "sha256": "1c44cd19092761d52781749a811eea2059344965492cf464c7779dbe65ae6901",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 769,
@@ -22731,7 +22731,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "092915ff697763951ceb31a1452be5756b467046db3316d8adac2c30cb944ba3",
+      "sha256": "fea294f08d02b06af05c6ede8613eab5768e6db40c716cef044999e718bf5239",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 783,
@@ -25365,7 +25365,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-09T15:36:30Z",
+  "generated_at_utc": "2026-12-09T16:58:38Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
