@@ -666,6 +666,10 @@ def copy_mismatches(left, right, keys, missing=False):
     return [k for k in keys if canonical(left.get(k) if missing else left[k]) != canonical(right[k])]
 
 
+def outcome_copy_mismatches(payload, outcome, keys):
+    return [k for k in keys if canonical(payload.get(k)) != canonical(outcome.get(k))]
+
+
 def tool_request_steps(payload, before):
     yield 'tool_request', {'request_kind': before['request_kind'], 'payload_tool_use_id': payload.get('tool_use_id'),
                            'payload_has_tool_use_id': 'tool_use_id' in payload, 'before_tool_use_id': before['tool_use_id']}
@@ -715,15 +719,18 @@ def transition_steps(name, payload, before, outcome):
         yield from gate_score_steps(payload, before, outcome)
     if name == 'approval.requested':
         yield 'tr_approval_requested', {'episode_state': before['episode_state'], 'actions_truthy': bool(payload['allowed_action_ids']),
-                                        'payload_actions': payload['allowed_action_ids'], 'before_actions': before['allowed_action_ids']}
+                                        'payload_actions': payload['allowed_action_ids'], 'before_actions': before['allowed_action_ids'],
+                                        'outcome_mismatches': outcome_copy_mismatches(payload, outcome, ['allowed_action_ids', 'detail_ref'])}
         yield from tool_request_steps(payload, before)
     elif name == 'approval.granted':
         yield 'tr_approval_granted', {'episode_state': before['episode_state'], 'human_authenticated': before['human_authenticated'],
                                       'paused': before['paused'], 'revoked': before['revoked'],
-                                      'action_listed': payload['allowed_action_id'] in before['allowed_action_ids']}
+                                      'action_listed': payload['allowed_action_id'] in before['allowed_action_ids'],
+                                      'outcome_mismatches': outcome_copy_mismatches(payload, outcome, ['approver_identity', 'allowed_action_id', 'rationale_ref'])}
         yield from tool_request_steps(payload, before)
     elif name == 'approval.denied':
-        yield 'tr_approval_denied', {'episode_state': before['episode_state']}
+        yield 'tr_approval_denied', {'episode_state': before['episode_state'],
+                                     'outcome_mismatches': outcome_copy_mismatches(payload, outcome, ['denial_reason', 'approver_identity'])}
         yield from tool_request_steps(payload, before)
     elif name == 'approval.timeout':
         # CV-1101: both times pass the shared predicate, then compare as exact instants.
@@ -731,7 +738,8 @@ def transition_steps(name, payload, before, outcome):
         deadline_refusal, deadline_instant = exact_instant(before['deadline_at_utc'])
         yield 'tr_approval_timeout', {'episode_state': before['episode_state'], 'ts_refusal': ts_refusal,
                                       'deadline_refusal': deadline_refusal, 'ts_instant': ts_instant,
-                                      'deadline_instant': deadline_instant}
+                                      'deadline_instant': deadline_instant,
+                                      'outcome_mismatches': outcome_copy_mismatches(payload, outcome, ['timeout_class'])}
         yield from tool_request_steps(payload, before)
     elif name == 'config.migrated':
         yield 'tr_config_migrated', {

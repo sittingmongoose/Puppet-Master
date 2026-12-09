@@ -8212,11 +8212,27 @@
               "type": "object",
               "additionalProperties": false,
               "required": [
-                "event_type"
+                "event_type",
+                "allowed_action_ids"
               ],
               "properties": {
                 "event_type": {
                   "const": "approval.requested"
+                },
+                "allowed_action_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "uniqueItems": true,
+                  "minItems": 1
+                },
+                "detail_ref": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
                 }
               }
             },
@@ -8334,11 +8350,27 @@
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
-                  "event_type"
+                  "event_type",
+                  "allowed_action_ids"
                 ],
                 "properties": {
                   "event_type": {
                     "const": "approval.requested"
+                  },
+                  "allowed_action_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "uniqueItems": true,
+                    "minItems": 1
+                  },
+                  "detail_ref": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
                   }
                 }
               }
@@ -8754,11 +8786,29 @@
               "type": "object",
               "additionalProperties": false,
               "required": [
-                "event_type"
+                "event_type",
+                "approver_identity",
+                "allowed_action_id",
+                "rationale_ref"
               ],
               "properties": {
                 "event_type": {
                   "const": "approval.granted"
+                },
+                "approver_identity": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "allowed_action_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "rationale_ref": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
                 }
               }
             },
@@ -8878,11 +8928,29 @@
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
-                  "event_type"
+                  "event_type",
+                  "approver_identity",
+                  "allowed_action_id",
+                  "rationale_ref"
                 ],
                 "properties": {
                   "event_type": {
                     "const": "approval.granted"
+                  },
+                  "approver_identity": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "allowed_action_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "rationale_ref": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
                   }
                 }
               }
@@ -9269,11 +9337,22 @@
               "type": "object",
               "additionalProperties": false,
               "required": [
-                "event_type"
+                "event_type",
+                "denial_reason"
               ],
               "properties": {
                 "event_type": {
                   "const": "approval.denied"
+                },
+                "denial_reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "approver_identity": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
                 }
               }
             },
@@ -9386,11 +9465,22 @@
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
-                  "event_type"
+                  "event_type",
+                  "denial_reason"
                 ],
                 "properties": {
                   "event_type": {
                     "const": "approval.denied"
+                  },
+                  "denial_reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  },
+                  "approver_identity": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
                   }
                 }
               }
@@ -9781,6 +9871,11 @@
               "properties": {
                 "event_type": {
                   "const": "approval.timeout"
+                },
+                "timeout_class": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
                 }
               }
             },
@@ -9892,6 +9987,11 @@
                 "properties": {
                   "event_type": {
                     "const": "approval.timeout"
+                  },
+                  "timeout_class": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
                   }
                 }
               }
