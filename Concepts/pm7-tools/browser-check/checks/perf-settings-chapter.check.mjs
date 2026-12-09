@@ -350,8 +350,8 @@ export async function filmFling(client) {
 	return { frames, async stop() { await client.send('Page.stopScreencast').catch(() => {}); client.off('Page.screencastFrame', on); return frames.slice().sort((a, b) => a.wall - b.wall); } };
 }
 /* each band's detail: the share of its pixels with a luminance step of FLING_FILM.edge or more to the right or below */
-export function filmBands(img, rect, bands = FLING_FILM.bands) {
-	const h = (rect.y1 - rect.y0) / bands, out = [], w = img.width, d = img.data, T = FLING_FILM.edge;
+export function filmBands(img, rect, bands = FLING_FILM.bands, T = FLING_FILM.edge) {
+	const h = (rect.y1 - rect.y0) / bands, out = [], w = img.width, d = img.data;
 	const lum = (x, y) => { const i = (y * w + x) * 4; return 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; };
 	for (let k = 0; k < bands; k++) {
 		const y0 = rect.y0 + Math.round(k * h), y1 = rect.y0 + Math.round((k + 1) * h);
@@ -422,19 +422,23 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0 
 			|| r.bands.some((v, k) => reference.bands[k] >= FLING_FILM.floor && v < Math.min(FLING_FILM.blank, reference.bands[k] * FLING_FILM.keep)))
 			&& !(src && wall >= wheel && diff(imgs[r.i]) < FLING_FILM.held);
 	}
+	const emptied = (r) => {
+		const reference = frames[r.i].wall < wheel ? before || lastRow : lastRow;
+		return filmBands(imgs[r.i], rect, FLING_FILM.bands, FLING_FILM.edge * keep).some((v, k) => reference.bands[k] >= FLING_FILM.floor && v < Math.min(FLING_FILM.blank, reference.bands[k] * FLING_FILM.keep));
+	};
 	const sourceEntering = !!before && frames[before.i].wall >= enter && frames[before.i].wall <= entranceEnd;
 	const inEntrance = (r) => frames[r.i].wall >= enter && frames[r.i].wall <= entranceEnd;
 	const painted = watched.filter((r) => !r.bad && inEntrance(r));
 	const nearest = (list, wall) => list.slice().sort((p, q) => Math.abs(frames[p.i].wall - wall) - Math.abs(frames[q.i].wall - wall));
 	for (const r of watched) {
-		if (!r.bad || !inEntrance(r)) continue;
+		if (!r.bad || !inEntrance(r) || emptied(r)) continue;
 		const img = imgs[r.i];
 		if (entering(img, src) || entering(img, last) || nearest(painted, frames[r.i].wall).some((p) => entering(img, imgs[p.i]))) { r.bad = false; r.entering = true; }
 	}
 	const entranceViews = watched.filter((r) => !r.bad && inEntrance(r));
 	for (const r of watched) {
 		const wall = frames[r.i].wall;
-		if (!r.bad || wall <= entranceEnd || wall < wheel) continue;
+		if (!r.bad || wall <= entranceEnd || wall < wheel || emptied(r)) continue;
 		const img = imgs[r.i];
 		if ((sourceEntering && entering(img, src)) || nearest(entranceViews, wall).some((p) => entering(img, imgs[p.i]))) { r.bad = false; r.entering = true; }
 	}
