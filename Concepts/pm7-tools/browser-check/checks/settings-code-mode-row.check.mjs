@@ -188,7 +188,13 @@ export default async function (t) {
 	await t.check('after the click on the result, the Code Mode row is drawn with a switch', row.drawn === true, JSON.stringify(row));
 	if (!row.drawn) return;
 	await t.check('the row\'s first line is the inventory label', sameLabel(row.lines[0]), JSON.stringify(row.lines));
-	await t.check('the row holds the inventory\'s complete sentence, as one of its lines', row.lines.includes(norm(INV.desc)), JSON.stringify(row.lines));
+	await t.check('with Explain off, the complete sentence is not a visible line of the row', row.descShown !== true && !row.lines.includes(norm(INV.desc)), JSON.stringify(row.lines));
+	const explainBtn = f.locator('#pm-settings-root [data-action="pm51-rf-explain"]:visible').first();
+	const explainCount = await explainBtn.count();
+	await t.check('the Explain button beside Page options is drawn, off', explainCount === 1 && (await explainBtn.getAttribute('aria-pressed')) === 'false', String(explainCount));
+	if (explainCount === 1) { await explainBtn.click(); await t.settle(); await t.page.waitForTimeout(600); }
+	row = await read();
+	await t.check('with Explain on, the row holds the inventory\'s complete sentence, as one of its lines', row.lines.includes(norm(INV.desc)), JSON.stringify(row.lines));
 	await t.check('the label and the complete sentence pass the computed visibility checks, and their boxes fit inside the window and inside the outer box of every ancestor that clips or scrolls by overflow, to within a pixel', row.labelShown === true && row.descShown === true, `label ${row.labelShown}, sentence ${row.descShown}`);
 	await t.check('the row has exactly one switch', row.switches === 1, String(row.switches));
 	await t.check('the inventory row\'s default is On', INV.default === true, JSON.stringify(INV.default));

@@ -151,7 +151,8 @@ for (const surface of ['normal', 'sandbox']) {
 		const can = (await upd.count()) && (await upd.getAttribute('aria-disabled')) !== 'true';
 		if (can) await upd.click(); else await t.page.keyboard.press('Escape');
 		await t.page.waitForTimeout(700);
-		const after = await f.evaluate(() => { const el = document.querySelector('[data-continuous-workspace-body="servers"] .pm51-detail-actions button[aria-label="More actions"]'); return el ? { popup: el.getAttribute('aria-haspopup'), expanded: el.getAttribute('aria-expanded') } : null; });
+		const b2 = can ? await serversMenuButton(t, f) : b;
+		const after = await b2.evaluate((el) => ({ popup: el.getAttribute('aria-haspopup'), expanded: el.getAttribute('aria-expanded') }));
 		await t.check(`after ${can ? 'Update…' : 'Escape'}: the same as before its first use`, !!after && after.popup === before.popup && after.expanded === before.expanded, `before ${JSON.stringify(before)} after ${JSON.stringify(after)}`);
 	};
 

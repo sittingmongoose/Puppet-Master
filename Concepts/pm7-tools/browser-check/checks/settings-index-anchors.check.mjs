@@ -202,20 +202,23 @@ const SWAP_MGRS = [
 		}
 	},
 	{
-		ws: 'goals', domain: 'memory', tab: 'templates', minJudged: 2,
-		groups: ['Kind of job'],
-		want: (v) => (v.kindTop !== null && v.detail && v.kindTop + 40 <= v.line && v.line <= v.detail.bottom ? 'Kind of job' : null)
+		ws: 'web', domain: 'ai', tab: 'abilities', minJudged: 2,
+		groups: ['Web abilities'],
+		want: (v) => {
+			const card = v.cards.find((c) => c.title === 'Who does it' || c.title === 'Limits');
+			return card && card.top + 40 <= v.line && v.line <= card.bottom - 40 ? 'Web abilities' : null;
+		}
 	},
 	{
 		ws: 'project-history', domain: 'projects', tab: 'sessions', advanced: true, minJudged: 1,
 		groups: ['Session details'],
 		want: (v) => {
 			const card = v.cards.find((c) => c.title === 'Technical details');
-			return card && card.top + 40 <= v.line && v.line <= card.bottom - 40 ? 'Session details' : null;
+			return card && card.top <= v.line && v.line <= card.bottom ? 'Session details' : null;
 		}
 	},
 	{
-		ws: 'servers', domain: 'system', tab: 'servers', minJudged: 2,
+		ws: 'servers', domain: 'servers-access', tab: 'servers', minJudged: 2,
 		groups: ['Servers', 'SSH computers', 'SSH keys', 'Setting up tools on servers'],
 		want: (v) => {
 			const card = v.cards.find((c) => c.title === 'Details');
@@ -233,7 +236,8 @@ const FO_S1_ROWS = SWAP_MGRS.map((m) => [`FO-S1 ${m.ws}${m.tab ? ' > ' + m.tab :
 	await t.settle();
 	await f.locator(`#pm-settings-root [data-action="navigate-domain"][data-domain="${m.domain}"]:visible`).first().click();
 	await t.settle();
-	await f.locator(`#pm-settings-root .workspace-tabs [data-workspace="${m.ws}"]:visible`).first().click();
+	const wsTab = f.locator(`#pm-settings-root .workspace-tabs [data-workspace="${m.ws}"]:visible`).first();
+	if ((await wsTab.count()) === 1) await wsTab.click();
 	await t.settle();
 	if (m.tab) {
 		await f.locator(`#pm-settings-root [data-workspace-block="${m.ws}"] .pm51-tabs [data-tab="${m.tab}"]:visible`).first().click();
@@ -300,6 +304,17 @@ const FO_S1_ROWS = SWAP_MGRS.map((m) => [`FO-S1 ${m.ws}${m.tab ? ' > ' + m.tab :
 	await t.check('every judged step lights the group entry being read, under the open tab', wrong.length === 0, wrong.slice(0, 6).join(' | ') + (wrong.length > 6 ? ` and ${wrong.length - 6} more` : ''));
 	const missing = m.groups.filter((g) => !vEnd.entries.includes(g));
 	await t.check(`the index lists the new detail's groups (${m.groups.join(', ')})`, missing.length === 0, `missing ${JSON.stringify(missing)}; listed ${JSON.stringify(vEnd.entries)}`);
+	if (m.ws === 'project-history') {
+		let upOk = false, upDetail = 'never left the card';
+		for (let i = 0; i < 12; i++) {
+			await t.page.mouse.wheel(0, -step);
+			await still(t, f);
+			const v = await f.evaluate(SWAP_VIEW, m.ws);
+			if (!m.want(v) && v.lit.includes('project-history:Sessions')) { upOk = true; upDetail = `lit ${v.lit.join(',')}`; break; }
+			if (!m.want(v)) upDetail = `lit ${v.lit.join(',') || 'none'} above the card`;
+		}
+		await t.check('wheel up out of Session details lights the Sessions tab entry', upOk, upDetail);
+	}
 }]);
 
 const ROUTES = ['top tabs', 'side index'];

@@ -17,6 +17,14 @@
   {
    "title": "Reset memory settings?",
    "why": "The quiet page has no reset: main's 30-memory.js quiet row { label: 'Reset memory settings', action: 'pm51-memory-reset' } and PM51.on('memory-reset', () => PM51.confirm('Reset memory settings?', ...)) are gone from FO-167's 30-memory.js, and neither the action nor the words appear in the FO-167 page."
+  },
+  {
+   "title": "Reset Goal defaults?",
+   "why": "The refined Goals page (DL-478; Concepts/settings-managers/fable-5.2-refine README): Reset Goal defaults reset only the hand-kept rows above it (the Goal template, its kind of job and phases), and a Goal has no template, kind or phases, so the button and its confirm are gone."
+  },
+  {
+   "title": "Delete “Implementation Goal”?",
+   "why": "The refined Goals page (DL-478) has no roster of saved Goals to delete: the page is what a new Goal may do (defaults), interruptions and proof, and 'Implementation Goal' survives only as an example name in its help text (src/settings/managers/31-goals.js). No delete confirm for it exists in the merged page."
   }
  ],
  "custom": [

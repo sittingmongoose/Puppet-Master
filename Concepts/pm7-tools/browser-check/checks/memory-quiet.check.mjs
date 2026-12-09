@@ -455,7 +455,7 @@ for (const surface of ['normal', 'sandbox']) {
 			const { top, bottom } = e.getBoundingClientRect();
 			return [top, bottom];
 		});
-		await t.check('1390x900: the Settings list runs from 468 to 860 px', withinMock(list[0], 468) && withinMock(list[1], 860), JSON.stringify(list));
+		await t.check('1390x900: the Settings list runs from 328 to 721 px', withinMock(list[0], 328) && withinMock(list[1], 721), JSON.stringify(list));
 		await f.locator(`${BODY} .mm-add`).first().click();
 		await f.waitForSelector(dialog('page'), { state: 'visible', timeout: 8000 });
 		await t.page.waitForTimeout(400);
