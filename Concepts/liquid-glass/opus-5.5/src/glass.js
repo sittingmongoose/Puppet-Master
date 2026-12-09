@@ -3353,7 +3353,7 @@
      P1000, 2026-10-16). Only an opening menu syncs at once (hotSync). afterLayout(fn) runs fn there too (a rim bake's
      step). A request made inside that delivery waits for the next frame's layout, as a fresh observation made there
      would be skipped and reported as a ResizeObserver loop error. */
-  var postEl = null, postRO = null, postQ = false, postOn = false, postFns = [], postRunning = false, POST_PROBE_DEPTH = 96;
+  var postEl = null, postRO = null, postQ = false, postOn = false, postFns = [], postRunning = false;
   /* above 0 while a sync runs inside a frame (its frame callback, a follow observer's report; afterLayout's is
      postRunning): what it makes is drawn in that frame (carry) */
   var frameSync = 0;
@@ -3386,16 +3386,9 @@
       } finally { postRunning = false; }
     });
     if (!postEl || !postEl.isConnected) {
-      var postHost = el('i', { id: 'lg-post', 'aria-hidden': 'true' });
-      postHost.style.cssText = 'position:fixed;left:-8px;top:-8px;width:2px;height:2px;pointer-events:none;visibility:hidden;contain:strict';
-      postEl = postHost;
-      for (var postDepth = 0; postDepth < POST_PROBE_DEPTH; postDepth++) {
-        var postInner = document.createElement('i');
-        postInner.style.cssText = 'display:block;width:2px;height:2px';
-        postEl.appendChild(postInner);
-        postEl = postInner;
-      }
-      document.body.appendChild(postHost);
+      postEl = el('i', { id: 'lg-post', 'aria-hidden': 'true' });
+      postEl.style.cssText = 'position:fixed;left:-8px;top:-8px;width:2px;height:2px;pointer-events:none;visibility:hidden';
+      document.body.appendChild(postEl);
     }
     postOn = true;
     if (postRunning) requestAnimationFrame(function () { if (postOn) postRO.observe(postEl); });
