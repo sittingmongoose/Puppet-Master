@@ -4,7 +4,7 @@ Source: `Plans/assistant-chat-design.md`
 
 Source lines: L3784-L23217
 
-Source SHA256: `5783584b5effb9ada25eab418151973f4362157d8ea66b6c37ed32576bd436de`
+Source SHA256: `72e28453b201e2259fe72669a4b000788efdc3b1bde636f22f821591db6f4ed5`
 
 ---
 
@@ -11213,7 +11213,7 @@ plan_unit_id: ACD-232
 unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
-canonical_text: Plan panel is per-thread and meets the GATE-010 accessibility baseline at launch (accessible names, semantic roles, keyboard activation and parity, focus behavior, state attributes, and disabled-reason projection, as Plans/UI_Wiring_Rules.md §0 lists); only accessibility polish beyond that baseline is deferred past MVP; custom/built-in command conflicts explain why, and error UX suggests switching platform or model when appropriate.
+canonical_text: Plan panel is per-thread and meets the GATE-010 accessibility baseline at launch (accessible names, semantic roles, keyboard activation and parity, focus behavior, state attributes, and disabled-reason projection, as Plans/UI_Wiring_Rules.md §0 lists); only accessibility polish beyond that baseline is deferred past MVP; custom commands have no conflicting names with the canonical, non-overridable reserved slash-command surface (§5), custom/built-in command conflicts explain why, and error UX suggests switching platform or model when appropriate.
 gui_related: true
 gui_classification_reason: Plan panel, command conflict copy, accessibility scope, and error suggestions are visible UI behavior.
 depends_on: [ACD-227]
@@ -11222,7 +11222,7 @@ acceptance_criteria:
   - Plan panel is per-thread.
   - The plan panel meets the GATE-010 accessibility baseline at launch (accessible names, semantic roles, keyboard activation and parity, focus behavior, state attributes, and disabled-reason projection).
   - Only accessibility polish beyond the GATE-010 baseline is deferred past MVP.
-  - Custom/built-in command conflicts explain why.
+  - Custom commands have no conflicting names with the canonical, non-overridable reserved slash-command surface (§5); custom/built-in command conflicts explain why.
   - Error UX can suggest platform/model switch when appropriate.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
