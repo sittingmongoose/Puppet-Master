@@ -1804,11 +1804,11 @@ class OwnerRules:
         self.weights: dict[str, dict[str, float]] = {}
         self.unresolved: dict[str, list[dict[str, Any]]] = {}
         self.kept_history: dict[str, dict[int, dict[str, Any]]] = {}
-        self.text_only_loads: set[str] = set()
+        self.new_reader_loads: set[str] = set()
         self.rule_loads: set[str] = set()
 
     def new_document_notes(self) -> list[dict[str, Any]]:
-        return [finding for doc in sorted(self.text_only_loads - self.rule_loads)
+        return [finding for doc in sorted(self.new_reader_loads - self.rule_loads)
                 for finding in self.retirement_findings(doc)]
 
     def unit_spans(self, doc: str, lines: list[str]) -> list[str | None]:
@@ -2366,11 +2366,11 @@ class OwnerRules:
                 lines.setdefault(number, {**entry, "start": passage["start"], "end": passage["end"]})
         return lines
 
-    def history(self, doc: str, for_text: bool = False) -> dict[int, dict[str, Any]]:
-        if not for_text:
+    def history(self, doc: str, for_text: bool = False, for_token_scan: bool = False) -> dict[int, dict[str, Any]]:
+        if not (for_text or for_token_scan):
             self.rule_loads.add(doc)
         elif doc not in self.by_doc:
-            self.text_only_loads.add(doc)
+            self.new_reader_loads.add(doc)
         self.passages(doc)
         return self.kept_history[doc]
 
@@ -4922,7 +4922,7 @@ def doc_token_occurrences(index: PlanIndex, doc: str, token: str) -> list[dict[s
                 hits.add(slot)
                 nxt = starts[slot + 1] if slot + 1 < len(starts) else len(text)
                 at = text.find(needle, max(at + 1, nxt))
-        history = index.owner_rules.history(doc) if hits else {}
+        history = index.owner_rules.history(doc, for_token_scan=True) if hits else {}
         lines = index.references.doc_lines(doc)
         found: list[dict[str, Any]] = []
         for slot in sorted(hits):

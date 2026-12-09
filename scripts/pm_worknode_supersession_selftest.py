@@ -17238,6 +17238,43 @@ def r13_new_document_notes_case(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+def r13_token_scan_notes_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    root = r13_base("wn-r13-token-notes-")
+    names = {"Scan": "batch id", "Rules": "batch id", "Quiet": "upload label"}
+    for name, token in names.items():
+        doc = f"Plans/R13{name}.md"
+        lines = [f"# R13 {name.lower()}", "", "## 8. Routing notes", "", "Every upload keeps its identity and must carry the "
+                 "batch id.", "", "The routing below is retired.", "", "## PlanUnits", ""]
+        place = r12_unit(lines, f"RT-{name.upper()}", f"{name} keeper", f"The {name.lower()} keeper keeps one record.",
+                         [R12_REAL_CRITERION])
+        (root / doc).write_text("\n".join(lines), encoding="utf-8")
+        r12_record(root, doc, f"RT-{name.upper()}", f"{name} keeper", f"The {name.lower()} keeper keeps one record.",
+                   [R12_REAL_CRITERION], place, {"preserved_exact_tokens": [f"`{token}`"]})
+    index = module.PlanIndex(root, None)
+    rules = index.owner_rules
+    if not hasattr(rules, "new_document_notes"):
+        return ["the compiler keeps no count of retirement notes from newly loaded documents"]
+    rules.history("Plans/R13Rules.md")
+    for name, token in names.items():
+        module.token_retiring_line(index, token, [f"RT-{name.upper()}"])
+    problems = []
+    notes = rules.new_document_notes()
+    scan = rules.retirement_findings("Plans/R13Scan.md")
+    if not scan or [finding["finding_id"] for finding in notes] != [finding["finding_id"] for finding in scan]:
+        problems.append("the notes of a document loaded only by the exact-token scan are not counted apart: "
+                        f"{[finding['finding_id'] for finding in notes]}")
+    if any(finding["note"] != "Plans/R13Scan.md:L7" or not finding["text"].startswith("Unresolved retirement note")
+           or finding.get("disposition") != "open_gap" for finding in notes):
+        problems.append(f"a counted note lost its anchor or open status: {notes}")
+    if "Plans/R13Quiet.md" in rules.by_doc:
+        problems.append("a document where the token never occurs was loaded by the exact-token scan")
+    rules.history("Plans/R13Scan.md")
+    if rules.new_document_notes():
+        problems.append("a document later read for its rules still counts as newly loaded")
+    return problems
+
+
 R13_CASES_S7 = [
     {"id": "r13-set-names-whole", "source": "round 13 H17: the set test requires the schema fixture, validates a whole "
      "WN-G with item and nested ids, runs the folder check and the set consumer, and exhausts valid and refused ids "
@@ -17245,6 +17282,9 @@ R13_CASES_S7 = [
     {"id": "r13-retirement-notes-new-documents", "source": "round 13 kept item: retirement notes from documents loaded "
      "only for section text are counted apart and keep their anchor and open status",
      "compiled": r13_new_document_notes_case},
+    {"id": "r13-retirement-notes-token-scan", "source": "round 13 kept item: retirement notes from documents loaded "
+     "only by the exact-token scan are counted apart too, and keep their anchor and open status",
+     "compiled": r13_token_scan_notes_case},
 ]
 
 
