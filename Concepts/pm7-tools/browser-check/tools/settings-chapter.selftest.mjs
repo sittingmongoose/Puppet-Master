@@ -172,14 +172,15 @@ const modeSpread = (img, rect) => {
 	const fling = (o) => ({ committed: true, pending: 33, targetPending: true, wheel: 1200, wheelPending: 30, wheelTargetPending: true, sampled: true, start: 0, top: 2900, moved: 2900, height: 880, targetInView: true, empty: [], ...o });
 	const view = { width: 1920, height: 1080 }, box = { x: 627, y: 143, width: 685, height: 912 }, W = FLING_FILM.width, H = FLING_FILM.height;
 	// a frame: the list's ground with text-like rules every 12 px from `phase`, leaving `holes` bands (0-3) empty
-	const frame = (phase, { holes = [], blank = false, faint = [], wipe, inkLevel = 200 } = {}) => {
+	const frame = (phase, { holes = [], blank = false, faint = [], wipe, inkLevel = 200, soft = [] } = {}) => {
 		const data = Buffer.alloc(W * H * 4);
 		for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
 			const i = (y * W + x) * 4, inDoc = x >= 313 && x < 656 && y >= 71 && y < 527;
 			const band = Math.floor((y - 83) / Math.floor((515 - 83) / 4));
 			const erased = wipe && y >= wipe[0] && y < wipe[1];
-			const ink = inDoc && !blank && !erased && !holes.includes(band) && (y + phase) % 12 < 2 && (x + phase) % 9 < 6 && (!faint.includes(band) || (x + phase) % 180 < 6);
-			const g = ink ? inkLevel : inDoc ? 45 : 20;
+			const row = (y + phase) % 12, blurred = soft.includes(band);
+			const ink = inDoc && !blank && !erased && !holes.includes(band) && (blurred ? row < 3 : row < 2) && (x + phase) % 9 < 6 && (!faint.includes(band) || (x + phase) % 180 < 6);
+			const g = ink ? (blurred && row !== 1 ? (inkLevel + 45) / 2 : inkLevel) : inDoc ? 45 : 20;
 			data[i] = data[i + 1] = data[i + 2] = g; data[i + 3] = 255;
 		}
 		return encodePng({ width: W, height: H, data });
@@ -295,6 +296,10 @@ const modeSpread = (img, rect) => {
 		assert.equal(run(entering(LOWHOLE), late).bad.length, 2, 'FO-258: a blank band inside the entrance window still fails');
 		assert.equal(run(entering(LOWHALF), late).bad.length, 2, 'FO-258: a half-painted frame inside the entrance window still fails');
 		assert.equal(run(entering(LOWHOLE), late).entering, 0, 'FO-258: no blank-band frame is counted as held');
+		const soft0 = frame(0, { inkLevel: 70, soft: [0] }), soft2 = frame(0, { inkLevel: 70, soft: [2] });
+		const crossed = [...at(-100.2, 3, LOW), ...at(-50.1, 2, soft2), [-16.7, soft0], ...at(16.7, 20, DST)];
+		assert.equal(run(crossed, { commit: wheel - 300 }).bad.length, 2, 'FO-258: a band softened by the entrance\'s sub-pixel slide reads as unfilled without the entrance');
+		assert.equal(run(crossed, late).bad.length, 0, 'FO-258: an entrance frame is held when each band matches the source view either way round (the source frame itself can be the softer one)');
 	}
 	const dropped = run(single.filter(([dt]) => dt !== 0));
 	assert.equal(dropped.resolved, true, 'the three-median policy still accepts this gap');
