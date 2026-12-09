@@ -64708,3 +64708,87 @@ owner_hints: [Plans/Decision_Log.md, Plans/Architecture_Invariants.md]
 DL-2622 records why INV-028 holds from the first pilot crate, why every build and test job goes through `fleet-build`, and who owns each part outside the plans.
 
 ContractRef: ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/FinalGUISpec.md#F3-583, ContractName:Plans/LSPSupport.md#LSPS-045
+
+### DL-2615 - Build practices are Puppet Master's defaults for what it builds, starting in the Planning Wizard
+
+```yaml
+plan_unit_id: DL-2615
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  DL-2615 records what Jared asked on 2026-12-02 in the thread of the architect of his agent process (pm-mail workflow-talk): that Puppet Master use the build practices from that day's research for its users. Section 2 of that thread's plan records his words.
+
+  "There is also a lot about testing and verification that we can use to beef up our current and your processes. As well as beef up the testing stages that puppet master will use to build users work." And: "once you figure out how to apply all this to the current workflows and what you are building, I want to make sure it is baked into puppet master from the start. So that these best practices are used by puppet master for users out of the box."
+
+  "All of these changes will also need to be baked in the planning wizard flow.  So it should likely go to the planning wizard lead."
+
+  "Another idea from Poteto is making each feature its own folder and making sure to keep threads(like the rendering thread) separate so things cant get imported into threads that will slow down performance(this is in the video)."
+
+  "I want to also universally ban comments in code(including deleting whatever was made for AAC, your work, or our tools. So have another agent for each of those projects do that.) and ban none asked for documentation or md files." When asked if he wanted Lauren Tan's five comment exceptions, Jared answered "Yes".
+
+  Card WF14 asked if a Puppet Master user could turn off the no-comments rule for their own project. Jared quoted option A and wrote "yes". The option read "A (recommended): on by default, the user can loosen it. Every project starts with your rule. A user who publishes a library can allow comments on public functions, because those comments become its reference pages." Option A lets a user allow comments on public functions only or turn the rule off. Either choice applies to that one project.
+
+  That afternoon at 3:43 PM EST, Jared heard that the planning flow would carry only some of the practices. He widened the request, as relayed by pm7-build (pm-mail 1202204354-6f43): "Doesnt it also need to know the verification stuff since it needs to be baked into the plans? As well as the rest of the information. Most of it gets used from the start." The planning flow therefore carries all thirteen items of the build practices handoff and its six testing stages.
+
+  These practices apply by default to the software Puppet Master builds for a user. They start in the Planning Wizard, which writes the plan every later stage follows.
+
+  The plan keeps the user's words and restates the goal. Every acceptance item says what action to take through the real surface, what result to expect, what second look only the promised behaviour can satisfy and what must keep working. A feature whose work is split across more than one unit of work has one journey across those units. A small throwaway trial settles a technical unknown that shapes the plan. The user is never asked to settle it. Exploratory output never becomes a requirement by itself.
+
+  The plan promises screen checks only after the capability probe passes. An unreachable surface stays unreachable. A product with more than one feature and a part that must stay fast gets feature folders and walls. The frozen plan names every required silencing switch, and every builder change is audited against it before test results are accepted. Heavier testing follows the risk sort and what the acceptance item claims. By default, the work adds no comments except the five kept kinds and no unasked documents. The user can loosen the comment rule for a single project through its setting. Plans stay in Puppet Master's storage. The heavy practices are off by default.
+
+  From its first draft, every plan says how the project will be checked in six testing stages. Each acceptance item has one check. Someone who did not write it accepts it before the build. The check fails first through the real surface, or, for behaviour that must stay the same, passes first and fails on a copy broken on purpose; then it passes with its second look. An item seen on a screen has a recording recipe that asserts what it films. The plan names every document and every silencing line the work adds. Someone who built none of a feature replays its journey before the feature is done, wherever the journey crosses more than one compiled unit of work. A blocking finding carries its evidence. A repeated mistake gets a stronger safeguard. Results are reported honestly.
+
+  Plans/Planning_Wizard.md#PWIZ-113 through #PWIZ-128 carry the planning rules. Plans/PRD_Builder.md#PRDB-025 carries PRD Builder's part. Plans/Plan_To_Node_Compilation.md owns what each compiled unit of work binds from the plan. Its owner adds that unit after its current work on event authority, using the Planning Wizard lead's draft as the starting point (pm-mail 1202210407-17fa and 1202210453-85e5).
+
+  On 2026-12-02, pm7-build named the owner documents for the machinery that runs the checks (pm-mail 1202203047-01ef). Plans/Automated_Testing_System.md owns the driver and the feature-map runtime. The gates for user projects in Plans/Progression_Gates.md own the wall checks, the gate that fails an unnamed silencing switch and the checks for comments and documents on generated code. Heavier testing belongs to the test strategy in Plans/Automated_Testing_System.md and to Plans/Test_Capture_and_Motion_Evidence.md. Plans/Project_Output_Artifacts.md owns plan storage. Plans/Settings_System.md owns the setting that loosens the comment rule.
+
+  The verification items cite the documents that already hold their machinery. Plans/Executor_Protocol.md owns the loop for each unit, repeated failures and verified results. Plans/Models_System.md owns the verifier and Auditor roles. Plans/agent-rules-context.md owns how lessons are promoted. Plans/Automated_Testing_System.md, Plans/Test_Capture_and_Motion_Evidence.md and Plans/Progression_Gates.md own honest results. Those owners add their own units. This entry and the units above name only the owner documents.
+
+  The new acceptance form applies to plans the Planning Wizard writes, with this repository's own Plans outside that scope. The existing rules in PWIZ-110, PWIZ-111 and PWIZ-112 still apply. A user's setting to loosen the comment rule affects only the project where it is set.
+gui_related: false
+gui_classification_reason: Records a product decision about planning defaults; the loosening setting's control belongs to Plans/Settings_System.md.
+split_recommended: false
+depends_on: [PWIZ-004, PWIZ-005, PWIZ-010, PWIZ-012, PWIZ-110, PWIZ-111, PWIZ-112, PNC-013, PNC-038]
+unblocks: [PWIZ-113, PWIZ-114, PWIZ-115, PWIZ-116, PWIZ-117, PWIZ-118, PWIZ-119, PWIZ-120, PWIZ-121, PWIZ-122, PWIZ-123, PWIZ-124, PWIZ-125, PWIZ-126, PWIZ-127, PWIZ-128, PRDB-025]
+acceptance_criteria:
+  - "Plans/Planning_Wizard.md#PWIZ-113 to #PWIZ-128 and Plans/PRD_Builder.md#PRDB-025 exist and cite DL-2615."
+  - "None of them adds a technical question for the user, rewrites this repository's own Plans, or builds the machinery the named owner documents hold."
+  - "No earlier Decision_Log entry is rewritten."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+risk_class: owner_decision_fidelity
+reasoning_tier: high
+context_scope: planning_build_practices
+implementation_surfaces:
+  - Plans/Decision_Log.md
+  - Plans/Planning_Wizard.md
+  - Plans/Plan_To_Node_Compilation.md
+  - Plans/PRD_Builder.md
+node_compile_hint: {mode: owner_decision_record, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.4, section 2 (Jared's words) and sections 4c, 4d, 10 and 12; SHA-256 9c1c3fe951b2935e15586f576c098e3a1a1847e631f7870ffb0c5768b5ec0246"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md (Part A and 'For the planning wizard flow'); SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
+  - "/mnt/Cursor/agent-reports/v1/writers/windows.workflow-talk/cards/windows.workflow-talk--WF14.json (withdrawn with Jared's answer \"yes\" to option A); SHA-256 4f96a5ea8442fcab861406870e79e8319b43dfdb0efe69acb48c901d7eed0b7d"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-wizard-build-practices/HANDOFF.md (the Planning Wizard lead's handoff); SHA-256 731d1b600ce9f91f2d1d9e69957c6be162ab8afed71e8f97c31f098e1d1c4416"
+  - "pm-mail 1202203047-01ef (pm7-build, 2026-12-02): the owner documents for the machinery"
+  - "pm-mail 1202204354-6f43 (pm7-build, 2026-12-02, relaying Jared at 3:43 PM EST): the planning flow carries all of the practices, the verification items included"
+  - "pm-mail 1202210407-17fa (pm7-build) and 1202210453-85e5 (pm-ea-lead), 2026-12-02: the compile binding goes to the owner of Plans/Plan_To_Node_Compilation.md"
+preserved_exact_tokens:
+  - "DL-2615"
+  - "out of the box"
+  - "WF14"
+  - "kept kinds"
+negative_constraints:
+  - "Do not read this entry as rewriting this repository's own Plans into the new acceptance form."
+  - "Do not let a loosening setting reach beyond the project it is set on."
+  - "Do not rewrite any earlier Decision_Log entry; this entry records these answers."
+  - "Do not reseal governance artifacts or claim native execution proof from these Plan edits."
+owner_hints:
+  - Plans/Decision_Log.md
+  - Plans/Planning_Wizard.md
+  - Plans/Plan_To_Node_Compilation.md
+  - Plans/PRD_Builder.md
+```
+
+ContractRef: ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/PRD_Builder.md#PRDB-025

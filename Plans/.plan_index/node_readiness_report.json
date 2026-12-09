@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28049,
+    "depends_on_edge_count": 28141,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31310,
-    "node_count": 9657,
+    "edge_count": 31444,
+    "node_count": 9675,
     "true_cycle_component_count": 0,
-    "unblocks_edge_count": 3261,
+    "unblocks_edge_count": 3303,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-10T02:18:34Z",
+  "generated_at_utc": "2026-12-10T07:37:20Z",
   "gui_related_units": {
     "count": 3956,
     "units": [
@@ -43540,13 +43540,13 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9657,
+  "plan_unit_count": 9675,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
-      "high": 4953,
+      "high": 4968,
       "low": 13,
       "medium": 53,
-      "standard": 4638
+      "standard": 4641
     },
     "risk_class_counts": {
       "a11y_regression": 1,
@@ -45887,9 +45887,9 @@
       "owner_consumer_map_loss": 1,
       "owner_contract_bridge": 1,
       "owner_decision_drift": 1,
-      "owner_decision_fidelity": 65,
+      "owner_decision_fidelity": 66,
       "owner_demotion_drift": 1,
-      "owner_drift": 157,
+      "owner_drift": 163,
       "owner_first_consumer_drift_blocking": 1,
       "owner_hint_effective_trigger_drift": 1,
       "owner_identity_and_truthful_feedback": 5,
@@ -46666,6 +46666,7 @@
       "review_pass_persona_key_drift": 1,
       "review_policy_drift": 1,
       "review_preset_gap": 1,
+      "review_quality_drift": 1,
       "review_results_merged_across_targets": 1,
       "review_roster_count_inconsistency": 1,
       "review_state_transition_drift": 1,
@@ -47112,7 +47113,7 @@
       "source_loss": 1,
       "source_preservation": 3,
       "source_trust_and_secret_custody_drift": 1,
-      "spec_gap_escape": 3,
+      "spec_gap_escape": 6,
       "spec_lock_prohibited_behavior": 1,
       "spec_lock_protocol_boundary_drift": 1,
       "spec_lock_update_step_loss": 1,
@@ -47379,6 +47380,7 @@
       "terminology_drift": 3,
       "terminology_flattening": 1,
       "terminology_or_scope_conflation": 3,
+      "test_gap_escape": 7,
       "test_observability_gap_or_production_leak": 1,
       "test_run_receipt_schema_divergence": 1,
       "test_status_false_positive": 1,
@@ -47822,7 +47824,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9374,
+      "accepted": 9392,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47856,7 +47858,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 931,
+      "decision": 932,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -47895,7 +47897,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6132,
+      "requirement": 6149,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,
@@ -47962,6 +47964,12 @@
     "executable_lifecycle_certification_complete": false,
     "executable_lifecycle_certification_failures": [
       {
+        "actual": "b32f79169241f488ff5524c2cebdc53e529c9cd644a7f2e0b51b298392c05556",
+        "error": "pnc019_source_hash_stale",
+        "expected": "fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184",
+        "source_path": "Plans/Planning_Wizard.md"
+      },
+      {
         "actual": "c30a88edfec78c67de5ba11a9c63c8e41ef24165373044eedb53f85b71ac7e88",
         "error": "pnc019_source_hash_stale",
         "expected": "5af8637203f45a6aa6c555fb268c7ccdabcbcf86c8df053558e848dec0df440b",
@@ -47978,9 +47986,26 @@
         "source_path": "Plans/Contracts_V0.md"
       },
       {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Decision_Log.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/PRD_Builder.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Planning_Wizard.md"
+      },
+      {
         "edition_sha256": "a8e5b4b65a6d992b5a8dccd9a1fb783a0c6346f968c4eb2a3f9c16b96771119a",
         "error": "event_authority_closure_census_mismatch",
         "recomputed_sha256": "70f256328627c5186492339687d535ecbbf05ed8211f844574ee194d26412ef2"
+      },
+      {
+        "error": "event_authority_closure_frozen_pin_stale",
+        "path": "Plans/Decision_Log.md",
+        "pin": "holding_authority_source_sha256"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -48598,7 +48623,7 @@
         ]
       },
       {
-        "count": 463,
+        "count": 655,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {
@@ -48670,16 +48695,16 @@
             "exact_token": "cmd.panel_tab.rename"
           },
           {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "cmd.project.add_existing"
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.disable"
           },
           {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "cmd.project.new_local"
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.edit"
           },
           {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "cmd.run_debug.terminal.reveal"
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.restore"
           }
         ]
       },

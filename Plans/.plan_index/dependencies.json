@@ -7052,6 +7052,7 @@
     "GRS-030",
     "SP-231",
     "ATS-401",
+    "DL-2615",
     "PNC-039",
     "F2-202",
     "M-084",
@@ -7079,6 +7080,8 @@
     "SP-237",
     "SP-241",
     "SP-242",
+    "PWIZ-113",
+    "PWIZ-115",
     "DL-2618",
     "F2-204",
     "UCC-125",
@@ -7115,6 +7118,12 @@
     "PS-132",
     "RAP-046",
     "SP-243",
+    "PWIZ-114",
+    "PWIZ-117",
+    "PWIZ-120",
+    "PWIZ-116",
+    "PWIZ-118",
+    "PWIZ-119",
     "DL-2619",
     "ACD-217",
     "CS-056",
@@ -7335,6 +7344,10 @@
     "SP-244",
     "SP-246",
     "WN-001",
+    "PRDB-025",
+    "PWIZ-122",
+    "PWIZ-121",
+    "PWIZ-123",
     "ACD-435",
     "CS-059",
     "UCC-001",
@@ -7537,6 +7550,10 @@
     "WN-004",
     "WN-009",
     "WN-017",
+    "PWIZ-124",
+    "PWIZ-125",
+    "PWIZ-126",
+    "PWIZ-127",
     "ACD-436",
     "CS-107",
     "RAP-003",
@@ -7733,6 +7750,7 @@
     "PP-086",
     "SP-255",
     "WN-018",
+    "PWIZ-128",
     "RAP-025",
     "RAP-051",
     "RAP-043",
@@ -54810,6 +54828,51 @@
     },
     {
       "edge_type": "depends_on",
+      "from": "DL-2615",
+      "to": "PNC-013"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2615",
+      "to": "PNC-038"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2615",
+      "to": "PWIZ-004"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2615",
+      "to": "PWIZ-005"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2615",
+      "to": "PWIZ-010"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2615",
+      "to": "PWIZ-012"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2615",
+      "to": "PWIZ-110"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2615",
+      "to": "PWIZ-111"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2615",
+      "to": "PWIZ-112"
+    },
+    {
+      "edge_type": "depends_on",
       "from": "DL-2618",
       "to": "DL-2605"
     },
@@ -92695,6 +92758,46 @@
     },
     {
       "edge_type": "depends_on",
+      "from": "PRDB-025",
+      "to": "DL-2615"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PRDB-025",
+      "to": "PRDB-002"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PRDB-025",
+      "to": "PRDB-003"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PRDB-025",
+      "to": "PRDB-004"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PRDB-025",
+      "to": "PRDB-005"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PRDB-025",
+      "to": "PWIZ-113"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PRDB-025",
+      "to": "PWIZ-115"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PRDB-025",
+      "to": "PWIZ-116"
+    },
+    {
+      "edge_type": "depends_on",
       "from": "PS-001",
       "to": "PS-002"
     },
@@ -96897,6 +97000,381 @@
       "edge_type": "depends_on",
       "from": "PWIZ-112",
       "to": "PWIZ-111"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-113",
+      "to": "DL-2615"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-113",
+      "to": "PWIZ-001"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-113",
+      "to": "PWIZ-004"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-113",
+      "to": "PWIZ-005"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-113",
+      "to": "PWIZ-006"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-113",
+      "to": "PWIZ-110"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-113",
+      "to": "PWIZ-111"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-113",
+      "to": "PWIZ-112"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-114",
+      "to": "DL-2615"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-114",
+      "to": "PWIZ-007"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-114",
+      "to": "PWIZ-011"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-114",
+      "to": "PWIZ-110"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-114",
+      "to": "PWIZ-113"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-115",
+      "to": "DL-2615"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-115",
+      "to": "PWIZ-004"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-115",
+      "to": "PWIZ-006"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-115",
+      "to": "PWIZ-008"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-115",
+      "to": "PWIZ-012"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-116",
+      "to": "DL-2615"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-116",
+      "to": "PWIZ-005"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-116",
+      "to": "PWIZ-006"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-116",
+      "to": "PWIZ-012"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-116",
+      "to": "PWIZ-115"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-117",
+      "to": "DL-2615"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-117",
+      "to": "PWIZ-008"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-117",
+      "to": "PWIZ-009"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-117",
+      "to": "PWIZ-113"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-118",
+      "to": "DL-2615"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-118",
+      "to": "PWIZ-008"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-118",
+      "to": "PWIZ-115"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-119",
+      "to": "DL-2615"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-119",
+      "to": "PWIZ-008"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-119",
+      "to": "PWIZ-010"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-119",
+      "to": "PWIZ-115"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-120",
+      "to": "DL-2615"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-120",
+      "to": "PWIZ-009"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-120",
+      "to": "PWIZ-111"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-120",
+      "to": "PWIZ-113"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-121",
+      "to": "DL-2615"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-121",
+      "to": "PWIZ-010"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-121",
+      "to": "PWIZ-117"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-121",
+      "to": "PWIZ-118"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-121",
+      "to": "PWIZ-119"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-122",
+      "to": "DL-2615"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-122",
+      "to": "PWIZ-118"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-122",
+      "to": "PWIZ-120"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-123",
+      "to": "DL-2615"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-123",
+      "to": "PWIZ-008"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-123",
+      "to": "PWIZ-009"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-123",
+      "to": "PWIZ-010"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-123",
+      "to": "PWIZ-117"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-123",
+      "to": "PWIZ-119"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-123",
+      "to": "PWIZ-120"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-124",
+      "to": "DL-2615"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-124",
+      "to": "PWIZ-113"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-124",
+      "to": "PWIZ-114"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-124",
+      "to": "PWIZ-117"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-124",
+      "to": "PWIZ-123"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-125",
+      "to": "DL-2615"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-125",
+      "to": "PWIZ-114"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-125",
+      "to": "PWIZ-117"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-125",
+      "to": "PWIZ-123"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-126",
+      "to": "DL-2615"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-126",
+      "to": "PWIZ-006"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-126",
+      "to": "PWIZ-028"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-126",
+      "to": "PWIZ-110"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-126",
+      "to": "PWIZ-111"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-126",
+      "to": "PWIZ-115"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-126",
+      "to": "PWIZ-123"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-127",
+      "to": "DL-2615"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-127",
+      "to": "PWIZ-123"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-128",
+      "to": "DL-2615"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-128",
+      "to": "PWIZ-117"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-128",
+      "to": "PWIZ-123"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-128",
+      "to": "PWIZ-124"
     },
     {
       "edge_type": "depends_on",
@@ -160135,6 +160613,91 @@
     },
     {
       "edge_type": "unblocks",
+      "from": "DL-2615",
+      "to": "PRDB-025"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2615",
+      "to": "PWIZ-113"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2615",
+      "to": "PWIZ-114"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2615",
+      "to": "PWIZ-115"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2615",
+      "to": "PWIZ-116"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2615",
+      "to": "PWIZ-117"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2615",
+      "to": "PWIZ-118"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2615",
+      "to": "PWIZ-119"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2615",
+      "to": "PWIZ-120"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2615",
+      "to": "PWIZ-121"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2615",
+      "to": "PWIZ-122"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2615",
+      "to": "PWIZ-123"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2615",
+      "to": "PWIZ-124"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2615",
+      "to": "PWIZ-125"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2615",
+      "to": "PWIZ-126"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2615",
+      "to": "PWIZ-127"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2615",
+      "to": "PWIZ-128"
+    },
+    {
+      "edge_type": "unblocks",
       "from": "DL-300",
       "to": "CV-366"
     },
@@ -163520,6 +164083,131 @@
     },
     {
       "edge_type": "unblocks",
+      "from": "PWIZ-113",
+      "to": "PWIZ-114"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-113",
+      "to": "PWIZ-117"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-113",
+      "to": "PWIZ-120"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-113",
+      "to": "PWIZ-124"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-114",
+      "to": "PWIZ-124"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-114",
+      "to": "PWIZ-125"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-115",
+      "to": "PWIZ-116"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-115",
+      "to": "PWIZ-118"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-115",
+      "to": "PWIZ-119"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-117",
+      "to": "PWIZ-123"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-117",
+      "to": "PWIZ-124"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-117",
+      "to": "PWIZ-125"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-117",
+      "to": "PWIZ-128"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-118",
+      "to": "PWIZ-121"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-118",
+      "to": "PWIZ-122"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-119",
+      "to": "PWIZ-121"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-119",
+      "to": "PWIZ-123"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-120",
+      "to": "PWIZ-122"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-120",
+      "to": "PWIZ-123"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-123",
+      "to": "PWIZ-124"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-123",
+      "to": "PWIZ-125"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-123",
+      "to": "PWIZ-126"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-123",
+      "to": "PWIZ-127"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-123",
+      "to": "PWIZ-128"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-124",
+      "to": "PWIZ-128"
+    },
+    {
+      "edge_type": "unblocks",
       "from": "RAP-029",
       "to": "F3-397"
     },
@@ -166214,7 +166902,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-10T02:15:26Z",
+  "generated_at_utc": "2026-12-10T07:34:27Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -220101,6 +220789,23 @@
         "heading_level": 3,
         "heading_line": 64356,
         "line": 64358,
+        "path": "Plans/Decision_Log.md"
+      },
+      "status": "accepted",
+      "unit_type": "decision"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Decision_Log.md",
+      "plan_unit_id": "DL-2615",
+      "reasoning_tier": "high",
+      "risk_class": "owner_decision_fidelity",
+      "source_location": {
+        "heading": "DL-2615 - Build practices are Puppet Master's defaults for what it builds, starting in the Planning Wizard",
+        "heading_level": 3,
+        "heading_line": 64712,
+        "line": 64714,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -287410,6 +288115,23 @@
       "unit_type": "command_contract"
     },
     {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/PRD_Builder.md",
+      "plan_unit_id": "PRDB-025",
+      "reasoning_tier": "high",
+      "risk_class": "owner_drift",
+      "source_location": {
+        "heading": "PRDB-025 - The User's Words, Acceptance In The User's Terms, No Technical Choices And No Requirement From Exploration",
+        "heading_level": 3,
+        "heading_line": 2210,
+        "line": 2212,
+        "path": "Plans/PRD_Builder.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
       "context_scope": "permissions_system_generated_tail_batch_208",
       "gui_related": false,
       "owner_doc": "Plans/Permissions_System.md",
@@ -291178,6 +291900,278 @@
         "heading_level": 3,
         "heading_line": 5214,
         "line": 5220,
+        "path": "Plans/Planning_Wizard.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Planning_Wizard.md",
+      "plan_unit_id": "PWIZ-113",
+      "reasoning_tier": "high",
+      "risk_class": "spec_gap_escape",
+      "source_location": {
+        "heading": "PWIZ-113 - The User's Words, The Restated Goal, And Acceptance Items Through The Real Surface",
+        "heading_level": 3,
+        "heading_line": 5312,
+        "line": 5314,
+        "path": "Plans/Planning_Wizard.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Planning_Wizard.md",
+      "plan_unit_id": "PWIZ-114",
+      "reasoning_tier": "high",
+      "risk_class": "spec_gap_escape",
+      "source_location": {
+        "heading": "PWIZ-114 - One Journey Across The Units Of Work Of A Feature",
+        "heading_level": 3,
+        "heading_line": 5391,
+        "line": 5393,
+        "path": "Plans/Planning_Wizard.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Planning_Wizard.md",
+      "plan_unit_id": "PWIZ-115",
+      "reasoning_tier": "high",
+      "risk_class": "spec_gap_escape",
+      "source_location": {
+        "heading": "PWIZ-115 - Technical Questions Stay Off The User's Cards, And A Small Trial Settles A Plan-Shaping Unknown",
+        "heading_level": 3,
+        "heading_line": 5449,
+        "line": 5451,
+        "path": "Plans/Planning_Wizard.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Planning_Wizard.md",
+      "plan_unit_id": "PWIZ-116",
+      "reasoning_tier": "high",
+      "risk_class": "owner_drift",
+      "source_location": {
+        "heading": "PWIZ-116 - Exploratory Output Never Becomes An Accepted Requirement By Itself",
+        "heading_level": 3,
+        "heading_line": 5521,
+        "line": 5523,
+        "path": "Plans/Planning_Wizard.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Planning_Wizard.md",
+      "plan_unit_id": "PWIZ-117",
+      "reasoning_tier": "high",
+      "risk_class": "test_gap_escape",
+      "source_location": {
+        "heading": "PWIZ-117 - Screen Checks Wait For The Capability Probe, And Unreachable Stays Unreachable",
+        "heading_level": 3,
+        "heading_line": 5571,
+        "line": 5573,
+        "path": "Plans/Planning_Wizard.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Planning_Wizard.md",
+      "plan_unit_id": "PWIZ-118",
+      "reasoning_tier": "high",
+      "risk_class": "owner_drift",
+      "source_location": {
+        "heading": "PWIZ-118 - Feature Folders And Walls, Only Where The Layout Applies",
+        "heading_level": 3,
+        "heading_line": 5659,
+        "line": 5661,
+        "path": "Plans/Planning_Wizard.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Planning_Wizard.md",
+      "plan_unit_id": "PWIZ-119",
+      "reasoning_tier": "high",
+      "risk_class": "test_gap_escape",
+      "source_location": {
+        "heading": "PWIZ-119 - The Frozen Plan Lists Every Required Silencing Switch, And Every Builder Change Is Audited Against It",
+        "heading_level": 3,
+        "heading_line": 5740,
+        "line": 5742,
+        "path": "Plans/Planning_Wizard.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Planning_Wizard.md",
+      "plan_unit_id": "PWIZ-120",
+      "reasoning_tier": "high",
+      "risk_class": "test_gap_escape",
+      "source_location": {
+        "heading": "PWIZ-120 - Test Depth Follows The Risk Sort And The Item's Claim, Never A Default",
+        "heading_level": 3,
+        "heading_line": 5813,
+        "line": 5815,
+        "path": "Plans/Planning_Wizard.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Planning_Wizard.md",
+      "plan_unit_id": "PWIZ-121",
+      "reasoning_tier": "high",
+      "risk_class": "owner_drift",
+      "source_location": {
+        "heading": "PWIZ-121 - No Comments And No Unasked Documents By Default, And Plans Kept In Puppet Master Storage",
+        "heading_level": 3,
+        "heading_line": 5890,
+        "line": 5892,
+        "path": "Plans/Planning_Wizard.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Planning_Wizard.md",
+      "plan_unit_id": "PWIZ-122",
+      "reasoning_tier": "standard",
+      "risk_class": "owner_drift",
+      "source_location": {
+        "heading": "PWIZ-122 - Heavy Practices Stay Off By Default",
+        "heading_level": 3,
+        "heading_line": 5987,
+        "line": 5989,
+        "path": "Plans/Planning_Wizard.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Planning_Wizard.md",
+      "plan_unit_id": "PWIZ-123",
+      "reasoning_tier": "high",
+      "risk_class": "test_gap_escape",
+      "source_location": {
+        "heading": "PWIZ-123 - The Plan Says How The Project Will Be Checked, In Six Testing Stages",
+        "heading_level": 3,
+        "heading_line": 6032,
+        "line": 6034,
+        "path": "Plans/Planning_Wizard.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Planning_Wizard.md",
+      "plan_unit_id": "PWIZ-124",
+      "reasoning_tier": "high",
+      "risk_class": "test_gap_escape",
+      "source_location": {
+        "heading": "PWIZ-124 - One Check Per Item, Accepted Before The Build: Fail First, Build, Pass, Then The Second Look",
+        "heading_level": 3,
+        "heading_line": 6103,
+        "line": 6105,
+        "path": "Plans/Planning_Wizard.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Planning_Wizard.md",
+      "plan_unit_id": "PWIZ-125",
+      "reasoning_tier": "high",
+      "risk_class": "test_gap_escape",
+      "source_location": {
+        "heading": "PWIZ-125 - Someone Else Replays The Journey Before The Feature Is Done",
+        "heading_level": 3,
+        "heading_line": 6211,
+        "line": 6213,
+        "path": "Plans/Planning_Wizard.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Planning_Wizard.md",
+      "plan_unit_id": "PWIZ-126",
+      "reasoning_tier": "high",
+      "risk_class": "review_quality_drift",
+      "source_location": {
+        "heading": "PWIZ-126 - A Blocking Finding Carries Its Evidence",
+        "heading_level": 3,
+        "heading_line": 6266,
+        "line": 6268,
+        "path": "Plans/Planning_Wizard.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Planning_Wizard.md",
+      "plan_unit_id": "PWIZ-127",
+      "reasoning_tier": "standard",
+      "risk_class": "owner_drift",
+      "source_location": {
+        "heading": "PWIZ-127 - A Repeated Mistake Climbs To A Stronger Guard",
+        "heading_level": 3,
+        "heading_line": 6324,
+        "line": 6326,
+        "path": "Plans/Planning_Wizard.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Planning_Wizard.md",
+      "plan_unit_id": "PWIZ-128",
+      "reasoning_tier": "standard",
+      "risk_class": "test_gap_escape",
+      "source_location": {
+        "heading": "PWIZ-128 - Honest Results",
+        "heading_level": 3,
+        "heading_line": 6371,
+        "line": 6373,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -330392,12 +331386,12 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28049,
+    "depends_on_edge_count": 28141,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31310,
-    "node_count": 9657,
+    "edge_count": 31444,
+    "node_count": 9675,
     "true_cycle_component_count": 0,
-    "unblocks_edge_count": 3261,
+    "unblocks_edge_count": 3303,
     "unresolved_reference_count": 0
   },
   "unresolved_references": []
