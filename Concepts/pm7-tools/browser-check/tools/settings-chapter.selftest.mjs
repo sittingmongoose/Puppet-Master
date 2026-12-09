@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { runInNewContext } from 'node:vm';
 import { readdirSync, readFileSync } from 'node:fs';
-import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, scaleNote, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, flingJump, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
+import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, scaleNote, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, flingJump, jumpStillVerdict, jumpStillWorst, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
 import { encodePng, decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 const uncomment = (src) => src.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
 	(token) => token.startsWith('/') ? token.replace(/[^\n]/g, ' ') : token);
@@ -936,7 +936,7 @@ const modeSpread = (img, rect) => {
 	assert.match(code, /\nroot\.addEventListener\('wheel', \(\) => \{ o55fsEdge = null; o55fsEdgeHeld = null; o55fsStepAt = -Infinity; \}, \{ capture: true, passive: true \}\);\n/, 'a wheel ends them');
 	assert.match(code, /\nroot\.addEventListener\('pointerdown', \(\) => \{ o55fsEdge = null; o55fsEdgeHeld = null; o55fsStepAt = -Infinity; \}, \{ capture: true, passive: true \}\);\n/, 'a pointer press ends them');
 	// the scroll handler: the take-over first, then r6's wheel mount or the step keys' look-ahead, then the fills and shows
-	assert.match(code, /root\.addEventListener\('scroll', e => \{\n  const sc = e\.target;\n  if \(sc\.id !== 'settings-document'\) \{ o55fsEdge = null; return; \}\n  o55fsEdgeScroll\(sc\);\n  const jumped = o55fsJumpedSinceLastScroll\(sc\);\n  if \(o55fsWheeling\(\)\) o55fsMountNear\(sc\);\n  else if \(o55fsStepping\(\)\) o55fsMountNear\(sc, o55fsStepDir\);\n  if \(jumped\) \{ o55fsFillAndShowInView\(sc\); o55fsRevealInView\(sc\); o55fsFillNearAfterFrame\(sc\); \}\n  else \{ o55fsFillNear\(sc\); o55fsShowNear\(sc\); \}\n  o55fsScrollTops\.set\(sc, sc\.scrollTop\);\n\}, true\);/, 'the scroll handler: another scroller ends the note; the take-over, the wheel or step mount, then the fills and shows before the frame: a jump of half a view or more fills and shows only what is in the view, repeated until neither changes anything, and fills the view around it after the frame (FO-265)');
+	assert.match(code, /root\.addEventListener\('scroll', e => \{\n  const sc = e\.target;\n  if \(sc\.id !== 'settings-document'\) \{ o55fsEdge = null; return; \}\n  o55fsEdgeScroll\(sc\);\n  const jumped = o55fsJumpedSinceLastScroll\(sc\);\n  if \(o55fsWheeling\(\)\) o55fsMountNear\(sc\);\n  else if \(o55fsStepping\(\)\) o55fsMountNear\(sc, o55fsStepDir\);\n  if \(jumped\) \{ o55fsFillAndShowInView\(sc\); o55fsRevealInView\(sc\); o55fsHoldAfterLayout\(sc\); o55fsFillNearAfterFrame\(sc\); \}\n  else \{ o55fsFillNear\(sc\); o55fsShowNear\(sc\); \}\n  o55fsScrollTops\.set\(sc, sc\.scrollTop\);\n\}, true\);/, 'the scroll handler: another scroller ends the note; the take-over, the wheel or step mount, then the fills and shows before the frame: a jump of half a view or more fills and shows only what is in the view, repeated until neither changes anything, and holds the reading line once the jump frame is laid out, and fills the view around it after the frame (FO-265)');
 	assert.match(code, /function o55fsFillAndShowInView\(sc\) \{\n  for \(let round = 0; round < 4; round\+\+\) \{\n    const filled = o55fsFillNear\(sc, 0, true\), shown = o55fsShowNear\(sc\);\n    if \(!filled && !shown\) return;\n  \}\n\}/, 'fill and show repeat together: a section the show lays out can pull a pending list into the view (FO-265)');
 	{
 		const fill = fn('o55fsFill'), near = fn('o55fsFillNear'), rests = fn('o55fsFillRestsInView');
@@ -1568,4 +1568,20 @@ const modeSpread = (img, rect) => {
 	assert.equal(scaleNote(0.8), 'app scale 0.8', 'and 80% too');
 	assert.equal(scaleNote(1.0005), '', 'and a scale within a thousandth of 1 is not a UI Scale');
 	console.log('PASS R92 P1 clipping: the opening\'s clip box and its rows are compared in one coordinate system at 80%, 100% and 120%');
+}
+
+{
+	const view = (d) => ({ top: 3357, rows: { a: 298 + d, b: 346 + d, c: 394 + d }, above: 1, inView: 0 });
+	const still = { ch: 'general', mult: 3.5, pending: 3, s0: view(0), s1: view(2), s2: view(2), frames: [view(0), view(1), view(2)] };
+	const flash = { ...still, frames: [view(0), view(-102), view(2)] };
+	const late = { ...still, s1: view(-19), s2: view(-19), frames: [view(0), view(-19)] };
+	const blind = { ...still, frames: [] };
+	const verdict = (c) => jumpStillVerdict([c], 'basic-dark normal')[0];
+	assert.equal(verdict(still).ok, true, 'rows within the tolerance in every painted frame hold');
+	assert.equal(verdict(flash).ok, false, 'a frame painted 102 px off fails even when the view is back by 150 ms');
+	assert.match(verdict(flash).detail, /frame 2 moved/, 'and names the painted frame');
+	assert.equal(verdict(late).ok, false, 'a shift that stays fails');
+	assert.equal(verdict(blind).ok, false, 'no painted frame sampled after the jump frame is not a pass');
+	assert.equal(jumpStillWorst(view(0), [view(-3), view(-102), view(5)]).at, 1, 'the worst painted frame is the one reported');
+	console.log('PASS FO-265 jump still: every painted frame after the jump frame is judged, not only the samples at 150 ms and after settling');
 }
