@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-09T20:41:28Z",
+  "generated_at_utc": "2026-12-09T20:55:25Z",
   "gui_related_units": {
     "count": 3956,
     "units": [
@@ -31999,8 +31999,8 @@
         "source_location": {
           "heading": "PS-117 - Planning Setup Authority, Remote Context, Secrets, And Testing Permissions",
           "heading_level": 3,
-          "heading_line": 8509,
-          "line": 8511,
+          "heading_line": 8512,
+          "line": 8514,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32021,8 +32021,8 @@
         "source_location": {
           "heading": "PS-120 - History Permission Redaction And Authority Gates",
           "heading_level": 3,
-          "heading_line": 8667,
-          "line": 8669,
+          "heading_line": 8670,
+          "line": 8672,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32032,8 +32032,8 @@
         "source_location": {
           "heading": "PS-121 - Vision Bridge Image Disclosure Permission",
           "heading_level": 3,
-          "heading_line": 8780,
-          "line": 8782,
+          "heading_line": 8783,
+          "line": 8785,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32043,8 +32043,8 @@
         "source_location": {
           "heading": "PS-122 - Teach Guided Mutation Confirmation Gates",
           "heading_level": 3,
-          "heading_line": 8938,
-          "line": 8940,
+          "heading_line": 8941,
+          "line": 8943,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32054,8 +32054,8 @@
         "source_location": {
           "heading": "PS-127 - P0-PLAN-ACT-PERMISSION-BOUNDARY",
           "heading_level": 3,
-          "heading_line": 9379,
-          "line": 9381,
+          "heading_line": 9382,
+          "line": 9384,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32065,8 +32065,8 @@
         "source_location": {
           "heading": "PS-128 - P0-PROVIDER-EGRESS-HTTP-POLICY",
           "heading_level": 3,
-          "heading_line": 9529,
-          "line": 9531,
+          "heading_line": 9532,
+          "line": 9534,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32076,8 +32076,8 @@
         "source_location": {
           "heading": "PS-129 - P0-COMMAND-APPROVAL-LEASE",
           "heading_level": 3,
-          "heading_line": 9604,
-          "line": 9606,
+          "heading_line": 9607,
+          "line": 9609,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32087,8 +32087,8 @@
         "source_location": {
           "heading": "PS-130 - PS-130",
           "heading_level": 3,
-          "heading_line": 9669,
-          "line": 9671,
+          "heading_line": 9672,
+          "line": 9674,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32098,8 +32098,8 @@
         "source_location": {
           "heading": "PS-131 - Invocation-Time Consent Bridge",
           "heading_level": 3,
-          "heading_line": 9467,
-          "line": 9469,
+          "heading_line": 9470,
+          "line": 9472,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32109,8 +32109,8 @@
         "source_location": {
           "heading": "PS-133 - Case L Denial Scope And Recovery Gate Composition",
           "heading_level": 3,
-          "heading_line": 9891,
-          "line": 9893,
+          "heading_line": 9894,
+          "line": 9896,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32120,8 +32120,8 @@
         "source_location": {
           "heading": "PS-135 - Browser State Minimum Export Boundary",
           "heading_level": 3,
-          "heading_line": 10027,
-          "line": 10029,
+          "heading_line": 10030,
+          "line": 10032,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32131,8 +32131,8 @@
         "source_location": {
           "heading": "PS-138 - Forge And Repository Automation Effect Authorization",
           "heading_level": 3,
-          "heading_line": 10159,
-          "line": 10161,
+          "heading_line": 10162,
+          "line": 10164,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32142,8 +32142,8 @@
         "source_location": {
           "heading": "PS-139 - Backup Recovery And Connector Protected Effects",
           "heading_level": 3,
-          "heading_line": 10238,
-          "line": 10240,
+          "heading_line": 10241,
+          "line": 10243,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32153,8 +32153,8 @@
         "source_location": {
           "heading": "PS-144 - Computer Rules, Safety Defaults And Repository-Origin Acceptance",
           "heading_level": 3,
-          "heading_line": 10614,
-          "line": 10616,
+          "heading_line": 10617,
+          "line": 10619,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32164,8 +32164,8 @@
         "source_location": {
           "heading": "PS-145 - Application Permission Evidence, Roots And Cross-Project Requests",
           "heading_level": 3,
-          "heading_line": 10787,
-          "line": 10789,
+          "heading_line": 10790,
+          "line": 10792,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32175,8 +32175,8 @@
         "source_location": {
           "heading": "PS-1450 - Autonomy Ceiling Receipt Event Adoption",
           "heading_level": 3,
-          "heading_line": 11515,
-          "line": 11517,
+          "heading_line": 11518,
+          "line": 11520,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32186,8 +32186,8 @@
         "source_location": {
           "heading": "PS-146 - YOLO Publication And Y1 Leased Force-Push",
           "heading_level": 3,
-          "heading_line": 11092,
-          "line": 11094,
+          "heading_line": 11095,
+          "line": 11097,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32197,8 +32197,8 @@
         "source_location": {
           "heading": "PS-147 - Plan-Bound Hands-Off Orchestrator Build Grant",
           "heading_level": 3,
-          "heading_line": 11197,
-          "line": 11199,
+          "heading_line": 11200,
+          "line": 11202,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -48054,7 +48054,7 @@
       {
         "edition_sha256": "475a786220a8f36ace40c22c17be6fc33ad6fb83f0ef9d8fd56f88aa6c43b0aa",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "87c1411e6b1e7b3b69920270ca96551da3ff778ad613cbb3913fab123763e5bd"
+        "recomputed_sha256": "d72c9c0664d37a645d13741bbe2517c606c62073b5eeb7e8bbc0197c996042d2"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

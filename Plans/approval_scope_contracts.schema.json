@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pm.approval_scope_contracts.v1",
+  "title": "Puppet Master approval scope contracts",
+  "description": "Owned by Plans/Permissions_System.md PS-113.",
+  "$defs": {
+    "approval_scope_level": {
+      "type": "string",
+      "enum": [
+        "once",
+        "session",
+        "always_project",
+        "always_computer",
+        "always_everywhere"
+      ]
+    }
+  }
+}
