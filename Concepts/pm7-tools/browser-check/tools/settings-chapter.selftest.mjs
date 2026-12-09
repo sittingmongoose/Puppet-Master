@@ -536,10 +536,11 @@ const modeSpread = (img, rect) => {
 			removeEventListener: (event) => handlers.delete(event)
 		};
 		const performance = { timeOrigin: wheel - 500, now: () => now };
-		const rect = { top: 0, bottom: 912, height: 912 };
+		const rect = { top: box.y, bottom: box.y + box.height, height: box.height, left: box.x, width: box.width, right: box.x + box.width };
+		const generalBox = { ...box, y: box.y - 38 };
 		const sc = { id: 'settings-document', scrollTop: 0, scrollHeight: 2800, clientHeight: 912,
 			getBoundingClientRect: () => rect, querySelectorAll: () => [] };
-		const terminal = { getBoundingClientRect: () => ({ top: 500, bottom: 600, height: 100 }), querySelector: () => ({}) };
+		const terminal = { getBoundingClientRect: () => ({ top: box.y + 500, bottom: box.y + 600, height: 100 }), querySelector: () => ({}) };
 		const last = { closest: () => ({ getBoundingClientRect: () => rect }), dataset: { workspaceMounted: 'false' } };
 		const root = {
 			querySelector: (sel) => ({
@@ -566,7 +567,7 @@ const modeSpread = (img, rect) => {
 						else { now = 450; observer(); }
 					}
 				}),
-				boundingBox: async () => box
+				boundingBox: async () => generalBox
 			}),
 			evaluate: async (fn, arg) => invoke(fn, globals, arg),
 			waitForFunction: async (fn, arg, options) => {
@@ -635,6 +636,7 @@ const modeSpread = (img, rect) => {
 	assert.equal(driven.receipts[0].wheelEpoch, wheel, 'the event epoch precedes delayed listener dispatch');
 	assert.equal(driven.receipts[0].commitEpoch, wheel - 50, 'the chapter commit is on the same clock');
 	assert.deepEqual(driven.rows.map((row) => row.ok), [true, true, true, false, true], 'the live sink receives the real failing pixel verdict, and the move\'s first frame on time');
+	assert.deepEqual({ ...driven.receipts[0].wheelBox }, { x: box.x, y: box.y, width: box.width, height: box.height }, 'the document box is read on the Code chapter at the input, and the film is mapped with it, not with General\'s box 38 px higher');
 	const deepDrive = await exercise('wheel-bottom', [good]);
 	assert.deepEqual(deepDrive.wheelDeltas, [3712], 'the deep wheel goes past the bottom');
 	assert.equal(deepDrive.receipts[0].wheelPending, 1, 'the deep route counts unmounted pages instead of list rows');
