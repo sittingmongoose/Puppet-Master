@@ -8,6 +8,7 @@ import collections
 import copy
 import datetime
 import difflib
+import functools
 import hashlib
 import itertools
 import json
@@ -253,6 +254,13 @@ STOP_TERMS = frozenset({"the", "and", "with", "its", "their", "for", "from", "th
                         "new", "now", "one", "two", "three", "four", "five", "six", "per", "via", "own"})
 QUOTED = re.compile(r"[\"\u201c]([^\"\u201d]{12,})[\"\u201d]")
 CLAUSE_END = re.compile(r"(?<=[.;:])\s+")
+FOLDS_TO_ASCII = re.compile("[\u0130\u0131\u017f\u212a]")
+AMENDED_WORDS = ("superseded", "retired", "replaced", "withdrawn", "no longer appl")
+WORDED_WORDS = ("retired", "superseded", "withdrawn", "longer")
+POINTER_WORDS = ("above", "below")
+RULE_WORDS = ("must", "shall", "never", "always", "only", "default", "require", "forbid", "cannot", "may not", "at most",
+              "at least", "precedence", "wins", "closed", "reject", "refus", "exactly", "sole", "invariant")
+STILL_WORDS = ("current", "stands")
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z`\"'(*])")
 CLAUSE_PART = re.compile(r";\s+|:\s+")
 ALTERNATIVE_JOINTS = (", or ", ", and ", " or ")
@@ -1552,8 +1560,28 @@ def listed_before(prefix: str) -> list[str]:
     return listed
 
 
+def may_contain(text: str, words: tuple[str, ...]) -> bool:
+    if FOLDS_TO_ASCII.search(text):
+        return True
+    lowered = text.lower()
+    for word in words:
+        if word in lowered:
+            return True
+    return False
+
+
+def rule_text(text: str) -> bool:
+    return may_contain(text, RULE_WORDS) and RULE_TEXT.search(text) is not None
+
+
+def still_current(text: str) -> bool:
+    return may_contain(text, STILL_WORDS) and STILL_CURRENT.search(text) is not None
+
+
 def amended_matches(text: str) -> list[tuple[int, str, str, list[tuple[set[str], str, list[str]]], str]]:
-    found = []
+    found: list[tuple[int, str, str, list[tuple[set[str], str, list[str]]], str]] = []
+    if not may_contain(text, AMENDED_WORDS):
+        return found
     for clause in CLAUSE_END.split(text):
         for match in AMENDED.finditer(clause):
             subject = match.group("subject") or match.group("earlier") or ""
@@ -1571,13 +1599,16 @@ def amended_matches(text: str) -> list[tuple[int, str, str, list[tuple[set[str],
     return found
 
 
-def amended_subjects(text: str) -> list[tuple[int, list[tuple[set[str], str, list[str]]]]]:
-    return [(step, usable) for step, _, _, usable, _ in amended_matches(text) if usable]
+def amended_subjects(text: str, matches: list[tuple[int, str, str, list[tuple[set[str], str, list[str]]], str]] | None = None
+                     ) -> list[tuple[int, list[tuple[set[str], str, list[str]]]]]:
+    return [(step, usable) for step, _, _, usable, _ in (amended_matches(text) if matches is None else matches) if usable]
 
 
-def unreadable_retirements(text: str) -> list[tuple[int, set[str], bool]]:
+def unreadable_retirements(text: str, matches: list[tuple[int, str, str, list[tuple[set[str], str, list[str]]], str]] | None = None
+                           ) -> list[tuple[int, set[str], bool]]:
     return [(step, content_terms(lead), "`" not in lead and not COORDINATED.search(lead))
-            for step, direction, subject, usable, lead in amended_matches(text) if not usable and direction and not (
+            for step, direction, subject, usable, lead in (amended_matches(text) if matches is None else matches)
+            if not usable and direction and not (
                 {word.lower() for word in re.findall(r"[A-Za-z]+", subject)} & TEXT_NOUNS)]
 
 
@@ -1680,8 +1711,10 @@ def verb_stem(verb: str) -> str:
 
 
 def worded_retirements(text: str) -> list[dict[str, Any]]:
-    flat = " ".join(text.split())
     found: list[dict[str, Any]] = []
+    if not may_contain(text, WORDED_WORDS):
+        return found
+    flat = " ".join(text.split())
     headline = NO_LONGER_HEADLINE.match(flat)
     if headline:
         subject = plain_words(re.sub(r"^(?:the|its|their)\s+", "", headline.group("subject"), flags=re.I))
@@ -1820,7 +1853,7 @@ class OwnerRules:
             nonlocal current
             if current:
                 current["text"] = "\n".join(current["lines"]).strip()
-                current["rule"] = bool(RULE_TEXT.search(current["text"]))
+                current["rule"] = rule_text(current["text"])
                 found.append(current)
             current = None
 
@@ -1908,7 +1941,9 @@ class OwnerRules:
 
     @staticmethod
     def pointers(text: str) -> list[tuple[str, int, str | None]]:
-        found = []
+        found: list[tuple[str, int, str | None]] = []
+        if not may_contain(text, POINTER_WORDS):
+            return found
         for clause in CLAUSE_END.split(text):
             for match in POINTER.finditer(clause):
                 tail = clause[match.start():]
@@ -2072,7 +2107,7 @@ class OwnerRules:
             if chosen[0] > 0 and named and not UNIT_HEADING.search(words[0]):
                 words[0] = f"{named.group(0)}: {words[0]}"
             text = (marker.group(0) if marker else "") + " ".join(words)
-            kept.append({"start": item[0][0], "end": item[-1][0], "text": text, "rule": bool(RULE_TEXT.search(text))})
+            kept.append({"start": item[0][0], "end": item[-1][0], "text": text, "rule": rule_text(text)})
         if kept:
             passage["pieces"] = kept
             passage["text"] = "\n".join(piece["text"] for piece in kept)
@@ -2101,11 +2136,12 @@ class OwnerRules:
                         found[other]["stale"] = "lineage_block"
                         other += 1
                     continue
-            if not passage.get("stale") and not STILL_CURRENT.search(passage["text"]):
-                for step, subjects in amended_subjects(passage["text"]):
+            if not passage.get("stale") and not still_current(passage["text"]):
+                matches = amended_matches(passage["text"])
+                for step, subjects in amended_subjects(passage["text"], matches):
                     self.resolve_amendment(found, position, step, subjects)
                 self.mark_worded(found, position)
-                for step, terms, whole in unreadable_retirements(passage["text"]):
+                for step, terms, whole in unreadable_retirements(passage["text"], matches):
                     nearest = next((item for item in self.scope_run(found, position, step) if not item.get("stale")), None)
                     if nearest is not None and terms & content_terms(nearest["text"]):
                         add_mark(nearest, note_mark(passage, whole))
@@ -2123,7 +2159,7 @@ class OwnerRules:
                 passage["stale"] = "self_retired"
                 continue
             fenced = passage["block"] and not passage["lines"][0].lstrip().startswith("|")
-            marks = [] if fenced or STILL_CURRENT.search(text) else self.pointers(text)
+            marks = [] if fenced or still_current(text) else self.pointers(text)
             for span, step, named in marks:
                 run = []
                 other = position + step
@@ -2188,11 +2224,7 @@ class OwnerRules:
             return passage["stale"]
         if (passage["heading"], passage["unit"]) in sections:
             return "lineage_section"
-        titles = passage["titles"]
-        inner = titles[max((position for position, title in enumerate(titles) if UNIT_HEADING.match(title)), default=-1) + 1:]
-        if any(STALE_HEADING.search(re.sub(r"^[\d.]+\s+", "", title)) for title in inner):
-            return "retired_heading"
-        return None
+        return "retired_heading" if retired_inner_heading(tuple(passage["titles"])) else None
 
     def compact(self, found: list[dict[str, Any]], sections: set[tuple[str, str | None]]) -> dict[str, list[dict[str, Any]]]:
         owned: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
@@ -2239,7 +2271,7 @@ class OwnerRules:
             if self.kept_out(sections, passage):
                 settled.add(id(origin))
                 continue
-            if not (RULE_TEXT.search(passage["text"]) or passage["listed"] or passage.get("amended") and passage["rule"]) or len(
+            if not (rule_text(passage["text"]) or passage["listed"] or passage.get("amended") and passage["rule"]) or len(
                     passage["text"]) > OWNER_RULE_MAX_CHARS:
                 continue
             same_text = " ".join(passage["text"].split())
@@ -2350,6 +2382,12 @@ class OwnerRules:
         doc = ref.split(":L", 1)[0]
         self.rule_loads.add(doc)
         return next((passage for passage in self.passages(doc) if passage["ref"] == ref), None)
+
+
+@functools.lru_cache(maxsize=65536)
+def retired_inner_heading(titles: tuple[str, ...]) -> bool:
+    inner = titles[max((position for position, title in enumerate(titles) if UNIT_HEADING.match(title)), default=-1) + 1:]
+    return any(STALE_HEADING.search(re.sub(r"^[\d.]+\s+", "", title)) for title in inner)
 
 
 def doc_key(name: str) -> str:

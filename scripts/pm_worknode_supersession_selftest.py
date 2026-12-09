@@ -17265,6 +17265,79 @@ R13_CASES.append({"id": "r13-companion-over-ceiling", "source": "round 13 M07: a
                   "compiled": r13_companion_case})
 
 
+R13_PREFILTER_TEXTS = [
+    "The rule above is now superseded by DL-900.",
+    "The paragraph ABOVE IS RETIRED; the table below stays.",
+    "The earlier keeper wording is replaced.",
+    "Its prior route keys are superseded \u2014 see below.",
+    "The rows above no longer apply.",
+    "The rows above no longer applies to stores.",
+    "The \u017fentence above is \u017fuperseded.",
+    "The rule ABOVE \u0131s ret\u0131red.",
+    "The rule above is ret\u0130red.",
+    "The \u212aeeper rule above is withdrawn.",
+    "The sentence here that the keeper holds one record is retired.",
+    "Amended 2026-01-02 \u2014 the keeper no longer holds records.",
+    "Amended: the keeper no\nlonger\nholds records.",
+    "The text below is lineage and is retired.",
+    "The `route id` column above is historical.",
+    "The rules are preserved below; the old route is superseded.",
+    "Every upload MUST carry the batch id.",
+    "The store fails closed and may not retry; at most 3 entries, at least 1.",
+    "The default route wins precedence over the sole invariant.",
+    "Requests are refused or rejected exactly once and forbidden after.",
+    "Mu\u017ft hold \u2014 \u0130nvariant.",
+    "This rule remains current.",
+    "Everything else STANDS.",
+    "Still current \u2014 the rule below.",
+    "Plain text with no keyword \u2014 only dashes and \u201cquotes\u201d.",
+    "Plain ASCII text with no keyword at all.",
+]
+
+
+def r13_prefilter_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    if not callable(getattr(module, "may_contain", None)):
+        return ["the compiler has no exact word prefilter for its amendment, pointer, rule and still-current scans"]
+    problems = []
+    pairs = {"AMENDED_WORDS": ["AMENDED"], "WORDED_WORDS": ["WORDED_RETIRED", "NO_LONGER_HEADLINE"],
+             "POINTER_WORDS": ["POINTER", "COLUMN_POINTER", "PRESERVED_THERE"], "RULE_WORDS": ["RULE_TEXT"],
+             "STILL_WORDS": ["STILL_CURRENT"]}
+    for words_name, pattern_names in pairs.items():
+        words = getattr(module, words_name)
+        for text in R13_PREFILTER_TEXTS:
+            flat = " ".join(text.split())
+            hit = any(getattr(module, name).search(candidate) for name in pattern_names for candidate in (text, flat))
+            if hit and not module.may_contain(text, words):
+                problems.append(f"{words_name} rules out a text its pattern matches: {text!r}")
+        for word in words:
+            for plain, folded in (("s", "\u017f"), ("k", "\u212a"), ("i", "\u0131"), ("i", "\u0130")):
+                if plain in word and not module.may_contain(f"x {word.replace(plain, folded, 1)} y", words):
+                    problems.append(f"{words_name} rules out {word!r} written with {folded!r}")
+            if not module.may_contain(f"X {word.upper()} \u2014 Y", words):
+                problems.append(f"{words_name} rules out {word.upper()!r} beside a non-ASCII dash")
+    scans = {"amended_matches": module.amended_matches, "worded_retirements": module.worded_retirements,
+             "pointers": module.OwnerRules.pointers, "rule_text": module.rule_text, "still_current": module.still_current}
+    held = module.may_contain
+    try:
+        module.may_contain = lambda text, words: True
+        reference = {name: [repr(scan(text)) for text in R13_PREFILTER_TEXTS] for name, scan in scans.items()}
+    finally:
+        module.may_contain = held
+    for name, scan in scans.items():
+        for text, expected in zip(R13_PREFILTER_TEXTS, reference[name]):
+            if repr(scan(text)) != expected:
+                problems.append(f"{name} differs with the prefilter on {text!r}")
+    if not any(reference["amended_matches"][index] != "[]" for index in (6, 7, 8)):
+        problems.append("the folded-letter retirements are not matched by the amendment pattern, so the case tests nothing")
+    return problems
+
+
+R13_CASES.append({"id": "r13-exact-word-prefilter", "source": "round 13 section 4: the word prefilter in front of the "
+                  "amendment, worded-retirement, pointer, rule and still-current scans never rules out a match, including "
+                  "letters that fold to ASCII under re.IGNORECASE", "compiled": r13_prefilter_case})
+
+
 def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]:
     marks = getattr(module, "retirement_lines", lambda passage: [])
     with tempfile.TemporaryDirectory(prefix="wn-supersession-") as folder:
