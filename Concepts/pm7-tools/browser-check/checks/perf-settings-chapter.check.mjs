@@ -420,6 +420,7 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel }) {
 	}
 	const moved = src ? diff(last) : 0;
 	const dest = src && moved > 0 ? after.find((r) => r.bad || diff(imgs[r.i]) >= moved / 2) || null : null;
+	const shown = src && moved > 0 ? after.find((r) => !r.bad && diff(imgs[r.i]) >= moved / 2) || null : null;
 	/* The marker prompts frames at vsync, but CDP can omit display frames. Keep the three-capture-median
 	   gate around arrival. Even in an accepted gap, a blank shorter than about two capture intervals can
 	   go unwitnessed. The shortest real blank was one display frame (batch-21 RTX, frame 892). */
@@ -432,7 +433,7 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel }) {
 	const estimate = (gap) => Math.max(0, Math.round(gap / median) - 1);
 	const unwitnessed = median > 0 ? watched.reduce((n, r) => n + (r.i ? estimate(r.dt - rows[r.i - 1].dt) : 0), 0) : null;
 	return { frames: frames.length, scale: +sx.toFixed(3), rect, settled, moved: +moved.toFixed(4), judged, judgedQuarters, source: before ? before.bands : null,
-		after: after.length, dest, median, spanGap: spanGap == null ? null : +spanGap.toFixed(1), resolved, unwitnessed,
+		after: after.length, dest, shown: shown && { i: shown.i, dt: shown.dt }, median, spanGap: spanGap == null ? null : +spanGap.toFixed(1), resolved, unwitnessed,
 		timeline: rows.filter((r) => r.dt > -250 && r.dt < 500).map((r) => `${r.dt}:${r.bands.map((v) => Math.round(v * 1000)).join('/')}${r.bad ? '!' : r.entering ? '~' : ''}`).join(' '),
 		bad: watched.filter((r) => r.bad).map(({ i, dt, bands }) => ({ i, dt, bands })), entering: watched.filter((r) => r.entering).length, maxGap: gaps.length ? Math.max(...gaps) : null };
 }
@@ -481,8 +482,8 @@ export function flingVerdict(r, film, route = 'terminal') {
 			ok: f.frames > 0 && f.judgedQuarters >= 2 && f.moved > 0 && !!f.dest && f.resolved === true && !f.dest.bad && f.bad.length === 0,
 			detail: !f.frames ? 'no screencast frames' : f.unread ? `${f.frames} screencast frames, not read (no ${input} time, view or document box)` : `${f.frames} frames (${f.after} after the ${input}, largest gap ${f.maxGap} ms, median ${f.median} ms; largest gap from the last source frame to the frame after the first destination frame ${f.spanGap} ms${f.resolved ? '' : ', over three medians or unmeasured: a blank frame could be missing, not judged'}); settled view differs from the source in ${f.moved} of its pixels; settled detail [${(f.settled || []).join(', ')}], ${f.judged} bands in ${f.judgedQuarters} occupied quarters; first destination ${shown(f.dest)}${f.dest && f.dest.bad ? ' BLANK' : ''}; ${f.bad.length} blank or unfilled frame(s) from commit${f.bad.length ? ': ' + f.bad.slice(0, 8).map(shown).join('; ') : ''}; estimated unwitnessed capture intervals ${f.unwitnessed ?? 'unknown'}. An accepted gap can hide a blank shorter than about two capture intervals. The shortest observed real blank was one display frame.` }
 	].concat(R.input === 'wheel' ? [{ each: true, name: `FO-265 the wheel's move is on screen within ${FLING_PRESENT_MS} ms of its delivery (screencast: the first frame that shows it)`,
-		ok: !!f.dest && !f.unread && f.dest.dt <= FLING_PRESENT_MS,
-		detail: !f.frames ? 'no screencast frames' : f.unread ? 'not read' : f.dest ? `first frame that shows the move at ${f.dest.dt} ms after the wheel (frame ${f.dest.i}, capture median ${f.median} ms)` : 'no frame shows the move' }] : []);
+		ok: !!f.shown && !f.unread && f.shown.dt <= FLING_PRESENT_MS,
+		detail: !f.frames ? 'no screencast frames' : f.unread ? 'not read' : f.shown ? `first frame that shows the move at ${f.shown.dt} ms after the wheel (frame ${f.shown.i}, capture median ${f.median} ms)` : 'no frame shows the move' }] : []);
 }
 /* A blank in any attempt fails. Retry a clean unresolved capture or a Terminal look fill that finished
    between the commit and a real wheel, within the same five-attempt budget. All attempts must witness travel
