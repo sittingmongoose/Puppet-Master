@@ -807,7 +807,7 @@ const modeSpread = (img, rect) => {
 	const established = {
 		'10-values.js': 1, '19-nier-parts.js': 3, '20-motion.js': 1, '20-nier-world.js': 1, '22-nier-chips.js': 1,
 		'23-nier-theme-menu.js': 2, '27-place.js': 1, '28-in-place.js': 2, '29-pip-editor.js': 1,
-		'30-inspector.js': 5, '32-model-nicknames.js': 1, '46-first-screen.js': 5, '60-wizard.js': 1
+		'30-inspector.js': 5, '32-model-nicknames.js': 1, '46-first-screen.js': 6, '60-wizard.js': 1
 	};
 	/* INTEG4: 46-first-screen.js has four keyboard registrations since FO-248P (main's three plus its passive bubble-phase
 	   note on window, whose no-interception contract the FO-248P block below pins); FO-251 adds a fifth, the
@@ -850,12 +850,14 @@ const modeSpread = (img, rect) => {
 	for (const gone of ['o55fsMountEnd', 'o55fsEdgeKeyOwner', 'O55FS_OWN_KEYS', 'o55fsDownInDoc'])
 		assert.equal(code.includes(gone), false, `${gone} (rounds 3-4's End/Home jump) is gone`);
 	// no keydown listener scrolls, mounts or prevents a key's default
-	const keys = [...code.matchAll(/addEventListener\('keydown',/g)].map((m) => block(m.index)).filter((body) => !body.includes("o55fsEdgeOwner(e, sc, end) !== 'doc'"));
-	assert.equal(keys.length, 4, 'FO-251\'s take-over (pinned below) is the only keydown listener left out of this contract');
+	const stepTake = (body) => body.includes('if (!Object.prototype.hasOwnProperty.call(O55FS_STEP_KEYS, e.key)) return;');
+	const keys = [...code.matchAll(/addEventListener\('keydown',/g)].map((m) => block(m.index)).filter((body) => !body.includes("o55fsEdgeOwner(e, sc, end) !== 'doc'") && !stepTake(body));
+	assert.equal(keys.length, 4, 'FO-251\'s End / Home take-over and FO-258\'s step take-over (both pinned below) are the only keydown listeners left out of this contract');
+	assert.equal([...code.matchAll(/addEventListener\('keydown',/g)].map((m) => block(m.index)).filter(stepTake).length, 1, 'one FO-258 step take-over');
 	for (const body of keys) assert.equal(/preventDefault|scrollTo\(|scrollBy\(|scrollTop\s*=(?!=)|scrollIntoView|mountContinuousWorkspace|o55fsMount|o55fsEdgeLand/.test(body), false, `a keydown listener neither scrolls, mounts nor takes a key's default: ${body.split('\n')[0]}`);
 	assert.equal(/document\.addEventListener\('pointerdown'/.test(code), false, 'no pointer-down memory on document (round 4\'s text-click route)');
 	// the note: one listener on window, passive (it cannot cancel), bubble phase (after every widget's own handler)
-	const notes = [...code.matchAll(/\nwindow\.addEventListener\('keydown', e => \{\n  o55fsEdge = null;/g)];
+	const notes = [...code.matchAll(/\nwindow\.addEventListener\('keydown', e => \{\n  if \(e\.isTrusted\) PLACE\.endScroller = null;\n  o55fsEdge = null;/g)];
 	assert.equal(notes.length, 1, 'one FO-248P key note, on window');
 	const note = block(notes[0].index + 1), tailOf = code.slice(notes[0].index + 1 + note.length, notes[0].index + 1 + note.length + 24);
 	assert.match(tailOf, /^, \{ passive: true \}\);/, 'the note is passive and in the bubble phase (no capture)');
@@ -871,7 +873,7 @@ const modeSpread = (img, rect) => {
 	assert.ok(note.indexOf('if ((!step && !edge)') < note.indexOf('O55FS_EDGE_TEXT') && note.indexOf('O55FS_EDGE_TEXT') < note.indexOf('o55fsInteractive()'), 'the key test, then the text field, then the style read');
 	// never laid out: a section content-visibility skipped since it was drawn and has not laid out once (nor shown, FO-245)
 	assert.match(code, /if \(e\.skipped\) \{ o55fsSkipped\.add\(s\); if \(!o55fsLaid\.has\(s\)\) o55fsUnseen\.add\(s\); \}\n  else \{ o55fsSkipped\.delete\(s\); o55fsLaid\.add\(s\); o55fsUnseen\.delete\(s\); \}/, 'a section joins the never-laid-out set when skipped before any layout, and leaves it at its first layout');
-	assert.match(code, /s\.style\.contentVisibility = 'visible'; o55fsSkipped\.delete\(s\); o55fsLaid\.add\(s\); o55fsUnseen\.delete\(s\); shown\.push\(s\);/, 'a skipped section shown before its frame (FO-245) is laid out');
+	assert.match(code, /for \(const s of now\) \{\n      s\.style\.contentVisibility = 'visible';\n      if \(o55fsSkipped\.delete\(s\)\) \{ o55fsLaid\.add\(s\); o55fsUnseen\.delete\(s\); \}\n      shown\.push\(s\);\n    \}/, 'a skipped section shown before its frame (FO-245) is laid out');
 	assert.match(code, /const o55fsUnlaid = sc => \{\n  for \(const s of o55fsUnseen\) \{\n    if \(!s\.isConnected\) \{ o55fsUnseen\.delete\(s\); continue; \}\n    if \(sc\.contains\(s\) && !s\.closest\('details:not\(\[open\]\)'\)\) return true;/, 'only a connected section of the document outside a closed disclosure counts');
 	assert.match(note, /const k = o55fsEdge = \{ at: performance\.now\(\), end: e\.key === 'End', top: sc\.scrollTop \};/, 'the note keeps the time, the edge and the position at the key');
 	assert.match(note, /const watch = \(\) => \{ if \(o55fsEdge !== k\) return; const s = root\.querySelector\('#settings-document'\); if \(s\) o55fsEdgeScroll\(s\); if \(o55fsEdge === k\) requestAnimationFrame\(watch\); \};\n  requestAnimationFrame\(watch\);\n\}$/, 'the note is read in each frame\'s rAF while it lives, from the key\'s next frame');
@@ -888,22 +890,22 @@ const modeSpread = (img, rect) => {
 	// End/Home animation (that animation dragged a wheel up made as the bottom appeared back to the bottom); newer input
 	// ends it where the page is, and four frames without input put the page exactly at the edge
 	const land = fn('o55fsEdgeLand');
-	assert.match(land, /o55fsMountEdge\(sc, end\);\s*const edge = end \? sc\.scrollHeight - sc\.clientHeight : 0;\n  sc\.scrollTo\(\{ top: end \? edge - 1 : 1, behavior: 'instant' \}\);\n  sc\.scrollTo\(\{ top: edge, behavior: 'smooth' \}\);\n/, 'the landing mounts the edge pages, lands one pixel short at once, and takes the last pixel as the page\'s own smooth scroll');
+	assert.match(land, /o55fsMountEdge\(sc, end\);\n  if \(end\) \{\n    sc\.scrollTo\(\{ top: sc\.scrollHeight - sc\.clientHeight, behavior: 'instant' \}\);\n    o55fsFillNear\(sc\); o55fsShowNear\(sc\); PLACE\.sizeEndNow\(sc\);\n  \}\s*const edge = end \? sc\.scrollHeight - sc\.clientHeight : 0;\n  PLACE\.endScroller = end \? sc : null;\n  sc\.scrollTo\(\{ top: end \? edge - 1 : 1, behavior: 'instant' \}\);\n  sc\.scrollTo\(\{ top: edge, behavior: 'smooth' \}\);\n/, 'the landing mounts the edge pages; End first goes to the bottom, fills and shows its lists and sizes the end spacer there (FO-258), then the landing notes the scroller End keeps at the bottom, lands one pixel short at once, and takes the last pixel as the page\'s own smooth scroll');
 	assert.match(land, /const step = o55fsLandStep = \{ sc, end, n: 0 \};\n  const settle = \(\) => \{\n    if \(o55fsLandStep !== step\) return;\n    if \(\+\+step\.n < 4\) \{ requestAnimationFrame\(settle\); return; \}\n    o55fsLandStep = null;\n    sc\.scrollTo\(\{ top: end \? sc\.scrollHeight - sc\.clientHeight : 0, behavior: 'instant' \}\);\n  \};\n  requestAnimationFrame\(settle\);\s*o55fsFillNear\(sc\); o55fsShowNear\(sc\);/, 'four frames later, with no newer input, the page is exactly at the edge; the rows are shown before the frame');
 	const landInput = code.slice(code.indexOf('const o55fsLandInput = e => {'), code.indexOf('\n};\n', code.indexOf('const o55fsLandInput = e => {')) + 3);
-	assert.match(landInput, /if \(!e\.isTrusted \|\| \(!st && !held\)\) return;\n  o55fsLandStep = null;/, 'only trusted input, and only while a landing settles or is held');
+	assert.match(landInput, /if \(!e\.isTrusted\) return;\n  PLACE\.endScroller = null;\n  if \(!st && !held\) return;\n  o55fsLandStep = null;/, 'only trusted input, and only while a landing settles or is held; any trusted input first lets go of the scroller End keeps at the bottom');
 	assert.match(landInput, /const edge = \(held \? held\.end : st\.end\) \? sc\.scrollHeight - sc\.clientHeight : 0;\n  sc\.scrollTo\(\{ top: held && Math\.abs\(sc\.scrollTop - edge\) > 2 \? edge : sc\.scrollTop, behavior: 'instant' \}\);/, 'the input ends the smooth pixel where the page is, and during the hold starts from the landed edge (the arrival restore had moved it)');
 	assert.equal(/preventDefault/.test(landInput), false, 'it never cancels the input');
 	for (const ev of ['wheel', 'pointerdown', 'touchstart'])
 		assert.ok(code.includes(`window.addEventListener('${ev}', o55fsLandInput, { capture: true, passive: true });`), `newer input wins: ${ev} (capture, passive: it never cancels)`);
-	assert.match(note, /^window\.addEventListener\('keydown', e => \{\n  o55fsEdge = null; o55fsEdgeHeld = null; o55fsStepAt = -Infinity; o55fsLandStep = null;/, 'any key drops a landing\'s settle to the edge (it never scrolls from the key)');
+	assert.match(note, /^window\.addEventListener\('keydown', e => \{\n  if \(e\.isTrusted\) PLACE\.endScroller = null;\n  o55fsEdge = null; o55fsEdgeHeld = null; o55fsStepAt = -Infinity; o55fsLandStep = null;/, 'any key drops a landing\'s settle to the edge (it never scrolls from the key), and a trusted key lets go of the scroller a keyboard End was kept at the bottom of');
 	assert.match(take, /const held = o55fsEdgeHeld = \{ end: k\.end, n: 3 \};/, 'the landing is kept for three frames (the arrival\'s own restore)');
 	assert.match(take, /if \(--held\.n > 0\) requestAnimationFrame\(keep\); else o55fsEdgeHeld = null;\n  \};\n  requestAnimationFrame\(keep\);\n  return true;\n\}$/, 'the hold starts in the landing\'s next frame and runs its three frames');
 	assert.match(take, /if \(s && Math\.abs\(s\.scrollTop - \(held\.end \? s\.scrollHeight - s\.clientHeight : 0\)\) > 2\) o55fsEdgeLand\(s, held\.end\);/, 'a write that moves the landed page off its edge is undone');
 	assert.equal((code.match(/o55fsEdgeLand\(/g) || []).length, 3, 'o55fsEdgeLand: defined, the take-over and the hold');
 	assert.equal((code.match(/o55fsEdgeScroll\(/g) || []).length, 4, 'o55fsEdgeScroll: defined, the scroll handler, the rAF read and FO-251\'s take-over');
 	// anything else ends the note and the hold: another key, a wheel, a pointer press, another scroller's scroll
-	assert.match(note, /^window\.addEventListener\('keydown', e => \{\n  o55fsEdge = null; o55fsEdgeHeld = null; o55fsStepAt = -Infinity;/, 'every key ends the note, the hold and the step window first');
+	assert.match(note, /^window\.addEventListener\('keydown', e => \{\n  if \(e\.isTrusted\) PLACE\.endScroller = null;\n  o55fsEdge = null; o55fsEdgeHeld = null; o55fsStepAt = -Infinity;/, 'every key ends the note, the hold and the step window first');
 	assert.match(code, /\nroot\.addEventListener\('wheel', \(\) => \{ o55fsEdge = null; o55fsEdgeHeld = null; o55fsStepAt = -Infinity; \}, \{ capture: true, passive: true \}\);\n/, 'a wheel ends them');
 	assert.match(code, /\nroot\.addEventListener\('pointerdown', \(\) => \{ o55fsEdge = null; o55fsEdgeHeld = null; o55fsStepAt = -Infinity; \}, \{ capture: true, passive: true \}\);\n/, 'a pointer press ends them');
 	// the scroll handler: the take-over first, then r6's wheel mount or the step keys' look-ahead, then the fills and shows
@@ -928,14 +930,18 @@ const modeSpread = (img, rect) => {
 	const cut = (from, to) => { const a = code.indexOf(from); assert.ok(a >= 0, `found: ${from}`); const b = code.indexOf(to, a); assert.ok(b > a, `found the end of: ${from}`); return code.slice(a, b + to.length); };
 	assert.match(code, /\nconst O55FS_MAC = \/\^Mac\/\.test\(navigator\.platform \|\| ''\);\n/, 'macOS is told by the browser (its navigator.platform)');
 	const mac = cut("window.addEventListener('pointerdown', e => { if (e.isTrusted) o55fsPressed = e.target; }", '\n});\n');
-	assert.equal((code.match(/O55FS_MAC/g) || []).length, 2, 'O55FS_MAC: declared and read once, by the modifier rule (no gate on the registration)');
+	assert.equal((code.match(/O55FS_MAC/g) || []).length, 3, 'O55FS_MAC: declared and read twice, by the modifier rule and by FO-258\'s page overlap (no gate on the registration)');
+	assert.match(code, /\nconst O55FS_PAGE_STEP = 0\.875, O55FS_PAGE_OVERLAP = O55FS_MAC \? 40 : Infinity, O55FS_LINE_STEP = 40;\n/, 'FO-258\'s page step reads O55FS_MAC only for the 40 px overlap cap of Chrome\'s Mac scrollbar theme');
 	assert.equal(code.includes('if (O55FS_MAC)'), false, 'the take-over is registered on every platform (pm7-build, 2026-11-28)');
-	assert.match(mac, /^window\.addEventListener\('pointerdown', e => \{ if \(e\.isTrusted\) o55fsPressed = e\.target; \}, \{ capture: true, passive: true \}\);\n\s*function o55fsEdgeOwner\(e, sc, end\) \{\n[\s\S]*?\n\}\nwindow\.addEventListener\('keydown', e => \{\n/, 'the pressed-node memory at the window (passive, trusted only, INTEG4 fix 3), the shared owner rule (fix 2) and the key listener, at the top level');
+	assert.match(mac, /^window\.addEventListener\('pointerdown', e => \{ if \(e\.isTrusted\) o55fsPressed = e\.target; \}, \{ capture: true, passive: true \}\);\n\s*function o55fsKeyOwner\(e, sc, dir, own\) \{\n[\s\S]*?\n\}\nfunction o55fsEdgeOwner\(e, sc, end\) \{\n[\s\S]*?\n\}\nwindow\.addEventListener\('keydown', e => \{\n/, 'the pressed-node memory at the window (passive, trusted only, INTEG4 fix 3), the shared owner rule (fix 2; FO-258 keeps it as o55fsKeyOwner, which takes the direction and the widgets that own the key) and the key listener, at the top level');
 	assert.match(mac, /\n\}\);\n$/, 'the key listener is bubble phase (no options): it runs after every widget\'s own handler and after the note');
-	assert.ok(code.indexOf("window.addEventListener('pointerdown', e => { if (e.isTrusted) o55fsPressed") > code.indexOf("window.addEventListener('keydown', e => {\n  o55fsEdge = null;"), 'registered after FO-248P\'s note');
+	assert.ok(code.indexOf("window.addEventListener('pointerdown', e => { if (e.isTrusted) o55fsPressed") > code.indexOf("window.addEventListener('keydown', e => {\n  if (e.isTrusted) PLACE.endScroller = null;\n  o55fsEdge = null;"), 'registered after FO-248P\'s note');
+	assert.ok(code.indexOf("window.addEventListener('keydown', e => {\n  if (e.isTrusted) PLACE.endScroller = null;\n  o55fsEdge = null;") > 0, 'FO-248P\'s note is found');
 	// INTEG4 fix 2 (R153): the ownership rule is one function, o55fsEdgeOwner, which the take-over and FO-248P's note both read
-	const owner = cut('function o55fsEdgeOwner(e, sc, end) {', '\n}\n');
-	const ownOrder = ['e.shiftKey || e.altKey || (O55FS_MAC ? e.ctrlKey : e.metaKey)) return \'other\'', "t.closest(O55FS_EDGE_TEXT))) return 'other'", 'o55fsPressed : t', "!from.isConnected) return 'unknown'", "!sc.contains(from)) return 'other'", 'el.closest(O55FS_EDGE_OWN)', "o55fsInnerTakes(from, sc, end ? 1 : -1)) return 'other'", "return 'doc'"];
+	const edgeOwner = cut('function o55fsEdgeOwner(e, sc, end) {', '\n}\n'), keyOwner = cut('function o55fsKeyOwner(e, sc, dir, own) {', '\n}\n');
+	assert.match(edgeOwner, /^function o55fsEdgeOwner\(e, sc, end\) \{\n  if \(e\.shiftKey \|\| e\.altKey \|\| \(O55FS_MAC \? e\.ctrlKey : e\.metaKey\)\) return 'other';\n  return o55fsKeyOwner\(e, sc, end \? 1 : -1, O55FS_EDGE_OWN\);\n\}\n$/, 'End / Home: the modifier rule, then the shared rule with End / Home\'s direction and the widgets that own End / Home');
+	const owner = edgeOwner + keyOwner;
+	const ownOrder = ['e.shiftKey || e.altKey || (O55FS_MAC ? e.ctrlKey : e.metaKey)) return \'other\'', "t.closest(O55FS_EDGE_TEXT))) return 'other'", 'o55fsPressed : t', "!from.isConnected) return 'unknown'", "!sc.contains(from)) return 'other'", 'el.closest(own)', "o55fsInnerTakes(from, sc, dir)) return 'other'", "return 'doc'"];
 	let last = -1;
 	for (const g of ownOrder) { const i = owner.indexOf(g); assert.ok(i > last, `the owner rule, in order: ${g}`); last = i; }
 	const take = mac.slice(mac.indexOf("window.addEventListener('keydown', e => {"));
@@ -1040,7 +1046,12 @@ const modeSpread = (img, rect) => {
 	assert.equal(wheels.filter((m) => code.slice(m.index - 5, m.index) === 'root.').length, 2, 'two of them are on root (the gate and the note reset)');
 	assert.match(code, /\nroot\.addEventListener\('wheel', \(\) => \{ o55fsWheelAt = performance\.now\(\); \}, \{ capture: true, passive: true \}\);\n/, 'the wheel listener is passive, captures on root and only notes the time');
 	// FO-250: the one cancelling listener is the long-wheel jump (below); nothing else in the file cancels a default
-	assert.equal((code.match(/preventDefault/g) || []).length, 2, 'only FO-250\'s long-wheel jump and FO-251\'s End / Home take-over cancel an event\'s default');
+	assert.equal((code.match(/preventDefault/g) || []).length, 3, 'only FO-250\'s long-wheel jump, FO-251\'s End / Home take-over and FO-258\'s step take-over cancel an event\'s default');
+	{
+		const cancels = [...code.matchAll(/preventDefault/g)].map((m) => m.index), stepAt = code.indexOf("window.addEventListener('keydown', e => {\n  if (!e.isTrusted || e.isComposing || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;\n  if (!Object.prototype.hasOwnProperty.call(O55FS_STEP_KEYS, e.key)) return;");
+		assert.ok(stepAt > 0, 'FO-258\'s step take-over is found');
+		assert.ok(cancels[1] > stepAt && cancels[1] < code.indexOf('\n});\n', stepAt), 'the second cancel is inside FO-258\'s step take-over');
+	}
 	assert.ok(code.lastIndexOf('preventDefault') > code.indexOf("window.addEventListener('wheel', e => {"), 'one cancel is inside the FO-250 wheel listener');
 	assert.ok(code.indexOf('preventDefault') > code.indexOf("window.addEventListener('pointerdown', e => { if (e.isTrusted) o55fsPressed") && code.indexOf('preventDefault') < code.indexOf("window.addEventListener('wheel', e => {"), 'the other is inside FO-251\'s take-over');
 	assert.equal((code.match(/o55fsWheelAt\s*=(?!=)/g) || []).length, 2, 'o55fsWheelAt is set only where it is declared and in the wheel listener');
@@ -1049,7 +1060,11 @@ const modeSpread = (img, rect) => {
 	assert.ok(ms >= 100 && ms <= 1000, `O55FS_WHEEL_MS covers a wheel's smooth scroll and no more than a second (${ms})`);
 	assert.equal((code.match(/let o55fsWheelAt = -Infinity;/g) || []).length, 1, 'no wheel before the first one');
 	const calls = [...code.matchAll(/o55fsMountNear\(/g)].map((m) => code.slice(code.lastIndexOf('\n', m.index) + 1, code.indexOf('\n', m.index)));
-	assert.deepEqual(calls.map((l) => l.trim().startsWith('function') ? 'def' : /if \(o55fsWheeling\(\)\) o55fsMountNear\(sc\);/.test(l) ? 'gated' : /^\s*else if \(o55fsStepping\(\)\) o55fsMountNear\(sc, o55fsStepDir\);$/.test(l) ? 'step' : 'other'), ['def', 'gated', 'step'], 'o55fsMountNear is defined once and called only behind the wheel gate or, otherwise, the step keys\' window (FO-248P)');
+	assert.deepEqual(calls.map((l) => l.trim().startsWith('function') ? 'def' : /if \(o55fsWheeling\(\)\) o55fsMountNear\(sc\);/.test(l) ? 'gated' : /^\s*else if \(o55fsStepping\(\)\) o55fsMountNear\(sc, o55fsStepDir\);$/.test(l) ? 'step' : /^  o55fsMountNear\(sc, dir\); o55fsFillNear\(sc\); o55fsShowNear\(sc\);$/.test(l) ? 'stepped' : 'other'), ['def', 'stepped', 'gated', 'step'], 'o55fsMountNear is defined once and called only by FO-258\'s step take-over after its own step, behind the wheel gate or, otherwise, the step keys\' window (FO-248P)');
+	{
+		const stepAt = code.indexOf("if (!Object.prototype.hasOwnProperty.call(O55FS_STEP_KEYS, e.key)) return;"), stepped = code.indexOf('  o55fsMountNear(sc, dir); o55fsFillNear(sc); o55fsShowNear(sc);');
+		assert.ok(stepAt > 0 && stepped > stepAt && stepped < code.indexOf('\n});\n', stepAt), 'that call is inside FO-258\'s step take-over');
+	}
 	// FO-248P: the step keys' window. PageDown, PageUp, Space and the arrows (not with Ctrl) open it from the passive note;
 	// End / Home, every other key, a wheel and a pointer press close it; it lasts the wheel gate's window; the mount it
 	// gates looks one view ahead in the key's direction
@@ -1062,12 +1077,14 @@ const modeSpread = (img, rect) => {
 	assert.match(code, /const r = sc\.getBoundingClientRect\(\), h = ahead \? sc\.clientHeight : 0;\n  const view = \{ top: r\.top - \(ahead < 0 \? h : 0\), bottom: r\.bottom \+ \(ahead > 0 \? h : 0\) \};/, 'the look-ahead is one view in the key\'s direction, none for the wheel');
 	assert.equal((code.match(/o55fsWheeling\(\)/g) || []).length, 1, 'the gate is read only by the scroll handler');
 	// the keydown listeners are main's three (End/Home fill, Find/F3/Select All, Tab) and FO-248P's passive note; no keyup/keypress
-	assert.equal([...code.matchAll(/addEventListener\(\s*['"`]key(down|up|press)['"`]/g)].length, 5, 'five key listeners: main\'s three, FO-248P\'s passive note and FO-251\'s take-over');
+	assert.equal([...code.matchAll(/addEventListener\(\s*['"`]key(down|up|press)['"`]/g)].length, 6, 'six key listeners: main\'s three, FO-248P\'s passive note, FO-251\'s take-over and FO-258\'s step take-over');
 	assert.equal([...code.matchAll(/addEventListener\(\s*['"`](keyup|keypress|beforeinput)['"`]/g)].length, 0, 'no keyup or keypress listener');
 	for (const m of code.matchAll(/addEventListener\('keydown',/g)) {
 		let i = code.indexOf('{', m.index), depth = 0, j = i;
 		for (; j < code.length; j++) { if (code[j] === '{') depth++; else if (code[j] === '}' && --depth === 0) break; }
-		assert.equal(/o55fsWheel|o55fsMountNear|mountContinuousWorkspace/.test(code.slice(m.index, j + 1)), false, 'no key listener touches the gate or mounts a page');
+		const body = code.slice(m.index, j + 1);
+		if (body.includes('if (!Object.prototype.hasOwnProperty.call(O55FS_STEP_KEYS, e.key)) return;')) { assert.equal(/o55fsWheel|mountContinuousWorkspace/.test(body), false, 'FO-258\'s step take-over does not touch the gate'); assert.equal((body.match(/o55fsMountNear\(/g) || []).length, 1, 'FO-258\'s step take-over mounts only through its one o55fsMountNear after its own step'); continue; }
+		assert.equal(/o55fsWheel|o55fsMountNear|mountContinuousWorkspace/.test(body), false, 'no other key listener touches the gate or mounts a page');
 	}
 	console.log(`PASS wheel gate: one passive wheel listener notes the time, o55fsMountNear runs only behind it (${ms} ms) or the step keys' window (FO-248P), and no key listener mounts or scrolls`);
 }
@@ -1327,7 +1344,7 @@ const modeSpread = (img, rect) => {
 	const code = prod.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 	const cut = (from, to) => { const a = code.indexOf(from); assert.ok(a >= 0, `found: ${from}`); const b = code.indexOf(to, a); assert.ok(b > a, `found the end of: ${from}`); return code.slice(a, b + to.length); };
 	const src = [cut('const O55FS_EDGE_TEXT', ';\n'), cut('const O55FS_MAC', ';\n'), cut('const O55FS_EDGE_OWN', ';\n'), cut('let o55fsPressed', ';'), cut("window.addEventListener('pointerdown', e => { if (e.isTrusted) o55fsPressed", 'passive: true });\n'),
-		cut('function o55fsEdgeOwner(e, sc, end) {', '\n}\n'), cut('function o55fsInnerTakes(', '\n}\n'),
+		cut('function o55fsKeyOwner(e, sc, dir, own) {', '\n}\n'), cut('function o55fsEdgeOwner(e, sc, end) {', '\n}\n'), cut('function o55fsInnerTakes(', '\n}\n'),
 		'return { OWN: O55FS_EDGE_OWN, TEXT: O55FS_EDGE_TEXT, owner: o55fsEdgeOwner };'].join('\n');
 	assert.ok(cut('const O55FS_EDGE_OWN', ';\n').includes('input[type="range"]'), 'R153 L2: a native range slider owns End / Home');
 	let S = null;
@@ -1373,10 +1390,10 @@ const modeSpread = (img, rect) => {
 	// the note itself, run as written: after a press on the roster's background it is not armed (R153 M1); after a press
 	// on the document's text it is (the take-over then replaces it); on macOS Ctrl+End does not arm it (R153 L1)
 	{
-		const noteSrc = cut("window.addEventListener('keydown', e => {\n  o55fsEdge = null;", '}, { passive: true });');
-		const nsrc = ['let o55fsEdge = null, o55fsEdgeHeld = null, o55fsStepAt = -Infinity, o55fsStepDir = 0, o55fsLandStep = null;', cut('const O55FS_STEP_KEYS', ';\n'), cut('const O55FS_EDGE_TEXT', ';\n'), cut('const O55FS_MAC', ';\n'), cut('const O55FS_EDGE_OWN', ';\n'), cut('let o55fsPressed', ';'),
+		const noteSrc = cut("window.addEventListener('keydown', e => {\n  if (e.isTrusted) PLACE.endScroller = null;\n  o55fsEdge = null;", '}, { passive: true });');
+		const nsrc = ['let o55fsEdge = null, o55fsEdgeHeld = null, o55fsStepAt = -Infinity, o55fsStepDir = 0, o55fsLandStep = null;', 'const PLACE = { endScroller: null };', cut('const O55FS_STEP_KEYS', ';\n'), cut('const O55FS_EDGE_TEXT', ';\n'), cut('const O55FS_MAC', ';\n'), cut('const O55FS_EDGE_OWN', ';\n'), cut('let o55fsPressed', ';'),
 			cut("window.addEventListener('pointerdown', e => { if (e.isTrusted) o55fsPressed", 'passive: true });\n'),
-			cut('function o55fsEdgeOwner(e, sc, end) {', '\n}\n'), cut('function o55fsInnerTakes(', '\n}\n'), noteSrc,
+			cut('function o55fsKeyOwner(e, sc, dir, own) {', '\n}\n'), cut('function o55fsEdgeOwner(e, sc, end) {', '\n}\n'), cut('function o55fsInnerTakes(', '\n}\n'), noteSrc,
 			'return { OWN: O55FS_EDGE_OWN, TEXT: O55FS_EDGE_TEXT, edge: () => o55fsEdge };'].join('\n');
 		const run = (platform) => {
 			const sc = new Element({ id: 'settings-document', scrollHeight: 20000, clientHeight: 900 });
