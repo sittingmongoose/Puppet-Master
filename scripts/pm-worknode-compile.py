@@ -3731,17 +3731,14 @@ def packed_check_problems(worknode: dict[str, Any]) -> list[str]:
             continue
         own = str((item.get("check") or {}).get("check_id"))
         if own not in outside:
-            problems.append(f"acceptance item {item.get('item_id')}: packed_checks on an item whose check {own} no outside "
-                            "rule lists; packed_checks are allowed only on an outside item that packs groups, its check "
-                            "carrying the first group and each packed check another, each with its own check id, oracle, "
-                            "level, speed budget, rows and receipt")
             continue
         stray = [str(check.get("check_id")) for check in item.get("packed_checks") or []
                  if isinstance(check, dict) and str(check.get("check_id")) not in outside]
         if stray:
             problems.append(f"acceptance item {item.get('item_id')}: packed {'check' if len(stray) == 1 else 'checks'} "
-                            f"{', '.join(stray)} no outside rule lists; each packed check carries a group of this "
-                            "WorkNode's outside rules")
+                            f"{', '.join(stray)} no outside rule lists; an item that carries this WorkNode's outside "
+                            "checks packs one group of them per check, each with its own check id, oracle, level, "
+                            "speed budget, rows and receipt")
     return problems
 
 

@@ -9857,7 +9857,11 @@ def r10f_section(module: ModuleType, root: Path, index: Any, fresh: Any, checks:
         stray = fresh("WN-P-001")
         stray["acceptance_items"][0]["packed_checks"] = [dict(copy.deepcopy(stray["acceptance_items"][0]["check"]),
                                                               check_id="zeta_store_packed_extra")]
-        check("r10f_packed_stray", [stray])
+        check("r10f_packed_stray", [rendered(stray)])
+        unlisted = consumer(ruled(R10E_KEY), {"rule": "failure:beta_mismatch", "check_ids": [R10F_PACKED_ID]})
+        unlisted["acceptance_items"][0]["packed_checks"] = [dict(copy.deepcopy(unlisted["acceptance_items"][0]["check"]),
+                                                                check_id="zeta_store_unlisted", level="contract")]
+        check("r10f_packed_unlisted", [rendered(unlisted)])
         path = saved(place / "set", [packed])[0]
         out = place / "bind"
         runs: dict[str, Any] = {"gate": bound(path, out, worknodes=(both_file,)),
@@ -10254,11 +10258,12 @@ R10F_CASES = [
                        ("r10f_creative_look_gate", R10F_LOOK_NOTE)],
      "problems_lack": [("r10f_creative_pinned", "design_source has no manifest")]},
     {"id": "r10f-packed-checks",
-     "source": "round 10f, R121 (Sol N7, Neon NL1): an outside item packs a second group in packed_checks; the binding "
-               "lists its check after the item's, bind defers it and the checks attempt renders it; packed_checks on an "
-               "item no outside rule uses is refused, naming the item",
-     "problems_lack": [("r10f_packed_outside", "packed")],
-     "problems_hold": [("r10f_packed_stray", "acceptance item WN-P-001-I01: packed_checks on an item whose check")],
+     "source": "round 10f, R121 (Sol N7, Neon NL1), as compiler 0.14.1 amends it: an outside item packs a second group "
+               "in packed_checks; the binding lists its check after the item's, bind defers it and the checks attempt "
+               "renders it; from 0.14.1 any item may pack checks, so a plain item's packed check passes and only an "
+               "outside item's packed check no outside rule lists is refused, naming the item",
+     "problems_lack": [("r10f_packed_outside", "packed"), ("r10f_packed_stray", "packed_checks")],
+     "problems_hold": [("r10f_packed_unlisted", "no outside rule lists")],
      "compiled": r10f_packed},
     {"id": "r10f-removal-rows",
      "source": "round 10f, R123 (Sol N9, Neon NM2): a command row is looked up in the live matrix, every column checked; "
@@ -15722,6 +15727,18 @@ def slice_check_problems(module: ModuleType, worknodes: list[dict[str, Any]]) ->
     }
 
 
+def slice_packed(document: dict[str, Any], packed_ids: list[str], outside_ids: list[str]) -> dict[str, Any]:
+    document = copy.deepcopy(document)
+    item = document["acceptance_items"][0]
+    item["packed_checks"] = [dict(item["check"], check_id=check_id) for check_id in packed_ids]
+    if outside_ids:
+        item["check"]["check_id"] = outside_ids[0]
+        document["reaches"] = [{"contract_unit_id": "CV-000", "via": document["request"]["source_plan_unit_ids"],
+                                "side": "outside",
+                                "rules": [{"rule": "criterion:CV-000-A001", "check_ids": list(outside_ids)}]}]
+    return document
+
+
 def oversize_fixture(module: ModuleType) -> dict[str, Any]:
     found: dict[str, Any] = {}
     folder = tempfile.mkdtemp(prefix="wn-slices-")
@@ -15771,6 +15788,13 @@ def oversize_fixture(module: ModuleType) -> dict[str, Any]:
         found["tampered"] = {"missing-share": slice_check_problems(module, missing),
                              "gap": slice_check_problems(module, gap),
                              "overlap": slice_check_problems(module, overlap)}
+    base = copy.deepcopy(found["two"]["worknodes"][0]) if found["two"]["worknodes"] else {}
+    found["packed"] = {
+        "plain": module.packed_check_problems(slice_packed(base, ["slice_extra_check"], [])) if base else ["no base"],
+        "outside-listed": module.packed_check_problems(
+            slice_packed(base, ["slice_extra_check"], ["slice_own_check", "slice_extra_check"])) if base else ["no base"],
+        "outside-stray": module.packed_check_problems(
+            slice_packed(base, ["slice_extra_check"], ["slice_own_check"])) if base else ["no base"]}
     return found
 
 
@@ -15941,6 +15965,18 @@ def slice_packet_case(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+def slice_packed_case(found: dict[str, Any]) -> list[str]:
+    packed = found.get("packed") or {}
+    problems = []
+    if packed.get("plain"):
+        problems.append(f"a plain item's packed checks are refused: {packed['plain']!r}")
+    if packed.get("outside-listed"):
+        problems.append(f"an outside item's listed packed check is refused: {packed['outside-listed']!r}")
+    if not packed.get("outside-stray"):
+        problems.append("an outside item's unlisted packed check is accepted")
+    return problems
+
+
 SLICE_CASES = [
     {"id": "line-slices-cut-a-unit-in-two-worknodes", "source": "compiler 0.14.1 item 2 and 3: a unit cut at line 14 "
      "gives two WorkNodes, each owning its own lines, the first leaving the rest over as one share per acceptance unit "
@@ -15959,6 +15995,9 @@ SLICE_CASES = [
      "cut unit's lines are each refused", "compiled": slice_tampered_case},
     {"id": "slice-packets-print-the-whole-unit", "source": "compiler 0.14.1 item 6: each slice's packet prints the "
      "whole unit's text", "compiled": slice_packet_case},
+    {"id": "packed-checks-sit-on-any-item", "source": "compiler 0.14.1 item 7: packed_checks on a plain item pass, an "
+     "outside item's packed check passes when an outside rule lists it, and is refused when none does",
+     "compiled": slice_packed_case},
 ]
 
 
