@@ -58,7 +58,16 @@ EXCLUDED = [
      'node_extra_tool and node_before_tool prove each row alone'),
     ('tr_approval_requested', ('AR2_actions_present', 'AR3_actions_copy'),
      'an emptied payload action list also differs from the blocked actions; the coherent empty-list witness proves AR2 alone'),
+    ('tr_approval_requested', ('AR2_actions_present', 'AR3_actions_copy', 'AR4_outcome_copies'),
+     'an emptied payload action list also differs from the blocked actions and from the owner result; the coherent empty-list '
+     'witness proves AR2 alone'),
+    ('tr_approval_requested', ('AR3_actions_copy', 'AR4_outcome_copies'),
+     'payload allowed_action_ids is compared with the blocked actions (AR3) and with its owner-result copy (AR4); before-only '
+     'witnesses prove AR3 and owner-result witnesses prove AR4'),
     ('tr_approval_granted', ('AG1_requested', 'AG3_not_paused', 'AG4_not_revoked'), LIVE_STATE),
+    ('tr_approval_granted', ('AG5_listed_action', 'AG6_outcome_copies'),
+     'payload allowed_action_id is checked against the requested actions (AG5) and its owner-result copy (AG6); before-only '
+     'witnesses (unlisted_action) prove AG5 and owner-result witnesses prove AG6'),
     ('tr_requirements', ('RQ1_blocked', 'RQ2_questions', 'RQ3_copies'), LIVE_STATE),
     ('denial', ('DE2_decision', 'DE3_not_dispatched'), LIVE_STATE),
     ('tr_tool_started', ('TS1_admitted', 'TS2_allowed'), LIVE_STATE),
