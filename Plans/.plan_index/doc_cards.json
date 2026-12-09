@@ -376,16 +376,16 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 45,
+        "False": 46,
         "True": 24
       },
-      "heading_count": 113,
+      "heading_count": 115,
       "implementation_surfaces": [
         "Plans/Architecture_Invariants.md"
       ],
-      "line_count": 4696,
+      "line_count": 4770,
       "path": "Plans/Architecture_Invariants.md",
-      "plan_unit_count": 69,
+      "plan_unit_count": 70,
       "plan_unit_ids": [
         "AI-001",
         "AI-002",
@@ -455,15 +455,18 @@
         "AI-066",
         "AI-067",
         "AI-068",
-        "AI-069"
+        "AI-069",
+        "AI-070"
       ],
       "reasoning_tiers": [
         "high",
+        "medium",
         "standard"
       ],
       "risk_classes": [
         "architecture_owner_consumer_boundary_map",
         "bridged_provider_and_content_identity_contracts",
+        "build_throughput_and_host_neutrality",
         "case_l_durable_state_authority_drift",
         "contract_driven_code_generation",
         "cross_surface_investigation_identity",
@@ -532,15 +535,15 @@
         "wiring_matrix_rule_two_coverage",
         "worktree_source_control_runtime_visibility"
       ],
-      "sha256": "6a2e59530663e7d3c3f5f7768b2702900e96e39895d5b27262c0234e498e880d",
+      "sha256": "c7874533fc47aea1f9a9481ed0ac7aecdb50ff8b43d5bda9d04ac332c1f569ba",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 69
+        "accepted": 70
       },
       "title": "Architecture Invariants (Canonical)",
       "unit_type_counts": {
         "compatibility_disposition": 1,
-        "requirement": 68
+        "requirement": 69
       },
       "validation_surfaces": [
         "python3 scripts/pm-plan-index.py validate",
@@ -7069,10 +7072,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 775,
+        "False": 776,
         "True": 248
       },
-      "heading_count": 1263,
+      "heading_count": 1264,
       "implementation_surfaces": [
         ".claude/CLAUDE.md",
         ".gitignore",
@@ -7229,9 +7232,9 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64656,
+      "line_count": 64710,
       "path": "Plans/Decision_Log.md",
-      "plan_unit_count": 1023,
+      "plan_unit_count": 1024,
       "plan_unit_ids": [
         "DL-400",
         "DL-401",
@@ -8255,7 +8258,8 @@
         "DL-2618",
         "DL-2619",
         "DL-2620",
-        "DL-2621"
+        "DL-2621",
+        "DL-2622"
       ],
       "reasoning_tiers": [
         "high",
@@ -8277,6 +8281,7 @@
         "blocked_episode_identity_migration_drift",
         "browser_event_authority_scope_expansion",
         "bsd_status_word_drift",
+        "build_throughput_and_host_neutrality",
         "busy_send_semantics_drift",
         "card_density_contract",
         "case_l_eventrecord_scope_replay_decision_drift",
@@ -8467,15 +8472,15 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "d576b0ef8fc606670ee769bfc5082745eff4dd250e24d4e40d65709a692ea58c",
+      "sha256": "da0da8bd880e6a20f0d243699186fb464b305668db44747b7b8d8679e4c14eed",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 1023
+        "accepted": 1024
       },
       "title": "Decision Log",
       "unit_type_counts": {
         "compatibility_disposition": 1,
-        "decision": 907,
+        "decision": 908,
         "decision_record": 24,
         "requirement": 91
       },
@@ -25360,7 +25365,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-09T01:01:08Z",
+  "generated_at_utc": "2026-12-09T01:30:20Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
@@ -25368,13 +25373,13 @@
     "docs_with_plan_units": 96,
     "docs_without_plan_units": 0,
     "gui_related_counts": {
-      "False": 5699,
+      "False": 5701,
       "True": 3956
     },
-    "plan_unit_count": 9655,
+    "plan_unit_count": 9657,
     "source_preserving_unit_count": 0,
     "status_counts": {
-      "accepted": 9372,
+      "accepted": 9374,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -25408,7 +25413,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 930,
+      "decision": 931,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -25447,7 +25452,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6131,
+      "requirement": 6132,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,

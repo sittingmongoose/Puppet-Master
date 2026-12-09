@@ -4,7 +4,7 @@ Source: `Plans/Architecture_Invariants.md`
 
 Source lines: L202-L212
 
-Source SHA256: `6a2e59530663e7d3c3f5f7768b2702900e96e39895d5b27262c0234e498e880d`
+Source SHA256: `c7874533fc47aea1f9a9481ed0ac7aecdb50ff8b43d5bda9d04ac332c1f569ba`
 
 ---
 

@@ -180,6 +180,7 @@
     "AI-065",
     "AI-066",
     "AI-067",
+    "AI-070",
     "AMS-001",
     "AMS-002",
     "AMS-029",
@@ -2132,6 +2133,7 @@
     "ACD-403",
     "ACD-410",
     "AI-001",
+    "DL-2622",
     "AMS-044",
     "AMS-003",
     "AMS-030",
@@ -54855,6 +54857,11 @@
       "edge_type": "depends_on",
       "from": "DL-2621",
       "to": "SP-339"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2622",
+      "to": "AI-070"
     },
     {
       "edge_type": "depends_on",
@@ -165987,7 +165994,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-09T01:01:08Z",
+  "generated_at_utc": "2026-12-09T01:30:20Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -177391,6 +177398,23 @@
         "heading_level": 3,
         "heading_line": 4631,
         "line": 4633,
+        "path": "Plans/Architecture_Invariants.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "rust_workspace_build",
+      "gui_related": false,
+      "owner_doc": "Plans/Architecture_Invariants.md",
+      "plan_unit_id": "AI-070",
+      "reasoning_tier": "medium",
+      "risk_class": "build_throughput_and_host_neutrality",
+      "source_location": {
+        "heading": "AI-070 - Rust Workspace Build Speed And Host-Neutral Builds",
+        "heading_level": 3,
+        "heading_line": 4698,
+        "line": 4700,
         "path": "Plans/Architecture_Invariants.md"
       },
       "status": "accepted",
@@ -219925,6 +219949,23 @@
         "heading_level": 3,
         "heading_line": 64610,
         "line": 64612,
+        "path": "Plans/Decision_Log.md"
+      },
+      "status": "accepted",
+      "unit_type": "decision"
+    },
+    {
+      "context_scope": "owner_decision_contract",
+      "gui_related": false,
+      "owner_doc": "Plans/Decision_Log.md",
+      "plan_unit_id": "DL-2622",
+      "reasoning_tier": "medium",
+      "risk_class": "build_throughput_and_host_neutrality",
+      "source_location": {
+        "heading": "DL-2622 - Rust workspace build-speed rules hold from the first pilot crate",
+        "heading_level": 3,
+        "heading_line": 64658,
+        "line": 64660,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -330131,10 +330172,10 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28026,
+    "depends_on_edge_count": 28027,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31265,
-    "node_count": 9655,
+    "edge_count": 31266,
+    "node_count": 9657,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0

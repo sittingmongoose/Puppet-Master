@@ -4694,3 +4694,77 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Architecture_Invariants.md#AI-069, ContractName:Plans/Contracts_V0.md, ContractName:Plans/Permissions_System.md, ContractName:Plans/storage-plan.md, ContractName:Plans/Contracts_V0.md#CV-365, ContractName:Plans/Contracts_V0.md#CV-366
+
+### AI-070 - Rust Workspace Build Speed And Host-Neutral Builds
+
+```yaml
+plan_unit_id: AI-070
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Architecture_Invariants.md
+canonical_text: |-
+  INV-028: from the first pilot crate on, the Puppet Master Cargo workspace keeps ordinary tests and lints off the shipped release settings (no release profile by any flag or override, no fat LTO, no `codegen-units = 1`, debug info off or `line-tables-only`); keeps each speed check for a plan's speed or latency budget out of ordinary test runs and runs it by exact name with the release profile on a quiet host, its receipts still required by the owner's CI or release gate; links one default integration-test program per crate, whose root `crates/<crate>/tests/<program>/main.rs` holds only registration lines, with tests named `<module>::<check_id>`, registration lines of the same form allowed in `src` parent modules, and another program only for a test that needs a process of its own, as its own target root that the WorkNode adding it owns; keeps `.slint` sources and the `slint` and `slint-build` dependencies on the Slint side, where Puppet Master's Slint crates depend on the interface-model and UI command crates, not on core implementation crates; runs application-owned time through the injectable clock `puppet_master_core::clock::Clock` (`Send + Sync`, `now_utc_z`, `monotonic_millis`) while framework-owned Slint timing stays with Slint; and sends every build and test job through `fleet-build`, never a named host, with per-host caps and no Cargo target folder shared by concurrent jobs.
+gui_related: false
+gui_classification_reason: Sets workspace build, test and crate-layout rules; it has no visible surface.
+depends_on: []
+unblocks: []
+acceptance_criteria:
+- "No ordinary test or lint in a WorkNode, gate, script or CI file selects the release profile or a profile inheriting from it, by `--release`, `--profile` or an override, and every effective profile that ordinary tests or lints build with sets neither fat LTO nor `codegen-units = 1` and keeps debug info at 0 or `line-tables-only`."
+- "Every speed or latency budget in the plans has a speed check whose test every ordinary test run skips, the full landing run included, and whose own release-profile run selects it by exact name, shows that it ran and supplies the receipts its owner's CI or release gate requires."
+- "Each crate with integration tests has one default integration-test program whose root holds only registration lines, and each additional program is its own target root, owned by the WorkNode that adds it and naming the test that needs a process of its own."
+- "No core, runtime, storage, provider, service or interface-model crate depends on `slint`, `slint-build` or a Slint-side crate or holds a `.slint` file; no Puppet Master Slint crate depends on a core, runtime, storage, provider or service implementation crate; and the patched Slint crates depend on no Puppet Master crate."
+- "Application-owned time goes through `puppet_master_core::clock::Clock`, and outside a speed check's test function a test that the clock scan finds reading or sleeping on the real clock, or using an unpaused async timer, fails the gate."
+- "No WorkNode brief, build step, script or plan step names a build host or a per-host wrapper; every build and test job runs through `fleet-build`, and no two concurrent jobs share a Cargo target folder."
+validation_surfaces:
+- python3 scripts/pm-plan-index.py validate
+risk_class: build_throughput_and_host_neutrality
+reasoning_tier: medium
+context_scope: rust_workspace_build
+implementation_surfaces:
+- Plans/Architecture_Invariants.md
+node_compile_hint:
+  mode: contract_specification
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- "pm-mail 1205214208-e4eb (rust-build-speed, 2026-12-05): Jared's ask, the four recurring problems and the asks per lead"
+- "pm-mail 1205214410-0768 (opus-typed-decisions, 2026-12-05): Puppet Master split, plan rules a to d before the first pilot crate"
+- "pm-mail 1205215759-cf35 (rust-build-speed, 2026-12-05): rust-lld against the Microsoft linker, keep debug info off or line tables only"
+- "pm-mail 1205225345-f73d (tools-lead, 2026-12-05): fleet-build, slots as JSON, the wrappers' host-name refusal and the warm per-host copy"
+- "pm-mail 1208175627-7be6 (pm-build-coord, 2026-12-08): the clock seam puppet_master_core::clock::Clock with SystemClock and FixedClock"
+- "/mnt/Cursor/share/ai-account-center/2026-11-24-build-speed/REPORT.md, SHA-256 e233e3afd516377cb325770f0903487695e5d8258f72d20b01d9abd5b333d76c"
+- "/mnt/Cursor/share/puppet-master/2026-12-03-worknodes/FORMAT.md, SHA-256 305f81909300d3b910ebeb404794acd6daf557b33f08f24c61d768c7303addba"
+preserved_exact_tokens:
+- INV-028
+- fleet-build
+- line-tables-only
+- codegen-units = 1
+- crates/<crate>/tests/<program>/main.rs
+- <module>::<check_id>
+- slint-build
+- puppet_master_core::clock::Clock
+- now_utc_z
+- monotonic_millis
+negative_constraints:
+- Do not name a build host or a per-host wrapper in any brief, build step or script, and do not let two concurrent jobs share a Cargo target folder.
+- Do not drop a speed or latency budget when its test moves to the virtual clock, and do not run a speed check inside the ordinary test run or beside concurrent build or test jobs.
+- Do not route Slint's framework-owned animation and timer paths through the core clock, and do not make a Slint-side crate depend on a core crate to reach it.
+owner_hints:
+- Plans/Architecture_Invariants.md
+- Plans/Plan_To_Node_Compilation.md
+```
+
+ContractRef: ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Decision_Log.md#DL-2622, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Automated_Testing_System.md#ATS-024
+
+## INV-028 -- Rust workspace builds stay fast and never name a build host
+
+**Rule:** From the first pilot crate on, the Puppet Master Cargo workspace MUST keep ordinary test and lint builds off the shipped release settings, link one default integration-test program per crate, keep the Slint UI in its own crates, run timing tests on an injectable clock, and send every build and test job through the fleet build command `fleet-build`. DL-2622 records why: builds waiting for a slot while another host sat idle, shared target folders, overloaded hosts failing timing tests, and cold builds.
+
+- **Test profile apart from release.** Shipped binaries build with the workspace release profile. Ordinary tests and lints never do: `cargo test` runs on the `test` profile or a profile that inherits from `dev`, and `cargo clippy` on `dev` or such a profile, and no ordinary test or lint selects the release profile or a profile that inherits from it, whether by `--release`, `--profile` or a configuration or environment override. The effective settings of every profile that ordinary tests or lints build with set neither fat LTO (`lto = true` or `lto = "fat"`) nor `codegen-units = 1`, and keep debug info off (`debug = 0`) or at `debug = "line-tables-only"`. A speed check for a speed or latency budget the plans set is not an ordinary test: it builds the code it times with the release profile, the settings the budget is meant for, and runs as its own speed run (the speed check rule below).
+- **One integration-test program per crate.** A crate's integration tests form one default test program. Its root, `crates/<crate>/tests/<program>/main.rs`, holds only registration lines (`mod x;`, `pub mod x;` or `pub(crate) mod x;`, each optionally preceded by one `#[cfg(test)]` line), written from the WorkNodes' `registers_in` entries and by the setup commit. In the default program, each WorkNode's tests are one module file under `crates/<crate>/tests/<program>/`, shared test code is a module of the same program, and each test is named `<module>::<check_id>` and runs with `cargo test -p <crate> --test <program> <module>::<check_id> -- --exact`. Registration lines of the same form also declare a WorkNode's files in a crate's `src` parent modules. Registration lines are module declarations, not contract-generated code under the single `generated/` boundary of AI-024. The registration-lines-only root, the setup commit that writes it and that command belong to the default program. A crate without integration tests has no test program. A crate adds another integration-test program only for a test that needs a process of its own (process-global state, an environment variable, a panic hook, or a `harness = false` target with its own `main`), one program for each such need. That program is its own target, `crates/<crate>/tests/<target>.rs`, with its `[[test]]` entry where its harness needs one; the WorkNode that adds it writes and owns that root, states the reason, and runs it with `cargo test -p <crate> --test <target>`, adding the test's name and `-- --exact` where the target uses the standard test harness.
+- **Slint UI in its own crates.** `.slint` sources and the `slint` and `slint-build` dependencies live only on the Slint side: Puppet Master's Slint desktop crates, their Slint test-harness crates, and the patched Slint crates carried under F3-582. No core, runtime, storage, provider, service or interface-model crate depends on `slint`, `slint-build` or a Slint-side crate, or holds a `.slint` file. Puppet Master's Slint desktop crates and their harnesses depend on the shared interface-model crate (F3-583) and the UI command crates and reach business logic only through the UI command boundary (INV-004, INV-011); they do not depend on core, runtime, storage, provider or service implementation crates, and the application's binary crate wires the UI and the core together. The patched Slint crates stay upstream-quality Slint code and depend on no Puppet Master crate. So a UI-only change rebuilds no core crate, and a change confined to implementation crates outside the UI crates' dependency graph rebuilds no UI crate. A change to a crate both sides link, such as the interface-model crate or the shared Markdown crate of DR-093, rebuilds both, as it must; no shared crate is copied or moved to avoid that. Where a plan's module tree puts non-UI modules in the Slint desktop crate (the `puppet-master-rs/` tree of FinalGUISpec section 14.1 with F3-210 to F3-213), those modules live in core or service crates (INV-022), with their names, behavior and owners unchanged. LSPS-045's client and registry stay in `src/lsp/` of the same crate as the editor, which is the non-Slint crate that owns the editor implementation (INV-022); only the `puppet-master-rs/src/` desktop example path changes, and the Slint editor view consumes them.
+- **Injectable clock.** Application-owned time in Puppet Master code (reading the current time to mint a timestamp, measuring elapsed time, waiting, timing out or backing off) goes through the workspace's injectable clock, the trait `puppet_master_core::clock::Clock` in `crates/puppet-master-core/src/clock.rs`. The trait is `Send + Sync` and has `now_utc_z(&self) -> String`, which returns UTC with an uppercase `Z` and nine fraction digits, and `monotonic_millis(&self) -> u64`, which never decreases. Minted timestamps use `now_utc_z`; elapsed time, timeouts and deadlines counted from a moment inside the running process use `monotonic_millis`; an absolute UTC expiry that is persisted or supplied from outside, such as OSI-387's `PAUSE.md` `expires_at_utc` or a Server discovery observation's expiry, is compared with `now_utc_z` under its owner's rules. The nine digits describe this producer's output only: the timestamps other owners accept stay as CV-253 and CV-1101 validate them, with their source bytes retained. Its `SystemClock` serves shipped builds, and its `FixedClock`, which the test sets and advances, serves tests. A helper WorkNode creates it first in pilot order, and every WorkNode whose code reads time declares a `uses` entry on it. Framework-owned time stays with its framework: Slint animations, `animation-tick()` and Slint timers carry the motion F3-582 gives them, and the motion and frame evidence their owners require is kept. UI-side application logic that needs injected time receives a time value or an adapter across the interface-model boundary, never by a Slint-side crate depending on a core crate. Outside the test function of a speed check, a test reads no real clock and never sleeps on it: no `Instant::now`, `SystemTime::now`, `thread::sleep`, real async sleep or unpaused async timer (a paused async timer is virtual time). Virtual time removes wall-clock dependence from a test's assertions; the WorkNode format's run limit, load record and quiet retry stay as they are. The WorkNode gate's clock scan fails the uses it detects, and a timer use it cannot see is a blocker in build review.
+- **Speed checks.** Moving a test to the virtual clock never removes a speed or latency budget the plans set: each such budget keeps a speed check that times the real clock on a release-profile build. A speed check's test is left out of every ordinary test run, the full test run at landing included (for a libtest test, by `#[ignore]` or the speed-mode selection the WorkNode format gives), and its own run selects it by exact name with the release profile, for a libtest test `cargo test --release -p <crate> --test <program> <module>::<check_id> -- --exact --ignored`; that run's receipt shows that the named test ran, a reused test included. Outside the gate means outside the ordinary WorkNode test run. The speed run happens on a quiet host that meets the plan's run-validity rule (ATS-024, ATS-086) as a quiet check that has the Computer to itself (SIR-056), and its receipts are still required before the owner's CI or release gate passes (for example SP-338's CI benchmark and the release gate of SP-344, ATS-024 and RSC-012), with the owner's workload, platforms, thresholds and validity rules unchanged.
+- **Fleet build, never a named host.** Every build and test job, including WorkNode attempts, gates, landing checks of Rust code and speed checks, runs through `fleet-build`, which sends it to a suitable host with a free slot. A platform need such as Windows or macOS, and a speed check's need for a quiet host, is a filter, never a host name. No WorkNode brief, build step, script or plan step names a build host or a per-host wrapper. Each host's cap keeps its slots times (build jobs plus test threads) at or under its cores. No two concurrent jobs share a Cargo target folder: warm builds come from the warm per-host copy that `fleet-build` provides, and a target folder reused across jobs serves one job at a time under the `fleet-build` lock.
+
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2622, ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Automated_Testing_System.md#ATS-024, ContractName:Plans/Automated_Testing_System.md#ATS-086, ContractName:Plans/Shared_Integration_Runtime.md#SIR-056, ContractName:Plans/FinalGUISpec.md#F3-582, ContractName:Plans/FinalGUISpec.md#F3-583, ContractName:Plans/LSPSupport.md#LSPS-045, ContractName:Plans/storage-plan.md#SP-338, ContractName:Plans/Contracts_V0.md#CV-253

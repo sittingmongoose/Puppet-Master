@@ -2,9 +2,9 @@
 
 Source: `Plans/Architecture_Invariants.md`
 
-Source lines: L4623-L4696
+Source lines: L4623-L4757
 
-Source SHA256: `6a2e59530663e7d3c3f5f7768b2702900e96e39895d5b27262c0234e498e880d`
+Source SHA256: `c7874533fc47aea1f9a9481ed0ac7aecdb50ff8b43d5bda9d04ac332c1f569ba`
 
 ---
 
@@ -82,3 +82,64 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Architecture_Invariants.md#AI-069, ContractName:Plans/Contracts_V0.md, ContractName:Plans/Permissions_System.md, ContractName:Plans/storage-plan.md, ContractName:Plans/Contracts_V0.md#CV-365, ContractName:Plans/Contracts_V0.md#CV-366
+
+### AI-070 - Rust Workspace Build Speed And Host-Neutral Builds
+
+```yaml
+plan_unit_id: AI-070
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Architecture_Invariants.md
+canonical_text: |-
+  INV-028: from the first pilot crate on, the Puppet Master Cargo workspace keeps ordinary tests and lints off the shipped release settings (no release profile by any flag or override, no fat LTO, no `codegen-units = 1`, debug info off or `line-tables-only`); keeps each speed check for a plan's speed or latency budget out of ordinary test runs and runs it by exact name with the release profile on a quiet host, its receipts still required by the owner's CI or release gate; links one default integration-test program per crate, whose root `crates/<crate>/tests/<program>/main.rs` holds only registration lines, with tests named `<module>::<check_id>`, registration lines of the same form allowed in `src` parent modules, and another program only for a test that needs a process of its own, as its own target root that the WorkNode adding it owns; keeps `.slint` sources and the `slint` and `slint-build` dependencies on the Slint side, where Puppet Master's Slint crates depend on the interface-model and UI command crates, not on core implementation crates; runs application-owned time through the injectable clock `puppet_master_core::clock::Clock` (`Send + Sync`, `now_utc_z`, `monotonic_millis`) while framework-owned Slint timing stays with Slint; and sends every build and test job through `fleet-build`, never a named host, with per-host caps and no Cargo target folder shared by concurrent jobs.
+gui_related: false
+gui_classification_reason: Sets workspace build, test and crate-layout rules; it has no visible surface.
+depends_on: []
+unblocks: []
+acceptance_criteria:
+- "No ordinary test or lint in a WorkNode, gate, script or CI file selects the release profile or a profile inheriting from it, by `--release`, `--profile` or an override, and every effective profile that ordinary tests or lints build with sets neither fat LTO nor `codegen-units = 1` and keeps debug info at 0 or `line-tables-only`."
+- "Every speed or latency budget in the plans has a speed check whose test every ordinary test run skips, the full landing run included, and whose own release-profile run selects it by exact name, shows that it ran and supplies the receipts its owner's CI or release gate requires."
+- "Each crate with integration tests has one default integration-test program whose root holds only registration lines, and each additional program is its own target root, owned by the WorkNode that adds it and naming the test that needs a process of its own."
+- "No core, runtime, storage, provider, service or interface-model crate depends on `slint`, `slint-build` or a Slint-side crate or holds a `.slint` file; no Puppet Master Slint crate depends on a core, runtime, storage, provider or service implementation crate; and the patched Slint crates depend on no Puppet Master crate."
+- "Application-owned time goes through `puppet_master_core::clock::Clock`, and outside a speed check's test function a test that the clock scan finds reading or sleeping on the real clock, or using an unpaused async timer, fails the gate."
+- "No WorkNode brief, build step, script or plan step names a build host or a per-host wrapper; every build and test job runs through `fleet-build`, and no two concurrent jobs share a Cargo target folder."
+validation_surfaces:
+- python3 scripts/pm-plan-index.py validate
+risk_class: build_throughput_and_host_neutrality
+reasoning_tier: medium
+context_scope: rust_workspace_build
+implementation_surfaces:
+- Plans/Architecture_Invariants.md
+node_compile_hint:
+  mode: contract_specification
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- "pm-mail 1205214208-e4eb (rust-build-speed, 2026-12-05): Jared's ask, the four recurring problems and the asks per lead"
+- "pm-mail 1205214410-0768 (opus-typed-decisions, 2026-12-05): Puppet Master split, plan rules a to d before the first pilot crate"
+- "pm-mail 1205215759-cf35 (rust-build-speed, 2026-12-05): rust-lld against the Microsoft linker, keep debug info off or line tables only"
+- "pm-mail 1205225345-f73d (tools-lead, 2026-12-05): fleet-build, slots as JSON, the wrappers' host-name refusal and the warm per-host copy"
+- "pm-mail 1208175627-7be6 (pm-build-coord, 2026-12-08): the clock seam puppet_master_core::clock::Clock with SystemClock and FixedClock"
+- "/mnt/Cursor/share/ai-account-center/2026-11-24-build-speed/REPORT.md, SHA-256 e233e3afd516377cb325770f0903487695e5d8258f72d20b01d9abd5b333d76c"
+- "/mnt/Cursor/share/puppet-master/2026-12-03-worknodes/FORMAT.md, SHA-256 305f81909300d3b910ebeb404794acd6daf557b33f08f24c61d768c7303addba"
+preserved_exact_tokens:
+- INV-028
+- fleet-build
+- line-tables-only
+- codegen-units = 1
+- crates/<crate>/tests/<program>/main.rs
+- <module>::<check_id>
+- slint-build
+- puppet_master_core::clock::Clock
+- now_utc_z
+- monotonic_millis
+negative_constraints:
+- Do not name a build host or a per-host wrapper in any brief, build step or script, and do not let two concurrent jobs share a Cargo target folder.
+- Do not drop a speed or latency budget when its test moves to the virtual clock, and do not run a speed check inside the ordinary test run or beside concurrent build or test jobs.
+- Do not route Slint's framework-owned animation and timer paths through the core clock, and do not make a Slint-side crate depend on a core crate to reach it.
+owner_hints:
+- Plans/Architecture_Invariants.md
+- Plans/Plan_To_Node_Compilation.md
+```
+
+ContractRef: ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Decision_Log.md#DL-2622, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Automated_Testing_System.md#ATS-024
