@@ -8955,7 +8955,7 @@ def leftover_decision(entry: dict[str, Any], target: str, own: str, unit_id: str
         return receipt_share_writes("per-id-split", "split", routes, by_receipt, shares, own, target, built, saved_all)
     holders = {acceptance_id: set(carriers.get(acceptance_id) or set()) for acceptance_id in ids}
     several = {acceptance_id: found for acceptance_id, found in holders.items()
-               if acceptance_id not in proven and len(found) > 1}
+               if acceptance_id not in sent and len(found) > 1}
     if several:
         acceptance_id, found = next(iter(several.items()))
         return LeftoverDecision("several-carriers", "refuse", reason=(
