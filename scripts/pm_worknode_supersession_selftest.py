@@ -15844,8 +15844,8 @@ def slice_two_case(found: dict[str, Any]) -> list[str]:
         entry = parts[0]["leftovers"][0]
         if entry["worknode_id"] != second["worknode_id"]:
             problems.append(f"the entry names {entry['worknode_id']!r}, not {second['worknode_id']!r}")
-        if entry["wake"] is not None:
-            problems.append(f"the entry's wake is {entry['wake']!r}, not null")
+        if entry["wake"] != [{"kind": "dependency_landed", "ref": second["worknode_id"]}]:
+            problems.append(f"the entry's wake is {entry['wake']!r}, not the slice it names")
         if entry["acceptance_unit_ids"] != ["SL-001-A001", "SL-001-A002"]:
             problems.append(f"the entry leaves over {entry['acceptance_unit_ids']!r}")
         if entry["share_ids"] != ["SL-001-A001#1", "SL-001-A002#1"]:

@@ -4476,7 +4476,8 @@ def line_slice_part(index: PlanIndex, unit_id: str, plan: dict[str, Any], siblin
             "acceptance_unit_ids": ids, "share_ids": [shares[acceptance_id] for acceptance_id in ids],
             "what": (f"the obligations at lines {following['line_slice'][0]}-{following['line_slice'][1]} "
                      f"of {unit_id}"),
-            "worknode_id": following["worknode_id"], "wake": None}]
+            "worknode_id": following["worknode_id"],
+            "wake": [{"kind": "dependency_landed", "ref": following["worknode_id"]}]}]
     return part
 
 
