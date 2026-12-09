@@ -5,7 +5,7 @@
   "complete_denominator_known": false,
   "contract_depth_complete": false,
   "build_or_pnc019_authority": false,
-  "head": "0f6bfb60e8b538619351ec0e2dc9476021654303",
+  "head": "ff2e1d6ea4a40185e240b56caf8fb6e39e65268e",
   "tokens": 6188,
   "occurrences": 40220,
   "counts_by_class": {
@@ -77,7 +77,7 @@
     },
     {
       "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-      "sha256": "93a7145c7377df1cefd6273e0dce72b72ee47afca16c6fe1851ad12b235605d0"
+      "sha256": "c465181737f931c1658b4c4c8ca4b5361a5c0db7b044bdce94bfea6a729be7dd"
     },
     {
       "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/W3I-NEW-NAMES-LEDGER.jsonl",
@@ -97,19 +97,19 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/alert.acknowledged.json",
-      "sha256": "d259a2409b19791577b23a6c8cd1fd23ba2c10d3724732d88415d55c10505d9e"
+      "sha256": "a31f1e31d98ffa358c182f8c8ad1bbc470f56cfb5264b55481dedb667106dc2d"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/alert.dismissed.json",
-      "sha256": "d17b8d2bd564a12d4d73bff394c19b18f2d86c1a117f452ee27b69a44f5a205e"
+      "sha256": "2a17b83ebe06138723e2146b5687d000deb71113ede37634a8399208d395c49f"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/alert.rule_muted.json",
-      "sha256": "1f9e7a2c7c241984a2cc86670cbd3818f035af79f0619255ee9124b85f3250f6"
+      "sha256": "696e8ff29564a3721d6f4a331b7e1e502a54ed7aa9714fb39b7ae1414ffada80"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/alert.snoozed.json",
-      "sha256": "4eec01b4269a830f08fa6465d239c255e52dfdeef58ace68e55ce8cb939431d6"
+      "sha256": "f29064f83dd68847d51212f8fe402cf9a0e126ae65a7309b5f7f24bd0df9ab63"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/approval.chat_tool_requested.json",
@@ -133,19 +133,19 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/approval.timeout.json",
-      "sha256": "d88d7d2552b8d04fc428640f0ded690ee0009cc842afce20075f182096dd2e1f"
+      "sha256": "5ba5af4087309e821ff6be03359c35652b4b8bd8de4dbd3d17e26731f99195e4"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/artifacts.capture_provenance.inspected.json",
-      "sha256": "b1e4c6d2ec7e187ed91a1408c5ff2467e8b841d1f0ee11bc614de5de6f5cd116"
+      "sha256": "6efbda1a79a64d27e52ad1b84639c5be401705b9289db847a306225fe92f79c6"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/artifacts.demonstration_video.created.json",
-      "sha256": "896b35fabd4b8c4380d761c3d49b2688440effbff27cba8ecc69e70bb12c1c0f"
+      "sha256": "52e0c17d96f80696df73565a074aa1900f5965b138d413697812f5921849789b"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/artifacts.demonstration_video.failed.json",
-      "sha256": "50347ab7b781317311eea088101438c3f3311c4ae9677e26334950b67ef89dfc"
+      "sha256": "9c0953cdbe8233fca5d0f6d94e078d3be1491754822908fcdaa50b2710e3a408"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/assistant_plan.build_started.json",
@@ -169,7 +169,7 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/assistant_plan.schedule_invalidated.json",
-      "sha256": "28865a18e805f0e539d506437b3203f8d52fb61a67458047965f6368b31fa205"
+      "sha256": "0811d1a0d6f2cbfbcdafe45819b711226b7ca8e3156321e350e788b17126d7f8"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/assistant_plan.version_created.json",
@@ -181,291 +181,291 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/attempt.completed.json",
-      "sha256": "a215487a5c828d813922a9727dddfabfe88e6cc8f786dc7c2d1ec1db8f6a4366"
+      "sha256": "6b2bc1dbb65538c432ff21561c19e28658e8ebfbc5c8fc38e69e320b3627f4dc"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/attempt.started.json",
-      "sha256": "8d2c2d6fd2522aa31fcd0f0f18554804e9d760764169ffcf99d514e780ff00a6"
+      "sha256": "bb6cfc831dd90ec89356bb941fe0da8a80aa496aae1fba2d6027bc62dd92645f"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/auth.github.authenticated.json",
-      "sha256": "d939694027527ab9082eb739427040dffd733ff7b64ddb91b8da3623d1b52780"
+      "sha256": "5c7ed29d93fd4bde0451e6a6e04a65e173b14e869ebc5f93f3f98762cf954b46"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/auth.github.device_code.issued.json",
-      "sha256": "b69be8798ea9c293bce47cb5bd1c0983f127ec5bcd629906c911971c97268a25"
+      "sha256": "c94086ca00a146901d570bba429ca3a41fa1cd0f510ef36e8897ef101cf7f72f"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/auth.github.disconnected.json",
-      "sha256": "c265d2f06cae966c190b6afdc41a81793e586d53968f96d9f9b4a801f2d019e1"
+      "sha256": "da789e3fb39f1609b904c952114e25c3636674bc5a32a3cda79c85306b7dba16"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/auth.github.failed.json",
-      "sha256": "9ef2026ede75508fb7854aa87315adcb9cb690f1b6f4c6d954a0e6df3bd079c9"
+      "sha256": "5af79d050493857348a56e45935466160f29bde085f9c1b43a5b62285bcbf123"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/auth.github.token.polling.json",
-      "sha256": "ec53a50b4c6938e1dd22966487a72508ffe52f89431cbc8cc173a45c925b2690"
+      "sha256": "43b6d527273dcc4eaf2408c0ff6e889b2bdddd1767dd02d088b69b3f99f7a4ee"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/autonomy.ceiling_checked.json",
-      "sha256": "a92c673db51c5604066855d8618afaad16d59460bc5a5ba8f933e4c554a31099"
+      "sha256": "0525fe9b3f35cfec983cd49fa384ee799226655ebcb728b6236b03a6e68cdcd9"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/backup.destination_changed.json",
-      "sha256": "0218a549eb095b3a5ee5b3d16a788080edd504201972d51d1e96acc33d1fa102"
+      "sha256": "64bf1d2e995a8b2dc7a8a5005c313aab0db3d7d6219ac82d4b6a7870087e41ac"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/backup.state_changed.json",
-      "sha256": "381f1f469846873ee7a351bd6b7197a5925d443e496df75a733c35634ff3b1e8"
+      "sha256": "3c309b9984fe4ae4ba5e4b87f897f36638a4d435998f97d9e260c3a7ceeb9dd7"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/brainstorm.plan_synthesized.json",
-      "sha256": "6aec6fa99d76a4ce1e62dba23aedc01a888264ad9cd7cc4d09511ce6afaec837"
+      "sha256": "93f2382637533094efd56cc15f7b7334d20a60eef7b12a144380d6bac33d7687"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/brainstorm.proposal_added.json",
-      "sha256": "ae5368f1f0dacccc77b9fabaf1b154ceff6d9774806269430babbfc1c7cfca56"
+      "sha256": "12b1dd4619c2d7938a5130bea6ad156030dc1ccbf183282ea742ea09aa19f55d"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/brainstorm.vote_added.json",
-      "sha256": "c49b9a882aeb77faaf17fc41de654c357c79549635bcc26068a38a21d88e3e9a"
+      "sha256": "ef25537774be1cf4ff9d84b7692e203f70198b801fed4d1e183e9297c0bcac56"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.context_captured.json",
-      "sha256": "2dc5744f243a8dccb9dd238b3eecbcdef70b3033b14eaf35aee6220bccb6d042"
+      "sha256": "9ff3f1708f7425f93d911b678010d7c497b17530e91fc11272c1444221b19d33"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.context_share_revoked.json",
-      "sha256": "05635356d07858a8a99176ade46466e386815a496dde144952e3bf81ae1ec6fb"
+      "sha256": "a4f014c2494aa55299db050d4da110c63460af563840376a05302cf00cb37f1a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.context_shared.json",
-      "sha256": "6efb13a1f6a5148d195670bbbed264cfb61a7d8cd0c00b9b64a135fd84a9f895"
+      "sha256": "3136d58dec2c2508d64b4233dd8b8af2367fbe30be0dba4ebf9fde87cfe30807"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.controller_lease.granted.json",
-      "sha256": "dc06cc0731fbffcd6ed06d85ac1f92a05f205b67e0d3d3c5d964b5f5e26cf11e"
+      "sha256": "c438a09fa53383e007e7e965bc319fbdcce4c78c21316978f6bcf655dfd7432e"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.controller_lease.lost.json",
-      "sha256": "c816b9ffa514867ccbe1f0d4d263c802527f876f4fdbd51ce817c69efc84c100"
+      "sha256": "8b709b4ae9e67f1256128bda2b81a31fb168964a942fca376f1a728f6bbafa82"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.controller_lease.renewed.json",
-      "sha256": "f524b83feee64bfbcd0acec5f9fac36b767c5e2a207884195da9f9cd1c2dda2a"
+      "sha256": "848efbfdd609b6e924fc956366a70245e74cb14aa5f16693fe05fc4e543c9bef"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.controller_lease.takeover_completed.json",
-      "sha256": "7f2d320a6de84f818f3c953bd91fc97a96717618f72808051c7bbfb718ba84cd"
+      "sha256": "b4c522cb956bfdd7ca3fc8ca1248157a23bda1e721beb1f82ab6e75149b80efc"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.controller_lease.takeover_requested.json",
-      "sha256": "eaf722eb52366b3aeff778c0b954241a84a7ba1becf5a51c9caef3140cc2830b"
+      "sha256": "68cdd6c3fde0a18ddbccf41e36aac3ac14cf760e9d9bb63244aabe9157399090"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.document.generation_changed.json",
-      "sha256": "969b3e48ddc8302b48ae8d020a8eafcb195c5c2f572fba51c8f600fc6e0dee98"
+      "sha256": "14806c01f6411f9350917dc4074e89dcafc62faf49b4386009dd1d2ce9fa9d39"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.execution_strategy.fallback_selected.json",
-      "sha256": "9bcc8b5f70496b7a5deba28c233379c9dab9ddcbc8941f0e73afe89b7812e702"
+      "sha256": "4dda9caac6115f077d77bce58a4e7c8d35ae4098fb697d56811432a911e94ef4"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.execution_strategy.selected.json",
-      "sha256": "24d093716bdfdf6e160f8ff43b5bf4898f1a0e37fb4312fcb04d5df6753646a0"
+      "sha256": "1e03298e15001d996536404870888bb330707403be3cbb13ec8c5287c180694e"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.navigation.generation_changed.json",
-      "sha256": "fb5bf7ba35e503d2f2f12fe473f7577a105ab205b6cca5eb6d3f04adae40ec4f"
+      "sha256": "88dfdb3a8f69c850adc8e89997de7f8a3fb08d4951a733e32a73124a1ebb2d88"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.page.activated.json",
-      "sha256": "4ea2e3ca344a9a6286a380100b4e64bee204b9c6b976c5b0f616bf2d87465f9a"
+      "sha256": "b479508ddd71bde779506c4fec18f21f122ea20e2adc295a20e9ab77ddf4e8cc"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.page.closed.json",
-      "sha256": "2b08f1feac8d4de5661ad08e63242da6f0112093da780dea727bb50b6d48ac09"
+      "sha256": "d7574b2ce6c25b594760cc73927031841234d03b70cb09b1a2f385836976b3a6"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.page.created.json",
-      "sha256": "e6b5ca3278ffb646d0fd6e3f8b4c0276887eee6aed59b44f2ef175bcf2370802"
+      "sha256": "359e1282a3322e81236a8269504868d378fc6e4cd1282055d1ed770efd310acf"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.program.cancelled.json",
-      "sha256": "b5d5ada8816e6842406027c5e85391e61184adbd10e1e6ef640c997f28bcd811"
+      "sha256": "3bc846126edc2522a25074e4afb6045261bb9d2009b671df242569e7fe039968"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.program.checkpointed.json",
-      "sha256": "df45429f5e470bb4490ab7c99f53b61897b257160c8da0c396c685e913182ea9"
+      "sha256": "8a34685605269024a8f1535342d7ad48e66b8e3d3f5145368865339f9ce1d8c7"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.program.completed.json",
-      "sha256": "8819de3de9b4cb2e64b953377b9a85ca1dea3d3ab8ddc23be6e0cc3bf9a239ce"
+      "sha256": "10b55d8d7ab139e9031a5604dd40e5d9691e75aefdf6ff8b3269e974b675e069"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.program.failed.json",
-      "sha256": "346459a98092cf268a4f1681106774eb5152850465e12ffa62dd0dc2f5779a67"
+      "sha256": "458641446d28fccaedab977ff95ae07613a3b579e45bf00f9e2e4ebeea3da7e4"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.program.paused.json",
-      "sha256": "4cc0e2b2ebbdb5381c7b7dcc7c16201818fc99b62b59e7fd589603bcdab9caaf"
+      "sha256": "cdcbb316b5480f122996053bb54971d6a2484c5000157aa7aed321abe5b6a97e"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.program.resumed.json",
-      "sha256": "0fe63710c6534db7694f2fdf1a4114758242f17be8bbd0aaaa6efd7c575db494"
+      "sha256": "855a17eb02a258d8313aaf1fc6c35623cfb382040eb6cb9e3c917ed8e299ca7f"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.program.segment.checkpointed.json",
-      "sha256": "ef335dfbe0ac4de122d69982ce929fe1e3059a3ea608ba76d7bbf408914e6b35"
+      "sha256": "1f4258c56b02d558482b1a592737c2a0c46fea5969765d19cc3263915ea55aea"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.program.segment.completed.json",
-      "sha256": "90c80e500f6e9af08f7be674b78a7418066ff1ffbc097c77ac7892b281ef206d"
+      "sha256": "9b141b611e396c2d7c5c2d103aadf9b0afe16cc021fa9ab5303deb11e2db33d3"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.program.segment.failed.json",
-      "sha256": "5f8b13cfe7bf5277d4a9758887dbb0832db3ffeeba8dbf0076e746d14c7d4cd7"
+      "sha256": "cffc1c25911a5182cfa5c16867f5e2931be30c7edcecac6e744cadd86ca11023"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.program.segment.started.json",
-      "sha256": "12634eb347801be02e706b13ba9af7ab2481bddb7d227c69b54f2933299c3f4b"
+      "sha256": "4422e96e99561b4b619a50b565ea0e218154e670b739f04b9c12881467cf7b15"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.program.segment.timed_out.json",
-      "sha256": "ab1adc45253005106044bf95a229e98c3179b69234438ea20a50c4018afd3dc3"
+      "sha256": "e73f188a87ea79b56737aa72ea6f53e97c26e64f14fe02c73e9be1121bbcd5b8"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.program.started.json",
-      "sha256": "3d1ee35f6e5555d7a3db61ca41795296ba0268083ae7e59099217694c7fe2dc0"
+      "sha256": "2c8259fa78e9c807e9f6355a4da1140eb8ba6479d0b27261a4a1889d34ffa7ff"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.program.timeout.effect_state_unknown.json",
-      "sha256": "4ce16d2eff1a59d302a8948ba870512f9ddd772d757dcb83c25fdf087bff9904"
+      "sha256": "17c08d03dcbdbff4b2686812c97f5126228cf1d02edfb1af4f013aedea985e85"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.program.timeout.effects_reconciled.json",
-      "sha256": "0b5d62bcef4cdb039530558200aee0618a9bb709116c77c1dcdb55a63fb6daeb"
+      "sha256": "713fd44c85a364c00bf51738bba635a01a30af08ab267dfee93601aa77ecb840"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.program.timeout.stopped.json",
-      "sha256": "0613c22c1860f8e71422f84e58c8f037bc24af294b4c1f199d8a5db40c01a211"
+      "sha256": "dd5b51fa7a796f40af3c30fcb23ef0ca7ee88a764a2bd9aacdb91d88622aafb2"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.program_workspace.checkpointed.json",
-      "sha256": "ad4435c748dc2603da85678350f4cde5d4fcadb74bba40eb33e837e144e67134"
+      "sha256": "62dffcd5e5d21e38febe4060e0f87d1e7e82eb3aa9bed6a51611c60dcbfb9d6a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.program_workspace.closed.json",
-      "sha256": "3704d5ac49373860cfa71aa74f33e94aa246ebd4dd2d4dbebb03626d508bc2e3"
+      "sha256": "a3dd2866ebfab059910e6b36928fe980e48a923ef88cd1c5fb822c00fe7d86b0"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.program_workspace.created.json",
-      "sha256": "b43f2a324fa44f1898ddef3df716d741bcc17ad7d0eb87f8b836f8e3deed34b0"
+      "sha256": "75a6b6bd1e121e5927cd8aa7a06c3ce2bbae0e62755197d14f2020ce08cca61d"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.program_workspace.spilled.json",
-      "sha256": "f712b7dfc0e10a58f047a2147aaf4380e7a865d182c97e250bc5ed50e3561919"
+      "sha256": "4ea4ad1dc5b69646a62d1c0d97d81db74e781a88ee96d33898701af089ff4f6e"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.program_workspace.updated.json",
-      "sha256": "1a541c5f125ae8cf3994b04c3e547586729ee2467d4ed6d7b653bd2560fb8aa2"
+      "sha256": "f101facc0b91cdd3f27f8a9dbca46ebc9bae8d27f33ca71ae1ce6a6cd1626910"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.representation.captured.json",
-      "sha256": "a450c6a28a1f89dcc82e50ee203aee216d196a6bfbb24a384274d8bdbae8a32a"
+      "sha256": "08a95918fb8d61b424090d7dad17c9e3123fa6f58aa00a7e1b4fdda4f3601a7f"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.representation.delta_created.json",
-      "sha256": "bb81ab2785d20099870c9fecdfbe02c54cec3483daaa5ba69b32eb4577072c40"
+      "sha256": "b9cf25b57fd6e179f22c8ec4a92f75c21cd21bd799a37e746a76213a62ca4703"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.representation.invalidated.json",
-      "sha256": "f50ef9dd55853f7bfb6955281ee24ba055f31f62ccd49ab897b951d0338fa80c"
+      "sha256": "6576d03f331dc811972ad6e50dbb6b9464cab15e4ad6357086c2070f7441cafd"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.representation.queried.json",
-      "sha256": "1dd9c35e58b55d418000c6746f044b3bd80e109207427a5ad3d56694cdfe3c5f"
+      "sha256": "444310d386c15466ee159737e8ba49ebdbcd31d9eb5231923f72241370d0d074"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.route.browser_escalated.json",
-      "sha256": "5609dcdf19afdce036127eb59d558ab58293be08cdc5248ab924e2943388de06"
+      "sha256": "8039761120f012dd0b194a9f2f3e04f09aaf1e40724c899e76909bf7e2283818"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.route.fetch_selected.json",
-      "sha256": "7a9f2d66d2eec9c588cedeac99c86581d09782883b0a2285a6f3a0614858790b"
+      "sha256": "2df71578532f543a8ea6927a11c2afb09bc4861467a0d5278086c6916f316ba8"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.routine.disabled.json",
-      "sha256": "ca2d34162c80ae052076150c642beb026e64379dcba0ed83f01c781bcd6b73ee"
+      "sha256": "39a4738326ce260975334fa3a50e27c5371bc36cddb36781e709bef12c008c54"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.routine.generated.json",
-      "sha256": "51ce43a2ad5ae99c23af5864d046fe8c03afda888b5588043b45a1ebfb45fe71"
+      "sha256": "6dd676f0ae51bc88c4578f65c52ca9131de01aa71763628f9cb1b3bfd884b046"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.routine.invalidated.json",
-      "sha256": "bae221db920c15be71275e9382d8c346cbf4ed9877bb68551c157c63a5f9f62b"
+      "sha256": "3cc47e8c48aea1caa495bb19bea6ba825541b5b921e6e5ba0cc48c3150d0a7cc"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.routine.promoted.json",
-      "sha256": "e97315b22beaee12aab79c0afdd118cbaae3eb0304abd46c438e89556a55efc4"
+      "sha256": "2dea3729198effdc578cfdc69579382f07e0585f8df7d7058054fd46fd2400f1"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.routine.validated.json",
-      "sha256": "14a24b6adf70e50ab458195cd45e13dd781a8f85cd3a07313d4a28156ee34745"
+      "sha256": "4e2bb32d929407ea5fc8d7e0ed3b61dabc98c4462276125ac5267c86a8427ff3"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.screenshot.model_attachment_selected.json",
-      "sha256": "55f483af96975c1f239b2c78c3668d09b2b2b4b5d329a889d5250b619037e364"
+      "sha256": "9131353aad76b24d918a964b64936adb0b99c7eee697aba160f44d3f7abb8e19"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.screenshot.skipped.json",
-      "sha256": "48cfd26de88be32954e630ce57cb8a94d8ce8cc3241ed2d82ad613d18976d374"
+      "sha256": "cbe349b4aba56af22bdddc80abace1d4c715d7c5c9e5e397818728145ab96f15"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.script.compile_failed.json",
-      "sha256": "9a43b226f893fdb02fe84117726b0e28c0c1173628e1e758fee9a3f54783924e"
+      "sha256": "d0b132d5db3fb1aadf8545665686ead18c6b727b35e8d321a5fff5fbf7339332"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.script.compile_started.json",
-      "sha256": "db73e179a030ba556c646ed257578205fcc689eb28d824effd67696f7df49be7"
+      "sha256": "db99861c746c1de256a974e87ec065d78db58956263ab7973ae92db03bcbe9ab"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.script.compiled.json",
-      "sha256": "5eede37acb429a2824e483aa9cd883ce214d14612b3a8aecee469b2921bf8a7a"
+      "sha256": "bfbf70a3b77320569e7d986939c0df09d5486593f58bb7cd5b767c01dc3b7a39"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.session.closed.json",
-      "sha256": "577d5f35585c0a5a2aa17d585b968beab361f9e4c0309b336fb7ab3ced91afab"
+      "sha256": "24729329eaba6913e07a7219c9282c655889b7dcee4c390f05ae2995b5aba44d"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.session.created.json",
-      "sha256": "a224c7557512f0a48e9324e69a08d0db9f31dd773ffc4b2dd3823d029f87a703"
+      "sha256": "3b672f6ebcdc06c995e194e4018c48852afd60577e1b715703dd0ffb08962a28"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.session.interrupted.json",
-      "sha256": "19995535853e26657fc309c0720724e93b7139ebbf4da0ac322c4f3d6a5671ac"
+      "sha256": "1cc135111528d03907f0817985917837e670ca4ecbdd82b70b523c090e3e68a8"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.session.promoted.json",
-      "sha256": "f57b996dd901666a62f23e08b54940519585720109cf2d1ad7ade3808624d6a5"
+      "sha256": "db838f320b0a5066ce6b212e5faab0084e000dbbe73cf577321fd3a9cd122821"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.session.reconstructed_on_host.json",
-      "sha256": "25e1a5a1850c1729a9b1b2555225d918418a994855434c0023f9054719f4813a"
+      "sha256": "2dd806c71c762c181b9dbd1a7445a9a4592862c0768fc4ba93b5cac30a833f64"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.session.state_changed.json",
-      "sha256": "00c11125f309ae00c9c84f6e20486a3fb99f63c7cad06ae27dd93e288a084bab"
+      "sha256": "a8a77c91540933a63095c2aa8bf1c23551a0f33621000a6f9acaf516503da5e3"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.session.takeover_state_changed.json",
-      "sha256": "13a575b66681965378396e7e06b876b54a0e0a114ad795614b3917b665419680"
+      "sha256": "314545462b3fc3271491b2f2f9236a7fab3ac21f1c941df40a282e849330643d"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.workspace.closed.json",
-      "sha256": "a6811d746477899d6a891a76dcadb9630c781fd0ce7cc93ad50787e1c651795b"
+      "sha256": "d3689898f7bd016936e0cdb42796dc69da3377bd73e1db943363a3fc5a9d53d6"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.workspace.created.json",
@@ -477,183 +477,183 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bsd.advice_emitted.json",
-      "sha256": "6edca7f872e39a6afc5ab66dafc8647cf003e62924f07e7e85fdb1bffd64a370"
+      "sha256": "618bcb1b24d36f583bc887f7067b98839533a74e8c625dea84ea7c6c61a968e4"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bsd.assignment_paused.json",
-      "sha256": "d6a8da3b223ee0aa61daa4a914dfd83065dc6161774d14e8876412067e33b6fb"
+      "sha256": "37dea3e7469a378c69debb2f3e14a5f8b75398a5fec6f7d52304f6960856bde0"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bsd.assignment_resumed.json",
-      "sha256": "b1679690920de9272c30134183b204f708b82a20eb96c58e0c60b06dedcd93b2"
+      "sha256": "09d384f35e87fa3e5b2ed915b0c584c99aa565cc43e4f8d75faf1d36f37f2048"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bsd.assignment_started.json",
-      "sha256": "e66bd9b6d71b060c3352efc05ad4b275d2cb36d89659327a39d4b1f3ff1349ec"
+      "sha256": "697f78afc5901d7898be810117464734a508aede1f6219679d8933025db80aa8"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bsd.assignment_stopped.json",
-      "sha256": "70d138d4052253d54c9cccb03469012cb16e88886a763db205ea601204ddb2d4"
+      "sha256": "43088adfaa17b3265fa32792c21c08503c34494229e06dd6d69033034297f614"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bsd.finding_cleared.json",
-      "sha256": "37a050342f195e986938ed3977e29483b5b459b0886e87622914f517edbaf18a"
+      "sha256": "e71fd98268547b1b7e6c37d018270620f6147f3756cf5ade4dcd23dcba90832c"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bsd.finding_held.json",
-      "sha256": "b16175d0640c3c8be77f0d089c074c78c429f65101be5234311b2b2f70cdf85b"
+      "sha256": "c641244fc177cab271a75b23740cff320a905d4584e76218b72851595db98c3b"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bsd.finding_reconfirmed.json",
-      "sha256": "47a76ee52b3fb4e2bd60e4b3946d667b65d3d9210326479ae3efd25b71b62f08"
+      "sha256": "68583355d1244d34489f76e8eab8989ba3181c0c870e54787fd5574cbe018f64"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bsd.finding_suppressed.json",
-      "sha256": "d5941a280458670f723f0266a91d8b3572df0899b20a3e2db8ee5387f9acfff5"
+      "sha256": "92ffbbcc758eb0ba834f27f236f13510989702e9b307c9623a5a6c768a2cd01a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bsd.output_quarantined.json",
-      "sha256": "eccbf9358c2a0f2de09b1ffc6f9996209b0bc1dfe76922d56f232f09d2ac2a92"
+      "sha256": "fdb098ffd60868c954fa11e7de1c421ee89a9d176954e1ed202ff4771ce31a7c"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bsd.policy_changed.json",
-      "sha256": "0d7a15f06aeac475457ec692f0a5f990a1e384fd6ef52bbea3615a803653191d"
+      "sha256": "013696f71941a5967f4200d18dc69f4946760faa30af8cfb85ad9b7a118f73ab"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bsd.review_failed.json",
-      "sha256": "8a676b4518c3267c90a72f820f660a44aacb69a28b9c47144157f11c27b20261"
+      "sha256": "a7ee5c73d6a833fd2cafd018405a2986d4164cb48098d68c885918673d272f3a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bsd.review_started.json",
-      "sha256": "2509bfb2736628075e3f6c47a29452dce56360385cdda4885e156651c715553e"
+      "sha256": "51925e682d60ee4bafc7e90573dc87190d9aa70c9a5551c2099883eb90ba65fd"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bsd.review_timed_out.json",
-      "sha256": "4bff610ef81e918e9f2a4450b4077f6fd76fd2be9e43e6c67e962c01317208bd"
+      "sha256": "921055079e2ed5a03c87f8d013df72f5c3420604fde4e7e80c28060b53c6a9e3"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bsd.workflow_binding_created.json",
-      "sha256": "b797d745c9f2a26d46fe00ded77ed5e4360abd42420b27868068d83f514e9954"
+      "sha256": "905a84d173b58612bf4601fd5655e0b2464f9a824be08db8b302e8c1aad2aa81"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bundle.annotation_state_changed.json",
-      "sha256": "5305a7cd0bf69e290f71b2d3d974e0508d9109fe3b5847c5a5ad112fc1e804d1"
+      "sha256": "b46d4948a6bc86887de32e9e1b7c2945669bb1cda1541d0b4e847165024f220f"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bundle.note_created.json",
-      "sha256": "fdc7e52426c28c1fb959eb66de8633b74c32387b817eb16cf1c3b3f541a8c435"
+      "sha256": "b90a8a9f19d78790324ae9ab62e5e3edbcd9e5f1a6e6dfd16a8fe10657fa68e3"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bundle.note_status_changed.json",
-      "sha256": "c5d51048108d28230781e79fffc7e18923bc2814317f0207570c4f5dbdf14e22"
+      "sha256": "4086729e2fd6e1fa8138838e9cd6da9453252bf19716cf7c274ec1fc52e84021"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bundle.revision_completed.json",
-      "sha256": "11af755866e3f454be07a0c15aa28100f76e443adea6e9b9e34c04dd1fd8f7a3"
+      "sha256": "55c3b37e8a8233060adb3ce473df886ba1155767075e586ad166077787073530"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bundle.revision_interrupted.json",
-      "sha256": "729208bcb40bff0ee79624a54d4a5210c00a3a66debba298365bcc05ff5e8e7a"
+      "sha256": "fb681d56a4576e1bb550261fca56c9ebbcce5cccc012d113f705969bac2850c8"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bundle.revision_requested.json",
-      "sha256": "7592dde1f699cf9b310bad080e3659263e0c5521622a0af55c3065e3b342fdf6"
+      "sha256": "e0437915b8e7c4ab1db5c670e46f981efcc8e125a113c9d0e232e984e831456f"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bundle.revision_started.json",
-      "sha256": "4ee15470e4afda0b5bff4f8c312fcbdfeac8278481f5c572a3ba8c7dcce3488f"
+      "sha256": "91bb17bee113fddb92e78040237415fe41ea05503df6220ecc94f0e2a515e44e"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bundle.selection_forward_blocked.json",
-      "sha256": "6ac80dde801931f94d1371919fe56296f4ee12c2dacb391519d2cf78c100fecc"
+      "sha256": "43b34569ece856fd2d1cf488960e4b2bf4861e02aaf3d916341a7abe90f9312a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bundle.selection_sent_to_chat.json",
-      "sha256": "4db342fa16c317ba153285f21786dad3a043a2f259b66980c970346e93ef76d8"
+      "sha256": "d33aaf0fa823542df26c2f621a4c473d7b39312443e85e69f9a35f27132c1b70"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/catalog.install.completed.json",
-      "sha256": "0f137eb74fdc14bffbc84b50f728711a1162a0dff82519c8f5262d24d82125b1"
+      "sha256": "13626fa9867437d963ee1a107add0c2a616fb3d3e1a0c1a5898d4db9f65569ec"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/catalog.install.started.json",
-      "sha256": "773c54d610bc93e8ec3dc5b4e4ca3f9ba1474ad96d64ea5444115143b5496db7"
+      "sha256": "ce7091663d593771f44e4b6ee208ca6c5a7d07f99fb14df9ab17421a7bb439ad"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/catalog.remove.completed.json",
-      "sha256": "47d10c1ab1f25f19a2fde36395933b99b9c88f3f6c7ad7b9f209d92aaa556840"
+      "sha256": "d52b0ad891a1de63b536deea37e3031ffc20374cf8393356a2d7ff734b8042f8"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/catalog.remove.started.json",
-      "sha256": "7ad11c90a39ad7cd934c07c1e1c0ef6ff254f6fec0f87464731e612caa4c89b5"
+      "sha256": "7b91dab3cc60444ae286b6a96a0173aaf76ccee0631252e1464673d06420bbc9"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/catalog.update.completed.json",
-      "sha256": "d37cf8a0808186fb4435674a3ba8b5928740a2767fe0aea5ec864d9ffa31cf21"
+      "sha256": "bb801205db6d9ae443df8a28e4bf67e152f92ba968c4faa09170fbde7b454539"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/catalog.update.started.json",
-      "sha256": "cace3caf9484647b908d05df42c21f930084d29fe68c894339c4bd592ec9c75c"
+      "sha256": "6815b5d858e49e51c132544a91b748f365d48e52f5de20f2eeb53f5c73efe1ed"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/chat.message.json",
-      "sha256": "1abfed46bcc188e84c2ee438ad6520e8d0268da88fb392f4c7cdca47eb0ff159"
+      "sha256": "6260278bd7b94e3d02f45b0790a4b8e18e0523a44112af042daac21309b16c47"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/chat.response_stop_requested.json",
-      "sha256": "a22faf12f6f05a6b6b8007f8e01148158f2dad698681d8d7938cc002a1e37f98"
+      "sha256": "262819d28936051e3e8398b4ada1d49c13335224c72ca05ca0e7e1973fd09947"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/chat.thread_archived.json",
-      "sha256": "eb20f8aba60a2db6c3eae88e254fc649abbcb3575251635259c0eb9ebe0b773a"
+      "sha256": "191c210c3cf1677e1f53a64419aec627e8a84bc8eaf972fcd441bea84120ef62"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/chat.thread_created.json",
-      "sha256": "fc724123b53e383773ccf397d0cf585f2ac6fc3b77c63e4aed8533173f47e0e6"
+      "sha256": "859e7754c6bc1ebf1eea79d41112515a293ad0009447d21b1b65edb896b4dd11"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/chat.thread_deleted.json",
-      "sha256": "ee11066f4915c901a9fada2199be8d5679defc942cc72a120a664b79d24ed328"
+      "sha256": "b6bebb5280b64efbd21fc5978aa79f3960257acd382012a882de4cbb4f9d83ba"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/chat.thread_worktree_bound.json",
-      "sha256": "58177059d719f8e25eb0e7f3a548d49698c0441e92e41af59f388a66b66a0e9d"
+      "sha256": "acda9dec587508f42d927e335e3a6d536baf80c8dcec2e4914483de6722fd32e"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/chat.thread_worktree_create_failed.json",
-      "sha256": "45bf8cd99833cccc755b3fbd77500a94b5811538e3e6f8ce41fa3c1e99e780bb"
+      "sha256": "1c8017de62463bf881313e2e62bba9993f0831295d6ae68e02f1b08ddc7d1d30"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/chat.thread_worktree_merge_failed.json",
-      "sha256": "52b6732838f6fd4a949ff3436bea522ccda136d69e5cd6114df7f6664dfb72b6"
+      "sha256": "d55409ba38e3070aa28ecdce1714ea076ff12d44f3c680c03d50553d53c1c4a7"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/chat.thread_worktree_merged.json",
-      "sha256": "3e89c84d046f2f101d7d1cb8b929570671b635f9a61dea24e9a5d03dba3e017a"
+      "sha256": "cce696752305930c944154a002173b9ab007a43759a3f3ee97268b512b286ca1"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/chat.thread_worktree_pr_created.json",
-      "sha256": "72b364d615662f6d65674ba9fc9b77a82f8ca7481406b127e1a56305a0954459"
+      "sha256": "0a37df526d99febd8abc082eed3a1bd7dd69a433d7a7a26047889ca52c89c197"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/chat.thread_worktree_pr_failed.json",
-      "sha256": "3213090473c00b7d960f9daf3397c3ea733efcd404251453aa6f0de59175dad1"
+      "sha256": "4c3b14fa89700e24d0004e7e632b5d89a73df8957ba417d2de5fffd02d08530e"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/chat.thread_worktree_pre_merge_test_failed.json",
-      "sha256": "4c385c1abe8ee03a129abb63b3348bf3ab6cc3b30b5685390f5f5c8fd8e80373"
+      "sha256": "a45fd6afc17bcb02b7beb3463de9d01c9d9a84c2829e35384d39215a9aaae2ef"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/chat.thread_worktree_pre_merge_test_passed.json",
-      "sha256": "30fec8a29980e63661355e95f89305425008b749c0b0bac9082d3c30f77a8cb6"
+      "sha256": "0c89c55fde7eb3803c69d7de1b5d014ba16bbce756ebbc06c5a55b133bd22486"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/chat.thread_worktree_pre_merge_test_started.json",
-      "sha256": "f39b774e21e348a6b971a87534397dc9527ece1a882625063dfeef28f403c3df"
+      "sha256": "6b94daa2531586e37d597dbe00a7fd784304cf9022b6cfb45b25600cee8d485b"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/chat.thread_worktree_renamed.json",
-      "sha256": "96b556c1b8d9ae521aa28f12723b4fb72c01201791ab343bad5009d470497375"
+      "sha256": "3144560835d5f5ec8f24b47704e5b62e1ca63d5e3e1a9737d346b55af0d611c4"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/chat.thread_worktree_unbound.json",
@@ -661,83 +661,83 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/collaboration.artifact_added.json",
-      "sha256": "f8adc60f9908b136912a59d55ea83a293264b2b594538d275df34b880c23b318"
+      "sha256": "3ea54f6b723c3b6ce00a69aab6625da3a280217e58196ffd020fe7af617b2e02"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/collaboration.cancelled.json",
-      "sha256": "5ef08a34bd0d331ce0eb9f582a74b61e4fb67efee086b4d53644d9b5fd843e91"
+      "sha256": "ad5d303b50a0c63dc5a72b167e934231df16cf0c9e3c254f115bea2890c594e1"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/collaboration.completed.json",
-      "sha256": "eb0e874ad220cbdf07a8787660200dff7ada128bd0f4f8f9cc357944c834ce90"
+      "sha256": "69a77dae5e81658cc57b60018293da23e66f639a151f7c2d21a4bfa17735b548"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/collaboration.configuration_changed.json",
-      "sha256": "adcc4e94e6f6122fca9d3c9814b1c614d541b1e60f733a11954bd7952cb632dd"
+      "sha256": "56b2975df9c0fe0d73cb24d21515887cfcca5ffbc20bef0df211037d2f549b01"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/collaboration.created.json",
-      "sha256": "2c795a81d3e120077ae06317649d404789f9febb509dd8b8692033da58f2e9cb"
+      "sha256": "1ae7c61e3da2633becd4186507efb898685acbc97fc91213467541dc86a28e06"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/collaboration.failed.json",
-      "sha256": "81ae8963fa3cfc4e9f9f4964991e79306f924cb14e8a3932d7a4eb0d82ab43df"
+      "sha256": "f07d4ca7839aa7de42e72dba049681a7c6c13c28428f12fa002e77ce60ad46cc"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/collaboration.message_added.json",
-      "sha256": "c128bc1c675db24cbcdde37122be59c224a86ef51a8392ab055bf8db96141622"
+      "sha256": "28830bf6de3892f222c25d77955abbca5960509e4d9bb271c9b7959e3c598b51"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/collaboration.participant_completed.json",
-      "sha256": "5ebde7ee08c781d411103e3f338bfd35f0da9563843220a8656794ccdb260cf4"
+      "sha256": "58e4fda166aa67502cee2dbd90213b0351b2869bab847cf818f266d88d12bfb1"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/collaboration.participant_started.json",
-      "sha256": "9e23faa1fad46b1b5ee0bede64bbe46ded015c6acc15d1f9702a9f6dcb9c5137"
+      "sha256": "9a735ab75ecff04f0b8e05d11bf0f1b66fb502f379af383f451601f69b930df7"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/collaboration.paused.json",
-      "sha256": "d61e9a1c7f23055e94929aed6d84e4e404f9d39651a41e5c30f8e22a012d782a"
+      "sha256": "c562b600753e3a11ae5cfcd4ef87e332bc17538d71483930185fa784449b9e9c"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/collaboration.resumed.json",
-      "sha256": "6d99079679f0c2f8051045fe4040a930de8d8b4ae49ce81c022347bfe084d24a"
+      "sha256": "7ed56c27cacd873391e2ab71bcad9dadc02f80f9880e108c23c6adda8563e665"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/collaboration.started.json",
-      "sha256": "0edb2a00ff40aeac620dc9d700f255112090adb50767b2d8fdc0646e1c8bfea1"
+      "sha256": "4d644b94153c77622cac394805fa431f68d58d7b87988526a913b9af80bd472b"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/concern.assigned.json",
-      "sha256": "3805703f0986681d73a53fe2d21e38f346152d18503dfaec067f93dd5c531333"
+      "sha256": "e7e0f7e3f0cecd579bd0c52b1bcf95954b305e09e312f1a0aa0d6954a686b6b9"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/concern.created.json",
-      "sha256": "430213ffd67574d11a0c8209e73aecf53b47a547692221494fb9426598e135a8"
+      "sha256": "299ccee1b99907a11c535fa34b130457d9f209e4ad577547759ab4b38c564219"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/concern.evidence_linked.json",
-      "sha256": "bbbec3607aa84e5c3ab6f17172e62592fcf77008e5354229bc53eada81937d03"
+      "sha256": "66b4e37d1c766c86513a5b40d0eb8dd0a4e3c636b29d2a2c15a78b1c86f6dd8f"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/concern.promoted.json",
-      "sha256": "e93fd16ab49ef48ffbe9c01baea7fbcf0e695ef98adc1f7c638601eb08a758ab"
+      "sha256": "6a5f5c6f4fe5578cd21c83a2c7b1f4711e7c56df4e2eac8f01b292c6f54ca082"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/concern.reopened.json",
-      "sha256": "cc9b86fe348c541342d9c8b97e638c64f40d4f6f30db12b9b9f15ed76fa1c08e"
+      "sha256": "04f57f42cf7eb4be26980664f28beea0d5e1536fef47baa15aeb0df7cbf4ab2f"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/concern.resolved.json",
-      "sha256": "931839cd69b05bd1424789e5871aff354284d86533edc9a4a3435bd80a81b453"
+      "sha256": "dc12e98b49faf1d2b1ce670e08ebea597f95ee476e11e7398d47f38c8a4cdd27"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/concern.updated.json",
-      "sha256": "0709f8cc44acb18877ec003b2368e28b3a2a196530fc188c8e7fac2f17f2ee00"
+      "sha256": "1a75a664653fca43a9152c05c6c8199cbc7a49154dd1a836ee3de5c6d74ce56c"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/config.migrated.json",
-      "sha256": "be88b37cd8062f4d939c72ce9a4d19a295748412edd37c4b998b2b6ea2165bd1"
+      "sha256": "6ec86a449594139dac928b7a845b8fe16cb62cd3e07afde6817b4ef3e8d05f5e"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/config.validation.failed.json",
@@ -749,35 +749,35 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/continuity.actor_identified.json",
-      "sha256": "ac4058b6381e13f230f0a200e470899af5ed57e93d36f07d728ddae2ab711420"
+      "sha256": "9b0f707f168534925ed97e1a4045b43bbaf7ad78380813d3a201a28fefb39b81"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/continuity.provenance_recorded.json",
-      "sha256": "f1f4412c8ba0a8fff10c76c88c87489a50b31735041efbb68736475af8e9086a"
+      "sha256": "d710bd26acc835e0568ddc5f6eb19ff7309893e08fb6740894159fef93787ad3"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/continuity.redaction_applied.json",
-      "sha256": "ae3be4a9dde779ce6c706a155d6360821a09593ca3975ee88fa06c2b917ab073"
+      "sha256": "1a54150cb7f9e82eb31427923d530dd469c650a751051c7ecf1a8ebd99271b60"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/continuity.replay_checkpointed.json",
-      "sha256": "cbe356e2f33d9e3fc0ddf4e7ce5230e27c0b6bf9d851aab160fca4f98407741e"
+      "sha256": "facc3d130dc8b572136df611c5116da1c87a44f079c5f5a4fdd23efc30921d3d"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/coordination.agent_aborted.json",
-      "sha256": "1f8c8a77e2412970740df8dda1db75a7b86d56b414b98563a33136c248ee0401"
+      "sha256": "c801979f66eeb80b4c8e73525bf17aaff0dae1e42d0273f6eb10ad6e5170448d"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/coordination.agent_crashed.json",
-      "sha256": "c194173598fc6df59190c41c22a9b4606fa5a5e2a46ca2f895bdc2c5986f1643"
+      "sha256": "8fbdf34e42dc86bfb65b87c11b0cea0928822ccbaaa56ff0b60ea5cb9d7abf0b"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/coordination.agent_file_ownership_updated.json",
-      "sha256": "e59d20bfbd5a8f406702538becaed3f8281960fb1272cb269cbf23548786d8c3"
+      "sha256": "f6036207938c7c4634e94b9845804b427c2bd1e78072b3fa32afd3435f839c77"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/coordination.agent_operation_updated.json",
-      "sha256": "37a605b416182135e3ea43340fae65af68ea1a2e498dfd678e65b45f693ea54d"
+      "sha256": "4ba18b97874e00366624595470c8fec5827ca10124058ee3383a79d51f726d2f"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/coordination.agent_registered.json",
@@ -785,139 +785,139 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/coordination.agent_status_updated.json",
-      "sha256": "ee143c415c5e7d90bab39c3d18fb2398064e7cfee554b41375ccb7c24927e98b"
+      "sha256": "00f13ecb57db08d37d90ecaf546ca0619f7e73e0f2a523c619a532806c9f7060"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/coordination.agent_unregistered.json",
-      "sha256": "19cc5da412ad98b6e263e4b3dc44421d405be137b399fb38eb9bd66a1631f3e8"
+      "sha256": "d5561012a8f46cd8ad2f234756a096cb6f3e98fabc977f94c80cae3e6f4daf97"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/crew.board_message_posted.json",
-      "sha256": "0b3f2b1e68b1f2e2910bd179ea6e1ad28ee90bb494b6a728c8849f3cc64d33e3"
+      "sha256": "c09ac6e244d025fcaf7f0a354329ba69146434b55b10968ff7e63e2e5858c35e"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/crew.board_message_read.json",
-      "sha256": "d0ff5364e73585c2df6823b5ed7d54f44f95d9c3f6e86b606ebcb3e4068c7513"
+      "sha256": "a1e758ca92f438f6a9dd5de1455b759772e6b822ececc6642f1dfea36da05130"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/crew.board_messages_archived.json",
-      "sha256": "f1fdb5f083eacc67c6f5eaf39ecaf7520e0f553891dbbf62f493dead497d2690"
+      "sha256": "41588c9c1580d37c1b0be242d4d42fec8e5b45744dcc40752d35c5c0870b728f"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/debug.investigation.context_item_added.json",
-      "sha256": "48074212423c3d68088193a997c31fbe7657c7d6df0fa20b4feb611af05268f2"
+      "sha256": "b127f513a95303b712b2b657d6c99bdb4cd4f3e5491f623d48b66446f8e2a141"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/debug.investigation.context_item_state_changed.json",
-      "sha256": "d7f7ca5e8991fe037db7606ad5621b27dbc81dbf8ee854b1e7ec5d2cead2bbbd"
+      "sha256": "4fe3e4df9ea41496c507e55b95265be3203d8401782f126ba3425ac99e802c4b"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/debug.investigation.exported.json",
-      "sha256": "2a89253b0f19d13532148e4c42c185c7d1167a9e23eaf259fc379de019b531e9"
+      "sha256": "33e7c9db28d523fd50277fbdb58849ded680f1aa98d1ec5d535e721e062fb039"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/debug.investigation.imported.json",
-      "sha256": "d61ec319508ebc0f688a6009d6af3a6bf6d9e4dcf2c088ecdf93c874390ef88e"
+      "sha256": "3441fefd8abc199b448159e22af078587e7cd51f31e498a73fc93c7bc76fc802"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/debug.investigation.instrumentation_state_changed.json",
-      "sha256": "558afe0adf350acd2a826af4550f20f103a472f790611284bed6167e37f258d3"
+      "sha256": "168be6f1fd5b2916530df02a31c4bedc2c6d7fbbab90cd9ce6e0682b89ee69cc"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/debug.investigation.started.json",
-      "sha256": "f50779574e757e4145a49697eb0c04089b8f2d00797a5347401b134c2e8ba880"
+      "sha256": "4397a6f4845ba80dcd9592f1496842933deec410d1ce959ed346976945dce646"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/debug.investigation.state_changed.json",
-      "sha256": "ad1e165331ccf9e060195a5cd9d9fb26aaf412152c3c064426c991210d787585"
+      "sha256": "a0c67a998c6dacb90c2c9cb50a01f0c5288e6af1156a4019f9d90cdaa7a96963"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/debug.investigation.target_bound.json",
-      "sha256": "4936de41f0429202d1a9305303075b3bb3b5c773e1a1e444efd66152202ba777"
+      "sha256": "743c27db0d63113742ea50cecbb374194075b7bf44ddc852f832fee4306c2528"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/debug.investigation.verification_recorded.json",
-      "sha256": "514299945209cacf691c39baeffe5b09365fdfbbad789d59f04dd6b0ab371fcf"
+      "sha256": "65eec485ed88e88afd0e48e60d434732fdd9180abc45803c8ee4559b4770e990"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/dev.session.restarting.json",
-      "sha256": "36d8ca625e5e05002594adc6dc376d7db0d2fcc1a3c2812fe0f38347da77165a"
+      "sha256": "19c390611bf598e346c6ab4f60e40d814ded01dae2b8ad39b6777339b90e6f26"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/dev.session.started.json",
-      "sha256": "9ca989fe468d3f3f3126ab73c6dfc7050197c6f7d9f3d6dee7719ec7a05ae15d"
+      "sha256": "9590f091d6f03dc9962f7b77127287b27b7991090739dc3b22a81c38155757f3"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/dev.session.stopped.json",
-      "sha256": "b9f7e68fd19ec01ab42e929713665017de2497d18764458cc4635bba985d68c1"
+      "sha256": "96e34f2f5db185c80baee0ed8d09aa70d36073c0258c625f5bb1854ac2c0ab50"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/dev.session.stopping.json",
-      "sha256": "1f62304620b161fc36df6880c4d1daae4fedee02bc342ae337e6d8ab43e917e6"
+      "sha256": "97cafaa3a85e2847d1f5c955fdc4a16bc960cbb3460e6642d76aa30c58551f3d"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/discovery.backpressure.json",
-      "sha256": "3153214c1bfc21a349f31f6752930c090b76fab72031a3296854f2260f192105"
+      "sha256": "58ea89f0bc0cbdc397137c9b397e38874e7fffc8c45998bf8942f4899b511b53"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/discovery.candidates_returned.json",
-      "sha256": "ae3373306439d60aa2ceda602c802a97e5319fb752d1efa9c6acb7bf377f34cf"
+      "sha256": "d76c7b6f7ff9f8de7f708f12842ed764c7822a50484c4fc07e50fe488f0ed4ce"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/discovery.disabled.json",
-      "sha256": "18591fa4175b60ac3cc43293c6fbc88cda11b2dac2afb25a7db887b5c81747b5"
+      "sha256": "c4009738f42e3b3cc98d6b0b7ac4bf10c39bf449e4f5234387cf693a23b1122e"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/discovery.fallback.json",
-      "sha256": "24046498dc9d45aa10f5ef0d41082027142f1cb95d21cb4f56737ab66ed3b3f3"
+      "sha256": "f5c565f4eec1f027e65462e5db51d611356720643a81005defa3c2715a393b93"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/discovery.invoked.json",
-      "sha256": "6fa66eb75f519feaaf9094ca478480682b3aa06647796ab468cc86286b3163fa"
+      "sha256": "924a0e3d63204f702f40df99cdcc71e25375892d0641e35adba8b400d20d4e5c"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/discovery.selected.json",
-      "sha256": "a834440f7f3cb3911bf4fdc57712739135cbec01ce1ecfe87e063e51b22730f6"
+      "sha256": "e5fab871d9b7f7c320b08cdd2f8310ad8ff16b7291840cdf33909e909ca907c9"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/discovery.unsupported.json",
-      "sha256": "b96fa039f5630d9c67d16ac155767c5dca9373214294bc42728bf9c7a20648e8"
+      "sha256": "b3342a5060ccff357d230c9fb318267ac6e26724acde862553d30dadb87f647a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/discovery.verified.json",
-      "sha256": "d9cf91b282367d72dee7026bd2cff9e89c75db4f5e460d5b617767b966a76764"
+      "sha256": "92324d68e0f971b3da6d5ef739800587df841a3442a1f1dc77cea72123ab4ad7"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/docker.compose.scenario.deleted.json",
-      "sha256": "38eb55c516f9f876892f7fee967ecad1165f65a74523b7851432eb50d379bfa9"
+      "sha256": "ebd8e432bd3368e48a2c3351d0eea9c4069e21054a8dc03a4ecaf5dea89b158f"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/docker.compose.scenario.edited.json",
-      "sha256": "7bacd7658b27785317e1dcf243cfd8b2d8620adb785284a01f8e04a80a1c6f8b"
+      "sha256": "343badf729d1b44737ee6d85026ff91fa249f9db591fdb1d3aa2c6ee6514eb4a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/docker.compose.scenario.run.json",
-      "sha256": "26f9b9f586374e1b669c478cea64c4d4755a9e0b64aeab7b2189e8cb996d22e8"
+      "sha256": "8dd0445328c91789bd6e7cb0b88d6b4305d8fdc5878de3aa01ac63f0180f255a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/docker.compose.scenario.saved.json",
-      "sha256": "829e197de37a02fc85c9d8bbdee3aeb4a4be3cc2c9ac408fe5e09c1911d3db09"
+      "sha256": "6e85518ea50bda58289013e4214125159043500548b947d0cd6e214e3e151dfa"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/doctor.custom_headless.checked.json",
-      "sha256": "2e2b71a82f18328f3ff72c131b0328587ece084e03ea40a55e9f5a7022362c25"
+      "sha256": "04a28330131dd78d622dbf0757200fe9f3cfabeaad152314b50647928072d931"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/execution_window.created.json",
-      "sha256": "945f5961fb44d467a52ad34988bf4094c34c3d8198431685453592bcf29c8cd7"
+      "sha256": "09c8663fe49970b5c7db3d6078d7159799d8cb5ad0debac477aec2752bf9db50"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/execution_window.invalidated.json",
-      "sha256": "11289810664d81d96c745f8d130424a4c00a93d92d971c3e4e51c34d84befd92"
+      "sha256": "7508d61ad3d04b5bff06f073a3b68a783fb056acfb1db14e5db85b2cdb4aded5"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/execution_window.updated.json",
-      "sha256": "ea0d387044b59db3d73f1012489c48d6ba5658803ec499909904f9fa7b88c378"
+      "sha256": "b02a4825348abfabdb76e6e99591fe57bb5743429664ede7135a114d489c760c"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/external_research.budget_denied.json",
@@ -941,239 +941,239 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/file.copied.json",
-      "sha256": "b62e4500268dc0b69522701a4da1ad00782c547ab3572ad7a012119e68751d3d"
+      "sha256": "18721554c0e2ad3258b0f871bf8eefd692283841e10e97d1b8e3832ce90b8a23"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/file.created.json",
-      "sha256": "6bb77ed4d498a12f4111ce2c19c9244501b1ceaab3b2fef0fda90a44d49ac639"
+      "sha256": "0b4a4ebdc2ccf241b0fea99ec2b91cf2713c8af8f0d1e6871886d266495f4792"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/file.deleted.json",
-      "sha256": "00e12d69f1c406db187a2cb48a3b03f4668817b3a2a200cdaaca28a878710cb6"
+      "sha256": "110a345e7740e9d666fa9937adec8fd40f1db8a6e0015cbdaf1468df7837692f"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/file.exported.json",
-      "sha256": "21ea29397676e835e76711f4a7fbed4998904ec306164390430ae27b02f6b85d"
+      "sha256": "dd25fc00d2f262a0f181492d480faf6acd4070dff71b819ef4dcde3dc41aad29"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/file.moved.json",
-      "sha256": "174f821c1a16841d29628bf8184d08e79bc8c26a42f86ac874247b23b7d1ee36"
+      "sha256": "91fd6c7a34700cf3c99f67a551da5fc0a324814e20005623e0c4b9b19eac80ac"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/file.renamed.json",
-      "sha256": "e1c80e3ed583675ce69ac01d935b9934509d3605d5356ef2b80726d49656e0cb"
+      "sha256": "1d7c315accf565f2060d05852ace3d3c31250d649893bb6ba408aed7e3dd19fe"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/filesafe.command_denied.json",
-      "sha256": "fb1d39821df2a9bb3ccc6de4e45f0aa2f22d32c005a7833a569096868b3c5dac"
+      "sha256": "6eec54925e9f53b658fe839e170051d67f5b20a1f7e8349dfc5549a6fb12a72c"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/filesafe.destructive_override_denied.json",
-      "sha256": "9a8d022c0f61ea099d198d0b42b38f4e200a2d1d5d350243e20623cb2c6d8f25"
+      "sha256": "261049199867544b1e7c7a65ad354d2c81ecc13326c7a579e8b5611d66705058"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/filesafe.destructive_override_granted.json",
-      "sha256": "190172165cdcb9bb829a495cf9cb7602fd16d5066911e8c12ef93eaa7390ab02"
+      "sha256": "b1d6c4a2b59e3ae467567a55eac8bf6e5c424da54aa71f37e92493e72034dd3b"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/filesafe.destructive_override_requested.json",
-      "sha256": "838841cfa4f80a7205f7770a8e737f03a87ee55d3eb016aeee920bcb0f0fe327"
+      "sha256": "3022fab43a93f59648c1b83621c06d82d07545253569934d83e70d16ad36ed00"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/filesafe.guard_init_failed.json",
-      "sha256": "1164f22c4107043e2873dbf727f19ef5bea8b760f60e6acb67076058abde00f3"
+      "sha256": "0dd6bed316ad98cff31c88cdb32e76010087d9c3c47ec08dc286c003bc025a60"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/filesafe.path_denied.json",
-      "sha256": "5dd8d2ce88d8c6f7008d06f1639464372f5bd454378162b93d43c52f21b8caa3"
+      "sha256": "b14145390448c339850de95bd4fdc6ddb2941bc0cf76d10045a5fba469b9d5ce"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/filesafe.policy_degraded.json",
-      "sha256": "21c589271d24f7b1748e83d44157e8ecbfbd60c14f8be64521668f6728a0cd51"
+      "sha256": "71ab280cf0f49a8fe79bec478c01ecd75d185bd27271cf8e3f80dc3352deb050"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/folder.copied.json",
-      "sha256": "d67f051cc6d03792e028bcb3dd0b04eade3628fbfdfe9168c7c70337164bc000"
+      "sha256": "d04bb537e38e13f19e388f45ac2ee43e577d0fbdc80e6c7dcfc47a0a3d925ebc"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/folder.created.json",
-      "sha256": "3c720a0338f844b87711a880e1f4e8b43c7653560c1c5f32b446b610e972781f"
+      "sha256": "7a2a2b356880a31c37381b3dcb4ac01f726d2a60d9f8c050d4e20c86661d00db"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/folder.deleted.json",
-      "sha256": "15858d797852d8e33076b98a0b470a066bb0129d79d2575484daaaaaa7309525"
+      "sha256": "52b4fdebd84b4be6217ac27e67135a4a600eaf9d3895f9b86ca7bb354c6b076c"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/folder.exported.json",
-      "sha256": "09e92c53ee6d9b7d815ad97e4e4c32f437373afaf081876d7dc84217b764ee3c"
+      "sha256": "779b9324aa8ebed43e78283781e0780f20dc7de4be85bff7580f743d657e113e"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/folder.moved.json",
-      "sha256": "69b8e6f8c4375515ee4a9926c840577e3e5e9de31c2988a20b535fd80de10633"
+      "sha256": "e74b3b360b057d888595030f61a3253263da63f6a23e3cb737d554d80829b02d"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/folder.renamed.json",
-      "sha256": "3d854bb842eb09e07e5066461401759f55e5112411475fda56849945d2679fa0"
+      "sha256": "df8625d52087f422c52fa4da8b14a4ca98fca588a5a3480d088ecc9943f319af"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.api.compatibility_changed.json",
-      "sha256": "cc4a2c40966bf478941dcd52ad46070fb62248186dbe9354e58155e6b4a26927"
+      "sha256": "d2f7593338f2e6d1d599b13965eb2ec1b69d8480a764b98e7910336e79fbff4e"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.connection.capabilities_changed.json",
-      "sha256": "077e4008bc1c4f9444b61d74dda0555a98212547c5c8ab9bf084df6957929139"
+      "sha256": "d3e7628cb560a2fe4a91860d9e32491cf225ccd45f97b47a960458d509c6de93"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.connection.reauthorized.json",
-      "sha256": "ce294108eb03e1d11fd36c9b1f1518a32c7d995fa2b0000c03aea2d0ac8ac524"
+      "sha256": "ea9361085b48c4072bf946f52d28547d388bd6d0c2310002373ef5986c0a38b8"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.connection.validated.json",
-      "sha256": "add8fd205dbef380240e0536044e4734370f3ddf3c9c2ecfcb8337639a694b6e"
+      "sha256": "9f8beacdca18c891485ef3fe32b9e36a14bff118a7b645d3166d5554c9d0a6a9"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.mirror.connected.json",
-      "sha256": "378ef44fb9954e37c9a73c68c9b73dece6db1c0aa5073201b63773f0449604e4"
+      "sha256": "67bc24691e38546ba249b8dfe51a9ec92d7b91770208a8a9479e9b52706a1de6"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.mirror.degraded.json",
-      "sha256": "03bf5fb552cae4663c7c5d938e99ddb89801ff17cc78232f8b89466866e0a968"
+      "sha256": "87f236ecab679ecdbba191689f2a8724057b2ac74ef11b057d956c58bae31d66"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.mirror.detached.json",
-      "sha256": "16100f3a7af3be82dabb668ae905f23a564820e222786bc8eb2d9c7f1402d3ee"
+      "sha256": "76a02c3df0200b98c39e3330c140d3de0db971e3ff0b5693cec15f71ba3f80f3"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.mirror.status_changed.json",
-      "sha256": "fe806d9b13beff34e0f43f68c4c82a7dea3a7ac81eab19f0d5ec408b34fb1759"
+      "sha256": "99ea24d7dd1c5d716c2dbc81807fc039b3cbd82e1d203d8e919488001d122b14"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.mirror.sync_completed.json",
-      "sha256": "6c26c1cbac30ea432a04b428fed39da0fe5476b0e802daaf80170930af279cf3"
+      "sha256": "fb3da9bd9dd97057ee86efab24d7f3837d625710d0216a92a1913ffd2d4b0803"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.mirror.sync_started.json",
-      "sha256": "9a3c3d67a96578ffa2b2ffa875e03e06b9dbe759941186176e39a18d8ddbcede"
+      "sha256": "b8b067eedd85aecee63ee49050f3fff9912f7753e8c8e037ac089a59bc938b39"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.pipeline.cancelled.json",
-      "sha256": "71b086856fec1b3ef0a99b42b9f71fa389dc86a96ba1c44b815b423199333ff3"
+      "sha256": "ccc5b84242327c0b7a8ff93670631df2b5adbd1fd1d358f92331a02ee279c57a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.pipeline.completed.json",
-      "sha256": "c70b6ae15c1de36fb75b7b32550a21b3151e5509f99ce480253758c676af49f0"
+      "sha256": "eaa96a033a20e449a4c940377d9ade1250657d8803e9fc7eb02f6a96297e873b"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.pipeline.retried.json",
-      "sha256": "0eef6c2f38ae092d59913be7b14b7df077b572bbe280f08e74cc6005606e7f0a"
+      "sha256": "4fa30b826ad0411883a6eeff9cedc821cdfb10541802f46d5605c6b8212fc010"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.pipeline.started.json",
-      "sha256": "9dcf9d476d195b29dc7e86c98e1b617a5c3c186a9b0953819b6284df412005d2"
+      "sha256": "1440d3d6e06e2ad47d26505c9d22e2dad48f94f681ffcc4a5e52ccf557c20052"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.repository.authority_changed.json",
-      "sha256": "ef016805597bf6af619345323f1e1f4779450f8560b2fd3b19c89331de99cc7c"
+      "sha256": "d4e857a6eded28da358dd9dec1b367b344c7ee84deea6a351694aa9c3b0206ff"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.repository.created.json",
-      "sha256": "8fd404665c02b01bbb23d8c4c9e016734dd811afc47afe6b6a764c38576e88cb"
+      "sha256": "44d841fa0664b0664b13d0996f86563478db235fcb4853125bc4be01fec5f81e"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.repository.discovered.json",
-      "sha256": "a9bc9cb0ff1759c027de63e867c1b21fd3ab23be8338d33c401477126ae61284"
+      "sha256": "1f2bc937a38f4bf524b6f6998b4e82b4ddb460f75d0217ce1143120d697ba14a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.repository.eligibility_changed.json",
-      "sha256": "2eacfbc5842e2385cdc2e22b7b6ceb7fed4339f3e8241bf38b0ef58ac0811c31"
+      "sha256": "4ee5b114c172209ac51d7a9c1596205b5b34ebb033bcf3b828ab8cc0a9d6f931"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.review.approved.json",
-      "sha256": "3d3db619758f9d3be4e6bb85cda63bc9136e298d5d13cbfef039624f519bc99a"
+      "sha256": "bbb3ff95588b923d77bc21c29396876c7dc8921235d2f1f7cd9439737bf2e420"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.review.changes_requested.json",
-      "sha256": "fbc97d1ab7de74b2e51d91915dd7b47cb8b6a7b0853b616fd33f6667c64974a6"
+      "sha256": "32ada2eb8f8da7ab7357fcdcd0056ede3f50b618663ab4f680f4ef7ba6d7607a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.review.closed.json",
-      "sha256": "d36d4c0e199f3d2c59c8d343a6e169d39d770777f58644614ad6363d8fea8cea"
+      "sha256": "79b2a40c83809b4fbc30efafc0cbbed6a156f0b7f7651cd8e779a3fd905a8bf1"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.review.created.json",
-      "sha256": "11034f04858dcd51870833810f01d47ee27c64265f3ac072b1cab9465179b8fd"
+      "sha256": "ce6743b76d4bf33a15dcbecf3adcf3a5fd0328c056292e9d097286cd49a82c20"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.review.marked_ready.json",
-      "sha256": "1060de247dd2bc7e50407f0e580f07057ca8e32e577c0d527d49f6a378cad62d"
+      "sha256": "3233208e414de14927ac2c073b886a21b6816255659ce6152c81bdc4e981b95a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.review.merged.json",
-      "sha256": "7e2cc831219a8ceac29d29d66044cb5de262f51e87b106188e8d4b92665f61cf"
+      "sha256": "ba50792ec5010d14a88906e9a5e21568aebb5250e250a94067bbc6f66e6968a4"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.review.reopened.json",
-      "sha256": "09512f036d8df609cf7c19bb70f6ec72ec8e8fbc0c89cef8de694eca228d6431"
+      "sha256": "653cbef83518fb296ae4fb25c36dcf2985748b711c570ab94a56162fc807da4c"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.review.thread.reopened.json",
-      "sha256": "3b31c13bded9519d9487cbd9c6d18a63b7e52726909418c3fee423bda1c20e0c"
+      "sha256": "f2da9a4a954d92376ae02f00bcf9e955ac41a42dcdd3bee1163f96ea31dc7c7d"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.review.thread.replied.json",
-      "sha256": "80dd3304561e7cee3faf88f303de0efb9686718f7833d1f3772a3ab7d681e82e"
+      "sha256": "811d1a7cc2d1331a171a075b460791538ce2a86c695cda72c308012d703a14a3"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.review.thread.resolved.json",
-      "sha256": "abfb318b1bce5af03e41c45a3495b45b06d983817b519e8c2041d436ba0b6b14"
+      "sha256": "7f56fd19e1bb6c4976737d2b14fe068310278b3cca90aaefd34937aa064f7c22"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.review.updated.json",
-      "sha256": "c3a2bcd1d50c23a9ee76b5959e33cb6f17f56349e3c8164789234602d5f28103"
+      "sha256": "5515cfa6115aef6215d4e9d621eeea2d53042c8fce627a28ec2b1a5e5ae04a55"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.review.version_created.json",
-      "sha256": "32b19d2b39b0e1bfc9d51dd381aa4fdea9fb2ef938ce258be0c27c03e54fcad9"
+      "sha256": "05af5cb1e90bd62258be74ea9b5614e7261f02449dbbdab9473c402268f7fe92"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.webhook.delivery_failed.json",
-      "sha256": "a017a13fbc8d86f57b8d7934aa35460e417a84d8e1ab054dd9172a831fcdc069"
+      "sha256": "88d6217001181cda07dfb1cc8a65434837140ca79285e12b7254f092f14a6cbd"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.webhook.delivery_recovered.json",
-      "sha256": "0c9dd05cd1c426ad2422b7181be8d1cc915a25ecab21a5b80acfdb282a2c0224"
+      "sha256": "ca5cf36ddda28c9052292769960a05bc1a3357f5a19dec9d71427b69a8d4af93"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.webhook.received.json",
-      "sha256": "f8a1c39107af9f0c8dcbd8dec46dc18bd00eff77eb60789237579b8e45bea277"
+      "sha256": "5d262402282e1642f9fee5e33545076c0d48e3fb0a6040eafd5c3c7b87b6dffc"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.webhook.redelivery_queued.json",
-      "sha256": "cdcf2ed6111cb7415733f792ddd3537bf0bf9441393353553809156dfc25329f"
+      "sha256": "f33deac05c068dd0b2a9432be3ebe4237dd7f2b09b84e753e965711b3e18b9d8"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/forge.webhook.rejected.json",
-      "sha256": "89cb59e2f355f56533e0680405eb8a98a7867f819bd9fdc353c5e400ed941e75"
+      "sha256": "5b05cf494e78ef8820a9cf4825121da7ad010e586b6d09ceac807fb6b33f10a9"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/format.applied.json",
-      "sha256": "23fbf1cdb593bda33e05433cd6cef29ab60dbd4c32fc1c69ef737f2aa79c3ee2"
+      "sha256": "6252ee8b3f1bd620592a7811f0ec7ac4caf257d0e6e90e44841a0e520a2bcf25"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/gate.evaluation_started.json",
-      "sha256": "075d802c6a53f237583fbdfd0840246e594d1cdb1846ca0a94eb3caad3d53393"
+      "sha256": "c044f558142dcd13611d8ae1ae55873b987e85dc14b1ac6182f277fc8542a1d0"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/gate.failed.json",
-      "sha256": "a8488fd23df94b9fa2117cdbda7b10f956ea252fc8094caa5fc311e8b8e0b952"
+      "sha256": "23a9caa0385a6e62103558ab0b35bfc4e26f07205959602c26676614d8623b76"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/gate.passed.json",
-      "sha256": "bc1b60165b2c13f4bef31a581a8a47ee79fd4564e26cc91fe41d123a4f7fa327"
+      "sha256": "4455cae45b213398cebe5f386740358acf107a0fb325b03fdfa0b7168b58ada6"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/git.clone.completed.json",
-      "sha256": "845fa02447530e8709e20b01438a25947dd72bcdbbeb91b71ad0e9a5faa1e174"
+      "sha256": "8fcfce7dad316e6414a35afb275bfe40f8b2f1823335728aaf0d0cec53eaeb19"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/goal.continuation_evaluated.json",
@@ -1181,131 +1181,131 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/goal.paused.json",
-      "sha256": "6a4522e068bd51d866de010dc266bff27c8fd4d5bb28888cda9d709e2ea219ac"
+      "sha256": "ce3c627f166c6c66992cc23082858ebbbaa8a1f0782a2dae874d6fc08f6fc1a6"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/goal.resumed.json",
-      "sha256": "23a4494870b55a73332806d4b17aea02d4a4e60a25b6d20098068e70ed689318"
+      "sha256": "771ccf34eef8fd56220400c0f98ad272e15e625baa1a8ed6679072be932a8ecd"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/live.artifact.created.json",
-      "sha256": "a18ffa00081fef80a794646b79ff85f347aca3287b4116f3d8e74addd4b5aa12"
+      "sha256": "682de5d6f6b6a0338652b249d8436d2a0605ba6f64502c5aeb9fcaf04f06ff14"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/live.session.completed.json",
-      "sha256": "e5f13ba43272b656ed25021bd097e7ecfc77a5c192bf483f5d37f564a47ae4d4"
+      "sha256": "560d77719072d702ea712792a1b060b503f6e76031510319e0f2884e81e65617"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/live.session.degraded.json",
-      "sha256": "b20aeda35ba8282734289c258da5ee56784b90f17a9a7d0f8fd7f4923a337eac"
+      "sha256": "07486b52a829e771b200b45c9d3b6ef434cbc9e795d4e90a01e9be2497a5115e"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/live.session.started.json",
-      "sha256": "a8bc02e3503639d3fa2f82118fcfdbbfac3e9cb29bb938d95cb5e737d5da9591"
+      "sha256": "c0ca504c8241c2ad3e8ac92a1f2fc45556e934ed34a733159e580932a149f5b2"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/live.step.updated.json",
-      "sha256": "3e8c5763579df3134ad528fd9553f0c15f8e339d34f4c8acc6ce1b52370635a0"
+      "sha256": "2ffec73686ae6213164af6ba93d566833fd6d261151b98fcb3865683e5525a50"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/lsp.server.lifecycle_changed.json",
-      "sha256": "ff2dad9177297b28f8b6ed14dfb883defc46c097f8c588857878aac392d374d4"
+      "sha256": "e21900860c9aada8755b6055c9726c4d3559fb0e7d383deea7deb23ff7f2f851"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/memory.dedup_sweep.completed.json",
-      "sha256": "a1feb9b6d6ccb5bd256a24ea34742f1e690a4215a6e64af7149c4b60683f2030"
+      "sha256": "824d2092247aee35ba98d5c9dbb919028022e7e796f108eab907f29df64f2bd4"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/memory.dedup_sweep.started.json",
-      "sha256": "1f7ed607b29ade80bd9c3b6747283e785de46c458929d8fb52767fb95dd4188d"
+      "sha256": "20d6f3a8313c3c3be79f8b478d535dfc03f7c5ba33419c4036ef35a12e0fb483"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/memory.gist_state_changed.json",
-      "sha256": "895e4385d2335f8b5d7f7d8005d0511540b974b328d5a1aeb617ebddf797163b"
+      "sha256": "7a1bd87e94530bd7864db6014ee7135a5593b7c2b6a9e6a38896e38b3fd2301c"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/memory.index.lexical.rebuild.completed.json",
-      "sha256": "ec6fd353317960b227581611963ababf31be803eaffe53570b3c0600a3033dcc"
+      "sha256": "d41e5d9283b9bed4ae70cca91ecff161be5745b7c81c06a7413441f099f5c048"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/memory.index.lexical.rebuild.started.json",
-      "sha256": "e8cc25976c675d984e6c69ddea50053785a5064ce792be6796741ed006a277cf"
+      "sha256": "257f8fe83c0c05e35fa00b37e9e8f03c3dc6715cf95dbfa25ee4d0f6e941d293"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/memory.index.semantic.rebuild.completed.json",
-      "sha256": "ad3be4b185cd229767c4f071e5440689a8b7df5f457f1f5e5bb139309d7bac5a"
+      "sha256": "3f97764e87c00ba7692e919dbeb97fb7cc07a666b24b796bd71a7e64f002987a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/memory.index.semantic.rebuild.started.json",
-      "sha256": "bdba2be06475218727e7460c8589ea34b978cbca53992643dbf882646d6d772a"
+      "sha256": "0e010cc4b2df2faed62e3783ff846d58018d52fa4f25f3c10efb40c201133b37"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/memory.monthly_summary.completed.json",
-      "sha256": "64bf2cba36328e60b5e5afb78030cd7ced24858e9b018338c66910ed27953157"
+      "sha256": "785c613ea344d6aa0fd965ab494f3d3c6609769e4fc41cefcc6e7183a6eaaee4"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/memory.monthly_summary.started.json",
-      "sha256": "07b458d5b92990aaff63ec9099538a0fdd0a2d2a03010b7790329e30264bf062"
+      "sha256": "50663bba8ec486342635b3dd0a974a7fe4d71ed43dd3bf17b0eb0d761dbc93a0"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/memory.prune_archive.completed.json",
-      "sha256": "1baae8a86dee9e83dcf858f0131f90e5ee31a071ed7a7d743f7f2403381cf90a"
+      "sha256": "fa60ee4e4238958313d1df9bf6fd3d90ca7ce916aabb410d0aaec44e4acaf270"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/memory.prune_archive.started.json",
-      "sha256": "6233c1d77815fa4ff551a26bf0c3fe15fcd60724bb4272e77b98db5f2baebda3"
+      "sha256": "4bbf33e01e524e412cf32e22939f8c32c4cd9f4e32e645ba5f7d05faa88207b3"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/memory.verification_sweep.completed.json",
-      "sha256": "7f1a7abb37295cdcc7918e44f3add32af35837a9e21de040027fcca83ef56b7f"
+      "sha256": "4c5df2b39acb77c1b891ced0353c30137cab76fbfddd0cd0417e7ad5d792912f"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/memory.verification_sweep.started.json",
-      "sha256": "bc1ceecc7a5ea73120c2f1c3a711c8c30bb7240a80b23beb14b091c77ec0e30f"
+      "sha256": "c04f8c1c50767fc40efe7b7e69171587b16af2457fd004172d3b2916de76a2c0"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/model.catalog_refreshed.json",
-      "sha256": "1ec2e595bfdaccac0e6e2711c3d4c35722454a06176626f51f1b669be2f4cbdf"
+      "sha256": "371b8daf6197af4c9cb66eec9174435dcc897c79743fb5983818a40c3e9fc2e4"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/named_plan.archived.json",
-      "sha256": "a0fa168420a7f52803a0e0bcfcf18428a6185d137127ac5fe373ac4c3d653e18"
+      "sha256": "287c45670c4a5a802889586403786ce8047ba8da0117e93a814c28a1b5830828"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/named_plan.child_refs_changed.json",
-      "sha256": "4275118564a54ca85931359e13722ade02f826a8ab962b0e57ba2c4e6c20acf6"
+      "sha256": "e4c04bad8588ea0b995dc688180d8a5cc8eaa754a103e710ffc3d2d89e5fc1f1"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/named_plan.created.json",
-      "sha256": "9f7396ee2bbfa29ee0af1d37093e3942eef375072565a01a98e9db38af8b16ea"
+      "sha256": "ef3185ffdca71c2ed3e27657c506e1a403afbf97871cc200106ef87bc536aec0"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/named_plan.priority_changed.json",
-      "sha256": "ab07d6808ca3d1e0e2f5ab2655dd1453bcbfe66337f87bab2f32f0a76d7acebd"
+      "sha256": "994e48ad7735126e245a8c910287e01faca63d549c4a4b0198ecd849ddfb5c7d"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/named_plan.renamed.json",
-      "sha256": "e3b46c1ba38f9b130071ec11f5b392c7fd399a3e520f3cc65bba1a18167c71c1"
+      "sha256": "d121eb638853f15ecc412bef8a295d09b083051643f6399617088f57aa513d4c"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/named_plan.restored.json",
-      "sha256": "589ec449e70587a51691e0ce744a2b75fad02eb3c57ac4ddc765eff2868d3ff3"
+      "sha256": "b0af26b871c8887cfb396b0cab66eae8b11929ed9ce4beacade14864abfdf5db"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/node.blocked.json",
-      "sha256": "b0cc0a78db2bbfe7426939d36d97364df6c8de36387572bb10e739dd475125a6"
+      "sha256": "42378dc32db899e8a83cfc4649d4ae9676fcdf06a83689f5aa4f3c62bf97ebe9"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/node.completed.json",
-      "sha256": "710f560f12b9185afdf9c6db2e62ad3ca137345fc98bf00992d4d4cdb471ff40"
+      "sha256": "901391efca75dc0238ea8f214c75b9e0c5856ef88ffa1d0f24ef6718dc3e2277"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/node.started.json",
-      "sha256": "ca4a1777cc75d699f3058bf3132521d7d8d021292bf0a887d966b1874077601a"
+      "sha256": "3c7de8180c37599d7a4a91c1450a44ef4554e3a238c2a7b8259dfb582177f9d0"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/node.unblocked.json",
-      "sha256": "d6e454332797dd998ce6c4fa6c56447b9d650b8fbca8d753784eb3737fcee00a"
+      "sha256": "d892ae92c9c145d3ed275583f19c2c03ca54aa17a432c985b4d2b8eec8c63574"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/notebook.checkpoint_committed.json",
@@ -1329,11 +1329,11 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/panel.redocked.json",
-      "sha256": "d4864a9eddb54897307784998f8b8327bfa633e7fd92d2b586a636c7cbf244a8"
+      "sha256": "65e842974762f92e11125b459bddc4f76ef79403f619618d7a9ef8576a9cb60f"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/panel.undocked.json",
-      "sha256": "70bf9fd18d9a115ff9831268378a8cecfaa1fd51da26071c0793d3a1d32fe5a3"
+      "sha256": "c63d6a86ecb0ad95db397476014f4a0a0d1c5bc3a50f54f45546a4bd6ba66745"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/parser.error.json",
@@ -1341,27 +1341,27 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/persona.created.json",
-      "sha256": "9c2de7c4f5d3ce6d85c77ed67d67c5f329c0ef6dd2075255e62c57e463001108"
+      "sha256": "9c0905a82d2e0c333a5cd89a35491e2708d91707d842eae95b660ab76e04884d"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/persona.deleted.json",
-      "sha256": "6a22e593ad960967032c5c34f6b2d0d3299d62359e4366c2b080b81494b1dba4"
+      "sha256": "5417ba723776400e728b045eb98f8242af76f0e57d0623c442ea4ff6983f9a85"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/persona.exported.json",
-      "sha256": "94ed58445d4d768d79273ae3e4a6352ed5e26003cc46555c3b2957019aa43d74"
+      "sha256": "f378116b08a04cf63030fd9f939a40bed6960db3199b53815f6fc35d12dc1e70"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/persona.imported.json",
-      "sha256": "462e7974acc45c6189c165911d87adc30ca7eba1cfcf794efa5c2036f05deb83"
+      "sha256": "d73fed96b0599a61ea4900ddecbfda0be76f8bb0cc10066e608bb0b356903e8a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/persona.selected.json",
-      "sha256": "61b104168d63983a24a86dae7ac39d44df04f7ee5e984be11c7e0b5e4325e60a"
+      "sha256": "e71124341f83e333b3ca188639e67aac10b191ff5b6b56f3427a974938bde618"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/persona.updated.json",
-      "sha256": "b7ed126f8b65687a9c08af04df2bac61f5f5d7bdd3d75e66ae7fb01113515c2a"
+      "sha256": "135d079ca480d39ad22f576fba7943511b850716e18d97f904ad7588fb4d5d71"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/phase.force_completed.json",
@@ -1369,335 +1369,335 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/plan.decomposition_degraded.json",
-      "sha256": "5582f4ff84fb60ed094c7f24d0a02e6ba994650cf74277b94262aaf3ca2c3dab"
+      "sha256": "63ae9e9dd013cc2f9017d715815d5e81d64cb9e594e2bb34ab479acedbb9e80f"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/planning.question_budget_exhausted.json",
-      "sha256": "f24d8e3b89914515df4fbcd3c89f473fa7ce8630553dabea24fa0308f57c4c1d"
+      "sha256": "cfdda3d3af719abbee707fe64d3d8aef012f6f9c7a86d3cd2d3bf3c8dbb872a6"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/plugin.hook.blocked.json",
-      "sha256": "74bbb995c650630104c787115c4063983b5fcc3dff881e65bd2858cbd30df09e"
+      "sha256": "b6c4503c24baf406cf25c9337d5d5582879f51893f0f0dd70aecfc1d2be28588"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/plugin.hook.error.json",
-      "sha256": "c5f906d8601e890e3650acea7099ea525cf9f8eea6e397d8ad0cdef23198e7b7"
+      "sha256": "3accf629e6784e92ab3546878bbc2f5ba3db7e659fa8eca68fb66f3080d37822"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/plugin.hook.invoked.json",
-      "sha256": "cc06bd27f1607522b13c9345892ef7d851968ca0cbf7a6278e1ab7d7c54f000c"
+      "sha256": "ac4164415f3fb88bc43f0a9775b6155272e8cd9d8346a7b37fc4977632f1f5ed"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/plugin.load_failed.json",
-      "sha256": "6a14ee9bd1115b4b4e1b6b7a7adcd4d43ad5f174b84224ecc2bfffb4048bd5c1"
+      "sha256": "1f2184e65e84ef82fa8994370e0e7fc234a2e3aad659891078c086123210b613"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/plugin.loaded.json",
-      "sha256": "e94dee0874a471176de7709ca6a6efe82c6795cd0ada23f5ca9321d163bad352"
+      "sha256": "199954a284853b709417f8c52151b9c055278e5f0ee31aa710ac36a8d355ddc6"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/plugin.permission.override.json",
-      "sha256": "26a51ad12aefe7703c9d703274fadaf1e28b35219072e0d52914e047f542b202"
+      "sha256": "48cfd66e6b5cef60926517e44fa09cb5f343032aa5ae2d7574f8d66066e33990"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/plugin.tool.collision.json",
-      "sha256": "0a887bcd160f49433251061eeddfc5661c5900425df14c521f757f1aa827eb26"
+      "sha256": "3c9be7de345e46ff9aa6a626247cc89b8bd19c7adf85baf424654b6ce6b5081f"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/plugin.tool.registered.json",
-      "sha256": "b39f31a38877dac2d7657d1660c1ec3bddc97d43627bf543574e0c237fbbdcdc"
+      "sha256": "6544f53d373005900c3e4c60133fa88b9bbeb702f2fe53aa5ca479bb20b8c84e"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/preview.session.refreshed.json",
-      "sha256": "7ac64e5af274c2c96182623f00af39c69d20047b671480f7b79d813a85f9218d"
+      "sha256": "4854f598f91974e06285dca15d249577e8213d57360df85212af896d567f39a7"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/preview.session.started.json",
-      "sha256": "943fafec4ae4fbd4646d4332423d564515bf88ea9efa63b46f6ef0babf4efd06"
+      "sha256": "640cdd476cc6ef642048d7bf3a33b919331e4d01276c80b62399527c4d066c34"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/preview.session.stopped.json",
-      "sha256": "d96db342524a7b30e62a066cc10abe4f829f4edb1d96939f9ebcfe7f9335fc6b"
+      "sha256": "3335d9084242c2520189a5b94d11252e76cffb7b8a316f8fef1871677d9e800b"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/project.added.json",
-      "sha256": "846971d58432eb77ae49c4d50546ca3866e18907eddfb96558b6c22f4d1c04b8"
+      "sha256": "5617395334fb6aaa1ee81923cec26ce3a4f3b51e71c95d28d99f2ae5e3e9c7ee"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/project.created.json",
-      "sha256": "6a76b2662cbf1d0d910cfd8e3dca2c4e34e236a676f6f0c0f6ca1c14d5072b70"
+      "sha256": "75305a03ad02960efd5cdea495ce934ebf8c46a17c443d400258a4ff55f35191"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/remediation.resolved.json",
-      "sha256": "4dfd4f74f78bf976b03bd8f71ff3c79d454b73e6633a7972a1b9e3d7efcb307e"
+      "sha256": "9b71b881fa38e0b93402a9f68394207ae37cd60d96cb791c3135ada8be668a8f"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/remediation.spawned.json",
-      "sha256": "5f94807fb91f7f8896a30a1e3e0d62da90129414150f684e7eeaa826a801ccda"
+      "sha256": "ce5bad7bf8290c9f0898e25eca0838c9a181dd5a5808ecb574f375f6f1434b15"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/remote_access.private_endpoint_state_changed.json",
-      "sha256": "73e0be52838f3561a55c31be9474bb94bf513bab7817ab0df0822ed24503d623"
+      "sha256": "06c317c2b4f50f0452e2f25b3e69d6650c42a714129de61c07560eba91ab2bff"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/remote_access.proxy_state_changed.json",
-      "sha256": "fa4eb0192c5cdaa49266e75e0f0d33795bc5511bd2561843be1b815b00c8299c"
+      "sha256": "c36be24c5079dfd59f745a053be7eb51e9ac58ca7d7271f96fe0328b2cc15580"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/remote_access.public_security_violation_detected.json",
-      "sha256": "12ec39270fef587019abe2b032fcddebd1a8dc40083b2c196f27fc246135698e"
+      "sha256": "5dd0b62df61a12b53027a40922f5536e73d7bfdaa0a26ee0e99cfc107876b42a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/remote_access.remote_link_state_changed.json",
-      "sha256": "4b9d178d28f52f5af8e63a9085c0b999efb64ae6b4ff21ad5a939a6528872be7"
+      "sha256": "3e5c7ffb1b371ea07298fc64d22159a7d79c445aa97474859c9de243976b24d1"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/remote_access.route_migration_state_changed.json",
-      "sha256": "3c82252290f47e0e76f97de5d170a61d7b0daa8b1c23a975de2b82771272895c"
+      "sha256": "7732deb7e5af7e14c7d5850f9fc96c357f520a249d40cea982e168fcb4ed239a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/remote_access.route_preference_changed.json",
-      "sha256": "23f3b70ea4894a2c75d2ab04549090f45d66928dd330d186354ad511644070ae"
+      "sha256": "a5fcd9a327ad2c7087d4d383b67bf171d592527339dbe131c5981948986e7756"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/remote_access.route_state_changed.json",
-      "sha256": "c3c1237c8360a50b9bf79884f838b3bb4621e1a105923d64e998a2165909aa9e"
+      "sha256": "ea40cd3ed0155a0893651fda8fdcd0f7c91b68dc235e79f2c395218ded13125b"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/remote_access.route_test_completed.json",
-      "sha256": "4d82fc03fc1a3b8ffddda0aebe5c23f1861d36430942819f666eadc8a79a235c"
+      "sha256": "d3a5f0ddb65d63f5ad76cf6d412b245f9f0893c646da699b5b47b13f659df51e"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/requirements.clarification_requested.json",
-      "sha256": "cae741b7b662be432e7b8c6e5434230f149373ae31ff0bfd2dd5c5a0974583ad"
+      "sha256": "0571a5c15e0e88174f8a8ce8d882f6f68cdbb842fe1f7682ba87d153961e2cd5"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/restore.state_changed.json",
-      "sha256": "e4504bc68f51d5920a76982c2fec3bf67471117fe04a9ca78e574845132ca09a"
+      "sha256": "f7d493200b0812c389cc5038df7f9d04775ec8dc2b8468a3ec7691704d6d441d"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/review.artifact_finalized.json",
-      "sha256": "49817ff495ec9344ddf80a2563c91da1979bbf8e7d5e04362dee0e8e8ba47b5b"
+      "sha256": "d9fadc9699dba7d0c99c7df332932b67df8b2e45af74712248c3d7af12d79926"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/review.finding_added.json",
-      "sha256": "877b1746e3b2c055d65177f72ed7b3927dbd4a3afed13f7f26ab0b97979d1021"
+      "sha256": "0c42500ffccfc8df6e633e0d7b97fac40eab4f8c1e389842f668bc12e1e41be1"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/review.finding_dispositioned.json",
-      "sha256": "e5beaa43c1ae003fd1c9f37d344546a19df3a2cab2462fb5d629e57ca36cab37"
+      "sha256": "bf5cc0863436ce06afed9c06b4e32a62ede1728080f5c29acd9a8090807d6881"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/run.background_enqueued.json",
-      "sha256": "1e771ac1833ceed6a3fa87bf2446333001fd7c97af44daaf81749db2ae8bd83c"
+      "sha256": "dd5436958f06e76de4c642b2b5b6db3206c7ef769273f25d0da2c4ccf662046d"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/run.completed.json",
-      "sha256": "98cb607c2b246f9e1583ddc9c8cb9266ef488283061d294c773ac6da77d3b38f"
+      "sha256": "9b92356e519ad68ad297e37f1fc839d2b9a7ee4e500a44ba1bb87f8782b93147"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/run.graph_canonical_locked.json",
-      "sha256": "002c737ab4ea38e4f16026628f1ff0a8f97a8185a1eccdec39638c89c535f901"
+      "sha256": "f814b5193b9f804535b9167b0a33c7eb82f545b5aecbbe8e9da2549ccb604614"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/run.graph_integrity_failed.json",
-      "sha256": "bcc8b704fba6e576a9015e981250f4fc2c13a27f6b134de74b1d2d27b29f5c0b"
+      "sha256": "542b6f33dee0e1eeca2cbf792a45e53a38f98d50a1b140806c414bbb397d323a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/run.node_backoff_expired.json",
-      "sha256": "2fb5623efa61334cfb471ee21a1c934a9948e92ec8dd53317f50eec4c0497c4a"
+      "sha256": "75ec6155048ab107e9c1d79194e5e08d73cc42c6298273d3afc60859153397fa"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/run.node_backoff_started.json",
-      "sha256": "b5f00c849ac79319e081b94d82581cd98383e4aed399bc23c93300c20f6b769f"
+      "sha256": "80f98eecbb6d7124d7211a52cb00c12f5ea7deb308b2d07951f6d55168730ec2"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/run.node_ready.json",
-      "sha256": "faa432abd9f46ae8e37d5d22e1cae3b9e684103844ced97138f3da6702bbf035"
+      "sha256": "f170c665b82b390e262b58f0c5215710afee5bfda0e3394ac2282b31161b6249"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/run.node_retry_scheduled.json",
-      "sha256": "b12466f9c391ae5f6ab92f7d679c1523be6eba4903b428b8ea6688eb2f32bb49"
+      "sha256": "e5a0a1411c5feeccbd8a87dcc30ef67fd9a355724d8d8ac0847131d12770fc78"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime.automation_pause_changed.json",
-      "sha256": "50a04a35081e09df3edac3b86a3cded868271e21d0c1eb56bf6e22749a84e49b"
+      "sha256": "671aec1d9a979b2b7d49a81cb8c2d9e205bccfaf4745aabffb21b760078e369d"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime.quota_resume_attempted.json",
-      "sha256": "ee76cdcf9e8683f820cb969f1806d434a0775d74051a9984dd1ea6a84f48dd43"
+      "sha256": "d5f882c5b209d5769164324180d15860ece9768529c0cb4bc26f6c3896f9b7fe"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime.quota_resume_consent_changed.json",
-      "sha256": "79403ee60f88ccf4d8c96e523a00ebe0f9b03113729b5a30a23b036d0fd4db9b"
+      "sha256": "f213aee1c0a74f69d5c8636d9199843e4366840a0453671c8b9105adf2713ef6"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime.quota_wait_started.json",
-      "sha256": "6378df6c262626c8316fd44a7e639fd91ea73d5c62fdd8d57348b31665e93eae"
+      "sha256": "6b4346df580b79e7898084393be8e5ff871ac356140cdb4572b49d63a497b4ce"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime_artifact.api_web_call.json",
-      "sha256": "61c75620842a75c5357d0b487835cac52be6cf4b9aa76fdad0dd56edd1ea3bf8"
+      "sha256": "53c958e9beb273839cf6837fde7251ec71334b4b4b899fe22a53768e3167646d"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime_artifact.artifact_version.json",
-      "sha256": "9ef968daf0d3862a74a9f98eaef5c570679eb5c1f60334c98a51891811e2a91a"
+      "sha256": "e86a3753737de5b368903ef46ef58b7bf1e32950c17a3bc776421ef939f40464"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime_artifact.before_after_snapshot.json",
-      "sha256": "b2b8f7ea8fafafe2d0bcccec0c1a385e1d7009064585e217074a5ced9d8ce122"
+      "sha256": "f4e0d7f7fcf609bdd45283e14c5ce4ce7ae2d0b69ac45c2b76d54591ac53884b"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime_artifact.browser_recording.json",
-      "sha256": "bc6850c7922493bdb8dd2043d7e4b4b34222d49a0d23dd773a5ac388edfebd47"
+      "sha256": "be6d8cdc0376de1d7ba36bd4febaaf15978547b80fbee6a18dd75b32096779cf"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime_artifact.code_diff.json",
-      "sha256": "8fc4e52a3609be51f30fb8f50392da0bb8d37157a88329a5349f34f53058678c"
+      "sha256": "85fdbdb422cebd416cfaa7c0469db9abb1f710848bd8ba3427148ba90e2667fa"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime_artifact.context_snapshot.json",
-      "sha256": "d6d116b05f8eed98f30c75f1df7be23c274d2ace6dfc5d67afb44423547260e9"
+      "sha256": "7c29f63e306e40202ec58f593e2f0b5adcfbc94dfec24181c7b7ccb8f3be5dce"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime_artifact.cost_usage.json",
-      "sha256": "ea99b7f7ceab94628359c1b8ab4f2de8c714eab6d6c71b234bec1907181e6d68"
+      "sha256": "ec303c482e58048b1f0c0a3e0c3bf4bde83f855cc53a9873f4562b95281a49f1"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime_artifact.document.json",
-      "sha256": "3437f108ebd75c67dc352cfc91218771c77d2de551a9da360d49c744c87e50e3"
+      "sha256": "9407f95acfb8c7cf73203de54dcb2fe0ed671d1f6119557313ef3215778974bb"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime_artifact.evidence.json",
-      "sha256": "76fe12a03a48dadbd0bf2dfc594479d3fcc22f4e67b6e12a0a4242038fb2d29d"
+      "sha256": "8f2bd512a664f17582fb79bd36a6fb2efd854f408296166baf3fc820eac94dda"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime_artifact.failed_attempts.json",
-      "sha256": "6719c8b33c24ff7407cf614dafc5320ec887002f7ff543b02a88d3dd13262a96"
+      "sha256": "7c451d5a437e3bfffba3944086815ad3e155979c5288d8ae6b3047460f593798"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime_artifact.hitl_approval.json",
-      "sha256": "b3b8782d137661006e69868beb08d2a3fefeeb74aac7730488ecacba41c091d1"
+      "sha256": "138fb3cec1876bf8db09d8fe2d77aa5efb8b09003fe8488fde9acacfb4fcb7e4"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime_artifact.implementation_plan.json",
-      "sha256": "9473f0ebd01025f81f0c23e2ec1e30e7aa85606d9fd0e97de5c0d5a46b238282"
+      "sha256": "7072f2b91c0600af7ef7780e79cf9225650d3098c91273b31d5fd7187cd04f5a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime_artifact.reasoning_summary.json",
-      "sha256": "ec6ce97d3751301f7d50e594618e50c77d84aa527253e4c3a1af1e6e666f3e08"
+      "sha256": "b33e949fc90b59af142232168633c1d4dfbccb7f9da113ff6f625bd2c9d4d8ca"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime_artifact.restore_point.json",
-      "sha256": "9d5c2cbb81f54591945cc31a3c54d9a28c0094307b007cc63ab632eba49c392c"
+      "sha256": "8219cdea1ab3801241bb35312f394b37bc4d1625cf5c362517cebf82a7bf5ea6"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime_artifact.screenshot.json",
-      "sha256": "73e1e08041c8eebc6ec4f14d2ed6ebe384502ae96598922efe1846f7e369867d"
+      "sha256": "58e1c30feea810e7d8d7c663cfb2e99560d759f0d80d97a77055e6369f6eeb21"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime_artifact.subagent_lineage.json",
-      "sha256": "06d8b12ee52d0be6b327e39a8ac545ec939f21cb708f86da27585f971d23becc"
+      "sha256": "08109d8ee2195462ead9ffb1d2e859afdf5da0dcb9c88dca4caa7a83ae651405"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime_artifact.suggested_next_steps.json",
-      "sha256": "cffbd461d4ab5efdec08f7117a8b6b287a2b6ef99504dbf1eba37d1565361a3d"
+      "sha256": "525b84b5aa3a7fb85cda0a7f7580a919150754f0ff72542e4e0dedef15585c35"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime_artifact.tool_llm_trace.json",
-      "sha256": "399e8c1eaceb54f7b9e8c600b17f10e765eb944a763a1e23566019fe00592cac"
+      "sha256": "e0671bcaf7e73ae79d8bead7a9a3f1f012b7ee266f1fe23f6a01cd4f8d316918"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/runtime_artifact.validation_test.json",
-      "sha256": "101ee33b92d954561ea9a766035c2f1949efe5b694367d91493af3b23f0910dc"
+      "sha256": "8dfddd1e92759891b677b3abc72820ca19c2062c2aa91bb369b29eed5382f182"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/safe_point.created.json",
-      "sha256": "c53247c9116148503b00a41f9e998328564dca1ac51b0f26bac7bbc9b6ec24a8"
+      "sha256": "bfd5f85d23039560317c537cf3105f17bff4b071c7444034f397d45ff8fcd23f"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/safe_point.restored.json",
-      "sha256": "4423fff8a85ce192e3c2c98c8bc10350a357619d03dfbc3d01dddb9e85d410a2"
+      "sha256": "63787bc55938594f1567a66cfacbbe202d4773f522dd42c827503ecad97c0340"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/scheduled_dispatch.cancelled.json",
-      "sha256": "2c29e6216b4cb520144339c473eceb160fd8ff6190e392ff38c4d0209b382e2a"
+      "sha256": "6f17f2b237a339744a762cf13e4b2eb8763f50915fdfcf010e52c38880877cb7"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/scheduled_dispatch.created.json",
-      "sha256": "287a3470c7b16c02221c8677c5cee68e02a839f4e46f31d87257bd785ac26837"
+      "sha256": "1560d592a3d2944f19c4770577d6707a335e566efe8bd383d050413c2bfad3a7"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/scheduled_dispatch.dispatched.json",
-      "sha256": "6f5c759a487d0460f87108e55455687c9b14121a9a15a175bc3acbbfca381f2e"
+      "sha256": "235f90c6e87d840c743a3396757ef5545a0062219d3c2bfce284a487c72e1fb4"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/scheduled_dispatch.failed.json",
-      "sha256": "6aadce2f6e2620ebf423dec26aff041e8bf2d0335a7af82945ef8ad502f912d8"
+      "sha256": "464f18f7788a280347884efe317e876fad6a90d436170110cfee02f074703071"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/scheduled_dispatch.held.json",
-      "sha256": "30401cddc3c5450563498de0cb2c7b95b9f60e7f84ef2742e528f65b0c838b73"
+      "sha256": "4e5eb654b819abca379dc6272c8d0c772a972ce1ba1a35b361ebaf79fb46e586"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/scheduled_dispatch.updated.json",
-      "sha256": "1dfacd561894f7c3f6455f956db3b1e36cb78c340586ccac6628ee5d0f386891"
+      "sha256": "7d87ac5e7667dd8bf14b08f71df1b227c24e7cdbd25bc8dfdb60d1d1f2165b0c"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/scheduler.pass.json",
-      "sha256": "593f73749b19ece595a1b3fc0ca889d91430cdfa32902ecead6fc30db2ca8c87"
+      "sha256": "d02cc2f073237bc894b834f1788d21d318cc77a61a117dc251b01deb86ee5427"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/server.catalog_changed.json",
-      "sha256": "8504d49cc6cd6443350c560f728458d6ca0dbc870a954e75383419808eb32707"
+      "sha256": "332897f192de7ccbc03e405ef2ba72b699e4954c36704472718ea5319df51779"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/server.client_pairing_state_changed.json",
-      "sha256": "af81b6bab91efec15827659ae0690adfda516bebf37cee8edf0bcf8fa0c0d843"
+      "sha256": "3a678ad79815aa1b1eb0b7576c9ab28c5cbc9c76cecb911ae8e02d8e7a93662e"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/server.client_revoked.json",
-      "sha256": "5d59548336b816dc0ad6c699da603044c2258eda6a4a00f3c2ef59b2821243a4"
+      "sha256": "8f1485f7a88b17d84ce848436da7ad9d99f5e347595fc1daf8e54cb0c47efe0c"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/server.client_trust_changed.json",
-      "sha256": "fcf2a11e704f666de4154e2662728d85fb17e5cdb6f1b98cdf345c062bbcc931"
+      "sha256": "56275d87a0861b54b5487992b7e23a71c74674a5c9f821f0ff10ab19b15a4e6e"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/server.connection_state_changed.json",
-      "sha256": "078855c02eee59328cd5833f155bb38f405294628da2e2997757f5ba98679f4c"
+      "sha256": "f8e10bea7373d10cb96d1f5b58062cc360c15ee5e1090f4753d99d35b8a8ea79"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/server.discovery_expired.json",
-      "sha256": "0e5195f1c339175c47c8d1efd8d9256d787bcdfe5778c8f18a0eebc1799758ff"
+      "sha256": "a91a8db8503a28b9a0c1c649f36c53a8c9fe9c8fdd53599a07fa7597b3ac5ebc"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/server.discovery_observed.json",
-      "sha256": "9dd01ca3d12be47b1b1f19bfebb09b873916bd7580200034888d0adcddaa51ab"
+      "sha256": "fc80319e28a5d9582b8d88eec85ff078fc42fbcffc62c29b4835917a94dd8b15"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/server.endpoint_changed.json",
-      "sha256": "0a7d3945b696d7e597997a45c5f9a341ad528177d1efabf75b6f19b03859a67c"
+      "sha256": "a1158fe65006fa99d4131d6d8ca871139b64172b7559855a6fc8494dcd94beb1"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/server.identity_mismatch_detected.json",
-      "sha256": "b729a955653d744dafb66e9958c79e22d89709a48e95d43365d31a97bdb95c76"
+      "sha256": "6200135d8259868064e3d11b2fb7a1a20b33575e0153b0cc458c1554583407ca"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/session_prompt.admitted.json",
-      "sha256": "fa547ccc541bd200ae504fa74a56cd073a3ccef9468fdaec118cd2ca97d9f529"
+      "sha256": "5ccde174f2f23f4b34471e670c0fea74f928076183812d4ee3fe956f8860eab6"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/session_prompt.cancelled.json",
-      "sha256": "5661b37a9e8b8f4e637b9dd6fbbe5024d0172b7648f171be69228c7180ae66d0"
+      "sha256": "289f6cbb8c67498a6337b273bf2320624788c9e43a275dc7a8c6c5f9a65ff12f"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/session_prompt.expired.json",
-      "sha256": "f72e42983ead376512ba0eb72fc44ba4ccd097e790a374db6330e5c81be877b7"
+      "sha256": "cd3847d7460ce79bd2b9dff54aca68f520fd9bf61ba9a4afead5f88b38dd02e0"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/session_prompt.rejected.json",
-      "sha256": "b7df6e12b176ba6aca0bc84fdfd8f84f0bea8539209a11a24fa7ddb17f0d197f"
+      "sha256": "9ccdc57a1c834de25779121ff7214c73054e53ece9a676b5530fe0c3615636b9"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/settings.layer.changed.json",
@@ -1705,79 +1705,79 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/source_control.backend.detected.json",
-      "sha256": "18518cc39b4bf8016bf4d9564ba3c515d12a339f091e78e805b43e0c4cf483cc"
+      "sha256": "cd4d1dc8816a0248c55720f7de2d60f915284b435f0e2008267a3092c26c8c06"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/source_control.backend.selected.json",
-      "sha256": "5c7d790a89cd6172e116ceb541d7ed163d2df423c6d1f7c36dc7d83674920362"
+      "sha256": "e1fb614c737b2c785ac4c2ca421ab182f5542b4a9a617d65927c6861e9874b74"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/source_control.checkpoint.created.json",
-      "sha256": "96865af08cafd2fb37b7e299ecdc5bc058768a7b7d6227bd63d37677abc71ace"
+      "sha256": "a67d47e73d93569150a1986faee7b84f4534f8b01c04da4dac36395a935f4882"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/source_control.checkpoint.restored.json",
-      "sha256": "7fe7ebdef84cb0a62950de23a39375dd97eb0b297f0423802030bc1b23be02fe"
+      "sha256": "992806fb2106b176b0686c6fae613a6fc15c10d09bc5e6c593bd04d1e02122a7"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/source_control.remote.fetch_completed.json",
-      "sha256": "daf2dc84f5e943207475f6574d150d0d765fb1d25b6abd69dfdcb858e470142b"
+      "sha256": "ea51574cfa463c71c7ec49eeffd5b4cbd903ba8dcdd5f9f8a1024adff631952b"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/source_control.remote.fetch_started.json",
-      "sha256": "eb75701f6011af11d5804f2712ea87c76dfd41c9c0e38753bc0c98210e8dc3f6"
+      "sha256": "a8af563c776a26bf9fe81599e2caf5a8af12c8477fc99ff7cd6b0d3e7aa07477"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/source_control.remote.publish_completed.json",
-      "sha256": "937c8f31a78a2aa52248eb6584ac6e1a90ad2e2991a1a1c92e136c976f62fb27"
+      "sha256": "fd637aee6f8bbd334e23d74a833df443fc8f9efdbdb0c58adacf2c9c1440d3bc"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/source_control.remote.publish_started.json",
-      "sha256": "d5d84455e9faa9b74e99552586aafe24c1a3c0965e269423e121ec7443a937bc"
+      "sha256": "011910ddc2b052df57c647453b5ec26badc77fc72af71b41290e374a3ba0d420"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/source_control.remote.sync_completed.json",
-      "sha256": "2209d1817ce4777b8dc38252b7d94cad40e6ede7e53a108804e068a24c18f855"
+      "sha256": "b8417268082750ccbcd5cc755e61eb963eb245baa9097c4d8c431e1dfad0816a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/source_control.remote.sync_started.json",
-      "sha256": "caa335b8348622389b5aa8aa9de7fe7df1c252aa21b73ce62baf9131667855bc"
+      "sha256": "f8e349a2eef3561eb898b3b9c580438373742dbf9f0a448989fd5695196a8a3f"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/source_control.repository.bound.json",
-      "sha256": "0829667cfb3521b905ed5f6b8682421dbfaaf66c0ea406acf7bc229063d32710"
+      "sha256": "30b17804e453adb1890649f47bfd8a8235b2bfca30f0cae496b75c1057663fb5"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/source_control.repository.unbound.json",
-      "sha256": "a41481c0a03619f21846119508e2ccf5fce1f364cefa9d52e6c66e91798c0d5a"
+      "sha256": "b6301975b952e81ce3b584b5ac06559b564d4fc885d4484630ca37daf98763dc"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/source_control.status.refreshed.json",
-      "sha256": "31d3a485a46477ebdffb8a914c53eb821f17f310e269f1d9509bcae3910785b7"
+      "sha256": "d5e98504537dac0c5d59592d6780560d42bff3f4d2b7b9b1cb01d01b7484cf95"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/source_control.workspace.created.json",
-      "sha256": "fe9fae5cc154e1aa4eb3ce90ae58b89eea4a498173b4d66bd0411c06fb393c3d"
+      "sha256": "9707c1139f0a8e6dd56507b842e4894dafcdc86878095334b41fa27df89fa42c"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/source_control.workspace.opened.json",
-      "sha256": "55dcc07427996ef158aa948dcb8231bcea961da6aef4e5268955ea721026c327"
+      "sha256": "56891bce45bfb410ffc7a41a644efe5cecb9176b40b1a2ab78fd5ff734007997"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/source_control.workspace.removed.json",
-      "sha256": "d776a6f405337b6238fedfc1c1aaf93b71b06536051b5872db2ce8eec9c407bb"
+      "sha256": "04da5c7e7854b5aae8deb27dd0c7d6f705726968a372fc69a69687466f5de225"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/source_control.workspace.switched.json",
-      "sha256": "65a03076670d09f09bc908fd41595386ca50aeeeb73804befb305d4b13bf0d96"
+      "sha256": "d21991e690bd6d422ca957aa0ae414de98f99b8f65b55099d3405b258158accc"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/source_control.writer_lease.granted.json",
-      "sha256": "c505b5683d3037b8cef61074cb6462fb9fe799f812ebf0ef5e5a0b87f800a892"
+      "sha256": "65d81038a12fa4e20b55c5d2a5838a9ad155e289611ee358d126320435ac6fd5"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/source_control.writer_lease.lost.json",
-      "sha256": "47205f138404b353c9d1941abc8884d05e90ce246950812d83221a3e8a261754"
+      "sha256": "ba99a02b0ee2bf0eed896c3f81f66791addec88717a7f5592424f991fefd5143"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/subagent.budget_warning.json",
@@ -1865,107 +1865,107 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/testing.capture.bookmarked.json",
-      "sha256": "9ba0415607e293ec1fdcb93061aab1cd05c781829056fb2d1457b2a16dc06ad5"
+      "sha256": "b476a5506d7819b7e4c9a66f6333bf4c2f22424b2f7530a608e7c4758c4766af"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/testing.capture.clip_saved.json",
-      "sha256": "496da27e09b04707ae00d6b27d9f53e1bfd059cdd6c8d2a45c8c6f9ef4a406e2"
+      "sha256": "0a1833b7ddb19303636ac704ef02dcb792be676a1f04fe2eead62775a0384a51"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/testing.capture.effective_quality_changed.json",
-      "sha256": "4e87003f24744565330d222d47fd78efa2a25255ff8dfc311b3cb9e6ac10c6f4"
+      "sha256": "03709307126f7850ad259ebda1a8d151d9f3ad0b91fa1ff096ef4b2dc3fda27c"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/testing.capture.health_degraded.json",
-      "sha256": "dfab232ee314edb5c588462d27b11646d148cc65fa671b14f8780ce4f22fb405"
+      "sha256": "2f224fd96604b537f8014d88c922671a871ca8155ecbfa9f01cf2acbcfe83532"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/testing.capture.health_recovered.json",
-      "sha256": "2a2c9d633b34abfe4dd61e4dcd884c6dc1f1cb497a1e24ded937f0e8f793ccc4"
+      "sha256": "2fc78e50f19366aac5c2827beb90cc508def2d5498da5ec53a4982d179201256"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/testing.capture.interrupted.json",
-      "sha256": "0a09bec36cb0d991b545b872bdd24b7e59a480e4da37f8679210519b2cd03136"
+      "sha256": "b99581b83ee31aff730b952951a3e8648d2d53806c840e80b2de9823e504148a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/testing.capture.paused.json",
-      "sha256": "41f703b4976556ce4fced9f36834b61465e4314f3c3a186b7df7930915b3118b"
+      "sha256": "3cc4b56145412b09db2c75edb1aa3f9dd1cda5dfdc6bd510b8d6643022a07372"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/testing.capture.provenance_rejected.json",
-      "sha256": "7ae6563dc032c864f66bf5a7aad3e42d449f9e405bf629ba03664bf3504839a2"
+      "sha256": "f7e011e6f197364c3c6d1f47778fe2f588c82bb5319c50c17a1a6c78f873182a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/testing.capture.provenance_verified.json",
-      "sha256": "331f453fc2d269c245ea8e5b487e953d883d1e8dbbb35e25453b3cd296b34293"
+      "sha256": "ad551d30793b8a66f3551f77e6b5a536b2ecc96e7901990e33a50373b93a38c6"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/testing.capture.redaction_applied.json",
-      "sha256": "14d5da008138d94d96de92094b9193c432df7005dc563b54c93f544d53cb2533"
+      "sha256": "414f0e2d23ac2960d7a88f35c1ecf2ea0359d6882330458207c8d1e62ddf531b"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/testing.capture.resumed.json",
-      "sha256": "f36712ecddc190bb2aa0531c0d9dfcb9930c655864f427de09794fd904fddc08"
+      "sha256": "95865f22b1939138a5101c53497c5c7b25fc9c3d93b3dcd9a235e917cfbaebc6"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/testing.capture.segment_corrupt.json",
-      "sha256": "dcb6c756de48b23cadfee0feee51028169231ed5f4b9aac056a7fa4dc4fcd911"
+      "sha256": "f0e537775ce2548e863cec3e3b33991ea075094a90d7081ff81fc3ffc3585deb"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/testing.capture.segment_finalized.json",
-      "sha256": "4894f9f42c9990301a23677e960cc72e6b2d99cb1db601bbd1c348f73eda7e56"
+      "sha256": "fdc264479cfb853a3f369366f9c38028716aed7b579ec40b1d7e35fb2cca4276"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/testing.capture.segment_recovered.json",
-      "sha256": "9bc16ff54e46f6a9540b6fe29ece8d5ffbcc9dbec749eeacfe9044af0c098ef8"
+      "sha256": "12b3815d02c9ac9b971b12e4b435fdc7677afd998ae94e173d9057a820817538"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/testing.capture.started.json",
-      "sha256": "99162e83c0d42ff7d0f1efd5402e06b5f5d0f8e1dee3185263ccefdcc6c13408"
+      "sha256": "1c5fbef1ad3f57d849e7b88f182f774d82d7308acc35a4e8dd6f1c58b52c3194"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/testing.capture.stopped.json",
-      "sha256": "c65f81ee7fd4bd5dcc41f7f58e1f5ad10e00e3b0983476d01a1c7cdc6801a363"
+      "sha256": "5bb6fa8c634899d39f3caabc6d0058e1c71bea03ef8b8e81981e5b1f0454c5fd"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/testing.capture.target_changed.json",
-      "sha256": "008e99f10b88e776bc3c009ab27ba0b27a40cb7e6e96623d78e461288c43cc4c"
+      "sha256": "3968edb026154e67049cbc67de07ebdd4e4935b4cd7bac0ad9dcf8ab2bf4eb54"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/testing.runtime_enabled_for_adapter.json",
-      "sha256": "bc86b15ecf0be099b2c51a6a19a03d10b2b5728f6e228860dffd8420ad3df176"
+      "sha256": "f0f6f540c79826143e871bed5301f6e496178226b3df69907900d2d6a94e0466"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/todo.created.json",
-      "sha256": "50eaa70e288f9bd9a1a058716e386772cdb5a6052e0cbb0cfd6e300db131888e"
+      "sha256": "5f145bae1978ad7d7fd285e21bad3491c74501d338622231cca9b50b35b7086e"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/todo.dependency_changed.json",
-      "sha256": "66eff563a0703844b573a2ac4a068f23fd568fec1467a4e77cc11062e242365a"
+      "sha256": "8f04a830be6be0d9461d6b8e2007ff8a66d4926b2687fca91d4f75c69ee7de8e"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/todo.removed_from_current_list.json",
-      "sha256": "3b522a7eb1056c29fea99f08b2366f7c7cea8dbc36c73c2437b963c3b6e0416a"
+      "sha256": "27029319a02b92bed4047cef45e010b75e959aba78edb8fc12848f7c5b549f0a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/todo.reordered.json",
-      "sha256": "47ea375c67ffd6c96668e6402bc5fc208d1e449209025d38a7c4fdc3b2b143a1"
+      "sha256": "fa679c68789dc66c226fce935690eaa907f26c3fa30a0ca85c8e5f9363388745"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/todo.status_changed.json",
-      "sha256": "40e3dfc7ee1ca3adfd465c29f96ec04add074dd7b6f9cbce00415225efe41cb8"
+      "sha256": "2abc5f6bb65e1b890395de1e54320ac9200d4866aabfecba9bdf5418aea81fa8"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/todo.updated.json",
-      "sha256": "9d8746ae5274eb0a9cc40e0c8dda2d71ff55e61674d7ace4d459bbab0cbc5ec0"
+      "sha256": "cb153c79f8156622428e495090814648101bd3ac69a5feb0e0c31aeefb366ebe"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/todo.work_bound.json",
-      "sha256": "5b5c1eb65f331679594673925b1f6192f04565a1acca8ddc8ac423b1dddddaa1"
+      "sha256": "f88c2251e795a5c6fe0ccc276e945f3f36797beb4f0db326f89a25a4e471cb6f"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/tool.custom_headless.skipped.json",
-      "sha256": "b32c2c3f4569ca21f4e5d0f1589ac3c586dee475084e9d6c9b21bd050c19b817"
+      "sha256": "c30683971d038621ab9ca08afb56a6b19e2a69e3867530f18282d7bb667c1589"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/tool.denied.json",
@@ -1973,11 +1973,11 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/tool.execution_completed.json",
-      "sha256": "cb7da422f1b659f7782dff43c773d5181aff45fdaaf8e4ebf9dff3763826ac91"
+      "sha256": "65fed0956daab68086e4d8542979c8b5eaa93444878f5875a84eb19bd15feabc"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/tool.execution_started.json",
-      "sha256": "cf0c5fbfc95913fb0bf01036432394dd00a1a39d0a67fd35f4ff17c8a70a3d41"
+      "sha256": "8eda0579a6950063f7a526b27971d572874af9c5cc996149b2a97f7c6d4423f0"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/tool.invoked.json",
@@ -1985,31 +1985,31 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/usage.event.json",
-      "sha256": "54d537d5ccb1c757c17d41d1b13866a5fe1b6e023e26b8c4f9612033bb8c24dc"
+      "sha256": "6ff53be7350725129c7c2b3d94be6923997954dd8c49ccc102e183eee1f0fdd3"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/wizard.blocked.json",
-      "sha256": "7c2e1f797cf50f29c3791554992beccfd28ab3214183531f0b98066e26a0476c"
+      "sha256": "64c34aadb0686f00c54522e83096d947c7a0c83dff68c00eb80d658810dfc217"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/wizard.deferred_payload.loaded.json",
-      "sha256": "d7c6ffae1d22363f701cfe6d676cb0fac1ca303087ced7248a8dd99dc41fd9d1"
+      "sha256": "8fe7dececbef556ca801d0a8b51322ef450b46bfa5201fd3408bc22a8907cca5"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/wizard.opened.json",
-      "sha256": "eac036ab4fde10559baea9572f97ccaa41852500136623836fcf8844a237395f"
+      "sha256": "d1457a535cd6dc67c6624057f35b0eaf8e8acd4df6b67e90ad85034d8eb80a8c"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/wizard.unblocked.json",
-      "sha256": "c7e84b9ee8e978c1f4a1e5b07689ce86789af7ee8fa2c36dd51b6c485f6a0afb"
+      "sha256": "7ec77b7f2df61e338417fe30c6a81983e7f10501ce0ab11bc0c1e17891ef1e8c"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/worktree.created.json",
-      "sha256": "c15fb3efa15fd2b81299a9ded1b4a2c71671ef6918f09ec0e5825bb62ec28dfa"
+      "sha256": "9f661bcb9cd5e58f3465d155f645e9ffdd82c89dbe9a44bae80fd7c62a964329"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/worktree.deleted.json",
-      "sha256": "282e1adf14b0203fef3506b20b458d2417ee8dce745282f56815bc7f78bbd2e3"
+      "sha256": "b168c8275906277a07bf266a3498592d8339c8f31f50a04b34d92adf9ccbd82b"
     },
     {
       "path": "reports/event-authority-20261104/census-recount-20261104/NEW-LIST.json",
