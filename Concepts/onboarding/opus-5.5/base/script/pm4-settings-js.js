@@ -2271,7 +2271,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     if(seeded||published){
       const changes=Object.keys(stored?.changed||{}).filter(id=>stored.changed[id]===true);
       const settings={...stored?.settings};
-      if(fixture?.settings&&(!stored?.settings||(seeded&&stored.settingsSeedInitialized!==true&&stored.settingsExampleInitialized!==true))){
+      if(fixture?.settings&&!stored?.settings){
         for(const [id,value] of Object.entries(fixture.settings))if(stored?.changed?.[id]!==true&&!Object.hasOwn(restored,id))settings[id]=value;
       }
       const keys=new Set([...(published?.keys||Object.keys(fixture.settings)),...changes,...(forTransfer?Object.keys(restored):[])]);
@@ -2279,7 +2279,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
       const projection={...fixture,...stored,settings:visible};
       if(seeded)projection.settingsSeedInitialized=true;
       if(published)Object.assign(projection,{settingsPublishedCopy:published,fixture:true,receipt_id:published.receipt_id,label:published.label});
-      return {projection,source:stored?.settings?'local_concept_fixture':'supplied_concept_fixture'};
+      return {projection,source:fixture?.settings||!stored?.settings?'supplied_concept_fixture':'local_concept_fixture'};
     }
     if(stored?.settings)return {projection:stored,source:'local_concept_fixture'};
     return {projection:stored,source:'concept_default_fixture'};
