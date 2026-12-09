@@ -495,6 +495,10 @@ function o55fsMountEdge(sc, end) {
 }
 function o55fsEdgeLand(sc, end) {
   o55fsMountEdge(sc, end);
+  if (end) {
+    sc.scrollTo({ top: sc.scrollHeight - sc.clientHeight, behavior: 'instant' });
+    o55fsFillNear(sc); o55fsShowNear(sc); PLACE.sizeEndNow(sc);
+  }
   /* INTEG4 fix 1 (A152 M3): the landing is the page's own scroll, and its last pixel a smooth one. Chrome's keyboard
      End/Home animation keeps running after an instant landing and dragged a wheel up made as the bottom appeared back
      to the bottom (RTX 3090: 6 of 6 view-scale wheels and 6 of 6 120 px notches lost). A programmatic smooth scroll
@@ -538,12 +542,23 @@ function o55fsEdgeScroll(sc) {
   requestAnimationFrame(keep);
   return true;
 }
+const o55fsScrollTops = new WeakMap();
+function o55fsRevealJump(sc) {
+  const was = o55fsScrollTops.get(sc) || 0, top = sc.scrollTop;
+  o55fsScrollTops.set(sc, top);
+  if (Math.abs(top - was) < sc.clientHeight * O55FS_JUMP) return;
+  const view = sc.getBoundingClientRect();
+  for (const s of sc.querySelectorAll('.section-block.will-reveal')) {
+    if (s.closest('details:not([open])') || !o55fsInView(s.getBoundingClientRect(), view)) continue;
+    s.classList.remove('will-reveal'); s.classList.add('is-revealed', 'pm51-instant');
+  }
+}
 root.addEventListener('scroll', e => {
   if (e.target.id !== 'settings-document') { o55fsEdge = null; return; }
   o55fsEdgeScroll(e.target);
   if (o55fsWheeling()) o55fsMountNear(e.target);
   else if (o55fsStepping()) o55fsMountNear(e.target, o55fsStepDir);
-  o55fsFillNear(e.target); o55fsShowNear(e.target);
+  o55fsFillNear(e.target); o55fsShowNear(e.target); o55fsRevealJump(e.target);
 }, true);
 /* FO-250: the show and mount above run in the scroll event, before the main thread's frame, which only helps when that
    frame is the first to draw the new position. Where the settings document is a composited scroller (macOS always,

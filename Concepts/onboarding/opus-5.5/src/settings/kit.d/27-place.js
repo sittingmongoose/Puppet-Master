@@ -226,6 +226,17 @@ PLACE.sizeEnd = function (sc, end) {
   end.style.height = Math.round(next * 100) / 100 + 'px';
   if (followEnd) o55pWrite(sc, sc.scrollHeight - sc.clientHeight);
 };
+PLACE.sizeEndNow = function (sc) {
+  if (!sc || !sc.isConnected) return;
+  const cs = getComputedStyle(sc);
+  o55pBoxHeights.set(sc, sc.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0));
+  const blocks = sc.querySelectorAll('[data-workspace-block]'), block = blocks[blocks.length - 1];
+  const body = block && block.querySelector('[data-continuous-workspace-body]');
+  if (!body) return;
+  o55pBoxHeights.set(body, body.getBoundingClientRect().height);
+  for (const s of body.querySelectorAll('[data-section-id]')) if (s.parentElement.closest('[data-section-id]') === null) o55pBoxHeights.set(s, s.getBoundingClientRect().height);
+  this.sizeEnd(sc);
+};
 sizeSettingsEndSpace = function (scroller, end) {
   /* The place observer supplies both the scroller and section sizes in one delivery. No live geometry read is
      needed here: a different observer may already have dirtied style by the time this callback runs. */
