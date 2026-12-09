@@ -6472,7 +6472,7 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "21b2ce6dc82668fef08438eea170fc929ed766fc45a541ae3f8018187b1c5eab",
+      "sha256": "dd687aaea251d3cd1698a913497381fa615238e4deefcb8a73c84bbc1fb1c698",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 769,
@@ -23458,7 +23458,7 @@
         "future tool registry and shell/integration command dispatch",
         "future vision_bridge tool"
       ],
-      "line_count": 14099,
+      "line_count": 14101,
       "path": "Plans/Tools.md",
       "plan_unit_count": 191,
       "plan_unit_ids": [
@@ -23735,7 +23735,7 @@
         "workflow_local_tool_registry_drift",
         "write_atomicity_drift"
       ],
-      "sha256": "0a52eb682365e5027fecb506e5fcad77a05766c9c4a8a1d5fea881119de23692",
+      "sha256": "e633f281a18679aba7dabcda80a37e4c6abf3a6e87142673c189941db754c14f",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 190,
@@ -25365,7 +25365,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-09T20:10:48Z",
+  "generated_at_utc": "2026-12-09T20:25:04Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
