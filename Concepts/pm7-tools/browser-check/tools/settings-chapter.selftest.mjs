@@ -300,6 +300,13 @@ const modeSpread = (img, rect) => {
 		const crossed = [...at(-100.2, 3, LOW), ...at(-50.1, 2, soft2), [-16.7, soft0], ...at(16.7, 20, DST)];
 		assert.equal(run(crossed, { commit: wheel - 300 }).bad.length, 2, 'FO-258: a band softened by the entrance\'s sub-pixel slide reads as unfilled without the entrance');
 		assert.equal(run(crossed, late).bad.length, 0, 'FO-258: an entrance frame is held when each band matches the source view either way round (the source frame itself can be the softer one)');
+		const OLD = frame(8, { inkLevel: 70 });
+		const paintsLate = (mid) => [...at(-100.2, 6, OLD), ...at(16.7, 2, LOW), [50.1, mid], ...at(66.8, 2, LOW), ...at(100.2, 20, DST)];
+		const afterInput = { commit: wheel - 100, enter: wheel + 10 };
+		assert.equal(run(paintsLate(soft2), { commit: wheel - 100 }).bad.length, 1, 'FO-258: a chapter that first paints after the wheel, with one band softened by the slide, reads as unfilled without the entrance');
+		assert.equal(run(paintsLate(soft2), afterInput).bad.length, 0, 'FO-258: when the chapter first paints after the wheel, an entrance frame that matches a painted frame of the same entrance is held');
+		assert.equal(run(paintsLate(LOWHOLE), afterInput).bad.length, 1, 'FO-258: a blank band still fails when the chapter first paints after the wheel');
+		assert.equal(run(paintsLate(LOWHALF), afterInput).bad.length, 1, 'FO-258: a half-painted frame still fails when the chapter first paints after the wheel');
 	}
 	const dropped = run(single.filter(([dt]) => dt !== 0));
 	assert.equal(dropped.resolved, true, 'the three-median policy still accepts this gap');
