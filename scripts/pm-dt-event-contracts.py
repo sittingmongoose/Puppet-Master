@@ -2738,6 +2738,37 @@ def family_checks(c, inputs, check):
     return standing
 
 
+TOOL_DENIED_V2_SOURCE_IDS = ('source_user_message_id', 'source_goal_id', 'source_subagent_id', 'source_prd_id',
+                             'source_planning_run_id')
+
+
+def tool_denied_successor_checks(schemas, historical_payload, successor, check):
+    v1, v2 = schemas['tool_denied'], schemas[successor['schema_def']]
+    meta1, meta2 = v1['properties']['meta'], v2['properties']['meta']
+    invoked = schemas['tool_invoked']['properties']['meta']['properties']
+    added = {k: v for k, v in meta2['properties'].items() if k not in meta1['properties']}
+    check(added == {k: invoked[k] for k in TOOL_DENIED_V2_SOURCE_IDS}, 'tool.denied v2: meta adds exactly the five tool.invoked source ids')
+    check(all(meta2['properties'].get(k) == v for k, v in meta1['properties'].items()), 'tool.denied v2: every v1 meta field unchanged')
+    check({k: v for k, v in meta2.items() if k != 'properties'} == {k: v for k, v in meta1.items() if k != 'properties'},
+          'tool.denied v2: meta stays closed with the v1 requirements')
+    edition = ('schema_id', 'schema_version', 'meta')
+    check({k: v for k, v in v2['properties'].items() if k not in edition} == {k: v for k, v in v1['properties'].items() if k not in edition}
+          and {k: v for k, v in v2.items() if k != 'properties'} == {k: v for k, v in v1.items() if k != 'properties'},
+          'tool.denied v2: every other payload field and requirement unchanged')
+    check(v2['properties']['schema_id'] == {'const': 'pm.event_payload.tool_denied.v2'}
+          and v2['properties']['schema_version'] == {'const': '2.0.0'}, 'tool.denied v2: successor edition identity')
+    payload = successor['valid_payload']
+    validator, historical = lane_validator(v2), lane_validator(v1)
+    check(schema_accepts(validator, payload), 'tool.denied v2: positive payload')
+    check(not schema_accepts(historical, payload), 'tool.denied v2: v1 refuses the successor edition')
+    for key in TOOL_DENIED_V2_SOURCE_IDS:
+        check(not schema_accepts(historical, dict(historical_payload, meta={key: payload['meta'][key]})), 'tool.denied v1: meta ' + key + ' stays refused')
+    for key, value in successor['absent_meta_negatives'].items():
+        negative = copy.deepcopy(payload)
+        negative['meta'][key] = value
+        check(not schema_accepts(validator, negative), 'tool.denied v2: meta ' + key + ' absent')
+
+
 SHARED_BLOCKS = ('shared/source_codec', 'shared/messagepack', 'tool.denied', 'tool.invoked', 'usage.event')
 
 
@@ -2763,6 +2794,7 @@ def shared_checks(inputs, check, block=None):
             disposition = denial_emission(case['before'])
             check(disposition == case['expected'], 'tool.denied emission boundary: ' + case['case'])
             check((1 if disposition == 'emit' else 0) == case['append_count'], 'tool.denied append boundary: ' + case['case'])
+        tool_denied_successor_checks(inputs['schemas'], fixtures['tool.denied']['valid_payload'], fixtures['tool.denied']['successor_edition'], check)
     if block in (None, 'tool.invoked'):
         web = fixtures['tool.invoked']
         for case in web['batch_cases']:
