@@ -41,6 +41,9 @@ ROUND13_PACKET_FROM = (0, 16, 0)
 CONTEXT_TARGET_BYTES = 200000
 CONTEXT_CEILING_BYTES = 256000
 OPTIONAL_POOL_BYTES = 50000
+SECTION_PROSE_MAX = 24000
+AMENDMENT_MIN_SHARED = 5
+AMENDMENT_MIN_RATIO = 0.25
 COORDINATOR_STATES = ("ready", "started", "landed", "done", "reopened", "revoked", "blocked")
 EXPORTED_STATES = ("intake_pending",) + COORDINATOR_STATES
 SCREENSHOT_HARNESS = "slint_headless_screenshot"
@@ -244,6 +247,8 @@ LIVE_IN_LINEAGE = re.compile(
 LIVE_CONTINUATION = re.compile(
     LIVE_CLAUSE.pattern + r"|\b(?:replaced|superseded) by\b|\b(?:is|are|remains?|stays?) (?:still )?(?:required|current)\b", re.I)
 AMENDMENT_LEAD = re.compile(r"^[\"'>*\s-]*(?:Amended|Updated|Revised)\b")
+AMENDMENT_SENTENCE = re.compile(
+    r"\b(?:Amended|Updated|Revised)\s+(?:\d{4}-\d{2}-\d{2}|[A-Z][a-z]+ \d{1,2},? \d{4})\b[^:\n]{0,120}:")
 CODE_SPAN = re.compile(r"`[^`]*`")
 BACK_REFERENCE = re.compile(
     r"\b(?:this|that|these|those|such|the (?:same|retired|former|old|earlier|previous))\s+[a-z]|"
@@ -2551,6 +2556,8 @@ class BindingReferences:
         self.prose_quotes: dict[str, list[tuple[str, tuple[int, int] | None]]] = {}
         self.preceding: dict[str, tuple[str, list[int], set[int]]] = {}
         self.preceding_spans: dict[tuple[str, int, int], tuple[str, list[int], set[int]]] = {}
+        self.sections: dict[tuple[str, int, int], tuple[str, list[int], set[int]]] = {}
+        self.amendments: dict[str, list[dict[str, Any]]] = {}
         self.shared: dict[str, tuple[str, list[int], set[int]]] = {}
         self.depths: dict[str, dict[int, int]] = {}
         self.with_prose: dict[str, set[str]] = {}
@@ -2861,6 +2868,27 @@ class BindingReferences:
         numbers.reverse()
         return numbers
 
+    def section_numbers(self, doc: str, heading_line: int, level: int) -> list[int]:
+        parent = self.parent_heading(doc, heading_line, level)
+        if parent is None:
+            return []
+        lines = self.doc_lines(doc)
+        owners = self.line_owners(doc)
+        numbers = list(range(parent, heading_top(lines, heading_line)))
+        if any(owners[number] for number in numbers):
+            return []
+        return numbers
+
+    def section_prose(self, doc: str, heading_line: int, level: int) -> tuple[str, list[int], set[int]]:
+        key = (doc, heading_line, level)
+        if key in self.sections:
+            return self.sections[key]
+        numbers = self.section_numbers(doc, heading_line, level)
+        candidate = self.prose_block(doc, numbers) if numbers else ("", [], set())
+        block = candidate if candidate[0] and utf8_len(candidate[0]) <= SECTION_PROSE_MAX else ("", [], set())
+        self.sections[key] = block
+        return block
+
     def preceding_prose(self, unit_id: str) -> tuple[str, list[int], set[int]]:
         if unit_id in self.preceding:
             return self.preceding[unit_id]
@@ -2870,10 +2898,49 @@ class BindingReferences:
         if "heading_line" not in location or not doc.endswith(".md") or not self.doc_lines(doc):
             return self.preceding[unit_id]
         key = (doc, location["heading_line"], location.get("heading_level", 3))
-        if key not in self.preceding_spans:
-            self.preceding_spans[key] = self.prose_block(doc, self.adjacent_numbers(*key))
-        self.preceding[unit_id] = self.preceding_spans[key]
+        block = self.section_prose(*key)
+        if not block[0]:
+            if key not in self.preceding_spans:
+                self.preceding_spans[key] = self.prose_block(doc, self.adjacent_numbers(*key))
+            block = self.preceding_spans[key]
+        self.preceding[unit_id] = block
         return self.preceding[unit_id]
+
+    def enclosing_amendments(self, unit_id: str) -> list[dict[str, Any]]:
+        if unit_id in self.amendments:
+            return self.amendments[unit_id]
+        self.amendments[unit_id] = []
+        location = self.index.units[unit_id]["source_location"]
+        doc = location.get("path", "")
+        if "heading_line" not in location or not doc.endswith(".md") or not self.doc_lines(doc):
+            return self.amendments[unit_id]
+        parent = self.parent_heading(doc, location["heading_line"], location.get("heading_level", 3))
+        if parent is None:
+            return self.amendments[unit_id]
+        lines = self.doc_lines(doc)
+        owners = self.line_owners(doc)
+        unit = self.index.units[unit_id]
+        terms = content_terms(self.index.text(unit_id) + " " + " ".join(
+            criterion_text(item) for item in unit["acceptance_criteria"]))
+        found: list[dict[str, Any]] = []
+        for number in range(parent + 1, min(location["heading_line"], len(lines) + 1)):
+            if owners[number] not in (None, unit_id):
+                continue
+            line = lines[number - 1]
+            if "Amended" not in line and "Updated" not in line and "Revised" not in line:
+                continue
+            for sentence in SENTENCE_END.split(line):
+                match = AMENDMENT_SENTENCE.search(sentence)
+                if not match:
+                    continue
+                text = sentence[match.start():].strip()
+                whole = content_terms(text)
+                shared = whole & terms
+                if len(shared) < AMENDMENT_MIN_SHARED or len(shared) / max(len(whole), 1) < AMENDMENT_MIN_RATIO:
+                    continue
+                found.append({"doc": doc, "line": number, "text": text})
+        self.amendments[unit_id] = found
+        return self.amendments[unit_id]
 
     def shared_intro(self, unit_id: str) -> tuple[str, list[int], set[int]]:
         if unit_id in self.shared:
@@ -6068,6 +6135,7 @@ class ContextRenderer:
             quote = ConvertedQuote.join([ConvertedQuote(prefix), self.converted.quote(doc, sentence, spans)], "")
             lines.append(self.stats.render(quote, "binding_sentence", doc, unit_id))
         lines.append(f"Its full text: `{LOOKUP_COMMAND.format(unit=unit_id)}`")
+        lines.extend(self.amendment_lines(unit_id))
         lines.extend(self.card_lines_for(unit_id))
         block = "\n".join(lines) + "\n"
         return saved.apply(block) if saved else block
@@ -6146,6 +6214,22 @@ class ContextRenderer:
 
     def span_printed(self, doc: str, block: tuple[str, list[int], set[int]]) -> str | None:
         return self.printed_spans.get((doc, block[1][0], block[1][-1])) if block[0] else None
+
+    def amendment_lines(self, unit_id: str, inside: tuple[int, ...] = ()) -> list[str]:
+        found = [entry for entry in self.index.references.enclosing_amendments(unit_id)
+                 if entry["line"] not in inside]
+        if not found:
+            return []
+        lines = [f"Amendments in its enclosing section that change {unit_id}:"]
+        for entry in found:
+            prefix = f"- {entry['doc']}:L{entry['line']}: "
+            if self.converted is None:
+                lines.append(prefix + entry["text"])
+                continue
+            quote = self.converted.quote(entry["doc"], entry["text"], ((entry["line"], entry["line"]),))
+            lines.append(self.stats.render(ConvertedQuote.join([ConvertedQuote(prefix), quote], ""), "amendment",
+                                           entry["doc"], unit_id))
+        return lines
 
     def preceding_lines(self, unit_id: str, doc: str, preceding: tuple[str, list[int], set[int]],
                         shared: bool = False) -> list[str]:
@@ -6332,6 +6416,7 @@ class ContextRenderer:
         doc = unit["source_location"]["path"]
         lines.extend(self.preceding_lines(unit_id, doc, shared, True))
         lines.extend(self.preceding_lines(unit_id, doc, preceding))
+        lines.extend(self.amendment_lines(unit_id, tuple(shared[1]) + tuple(preceding[1])))
         own = role == "source"
         if head is None:
             self.heads.append(unit_id)

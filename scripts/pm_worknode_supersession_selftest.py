@@ -17238,6 +17238,291 @@ def r13_new_document_notes_case(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+R13_CV339_DOC = "Plans/Contracts_V0.md"
+R13_CV339_HEADING = "First append receipt shared contract"
+R13_CV339_SECTION = """## First append receipt shared contract
+
+CV-339 defines the shared first-receipt shapes, byte semantics and caller interfaces. SP-286 owns physical custody, durability, exclusion, restore, migration and withdrawal. The successful `AppendReceipt` remains exactly the existing eleven fields: `event_id`, `sequence_id`, `segment_generation`, `segment_name`, `byte_offset`, `commit_group_id`, `durability_class`, `durable_end_offset`, `durability_state`, `manifest_generation`, `acknowledged_at_utc`. `durability_class = ordinary | barrier`; `durability_state = synced`. The existing four-field `original_append_result` remains `event_id`, `sequence_id`, `segment_ref`, `byte_offset`. Neither gains a pending state, origin flag, replacement ID or new field.
+
+Amended 2026-10-31 (DL-270): one data sync of the group's segment bytes is required for an ordinary group, and a full flush for a barrier-class event (SP-336). The manifest is not a per-group barrier. For an ordinary group, issuance is the durable commit frame, which carries every member's receipt fields and the seal-time `acknowledged_at_utc`, and the canonical custody rows follow without their own sync and are rebuilt from that frame after a crash (SP-336); a barrier-class group commits its custody durably before any successful acknowledgement or receipt-dependent terminal publication. A failed/unknown barrier or uncommitted custody returns no success. `acknowledged_at_utc` records the issuance time selected when the group is sealed and carried in its commit frame (SP-336), not delivery, EventRecord seal time or a reconstructed historical time. Exact retained replay returns that original time and all original receipt coordinates, even when current physical source coordinates differ.
+
+### Exact closed schema routes
+
+`Plans/event_append_receipt_contracts.schema.json` owns these exact definitions:
+
+The current group has exactly `schema_version`, `storage_instance_id`, `commit_group_id`, `durability_class`, `segment_generation`, `segment_name`, `durable_start_offset`, `durable_end_offset`, `manifest_generation`, `members`, `group_digest`, `restore_admission`. Numeric group/member fields use exact nonnegative uint64; membership is nonempty, unique and in strict source/sequence order, covers the complete tiled frame span and never crosses segments. Amended 2026-11-01 (DL-270), SP-347: the members tile the span from `durable_start_offset` to `durable_end_offset`, and the group's commit frame, which is not a member, begins exactly at `durable_end_offset`; this tuple and its vectors are unchanged. The original promotion generation is immutable inside the group; later enclosing-manifest maintenance generations cannot relabel it. Amended 2026-10-31 (DL-270): it is the manifest generation current when the group was sealed, carried in the group's commit frame (SP-347). SP-286 owns these semantic assertions as well as structural validation.
+
+The retained v1 custody value has exactly `schema_id`, `schema_version`, `storage_instance_id`, `event_id`, `scope_partition`, `event_type`, `idempotency_key`, `producer_semantic_digest`, `group_digest`, `first_append_receipt`, `redaction_profile`, `original_segment_ref`. The original opaque segment ref is outside the unchanged public receipt. It joins Storage's original segment generation/name at first issuance and the unchanged four-field original result at replay. The event ID/raw key hash and actual selected Storage instance must match. New v2 retains all those fields, changes only the schema ID/version to v2/2.0.0 and requires `original_event_value_commitment`. Neither version stores raw event payload, command outcome or UI assertion.
+
+`restore_admission` is required-present null for an in-place root without this restore path, or a closed object with `schema_version = 1.0.0`, `storage_instance_id`, `restore_occurrence_id`, `restore_journal_ref`, `restore_journal_sha256`, `recovery_epoch`, `restored_boundary_sha256`, `publication_id`, and ordered `members`. Each admitted member has exactly `event_id`, `scope_partition`, `event_type`, `idempotency_key`, `producer_semantic_digest`, `owner_id`, `owner_operation_id`, `owner_operation_sha256`. Its member order and event IDs match the complete active group. Event identities, owner/operation pairs and scoped type/idempotency identities are unique. Raw requests, payloads, first-receipt placeholders and caller origin flags are forbidden.
+
+The existing EventRecord envelope, scope partition recipe, native nonempty idempotency keys and producer-semantic digest remain unchanged. Scope partition is exactly `app` or `project~` plus unpadded base64url of exact UTF-8 project ID. Structural schema validity does not replace original owner admission or source/receipt/identity joins.
+
+### Exact group and admission digest bytes
+
+`group_digest` is lowercase SHA-256 over the exact shortest MessagePack ARRAY encoding of this ordered tuple, excluding `group_digest` itself:
+
+```text
+["pm.active_durable_group.v2",
+ schema_version, storage_instance_id, commit_group_id, durability_class,
+ segment_generation, segment_name, durable_start_offset, durable_end_offset,
+ manifest_generation,
+ [[event_id, sequence_id, byte_offset, frame_length, frame_sha256], ...],
+ admission_array]
+```
+
+### Complete original EventRecord value digest and resolver
+
+NEW `original_event_value_commitment` has exactly `schema_id`, `schema_version`, `codec`, `domain`, `event_schema_id`, `event_schema_version`, `sha256`. Its schema ID and domain are both `pm.storage.original_event_value_commitment.v1`; version is `1.0.0`; codec is `pm.seglog_frame_v2.event_value.canonical_msgpack.v1`; event schema is `pm.event.v0@2.0.0`. `sha256` is lowercase SHA-256 of this exact ordered canonical MessagePack array:
+
+```text
+["pm.storage.original_event_value_commitment.v1", "1.0.0",
+ "pm.seglog_frame_v2.event_value.canonical_msgpack.v1",
+ event.schema_id, event.schema_version, COMPLETE_ORIGINAL_EVENTRECORD_MAP]
+```
+
+The final element is the complete original closed EventRecord map, including all required-present nulls, full nested payload/values and all three Storage-assigned fields. Use the general canonical MessagePack value codec in Case L-2/SP-026/SP-236: exact integer range/types, UTF-8-byte-sorted unique map keys, ordered arrays, nil/bool/string types and shortest lossless float32/float64 with negative zero preserved. Reject unsupported/unrepresentable/nonfinite values without coercion. The simpler group/operation digest tuple restrictions above remain unchanged and do not restrict this separate full-map preimage. Existing full EventRecord payload admission remains; the hash wrapper creates no new event-size limit.
+
+The preimage excludes physical framing, current source selection and locators. A frame hash, producer-semantic digest or unopened group digest is not this value commitment. SP-286 computes it from independently authenticated original values during actual first all-member issuance, keeps exact v1/v2 stored readers and owns installation, backup, restore, original-source/candidate fencing and immutable lifetime.
+
+The full-value request has exactly `event`, under the unchanged complete canonical EventRecord schema. The result has exactly `first_append_receipt`, `original_segment_ref`, `original_event_value_commitment`, importing their same original shapes. The resolver requires genuine v2 stored authority, exact original event identity and recomputed full-value equality, independently of semantic duplicate selection. Returned fields must equal the actual selected immutable row after final source/row/request/output checks. Missing v1 witness is unavailable; no legacy backfill or semantic fallback is permitted for a dependent full-value write. Current source availability, index authority and mutation permission remain separate.
+
+### Restore caller protocol and crash handoff
+
+SP-286 preserves verified older restore with existing risk/disclosure/confirmation, exact `pre_restore` or quarantine and completed-journal ownership. A restored absence cannot prove an old event was never issued. Covered receipts replay; lost old requests/pending commands/idempotency retries cannot be renamed into fresh work. Genuine fresh-operation admission comes only from an actual native owner accepting a new logical operation after the coordinator opens the actual completed restore occurrence/session. An EventRecord, caller flag, UUID, root path or equal Storage identity cannot instantiate that acceptance.
+
+Event-specific producers must adopt their actual accepted-operation interface and retain their own identity semantics. This shared contract supplies no native operation ID recipe, sequence-gap exception, automatic event admission or permission to relabel lost work. The first-native v2 group and same physical issued-receipt family with strict stored v2, exact retained v1/v2 readers and the explicit selector map activate together under SP-286's existing migration contract. No separate durable restore journal, accepted-operation registry, capability store or historical source mirror is created."""
+R13_CV339_TEXT = "Preserve the exact existing eleven-field AppendReceipt and four-field original append result. SP-286 durable first-receipt custody is the group's commit frame, made durable by the group's durability sync (full flush for barrier-class events, SP-336, SP-347), and precedes exposure; the custody rows follow and are rebuilt from that frame. The First append receipt shared contract defines exact closed current v2 protected-group, compact restore-admission and issued-only custody shapes, strict ordered MessagePack digest bytes, versioned Storage caller interfaces, immutable retained replay and the distinct actual fresh-owner/restore/in-place-restart handoff. The earlier external v1 reader is not deployed native compatibility. Strict stored custody v2 adds the original complete EventRecord value commitment and a separate full-value resolver; exact retained v1/v2 readers and explicit legacy selector mapping preserve original public semantics without backfill. This shared prerequisite grants no event-specific adoption."
+R13_CV339_CRITERIA = [
+    "Exact eleven receipt and four original-result fields remain unchanged; only committed first issuance yields a successful acknowledgement.",
+    "Current group v2 has required closed restore admission and exact ordered uint64/UTF-8 MessagePack digest bytes without coercion.",
+    "Only actual owner/session authority supplies new-operation admission; retry inputs and repaired hashes cannot replace it.",
+    "A protected publication consumes one capability; an in-place restart finds each group's issuance recoverable from its commit frame or absent (SP-336), first-mints nothing, keeps the loss and restore fences and preserves replay.",
+    "Retained identity/custody joins reject contradictions without reacquiring retired source or rerunning domain actions.",
+    "Full-value commitment uses the exact domain/version/codec/schema-bound complete EventRecord map; framing and producer-semantic digests are not substitutes.",
+    "Original request/result shapes and exact v1/v2 dispatch preserve types; legacy selectors never imply full-value proof or new v1 writer fallback.",
+]
+R13_CV339_DIGEST = "`group_digest` is lowercase SHA-256 over the exact shortest MessagePack ARRAY encoding of this ordered tuple, excluding `group_digest` itself:"
+R13_CV339_GROUP_ARRAY = "\"pm.active_durable_group.v2\",\n schema_version, storage_instance_id, commit_group_id, durability_class,"
+R13_CV339_COMMITMENT_ARRAY = "[\"pm.storage.original_event_value_commitment.v1\", \"1.0.0\","
+R13_CV339_NEAREST = "A restored absence cannot prove an old event was never issued."
+R13_CV339_AMENDMENT = "Amended 2026-10-31 (DL-270): one data sync of the group's segment bytes is required for an ordinary group, and a full flush for a barrier-class event (SP-336)."
+R13_SP295_DOC = "Plans/storage-plan.md"
+R13_SP295_SECTION_TOP = """## Compaction original native source, phase custody and detail retirement
+
+SP-295 through SP-297 give the existing `storage.compaction_lifecycle_changed` operation exact native source/control, original phase-effect, result and detail-retirement contracts. `Plans/storage_compaction_native_contracts.schema.json` is the closed shape owner. The five `Plans/storage_compaction_contracts/{identity,methods,phases,guards,effect-methods}.json` resources define the exact identity recipes, original methods, phase graph, semantic guards G01–G32 and effect-to-method bindings. The separate exact-byte `detail-policy.json` resource binds the registered DL-049 policy object. These resources are required together; shape validation does not establish original ownership, source validity, native durability, installed authority or a phase postcondition. The existing event row, payload schema, two action domains, eight phases, first-receipt/full-value formats, SP-278 checkpoint schema and five-kind maintenance-history family remain their existing contracts.
+
+### Original role, codecs and physical membership
+
+The new native source role is exactly `storage.compaction.native_source.v1`. Its declared producer, reader, reconciler and detail-retirement roles are `storage.compaction.lifecycle.producer.v1`, `storage.compaction.native_read.v1`, `storage.compaction.reconcile.v1` and `storage.compaction.detail_retire.v1`. The actual selected Store, StorageMigrationCoordinator installation, original root/instance, namespace, index/database, maintenance and sequence owners must participate under current writer/access authority, aggregate lock and the single maintenance lease. The `installed_role` value is an observation of that original installation. Copied values, class identity, `source_adapter_kind`, equal hashes, unsupported-role fallthrough or a caller-supplied installation receipt cannot create membership. Original single-segment roles keep their original dispatch and formats; this new role cannot silently use an old factory, inferred initial source, copied namespace or a restored pending identity as fresh admission.
+
+The installed graph binds exact bytes of this native schema, `Plans/event_record.schema.json`, `Plans/event_record_index_checkpoint.schema.json`, `Plans/event_append_receipt_contracts.schema.json`, identity and method resources, and the exact `RP-COMPACTION-DETAIL-7D@1.0.0` object. Its `schema_sha256` keys are exactly `native-contracts`, `event-record`, `event-index-checkpoint` and `event-append-receipt-contracts`; its other named hash fields retain their closed schema names. The detail-policy hash is SHA-256 of the exact UTF-8 bytes of `Plans/storage_compaction_contracts/detail-policy.json`, whose decoded object must equal the registered policy object. `installed_contract_sha256` is exactly `HMP` of the four-field binding object containing `schema_sha256`, `method_contract_sha256`, `identity_contract_sha256` and `detail_policy_sha256`; it excludes itself and every later owner/receipt field. The actual admitted package graph must additionally bind the phases, guards and effect-methods resources. That seven-resource digest alone does not prove the complete graph or installation. Actual install/running-selection and complete pending/read/backup obligations must be authenticated through the existing migration coordinator before birth and remain current through each publication or disclosure. No Platform package-support map is adopted, no migration edge or generic capability service is created, and a declarative resource hash does not attest native installation.
+
+Let `MP` be the unchanged Case L-2 canonical MessagePack codec: byte-ordered UTF-8 string map keys, minimal permitted encodings, preserved value types, no normalization, duplicate keys, trailing values or unadmitted binary/extension/timestamp tags. Native unsigned values are exact uint64, never Boolean, floating-point or values rounded through binary64. Schema `integer` validation alone does not enforce that rule. `H` is lowercase SHA-256 over exact bytes, `HMP(x)=H(MP(x))`, and `HUTF8(s)=H(UTF8(s))`. Raw native-file hashes, existing SP-278 binding digests and EventRecord/RFC8785 semantic hashes have separate domains and must not substitute for one another. Unsupported exact numeric routes remain unavailable without reducing the product's numeric range.
+
+The sixteen exact physical families below are canonical, non-rebuildable and require coherent backup under their existing boundary rules. The complete closed schema for each is its named definition, including reachable dependencies; there is no generic detail union wrapper on disk.
+
+| Family | Native location | Definition / policy |
+|---|---|---|
+| `seglog_current` | `storage/seglog/CURRENT` | `current`; `RP-AUTHORITY-INDEFINITE` |
+| `seglog_manifest` | `storage/seglog/manifest.v1.msgpack` | `manifest`; `RP-AUTHORITY-INDEFINITE` |
+| `seglog_sequence_allocator` | table `seglog_sequence_allocator.v1`, UTF-8 key `seglog_sequence_allocator.v1:{storage_instance_id}` | `sequence_lease_control`; `RP-AUTHORITY-INDEFINITE` |
+| `storage_pending_generation` | table `storage_generation_control.v1`, UTF-8 key `pending_generation.v1:{storage_instance_id}` | `pending`; `RP-AUTHORITY-INDEFINITE` |
+| `storage_active_generation` | same table, UTF-8 key `active_generation.v1:{storage_instance_id}` | `active_generation`; `RP-AUTHORITY-INDEFINITE` |
+| `storage_compaction_journal` | `storage/seglog/compaction-{operation_digest}.intent.msgpack` | `journal`; `RP-COMPACTION-DETAIL-7D` |
+| `storage_compaction_survivor_map` | detail kind `survivors` | `survivor_artifact`; `RP-COMPACTION-DETAIL-7D` |
+| `storage_compaction_removal_map` | detail kind `removals` | `removal_artifact`; `RP-COMPACTION-DETAIL-7D` |
+| `storage_compaction_translation_map` | detail kind `translation` | `translation_artifact`; `RP-COMPACTION-DETAIL-7D` |
+| `storage_compaction_core_descriptor` | detail kind `core` | `core_artifact`; `RP-COMPACTION-DETAIL-7D` |
+| `storage_compaction_candidate` | detail kind `candidate` | `complete_candidate`; `RP-COMPACTION-DETAIL-7D` |
+| `storage_compaction_carrier_snapshot` | detail kind `carrier` | `carrier_artifact`; `RP-COMPACTION-DETAIL-7D` |
+| `storage_compaction_index_snapshot` | detail kind `index-snapshot` | `index_snapshot_artifact`; `RP-COMPACTION-DETAIL-7D` |
+| `storage_compaction_target_manifest_snapshot` | detail kind `target-manifest` | `manifest`; `RP-COMPACTION-DETAIL-7D` |
+| `storage_compaction_terminal` | table `storage_compaction_terminal.v1`, UTF-8 key `storage_compaction_terminal.v1:{HUTF8(storage_instance_id)}:{operation_digest}` | `terminal_map`; `RP-AUTHORITY-INDEFINITE` |
+| `storage_compaction_retirement_intent` | `storage/seglog/compaction-{operation_digest}.retire.msgpack` | `detail_retirement_intent`; `RP-AUTHORITY-INDEFINITE` |
+
+Each ordinary detail path is `storage/seglog/compaction-{operation_digest}.{artifact_kind}.{artifact_ordinal_20}.msgpack`, using its exact kind and a zero-padded twenty-digit unsigned decimal ordinal. Journal uses its special intent path. The actual original slot allocation and namespace owner choose the object; filenames or path prefixes never establish authority. Live manifest and target-manifest snapshot intentionally share `pm.storage.seglog_manifest.v1@1.0.0` and exact bytes/schema shape where applicable, while original physical membership and retention role remain distinct. Phase proofs and effect results are inline journal values, not additional untyped files. Current controls may change only through their original semantic replacement or pending-clear transaction; the indefinite policy does not archive every overwritten live preimage. Historical publication snapshots belong to the separately protected detail families. The retirement intent has no age expiry and clears only after its original completed handoff in SP-297.
+
+Native segment transport remains under Case L/SP-286. Actual names use `seg-{generation_at_least_6_digits}-{first_sequence_20}.active`, `.opening`, or `seg-{generation_at_least_6_digits}-{first_sequence_20}-{last_sequence_20}.seglog`; full uint64 generations are allowed. Namespace intent and original registered physical identity establish membership, never the name. An active-to-closed rename preserves exact bytes and original receipt coordinates through the authenticated namespace mapping. Source segments, current index datasets, original receipt/dedupe rows, installation observations and decoded read views do not become new detail families.
+
+### Original admission, immutable identity and attempts
+
+Before allocating any nonce, target or journal, the original maintenance owner resolves the incoming command/evaluation identity and semantic digest against complete actual live journals and minimum terminal mappings. Same original identity and digest rejoins its original operation/result; changed digest conflicts; unavailable lookup authority is unavailable. An absent index entry, expired detail or absent UI row is not proof of a new operation. Manual admission retains the actual dispatcher identity/ref, actor and exact command correlation for the existing request `{storage_instance_id, retention_policy_ref, reason?}`. Automatic admission retains the actual Storage principal and evaluation identity. This adds no compaction permission token, force/retry argument or public bypass.
+
+At first durable admission the original owner allocates one 32-byte cryptographic nonce, encoded as 64 lowercase hexadecimal digits. The exact recipes in `identity.json` use these prefixes:
+
+- `operation_digest = HMP(["pm.storage.compaction.identity.v1","1.0.0",storage_instance_id,operation_nonce])`; `compaction_id = "pm.storage.compaction.v1:" + operation_digest`.
+- `transition_digest = HMP(["pm.storage.compaction.transition.v1","1.0.0",compaction_id,ordinal,predecessor_transition_id,from_phase,to_phase])`; transition ID is `pm.storage.compaction.transition.v1:{transition_digest}`. Initial preparing has ordinal zero and null predecessor/from. Later ordinals increase without reuse or wrap, and identify a reservation from the last actually proved edge.
+- Each planned effect has ID `pm.storage.compaction.effect.v1:` plus `HMP(["pm.storage.compaction.effect.v1","1.0.0",compaction_id,attempt_ordinal,effect_ordinal,effect_kind])` before that exact original effect. Each artifact ref is `pm.storage.compaction.artifact.v1:` plus `HMP(["pm.storage.compaction.artifact.v1","1.0.0",compaction_id,artifact_kind,artifact_ordinal])`.
+- Target selection is `pm.storage.selection.v1:` plus `HMP(["pm.storage.selection.v1","1.0.0",storage_instance_id,"compaction",compaction_id,target_generation])`. Initial native selection uses `"initial"` and the actual original Storage birth-operation identity in the corresponding positions. Physical segment identity uses `pm.storage.segment_object.v1:` plus `HMP(["pm.storage.segment_object.v1","1.0.0",storage_instance_id,original_namespace_birth_operation_id,creation_ordinal,segment_generation])`; a carried segment preserves its previously issued identity.
+- Admission semantic digest is `HMP(["pm.storage.compaction.admission.v1","1.0.0",header_without_operation_semantic_digest])`; header integrity is separately `HMP(complete_header)`. Neither recipe hashes a future event, receipt, journal image, candidate or settlement time.
+
+The immutable header freezes the actual closed input boundary, separately authenticated active carrier, original policy ID/version/revision/hash and eligibility/hold/reference/backup facts, actual initial index generation, target generation exactly one greater than the selected source generation, and the two existing selected action tokens. Overflow refuses. Source generation refs are actual distinct input generations in first-occurrence order. The active carrier is excluded from frozen removal/policy inputs; its whole original prefix and subsequent required lifecycle appends are carried unchanged. It cannot be reclassified under this attempt's closed-input policy.
+
+Original journal birth uses exclusive creation and synchronized same-directory publication before a target, index or lifecycle effect. Header identity, previous resolved entries and original effect/receipt bytes are immutable. An attempted edge reserves an increasing ordinal, exact predecessor and intended legal successor, then records complete original effect plans with preimages and permitted afterimages before each effect. It does not change the last-proven phase or create an emit-ready event. A planned artifact ref proves allocation only; one published artifact ref has immutable bytes. Fixed survivor/removal/core/carrier/journal slots use ordinal zero; replacement complete candidates and target-manifest snapshots use the same increasing candidate ordinal in separate kinds, without a self-hash cycle.
+
+An unresolved reservation must be reconciled before any different successor. If its exact complete postcondition is proved, the original edge is recorded once. Otherwise the original publisher records every actual known or unresolved effect, closes that conditional observation without a proved event, and admits the actual exceptional successor from the last-proven predecessor at a fresh ordinal. Disposition and successor join in one original journal replacement or exact recoverable pre/post intent. The old ordinal, intended identity, effects and dependencies are retained and cannot be recycled. `phases.json` preserves the existing complete adjacency; skipped/reversed edges, same-state-as-new, direct recovery_required-to-finalized and every edge out of a terminal phase remain forbidden.
+
+### Source, candidate and visibility publication
+
+Each genuine new SP-278 prepared index generation gets fresh original 256-bit entropy, retained in its original anchor. Crash continuation reuses that generation's original seed; even a later identical source gets a fresh seed. No candidate ordinal, compaction ID, fixture recipe, caller or timestamp supplies it. Existing SP-278 source-selection, coverage, anchor, frontier, dataset, rowset, survivor and translation digests remain exact. Native CURRENT/manifest hashes cover complete actual files, including namespace/physical identities not projected into the closed existing coverage schema. Every selected segment is scanned from byte zero to its captured durable boundary; global semantic sequence/gaps and the whole member inventory are authenticated. Header frame generation matches the actual original segment member, while CURRENT retains overall selection identity. This is the exact new-role qualification of a homogeneous single-segment source; it does not permit arbitrary generation mixtures.
+
+The builder fixes the exact retained EventRecord core in original order and preserves original semantic identities, payload bytes/hash, timestamps and gaps. It extends candidates with the complete carrier prefix and actual source index frontier. Each candidate contains complete real target index/checkpoint/shadow state, original source/native preconditions, exact survivor/removal/translation proof and a distinct complete target-manifest snapshot. A core descriptor cannot replace a full manifest or candidate. Original `IndexOwner.replace_staged_candidate` and `replace_staged_candidate_and_pending` replace only the permitted staged/pending afterimage while preserving unrelated existing root nodes, datasets, old receipt/dedupe custody and holds. Translation or rebuild and shadow activation or rebuild retain their existing proof requirements; unsupported required projectors or incomplete targets make the operation unavailable.
+
+An ordinary live manifest has one selected entry. Staged snapshot manifests have the exact captured source entry plus one `staged_prefix` target entry, and remain nonselected artifacts. Their candidate ordinal is separate from live manifest revision. After the original commit_pending receipt, the source carrier is sealed without rewriting bytes, preserving its exact historical frontier and issued group. The original final publisher prepares a complete dual-entry live manifest: the original source selection with its sealed carrier/namespace, plus a complete `sealed_target` selection containing fixed core and the same whole carrier, with no target active sink yet. The latest issued group remains unchanged. Final target index/shadow and pending candidate bind that complete manifest; the original live manifest publisher alone allocates the next revision under exact preimage CAS.
+
+Publish and synchronize/read back the exact final manifest at the single manifest path before replacing CURRENT. Source CURRENT continues to select its source entry. Then atomically replace and synchronize CURRENT to the exact target value; this alone changes visibility. The target wins immediately, even while redb activation remains incomplete. One original redb transaction activates the target index/generation, changes both actual current pointers, retires the old node once and clears pending. Finalization creates the original target active segment through namespace authority and updates the target entry. Once retained original source snapshot custody is secure, the live manifest may become one target entry through its original control transition. Physical old-source deletion remains separately gated and is not an effect of detail retirement or terminal settlement. Amended 2026-10-31 (DL-270): under SP-340 the derived index generation and the canonical pending and pointer rows live in separate redb files, so this cannot be one transaction. Commit the derived index activation first, then the canonical pointer change and pending clear; a crash between leaves a derived orphan that is rebuilt or discarded. Recovery rule is a companion of SP-340."""
+R13_SP295_DECOY = "Amended 2026-11-02 (DL-999): thumbnail images are resized on upload and kept for seven days."
+R13_SP295_SECTION_TAIL = """
+CURRENT does not contain a mutable manifest hash and is stable across ordinary append. Selection resolves by exact instance/selection ID/generation, never entry order, mtime or filename. A `staged_prefix` entry is never selectable. Source CURRENT plus the exact dual-entry manifest still selects source; target CURRENT plus exact dual-entry/finalized target manifest always selects target. Missing, unsupported, duplicate, unreadable or third-state control joins fence both sides. Proven pending absence is valid before pending creation and after original atomic activation/clear; it alone proves neither nonpublication nor activation. Replacing a manifest with an old entry cannot override target visibility.
+
+The original SequenceOwner durably leases exactly 4096 IDs under checked uint64 arithmetic and original revision/preimage CAS. The actual append-reserved journal entry retains the original lease control and exact assigned EventRecord/value hash before source write. A durable assigned ID is used identity, never reusable for another event. Recovery first reconciles complete actual assigned intents, preserves exact pending assignments and abandons only genuinely unassigned lease IDs under existing `allocator_lease_abandoned` evidence. Missing assignment/source/lease authority fences; it cannot mint a new duplicate or reuse an old receipt.
+
+### Phase observations, effect fences and passive reads
+
+Only a proved edge freezes the existing application-scoped EventRecord. Event ID is `evt_storage_compaction_{transition_digest}` and idempotency key is `storage.compaction_lifecycle_changed:{transition_digest}`. Occurrence is the first durably captured original phase-proof observation time, never retry time or a guessed execution time. Manual actor/correlation are original command facts; automatic correlation is `storage.compaction:{operation_digest}`. `frozen_producer` defines every required member: all project/thread/run/node/attempt/account refs, producer sequence, causation, parent and payload ref are null; all migration members are null; `no_secrets` and `dedupe_by_idempotency_key` are exact. Original Storage alone assigns global sequence, observed/persisted times and first receipt. Later schema registration cannot reconstruct that original source.
+
+Every source-selected phase settles its required original v2/full-value/first receipt before the next physical stage. If CURRENT became target while the intended committed edge lacks complete activation proof, close that unproved reservation with its genuine target-visible effects and prove commit_pending -> recovery_required at a fresh ordinal. Later prove recovery_required -> committed -> finalized. No source rollback, reused edge or repeated physical effect follows. Once target is selected, G21 permits only the same original maintenance owner to use proved committed plus its durable observation obligation for remaining finalization/next-active effects before committed's temporarily unavailable receipt. Ordinary runtime writes, other maintenance, unrelated projector publication, checkpoint advance and successful terminal result stay fenced. This internal dependency exception is not a generic advance permit.
+
+Once an actual safe sink exists, proved observations drain in legal predecessor order through original source/group/first-receipt authority, authenticating intervening closed-unproved dispositions. No later group advances before the previous original first receipt settles. A delayed recovery_required observation retains its historical actor/time and does not assert that repaired current native state remains ambiguous. An unissued proved finalized/failed observation remains a terminal phase with pending delivery/result obligations. Source-side successor-active creation after a sealed carrier requires exact proof of never-published source and the actual separately installed recovery/rotation adapter; it cannot reopen the carrier or choose source after target visibility.
+
+G24 applies inside every actual original namespace, control, database, source, receipt and output publisher. Before returning helpers, independently derive the complete permitted afterimage from actual original state. After all parsers, validators, builders, copies and currentness helpers, compare complete original owner/root/installation/lock facts, actual selected backup state, source/target/carrier bytes and membership, all journal/pending/attempt/phase/producer inputs, receipt groups/full-value rows, index roots/datasets and exact candidate. Include unrelated existing members and their origins. No returning helper intervenes between the final pure predicate and its publication. An outer check after an incorrect original publication is insufficient. A later refusal has no new unadmitted effect and preserves every genuine earlier effect and its original custody, including completed restore/receipt effects; no compensating rollback or post-publication repair supplies admission.
+
+The closed `read_request` selects exactly `current_operation`, `original_terminal_result` or `retained_detail`; expected_detail_ref is nonnull only for retained_detail. G32 applies current original access/root/source/owner and whole-output checks after all helpers before release. Current reads distinguish last-proven and delivered history from actual native authority. Retained terminal reads use the actual minimum map and original canonical receipt row, preserving original result/time without reconstructing expired event bodies or detail. They do not claim `resolve_full_value` over a missing event; full-value reads still require the actual surviving event and existing original resolver. Detail reads are available only while exact original bytes and custody remain. All are passive: no append, checkpoint, dispatch, refabrication or restart. The external model's existing positional method calls do not certify native dispatch of the closed read-request schema.
+
+### Settlement, seven-day detail disposal and coherent backup
+
+The original terminal publisher requires a proved finalized or failed phase, complete disposition of every physical attempt, actual original full-value/first-receipt joins for every proved observation, applied required successful aftermath and resolved result obligations. It derives the closed result from original header/terminal edge/receipt itself. Before terminal publication, freeze `settlement_ready` and the exact immutable detail catalogue in the closed journal. The catalogue excludes that journal's own image; terminal_map binds its exact closed hash separately. One original terminal transaction checks absence or the exact existing result and writes the immutable first_fully_settled_at_utc and original settlement transaction. Retry returns original bytes/time; conflict refuses. This transaction does not create a lifecycle edge.
+
+DL-049 is materialized exactly as `RP-COMPACTION-DETAIL-7D@1.0.0`, resolution anchor, 604800 seconds, inclusive eligibility at first settlement plus TTL, no cardinality/byte cap, fail-closed overflow and existing hold eligibility. Only the first durable fully settled original terminal result anchors either successful or failed operation. Unresolved operations have no anchor; reads, retry, duplicated result, re-observation or later reference release never reset it. The existing janitor schedule and frozen-cutoff limits apply. Current source/control membership and all actual hold, live, backup, rollback, recovery and maintenance dependencies override age. Refs must be resolved through original complete owners; a string neither proves release nor invents an automatic retention duty.
+
+Eligible detail is limited to the original completed survivor/removal/translation metadata, obsolete candidate/carrier/publication/index snapshots and fully resolved journal/attempt/phase bytes. An obsolete core descriptor may be eligible metadata; physical core/source/target segments are separate source authority. Current CURRENT/manifest/active/pending controls, selected source/carrier/target bytes, original receipts/dedupe, minimum terminal map and independently required owner values are forbidden targets. A current translation/index or namespace reader needing detail protects it until an actual valid handoff/rebuild releases the dependency. A mutable journal with any needed member cannot be unlinked wholesale; mixing live members into a settled file makes this disposal unavailable absent a separately reviewed member-preserving rewrite.
+
+Under original writer/hold/reference exclusion, the janitor authenticates the original terminal/result, exact policy, complete catalogue, each member's kind/ref/path/instance/operation/ordinal, bytes and length, and all current protections. Omitted/extra targets, path substitutes or missing release evidence refuse. Before unlink, create the exact original retirement intent. Its ID is `pm.storage.compaction.detail_retirement.v1:` plus `HMP(["pm.storage.compaction.detail_retirement.v1","1.0.0",storage_instance_id,compaction_id,original_settlement_transaction_id,detail_catalog_sha256])`, independent of cutoff/retry time. Before every individual unlink and parent synchronization, the actual original publisher rechecks the entire terminal/policy/remaining-member/protection state and exact native preimage. Each completed removal has original effect/readback custody. Recovery resumes its matching pre/post state or fences a third state. A later blocker preserves both genuine completed removals and remaining intent; references cannot race that same exclusion.
+
+After all listed members are proven removed, one original terminal-map transaction fills only the previously null detail_retirement_receipt with exact member-set digest/count and first retirement time/transaction. Original result, identity, receipt and first-settlement fields stay byte-identical. Clear the original retirement intent only after durable compact receipt and full native absence readback. A crash before that receipt keeps the intent; a crash after receipt rejoins the same original result. This is completed semantic handoff of transient indefinite authority, not a new expiry clock or reopened lifecycle. The compact content-free retirement receipt shares the minimum map's existing indefinite source-lineage policy and contains no raw journal/detail archive.
+
+Supported backup-boundary capture remains mutually exclusive with compaction and captures a complete coherent settled source/receipt/control/terminal state. Retained detail participates through actual mandatory-backup membership or existing protection. Active-detail removal does not delete registered backup copies, alter their clock or bypass a backup reference. Restore preserves original settlement/retirement times and complete original terminal/receipt authority, authenticates the actual selected backup/root/inventory through StorageRecoveryCoordinator, and fences missing required custody with loss disclosure. New post-restore work requires a genuinely new admitted operation/transition under the existing transient acceptance protocol; old pending identity or missing old receipt never becomes fresh first-mint. New-role arbitrary native restore is unavailable until original restore/installation authority exists. Withdrawal fences new mutations and preserves actual pending reconciliation and independently supported retained read/backup obligations until their existing owners resolve them.
+
+These contracts specify native obligations; the accompanying report supplies narrower source/schema and ordinary model evidence. It records six ordinary lifecycle observations, three candidate stages, one activation, five fresh index seeds, original receipt preservation, and protected/unprotected seven-day detail handling as observations of one supplied offline composition. It does not establish native installation, SeglogFrameV2/CRC/fsync, actual redb transactions, concurrent writer/hold exclusion, exceptional/crash/recovery paths, physical source deletion, complete projectors, all exact numeric/empty/multiple-source cases, broad native backup/restore, closed-selector dispatch or event-depth/readiness. Existing older tests and old-role checks are scoped separately, without borrowing their results as certification of this new role. No WorkNode, NodeSeed or governance seal follows.
+
+ContractRef: ContractName:Plans/storage-plan.md#SP-182, ContractName:Plans/storage-plan.md#SP-236, ContractName:Plans/storage-plan.md#SP-237, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-279, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-293, ContractName:Plans/Contracts_V0.md#CV-339, ContractName:Plans/Decision_Log.md#DL-045, ContractName:Plans/Decision_Log.md#DL-049, ContractName:Plans/storage_compaction_native_contracts.schema.json, ContractName:Plans/storage_value_registry.json
+"""
+R13_SP295_TEXT = "The original installed Compaction source role authenticates exact CURRENT, manifest, sequence allocator and pending/active generation controls. It preserves whole source and receipt custody while publishing the dual-entry manifest before CURRENT and activating the complete target in one original index transaction."
+R13_SP295_CRITERIA = [
+    "Five exact closed canonical MessagePack families bind original native source controls; actual installation and complete source membership are required beyond schema/hash equality.",
+    "CURRENT remains sole visibility authority; exact dual-entry manifest precedes its synchronized replacement, and one original transaction activates target and clears pending.",
+    "Active carrier is excluded from closed-input policy/removals and carried unchanged with original receipt coordinates and exact segment-generation joins.",
+    "Fresh original SP-278 seed allocation, complete roots/datasets/frontiers and exact durable 4096-ID assignment custody preserve unrelated and historical authority.",
+    "Actual native publishers enforce complete independent original expectations after every returning helper; third-state controls fence without rollback of genuine effects.",
+    "Live indefinite controls change only through original semantic replacement or clear; historical snapshots use their separate detail custody.",
+]
+R13_DL270_TEXT = "Amended 2026-10-31 (DL-270): under SP-340 the derived index generation and the canonical pending and pointer rows live in separate redb files, so this cannot be one transaction."
+R13_SP295_NEAREST = "The original terminal publisher requires a proved finalized or failed phase, complete disposition of every physical attempt"
+
+
+def r13_last_prose_line(lines: list[str], heading: int) -> int:
+    number = heading - 1
+    while number >= 1 and not lines[number - 1].strip():
+        number -= 1
+    return number
+
+
+def r13_prose_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r13-prose-")
+    lines = R13_CV339_SECTION.split("\n") + [""]
+    parent_line = lines.index(f"## {R13_CV339_HEADING}") + 1
+    cv_place = r12_unit(lines, "CV-339", "First AppendReceipt Shared Shapes And Interfaces", R13_CV339_TEXT,
+                        R13_CV339_CRITERIA)
+    (root / R13_CV339_DOC).write_text("\n".join(lines), encoding="utf-8")
+    r12_record(root, R13_CV339_DOC, "CV-339", "First AppendReceipt Shared Shapes And Interfaces", R13_CV339_TEXT,
+               R13_CV339_CRITERIA, cv_place, {})
+    cite_doc = "Plans/R13Cite.md"
+    cite_text = "The citing keeper adopts CV-339 for every receipt it writes."
+    cite_lines = ["# R13 cite", "", "## Citing section", ""]
+    cite_place = r12_unit(cite_lines, "R13-900", "Citing keeper", cite_text, [R12_REAL_CRITERION])
+    (root / cite_doc).write_text("\n".join(cite_lines), encoding="utf-8")
+    r12_record(root, cite_doc, "R13-900", "Citing keeper", cite_text, [R12_REAL_CRITERION], cite_place,
+               {"depends_on": ["CV-339"]})
+    repro = R13_SP295_SECTION_TOP.split("\n") + ["", R13_SP295_DECOY, ""] + R13_SP295_SECTION_TAIL.split("\n")
+    amend_line = next(number for number, line in enumerate(repro, 1) if R13_DL270_TEXT in line)
+    sp_place = r12_unit(repro, "SP-295", "Compaction Original Native Source Controls", R13_SP295_TEXT,
+                        R13_SP295_CRITERIA)
+    (root / R13_SP295_DOC).write_text("\n".join(repro), encoding="utf-8")
+    r12_record(root, R13_SP295_DOC, "SP-295", "Compaction Original Native Source Controls", R13_SP295_TEXT,
+               R13_SP295_CRITERIA, sp_place, {})
+    index = module.PlanIndex(root, None)
+    return {"root": root, "parent_line": parent_line, "cv_line": cv_place[0], "amend_line": amend_line,
+            "cv_end": r13_last_prose_line(lines, cv_place[0]),
+            "source": r11_compile(module, index, root, ["CV-339"], "r13-prose-source", None),
+            "cross": r11_compile(module, index, root, ["R13-900"], "r13-prose-cross", None),
+            "amendment": r11_compile(module, index, root, ["SP-295"], "r13-prose-amendment", None)}
+
+
+def r13_section_prose_case(found: dict[str, Any]) -> list[str]:
+    held = r13_cached(found, "prose", lambda: r13_prose_plan(found["module"]))
+    if held.get("error"):
+        return [f"the prose plan could not be built: {held['error']}"]
+    header = (f"Text before CV-339 in its section ({R13_CV339_DOC} "
+              f"L{held['parent_line']}-L{held['cv_end']})")
+    problems = []
+    for name in ("source", "cross"):
+        compiled = held[name]
+        if compiled.get("error"):
+            problems.append(f"the {name} WorkNode does not compile: {compiled['error']}")
+            continue
+        packet = compiled.get("packet") or ""
+        if header not in packet:
+            problems.append(f"the {name} WorkNode does not carry the owner prose before CV-339 from its heading "
+                            f"path: {header}")
+        if R13_CV339_DIGEST not in packet:
+            problems.append(f"the {name} WorkNode lacks the earlier subsection's admission digest words before "
+                            f"CV-339")
+        if R13_CV339_GROUP_ARRAY not in packet:
+            problems.append(f"the {name} WorkNode lacks the active durable group array before CV-339")
+        if R13_CV339_COMMITMENT_ARRAY not in packet:
+            problems.append(f"the {name} WorkNode lacks the value commitment array before CV-339")
+        if R13_CV339_NEAREST not in packet:
+            problems.append(f"the {name} WorkNode lacks the adjacent restore subsection before CV-339")
+        if R13_CV339_AMENDMENT not in packet:
+            problems.append(f"the {name} WorkNode lacks the amendment inside that section")
+        if f"Amendments in its enclosing section that change CV-339:" in packet:
+            problems.append(f"the {name} WorkNode prints the amendment twice, once in its section text and once "
+                            f"in a list")
+    return problems
+
+
+def r13_amendment_list(packet: str, unit_id: str) -> list[str]:
+    marker = f"Amendments in its enclosing section that change {unit_id}:"
+    if marker not in packet:
+        return []
+    tail = packet.split(marker, 1)[1].split("\n")[1:]
+    return list(itertools.takewhile(lambda line: line.startswith("- "), tail))
+
+
+def r13_amendment_case(found: dict[str, Any]) -> list[str]:
+    held = r13_cached(found, "prose", lambda: r13_prose_plan(found["module"]))
+    if held.get("error"):
+        return [f"the prose plan could not be built: {held['error']}"]
+    compiled = held["amendment"]
+    if compiled.get("error"):
+        return [f"the SP-295 WorkNode does not compile: {compiled['error']}"]
+    packet = compiled.get("packet") or ""
+    problems = []
+    anchor = f"- {R13_SP295_DOC}:L{held['amend_line']}: {R13_DL270_TEXT}"
+    if anchor not in r13_amendment_list(packet, "SP-295"):
+        problems.append(f"the DL-270 amendment inside SP-295's enclosing section does not travel with it: {anchor}")
+    if R13_SP295_DECOY in packet:
+        problems.append("an amendment in that section that changes another subject travels with SP-295")
+    if f"Text before SP-295 in its section ({R13_SP295_DOC} L1-L" in packet:
+        problems.append("the enclosing section over the prose bound is printed whole before SP-295")
+    if R13_SP295_NEAREST not in packet:
+        problems.append("the adjacent subsection before SP-295 is missing from its packet")
+    if R13_SP295_TEXT not in packet:
+        problems.append("SP-295's own text is missing from its packet")
+    return problems
+
+
 R13_CASES_S7 = [
     {"id": "r13-set-names-whole", "source": "round 13 H17: the set test requires the schema fixture, validates a whole "
      "WN-G with item and nested ids, runs the folder check and the set consumer, and exhausts valid and refused ids "
@@ -17245,6 +17530,15 @@ R13_CASES_S7 = [
     {"id": "r13-retirement-notes-new-documents", "source": "round 13 kept item: retirement notes from documents loaded "
      "only for section text are counted apart and keep their anchor and open status",
      "compiled": r13_new_document_notes_case},
+    {"id": "r13-cv339-section-prose", "source": "round 13 part 2a item 4 (CV-339, H08): WN-G-002 carries CV-339 as a "
+     "source unit and WN-G-004 carries it as a cited unit, and both carry the owner prose under its heading path "
+     "before it, built from Contracts_V0.md L31176-L31301 at plans 29b05adb99 with the earlier subsections' admission "
+     "digest and the adjacent restore subsection, and the amendment inside that section printed once",
+     "compiled": r13_section_prose_case},
+    {"id": "r13-in-place-amendment", "source": "round 13 part 2a item 4: SP-295 carries the DL-270 amendment at "
+     "storage-plan.md L30167 inside its 30,728-byte enclosing section, an amendment in that section that changes "
+     "another subject does not travel, and the section stays out of the packet whole",
+     "compiled": r13_amendment_case},
 ]
 
 
