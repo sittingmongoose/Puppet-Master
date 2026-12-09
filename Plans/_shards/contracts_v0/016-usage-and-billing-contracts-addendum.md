@@ -4,7 +4,7 @@ Source: `Plans/Contracts_V0.md`
 
 Source lines: L7436-L7552
 
-Source SHA256: `b807ba506bac11f790b65c7e34637643bc4f7edbea8846d977d7f799861cf555`
+Source SHA256: `48b985d9027cb73febf4d45b752b01643d442289563db88f61c651596564267d`
 
 ---
 
