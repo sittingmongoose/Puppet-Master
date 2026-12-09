@@ -1132,7 +1132,7 @@
     rfSeed();
     const tab = PM51.tab(ID, 'home');
     const body = tab === 'servers' ? renderServers() + sshSection() + keysSection() : tab === 'devices' ? renderDevices() : tab === 'away' ? renderAway() : tab === 'move' ? renderMove() : renderHome();
-    return PM51.page({ id: ID, key: KEY, tabs: TABS, active: tab, body, quiet: [
+    return PM51.page({ id: ID, key: KEY, tabs: TABS, active: tab, owns: ['servers-list'], body, quiet: [
       { label: 'Check server and devices', action: 'pm51-servers-diagnostics', data: { scope: tab } },
       { label: 'How servers and devices work', action: 'pm51-servers-help' }
     ] });
