@@ -16559,6 +16559,142 @@ def r13_rule_passage_case(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+R13_P2A_NAMED_DEFS = """    "named_plan_child_kind": {"enum": ["prd", "planning_run", "approved_plan_pack", "plan_compile_run", "goal_run", "assistant_plan_link"]},
+    "named_plan_owner_join_edge": {"enum": ["current", "historical"]},
+    "named_plan_rejection_code": {"enum": ["wrong_plan_same_project", "wrong_project", "stale_child_revision", "stale_child_hash", "stale_aggregate_revision", "stale_aggregate_hash", "orphan_no_aggregate_edge", "kind_mismatch", "focus_only_no_explicit_identity", "incomplete_join_request", "owner_record_mismatch", "proposed_owner_view_mismatch", "snapshot_mismatch", "edge_claim_mismatch", "historical_edge_mutation_forbidden"]},
+    "named_plan_owner_join_request": {
+      "title": "NamedPlanOwnerJoinRequest",
+      "$anchor": "NamedPlanOwnerJoinRequest",
+      "description": "Single closed join question: does this exact child belong to this explicit immutable Project+NamedPlan identity, at this expected aggregate generation, for this read-or-mutate intent. Carries no lifecycle claim and no self-attested match summary.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_id", "schema_version", "project_id", "named_plan_id", "child_ref", "child_kind", "child_revision", "child_currentness_sha256", "expected_aggregate_revision", "expected_aggregate_currentness_sha256", "intent", "claimed_edge"],
+      "properties": {
+        "schema_id": {"const": "pm.named_plan.owner_join_request.v1"},
+        "schema_version": {"const": "1.0.0"},
+        "project_id": {"$ref": "#/$defs/non_empty_string"},
+        "named_plan_id": {"$ref": "#/$defs/non_empty_string"},
+        "child_ref": {"$ref": "#/$defs/safe_ref"},
+        "child_kind": {"$ref": "#/$defs/named_plan_child_kind"},
+        "child_revision": {"type": "integer", "minimum": 1},
+        "child_currentness_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "expected_aggregate_revision": {"type": "integer", "minimum": 1},
+        "expected_aggregate_currentness_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "intent": {"enum": ["read", "mutate"]},
+        "claimed_edge": {"oneOf": [{"$ref": "#/$defs/named_plan_owner_join_edge"}, {"type": "null"}]}
+      }
+    },
+    "named_plan_child_owner_view": {
+      "title": "NamedPlanChildOwnerView",
+      "description": "Minimal identity projection of a child-owner record: identity fields plus the consistent-snapshot ref the read came from. Child lifecycle and status stay owned by the child owner and are never carried here. Only the child owner's adapter mints authoritative views; caller-proposed views are untrusted until verified field by field against the actual.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_id", "schema_version", "child_ref", "child_kind", "project_id", "named_plan_id", "child_revision", "child_currentness_sha256", "snapshot_ref"],
+      "properties": {
+        "schema_id": {"const": "pm.named_plan.child_owner_view.v1"},
+        "schema_version": {"const": "1.0.0"},
+        "child_ref": {"$ref": "#/$defs/safe_ref"},
+        "child_kind": {"$ref": "#/$defs/named_plan_child_kind"},
+        "project_id": {"$ref": "#/$defs/non_empty_string"},
+        "named_plan_id": {"$ref": "#/$defs/non_empty_string"},
+        "child_revision": {"type": "integer", "minimum": 1},
+        "child_currentness_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "snapshot_ref": {"$ref": "#/$defs/safe_ref"}
+      }
+    },
+    "named_plan_owner_join_verdict": {
+      "title": "NamedPlanOwnerJoinVerdict",
+      "description": "Authoritative accept/reject answer recomputed from the supplied owner view and aggregate edges. Accepted verdicts name the found edge; rejected verdicts name the single rejection code.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_id", "schema_version", "decision", "rejection_code", "edge_found"],
+      "properties": {
+        "schema_id": {"const": "pm.named_plan.owner_join_verdict.v1"},
+        "schema_version": {"const": "1.0.0"},
+        "decision": {"enum": ["accepted", "rejected"]},
+        "rejection_code": {"oneOf": [{"$ref": "#/$defs/named_plan_rejection_code"}, {"type": "null"}]},
+        "edge_found": {"oneOf": [{"$ref": "#/$defs/named_plan_owner_join_edge"}, {"type": "null"}]}
+      },
+      "allOf": [
+        {"if": {"properties": {"decision": {"const": "accepted"}}}, "then": {"properties": {"rejection_code": {"type": "null"}, "edge_found": {"$ref": "#/$defs/named_plan_owner_join_edge"}}}},
+        {"if": {"properties": {"decision": {"const": "rejected"}}}, "then": {"properties": {"rejection_code": {"$ref": "#/$defs/named_plan_rejection_code"}}}}
+      ]
+    }"""
+
+R13_P2A_NAMED_SCHEMA = ('{\n  "$schema": "https://json-schema.org/draft/2020-12/schema",\n'
+                        '  "$id": "pm.r13p2a.named_plan_system_contracts",\n'
+                        '  "$defs": {\n' + R13_P2A_NAMED_DEFS + "\n  }\n}\n")
+
+R13_P2A_REJECTION_CODES = ["wrong_plan_same_project", "wrong_project", "stale_child_revision", "stale_child_hash",
+                           "stale_aggregate_revision", "stale_aggregate_hash", "orphan_no_aggregate_edge", "kind_mismatch",
+                           "focus_only_no_explicit_identity", "incomplete_join_request", "owner_record_mismatch",
+                           "proposed_owner_view_mismatch", "snapshot_mismatch", "edge_claim_mismatch",
+                           "historical_edge_mutation_forbidden"]
+def r13_p2a_enum_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r13-p2a-enum-")
+    (root / "Plans/named_plan_system_contracts.schema.json").write_text(R13_P2A_NAMED_SCHEMA, encoding="utf-8")
+    doc = "Plans/Named_Plan_System.md"
+    text = ("The closed shapes are `named_plan_owner_join_request`, `named_plan_child_owner_view`, "
+            "`named_plan_owner_join_verdict`, and `named_plan_owner_join_case` in "
+            "Plans/named_plan_system_contracts.schema.json. Every immutable child-to-NamedPlan join resolves through "
+            "the single closed owner-join contract with read-or-mutate intent, and it accepts only on full agreement "
+            "with the found current or historical edge named.")
+    lines = ["# Named plan system", "", "## 10. Single owner-join resolver", ""]
+    place = r12_unit(lines, "NPLAN-006", "Single Owner-Join Resolver Contract", text, [R12_REAL_CRITERION])
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    r12_record(root, doc, "NPLAN-006", "Single Owner-Join Resolver Contract", text, [R12_REAL_CRITERION], place,
+               {"validation_surfaces": ["Plans/named_plan_system_contracts.schema.json"],
+                "preserved_exact_tokens": ["named_plan_owner_join_request", "named_plan_owner_join_verdict",
+                                           "claimed_edge"]})
+    index = module.PlanIndex(root, None)
+    return {"root": root, "index": index, "compiled": r11_compile(module, index, root, ["NPLAN-006"], "r13-p2a-enum",
+                                                                 None)}
+
+
+def r13_p2a_enum_case(found: dict[str, Any]) -> list[str]:
+    held = r13_cached(found, "p2a-enum", lambda: r13_p2a_enum_plan(found["module"]))
+    if held.get("error"):
+        return [f"the enum plan could not be built: {held['error']}"]
+    compiled = held["compiled"]
+    if compiled.get("error"):
+        return [f"the enum plan does not compile: {compiled['error']}"]
+    card = r13_card_of(compiled.get("packet") or "", "Schema card: Plans/named_plan_system_contracts.schema.json")
+    if not card:
+        return ["the packet has no card for the NPLAN-006 schema"]
+    problems = []
+    if not re.search(r"named_plan_owner_join_verdict \[named by the citing text\] \(L\d+-L\d+\): required "
+                     r"\[schema_id, schema_version, decision, rejection_code, edge_found\]", card):
+        problems.append("the verdict definition's required fields are not carded")
+    if not re.search(r"- decision \(L\d+\): enum \[accepted, rejected\]", card):
+        problems.append("the verdict's decision enum does not print both of its values")
+    if not re.search(r'- exact source \(L\d+\): "decision": \{"enum": \["accepted", "rejected"\]\}', card):
+        problems.append("the decision enum does not carry its exact source")
+    if not re.search(r"- claimed_edge \(L\d+\): oneOf \[ref #/\$defs/named_plan_owner_join_edge \| type null\]; "
+                     r"#/\$defs/named_plan_owner_join_edge = enum \[\"current\", \"historical\"\]", card):
+        problems.append("claimed_edge is not carded as the edge enum or null")
+    if not re.search(r"named_plan_owner_join_request \[named by the citing text\] \(L\d+-L\d+\): required "
+                     r"\[[^\]]*claimed_edge\]", card):
+        problems.append("the request definition does not list claimed_edge among its required fields")
+    rejection = next((line for line in card.split("\n") if line.startswith("  - rejection_code (")), "")
+    dropped = [code for code in R13_P2A_REJECTION_CODES if f'"{code}"' not in rejection]
+    if dropped:
+        problems.append(f"the rejection_code line drops enum values: {dropped[:4]}")
+    if rejection.count('"') != 2 * len(R13_P2A_REJECTION_CODES):
+        problems.append(f"the rejection_code line does not print all {len(R13_P2A_REJECTION_CODES)} values once: "
+                        f"{rejection.count('"') // 2}")
+    if not re.search(r"- named_plan_owner_join_edge \[[^\]]+\] \(L\d+\): enum \[current, historical\]", card):
+        problems.append("the edge definition does not print both of its values")
+    return problems
+
+
+R13_CASES_P2A = [
+    {"id": "r13-p2a-enum-no-truncation",
+     "source": "round 13 Part 2a item 2, WN-D-093 (H06): the NPLAN-006 card prints named_plan_owner_join_verdict's "
+               "required fields and decision enum (Plans/named_plan_system_contracts.schema.json:242-258), "
+               "claimed_edge as the edge enum or null (L221) and every rejection code (L201) untruncated",
+     "compiled": r13_p2a_enum_case},
+]
+
 R13_CASES_S2 = [
     {"id": "r13-tool-registry-rows", "source": "round 13 H02: tool names registered in another document get their "
      "rows and schema branches with line anchors", "compiled": r13_tool_rows_case},
@@ -17263,6 +17399,7 @@ R13_CASES.append({"id": "r13-inline-card-span", "source": "round 13 H04: an inli
 R13_CASES.append({"id": "r13-companion-over-ceiling", "source": "round 13 M07: a packet over the 256,000-byte ceiling "
                   "continues in a companion file named in its first lines, read_set and receipt",
                   "compiled": r13_companion_case})
+R13_CASES += R13_CASES_P2A
 
 
 def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]:

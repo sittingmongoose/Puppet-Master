@@ -6580,6 +6580,18 @@ class LazySpans:
         held = self.lines[path]
         return default if held is None else held
 
+    def source(self, path: tuple[Any, ...]) -> str:
+        loaded = self.texts.load(self.path, self.digest)
+        if loaded is None:
+            return ""
+        text = loaded[0]
+        place = self.locate(text, path)
+        if place is None:
+            return ""
+        begin = text.rfind("\n", 0, place[0]) + 1
+        finish = text.find("\n", place[1])
+        return " ".join(text[begin:len(text) if finish < 0 else finish].split()).rstrip(",")
+
     def locate(self, text: str, path: tuple[Any, ...]) -> tuple[int, int] | None:
         if () not in self.offsets:
             try:
@@ -6770,8 +6782,56 @@ def property_summary(node: Any, spans: dict[tuple[Any, ...], tuple[int, int]] | 
     return ", ".join(parts) or "only annotations: " + compact_json(node)
 
 
+def schema_definitions(document: Any) -> tuple[str | None, dict[Any, Any]]:
+    for key in ("$defs", "definitions"):
+        if isinstance(document, dict) and isinstance(document.get(key), dict):
+            return key, document[key]
+    return None, {}
+
+
+def closed_values(node: Any) -> str:
+    if not isinstance(node, dict):
+        return ""
+    if "const" in node:
+        return f"const {compact_json(node['const'])}"
+    if isinstance(node.get("enum"), list):
+        return "enum [" + ", ".join(compact_json(value) for value in node["enum"]) + "]"
+    return ""
+
+
+def closed_references(document: Any, node: Any) -> str:
+    defs_key, defs = schema_definitions(document)
+    if defs_key is None:
+        return ""
+    values: list[str] = []
+    seen: set[str] = set()
+    queue = [ref.rsplit("/", 1)[-1] for ref in schema_refs(node) if ref.startswith(f"#/{defs_key}/")]
+    while queue:
+        name = queue.pop(0)
+        if name in seen or not isinstance(defs.get(name), dict):
+            continue
+        seen.add(name)
+        held = closed_values(defs[name])
+        if held:
+            values.append(f"#/{defs_key}/{name} = {held}")
+        queue.extend(ref.rsplit("/", 1)[-1] for ref in schema_refs(defs[name]) if ref.startswith(f"#/{defs_key}/"))
+    return ("; " + "; ".join(values)) if values else ""
+
+
+def closed_source_lines(indent: str, node: Any, spans: Any, path: tuple[Any, ...]) -> list[str]:
+    if not isinstance(node, dict) or not isinstance(node.get("enum"), list):
+        return []
+    if not spans:
+        return []
+    source = spans.source(path)
+    if not source:
+        return []
+    where = span_text(spans, path)
+    return [f"{indent}- exact source{f' ({where})' if where else ''}: {source}"]
+
+
 def object_lines(name: str, node: Any, depth: int = 0, spans: dict[tuple[Any, ...], tuple[int, int]] | None = None,
-                 path: tuple[Any, ...] = ()) -> list[str]:
+                 path: tuple[Any, ...] = (), document: Any = None) -> list[str]:
     indent = "  " * depth
     where = span_text(spans or {}, path)
     label = f"{name} ({where})" if where else name
@@ -6779,7 +6839,9 @@ def object_lines(name: str, node: Any, depth: int = 0, spans: dict[tuple[Any, ..
         return [f"{indent}- {label}: {property_summary(node)}"]
     shaped = "properties" in node or "required" in node or node.get("type") == "object"
     if not shaped:
-        return [f"{indent}- {label}: {property_summary(node, spans, path)}"]
+        return [f"{indent}- {label}: {property_summary(node, spans, path)}"
+                + (closed_references(document, node) if depth == 0 else "")
+                ] + closed_source_lines(f"{indent}  ", node, spans, path)
     head = (f"{indent}- {label}: required [{', '.join(map(str, node.get('required') or []))}]; "
             f"additionalProperties {node.get('additionalProperties', 'not stated') if not isinstance(node.get('additionalProperties'), dict) else property_summary(node['additionalProperties'])}")
     lines = [head]
@@ -6787,21 +6849,25 @@ def object_lines(name: str, node: Any, depth: int = 0, spans: dict[tuple[Any, ..
         child = path + ("properties", prop)
         held_where = span_text(spans or {}, child)
         if depth < 3 and isinstance(held, dict) and ("properties" in held or "required" in held):
-            lines.extend(object_lines(prop, held, depth + 1, spans, child))
+            lines.extend(object_lines(prop, held, depth + 1, spans, child, document))
         else:
             lines.append(f"{indent}  - {prop}{f' ({held_where})' if held_where else ''}: "
-                         f"{property_summary(held, spans, child)}")
+                         f"{property_summary(held, spans, child)}"
+                         + (closed_references(document, held) if depth == 0 else ""))
+            lines.extend(closed_source_lines(f"{indent}    ", held, spans, child))
     for field in ("oneOf", "anyOf"):
         if isinstance(node.get(field), list):
             for number, branch in enumerate(node[field]):
-                lines.extend(object_lines(f"{field} branch {number + 1}", branch, depth + 1, spans, path + (field, number)))
+                lines.extend(object_lines(f"{field} branch {number + 1}", branch, depth + 1, spans,
+                                          path + (field, number), document))
     for number, branch in enumerate(node.get("allOf") or []):
         if isinstance(branch, dict) and "if" in branch:
-            lines.extend(conditional_lines(branch, depth + 1, spans, path + ("allOf", number)))
+            lines.extend(conditional_lines(branch, depth + 1, spans, path + ("allOf", number), document))
         else:
-            lines.extend(object_lines(f"allOf part {number + 1}", branch, depth + 1, spans, path + ("allOf", number)))
+            lines.extend(object_lines(f"allOf part {number + 1}", branch, depth + 1, spans,
+                                      path + ("allOf", number), document))
     if "if" in node:
-        lines.extend(conditional_lines(node, depth + 1, spans, path))
+        lines.extend(conditional_lines(node, depth + 1, spans, path, document))
     if "not" in node:
         lines.append(f"{indent}  - not ({span_text(spans or {}, path + ('not',))}): {property_summary(node['not'])}")
     for field in ("propertyNames", "patternProperties", "dependentRequired", "unevaluatedProperties"):
@@ -6814,13 +6880,13 @@ def object_lines(name: str, node: Any, depth: int = 0, spans: dict[tuple[Any, ..
 
 
 def conditional_lines(node: dict[str, Any], depth: int, spans: dict[tuple[Any, ...], tuple[int, int]] | None,
-                      path: tuple[Any, ...]) -> list[str]:
+                      path: tuple[Any, ...], document: Any = None) -> list[str]:
     indent = "  " * depth
     where = span_text(spans or {}, path)
     lines = [f"{indent}- if {condition_summary(node.get('if'))}{f' ({where})' if where else ''}:"]
-    lines.extend(object_lines("then", node.get("then", True), depth + 1, spans, path + ("then",)))
+    lines.extend(object_lines("then", node.get("then", True), depth + 1, spans, path + ("then",), document))
     if "else" in node:
-        lines.extend(object_lines("else", node["else"], depth + 1, spans, path + ("else",)))
+        lines.extend(object_lines("else", node["else"], depth + 1, spans, path + ("else",), document))
     return lines
 
 
@@ -7298,9 +7364,10 @@ def schema_card_body(index: PlanIndex, entry: dict[str, Any]) -> list[str]:
         defs = node.get(defs_key) if isinstance(node.get(defs_key), dict) else {}
         if node.get("properties") or node.get("required") or not defs:
             lines += object_lines("inline schema", {key: held for key, held in node.items()
-                                                    if key not in ("$defs", "definitions")})
+                                                    if key not in ("$defs", "definitions")},
+                                  0, None, (), node)
         for name, held in defs.items():
-            lines += object_lines(name, held)
+            lines += object_lines(name, held, 0, None, (), node)
         return lines + tail
     if entry["kind"] == "tools":
         lines = [f"Registry card: {entry['path']} tool rows ({anchor}; tools {', '.join(entry['inline']['names'])}):"]
@@ -7333,7 +7400,7 @@ def schema_card_body(index: PlanIndex, entry: dict[str, Any]) -> list[str]:
         for path, node, _ in branch_matches(document, {tool}):
             owner = "/".join(str(part) for part in path)
             lines.append(f"- in #/{owner}:")
-            lines.extend(conditional_lines(node, 1, spans, path))
+            lines.extend(conditional_lines(node, 1, spans, path, document))
         return lines + tail
     defs_key = "$defs" if isinstance(document, dict) and isinstance(document.get("$defs"), dict) else "definitions"
     whole = (index.root / entry["path"]).read_text(encoding="utf-8").strip()
@@ -7348,7 +7415,7 @@ def schema_card_body(index: PlanIndex, entry: dict[str, Any]) -> list[str]:
             lines.append(f"- {pointer}: no such location in this file")
             continue
         path = spans_path(document, pointer)
-        lines.extend(object_lines(pointer, node, 0, spans, path))
+        lines.extend(object_lines(pointer, node, 0, spans, path, document))
         if len(path) == 2 and path[0] == defs_key:
             seen.add(path[1])
         queue.extend(ref.rsplit("/", 1)[-1] for ref in schema_refs(node) if ref.startswith(f"#/{defs_key}/"))
@@ -7358,12 +7425,13 @@ def schema_card_body(index: PlanIndex, entry: dict[str, Any]) -> list[str]:
             if name in seen or not isinstance(document, dict) or name not in (document.get(defs_key) or {}):
                 continue
             seen.add(name)
-            lines.extend(object_lines(f"{name} (referenced)", document[defs_key][name], 0, spans, (defs_key, name)))
+            lines.extend(object_lines(f"{name} (referenced)", document[defs_key][name], 0, spans, (defs_key, name),
+                                      document))
             queue.extend(ref.rsplit("/", 1)[-1] for ref in schema_refs(document[defs_key][name])
                          if ref.startswith(f"#/{defs_key}/"))
     if not entry["pointers"] and isinstance(document, dict) and (document.get("properties") or document.get("required")):
         lines.extend(object_lines("root", {key: held for key, held in document.items() if key not in ("$defs", "definitions")},
-                                  0, spans, ()))
+                                  0, spans, (), document))
     chosen, reasons = def_names_for(document, entry["texts"])
     defs = document.get(defs_key) if isinstance(document, dict) else None
     if isinstance(defs, dict):
@@ -7371,7 +7439,7 @@ def schema_card_body(index: PlanIndex, entry: dict[str, Any]) -> list[str]:
             if name in seen:
                 continue
             seen.add(name)
-            lines.extend(object_lines(f"{name} [{reasons[name]}]", defs[name], 0, spans, (defs_key, name)))
+            lines.extend(object_lines(f"{name} [{reasons[name]}]", defs[name], 0, spans, (defs_key, name), document))
         rest = [name for name in defs if name not in seen]
         if rest:
             lines.append(f"Other definitions in this file, not named by the citing text (lookup the file for them): "
