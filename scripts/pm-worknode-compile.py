@@ -4491,9 +4491,9 @@ def line_slice_part(index: PlanIndex, unit_id: str, plan: dict[str, Any], siblin
     return part
 
 
-def line_slice_shares(index: PlanIndex, planned: list[dict[str, Any]]) -> tuple[
+def line_slice_shares(index: PlanIndex, planned: list[dict[str, Any]],
+                      allocator: "ShareAllocator") -> tuple[
         dict[str, dict[str, str]], dict[str, dict[str, list[str]]]]:
-    numbers: dict[str, int] = collections.Counter()
     sent: dict[str, dict[str, str]] = {}
     received: dict[str, dict[str, list[str]]] = collections.defaultdict(lambda: collections.defaultdict(list))
     for plan in planned:
@@ -4505,16 +4505,14 @@ def line_slice_shares(index: PlanIndex, planned: list[dict[str, Any]]) -> tuple[
             continue
         for source in dict.fromkeys(acceptance_id for item_ids in unit_item_sources(index, plan["units"][0])
                                     for acceptance_id in item_ids):
-            numbers[source] += 1
-            share = f"{source}#{numbers[source]}"
+            share = allocator.next_share(source, plan["worknode_id"], following)
             sent[plan["worknode_id"]][source] = share
             received[following][source].append(share)
     return sent, received
 
 
-def piece_shares(index: PlanIndex, planned: list[dict[str, Any]],
-                 carriers: dict[str, str]) -> tuple[dict[str, dict[str, str]], dict[str, dict[str, list[str]]]]:
-    numbers: dict[str, int] = collections.Counter()
+def piece_shares(index: PlanIndex, planned: list[dict[str, Any]], carriers: dict[str, str],
+                 allocator: "ShareAllocator") -> tuple[dict[str, dict[str, str]], dict[str, dict[str, list[str]]]]:
     sent: dict[str, dict[str, str]] = {}
     received: dict[str, dict[str, list[str]]] = collections.defaultdict(lambda: collections.defaultdict(list))
     for plan in planned:
@@ -4524,8 +4522,7 @@ def piece_shares(index: PlanIndex, planned: list[dict[str, Any]],
                       - set(plan["acceptance"]))
         sent[plan["worknode_id"]] = {}
         for acceptance_id in left:
-            numbers[acceptance_id] += 1
-            share = f"{acceptance_id}#{numbers[acceptance_id]}"
+            share = allocator.next_share(acceptance_id, plan["worknode_id"], carriers.get(acceptance_id) or "")
             sent[plan["worknode_id"]][acceptance_id] = share
             if acceptance_id in carriers:
                 received[carriers[acceptance_id]][acceptance_id].append(share)
@@ -4755,7 +4752,9 @@ def group_scope(index: PlanIndex, scope: dict[str, Any],
                     coverage[unit_id] = "excluded:contract_only"
         families = template_families(index, product, scope.get("template_threshold", 0.9))
         packed = [product] if part.get("one_group") and product else pack_groups(index, families, limits)
-        unit_cut = checked_line_cuts(index, part, selected, product, converted, limits)
+        eligible = [unit_id for unit_id in selected
+                    if index.kind(unit_id) == "product" and not index.context_only(unit_id)]
+        unit_cut = checked_line_cuts(index, part, selected, eligible, converted, limits)
         if unit_cut:
             declared = (part.get("unit_parts") or {}).get(unit_cut[0])
             if isinstance(declared, dict) and (declared.get("left_acceptance_unit_ids") or declared.get("leftovers")):
@@ -4770,11 +4769,18 @@ def group_scope(index: PlanIndex, scope: dict[str, Any],
         for gated, by_scripts in ((False, checks), (True, native)):
             for scripts, units in by_scripts.items():
                 groups.extend((chunk, None if gated else list(scripts), gated) for chunk in item_chunks(index, units, limits))
-        batches.extend({"units": group, "part": part, "check_scripts": check_scripts, "gated": gated, "cut": unit_cut}
+        if unit_cut:
+            carriers = [group for group, _, _ in groups if unit_cut[0] in group]
+            if len(carriers) != 1 or carriers[0] != [unit_cut[0]]:
+                raise ScopeRefused(f"scope part {part.get('part_id')}: line_cuts on {unit_cut[0]}, which this part would "
+                                   f"build in {len(carriers)} WorkNodes; a cut unit travels alone in one batch, so its "
+                                   "lines are sliced one way; no file was written")
+        batches.extend({"units": group, "part": part, "check_scripts": check_scripts, "gated": gated,
+                        "cut": unit_cut if unit_cut and group == [unit_cut[0]] else None}
                        for group, check_scripts, gated in groups)
         claimed.update(unit_id for group, _, _ in groups for unit_id in group)
         plan_batches.extend({"units": chunk, "part": part, "check_scripts": None, "gated": False, "plan_text": True,
-                             "cut": unit_cut}
+                             "cut": None}
                             for chunk in item_chunks(index, plan_units, limits))
         claimed.update(plan_units)
     batches.extend(plan_batches)
@@ -4895,6 +4901,80 @@ class ScopeRefused(Exception):
     pass
 
 
+class ShareCollision(ScopeRefused):
+    pass
+
+
+def share_reservation_documents(known: dict[str, dict[str, Any]], graph: "WorkGraph | None",
+                                paths: list[Path], parts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    documents = [document for document in known.values() if isinstance(document, dict)]
+    for path in paths:
+        try:
+            held = json.loads(Path(path).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(held, dict):
+            documents.append(held)
+    if graph is not None:
+        for node_id in graph.nodes:
+            traced = graph.trace(node_id)
+            if traced is not None:
+                documents.append({"worknode_id": node_id, "unit_parts": [{"leftovers": traced[1]}]})
+            sent = graph.shares(node_id) or set()
+            if sent:
+                documents.append({"worknode_id": None, "acceptance_items": [
+                    {"item_id": f"{node_id}-traced", "share_ids": sorted(sent)}]})
+    for part in parts:
+        for declared in (part.get("unit_parts") or {}).values():
+            if isinstance(declared, dict) and declared.get("leftovers"):
+                documents.append({"worknode_id": None, "unit_parts": [{"leftovers": declared["leftovers"]}]})
+    return documents
+
+
+class ShareAllocator:
+    def __init__(self, documents: list[dict[str, Any]]) -> None:
+        self.used: dict[str, set[int]] = collections.defaultdict(set)
+        self.transfers: dict[str, tuple[str | None, str | None]] = {}
+        self.claimed: set[str] = set()
+        for document in documents:
+            own = document.get("worknode_id") if isinstance(document.get("worknode_id"), str) else None
+            for holder in list(document.get("acceptance_items") or []) + list(document.get("journeys") or []):
+                for share in holder.get("share_ids") or []:
+                    self.reserve(str(share), None, None)
+            for entry in leftover_entries(document):
+                target = entry.get("worknode_id") if isinstance(entry.get("worknode_id"), str) else None
+                for _, share in entry_shares(entry):
+                    if share is not None:
+                        self.reserve(share, own, target)
+
+    def reserve(self, share: str, sender: str | None, target: str | None) -> None:
+        match = SHARE_ID.fullmatch(share)
+        if match is None:
+            return
+        self.used[match["id"]].add(int(match["n"]))
+        held = self.transfers.get(share)
+        if held is None:
+            self.transfers[share] = (sender, target)
+        elif sender is not None and held[0] is not None and held[0] != sender:
+            raise ShareCollision(f"share {share} is already sent by {held[0]} and again by {sender}; one share has one "
+                                 "origin, so these plans do not agree on who hands it on; no file was written")
+
+    def next_share(self, source: str, sender: str, target: str) -> str:
+        proven = [share for share, (was, to) in sorted(self.transfers.items())
+                  if share.partition("#")[0] == source and was == sender and to == target
+                  and share not in self.claimed]
+        if proven:
+            self.claimed.add(proven[0])
+            return proven[0]
+        number = max(self.used[source], default=0) + 1
+        while f"{source}#{number}" in self.transfers or f"{source}#{number}" in self.claimed:
+            number += 1
+        share = f"{source}#{number}"
+        self.used[source].add(number)
+        self.claimed.add(share)
+        return share
+
+
 def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalogue: ScreenCatalogue | None = None,
                   graph: WorkGraph | None = None, known_paths: list[Path] | None = None,
                   update_paths: list[Path] | None = None, hosts: HostNames | None = None,
@@ -4936,7 +5016,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
             if held_problems:
                 refused_reasons[plan["worknode_id"]] = held_problems
     converted_refused: list[dict[str, Any]] = []
-    out_dir.mkdir(parents=True, exist_ok=True)
+    share_allocator = ShareAllocator(share_reservation_documents(known, graph, list(update_paths or []),
+                                                                 list(scope["parts"])))
     edges = workgraph_edges(index, planned, coverage)
     shared_folders: dict[tuple[str, str], list[str]] = collections.defaultdict(list)
     for plan in planned:
@@ -4971,12 +5052,15 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
     native_home = {unit_id: plan["worknode_id"] for plan in planned if plan.get("native_gate") for unit_id in plan["units"]}
     static_home = {unit_id: plan["worknode_id"] for plan in planned if plan.get("check_scripts") for unit_id in plan["units"]}
     carriers = {acceptance_id: plan["worknode_id"] for plan in planned for acceptance_id in plan.get("acceptance") or []}
-    shares_sent, shares_received = piece_shares(index, planned, carriers)
-    slice_sent, slice_received = line_slice_shares(index, planned)
+    shares_sent, shares_received = piece_shares(index, planned, carriers, share_allocator)
+    slice_sent, slice_received = line_slice_shares(index, planned, share_allocator)
     shares_sent.update(slice_sent)
     for node_id, by_source in slice_received.items():
         for acceptance_id, shares in by_source.items():
             shares_received[node_id][acceptance_id].extend(shares)
+    share_receivers = {share: node_id for node_id, by_source in shares_received.items()
+                       for shares in by_source.values() for share in shares}
+    out_dir.mkdir(parents=True, exist_ok=True)
     slices_by_unit: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
     for plan in planned:
         if plan.get("line_slice") is not None:
@@ -5251,7 +5335,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
     lineage_units = sum(len(entry["binding_references"]["lineage_flagged"]) for entry in worknodes)
     lineage_worknodes = sum(1 for entry in worknodes if entry["binding_references"]["lineage_flagged"])
     updates, unresolved, leftover_links = regroup_leftovers(list(update_paths or []), holds, regrouped_ids(graph, coverage),
-                                                           link_folder)
+                                                           link_folder, share_receivers)
     host_fields = hosts.receipt()
     t3_waiting_fails = bool(t3_waiting_entries) and bool(BUILT_SET.fullmatch(str(scope["set"])))
     if t3_tags is not None and t3_references is not None:
@@ -5385,6 +5469,10 @@ def converted_unit_text(index: PlanIndex, unit_id: str, converted: ConvertedPlan
     return quote.render(), quote.matched()
 
 
+def text_line_count(text: str) -> int:
+    return text.count("\n") + (1 if text and not text.endswith("\n") else 0)
+
+
 def unit_text_lines(index: PlanIndex, unit_id: str, converted: ConvertedPlans | None) -> int | None:
     plan = converted.plans.get(index.units[unit_id]["source_location"]["path"]) if converted is not None else None
     spans = converted_unit_spans(index, unit_id)
@@ -5393,7 +5481,7 @@ def unit_text_lines(index: PlanIndex, unit_id: str, converted: ConvertedPlans | 
     quotes = [plan.project(plan.text[start:end], start, end) for start, end in
               [(plan.starts[first - 1], plan.starts[last] if last < len(plan.starts) else len(plan.text))
                for first, last in spans]]
-    return len(ConvertedQuote.join(quotes, "\n").render().splitlines())
+    return text_line_count(ConvertedQuote.join(quotes, "\n").render())
 
 
 def line_slice_spans(index: PlanIndex, unit_id: str, cuts: list[int],
@@ -5403,7 +5491,7 @@ def line_slice_spans(index: PlanIndex, unit_id: str, cuts: list[int],
     return [(bounds[position], bounds[position + 1] - 1) for position in range(len(bounds) - 1)]
 
 
-def checked_line_cuts(index: PlanIndex, part: dict[str, Any], selected: list[str], product: list[str],
+def checked_line_cuts(index: PlanIndex, part: dict[str, Any], selected: list[str], eligible: list[str],
                       converted: ConvertedPlans | None, limits: dict[str, int]) -> tuple[str, list[int]] | None:
     if "line_cuts" not in part:
         return None
@@ -5413,11 +5501,11 @@ def checked_line_cuts(index: PlanIndex, part: dict[str, Any], selected: list[str
             isinstance(cut, int) and not isinstance(cut, bool) for cut in cuts):
         raise ScopeRefused(f"{named}: line_cuts {cuts!r} is not a list of whole line numbers; it names ascending "
                            "line numbers, each the first line of a new slice; no file was written")
-    if len(selected) != 1 or len(product) != 1:
+    if len(selected) != 1 or len(eligible) != 1:
         raise ScopeRefused(f"{named}: line_cuts on a part that selects {len(selected)} units "
-                           f"({', '.join(selected) or 'none'}), {len(product)} of them product units; a part names "
-                           "line_cuts only when it selects exactly one product unit; no file was written")
-    unit_id = product[0]
+                           f"({', '.join(selected) or 'none'}), {len(eligible)} of them product units it builds; a "
+                           "part names line_cuts only when it selects exactly one product unit; no file was written")
+    unit_id = eligible[0]
     if converted is None or unit_text_lines(index, unit_id, converted) is None:
         raise ScopeRefused(f"{named}: line_cuts on {unit_id}, which has no converted copy, so its lines cannot be "
                            "numbered; compile with --converted-plans and a manifest that lists its plan; no file was "
@@ -8713,7 +8801,8 @@ def regrouped_ids(graph: "WorkGraph | None", coverage: dict[str, str]) -> set[st
 
 
 def regroup_leftovers(paths: list[Path], holds: dict[str, str], regrouped: set[str],
-                      links: Path | None = None) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+                      links: Path | None = None, receivers: dict[str, str] | None = None
+                      ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     updates: list[dict[str, Any]] = []
     unresolved: list[dict[str, Any]] = []
     written_links: list[dict[str, Any]] = []
@@ -8731,7 +8820,9 @@ def regroup_leftovers(paths: list[Path], holds: dict[str, str], regrouped: set[s
                 target = entry.get("worknode_id", "")
                 moved: dict[str, list[tuple[str, str | None]]] = collections.defaultdict(list)
                 for acceptance_id, share in entry_shares(entry):
-                    now = holds.get(acceptance_id)
+                    now = (receivers or {}).get(share) if share is not None else None
+                    if now is None:
+                        now = holds.get(acceptance_id)
                     if target not in regrouped or now == target:
                         moved[target].append((acceptance_id, share))
                     elif now is None or now == own:

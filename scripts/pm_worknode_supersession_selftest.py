@@ -15640,11 +15640,17 @@ R11_CASES = [
 SLICE_DOC = "Plans/Slices.md"
 SLICE_WIDE = "SL-001"
 SLICE_SMALL = "SL-002"
+SLICE_CHECK = "SL-003"
+SLICE_SEPARATORS = "\u000b\u000c\u001c\u001d\u001e\u0085\u2028\u2029"
 SLICE_SENTENCES = [f"The slice record keeps fact {number:02d} in its own line, from server id to sealed receipt."
                    for number in range(1, 25)]
+SLICE_SENTENCES[3] = ("The slice record keeps fact 04 beside a vertical tab" + "\u000b" + "and a form feed"
+                      + "\u000c" + "and a next line" + "\u0085" + "inside one line, from server id to sealed "
+                      "receipt.")
 SLICE_CRITERIA = {SLICE_WIDE: ["The wide slice keeps every fact in order.",
                                "The wide slice hands the rest on by share."],
-                  SLICE_SMALL: ["The small slice keeps its one fact."]}
+                  SLICE_SMALL: ["The small slice keeps its one fact."],
+                  SLICE_CHECK: ["The slice checker reads every fact in order."]}
 
 
 def slice_plan(root: Path) -> dict[str, tuple[int, int]]:
@@ -15652,7 +15658,10 @@ def slice_plan(root: Path) -> dict[str, tuple[int, int]]:
     places: dict[str, tuple[int, int]] = {}
     units = [(SLICE_WIDE, "Wide slice", "\n".join(SLICE_SENTENCES), SLICE_CRITERIA[SLICE_WIDE]),
              (SLICE_SMALL, "Small slice", "The small slice keeps its one fact beside the wide one.",
-              SLICE_CRITERIA[SLICE_SMALL])]
+              SLICE_CRITERIA[SLICE_SMALL]),
+             (SLICE_CHECK, "Check slice", "Planning only: the slice checker reads each fact in order.\n"
+                                          "It writes no product code and reads the slices beside it.",
+              SLICE_CRITERIA[SLICE_CHECK])]
     for unit_id, name, body, criteria in units:
         heading = len(lines) + 1
         lines += [f"### {unit_id} - {name}", ""]
@@ -15670,8 +15679,9 @@ def slice_plan(root: Path) -> dict[str, tuple[int, int]]:
         unit = {"plan_unit_id": unit_id, "owner_doc": SLICE_DOC, "canonical_text": body, "acceptance_criteria": criteria,
                 "depends_on": [], "status": "accepted", "unit_type": "requirement", "context_scope": "slices",
                 "reasoning_tier": "standard", "gui_related": False, "preserved_exact_tokens": [],
-                "negative_constraints": [], "validation_surfaces": [], "implementation_surfaces": [SLICE_DOC],
-                "source_lineage": [], "source_location": location}
+                "negative_constraints": [],
+                "validation_surfaces": [f"scripts/pm-slice-check.py --unit {unit_id}"] if unit_id == SLICE_CHECK else [],
+                "implementation_surfaces": [SLICE_DOC], "source_lineage": [], "source_location": location}
         with (root / "Plans/.plan_index/plan_units.jsonl").open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(unit) + "\n")
         with (root / "Plans/.plan_index/acceptance_units.jsonl").open("a", encoding="utf-8") as handle:
@@ -15737,6 +15747,59 @@ def slice_packed_plain_with_outside(document: dict[str, Any]) -> dict[str, Any]:
     return document
 
 
+def slice_schema(root: Path) -> Path:
+    target = root / "slice.schema.json"
+    target.write_text(json.dumps({}), encoding="utf-8")
+    return target
+
+
+def slice_cli_skeleton(module: ModuleType, root: Path, name: str, scope: dict[str, Any],
+                      manifest: Path) -> dict[str, Any]:
+    scope_path = root / f"{name}-scope.json"
+    scope_path.write_text(json.dumps(scope), encoding="utf-8")
+    out = root / name
+    code, lines = cli_runs(module, [["--root", str(root), "skeleton", str(scope_path), "--out", str(out),
+                                     "--converted-plans", str(manifest)]])[0]
+    files = sorted(out.glob("WN-*.json")) if out.is_dir() else []
+    return {"code": code, "lines": lines, "out": out, "paths": files,
+            "wrote": sorted(path.name for path in out.iterdir()) if out.is_dir() else []}
+
+
+def slice_cli(module: ModuleType, root: Path, manifest: Path) -> dict[str, Any]:
+    results: dict[str, Any] = {}
+    made = slice_cli_skeleton(module, root, "cli-two", slice_scope([14]), manifest)
+    results["skeleton"] = {"code": made["code"], "lines": made["lines"],
+                           "files": [path.name for path in made["paths"]],
+                           "ends": [json.loads(path.read_text(encoding="utf-8"))["unit_parts"][0]["lines"][1]
+                                    for path in made["paths"]]}
+    if made["paths"]:
+        out = made["out"]
+        code, lines = cli_runs(module, [["--root", str(root), "check", *[str(path) for path in made["paths"]],
+                                         "--schema", str(slice_schema(root)), "--filled",
+                                         "--converted-plans", str(manifest),
+                                         "--workgraph", str(out / "compile-receipt.json")]])[0]
+        results["check"] = {"code": code, "lines": lines}
+        brief = root / "cli-two-brief.md"
+        code, lines = cli_runs(module, [["--root", str(root), "brief", str(made["paths"][0]),
+                                         "--converted-plans", str(manifest), "--out", str(brief)]])[0]
+        results["brief"] = {"code": code, "lines": lines, "wrote": brief.is_file()}
+    null = slice_cli_skeleton(module, root, "cli-null", slice_null_scope(), manifest)
+    results["null"] = {"code": null["code"], "lines": null["lines"], "wrote": null["wrote"]}
+    return results
+
+
+def slice_cli_check_only(module: ModuleType, root: Path, manifest: Path) -> dict[str, Any]:
+    made = slice_cli_skeleton(module, root, "cli-check", slice_scope([2], units=(SLICE_CHECK,)), manifest)
+    result: dict[str, Any] = {"code": made["code"], "lines": made["lines"],
+                              "files": [path.name for path in made["paths"]]}
+    if made["paths"]:
+        code, lines = cli_runs(module, [["--root", str(root), "check", *[str(path) for path in made["paths"]],
+                                         "--schema", str(slice_schema(root)), "--filled",
+                                         "--converted-plans", str(manifest)]])[0]
+        result["check"] = {"code": code, "lines": lines}
+    return result
+
+
 def slice_brief_replay(module: ModuleType, found: dict[str, Any]) -> dict[str, Any]:
     made = found["three"]
     if made["error"] or len(made["worknodes"]) != 3:
@@ -15763,12 +15826,12 @@ def slice_brief_replay(module: ModuleType, found: dict[str, Any]) -> dict[str, A
 
 
 def slice_compile(module: ModuleType, index: Any, root: Path, name: str, scope: dict[str, Any],
-                  converted: Any) -> dict[str, Any]:
+                  converted: Any, **options: Any) -> dict[str, Any]:
     out = root / name
     result: dict[str, Any] = {"error": None, "out": str(out), "worknodes": [], "receipt": None, "packets": {},
                               "wrote": []}
     try:
-        result["receipt"] = module.compile_scope(index, scope, out, converted=converted)
+        result["receipt"] = module.compile_scope(index, scope, out, converted=converted, **options)
     except Exception as error:
         result["error"] = f"{type(error).__name__}: {error}"
     if out.is_dir():
@@ -15810,6 +15873,8 @@ def oversize_fixture(module: ModuleType) -> dict[str, Any]:
     (root / "Plans/.plan_index/plan_units.jsonl").write_text("", encoding="utf-8")
     (root / "Plans/.plan_index/acceptance_units.jsonl").write_text("", encoding="utf-8")
     (root / "Plans/deferred_acceptance_criteria_registry.json").write_text(json.dumps({"items": []}), encoding="utf-8")
+    (root / "Plans/plans_to_code_handoff.schema.json").write_text(json.dumps({"$defs": {
+        "worknode_request": {}, "build_phase": {"enum": BUILD_PHASES}}}), encoding="utf-8")
     slice_plan(root)
     made = root / "converted"
     made.mkdir()
@@ -15898,6 +15963,45 @@ def oversize_fixture(module: ModuleType) -> dict[str, Any]:
                                                 held[1].__setitem__("prerequisites", []))),
         }
         found["brief"] = slice_brief_replay(module, found)
+    found["module"] = module
+    found["manifest"] = str(manifest)
+    found["root"] = str(root)
+    found["check_only"] = slice_compile(module, index, root, "check-only", slice_scope([2], units=(SLICE_CHECK,)),
+                                        converted)
+    found["check_only_cli"] = slice_cli_check_only(module, root, manifest)
+    found["share_first"] = slice_compile(module, index, root, "share-first", slice_scope([6]), converted)
+    first_graph = (root / "share-first/compile-receipt.json")
+    first_paths = sorted((root / "share-first").glob("WN-*.json"))
+    found["share_second"] = slice_compile(module, index, root, "share-second", slice_scope([6], first_number=10),
+                                          converted, known_paths=first_paths,
+                                          graph=module.WorkGraph([first_graph]) if first_graph.is_file() else None)
+    reserved = root / "share-reserved/WN-W-050.json"
+    reserved.parent.mkdir(parents=True, exist_ok=True)
+    reserved.write_text(json.dumps({"worknode_id": "WN-W-050", "unit_parts": [{"plan_unit_id": SLICE_WIDE, "leftovers": [{
+        "acceptance_unit_ids": [f"{SLICE_WIDE}-A001"], "share_ids": [f"{SLICE_WIDE}-A001#1"],
+        "what": "the obligations at lines 6-13 of SLICE_WIDE", "worknode_id": "WN-W-051",
+        "wake": [{"kind": "dependency_landed", "ref": "WN-W-051"}]}]}]}), encoding="utf-8")
+    found["share_reserved"] = slice_compile(module, index, root, "share-reserved-out",
+                                           slice_scope([6], first_number=20), converted, known_paths=[reserved])
+    clash = root / "share-clash/WN-W-052.json"
+    clash.parent.mkdir(parents=True, exist_ok=True)
+    clash.write_text(json.dumps({"worknode_id": "WN-W-052", "unit_parts": [{"plan_unit_id": SLICE_WIDE, "leftovers": [{
+        "acceptance_unit_ids": [f"{SLICE_WIDE}-A001"], "share_ids": [f"{SLICE_WIDE}-A001#1"],
+        "what": "the obligations at lines 6-13 of SLICE_WIDE", "worknode_id": "WN-W-053",
+        "wake": [{"kind": "dependency_landed", "ref": "WN-W-053"}]}]}]}), encoding="utf-8")
+    found["share_clash"] = slice_compile(module, index, root, "share-clash-out",
+                                        slice_scope([6], first_number=30), converted,
+                                        known_paths=[reserved, clash])
+    saved = root / "saved-leftovers"
+    saved.mkdir()
+    for path in sorted((root / "three").glob("WN-*.json")):
+        (saved / path.name).write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
+    found["regroup"] = slice_compile(module, index, root, "regroup-out", slice_scope([6, 14]), converted,
+                                     known_paths=sorted((root / "three").glob("WN-*.json")),
+                                     graph=module.WorkGraph([root / "three/compile-receipt.json"]),
+                                     update_paths=sorted(saved.glob("WN-*.json")))
+    found["regroup_saved"] = [json.loads(path.read_text(encoding="utf-8")) for path in sorted(saved.glob("WN-*.json"))]
+    found["cli"] = slice_cli(module, root, manifest)
     base = copy.deepcopy(found["two"]["worknodes"][0]) if found["two"]["worknodes"] else {}
     found["packed"] = {
         "plain": module.packed_check_problems(slice_packed(base, ["slice_extra_check"], [])) if base else ["no base"],
@@ -15907,6 +16011,189 @@ def oversize_fixture(module: ModuleType) -> dict[str, Any]:
         "outside-stray": module.packed_check_problems(
             slice_packed(base, ["slice_extra_check"], ["slice_own_check"])) if base else ["no base"]}
     return found
+
+
+def slice_line_feed_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    index, converted = found["index"], found["converted"]
+    problems = []
+    if not hasattr(module, "text_line_count"):
+        return ["the compiler has no LF-only line count"]
+    for unit_id in (SLICE_WIDE, SLICE_SMALL, SLICE_CHECK):
+        plan = converted.plans[index.units[unit_id]["source_location"]["path"]]
+        spans = module.converted_unit_spans(index, unit_id)
+        quotes = [plan.project(plan.text[start:end], start, end) for start, end in [
+            (plan.starts[first - 1], plan.starts[last] if last < len(plan.starts) else len(plan.text))
+            for first, last in spans]]
+        text = module.ConvertedQuote.join(quotes, "\n").render()
+        counted = text.count("\n") + (1 if text and not text.endswith("\n") else 0)
+        if module.text_line_count(text) != counted:
+            problems.append(f"{unit_id}: the line count is {module.text_line_count(text)}, not the LF-only {counted}")
+        last = module.unit_text_lines(index, unit_id, converted)
+        if last != counted:
+            problems.append(f"{unit_id}: the compiler's last line is {last}, not the LF-only {counted}")
+        if unit_id == SLICE_WIDE and len(text.splitlines()) <= counted:
+            problems.append("the fixture no longer holds a splitlines separator inside a line, so it does not test "
+                            "the LF-only rule")
+    for sample in ("a\nb", "a\nb\n", "", "one line", "a\n\n"):
+        counted = sample.count("\n") + (1 if sample and not sample.endswith("\n") else 0)
+        if module.text_line_count(sample) != counted:
+            problems.append(f"{sample!r}: the line count is {module.text_line_count(sample)}, not the LF-only {counted}")
+    if problems:
+        return problems
+    for name in ("two", "three"):
+        made = found.get(name) or {}
+        if made.get("error"):
+            problems.append(f"{name}: compile refused: {made['error']}")
+            continue
+        parts = [part for part in slice_parts(made["worknodes"])]
+        last = module.unit_text_lines(index, SLICE_WIDE, converted)
+        if not parts or max(part[1] for part in parts) != last:
+            problems.append(f"{name}: the slices end at {[part[1] for part in parts]}, not the LF-only {last}")
+    return problems
+
+
+def slice_check_only_case(found: dict[str, Any]) -> list[str]:
+    made = found.get("check_only") or {}
+    if made.get("error"):
+        return [f"compile refused: {made['error']}"]
+    worknodes = made["worknodes"]
+    problems = slice_tiling(worknodes, 2)
+    if problems:
+        return problems
+    module, index, converted = found["module"], found["index"], found["converted"]
+    last = module.unit_text_lines(index, SLICE_CHECK, converted)
+    parts = sorted(slice_parts(worknodes))
+    if [part[1] for part in parts] != [1, last]:
+        problems.append(f"a check-only product is cut into {[part[1] for part in parts]}, not up to its last line {last}")
+    ids = {document["worknode_id"] for document in worknodes}
+    entries = [entry for entry in ((made.get("receipt") or {}).get("worknodes") or []) if entry.get("worknode_id") in ids]
+    if len(entries) != len(worknodes) or not all(entry.get("check_only") for entry in entries):
+        problems.append(f"the slices are not routed as check-only WorkNodes: {entries!r}")
+    makes = [entry.get("traced_acceptance_unit_ids") for entry in entries]
+    if not makes or any(sorted(value or []) != [f"{SLICE_CHECK}-A001"] for value in makes):
+        problems.append(f"the slices trace {makes!r}, not the unit's own acceptance unit")
+    cli = found.get("check_only_cli") or {}
+    if cli.get("code") != 0:
+        problems.append(f"skeleton refuses a check-only product cut: exit {cli.get('code')!r}: {cli.get('lines')!r}")
+    if len(cli.get("files") or []) != 2:
+        problems.append(f"skeleton wrote {cli.get('files')!r}, not two slices")
+    problems += slice_check_output(cli.get("check") or {}, "check-only slices")
+    return problems
+
+
+def slice_share_case(found: dict[str, Any]) -> list[str]:
+    problems = []
+    first, second = found.get("share_first") or {}, found.get("share_second") or {}
+    reserved, clash = found.get("share_reserved") or {}, found.get("share_clash") or {}
+    for name, made in (("share_first", first), ("share_second", second), ("share_reserved", reserved)):
+        if made.get("error"):
+            problems.append(f"{name}: compile refused: {made['error']}")
+    if problems:
+        return problems
+
+    def sent(made: dict[str, Any]) -> list[str]:
+        return sorted(share for document in made["worknodes"] for part in document["unit_parts"]
+                      for entry in part.get("leftovers") or [] for share in entry.get("share_ids") or [])
+
+    if sent(first) != [f"{SLICE_WIDE}-A001#1", f"{SLICE_WIDE}-A002#1"]:
+        problems.append(f"the first compile sends {sent(first)!r}, not #1 under a clear map")
+    if sent(second) != [f"{SLICE_WIDE}-A001#2", f"{SLICE_WIDE}-A002#2"]:
+        problems.append(f"the second compile sends {sent(second)!r}; the first compile's #1 is reserved")
+    if sent(reserved) != [f"{SLICE_WIDE}-A001#2", f"{SLICE_WIDE}-A002#1"]:
+        problems.append(f"the compile beside a file reserving A001#1 sends {sent(reserved)!r}; A001#1 is reserved and "
+                        "A002#1 is not")
+    origins: dict[str, set[str]] = collections.defaultdict(set)
+    for made in (first, second):
+        for document in made["worknodes"]:
+            for part in document["unit_parts"]:
+                for entry in part.get("leftovers") or []:
+                    for share in entry.get("share_ids") or []:
+                        origins[share].add(document["worknode_id"])
+    doubled = {share: sorted(nodes) for share, nodes in origins.items() if len(nodes) > 1}
+    if doubled:
+        problems.append(f"these shares have two origins: {doubled!r}")
+    if not clash.get("error") or "share" not in clash["error"]:
+        problems.append(f"a second WorkNode sending #1 is not refused: {clash.get('error')!r}")
+    elif clash.get("wrote"):
+        problems.append(f"the refused compile wrote {clash['wrote']!r}")
+    return problems
+
+
+def slice_regroup_case(found: dict[str, Any]) -> list[str]:
+    made = found.get("regroup") or {}
+    saved = found.get("regroup_saved") or []
+    if made.get("error"):
+        return [f"compile refused: {made['error']}"]
+    problems = []
+    if len(saved) != 3:
+        return [f"the saved set holds {len(saved)} files, not three"]
+    sent = [[entry.get("worknode_id") for entry in document["unit_parts"][0].get("leftovers") or []]
+            for document in saved]
+    shares = [[share for entry in document["unit_parts"][0].get("leftovers") or []
+               for share in entry.get("share_ids") or []] for document in saved]
+    if sent != [["WN-W-002"], ["WN-W-003"], []]:
+        problems.append(f"the saved leftovers now name {sent!r}, not the slices they were written for")
+    if shares != [[f"{SLICE_WIDE}-A001#1", f"{SLICE_WIDE}-A002#1"],
+                  [f"{SLICE_WIDE}-A001#2", f"{SLICE_WIDE}-A002#2"], []]:
+        problems.append(f"the saved shares are now {shares!r}")
+    updates = (made.get("receipt") or {}).get("leftover_updates") or []
+    if updates:
+        problems.append(f"the rebuild moved leftover entries it did not need to move: {updates!r}")
+    unresolved = (made.get("receipt") or {}).get("leftover_unresolved") or []
+    if unresolved:
+        problems.append(f"the rebuild left shares unresolved: {unresolved!r}")
+    sent_again = sorted(share for document in made["worknodes"] for part in document["unit_parts"]
+                        for entry in part.get("leftovers") or [] for share in entry.get("share_ids") or [])
+    if sent_again != sorted(share for group in shares for share in group):
+        problems.append(f"the rebuilt slices send {sent_again!r}, not the proven shares")
+    return problems
+
+
+SLICE_PROBLEM_WORDS = ("lines", "line-slices", "share", "leftover", "cut between")
+
+
+def slice_check_output(ran: dict[str, Any], label: str) -> list[str]:
+    lines = list(ran.get("lines") or [])
+    joined = " ".join(lines)
+    problems = []
+    if ran.get("code") is None:
+        problems.append(f"{label}: check did not run")
+    if "usage:" in joined or "error:" in joined:
+        problems.append(f"{label}: check refused its arguments: {lines[:3]!r}")
+    if not any("problem" in line for line in lines):
+        problems.append(f"{label}: check printed no problem count: {lines[-2:]!r}")
+    found_bad = [line for line in lines if not line.startswith("note:")
+                 and any(word in line for word in SLICE_PROBLEM_WORDS)]
+    if found_bad:
+        problems.append(f"{label}: the slices have a line or share problem: {found_bad[:2]!r}")
+    return problems
+
+
+def slice_cli_case(found: dict[str, Any]) -> list[str]:
+    cli = found.get("cli") or {}
+    problems = []
+    skeleton = cli.get("skeleton") or {}
+    if skeleton.get("code") != 0:
+        problems.append(f"skeleton exits {skeleton.get('code')!r}: {skeleton.get('lines')!r}")
+    if len(skeleton.get("files") or []) != 2:
+        problems.append(f"skeleton wrote {skeleton.get('files')!r}, not two slices")
+    last = found["module"].unit_text_lines(found["index"], SLICE_WIDE, found["converted"])
+    if sorted(skeleton.get("ends") or []) != [13, last]:
+        problems.append(f"the command line's slices end at {skeleton.get('ends')!r}, not [13, {last}] where the "
+                        "LF-only count ends")
+    problems += slice_check_output(cli.get("check") or {}, "skeleton two-way")
+    brief = cli.get("brief") or {}
+    if brief.get("code") != 0 or not brief.get("wrote"):
+        problems.append(f"brief does not replay a slice: exit {brief.get('code')!r}: {brief.get('lines')!r}")
+    null = cli.get("null") or {}
+    if null.get("code") != 2:
+        problems.append(f"an explicit null line_cuts exits {null.get('code')!r}, not a refusal")
+    if "scope part slice" not in " ".join(null.get("lines") or []):
+        problems.append(f"the null refusal does not name the part: {null.get('lines')!r}")
+    if null.get("wrote"):
+        problems.append(f"the refused run wrote {null['wrote']!r}")
+    return problems
 
 
 def slice_parts(worknodes: list[dict[str, Any]]) -> list[tuple[int, int, str]]:
@@ -16184,6 +16471,23 @@ SLICE_CASES = [
     {"id": "line-cuts-refuse-a-null-and-a-back-door", "source": "fix round 1 mediums 3, 6 and 7: an explicit null "
      "line_cuts, scope-supplied unit_parts lines and a line cut beside an acceptance partition are refused, and two "
      "parts sharing a part_id keep both cuts", "compiled": slice_twinned_case},
+    {"id": "line-counts-hold-only-on-line-feeds", "source": "fix round 2: the compiler's last line and every slice "
+     "bound count only LF, so a unit holding a vertical tab, a form feed, a next line and a line separator inside one "
+     "line ends where the LF-only count ends, and a unit whose text does not end in a newline keeps its last line",
+     "compiled": slice_line_feed_case},
+    {"id": "line-cuts-cut-a-check-only-product", "source": "fix round 2 medium 5: a check-role product unit with a "
+     "converted copy is cut between its lines by the public skeleton, keeps its check-only routing, tiles to its last "
+     "line, and its slices pass check", "compiled": slice_check_only_case},
+    {"id": "share-numbers-clear-the-reservations", "source": "fix round 2 medium 1: a rebuild beside the earlier "
+     "WorkGraph and its saved files takes the next free share numbers, a saved file reserving one holds its number, "
+     "no share has two origins and two senders of one share are refused before anything is written",
+     "compiled": slice_share_case},
+    {"id": "saved-leftovers-follow-their-own-share", "source": "fix round 2 medium 2: rebuilding the same three-way "
+     "scope with its WorkGraph and its saved copies keeps every saved leftover edge, its share and its wake, and moves "
+     "nothing", "compiled": slice_regroup_case},
+    {"id": "slice-cases-run-through-the-public-cli", "source": "fix round 2 medium 11: skeleton, check and brief each "
+     "run through the public command line on a cut unit, and an explicit null line_cuts is refused there naming the "
+     "part and writing nothing", "compiled": slice_cli_case},
     {"id": "packed-checks-sit-on-any-item", "source": "compiler 0.14.1 item 7: packed_checks on a plain item pass, an "
      "outside item's packed check passes when an outside rule lists it, and is refused when none does",
      "compiled": slice_packed_case},
