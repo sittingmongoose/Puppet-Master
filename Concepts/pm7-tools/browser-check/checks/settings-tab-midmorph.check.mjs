@@ -243,19 +243,6 @@ async function judge(t, f, m, timing, look, reduced = false) {
 	return one && right && drawn && settled;
 }
 
-/* ---------- FO-S1b: the detail-swap twin ------------------------------------------------------------------------
-   A second item click while the first detail swap is still morphing (about 260 ms) drops the arriving detail:
-   PM51.swapDetail read the old detail with '.resource-detail', which matches the .o55-leaving copy of an interrupted
-   morph (it precedes the arriving detail in document order). o55Morph then removes that leaving copy — its own oldEl —
-   before inserting the new one, so oldEl.after(newEl) places nothing: the roster highlight, the item's More button and
-   the state move to the last-clicked item while the first-clicked item's detail stays on screen, and the split keeps
-   the interrupted morph's data-o55-morph and inline position:relative (the arriving detail never connects, so its
-   ResizeObserver never fires and no cleanup runs). Real mouse clicks: item B, then item C 55/85/115 ms later, on
-   Personas, Web abilities (the Goals > Templates roster is retired with the template) and Servers (two roster items there: B, then back to the first as C), in four looks at
-   1440x900, both surfaces. Before every rep, resets to the first item and verifies its baseline title, primary/Edit
-   target, and active roster row. Asserts after the animation: the visible detail is item C's (its title, primary/Edit
-   target, and roster active row), its content drawn, the side index names the open tab and its group anchors are live
-   (none stranded in a stale detail), and no .o55-leaving copy or stuck morph state remains on the split. */
 const DETAIL_MANAGERS = [
 	{ domain: 'memory', ws: 'personas', tab: 'personas' },
 	{ domain: 'ai', ws: 'web', tab: 'abilities' },
@@ -313,8 +300,8 @@ const readDetailState = (f, m, restPos) => f.evaluate(([ws, rest]) => {
 	const flow = details.find((d) => !d.classList.contains('o55-leaving')) || null;
 	const laid = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
 	const title = flow ? ((flow.querySelector('.pm51-detail-title') || {}).textContent || '').trim() : '';
-	const primaryBtn = flow ? flow.querySelector('.pm51-detail-actions > button[data-id]') : null;
-	const primaryId = primaryBtn ? (primaryBtn.dataset.id || null) : null;
+	const primaryBtn = flow ? flow.querySelector(ws === 'web' ? 'button[data-action="pm51-web-change"][data-route]' : '.pm51-detail-actions > button[data-id]') : null;
+	const primaryId = primaryBtn ? ((ws === 'web' ? primaryBtn.dataset.route : primaryBtn.dataset.id) || null) : null;
 	const primaryLaid = primaryBtn ? laid(primaryBtn) : false;
 	const content = flow ? [...flow.querySelectorAll('.setting-row, .pm51-row, .pm51-step, .pm51-kv-row, .pm51-section-title, .pm51-note, .o55-quiet-line, .o55-goals-phase')].filter((el) => laid(el) && (el.innerText || '').trim().length > 0) : [];
 	const active = [...liveBody.querySelectorAll('.resource-roster .resource-row.active')].map((r) => r.dataset.id);
@@ -347,7 +334,7 @@ const readDetailState = (f, m, restPos) => f.evaluate(([ws, rest]) => {
 async function resetDetailBaseline(t, f, m, A, B, restPos) {
 	const okState = (s) => !s.err && s.details === 1 && s.leaving === 0 && s.morph === null && s.pageMorph === null
 		&& s.active.join(',') === A.id && s.title.startsWith(A.name) && !s.title.startsWith(B.name)
-		&& (s.primaryId === null || (s.primaryId === A.id && s.primaryLaid));
+		&& s.primaryId === A.id && s.primaryLaid;
 	let s = await readDetailState(f, m, restPos);
 	if (!okState(s)) {
 		await slowRow(t, f, m.ws, A.id);
@@ -384,7 +371,7 @@ async function judgeDetail(t, f, m, B, C, timing, restPos, look) {
 	const s = await readDetailState(f, m, restPos);
 	if (s.err) { await t.check(`${tag}: manager page present`, false, s.err); return false; }
 	const right = await t.check(`${tag}: visible detail is item ${C.id}'s (title, primary/Edit target, roster)`,
-		s.title.startsWith(C.name) && !s.title.startsWith(B.name) && (s.primaryId === null || s.primaryId === C.id) && (s.primaryId !== null ? s.primaryLaid : true) && s.active.join(',') === C.id,
+		s.title.startsWith(C.name) && !s.title.startsWith(B.name) && s.primaryId === C.id && s.primaryLaid && s.active.join(',') === C.id,
 		`detail title "${s.title}" (want "${C.name}", not "${B.name}"), primary data-id ${s.primaryId} (laid ${s.primaryLaid}), roster active [${s.active.join(',')}]`);
 	const one = await t.check(`${tag}: one detail, no leaving copy left`, s.details === 1 && s.leaving === 0, `${s.details} details, ${s.leaving} leaving`);
 	const drawn = await t.check(`${tag}: item ${C.id}'s detail content is drawn`, s.rows >= 3 && s.overlap >= 100 && s.text >= 40 && s.opacity === '1',

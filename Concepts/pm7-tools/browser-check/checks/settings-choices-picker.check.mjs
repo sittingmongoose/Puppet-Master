@@ -553,21 +553,27 @@ export const tests = {
 			await f.locator('#panel-settings .detail-inspector .o55-insp-block [role="combobox"]').first().focus();
 			await t.page.keyboard.press('ArrowDown'); await t.page.waitForTimeout(300);
 			await t.page.keyboard.type(name); await t.page.waitForTimeout(250);
-			await t.page.keyboard.press('ArrowDown'); await t.page.waitForTimeout(250);
-			await t.page.keyboard.press('Enter'); await t.page.waitForTimeout(600);
+			await t.page.keyboard.press('Enter'); await t.page.waitForTimeout(400);
+			const inDepth = await f.evaluate(() => /^Thinking depth/.test((document.activeElement && document.activeElement.getAttribute('aria-label')) || ''));
+			if (inDepth) { await t.page.keyboard.press('Enter'); await t.page.waitForTimeout(400); }
+			await t.page.waitForTimeout(200);
 		};
-		/* the persona's own model (personas.tuning.default-model) is retired by Settings batch 3 (DL-476, MD2 'neither'); the Goal template's Kind of job (planning.verification.goal-template) is retired by DL-478: a Goal has no template. The living per-thing model is an account's own default model. */
 		for (const [id, thing, prefer] of [['ai.accounts.default-model', 'account', 'Claude']]) {
 			const pl = await f.evaluate((id) => PM51.placement.byId[id] || null, id);
 			if (!pl) { await t.check(`${thing}: ${id} is placed`, false); continue; }
 			await f.locator(`#pm-settings-root [data-action="navigate-domain"][data-domain="${pl.domain}"]`).first().click(); await t.settle();
 			if (pl.tab) { await f.locator(`#pm-settings-root [data-tab="${pl.tab}"]`).first().click().catch(() => {}); await t.settle(); }
 			if (prefer) { const r = f.locator('#pm-settings-root .resource-row').filter({ hasText: prefer }).first(); if (await r.count()) { await r.click(); await t.settle(); } }
-			await f.evaluate((id) => { const row = [...document.querySelectorAll('#pm-settings-root .o55-scoped')].find((r) => r.dataset.settingId === id); const d = row && row.closest('details:not([open])'); if (d) d.open = true; }, id);
+			const closedAround = f.locator(`#pm-settings-root .o55-scoped[data-setting-id="${id}"]`).first().locator('xpath=ancestor::*[(contains(concat(" ", normalize-space(@class), " "), " pm51-acc-item ") and not(contains(concat(" ", normalize-space(@class), " "), " is-open "))) or (self::details and not(@open))]');
+			for (let n = 0; n < 4 && (await closedAround.count()); n++) {
+				const closed = closedAround.first();
+				const opener = (await closed.evaluate((el) => el.matches('details'))) ? closed.locator('xpath=./summary') : closed.locator('xpath=./div[contains(concat(" ", normalize-space(@class), " "), " pm51-acc-head ")]//button[contains(concat(" ", normalize-space(@class), " "), " pm51-acc-toggle ")]');
+				await opener.scrollIntoViewIfNeeded(); await opener.click(); await t.settle();
+			}
 			const about = f.locator(`#pm-settings-root .o55-scoped[data-setting-id="${id}"] .o55-about`).first();
 			if (!(await about.count()) || !(await about.isVisible())) { await t.check(`${thing}: its own ${id} row is shown`, false, 'no visible scoped row to open Details from'); continue; }
 			const before = await f.evaluate(SNAP, id);
-			await about.evaluate((el) => el.scrollIntoView({ block: 'center' })); await about.click({ timeout: 3000 }).catch(async () => { await about.evaluate((el) => el.click()); });
+			await about.scrollIntoViewIfNeeded(); await about.click();
 			await f.waitForSelector('#panel-settings .detail-inspector .o55-insp-now.is-per', { timeout: 8000 }); await t.settle();
 			const opened = await f.evaluate(SNAP, id);
 			await t.check(`${thing}: opened from its row, the picker shows that ${thing}'s own value ("${before.ownerLabel}")`, !!before.ownerLabel && opened.face === before.ownerLabel && opened.head === 'Your choices', JSON.stringify({ face: opened.face, head: opened.head }));
@@ -582,24 +588,14 @@ export const tests = {
 			if (!target) { await t.check(`${thing}: a choice to pick`, false); continue; }
 			/* the picker shows a model's name, its service on the line under it */
 			await pickByName(target.label.split(' · ')[0]);
-			let after = await f.evaluate(SNAP, id);
-			if (after.owner !== target.value) {
-				await f.evaluate((name) => { const o = [...document.querySelectorAll('[role="option"]')].find((x) => x.getClientRects().length && (x.textContent || '').replace(/\s+/g, ' ').trim().startsWith(name)); if (o) o.click(); }, target.label.split(' · ')[0]).catch(() => {});
-				await t.settle();
-				after = await f.evaluate(SNAP, id);
-			}
+			const after = await f.evaluate(SNAP, id);
 			await t.check(`${thing}: picking "${target.label}" stores it on that ${thing} (its row now ${target.value})`, after.owner === target.value, `row value ${after.owner}`);
 			await t.check(`${thing}: the shared ${id} is not written`, after.shared === before.shared, `${before.shared} became ${after.shared}`);
 			const changed = after.now.filter((x, i) => x !== opened.now[i]);
 			await t.check(`${thing}: exactly that ${thing}'s line in the Now list changes, to "${target.label}"`, changed.length === 1 && changed[0].includes(target.label.split(' · ')[0]), JSON.stringify(changed));
 			await t.check(`${thing}: the picker names the ${thing}'s new value`, after.face === target.label.split(' · ')[0], `face "${after.face}"`);
 			await pickByName(before.ownerLabel);
-			let back = await f.evaluate(SNAP, id);
-			if (back.owner !== before.owner) {
-				await f.evaluate((name) => { const o = [...document.querySelectorAll('[role="option"]')].find((x) => x.getClientRects().length && (x.textContent || '').replace(/\s+/g, ' ').trim().startsWith(name)); if (o) o.click(); }, before.ownerLabel).catch(() => {});
-				await t.settle();
-				back = await f.evaluate(SNAP, id);
-			}
+			const back = await f.evaluate(SNAP, id);
 			await t.check(`${thing}: picking "${before.ownerLabel}" again puts it back, and the Now list with it`, back.owner === before.owner && JSON.stringify(back.now) === JSON.stringify(opened.now) && back.shared === before.shared, JSON.stringify({ owner: back.owner, shared: back.shared }));
 			await closeDetails(t, f);
 			/* opened as the "Next to it" links open it: not from the thing's row, so read only */
@@ -1115,14 +1111,6 @@ export const tests = {
 		for (const id of [SETTING, ...LONG]) {
 			if (id === 'general.visual.nier-background') await setLook(t, f, 'nier-dark');
 			if (!(await openDetails(t, f, id, true))) { t.log(`FO-225 unreachable placement: ${id}`); continue; }
-			if (id === 'planning.verification.goal-template') {
-				await closeDetails(t, f);
-				await f.evaluate(id => {
-					const row = document.querySelector(`.o55-scoped[data-setting-id="${id}"]`);
-					for (let el = row?.parentElement; el; el = el.parentElement) if (el.tagName === 'DETAILS') el.open = true;
-				}, id);
-				await f.locator(`.o55-scoped[data-setting-id="${id}"] .o55-about`).first().click(); await t.settle();
-			}
 			const trigger = f.locator(PICKER).first();
 			if (!(await trigger.count())) { await closeDetails(t, f); continue; }
 			reached++;

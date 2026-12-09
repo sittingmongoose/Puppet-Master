@@ -509,12 +509,18 @@ export const tests = {
 					clipped: pt.filter((b) => { const r = b.getBoundingClientRect(); return r.left < pb.left - 0.5 || r.right > pb.right + 0.5 || b.scrollWidth > b.clientWidth + 1; }).map((b) => b.textContent.trim())
 				};
 			}
-			const ncs = getComputedStyle(nav);
-			const cols = getComputedStyle(nav).gridTemplateColumns.split(' ').map((x) => parseFloat(x));
-			const sideEnd = nb.left + (parseFloat(ncs.paddingLeft) || 0) + (cols.length === 4 && Number.isFinite(cols[0]) ? cols[0] : 0);
-			const centre = (sideEnd + nb.right - (parseFloat(ncs.paddingRight) || 0)) / 2;
+			const ncs = getComputedStyle(nav), padL = parseFloat(ncs.paddingLeft) || 0, padR = parseFloat(ncs.paddingRight) || 0;
+			const track = nav.querySelector(':scope > .rf-bar-track'), tools = nav.querySelector(':scope > .rf-bar-tools'), actions = tools && tools.querySelector('.page-actions');
+			const main = [...document.querySelectorAll('#pm-settings-root .document-main')].find((n) => n.checkVisibility());
+			const mr = main ? main.getBoundingClientRect() : null, tr = track ? track.getBoundingClientRect() : null, tl = tools ? tools.getBoundingClientRect() : null, ar = actions ? actions.getBoundingClientRect() : null;
+			const side = parseFloat(ncs.getPropertyValue('--rf-side')) || 0;
+			const stack = nav.classList.contains('rf-bar-stack');
+			const need = tr && tl ? 2 * tl.width + tr.width + side + padL + padR : null;
+			const room = need !== null && need <= nav.clientWidth + 0.5;
+			const r2 = (x) => Math.round(x * 100) / 100;
+			const bar = tr && tl && ar ? { stack, room, need: r2(need), navW: r2(nav.clientWidth), side, trackW: r2(tr.width), toolsW: r2(tl.width), gap: r2(ar.left - tr.right), toolsEnd: r2(nb.right - padR - ar.right), inside: tr.left >= nb.left + padL - 0.5, toolsRow: ar.top < tr.bottom && ar.bottom > tr.top } : null;
 			return {
-				labels: tabs.map((b) => b.textContent.trim()), off: Math.round((((a.left + z.right) / 2 - centre)) * 100) / 100,
+				labels: tabs.map((b) => b.textContent.trim()), off: mr ? Math.round((((a.left + z.right) / 2 - (mr.left + mr.right) / 2)) * 100) / 100 : null, bar,
 				lines: new Set(tabs.map((b) => Math.round(b.getBoundingClientRect().top))).size, scroll: nav.scrollWidth - nav.clientWidth,
 				clipped: tabs.filter((b) => { const r = b.getBoundingClientRect(); return r.left < nb.left - 0.5 || r.right > nb.right + 0.5 || b.scrollWidth > b.clientWidth + 1; }).map((b) => b.textContent.trim()),
 				pageTabs
@@ -547,13 +553,15 @@ export const tests = {
 					if (!m) { await t.check(`${cell}: the top tab strip is drawn`, false); continue; }
 					await t.check(`${cell}: the strip is the ${domain} chapter's (it has the '${first}' tab)`, m.labels.some((l) => l.startsWith(first)), m.labels.join(' / '));
 					if (ws && !m.pageTabs) await t.check(`${cell}: the ${ws} page tabs are drawn`, false);
-					await t.check(`${cell}: FO-184 the top tabs stand in the middle of their page (${m.off} px off; ${m.labels.join(' / ')})`, Math.abs(m.off) <= 1, `${m.off} px`);
+					if (!m.bar || m.off === null) await t.check(`${cell}: FO-184 the top bar has its track, its buttons and the page under it`, false, JSON.stringify({ bar: m.bar, off: m.off }));
+					else if (m.bar.stack || m.bar.room) await t.check(`${cell}: FO-184 the top tabs stand in the middle of their page (${m.off} px off; ${m.bar.stack ? 'buttons under the track' : `room on both sides, ${m.bar.need} of ${m.bar.navW} px`}; ${m.labels.join(' / ')})`, Math.abs(m.off) <= 1, `${m.off} px; ${JSON.stringify(m.bar)}`);
+					else await t.check(`${cell}: FO-184 with no room to centre, the top tabs sit whole in the bar's one row, 16 px left of its buttons at its right end (${m.bar.gap} px; needs ${m.bar.need} of ${m.bar.navW} px; ${m.labels.join(' / ')})`, Math.abs(m.bar.gap - 16) <= 1 && Math.abs(m.bar.toolsEnd) <= 1 && m.bar.inside && m.bar.toolsRow, `${m.off} px off the page's middle; ${JSON.stringify(m.bar)}`);
 					await t.check(`${cell}: FO-184 the top tabs are one line, nothing clipped`, m.lines === 1 && m.scroll <= 1 && !m.clipped.length, `lines ${m.lines}, overflow ${m.scroll} px, clipped ${m.clipped.join(', ') || 'none'}`);
 					if (ws && m.pageTabs) {
 						await t.check(`${cell}: FO-184 the page tabs stand in the middle of their page (${m.pageTabs.off} px off; ${m.pageTabs.labels.join(' / ')})`, Math.abs(m.pageTabs.off) <= 1, `${m.pageTabs.off} px`);
 						await t.check(`${cell}: FO-184 the page tabs are one line, nothing clipped`, m.pageTabs.lines === 1 && !m.pageTabs.clipped.length, `lines ${m.pageTabs.lines}, clipped ${m.pageTabs.clipped.join(', ') || 'none'}`);
 					}
-					t.log(`TABS ${cell} top ${m.off} page ${m.pageTabs ? m.pageTabs.off : '-'}`);
+					t.log(`TABS ${cell} top ${m.off} page ${m.pageTabs ? m.pageTabs.off : '-'} bar ${JSON.stringify(m.bar)}`);
 				}
 			}
 		}

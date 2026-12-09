@@ -170,8 +170,6 @@ const SWAP_VIEW = (ws) => {
 		const r = c.getBoundingClientRect();
 		return { title: head ? head.textContent.trim() : '?', top: r.top, bottom: r.bottom };
 	}) : [];
-	const kindRow = detail && detail.querySelector('[data-setting-id="planning.verification.goal-template"]');
-	const kr = kindRow && kindRow.getBoundingClientRect();
 	const adv = detail && detail.querySelector('details.pm51-advanced');
 	const tab = document.querySelector(`#pm-settings-root .page-index-card .pm51-index-tab.is-open[data-workspace="${ws}"]`);
 	const sub = tab && tab.nextElementSibling && tab.nextElementSibling.classList.contains('pm51-index-sub') ? tab.nextElementSibling : null;
@@ -186,7 +184,7 @@ const SWAP_VIEW = (ws) => {
 		detail: dr ? { top: dr.top, bottom: dr.bottom } : null,
 		detailTitle: detail ? (detail.querySelector('.pm51-detail-title') || {}).textContent : null,
 		activeRow: activeRow ? (activeRow.querySelector('.resource-row-name') || {}).textContent : null,
-		cards, kindTop: kr ? kr.top : null, advOpen: adv ? adv.open : null,
+		cards, advOpen: adv ? adv.open : null,
 		entries, litSub, litTab, lit,
 		mid: { x: b.left + b.width / 2, y: b.top + b.height * 0.6 }
 	};
