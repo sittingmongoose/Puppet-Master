@@ -42204,7 +42204,11 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
-unblocks: [CV-668, CV-669, CV-670, CV-671]
+unblocks:
+- CV-668
+- CV-669
+- CV-670
+- CV-671
 acceptance_criteria:
 - Exact family closure is checked by scripts/pm-ds15-event-contracts.py; production admission remains absent.
 validation_surfaces:

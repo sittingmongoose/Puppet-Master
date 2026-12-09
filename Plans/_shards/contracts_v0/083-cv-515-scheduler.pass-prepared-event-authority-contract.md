@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L40662-L44108
+Source lines: L40662-L44112
 
-Source SHA256: `f9098e5c262cddaab3717eb9e4495c5d5ef96b21dcf71271052ad5ccc1afe70b`
+Source SHA256: `6c202e032829de110cad3dc21c85a04574334e11e6ea5a2c49b67b9ea744f8f6`
 
 ---
 
@@ -1553,7 +1553,11 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
-unblocks: [CV-668, CV-669, CV-670, CV-671]
+unblocks:
+- CV-668
+- CV-669
+- CV-670
+- CV-671
 acceptance_criteria:
 - Exact family closure is checked by scripts/pm-ds15-event-contracts.py; production admission remains absent.
 validation_surfaces:
