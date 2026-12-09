@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3303,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-11T18:56:16Z",
+  "generated_at_utc": "2026-12-11T20:12:15Z",
   "gui_related_units": {
     "count": 3959,
     "units": [
@@ -48106,92 +48106,6 @@
         "pin": "ledger_sha256"
       },
       {
-        "count": 1580,
-        "error": "event_authority_closure_token_ledger_stale",
-        "sample": [
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "active_generation.v1"
-          },
-          {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "all_writers.v8"
-          },
-          {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "app.coordination_append.v2"
-          },
-          {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "application.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "application_automation_pause.v1"
-          },
-          {
-            "detail": "stale pin: Plans/Runtime_Artifacts_Panel.md",
-            "exact_token": "artifacts_project_state.v1"
-          },
-          {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "assistant.multi_agent.chat_room.pause_between_rounds"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_chat.restore_point_application.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_chat.restore_point_corruption.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_memory.redb"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_memory_derived.redb"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_plan_cancel_result.application.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_plan_cancel_result.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_plan_document_revision.application.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_plan_record.application.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_plan_record.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_plan_run.application.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_plan_run.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_turn_stop_outcome.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "auth_github_authenticated_operation.v1"
-          }
-        ]
-      },
-      {
         "added": [],
         "changed": [
           "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
@@ -48251,7 +48165,8 @@
       {
         "error": "event_authority_closure_evidence_mismatch",
         "sections": [
-          "depth"
+          "depth",
+          "token_ledger"
         ]
       },
       {
