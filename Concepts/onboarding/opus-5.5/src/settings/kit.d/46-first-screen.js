@@ -184,12 +184,13 @@ function o55fsFillRestsInView(sc) {
 }
 let o55fsJumpWatch = null;
 const o55fsHoldsJump = () => PLACE.mode === 'user' && !o55fsEdgeHeld && !o55fsLandStep;
+const o55fsHoldsWheelJump = () => o55fsHoldsJump() && o55fsWheeling();
 function o55fsHoldAfterLayout(sc) {
   if (typeof ResizeObserver !== 'function') return;
   if (!o55fsJumpWatch) o55fsJumpWatch = new ResizeObserver(() => o55pInResize(() => {
     o55fsJumpWatch.disconnect();
     const s = root.querySelector('#settings-document');
-    if (s && s.isConnected && o55fsHoldsJump()) PLACE.hold('read');
+    if (s && s.isConnected && o55fsHoldsWheelJump()) PLACE.hold('read');
   }));
   o55fsJumpWatch.disconnect();
   o55fsJumpWatch.observe(sc);
@@ -203,7 +204,7 @@ function o55fsFillNearAfterFrame(sc) {
     o55fsAfterFrame = null;
     if (!sc.isConnected || sc !== root.querySelector('#settings-document')) return;
     if (o55fsHoldsJump()) PLACE.hold('read');
-    if (job.ticket === o55fs.ticket && o55fs.pending.size && o55fsFillNear(sc)) PLACE.correct();
+    if (job.ticket === o55fs.ticket && o55fs.pending.size && o55fsFillNear(sc) && o55fsWheeling()) PLACE.correct();
   }, 0));
 }
 function o55fsDone() {
