@@ -5691,7 +5691,7 @@ R7_VERSION = "0.10.0"
 ROUND8 = "0.11.0"
 ROUND9 = "0.12.0"
 ROUND10 = "0.13.0"
-ROUND11 = "0.16.0"
+ROUND11 = "0.17.0"
 R7_ITEM_CHECK = "zeta_store_keeps_records"
 R7_RETIRED_LABEL = "Historical (replaced by the purge log)"
 R7_UNNAMED_OLD = "WN-P-005: never-drop trace: acceptance unit ZE-005-A003 is left over without naming a later WorkNode id"
@@ -16320,6 +16320,104 @@ def r13_token_case(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+R13_P2A_CUT_CRITERION = R12_BOILERPLATE
+R13_P2A_KEPT_CRITERION = R12_REAL_CRITERION
+R13_P2A_THIRD_CRITERION = "The keeper record holds one refused name at a time."
+R13_P2A_NEGATIVE_FULL = ("Do not dispatch a keeper record before its owner unit names the exact intake gate "
+                         "and revision, and never rebuild the intake identity from request_id plus tier_id plus tier_type.")
+R13_P2A_NEGATIVE_QUOTE = "Do not dispatch a keeper record before its owner unit names the exact intake gate and\u2026"
+R13_P2A_CUT_MARK = "\u27e6background: boilerplate criterion\u27e7"
+R13_P2A_LABEL_UNITS = [
+    ("R13-301", "Cut criterion", "The keeper record reads its stored name from the closed intake gate.",
+     [R13_P2A_CUT_CRITERION]),
+    ("R13-302", "Kept criterion", "The keeper record writes its accepted name into the closed intake gate.",
+     [R13_P2A_KEPT_CRITERION]),
+    ("R13-303", "Negative constraint", "The keeper record holds its refused name beside the closed intake gate.",
+     [R13_P2A_THIRD_CRITERION]),
+]
+R13_P2A_LABEL_RUNS = {
+    "R13-301": f" \u27e6line in acceptance_criteria: \u201c{R13_P2A_CUT_CRITERION}\u201d\u27e7 "
+               f"\u27e6do_not_build | required | firm\u27e7",
+    "R13-302": f" \u27e6line in acceptance_criteria: \u201c{R13_P2A_KEPT_CRITERION}\u201d\u27e7 "
+               f"\u27e6verify | required | firm\u27e7",
+    "R13-303": f" \u27e6line in negative_constraints: \u201c{R13_P2A_NEGATIVE_QUOTE}\u201d\u27e7 "
+               f"\u27e6do_not_build | required | firm\u27e7",
+}
+
+
+def r13_p2a_labels_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r13-labels-")
+    doc = "Plans/R13Labels.md"
+    lines = ["# R13 labels", "", "## Keeper section", ""]
+    places = {unit_id: r12_unit(lines, unit_id, name, text, criteria)
+              for unit_id, name, text, criteria in R13_P2A_LABEL_UNITS}
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    for unit_id, name, text, criteria in R13_P2A_LABEL_UNITS:
+        r12_record(root, doc, unit_id, name, text, criteria, places[unit_id],
+                   {"negative_constraints": [R13_P2A_NEGATIVE_FULL]} if unit_id == "R13-303" else {})
+    raw = (root / doc).read_text(encoding="utf-8").split("\n")
+    for unit_id, name, text, criteria in reversed(R13_P2A_LABEL_UNITS):
+        closed = raw.index("```", places[unit_id][1])
+        raw[closed + 1:closed + 1] = [R13_P2A_LABEL_RUNS[unit_id]]
+    body = "\n".join(raw).replace("keeper record reads", "keeper record reads " + r11_label(), 1)
+    copy = root / "r13-labels.txt"
+    copy.write_text(R11_LEGEND_WHOLE + "\n\n" + body, encoding="utf-8")
+    manifest = root / "r13-labels.json"
+    manifest.write_text(json.dumps({doc: {"file": str(copy), "sha256": r11_sha(copy)}}), encoding="utf-8")
+    index = module.PlanIndex(root, None)
+    return {"root": root, "index": index, "manifest": manifest,
+            "compiled": r11_compile(module, index, root, [unit_id for unit_id, *_ in R13_P2A_LABEL_UNITS],
+                                    "r13-labels", manifest)}
+
+
+def r13_p2a_labels_case(found: dict[str, Any], case: str) -> list[str]:
+    held = r13_cached(found, "p2a-labels", lambda: r13_p2a_labels_plan(found["module"]))
+    if held.get("error"):
+        return [f"the label plan could not be built: {held['error']}"]
+    compiled = held["compiled"]
+    if compiled.get("error"):
+        return [f"the label plan does not compile: {compiled['error']}"]
+    packet = compiled.get("packet") or ""
+    if case == "cut-criterion":
+        cut = f"\u27e6line in acceptance_criteria: \u201c{R13_P2A_CUT_CRITERION}\u201d\u27e7"
+        kept = f"\u27e6line in acceptance_criteria: \u201c{R13_P2A_KEPT_CRITERION}\u201d\u27e7"
+        problems = []
+        if cut not in packet:
+            problems.append("the label line quoting a criterion the packet cut is not printed")
+        if f"{cut} \u27e6do_not_build" in packet:
+            problems.append("a cut criterion's line still carries its do_not_build force label")
+        if f"{cut} {R13_P2A_CUT_MARK}" not in packet:
+            problems.append("a cut criterion's line does not carry the boilerplate mark")
+        if f"- {R13_P2A_CUT_CRITERION}" in packet:
+            problems.append("the boilerplate criterion is printed as a criterion")
+        if f"{kept} \u27e6verify | required | firm\u27e7" not in packet:
+            problems.append("a printed criterion's line lost its force label")
+        if f"- {R13_P2A_KEPT_CRITERION}" not in packet:
+            problems.append("the criterion whose line keeps its force label is not printed")
+        return problems
+    if case == "negative-constraint":
+        line = f"\u27e6line in negative_constraints: \u201c{R13_P2A_NEGATIVE_FULL}\u201d\u27e7"
+        return [] if line in packet else [
+            f"the packet does not print the negative constraint in full on its label line: "
+            f"{R13_P2A_NEGATIVE_QUOTE!r} stays truncated or the line is missing"]
+    if case == "lookup-converted":
+        plain = r11_cli(found["compiler"], ["--root", str(held["root"]), "lookup", "R13-301"])
+        converted = r11_cli(found["compiler"], ["--root", str(held["root"]), "lookup", "R13-301",
+                                                "--converted-plans", str(held["manifest"])])
+        problems = []
+        if converted[0] != 0:
+            problems.append(f"lookup --converted-plans exits {converted[0]}: {converted[1][-1:]}")
+        text = "\n".join(converted[1])
+        if r11_label() not in text:
+            problems.append("lookup prints the plan's plain words instead of the converted words and their labels")
+        if R11_LEGEND_WHOLE not in text:
+            problems.append("lookup does not print the files' legend")
+        if "\u27e6" in "\n".join(plain[1]):
+            problems.append("lookup without --converted-plans prints labels")
+        return problems
+    raise ValueError(case)
+
+
 R13_CASES = [
     {"id": "r13-boolean-definition-card", "source": "round 13 H01: a boolean $defs entry is carded as anything or "
      "nothing allowed and never stops the compile", "compiled": r13_boolean_case},
@@ -16338,6 +16436,16 @@ R13_CASES = [
      "compiled": r13_token_case},
     {"id": "r13-gui-boilerplate-kept", "source": "round 13 H11: gui_related is derived apart from the acceptance "
      "filter, so a GUI unit with only boilerplate GUI criteria stays GUI", "compiled": r13_gui_case},
+    {"id": "r13-cut-criterion-boilerplate-mark", "source": "round 13 Part 2a item 5: an after-fence label line whose "
+     "criterion the packet cut stays and carries a boilerplate mark instead of its force labels, while a printed "
+     "criterion's line keeps its force label",
+     "compiled": lambda found: r13_p2a_labels_case(found, "cut-criterion")},
+    {"id": "r13-negative-constraint-in-full", "source": "round 13 Part 2a item 5: a negative constraint that only a "
+     "truncated label quote carries is printed in full",
+     "compiled": lambda found: r13_p2a_labels_case(found, "negative-constraint")},
+    {"id": "r13-lookup-converted-words", "source": "round 13 Part 2a item 5: lookup --converted-plans prints the "
+     "converted words and labels the converted packet prints, under the files' legend",
+     "compiled": lambda found: r13_p2a_labels_case(found, "lookup-converted")},
 ]
 
 
