@@ -16071,7 +16071,39 @@ def slice_route_cli(module: ModuleType, root: Path, manifest: Path) -> dict[str,
     results["no-share"] = slice_route_run(
         module, root, manifest, "route-no-share", pieces,
         outside("route-no-share", slice_route_entry(["A001", "A002"], None, "WN-W-001")), [whole_graph], [])
+    outside_entry = dict(slice_route_entry(["A001"], ["A001#9"], "WN-W-003"),
+                         what="the obligations at lines 14-34 of SL-001")
+    results["outside-kept"] = slice_route_run(
+        module, root, manifest, "route-outside-kept", slice_scope([6, 14]), outside("route-outside-kept", outside_entry),
+        [graph], three)
+    empty_graph = root / "route-kept-graph/compile-receipt.json"
+    empty_graph.parent.mkdir(parents=True)
+    empty_graph.write_text(json.dumps({"stage": "workgraph_construction", "coverage": {}, "worknodes": []}),
+                           encoding="utf-8")
+    results["kept-exact"] = slice_route_run(
+        module, root, manifest, "route-kept-exact", pieces,
+        outside("route-kept-exact", slice_route_entry(["A001"], ["A001#9"], "WN-W-001")), [empty_graph], [])
+    results["kept-uncarried"] = slice_route_run(
+        module, root, manifest, "route-kept-uncarried", pieces,
+        outside("route-kept-uncarried", slice_route_entry(["A002"], ["A002#9"], "WN-W-001")), [empty_graph], [])
     return results
+
+
+def slice_requestless_runs(module: ModuleType, root: Path, manifest: Path, found: dict[str, Any]) -> dict[str, Any]:
+    stub = slice_saved(root, "requestless", SLICE_WIDE, slice_route_entry(["A001"], ["A001#9"], "WN-W-003"))
+    kept = ((found.get("route") or {}).get("unchanged-slice") or {}).get("out")
+    written = sorted(str(path) for path in Path(kept).glob("WN-*.json")) if kept else []
+    base = ["--root", str(root), "check", "--schema", str(slice_schema(root)), "--converted-plans", str(manifest)]
+    try:
+        alone = cli_runs(module, [base + [str(stub)]])[0]
+    except Exception as error:
+        return {"crash": f"{type(error).__name__}: {error}"}
+    try:
+        beside = cli_runs(module, [base + written + ["--workgraph", str(Path(kept) / "compile-receipt.json"),
+                                                     "--worknodes", str(stub)]])[0] if written else None
+    except Exception as error:
+        beside = (None, [f"crash {type(error).__name__}: {error}"])
+    return {"alone": alone, "beside": beside}
 
 
 def oversize_fixture(module: ModuleType) -> dict[str, Any]:
@@ -16239,6 +16271,7 @@ def oversize_fixture(module: ModuleType) -> dict[str, Any]:
                                            update_paths=[split])
     found["outside_split_saved"] = json.loads(split.read_text(encoding="utf-8"))
     found["route"] = slice_route_cli(module, root, manifest)
+    found["requestless"] = slice_requestless_runs(module, root, manifest, found)
     found["share_check"] = {}
     for name in ("share_second", "share_reserved"):
         made = found[name]
@@ -16844,6 +16877,57 @@ def slice_route_both_ends(found: dict[str, Any], rule: str, listed: dict[str, li
     return problems
 
 
+def slice_route_kept_listed_case(found: dict[str, Any]) -> list[str]:
+    problems: list[str] = []
+    for rule, node in (("unchanged-slice", "WN-W-003"), ("outside-kept", "WN-W-003"), ("kept-exact", "WN-W-001")):
+        result, missing = slice_route_result(found, rule)
+        if missing:
+            problems += missing
+            continue
+        if result["code"] != 0:
+            problems.append(f"{rule}: skeleton exits {result['code']!r}: {result['lines'][-2:]!r}")
+            continue
+        if result["receipt"].get("leftover_updates") != []:
+            problems.append(f"{rule}: the kept entry moved: {result['receipt'].get('leftover_updates')!r}")
+        if not result["untouched"]:
+            problems.append(f"{rule}: the compile rewrote the kept entry: {slice_route_saved_entries(result)!r}")
+        problems += [f"{rule}: {problem}" for problem in slice_route_both_ends(found, rule, {node: ["A001#9"]})]
+    return problems
+
+
+def slice_route_kept_unheld_case(found: dict[str, Any]) -> list[str]:
+    problems = slice_route_refused(found, "kept-uncarried", "an entry left standing needs both ends to list its share")
+    result, _ = slice_route_result(found, "kept-uncarried")
+    refusal = [line for line in result.get("lines") or [] if line.startswith("skeleton refused:")]
+    for text in (f"WN-V-001's saved leftover entry for {SLICE_WIDE}-A002", f"{SLICE_WIDE}-A002#9", "to WN-W-001"):
+        if refusal and text not in refusal[0]:
+            problems.append(f"the refusal does not name {text!r}: {refusal[0]!r}")
+    return problems
+
+
+def slice_requestless_case(found: dict[str, Any]) -> list[str]:
+    held = found.get("requestless") or {}
+    if held.get("crash"):
+        return [f"check on a saved WorkNode without request crashed: {held['crash']}"]
+    problems: list[str] = []
+    code, lines = held.get("alone") or (None, [])
+    errors = [line for line in lines if line.startswith("error: ")]
+    if code != 2 or len(lines) != 1 or len(errors) != 1 or "has no request object" not in errors[0] \
+            or "WN-V-001" not in errors[0]:
+        problems.append(f"check on a saved WorkNode without request exits {code!r} printing {lines!r}, not 2 with one "
+                        "error: line naming it")
+    beside = held.get("beside")
+    if not beside:
+        return problems + ["no written WorkNodes to check beside the saved file"]
+    code, lines = beside
+    if not any(" problems in " in line and line.endswith(" WorkNodes") for line in lines):
+        problems.append(f"check with the saved file through --worknodes did not finish: {lines[-3:]!r}")
+    unsent = [line for line in lines if f"{SLICE_WIDE}-A001#9" in line]
+    if unsent:
+        problems.append(f"check with the saved file through --worknodes reads one end only: {unsent!r}")
+    return problems
+
+
 def slice_route_receipt_whole_case(found: dict[str, Any]) -> list[str]:
     result, problems = slice_route_result(found, "receipt-whole")
     if problems:
@@ -17080,6 +17164,20 @@ SLICE_CASES = [
                "share moves the entry there although every slice carries its id, writes the share into that "
                "receiver, and receipts naming two receivers are refused with nothing written",
      "compiled": slice_route_receipt_whole_case},
+    {"id": "saved-leftovers-kept-entry-lists-the-share-at-its-rebuilt-target",
+     "source": "lead ruling 3: through the public skeleton, a saved entry kept by the unchanged-slice rule, the same "
+               "entry worded as round 4's outside leftover, and one kept by the exact-relation rule each write their "
+               "share into the rebuilt target, so leftover_target_problems reads 0, and the entry stays as saved",
+     "compiled": slice_route_kept_listed_case},
+    {"id": "saved-leftovers-kept-entry-refused-when-its-rebuilt-target-cannot-list-the-share",
+     "source": "lead ruling 3: through the public skeleton, a kept entry whose rebuilt target carries no item for its "
+               "id is refused in one line naming the entry, the share and the target, nothing is written and the "
+               "entry is untouched",
+     "compiled": slice_route_kept_unheld_case},
+    {"id": "check-refuses-a-saved-worknode-without-request",
+     "source": "lead ruling 3 small fix: public check on a saved WorkNode with no request exits 2 with one error: line, "
+               "and the same file read through --worknodes beside the written WorkNodes lets check read both ends",
+     "compiled": slice_requestless_case},
     {"id": "share-numbers-start-above-the-reservations-through-check",
      "source": "fix round 3 new 1: check accepts the chains the share allocator numbers above a reservation, and "
                "refuses a chain that counts no further than the slice before it",

@@ -8919,6 +8919,30 @@ def receipt_share_writes(rule: str, kind: str, routes: list[tuple[list[str], str
     return LeftoverDecision(rule, kind, routes, writes=writes)
 
 
+def standing_share_writes(decision: LeftoverDecision, entry: dict[str, Any], own: str,
+                          built: dict[str, dict[str, Any]]) -> tuple[list[tuple[str, str, str]], list[str]]:
+    shares = dict(entry_shares(entry))
+    unresolved = {acceptance_id for acceptance_id, _ in decision.unresolved}
+    writes: list[tuple[str, str, str]] = []
+    unheld: list[str] = []
+    for ids, route in decision.routes:
+        if route not in built:
+            continue
+        for acceptance_id in ids:
+            share = shares.get(acceptance_id)
+            if share is None or acceptance_id in unresolved:
+                continue
+            carrying = [item for item in built[route].get("acceptance_items") or []
+                        if acceptance_id in (item.get("source_acceptance_unit_ids") or [])]
+            if not carrying:
+                unheld.append(f"{own}'s saved leftover entry for {acceptance_id} sends {share} to {route}, which this "
+                              f"compile rebuilds with no item for {acceptance_id}, so {route} cannot list {share}; an "
+                              "entry left standing needs both ends to list its share, so no file was written")
+            elif share not in traced_shares(built[route]):
+                writes.append((route, acceptance_id, share))
+    return writes, unheld
+
+
 def leftover_decision(entry: dict[str, Any], target: str, own: str, unit_id: str, built: dict[str, dict[str, Any]],
                       saved: dict[str, Any] | None, receivers: dict[str, str], carriers: dict[str, set[str]],
                       regrouped: set[str], listed: dict[str, set[str]],
@@ -9030,8 +9054,13 @@ def plan_leftover_regrouping(paths: list[Path], built: dict[str, dict[str, Any]]
                     refusals.append(str(decision.reason))
                     rewritten.append(entry)
                     continue
+                standing, unheld = standing_share_writes(decision, entry, own, built)
+                if unheld:
+                    refusals.extend(unheld)
+                    rewritten.append(entry)
+                    continue
                 if share_writes is not None:
-                    share_writes.extend(decision.writes)
+                    share_writes.extend(decision.writes + standing)
                 pairs = dict(entry_shares(entry))
                 for ids, route in decision.routes:
                     fresh = dict(entry, acceptance_unit_ids=ids, worknode_id=route)
@@ -9381,6 +9410,16 @@ def clock_scan(worknode: dict[str, Any], checkout: Path) -> tuple[list[str], lis
             if called:
                 hits.append(f"{relative}:{code.count(chr(10), 0, start) + 1}: {called} outside a speed check's test")
     return hits, absent
+
+
+def requestless_worknode(paths: list[Path]) -> str | None:
+    for path in paths:
+        worknode = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(worknode, dict) or not isinstance(worknode.get("request"), dict):
+            named = worknode.get("worknode_id", path.stem) if isinstance(worknode, dict) else path.stem
+            return (f"{path} ({named}) has no request object, so check cannot read it as a WorkNode; pass a saved "
+                    "WorkNode without one through --worknodes")
+    return None
 
 
 def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, require_filled: bool,
@@ -14926,6 +14965,10 @@ def main(argv: list[str] | None = None) -> int:
             except ConvertedRefused as error:
                 print(f"check refused: {error}")
                 return 2
+        unreadable = requestless_worknode(args.paths)
+        if unreadable:
+            print(f"error: {unreadable}", file=sys.stderr)
+            return 2
         problems = check_worknodes(index, args.paths, args.schema, args.filled, args.max_items, notes, bind_folder=args.bind,
                                    graph=WorkGraph(args.workgraph) if args.workgraph else None,
                                    for_dispatch=args.for_dispatch, hosts=hosts, skip_registers_in=args.skip_registers_in,
