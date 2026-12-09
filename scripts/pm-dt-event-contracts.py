@@ -10,6 +10,7 @@ pm_event_datetime, merged unchanged from the gated NUMRULE head 58c2816ff3).
 """
 import ast
 import base64
+import blake3
 import copy
 import hashlib
 import importlib
@@ -614,6 +615,11 @@ def inline_bytes(value):
     return storage_value_bytes(value, profile=EVENT_VALUE)
 
 
+def pack_reference(value):
+    raw = inline_bytes(value)
+    return f'payload:v1:{blake3.blake3(raw).hexdigest()}:{len(raw)}:application/msgpack'
+
+
 def source_bytes(value):
     return application_bytes(value) if value['envelope_context']['scope_kind'] == 'application' else canonical(value)
 
@@ -920,7 +926,9 @@ def source_steps(c, prepared, completed, event, schemas, resolved_payload, paylo
                         'event_partition': partition, 'captured_partition': completed['scope_partition']}
     yield 'src_project_only', {'scope_policy': c['scope_policy'], 'event_scope_kind': event['scope_kind']}
     route = 'inline' if event['payload_ref'] is None else 'ref'
-    yield 'src_payload', {'route': route, 'payload_ref_verified': payload_ref_verified if route == 'ref' else None,
+    yield 'src_payload', {'route': route, 'payload_ref': event['payload_ref'] if route == 'ref' else None,
+                          'expected_payload_ref': pack_reference(p) if route == 'ref' else None,
+                          'payload_ref_verified': payload_ref_verified if route == 'ref' else None,
                           'resolved_digest': value_digest(resolved_payload) if route == 'ref' else None,
                           'event_payload_digest': value_digest(event['payload']) if route == 'inline' else None,
                           'captured_payload_digest': value_digest(p)}
@@ -1337,7 +1345,7 @@ def historical_results(c, f, schemas):
     results['forged_original_storage_type'] = read(sealed=(prepared, completed, dict(event, sequence_id=True)))
     forged_source = copy.deepcopy(completed); forged_source['owner_outcome_ref'] += '-forged'
     results['forged_source'] = read(b=forged_source)
-    ref_event = dict(event, payload={}, payload_ref='payload:fixture-verified-pack-body')
+    ref_event = dict(event, payload={}, payload_ref=pack_reference(completed['payload']))
     ref_context = dict(context, resolved_payload=completed['payload'], payload_ref_verified=True)
     ref_sealed = (prepared, completed, ref_event)
     results['verified_payload_ref'] = read(e=ref_event, ctx=ref_context, sealed=ref_sealed)
@@ -1520,7 +1528,7 @@ def source_stage_boundary(c, variant, stage):
                 return extended(count) if value == timestamp else value
             values = replace(original)
         a, b, e = recommit(c, values)
-        e['payload'] = {}; e['payload_ref'] = 'payload:fixture-verified-pack-body'
+        e['payload_ref'] = pack_reference(b['payload']); e['payload'] = {}
         return a, b, e
     index = 0 if stage == 'prepared' else 1
     base = build(0); small = len(source_bytes(base[index]))
@@ -1629,7 +1637,7 @@ def payload_type_cases(f):
         base = copy.deepcopy([variant[k] for k in ['prepared', 'completed', 'event']])
         bad = copy.deepcopy(base); set_path(bad[2]['payload'], path, replacement)
         yield variant['event']['scope_kind'] + '/inline', base, bad, {}
-        packed = copy.deepcopy(base); packed[2]['payload'] = {}; packed[2]['payload_ref'] = 'payload:fixture-verified-pack-body'
+        packed = copy.deepcopy(base); packed[2]['payload'] = {}; packed[2]['payload_ref'] = pack_reference(base[1]['payload'])
         body = copy.deepcopy(base[1]['payload']); set_path(body, path, replacement)
         yield variant['event']['scope_kind'] + '/ref', base, packed, {'resolved_payload': body, 'payload_ref_verified': True}
 
@@ -1828,7 +1836,7 @@ def round6_corpus(c, f, schemas):
                     accepting = 'retained'
                 cases.append(('type/' + model + '/' + field + '/' + token, call, accepting))
         # A typed adapter must never accept string/number/container truthiness.
-        ref = dict(e, payload={}, payload_ref='payload:fixture-verified-pack-body')
+        ref = dict(e, payload={}, payload_ref=pack_reference(b['payload']))
         cases.append(('type/payload_ref_verified/' + token,
                       lambda replacement=replacement, ref=ref: source_valid(c, a, b, ref, schemas, b['payload'], replacement), 'accepted'))
     # A boolean True type mutation must start at numeric one, rather than
@@ -2469,7 +2477,7 @@ def standing_results(c, f, schemas):
     project_cases = [(b, e)] + [(v['completed'], v['event']) for v in f['positive_variants'] if v['event']['scope_kind'] == 'project']
     results['3'] = {'encoded_positives': all(done['scope_partition'] == partition_for(event) for done, event in project_cases),
                     'raw_id': source_valid(c, aa, bb, e, schemas)}
-    ref = dict(e, payload={}, payload_ref='payload:fixture-verified-pack-body')
+    ref = dict(e, payload={}, payload_ref=pack_reference(b['payload']))
     results['4'] = {'oversized_inline': source_valid(c, *oversized_inline(c, f), schemas),
                     'verified_ref': source_valid(c, a, b, ref, schemas, b['payload'], True),
                     'unverified_ref': source_valid(c, a, b, ref, schemas, b['payload'], False),
@@ -2654,10 +2662,19 @@ def family_checks(c, inputs, check):
         base, negative = semantic_case(f, case)
         check(source_valid(c, *base, schemas) == 'accepted', name + ': valid semantic base ' + case['case'])
         check(source_valid(c, *negative, schemas) == case['expected'], name + ': ' + case['case'])
-    ref_event = copy.deepcopy(event); ref_event['payload'] = {}; ref_event['payload_ref'] = 'payload:fixture-verified-pack-body'
+    ref_event = copy.deepcopy(event); ref_event['payload'] = {}; ref_event['payload_ref'] = pack_reference(done['payload'])
     check(source_valid(c, prep, done, ref_event, schemas, p, True) == 'accepted', name + ': separately governed payload resolves before joins')
     check(source_valid(c, prep, done, ref_event, schemas, p, False) == 'payload_unavailable', name + ': unverified pack body unavailable')
     check(source_valid(c, prep, done, ref_event, schemas, {}, True) == 'payload_unavailable', name + ': changed pack body unavailable')
+    _, _, digest, size, media = ref_event['payload_ref'].split(':', 4)
+    for label, malformed in [('legacy_literal', 'payload:fixture-verified-pack-body'),
+                             ('unversioned', 'payload:' + digest + ':' + size + ':' + media),
+                             ('json_media_type', 'payload:v1:' + digest + ':' + size + ':application/json'),
+                             ('uppercase_digest', 'payload:v1:' + digest.upper() + ':' + size + ':' + media),
+                             ('wrong_size', 'payload:v1:' + digest + ':' + str(int(size) + 1) + ':' + media),
+                             ('other_body_digest', pack_reference({}))]:
+        check(source_valid(c, prep, done, dict(ref_event, payload_ref=malformed), schemas, p, True) == 'payload_unavailable',
+              name + ': malformed SP-610 binding ' + label + ' unavailable with a matching verified body')
     bad_scope = copy.deepcopy(prep); bad_scope['envelope_context']['scope_kind'] = 'application'
     check(not schema_accepts(sv, bad_scope), name + ': source schema refuses wrong envelope scope')
     for field, value in [('project_id', 'wrong-project'), ('run_id', 'wrong-run'), ('actor_ref', 'wrong-actor')]:
