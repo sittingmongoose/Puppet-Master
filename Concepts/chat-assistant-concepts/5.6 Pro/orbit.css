@@ -562,12 +562,10 @@
   background: color-mix(in srgb, var(--pm-step, var(--accent)) 4%, var(--surface-2));
   /* Capped and scrollable rather than unbounded: at a 190px panel width the
      delegation phase measured 663px of content, which turned one working card
-     into a 776px block in the transcript. overscroll-behavior stops the scroll
-     chaining to the transcript (4 of 6 scroll surfaces in this concept still
-     chain — 15b). */
+     into a 776px block in the transcript. */
   max-height: max(var(--orbit-dial-w), 232px);
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: auto;
   scrollbar-width: thin;
   opacity: 0;
   transition: opacity 200ms var(--ease) 60ms;
