@@ -81,7 +81,10 @@ renderSettingsSection = function (section, workspace, index) {
     o55fs.pending.set(section.id, { section, workspace, index });
     return o55fsShell(section, workspace, index);
   }
-  if (o55fs.pending.has(section.id) && workspace.id === o55fs.ws) return o55fsShell(section, workspace, index);
+  if (o55fs.pending.has(section.id) && workspace.id === o55fs.ws) {
+    if (!o55fs.pending.get(section.id).rest) return o55fsShell(section, workspace, index);
+    o55fs.pending.delete(section.id);
+  }
   return o55fsKit.apply(this, arguments);
 };
 /* the section as drawn, without its rows: its own heading, owner line and id; the row list holds its estimated height */
@@ -95,19 +98,36 @@ function o55fsShell(section, workspace, index) {
 }
 
 /* ---------- filling ------------------------------------------------------------------------------------------------- */
-function o55fsFill(id) {
+const o55fsTake = (nodes, n) => { let i = 0; for (let k = 0; i < nodes.length && k < n; i++) if (nodes[i].nodeType === 1) k++; return nodes.splice(0, i); };
+function o55fsFill(id, take = null) {
   const p = o55fs.pending.get(id);
   if (!p) return false;
-  o55fs.pending.delete(id);
-  const sec = root.querySelector(`#section-${cssEscape(id)}`), list = sec && sec.querySelector(`:scope > .setting-list[${O55FS_ATTR}]`);
-  if (!list) return false;
+  const sec = root.querySelector(`#section-${cssEscape(id)}`), rest = p.rest;
+  if (rest && rest.list.isConnected && sec && sec.contains(rest.list)) {
+    if (take != null) return false;
+    o55fs.pending.delete(id);
+    rest.list.append(...rest.nodes.splice(0));
+    rest.list.style.removeProperty('min-height'); if (!rest.list.getAttribute('style')) rest.list.removeAttribute('style');
+    try { o55ArmDisclosures(sec); } catch (e) { /* cosmetic */ }
+    if (!o55fs.pending.size) o55fsDone();
+    return true;
+  }
+  p.rest = null;
+  const list = sec && sec.querySelector(`:scope > .setting-list[${O55FS_ATTR}]`);
+  if (!list) { o55fs.pending.delete(id); return false; }
   const html = o55fsKit.call(null, p.section, p.workspace, p.index);
   o55cKeep(html);
   const tpl = document.createElement('template'); tpl.innerHTML = html;
   const fresh = tpl.content.firstElementChild, rows = fresh && fresh.querySelector(':scope > .setting-list');
   if (o55fs.observer) o55fs.observer.unobserve(list);
-  list.replaceChildren(...(rows ? rows.childNodes : []));
-  list.removeAttribute(O55FS_ATTR); list.style.removeProperty('min-height'); if (!list.getAttribute('style')) list.removeAttribute('style');
+  const nodes = rows ? [...rows.childNodes] : [];
+  const part = take != null && nodes.filter(n => n.nodeType === 1).length > take;
+  if (part) { p.rest = { list, nodes }; list.replaceChildren(...o55fsTake(nodes, take)); list.removeAttribute(O55FS_ATTR); }
+  else {
+    o55fs.pending.delete(id);
+    list.replaceChildren(...nodes);
+    list.removeAttribute(O55FS_ATTR); list.style.removeProperty('min-height'); if (!list.getAttribute('style')) list.removeAttribute('style');
+  }
   if (fresh) sec.classList.toggle('o55-sec-off', fresh.classList.contains('o55-sec-off'));
   try { o55ArmDisclosures(sec); } catch (e) { /* cosmetic */ }
   if (!o55fs.pending.size) o55fsDone();
@@ -126,19 +146,40 @@ function o55fsFillThrough(id) {
 function o55fsFillAll() { if (o55fs.pending.size) o55fsFillThrough(null); }
 /* Scroll events run before the frame's rAF/layout/paint. A fling can outrun IntersectionObserver delivery, so fill
    sections entering the view plus one viewport now (R93 #4). Read section boxes, retaining far content skipping. */
-function o55fsFillNear(sc, margin = sc.clientHeight) {
+function o55fsFillNear(sc, margin = sc.clientHeight, part = false) {
   let filled = 0;
   for (let pass = 0; pass < 8 && o55fs.pending.size; pass++) {
     const view = sc.getBoundingClientRect(), near = [];
     for (const sec of sc.querySelectorAll('[data-section-id]')) {
-      if (!o55fs.pending.has(sec.dataset.sectionId) || sec.closest('details:not([open])')) continue;
+      const p = o55fs.pending.get(sec.dataset.sectionId);
+      if (!p || (part && p.rest) || sec.closest('details:not([open])')) continue;
       const box = sec.getBoundingClientRect();
-      if (box.height && box.bottom >= view.top - margin && box.top <= view.bottom + margin) near.push(sec.dataset.sectionId);
+      if (box.height && box.bottom >= view.top - margin && box.top <= view.bottom + margin)
+        near.push([sec.dataset.sectionId, part && box.bottom > view.bottom ? Math.ceil((view.bottom - box.top) / o55fsRowH()) + 1 : null]);
     }
     if (!near.length) break;
-    for (const id of near) if (o55fsFill(id)) filled++;
+    for (const [id, take] of near) if (o55fsFill(id, take)) filled++;
   }
-  return filled;
+  return part ? filled + o55fsFillRestsInView(sc) : filled;
+}
+function o55fsFillRestsInView(sc) {
+  let added = 0;
+  for (let pass = 0; pass < 8; pass++) {
+    const bottom = sc.getBoundingClientRect().bottom, short = [];
+    for (const [id, p] of o55fs.pending) {
+      const r = p.rest;
+      if (!r || !r.list.isConnected || r.list.closest('details:not([open])')) continue;
+      const last = r.list.lastElementChild, edge = last ? last.getBoundingClientRect().bottom : r.list.getBoundingClientRect().top;
+      if (edge < bottom) short.push([id, r, Math.ceil((bottom - edge) / o55fsRowH()) + 1]);
+    }
+    if (!short.length) break;
+    for (const [id, r, n] of short) {
+      r.list.append(...o55fsTake(r.nodes, n));
+      if (!r.nodes.some(x => x.nodeType === 1)) o55fsFill(id);
+      added++;
+    }
+  }
+  return added;
 }
 let o55fsAfterFrame = 0;
 function o55fsFillNearAfterFrame(sc) {
@@ -178,10 +219,11 @@ function o55fsArm() {
     if (ticket !== o55fs.ticket || !o55fs.pending.size) return;
     o55fs.idleJob = null;
     if (!sc.isConnected || sc !== root.querySelector('#settings-document')) { o55fsReset(); return; }
-    const next = [...root.querySelectorAll(`#settings-document .setting-list[${O55FS_ATTR}]`)][0];
+    const parted = [...o55fs.pending.keys()].find(id => o55fs.pending.get(id).rest);
+    const next = parted ? null : [...root.querySelectorAll(`#settings-document .setting-list[${O55FS_ATTR}]`)][0];
     const sec = next && next.closest('[data-section-id]');
-    if (!sec) { o55fsReset(); return; }
-    o55fsFill(sec.dataset.sectionId);
+    if (!parted && !sec) { o55fsReset(); return; }
+    o55fsFill(parted || sec.dataset.sectionId);
     if (o55fs.pending.size) ask();
   };
   const ask = () => { o55fs.idleJob = window.PM_BUSY && PM_BUSY.idle ? PM_BUSY.idle(slice, 1000) : { cancel: (id => () => cancelIdleCallback(id))(requestIdleCallback(slice, { timeout: 1000 })) }; };
@@ -608,7 +650,7 @@ const o55fsScrollTops = new WeakMap();
 const o55fsJumpedSinceLastScroll = sc => Math.abs(sc.scrollTop - (o55fsScrollTops.get(sc) || 0)) >= sc.clientHeight * O55FS_JUMP;
 function o55fsFillAndShowInView(sc) {
   for (let round = 0; round < 4; round++) {
-    const filled = o55fsFillNear(sc, 0), shown = o55fsShowNear(sc);
+    const filled = o55fsFillNear(sc, 0, true), shown = o55fsShowNear(sc);
     if (!filled && !shown) return;
   }
 }
