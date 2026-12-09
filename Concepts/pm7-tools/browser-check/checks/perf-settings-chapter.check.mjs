@@ -407,7 +407,8 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0,
 	/* moved: the frame differs from the last frame before the wheel in at least half as many pixels as the settled frame
 	   does (a hover or a caret changes a few rows, the scroll changes the view) */
 	const src = before ? imgs[before.i] : null, last = imgs.at(-1);
-	const diff = (img) => { let n = 0, d = 0; for (let y = rect.y0; y < rect.y1; y += 2) for (let x = rect.x0; x < rect.x1; x += 2) { const p = (y * img.width + x) * 4; n++; if (Math.max(Math.abs(img.data[p] - src.data[p]), Math.abs(img.data[p + 1] - src.data[p + 1]), Math.abs(img.data[p + 2] - src.data[p + 2])) > 24) d++; } return n ? d / n : 0; };
+	const differs = (img, ref) => { let n = 0, d = 0; for (let y = rect.y0; y < rect.y1; y += 2) for (let x = rect.x0; x < rect.x1; x += 2) { const p = (y * img.width + x) * 4; n++; if (Math.max(Math.abs(img.data[p] - ref.data[p]), Math.abs(img.data[p + 1] - ref.data[p + 1]), Math.abs(img.data[p + 2] - ref.data[p + 2])) > 24) d++; } return n ? d / n : 0; };
+	const diff = (img) => differs(img, src);
 	/* FO-248P: a frame after the input that is still the source view (under FLING_FILM.held of its pixels changed) is the
 	   view held while the page works, not a blank: Home from the end of a page holds the end view, whose foot is empty,
 	   and that view reads as unfilled against the settled top view. A blank never matches a source view with rows. */
@@ -444,8 +445,10 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0,
 		}
 		return false;
 	};
+	const change = src ? diff(last) : 0;
 	for (const r of watched) {
-		const wall = frames[r.i].wall, reference = wall < wheel ? before || lastRow : lastRow, content = dom && dom[reference === before ? 'source' : 'settled'];
+		const wall = frames[r.i].wall, reference = wall < wheel ? before || lastRow : lastRow;
+		const content = dom && dom[reference === before || (change > 0 && differs(imgs[r.i], last) >= change / 2) ? 'source' : 'settled'];
 		r.bad = (r.quarters.some((v, k) => reference.quarters[k] >= FLING_FILM.floor && v < reference.quarters[k] * FLING_FILM.keep)
 			|| r.bands.some((v, k) => (!content || content[k]) && reference.bands[k] >= FLING_FILM.floor && v < Math.min(FLING_FILM.blank, reference.bands[k] * FLING_FILM.keep)))
 			&& !(src && wall >= wheel && diff(imgs[r.i]) < FLING_FILM.held);
