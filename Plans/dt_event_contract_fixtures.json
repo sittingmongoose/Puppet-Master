@@ -104826,6 +104826,51 @@
           "manifest_generation": 11,
           "acknowledged_at_utc": "2026-11-04T00:00:01Z"
         }
+      },
+      "successor_edition": {
+        "schema_def": "tool_denied_v2",
+        "valid_payload": {
+          "schema_id": "pm.event_payload.tool_denied.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "fixture-id",
+          "attempt_id": "attempt-1",
+          "blocked_sequence": 1,
+          "approval_scope_key": "fixture-id",
+          "action_available": true,
+          "escalation_level": "info",
+          "denial_reason_code": "policy_denied",
+          "ts": "2026-11-04T00:00:00Z",
+          "blocked_reason_code": "permission_denied",
+          "failure_class": null,
+          "allowed_action_ids": [
+            "open_details",
+            "abort_run"
+          ],
+          "headless_denied": false,
+          "permission_snapshot_id": "permission-snapshot-1",
+          "executed_at_all": false,
+          "meta": {
+            "web_operation": "search",
+            "tool_id": "fixture-id",
+            "operation_input_ref": "fixture-id",
+            "operation_input_preview": "fixture preview",
+            "source_user_message_id": "message-1",
+            "source_goal_id": "goal-1",
+            "source_subagent_id": "subagent-1",
+            "source_prd_id": "prd-1",
+            "source_planning_run_id": "planning-run-1"
+          }
+        },
+        "absent_meta_negatives": {
+          "edges_count": 1,
+          "sources_ref": "fixture-id",
+          "operation_input": {
+            "query": "fixture"
+          },
+          "execution_path": "pm_site_reader"
+        }
       }
     },
     {
