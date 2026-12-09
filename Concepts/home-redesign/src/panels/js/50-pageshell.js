@@ -29,24 +29,47 @@ function slotIn(bar) {
   return s;
 }
 
-var queued = false, solidDockDirty = false;
+var queued = false, solidDockDirty = false, pendingDock = null;
+function applyDock() {
+  var p = pendingDock; pendingDock = null;
+  if (!p || !p.slot.isConnected || !p.d.isConnected) return;
+  if (p.w && p.slot.style.width !== p.w + 'px') p.slot.style.width = p.w + 'px';
+  p.d.style.setProperty('--pmw-demo-x', p.x + 'px');
+  p.d.style.setProperty('--pmw-demo-y', p.y + 'px');
+  p.d.style.setProperty('--pmw-demo-h', p.h + 'px');
+  p.d.style.setProperty('--pmw-sb-font', p.font);
+  if (!p.d.hasAttribute('data-pmw-docked')) p.d.setAttribute('data-pmw-docked', '');
+}
 function place() {
   queued = false;
   var bar = statusBar(), d = demoEl();
   if (!bar || !d) return;
-  var slot = slotIn(bar);
+  var slot = bar.querySelector('.' + SLOT_CLASS);
   var btn = d.querySelector('button[data-demo="toggle"]');
   var w = btn ? Math.ceil(btn.getBoundingClientRect().width) : 0;
-  if (w && slot.style.width !== w + 'px') slot.style.width = w + 'px';
-  var r = slot.getBoundingClientRect(), br = bar.getBoundingClientRect();
+  var r = slot ? slot.getBoundingClientRect() : null, br = bar.getBoundingClientRect();
   var vh = doc.documentElement.clientHeight;
   var cs = getComputedStyle(bar);
-  d.style.setProperty('--pmw-demo-x', Math.round(r.left) + 'px');
-  d.style.setProperty('--pmw-demo-y', Math.max(0, Math.round(vh - br.bottom)) + 'px');
-  d.style.setProperty('--pmw-demo-h', Math.round(br.height || 25) + 'px');
-  d.style.setProperty('--pmw-sb-font', cs.fontFamily);
-  if (!d.hasAttribute('data-pmw-docked')) d.setAttribute('data-pmw-docked', '');
-  solidDockDirty = !!doc.documentElement.hasAttribute('data-o55-solid');
+  var solid = !!doc.documentElement.hasAttribute('data-o55-solid');
+  solidDockDirty = solid;
+  if (!slot || (w && slot.style.width !== w + 'px')) {
+    slot = slotIn(bar);
+    if (w && slot.style.width !== w + 'px') slot.style.width = w + 'px';
+    r = slot.getBoundingClientRect();
+    br = bar.getBoundingClientRect();
+  }
+  pendingDock = {
+    slot: slot, d: d, w: w,
+    x: Math.round(r.left),
+    y: Math.max(0, Math.round(vh - br.bottom)),
+    h: Math.round(br.height || 25),
+    font: cs.fontFamily
+  };
+  if (window.PM_AFTER_LAYOUT && typeof window.PM_AFTER_LAYOUT.write === 'function' && window.PM_AFTER_LAYOUT.inPass && window.PM_AFTER_LAYOUT.inPass()) {
+    window.PM_AFTER_LAYOUT.write(applyDock, { noLayout: true });
+  } else {
+    applyDock();
+  }
 }
 /* a resize or a look change places the dock after a frame's layout (afterLayout: the shell's PM_AFTER_LAYOUT), where
    its rects and the bar's style are already computed: from the panels' frame queue, before the frame's style, place()

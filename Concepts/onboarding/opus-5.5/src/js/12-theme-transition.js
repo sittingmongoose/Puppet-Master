@@ -216,10 +216,27 @@
   /* The colour transitions the new look starts (hundreds of elements easing from the old colours: the editor and
      terminal still dark in the frame part 2 caught) are finished at once under the cover: unseen there, they would
      restyle their elements on every frame of it and show the old look when it lifts. */
-  function finishColourTransitions() {
+  function collectColourTransitions() {
+    const out = [];
     try {
+      const all = document.getAnimations();
+      for (let i = 0; i < all.length; i++) {
+        const a = all[i];
+        if (a.transitionProperty && a.playState === 'running' && /color|background|border|shadow|fill|stroke|outline/.test(a.transitionProperty)) out.push(a);
+      }
+    } catch (_) { /* decoration only */ }
+    return out;
+  }
+  function finishColourTransitions(list) {
+    try {
+      if (list) {
+        for (let i = 0; i < list.length; i++) {
+          try { list[i].finish(); } catch (_) { /* gone */ }
+        }
+        return;
+      }
       document.getAnimations().forEach((a) => {
-        if (a.transitionProperty && a.playState === 'running' && /color|background|border|shadow|fill|stroke|outline/.test(a.transitionProperty)) a.finish();
+        if (a && a.transitionProperty && a.playState === 'running' && /color|background|border|shadow|fill|stroke|outline/.test(a.transitionProperty)) a.finish();
       });
     } catch (_) { /* decoration only */ }
   }
@@ -229,8 +246,15 @@
     let last = null, onTime = 0, count = 0, began = performance.now();
     const afterFinish = () => {
       if (t !== ticket) return;
-      if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(() => { if (t === ticket) finishColourTransitions(); });
-      else finishColourTransitions();
+      if (typeof window.PM_AFTER_LAYOUT === 'function') {
+        window.PM_AFTER_LAYOUT(() => {
+          if (t !== ticket) return;
+          const anims = collectColourTransitions();
+          if (!anims.length) return;
+          if (typeof window.PM_AFTER_LAYOUT.write === 'function') window.PM_AFTER_LAYOUT.write(() => { if (t === ticket) finishColourTransitions(anims); }, { late: true });
+          else finishColourTransitions(anims);
+        });
+      } else finishColourTransitions();
     };
     const frame = (now) => {
       if (t !== ticket) return;

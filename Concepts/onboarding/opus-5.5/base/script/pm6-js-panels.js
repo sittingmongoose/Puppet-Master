@@ -1133,7 +1133,7 @@
 
     function searchMaxPx() {
       try {
-        wrap.style.removeProperty('--tb-search-w');
+        if (wrap.style.getPropertyValue('--tb-search-w')) wrap.style.removeProperty('--tb-search-w');
         var raw = getComputedStyle(wrap).getPropertyValue('--tb-search-w').trim();
         var n = parseFloat(raw);
         if (isFinite(n) && n > 0) return n;
@@ -1452,18 +1452,33 @@
     function applyDensity() {
       if (document.documentElement.hasAttribute('data-o55-solid')) { densityDirty = true; return; }
       densityDirty = false;
+      var prevSearchW = wrap ? wrap.style.getPropertyValue('--tb-search-w') : '';
       var SEARCH_MAX = searchMaxPx();
-      setSearchMode('full');
-      setThemeMode('icon');
-      setBrandMode('full');
-      setProjectMode('full');
-      setSearchW(SEARCH_MAX);
-      setNotifyW(NOTIFY_MAX);
-      bar.removeAttribute('data-tb-compact');
-      resetPageTabsOverflow();
-      void bar.offsetWidth;
-      measureProjectFull();
-      if (brand) fullBrandW = brand.offsetWidth || fullBrandW;
+      var alreadyFull = !bar.hasAttribute('data-tb-compact') &&
+        !bar.hasAttribute('data-tb-tabs') &&
+        !popOpen &&
+        (!wrap || (wrap.getAttribute('data-mode') === 'full' && (!prevSearchW || prevSearchW === SEARCH_MAX + 'px') && btn.hidden)) &&
+        (!themeWrap || themeWrap.getAttribute('data-mode') === 'icon') &&
+        (!brand || brand.getAttribute('data-mode') === 'full') &&
+        (!projectWrap || projectWrap.getAttribute('data-mode') === 'full') &&
+        (!notify || (notify.style.getPropertyValue('--rs-stack-w') === NOTIFY_MAX + 'px' && notify.style.width === NOTIFY_MAX + 'px')) &&
+        (!moreWrap || moreWrap.hidden) &&
+        (!pageStrip || !pageStrip.querySelector('.page-tab.is-overflow'));
+      if (alreadyFull) {
+        if (projectWrap) fullProjectW = Math.max(projectWrap.offsetWidth || 0, projectWrap.scrollWidth || 0, PROJECT_ICON + 40);
+        if (brand) fullBrandW = brand.offsetWidth || fullBrandW;
+      } else {
+        setSearchMode('full');
+        setThemeMode('icon');
+        setBrandMode('full');
+        setProjectMode('full');
+        setNotifyW(NOTIFY_MAX);
+        bar.removeAttribute('data-tb-compact');
+        resetPageTabsOverflow();
+        void bar.offsetWidth;
+        measureProjectFull();
+        if (brand) fullBrandW = brand.offsetWidth || fullBrandW;
+      }
 
       var need = naturalOverflow();
       if (need <= 0) return;

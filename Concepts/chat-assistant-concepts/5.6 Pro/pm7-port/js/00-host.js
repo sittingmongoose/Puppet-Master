@@ -154,14 +154,14 @@
     toldTheme = t;
     themeFns.forEach(function (fn) { try { fn(t); } catch (err) { console.error('[pm56] theme hook failed', err); } });
   }
+  function queueTellThemeWrite() {
+    if (window.PM_AFTER_LAYOUT && typeof window.PM_AFTER_LAYOUT.write === 'function') window.PM_AFTER_LAYOUT.write(tellTheme, { late: true });
+    else queueMicrotask(tellTheme);
+  }
   function scheduleTellTheme() {
     if (themeQueued) return;
     themeQueued = true;
-    /* Run theme hooks in a microtask right after PM_AFTER_LAYOUT's read-only callbacks finish, so any writes never
-       force a synchronous layout on readers that follow in the same flush. PM_LOOK_HOLD still holds them through
-       a look reveal and fires them right after finished (perf-look-change contract). */
-    var kick = function () { queueMicrotask(tellTheme); };
-    if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(kick);
+    if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(queueTellThemeWrite);
     else requestAnimationFrame(tellTheme);
   }
   if (typeof MutationObserver === 'function') {

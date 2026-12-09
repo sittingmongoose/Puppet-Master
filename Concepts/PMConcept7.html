@@ -176858,7 +176858,7 @@ policies for tenant isolation, and add migration script.</textarea>
 
     function searchMaxPx() {
       try {
-        wrap.style.removeProperty('--tb-search-w');
+        if (wrap.style.getPropertyValue('--tb-search-w')) wrap.style.removeProperty('--tb-search-w');
         var raw = getComputedStyle(wrap).getPropertyValue('--tb-search-w').trim();
         var n = parseFloat(raw);
         if (isFinite(n) && n > 0) return n;
@@ -177177,18 +177177,33 @@ policies for tenant isolation, and add migration script.</textarea>
     function applyDensity() {
       if (document.documentElement.hasAttribute('data-o55-solid')) { densityDirty = true; return; }
       densityDirty = false;
+      var prevSearchW = wrap ? wrap.style.getPropertyValue('--tb-search-w') : '';
       var SEARCH_MAX = searchMaxPx();
-      setSearchMode('full');
-      setThemeMode('icon');
-      setBrandMode('full');
-      setProjectMode('full');
-      setSearchW(SEARCH_MAX);
-      setNotifyW(NOTIFY_MAX);
-      bar.removeAttribute('data-tb-compact');
-      resetPageTabsOverflow();
-      void bar.offsetWidth;
-      measureProjectFull();
-      if (brand) fullBrandW = brand.offsetWidth || fullBrandW;
+      var alreadyFull = !bar.hasAttribute('data-tb-compact') &&
+        !bar.hasAttribute('data-tb-tabs') &&
+        !popOpen &&
+        (!wrap || (wrap.getAttribute('data-mode') === 'full' && (!prevSearchW || prevSearchW === SEARCH_MAX + 'px') && btn.hidden)) &&
+        (!themeWrap || themeWrap.getAttribute('data-mode') === 'icon') &&
+        (!brand || brand.getAttribute('data-mode') === 'full') &&
+        (!projectWrap || projectWrap.getAttribute('data-mode') === 'full') &&
+        (!notify || (notify.style.getPropertyValue('--rs-stack-w') === NOTIFY_MAX + 'px' && notify.style.width === NOTIFY_MAX + 'px')) &&
+        (!moreWrap || moreWrap.hidden) &&
+        (!pageStrip || !pageStrip.querySelector('.page-tab.is-overflow'));
+      if (alreadyFull) {
+        if (projectWrap) fullProjectW = Math.max(projectWrap.offsetWidth || 0, projectWrap.scrollWidth || 0, PROJECT_ICON + 40);
+        if (brand) fullBrandW = brand.offsetWidth || fullBrandW;
+      } else {
+        setSearchMode('full');
+        setThemeMode('icon');
+        setBrandMode('full');
+        setProjectMode('full');
+        setNotifyW(NOTIFY_MAX);
+        bar.removeAttribute('data-tb-compact');
+        resetPageTabsOverflow();
+        void bar.offsetWidth;
+        measureProjectFull();
+        if (brand) fullBrandW = brand.offsetWidth || fullBrandW;
+      }
 
       var need = naturalOverflow();
       if (need <= 0) return;
@@ -180898,36 +180913,91 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
      PM_AFTER_LAYOUT.own: the moves held for a frame on time, the hover tokens); every other one
      is the app beneath applying the look (Home's render and tab bodies, the terminal's and editor's look, the rail's fit,
      the wallpaper's reads), and is kept until the reveal has ended, then asked again, one per idle slice. */
-  const afterQ = [], afterOwn = new WeakSet(), afterHeld = new Set();
-  let afterRo = null, observing = false, flushing = false, flushedAt = null;
-  const watch = () => { if (!observing && afterQ.length) { observing = true; afterRo.observe(document.documentElement); } };
+  const afterQ = [], afterWriteQ = [], afterLateQ = [], afterOwn = new WeakSet(), afterNoLayout = new WeakSet(), afterHeld = new Set(), afterWriteHeld = new Set(), afterLateHeld = new Set();
+  let afterRo = null, observing = false, watchRaf = 0, fallbackQueued = false, flushing = false, writing = false, flushedAt = null, layoutWritesInPass = 0;
+  const watch = () => { if (!observing && (afterQ.length || afterWriteQ.length || afterLateQ.length) && afterRo) { observing = true; afterRo.observe(document.documentElement); } };
+  const watchNextFrame = () => {
+    if (watchRaf) return;
+    watchRaf = requestAnimationFrame(() => { watchRaf = 0; watch(); });
+  };
+  const scheduleFallback = () => {
+    if (fallbackQueued) return;
+    fallbackQueued = true;
+    requestAnimationFrame(() => setTimeout(() => { fallbackQueued = false; flushAfter(); }, 0));
+  };
   const afterHold = (fn) => {
     if (afterHeld.has(fn)) return;
     afterHeld.add(fn);
     window.PM_LOOK_HOLD.after(() => { afterHeld.delete(fn); window.PM_AFTER_LAYOUT(fn); });
+  };
+  const afterWriteHold = (fn, late) => {
+    const held = late ? afterLateHeld : afterWriteHeld;
+    if (held.has(fn)) return;
+    held.add(fn);
+    const opts = { late: !!late, noLayout: afterNoLayout.has(fn) };
+    window.PM_LOOK_HOLD.after(() => { held.delete(fn); window.PM_AFTER_LAYOUT.write(fn, opts); });
   };
   const flushAfter = () => {
     if (afterRo && observing) { afterRo.unobserve(document.documentElement); observing = false; }
     let q = afterQ.splice(0);
     if (lookHolds) q = q.filter((fn) => { if (afterOwn.has(fn)) return true; afterHold(fn); return false; });
     flushing = true;
-    flushedAt = document.timeline.currentTime;
+    flushedAt = document.timeline ? document.timeline.currentTime : null;
     for (const fn of q) { try { fn(); } catch (e) { try { console.error('[PM_AFTER_LAYOUT]', e); } catch (_) { /* none */ } } }
     flushing = false;
-    /* asked again from inside this delivery: the next frame's (observing again here would be a loop the browser
-       reports as undelivered notifications) */
-    if (afterQ.length && afterRo) requestAnimationFrame(watch);
+    if (afterWriteQ.length || afterLateQ.length) {
+      let wq = afterWriteQ.splice(0);
+      let lq = afterLateQ.splice(0);
+      if (lookHolds) {
+        wq = wq.filter((fn) => { if (afterOwn.has(fn)) return true; afterWriteHold(fn, false); return false; });
+        lq = lq.filter((fn) => { if (afterOwn.has(fn)) return true; afterWriteHold(fn, true); return false; });
+      }
+      writing = true;
+      layoutWritesInPass = 0;
+      for (const fn of wq) {
+        try { fn(); } catch (e) { try { console.error('[PM_AFTER_LAYOUT.write]', e); } catch (_) { /* none */ } }
+        if (!afterNoLayout.has(fn)) layoutWritesInPass++;
+      }
+      for (const fn of lq) {
+        try { fn(); } catch (e) { try { console.error('[PM_AFTER_LAYOUT.write]', e); } catch (_) { /* none */ } }
+        if (!afterNoLayout.has(fn)) layoutWritesInPass++;
+      }
+      writing = false;
+    }
+    if (afterQ.length || afterWriteQ.length || afterLateQ.length) {
+      if (afterRo) watchNextFrame();
+      else scheduleFallback();
+    }
   };
   try { afterRo = typeof ResizeObserver === 'function' ? new ResizeObserver(flushAfter) : null; } catch (_) { afterRo = null; }
   window.PM_AFTER_LAYOUT = function afterLayout(fn) {
     if (afterQ.indexOf(fn) < 0) afterQ.push(fn);
-    if (!afterRo) { requestAnimationFrame(() => setTimeout(flushAfter, 0)); return; }
-    if (flushing) return;
-    /* asked after this frame's delivery already ran (another observer's delivery, later in the same frame): observing
-       the root now would be one the browser cannot deliver this frame and reports as a loop. The next frame's
-       animation frame callbacks observe it instead; a task between frames lands in that same next frame anyway. */
-    if (flushedAt != null && flushedAt === document.timeline.currentTime) { requestAnimationFrame(watch); return; }
+    if (!afterRo) { scheduleFallback(); return; }
+    if (flushing || writing) return;
+    const now = document.timeline ? document.timeline.currentTime : null;
+    if (flushedAt != null && flushedAt === now) { watchNextFrame(); return; }
     watch();
+  };
+  window.PM_AFTER_LAYOUT.write = function afterWrite(fn, opts) {
+    const targetQ = opts && opts.late ? afterLateQ : afterWriteQ;
+    if (typeof fn === 'function') {
+      if (opts && opts.noLayout) afterNoLayout.add(fn);
+      else afterNoLayout.delete(fn);
+    }
+    if (targetQ.indexOf(fn) < 0) targetQ.push(fn);
+    if (flushing && lookHolds && typeof fn === 'function') afterOwn.add(fn);
+    if (!afterRo) { scheduleFallback(); return; }
+    if (flushing || writing || observing) return;
+    watchNextFrame();
+  };
+  window.PM_AFTER_LAYOUT.inPass = function inPass() {
+    return flushing;
+  };
+  window.PM_AFTER_LAYOUT.inDelivery = function inDelivery() {
+    return flushing || writing;
+  };
+  window.PM_AFTER_LAYOUT.layoutWriteCount = function layoutWriteCount() {
+    return layoutWritesInPass;
   };
   /* the window's own callers: never held by a look's reveal (above) */
   window.PM_AFTER_LAYOUT.own = function own(fn) { if (typeof fn === 'function') afterOwn.add(fn); return fn; };
@@ -181943,10 +182013,27 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
   /* The colour transitions the new look starts (hundreds of elements easing from the old colours: the editor and
      terminal still dark in the frame part 2 caught) are finished at once under the cover: unseen there, they would
      restyle their elements on every frame of it and show the old look when it lifts. */
-  function finishColourTransitions() {
+  function collectColourTransitions() {
+    const out = [];
     try {
+      const all = document.getAnimations();
+      for (let i = 0; i < all.length; i++) {
+        const a = all[i];
+        if (a.transitionProperty && a.playState === 'running' && /color|background|border|shadow|fill|stroke|outline/.test(a.transitionProperty)) out.push(a);
+      }
+    } catch (_) { /* decoration only */ }
+    return out;
+  }
+  function finishColourTransitions(list) {
+    try {
+      if (list) {
+        for (let i = 0; i < list.length; i++) {
+          try { list[i].finish(); } catch (_) { /* gone */ }
+        }
+        return;
+      }
       document.getAnimations().forEach((a) => {
-        if (a.transitionProperty && a.playState === 'running' && /color|background|border|shadow|fill|stroke|outline/.test(a.transitionProperty)) a.finish();
+        if (a && a.transitionProperty && a.playState === 'running' && /color|background|border|shadow|fill|stroke|outline/.test(a.transitionProperty)) a.finish();
       });
     } catch (_) { /* decoration only */ }
   }
@@ -181956,8 +182043,15 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
     let last = null, onTime = 0, count = 0, began = performance.now();
     const afterFinish = () => {
       if (t !== ticket) return;
-      if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(() => { if (t === ticket) finishColourTransitions(); });
-      else finishColourTransitions();
+      if (typeof window.PM_AFTER_LAYOUT === 'function') {
+        window.PM_AFTER_LAYOUT(() => {
+          if (t !== ticket) return;
+          const anims = collectColourTransitions();
+          if (!anims.length) return;
+          if (typeof window.PM_AFTER_LAYOUT.write === 'function') window.PM_AFTER_LAYOUT.write(() => { if (t === ticket) finishColourTransitions(anims); }, { late: true });
+          else finishColourTransitions(anims);
+        });
+      } else finishColourTransitions();
     };
     const frame = (now) => {
       if (t !== ticket) return;
@@ -234129,24 +234223,47 @@ function slotIn(bar) {
   return s;
 }
 
-var queued = false, solidDockDirty = false;
+var queued = false, solidDockDirty = false, pendingDock = null;
+function applyDock() {
+  var p = pendingDock; pendingDock = null;
+  if (!p || !p.slot.isConnected || !p.d.isConnected) return;
+  if (p.w && p.slot.style.width !== p.w + 'px') p.slot.style.width = p.w + 'px';
+  p.d.style.setProperty('--pmw-demo-x', p.x + 'px');
+  p.d.style.setProperty('--pmw-demo-y', p.y + 'px');
+  p.d.style.setProperty('--pmw-demo-h', p.h + 'px');
+  p.d.style.setProperty('--pmw-sb-font', p.font);
+  if (!p.d.hasAttribute('data-pmw-docked')) p.d.setAttribute('data-pmw-docked', '');
+}
 function place() {
   queued = false;
   var bar = statusBar(), d = demoEl();
   if (!bar || !d) return;
-  var slot = slotIn(bar);
+  var slot = bar.querySelector('.' + SLOT_CLASS);
   var btn = d.querySelector('button[data-demo="toggle"]');
   var w = btn ? Math.ceil(btn.getBoundingClientRect().width) : 0;
-  if (w && slot.style.width !== w + 'px') slot.style.width = w + 'px';
-  var r = slot.getBoundingClientRect(), br = bar.getBoundingClientRect();
+  var r = slot ? slot.getBoundingClientRect() : null, br = bar.getBoundingClientRect();
   var vh = doc.documentElement.clientHeight;
   var cs = getComputedStyle(bar);
-  d.style.setProperty('--pmw-demo-x', Math.round(r.left) + 'px');
-  d.style.setProperty('--pmw-demo-y', Math.max(0, Math.round(vh - br.bottom)) + 'px');
-  d.style.setProperty('--pmw-demo-h', Math.round(br.height || 25) + 'px');
-  d.style.setProperty('--pmw-sb-font', cs.fontFamily);
-  if (!d.hasAttribute('data-pmw-docked')) d.setAttribute('data-pmw-docked', '');
-  solidDockDirty = !!doc.documentElement.hasAttribute('data-o55-solid');
+  var solid = !!doc.documentElement.hasAttribute('data-o55-solid');
+  solidDockDirty = solid;
+  if (!slot || (w && slot.style.width !== w + 'px')) {
+    slot = slotIn(bar);
+    if (w && slot.style.width !== w + 'px') slot.style.width = w + 'px';
+    r = slot.getBoundingClientRect();
+    br = bar.getBoundingClientRect();
+  }
+  pendingDock = {
+    slot: slot, d: d, w: w,
+    x: Math.round(r.left),
+    y: Math.max(0, Math.round(vh - br.bottom)),
+    h: Math.round(br.height || 25),
+    font: cs.fontFamily
+  };
+  if (window.PM_AFTER_LAYOUT && typeof window.PM_AFTER_LAYOUT.write === 'function' && window.PM_AFTER_LAYOUT.inPass && window.PM_AFTER_LAYOUT.inPass()) {
+    window.PM_AFTER_LAYOUT.write(applyDock, { noLayout: true });
+  } else {
+    applyDock();
+  }
 }
 /* a resize or a look change places the dock after a frame's layout (afterLayout: the shell's PM_AFTER_LAYOUT), where
    its rects and the bar's style are already computed: from the panels' frame queue, before the frame's style, place()
@@ -237026,16 +237143,19 @@ function mountEditor(host, st, api) {
     // Reset can restore the same floored colours without another style read.
     if (F && floorReads[key]) floorRead = floorReads[key];
     if (F && floorRead.key !== key) {
-      Object.keys(old).forEach(function (n) { codeEls.forEach(function (el) { el.style.removeProperty(n); }); });
-      old = {}; floorOn = null;
       var names = SYN_KEYS.map(function (k) { return '--pmw-ed-s-' + k; }).concat(['--pmw-ed-fg', '--pmw-ed-ln', '--pmw-ed-ln-cur', '--pmw-ed-add-fg', '--pmw-ed-mod-fg', '--pmw-ed-del-fg', '--pmw-ed-conf-fg',
         '--pmw-ed-bp-0', '--pmw-ed-bp-1', '--pmw-ed-bp-2', '--pmw-ed-bp-3', '--pmw-ed-bp-4', '--pmw-ed-bp-5']);
-      // Token controls also need the fallback ground. Read it in this batch:
-      // adding a new probe later in paintTokens forced a second page restyle.
+      // Token controls also need the fallback ground. Read it in this batch before writing codeEls:
+      // paletteProbe lives on root (outside codeEls), so reading first avoids forcing a style flush.
       var colors = tokenColors(names.concat(['--pmw-ed-gutbg', '--pmw-ed-bg', '--pmw-ed-sel', '--pmw-ed-sel-blur', '--pmw-ed-line', '--pmw-ed-add-bg', '--pmw-ed-mod-bg', '--pmw-ed-del-bg', '--pmw-ed-conf-bg']));
       var color = function (n) { return colors[n]; };
       var bgc = color('--pmw-ed-gutbg'), base = [16, 16, 20];
-      if (!bgc) { floorRead = { key: '' }; return; }
+      if (!bgc) {
+        Object.keys(old).forEach(function (n) { codeEls.forEach(function (el) { el.style.removeProperty(n); }); });
+        floorOn = null;
+        floorRead = { key: '' };
+        return;
+      }
       var bg = bgc[3] < 1 ? mixRgb(base, bgc, bgc[3]) : bgc.slice(0, 3);
       var on = function (base, c) { return c[3] < 1 ? mixRgb(base, c, c[3]) : c.slice(0, 3); };
       var blend = colorRead.blend === 'difference';
@@ -239222,6 +239342,8 @@ function mountEditor(host, st, api) {
     var prev = R; R = R2;
     if (!alive) return;
     var reopened = resolveIndent();
+    var lookChanged = R.lookKey !== prev.lookKey || R.look.mode !== prev.look.mode;
+    var preHeadH = firstDone && isShown() && lookChanged ? head.offsetHeight : headH;
     applyScheme();
     applyAttrs();
     markReduced();
@@ -239234,9 +239356,9 @@ function mountEditor(host, st, api) {
     var l = rowLookKey();
     if (!isShown()) { pendingLayout = true; geoSig = g; lookSig = l; colorCache = null; return; }
     if (prev.behavior.diffLayout !== R.behavior.diffLayout && mode === 'diff' && !diffLayoutPick) resolveLayout(true);
-    // the header's height can only change with the look (its face and spacing), never with colours: reading it forces
-    // the whole page to restyle and lay out at once, so it is read only when the look itself changed
-    else if (reopened || g !== geoSig || ((R.lookKey !== prev.lookKey || R.look.mode !== prev.look.mode) && head.offsetHeight !== headH)) {
+    // the header's height can only change with the look (its face and spacing), never with colours: reading it before
+    // applyScheme/applyAttrs uses the frame's clean Pass-1 layout instead of forcing a restyle after token writes
+    else if (reopened || g !== geoSig || (lookChanged && preHeadH !== headH)) {
       var sameBox = !special && !reopened && R.lookKey === prev.lookKey && R.look.mode === prev.look.mode && R.behavior.diffLayout === prev.behavior.diffLayout;
       relayoutAll(sameBox ? layoutBox : null, sameBox && !R.lines.wrap && !prev.lines.wrap && l === lookSig);
     }
@@ -267443,8 +267565,19 @@ var T = {};
   };
 
   /* appearance: { theme, font, opts, padding, background, effects } from T.Appearance */
-  View.prototype.applyAppearance = function (ap) {
+  View.prototype.applyAppearance = function (ap, pre) {
     var self = this;
+    var fromLookWrite = !!(pre && pre._fromLookWrite);
+    if (!fromLookWrite && this._pendingLook) {
+      this._pendingLook = null;
+      this._lookStale = false;
+      if (T.Appearance) this._lookSig = this._lookSigNow();
+    }
+    var prevBzW = (this.appearance && this.appearance.bezel && this.appearance.bezel.width) || 0;
+    var prevLook = (this.appearance && this.appearance.effects && this.appearance.effects.look) || '';
+    var nextLook = (ap && ap.effects && ap.effects.look) || '';
+    var preW = pre && pre.preW ? pre.preW : (this.screen ? this.screen.clientWidth : 0);
+    var preH = pre && pre.preH ? pre.preH : (this.screen ? this.screen.clientHeight : 0);
     var xf = this._recolorPrep(ap);
     /* before the new colours: the DOM painted in scheme colours transitions only if this is on when they change */
     if (xf) this.root.classList.add('pmt-recolor');
@@ -267466,7 +267599,7 @@ var T = {};
     if (this.root.getAttribute('data-pmt-scheme') !== scheme) this.root.setAttribute('data-pmt-scheme', scheme);
     /* the background, and its worst pixel for the text's contrast floor (24-renderer.js; none over the scheme's own
        surface) */
-    this.contrastGround = this._applyBackground(ap.background || { kind: 'theme' });
+    this.contrastGround = this._applyBackground(ap.background || { kind: 'theme' }, pre && pre.bodyRect);
     var bz = ap.bezel || { style: 'off', width: 0, color: 'follow' };
     this.bezel.configure(bz, ap);
     this.root.style.setProperty('--pmt-bezel-w', (bz.width || 0) + 'px');
@@ -267479,7 +267612,8 @@ var T = {};
     this._measure();
     if (this.fx) this.fx.configure(ap.effects || {});
     this.renderer.invalidate();
-    this.layout(true);
+    if ((bz.width || 0) === prevBzW && nextLook === prevLook && preW && preH) this.layout(true, preW, preH);
+    else this.layout(true);
     this.marksDirty = true;
     if (xf) this._recolor(xf);
   };
@@ -267595,7 +267729,7 @@ var T = {};
      layer, your own picture, a solid colour or the scheme's surface. Returns the colour the text's contrast floor
      measures against (the design's worst pixel under its scrim), or null for the scheme's own surface */
   function sizeStep(n) { return Math.max(160, Math.min(2560, Math.round((n || 960) / 160) * 160)); }
-  View.prototype._applyBackground = function (bg) {
+  View.prototype._applyBackground = function (bg, preRect) {
     var L = this.bgLayer, th = this.theme, G = T.Grounds, ground = typeof bg.ground === 'number' ? bg.ground : null, dim = 0;
     this._bgSpec = bg; this._bgKey = '';
     if (L.getAttribute('style') !== '') L.style.cssText = '';
@@ -267604,7 +267738,7 @@ var T = {};
     var mv = this.bgMove, moving = !!(bg.motion && G);
     if (!moving) { if (mv.hidden !== true) mv.hidden = true; if (mv.getAttribute('style') !== '') mv.style.cssText = ''; mv.removeAttribute('data-anim'); }
     if ((bg.paint || moving) && G && th) {
-      var r = this.bodyEl.getBoundingClientRect(), w = r.width || 960, h = r.height || 600;
+      var r = preRect || this.bodyEl.getBoundingClientRect(), w = r.width || 960, h = r.height || 600;
       this._bgKey = sizeStep(w) + 'x' + sizeStep(h);
       var worsts = [], po = { blur: bg.blur, rowPx: this.metrics ? this.metrics.cellH : 17, rect: { x: r.left, y: r.top, w: w, h: h } };
       if (bg.paint) {
@@ -267672,12 +267806,16 @@ var T = {};
   };
 
   /* ---- geometry ---- */
-  View.prototype.layout = function (force) {
+  View.prototype.layout = function (force, knownW, knownH) {
     var m = this.metrics; if (!m) return;
     /* the ratio changed (zoom, another monitor): measure again so a cell stays a whole number of device pixels */
     if (m.dpr !== (window.devicePixelRatio || 1)) { this._measure(); m = this.metrics; force = true; }
-    var w = this.screen.clientWidth, h = this.screen.clientHeight;
+    var w = knownW || this.screen.clientWidth, h = knownH || this.screen.clientHeight;
     if (!w || !h) return;
+    if (w !== this._lastLayoutW || h !== this._lastLayoutH) {
+      this._lastLayoutW = w; this._lastLayoutH = h;
+      this._geoGen = (this._geoGen || 0) + 1;
+    }
     var ap = this.appearance, px = ap.padding ? ap.padding.x : 8, py = ap.padding ? ap.padding.y : 6;
     var cols = Math.max(2, Math.floor((w - px * 2) / m.cellW)), rows = Math.max(1, Math.floor((h - py * 2) / m.cellH));
     var changed = cols !== this.term.cols || rows !== this.term.rows;
@@ -268516,21 +268654,56 @@ var T = {};
      layout that showing does anyway, so it never shows a frame of the old look. Its parked Customize screen still
      hears the change at once (_czLook is then only its catch-up's quiet timer), or a catch-up already waiting for idle
      would measure in the switch's gaps */
+  View.prototype._lookSigNow = function () {
+    var h = document.documentElement;
+    /* the resolved Reduced Motion flag too: the system setting can change with no attribute changing */
+    var lk = this.api && this.api.look ? Object.assign(T.look(), this.api.look()) : T.look();
+    return [h.getAttribute('data-theme'), h.getAttribute('data-o55-nier'), h.getAttribute('data-o55-nier-parts'), h.getAttribute('data-motion'), lk.reduced ? 'r' : ''].join('|');
+  };
   View.prototype.onLook = function () {
     if (!this.visible) { this._lookStale = true; if (this._czLook) this._czLook(); return; }
     var self = this;
+    if (typeof window.PM_AFTER_LAYOUT === 'function' && typeof window.PM_AFTER_LAYOUT.write === 'function') {
+      var write = this._lookWrite || (this._lookWrite = function () {
+        var p = self._pendingLook;
+        self._pendingLook = null;
+        if (!p || self._gone) return;
+        if (!self.visible) { self._lookStale = true; return; }
+        if (self._lookSigNow() !== p.sig) { self._applyLook(); return; }
+        if (p.sig === self._lookSig) { self._lookStale = false; return; }
+        self._lookStale = false;
+        self._lookSig = p.sig;
+        var cleanPass = (!window.PM_AFTER_LAYOUT || typeof window.PM_AFTER_LAYOUT.layoutWriteCount !== 'function' || window.PM_AFTER_LAYOUT.layoutWriteCount() === 0);
+        var freshGeo = (self._geoGen || 0) === p.geoGen && cleanPass;
+        self.applyAppearance(p.ap, freshGeo ? { _fromLookWrite: true, preW: p.preW, preH: p.preH, bodyRect: p.bodyRect } : { _fromLookWrite: true });
+        if (self._czLook) self._czLook();
+      });
+      var read = this._lookRead || (this._lookRead = function () {
+        if (self._gone) return;
+        if (!self.visible) { self._lookStale = true; return; }
+        var sig = self._lookSigNow();
+        if (sig === self._lookSig) { self._lookStale = false; return; }
+        var ap = T.Appearance ? T.Appearance.resolve(self) : self._fallbackAppearance();
+        var preW = self.screen ? self.screen.clientWidth : 0;
+        var preH = self.screen ? self.screen.clientHeight : 0;
+        var bodyRect = ap && ap.background && (ap.background.paint || ap.background.motion) && self.bodyEl ? self.bodyEl.getBoundingClientRect() : null;
+        self._pendingLook = { sig: sig, ap: ap, preW: preW, preH: preH, bodyRect: bodyRect, geoGen: self._geoGen || 0 };
+        window.PM_AFTER_LAYOUT.write(write, { noLayout: true });
+      });
+      window.PM_AFTER_LAYOUT(read);
+      return;
+    }
+    var run = this._lookRun || (this._lookRun = function () { if (self.visible) self._applyLook(); else self._lookStale = true; });
     if (typeof window.PM_AFTER_LAYOUT === 'function') {
-      window.PM_AFTER_LAYOUT(this._lookRun || (this._lookRun = function () { if (self.visible) self._applyLook(); else self._lookStale = true; }));
+      window.PM_AFTER_LAYOUT(run);
       return;
     }
     this._applyLook();
   };
   View.prototype._applyLook = function () {
+    this._pendingLook = null;
     this._lookStale = false;
-    var h = document.documentElement;
-    /* the resolved Reduced Motion flag too: the system setting can change with no attribute changing */
-    var lk = this.api && this.api.look ? Object.assign(T.look(), this.api.look()) : T.look();
-    var sig = [h.getAttribute('data-theme'), h.getAttribute('data-o55-nier'), h.getAttribute('data-o55-nier-parts'), h.getAttribute('data-motion'), lk.reduced ? 'r' : ''].join('|');
+    var sig = this._lookSigNow();
     if (sig === this._lookSig) return;
     this._lookSig = sig;
     if (T.Appearance) this.applyAppearance(T.Appearance.resolve(this));
@@ -268541,6 +268714,7 @@ var T = {};
   View.prototype.dispose = function () {
     /* out of the appearance registry, so a closed or restarted terminal is neither kept alive nor configured again;
        an open popover goes with its document listener, without taking the focus */
+    this._pendingLook = null;
     this.hostVisible = false; this.visible = false; this._gone = true;
     if (this.closeAppearance) this.closeAppearance(true);
     if (T.Appearance && T.Appearance.forget) T.Appearance.forget(this);
@@ -273678,14 +273852,14 @@ window.PM56_CLASS_MAP={"activity-bar": "pm56-activity-bar"};
     toldTheme = t;
     themeFns.forEach(function (fn) { try { fn(t); } catch (err) { console.error('[pm56] theme hook failed', err); } });
   }
+  function queueTellThemeWrite() {
+    if (window.PM_AFTER_LAYOUT && typeof window.PM_AFTER_LAYOUT.write === 'function') window.PM_AFTER_LAYOUT.write(tellTheme, { late: true });
+    else queueMicrotask(tellTheme);
+  }
   function scheduleTellTheme() {
     if (themeQueued) return;
     themeQueued = true;
-    /* Run theme hooks in a microtask right after PM_AFTER_LAYOUT's read-only callbacks finish, so any writes never
-       force a synchronous layout on readers that follow in the same flush. PM_LOOK_HOLD still holds them through
-       a look reveal and fires them right after finished (perf-look-change contract). */
-    var kick = function () { queueMicrotask(tellTheme); };
-    if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(kick);
+    if (typeof window.PM_AFTER_LAYOUT === 'function') window.PM_AFTER_LAYOUT(queueTellThemeWrite);
     else requestAnimationFrame(tellTheme);
   }
   if (typeof MutationObserver === 'function') {
@@ -290335,7 +290509,8 @@ window.PM56_B17_MEDIA=Object.freeze({"image":"data:image/png;base64,iVBORw0KGgoA
     var inner = pipInner(o.prop || null, o.mood || 'idle', num(o.size, 22), { kettle: !!o.kettle, bust: o.bust, detail: o.detail });
     if (!inner) return '';
     var size = num(o.size, 22), look = pipLook(), tone = PIP_TONES[o.tone] ? ' style="--pmx-pip-tone:var(--' + o.tone + ')"' : '';
-    return '<svg class="' + cls('pmx-pip-mk', o.cls) + '"' + k(o.key) + ' viewBox="0 0 28 28" width="' + size + '" height="' + size + '"' + (look.indexOf('retro') === 0 ? ' shape-rendering="crispEdges"' : '') +
+    var spec = [o.prop || '', o.mood || 'idle', size, o.kettle ? '1' : '0', o.bust == null ? '' : (o.bust ? '1' : '0'), o.detail == null ? '' : (o.detail ? '1' : '0')].join('|');
+    return '<svg class="' + cls('pmx-pip-mk', o.cls) + '"' + k(o.key) + ' data-pmx-pip="' + esc(spec) + '" viewBox="0 0 28 28" width="' + size + '" height="' + size + '"' + (look.indexOf('retro') === 0 ? ' shape-rendering="crispEdges"' : '') +
       tone + (o.label ? ' role="img" aria-label="' + esc(o.label) + '"' : ' aria-hidden="true" focusable="false"') + '>' +
       '<g class="pmx-pip" data-pip="1" data-pip-phase="' + pipPhase((o.prop || '') + '|' + (o.mood || '') + '|' + (o.key || '')) + '">' + inner + '</g></svg>';
   }
@@ -292499,7 +292674,58 @@ window.PM56_B17_MEDIA=Object.freeze({"image":"data:image/png;base64,iVBORw0KGgoA
     /* closing: pmxMd's inline renderer (a note body is itself a <p>, BSD) and the disclosure primitive (PREFS) */
     pmxMdInline: inlineOnly, pmxDisclosure: pmxDisclosure,
     /* W4 (PM7 build): Pip outside an agent mark, the sheet's Pip, the painted look */
-    pmxPip: pmxPip, pmxStatusFace: pmxStatusFace, pmxEmpty: pmxEmpty, pmxPipHost: pmxPipHost, pmxPipLook: pipLook, pmxPipMood: pipMoodOf, pmxPipOn: pipOn
+    pmxPip: pmxPip, pmxStatusFace: pmxStatusFace, pmxEmpty: pmxEmpty, pmxPipHost: pmxPipHost, pmxPipLook: pipLook, pmxPipMood: pipMoodOf, pmxPipOn: pipOn,
+    reskinMarks: function (root, patchNode) {
+      if (!root || !root.querySelectorAll) return;
+      var look = pipLook(), isRetro = look.indexOf('retro') === 0;
+      var tpl = document.createElement('template');
+      var copyAttrs = function (src, dst) {
+        for (var a = 0; a < src.attributes.length; a++) dst.setAttribute(src.attributes[a].name, src.attributes[a].value);
+      };
+      var marks = root.querySelectorAll('.pmx-mark');
+      for (var i = 0; i < marks.length; i++) {
+        var sp = marks[i], svg = sp.firstElementChild;
+        if (!svg || String(svg.tagName).toLowerCase() !== 'svg') continue;
+        var oldG = svg.querySelector('g.pmx-pip'), oldPhase = oldG ? oldG.getAttribute('data-pip-phase') : null;
+        var role = sp.getAttribute('data-role') || '';
+        var sil = sp.getAttribute('data-sil') || silOf(role);
+        var state = sp.getAttribute('data-state') || 'idle';
+        var size = num(sp.getAttribute('data-size'), 22);
+        var standin = sp.getAttribute('data-standin') === '1';
+        var grill = sp.getAttribute('data-grill') === '1';
+        var st = sp.getAttribute('style') || '', mSeat = /--pmx-seat-fill-(\d+)/.exec(st);
+        var seat = mSeat ? Number(mSeat[1]) : 1;
+        tpl.innerHTML = '<svg>' + markInner(sil, seat, state, standin, role || sil, size, grill) + '</svg>';
+        var nextSvg = tpl.content.firstElementChild;
+        if (!nextSvg) continue;
+        copyAttrs(svg, nextSvg);
+        if (oldPhase != null) { var newG = nextSvg.querySelector('g.pmx-pip'); if (newG) newG.setAttribute('data-pip-phase', oldPhase); }
+        if (svg.isEqualNode(nextSvg)) continue;
+        if (typeof patchNode === 'function') patchNode(svg, nextSvg);
+        else svg.innerHTML = nextSvg.innerHTML;
+      }
+      var pips = root.querySelectorAll('svg.pmx-pip-mk[data-pmx-pip]');
+      for (var j = 0; j < pips.length; j++) {
+        var ps = pips[j], g = ps.querySelector('g.pmx-pip');
+        if (!g) continue;
+        var parts = (ps.getAttribute('data-pmx-pip') || '').split('|');
+        var inner = pipInner(parts[0] || null, parts[1] || 'idle', num(parts[2], 22), {
+          kettle: parts[3] === '1',
+          bust: parts[4] === '' ? undefined : parts[4] === '1',
+          detail: parts[5] === '' ? undefined : parts[5] === '1'
+        });
+        if (!inner) continue;
+        if (isRetro) { if (ps.getAttribute('shape-rendering') !== 'crispEdges') ps.setAttribute('shape-rendering', 'crispEdges'); }
+        else if (ps.hasAttribute('shape-rendering')) ps.removeAttribute('shape-rendering');
+        tpl.innerHTML = '<svg><g>' + inner + '</g></svg>';
+        var nextG = tpl.content.firstElementChild && tpl.content.firstElementChild.firstElementChild;
+        if (!nextG) continue;
+        copyAttrs(g, nextG);
+        if (g.isEqualNode(nextG)) continue;
+        if (typeof patchNode === 'function') patchNode(g, nextG);
+        else g.innerHTML = inner;
+      }
+    }
   };
   for (var name in API) if (Object.prototype.hasOwnProperty.call(API, name)) SHELL[name] = API[name];
 })();
@@ -329096,6 +329322,8 @@ window.PM56_B19DEMO={start:flow=>start(E.ctx(),flow),snapshot:()=>{const r=curre
   window.addEventListener('o55:solid-off', flushSolidSpine);
   window.addEventListener('o55:onboarding-gone', flushSolidSpine);
   function dispose(st) {
+    st._disposed = true;
+    st._plan = null;
     if (st.ro) st.ro.disconnect();
     if (st.mo) st.mo.disconnect();
     roots.delete(st.inner);
@@ -329140,7 +329368,7 @@ window.PM56_B19DEMO={start:flow=>start(E.ctx(),flow),snapshot:()=>{const r=curre
   function drawRoot(st) {
     if (document.documentElement.hasAttribute('data-o55-solid')) { solidSpineDirty = true; return; }
     var tr = st.tr, inner = st.inner, layer = st.layer, nodes = st.nodes;
-    if (tr.getAttribute('data-variant') !== '16') { if (layer.firstChild) { layer.textContent = ''; nodes.clear(); } return; }
+    if (tr.getAttribute('data-variant') !== '16') { st._plan = null; if (layer.firstChild) { layer.textContent = ''; nodes.clear(); } return; }
     /* Phase 1: all layout/style reads before any SVG DOM writes */
     var tR = tr.getBoundingClientRect();
     if (!tR.width || !tR.height) return;
@@ -329186,33 +329414,42 @@ window.PM56_B19DEMO={start:flow=>start(E.ctx(),flow),snapshot:()=>{const r=curre
       }
       return { t: t, multi: list.length > 1, x: x, yMark: yMark, yEnd: yEnd, state: pending ? 'pending' : live ? 'live' : 'rest', ticks: ticks, yLive: yLive };
     });
-    /* Phase 2: all SVG DOM writes */
-    var svg = layer.firstChild;
-    if (!svg || String(svg.tagName).toLowerCase() !== 'svg') {
-      layer.textContent = ''; nodes.clear(); svg = el('svg', 'sp-svg'); layer.appendChild(svg);
-      group(svg, 'sp-lines'); group(svg, 'sp-ticks'); group(svg, 'sp-marks');
-    }
-    if (layer.style.height) layer.style.height = '';
-    if (svg.hasAttribute('viewBox')) svg.removeAttribute('viewBox');
-    set(svg, { width: 1, height: 1 });
-    nodes.forEach(function (n) { n.__seen = false; });
-    plan.forEach(function (p) {
-      var mk = markNode(nodes, svg, 'm' + p.t);
-      set(mk, { transform: 'translate(' + p.x + ' ' + p.yMark.toFixed(1) + ')', 'data-state': p.state });
-      if (p.multi) {
-        set(node(nodes, svg, 'l' + p.t, 'path', 'sp-line'), { d: 'M' + p.x + ' ' + (p.yMark + 9).toFixed(1) + 'V' + p.yEnd.toFixed(1) });
-        set(node(nodes, svg, 'e' + p.t, 'circle', 'sp-end'), { cx: p.x, cy: p.yEnd.toFixed(1), r: 2.4 });
+    st._plan = plan;
+    if (!st._apply) st._apply = function () {
+      var pl = st._plan; st._plan = null;
+      if (!pl) return;
+      if (document.documentElement.hasAttribute('data-o55-solid')) { solidSpineDirty = true; return; }
+      if (st._disposed || roots.get(inner) !== st || !tr.isConnected || !layer.isConnected || !inner.isConnected) return;
+      if (tr.getAttribute('data-variant') !== '16') { if (layer.firstChild) { layer.textContent = ''; nodes.clear(); } return; }
+      var svg = layer.firstChild;
+      if (!svg || String(svg.tagName).toLowerCase() !== 'svg') {
+        layer.textContent = ''; nodes.clear(); svg = el('svg', 'sp-svg'); layer.appendChild(svg);
+        group(svg, 'sp-lines'); group(svg, 'sp-ticks'); group(svg, 'sp-marks');
       }
-      p.ticks.forEach(function (tk0) {
-        var attrs = { cx: p.x, cy: tk0.cy, r: 3.4, 'data-f': tk0.fam };
-        if (tk0.fam === 'work') attrs.style = tk0.fill ? 'fill:' + tk0.fill : '';
-        set(node(nodes, svg, tk0.key, 'circle', 'sp-tick'), attrs);
+      if (layer.style.height) layer.style.height = '';
+      if (svg.hasAttribute('viewBox')) svg.removeAttribute('viewBox');
+      set(svg, { width: 1, height: 1 });
+      nodes.forEach(function (n) { n.__seen = false; });
+      pl.forEach(function (p) {
+        var mk = markNode(nodes, svg, 'm' + p.t);
+        set(mk, { transform: 'translate(' + p.x + ' ' + p.yMark.toFixed(1) + ')', 'data-state': p.state });
+        if (p.multi) {
+          set(node(nodes, svg, 'l' + p.t, 'path', 'sp-line'), { d: 'M' + p.x + ' ' + (p.yMark + 9).toFixed(1) + 'V' + p.yEnd.toFixed(1) });
+          set(node(nodes, svg, 'e' + p.t, 'circle', 'sp-end'), { cx: p.x, cy: p.yEnd.toFixed(1), r: 2.4 });
+        }
+        p.ticks.forEach(function (tk0) {
+          var attrs = { cx: p.x, cy: tk0.cy, r: 3.4, 'data-f': tk0.fam };
+          if (tk0.fam === 'work') attrs.style = tk0.fill ? 'fill:' + tk0.fill : '';
+          set(node(nodes, svg, tk0.key, 'circle', 'sp-tick'), attrs);
+        });
+        if (p.yLive != null && p.yLive - p.yMark > 40) {
+          set(node(nodes, svg, 'c' + p.t, 'path', 'sp-comet'), { d: 'M' + p.x + ' ' + (p.yMark + 9).toFixed(1) + 'V' + p.yLive.toFixed(1), pathLength: 100 });
+        }
       });
-      if (p.yLive != null && p.yLive - p.yMark > 40) {
-        set(node(nodes, svg, 'c' + p.t, 'path', 'sp-comet'), { d: 'M' + p.x + ' ' + (p.yMark + 9).toFixed(1) + 'V' + p.yLive.toFixed(1), pathLength: 100 });
-      }
-    });
-    nodes.forEach(function (n, key) { if (!n.__seen) { if (n.parentNode) n.parentNode.removeChild(n); nodes.delete(key); } });
+      nodes.forEach(function (n, key) { if (!n.__seen) { if (n.parentNode) n.parentNode.removeChild(n); nodes.delete(key); } });
+    };
+    if (window.PM_AFTER_LAYOUT && typeof window.PM_AFTER_LAYOUT.write === 'function' && window.PM_AFTER_LAYOUT.inPass && window.PM_AFTER_LAYOUT.inPass()) window.PM_AFTER_LAYOUT.write(st._apply, { noLayout: true });
+    else st._apply();
   }
 
   /* ---- birth: a live turn's working card unfolds out of the turn mark ---
@@ -338141,12 +338378,51 @@ suggested path                    migration 0043, reversible</div></div></sectio
       paintBody:hostedPaintBody, label:editorTabLabel, isArtifact:id=>D.artifacts.some(a=>a.id===id),
       modalOpen:hostedModalOpen, dismissOutside:hostedDismissOutside, state:()=>state, render:()=>renderApp()
     });
-    let themeRenderDirty=false;
+    let themeRenderDirty=false, themeBoxRaf=0, themeFullRaf=0;
+    function runThemeBoxes(){
+      themeBoxRaf=0;
+      if(document.documentElement.hasAttribute('data-o55-solid')){ themeRenderDirty=true; return; }
+      const overlayRoot=document.getElementById('pmOverlayRoot');
+      if(state.dialog || state.menu || state.hover || (overlayRoot && overlayRoot.firstElementChild)) renderOverlays();
+      fitActivityTabs();
+      if(state.hover) retainHoverAfterRender();
+      if(HOSTED) hostedSyncTabs();
+      if(HOSTED){ window.PM56_PROJECT_HISTORY?.sync(); window.PM56_PROJECT_CHAT?.sync(); }
+      runAfterRender('app', {flips:[]});
+    }
+    function syncThemeInPlace(){
+      state.theme=HOST.syncTheme();
+      const S=window.PM56_SHELL, pmRoot=document.getElementById('pmRoot');
+      const inRO=!!(window.PM_AFTER_LAYOUT && window.PM_AFTER_LAYOUT.inDelivery && window.PM_AFTER_LAYOUT.inDelivery());
+      const runFull=()=>{
+        if(themeBoxRaf){ cancelAnimationFrame(themeBoxRaf); themeBoxRaf=0; }
+        if(!inRO){ renderApp(); return; }
+        if(themeFullRaf) return;
+        themeFullRaf=requestAnimationFrame(()=>{
+          themeFullRaf=0;
+          if(document.documentElement.hasAttribute('data-o55-solid')){ themeRenderDirty=true; return; }
+          renderApp();
+        });
+      };
+      if(!S || typeof S.reskinMarks!=='function' || !pmRoot || !pmRoot.firstElementChild){ runFull(); return; }
+      const overlayRoot=document.getElementById('pmOverlayRoot');
+      const tabHosts=Array.from(document.querySelectorAll('.pm56-tab-host'));
+      const checkHosts=[pmRoot, overlayRoot, ...tabHosts].filter(Boolean);
+      for(let i=0;i<checkHosts.length;i++){
+        if(checkHosts[i].querySelector('.pmx-p-seat, .pmx-p-you, .demo-dialog, .pmx-pip-host, svg.pmx-pip-mk:not([data-pmx-pip])')){ runFull(); return; }
+      }
+      const voice=motionVoice();
+      pmRoot.querySelectorAll('.transcript[data-voice], .tx-feed[data-voice]').forEach(el=>{
+        if(el.getAttribute('data-voice')!==voice) el.setAttribute('data-voice', voice);
+      });
+      S.reskinMarks(pmRoot, pmPatchNode);
+      if(inRO){ if(!themeBoxRaf) themeBoxRaf=requestAnimationFrame(runThemeBoxes); }
+      else runThemeBoxes();
+    }
     function flushThemeRender(){
       if(!themeRenderDirty || document.documentElement.hasAttribute('data-o55-solid')) return;
       themeRenderDirty=false;
-      state.theme=HOST.theme();
-      renderApp();
+      syncThemeInPlace();
     }
     window.addEventListener('o55:solid-off', flushThemeRender);
     window.addEventListener('o55:onboarding-gone', flushThemeRender);
@@ -338154,7 +338430,7 @@ suggested path                    migration 0043, reversible</div></div></sectio
       state.theme=HOST.theme();
       if(document.documentElement.hasAttribute('data-o55-solid')){ themeRenderDirty=true; return; }
       themeRenderDirty=false;
-      renderApp();
+      syncThemeInPlace();
     });
     const wire=()=>{
       const H=window.PM_HOME;

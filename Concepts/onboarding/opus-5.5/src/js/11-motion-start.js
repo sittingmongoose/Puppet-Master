@@ -81,36 +81,91 @@
      PM_AFTER_LAYOUT.own: the moves held for a frame on time, the hover tokens); every other one
      is the app beneath applying the look (Home's render and tab bodies, the terminal's and editor's look, the rail's fit,
      the wallpaper's reads), and is kept until the reveal has ended, then asked again, one per idle slice. */
-  const afterQ = [], afterOwn = new WeakSet(), afterHeld = new Set();
-  let afterRo = null, observing = false, flushing = false, flushedAt = null;
-  const watch = () => { if (!observing && afterQ.length) { observing = true; afterRo.observe(document.documentElement); } };
+  const afterQ = [], afterWriteQ = [], afterLateQ = [], afterOwn = new WeakSet(), afterNoLayout = new WeakSet(), afterHeld = new Set(), afterWriteHeld = new Set(), afterLateHeld = new Set();
+  let afterRo = null, observing = false, watchRaf = 0, fallbackQueued = false, flushing = false, writing = false, flushedAt = null, layoutWritesInPass = 0;
+  const watch = () => { if (!observing && (afterQ.length || afterWriteQ.length || afterLateQ.length) && afterRo) { observing = true; afterRo.observe(document.documentElement); } };
+  const watchNextFrame = () => {
+    if (watchRaf) return;
+    watchRaf = requestAnimationFrame(() => { watchRaf = 0; watch(); });
+  };
+  const scheduleFallback = () => {
+    if (fallbackQueued) return;
+    fallbackQueued = true;
+    requestAnimationFrame(() => setTimeout(() => { fallbackQueued = false; flushAfter(); }, 0));
+  };
   const afterHold = (fn) => {
     if (afterHeld.has(fn)) return;
     afterHeld.add(fn);
     window.PM_LOOK_HOLD.after(() => { afterHeld.delete(fn); window.PM_AFTER_LAYOUT(fn); });
+  };
+  const afterWriteHold = (fn, late) => {
+    const held = late ? afterLateHeld : afterWriteHeld;
+    if (held.has(fn)) return;
+    held.add(fn);
+    const opts = { late: !!late, noLayout: afterNoLayout.has(fn) };
+    window.PM_LOOK_HOLD.after(() => { held.delete(fn); window.PM_AFTER_LAYOUT.write(fn, opts); });
   };
   const flushAfter = () => {
     if (afterRo && observing) { afterRo.unobserve(document.documentElement); observing = false; }
     let q = afterQ.splice(0);
     if (lookHolds) q = q.filter((fn) => { if (afterOwn.has(fn)) return true; afterHold(fn); return false; });
     flushing = true;
-    flushedAt = document.timeline.currentTime;
+    flushedAt = document.timeline ? document.timeline.currentTime : null;
     for (const fn of q) { try { fn(); } catch (e) { try { console.error('[PM_AFTER_LAYOUT]', e); } catch (_) { /* none */ } } }
     flushing = false;
-    /* asked again from inside this delivery: the next frame's (observing again here would be a loop the browser
-       reports as undelivered notifications) */
-    if (afterQ.length && afterRo) requestAnimationFrame(watch);
+    if (afterWriteQ.length || afterLateQ.length) {
+      let wq = afterWriteQ.splice(0);
+      let lq = afterLateQ.splice(0);
+      if (lookHolds) {
+        wq = wq.filter((fn) => { if (afterOwn.has(fn)) return true; afterWriteHold(fn, false); return false; });
+        lq = lq.filter((fn) => { if (afterOwn.has(fn)) return true; afterWriteHold(fn, true); return false; });
+      }
+      writing = true;
+      layoutWritesInPass = 0;
+      for (const fn of wq) {
+        try { fn(); } catch (e) { try { console.error('[PM_AFTER_LAYOUT.write]', e); } catch (_) { /* none */ } }
+        if (!afterNoLayout.has(fn)) layoutWritesInPass++;
+      }
+      for (const fn of lq) {
+        try { fn(); } catch (e) { try { console.error('[PM_AFTER_LAYOUT.write]', e); } catch (_) { /* none */ } }
+        if (!afterNoLayout.has(fn)) layoutWritesInPass++;
+      }
+      writing = false;
+    }
+    if (afterQ.length || afterWriteQ.length || afterLateQ.length) {
+      if (afterRo) watchNextFrame();
+      else scheduleFallback();
+    }
   };
   try { afterRo = typeof ResizeObserver === 'function' ? new ResizeObserver(flushAfter) : null; } catch (_) { afterRo = null; }
   window.PM_AFTER_LAYOUT = function afterLayout(fn) {
     if (afterQ.indexOf(fn) < 0) afterQ.push(fn);
-    if (!afterRo) { requestAnimationFrame(() => setTimeout(flushAfter, 0)); return; }
-    if (flushing) return;
-    /* asked after this frame's delivery already ran (another observer's delivery, later in the same frame): observing
-       the root now would be one the browser cannot deliver this frame and reports as a loop. The next frame's
-       animation frame callbacks observe it instead; a task between frames lands in that same next frame anyway. */
-    if (flushedAt != null && flushedAt === document.timeline.currentTime) { requestAnimationFrame(watch); return; }
+    if (!afterRo) { scheduleFallback(); return; }
+    if (flushing || writing) return;
+    const now = document.timeline ? document.timeline.currentTime : null;
+    if (flushedAt != null && flushedAt === now) { watchNextFrame(); return; }
     watch();
+  };
+  window.PM_AFTER_LAYOUT.write = function afterWrite(fn, opts) {
+    const targetQ = opts && opts.late ? afterLateQ : afterWriteQ;
+    if (typeof fn === 'function') {
+      if (opts && opts.noLayout) afterNoLayout.add(fn);
+      else afterNoLayout.delete(fn);
+    }
+    if (targetQ.indexOf(fn) < 0) targetQ.push(fn);
+    if (flushing && lookHolds && typeof fn === 'function') afterOwn.add(fn);
+    if (!afterRo) { scheduleFallback(); return; }
+    if (flushing || writing || observing) return;
+    watchNextFrame();
+  };
+  window.PM_AFTER_LAYOUT.inPass = function inPass() {
+    return flushing;
+  };
+  window.PM_AFTER_LAYOUT.inDelivery = function inDelivery() {
+    return flushing || writing;
+  };
+  window.PM_AFTER_LAYOUT.layoutWriteCount = function layoutWriteCount() {
+    return layoutWritesInPass;
   };
   /* the window's own callers: never held by a look's reveal (above) */
   window.PM_AFTER_LAYOUT.own = function own(fn) { if (typeof fn === 'function') afterOwn.add(fn); return fn; };

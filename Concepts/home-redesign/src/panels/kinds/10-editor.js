@@ -1698,16 +1698,19 @@ function mountEditor(host, st, api) {
     // Reset can restore the same floored colours without another style read.
     if (F && floorReads[key]) floorRead = floorReads[key];
     if (F && floorRead.key !== key) {
-      Object.keys(old).forEach(function (n) { codeEls.forEach(function (el) { el.style.removeProperty(n); }); });
-      old = {}; floorOn = null;
       var names = SYN_KEYS.map(function (k) { return '--pmw-ed-s-' + k; }).concat(['--pmw-ed-fg', '--pmw-ed-ln', '--pmw-ed-ln-cur', '--pmw-ed-add-fg', '--pmw-ed-mod-fg', '--pmw-ed-del-fg', '--pmw-ed-conf-fg',
         '--pmw-ed-bp-0', '--pmw-ed-bp-1', '--pmw-ed-bp-2', '--pmw-ed-bp-3', '--pmw-ed-bp-4', '--pmw-ed-bp-5']);
-      // Token controls also need the fallback ground. Read it in this batch:
-      // adding a new probe later in paintTokens forced a second page restyle.
+      // Token controls also need the fallback ground. Read it in this batch before writing codeEls:
+      // paletteProbe lives on root (outside codeEls), so reading first avoids forcing a style flush.
       var colors = tokenColors(names.concat(['--pmw-ed-gutbg', '--pmw-ed-bg', '--pmw-ed-sel', '--pmw-ed-sel-blur', '--pmw-ed-line', '--pmw-ed-add-bg', '--pmw-ed-mod-bg', '--pmw-ed-del-bg', '--pmw-ed-conf-bg']));
       var color = function (n) { return colors[n]; };
       var bgc = color('--pmw-ed-gutbg'), base = [16, 16, 20];
-      if (!bgc) { floorRead = { key: '' }; return; }
+      if (!bgc) {
+        Object.keys(old).forEach(function (n) { codeEls.forEach(function (el) { el.style.removeProperty(n); }); });
+        floorOn = null;
+        floorRead = { key: '' };
+        return;
+      }
       var bg = bgc[3] < 1 ? mixRgb(base, bgc, bgc[3]) : bgc.slice(0, 3);
       var on = function (base, c) { return c[3] < 1 ? mixRgb(base, c, c[3]) : c.slice(0, 3); };
       var blend = colorRead.blend === 'difference';
@@ -3894,6 +3897,8 @@ function mountEditor(host, st, api) {
     var prev = R; R = R2;
     if (!alive) return;
     var reopened = resolveIndent();
+    var lookChanged = R.lookKey !== prev.lookKey || R.look.mode !== prev.look.mode;
+    var preHeadH = firstDone && isShown() && lookChanged ? head.offsetHeight : headH;
     applyScheme();
     applyAttrs();
     markReduced();
@@ -3906,9 +3911,9 @@ function mountEditor(host, st, api) {
     var l = rowLookKey();
     if (!isShown()) { pendingLayout = true; geoSig = g; lookSig = l; colorCache = null; return; }
     if (prev.behavior.diffLayout !== R.behavior.diffLayout && mode === 'diff' && !diffLayoutPick) resolveLayout(true);
-    // the header's height can only change with the look (its face and spacing), never with colours: reading it forces
-    // the whole page to restyle and lay out at once, so it is read only when the look itself changed
-    else if (reopened || g !== geoSig || ((R.lookKey !== prev.lookKey || R.look.mode !== prev.look.mode) && head.offsetHeight !== headH)) {
+    // the header's height can only change with the look (its face and spacing), never with colours: reading it before
+    // applyScheme/applyAttrs uses the frame's clean Pass-1 layout instead of forcing a restyle after token writes
+    else if (reopened || g !== geoSig || (lookChanged && preHeadH !== headH)) {
       var sameBox = !special && !reopened && R.lookKey === prev.lookKey && R.look.mode === prev.look.mode && R.behavior.diffLayout === prev.behavior.diffLayout;
       relayoutAll(sameBox ? layoutBox : null, sameBox && !R.lines.wrap && !prev.lines.wrap && l === lookSig);
     }

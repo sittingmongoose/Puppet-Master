@@ -210,8 +210,19 @@
   };
 
   /* appearance: { theme, font, opts, padding, background, effects } from T.Appearance */
-  View.prototype.applyAppearance = function (ap) {
+  View.prototype.applyAppearance = function (ap, pre) {
     var self = this;
+    var fromLookWrite = !!(pre && pre._fromLookWrite);
+    if (!fromLookWrite && this._pendingLook) {
+      this._pendingLook = null;
+      this._lookStale = false;
+      if (T.Appearance) this._lookSig = this._lookSigNow();
+    }
+    var prevBzW = (this.appearance && this.appearance.bezel && this.appearance.bezel.width) || 0;
+    var prevLook = (this.appearance && this.appearance.effects && this.appearance.effects.look) || '';
+    var nextLook = (ap && ap.effects && ap.effects.look) || '';
+    var preW = pre && pre.preW ? pre.preW : (this.screen ? this.screen.clientWidth : 0);
+    var preH = pre && pre.preH ? pre.preH : (this.screen ? this.screen.clientHeight : 0);
     var xf = this._recolorPrep(ap);
     /* before the new colours: the DOM painted in scheme colours transitions only if this is on when they change */
     if (xf) this.root.classList.add('pmt-recolor');
@@ -233,7 +244,7 @@
     if (this.root.getAttribute('data-pmt-scheme') !== scheme) this.root.setAttribute('data-pmt-scheme', scheme);
     /* the background, and its worst pixel for the text's contrast floor (24-renderer.js; none over the scheme's own
        surface) */
-    this.contrastGround = this._applyBackground(ap.background || { kind: 'theme' });
+    this.contrastGround = this._applyBackground(ap.background || { kind: 'theme' }, pre && pre.bodyRect);
     var bz = ap.bezel || { style: 'off', width: 0, color: 'follow' };
     this.bezel.configure(bz, ap);
     this.root.style.setProperty('--pmt-bezel-w', (bz.width || 0) + 'px');
@@ -246,7 +257,8 @@
     this._measure();
     if (this.fx) this.fx.configure(ap.effects || {});
     this.renderer.invalidate();
-    this.layout(true);
+    if ((bz.width || 0) === prevBzW && nextLook === prevLook && preW && preH) this.layout(true, preW, preH);
+    else this.layout(true);
     this.marksDirty = true;
     if (xf) this._recolor(xf);
   };
@@ -362,7 +374,7 @@
      layer, your own picture, a solid colour or the scheme's surface. Returns the colour the text's contrast floor
      measures against (the design's worst pixel under its scrim), or null for the scheme's own surface */
   function sizeStep(n) { return Math.max(160, Math.min(2560, Math.round((n || 960) / 160) * 160)); }
-  View.prototype._applyBackground = function (bg) {
+  View.prototype._applyBackground = function (bg, preRect) {
     var L = this.bgLayer, th = this.theme, G = T.Grounds, ground = typeof bg.ground === 'number' ? bg.ground : null, dim = 0;
     this._bgSpec = bg; this._bgKey = '';
     if (L.getAttribute('style') !== '') L.style.cssText = '';
@@ -371,7 +383,7 @@
     var mv = this.bgMove, moving = !!(bg.motion && G);
     if (!moving) { if (mv.hidden !== true) mv.hidden = true; if (mv.getAttribute('style') !== '') mv.style.cssText = ''; mv.removeAttribute('data-anim'); }
     if ((bg.paint || moving) && G && th) {
-      var r = this.bodyEl.getBoundingClientRect(), w = r.width || 960, h = r.height || 600;
+      var r = preRect || this.bodyEl.getBoundingClientRect(), w = r.width || 960, h = r.height || 600;
       this._bgKey = sizeStep(w) + 'x' + sizeStep(h);
       var worsts = [], po = { blur: bg.blur, rowPx: this.metrics ? this.metrics.cellH : 17, rect: { x: r.left, y: r.top, w: w, h: h } };
       if (bg.paint) {
@@ -439,12 +451,16 @@
   };
 
   /* ---- geometry ---- */
-  View.prototype.layout = function (force) {
+  View.prototype.layout = function (force, knownW, knownH) {
     var m = this.metrics; if (!m) return;
     /* the ratio changed (zoom, another monitor): measure again so a cell stays a whole number of device pixels */
     if (m.dpr !== (window.devicePixelRatio || 1)) { this._measure(); m = this.metrics; force = true; }
-    var w = this.screen.clientWidth, h = this.screen.clientHeight;
+    var w = knownW || this.screen.clientWidth, h = knownH || this.screen.clientHeight;
     if (!w || !h) return;
+    if (w !== this._lastLayoutW || h !== this._lastLayoutH) {
+      this._lastLayoutW = w; this._lastLayoutH = h;
+      this._geoGen = (this._geoGen || 0) + 1;
+    }
     var ap = this.appearance, px = ap.padding ? ap.padding.x : 8, py = ap.padding ? ap.padding.y : 6;
     var cols = Math.max(2, Math.floor((w - px * 2) / m.cellW)), rows = Math.max(1, Math.floor((h - py * 2) / m.cellH));
     var changed = cols !== this.term.cols || rows !== this.term.rows;
@@ -1283,21 +1299,56 @@
      layout that showing does anyway, so it never shows a frame of the old look. Its parked Customize screen still
      hears the change at once (_czLook is then only its catch-up's quiet timer), or a catch-up already waiting for idle
      would measure in the switch's gaps */
+  View.prototype._lookSigNow = function () {
+    var h = document.documentElement;
+    /* the resolved Reduced Motion flag too: the system setting can change with no attribute changing */
+    var lk = this.api && this.api.look ? Object.assign(T.look(), this.api.look()) : T.look();
+    return [h.getAttribute('data-theme'), h.getAttribute('data-o55-nier'), h.getAttribute('data-o55-nier-parts'), h.getAttribute('data-motion'), lk.reduced ? 'r' : ''].join('|');
+  };
   View.prototype.onLook = function () {
     if (!this.visible) { this._lookStale = true; if (this._czLook) this._czLook(); return; }
     var self = this;
+    if (typeof window.PM_AFTER_LAYOUT === 'function' && typeof window.PM_AFTER_LAYOUT.write === 'function') {
+      var write = this._lookWrite || (this._lookWrite = function () {
+        var p = self._pendingLook;
+        self._pendingLook = null;
+        if (!p || self._gone) return;
+        if (!self.visible) { self._lookStale = true; return; }
+        if (self._lookSigNow() !== p.sig) { self._applyLook(); return; }
+        if (p.sig === self._lookSig) { self._lookStale = false; return; }
+        self._lookStale = false;
+        self._lookSig = p.sig;
+        var cleanPass = (!window.PM_AFTER_LAYOUT || typeof window.PM_AFTER_LAYOUT.layoutWriteCount !== 'function' || window.PM_AFTER_LAYOUT.layoutWriteCount() === 0);
+        var freshGeo = (self._geoGen || 0) === p.geoGen && cleanPass;
+        self.applyAppearance(p.ap, freshGeo ? { _fromLookWrite: true, preW: p.preW, preH: p.preH, bodyRect: p.bodyRect } : { _fromLookWrite: true });
+        if (self._czLook) self._czLook();
+      });
+      var read = this._lookRead || (this._lookRead = function () {
+        if (self._gone) return;
+        if (!self.visible) { self._lookStale = true; return; }
+        var sig = self._lookSigNow();
+        if (sig === self._lookSig) { self._lookStale = false; return; }
+        var ap = T.Appearance ? T.Appearance.resolve(self) : self._fallbackAppearance();
+        var preW = self.screen ? self.screen.clientWidth : 0;
+        var preH = self.screen ? self.screen.clientHeight : 0;
+        var bodyRect = ap && ap.background && (ap.background.paint || ap.background.motion) && self.bodyEl ? self.bodyEl.getBoundingClientRect() : null;
+        self._pendingLook = { sig: sig, ap: ap, preW: preW, preH: preH, bodyRect: bodyRect, geoGen: self._geoGen || 0 };
+        window.PM_AFTER_LAYOUT.write(write, { noLayout: true });
+      });
+      window.PM_AFTER_LAYOUT(read);
+      return;
+    }
+    var run = this._lookRun || (this._lookRun = function () { if (self.visible) self._applyLook(); else self._lookStale = true; });
     if (typeof window.PM_AFTER_LAYOUT === 'function') {
-      window.PM_AFTER_LAYOUT(this._lookRun || (this._lookRun = function () { if (self.visible) self._applyLook(); else self._lookStale = true; }));
+      window.PM_AFTER_LAYOUT(run);
       return;
     }
     this._applyLook();
   };
   View.prototype._applyLook = function () {
+    this._pendingLook = null;
     this._lookStale = false;
-    var h = document.documentElement;
-    /* the resolved Reduced Motion flag too: the system setting can change with no attribute changing */
-    var lk = this.api && this.api.look ? Object.assign(T.look(), this.api.look()) : T.look();
-    var sig = [h.getAttribute('data-theme'), h.getAttribute('data-o55-nier'), h.getAttribute('data-o55-nier-parts'), h.getAttribute('data-motion'), lk.reduced ? 'r' : ''].join('|');
+    var sig = this._lookSigNow();
     if (sig === this._lookSig) return;
     this._lookSig = sig;
     if (T.Appearance) this.applyAppearance(T.Appearance.resolve(this));
@@ -1308,6 +1359,7 @@
   View.prototype.dispose = function () {
     /* out of the appearance registry, so a closed or restarted terminal is neither kept alive nor configured again;
        an open popover goes with its document listener, without taking the focus */
+    this._pendingLook = null;
     this.hostVisible = false; this.visible = false; this._gone = true;
     if (this.closeAppearance) this.closeAppearance(true);
     if (T.Appearance && T.Appearance.forget) T.Appearance.forget(this);
