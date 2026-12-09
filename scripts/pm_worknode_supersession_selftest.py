@@ -17333,6 +17333,63 @@ def r13_prefilter_case(found: dict[str, Any]) -> list[str]:
     return problems
 
 
+class R13RegistryIndex:
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        self.units = {"RG-001": {"owner_doc": "Plans/R13Registry.md"}, "RG-002": {"owner_doc": "Plans/R13Registry.md"}}
+
+    def unit_families(self, unit_id: str) -> list[str]:
+        return {"RG-001": ["keeper.saved"], "RG-002": ["keeper.moved"]}.get(unit_id, [])
+
+
+def r13_registry_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    root = Path(tempfile.mkdtemp(prefix="wn-r13-registry-"))
+    (root / "Plans/side").mkdir(parents=True)
+    rows = [{"event_type": "keeper.saved", "revision": "2", "owner": "Plans/R13Registry.md#RG-001"},
+            {"event_type": "keeper.saved", "revision": "1"}, {"event_type": "keeper.moved", "version": "3"},
+            {"event_type": "keeper.dropped", "anchor": "Plans/R13Registry.md#RG-002"},
+            {"name": "keeper_note", "revision": "1"}]
+    (root / "Plans/r13_registry.json").write_text(json.dumps({"registry_marker": True, "rows": rows}, indent=2),
+                                                  encoding="utf-8")
+    for number in range(70):
+        (root / f"Plans/side/s{number:02d}.schema.json").write_text(json.dumps({"type": "object", "properties": {
+            f"field_{number}": {"type": "string"}}}), encoding="utf-8")
+    index = R13RegistryIndex(root)
+    parses = []
+    real_loads = module.json.loads
+
+    def counting_loads(text: Any, *args: Any, **kwargs: Any) -> Any:
+        if isinstance(text, str) and '"registry_marker"' in text:
+            parses.append(1)
+        return real_loads(text, *args, **kwargs)
+
+    asks = [(["RG-001"], ["The keeper writes `keeper.saved@2`."]), (["RG-002"], ["The keeper moves records."]),
+            (["RG-001", "RG-002"], ["Both keepers use `keeper_note` and keeper.moved."])]
+    expected = [([0], []), ([2, 3], []), ([0, 1, 2, 3, 4], [])]
+    got = []
+    module.json.loads = counting_loads
+    try:
+        for (citers, texts), _ in zip(asks, expected):
+            entry = {"path": "Plans/r13_registry.json", "citers": citers}
+            got.append(module.registry_selection_uncached(index, entry, texts))
+            for number in range(70):
+                module.schema_document(index, f"Plans/side/s{number:02d}.schema.json")
+    finally:
+        module.json.loads = real_loads
+    problems = []
+    if [list(map(list, pair)) for pair in got] != [list(map(list, pair)) for pair in expected]:
+        problems.append(f"the registry rows chosen changed: {got} against {expected}")
+    if len(parses) != 1:
+        problems.append(f"the registry is parsed {len(parses)} times for three selections with 70 other schemas read "
+                        "between them, not once")
+    shutil.rmtree(root, ignore_errors=True)
+    return problems
+
+
+R13_CASES.append({"id": "r13-registry-read-once", "source": "round 13 section 4: a registry consulted for several cards "
+                  "is parsed once per compile however many other schemas are read between, and selects the same rows",
+                  "compiled": r13_registry_case})
 R13_CASES.append({"id": "r13-exact-word-prefilter", "source": "round 13 section 4: the word prefilter in front of the "
                   "amendment, worded-retirement, pointer, rule and still-current scans never rules out a match, including "
                   "letters that fold to ASCII under re.IGNORECASE", "compiled": r13_prefilter_case})

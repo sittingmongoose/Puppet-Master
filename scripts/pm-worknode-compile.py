@@ -6535,16 +6535,19 @@ SCHEMA_LIMITS = ("minLength", "maxLength", "minimum", "maximum", "exclusiveMinim
                  "maxItems", "minProperties", "maxProperties", "minContains", "maxContains", "multipleOf")
 
 
-SCHEMA_DOCUMENTS_KEPT = 32
+SCHEMA_DOCUMENTS_KEPT = 64
+SCHEMA_DOCUMENT_CHARS_KEPT = 16_000_000
 
 
 def schema_document(index: PlanIndex, path: str) -> tuple[Any, dict[tuple[Any, ...], tuple[int, int]], str | None]:
     cache = index.__dict__.setdefault("schema_document_cache", collections.OrderedDict())
     digests = index.__dict__.setdefault("schema_document_digests", {})
+    sizes = index.__dict__.setdefault("schema_document_sizes", {})
     if path in cache:
         cache.move_to_end(path)
         return cache[path]
     target = index.root / path
+    text = ""
     if not target.is_file():
         held = (None, {}, "not_defined_in_plans")
     else:
@@ -6560,8 +6563,12 @@ def schema_document(index: PlanIndex, path: str) -> tuple[Any, dict[tuple[Any, .
         except (OSError, UnicodeDecodeError, ValueError, IndexError, RecursionError):
             held = (None, {}, "unparseable")
     cache[path] = held
-    while len(cache) > SCHEMA_DOCUMENTS_KEPT:
-        cache.popitem(last=False)
+    sizes[path] = len(text)
+    held_chars = index.__dict__.get("schema_document_chars", 0) + len(text)
+    while len(cache) > 1 and (len(cache) > SCHEMA_DOCUMENTS_KEPT or held_chars > SCHEMA_DOCUMENT_CHARS_KEPT):
+        old, _ = cache.popitem(last=False)
+        held_chars -= sizes.pop(old, 0)
+    index.__dict__["schema_document_chars"] = held_chars
     return held
 
 
@@ -6569,12 +6576,13 @@ def reject_json_constant(name: str) -> Any:
     raise ValueError(f"{name} is not JSON")
 
 
-SCHEMA_TEXT_BYTES_KEPT = 8_000_000
+SCHEMA_TEXT_BYTES_KEPT = 16_000_000
 
 
 class SchemaTexts:
     def __init__(self) -> None:
         self.held: collections.OrderedDict[Path, tuple[str, array.array]] = collections.OrderedDict()
+        self.starts: dict[Path, array.array] = {}
         self.size = 0
 
     def load(self, path: Path, digest: str) -> tuple[str, array.array] | None:
@@ -6587,13 +6595,15 @@ class SchemaTexts:
             return None
         if sha256_bytes(text.encode("utf-8")) != digest:
             return None
-        starts = array.array("q", [0])
-        starts.extend(itertools.accumulate(len(line) + 1 for line in text.split("\n")[:-1]))
-        self.held[path] = (text, starts)
-        self.size += sys.getsizeof(text) + sys.getsizeof(starts)
+        if path not in self.starts:
+            starts = array.array("q", [0])
+            starts.extend(itertools.accumulate(len(line) + 1 for line in text.split("\n")[:-1]))
+            self.starts[path] = starts
+        self.held[path] = (text, self.starts[path])
+        self.size += sys.getsizeof(text)
         while self.size > SCHEMA_TEXT_BYTES_KEPT and len(self.held) > 1:
-            _, (old_text, old_starts) = self.held.popitem(last=False)
-            self.size -= sys.getsizeof(old_text) + sys.getsizeof(old_starts)
+            _, (old_text, _) = self.held.popitem(last=False)
+            self.size -= sys.getsizeof(old_text)
         return self.held[path]
 
 
@@ -6880,13 +6890,17 @@ def named_idents(text: str) -> set[str]:
     return {next(group for group in match.groups() if group) for match in NAMED_IDENT.finditer(text)}
 
 
+@functools.lru_cache(maxsize=128)
+def text_definition_names(joined: str) -> frozenset[str]:
+    return frozenset(named_idents(joined) | set(DEF_MENTION.findall(joined)))
+
+
 def def_names_for(document: Any, texts: list[str]) -> tuple[list[str], dict[str, str]]:
     defs_key = "$defs" if isinstance(document, dict) and isinstance(document.get("$defs"), dict) else (
         "definitions" if isinstance(document, dict) and isinstance(document.get("definitions"), dict) else None)
     if defs_key is None:
         return [], {}
-    joined = "\n".join(texts)
-    named = named_idents(joined) | set(DEF_MENTION.findall(joined))
+    named = text_definition_names("\n".join(texts))
     chosen = [name for name in document[defs_key] if name in named]
     reasons = {name: "named by the citing text" for name in chosen}
     queue = list(chosen)
@@ -6958,10 +6972,19 @@ def registry_selection(index: PlanIndex, entry: dict[str, Any], texts: list[str]
     return cache[key]
 
 
+def registry_row_keys(index: PlanIndex, path: str) -> list[tuple[list[str], str | None, frozenset[str]]]:
+    cache = index.__dict__.setdefault("registry_row_key_cache", {})
+    if path not in cache:
+        document, _, _ = schema_document(index, path)
+        _, rows = registry_rows(document)
+        cache[path] = [(registry_identity(row), registry_revision(row),
+                        frozenset(value for value in row.values() if isinstance(value, str) and "#" in value)) for row in rows]
+    return cache[path]
+
+
 def registry_selection_uncached(index: PlanIndex, entry: dict[str, Any],
                                 texts: list[str]) -> tuple[list[int], list[str]]:
-    document, _, _ = schema_document(index, entry["path"])
-    _, rows = registry_rows(document)
+    rows = registry_row_keys(index, entry["path"])
     joined = "\n".join(texts)
     wanted: dict[str, str | None] = {}
     for citer in entry["citers"]:
@@ -6975,11 +6998,9 @@ def registry_selection_uncached(index: PlanIndex, entry: dict[str, Any],
     anchors = {f"{index.units[citer]['owner_doc']}#{citer}" for citer in entry["citers"] if citer in index.units}
     chosen: list[int] = []
     resolved: set[str] = set()
-    for position, row in enumerate(rows):
-        identity = registry_identity(row)
-        revision = registry_revision(row)
+    for position, (identity, revision, anchored) in enumerate(rows):
         hit = [value for value in identity if value in wanted and (wanted[value] is None or wanted[value] == revision)]
-        owned = any(isinstance(value, str) and value in anchors for value in row.values())
+        owned = not anchored.isdisjoint(anchors)
         if hit or owned:
             chosen.append(position)
             resolved.update(hit)
