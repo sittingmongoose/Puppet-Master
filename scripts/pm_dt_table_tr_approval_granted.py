@@ -10,7 +10,7 @@ FIELDS names every observation the rows read; the checker passes no other.
 """
 import pm_guard_isolation as g
 
-FIELDS = ('episode_state', 'human_authenticated', 'paused', 'revoked', 'action_listed')
+FIELDS = ('episode_state', 'human_authenticated', 'paused', 'revoked', 'action_listed', 'outcome_mismatches')
 
 
 def AG1_requested(value, context):
@@ -33,6 +33,10 @@ def AG5_listed_action(value, context):
     return 'transition_refused' if value['action_listed'] is False else None
 
 
+def AG6_outcome_copies(value, context):
+    return 'transition_refused' if value['outcome_mismatches'] != [] else None
+
+
 def case(value):
     context = None
     table = g.GuardTable([
@@ -41,6 +45,7 @@ def case(value):
         g.Guard('AG3_not_paused', g.Invariant('/before/paused', 'is False'), 'transition_refused', AG3_not_paused),
         g.Guard('AG4_not_revoked', g.Invariant('/before/revoked', 'is False'), 'transition_refused', AG4_not_revoked),
         g.Guard('AG5_listed_action', g.Invariant('/payload/allowed_action_id', 'is a member of the requested actions'), 'transition_refused', AG5_listed_action),
+        g.Guard('AG6_outcome_copies', g.Invariant('/payload', 'approver_identity, allowed_action_id and rationale_ref equal the owner result'), 'transition_refused', AG6_outcome_copies),
     ])
 
     def check(value):
@@ -49,5 +54,6 @@ def case(value):
         table.require('AG3_not_paused', value, context)
         table.require('AG4_not_revoked', value, context)
         table.require('AG5_listed_action', value, context)
+        table.require('AG6_outcome_copies', value, context)
         return True
     return g.Case(table, check, context)

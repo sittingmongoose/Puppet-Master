@@ -10,20 +10,26 @@ FIELDS names every observation the rows read; the checker passes no other.
 """
 import pm_guard_isolation as g
 
-FIELDS = ('episode_state',)
+FIELDS = ('episode_state', 'outcome_mismatches')
 
 
 def AD1_requested(value, context):
     return 'transition_refused' if value['episode_state'] != 'requested' else None
 
 
+def AD2_outcome_copies(value, context):
+    return 'transition_refused' if value['outcome_mismatches'] != [] else None
+
+
 def case(value):
     context = None
     table = g.GuardTable([
         g.Guard('AD1_requested', g.Invariant('/before/episode_state', 'is requested'), 'transition_refused', AD1_requested),
+        g.Guard('AD2_outcome_copies', g.Invariant('/payload', 'denial_reason and approver_identity equal the owner result'), 'transition_refused', AD2_outcome_copies),
     ])
 
     def check(value):
         table.require('AD1_requested', value, context)
+        table.require('AD2_outcome_copies', value, context)
         return True
     return g.Case(table, check, context)
