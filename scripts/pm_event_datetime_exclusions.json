@@ -744,112 +744,112 @@
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
     "origin": "jsonl:19",
-    "sha256": "0107692620d79ecc7faefd826597c6d06e934d59c0aa47c1aa57b4d67683195b",
+    "sha256": "e30342256f2ffd98b5a67997612998b4218034a0dd0772ee95389acd3f43b075",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl#jsonl:19"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
     "origin": "jsonl:20",
-    "sha256": "394bc928fb42540f14caca0c90d5c999f3439a4c7ed4ce8efd09639c4566ad33",
+    "sha256": "233076e3b2de27b9c8b413f35107fc96ac374fd169f0180440bab07ffe13c197",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl#jsonl:20"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
     "origin": "jsonl:22",
-    "sha256": "2915f1b1fe5b08ad6d66edfe5b6d32f202399098ed939d6aea1ac71d02ab9cf8",
+    "sha256": "4fda4c4f47bc862b2d12597b414a44fa1ced9809bc57897b87d60e3ccd1784cf",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl#jsonl:22"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
     "origin": "jsonl:24",
-    "sha256": "fdf88d3f2323ff6b99bcfaa1926ac965984fdbb7f45a5a483fe26352c77134bb",
+    "sha256": "c6b61047cb5db40eff9589b9735f71bd6a8f266d2ec3255f3b02b4a14042ca9d",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl#jsonl:24"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
     "origin": "jsonl:25",
-    "sha256": "0cede240ccbc90f850f9292118831e3f283b71cac193ca4dc0e5ecd625027520",
+    "sha256": "3e2755cd125252f2f22c1d4b34949f435ea88df6ded4e30dc23648c853883c30",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl#jsonl:25"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
     "origin": "jsonl:164",
-    "sha256": "014b1d688bc3283282c02820364cc466b52f7f619899f70011236a3baa2ddf74",
+    "sha256": "4312359df4cc6c19f000c1709eb6e46837d5317e1f89db14551a1a5cc5b5dff7",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl#jsonl:164"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
     "origin": "jsonl:257",
-    "sha256": "031df9c74ab018bb77ea0a8517f098f8e2b39e752a5200251aae0ca7bf268d48",
+    "sha256": "723cdcb5365762c8c4ffe1f731c389fab9484f5c715f44094caa63ee22433546",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl#jsonl:257"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
     "origin": "jsonl:258",
-    "sha256": "6a023d55b238cf3f459fa97e5af15152f99c8e3006917e1930763338f5f780e1",
+    "sha256": "1bbc41e3269396ba8e88d6dd99b7d4afccae2631f12d512f7ed6dd237fd566a6",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl#jsonl:258"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.closed.json",
     "origin": "json",
-    "sha256": "0107692620d79ecc7faefd826597c6d06e934d59c0aa47c1aa57b4d67683195b",
+    "sha256": "e30342256f2ffd98b5a67997612998b4218034a0dd0772ee95389acd3f43b075",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.closed.json#json"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.created.json",
     "origin": "json",
-    "sha256": "394bc928fb42540f14caca0c90d5c999f3439a4c7ed4ce8efd09639c4566ad33",
+    "sha256": "233076e3b2de27b9c8b413f35107fc96ac374fd169f0180440bab07ffe13c197",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.created.json#json"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.promoted.json",
     "origin": "json",
-    "sha256": "2915f1b1fe5b08ad6d66edfe5b6d32f202399098ed939d6aea1ac71d02ab9cf8",
+    "sha256": "4fda4c4f47bc862b2d12597b414a44fa1ced9809bc57897b87d60e3ccd1784cf",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.promoted.json#json"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.state_changed.json",
     "origin": "json",
-    "sha256": "fdf88d3f2323ff6b99bcfaa1926ac965984fdbb7f45a5a483fe26352c77134bb",
+    "sha256": "c6b61047cb5db40eff9589b9735f71bd6a8f266d2ec3255f3b02b4a14042ca9d",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.state_changed.json#json"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.takeover_state_changed.json",
     "origin": "json",
-    "sha256": "0cede240ccbc90f850f9292118831e3f283b71cac193ca4dc0e5ecd625027520",
+    "sha256": "3e2755cd125252f2f22c1d4b34949f435ea88df6ded4e30dc23648c853883c30",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.takeover_state_changed.json#json"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_memory.gist_state_changed.json",
     "origin": "json",
-    "sha256": "014b1d688bc3283282c02820364cc466b52f7f619899f70011236a3baa2ddf74",
+    "sha256": "4312359df4cc6c19f000c1709eb6e46837d5317e1f89db14551a1a5cc5b5dff7",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_memory.gist_state_changed.json#json"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_subagent.context_rehydrated.json",
     "origin": "json",
-    "sha256": "031df9c74ab018bb77ea0a8517f098f8e2b39e752a5200251aae0ca7bf268d48",
+    "sha256": "723cdcb5365762c8c4ffe1f731c389fab9484f5c715f44094caa63ee22433546",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_subagent.context_rehydrated.json#json"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_subagent.context_shrunk.json",
     "origin": "json",
-    "sha256": "6a023d55b238cf3f459fa97e5af15152f99c8e3006917e1930763338f5f780e1",
+    "sha256": "1bbc41e3269396ba8e88d6dd99b7d4afccae2631f12d512f7ed6dd237fd566a6",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_subagent.context_shrunk.json#json"
   },
@@ -1885,196 +1885,196 @@
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
     "origin": "jsonl:291",
-    "sha256": "3a4be39aea1e2d52dfc30ea6e5e5c79a924619c9fa0aab30e964f17916d91937",
+    "sha256": "a5dd1567ed7516786a5486e7efa8241f0041fd74c09c6e4bf4988e820013bb27",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl#jsonl:291"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
     "origin": "jsonl:294",
-    "sha256": "9b3a862706b2329bcaf8b3289e0b9290e42796e8c11b5e22aad12b6b78d2c4cf",
+    "sha256": "acd6438f47bd31a4daabe5b97504a2451dcb0117789f77d9e95ac9595d553397",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl#jsonl:294"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_wizard.blocked.json",
     "origin": "json",
-    "sha256": "3a4be39aea1e2d52dfc30ea6e5e5c79a924619c9fa0aab30e964f17916d91937",
+    "sha256": "a5dd1567ed7516786a5486e7efa8241f0041fd74c09c6e4bf4988e820013bb27",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_wizard.blocked.json#json"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_wizard.unblocked.json",
     "origin": "json",
-    "sha256": "9b3a862706b2329bcaf8b3289e0b9290e42796e8c11b5e22aad12b6b78d2c4cf",
+    "sha256": "acd6438f47bd31a4daabe5b97504a2451dcb0117789f77d9e95ac9595d553397",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_wizard.unblocked.json#json"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
     "origin": "jsonl:140",
-    "sha256": "da9c493746b2e2eb8c3d1578225459a4a5ddb2be3d1299764d22d3938658b809",
+    "sha256": "ff84d7aa742f42ea360aef7339f9969d411bee25f15ce788f7d386718aac1380",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl#jsonl:140"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
     "origin": "jsonl:145",
-    "sha256": "258b999500386d237042a1007eafde9581f20c1a244a863bbeefcc1f79e2b721",
+    "sha256": "89d05911f56429b8e906fba6a5cd4b576a2c8019c9df194f0cb625fea86a2431",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl#jsonl:145"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
     "origin": "jsonl:151",
-    "sha256": "beaba16f528930e0a56e19c0bd0f428271fba8a98304cdc37ed584ac1e2270a2",
+    "sha256": "0590d7a00add2c57cd42ec08da91e4615376fd1eb6f520b8f1eb80a5efd0f7a1",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl#jsonl:151"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
     "origin": "jsonl:175",
-    "sha256": "5f559f65ec48f496f800ef154d681941529c4f25de4d5a9f48e1756594bd4ad0",
+    "sha256": "625ad0675d82b1f4b1a30f0f29d2ed9b21c9dd5480f38bc5e1cabfb8efedebaf",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl#jsonl:175"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
     "origin": "jsonl:206",
-    "sha256": "c800dc3457af5d5f1e10f18e29a694b1711048863f10134bbdf39baa04d0e064",
+    "sha256": "fe8cb7ecbf1faa305a300b297c844385c115e6432c8869c39fae74dc9fbaa603",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl#jsonl:206"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
     "origin": "jsonl:207",
-    "sha256": "9f8f6b9f0c3a7480e3964c1f00c0a74dc41d7e96a76412be9789a5b0d3d7fffb",
+    "sha256": "9e5067637d36a8fc09a8246f7f0d2a6e9c410d5bb3f0a07b194b3a858455081d",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl#jsonl:207"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
     "origin": "jsonl:29",
-    "sha256": "26db95ca4561cb10fe232027c862ffadcfd0d150d91a17e742f71d49519f02b7",
+    "sha256": "12721380eb6455b039e6fba93e2914b6562a47adbb2e6387a97ce0e2902b3b90",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl#jsonl:29"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
     "origin": "jsonl:292",
-    "sha256": "dc37c39c0646dfc932b2706df97700dd42619136c45b390627bbe4d5cc299518",
+    "sha256": "df0b99d1b7f3457a4987e718bcce761d68894364fa9c281ce50cbc858b816adb",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl#jsonl:292"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
     "origin": "jsonl:293",
-    "sha256": "8854159b50a957e92fdd598aba59944f96701de11d9165e02355604e13a2a408",
+    "sha256": "9d23795290f5007c7c8f931129e5bb9e268702bc77c6ddff174d767ca52afb86",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl#jsonl:293"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
     "origin": "jsonl:30",
-    "sha256": "b9a98b56c50a4ba61fb0e07470e074819e20daf3ecb3ca6135292d3172d8cd82",
+    "sha256": "361a6da2afb67360e48baaf28d1944644864ca18a9705f5b9e7e56b39cbf9be3",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl#jsonl:30"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
     "origin": "jsonl:31",
-    "sha256": "b110529a0943e0cd74c1d3f315adad2b1ac0b3327e5e1601514f23674c06ee27",
+    "sha256": "8b3a2ebd0e11a190b581c1197003ef37f2d53ad2551dc86b12561388a141084b",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl#jsonl:31"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
     "origin": "jsonl:32",
-    "sha256": "0bfbe45577e56e190b29ce2e39f2223f5f40ca75fa0ca8495ae3b17a05c95562",
+    "sha256": "9447fa6059830ece7f249f9a445e0c703b85f62e1464207feadf9b89e98613d0",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl#jsonl:32"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_completed.json",
     "origin": "json",
-    "sha256": "26db95ca4561cb10fe232027c862ffadcfd0d150d91a17e742f71d49519f02b7",
+    "sha256": "12721380eb6455b039e6fba93e2914b6562a47adbb2e6387a97ce0e2902b3b90",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_completed.json#json"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_interrupted.json",
     "origin": "json",
-    "sha256": "b9a98b56c50a4ba61fb0e07470e074819e20daf3ecb3ca6135292d3172d8cd82",
+    "sha256": "361a6da2afb67360e48baaf28d1944644864ca18a9705f5b9e7e56b39cbf9be3",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_interrupted.json#json"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_requested.json",
     "origin": "json",
-    "sha256": "b110529a0943e0cd74c1d3f315adad2b1ac0b3327e5e1601514f23674c06ee27",
+    "sha256": "8b3a2ebd0e11a190b581c1197003ef37f2d53ad2551dc86b12561388a141084b",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_requested.json#json"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_started.json",
     "origin": "json",
-    "sha256": "0bfbe45577e56e190b29ce2e39f2223f5f40ca75fa0ca8495ae3b17a05c95562",
+    "sha256": "9447fa6059830ece7f249f9a445e0c703b85f62e1464207feadf9b89e98613d0",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_started.json#json"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_format.applied.json",
     "origin": "json",
-    "sha256": "da9c493746b2e2eb8c3d1578225459a4a5ddb2be3d1299764d22d3938658b809",
+    "sha256": "ff84d7aa742f42ea360aef7339f9969d411bee25f15ce788f7d386718aac1380",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_format.applied.json#json"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_git.clone.completed.json",
     "origin": "json",
-    "sha256": "258b999500386d237042a1007eafde9581f20c1a244a863bbeefcc1f79e2b721",
+    "sha256": "89d05911f56429b8e906fba6a5cd4b576a2c8019c9df194f0cb625fea86a2431",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_git.clone.completed.json#json"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_lsp.server.lifecycle_changed.json",
     "origin": "json",
-    "sha256": "beaba16f528930e0a56e19c0bd0f428271fba8a98304cdc37ed584ac1e2270a2",
+    "sha256": "0590d7a00add2c57cd42ec08da91e4615376fd1eb6f520b8f1eb80a5efd0f7a1",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_lsp.server.lifecycle_changed.json#json"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_model.catalog_refreshed.json",
     "origin": "json",
-    "sha256": "5f559f65ec48f496f800ef154d681941529c4f25de4d5a9f48e1756594bd4ad0",
+    "sha256": "625ad0675d82b1f4b1a30f0f29d2ed9b21c9dd5480f38bc5e1cabfb8efedebaf",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_model.catalog_refreshed.json#json"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_project.added.json",
     "origin": "json",
-    "sha256": "c800dc3457af5d5f1e10f18e29a694b1711048863f10134bbdf39baa04d0e064",
+    "sha256": "fe8cb7ecbf1faa305a300b297c844385c115e6432c8869c39fae74dc9fbaa603",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_project.added.json#json"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_project.created.json",
     "origin": "json",
-    "sha256": "9f8f6b9f0c3a7480e3964c1f00c0a74dc41d7e96a76412be9789a5b0d3d7fffb",
+    "sha256": "9e5067637d36a8fc09a8246f7f0d2a6e9c410d5bb3f0a07b194b3a858455081d",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_project.created.json#json"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_wizard.deferred_payload.loaded.json",
     "origin": "json",
-    "sha256": "dc37c39c0646dfc932b2706df97700dd42619136c45b390627bbe4d5cc299518",
+    "sha256": "df0b99d1b7f3457a4987e718bcce761d68894364fa9c281ce50cbc858b816adb",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_wizard.deferred_payload.loaded.json#json"
   },
   {
     "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_wizard.opened.json",
     "origin": "json",
-    "sha256": "8854159b50a957e92fdd598aba59944f96701de11d9165e02355604e13a2a408",
+    "sha256": "9d23795290f5007c7c8f931129e5bb9e268702bc77c6ddff174d767ca52afb86",
     "reason": "Reviewed audit instance/source-lineage data; timestamp field mentions are evidence text, not schema declarations.",
     "citation": "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_wizard.opened.json#json"
   },
