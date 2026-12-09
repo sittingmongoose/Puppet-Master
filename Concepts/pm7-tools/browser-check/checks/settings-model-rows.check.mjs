@@ -512,13 +512,16 @@ export const tests = {
 			const ncs = getComputedStyle(nav), padL = parseFloat(ncs.paddingLeft) || 0, padR = parseFloat(ncs.paddingRight) || 0;
 			const track = nav.querySelector(':scope > .rf-bar-track'), tools = nav.querySelector(':scope > .rf-bar-tools'), actions = tools && tools.querySelector('.page-actions');
 			const main = [...document.querySelectorAll('#pm-settings-root .document-main')].find((n) => n.checkVisibility());
-			const mr = main ? main.getBoundingClientRect() : null, tr = track ? track.getBoundingClientRect() : null, tl = tools ? tools.getBoundingClientRect() : null, ar = actions ? actions.getBoundingClientRect() : null;
+			const btns = actions ? [...actions.children].filter((b) => b.getClientRects().length && b.getBoundingClientRect().width > 0) : [];
+			const mr = main ? main.getBoundingClientRect() : null, tr = track ? track.getBoundingClientRect() : null;
+			const ar = btns.length ? { left: Math.min(...btns.map((b) => b.getBoundingClientRect().left)), right: Math.max(...btns.map((b) => b.getBoundingClientRect().right)), top: Math.min(...btns.map((b) => b.getBoundingClientRect().top)), bottom: Math.max(...btns.map((b) => b.getBoundingClientRect().bottom)) } : null;
+			const toolsW = ar ? (parseFloat(getComputedStyle(tools).paddingLeft) || 0) + (ar.right - ar.left) : null;
 			const side = parseFloat(ncs.getPropertyValue('--rf-side')) || 0;
 			const stack = nav.classList.contains('rf-bar-stack');
-			const need = tr && tl ? 2 * tl.width + tr.width + side + padL + padR : null;
+			const need = tr && ar ? 2 * toolsW + tr.width + side + padL + padR : null;
 			const room = need !== null && need <= nav.clientWidth + 0.5;
 			const r2 = (x) => Math.round(x * 100) / 100;
-			const bar = tr && tl && ar ? { stack, room, need: r2(need), navW: r2(nav.clientWidth), side, trackW: r2(tr.width), toolsW: r2(tl.width), gap: r2(ar.left - tr.right), toolsEnd: r2(nb.right - padR - ar.right), inside: tr.left >= nb.left + padL - 0.5, toolsRow: ar.top < tr.bottom && ar.bottom > tr.top } : null;
+			const bar = tr && ar ? { stack, room, need: r2(need), navW: r2(nav.clientWidth), side, trackW: r2(tr.width), toolsW: r2(toolsW), gap: r2(ar.left - tr.right), toolsEnd: r2(nb.right - padR - ar.right), inside: tr.left >= nb.left + padL - 0.5, toolsRow: ar.top < tr.bottom && ar.bottom > tr.top } : null;
 			return {
 				labels: tabs.map((b) => b.textContent.trim()), off: mr ? Math.round((((a.left + z.right) / 2 - (mr.left + mr.right) / 2)) * 100) / 100 : null, bar,
 				lines: new Set(tabs.map((b) => Math.round(b.getBoundingClientRect().top))).size, scroll: nav.scrollWidth - nav.clientWidth,
