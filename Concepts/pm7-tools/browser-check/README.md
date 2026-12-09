@@ -13,13 +13,18 @@ OUT=$(mktemp -d "$HOME/PM-Experiments/pm7-kit.XXXXXX")
 browser-check guide
 browser-check slots
 python3 Concepts/onboarding/opus-5.5/tools/build.py --out "$OUT/build.html"
+git worktree add --no-checkout --detach "$OUT/pre-fo256" 07478bebd1
+git -C "$OUT/pre-fo256" sparse-checkout set Concepts Plans && git -C "$OUT/pre-fo256" checkout --detach
+python3 "$OUT/pre-fo256/Concepts/onboarding/opus-5.5/tools/build.py" --out "$OUT/main.html"
+git worktree remove --force "$OUT/pre-fo256"
 
-browser-check run "$K/checks" --set page="$OUT/build.html" --set sandbox=0 --out "$OUT/normal"
-browser-check run "$K/checks" --set page="$OUT/build.html" --set sandbox=1 --out "$OUT/sandbox"
+browser-check run "$K/checks" --set page="$OUT/build.html" --set main="$OUT/main.html" --set sandbox=0 --out "$OUT/normal"
+browser-check run "$K/checks" --set page="$OUT/build.html" --set main="$OUT/main.html" --set sandbox=1 --out "$OUT/sandbox"
 browser-check run "$K/checks/looks.check.mjs" --set page="$OUT/build.html" --set lookShots=1 --out "$OUT/looks"
 browser-check run "$K/providers" --set page="$OUT/build.html" --out "$OUT/providers"
 ```
 
+- Pass **`--set main=`** to every run of the checks folder. `settings-lsp-gate-boundaries` drives that page, built from 07478bebd1 (before FO-256), to save a project with the retired step boundary, then reopens the project in the build under test. Without it the two normal-surface reopen cases fail. The build takes about a minute and gives sha256 `223150d1…`. Keep one copy and reuse it across runs.
 - Run **provider logins separately**. Run named diagnostics and negative controls explicitly when your patch touches them. The history lists the arguments, expected failure, and any prerequisite builds for each check.
 - Use **one GPU browser per run**. A lane gets at most two browsers and one recording unless the lead gives it more. Check `browser-check slots` before long or parallel runs. Keep a separate output directory and an immutable page copy for each parallel run.
 - Use **local `file://`** by default. For another machine, use its checkout and run the kit on that machine. `--host` needs an HTTP page reachable by the remote browser or a file already on that host with `--host-files`. Keep the page build and check source at the revisions you intend to test.
@@ -70,8 +75,8 @@ Record one check file, not the folder: `widths` changes the viewport, which a re
 
 ```sh
 # copy your base build to $OUT/base.html first
-browser-check run $K/checks --set page=$OUT/base.html --out $OUT/base
-browser-check run $K/checks --set page=$OUT/build.html --out $OUT/tip
+browser-check run $K/checks --set page=$OUT/base.html --set main=$OUT/main.html --out $OUT/base
+browser-check run $K/checks --set page=$OUT/build.html --set main=$OUT/main.html --out $OUT/tip
 browser-check diff $OUT/base $OUT/tip            # opens nothing; lists CHANGED frames with a diff image each
 ```
 

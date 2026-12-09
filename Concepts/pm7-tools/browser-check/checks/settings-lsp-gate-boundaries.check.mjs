@@ -124,7 +124,7 @@ for (const surface of ['normal', 'sandbox']) {
 			await t.check('T3\'s preview keeps no storage, so a project saved on one page never reaches the next (the reopen case cannot happen on this surface)', !store.persistent && !store.local, JSON.stringify(store));
 			return true;
 		}
-		if (!t.args.main) { await t.check('reopen case not run: pass --set main=<a main build that still offers the step boundary>', true); return true; }
+		if (!t.args.main) { await t.check('the reopen case needs a page from before FO-256 that still offers the step boundary: pass --set main=<that build> (the kit README builds it from 07478bebd1)', false, 'no --set main= was given, so this case did not run and cannot pass'); return true; }
 		return false;
 	};
 
