@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3303,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-12T01:19:01Z",
+  "generated_at_utc": "2026-12-12T02:30:34Z",
   "gui_related_units": {
     "count": 3959,
     "units": [
@@ -48062,92 +48062,6 @@
         "error": "event_authority_closure_frozen_pin_stale",
         "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
         "pin": "ledger_sha256"
-      },
-      {
-        "count": 91,
-        "error": "event_authority_closure_token_ledger_stale",
-        "sample": [
-          {
-            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-            "exact_token": "browser.session.navigated"
-          },
-          {
-            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-            "exact_token": "browser.session.resized"
-          },
-          {
-            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-            "exact_token": "chat.message.submitted"
-          },
-          {
-            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-            "exact_token": "chat.plan_todo_updated"
-          },
-          {
-            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-            "exact_token": "chat.subagent_spawned"
-          },
-          {
-            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-            "exact_token": "chat.thread.worktree_bound"
-          },
-          {
-            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-            "exact_token": "context.compaction.failed"
-          },
-          {
-            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-            "exact_token": "context.compaction.started"
-          },
-          {
-            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-            "exact_token": "coordination.debug_mirror_exported"
-          },
-          {
-            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-            "exact_token": "crew.completed"
-          },
-          {
-            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-            "exact_token": "crew.coordination"
-          },
-          {
-            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-            "exact_token": "crew.disbanded"
-          },
-          {
-            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-            "exact_token": "crew.formed"
-          },
-          {
-            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-            "exact_token": "crew.member_added"
-          },
-          {
-            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-            "exact_token": "crew.member_removed"
-          },
-          {
-            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-            "exact_token": "dashboard.widget_added"
-          },
-          {
-            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-            "exact_token": "diag.compaction_immune_overflow"
-          },
-          {
-            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-            "exact_token": "docker.auth.browser_login.cancelled"
-          },
-          {
-            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-            "exact_token": "docker.auth.browser_login.device_code_issued"
-          },
-          {
-            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-            "exact_token": "docker.auth.browser_login.polling"
-          }
-        ]
       },
       {
         "added": [],
