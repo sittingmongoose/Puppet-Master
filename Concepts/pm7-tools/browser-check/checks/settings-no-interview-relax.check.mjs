@@ -214,11 +214,99 @@ for (const surface of ['normal', 'sandbox']) {
 			await open(pid);
 			const again = await look(pid);
 			t.log(`${pid} reopened: ${JSON.stringify(again)}`);
-			await t.check(`(6) ${pid} reopened from its saved Settings (the walk is real)`, again.project === pid && again.source === src && (pid !== STORED || String(again.live) === String(saved.live)), JSON.stringify(again), { hard: true });
+			await t.check(`(6) ${pid} reopened from its saved Settings (the walk is real)`, again.project === pid && again.source === 'local_concept_fixture' && String(again.live) === String(saved.live), JSON.stringify(again), { hard: true });
 			await t.check(`(6) ${pid}: reopened, no value or change marker for ${ID}, and the stored projection holds neither`, none(again) && again.kept && again.kept.settings === false && again.kept.changed === false, JSON.stringify(again));
 		}
 		await open(home);
 		await f.evaluate(([src, stored, prefix]) => { delete PM_SETTINGS_PROJECT_SNAPSHOTS[src]; PM7_SETTINGS_STORE.removeItem(prefix + encodeURIComponent(stored)); PM7_SETTINGS_STORE.removeItem(prefix + encodeURIComponent(src)); }, [SOURCE, STORED, PREFIX]);
+	});
+	T('CEN1 a saved project with a supplied fixture beside it reads its saved Settings and loses the retired switch on that read', async (t) => {
+		const f = await settings(t, surface);
+		const home = await f.evaluate(() => (PM7_SETTINGS_TOME.project() || {}).id || null);
+		await t.check('(8) the page opens on a project (the walk is real)', !!home, String(home), { hard: true });
+		const SIZE = 'general.visual.font-size';
+		const SEED_SIZE = 21;
+		const homeLive = await f.evaluate((live) => PM51.value(live), LIVE);
+		const mine = typeof homeLive === 'boolean' ? !homeLive : homeLive === 'on' ? 'off' : 'on';
+		const cases = [
+			{ pid: 'cen1-saved-example', name: 'a Transfer example', fixture: { example: true }, flags: {}, source: 'local_concept_fixture', seedSize: false },
+			{ pid: 'cen1-saved-seeded', name: 'a project seed it already took', fixture: {}, flags: { settingsSeedInitialized: true }, source: 'local_concept_fixture', seedSize: false },
+			{ pid: 'cen1-saved-seed-new', name: 'a project seed it meets for the first time', fixture: {}, flags: {}, source: 'supplied_concept_fixture', seedSize: true },
+		];
+		await f.evaluate(([id, live, size, seedSize, mine, cases, prefix]) => {
+			const theirs = typeof mine === 'boolean' ? !mine : mine === 'on' ? 'off' : 'on';
+			window.PM_SETTINGS_PROJECT_SNAPSHOTS = window.PM_SETTINGS_PROJECT_SNAPSHOTS || {};
+			for (const c of cases) {
+				PM_SETTINGS_PROJECT_SNAPSHOTS[c.pid] = { label: c.pid, settings: { [id]: true, [live]: theirs, [size]: seedSize }, changed: { [id]: true }, ...c.fixture };
+				PM7_SETTINGS_STORE.setItem(prefix + encodeURIComponent(c.pid), JSON.stringify({ schema_version: 'pm7.settings.project_projection.v1', settings: { [id]: true, [live]: mine }, changed: { [id]: true, [live]: true }, ...c.flags }));
+			}
+		}, [ID, LIVE, SIZE, SEED_SIZE, mine, cases, PREFIX]);
+		const open = (pid) => f.evaluate((p) => { window.PM_ACTIVE_PROJECT_ID = p; PM12_KIMI.reloadProject(); }, pid).then(() => sleep(700));
+		const look = (pid) => f.evaluate(([id, live, size, p, prefix]) => {
+			const st = PM12_KIMI.getState();
+			const has = (o, k) => !!(o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k));
+			let kept = null; try { kept = JSON.parse(PM7_SETTINGS_STORE.getItem(prefix + encodeURIComponent(p)) || 'null'); } catch (_) { kept = 'unreadable'; }
+			const fx = (window.PM_SETTINGS_PROJECT_SNAPSHOTS || {})[p];
+			return {
+				project: (PM7_SETTINGS_TOME.project() || {}).id || null, source: st.settingsProjectionSource,
+				stored: has(st.settings, id), changed: has(st.changed, id), value: PM51.value(id) === undefined ? null : PM51.value(id),
+				live: PM51.value(live), size: PM51.value(size),
+				kept: kept && typeof kept === 'object' ? { settings: has(kept.settings, id), changed: has(kept.changed, id), live: kept.settings ? kept.settings[live] : undefined } : kept,
+				fixture: fx ? has(fx.settings, id) && has(fx.changed, id) : null,
+			};
+		}, [ID, LIVE, SIZE, pid, PREFIX]);
+		for (const c of cases) {
+			await open(c.pid);
+			const r = await look(c.pid);
+			t.log(`${c.pid} opened: ${JSON.stringify(r)}`);
+			await t.check(`(8) ${c.pid} (${c.name} beside its saved Settings) is the active project (the walk is real)`, r.project === c.pid, JSON.stringify(r), { hard: true });
+			await t.check(`(8) ${c.pid}: the read says where its values came from (${c.source})`, r.source === c.source, JSON.stringify(r));
+			await t.check(`(8) ${c.pid}: its saved projection no longer holds ${ID} once read`, r.kept && typeof r.kept === 'object' && r.kept.settings === false && r.kept.changed === false, JSON.stringify(r.kept));
+			await t.check(`(8) ${c.pid}: it opens with no value and no change marker for ${ID}`, r.stored === false && r.changed === false && r.value === null, JSON.stringify(r));
+			await t.check(`(8) ${c.pid}: the saved value of ${LIVE} wins over the fixture's`, String(r.live) === String(mine) && r.kept && String(r.kept.live) === String(mine), JSON.stringify(r));
+			if (c.seedSize) await t.check(`(8) ${c.pid}: the seed fills ${SIZE}, which the saved Settings never held`, String(r.size) === String(SEED_SIZE), JSON.stringify(r));
+			else await t.check(`(8) ${c.pid}: the fixture's ${SIZE} stays out of the saved Settings`, String(r.size) !== String(SEED_SIZE), JSON.stringify(r));
+			await t.check(`(8) ${c.pid}: the supplied fixture is input and keeps what it held`, r.fixture === true, JSON.stringify(r));
+		}
+		await open(home);
+		await f.evaluate(([cases, prefix]) => { for (const c of cases) { delete PM_SETTINGS_PROJECT_SNAPSHOTS[c.pid]; PM7_SETTINGS_STORE.removeItem(prefix + encodeURIComponent(c.pid)); PM7_SETTINGS_STORE.removeItem('pm7:settings:tome-loaded:v1:' + encodeURIComponent(c.pid)); } }, [cases, PREFIX]);
+	});
+	T('CEN1 a saved project opened as a Copy settings destination loses the retired switch on that read', async (t) => {
+		const f = await settings(t, surface);
+		const DEST = 'old-portfolio';
+		const homeLive = await f.evaluate((live) => PM51.value(live), LIVE);
+		const mine = typeof homeLive === 'boolean' ? !homeLive : homeLive === 'on' ? 'off' : 'on';
+		await f.evaluate(([id, live, dest, mine, prefix]) => {
+			const theirs = typeof mine === 'boolean' ? !mine : mine === 'on' ? 'off' : 'on';
+			window.PM_SETTINGS_PROJECT_SNAPSHOTS = window.PM_SETTINGS_PROJECT_SNAPSHOTS || {};
+			PM_SETTINGS_PROJECT_SNAPSHOTS[dest] = { label: dest, settings: { [id]: true, [live]: theirs }, changed: { [id]: true }, example: true };
+			PM7_SETTINGS_STORE.setItem(prefix + encodeURIComponent(dest), JSON.stringify({ schema_version: 'pm7.settings.project_projection.v1', settings: { [id]: true, [live]: mine }, changed: { [id]: true, [live]: true }, settingsSeedInitialized: true }));
+		}, [ID, LIVE, DEST, mine, PREFIX]);
+		await f.locator('#tab-projects').click();
+		const row = f.locator('#pjxc .pjxc-row[data-pid="' + DEST + '"]');
+		if (!await row.isVisible()) await f.locator('[data-c-key="g:archived"]').click();
+		await row.click();
+		await f.locator('[data-c-key="h:more"]').click();
+		await f.getByRole('menu', { name: 'More for ' + DEST, exact: true }).getByText('Copy settings from another Project…', { exact: true }).click();
+		const start = f.locator('#panel-settings.active .o55-xfer-start [data-action="pm51-transfer-start"][data-mode="copy"]');
+		await start.waitFor({ state: 'visible', timeout: 15000 });
+		await sleep(700);
+		const r = await f.evaluate(([id, live, dest, prefix]) => {
+			const has = (o, k) => !!(o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k));
+			let kept = null; try { kept = JSON.parse(PM7_SETTINGS_STORE.getItem(prefix + encodeURIComponent(dest)) || 'null'); } catch (_) { kept = 'unreadable'; }
+			const fx = (window.PM_SETTINGS_PROJECT_SNAPSHOTS || {})[dest];
+			return {
+				open: (PM7_SETTINGS_TOME.project() || {}).id || null, panel: !!document.querySelector('#panel-settings.active'),
+				kept: kept && typeof kept === 'object' ? { settings: has(kept.settings, id), changed: has(kept.changed, id), live: kept.settings ? kept.settings[live] : undefined } : kept,
+				fixture: fx ? has(fx.settings, id) && has(fx.changed, id) : null,
+			};
+		}, [ID, LIVE, DEST, PREFIX]);
+		t.log(`${DEST} as the Copy settings destination: ${JSON.stringify(r)}`);
+		await t.check(`(8) Copy settings for ${DEST} opens Settings Transfer with ${DEST} as its destination, not the open project (the walk is real)`, r.panel && r.open !== DEST, JSON.stringify(r), { hard: true });
+		await t.check(`(8) ${DEST}: its saved projection no longer holds ${ID} once read as the destination`, r.kept && typeof r.kept === 'object' && r.kept.settings === false && r.kept.changed === false, JSON.stringify(r.kept));
+		await t.check(`(8) ${DEST}: its saved value of ${LIVE} is kept`, r.kept && String(r.kept.live) === String(mine), JSON.stringify(r.kept));
+		await t.check(`(8) ${DEST}: the supplied fixture is input and keeps what it held`, r.fixture === true, JSON.stringify(r));
+		await f.evaluate(([dest, prefix]) => { delete PM_SETTINGS_PROJECT_SNAPSHOTS[dest]; PM7_SETTINGS_STORE.removeItem(prefix + encodeURIComponent(dest)); }, [DEST, PREFIX]);
 	});
 	T('CEN1 rolling back an older Settings copy never brings the retired switch back', async (t) => {
 		const f = await settings(t, surface);
