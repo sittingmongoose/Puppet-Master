@@ -21073,7 +21073,7 @@ gui_related: true
 gui_classification_reason: This unit defines user-visible timestamp display and hover/detail behavior.
 split_recommended: false
 depends_on: []
-unblocks: [CV-254, CV-600, CV-601, CV-602, CV-603, CV-604, CV-608, CV-609, CV-610, CV-611, CV-612, CV-613, CV-680, CV-681, CV-682, CV-683]
+unblocks: [CV-254, CV-600, CV-601, CV-602, CV-603, CV-604, CV-608, CV-609, CV-610, CV-611, CV-612, CV-613, CV-615, CV-616, CV-680, CV-681, CV-682, CV-683]
 acceptance_criteria:
   - "Temporal records distinguish source_occurred_at, observed_at, and recorded_at."
   - "Persisted timestamps are UTC ISO-8601 values with Z."
@@ -36295,7 +36295,7 @@ canonical_text: |-
   Current selected assignment (2026-11-19): worktree.created@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2433. Its event history selects RP-WORKTREE-TOMBSTONE-365D@1.0.0; Plans/storage-plan.md#SP-595 owns the event policy's existing anchors, counts, holds and deletion rules. Separate stored-value assignment: dt_worktree_created_source uses RP-RUNTIME-365D@1.0.0 under Plans/Decision_Log.md#DL-507; this assigns that stored value, not event history. Separate checkpoint assignment: dt_worktree_created_checkpoint uses RP-PROJECTION-3GEN@1.0.0 under its existing Plans/storage-plan.md#SP-595 contract; checkpoint retention grants no event/source deletion. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.
 gui_related: false
 gui_classification_reason: Technical event persistence and contract custody.
-depends_on: [DL-045]
+depends_on: [DL-045, CV-253]
 unblocks: []
 acceptance_criteria:
   - Exact family contract and closed schema are checked without granting admission.
@@ -36339,7 +36339,7 @@ canonical_text: |-
   Current selected assignment (2026-11-19): worktree.deleted@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2434. Its event history selects RP-WORKTREE-TOMBSTONE-365D@1.0.0; Plans/storage-plan.md#SP-596 owns the event policy's existing anchors, counts, holds and deletion rules. Separate stored-value assignment: dt_worktree_deleted_source uses RP-WORKTREE-TOMBSTONE-365D@1.0.0 under Plans/Decision_Log.md#DL-507; this assigns that stored value, not event history. Separate checkpoint assignment: dt_worktree_deleted_checkpoint uses RP-PROJECTION-3GEN@1.0.0 under its existing Plans/storage-plan.md#SP-596 contract; checkpoint retention grants no event/source deletion. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.
 gui_related: false
 gui_classification_reason: Technical event persistence and contract custody.
-depends_on: [DL-045]
+depends_on: [DL-045, CV-253]
 unblocks: []
 acceptance_criteria:
   - Exact family contract and closed schema are checked without granting admission.

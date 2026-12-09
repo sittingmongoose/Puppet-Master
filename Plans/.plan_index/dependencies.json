@@ -38351,7 +38351,17 @@
     {
       "edge_type": "depends_on",
       "from": "CV-615",
+      "to": "CV-253"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CV-615",
       "to": "DL-045"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CV-616",
+      "to": "CV-253"
     },
     {
       "edge_type": "depends_on",
@@ -157046,6 +157056,16 @@
     {
       "edge_type": "unblocks",
       "from": "CV-253",
+      "to": "CV-615"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "CV-253",
+      "to": "CV-616"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "CV-253",
       "to": "CV-680"
     },
     {
@@ -166194,7 +166214,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-09T23:10:13Z",
+  "generated_at_utc": "2026-12-09T23:22:31Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -330372,12 +330392,12 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28047,
+    "depends_on_edge_count": 28049,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31306,
+    "edge_count": 31310,
     "node_count": 9657,
     "true_cycle_component_count": 0,
-    "unblocks_edge_count": 3259,
+    "unblocks_edge_count": 3261,
     "unresolved_reference_count": 0
   },
   "unresolved_references": []
