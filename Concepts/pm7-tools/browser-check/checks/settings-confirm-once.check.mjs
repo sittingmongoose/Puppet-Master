@@ -349,6 +349,17 @@ function noteSkip(t, bag, kind, place, key, name, label, res) {
 	t.log(`unvisited ${kind}: ${place} [${key}] ${name}${label ? ' / ' + label : ''} (press ${ms == null ? '?' : ms + 'ms'}: ${why})`);
 }
 
+async function backToPlace(f, ws, tab, place) {
+	const here = await f.evaluate((w) => { const b = document.querySelector(`[data-continuous-workspace-body="${w}"]`); return !!b && b.getAttribute('data-workspace-mounted') === 'true' && b.getClientRects().length > 0; }, ws).catch(() => false);
+	if (here) return;
+	const dom = place.split('/')[0];
+	if (!(await openChapter(f, dom))) return;
+	await f.locator(`#pm-settings-root .workspace-tab[data-workspace="${ws}"]`).click({ timeout: 8000 }).catch(() => {});
+	await f.waitForFunction((id) => { const body = document.querySelector(`[data-continuous-workspace-body="${id}"]`); return !!(body && body.getAttribute('data-workspace-mounted') === 'true'); }, ws, { timeout: 8000 }).catch(() => {});
+	if (tab) await openManagerTab(f, ws, tab);
+	await expand(f, ws);
+}
+
 async function scan(t, f, ws, tab, place, bag, seen, limits) {
 	let candidates = 0;
 	for (let i = 0; i < limits.buttons; i++) {
@@ -359,7 +370,7 @@ async function scan(t, f, ws, tab, place, bag, seen, limits) {
 		const pr = await press(f, 'data-fo154btn');
 		if (!pr.ok) { noteSkip(t, bag, 'confirm', place, picked.key, picked.name, null, pr); break; }
 		if (await dialogShown(f)) await judge(t, f, bag, `${place} / ${picked.name.slice(0, 50)}`);
-		else { await dismiss(f); await closeOpened(t, f, `${place} / ${picked.name.slice(0, 50)}`); }
+		else { await dismiss(f); await closeOpened(t, f, `${place} / ${picked.name.slice(0, 50)}`); await backToPlace(f, ws, tab, place); }
 	}
 	for (let m = 0; m < limits.menus; m++) {
 		const more = await pick(f, ws, tab, 'more', [...seen], 'data-fo154more');
@@ -382,7 +393,7 @@ async function scan(t, f, ws, tab, place, bag, seen, limits) {
 			const row = await rowPress(f, 'data-fo154more', item.label);
 			if (!row.ok) { noteSkip(t, bag, 'menu row', place, more.key, more.name, item.label, row); continue; }
 			if (await dialogShown(f)) await judge(t, f, bag, `${place} / ${more.name.slice(0, 40)} / ${item.label.slice(0, 40)}`);
-			else { await dismiss(f); await closeOpened(t, f, `${place} / ${more.name.slice(0, 40)} / ${item.label.slice(0, 40)}`); }
+			else { await dismiss(f); await closeOpened(t, f, `${place} / ${more.name.slice(0, 40)} / ${item.label.slice(0, 40)}`); await backToPlace(f, ws, tab, place); }
 		}
 		await dismiss(f);
 		await closeOpened(t, f, place);

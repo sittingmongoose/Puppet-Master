@@ -14,9 +14,6 @@
 // B-13: Adjust NieR's preview tile draws the World's layers: installing or removing Particles, Sweep line or Ground
 //   changes the tile's painted pixels (Ground did; Particles and Sweep line drew nothing). Every capture is a still one
 //   (two in a row agree), so the app's own Scan sweep crossing the tile is never read as a change.
-// B-16: Customize Pip keeps its picture in view: scrolled to the end of the sheet, the stage itself (with the
-//   five-seat team) stays in view inside the sheet's box and no separate dock copy shows; back at the top the dock
-//   is gone too.
 // B-12: Customize Pip's sound can be heard: "Hear Pip's chirp" sounds one chirp (judged by the sound engine's own log,
 //   O55.sound.log: browser-check mutes the output) while sound is on, even with "Pip chirps in the app" off; Play
 //   chirps as the team works while that part is on; with the part off, a line under Play says Play is silent.

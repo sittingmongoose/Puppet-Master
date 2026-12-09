@@ -270,7 +270,6 @@ for (const surface of ['normal', 'sandbox']) {
 		await f.locator('.overlay .dialog').last().waitFor({ state: 'visible', timeout: 8000 });
 		const addText = await dialogText(); seen.push(['Add memory', addText]); await shut();
 		await t.check('Add memory says where a note applies: "Only chats in … use it."', /Where it’s available/.test(addText) && /Only chats in .+ use it\./.test(addText), `add "${addText.slice(0, 200)}"`);
-		// Goals (the Templates tab is retired with the old Goal: a Goal has no template), and Personas' Add a persona menu (Import's line)
 		await go(t, f, 'memory', 'goals');
 		await tab(t, f, 'goals', 'Goals');
 		seen.push(['Goals', (await f.locator(BODY('goals')).innerText()).replace(/\s+/g, ' ')]);
