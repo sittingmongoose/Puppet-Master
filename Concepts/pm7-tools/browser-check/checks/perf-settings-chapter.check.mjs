@@ -1490,6 +1490,7 @@ export function armFling(route) {
 		R.wheel=performance.now();R.wheelEpoch=performance.timeOrigin+e.timeStamp;R.wheelPending=pendingNow();
 		R.wheelTargetPending=targetPendingNow();
 		R.wheelTop=root.querySelector('#settings-document')?.scrollTop??null;
+		const doc=root.querySelector('#settings-document')?.getBoundingClientRect();R.wheelBox=doc?{x:doc.left,y:doc.top,width:doc.width,height:doc.height}:null;
 		const ae=document.activeElement;R.wheelFocus=ae===document.body?'body':ae?ae.tagName.toLowerCase()+(ae.id?'#'+ae.id:''):'none';
 	};
 	const kind=route==='end'||route==='end-text'||route==='home'?'keydown':'wheel';
@@ -1499,6 +1500,11 @@ export function armFling(route) {
 	R.stop=()=>{mo.disconnect();root.removeEventListener('animationstart',entrance,true);window.removeEventListener('scroll',scroll,true);window.removeEventListener(kind,wheel,{capture:true,passive:true});};
 }
 
+export async function inputDocBox(f, surface, at, fallback) {
+	if (!at) return fallback;
+	const off = surface === 'sandbox' ? await f.frameElement().then((h) => h.boundingBox()).catch(() => null) : null;
+	return { x: (off ? off.x : 0) + at.x, y: (off ? off.y : 0) + at.y, width: at.width, height: at.height };
+}
 export async function runFlingLook(t, f, look, surface, route, hooks = {}) {
 	/* FO-245 round 2: one attempt drives the whole route (General, then Code, then the wheel or End) with a fresh page
 	   recorder and film; retryFling can repeat a clean attempt within the same budget */
@@ -1562,11 +1568,12 @@ export async function runFlingLook(t, f, look, surface, route, hooks = {}) {
 			await f.waitForFunction(()=>new Promise(res=>{const sc=document.querySelector('#pm-settings-root #settings-document');let top=sc&&sc.scrollTop,t0=performance.now();const step=()=>{if(!sc)return res(true);if(sc.scrollTop!==top){top=sc.scrollTop;t0=performance.now();}if(performance.now()-t0>=1000)return res(true);requestAnimationFrame(step);};requestAnimationFrame(step);}),null,{timeout:15000}).catch(()=>{});
 			frames=await film.stop();
 			const r=await f.evaluate(()=>{const {stop,...r}=window.__pscFling;return r;});
+			const docBox=await inputDocBox(f,surface,r.wheelBox,box);
 			const view=t.page.viewportSize()||await t.page.evaluate(()=>({width:innerWidth,height:innerHeight}));
 			const dom=await f.evaluate(domBands,{bands:FLING_FILM.bands,inset:FLING_FILM.inset,line:FLING_FILM.entrance.line,sourceTop:r.sourceTop??r.start??0}).catch(()=>null);
-			const px=flingFilm(frames,{box,view,wheel:r.wheelEpoch,commit:r.commitEpoch,enter:r.enterEpoch,dom});
+			const px=flingFilm(frames,{box:docBox,view,wheel:r.wheelEpoch,commit:r.commitEpoch,enter:r.enterEpoch,dom});
 			t.log(`${look} ${surface} ${route} fling attempt ${k}: ${r.pending} pending at commit, target pending ${r.targetPending}; at input delivery ${r.wheel?`${r.wheelPending} pending, target pending ${r.wheelTargetPending}`:'no input seen'}; moved ${r.moved} px (${r.height} px view), target in view ${!!r.targetInView}; empty at scroll-frame rAF: ${r.empty.join(',')||'none'}; screencast: ${px.frames} frames, first destination ${px.dest?`frame ${px.dest.i} at ${px.dest.dt} ms${px.dest.bad?' BLANK':''}`:'none'}, ${px.bad?px.bad.length:'?'} blank or unfilled from the commit, ${px.entering??'?'} held as the chapter entrance; visible content per band (DOM) at the source view ${dom&&dom.source?dom.source.join(''):'unread'} (scrollTop ${dom?`${dom.readAt} for ${dom.sourceTop}`:'?'}), settled ${dom&&dom.settled?dom.settled.join(''):'unread'} (scrollTop ${dom?dom.settledAt:'?'}); first visible content in band 0 at the source view: ${dom&&dom.sourceWho?dom.sourceWho[0]||'none':'unread'}, settled: ${dom&&dom.settledWho?dom.settledWho[0]||'none':'unread'}`);
-			t.log(`${look} ${surface} ${route} attempt ${k} screencast timeline (document box ${[box.x,box.y,box.width,box.height].map(Math.round).join(',')}; ms from the input: band detail per mille, ! blank or unfilled, ~ held as the chapter entrance): ${px.timeline||'none'}`);
+			t.log(`${look} ${surface} ${route} attempt ${k} screencast timeline (document box ${[docBox.x,docBox.y,docBox.width,docBox.height].map(Math.round).join(',')}; ms from the input: band detail per mille, ! blank or unfilled, ~ held as the chapter entrance): ${px.timeline||'none'}`);
 			return {r,px};
 		} finally {await t.page.evaluate(()=>document.getElementById('psc-vsync-marker')?.remove()).catch(()=>{});if(film&&!frames.length)await film.stop().catch(()=>{});await client.detach().catch(()=>{});await f.evaluate(()=>window.__pscFling.stop());}
 	};
@@ -1642,7 +1649,7 @@ export async function pgdnRoute(t, surface, opts = {}) {
 			const hold = { n: `${look} ${n}`, attempts: [], r: null };
 			for (let k = 1; k <= FLING_RETRY.attempts; k++) {
 				await f.locator('#pm-settings-root .domain-link[data-domain="general"]').first().click(); await t.page.waitForTimeout(700);
-				const box = await f.locator('#settings-document').boundingBox();
+				let box = await f.locator('#settings-document').boundingBox();
 				const client = await t.page.context().newCDPSession(t.page); let film, frames = [], r = null;
 				try {
 					await t.page.evaluate(()=>{const d=document.createElement('div');d.id='psc-vsync-marker';d.setAttribute('aria-hidden','true');Object.assign(d.style,{position:'fixed',right:'0',top:'0',width:'2px',height:'2px',background:'currentColor',willChange:'opacity',pointerEvents:'none',zIndex:'2147483647'});document.documentElement.appendChild(d);d.animate([{opacity:.5},{opacity:1}],{duration:1000,iterations:Infinity,direction:'alternate'});});
@@ -1651,6 +1658,7 @@ export async function pgdnRoute(t, surface, opts = {}) {
 					const off=surface==='sandbox'?await f.frameElement().then((h)=>h.boundingBox()).catch(()=>null):null;
 					const at=await f.evaluate(()=>{const d=document.querySelector('#pm-settings-root #settings-document'),v=d.getBoundingClientRect();const own='button, a, input, select, textarea, label, summary, [tabindex], [contenteditable], [data-action], .is-clickable, [role="button"], [role="link"], [role="tab"], [role="option"], [role="menuitem"], [role="switch"], [role="checkbox"]';let p=null;for(const q of ['.pm51-section-title','.setting-label','p']){p=[...d.querySelectorAll(q)].find(x=>{const r=x.getBoundingClientRect(),o=x.closest(own);return r.height>8&&r.width>40&&r.top>=v.top+40&&r.bottom<v.bottom-40&&!(o&&d.contains(o))&&x.textContent.trim().length>8&&getComputedStyle(x).visibility==='visible'&&getComputedStyle(x).display!=='none';});if(p)break;}if(!p)return null;const r=p.getBoundingClientRect();return {x:r.left+Math.min(20,r.width/3),y:r.top+r.height/2};});
 					if(at){await t.page.mouse.click((off?off.x:0)+at.x,(off?off.y:0)+at.y);await t.page.waitForTimeout(200);}
+					box = (await f.locator('#settings-document').boundingBox()) || box;
 					await f.evaluate(()=>{const sc=document.querySelector('#pm-settings-root #settings-document');const R=window.__pscPgdn={keys:0,top0:sc.scrollTop};
 						R.key=e=>{if(e.key!=='PageDown'||!e.isTrusted)return;if(!R.keys){R.at=performance.timeOrigin+performance.now();R.focus=document.activeElement===document.body?'body':(document.activeElement?.tagName||'none').toLowerCase();R.coldAtKey=sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]').length;}R.keys++;};
 						window.addEventListener('keydown',R.key,{capture:true,passive:true});
