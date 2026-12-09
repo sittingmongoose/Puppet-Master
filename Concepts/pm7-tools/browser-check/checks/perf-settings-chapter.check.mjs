@@ -1959,7 +1959,7 @@ export async function flingRoute(t, surface, route, opts = {}) {
 		await runFlingLook(t, f, look, surface, route, hooks);
 	}
 }
-export const JUMP_STILL = { cases: [['code', 'ai', 3], ['general', 'code', 3.5], ['general', 'code', 4], ['code', 'general', 2.5]], tol: 2, soon: 150, settle: 1200, wait: 200 };
+export const JUMP_STILL = { cases: [['code', 'ai', 3], ['general', 'code', 3.5], ['general', 'code', 4], ['code', 'general', 2.5]], tol: 2, soon: 150, settle: 1200, wait: 200, frames: 30, least: 6, span: 600 };
 export function jumpStillShifts(a, b, tol = JUMP_STILL.tol) {
 	if (!a || !b) return null;
 	const out = [];
@@ -1971,20 +1971,25 @@ export function jumpStillShifts(a, b, tol = JUMP_STILL.tol) {
 	}
 	return out;
 }
+export function jumpStillWorst(s0, frames) {
+	let worst = null, at = -1, size = 0;
+	(frames || []).forEach((f, i) => { const s = jumpStillShifts(s0, f) || []; const m = s.reduce((a, x) => Math.max(a, Math.abs(x.d)), 0); if (m > size) { worst = s; at = i; size = m; } });
+	return { worst, at, sampled: (frames || []).length };
+}
 export function jumpStillVerdict(list, surface) {
 	const rows = list.map((c) => {
-		const soon = jumpStillShifts(c.s0, c.s1), settled = jumpStillShifts(c.s0, c.s2);
+		const soon = jumpStillShifts(c.s0, c.s1), settled = jumpStillShifts(c.s0, c.s2), painted = jumpStillWorst(c.s0, c.frames);
 		const name = `FO-265 a ${c.mult}x view wheel into a fresh ${c.ch} leaves every row in view where the jump put it (${surface})`;
 		if (!c.s0) return { name, ok: false, detail: `no jump frame sampled (${c.note || 'no scroll of half a view after the wheel'})` };
 		const show = (s) => s.length ? s.slice(0, 4).map((x) => `${x.id} ${x.was}->${x.now} (${x.d})`).join(', ') : 'none';
-		return { name, ok: !!soon && !!settled && !soon.length && !settled.length,
-			detail: `${Object.keys(c.s0.rows).length} rows in view at the jump frame (scrollTop ${c.s0.top}, ${c.s0.above} pending above, ${c.s0.inView} pending in view); after ${JUMP_STILL.soon} ms scrollTop ${c.s1 ? c.s1.top : '-'}, moved ${soon ? show(soon) : 'not sampled'}; settled scrollTop ${c.s2 ? c.s2.top : '-'}, moved ${settled ? show(settled) : 'not sampled'}` };
+		return { name, ok: !!soon && !!settled && !soon.length && !settled.length && painted.sampled > 0 && !painted.worst,
+			detail: `${Object.keys(c.s0.rows).length} rows in view at the jump frame (scrollTop ${c.s0.top}, ${c.s0.above} pending above, ${c.s0.inView} pending in view); after ${JUMP_STILL.soon} ms scrollTop ${c.s1 ? c.s1.top : '-'}, moved ${soon ? show(soon) : 'not sampled'}; settled scrollTop ${c.s2 ? c.s2.top : '-'}, moved ${settled ? show(settled) : 'not sampled'}; ${painted.sampled} painted frames sampled after the jump frame, ${painted.worst ? `frame ${painted.at + 1} moved ${show(painted.worst)}` : 'none moved'}` };
 	});
 	rows.push({ name: `FO-265 at least one jump was delivered with lists of the chapter still pending (${surface})`, ok: list.some((c) => c.pending > 0),
 		detail: list.map((c) => `${c.ch} ${c.mult}x: ${c.pending ?? 'no wheel'} pending at the wheel, ${c.s0 ? c.s0.above : '-'} above the view at the jump frame`).join('; ') });
 	return rows;
 }
-export function jumpStillRecorder({ soon }) {
+export function jumpStillRecorder({ soon, frames, least, span }) {
 	const root = document.getElementById('pm-settings-root');
 	const docY = (n) => { let y = 0; for (; n; n = n.offsetParent) y += n.offsetTop; return y; };
 	const sample = (sc) => {
@@ -1994,13 +1999,22 @@ export function jumpStillRecorder({ soon }) {
 		for (const l of sc.querySelectorAll('[data-o55-fill="pending"]')) { const s = l.closest('[data-section-id]'); if (!s || !s.offsetParent) continue; const y = docY(s) - base; if (y + s.offsetHeight <= 0) above++; else if (y < h) inView++; }
 		return { top: Math.round(sc.scrollTop), rows, above, inView };
 	};
-	const R = window.__pscJump = { wheel: 0, from: 0, armed: false, s0: null, s1: null, sample: () => { const sc = root.querySelector('#settings-document'); return sc ? sample(sc) : null; } };
+	const R = window.__pscJump = { wheel: 0, from: 0, armed: false, s0: null, s1: null, frames: [], sample: () => { const sc = root.querySelector('#settings-document'); return sc ? sample(sc) : null; } };
 	const wheel = (e) => { if (!e.isTrusted || R.wheel) return; const sc = root.querySelector('#settings-document'); R.wheel = performance.now(); R.from = sc ? sc.scrollTop : 0; R.pending = sc ? sc.querySelectorAll('[data-o55-fill="pending"]').length : 0; };
 	const scroll = (e) => {
 		const sc = e.target;
 		if (sc.id !== 'settings-document' || !R.wheel || R.armed || Math.abs(sc.scrollTop - R.from) < sc.clientHeight * 0.5) return;
 		R.armed = true;
-		requestAnimationFrame(() => { R.s0 = sample(sc); setTimeout(() => { R.s1 = sample(sc); }, soon); });
+		const ro = new ResizeObserver(() => {
+			ro.disconnect();
+			R.s0 = sample(sc);
+			const t0 = performance.now(), mc = new MessageChannel();
+			setTimeout(() => { R.s1 = sample(sc); }, soon);
+			mc.port1.onmessage = () => { if (R.frames.length < frames) R.frames.push(sample(sc)); };
+			const tick = () => { if (R.frames.length >= frames || (R.frames.length >= least && performance.now() - t0 > span)) return; mc.port2.postMessage(0); requestAnimationFrame(tick); };
+			requestAnimationFrame(tick);
+		});
+		ro.observe(sc);
 	};
 	window.addEventListener('wheel', wheel, { capture: true, passive: true });
 	window.addEventListener('scroll', scroll, true);
@@ -2026,15 +2040,15 @@ export async function jumpStillRoute(t, surface) {
 			await f.waitForFunction((c) => document.querySelector('#pm-settings-root .domain-link.active')?.dataset.domain === c, ch, { timeout: 5000 }).catch(() => {});
 			await t.page.waitForTimeout(JUMP_STILL.wait);
 			const box = await f.locator('#settings-document').boundingBox();
-			await f.evaluate(jumpStillRecorder, { soon: JUMP_STILL.soon });
+			await f.evaluate(jumpStillRecorder, { soon: JUMP_STILL.soon, frames: JUMP_STILL.frames, least: JUMP_STILL.least, span: JUMP_STILL.span });
 			await t.page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
 			await t.page.mouse.wheel(0, Math.round(box.height * mult));
 			await f.waitForFunction(() => !!window.__pscJump.s1 || (window.__pscJump.wheel && performance.now() - window.__pscJump.wheel > 3000), null, { timeout: 6000 }).catch(() => {});
 			await f.waitForFunction(still, null, { timeout: 8000 }).catch(() => {});
 			await t.page.waitForTimeout(JUMP_STILL.settle);
-			const c = await f.evaluate(() => { const R = window.__pscJump; R.stop(); return { s0: R.s0, s1: R.s1, s2: R.s0 ? R.sample() : null, pending: R.wheel ? R.pending : null, note: R.wheel ? '' : 'no wheel seen' }; });
+			const c = await f.evaluate(() => { const R = window.__pscJump; R.stop(); return { s0: R.s0, s1: R.s1, frames: R.frames, s2: R.s0 ? R.sample() : null, pending: R.wheel ? R.pending : null, note: R.wheel ? '' : 'no wheel seen' }; });
 			list.push({ ch, mult, ...c });
-			t.log(`${look} ${surface} jump ${ch} ${mult}x: ${JSON.stringify({ s0: c.s0 && { top: c.s0.top, above: c.s0.above, inView: c.s0.inView, rows: Object.keys(c.s0.rows).length }, soon: jumpStillShifts(c.s0, c.s1), settled: jumpStillShifts(c.s0, c.s2) })}`);
+			t.log(`${look} ${surface} jump ${ch} ${mult}x: ${JSON.stringify({ s0: c.s0 && { top: c.s0.top, above: c.s0.above, inView: c.s0.inView, rows: Object.keys(c.s0.rows).length }, soon: jumpStillShifts(c.s0, c.s1), settled: jumpStillShifts(c.s0, c.s2), painted: jumpStillWorst(c.s0, c.frames) })}`);
 		}
 		for (const row of jumpStillVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
 	}
