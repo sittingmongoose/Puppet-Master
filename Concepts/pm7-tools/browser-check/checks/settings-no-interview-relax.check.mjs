@@ -226,31 +226,34 @@ for (const surface of ['normal', 'sandbox']) {
 		await t.check('(8) the page opens on a project (the walk is real)', !!home, String(home), { hard: true });
 		const SIZE = 'general.visual.font-size';
 		const SEED_SIZE = 21;
+		const SAVED_SIZE = 16;
 		const homeLive = await f.evaluate((live) => PM51.value(live), LIVE);
 		const mine = typeof homeLive === 'boolean' ? !homeLive : homeLive === 'on' ? 'off' : 'on';
 		const cases = [
-			{ pid: 'cen1-saved-example', name: 'a Transfer example', fixture: { example: true }, flags: {}, source: 'local_concept_fixture', seedSize: false },
-			{ pid: 'cen1-saved-seeded', name: 'a project seed it already took', fixture: {}, flags: { settingsSeedInitialized: true }, source: 'local_concept_fixture', seedSize: false },
-			{ pid: 'cen1-saved-seed-new', name: 'a project seed it meets for the first time', fixture: {}, flags: {}, source: 'supplied_concept_fixture', seedSize: true },
+			{ pid: 'cen1-saved-example', name: 'a Transfer example', fixture: { example: true }, flags: {}, savedSize: true, source: 'local_concept_fixture', size: SAVED_SIZE },
+			{ pid: 'cen1-saved-example-xfer', name: 'a Transfer-only example', fixture: { example: true, transferOnly: true }, flags: {}, savedSize: true, source: 'local_concept_fixture', size: SAVED_SIZE },
+			{ pid: 'cen1-saved-seeded', name: 'a project seed it already took', fixture: {}, flags: { settingsSeedInitialized: true }, savedSize: true, source: 'local_concept_fixture', size: SAVED_SIZE },
+			{ pid: 'cen1-saved-seed-new', name: 'a project seed it meets for the first time', fixture: {}, flags: {}, savedSize: false, source: 'supplied_concept_fixture', size: SEED_SIZE },
 		];
-		await f.evaluate(([id, live, size, seedSize, mine, cases, prefix]) => {
+		await f.evaluate(([id, live, size, seedSize, savedSize, mine, cases, prefix]) => {
 			const theirs = typeof mine === 'boolean' ? !mine : mine === 'on' ? 'off' : 'on';
 			window.PM_SETTINGS_PROJECT_SNAPSHOTS = window.PM_SETTINGS_PROJECT_SNAPSHOTS || {};
 			for (const c of cases) {
 				PM_SETTINGS_PROJECT_SNAPSHOTS[c.pid] = { label: c.pid, settings: { [id]: true, [live]: theirs, [size]: seedSize }, changed: { [id]: true }, ...c.fixture };
-				PM7_SETTINGS_STORE.setItem(prefix + encodeURIComponent(c.pid), JSON.stringify({ schema_version: 'pm7.settings.project_projection.v1', settings: { [id]: true, [live]: mine }, changed: { [id]: true, [live]: true }, ...c.flags }));
+				PM7_SETTINGS_STORE.setItem(prefix + encodeURIComponent(c.pid), JSON.stringify({ schema_version: 'pm7.settings.project_projection.v1', settings: { [id]: true, [live]: mine, ...(c.savedSize ? { [size]: savedSize } : {}) }, changed: { [id]: true, [live]: true }, ...c.flags }));
 			}
-		}, [ID, LIVE, SIZE, SEED_SIZE, mine, cases, PREFIX]);
+		}, [ID, LIVE, SIZE, SEED_SIZE, SAVED_SIZE, mine, cases, PREFIX]);
 		const open = (pid) => f.evaluate((p) => { window.PM_ACTIVE_PROJECT_ID = p; PM12_KIMI.reloadProject(); }, pid).then(() => sleep(700));
 		const look = (pid) => f.evaluate(([id, live, size, p, prefix]) => {
 			const st = PM12_KIMI.getState();
 			const has = (o, k) => !!(o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k));
 			let kept = null; try { kept = JSON.parse(PM7_SETTINGS_STORE.getItem(prefix + encodeURIComponent(p)) || 'null'); } catch (_) { kept = 'unreadable'; }
 			const fx = (window.PM_SETTINGS_PROJECT_SNAPSHOTS || {})[p];
+			const xfer = (PM7_SETTINGS_TOME.projectSnapshot(p, { forTransfer: true }) || {}).settings || {};
 			return {
 				project: (PM7_SETTINGS_TOME.project() || {}).id || null, source: st.settingsProjectionSource,
 				stored: has(st.settings, id), changed: has(st.changed, id), value: PM51.value(id) === undefined ? null : PM51.value(id),
-				live: PM51.value(live), size: PM51.value(size),
+				live: PM51.value(live), size: PM51.value(size), xfer: { has: has(xfer, id), live: xfer[live], size: xfer[size] },
 				kept: kept && typeof kept === 'object' ? { settings: has(kept.settings, id), changed: has(kept.changed, id), live: kept.settings ? kept.settings[live] : undefined } : kept,
 				fixture: fx ? has(fx.settings, id) && has(fx.changed, id) : null,
 			};
@@ -264,8 +267,9 @@ for (const surface of ['normal', 'sandbox']) {
 			await t.check(`(8) ${c.pid}: its saved projection no longer holds ${ID} once read`, r.kept && typeof r.kept === 'object' && r.kept.settings === false && r.kept.changed === false, JSON.stringify(r.kept));
 			await t.check(`(8) ${c.pid}: it opens with no value and no change marker for ${ID}`, r.stored === false && r.changed === false && r.value === null, JSON.stringify(r));
 			await t.check(`(8) ${c.pid}: the saved value of ${LIVE} wins over the fixture's`, String(r.live) === String(mine) && r.kept && String(r.kept.live) === String(mine), JSON.stringify(r));
-			if (c.seedSize) await t.check(`(8) ${c.pid}: the seed fills ${SIZE}, which the saved Settings never held`, String(r.size) === String(SEED_SIZE), JSON.stringify(r));
-			else await t.check(`(8) ${c.pid}: the fixture's ${SIZE} stays out of the saved Settings`, String(r.size) !== String(SEED_SIZE), JSON.stringify(r));
+			if (c.savedSize) await t.check(`(8) ${c.pid}: its saved ${SIZE} wins over the fixture's`, String(r.size) === String(SAVED_SIZE), JSON.stringify(r));
+			else await t.check(`(8) ${c.pid}: the seed fills ${SIZE}, which the saved Settings never held`, String(r.size) === String(SEED_SIZE), JSON.stringify(r));
+			await t.check(`(8) ${c.pid}: Settings Transfer copies from the same values the project opened with`, r.xfer.has === false && String(r.xfer.live) === String(mine) && String(r.xfer.size) === String(c.size), JSON.stringify(r.xfer));
 			await t.check(`(8) ${c.pid}: the supplied fixture is input and keeps what it held`, r.fixture === true, JSON.stringify(r));
 		}
 		await open(home);
