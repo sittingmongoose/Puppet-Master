@@ -17,6 +17,9 @@
     commit: 'power', save: 'sparkle', finish: 'cheer', cheer: 'cheer', celebrate: 'confetti',
     wake: 'wake', string: 'lower', land: 'land', bow: 'cheer', decode: 'decode'
   };
+  const TOUR_MAP = { callout: 'tip', pointer: 'swing', arrive: 'land', pickup: 'lift', drop: 'land', checkpoint: 'tick', missing: 'warn', interrupt: 'back' };
+  const windowGesture = (event) => (!KEEP_CORE.has(event) && WIN_MAP[event]) || null;
+  const tourGesture = (event, nier) => windowGesture(event) || (!nier && TOUR_MAP[event]) || null;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const part = (id) => {
     if (O55.pipStage && O55.pipStage.h && typeof O55.pipStage.h.part === 'function') return O55.pipStage.h.part(id);
@@ -29,7 +32,8 @@
     if (html.getAttribute('data-o55-nier') === 'on') return 'nier-' + (html.getAttribute('data-o55-nier-mode') === 'light' ? 'light' : 'dark');
     return html.getAttribute('data-theme') || 'basic-dark';
   };
-  const tourRunning = () => !!(O55.tour && O55.tour.st && O55.tour.st.running);
+  const tourRunning = () => !!(O55.tour && (O55.tour.running || (O55.tour.st && O55.tour.st.ending)));
+  const activated = () => !!(navigator.userActivation && navigator.userActivation.hasBeenActive) || !!(S.ctx && S.ctx.state === 'running');
   const onbActive = () => !tourRunning() && !!(O55.S && (O55.S.open || (O55.S.root && O55.S.root.classList.contains('o55-closing'))));
   const logSound = (event, played) => {
     S.log.push({ t: Math.round(performance.now()), event, kit: P.kit, muted: P.muted, played: !!played, source: 'pipsound' });
@@ -134,6 +138,14 @@
       logSound(event, ok);
       return ok;
     }
+    const toured = tourRunning() ? tourGesture(event, isNier()) : null;
+    if (toured) {
+      if (QUIET_UNLESS_NIER.has(toured) && !isNier()) { logSound(event, false); return false; }
+      if (!P.unlocked && activated()) P.unlock();
+      const ok = P.play(toured, Object.assign({}, opts || {}));
+      logSound(event, ok);
+      return ok;
+    }
     return origPlay.apply(S, arguments);
   };
 
@@ -147,6 +159,132 @@
     claimSting = o.sting === false;
     P.progress({ index: o.step != null ? o.step : undefined });
     if (claimSting) P.progress({ chapter: ch });
+  };
+
+  const LIGHT = 'retro-light';
+  const LIB_KIT = { basic: 'basic', friendly: 'friendly', glass: 'glass', retro: 'phosphor', [LIGHT]: 'teletype', nier: 'nier' };
+  const LIB_AT = 0.05, LIB_SECONDS = 4, LIB_FLOOR = 0.0005;
+  const libRound2 = (kit, event) => {
+    const pk = LIB_KIT[kit];
+    const gesture = pk ? tourGesture(event, pk === 'nier') : null;
+    return gesture && !(QUIET_UNLESS_NIER.has(gesture) && pk !== 'nier') ? { kit: pk, gesture } : null;
+  };
+  const coreKitOf = (kit) => (kit === LIGHT ? 'retro' : kit);
+  const lightLabel = () => O55.t('soundLibrary.looks.' + LIGHT);
+  function lightTwin(e) {
+    const look = lightLabel(), name = O55.t('soundLibrary.events.' + e.event);
+    return Object.freeze(Object.assign({}, e, {
+      id: e.id.replace(/^o55-retro-/, 'o55-' + LIGHT + '-'),
+      name: e.variants > 1 ? O55.t('soundLibrary.entryNumbered', { look, name, n: e.variant + 1 }) : O55.t('soundLibrary.entry', { look, name }),
+      style: O55.t('soundLibrary.styleSetup', { look }),
+      kit: LIGHT
+    }));
+  }
+  const libBase = (() => {
+    const core = Array.isArray(S.CATALOG) ? S.CATALOG : [];
+    const twins = core.filter((e) => e.kit === 'retro').map(lightTwin);
+    const at = core.reduce((n, e, i) => (e.kit === 'retro' ? i + 1 : n), core.length);
+    return core.slice(0, at).concat(twins, core.slice(at));
+  })();
+  const libMeasured = new Map();
+  const libById = new Map();
+  function publishCatalog() {
+    libById.clear();
+    S.CATALOG = Object.freeze(libBase.map((e) => {
+      const d = libMeasured.get(e.id);
+      const out = d != null && d !== e.duration ? Object.freeze(Object.assign({}, e, { duration: d })) : e;
+      libById.set(out.id, out);
+      return out;
+    }));
+  }
+  publishCatalog();
+  const origEntry = S.entry, origRenderBuffer = S.renderBuffer, origPreview = S.preview, origStopPreview = S.stopPreview;
+  S.entry = function entry(id) { return libById.get(id) || (typeof origEntry === 'function' ? origEntry.call(S, id) : null); };
+  function trimRender(buf) {
+    const sr = buf.sampleRate, from = Math.round(sr * (LIB_AT - 0.005));
+    let end = from;
+    for (let ch = 0; ch < buf.numberOfChannels; ch++) {
+      const d = buf.getChannelData(ch);
+      for (let i = d.length - 1; i > end; i--) if (Math.abs(d[i]) > LIB_FLOOR) { end = i; break; }
+    }
+    end = Math.min(buf.length - 1, end + Math.round(sr * 0.04));
+    const len = Math.max(1, end - from + 1);
+    const out = new AudioBuffer({ length: len, numberOfChannels: buf.numberOfChannels, sampleRate: sr });
+    for (let ch = 0; ch < buf.numberOfChannels; ch++) out.copyToChannel(buf.getChannelData(ch).subarray(from, from + len), ch);
+    return out;
+  }
+  function noteDuration(kit, event, variant, seconds) {
+    const v = variant | 0, hit = libBase.find((e) => e.kit === kit && e.event === event && (e.variant | 0) === v);
+    if (!hit) return;
+    const d = +seconds.toFixed(2);
+    if (libMeasured.get(hit.id) === d) return;
+    libMeasured.set(hit.id, d);
+    publishCatalog();
+  }
+  async function round2Buffer(r, variant) {
+    if (typeof OfflineAudioContext === 'undefined' || typeof P.render !== 'function') return null;
+    const buf = await P.render({ kit: r.kit, seconds: LIB_SECONDS, music: false, seed: 5 + (variant | 0), script: [{ at: LIB_AT, play: r.gesture, op: {} }] });
+    return buf ? trimRender(buf) : null;
+  }
+  S.libraryBuffer = async function libraryBuffer(kit, event, variant) {
+    const r = libRound2(kit, event);
+    if (!r) return origRenderBuffer.call(S, coreKitOf(kit), event, variant);
+    const buf = await round2Buffer(r, variant);
+    if (buf) noteDuration(kit, event, variant, buf.duration);
+    return buf;
+  };
+  S.renderBuffer = function renderBuffer(kit, event, variant, opts) {
+    return origRenderBuffer.call(S, coreKitOf(kit), event, variant, opts);
+  };
+  S.bars = async function bars(id, n) {
+    const e = libById.get(id); if (!e) return null;
+    const buf = await S.libraryBuffer(e.kit, e.event, e.variant); if (!buf) return null;
+    const chs = buf.numberOfChannels, len = buf.length, mono = new Float32Array(len);
+    for (let ch = 0; ch < chs; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < len; i++) mono[i] += d[i] / chs; }
+    const count = n || 18, size = Math.max(1, Math.floor(len / count)), out = [];
+    for (let b = 0; b < count; b++) { let pk = 0; for (let i = b * size; i < Math.min(len, (b + 1) * size); i++) pk = Math.max(pk, Math.abs(mono[i])); out.push(pk); }
+    const top = Math.max(1e-6, ...out);
+    return out.map((pk) => +(Math.sqrt(pk / top)).toFixed(3));
+  };
+  let libPreview = null, libSeq = 0;
+  function stopLibPreview() {
+    if (!libPreview) return false;
+    const p = libPreview; libPreview = null;
+    try { const t = p.ctx.currentTime; p.gain.gain.cancelScheduledValues(t); p.gain.gain.setValueAtTime(p.gain.gain.value, t); p.gain.gain.linearRampToValueAtTime(0, t + 0.04); } catch (_) {}
+    G.setTimeout(() => { try { p.src.stop(); } catch (_) {} try { p.src.disconnect(); p.gain.disconnect(); } catch (_) {} }, 120);
+    return true;
+  }
+  S.stopPreview = function stopPreview() {
+    const mine = stopLibPreview();
+    const core = typeof origStopPreview === 'function' ? origStopPreview.apply(S, arguments) : false;
+    return mine || !!core;
+  };
+  S.preview = async function preview(id, opts) {
+    const e = libById.get(id), o = opts || {};
+    if (!e) return origPreview.apply(S, arguments);
+    const r = libRound2(e.kit, e.event);
+    if (!r) return origPreview.call(S, e.kit === LIGHT ? e.id.replace('o55-' + LIGHT + '-', 'o55-retro-') : id, o);
+    const seq = ++libSeq;
+    S.stopPreview();
+    if (!S.unlock()) return { ok: false, id, code: 'audio_unavailable' };
+    const ctx = S.ctx;
+    if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (_) {} }
+    if (ctx.state !== 'running') return { ok: false, id, code: 'audio_not_running' };
+    let buf = null;
+    try { buf = await round2Buffer(r, e.variant); } catch (err) { return { ok: false, id, code: 'audio_start_failed', message: String((err && err.message) || err) }; }
+    if (seq !== libSeq) return { ok: false, id, code: 'superseded' };
+    if (!buf) return { ok: false, id, code: 'audio_unavailable' };
+    noteDuration(e.kit, e.event, e.variant, buf.duration);
+    S.stopPreview();
+    const src = ctx.createBufferSource(), gain = ctx.createGain();
+    gain.gain.value = clamp((o.volume == null ? 100 : +o.volume) / 100, 0, 1);
+    src.buffer = buf; src.connect(gain); gain.connect(S.master || ctx.destination);
+    const mine = libPreview = { id, src, gain, ctx };
+    src.onended = () => { if (libPreview === mine) libPreview = null; try { src.disconnect(); gain.disconnect(); } catch (_) {} };
+    src.start(ctx.currentTime + 0.02);
+    S.log.push({ t: Math.round(performance.now()), event: e.event, kit: r.kit, family: e.kit, muted: S.muted, played: true, variant: e.variant, preview: id, source: 'pipsound', gesture: r.gesture });
+    if (S.log.length > 400) S.log.shift();
+    return { ok: true, id, duration: buf.duration, stop: () => { if (libPreview === mine) stopLibPreview(); } };
   };
 
   if (O55.pipVoice) {

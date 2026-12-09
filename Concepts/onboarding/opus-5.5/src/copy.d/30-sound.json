@@ -11,7 +11,8 @@
       "basic": "Basic",
       "friendly": "Friendly",
       "glass": "Glass",
-      "retro": "Retro",
+      "retro": "Retro Dark",
+      "retro-light": "Retro Light",
       "nier": "NieR"
     },
     "events": {
