@@ -2145,7 +2145,12 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
      Settings are read (load), when they are written (save) and when a History roll back makes a restore point current
      (PM7_SETTINGS_TOME.scrubRetired). Nothing reads it once first: the decision has no replacement setting to carry it to. */
   var retiredSettingIds=['safety.protection.interview-relax'];
-  function scrubRetiredSettings(snapshot){var gone=false;if(!snapshot)return gone;retiredSettingIds.forEach(function(id){if(snapshot.settings&&Object.prototype.hasOwnProperty.call(snapshot.settings,id)){delete snapshot.settings[id];gone=true;}if(snapshot.changed&&Object.prototype.hasOwnProperty.call(snapshot.changed,id)){delete snapshot.changed[id];gone=true;}});return gone;}
+  function scrubRetiredSettings(snapshot){var gone=false;if(!snapshot)return gone;retiredSettingIds.forEach(function(id){if(snapshot.settings&&Object.prototype.hasOwnProperty.call(snapshot.settings,id)){delete snapshot.settings[id];gone=true;}if(snapshot.changed&&Object.prototype.hasOwnProperty.call(snapshot.changed,id)){delete snapshot.changed[id];gone=true;}});return admitSettingValues(snapshot)||gone;}
+  var admittedSettingRules={'planning.verification.lsp-gate-boundaries':admitOneOrMoreOptions};
+  function referenceSettingRow(id){var cats=window.PM12_REFERENCE&&window.PM12_REFERENCE.byCat,cat=cats&&cats[String(id).split('.')[0]];return cat&&Array.isArray(cat.settings)?cat.settings.find(function(row){return row.id===id;})||null:null;}
+  function admitOneOrMoreOptions(id,value){var row=referenceSettingRow(id);if(!row||!Array.isArray(row.options))return {value:value};var kept=Array.isArray(value)?value.filter(function(v,i){return row.options.indexOf(v)>=0&&value.indexOf(v)===i;}):[];return kept.length?{value:kept}:{recover:true};}
+  function admitSettingValue(id,value){return Object.prototype.hasOwnProperty.call(admittedSettingRules,id)?admittedSettingRules[id](id,value):{value:value};}
+  function admitSettingValues(snapshot){var changed=false;if(!snapshot||!snapshot.settings)return changed;Object.keys(admittedSettingRules).forEach(function(id){if(!Object.prototype.hasOwnProperty.call(snapshot.settings,id))return;var admitted=admitSettingValue(id,snapshot.settings[id]);if(admitted.recover){delete snapshot.settings[id];if(snapshot.changed)delete snapshot.changed[id];changed=true;}else if(JSON.stringify(admitted.value)!==JSON.stringify(snapshot.settings[id])){snapshot.settings[id]=admitted.value;changed=true;}});return changed;}
   function projectRecord(){
     if(typeof window.PM_ACTIVE_PROJECT_ID==='string'){
       var explicit=window.PM_ACTIVE_PROJECT_ID.trim();
@@ -2349,11 +2354,12 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     var owner=window.PM_SETTINGS_REGISTRY,registry=owner&&owner.getProjectSnapshot;
     if(owner){
       if(typeof registry!=='function')return null;
-      try{var owned=registry({project_id:projectId});if(owned&&typeof owned.then==='function')return null;if(owned&&owned.settings)return scrubCredentialSettings(owned);return null;}catch(_e){return null;}
+      try{var owned=registry({project_id:projectId});if(owned&&typeof owned.then==='function')return null;if(owned&&owned.settings){var ownedCopy=scrubCredentialSettings(owned);admitSettingValues(ownedCopy);return ownedCopy;}return null;}catch(_e){return null;}
     }
     if(!CONCEPT_FIXTURE_MODE)return null;
     const {projection}=conceptProjectProjection(projectId,false,forTransfer);
-    return projection?.settings?scrubCredentialSettings(projection):null;
+    if(!projection?.settings)return null;
+    const copy=scrubCredentialSettings(projection);admitSettingValues(copy);return copy;
   }
   function commandId(prefix){commandSeq+=1;return prefix+'-'+Date.now().toString(36)+'-'+commandSeq.toString(36);}
   function dispatch(canonicalCommandId,operationFields,continuation){
@@ -2463,7 +2469,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     document.addEventListener('page.changed',closeIfInactive);
     new MutationObserver(function(){closeIfInactive({page:panel.classList.contains('active')?'settings':'inactive'});}).observe(panel,{attributes:true,attributeFilter:['class']});
   }
-  window.PM7_SETTINGS_TOME={load:load,save:save,reset:reset,restoreProjectDefaults:restoreProjectDefaults,wallpaperSnapshot:wallpaperSnapshot,writeWallpaper:writeProjectWallpaper,migrateGlassWallpaper:migrateGlassWallpaper,projectSnapshot:projectSnapshot,hasLoadedProjectSettings:hasLoadedProjectSettings,storePublishedCopy:storePublishedCopy,scrubRetired:scrubRetiredSettings,dispatch:dispatch,consumeCommandResult:consumeCommandResult,applyPaint:applyPaint,clampGlassAlpha:clampGlassAlpha,configuredThemeSlug:configuredThemeSlug,setChromeThemeFamily:setChromeThemeFamily,setChromeThemeMode:setChromeThemeMode,shellProject:projectRecord,project:projectRecord,projectLabel:function(){var p=projectRecord();return p?p.label:'No project';},portal:function(){return document.getElementById('pm-settings-portals')||document.getElementById('panel-settings')||document.body;},ownsEvent:function(target){var root=document.getElementById('pm-settings-root'),portal=document.getElementById('pm-settings-portals');return !!(target&&((root&&root.contains(target))||(portal&&portal.contains(target))));},openBloom:openBloom};
+  window.PM7_SETTINGS_TOME={load:load,save:save,reset:reset,restoreProjectDefaults:restoreProjectDefaults,wallpaperSnapshot:wallpaperSnapshot,writeWallpaper:writeProjectWallpaper,migrateGlassWallpaper:migrateGlassWallpaper,projectSnapshot:projectSnapshot,hasLoadedProjectSettings:hasLoadedProjectSettings,storePublishedCopy:storePublishedCopy,scrubRetired:scrubRetiredSettings,admitValue:admitSettingValue,admitValues:admitSettingValues,dispatch:dispatch,consumeCommandResult:consumeCommandResult,applyPaint:applyPaint,clampGlassAlpha:clampGlassAlpha,configuredThemeSlug:configuredThemeSlug,setChromeThemeFamily:setChromeThemeFamily,setChromeThemeMode:setChromeThemeMode,shellProject:projectRecord,project:projectRecord,projectLabel:function(){var p=projectRecord();return p?p.label:'No project';},portal:function(){return document.getElementById('pm-settings-portals')||document.getElementById('panel-settings')||document.body;},ownsEvent:function(target){var root=document.getElementById('pm-settings-root'),portal=document.getElementById('pm-settings-portals');return !!(target&&((root&&root.contains(target))||(portal&&portal.contains(target))));},openBloom:openBloom};
   window.PM7_SETTINGS_OPEN_BLOOM=openBloom;
   document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){redirectProjectModal();reloadOnProjectChange();installPanelLifecycle();window.addEventListener('pm7.settings.runtime-context.changed',function(){if(window.PM12_KIMI&&typeof window.PM12_KIMI.renderApp==='function')window.PM12_KIMI.renderApp({soft:true});});if(window.PM12_KIMI)applyPaint(window.PM12_KIMI.getState());},0);});
 })();
@@ -2787,7 +2793,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     if(!project){showToast('Select or create a project','No-project mode is an ephemeral Basic Dark projection and does not accept Settings writes.','warning');return false;}
     if(state.settingsProjectionReadOnly===true){showToast('Settings were not changed','The attached Settings owner has not supplied a current readable project projection.','error');return false;}
     if(Object.prototype.hasOwnProperty.call(settingValues||{},'general.visual.glass-background-mode'))return false; // retired: SP-333 migration input only
-    const writes={};for(const [id,value] of Object.entries(settingValues||{}))writes[id]=normalizedSettingValue(id,value);
+    const writes={};for(const [id,value] of Object.entries(settingValues||{})){const admitted=window.PM7_SETTINGS_TOME.admitValue(id,normalizedSettingValue(id,value));if(admitted.recover){showToast('At least one must stay on','Turn on another choice before you turn this one off.','warning');return false;}writes[id]=admitted.value;}
     const entries=Object.entries(writes);if(!entries.length)return true;
     const registry=window.PM_SETTINGS_REGISTRY;
     if(registry){
@@ -3057,7 +3063,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     const appliedEntries=Object.entries(applied||{});
     const invalid=appliedEntries.filter(([id])=>!Object.prototype.hasOwnProperty.call(prepared.copied,id)||!prepared.selection.ids.has(id)||TRANSFER_CREDENTIAL_IDS.has(id)||!window.PM12_REFERENCE?.byCat?.[id.split('.')[0]]?.settings?.some(row=>row.id===id));
     if(invalid.length)return {ok:false,reason:'The Settings owner returned values outside the validated detached-copy set.'};
-    for(const [id,value] of appliedEntries){target.settings[id]=clone(value);target.changed[id]=true;}
+    for(const [id,value] of appliedEntries){target.settings[id]=clone(value);target.changed[id]=true;}window.PM7_SETTINGS_TOME.admitValues(target);
     target.settingsTransferRollbacks=target.settingsTransferRollbacks||{};
     if(fixtureMode&&createRollback)target.settingsTransferRollbacks[receiptId]=prior;
     const durableReceiptId=fixtureMode?receiptId:ownerResult.receipt_id,rollbackRef=fixtureMode?(createRollback?receiptId:null):ownerResult.rollback_ref||null,copiedIds=appliedEntries.map(([id])=>id);
@@ -3082,7 +3088,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
       if(!result.restored_values||typeof result.restored_values!=='object'||Array.isArray(result.restored_values))return {ok:false,reason:'The Settings owner did not return the exact restored values.'};
       const provenance=target.settingsSourceSnapshot,allowed=new Set(provenance?.receipt_id===item.receipt_id?(provenance.copied_setting_ids||[]):[]),canonical=new Set(Object.values(window.PM12_REFERENCE?.byCat||{}).flatMap(cat=>(cat.settings||[]).map(row=>row.id))),entries=Object.entries(result.restored_values);
       if(!allowed.size||entries.some(([id])=>!allowed.has(id)||!canonical.has(id)||TRANSFER_CREDENTIAL_IDS.has(id)))return {ok:false,reason:'The Settings owner returned rollback values outside the validated detached-copy set.'};
-      const nextSettings=clone(target.settings),nextChanged=clone(target.changed);for(const [id,value] of entries){nextSettings[id]=clone(value);nextChanged[id]=true;}target.settings=nextSettings;target.changed=nextChanged;receiptId=result.receipt_id;
+      const nextSettings=clone(target.settings),nextChanged=clone(target.changed);for(const [id,value] of entries){nextSettings[id]=clone(value);nextChanged[id]=true;}target.settings=nextSettings;target.changed=nextChanged;window.PM7_SETTINGS_TOME.admitValues(target);receiptId=result.receipt_id;
     }else{
       const prior=target.settingsTransferRollbacks?.[item.rollback_ref];if(!prior)return {ok:false,reason:'The concept fixture rollback snapshot is unavailable.'};
       /* DL-2608: a restore point saved before the retirement may hold the retired interview switch; it never becomes current */
