@@ -312,6 +312,104 @@ for (const surface of ['normal', 'sandbox']) {
 		await t.check(`(8) ${DEST}: the supplied fixture is input and keeps what it held`, r.fixture === true, JSON.stringify(r));
 		await f.evaluate(([dest, prefix]) => { delete PM_SETTINGS_PROJECT_SNAPSHOTS[dest]; PM7_SETTINGS_STORE.removeItem(prefix + encodeURIComponent(dest)); }, [DEST, PREFIX]);
 	});
+	T('FO-260 a project seed met once stays in the saved Settings, and a legacy Chat Layout never comes back', async (t) => {
+		await t.viewport(1440, 900);
+		let f = await t.app.open({ sandbox: surface === 'sandbox' });
+		await t.app.resetLayout();
+		await sleep(600);
+		const home = await f.evaluate(() => (PM7_SETTINGS_TOME.project() || {}).id || null);
+		await t.check('(9) the page opens on a project (the walk is real)', !!home && home !== 'harbor' && home !== 'loom', String(home), { hard: true });
+		const SIZE = 'general.visual.font-size';
+		const CHAT = 'general.visual.chat-layout-mode';
+		const SEED_SIZE = 21;
+		const homeLive = await f.evaluate((live) => PM51.value(live), LIVE);
+		const mine = typeof homeLive === 'boolean' ? !homeLive : homeLive === 'on' ? 'off' : 'on';
+		const loaded = 'pm7:settings:tome-loaded:v1:';
+		await f.evaluate(([live, size, chat, seedSize, mine, prefix, loaded]) => {
+			window.PM_SETTINGS_PROJECT_SNAPSHOTS = window.PM_SETTINGS_PROJECT_SNAPSHOTS || {};
+			delete PM_SETTINGS_PROJECT_SNAPSHOTS.harbor;
+			delete PM_SETTINGS_PROJECT_SNAPSHOTS.loom;
+			PM7_SETTINGS_STORE.removeItem(prefix + 'harbor');
+			PM7_SETTINGS_STORE.setItem(prefix + 'loom', JSON.stringify({ schema_version: 'pm7.settings.project_projection.v1', settings: { [chat]: 'Overlay', [live]: mine }, changed: { [chat]: true, [live]: true } }));
+			for (const id of ['harbor', 'loom']) PM7_SETTINGS_STORE.removeItem(loaded + id);
+		}, [LIVE, SIZE, CHAT, SEED_SIZE, mine, PREFIX, loaded]);
+		const pick = async (g, pid) => {
+			await g.locator('#projectMenuBtn').click();
+			await g.locator(`#projectMenu [data-project="${pid}"]`).click();
+			await g.waitForFunction((p) => (PM7_SETTINGS_TOME.project() || {}).id === p, pid, { timeout: 15000 });
+			await sleep(700);
+		};
+		const look = (g, pid) => g.evaluate(([live, size, chat, p, prefix]) => {
+			const st = PM12_KIMI.getState();
+			const has = (o, k) => !!(o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k));
+			let kept = null; try { kept = JSON.parse(PM7_SETTINGS_STORE.getItem(prefix + p) || 'null'); } catch (_) { kept = 'unreadable'; }
+			return {
+				project: (PM7_SETTINGS_TOME.project() || {}).id || null, source: st.settingsProjectionSource, settingsOpen: !!document.querySelector('#panel-settings.active'),
+				live: PM51.value(live), size: PM51.value(size), chat: has(st.settings, chat) ? st.settings[chat] : null, chatChanged: has(st.changed, chat),
+				kept: kept && typeof kept === 'object' ? { seed: kept.settingsSeedInitialized === true, size: kept.settings ? kept.settings[size] : undefined, live: kept.settings ? kept.settings[live] : undefined, chat: has(kept.settings, chat) ? kept.settings[chat] : null, chatChanged: has(kept.changed, chat) } : kept,
+			};
+		}, [LIVE, SIZE, CHAT, pid, PREFIX]);
+		await pick(f, 'harbor');
+		const visited = await f.evaluate(([live, mine, prefix]) => {
+			let rec = null; try { rec = JSON.parse(PM7_SETTINGS_STORE.getItem(prefix + 'harbor') || 'null'); } catch (_) { rec = null; }
+			if (!rec || !rec.settings) return { saved: false };
+			rec.settings[live] = mine; rec.changed = { ...(rec.changed || {}), [live]: true };
+			PM7_SETTINGS_STORE.setItem(prefix + 'harbor', JSON.stringify(rec));
+			return { saved: true, seed: rec.settingsSeedInitialized === true, migrations: !!rec.o55Migrations };
+		}, [LIVE, mine, PREFIX]);
+		await t.check('(9) harbor\'s first visit saves its Settings without a seed mark, and the person\'s switch is authored in them (the walk is real)', visited.saved === true && visited.seed === false, JSON.stringify(visited), { hard: true });
+		await pick(f, home);
+		await f.evaluate(([size, seedSize]) => { PM_SETTINGS_PROJECT_SNAPSHOTS.harbor = { label: 'Harbor', settings: { [size]: seedSize } }; }, [SIZE, SEED_SIZE]);
+		await pick(f, 'harbor');
+		const first = await look(f, 'harbor');
+		t.log(`harbor picked with its seed: ${JSON.stringify(first)}`);
+		await t.check('(9) harbor is picked from the title bar before Settings is ever opened (the walk is real)', first.project === 'harbor' && first.settingsOpen === false, JSON.stringify(first), { hard: true });
+		await t.check('(9) harbor: the seed it meets first fills its un-authored font size and the authored switch wins, read as supplied', first.source === 'supplied_concept_fixture' && String(first.size) === String(SEED_SIZE) && String(first.live) === String(mine), JSON.stringify(first));
+		await t.check('(9) harbor: that read writes the seeded values and the seed mark into its saved Settings, with no Settings save', first.kept && first.kept.seed === true && String(first.kept.size) === String(SEED_SIZE) && String(first.kept.live) === String(mine), JSON.stringify(first.kept));
+		await pick(f, home);
+		await pick(f, 'harbor');
+		const again = await look(f, 'harbor');
+		t.log(`harbor picked again: ${JSON.stringify(again)}`);
+		await t.check('(9) harbor picked again reads its saved Settings (local_concept_fixture) with the seeded font size and the authored switch', again.project === 'harbor' && again.source === 'local_concept_fixture' && String(again.size) === String(SEED_SIZE) && String(again.live) === String(mine), JSON.stringify(again));
+		if (surface === 'normal') {
+			await pick(f, home);
+			f = await t.app.open({ sandbox: false });
+			const survived = await f.evaluate(([prefix]) => !!PM7_SETTINGS_STORE.getItem(prefix + 'harbor') && !(window.PM_SETTINGS_PROJECT_SNAPSHOTS || {}).harbor, [PREFIX]);
+			await t.check('(9) a new document keeps harbor\'s saved Settings and has no harbor seed (the walk is real)', survived, String(survived), { hard: true });
+			await pick(f, 'harbor');
+			const fresh = await look(f, 'harbor');
+			t.log(`harbor in a new document: ${JSON.stringify(fresh)}`);
+			await t.check('(9) harbor in a new document keeps the seeded font size and the authored switch, read from its saved Settings', fresh.source === 'local_concept_fixture' && String(fresh.size) === String(SEED_SIZE) && String(fresh.live) === String(mine), JSON.stringify(fresh));
+		}
+		await pick(f, 'loom');
+		const legacy = await look(f, 'loom');
+		t.log(`loom picked with a saved Overlay Chat Layout: ${JSON.stringify(legacy)}`);
+		await t.check('(9) loom is picked from the title bar (the walk is real)', legacy.project === 'loom', JSON.stringify(legacy), { hard: true });
+		await t.check(`(9) loom opens with no value and no change marker for the retired ${CHAT}`, legacy.chat === null && legacy.chatChanged === false, JSON.stringify(legacy));
+		await t.check(`(9) loom: its saved Settings lose ${CHAT} once read`, legacy.kept && legacy.kept.chat === null && legacy.kept.chatChanged === false, JSON.stringify(legacy.kept));
+		await f.locator('#tab-settings').click({ timeout: 15000 });
+		await f.locator('#pm-settings-root').first().waitFor({ timeout: 15000 });
+		await t.settle();
+		await go(t, f, 'safety', 'permissions', 'protected');
+		await f.evaluate(() => { document.querySelectorAll('[data-continuous-workspace-body="permissions"] details').forEach((x) => { x.open = true; }); });
+		await sleep(500);
+		const sw = f.locator(`[data-continuous-workspace-body="permissions"] .toggle[role="switch"][data-setting="${LIVE}"]`).first();
+		await t.check(`(9) loom: Protected Files draws the ${LIVE} switch`, (await sw.count()) > 0, '', { hard: true });
+		await sw.scrollIntoViewIfNeeded();
+		await sw.click({ timeout: 10000 });
+		await sleep(900);
+		const saved = await look(f, 'loom');
+		t.log(`loom after a real save: ${JSON.stringify(saved)}`);
+		await t.check(`(9) loom: the click changed and saved ${LIVE} (the save is real)`, String(saved.live) !== String(legacy.live) && saved.kept && typeof saved.kept === 'object' && String(saved.kept.live) === String(saved.live), JSON.stringify(saved), { hard: true });
+		await t.check(`(9) loom: after the save, no value or change marker for ${CHAT}, and the saved Settings hold neither`, saved.chat === null && saved.chatChanged === false && saved.kept.chat === null && saved.kept.chatChanged === false, JSON.stringify(saved));
+		await pick(f, home);
+		await pick(f, 'loom');
+		const back = await look(f, 'loom');
+		t.log(`loom picked again: ${JSON.stringify(back)}`);
+		await t.check(`(9) loom picked again keeps its saved ${LIVE} and has no ${CHAT}`, String(back.live) === String(saved.live) && back.chat === null && back.kept && back.kept.chat === null, JSON.stringify(back));
+		await pick(f, home);
+		await f.evaluate(([prefix, loaded]) => { delete (window.PM_SETTINGS_PROJECT_SNAPSHOTS || {}).harbor; for (const id of ['harbor', 'loom']) { PM7_SETTINGS_STORE.removeItem(prefix + id); PM7_SETTINGS_STORE.removeItem(loaded + id); } }, [PREFIX, loaded]);
+	});
 	T('CEN1 rolling back an older Settings copy never brings the retired switch back', async (t) => {
 		const f = await settings(t, surface);
 		const home = await f.evaluate(() => (PM7_SETTINGS_TOME.project() || {}).id || null);
