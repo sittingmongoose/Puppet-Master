@@ -2759,6 +2759,54 @@ TOOL_DENIED_V2_SOURCE_IDS = ('source_user_message_id', 'source_goal_id', 'source
                              'source_planning_run_id')
 
 
+CAPTURE_SETTLED_FIELDS = ('lane_id', 'package_id', 'execution_role', 'effective_account_id', 'operational_identity',
+                          'actor_kind', 'actor_ref', 'requested_account_id', 'requested_account_binding')
+
+
+def capture_corroborates(capture, variant, attempt_facts=()):
+    event = variant['event']; meta = event['payload'].get('meta') or {}
+    for stage in ('prepared', 'completed'):
+        source = variant[stage]['runtime_context']
+        if any(source[field] != capture[field] for field in CAPTURE_SETTLED_FIELDS):
+            return False
+        if meta.get('batch_role') != 'child':
+            if source['provider_attempt_ref'] != capture['provider_attempt_ref']:
+                return False
+            continue
+        if capture['provider_attempt_ref'] is not None:
+            return False
+        joined = {fact['provider_attempt_ref'] for fact in attempt_facts
+                  if fact['tool_use_id'] == event['payload']['tool_use_id'] and fact['url'] == meta.get('url')
+                  and fact.get('event_id') == event['event_id']}
+        if (source['provider_attempt_ref'] not in joined) if source['provider_attempt_ref'] is not None else bool(joined):
+            return False
+    return True
+
+
+def capture_corroboration_checks(web, check):
+    variants = {v['case']: v for v in web['positive_variants']}
+    facts = {c['child_cases'][0]: c.get('attempt_facts', []) for c in web['batch_cases']
+             if c['case'] in ('cache_hit_child_joins', 'unrouted_child_joins', 'provider_fallback_child_joins')}
+    parent = variants['batch_parent']
+    parent_capture = dict(parent['completed']['runtime_context'])
+    child_capture = dict(parent_capture, provider_attempt_ref=None)
+    check(capture_corroborates(parent_capture, parent), 'tool.invoked capture: batch parent equals its step-1 capture')
+    check(not capture_corroborates(dict(parent_capture, provider_attempt_ref='provider-attempt-origin'), parent),
+          'tool.invoked capture: non-child provider_attempt_ref differing from the capture refuses')
+    for name in ('batch_child_cache_hit', 'batch_child_unrouted', 'batch_child_provider_fallback'):
+        child = variants[name]
+        check(capture_corroborates(child_capture, child, facts[name]), 'tool.invoked capture: one step-1 capture accepts route outcome ' + name)
+        for field in CAPTURE_SETTLED_FIELDS:
+            check(not capture_corroborates(dict(child_capture, **{field: 'mismatched-' + field}), child, facts[name]),
+                  'tool.invoked capture: mismatched settled ' + field + ' refuses ' + name)
+        check(not capture_corroborates(dict(child_capture, provider_attempt_ref='provider-attempt-url-1'), child, facts[name]),
+              'tool.invoked capture: child capture holding a provider attempt refuses ' + name)
+    fallback = variants['batch_child_provider_fallback']
+    check(not capture_corroborates(child_capture, fallback, []), 'tool.invoked capture: child provider_attempt_ref without a per-URL fact refuses')
+    check(not capture_corroborates(child_capture, variants['batch_child_cache_hit'], facts['batch_child_provider_fallback']),
+          'tool.invoked capture: per-URL fact on a child with a null provider_attempt_ref refuses')
+
+
 def tool_denied_successor_checks(schemas, historical_payload, successor, check):
     v1, v2 = schemas['tool_denied'], schemas[successor['schema_def']]
     meta1, meta2 = v1['properties']['meta'], v2['properties']['meta']
@@ -2877,6 +2925,7 @@ def shared_checks(inputs, check, block=None):
                 else:
                     del target[change['path'][-1]]
             check(batch_join(parent, children, case.get('attempt_facts', [])) == case['expected'], 'tool.invoked batch: ' + case['case'])
+        capture_corroboration_checks(web, check)
     if block in (None, 'usage.event'):
         usage = fixtures['usage.event']
         usage_event_successor_checks(inputs['schemas'], usage['valid_payload'], usage['successor_edition'], check)
