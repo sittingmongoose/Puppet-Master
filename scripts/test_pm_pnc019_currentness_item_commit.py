@@ -79,6 +79,23 @@ class ItemCommitTests(unittest.TestCase):
         child = {"file_sha256": self.old_sha}
         match = self.citations.matching_revision("doc.md", child, None, None)
         self.assertIsNone(match)
+    def test_require_commit_prefers_head_over_own_commit(self):
+        item = {"file_sha256": _sha256_bytes(b"old version\n"), "commit": self.old}
+        citations = _DepthCitations(self.root)
+        match = citations.matching_revision("doc.md", item, None, require_commit=True)
+        self.assertEqual(match[0], b"old version\n")
+        self.assertEqual(match[1], self.old)
+        (self.root / "doc.md").write_bytes(b"old version\n")
+        git(self.root, "add", "doc.md")
+        git(self.root, "commit", "-qm", "restore old")
+        head = git(self.root, "rev-parse", "HEAD").stdout.strip()
+        self.assertNotEqual(head, self.old)
+        citations = _DepthCitations(self.root)
+        match = citations.matching_revision("doc.md", item, None, require_commit=True)
+        self.assertIsNotNone(match)
+        self.assertEqual(match[0], b"old version\n")
+        self.assertEqual(match[1], head)
+        self.assertIsNone(citations.matching_revision("doc.md", item, None)[1])
 def mutation_without_ancestor_check():
     import pm_pnc019_currentness as helper
     original = helper._DepthCitations.matching_revision
