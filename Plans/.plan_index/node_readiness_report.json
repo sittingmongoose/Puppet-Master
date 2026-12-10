@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3303,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-10T17:17:53Z",
+  "generated_at_utc": "2026-12-10T17:46:46Z",
   "gui_related_units": {
     "count": 3959,
     "units": [
@@ -35640,8 +35640,8 @@
         "source_location": {
           "heading": "SP-001 - Storage Plan Generated Artifact Residual",
           "heading_level": 3,
-          "heading_line": 16226,
-          "line": 16228,
+          "heading_line": 16228,
+          "line": 16230,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35651,8 +35651,8 @@
         "source_location": {
           "heading": "SP-003 - Attempt Snapshot And GUI Disclosure Join",
           "heading_level": 3,
-          "heading_line": 2916,
-          "line": 2918,
+          "heading_line": 2918,
+          "line": 2920,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35662,8 +35662,8 @@
         "source_location": {
           "heading": "SP-004 - Command Route Normalization And Migration-Only Command Terms",
           "heading_level": 3,
-          "heading_line": 2979,
-          "line": 2981,
+          "heading_line": 2981,
+          "line": 2983,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35673,8 +35673,8 @@
         "source_location": {
           "heading": "SP-006 - Projection Attention Export And Action-Gating Recovery Rules",
           "heading_level": 3,
-          "heading_line": 3114,
-          "line": 3116,
+          "heading_line": 3116,
+          "line": 3118,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35684,8 +35684,8 @@
         "source_location": {
           "heading": "SP-009 - Worktree Lane Source-Control And Project-State Boundaries",
           "heading_level": 3,
-          "heading_line": 3317,
-          "line": 3319,
+          "heading_line": 3319,
+          "line": 3321,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35695,8 +35695,8 @@
         "source_location": {
           "heading": "SP-010 - Projection Trust And Concern Lifecycle Semantics",
           "heading_level": 3,
-          "heading_line": 3389,
-          "line": 3391,
+          "heading_line": 3391,
+          "line": 3393,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35706,8 +35706,8 @@
         "source_location": {
           "heading": "SP-012 - Artifact Identity Route Export And Forward-Only Migration",
           "heading_level": 3,
-          "heading_line": 3528,
-          "line": 3530,
+          "heading_line": 3530,
+          "line": 3532,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35717,8 +35717,8 @@
         "source_location": {
           "heading": "SP-014 - Promoted Shell Runtime Identity Storage",
           "heading_level": 3,
-          "heading_line": 3652,
-          "line": 3654,
+          "heading_line": 3654,
+          "line": 3656,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35728,8 +35728,8 @@
         "source_location": {
           "heading": "SP-021 - Remote Cache Disk Usage Display",
           "heading_level": 3,
-          "heading_line": 4137,
-          "line": 4139,
+          "heading_line": 4139,
+          "line": 4141,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35739,8 +35739,8 @@
         "source_location": {
           "heading": "SP-045 - Project Attention And Execution Reconciliation",
           "heading_level": 3,
-          "heading_line": 5567,
-          "line": 5569,
+          "heading_line": 5569,
+          "line": 5571,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35750,8 +35750,8 @@
         "source_location": {
           "heading": "SP-046 - Evidence Receipt Redaction Provenance",
           "heading_level": 3,
-          "heading_line": 5651,
-          "line": 5653,
+          "heading_line": 5653,
+          "line": 5655,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35761,8 +35761,8 @@
         "source_location": {
           "heading": "SP-047 - External Evidence And Sensitive Metadata Storage",
           "heading_level": 3,
-          "heading_line": 5721,
-          "line": 5723,
+          "heading_line": 5723,
+          "line": 5725,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35772,8 +35772,8 @@
         "source_location": {
           "heading": "SP-048 - Durable Store Scope Split",
           "heading_level": 3,
-          "heading_line": 5792,
-          "line": 5794,
+          "heading_line": 5794,
+          "line": 5796,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35783,8 +35783,8 @@
         "source_location": {
           "heading": "SP-049 - Projection Freshness Health Operational Rules",
           "heading_level": 3,
-          "heading_line": 5852,
-          "line": 5854,
+          "heading_line": 5854,
+          "line": 5856,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35794,8 +35794,8 @@
         "source_location": {
           "heading": "SP-050 - Execution Unit Context Ownership Split",
           "heading_level": 3,
-          "heading_line": 5909,
-          "line": 5911,
+          "heading_line": 5911,
+          "line": 5913,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35805,8 +35805,8 @@
         "source_location": {
           "heading": "SP-052 - Worktree Lane Ownership Split",
           "heading_level": 3,
-          "heading_line": 6036,
-          "line": 6038,
+          "heading_line": 6038,
+          "line": 6040,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35816,8 +35816,8 @@
         "source_location": {
           "heading": "SP-053 - Forward-Only Storage Migration Policy",
           "heading_level": 3,
-          "heading_line": 6097,
-          "line": 6099,
+          "heading_line": 6099,
+          "line": 6101,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35827,8 +35827,8 @@
         "source_location": {
           "heading": "SP-059 - Actions Readiness Refresh-First Gate",
           "heading_level": 3,
-          "heading_line": 6449,
-          "line": 6451,
+          "heading_line": 6451,
+          "line": 6453,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35838,8 +35838,8 @@
         "source_location": {
           "heading": "SP-060 - Workflow Run Freshness Gate",
           "heading_level": 3,
-          "heading_line": 6506,
-          "line": 6508,
+          "heading_line": 6508,
+          "line": 6510,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35849,8 +35849,8 @@
         "source_location": {
           "heading": "SP-061 - Docker Runtime Stale Snapshot Gate",
           "heading_level": 3,
-          "heading_line": 6563,
-          "line": 6565,
+          "heading_line": 6565,
+          "line": 6567,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35860,8 +35860,8 @@
         "source_location": {
           "heading": "SP-062 - Kubernetes Workload Watch Stale Gate",
           "heading_level": 3,
-          "heading_line": 6618,
-          "line": 6620,
+          "heading_line": 6620,
+          "line": 6622,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35871,8 +35871,8 @@
         "source_location": {
           "heading": "SP-063 - Orchestrator Lineage Revalidation Freshness",
           "heading_level": 3,
-          "heading_line": 6675,
-          "line": 6677,
+          "heading_line": 6677,
+          "line": 6679,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35882,8 +35882,8 @@
         "source_location": {
           "heading": "SP-065 - Watchable Stream When-Hidden Policy",
           "heading_level": 3,
-          "heading_line": 6783,
-          "line": 6785,
+          "heading_line": 6785,
+          "line": 6787,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35893,8 +35893,8 @@
         "source_location": {
           "heading": "SP-067 - Cross-Surface Project Panel State Persistence",
           "heading_level": 3,
-          "heading_line": 6898,
-          "line": 6900,
+          "heading_line": 6900,
+          "line": 6902,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35904,8 +35904,8 @@
         "source_location": {
           "heading": "SP-071 - Worktrees Panel State Persistence",
           "heading_level": 3,
-          "heading_line": 7132,
-          "line": 7134,
+          "heading_line": 7134,
+          "line": 7136,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35915,8 +35915,8 @@
         "source_location": {
           "heading": "SP-073 - Source Control Accordion And Filter Persistence",
           "heading_level": 3,
-          "heading_line": 7245,
-          "line": 7247,
+          "heading_line": 7247,
+          "line": 7249,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35926,8 +35926,8 @@
         "source_location": {
           "heading": "SP-074 - Shared Refresh Budgets And State-Class Observability",
           "heading_level": 3,
-          "heading_line": 7303,
-          "line": 7305,
+          "heading_line": 7305,
+          "line": 7307,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35937,8 +35937,8 @@
         "source_location": {
           "heading": "SP-077 - Per-Surface Filter And Focus Inheritance",
           "heading_level": 3,
-          "heading_line": 7479,
-          "line": 7481,
+          "heading_line": 7481,
+          "line": 7483,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35948,8 +35948,8 @@
         "source_location": {
           "heading": "SP-078 - Host-Aware File And Editor Search Write-State",
           "heading_level": 3,
-          "heading_line": 7536,
-          "line": 7538,
+          "heading_line": 7538,
+          "line": 7540,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35959,8 +35959,8 @@
         "source_location": {
           "heading": "SP-082 - Project And Worktree Tombstone Lifecycle",
           "heading_level": 3,
-          "heading_line": 7773,
-          "line": 7775,
+          "heading_line": 7775,
+          "line": 7777,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35970,8 +35970,8 @@
         "source_location": {
           "heading": "SP-083 - Receipt Reference-State And Live-List Anchors",
           "heading_level": 3,
-          "heading_line": 7832,
-          "line": 7834,
+          "heading_line": 7834,
+          "line": 7836,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35981,8 +35981,8 @@
         "source_location": {
           "heading": "SP-085 - SCM Review GUI State Storage Boundary",
           "heading_level": 3,
-          "heading_line": 7947,
-          "line": 7949,
+          "heading_line": 7949,
+          "line": 7951,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -35992,8 +35992,8 @@
         "source_location": {
           "heading": "SP-087 - Account-Switch Projection Invalidation",
           "heading_level": 3,
-          "heading_line": 8066,
-          "line": 8068,
+          "heading_line": 8068,
+          "line": 8070,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36003,8 +36003,8 @@
         "source_location": {
           "heading": "SP-088 - Authored Help Copy And First-Use Namespaces",
           "heading_level": 3,
-          "heading_line": 8125,
-          "line": 8127,
+          "heading_line": 8127,
+          "line": 8129,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36014,8 +36014,8 @@
         "source_location": {
           "heading": "SP-089 - Runtime-Backed Panel Freshness Warnings",
           "heading_level": 3,
-          "heading_line": 8181,
-          "line": 8183,
+          "heading_line": 8183,
+          "line": 8185,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36025,8 +36025,8 @@
         "source_location": {
           "heading": "SP-093 - Terminal And Dev Session Families",
           "heading_level": 3,
-          "heading_line": 8414,
-          "line": 8416,
+          "heading_line": 8416,
+          "line": 8418,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36036,8 +36036,8 @@
         "source_location": {
           "heading": "SP-095 - Debug GHA Bundle Preview Browser Families",
           "heading_level": 3,
-          "heading_line": 8527,
-          "line": 8529,
+          "heading_line": 8529,
+          "line": 8531,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36047,8 +36047,8 @@
         "source_location": {
           "heading": "SP-098 - Debug Restore Identity Overlay And Relaunch Context",
           "heading_level": 3,
-          "heading_line": 8700,
-          "line": 8702,
+          "heading_line": 8702,
+          "line": 8704,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36058,8 +36058,8 @@
         "source_location": {
           "heading": "SP-100 - Canonical Field Minima For Attempt Terminal Dev Records",
           "heading_level": 3,
-          "heading_line": 8825,
-          "line": 8827,
+          "heading_line": 8827,
+          "line": 8829,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36069,8 +36069,8 @@
         "source_location": {
           "heading": "SP-101 - GitHub Actions Panel State Payload",
           "heading_level": 3,
-          "heading_line": 8894,
-          "line": 8896,
+          "heading_line": 8896,
+          "line": 8898,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36080,8 +36080,8 @@
         "source_location": {
           "heading": "SP-104 - Note Record Annotation Payload And Reanchor Compatibility",
           "heading_level": 3,
-          "heading_line": 9071,
-          "line": 9073,
+          "heading_line": 9073,
+          "line": 9075,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36091,8 +36091,8 @@
         "source_location": {
           "heading": "SP-106 - Composer Prep State Record",
           "heading_level": 3,
-          "heading_line": 9200,
-          "line": 9202,
+          "heading_line": 9202,
+          "line": 9204,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36102,8 +36102,8 @@
         "source_location": {
           "heading": "SP-107 - Selection And Browser Capture Chip Persistence",
           "heading_level": 3,
-          "heading_line": 9255,
-          "line": 9257,
+          "heading_line": 9257,
+          "line": 9259,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36113,8 +36113,8 @@
         "source_location": {
           "heading": "SP-108 - Bundle Annotation And Revision Audit Events",
           "heading_level": 3,
-          "heading_line": 9313,
-          "line": 9315,
+          "heading_line": 9315,
+          "line": 9317,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36124,8 +36124,8 @@
         "source_location": {
           "heading": "SP-109 - Preview Browser Persistence Split",
           "heading_level": 3,
-          "heading_line": 9377,
-          "line": 9379,
+          "heading_line": 9379,
+          "line": 9381,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36135,8 +36135,8 @@
         "source_location": {
           "heading": "SP-112 - Preview Browser Event Set",
           "heading_level": 3,
-          "heading_line": 9588,
-          "line": 9590,
+          "heading_line": 9590,
+          "line": 9592,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36146,8 +36146,8 @@
         "source_location": {
           "heading": "SP-114 - Workspace Terminal Dev Session Identity Minima",
           "heading_level": 3,
-          "heading_line": 9735,
-          "line": 9737,
+          "heading_line": 9737,
+          "line": 9739,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36157,8 +36157,8 @@
         "source_location": {
           "heading": "SP-118 - Terminal Projection And Route Restoration Ownership",
           "heading_level": 3,
-          "heading_line": 9985,
-          "line": 9987,
+          "heading_line": 9987,
+          "line": 9989,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36168,8 +36168,8 @@
         "source_location": {
           "heading": "SP-120 - Runtime Artifact Subject-First Restore Identity",
           "heading_level": 3,
-          "heading_line": 10120,
-          "line": 10122,
+          "heading_line": 10122,
+          "line": 10124,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36179,8 +36179,8 @@
         "source_location": {
           "heading": "SP-122 - Canonical Terminal Persistence Key Families",
           "heading_level": 3,
-          "heading_line": 10242,
-          "line": 10244,
+          "heading_line": 10244,
+          "line": 10246,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36190,8 +36190,8 @@
         "source_location": {
           "heading": "SP-123 - Terminal Project Section And Tab Records",
           "heading_level": 3,
-          "heading_line": 10304,
-          "line": 10306,
+          "heading_line": 10306,
+          "line": 10308,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36201,8 +36201,8 @@
         "source_location": {
           "heading": "SP-124 - Terminal Pane Session And Restore Identity Split",
           "heading_level": 3,
-          "heading_line": 10376,
-          "line": 10378,
+          "heading_line": 10378,
+          "line": 10380,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36212,8 +36212,8 @@
         "source_location": {
           "heading": "SP-127 - Terminal GUI Settings Persistence And Terminology Boundary",
           "heading_level": 3,
-          "heading_line": 10567,
-          "line": 10569,
+          "heading_line": 10569,
+          "line": 10571,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36223,8 +36223,8 @@
         "source_location": {
           "heading": "SP-140 - Analytics Refresh Trigger And UI Rollup Read Boundary",
           "heading_level": 3,
-          "heading_line": 11424,
-          "line": 11426,
+          "heading_line": 11426,
+          "line": 11428,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36234,8 +36234,8 @@
         "source_location": {
           "heading": "SP-147 - Chat Editor And Usage Wiring Checklist Preservation",
           "heading_level": 3,
-          "heading_line": 11874,
-          "line": 11876,
+          "heading_line": 11876,
+          "line": 11878,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36245,8 +36245,8 @@
         "source_location": {
           "heading": "SP-151 - Runtime Snapshot Alias Rejection And Surface Consumption Boundary",
           "heading_level": 3,
-          "heading_line": 12143,
-          "line": 12145,
+          "heading_line": 12145,
+          "line": 12147,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36256,8 +36256,8 @@
         "source_location": {
           "heading": "SP-152 - Web Runtime Identity And No-Silent-Cross-Fallback Disclosure",
           "heading_level": 3,
-          "heading_line": 12200,
-          "line": 12202,
+          "heading_line": 12202,
+          "line": 12204,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36267,8 +36267,8 @@
         "source_location": {
           "heading": "SP-154 - Question Card Composer Control Persistence Boundary",
           "heading_level": 3,
-          "heading_line": 12335,
-          "line": 12337,
+          "heading_line": 12337,
+          "line": 12339,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36278,8 +36278,8 @@
         "source_location": {
           "heading": "SP-155 - Plan Deep Plan Normalized TODO Projection Contract",
           "heading_level": 3,
-          "heading_line": 12398,
-          "line": 12400,
+          "heading_line": 12400,
+          "line": 12402,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36289,8 +36289,8 @@
         "source_location": {
           "heading": "SP-157 - TODO Panel Verification And Compact Progress Boundary",
           "heading_level": 3,
-          "heading_line": 12533,
-          "line": 12535,
+          "heading_line": 12535,
+          "line": 12537,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36300,8 +36300,8 @@
         "source_location": {
           "heading": "SP-158 - Durable TODO Mutation Event And Source-Of-Truth Boundary",
           "heading_level": 3,
-          "heading_line": 12595,
-          "line": 12597,
+          "heading_line": 12597,
+          "line": 12599,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36311,8 +36311,8 @@
         "source_location": {
           "heading": "SP-159 - Activity Transparency Bridge And Blocked Payload Owner",
           "heading_level": 3,
-          "heading_line": 12656,
-          "line": 12658,
+          "heading_line": 12658,
+          "line": 12660,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36322,8 +36322,8 @@
         "source_location": {
           "heading": "SP-160 - Long-Running Progress And Question TODO Carry-Through",
           "heading_level": 3,
-          "heading_line": 12718,
-          "line": 12720,
+          "heading_line": 12720,
+          "line": 12722,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36333,8 +36333,8 @@
         "source_location": {
           "heading": "SP-161 - Command HITL Terminal And Subagent Activity Snapshots",
           "heading_level": 3,
-          "heading_line": 12788,
-          "line": 12790,
+          "heading_line": 12790,
+          "line": 12792,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36344,8 +36344,8 @@
         "source_location": {
           "heading": "SP-163 - Web Operation Execution Path Fallback And Display Label Boundary",
           "heading_level": 3,
-          "heading_line": 12951,
-          "line": 12953,
+          "heading_line": 12953,
+          "line": 12955,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36355,8 +36355,8 @@
         "source_location": {
           "heading": "SP-166 - Inline Visualizer Source Metadata And Sandbox Bridge Storage",
           "heading_level": 3,
-          "heading_line": 13141,
-          "line": 13143,
+          "heading_line": 13143,
+          "line": 13145,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36366,8 +36366,8 @@
         "source_location": {
           "heading": "SP-167 - Inline Visualizer Replay Snapshot Fallback And Display State",
           "heading_level": 3,
-          "heading_line": 13213,
-          "line": 13215,
+          "heading_line": 13215,
+          "line": 13217,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36377,8 +36377,8 @@
         "source_location": {
           "heading": "SP-169 - Unsaved Editor Recovery Required Shared-Buffer Lifecycle",
           "heading_level": 3,
-          "heading_line": 13319,
-          "line": 13321,
+          "heading_line": 13321,
+          "line": 13323,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36388,8 +36388,8 @@
         "source_location": {
           "heading": "SP-170 - Editor Recovery Key Snapshot Restore And Conflict Handling",
           "heading_level": 3,
-          "heading_line": 13391,
-          "line": 13393,
+          "heading_line": 13393,
+          "line": 13395,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36399,8 +36399,8 @@
         "source_location": {
           "heading": "SP-171 - Requested Effective Runtime Visibility Distinctions",
           "heading_level": 3,
-          "heading_line": 13455,
-          "line": 13457,
+          "heading_line": 13457,
+          "line": 13459,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36410,8 +36410,8 @@
         "source_location": {
           "heading": "SP-173 - Search And Source Control Projection Separation",
           "heading_level": 3,
-          "heading_line": 13566,
-          "line": 13568,
+          "heading_line": 13568,
+          "line": 13570,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36421,8 +36421,8 @@
         "source_location": {
           "heading": "SP-174 - Source Control Review And Conflict Projection State",
           "heading_level": 3,
-          "heading_line": 13640,
-          "line": 13642,
+          "heading_line": 13642,
+          "line": 13644,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36432,8 +36432,8 @@
         "source_location": {
           "heading": "SP-175 - GitHub Actions Receipt To Code Correlation Projection",
           "heading_level": 3,
-          "heading_line": 13718,
-          "line": 13720,
+          "heading_line": 13720,
+          "line": 13722,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36443,8 +36443,8 @@
         "source_location": {
           "heading": "SP-177 - LSP Protocol Trace Inspection Buffer Boundary",
           "heading_level": 3,
-          "heading_line": 13862,
-          "line": 13864,
+          "heading_line": 13864,
+          "line": 13866,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36454,8 +36454,8 @@
         "source_location": {
           "heading": "SP-180 - User-Visible Storage Error Lock And Boot Recovery",
           "heading_level": 3,
-          "heading_line": 14048,
-          "line": 14050,
+          "heading_line": 14050,
+          "line": 14052,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36465,8 +36465,8 @@
         "source_location": {
           "heading": "SP-185 - Analytics Chat Editor Usage Wiring Phase",
           "heading_level": 3,
-          "heading_line": 14402,
-          "line": 14404,
+          "heading_line": 14404,
+          "line": 14406,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36476,8 +36476,8 @@
         "source_location": {
           "heading": "SP-187 - Durable Store Startup Lock And Fallback Order",
           "heading_level": 3,
-          "heading_line": 14535,
-          "line": 14537,
+          "heading_line": 14537,
+          "line": 14539,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36487,8 +36487,8 @@
         "source_location": {
           "heading": "SP-188 - Regex Index Startup Recovery",
           "heading_level": 3,
-          "heading_line": 14610,
-          "line": 14612,
+          "heading_line": 14612,
+          "line": 14614,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36498,8 +36498,8 @@
         "source_location": {
           "heading": "SP-195 - End-To-End Chat Editor Usage Acceptance",
           "heading_level": 3,
-          "heading_line": 15071,
-          "line": 15073,
+          "heading_line": 15073,
+          "line": 15075,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36509,8 +36509,8 @@
         "source_location": {
           "heading": "SP-196 - Storage Plan Version History Preservation",
           "heading_level": 3,
-          "heading_line": 15120,
-          "line": 15122,
+          "heading_line": 15122,
+          "line": 15124,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36520,8 +36520,8 @@
         "source_location": {
           "heading": "SP-203 - Projection Freshness Health Fallback Surface",
           "heading_level": 3,
-          "heading_line": 15576,
-          "line": 15578,
+          "heading_line": 15578,
+          "line": 15580,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36531,8 +36531,8 @@
         "source_location": {
           "heading": "SP-209 - Web Cache Owner Contract And Core Routing",
           "heading_level": 3,
-          "heading_line": 15953,
-          "line": 15955,
+          "heading_line": 15955,
+          "line": 15957,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36542,8 +36542,8 @@
         "source_location": {
           "heading": "SP-211 - Web Cache Lookup Bypass Hit Rules",
           "heading_level": 3,
-          "heading_line": 16102,
-          "line": 16104,
+          "heading_line": 16104,
+          "line": 16106,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36553,8 +36553,8 @@
         "source_location": {
           "heading": "SP-217 - Discovery Index Persistence, Cache Identity, And History Boundaries",
           "heading_level": 3,
-          "heading_line": 16673,
-          "line": 16675,
+          "heading_line": 16675,
+          "line": 16677,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36564,8 +36564,8 @@
         "source_location": {
           "heading": "SP-220 - Teach Memory Capture Storage Boundary",
           "heading_level": 3,
-          "heading_line": 16973,
-          "line": 16975,
+          "heading_line": 16975,
+          "line": 16977,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36575,8 +36575,8 @@
         "source_location": {
           "heading": "SP-227 - P0-HISTORY-STORAGE-CAPS",
           "heading_level": 3,
-          "heading_line": 17506,
-          "line": 17508,
+          "heading_line": 17508,
+          "line": 17510,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36586,8 +36586,8 @@
         "source_location": {
           "heading": "SP-228 - P1-RESOURCE-QUOTAS-INDEXERS-WATCHERS",
           "heading_level": 3,
-          "heading_line": 17586,
-          "line": 17588,
+          "heading_line": 17588,
+          "line": 17590,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36597,8 +36597,8 @@
         "source_location": {
           "heading": "SP-229 - P0-SYSTEM-RESOURCE-GOVERNOR",
           "heading_level": 3,
-          "heading_line": 17667,
-          "line": 17669,
+          "heading_line": 17669,
+          "line": 17671,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36608,8 +36608,8 @@
         "source_location": {
           "heading": "SP-235 - Case L Migration Backup And Canonical Redb Recovery",
           "heading_level": 3,
-          "heading_line": 19164,
-          "line": 19166,
+          "heading_line": 19166,
+          "line": 19168,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36619,8 +36619,8 @@
         "source_location": {
           "heading": "SP-236 - Case L SeglogFrameV2 Durability And Recovery",
           "heading_level": 3,
-          "heading_line": 19205,
-          "line": 19207,
+          "heading_line": 19207,
+          "line": 19209,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36630,8 +36630,8 @@
         "source_location": {
           "heading": "SP-237 - Case L Retention Compaction Deletion And Quarantine",
           "heading_level": 3,
-          "heading_line": 19309,
-          "line": 19311,
+          "heading_line": 19311,
+          "line": 19313,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36641,8 +36641,8 @@
         "source_location": {
           "heading": "SP-238 - Case L Storage IO Admission And Recovery",
           "heading_level": 3,
-          "heading_line": 19357,
-          "line": 19359,
+          "heading_line": 19359,
+          "line": 19361,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36652,8 +36652,8 @@
         "source_location": {
           "heading": "SP-239 - Case L Aggregate Lock And Viewer Envelope",
           "heading_level": 3,
-          "heading_line": 19393,
-          "line": 19395,
+          "heading_line": 19395,
+          "line": 19397,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36663,8 +36663,8 @@
         "source_location": {
           "heading": "SP-240 - Case L Root Continuity Relocation And Fallback Branch",
           "heading_level": 3,
-          "heading_line": 19429,
-          "line": 19431,
+          "heading_line": 19431,
+          "line": 19433,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36674,8 +36674,8 @@
         "source_location": {
           "heading": "SP-242 - Case L Safe Point Restore Transaction And Restore Point Storage",
           "heading_level": 3,
-          "heading_line": 19508,
-          "line": 19510,
+          "heading_line": 19510,
+          "line": 19512,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36685,8 +36685,8 @@
         "source_location": {
           "heading": "SP-244 - Debug Workspace Persistence Keys",
           "heading_level": 3,
-          "heading_line": 19768,
-          "line": 19770,
+          "heading_line": 19770,
+          "line": 19772,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36696,8 +36696,8 @@
         "source_location": {
           "heading": "SP-245 - Home Workspace Layout Transaction And Recovery",
           "heading_level": 3,
-          "heading_line": 19718,
-          "line": 19720,
+          "heading_line": 19720,
+          "line": 19722,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36707,8 +36707,8 @@
         "source_location": {
           "heading": "SP-248 - Usage View-State Persistence Surface",
           "heading_level": 3,
-          "heading_line": 20002,
-          "line": 20004,
+          "heading_line": 20004,
+          "line": 20006,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36718,8 +36718,8 @@
         "source_location": {
           "heading": "SP-249 - Settled Widget Layout Versioning Migration And Write Boundary",
           "heading_level": 3,
-          "heading_line": 20101,
-          "line": 20103,
+          "heading_line": 20103,
+          "line": 20105,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36729,8 +36729,8 @@
         "source_location": {
           "heading": "SP-250 - Home Workspace Cross-Axis And Semantic Preset Persistence",
           "heading_level": 3,
-          "heading_line": 20194,
-          "line": 20196,
+          "heading_line": 20196,
+          "line": 20198,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36740,8 +36740,8 @@
         "source_location": {
           "heading": "SP-252 - Product Onboarding Draft-First Storage Migration",
           "heading_level": 3,
-          "heading_line": 20344,
-          "line": 20346,
+          "heading_line": 20346,
+          "line": 20348,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36751,8 +36751,8 @@
         "source_location": {
           "heading": "Slot migration-generation custody and activation",
           "heading_level": 3,
-          "heading_line": 27307,
-          "line": 27331,
+          "heading_line": 27309,
+          "line": 27333,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36762,8 +36762,8 @@
         "source_location": {
           "heading": "SP-279 — Storage integrity finding custody and checkpoint-free read",
           "heading_level": 3,
-          "heading_line": 29142,
-          "line": 29144,
+          "heading_line": 29144,
+          "line": 29146,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36773,8 +36773,8 @@
         "source_location": {
           "heading": "SP-330 - The v2 Home Layout Record, Its Transaction And The Migration From v1",
           "heading_level": 3,
-          "heading_line": 34447,
-          "line": 34449,
+          "heading_line": 34449,
+          "line": 34451,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36784,8 +36784,8 @@
         "source_location": {
           "heading": "SP-331 - Terminal Appearance Storage",
           "heading_level": 3,
-          "heading_line": 34612,
-          "line": 34614,
+          "heading_line": 34614,
+          "line": 34616,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36795,8 +36795,8 @@
         "source_location": {
           "heading": "SP-332 - Terminal Records Re-Scoped To One Session Per Tab, And Saved Scrollback",
           "heading_level": 3,
-          "heading_line": 34734,
-          "line": 34736,
+          "heading_line": 34736,
+          "line": 34738,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36806,8 +36806,8 @@
         "source_location": {
           "heading": "SP-333 - Editor Appearance And Wallpaper Settings Levels",
           "heading_level": 3,
-          "heading_line": 34833,
-          "line": 34835,
+          "heading_line": 34835,
+          "line": 34837,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36817,8 +36817,8 @@
         "source_location": {
           "heading": "SP-338 - Render-Ready Chat Pages And The Open-Path Gate",
           "heading_level": 3,
-          "heading_line": 35206,
-          "line": 35208,
+          "heading_line": 35208,
+          "line": 35210,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36828,8 +36828,8 @@
         "source_location": {
           "heading": "SP-339 - No Always-On JSON Copies; Dump, Inspect, Tail And Export",
           "heading_level": 3,
-          "heading_line": 35272,
-          "line": 35274,
+          "heading_line": 35274,
+          "line": 35276,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36839,8 +36839,8 @@
         "source_location": {
           "heading": "SP-340 - redb Value Limits, Two Files, Quick Repair And Scheduled Compaction",
           "heading_level": 3,
-          "heading_line": 35346,
-          "line": 35348,
+          "heading_line": 35348,
+          "line": 35350,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36850,8 +36850,8 @@
         "source_location": {
           "heading": "SP-341 - Parquet Archive, DuckDB On Demand And Kept Usage History",
           "heading_level": 3,
-          "heading_line": 35399,
-          "line": 35401,
+          "heading_line": 35401,
+          "line": 35403,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36861,8 +36861,8 @@
         "source_location": {
           "heading": "SP-656 — Preview subject UI and runtime identity mapping",
           "heading_level": 3,
-          "heading_line": 51250,
-          "line": 51252,
+          "heading_line": 51252,
+          "line": 51254,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -48001,7 +48001,7 @@
       {
         "actual": "331a0946fe09c9e5fbea9ef807efd1b382c0daba49113137b1a658c4251751ef",
         "error": "pnc019_source_hash_stale",
-        "expected": "6216360b0c1233dfa7b386c1285bb028ce86921471566656a62a970cd2c7f813",
+        "expected": "a2e197c02fb671204458058696cc445c747a57de781c67190da8086268d5293f",
         "source_path": "Plans/storage_value_registry.json"
       },
       {
@@ -48173,7 +48173,7 @@
       {
         "edition_sha256": "a8e5b4b65a6d992b5a8dccd9a1fb783a0c6346f968c4eb2a3f9c16b96771119a",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "39a8d1c1d9864988e11688424864e656da7fbc18b732284e95bfc02691143549"
+        "recomputed_sha256": "d9d53d3e2fc0cb2cabd93e2f5c9aadcc3147975c09bc3e25ba9aaf98d5d99bdd"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
