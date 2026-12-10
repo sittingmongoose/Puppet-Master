@@ -18297,6 +18297,63 @@ R13_CASES.append({"id": "r14-carrier-governing-span", "source": "round 14 M3/M4:
 R13_CASES.append({"id": "r14-nested-lint-anchor", "source": "round 14 M6: a nested payload refusal anchors at "
                  "the branch additionalProperties keyword, not the enclosing property",
                  "compiled": r14_nested_anchor_case})
+R14_NOTEBOOK_SCHEMA = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "pm.r14.notebook.v1",
+                       "$defs": {"tool_request": {"type": "object", "required": ["name", "args"], "allOf": [
+                           {"if": {"properties": {"name": {"const": "notebook_write"}}},
+                            "then": {"properties": {"args": {"type": "object", "properties": {
+                                "body": {"type": "string", "maxLength": 65536}}}}}}]}}}
+R14_NOTEBOOK_ROW = ("**`notebook_write` — create/update with CAS.** Bounded input (hard 64 KiB UTF-8 body); "
+                    "the cap applies to the request. A stored record keeps at most 16 KiB of body inline, "
+                    "and larger bodies are stored as payload-store references.")
+R14_NOTEBOOK_TEXT = ("The notebook keeper writes entries. Logical operations (registered in "
+                     "`Plans/R14NotebookTools.md`): `notebook_write` (bounded body).")
+
+
+def r14_notebook_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r14-notebook-")
+    (root / "Plans/r14_notebook.schema.json").write_text(json.dumps(R14_NOTEBOOK_SCHEMA, indent=1) + "\n",
+                                                         encoding="utf-8")
+    (root / "Plans/R14NotebookTools.md").write_text("\n".join([
+        "# R14 notebook tools", "", "### Registered tools", "", R14_NOTEBOOK_ROW, ""]), encoding="utf-8")
+    doc = "Plans/R14Notebook.md"
+    lines = ["# R14 notebook", "", "## Keeper section", ""]
+    place = r12_unit(lines, "R14-601", "Notebook keeper", R14_NOTEBOOK_TEXT, [R12_REAL_CRITERION])
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    r12_record(root, doc, "R14-601", "Notebook keeper", R14_NOTEBOOK_TEXT, [R12_REAL_CRITERION], place, {})
+    index = module.PlanIndex(root, None)
+    return {"root": root, "index": index,
+            "compiled": r11_compile(module, index, root, ["R14-601"], "r14-notebook", None)}
+
+
+def r14_notebook_case(found: dict[str, Any]) -> list[str]:
+    held = r13_cached(found, "r14-notebook", lambda: r14_notebook_plan(found["module"]))
+    if held.get("error"):
+        return [f"the notebook plan could not be built: {held['error']}"]
+    compiled = held["compiled"]
+    if compiled.get("error"):
+        return [f"the notebook plan does not compile: {compiled['error']}"]
+    packet = compiled.get("packet") or ""
+    problems = []
+    branch = r13_card_of(packet, "Schema card: Plans/r14_notebook.schema.json branches for tool notebook_write")
+    if not re.search(r"body \(L\d+-L\d+\): type string, maxLength 65536 characters, not UTF-8 bytes", branch):
+        problems.append("the request annotation limit is not carded as 65536 characters apart from bytes: "
+                        f"{branch[:300]!r}")
+    rows = r13_card_of(packet, "Registry card: Plans/R14NotebookTools.md tool rows")
+    if "hard 64 KiB UTF-8 body" not in rows:
+        problems.append("the tool row's 64 KiB request cap is not carried")
+    if "at most 16 KiB of body inline" not in rows:
+        problems.append("the tool row's separate 16 KiB stored-inline cap is not carried: the two limits are "
+                        "conflated or the inline cap is dropped")
+    multibyte = "\u00e9" * 40000
+    if len(multibyte.encode("utf-8")) <= 65536 or len(multibyte) >= 65536:
+        problems.append("the multibyte probe does not separate characters from UTF-8 bytes")
+    return problems
+
+
+R13_CASES.append({"id": "r14-notebook-dual-limits", "source": "round 14 L1: the notebook packet asserts both "
+                 "independently scoped limits -- the 65536-character request annotation apart from bytes, the "
+                 "64 KiB request cap, and the 16 KiB stored-inline cap -- with a multibyte probe",
+                 "compiled": r14_notebook_case})
 
 
 def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]:
