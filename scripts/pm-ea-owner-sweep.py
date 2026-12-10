@@ -233,7 +233,9 @@ def scope_assignment(row, policies):
     for scope, selection in sorted(scope_policies(row).items()):
         name = policy_name(selection)
         policy = policies.get(selection.get("policy_id"), {})
-        details = ("anchor_kind=" + str(policy.get("anchor_kind")) + ", cardinality_scope=" + (str(policy["cardinality_scope"]) if policy.get("cardinality_scope") is not None else "null")
+        anchor_field = ("later_of=" + ",".join(policy["later_of"]) if policy.get("later_of")
+                        else "anchor_kind=" + str(policy.get("anchor_kind")))
+        details = (anchor_field + ", cardinality_scope=" + (str(policy["cardinality_scope"]) if policy.get("cardinality_scope") is not None else "null")
                    if policy else "anchor=" + str(selection.get("anchor")))
         if row.get("event_type") in CREW:
             # SP-351 overrides the base policy count partition for Application.

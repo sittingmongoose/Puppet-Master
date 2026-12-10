@@ -41586,9 +41586,9 @@ canonical_text: |-
 
   Event history `retention_policy_ref = RP-WORKTREE-TOMBSTONE-365D@1.0.0`, under Plans/Decision_Log.md#DL-401.
 
-  Use the existing policy object unchanged: {"anchor_kind": "reference_release", "cardinality_scope": "project", "expiry_action": "compact", "max_cardinality": 100000, "overflow_action": "evict_oldest_eligible", "ttl_seconds": 31536000}.
+  Use the existing policy object with the later-of rule and both TTLs unchanged: {"cardinality_scope": "project", "expiry_action": "compact", "later_of": ["reference_release", "run_completion"], "max_cardinality": 100000, "overflow_action": "evict_oldest_eligible", "ttl_seconds": 31536000}.
 
-  The original worktree release is the expiry anchor, including runless history; an unreleased tree cannot expire. This event assignment does not replace the independently assigned original-source policy in DL-507.
+  The original worktree release is the first expiry anchor, including runless history; an unreleased tree cannot expire. A run-linked record expires only after both the release anchor plus `ttl_seconds` and the run-completion anchor plus its `ttl_seconds` have passed, so the TTL is counted from the latest of the two anchors; a runless record keeps the single release anchor and the S-10 assignment unchanged. This event assignment does not replace the independently assigned original-source policy in DL-507.
 
   Exact stored value `dt_worktree_created_source` retains `RP-RUNTIME-365D@1.0.0` under DL-507; this does not assign its referenced bodies or other values.
 
@@ -41643,9 +41643,9 @@ canonical_text: |-
 
   Event history `retention_policy_ref = RP-WORKTREE-TOMBSTONE-365D@1.0.0`, under Plans/Decision_Log.md#DL-401.
 
-  Use the existing policy object unchanged: {"anchor_kind": "reference_release", "cardinality_scope": "project", "expiry_action": "compact", "max_cardinality": 100000, "overflow_action": "evict_oldest_eligible", "ttl_seconds": 31536000}.
+  Use the existing policy object with the later-of rule and both TTLs unchanged: {"cardinality_scope": "project", "expiry_action": "compact", "later_of": ["reference_release", "run_completion"], "max_cardinality": 100000, "overflow_action": "evict_oldest_eligible", "ttl_seconds": 31536000}.
 
-  The original worktree release is the expiry anchor, including runless history; an unreleased tree cannot expire. This event assignment does not replace the independently assigned original-source policy in DL-507.
+  The original worktree release is the first expiry anchor, including runless history; an unreleased tree cannot expire. A run-linked record expires only after both the release anchor plus `ttl_seconds` and the run-completion anchor plus its `ttl_seconds` have passed, so the TTL is counted from the latest of the two anchors; a runless record keeps the single release anchor and the S-10 assignment unchanged. This event assignment does not replace the independently assigned original-source policy in DL-507.
 
   Exact stored value `dt_worktree_deleted_source` retains `RP-WORKTREE-TOMBSTONE-365D@1.0.0` under DL-507; this does not assign its referenced bodies or other values.
 

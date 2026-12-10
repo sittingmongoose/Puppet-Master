@@ -502,5 +502,136 @@ class SharedRuntimeStorageContractsTest(unittest.TestCase):
         )
 
 
+RETENTION_ANCHORS = (
+    "creation",
+    "last_observation",
+    "last_access",
+    "run_completion",
+    "thread_last_activity",
+    "terminal_transition",
+    "reference_release",
+    "migration_completion",
+    "explicit_delete",
+    "resolution",
+    "source_record",
+)
+
+
+class RetentionPolicyLaterOfTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.schema = load_json(PLANS / "storage_value_registry.schema.json")
+        cls.policy_schema = cls.schema["$defs"]["retention_policy"]
+        cls.validator = Draft202012Validator(
+            {"$ref": "#/$defs/retention_policy", "$defs": cls.schema["$defs"]}
+        )
+
+    @staticmethod
+    def anchored_policy(**overrides) -> dict:
+        policy = {
+            "policy_id": "RP-WORKTREE-TOMBSTONE-365D",
+            "retention_mode": "anchored_then_ttl",
+            "anchor_kind": "reference_release",
+            "retain_indefinitely": False,
+            "ttl_seconds": 31536000,
+            "source_policy_ref": None,
+            "max_cardinality": 100000,
+            "cardinality_scope": "project",
+            "additional_cardinality_limits": [],
+            "max_bytes": None,
+            "overflow_action": "evict_oldest_eligible",
+            "hold_eligible": True,
+            "expiry_action": "compact",
+            "policy_version": "1.0.0",
+        }
+        policy.update(overrides)
+        return policy
+
+    def assert_accepted(self, policy: dict) -> None:
+        self.assertEqual([error.message for error in self.validator.iter_errors(policy)], [])
+
+    def assert_refused(self, policy: dict) -> None:
+        self.assertNotEqual([error.message for error in self.validator.iter_errors(policy)], [])
+
+    def test_anchor_kind_enum_is_the_existing_eleven(self) -> None:
+        self.assertEqual(
+            tuple(self.policy_schema["properties"]["anchor_kind"]["enum"]),
+            RETENTION_ANCHORS,
+        )
+
+    def test_later_of_with_two_anchors_is_accepted(self) -> None:
+        policy = self.anchored_policy()
+        del policy["anchor_kind"]
+        policy["later_of"] = ["reference_release", "run_completion"]
+        self.assert_accepted(policy)
+
+    def test_later_of_with_three_anchors_is_accepted(self) -> None:
+        policy = self.anchored_policy()
+        del policy["anchor_kind"]
+        policy["later_of"] = ["creation", "reference_release", "run_completion"]
+        self.assert_accepted(policy)
+
+    def test_later_of_with_one_anchor_is_refused(self) -> None:
+        policy = self.anchored_policy()
+        del policy["anchor_kind"]
+        policy["later_of"] = ["reference_release"]
+        self.assert_refused(policy)
+
+    def test_later_of_with_a_repeated_anchor_is_refused(self) -> None:
+        policy = self.anchored_policy()
+        del policy["anchor_kind"]
+        policy["later_of"] = ["reference_release", "reference_release"]
+        self.assert_refused(policy)
+
+    def test_later_of_with_an_unknown_anchor_is_refused(self) -> None:
+        policy = self.anchored_policy()
+        del policy["anchor_kind"]
+        policy["later_of"] = ["reference_release", "lane_end"]
+        self.assert_refused(policy)
+
+    def test_later_of_together_with_anchor_kind_is_refused(self) -> None:
+        policy = self.anchored_policy()
+        policy["later_of"] = ["reference_release", "run_completion"]
+        self.assert_refused(policy)
+
+    def test_a_policy_with_neither_anchor_kind_nor_later_of_is_refused(self) -> None:
+        policy = self.anchored_policy()
+        del policy["anchor_kind"]
+        self.assert_refused(policy)
+
+    def test_single_anchor_policies_are_unchanged(self) -> None:
+        self.assert_accepted(self.anchored_policy())
+        self.assert_accepted(
+            self.anchored_policy(
+                policy_id="RP-RUNTIME-365D",
+                retention_mode="fixed_ttl",
+                anchor_kind="run_completion",
+            )
+        )
+
+    def test_source_policy_ref_rule_is_unchanged(self) -> None:
+        self.assert_accepted(
+            self.anchored_policy(
+                policy_id="RP-SOURCE-COUPLED",
+                retention_mode="source_coupled",
+                ttl_seconds=None,
+                source_policy_ref="RP-RUNTIME-365D",
+            )
+        )
+        self.assert_refused(
+            self.anchored_policy(
+                policy_id="RP-SOURCE-COUPLED",
+                retention_mode="source_coupled",
+                ttl_seconds=None,
+                source_policy_ref=None,
+            )
+        )
+        self.assert_refused(self.anchored_policy(source_policy_ref="RP-RUNTIME-365D"))
+
+    def test_later_of_states_the_ttl_counts_from_the_latest_anchor(self) -> None:
+        description = self.policy_schema["properties"]["later_of"].get("description", "")
+        self.assertIn("latest anchor", description)
+
+
 if __name__ == "__main__":
     unittest.main()

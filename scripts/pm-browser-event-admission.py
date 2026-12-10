@@ -985,7 +985,7 @@ def validate(*, payloads_only=False):
         policy = retention.get(row["retention_policy_ref"]["policy_id"], {})
         if policy.get("policy_version") != row["retention_policy_ref"]["policy_version"] or not policy.get("hold_eligible"):
             failures.append({"event_type": row["event_type"], "error": "retention_policy_binding"})
-        if policy.get("anchor_kind") == "run_completion" and not {"run_id", "attempt_id"} <= set(row["required_context_fields"]):
+        if "run_completion" in (policy.get("later_of") or [policy.get("anchor_kind")]) and not {"run_id", "attempt_id"} <= set(row["required_context_fields"]):
             failures.append({"event_type": row["event_type"], "error": "retention_run_anchor_missing"})
         if row["admission_status"] == "prepared_not_admitted":
             if row["event_type"] in families:
