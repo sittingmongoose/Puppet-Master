@@ -42525,9 +42525,7 @@ canonical_text: '### SP-612 — chat.message
   including projector_replay_only, remain readable after later live-state changes; only a new append/retry uses
   the current-writer policy. Unsupported, withdrawn, forged or foreign originals cannot publish. Newly written integer
   and boolean slots require their exact types before comparison or arithmetic; string numbers/booleans, null, arrays
-  and nested objects confer no numeric or access authority. Current physical commitment/reference encoding canonicalizes
-  integral numeric aliases and signed zero to the same shortest integer bytes; retained bytes retain their protected
-  original recipe below. These are refinements of this family''s existing SP-236/SP-278/SP-337/SP-340 contract,
+  and nested objects confer no numeric or access authority. Current physical commitment/reference encoding uses the SP-236/SP-1100 EVENT_VALUE profile, preserving float type, exact value, minimal exact width and signed float zero. Declared integer slots reject float aliases. Retained bytes use their authenticated original recipe. These are refinements of this family''s existing SP-236/SP-278/SP-337/SP-340 contract,
   not a new retention or product decision.
 
 
