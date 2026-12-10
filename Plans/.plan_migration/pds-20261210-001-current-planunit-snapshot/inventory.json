@@ -107,7 +107,7 @@
     },
     {
       "anchor_count": 5,
-      "bytes": 1612829,
+      "bytes": 1612817,
       "contractref_count": 69,
       "gui_related_inferred": true,
       "has_planunits_section": false,
@@ -117,7 +117,7 @@
       "plan_unit_count": 209,
       "plan_unit_parse_errors": [],
       "recommended_batch": "governance_seal_needed",
-      "sha256": "c30a88edfec78c67de5ba11a9c63c8e41ef24165373044eedb53f85b71ac7e88",
+      "sha256": "5af8637203f45a6aa6c555fb268c7ccdabcbcf86c8df053558e848dec0df440b",
       "sharded": true,
       "span_count": 303,
       "spec_locked": true
@@ -294,7 +294,7 @@
     },
     {
       "anchor_count": 24,
-      "bytes": 940760,
+      "bytes": 940746,
       "contractref_count": 82,
       "gui_related_inferred": true,
       "has_planunits_section": true,
@@ -304,7 +304,7 @@
       "plan_unit_count": 108,
       "plan_unit_parse_errors": [],
       "recommended_batch": "governance_seal_needed",
-      "sha256": "a29dd4d25041807103b2b72c38e77aae3787007ba4f711079f9831d2fea90eb2",
+      "sha256": "b1b86c6e53230be7cfbde2e959e8f291f68e850afb8c47ac3cf278013b7c0458",
       "sharded": true,
       "span_count": 248,
       "spec_locked": true
@@ -328,7 +328,7 @@
     },
     {
       "anchor_count": 6,
-      "bytes": 5089515,
+      "bytes": 5089400,
       "contractref_count": 325,
       "gui_related_inferred": true,
       "has_planunits_section": true,
@@ -338,7 +338,7 @@
       "plan_unit_count": 785,
       "plan_unit_parse_errors": [],
       "recommended_batch": "governance_seal_needed",
-      "sha256": "27a87502d285b100adc9309f5095bcf87f1d9631c05b0d547d463366ff87d2a2",
+      "sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
       "sharded": true,
       "span_count": 1003,
       "spec_locked": true
@@ -389,7 +389,7 @@
       "plan_unit_count": 1024,
       "plan_unit_parse_errors": [],
       "recommended_batch": "governance_seal_needed",
-      "sha256": "da0da8bd880e6a20f0d243699186fb464b305668db44747b7b8d8679e4c14eed",
+      "sha256": "40cba05895d5e7d8721b0dff971354f2259f853daf053c94ce136c43676f81b9",
       "sharded": true,
       "span_count": 1264,
       "spec_locked": false
@@ -1314,7 +1314,7 @@
     },
     {
       "anchor_count": 7,
-      "bytes": 482269,
+      "bytes": 482242,
       "contractref_count": 24,
       "gui_related_inferred": true,
       "has_planunits_section": true,
@@ -1324,7 +1324,7 @@
       "plan_unit_count": 79,
       "plan_unit_parse_errors": [],
       "recommended_batch": "governance_seal_needed",
-      "sha256": "b06d5484223c8e2ebd6e14d795027e427fc4191888858b633a4d3f10439b28ab",
+      "sha256": "6a2c30162249b18c05159d819c3d39a1006ff78663d9412a993f9094e98fb8f6",
       "sharded": true,
       "span_count": 154,
       "spec_locked": false
@@ -1450,7 +1450,7 @@
     },
     {
       "anchor_count": 16,
-      "bytes": 8872150,
+      "bytes": 8872063,
       "contractref_count": 377,
       "gui_related_inferred": true,
       "has_planunits_section": true,
@@ -1460,7 +1460,7 @@
       "plan_unit_count": 804,
       "plan_unit_parse_errors": [],
       "recommended_batch": "governance_seal_needed",
-      "sha256": "f52c46d38c5c04023323c9310e91dd65971a35f803d1af03db0670a37401e0ff",
+      "sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121",
       "sharded": true,
       "span_count": 1321,
       "spec_locked": true
@@ -1637,12 +1637,12 @@
     }
   ],
   "expected_doc_count": 96,
-  "generated_at_utc": "2026-12-09T01:07:31Z",
+  "generated_at_utc": "2026-12-10T02:00:19Z",
   "locked_doc_count": 37,
   "pilot_doc": "Plans/00-plans-index.md",
   "plan_unit_count": 9657,
-  "plans_manifest_sha256": "4179888d72f0e53dc4139c9df9f9b286419dc8afe9691420d4099a5df8c7695e",
-  "run_id": "pds-20261209-008-current-planunit-snapshot",
+  "plans_manifest_sha256": "2dea29eace969ed10bf8f1f8f0e7b5db217ab124e952e9bc56d482ef1dac4376",
+  "run_id": "pds-20261210-001-current-planunit-snapshot",
   "schema_id": "pm.plan_migration.inventory.v1",
   "scope": "exact current top-level Plans/*.md",
   "sharded_doc_count": 74,
@@ -1651,6 +1651,6 @@
   "span_count": 16524,
   "supersedes_run_ids": [
     "pds-20260611-002-atomize-planunits",
-    "pds-20261208-007-current-planunit-snapshot"
+    "pds-20261209-009-current-planunit-snapshot"
   ]
 }

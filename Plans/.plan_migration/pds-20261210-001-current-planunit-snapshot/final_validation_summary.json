@@ -14,7 +14,7 @@
   "doc_count": 96,
   "docs_still_source_preserving_count": 0,
   "expected_doc_count": 96,
-  "generated_at_utc": "2026-12-09T01:07:31Z",
+  "generated_at_utc": "2026-12-10T02:00:19Z",
   "governance_seal_required": true,
   "historical_artifacts_modified": false,
   "implementation_files_created": false,
@@ -31,11 +31,11 @@
     "No new conversion, product implementation, runtime verification, readiness, or production certification is claimed."
   ],
   "pilot_status": "pass",
-  "plans_manifest_sha256": "4179888d72f0e53dc4139c9df9f9b286419dc8afe9691420d4099a5df8c7695e",
+  "plans_manifest_sha256": "2dea29eace969ed10bf8f1f8f0e7b5db217ab124e952e9bc56d482ef1dac4376",
   "pre_conversion_preserved_in_place_rows": 0,
   "production_build_tasks_created": false,
   "residual_source_preserving_plan_units": [],
-  "run_id": "pds-20261209-008-current-planunit-snapshot",
+  "run_id": "pds-20261210-001-current-planunit-snapshot",
   "schema_id": "pm.plan_migration.current_snapshot_final_summary.v1",
   "shard_check_status": "not_asserted_by_snapshot",
   "snapshot_mode": "current_planunit_state_snapshot",
@@ -47,7 +47,7 @@
   "status": "COMPLETE",
   "supersedes_run_ids": [
     "pds-20260611-002-atomize-planunits",
-    "pds-20261208-007-current-planunit-snapshot"
+    "pds-20261209-009-current-planunit-snapshot"
   ],
   "unique_live_plan_unit_count": 9657,
   "vague_pre_conversion_rows": 0
