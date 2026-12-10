@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L38360-L47830
+Source lines: L38360-L47828
 
-Source SHA256: `e2bc8df19c03589877277eb2e63c4442988ba77b7b962a8d8e06b28533359a06`
+Source SHA256: `1ca893f0a3149cfa21e8abd1c8f6fa9c416c784f0114838a9b5364a20b6c8308`
 
 ---
 
@@ -4176,9 +4176,7 @@ canonical_text: '### SP-612 — chat.message
   including projector_replay_only, remain readable after later live-state changes; only a new append/retry uses
   the current-writer policy. Unsupported, withdrawn, forged or foreign originals cannot publish. Newly written integer
   and boolean slots require their exact types before comparison or arithmetic; string numbers/booleans, null, arrays
-  and nested objects confer no numeric or access authority. Current physical commitment/reference encoding canonicalizes
-  integral numeric aliases and signed zero to the same shortest integer bytes; retained bytes retain their protected
-  original recipe below. These are refinements of this family''s existing SP-236/SP-278/SP-337/SP-340 contract,
+  and nested objects confer no numeric or access authority. Current physical commitment/reference encoding uses the SP-236/SP-1100 EVENT_VALUE profile, preserving float type, exact value, minimal exact width and signed float zero. Declared integer slots reject float aliases. Retained bytes use their authenticated original recipe. These are refinements of this family''s existing SP-236/SP-278/SP-337/SP-340 contract,
   not a new retention or product decision.
 
 

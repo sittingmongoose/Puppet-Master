@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3303,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-10T12:06:48Z",
+  "generated_at_utc": "2026-12-10T13:23:42Z",
   "gui_related_units": {
     "count": 3959,
     "units": [
@@ -36861,8 +36861,8 @@
         "source_location": {
           "heading": "SP-656 — Preview subject UI and runtime identity mapping",
           "heading_level": 3,
-          "heading_line": 51252,
-          "line": 51254,
+          "heading_line": 51250,
+          "line": 51252,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -48177,7 +48177,7 @@
       {
         "edition_sha256": "a8e5b4b65a6d992b5a8dccd9a1fb783a0c6346f968c4eb2a3f9c16b96771119a",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "1566f8d63460883b7b1721443a5bff28ec3e190914c03214f65fac61517c7f43"
+        "recomputed_sha256": "0a057d0423cd60f37b96a7341a6d589973698dd490ff1294f7ac2a51157ace5b"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

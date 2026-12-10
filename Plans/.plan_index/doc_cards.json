@@ -6472,7 +6472,7 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "e1960efcb20d170c607d0ccf99c1ba9bbc5045b4dc38457c11804150d5746163",
+      "sha256": "6478b9404a4ad4c47d87ffc44baacb188279f6f815b6ccee2aeb8dd9a71d544a",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 769,
@@ -21776,7 +21776,7 @@
         "scripts/pm_home_layout_v2_slot_receipt.py",
         "scripts/pm_setup_validation_oracles.py"
       ],
-      "line_count": 80069,
+      "line_count": 80067,
       "path": "Plans/storage-plan.md",
       "plan_unit_count": 804,
       "plan_unit_ids": [
@@ -22765,7 +22765,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "e2bc8df19c03589877277eb2e63c4442988ba77b7b962a8d8e06b28533359a06",
+      "sha256": "1ca893f0a3149cfa21e8abd1c8f6fa9c416c784f0114838a9b5364a20b6c8308",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 783,
@@ -25408,7 +25408,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-10T12:03:55Z",
+  "generated_at_utc": "2026-12-10T13:20:53Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
