@@ -292,6 +292,13 @@ def expected_inventory() -> tuple[dict[str, tuple[str, str, str]], list[str]]:
     )
     add("TCP-PROJECT", "command", {item for item in project if item.startswith("cmd.")})
     add("TCP-PROJECT", "ui_action", {item for item in project if item.startswith("ui.")})
+    project_schema = load_json(ROOT / "Plans" / "project_system_contracts.schema.json")
+    export_action = resolve_json_pointer(
+        project_schema, "/$defs/project_plan_package_export_request/properties/command_id/const"
+    )
+    if not isinstance(export_action, str):
+        raise ValueError("Project Plan Package export request command_id must be a string constant")
+    add("TCP-PROJECT-PLAN-PACKAGE-EXPORT", "command", [export_action])
     add(
         "TCP-PROJECT-COMPOSITION",
         "command",
@@ -395,14 +402,13 @@ def expected_inventory() -> tuple[dict[str, tuple[str, str, str]], list[str]]:
     scm_alias = {"cmd.source_control.select_worktree"}
     add("TCP-SCM", "command", {item for item in scm if item.startswith("cmd.source_control.")} - scm_alias)
     add("TCP-SCM-ALIAS", "command_alias", scm_alias)
-    add(
-        "TCP-GIT-ADAPTER",
-        "command",
-        schema_enum_actions(
-            "Plans/git_adapter_command_contracts.schema.json",
-            "/$defs/git_adapter_command_id/enum",
-        ),
+    git_adapter_commands = schema_enum_actions(
+        "Plans/git_adapter_command_contracts.schema.json",
+        "/$defs/git_adapter_command_id/enum",
     )
+    stop_tracking = {"cmd.source_control.stop_tracking_managed_plans"}
+    add("TCP-GIT-ADAPTER", "command", git_adapter_commands - stop_tracking)
+    add("TCP-GIT-ADAPTER-STOP-TRACKING", "command", git_adapter_commands & stop_tracking)
 
     jj_text = read("Plans/Jujutsu_Integration.md")
     jj = tokens(between(jj_text, "### 3.1 Canonical command inventory", "### 3.2 JJ receipt extension"))
@@ -1978,10 +1984,10 @@ def verify() -> tuple[list[str], dict[str, Any]]:
     # (1338 -> 1339). So row_count 1044 -> 1045 and profile_count 656 -> 657.
     # No alias, exclusion, native handler or proof is added.
     exact_resolved_denominators = {
-        "row_count": 1045,
+        "row_count": 1047,
         # ATS-048 / RAP-056 split seven existing consumers out of capture's
         # ten-ID schema. No row, command, handler or evidence promotion added.
-        "profile_count": 657,
+        "profile_count": 659,
         "excluded_token_count": 59,
         "alias_binding_count": 65,
         # 2026-11-05 Q5 resolution 9b (DL-333, UCC-100..102, UCC-230): +32 production-intent
@@ -2011,7 +2017,7 @@ def verify() -> tuple[list[str], dict[str, Any]]:
         # (1337 -> 1338) for the exact Settings generated-media route Verify action.
         # 2026-11-30 thin-spec TS-Q6: +1 production-intent row (1338 -> 1339),
         # catalog.backup_history_complete for the minted cmd.backup.history.complete.
-        "production_wiring_entry_count": 1339,
+        "production_wiring_entry_count": 1341,
     }
     observed_resolved_denominators = {
         "row_count": len(rows),

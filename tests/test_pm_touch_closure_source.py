@@ -97,7 +97,7 @@ class OwnerActionSourceTests(unittest.TestCase):
             expected, failures = validator.expected_inventory()
         self.assertEqual(failures, [])
         # TS-Q6: the minted cmd.backup.history.complete route adds one more expected entry.
-        self.assertEqual(len(expected), 898)
+        self.assertEqual(len(expected), 900)
         self.assertNotIn("ui.guided_tour.keep_layout", expected)
         self.assertNotIn("ui.guided_tour.restore_layout", expected)
 
@@ -431,8 +431,8 @@ class BoundedGapRepairInventoryTests(unittest.TestCase):
         self.assertEqual(sum(c.startswith("cmd.chat.context_lens.") for c in admitted), 7)
         self.assertNotIn("cmd.bsd.set", admitted)
         # TS-Q6: cmd.backup.history.complete adds TOUCH-BRS-042 and its TCP-BACKUP profile.
-        self.assertEqual(len(rows), 1045)
-        self.assertEqual(len(profiles), 657)
+        self.assertEqual(len(rows), 1047)
+        self.assertEqual(len(profiles), 659)
         refresh = {r['command_id']: r for r in json.loads((ROOT / 'Plans/projects_refresh_command_bindings.json').read_text())['commands']}
         for command, (profile_id, owner, unit) in admitted.items():
             with self.subTest(command=command):
@@ -507,6 +507,7 @@ class PacketCommandTouchCoverageTests(unittest.TestCase):
         "cmd.source_control.stash.apply": "handlers::source_control::stash_apply",
         "cmd.source_control.branch.create": "handlers::source_control::branch_create",
         "cmd.source_control.branch.delete": "handlers::source_control::branch_delete",
+        "cmd.source_control.stop_tracking_managed_plans": "handlers::source_control::stop_tracking_managed_plans",
     }
 
     def test_git_adapter_touch_rows_match_owner_schema_and_production_wiring(self):
@@ -515,7 +516,8 @@ class PacketCommandTouchCoverageTests(unittest.TestCase):
         wiring = json.loads((ROOT / "Plans/Wiring_Matrix.production.json").read_text())["entries"]
         expected, failures = validator.expected_inventory()
         self.assertFalse([failure for failure in failures if "Git" in failure], failures)
-        profile = next(item for item in registry["profiles"] if item["profile_id"] == "TCP-GIT-ADAPTER")
+        profiles = {item["profile_id"]: item for item in registry["profiles"]}
+        profile = profiles["TCP-GIT-ADAPTER"]
         self.assertEqual((profile["owner_plan"], profile["plan_unit"]),
                          ("Plans/Source_Control_System.md", "SCS-024"))
         self.assertEqual(profile["payload_schema_ref"],
@@ -525,14 +527,23 @@ class PacketCommandTouchCoverageTests(unittest.TestCase):
         self.assertIn("scripts/pm_git_adapter_commands.py", profile["test_refs"])
         self.assertEqual(set(schema["$defs"]["git_adapter_command_id"]["enum"]), set(self.GIT_HANDLERS))
         rows = {row[3]: row for row in registry["rows"]}
+        refreshed_profiles = {
+            "cmd.source_control.remote.update": "TCP-FB-484",
+            "cmd.source_control.stash.create": "TCP-FB-450",
+            "cmd.source_control.stash.apply": "TCP-FB-449",
+            "cmd.source_control.branch.create": "TCP-FB-419",
+            "cmd.source_control.branch.delete": "TCP-FB-485",
+        }
+        for profile_id in refreshed_profiles.values():
+            self.assertEqual(profiles[profile_id]["payload_schema_ref"], profile["payload_schema_ref"])
+            self.assertEqual(profiles[profile_id]["result_schema_ref"], profile["result_schema_ref"])
+        command_profiles = {
+            **refreshed_profiles,
+            "cmd.source_control.stop_tracking_managed_plans": "TCP-GIT-ADAPTER-STOP-TRACKING",
+        }
         for command, handler in self.GIT_HANDLERS.items():
             with self.subTest(command=command):
-                refreshed_profiles = {'cmd.source_control.remote.update': 'TCP-FB-484',
-                                      'cmd.source_control.stash.create': 'TCP-FB-450',
-                                      'cmd.source_control.stash.apply': 'TCP-FB-449',
-                                      'cmd.source_control.branch.create': 'TCP-FB-419',
-                                      'cmd.source_control.branch.delete': 'TCP-FB-485'}
-                profile_id = refreshed_profiles.get(command, 'TCP-GIT-ADAPTER')
+                profile_id = command_profiles.get(command, "TCP-GIT-ADAPTER")
                 self.assertEqual(expected[command], (profile_id, "command", "partial"))
                 self.assertEqual(rows[command][1:5],
                                  [profile_id, "command", command, "partial"])
@@ -540,8 +551,58 @@ class PacketCommandTouchCoverageTests(unittest.TestCase):
                 entry = wiring["catalog." + command.removeprefix("cmd.").replace(".", "_")]
                 self.assertEqual((entry["ui_command_id"], entry["handler_location"]),
                                  (command, handler))
-                self.assertEqual(entry["request_schema_ref"], profile["payload_schema_ref"])
-                self.assertEqual(entry["result_schema_ref"], profile["result_schema_ref"])
+                command_profile = profiles[rows[command][1]]
+                self.assertEqual(entry["request_schema_ref"], command_profile["payload_schema_ref"])
+                self.assertEqual(entry["result_schema_ref"], command_profile["result_schema_ref"])
+
+    def test_a11_commands_have_exact_touch_and_production_pointers(self):
+        registry = json.loads((ROOT / "Plans/touch_closure.json").read_text())
+        wiring = json.loads((ROOT / "Plans/Wiring_Matrix.production.json").read_text())["entries"]
+        expected, failures = validator.expected_inventory()
+        self.assertEqual(failures, [])
+        profiles = {profile["profile_id"]: profile for profile in registry["profiles"]}
+        cases = (
+            ("cmd.source_control.stop_tracking_managed_plans", "TCP-GIT-ADAPTER-STOP-TRACKING",
+             "git_adapter_command_contracts", "stop_tracking_managed_plans",
+             "handlers::source_control::stop_tracking_managed_plans"),
+            ("cmd.project.plan_package.export", "TCP-PROJECT-PLAN-PACKAGE-EXPORT",
+             "project_system_contracts", "project_plan_package_export",
+             "handlers::project_artifacts::export_plan_package"),
+        )
+        for action, profile_id, schema, definition, handler in cases:
+            with self.subTest(action=action):
+                rows = [row for row in registry["rows"] if row[3] == action]
+                self.assertEqual(len(rows), 1)
+                self.assertEqual(rows[0][1:5], [profile_id, "command", action, "partial"])
+                self.assertEqual(expected[action], (profile_id, "command", "partial"))
+                prefix = f"Plans/{schema}.schema.json#/$defs/{definition}"
+                profile = profiles[profile_id]
+                entry = wiring["catalog." + action.removeprefix("cmd.").replace(".", "_")]
+                self.assertEqual(entry["handler_location"], handler)
+                self.assertEqual(profile["payload_schema_ref"], prefix + "_request")
+                self.assertEqual(profile["result_schema_ref"], prefix + "_result")
+                self.assertEqual(entry["request_schema_ref"], prefix + "_request")
+                self.assertEqual(entry["result_schema_ref"], prefix + "_result")
+
+    def test_stop_tracking_refusal_validates_through_touch_and_production(self):
+        schema_path = "Plans/git_adapter_command_contracts.schema.json"
+        schema = json.loads((ROOT / schema_path).read_text())
+        fixtures = json.loads((ROOT / "Plans/git_adapter_command_contract_fixtures.json").read_text())
+        fixture = next(case for case in fixtures["valid"] if case["name"] == "result_stop_tracking_diverged_path")
+        registry = json.loads((ROOT / "Plans/touch_closure.json").read_text())
+        wiring = json.loads((ROOT / "Plans/Wiring_Matrix.production.json").read_text())["entries"]
+        row = next(row for row in registry["rows"] if row[0] == "TOUCH-GITADAPTER-008")
+        profile = next(item for item in registry["profiles"] if item["profile_id"] == row[1])
+        self.assertEqual(profile["payload_schema_ref"], schema_path + "#/$defs/stop_tracking_managed_plans_request")
+        entry = wiring["catalog.source_control_stop_tracking_managed_plans"]
+        git_checker = load_module("git_adapter_commands", ROOT / "scripts/pm_git_adapter_commands.py")
+        result_pointers = {"Touch": profile["result_schema_ref"], "production": entry["result_schema_ref"]}
+        for source, pointer in result_pointers.items():
+            with self.subTest(source=source):
+                path, _, definition = pointer.partition("#/$defs/")
+                self.assertEqual(path, schema_path)
+                self.assertFalse(git_checker.subschema_errors(schema, definition, fixture["value"]))
+                self.assertEqual(definition, fixture["definition"])
 
     def test_forge_review_touch_row_retains_runner_producer_evidence(self):
         registry = json.loads((ROOT / "Plans/touch_closure.json").read_text())
@@ -600,7 +661,7 @@ class ForgeReviewAliasConsumerTests(unittest.TestCase):
                          ["TOUCH-GHPR-001", "TCP-GITHUB-PR", "command_alias", self.ALIAS, "partial"])
         self.assertEqual(sum(row[3] == self.ALIAS for row in self.registry["rows"]), 1)
         # TS-Q6: cmd.backup.history.complete raises both pinned counts by one.
-        self.assertEqual((len(self.registry["rows"]), len(self.registry["profiles"])), (1045, 657))
+        self.assertEqual((len(self.registry["rows"]), len(self.registry["profiles"])), (1047, 659))
         binding = self.registry["alias_bindings"][self.ALIAS]
         for field in ("exact_target", "availability_source", "handler_dispatch_token"):
             self.assertEqual(binding[field], self.TARGET)
@@ -910,7 +971,7 @@ class CommandsShortcutsCensusTests(unittest.TestCase):
         # TS-Q6: cmd.backup.history.complete moves rows and profiles; exclusions and aliases are unchanged.
         self.assertEqual((len(registry["rows"]), len(registry["profiles"]),
                           len(registry["excluded_tokens"]), len(registry["alias_bindings"])),
-                         (1045, 657, 59, 65))
+                         (1047, 659, 59, 65))
 
     def test_unknown_commands_ids_are_rejected(self) -> None:
         for unknown in self.UNKNOWN:
@@ -935,7 +996,7 @@ class CommandsShortcutsCensusTests(unittest.TestCase):
         production_actions = {entry["ui_command_id"] for entry in matrix["entries"].values()}
         registry = json.loads((ROOT / "Plans/touch_closure.json").read_text(encoding="utf-8"))
         kinds = {row[3]: row[2] for row in registry["rows"]}
-        self.assertEqual(len(matrix["entries"]), 1339)
+        self.assertEqual(len(matrix["entries"]), 1341)
         for action in self.ALL:
             with self.subTest(action=action):
                 self.assertEqual(kinds[action], "ui_action")

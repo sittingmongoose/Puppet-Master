@@ -4,6 +4,116 @@
   "response_contract_ref": "Plans/ui_command_response.schema.json",
   "generated_at": "2026-10-31T00:00:00Z",
   "entries": {
+    "catalog.source_control_stop_tracking_managed_plans": {
+      "acceptance_checks": [
+        "Dispatch cmd.source_control.stop_tracking_managed_plans only to handlers::source_control::stop_tracking_managed_plans through the closed Git adapter request and W-096 result.",
+        "Verify the current repository context, exact worktree and its index, immutable path preview, Git writer lease, permission, FileSafe and preview-bound human consent before effect.",
+        "Expose current availability and disabled reason. Return to the exact initiating context."
+      ],
+      "accessibility_contract": {
+        "role_or_semantics": "Expose the action name Stop tracking Puppet Master's plan files and the owner outcome.",
+        "keyboard_access": "Keyboard and pointer dispatch the same typed request when available.",
+        "focus_management": "Return focus to the initiating control or the retained caller context.",
+        "disabled_announcement": "Announce the owner availability reason, including handler_unavailable."
+      },
+      "disabled_reason_projection": "state.commands.source_control_stop_tracking_managed_plans.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "Record the typed owner result and operation receipt. No EventRecord is admitted.",
+        "receipt_or_event_refs": [
+          "Plans/git_adapter_command_contracts.schema.json#/$defs/stop_tracking_managed_plans_result"
+        ]
+      },
+      "event_test_requirements": [
+        "Verify owner receipt correlation and zero new EventRecord effects."
+      ],
+      "evidence_required": "Future native dispatcher, owner-effect, typed refusal and exact return evidence. The route starts handler_unavailable.",
+      "expected_event_types": [],
+      "handler_location": "handlers::source_control::stop_tracking_managed_plans",
+      "request_schema_ref": "Plans/git_adapter_command_contracts.schema.json#/$defs/stop_tracking_managed_plans_request",
+      "result_schema_ref": "Plans/git_adapter_command_contracts.schema.json#/$defs/stop_tracking_managed_plans_result",
+      "state_selector": "state.commands.source_control_stop_tracking_managed_plans.availability",
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.source_control_stop_tracking_managed_plans.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Prove the exact request reaches only handlers::source_control::stop_tracking_managed_plans."
+        },
+        {
+          "test_id": "wiring.catalog.source_control_stop_tracking_managed_plans.state",
+          "evidence_kind": "state_projection",
+          "requirement": "Prove owner availability, the typed disabled reason, linked-worktree substitution refusal and stale preview refusal."
+        },
+        {
+          "test_id": "wiring.catalog.source_control_stop_tracking_managed_plans.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "Prove staged tracking removal preserves working bytes and unrelated entries. Three distinct HEAD, index and disk versions refuse with the selected path and no removal."
+        },
+        {
+          "test_id": "wiring.catalog.source_control_stop_tracking_managed_plans.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Prove action name, keyboard and pointer parity, refusal announcement and exact focus return."
+        }
+      ],
+      "ui_command_id": "cmd.source_control.stop_tracking_managed_plans",
+      "ui_element_id": "catalog.source_control_stop_tracking_managed_plans",
+      "ui_location": "Source Control > Pending plan tracking. Remote and headless callers consume the same owner route."
+    },
+    "catalog.project_plan_package_export": {
+      "acceptance_checks": [
+        "Dispatch cmd.project.plan_package.export only to handlers::project_artifacts::export_plan_package through its closed owner request and result.",
+        "Verify the approved revision hash, selection, export_format, manifest, profile, destination and authority before writing.",
+        "Expose current availability and disabled reason. Return to the exact initiating context."
+      ],
+      "accessibility_contract": {
+        "role_or_semantics": "Expose the action name Export Project Plan Package and the owner outcome.",
+        "keyboard_access": "Keyboard and pointer dispatch the same typed request when available.",
+        "focus_management": "Return focus to the initiating control or the retained caller context.",
+        "disabled_announcement": "Announce the owner availability reason, including handler_unavailable."
+      },
+      "disabled_reason_projection": "state.commands.project_plan_package_export.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "Record the typed owner result and operation receipt. No EventRecord is admitted.",
+        "receipt_or_event_refs": [
+          "Plans/project_system_contracts.schema.json#/$defs/project_plan_package_export_result"
+        ]
+      },
+      "event_test_requirements": [
+        "Verify owner receipt correlation and zero new EventRecord effects."
+      ],
+      "evidence_required": "Future native dispatcher, owner-effect, typed refusal and exact return evidence. The route starts handler_unavailable.",
+      "expected_event_types": [],
+      "handler_location": "handlers::project_artifacts::export_plan_package",
+      "request_schema_ref": "Plans/project_system_contracts.schema.json#/$defs/project_plan_package_export_request",
+      "result_schema_ref": "Plans/project_system_contracts.schema.json#/$defs/project_plan_package_export_result",
+      "state_selector": "state.commands.project_plan_package_export.availability",
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.project_plan_package_export.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Prove the exact request reaches only handlers::project_artifacts::export_plan_package."
+        },
+        {
+          "test_id": "wiring.catalog.project_plan_package_export.state",
+          "evidence_kind": "state_projection",
+          "requirement": "Prove owner availability, disabled reason and stale-selection refusal."
+        },
+        {
+          "test_id": "wiring.catalog.project_plan_package_export.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "Prove all three exact selections with destination, approved revision, time and success or refusal. Reject mismatched History operands, changed replay format, and unsafe or stale requests."
+        },
+        {
+          "test_id": "wiring.catalog.project_plan_package_export.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Prove action name, keyboard and pointer parity, refusal announcement and exact focus return."
+        }
+      ],
+      "ui_command_id": "cmd.project.plan_package.export",
+      "ui_element_id": "catalog.project_plan_package_export",
+      "ui_location": "Project Plan Package export. Authorized headless callers consume the same owner route."
+    },
     "assistant.chat.history.load_older": {
       "ui_element_id": "assistant.chat.history.load_older",
       "ui_location": "Assistant Chat > thread history > top of the loaded history > Load 50 older (the list host's near-top threshold dispatches the same request); Projects refresh reverse consumers: No project chat/Files/Search/History/Context; conversion report and exact captured source",

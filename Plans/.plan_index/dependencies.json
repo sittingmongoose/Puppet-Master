@@ -6942,6 +6942,7 @@
     "F2-189",
     "W-074",
     "W-080",
+    "W-096",
     "SIR-047",
     "RSC-012",
     "SIR-025",
@@ -9498,6 +9499,7 @@
     "DL-475",
     "CRAU-117",
     "EP-3101",
+    "POA-052",
     "DL-2602",
     "ATS-047",
     "ACD-077",
@@ -9513,6 +9515,7 @@
     "DR-056",
     "CRAU-118",
     "GRS-3100",
+    "DL-2617",
     "DL-2603",
     "DL-2604",
     "ACD-126",
@@ -54810,6 +54813,21 @@
     },
     {
       "edge_type": "depends_on",
+      "from": "DL-2617",
+      "to": "JJI-004"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2617",
+      "to": "POA-052"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2617",
+      "to": "W-096"
+    },
+    {
+      "edge_type": "depends_on",
       "from": "DL-2618",
       "to": "DL-2605"
     },
@@ -91467,6 +91485,51 @@
       "edge_type": "depends_on",
       "from": "POA-051",
       "to": "OP-027"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "POA-052",
+      "to": "JJI-004"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "POA-052",
+      "to": "JJI-023"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "POA-052",
+      "to": "OP-049"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "POA-052",
+      "to": "POA-006"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "POA-052",
+      "to": "POA-007"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "POA-052",
+      "to": "POA-008"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "POA-052",
+      "to": "POA-051"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "POA-052",
+      "to": "PSB-002"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "POA-052",
+      "to": "W-096"
     },
     {
       "edge_type": "depends_on",
@@ -146410,6 +146473,36 @@
     },
     {
       "edge_type": "depends_on",
+      "from": "W-096",
+      "to": "JJI-004"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "W-096",
+      "to": "M-011"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "W-096",
+      "to": "M-062"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "W-096",
+      "to": "SCS-024"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "W-096",
+      "to": "W-022"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "W-096",
+      "to": "W-072"
+    },
+    {
+      "edge_type": "depends_on",
       "from": "WM-001",
       "to": "WM-002"
     },
@@ -166214,7 +166307,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-10T02:15:26Z",
+  "generated_at_utc": "2026-12-10T06:24:32Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -220101,6 +220194,23 @@
         "heading_level": 3,
         "heading_line": 64356,
         "line": 64358,
+        "path": "Plans/Decision_Log.md"
+      },
+      "status": "accepted",
+      "unit_type": "decision"
+    },
+    {
+      "context_scope": "a11_project_plan_package_storage",
+      "gui_related": true,
+      "owner_doc": "Plans/Decision_Log.md",
+      "plan_unit_id": "DL-2617",
+      "reasoning_tier": "standard",
+      "risk_class": "owner_choice_drift",
+      "source_location": {
+        "heading": "DL-2617 - A11 keeps Puppet Master's plans out of the user's commits",
+        "heading_level": 3,
+        "heading_line": 64712,
+        "line": 64714,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -285574,6 +285684,23 @@
       "unit_type": "requirement"
     },
     {
+      "context_scope": "project_plan_package_git_and_export",
+      "gui_related": true,
+      "owner_doc": "Plans/Project_Output_Artifacts.md",
+      "plan_unit_id": "POA-052",
+      "reasoning_tier": "high",
+      "risk_class": "plan_package_accidental_commit_or_stale_export",
+      "source_location": {
+        "heading": "POA-052 - Keep The Managed Project Plan Package Out Of Code Commits",
+        "heading_level": 3,
+        "heading_line": 3586,
+        "line": 3588,
+        "path": "Plans/Project_Output_Artifacts.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
       "context_scope": "prompt_pipeline_residual_bridge",
       "gui_related": false,
       "owner_doc": "Plans/Prompt_Pipeline.md",
@@ -328142,6 +328269,23 @@
       "unit_type": "command_contract"
     },
     {
+      "context_scope": "git_managed_planning_paths",
+      "gui_related": true,
+      "owner_doc": "Plans/WorktreeGitImprovement.md",
+      "plan_unit_id": "W-096",
+      "reasoning_tier": "high",
+      "risk_class": "plan_package_accidental_commit",
+      "source_location": {
+        "heading": "W-096 - Managed Planning Paths At Git Effect Boundaries",
+        "heading_level": 3,
+        "heading_line": 7976,
+        "line": 7978,
+        "path": "Plans/WorktreeGitImprovement.md"
+      },
+      "status": "accepted",
+      "unit_type": "invariant"
+    },
+    {
       "context_scope": "wiring_matrix_generated_tail_batch_201",
       "gui_related": false,
       "owner_doc": "Plans/Wiring_Matrix.md",
@@ -330392,10 +330536,10 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28049,
+    "depends_on_edge_count": 28067,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31310,
-    "node_count": 9657,
+    "edge_count": 31328,
+    "node_count": 9660,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3261,
     "unresolved_reference_count": 0
