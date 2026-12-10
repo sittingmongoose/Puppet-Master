@@ -13,9 +13,27 @@ REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "scripts"
 FAMILY = "bundle.selection_forward_blocked"
 REGISTERED = "registered checkpoint exactly equals selected schema"
+TABLE_PHASES = "declared phases differ from table modules"
 INVENTORY_NAME = "event_datetime_inventory.json"
 EXCLUSIONS_NAME = "pm_event_datetime_exclusions.json"
+FIXTURES = "dch_event_contract_fixtures.json"
+REGISTRY = "storage_value_registry.json"
 PIN = "428b564c75b3c922cd03bcbc766550e70d3e028345d7c3354dad20bf9ffe64b1"
+BATCH_PIN = "bfbe9bc8"
+BATCH = "2a082f1f5e"
+ORIGINAL = "pm_dch_events_original.py"
+REQUIRES = "requires a date-time validator"
+SECTIONS = [
+    "payload validator " + REQUIRES,
+    "shared: envelope and fixture checks require a date-time validator",
+    ": checkpoint positive: " + REQUIRES,
+    ": captured prior writer selection unchanged: " + REQUIRES,
+    ": strict-v4 original checkpoint readable: " + REQUIRES,
+    "round 5 oracles " + REQUIRES,
+    "round 8 oracles " + REQUIRES,
+    "shared: number corpus " + REQUIRES,
+    "criterion-12 CH2 checks " + REQUIRES,
+]
 
 
 def _check_names(output):
@@ -47,39 +65,56 @@ class DchInventoryTests(unittest.TestCase):
         return module
 
     @classmethod
-    def _refresh_fresh(cls):
-        module = cls._inventory_module(cls.fresh)
-        inventory_path = cls.fresh / "Plans" / INVENTORY_NAME
+    def _refresh(cls, root, prefix):
+        module = cls._inventory_module(root)
+        inventory_path = root / "Plans" / INVENTORY_NAME
         inventory = json.loads(inventory_path.read_text())
-        projected = module.source_inventory_projection(inventory, cls.fresh)
+        projected = module.source_inventory_projection(inventory, root)
         inventory_path.write_text(json.dumps(projected, indent=2) + "\n")
-        pin = module.derived_inventory_pin(projected, cls.fresh)
-        assert pin == PIN, pin
-        exclusions_path = cls.fresh / "scripts" / EXCLUSIONS_NAME
+        pin = module.derived_inventory_pin(projected, root)
+        assert pin.startswith(prefix), pin
+        exclusions_path = root / "scripts" / EXCLUSIONS_NAME
         exclusions = json.loads(exclusions_path.read_text())
         for row in exclusions:
             if row.get("path") == "Plans/" + INVENTORY_NAME and row.get("origin") == "json":
                 row["sha256"] = pin
         exclusions_path.write_text(json.dumps(exclusions, indent=2) + "\n")
-        cls.fresh_inventory_errors = module.validate_inventory(projected, cls.fresh)
-
-    def _assert_fresh_inventory_valid(self):
-        self.assertEqual(self.fresh_inventory_errors, [])
-        inventory = json.loads((self.fresh / "Plans" / INVENTORY_NAME).read_text())
-        module = self._inventory_module(self.fresh)
-        self.assertEqual(module.validate_inventory(inventory, self.fresh), [])
+        return module.validate_inventory(projected, root)
 
     @classmethod
-    def _checkout(cls, name):
+    def _refresh_fresh(cls):
+        cls.fresh_inventory_errors = cls._refresh(cls.fresh, PIN)
+
+    @classmethod
+    def _batch(cls):
+        if getattr(cls, "batch", None) is None:
+            cls.batch = cls._checkout("batch", BATCH)
+            cls.batch_inventory_errors = cls._refresh(cls.batch, BATCH_PIN)
+        return cls.batch
+
+    def _assert_fresh_inventory_valid(self, root=None):
+        root = root or self.fresh
+        self.assertEqual(self.fresh_inventory_errors, [])
+        inventory = json.loads((root / "Plans" / INVENTORY_NAME).read_text())
+        module = self._inventory_module(root)
+        self.assertEqual(module.validate_inventory(inventory, root), [])
+
+    @classmethod
+    def _checkout(cls, name, ref="origin/main"):
         dest = cls.scratch / name
         subprocess.run(["git", "-c", "safe.directory=" + str(REPO), "-C", str(REPO),
-                        "worktree", "add", "--detach", str(dest), "origin/main"],
+                        "worktree", "add", "--detach", str(dest), ref],
                        check=True, capture_output=True, text=True, timeout=600)
         cls.addClassCleanup(subprocess.run, ["git", "-c", "safe.directory=" + str(REPO), "-C", str(REPO),
                                              "worktree", "remove", "--force", str(dest)],
                             capture_output=True, timeout=300)
+        shutil.copy2(dest / "scripts" / "pm_dch_events.py", dest / "scripts" / ORIGINAL)
         shutil.copy2(SCRIPTS / "pm_dch_events.py", dest / "scripts" / "pm_dch_events.py")
         return dest
+
+    @staticmethod
+    def _original(root):
+        return root / "scripts" / ORIGINAL
 
     def _run(self, root, script=None):
         env = dict(os.environ)
@@ -92,6 +127,9 @@ class DchInventoryTests(unittest.TestCase):
                               cwd=root, capture_output=True, text=True, timeout=900, env=env)
         return proc.returncode, proc.stdout, proc.stderr
 
+    def _parity(self, root):
+        return self._run(root), self._run(root, self._original(root))
+
     def _mutate_inventory(self, root, mutate):
         path = root / "Plans" / INVENTORY_NAME
         saved = path.read_bytes()
@@ -100,12 +138,27 @@ class DchInventoryTests(unittest.TestCase):
         path.write_text(json.dumps(inv))
         self.addCleanup(path.write_bytes, saved)
 
-    def test_stale_inventory_runs_registered_check(self):
-        code, out, err = self._run(self.base)
+    def _mutate_json(self, root, name, mutate):
+        path = root / "Plans" / name
+        saved = path.read_bytes()
+        data = json.loads(saved)
+        mutate(data)
+        path.write_text(json.dumps(data))
+        self.addCleanup(path.write_bytes, saved)
+
+    def _assert_named_checkpoint_failure(self, root):
+        self._mutate_json(root, REGISTRY, lambda data: next(
+            family for family in data["families"]
+            if family["value_schema_id"] == "pm.storage_value." + FAMILY.replace(".", "_") + "_checkpoint.v1"
+        ).update(schema_version="9.9.9-planted"))
+        code, out, err = self._run(root)
         self.assertEqual(code, 1, err)
         failures = _check_names(out)
-        self.assertTrue(any("date-time inventory" in f and "inventory_node_changed" in f for f in failures), failures)
-        self.assertFalse(any(REGISTERED in f for f in failures), failures)
+        self.assertTrue(any("date-time inventory" in failure for failure in failures), failures)
+        self.assertTrue(any(REGISTERED in failure for failure in failures), failures)
+
+    def test_stale_inventory_runs_registered_check(self):
+        self._assert_named_checkpoint_failure(self.base)
 
     def test_inventory_malformed_json(self):
         path = self.base / "Plans" / INVENTORY_NAME
@@ -126,47 +179,87 @@ class DchInventoryTests(unittest.TestCase):
         self.assertTrue(any("date-time inventory" in f for f in _check_names(out)), out)
 
     def test_inventory_changed_node_digest(self):
-        def mutate(inv):
-            inv["nodes"][0]["node_sha256"] = "0" * 64
-        self._mutate_inventory(self.base, mutate)
-        code, out, err = self._run(self.base)
+        self._assert_fresh_inventory_valid()
+        self._mutate_inventory(self.fresh, lambda inv: inv["nodes"][0].update(node_sha256="0" * 64))
+        code, out, err = self._run(self.fresh)
         self.assertEqual(code, 1, err)
         failures = _check_names(out)
-        self.assertTrue(any("date-time inventory" in f and "inventory_node_changed" in f for f in failures), failures)
+        named = [f for f in failures if "date-time inventory" in f and "inventory_node_changed" in f]
+        self.assertTrue(named, failures)
+        self.assertIn('"field": "node_sha256"', named[0])
+        self.assertNotIn('"field": "resource_sha256"', named[0])
 
     def test_inventory_changed_resource_digest_only(self):
-        def mutate(inv):
-            inv["nodes"][0]["resource_sha256"] = "0" * 64
-        self._mutate_inventory(self.base, mutate)
+        self._assert_fresh_inventory_valid()
+        self._mutate_inventory(self.fresh, lambda inv: inv["nodes"][0].update(resource_sha256="0" * 64))
+        code, out, err = self._run(self.fresh)
+        self.assertEqual(code, 1, err)
+        failures = _check_names(out)
+        named = [f for f in failures if "date-time inventory" in f and "inventory_node_changed" in f]
+        self.assertTrue(named, failures)
+        self.assertIn('"field": "resource_sha256"', named[0])
+        self.assertNotIn('"field": "node_sha256"', named[0])
+
+    def test_fresh_duplicate_inventory_row(self):
+        self._assert_fresh_inventory_valid()
+        self._mutate_inventory(self.fresh, lambda inv: inv.update(nodes=inv["nodes"][:1] + inv["nodes"]))
+        code, out, err = self._run(self.fresh)
+        self.assertEqual(code, 1, err)
+        self.assertNotIn("Traceback", err)
+        failures = _check_names(out)
+        self.assertTrue(any(f.startswith("shared: date-time inventory") and "duplicate_inventory_node" in f
+                            for f in failures), failures)
+
+    def test_stale_validator_sections_named(self):
+        code, out, err = self._run(self.base)
+        self.assertEqual(code, 1, err)
+        self.assertNotIn("Traceback", err)
+        failures = _check_names(out)
+        for section in SECTIONS:
+            self.assertTrue(any(section in failure for failure in failures), (section, failures))
+
+    def test_stale_changed_fixture_instance(self):
+        def mutate(data):
+            for case in data:
+                if case["event_type"] == FAMILY and case["edition"] == "application":
+                    case["storage_instance_id"] = "00000000-0000-4000-8000-000000000002"
+        self._mutate_json(self.base, FIXTURES, mutate)
         code, out, err = self._run(self.base)
         self.assertEqual(code, 1, err)
         failures = _check_names(out)
-        self.assertTrue(any("date-time inventory" in f and "inventory_node_changed" in f for f in failures), failures)
+        self.assertTrue(any(f == FAMILY + ": actual Storage fixture instance" for f in failures), failures)
 
-    def test_fresh_inventory_passing_tree(self):
-        self._assert_fresh_inventory_valid()
-        code, out, err = self._run(self.fresh)
-        self.assertEqual(code, 0, (err[-3000:], _check_names(out)))
-        failures = _check_names(out)
-        self.assertEqual(failures, [], failures)
-        self.assertFalse(any("date-time inventory" in f for f in failures), failures)
-        self.assertFalse(any(REGISTERED in f for f in failures), failures)
+    def test_fresh_parity_with_original(self):
+        (code, out, err), (original_code, original_out, original_err) = self._parity(self.fresh)
+        self.assertEqual(original_code, 0, original_err[-2000:])
+        self.assertEqual((code, out), (original_code, original_out), err[-2000:])
+        self.assertEqual(_check_names(out), [])
 
-    def test_fresh_inventory_planted_registered_break(self):
+    def test_fresh_undeclared_table_module(self):
+        module = self.fresh / "scripts" / "pm_dch_table_sd_complete.py"
+        copy_path = self.fresh / "scripts" / "pm_dch_table_review_unregistered.py"
+        shutil.copy2(module, copy_path)
+        self.addCleanup(copy_path.unlink)
+        (code, out, err), (original_code, original_out, original_err) = self._parity(self.fresh)
+        self.assertEqual(code, 1, err)
+        self.assertEqual((code, out), (original_code, original_out), original_err[-2000:])
+        self.assertTrue(any(TABLE_PHASES in failure for failure in _check_names(out)), out)
+
+    def test_fresh_planted_registered_break(self):
         self._assert_fresh_inventory_valid()
-        registry = self.fresh / "Plans" / "storage_value_registry.json"
-        saved = registry.read_bytes()
-        data = json.loads(saved)
-        fam = next(f for f in data["families"] if f["value_schema_id"] == "pm.storage_value.dch_bundle_selection_forward_blocked_checkpoint.v1")
-        fam["schema_version"] = "9.9.9-planted"
-        registry.write_text(json.dumps(data))
-        self.addCleanup(registry.write_bytes, saved)
+        self._mutate_json(self.fresh, REGISTRY, lambda data: next(
+            family for family in data["families"]
+            if family["value_schema_id"] == "pm.storage_value." + FAMILY.replace(".", "_") + "_checkpoint.v1"
+        ).update(schema_version="9.9.9-planted"))
         code, out, err = self._run(self.fresh)
         self.assertEqual(code, 1, err)
-        failures = _check_names(out)
-        self.assertTrue(any(REGISTERED in f for f in failures), failures)
-        self.assertEqual(failures, ["bundle.selection_forward_blocked: " + REGISTERED], failures)
+        self.assertEqual(_check_names(out), [FAMILY + ": " + REGISTERED])
 
-
-if __name__ == "__main__":
-    unittest.main()
+    def test_fresh_batch2_registered_break_parity(self):
+        batch = self._batch()
+        self.assertEqual(self.batch_inventory_errors, [])
+        (code, out, err), (original_code, original_out, original_err) = self._parity(batch)
+        self.assertEqual(code, 1, err)
+        self.assertNotIn("Traceback", err)
+        self.assertEqual((code, out), (original_code, original_out), original_err[-2000:])
+        self.assertEqual(_check_names(out), [FAMILY + ": " + REGISTERED])

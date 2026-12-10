@@ -70,36 +70,15 @@ STORAGE_INSTANCE_VALIDATOR = _StorageInstanceValidator()
 
 
 def _inventory_error():
+    """The inventory module's own admission verdict, or None when it admits."""
     import pm_event_datetime_inventory as inventory_module
     try:
-        inventory = json.loads((ROOT/inventory_module.INVENTORY).read_text())
+        inventory_module.resource_selections()
+    except Refusal as error:
+        return error.reason
     except Exception as error:
         return type(error).__name__ + ': ' + str(error)
-    node_errors = []
-    documents = {}
-    try:
-        rows = inventory['nodes'] if isinstance(inventory, dict) else None
-        if not isinstance(rows, list):
-            raise ValueError('inventory nodes missing')
-        for row in rows:
-            if row.get('classification') == 'source_lineage_schema_patch':
-                continue
-            document = inventory_module._source_document(inventory_module.ROOT, row, documents)
-            resource = inventory_module.at(document, row['resource_pointer'])
-            node = inventory_module.at(document, row['pointer'])
-            resource_digest = inventory_module.digest(resource)
-            node_digest = inventory_module.digest(node)
-            if row.get('resource_sha256') != resource_digest or row.get('node_sha256') != node_digest:
-                node_errors.append({'error': 'inventory_node_changed',
-                                    'node': [row.get('path'), row.get('origin'), row.get('pointer')],
-                                    'field': 'resource_sha256' if row.get('resource_sha256') != resource_digest else 'node_sha256'})
-            if len(node_errors) >= 3:
-                break
-    except Exception as error:
-        return type(error).__name__ + ': ' + str(error)
-    if not node_errors:
-        return None
-    return 'datetime_inventory_invalid: ' + json.dumps(node_errors)
+    return None
 # Exact EventRecord owner commitment. event_id has a separate integrity check.
 SEMANTIC_FIELDS = (
     'event_type', 'scope_kind', 'project_id', 'thread_id', 'run_id', 'node_id',
@@ -1281,8 +1260,14 @@ def main():
                           'per_family':per_family,'native_execution':'NOT_RUN',
                           'coverage':'Static standing checks 1-10; every product refusal is a named row of a phase table (scripts/pm_dch_table_*.py), and check 11 is the shared pm_guard_isolation.py run over those tables (scripts/pm-dch-guard-tables.py): append, transport, retry, registry parity, complete schema-reference closure, populated histories, retained-original lookup and checkpoint relations. Source/access adapters are synthetic. Native process, receipt, CRC, full-source coverage, redb CAS, durability, custody and withdrawal are NOT_RUN.'},indent=2))
         return bool(failures)
+    def guarded(label, evaluate):
+        if datetime_failed:
+            check(False, label + ': requires a date-time validator: ' + inventory_error)
+            return
+        check(evaluate(), label)
     # Every phase table's factory requires its rows in exactly the table order.
     order_errors = table_order_errors()
+    check(not order_errors, 'shared: every table factory requires its rows in table order ' + '; '.join(order_errors))
     inventory_error = _inventory_error()
     datetime_failed = inventory_error is not None
     if datetime_failed:
@@ -1321,7 +1306,7 @@ def main():
             errors = reference_errors(json.loads((ROOT/path).read_text()), ROOT/path)
             check(reference_closure_refusal(errors) is None,
                   event + ': ' + kind + ' reference closure ' + '; '.join(errors))
-    if datetime_failed and failures[:-1]:
+    if len(failures) > (1 if datetime_failed else 0):
         return finish()
     def leaf_paths(value, path=()):
         if isinstance(value, dict):
@@ -1370,23 +1355,27 @@ def main():
         cases = [f for f in fixtures if f['event_type']==event]
         check(len(cases)==2, event+': two editions')
         ids = []
-        for case in ([] if datetime_failed else cases):
+        for case in cases:
             p = case['valid']
-            check(validator.is_valid(p) and valid_scope_partition(p['scope']), event+': '+case['edition']+' positive')
-            trailing_lf_checks(p, schema, validator, event + ':' + case['edition'])
+            edition = event + ':' + case['edition']
+            guarded(event+': '+case['edition']+' positive', lambda: validator.is_valid(p) and valid_scope_partition(p['scope']))
+            if datetime_failed:
+                check(False, edition + ': trailing LF corpus requires a date-time validator: ' + inventory_error)
+            else:
+                trailing_lf_checks(p, schema, validator, edition)
             if 'exit_code' not in p:
                 invalid=copy.deepcopy(p);invalid['exit_code']=0
-                check(not validator.is_valid(invalid),event+': no fabricated exit-code outcome')
+                guarded(event+': no fabricated exit-code outcome', lambda: not validator.is_valid(invalid))
             ids.append(identity(event, p))
             for field in case['missing_fields']:
                 invalid=copy.deepcopy(case.get('missing_field_bases',{}).get(field,p)); del invalid[field]
-                check(not validator.is_valid(invalid), event+': missing '+field)
+                guarded(event+': missing '+field, lambda: not validator.is_valid(invalid))
             for name in ['extra_field','wrong_version','scope_mismatch']:
                 invalid=copy.deepcopy(p)
                 if name=='extra_field': invalid['unexpected']=True
                 if name=='wrong_version': invalid['schema_version']='9.0.0'
                 if name=='scope_mismatch': invalid['scope']['project_id']='alien' if case['edition']=='application' else None
-                check(not validator.is_valid(invalid),event+': '+name)
+                guarded(event+': '+name, lambda: not validator.is_valid(invalid))
             invalid=copy.deepcopy(p); invalid['actor_ref']='pmref:fixture:other_actor'
             check(identity(event,p)==identity(event,invalid),event+': stable retry key')
             check(hashlib.sha256(json.dumps(p,sort_keys=True).encode()).digest()!=hashlib.sha256(json.dumps(invalid,sort_keys=True).encode()).digest(), event+': changed semantics digest')
@@ -1397,7 +1386,8 @@ def main():
                     sample=copy.deepcopy(case['record']); sample['payload']['scope']=scope
                     sample['project_id']=scope['project_id']; sample['event_id']=identity(event,sample['payload'])
                     sample['idempotency_key']=idempotency_key(event,sample['payload'])
-                    check(validator.is_valid(sample['payload']) and joins(sample,event),event+': partition record '+oracle['name'])
+                    guarded(event+': partition record '+oracle['name'], lambda: validator.is_valid(sample['payload']) and joins(sample,event))
+        check(len(set(ids))==2,event+': separated scope identities')
         for doc, unit_key in [('assistant-chat-design.md','owner_unit'),('Contracts_V0.md','payload_unit'),('storage-plan.md','storage_unit')]:
             text=(ROOT/'Plans'/doc).read_text()
             check('plan_unit_id: '+row[unit_key] in text,event+': owner '+unit_key)
@@ -1406,24 +1396,25 @@ def main():
             check(token in storage,event+': adoption '+token)
     if datetime_failed:
         check(False, 'shared: envelope and fixture checks require a date-time validator: ' + inventory_error)
+        envelope = None
     else:
         envelope=current_validator(json.loads((ROOT/'Plans/event_record.schema.json').read_text()))
-    for case in ([] if datetime_failed else fixtures):
+    for case in fixtures:
         record=case['record']; event=case['event_type']
         check(case['storage_instance_id']==STORAGE_INSTANCE,event+': actual Storage fixture instance')
-        check(current_record_valid(record, row=next(r for r in contracts if r['event_type']==event)) and record['payload']==case['valid'], event+': envelope and source joins')
+        guarded(event+': envelope and source joins', lambda: current_record_valid(record, row=next(r for r in contracts if r['event_type']==event)) and record['payload']==case['valid'])
         for key in ['event_type','event_id','idempotency_key','payload_schema_id','scope_kind','project_id','thread_id','actor_ref','occurred_at_utc','payload_ref','run_id','node_id','attempt_id']:
             if key=='payload_ref':
                 reference=next(o for o in case['transport_oracles'] if o['name']=='authorized_payload_reference')
                 invalid=copy.deepcopy(reference['record']);parts=invalid['payload_ref'].split(':');parts[2]='c'*64
                 invalid['payload_ref']=':'.join(parts)
-                check(not joins(invalid,event,reference['source']),event+': envelope mismatch '+key)
+                guarded(event+': envelope mismatch '+key, lambda: not joins(invalid,event,reference['source']))
             else:
                 invalid=copy.deepcopy(record);invalid[key]='wrong'
-                check(not joins(invalid,event),event+': envelope mismatch '+key)
+                guarded(event+': envelope mismatch '+key, lambda: not joins(invalid,event))
         for key in ['event_id','idempotency_key']:
             invalid=copy.deepcopy(record);invalid[key]+='\n'
-            check(not joins(invalid,event),event+': identifier trailing LF '+key)
+            guarded(event+': identifier trailing LF '+key, lambda: not joins(invalid,event))
         for oracle in case['retry_oracles']:
             retry=copy.deepcopy(record)
             retry.update(oracle.get('record_changes', {}))
@@ -1432,10 +1423,10 @@ def main():
             if 'actor_ref' in oracle.get('payload_changes',{}): retry['actor_ref']=retry['payload']['actor_ref']
             check(retry_outcome(record,retry,oracle.get('dedupe_available',True))==oracle['expected'],event+': retry '+oracle['name'])
             if oracle['expected'] in ['conflict','original_result']:
-                check(joins(retry,event),event+': retry preserves key '+oracle['name'])
+                guarded(event+': retry preserves key '+oracle['name'], lambda: joins(retry,event))
         for policy in ['projector_replay_only', 'append_once', 'dedupe_by_event_id']:
             invalid=copy.deepcopy(record); invalid['replay_policy']=policy
-            check(envelope.is_valid(invalid) and not joins(invalid,event),event+': forbidden append '+policy)
+            guarded(event+': forbidden append '+policy, lambda: envelope.is_valid(invalid) and not joins(invalid,event))
             expected='replay_only_not_appendable' if policy=='projector_replay_only' else 'invalid_append_policy'
             for first, second in [(record,invalid),(invalid,record),(invalid,invalid)]:
                 check(retry_outcome(first,second)==expected,event+': forbidden retry '+policy)
@@ -1443,7 +1434,11 @@ def main():
         for key in SEMANTIC_FIELDS:
             retry=copy.deepcopy(record)
             old=retry[key]
-            if key=='payload': retry[key]=semantic_body_mutation(record,event)
+            if key=='payload':
+                if datetime_failed:
+                    check(False, event+': semantic commitment payload requires a date-time validator: ' + inventory_error)
+                    continue
+                retry[key]=semantic_body_mutation(record,event)
             elif key=='migration': retry[key]['migration_id']='changed'
             elif key=='producer_sequence_id': retry[key]=7
             elif key=='scope_kind': retry[key]='application' if old=='project' else 'project'
@@ -1457,20 +1452,21 @@ def main():
             retry=copy.deepcopy(record);retry[key]=value
             check(retry_outcome(record,retry)=='original_result',event+': excluded Storage metadata '+key)
         schema=json.loads((ROOT/next(r['payload_schema_ref'] for r in contracts if r['event_type']==event)).read_text())
-        validator=current_validator(schema)
+        validator=None if datetime_failed else current_validator(schema)
         row=next(r for r in contracts if r['event_type']==event)
         for oracle in case['historical_oracles']:
             combined={'record':record,'witness':case['historical_source']}
             for path,value in oracle['changes'].items():
                 combined=changed(combined,tuple(path.split('.')),value)
-            check(historical_read_valid(combined['record'],row,combined['witness'],envelope,validator)
-                  ==oracle['expected_valid'],event+': historical '+oracle['name'])
+            guarded(event+': historical '+oracle['name'],
+                    lambda: historical_read_valid(combined['record'],row,combined['witness'],envelope,validator) == oracle['expected_valid'])
         for transport in case['transport_oracles']:
             candidate=transport['record']; source=transport.get('source')
-            body=resolve_body(candidate,source)
-            accepted=(envelope.is_valid(candidate) and joins(candidate,event,source)
-                      and body is not None and validator.is_valid(body))
-            check(accepted==transport['expected_valid'],event+': transport '+transport['name'])
+            def accepted():
+                body=resolve_body(candidate,source)
+                return (envelope.is_valid(candidate) and joins(candidate,event,source)
+                        and body is not None and validator.is_valid(body)) == transport['expected_valid']
+            guarded(event+': transport '+transport['name'], accepted)
         # Exact physical boundary independent of the family's maximum logical body.
         for size in [INLINE_LIMIT, INLINE_LIMIT+1]:
             probe={'probe':'x'*(size-10)}
@@ -1478,21 +1474,23 @@ def main():
                 probe['probe']+='x' if len(body_bytes(probe))<size else ''
                 if len(body_bytes(probe))>size: probe['probe']=probe['probe'][:-1]
             candidate=copy.deepcopy(record);candidate['payload']=probe
-            check((resolve_body(candidate) is not None)==(size<=INLINE_LIMIT),event+': encoded inline boundary '+str(size))
+            guarded(event+': encoded inline boundary '+str(size), lambda: (resolve_body(candidate) is not None)==(size<=INLINE_LIMIT))
         if 'test_source' in case:
             source=case['test_source']
             started_schema=json.loads((ROOT/'Plans/dch_event_payloads/chat_thread_worktree_pre_merge_test_started.schema.json').read_text())
-            check(current_validator(started_schema).is_valid(source['started']['payload'])
-                  and envelope.is_valid(source['started']) and test_joins(record['payload'],source,event),event+': original test outcome join')
+            guarded(event+': original test outcome join',
+                    lambda: current_validator(started_schema).is_valid(source['started']['payload'])
+                    and envelope.is_valid(source['started']) and test_joins(record['payload'],source,event))
             for oracle in case['test_oracles']:
                 combined={'payload':record['payload'],'source':source}
                 for path,value in oracle['changes'].items():
                     combined=changed(combined,tuple(path.split('.')),value)
-                check((validator.is_valid(combined['payload']) and test_joins(combined['payload'],combined['source'],event))
-                      ==oracle['expected_valid'],event+': test outcome '+oracle['name'])
+                guarded(event+': test outcome '+oracle['name'],
+                        lambda: (validator.is_valid(combined['payload']) and test_joins(combined['payload'],combined['source'],event))
+                        == oracle['expected_valid'])
         if case['edition']=='application':
             invalid=copy.deepcopy(record);invalid['idempotency_key']='dch:'+identity(event,invalid['payload'])[len('evt_dch_'):]
-            check(not joins(invalid,event),event+': reject incompatible application dch key')
+            guarded(event+': reject incompatible application dch key', lambda: not joins(invalid,event))
             for key in ['server_id','operation_id']:
                 changed_payload=copy.deepcopy(record['payload'])
                 if key=='server_id': changed_payload['scope'][key]+=':other'
@@ -1504,31 +1502,34 @@ def main():
                 # Keep envelope/identity internally consistent: the scope encoding alone must fail.
                 invalid=copy.deepcopy(record);invalid['payload']['scope'].update(project_id=oracle['project_id'],scope_partition=oracle['scope_partition'])
                 invalid['project_id']=oracle['project_id'];invalid['event_id']=identity(event,invalid['payload']);invalid['idempotency_key']=idempotency_key(event,invalid['payload'])
-                check(not joins(invalid,event),event+': reject self-consistent wrong partition '+oracle['name'])
+                guarded(event+': reject self-consistent wrong partition '+oracle['name'], lambda: not joins(invalid,event))
         if event=='chat.thread_archived':
-            check(archive_joins(record['payload'],case['archive_source']),event+': archive original source joins')
-            validator=current_validator(json.loads((ROOT/'Plans/dch_event_payloads/chat_thread_archived.schema.json').read_text()))
+            guarded(event+': archive original source joins', lambda: archive_joins(record['payload'],case['archive_source']))
+            validator=None if datetime_failed else current_validator(json.loads((ROOT/'Plans/dch_event_payloads/chat_thread_archived.schema.json').read_text()))
             for oracle in case['archive_oracles']:
                 p=copy.deepcopy(record['payload']); source=copy.deepcopy(case['archive_source'])
                 for path,value in oracle['changes'].items():
                     target={'payload':p,'source':source};parts=path.split('.')
                     for part in parts[:-1]: target=target[part]
                     target[parts[-1]]=value
-                check((validator.is_valid(p) and archive_joins(p,source))==oracle['expected_valid'],event+': archive '+oracle['name'])
-    for case in ([] if datetime_failed else checkpoints):
+                guarded(event+': archive '+oracle['name'], lambda: (validator.is_valid(p) and archive_joins(p,source))==oracle['expected_valid'])
+    for case in checkpoints:
         schema=json.loads((ROOT/case['schema_ref'].split('#')[0]).read_text())
-        validator=current_validator(schema)
+        validator=None if datetime_failed else current_validator(schema)
         row=next(r for r in contracts if r['event_type']==case['event_type'])
-        check(validator.is_valid(case['valid']) and checkpoint_joins(case['valid'],case['source'],row,case['key']), case['event_type']+': checkpoint positive')
+        guarded(case['event_type']+': checkpoint positive', lambda: validator.is_valid(case['valid']) and checkpoint_joins(case['valid'],case['source'],row,case['key']))
         entry=next(s for s in stored if s['value_schema_id']==schema['$id'])
         # Both real definitions, and both empty and populated histories, are
         # exercised independently even though preflight also requires equality.
         for kind, definition in [('selected',schema),('registered',entry['value_schema'])]:
-            actual=current_validator(definition)
+            actual=None if datetime_failed else current_validator(definition)
             for name,value in [('current',case['valid']),('populated history',case['with_history']),('maximum history',case['maximum_history'])]:
-                check(actual.is_valid(value) and checkpoint_joins(value,case['source'],row,case['key']),
-                      case['event_type']+': '+kind+' checkpoint '+name+' positive')
-                trailing_lf_checks(value,definition,actual,case['event_type']+': '+kind+' checkpoint '+name)
+                label = case['event_type']+': '+kind+' checkpoint '+name
+                guarded(label+' positive', lambda: actual.is_valid(value) and checkpoint_joins(value,case['source'],row,case['key']))
+                if datetime_failed:
+                    check(False, label + ': trailing LF corpus requires a date-time validator: ' + inventory_error)
+                else:
+                    trailing_lf_checks(value,definition,actual,label)
         for name in case['negative_cases']:
             invalid=copy.deepcopy(case['valid'])
             if name=='persisted_redb_snapshot_id': invalid['source_read_token']['redb_snapshot_id']='forbidden'
@@ -1536,18 +1537,19 @@ def main():
             if name=='wrong_projector': invalid['projector_id']='sibling'
             if name=='missing_source_read_token': del invalid['source_read_token']
             if name=='four_generations': invalid=copy.deepcopy(case['negative_values'][name])
-            check(not validator.is_valid(invalid), case['event_type']+': '+name)
+            guarded(case['event_type']+': '+name, lambda: not validator.is_valid(invalid))
         for oracle in case['join_oracles']:
             combined={'value':case['valid'],'source':case['source'],'key':case['key']}
             for path,value in oracle['changes'].items():
                 combined=changed(combined,tuple(path.split('.')),value)
-            check((validator.is_valid(combined['value']) and checkpoint_joins(combined['value'],combined['source'],row,combined['key']))
-                  ==oracle['expected_valid'],case['event_type']+': checkpoint join '+oracle['name'])
+            guarded(case['event_type']+': checkpoint join '+oracle['name'],
+                    lambda: (validator.is_valid(combined['value']) and checkpoint_joins(combined['value'],combined['source'],row,combined['key']))
+                    == oracle['expected_valid'])
     # Integration preservation: the displaced writer remains an authenticated
     # original edition, never a current-schema probe or a rewrite-on-read.
     prior = json.loads((ROOT/'Plans/dch_prior_v4_checkpoint_fixtures.json').read_text())['checkpoints']
     selected_events = {row['event_type']: row for row in contracts}
-    for original in ([] if datetime_failed else prior):
+    for original in prior:
         event = original['event_type']
         if event not in selected_events:
             continue
@@ -1557,32 +1559,37 @@ def main():
         provenance = {'storage_instance_id': source['storage_instance_id'],
                       'source_value_sha256': hashlib.sha256(body_bytes(value, 'strict-v4')).hexdigest()}
         source['checkpoint_access'] = provenance
-        check(record_number_rule(provenance) == 'strict-v4', event + ': captured prior writer selection unchanged')
-        check(checkpoint_joins(value, source, row, original['key']), event + ': strict-v4 original checkpoint readable')
-        check(not checkpoint_joins(value, {**source, 'checkpoint_access': {**provenance, 'recipe_id': CURRENT_RULE}}, row, original['key']),
-              event + ': retained checkpoint cannot claim current selector edition')
+        guarded(event + ': captured prior writer selection unchanged', lambda: record_number_rule(provenance) == 'strict-v4')
+        guarded(event + ': strict-v4 original checkpoint readable', lambda: checkpoint_joins(value, source, row, original['key']))
+        guarded(event + ': retained checkpoint cannot claim current selector edition',
+                lambda: not checkpoint_joins(value, {**source, 'checkpoint_access': {**provenance, 'recipe_id': CURRENT_RULE}}, row, original['key']))
         changed_original = copy.deepcopy(value)
         changed_original['source_token']['frontier_sha256'] = 'f' * 64
-        check(not checkpoint_joins(changed_original, source, row, original['key']), event + ': retained selector forgery refused')
+        guarded(event + ': retained selector forgery refused', lambda: not checkpoint_joins(changed_original, source, row, original['key']))
         current_schema = json.loads((ROOT/original['schema_ref'].split('#')[0]).read_text())
-        check(not current_validator(current_schema).is_valid(value), event + ': prior stored shape is not a current write')
+        guarded(event + ': prior stored shape is not a current write', lambda: not current_validator(current_schema).is_valid(value))
         installed = RECIPE_TUPLES.pop('strict-v4')
         try:
-            check(not checkpoint_joins(value, source, row, original['key']), event + ': unavailable prior edition has no current fallback')
+            guarded(event + ': unavailable prior edition has no current fallback', lambda: not checkpoint_joins(value, source, row, original['key']))
         finally:
             RECIPE_TUPLES['strict-v4'] = installed
         current_case = next(c for c in checkpoints if c['event_type'] == event)
         old_publication = copy.deepcopy(current_case['source'])
         old_publication['publication']['source_token'] = old_publication['publication'].pop('source_read_token')
-        check(not checkpoint_joins(current_case['valid'], old_publication, row, current_case['key']),
-              event + ': current publication cannot reuse prior selector shape')
+        guarded(event + ': current publication cannot reuse prior selector shape',
+                lambda: not checkpoint_joins(current_case['valid'], old_publication, row, current_case['key']))
 
-    if datetime_failed:
-        return finish()
     # The same independent acceptance cases feed the guard-removal corpus.
     from types import SimpleNamespace
-    from pm_dch_round5_oracles import cases as round5_cases, evaluate
     subject = SimpleNamespace(**globals())
+    if datetime_failed:
+        for corpus in ['round 5 oracles', 'round 6 oracles', 'round 7 oracles', 'round 8 oracles',
+                       'shared: number corpus', 'guard-table witnesses', 'worktree checks',
+                       'worktree publication checks', 'criterion-12 closure checks', 'thread checks',
+                       'thread publication checks', 'criterion-12 CH2 checks']:
+            check(False, corpus + ' requires a date-time validator: ' + inventory_error)
+        return finish()
+    from pm_dch_round5_oracles import cases as round5_cases, evaluate
     for oracle in round5_cases(subject):
         check(evaluate(subject, oracle, envelope) == oracle.expected, oracle.name.split('/')[0]+': '+oracle.name)
     from pm_dch_round6_oracles import cases as round6_cases, evaluate as evaluate6
