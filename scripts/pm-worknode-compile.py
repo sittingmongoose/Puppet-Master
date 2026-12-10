@@ -84,7 +84,9 @@ T3_CONTRACT_ONLY = "no T3 overlap: contract code only"
 T3_REFS_ROOT = Path("/mnt/Cursor/PM-Experiments/build-coord")
 T3_KEY = re.compile(r"t3:(?P<area>[A-Za-z0-9][A-Za-z0-9_-]*)(?:@(?P<digest>[0-9a-f]{16}))?")
 BUILT_SET = re.compile(r"H|P|L|W|S[1-9][0-9]*")
-SET_NAME = re.compile(r"[A-RT-Z]|S[1-9][0-9]*")
+SET_PATTERN = r"H|P|L|C|W|D|G|S[1-9][0-9]*"
+SET_NAME = re.compile(SET_PATTERN)
+SUPPORTED_SETS = "H, P, L, C, W, D, G, or S followed by a positive number (S1, S12, ...)"
 
 
 def valid_set(name: Any) -> bool:
@@ -5244,8 +5246,8 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                   t3_refs_root: Path = T3_REFS_ROOT, link_folder: Path | None = None,
                   converted: ConvertedPlans | None = None) -> dict[str, Any]:
     if not valid_set(scope.get("set")):
-        raise ScopeRefused(f"set {scope.get('set')!r} is not a set name the WorkNode schema accepts (one capital "
-                           "letter, or S followed by a number from 1); no file was written")
+        raise ScopeRefused(f"set {scope.get('set')!r} is not a set name the WorkNode schema accepts "
+                           f"(supported sets: {SUPPORTED_SETS}); no file was written")
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     hosts = hosts or HostNames()
     t3_references = T3Refs(t3_refs_root) if t3_tags is not None else None
