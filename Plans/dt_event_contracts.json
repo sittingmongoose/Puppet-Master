@@ -507,7 +507,7 @@
         "report_ref"
       ],
       "transition": "Only a schema-valid blocked requirements report with nonempty needs_user_clarification emits. question_ids equals the complete report question set. No automatic answers or progression; explicit answers and a new PASS report are required.",
-      "retention_policy_ref": "PENDING_RETENTION_DECISION",
+      "retention_policy_ref": "RP-AUTHORITY-INDEFINITE",
       "role": "requirements gate escalation, thread badge and inspection",
       "scope_policy": "project_only",
       "cv": "CV-608",
@@ -547,7 +547,7 @@
         {
           "from": "blocked_report",
           "to": "clarification_pending",
-          "predicate": "complete report questions; explicit answers and new PASS required",
+          "predicate": "a schema-valid BLOCKED report with its complete nonempty clarification question set",
           "publication_barrier": "original owner outcome -> completed source durable -> exact append -> SP-286/CV-339 barrier receipt -> dependent publication",
           "duplicate": "original full value/receipt; no transition or repeated external effect",
           "invalid": "refuse with no append/dependent publication"
@@ -1007,7 +1007,7 @@
         "worktree_id"
       ],
       "transition": "Original allocation ownership and branch/path custody must exist before created is appended and before a node starts work. Creation replay inspects original allocation, never creates another tree.",
-      "retention_policy_ref": "PENDING_RETENTION_DECISION",
+      "retention_policy_ref": "RP-WORKTREE-TOMBSTONE-365D",
       "role": "worktree allocator recovery, cleanup owner and inspection",
       "scope_policy": "project_only",
       "cv": "CV-615",
@@ -1069,7 +1069,7 @@
         "worktree_id"
       ],
       "transition": "Delete only after original result custody, grace period, file-lock and active-lock/safe-point dependency checks pass. Active lock references must be empty or proven released; no held safe point may lose its dependencies. Replay never deletes another tree.",
-      "retention_policy_ref": "PENDING_RETENTION_DECISION",
+      "retention_policy_ref": "RP-WORKTREE-TOMBSTONE-365D",
       "role": "worktree allocator recovery, cleanup owner and inspection",
       "scope_policy": "project_only",
       "cv": "CV-616",

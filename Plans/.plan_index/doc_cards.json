@@ -6472,7 +6472,7 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+      "sha256": "e1960efcb20d170c607d0ccf99c1ba9bbc5045b4dc38457c11804150d5746163",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 769,
@@ -9524,7 +9524,7 @@
         "unapproved_scope_expansion",
         "unreviewed_canon_change"
       ],
-      "sha256": "7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7",
+      "sha256": "e802b2bf2de0e6a903088a7635ac738da24902b5352661aba1140a55f4629cb0",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 19
@@ -19700,7 +19700,7 @@
         "teacher_activity_trace_gap",
         "vision_artifact_lineage_loss"
       ],
-      "sha256": "befebb971e22c214e5399a65993ad2e43ce75ce55078a5e35eea43d4a54e8f3b",
+      "sha256": "b93ff486dc08ca9d0bdefcb61eb296845490f689d738f442518f3f35e3e66cc7",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 78,
@@ -21776,7 +21776,7 @@
         "scripts/pm_home_layout_v2_slot_receipt.py",
         "scripts/pm_setup_validation_oracles.py"
       ],
-      "line_count": 80085,
+      "line_count": 80069,
       "path": "Plans/storage-plan.md",
       "plan_unit_count": 804,
       "plan_unit_ids": [
@@ -22765,7 +22765,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+      "sha256": "e2bc8df19c03589877277eb2e63c4442988ba77b7b962a8d8e06b28533359a06",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 783,
@@ -25408,7 +25408,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-10T22:52:29Z",
+  "generated_at_utc": "2026-12-11T09:59:46Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

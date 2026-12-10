@@ -7120,9 +7120,17 @@
           ]
         },
         "cache_write_ttl": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Token count in the successor edition; records which TTL bucket the count belongs to (the provider TTL-specific cache_write_ttl bucket, not cache_write_1h)."
         },
         "settled_at_utc": {
           "type": "string",
