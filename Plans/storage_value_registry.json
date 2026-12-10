@@ -156517,7 +156517,7 @@
             "properties": {
               "payload_ref": {
                 "type": "string",
-                "pattern": "^payload:v1:[0-9a-f]{64}:(0|[1-9][0-9]*):application/msgpack$"
+                "pattern": "^payload:v1:[0-9a-f]{64}:(0|[1-9][0-9]*):application/msgpack(?![\\s\\S])"
               }
             },
             "description": "Physical pointer variant: one payload_ref (payload:v1:{lowercase_blake3_64}:{decimal_byte_size}:application/msgpack) with the canonical decimal byte size (0, or a non-zero digit followed by any digits; leading zeros refused), resolved through the permission-checked pack reader; the complete packed value is verified before the logical checkpoint schema and CAS joins are applied, and the stored pointer is measured at the same 16384-byte boundary as the inline value."

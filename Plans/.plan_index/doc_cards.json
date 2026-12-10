@@ -9480,7 +9480,7 @@
         "Plans/external_research_contracts.schema.json",
         "Plans/usage-feature.md"
       ],
-      "line_count": 1093,
+      "line_count": 1095,
       "path": "Plans/External_Research.md",
       "plan_unit_count": 19,
       "plan_unit_ids": [
@@ -9524,7 +9524,7 @@
         "unapproved_scope_expansion",
         "unreviewed_canon_change"
       ],
-      "sha256": "131cbef8c439cfc2d3173bf06288e96448b9b6901959f1df04f1512f95cfc50a",
+      "sha256": "176aaee6d2070955846b7975019d53efb9afdc1415d00fb48df2a892eac50854",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 19
@@ -25408,7 +25408,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-10T16:37:20Z",
+  "generated_at_utc": "2026-12-10T17:15:06Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
