@@ -17406,9 +17406,10 @@ def r13_set_case(found: dict[str, Any]) -> list[str]:
     valid_doc.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     try:
         checked_valid = module.check_worknodes(held["index"], [valid_doc], R13_SCHEMA_FIXTURE, True)
-        envelope_valid = [p for p in checked_valid if "envelope" in p and "WN-G-001" in p]
     except Exception as check_error:
-        envelope_valid = [f"check crashes on a whole WN-G: {type(check_error).__name__}: {check_error}"]
+        problems.append(f"check crashes on a whole WN-G through the real check path: {type(check_error).__name__}: {check_error}")
+        checked_valid = []
+    envelope_valid = [p for p in checked_valid if "envelope" in p and "WN-G-001" in p]
     if envelope_valid:
         problems.append(f"the real check path refuses a whole WN-G through the live schema: {envelope_valid[:3]}")
     refused_doc = copy.deepcopy(document)
@@ -17423,9 +17424,10 @@ def r13_set_case(found: dict[str, Any]) -> list[str]:
         problems.append("the folder intake admits a WN-X-001.json file")
     try:
         checked_refused = module.check_worknodes(held["index"], [refused_path], R13_SCHEMA_FIXTURE, True)
-        envelope_refused = [p for p in checked_refused if "envelope" in p]
     except Exception as check_error:
-        envelope_refused = [f"check crashes on WN-X-001: {type(check_error).__name__}: {check_error}"]
+        problems.append(f"check crashes on WN-X-001 through the real check path: {type(check_error).__name__}: {check_error}")
+        checked_refused = []
+    envelope_refused = [p for p in checked_refused if "envelope" in p and "WN-X-001" in p]
     if not envelope_refused:
         problems.append("the real check path accepts a whole WN-X document against the live schema")
     for worknode_id in list(R13_VALID_IDS) + R13_REFUSED_IDS:
