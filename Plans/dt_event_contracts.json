@@ -552,9 +552,7 @@
           "duplicate": "original full value/receipt; no transition or repeated external effect",
           "invalid": "refuse with no append/dependent publication"
         }
-      ],
-      "retention_question": "Which class and expiry anchor govern this report request where a run-completion anchor is inapplicable? Do not assume that a ref-only report request is chat content. Runtime-linked cases should reuse existing runtime minima.",
-      "retention_runtime_minimum_ref": "RP-RUNTIME-365D for runtime-linked population only; runless facet remains fenced"
+      ]
     },
     {
       "event_type": "run.background_enqueued",
@@ -1055,9 +1053,7 @@
           "duplicate": "original full value/receipt; no transition or repeated external effect",
           "invalid": "refuse with no append/dependent publication"
         }
-      ],
-      "retention_question": "Resolve the runless event's class/anchor and required lineage dependencies; the projection policy does not automatically register this event's retention.",
-      "retention_runtime_minimum_ref": "RP-RUNTIME-365D for runtime-linked population only; runless facet remains fenced"
+      ]
     },
     {
       "event_type": "worktree.deleted",
@@ -1127,9 +1123,7 @@
           "duplicate": "original full value/receipt; no transition or repeated external effect",
           "invalid": "refuse with no append/dependent publication"
         }
-      ],
-      "retention_question": "Is this exact event deletion-tombstone authority, or runless lifecycle history, and what is its applicable anchor? Separate runtime history and the distinct worktree_lane_thread_families projection; its RP-WORKTREE-TOMBSTONE-365D policy does not automatically register this event.",
-      "retention_runtime_minimum_ref": "RP-RUNTIME-365D for runtime-linked population only; runless facet remains fenced"
+      ]
     }
   ],
   "blocked": [],
