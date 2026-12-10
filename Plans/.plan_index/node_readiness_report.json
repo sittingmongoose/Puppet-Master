@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3239,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-09T07:19:48Z",
+  "generated_at_utc": "2026-12-09T21:56:45Z",
   "gui_related_units": {
     "count": 3956,
     "units": [
@@ -47968,153 +47968,10 @@
         "source_path": "Plans/Automated_Testing_System.md"
       },
       {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Architecture_Invariants.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Automated_Testing_System.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Commands_System.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Contracts_V0.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Decision_Log.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Runtime_Artifacts_Panel.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/storage-plan.md"
-      },
-      {
-        "edition_sha256": "475a786220a8f36ace40c22c17be6fc33ad6fb83f0ef9d8fd56f88aa6c43b0aa",
-        "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "a8e5b4b65a6d992b5a8dccd9a1fb783a0c6346f968c4eb2a3f9c16b96771119a"
-      },
-      {
-        "error": "event_authority_closure_frozen_pin_stale",
-        "path": "Plans/Decision_Log.md",
-        "pin": "holding_authority_source_sha256"
-      },
-      {
-        "error": "event_authority_closure_frozen_pin_stale",
-        "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-        "pin": "ledger_sha256"
-      },
-      {
-        "added": [],
-        "changed": [
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_alert.acknowledged.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_alert.dismissed.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_alert.rule_muted.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_alert.snoozed.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_approval.denied.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_approval.granted.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_approval.requested.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_approval.timeout.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_attempt.completed.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_attempt.started.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.authenticated.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.device_code.issued.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.disconnected.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.failed.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.token.polling.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.context_captured.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.closed.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.created.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.promoted.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.state_changed.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.takeover_state_changed.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_completed.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_interrupted.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_requested.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_started.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.selection_forward_blocked.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.selection_sent_to_chat.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_catalog.install.completed.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_catalog.install.started.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.message.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.response_stop_requested.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_archived.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_created.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_deleted.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_bound.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_create_failed.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_merge_failed.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_merged.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_pr_created.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_pr_failed.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_pre_merge_test_failed.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_pre_merge_test_passed.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_pre_merge_test_started.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_renamed.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_unbound.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_concern.created.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_config.migrated.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_coordination.agent_aborted.json",
-          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_coordination.agent_crashed.json"
-        ],
-        "error": "event_authority_closure_input_drift",
-        "removed": []
-      },
-      {
-        "error": "event_authority_closure_evidence_mismatch",
-        "sections": [
-          "depth",
-          "token_ledger"
-        ]
-      },
-      {
-        "bulk_registration_allowed": false,
-        "complete_denominator_known": false,
-        "corpus_complete": false,
-        "denominator_status": "UNKNOWN_OPEN",
-        "disposition": "unknown_or_unregistered_event_types_quarantine_without_checkpoint_advance",
-        "error": "event_denominator_unresolved",
-        "evidence_currentness": "live_rehashed_fail_closed_currentness_audit",
-        "evidence_refs": [
-          {
-            "artifact_id": "EVENT_FAMILY_DENOMINATOR_STATUS.json",
-            "claim": "UNKNOWN_OPEN current status",
-            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/EVENT_FAMILY_DENOMINATOR_STATUS.json"
-          },
-          {
-            "artifact_id": "GROUP_ARTIFACT_MANIFEST.json",
-            "claim": "252 unique row-local findings quarantined without registry or checkpoint advance",
-            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/GROUP_ARTIFACT_MANIFEST.json"
-          }
-        ],
-        "quarantined_row_count": 252,
-        "registered_kernel_rows": 518
-      },
-      {
-        "bulk_registration_allowed": false,
-        "contract_depth_complete": false,
-        "error": "event_family_contract_depth_unresolved",
-        "evidence_refs": [
-          {
-            "artifact_id": "EVENT_FAMILY_DENOMINATOR_STATUS.json",
-            "claim": "UNKNOWN_OPEN current status",
-            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/EVENT_FAMILY_DENOMINATOR_STATUS.json"
-          },
-          {
-            "artifact_id": "GROUP_ARTIFACT_MANIFEST.json",
-            "claim": "252 unique row-local findings quarantined without registry or checkpoint advance",
-            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/GROUP_ARTIFACT_MANIFEST.json"
-          }
-        ],
-        "quarantined_row_count": 252,
-        "registered_kernel_rows": 518
+        "actual": "0b8cab95c2ecd36a338f712b60f94d9736830c8ef6f3a87f315d23aff204e1b1",
+        "error": "pnc019_source_hash_stale",
+        "expected": "f288689c580d44ee1106ce3406ff3f5c4e77814adf872c0c44b739a7a54a2e80",
+        "source_path": "Plans/.audits/event-authority-2026-08-13-currentness/VALIDATOR_RECEIPT.json"
       }
     ],
     "executable_lifecycle_certification_ref": "Plans/.implementation_readiness/pnc019_certification_receipt.json",
