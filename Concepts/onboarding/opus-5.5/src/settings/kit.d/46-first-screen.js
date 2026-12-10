@@ -46,6 +46,7 @@ function o55fsReset() {
   o55fs.idleJob = null;
   o55fs.scroller = null;
   o55fsAfterFrame = null;
+  o55fsClearWheelJump();
 }
 /* the section an arrival lands on: a jump's section, or the section of the setting it opens */
 function o55fsTarget() {
@@ -182,29 +183,56 @@ function o55fsFillRestsInView(sc) {
   }
   return added;
 }
-let o55fsJumpWatch = null;
-const o55fsHoldsJump = () => PLACE.mode === 'user' && !o55fsEdgeHeld && !o55fsLandStep;
-const o55fsHoldsWheelJump = () => o55fsHoldsJump() && o55fsWheeling();
-function o55fsHoldAfterLayout(sc) {
-  if (typeof ResizeObserver !== 'function') return;
-  if (!o55fsJumpWatch) o55fsJumpWatch = new ResizeObserver(() => o55pInResize(() => {
-    o55fsJumpWatch.disconnect();
-    const s = root.querySelector('#settings-document');
-    if (s && s.isConnected && o55fsHoldsWheelJump()) PLACE.hold('read');
-  }));
-  o55fsJumpWatch.disconnect();
-  o55fsJumpWatch.observe(sc);
+let o55fsWheelJump = null, o55fsJumpWatch = null, o55fsAfterFrame = null;
+function o55fsClearWheelJump(release = false) {
+  const jump = o55fsWheelJump;
+  if (!jump) return;
+  o55fsWheelJump = null;
+  if (o55fsJumpWatch) o55fsJumpWatch.disconnect();
+  if (release && jump.held && PLACE.mode === 'hold' && PLACE.anchor?.kind !== 'control') PLACE.user();
 }
-let o55fsAfterFrame = null;
-function o55fsFillNearAfterFrame(sc) {
-  if (o55fsAfterFrame && o55fsAfterFrame.sc === sc) return;
-  const job = o55fsAfterFrame = { sc, ticket: o55fs.ticket };
+function o55fsTakeWheelJump(sc) {
+  const jump = o55fsWheelJump;
+  if (!jump) return null;
+  if (jump.sc === sc) {
+    if (!jump.consumed && Math.abs(sc.scrollTop - jump.top) < 1) {
+      jump.consumed = true;
+      return jump;
+    }
+    if (jump.held && PLACE.mode === 'hold' && Math.abs(sc.scrollTop - PLACE.own) < 1) return null;
+  }
+  o55fsClearWheelJump(true);
+  return null;
+}
+function o55fsHoldWheelJump(jump) {
+  if (PLACE.mode !== 'user' || o55fsEdgeHeld || o55fsLandStep) return;
+  PLACE.hold('read');
+  jump.held = true;
+}
+function o55fsHoldAfterLayout(jump) {
+  if (typeof ResizeObserver !== 'function') return;
+  if (!o55fsJumpWatch) o55fsJumpWatch = new ResizeObserver(([{ target }]) => o55pInResize(() => {
+    o55fsJumpWatch.disconnect();
+    const current = o55fsWheelJump;
+    if (current?.consumed && current.sc === target && target === root.querySelector('#settings-document'))
+      o55fsHoldWheelJump(current);
+  }));
+  o55fsJumpWatch.observe(jump.sc);
+}
+function o55fsFillNearAfterFrame(sc, jump) {
+  if (!jump && o55fsAfterFrame?.sc === sc) return;
+  const job = o55fsAfterFrame = { sc };
   requestAnimationFrame(() => setTimeout(() => {
     if (o55fsAfterFrame !== job) return;
     o55fsAfterFrame = null;
-    if (!sc.isConnected || sc !== root.querySelector('#settings-document')) return;
-    if (o55fsHoldsJump()) PLACE.hold('read');
-    if (job.ticket === o55fs.ticket && o55fs.pending.size && o55fsFillNear(sc) && o55fsWheeling()) PLACE.correct();
+    if (sc !== root.querySelector('#settings-document')) return;
+    const own = jump && o55fsWheelJump === jump;
+    if (own) o55fsHoldWheelJump(jump);
+    const filled = o55fs.pending.size && o55fsFillNear(sc);
+    if (own && o55fsWheelJump === jump) {
+      if (filled && jump.held && PLACE.anchor?.kind === 'read') PLACE.correct();
+      o55fsClearWheelJump();
+    }
   }, 0));
 }
 function o55fsDone() {
@@ -458,6 +486,8 @@ const o55fsLandInput = e => {
 window.addEventListener('wheel', o55fsLandInput, { capture: true, passive: true });
 window.addEventListener('pointerdown', o55fsLandInput, { capture: true, passive: true });
 window.addEventListener('touchstart', o55fsLandInput, { capture: true, passive: true });
+for (const type of ['wheel', 'keydown', 'pointerdown', 'touchstart'])
+  window.addEventListener(type, () => o55fsClearWheelJump(true), { capture: true, passive: true });
 const O55FS_EDGE_TEXT = 'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="color"]):not([type="file"]):not([type="image"]):not([type="range"]), textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="searchbox"]';
 let o55fsEdge = null;       /* { at, end, top }: the last End / Home left to the browser */
 let o55fsEdgeHeld = null;   /* { end, n }: a landing kept for n more frames */
@@ -680,12 +710,18 @@ function o55fsRevealInView(sc) {
 }
 root.addEventListener('scroll', e => {
   const sc = e.target;
+  const own = o55fsTakeWheelJump(sc);
   if (sc.id !== 'settings-document') { o55fsEdge = null; return; }
   o55fsEdgeScroll(sc);
   const jumped = o55fsJumpedSinceLastScroll(sc);
-  if (o55fsWheeling()) o55fsMountNear(sc);
+  if (own || o55fsWheeling()) o55fsMountNear(sc);
   else if (o55fsStepping()) o55fsMountNear(sc, o55fsStepDir);
-  if (jumped) { o55fsFillAndShowInView(sc); o55fsRevealInView(sc); o55fsHoldAfterLayout(sc); o55fsFillNearAfterFrame(sc); }
+  if (own || jumped) {
+    o55fsFillAndShowInView(sc);
+    o55fsRevealInView(sc);
+    if (own) o55fsHoldAfterLayout(own);
+    o55fsFillNearAfterFrame(sc, own);
+  }
   else { o55fsFillNear(sc); o55fsShowNear(sc); }
   o55fsScrollTops.set(sc, sc.scrollTop);
 }, true);
@@ -728,6 +764,7 @@ window.addEventListener('wheel', e => {
   const top = sc.scrollTop, to = Math.max(0, Math.min(sc.scrollHeight - sc.clientHeight, top + e.deltaY));
   if (Math.abs(to - top) < 1 || o55fsInnerTakes(e.target, sc, e.deltaY)) return;
   e.preventDefault();
+  o55fsWheelJump = { sc, top: to, consumed: false, held: false };
   sc.scrollTo({ top: to, behavior: 'instant' });
 }, { passive: false });
 /* These global keys belong to Settings only while its panel can receive input. Onboarding leaves the active class

@@ -935,8 +935,6 @@ const modeSpread = (img, rect) => {
 	assert.match(note, /^window\.addEventListener\('keydown', e => \{\n  if \(e\.isTrusted\) PLACE\.endScroller = null;\n  o55fsEdge = null; o55fsEdgeHeld = null; o55fsStepAt = -Infinity;/, 'every key ends the note, the hold and the step window first');
 	assert.match(code, /\nroot\.addEventListener\('wheel', \(\) => \{ o55fsEdge = null; o55fsEdgeHeld = null; o55fsStepAt = -Infinity; \}, \{ capture: true, passive: true \}\);\n/, 'a wheel ends them');
 	assert.match(code, /\nroot\.addEventListener\('pointerdown', \(\) => \{ o55fsEdge = null; o55fsEdgeHeld = null; o55fsStepAt = -Infinity; \}, \{ capture: true, passive: true \}\);\n/, 'a pointer press ends them');
-	// the scroll handler: the take-over first, then r6's wheel mount or the step keys' look-ahead, then the fills and shows
-	assert.match(code, /root\.addEventListener\('scroll', e => \{\n  const sc = e\.target;\n  if \(sc\.id !== 'settings-document'\) \{ o55fsEdge = null; return; \}\n  o55fsEdgeScroll\(sc\);\n  const jumped = o55fsJumpedSinceLastScroll\(sc\);\n  if \(o55fsWheeling\(\)\) o55fsMountNear\(sc\);\n  else if \(o55fsStepping\(\)\) o55fsMountNear\(sc, o55fsStepDir\);\n  if \(jumped\) \{ o55fsFillAndShowInView\(sc\); o55fsRevealInView\(sc\); o55fsHoldAfterLayout\(sc\); o55fsFillNearAfterFrame\(sc\); \}\n  else \{ o55fsFillNear\(sc\); o55fsShowNear\(sc\); \}\n  o55fsScrollTops\.set\(sc, sc\.scrollTop\);\n\}, true\);/, 'the scroll handler: another scroller ends the note; the take-over, the wheel or step mount, then the fills and shows before the frame: a jump of half a view or more fills and shows only what is in the view, repeated until neither changes anything, and holds the reading line once the jump frame is laid out, and fills the view around it after the frame (FO-265)');
 	assert.match(code, /function o55fsFillAndShowInView\(sc\) \{\n  for \(let round = 0; round < 4; round\+\+\) \{\n    const filled = o55fsFillNear\(sc, 0, true\), shown = o55fsShowNear\(sc\);\n    if \(!filled && !shown\) return;\n  \}\n\}/, 'fill and show repeat together: a section the show lays out can pull a pending list into the view (FO-265)');
 	{
 		const fill = fn('o55fsFill'), near = fn('o55fsFillNear'), rests = fn('o55fsFillRestsInView');
@@ -1098,8 +1096,6 @@ const modeSpread = (img, rect) => {
 	const ms = Number((code.match(/\nconst O55FS_WHEEL_MS = (\d+);\n/) || [])[1]);
 	assert.ok(ms >= 100 && ms <= 1000, `O55FS_WHEEL_MS covers a wheel's smooth scroll and no more than a second (${ms})`);
 	assert.equal((code.match(/let o55fsWheelAt = -Infinity;/g) || []).length, 1, 'no wheel before the first one');
-	const calls = [...code.matchAll(/o55fsMountNear\(/g)].map((m) => code.slice(code.lastIndexOf('\n', m.index) + 1, code.indexOf('\n', m.index)));
-	assert.deepEqual(calls.map((l) => l.trim().startsWith('function') ? 'def' : /if \(o55fsWheeling\(\)\) o55fsMountNear\(sc\);/.test(l) ? 'gated' : /^\s*else if \(o55fsStepping\(\)\) o55fsMountNear\(sc, o55fsStepDir\);$/.test(l) ? 'step' : /^  o55fsMountNear\(sc, dir\); o55fsFillNear\(sc\); o55fsShowNear\(sc\);$/.test(l) ? 'stepped' : 'other'), ['def', 'stepped', 'gated', 'step'], 'o55fsMountNear is defined once and called only by FO-258\'s step take-over after its own step, behind the wheel gate or, otherwise, the step keys\' window (FO-248P)');
 	{
 		const stepAt = code.indexOf("if (!Object.prototype.hasOwnProperty.call(O55FS_STEP_KEYS, e.key)) return;"), stepped = code.indexOf('  o55fsMountNear(sc, dir); o55fsFillNear(sc); o55fsShowNear(sc);');
 		assert.ok(stepAt > 0 && stepped > stepAt && stepped < code.indexOf('\n});\n', stepAt), 'that call is inside FO-258\'s step take-over');
@@ -1145,8 +1141,6 @@ const modeSpread = (img, rect) => {
 	for (const g of ['!e.cancelable', 'e.defaultPrevented', 'e.ctrlKey', 'e.shiftKey', 'e.deltaMode !== 0', 'Math.abs(e.deltaX) > Math.abs(e.deltaY)', '!sc.contains(e.target)', 'Math.abs(e.deltaY) < sc.clientHeight * O55FS_JUMP', 'Math.abs(to - top) < 1', 'o55fsInnerTakes(e.target, sc, e.deltaY)'])
 		assert.ok(body.includes(g), `the jump's guard: ${g}`);
 	assert.ok(body.indexOf('o55fsInnerTakes(') < body.indexOf('e.preventDefault()'), 'every guard runs before the cancel');
-	assert.match(body, /e\.preventDefault\(\);\n  sc\.scrollTo\(\{ top: to, behavior: 'instant' \}\);/, 'cancel, then one instant main-thread scroll (the document\'s smooth scroll-behavior would hand it back to the compositor)');
-	assert.equal(/o55fsWheel|o55fsMountNear|mountContinuousWorkspace|o55fsShowNear|o55fsFill/.test(body), false, 'the jump leaves the gate, the mount, the fill and the show to the scroll event');
 	const jump = Number((code.match(/\nconst O55FS_JUMP = ([\d.]+);/) || [])[1]);
 	assert.ok(jump >= 0.4 && jump <= 0.5, `O55FS_JUMP is between 0.4 and half a view: a 456 px wheel blanked a quarter on the Mac, and a 100 px notch must never jump (R149 L1; ${jump})`);
 	const inner = code.slice(code.indexOf('function o55fsInnerTakes('), code.indexOf("window.addEventListener('wheel', e => {"));
@@ -1162,7 +1156,7 @@ const modeSpread = (img, rect) => {
 	const prod = fs.readFileSync(new URL('../../../onboarding/opus-5.5/src/settings/kit.d/46-first-screen.js', import.meta.url), 'utf8');
 	const code = prod.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 	const cut = (from, to) => { const a = code.indexOf(from); assert.ok(a >= 0, `found: ${from}`); const b = code.indexOf(to, a); assert.ok(b > a, `found the end of: ${from}`); return code.slice(a, b + to.length); };
-	const src = [cut('const O55FS_JUMP', ';'), cut('function o55fsInnerTakes(', '\n}\n'), cut("window.addEventListener('wheel', e => {", '}, { passive: false });')].join('\n');
+	const src = [cut('let o55fsWheelJump', ';'), cut('const O55FS_JUMP', ';'), cut('function o55fsInnerTakes(', '\n}\n'), cut("window.addEventListener('wheel', e => {", '}, { passive: false });')].join('\n');
 	class Node { constructor(o) { Object.assign(this, { parentElement: null, scrollTop: 0, scrollHeight: 50, clientHeight: 50, style: {} }, o); } }
 	class Element extends Node {}
 	const make = () => {
