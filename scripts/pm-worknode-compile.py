@@ -6235,9 +6235,13 @@ class ContextRenderer:
         owned = self.index.references.line_owners(doc)[start - 1] == entry["cited_by"]
         if first is not None:
             return held + [f"Exact text of this inline schema: {doc} L{start}-L{end}, printed above before {first}."]
+        for passage in (self.card_binding or {}).get("passages", []):
+            if passage["doc"] == doc and passage["start"] <= start and end <= passage["end"]:
+                return held + [f"Exact text of this inline schema: {doc} L{start}-L{end}, printed in the owner passage above."]
         if owned and self.printed.get(entry["cited_by"]) == "full":
             return held + [f"Exact text of this inline schema: {doc} L{start}-L{end}, printed above in "
                            f"{entry['cited_by']}."]
+        self.printed_spans[(doc, start, end)] = entry["cited_by"]
         if self.converted is None:
             return held + [f"Exact text ({doc} L{start}-L{end}):", "```json"] + source_lines + ["```"]
         quote = self.converted.quote_lines(doc, list(zip(range(start, end + 1), source_lines)))
@@ -6655,7 +6659,7 @@ def converted_bound_passage(converted: ConvertedPlans, passage: dict[str, Any]) 
 
 def render_owner_passages(index: PlanIndex, binding: dict[str, Any],
                           whole_units: set[str], converted: ConvertedPlans | None = None,
-                          stats: ConvertedStats | None = None) -> tuple[list[str], list[tuple[str, int]]]:
+                          stats: ConvertedStats | None = None, printed_spans: dict[tuple[str, int, int], str] | None = None) -> tuple[list[str], list[tuple[str, int]]]:
     held_stats = stats if stats is not None else ConvertedStats()
     sections = ["### Owner passages the source units name (exact text, kept whole)\n"]
     sizes: list[tuple[str, int]] = []
@@ -6693,6 +6697,9 @@ def render_owner_passages(index: PlanIndex, binding: dict[str, Any],
         body = "\n".join(lines) + "\n"
         sections += [header, body]
         sizes.append((binding_passage_ref(passage), len(header) + len(body)))
+        if printed_spans is not None:
+            first_named = (passage.get("named_by") or [None])[0]
+            printed_spans[(passage["doc"], passage["start"], passage["end"])] = first_named or "owner passage"
     return sections, sizes
 
 
@@ -8228,7 +8235,8 @@ def assemble_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[
                   context["depends_outside_ids"] + context["owner_contract_ids"])
     if binding and binding["passages"]:
         passages_shown, passage_sizes = render_owner_passages(
-            index, binding, set(neighbours) | set(context["plan_wide_rule_ids"]), converted, held_stats)
+            index, binding, set(neighbours) | set(context["plan_wide_rule_ids"]), converted, held_stats,
+            renderer.printed_spans)
         sections.extend(passages_shown)
         named_sizes.extend(passage_sizes)
     marked = compiled_from(worknode, ROUND10_CHECKS_FROM)
@@ -11977,8 +11985,13 @@ def fixture_guide(folder: Path, worknode: dict[str, Any], paths: list[str] | Non
             continue
         if not isinstance(document, dict):
             continue
-        lines += [f"### {path}", f"{document.get('case_count', len(document.get('cases', [])))} rows; "
-                  f"{len(document.get('excluded', []))} excluded rows that are never run."]
+        cases = document.get("cases", [])
+        excluded = document.get("excluded", [])
+        if not isinstance(cases, list) or not isinstance(excluded, list):
+            lines += [f"### {path}", "malformed fixture guide: cases and excluded must be lists"]
+            continue
+        lines += [f"### {path}", f"{document.get('case_count', len(cases))} rows; "
+                  f"{len(excluded)} excluded rows that are never run."]
         guide = document.get("guide")
         if isinstance(guide, dict):
             lines += [f"- `{key}`: {value}" for key, value in guide.items()]

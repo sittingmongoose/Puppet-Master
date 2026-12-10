@@ -18876,6 +18876,42 @@ R13_CASES.append({"id": "r15-repeat-first-only-label", "source": "round 15 R14-1
                  "transferred to the surviving second occurrence), with or without a lead-in sentence",
                  "compiled": r15_first_only_case})
 
+def r15_guide_and_card_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    problems = []
+    root = r13_base("wn-r15-guide-")
+    (root / "g.json").write_text(json.dumps({"cases": None}), encoding="utf-8")
+    (root / "h.json").write_text(json.dumps({"cases": [1, 2], "excluded": "nope"}), encoding="utf-8")
+    (root / "ok.json").write_text(json.dumps({"cases": [1], "excluded": []}), encoding="utf-8")
+    try:
+        lines = module.fixture_guide(root, {"acceptance_items": []}, ["g.json", "h.json", "ok.json"])
+    except Exception as error:
+        return [f"the fixture guide crashes on a malformed cases field: {type(error).__name__}: {error}"]
+    if sum("malformed fixture guide" in line for line in lines) != 2:
+        problems.append(f"malformed guides are not diagnosed once each: {lines}")
+    if not any("1 rows" in line for line in lines):
+        problems.append(f"the well-formed neighbour guide is not printed: {lines}")
+    plan = r13_cached(found, "r14-longinline", lambda: r14_long_inline_plan(module))
+    if plan.get("error"):
+        return problems + [f"the long-inline plan could not be built: {plan['error']}"]
+    for arm in ("plain", "converted"):
+        compiled = plan[arm]
+        if compiled.get("error"):
+            problems.append(f"the long-inline compile failed ({arm}): {compiled['error']}")
+            continue
+        packet = compiled.get("packet") or ""
+        if packet.count("pm.r14.longinline.v1") > 1:
+            problems.append(f"the inline schema id prints {packet.count('pm.r14.longinline.v1')} times ({arm}); "
+                            "the exact span is quoted twice")
+    return problems
+
+
+R13_CASES.append({"id": "r15-guide-malformed-and-card-once", "source": "round 15 R14-16 and R14-15: a "
+                 "malformed fixture guide (cases/excluded not lists) is one ordinary diagnostic, never a "
+                 "TypeError; an inline schema's exact span is quoted once, with later quotations pointing "
+                 "to that copy",
+                 "compiled": r15_guide_and_card_case})
+
 
 def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]:
     marks = getattr(module, "retirement_lines", lambda passage: [])
