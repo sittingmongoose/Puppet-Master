@@ -425,7 +425,7 @@
         },
         {
           "guard_id": "assistant_plan.build_started:payload_form_exclusive",
-          "predicate": "exactly one owner-approved inline (payload={}, payload_ref=null) or SP-610 string payload_ref (payload={}) representation is selected",
+          "predicate": "exactly one owner-approved representation is selected: inline (payload = the complete closed payload map, payload_ref = null) or SP-610 overflow (payload = {}, payload_ref = the verified SP-610 string payload_ref)",
           "positive": "The authentic complete assistant_plan.build_started original satisfies only the named exclusive clause, with every peer guard valid. Exercise each applicable Project/application and current-write/retry or historical-read branch of this clause.",
           "negative": {
             "mutation": "add only a second representation of the same authentic payload while each representation and its commitment remains valid; preserve all peer predicate inputs and refresh only deterministic derivatives",
@@ -2747,7 +2747,7 @@
         },
         {
           "guard_id": "assistant_plan.cancelled:payload_form_exclusive",
-          "predicate": "exactly one owner-approved inline (payload={}, payload_ref=null) or SP-610 string payload_ref (payload={}) representation is selected",
+          "predicate": "exactly one owner-approved representation is selected: inline (payload = the complete closed payload map, payload_ref = null) or SP-610 overflow (payload = {}, payload_ref = the verified SP-610 string payload_ref)",
           "positive": "The authentic complete assistant_plan.cancelled original satisfies only the named exclusive clause, with every peer guard valid. Exercise each applicable Project/application and current-write/retry or historical-read branch of this clause.",
           "negative": {
             "mutation": "add only a second representation of the same authentic payload while each representation and its commitment remains valid; preserve all peer predicate inputs and refresh only deterministic derivatives",
@@ -4981,7 +4981,7 @@
         },
         {
           "guard_id": "assistant_plan.completed:payload_form_exclusive",
-          "predicate": "exactly one owner-approved inline (payload={}, payload_ref=null) or SP-610 string payload_ref (payload={}) representation is selected",
+          "predicate": "exactly one owner-approved representation is selected: inline (payload = the complete closed payload map, payload_ref = null) or SP-610 overflow (payload = {}, payload_ref = the verified SP-610 string payload_ref)",
           "positive": "The authentic complete assistant_plan.completed original satisfies only the named exclusive clause, with every peer guard valid. Exercise each applicable Project/application and current-write/retry or historical-read branch of this clause.",
           "negative": {
             "mutation": "add only a second representation of the same authentic payload while each representation and its commitment remains valid; preserve all peer predicate inputs and refresh only deterministic derivatives",
@@ -7218,7 +7218,7 @@
         },
         {
           "guard_id": "assistant_plan.created:payload_form_exclusive",
-          "predicate": "exactly one owner-approved inline (payload={}, payload_ref=null) or SP-610 string payload_ref (payload={}) representation is selected",
+          "predicate": "exactly one owner-approved representation is selected: inline (payload = the complete closed payload map, payload_ref = null) or SP-610 overflow (payload = {}, payload_ref = the verified SP-610 string payload_ref)",
           "positive": "The authentic complete assistant_plan.created original satisfies only the named exclusive clause, with every peer guard valid. Exercise each applicable Project/application and current-write/retry or historical-read branch of this clause.",
           "negative": {
             "mutation": "add only a second representation of the same authentic payload while each representation and its commitment remains valid; preserve all peer predicate inputs and refresh only deterministic derivatives",
@@ -9409,7 +9409,7 @@
         },
         {
           "guard_id": "assistant_plan.exported:payload_form_exclusive",
-          "predicate": "exactly one owner-approved inline (payload={}, payload_ref=null) or SP-610 string payload_ref (payload={}) representation is selected",
+          "predicate": "exactly one owner-approved representation is selected: inline (payload = the complete closed payload map, payload_ref = null) or SP-610 overflow (payload = {}, payload_ref = the verified SP-610 string payload_ref)",
           "positive": "The authentic complete assistant_plan.exported original satisfies only the named exclusive clause, with every peer guard valid. Exercise each applicable Project/application and current-write/retry or historical-read branch of this clause.",
           "negative": {
             "mutation": "add only a second representation of the same authentic payload while each representation and its commitment remains valid; preserve all peer predicate inputs and refresh only deterministic derivatives",
@@ -11683,7 +11683,7 @@
         },
         {
           "guard_id": "assistant_plan.version_created:payload_form_exclusive",
-          "predicate": "exactly one owner-approved inline (payload={}, payload_ref=null) or SP-610 string payload_ref (payload={}) representation is selected",
+          "predicate": "exactly one owner-approved representation is selected: inline (payload = the complete closed payload map, payload_ref = null) or SP-610 overflow (payload = {}, payload_ref = the verified SP-610 string payload_ref)",
           "positive": "The authentic complete assistant_plan.version_created original satisfies only the named exclusive clause, with every peer guard valid. Exercise each applicable Project/application and current-write/retry or historical-read branch of this clause.",
           "negative": {
             "mutation": "add only a second representation of the same authentic payload while each representation and its commitment remains valid; preserve all peer predicate inputs and refresh only deterministic derivatives",
@@ -14023,7 +14023,7 @@
         },
         {
           "guard_id": "assistant_plan.wizard_handoff_created:payload_form_exclusive",
-          "predicate": "exactly one owner-approved inline (payload={}, payload_ref=null) or SP-610 string payload_ref (payload={}) representation is selected",
+          "predicate": "exactly one owner-approved representation is selected: inline (payload = the complete closed payload map, payload_ref = null) or SP-610 overflow (payload = {}, payload_ref = the verified SP-610 string payload_ref)",
           "positive": "The authentic complete assistant_plan.wizard_handoff_created original satisfies only the named exclusive clause, with every peer guard valid. Exercise each applicable Project/application and current-write/retry or historical-read branch of this clause.",
           "negative": {
             "mutation": "add only a second representation of the same authentic payload while each representation and its commitment remains valid; preserve all peer predicate inputs and refresh only deterministic derivatives",
@@ -16282,7 +16282,7 @@
         },
         {
           "guard_id": "external_research.budget_denied:payload_form_exclusive",
-          "predicate": "exactly one owner-approved inline (payload={}, payload_ref=null) or SP-610 string payload_ref (payload={}) representation is selected",
+          "predicate": "exactly one owner-approved representation is selected: inline (payload = the complete closed payload map, payload_ref = null) or SP-610 overflow (payload = {}, payload_ref = the verified SP-610 string payload_ref)",
           "positive": "The authentic complete external_research.budget_denied original satisfies only the named exclusive clause, with every peer guard valid. Exercise each applicable Project/application and current-write/retry or historical-read branch of this clause.",
           "negative": {
             "mutation": "add only a second representation of the same authentic payload while each representation and its commitment remains valid; preserve all peer predicate inputs and refresh only deterministic derivatives",
@@ -18049,7 +18049,7 @@
         },
         {
           "guard_id": "external_research.finding_classified:payload_form_exclusive",
-          "predicate": "exactly one owner-approved inline (payload={}, payload_ref=null) or SP-610 string payload_ref (payload={}) representation is selected",
+          "predicate": "exactly one owner-approved representation is selected: inline (payload = the complete closed payload map, payload_ref = null) or SP-610 overflow (payload = {}, payload_ref = the verified SP-610 string payload_ref)",
           "positive": "The authentic complete external_research.finding_classified original satisfies only the named exclusive clause, with every peer guard valid. Exercise each applicable Project/application and current-write/retry or historical-read branch of this clause.",
           "negative": {
             "mutation": "add only a second representation of the same authentic payload while each representation and its commitment remains valid; preserve all peer predicate inputs and refresh only deterministic derivatives",
@@ -19764,7 +19764,7 @@
         },
         {
           "guard_id": "external_research.job_terminal:payload_form_exclusive",
-          "predicate": "exactly one owner-approved inline (payload={}, payload_ref=null) or SP-610 string payload_ref (payload={}) representation is selected",
+          "predicate": "exactly one owner-approved representation is selected: inline (payload = the complete closed payload map, payload_ref = null) or SP-610 overflow (payload = {}, payload_ref = the verified SP-610 string payload_ref)",
           "positive": "The authentic complete external_research.job_terminal original satisfies only the named exclusive clause, with every peer guard valid. Exercise each applicable Project/application and current-write/retry or historical-read branch of this clause.",
           "negative": {
             "mutation": "add only a second representation of the same authentic payload while each representation and its commitment remains valid; preserve all peer predicate inputs and refresh only deterministic derivatives",
@@ -21454,7 +21454,7 @@
         },
         {
           "guard_id": "external_research.packet_delivered:payload_form_exclusive",
-          "predicate": "exactly one owner-approved inline (payload={}, payload_ref=null) or SP-610 string payload_ref (payload={}) representation is selected",
+          "predicate": "exactly one owner-approved representation is selected: inline (payload = the complete closed payload map, payload_ref = null) or SP-610 overflow (payload = {}, payload_ref = the verified SP-610 string payload_ref)",
           "positive": "The authentic complete external_research.packet_delivered original satisfies only the named exclusive clause, with every peer guard valid. Exercise each applicable Project/application and current-write/retry or historical-read branch of this clause.",
           "negative": {
             "mutation": "add only a second representation of the same authentic payload while each representation and its commitment remains valid; preserve all peer predicate inputs and refresh only deterministic derivatives",
@@ -23156,7 +23156,7 @@
         },
         {
           "guard_id": "external_research.topic_started:payload_form_exclusive",
-          "predicate": "exactly one owner-approved inline (payload={}, payload_ref=null) or SP-610 string payload_ref (payload={}) representation is selected",
+          "predicate": "exactly one owner-approved representation is selected: inline (payload = the complete closed payload map, payload_ref = null) or SP-610 overflow (payload = {}, payload_ref = the verified SP-610 string payload_ref)",
           "positive": "The authentic complete external_research.topic_started original satisfies only the named exclusive clause, with every peer guard valid. Exercise each applicable Project/application and current-write/retry or historical-read branch of this clause.",
           "negative": {
             "mutation": "add only a second representation of the same authentic payload while each representation and its commitment remains valid; preserve all peer predicate inputs and refresh only deterministic derivatives",
@@ -24995,7 +24995,7 @@
         },
         {
           "guard_id": "goal.paused:payload_form_exclusive",
-          "predicate": "exactly one owner-approved inline (payload={}, payload_ref=null) or SP-610 string payload_ref (payload={}) representation is selected",
+          "predicate": "exactly one owner-approved representation is selected: inline (payload = the complete closed payload map, payload_ref = null) or SP-610 overflow (payload = {}, payload_ref = the verified SP-610 string payload_ref)",
           "positive": "The authentic complete goal.paused original satisfies only the named exclusive clause, with every peer guard valid. Exercise each applicable Project/application and current-write/retry or historical-read branch of this clause.",
           "negative": {
             "mutation": "add only a second representation of the same authentic payload while each representation and its commitment remains valid; preserve all peer predicate inputs and refresh only deterministic derivatives",
@@ -27611,7 +27611,7 @@
         },
         {
           "guard_id": "goal.resumed:payload_form_exclusive",
-          "predicate": "exactly one owner-approved inline (payload={}, payload_ref=null) or SP-610 string payload_ref (payload={}) representation is selected",
+          "predicate": "exactly one owner-approved representation is selected: inline (payload = the complete closed payload map, payload_ref = null) or SP-610 overflow (payload = {}, payload_ref = the verified SP-610 string payload_ref)",
           "positive": "The authentic complete goal.resumed original satisfies only the named exclusive clause, with every peer guard valid. Exercise each applicable Project/application and current-write/retry or historical-read branch of this clause.",
           "negative": {
             "mutation": "add only a second representation of the same authentic payload while each representation and its commitment remains valid; preserve all peer predicate inputs and refresh only deterministic derivatives",
@@ -30374,7 +30374,7 @@
         },
         {
           "guard_id": "notebook.checkpoint_committed:payload_form_exclusive",
-          "predicate": "exactly one owner-approved inline (payload={}, payload_ref=null) or SP-610 string payload_ref (payload={}) representation is selected",
+          "predicate": "exactly one owner-approved representation is selected: inline (payload = the complete closed payload map, payload_ref = null) or SP-610 overflow (payload = {}, payload_ref = the verified SP-610 string payload_ref)",
           "positive": "The authentic complete notebook.checkpoint_committed original satisfies only the named exclusive clause, with every peer guard valid. Exercise each applicable Project/application and current-write/retry or historical-read branch of this clause.",
           "negative": {
             "mutation": "add only a second representation of the same authentic payload while each representation and its commitment remains valid; preserve all peer predicate inputs and refresh only deterministic derivatives",
@@ -32602,7 +32602,7 @@
         },
         {
           "guard_id": "notebook.checkpoint_failed:payload_form_exclusive",
-          "predicate": "exactly one owner-approved inline (payload={}, payload_ref=null) or SP-610 string payload_ref (payload={}) representation is selected",
+          "predicate": "exactly one owner-approved representation is selected: inline (payload = the complete closed payload map, payload_ref = null) or SP-610 overflow (payload = {}, payload_ref = the verified SP-610 string payload_ref)",
           "positive": "The authentic complete notebook.checkpoint_failed original satisfies only the named exclusive clause, with every peer guard valid. Exercise each applicable Project/application and current-write/retry or historical-read branch of this clause.",
           "negative": {
             "mutation": "add only a second representation of the same authentic payload while each representation and its commitment remains valid; preserve all peer predicate inputs and refresh only deterministic derivatives",
@@ -34704,7 +34704,7 @@
         },
         {
           "guard_id": "notebook.entry_committed:payload_form_exclusive",
-          "predicate": "exactly one owner-approved inline (payload={}, payload_ref=null) or SP-610 string payload_ref (payload={}) representation is selected",
+          "predicate": "exactly one owner-approved representation is selected: inline (payload = the complete closed payload map, payload_ref = null) or SP-610 overflow (payload = {}, payload_ref = the verified SP-610 string payload_ref)",
           "positive": "The authentic complete notebook.entry_committed original satisfies only the named exclusive clause, with every peer guard valid. Exercise each applicable Project/application and current-write/retry or historical-read branch of this clause.",
           "negative": {
             "mutation": "add only a second representation of the same authentic payload while each representation and its commitment remains valid; preserve all peer predicate inputs and refresh only deterministic derivatives",
@@ -36900,7 +36900,7 @@
         },
         {
           "guard_id": "notebook.entry_superseded:payload_form_exclusive",
-          "predicate": "exactly one owner-approved inline (payload={}, payload_ref=null) or SP-610 string payload_ref (payload={}) representation is selected",
+          "predicate": "exactly one owner-approved representation is selected: inline (payload = the complete closed payload map, payload_ref = null) or SP-610 overflow (payload = {}, payload_ref = the verified SP-610 string payload_ref)",
           "positive": "The authentic complete notebook.entry_superseded original satisfies only the named exclusive clause, with every peer guard valid. Exercise each applicable Project/application and current-write/retry or historical-read branch of this clause.",
           "negative": {
             "mutation": "add only a second representation of the same authentic payload while each representation and its commitment remains valid; preserve all peer predicate inputs and refresh only deterministic derivatives",
@@ -39111,7 +39111,7 @@
         },
         {
           "guard_id": "notebook.transition_state_changed:payload_form_exclusive",
-          "predicate": "exactly one owner-approved inline (payload={}, payload_ref=null) or SP-610 string payload_ref (payload={}) representation is selected",
+          "predicate": "exactly one owner-approved representation is selected: inline (payload = the complete closed payload map, payload_ref = null) or SP-610 overflow (payload = {}, payload_ref = the verified SP-610 string payload_ref)",
           "positive": "The authentic complete notebook.transition_state_changed original satisfies only the named exclusive clause, with every peer guard valid. Exercise each applicable Project/application and current-write/retry or historical-read branch of this clause.",
           "negative": {
             "mutation": "add only a second representation of the same authentic payload while each representation and its commitment remains valid; preserve all peer predicate inputs and refresh only deterministic derivatives",
