@@ -18817,6 +18817,65 @@ R13_CASES.append({"id": "r15-payload-absolute-anchor", "source": "round 15 R14-1
                  "prefix prepended to it; the flat sibling shape is unchanged",
                  "compiled": r15_payload_absolute_anchor_case})
 
+def r15_first_only_plan(module: ModuleType, lead: str) -> dict[str, Any]:
+    root = r13_base("wn-r15-firstonly-")
+    doc = "Plans/R15Repeat.md"
+    head_text = R14_REPEAT + " " + R14_REPEAT + " It keeps the old-result."
+    sib_text = lead + R14_REPEAT + " " + R14_REPEAT + " It keeps the new-result."
+    units = [("RP-001", "Repeat head", R13_LABEL_BODY, [R13_LABEL_FIRST_CRITERION],
+              [R13_LABEL_FIRST_CRITERION], {"canonical_text": head_text}),
+             ("RP-002", "Repeat sibling", R13_LABEL_BODY, [R13_LABEL_SECOND_CRITERION],
+              [R13_LABEL_SECOND_CRITERION], {"canonical_text": sib_text})]
+    places = r11_plan(root, doc, "R15 repeat", [], units, yaml_canonical=True)
+    raw = (root / doc).read_text(encoding="utf-8").split("\n")
+    rruns = {
+        "RP-001": (" \u27e6line in canonical_text: \u201cThe serialized ledger\u2026\u201d\u27e7 \u27e6first repeat label\u27e7",),
+        "RP-002": (" \u27e6line in canonical_text: \u201cThe serialized ledger\u2026\u201d\u27e7 \u27e6first occurrence must label\u27e7",),
+    }
+    for unit_id in sorted(places, key=lambda held: places[held][1], reverse=True):
+        _, opening = places[unit_id]
+        closed = raw.index("```", opening)
+        raw[closed + 1:closed + 1] = list(rruns[unit_id])
+    copy_file = root / "r15-repeat.txt"
+    copy_file.write_text(R11_LEGEND_WHOLE + "\n\n" + "\n".join(raw), encoding="utf-8")
+    manifest = root / "r15-repeat.json"
+    manifest.write_text(json.dumps({doc: {"file": str(copy_file), "sha256": r11_sha(copy_file)}}), encoding="utf-8")
+    index = module.PlanIndex(root, None)
+    return {"root": root, "index": index, "manifest": manifest,
+            "compiled": r11_compile(module, index, root, ["RP-001", "RP-002"], "r15-firstonly", manifest)}
+
+
+def r15_first_only_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    problems = []
+    for lead in ("", "An unrelated lead-in sentence stands before the repeated line. "):
+        held = r15_first_only_plan(module, lead)
+        compiled = held["compiled"]
+        if compiled.get("error"):
+            problems.append(f"the first-only repeat compile failed (lead {lead[:20]!r}): {compiled['error']}")
+            continue
+        packet = compiled.get("packet") or ""
+        block = r13_unit_block(packet, "RP-002")
+        if lead == "" and "Same text as RP-001, except:" not in block:
+            problems.append("the sibling is not a shorthand block, so the case tests nothing")
+            continue
+        if lead == "" and "first occurrence must label" in block:
+            problems.append("the first occurrence's label is printed beside the surviving second occurrence")
+        if lead == "":
+            counts = r13_label_counts(compiled)
+            if counts.get("dropped_shorthand") != 1:
+                problems.append(f"the receipt counts {counts.get('dropped_shorthand')} shorthand drops, not the one "
+                                "first occurrence")
+        if lead != "" and "Same text as RP-001, except:" in block and "first occurrence must label" in block:
+            problems.append("with a lead-in, the first occurrence's label transfers to the surviving occurrence")
+    return problems
+
+
+R13_CASES.append({"id": "r15-repeat-first-only-label", "source": "round 15 R14-11 and round 13 M7: with only "
+                 "the first repeated occurrence labelled, its label is dropped at the shorthand (never "
+                 "transferred to the surviving second occurrence), with or without a lead-in sentence",
+                 "compiled": r15_first_only_case})
+
 
 def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]:
     marks = getattr(module, "retirement_lines", lambda passage: [])

@@ -6192,7 +6192,7 @@ class ContextRenderer:
                     if own is not None and probe in stripped[own]:
                         places = [at for at in range(len(stripped[own]))
                                   if stripped[own].startswith(probe, at)]
-                        target = None if source_count > 1 and occurrence >= len(places) else own
+                        target = own if occurrence < len(places) else None
                     elif source_count > 1:
                         target = None
                     else:
@@ -6474,9 +6474,26 @@ class ContextRenderer:
                     canonical.append(run)
                     continue
                 complete = run_complete(run)
-                end = (start + len(probe.split()) if complete else
-                       min([held for held in starts.values() if held is not None and held > start] + [len(tokens)]))
-                (canonical if any(j1 < end and j2 > start for j1, j2 in displayed) else dropped).append(run)
+                if complete:
+                    end = start + len(probe.split())
+                    shown = any(j1 < end and j2 > start for j1, j2 in displayed)
+                else:
+                    starts_here = [held for held in starts.values() if held is not None]
+                    narrower = [held for held in starts_here if held > start]
+                    following = min(narrower) if narrower else len(tokens)
+                    span_end = max(following, start + len(probe.split()))
+                    probe_words = probe.split()
+                    occurrences = [at for at in range(len(tokens) - len(probe_words) + 1)
+                                   if tokens[at:at + len(probe_words)] == probe_words]
+                    mine = occurrences.index(start) if start in occurrences else -1
+                    shown = False
+                    if 0 <= mine < len(occurrences):
+                        occ_start = occurrences[mine]
+                        occ_end = occurrences[mine + 1] if mine + 1 < len(occurrences) else len(tokens)
+                        shown = any(occ_start < j2 and j1 < occ_end for j1, j2 in displayed)
+                    else:
+                        shown = any(start < j2 and j1 < span_end for j1, j2 in displayed)
+                (canonical if shown else dropped).append(run)
             elif field == "acceptance_criteria" and probe and any(probe in text for text in flat_criteria):
                 after_criteria.append(run)
             else:
