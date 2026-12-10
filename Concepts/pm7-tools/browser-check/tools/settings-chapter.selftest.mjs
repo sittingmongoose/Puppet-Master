@@ -1156,20 +1156,20 @@ const modeSpread = (img, rect) => {
 	const prod = fs.readFileSync(new URL('../../../onboarding/opus-5.5/src/settings/kit.d/46-first-screen.js', import.meta.url), 'utf8');
 	const code = prod.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 	const cut = (from, to) => { const a = code.indexOf(from); assert.ok(a >= 0, `found: ${from}`); const b = code.indexOf(to, a); assert.ok(b > a, `found the end of: ${from}`); return code.slice(a, b + to.length); };
-	const src = [cut('let o55fsWheelJump', ';'), cut('const O55FS_JUMP', ';'), cut('function o55fsInnerTakes(', '\n}\n'), cut("window.addEventListener('wheel', e => {", '}, { passive: false });')].join('\n');
+	const src = [cut('let o55fsWheelJump', ';'), cut('const O55FS_JUMP', ';'), cut('function o55fsClearWheelJump(', '\n}\n'), cut('function o55fsTakeWheelJump(', '\n}\n'), cut('function o55fsInnerTakes(', '\n}\n'), cut("window.addEventListener('wheel', e => {", '}, { passive: false });'), 'return { reset: o55fsClearWheelJump, take: o55fsTakeWheelJump, pending: () => !!o55fsWheelJump };'].join('\n');
 	class Node { constructor(o) { Object.assign(this, { parentElement: null, scrollTop: 0, scrollHeight: 50, clientHeight: 50, style: {} }, o); } }
 	class Element extends Node {}
-	const make = () => {
+	const make = (clamp = 19100) => {
 		const sc = new Element({ id: 'settings-document', scrollHeight: 20000, clientHeight: 900, scrollTop: 1000, jumps: [] });
 		sc.contains = (n) => { for (let x = n; x; x = x.parentElement) if (x === sc) return true; return false; };
-		sc.scrollTo = (o) => { sc.jumps.push(o); sc.scrollTop = o.top; };
+		sc.scrollTo = (o) => { sc.jumps.push(o); sc.scrollTop = Math.min(o.top, clamp); };
 		const root = { querySelector: (sel) => sel === '#settings-document' ? sc : null };
 		let listener = null;
 		const win = { addEventListener: (type, fn) => { if (type === 'wheel') listener = fn; } };
-		new Function('root', 'window', 'getComputedStyle', 'Node', 'Element', src)(root, win, (n) => n.style, Node, Element);
+		const ownership = new Function('root', 'window', 'getComputedStyle', 'Node', 'Element', src)(root, win, (n) => n.style, Node, Element);
 		assert.equal(typeof listener, 'function', 'the listener was registered');
 		const wheel = (target, deltaY, o = {}) => { const e = { target, deltaY, deltaX: 0, deltaMode: 0, cancelable: true, defaultPrevented: false, ctrlKey: false, shiftKey: false, ...o, preventDefault() { e.defaultPrevented = true; } }; listener(e); return e; };
-		return { sc, wheel };
+		return { sc, wheel, ownership };
 	};
 	{ const { sc, wheel } = make(); const row = new Element({ parentElement: sc });
 		const e = wheel(row, 100); assert.equal(e.defaultPrevented, false, 'a 100 px notch is left to the browser'); assert.equal(sc.jumps.length, 0);
@@ -1178,6 +1178,16 @@ const modeSpread = (img, rect) => {
 		assert.equal(wheel(row, -5000).defaultPrevented, true, 'a long wheel up is taken too'); assert.equal(sc.scrollTop, 0, 'clamped at the top');
 		assert.equal(wheel(row, -900).defaultPrevented, false, 'at the top a wheel up is left to the page');
 		assert.equal(wheel(row, 900, { cancelable: false }).defaultPrevented, false, 'an uncancelable wheel is left alone'); }
+	const clamped = [0.8, 1.2].map(scale => {
+		const clamp = (19100 * scale - (scale < 1 ? 1 : 2)) / scale;
+		const { sc, wheel, ownership } = make(clamp);
+		const row = new Element({ parentElement: sc });
+		const jumped = wheel(row, 30000).defaultPrevented && sc.scrollTop === clamp && !!ownership.take(sc);
+		ownership.reset();
+		wheel(row, 900);
+		return { scale, jumped, noOpOwned: ownership.pending() };
+	});
+	assert.deepEqual(clamped, [0.8, 1.2].map(scale => ({ scale, jumped: true, noOpOwned: false })), 'a bottom-clamped wheel owns the actual landing, but a no-op at the bottom never owns a jump, at 80% and 120%');
 	const inner = (style, top) => { const { sc, wheel } = make(); const box = new Element({ parentElement: sc, scrollHeight: 1200, clientHeight: 700, scrollTop: top, style: { overflowY: 'auto', ...style } }); const item = new Element({ parentElement: box }); return { sc, e: wheel(item, 900) }; };
 	{ const r = inner({ overscrollBehaviorY: 'contain' }, 500); assert.equal(r.e.defaultPrevented, false, 'a roster at its end with overscroll containment keeps the wheel (R149 M1)'); assert.equal(r.sc.jumps.length, 0, 'the document stays still'); }
 	{ const r = inner({ overscrollBehaviorY: 'none' }, 500); assert.equal(r.e.defaultPrevented, false, 'overscroll-behavior none keeps it too'); }

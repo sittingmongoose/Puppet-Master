@@ -210,6 +210,7 @@ setActiveLocalSection = function (workspaceId, sectionId, persist = true) {
    allows for a manager's sticky tab strip), give or take 4 px (FO-185). A jump pins its target: it stays lit while it is
    on screen until you scroll, type or click yourself. */
 let pm51SpyPin = null;
+let pm51ReadOwnedLanding = null;
 const pm51LandTop = (scroller, el) => scrollOffsetWithin(scroller, el) - 26;
 const pm51SpyShown = el => el.getClientRects().length > 0 && !el.closest('details:not([open]), [hidden], [inert], .o55-sec-off, .o55-leaving');
 ['wheel', 'touchstart', 'keydown'].forEach(n => root.addEventListener(n, () => { pm51SpyPin = null; }, { capture: true, passive: true }));
@@ -234,11 +235,11 @@ setupScrollSpy = function () {
       ready.observe(scroller);
     });
   };
-  const update = () => {
+  const update = (ownedLanding = false) => {
     /* an update in place never changes the active section: the tracker judges only a scroll or a landing (27-place.js) */
-    if (PM51.place && !PM51.place.spyMay()) return;
+    if (!ownedLanding && PM51.place && !PM51.place.spyMay()) return;
     if (!scroller.getClientRects().length) return;
-    if (performance.now() < suppressScrollSpyUntil) { schedule(); return; }
+    if (!ownedLanding && performance.now() < suppressScrollSpyUntil) { schedule(); return; }
     const blocks = [...scroller.querySelectorAll('[data-workspace-block]')];
     if (!blocks.length) return;
     /* FO-185 (Jared, 2026-11-13 #6: "When you scroll in settings, the highlight on the submenu doesnt work properly"):
@@ -272,10 +273,16 @@ setupScrollSpy = function () {
     chooseWorkspace();
     setActiveLocalSection(ws || state.workspace, active, false);
   };
+  pm51ReadOwnedLanding = sc => { if (sc === scroller) update(true); };
   const onScroll = schedule;
   scroller.addEventListener('scroll', onScroll, { passive: true });
   schedule();
-  scrollCleanup = () => { scroller.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf); if (ready) ready.disconnect(); };
+  scrollCleanup = () => {
+    scroller.removeEventListener('scroll', onScroll);
+    if (raf) cancelAnimationFrame(raf);
+    if (ready) ready.disconnect();
+    pm51ReadOwnedLanding = null;
+  };
 };
 
 /* ---------- jumps ------------------------------------------------------------------------------------------------ */

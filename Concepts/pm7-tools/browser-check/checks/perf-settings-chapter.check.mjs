@@ -2059,6 +2059,12 @@ function wheelOwnershipTrace({ route, stall }) {
 	const trace = window.__pscOwnership = { start: sc.scrollTop, view: sc.clientHeight, wheels: [], keys: [], scrolls: [], ends: [], holds: [], writes: [] };
 	const at = () => Math.round(performance.now());
 	const block = () => { const until = performance.now() + stall; while (performance.now() < until) {} };
+	if (route === 'sibling-scroll') {
+		const index = document.querySelector('#pm-settings-root .page-index');
+		index.style.maxHeight = '120px';
+		index.addEventListener('scroll', e => { trace.sibling = { trusted: e.isTrusted, top: index.scrollTop, beforeDocument: trace.scrolls.length === 0 }; }, { once: true });
+		sc.addEventListener('wheel', () => index.scrollTo({ top: index.scrollHeight, behavior: 'instant' }), { capture: true, once: true });
+	}
 	const place = PM51.place, hold = place.hold, scrollTo = sc.scrollTo;
 	place.hold = function (kind, from) { if (kind === 'read') trace.holds.push([at(), sc.scrollTop]); return hold.call(this, kind, from); };
 	sc.scrollTo = function (...args) { trace.writes.push([at(), sc.scrollTop, args[0]]); return scrollTo.apply(this, args); };
@@ -2082,7 +2088,7 @@ function wheelOwnershipTrace({ route, stall }) {
 		if (trace.scrolls.length !== 1 || pos <= trace.start) return;
 		requestAnimationFrame(() => {
 			block();
-			if (route === 'slow-owned') setTimeout(() => {
+			if (route === 'slow-owned' || route === 'sibling-scroll') setTimeout(() => {
 				trace.afterFrame = at();
 				trace.heldAtLayout = trace.holds.length > 0;
 				const top = sc.getBoundingClientRect().top;
@@ -2107,13 +2113,15 @@ async function wheelOwnershipRoute(t, surface, route) {
 	await t.app.resetLayout().catch(() => {}); await f.locator('#tab-settings').click(); await t.settle();
 	const doc = f.locator('#settings-document');
 	const link = (ch) => f.locator(`#pm-settings-root .domain-link[data-domain="${ch}"]`).first();
-	if (route === 'slow-owned') await setLookBySetting(t, f, 'retro-light');
+	const sibling = route === 'sibling-scroll', index = route === 'index-landing';
+	const slow = route === 'slow-owned' || sibling;
+	if (slow) await setLookBySetting(t, f, 'retro-light');
 	await link('code').click(); await t.page.waitForTimeout(700);
 	await link('general').click();
 	await f.waitForFunction(() => document.querySelector('#pm-settings-root .domain-link.active')?.dataset.domain === 'general');
 	await t.page.waitForTimeout(JUMP_STILL.wait);
 	const box = await doc.boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2;
-	const key = route === 'wheel-key', slow = route === 'slow-owned';
+	const key = route === 'wheel-key';
 	if (key) {
 		await f.evaluate(async () => {
 			const sc = document.getElementById('settings-document');
@@ -2132,6 +2140,8 @@ async function wheelOwnershipRoute(t, surface, route) {
 	await f.evaluate(wheelOwnershipTrace, { route, stall: slow ? 480 : 115 });
 	if (slow) {
 		await f.evaluate(jumpStillRecorder, JUMP_STILL);
+	}
+	if (slow || index) {
 		await t.page.mouse.wheel(0, Math.round(box.height * 4));
 	} else if (key) {
 		await t.page.mouse.move(box.x - 40, y);
@@ -2144,6 +2154,21 @@ async function wheelOwnershipRoute(t, surface, route) {
 		} finally { await c.detach(); }
 	}
 	await t.page.waitForTimeout(1500);
+	if (index) {
+		const landed = await f.evaluate(() => {
+			const root = document.getElementById('pm-settings-root'), sc = root.querySelector('#settings-document');
+			const line = sc.getBoundingClientRect().top + 30;
+			const expected = [...sc.querySelectorAll('[data-section-id]')].filter(el => {
+				const box = el.getBoundingClientRect();
+				return box.height > 0 && box.top <= line && !el.closest('details:not([open]), [hidden], [inert], .o55-sec-off, .o55-leaving');
+			}).at(-1)?.dataset.sectionId;
+			return { expected, active: root.querySelector('.page-index .index-link.is-active')?.dataset.section, top: sc.scrollTop, view: sc.clientHeight, wheels: window.__pscOwnership.wheels };
+		});
+		const owned = landed.wheels.length === 1 && landed.wheels[0].cancelled && landed.wheels[0].inDoc;
+		await t.check(`${surface}: an owned jump marks the landed section in On this page`,
+			owned && landed.top > landed.view * 3 && !!landed.expected && landed.expected !== 'app-theme' && landed.active === landed.expected, JSON.stringify(landed));
+		return;
+	}
 	const r = await f.evaluate(() => {
 		const sc = document.getElementById('settings-document'), j = window.__pscJump, trace = window.__pscOwnership;
 		const style = getComputedStyle(sc);
@@ -2158,7 +2183,10 @@ async function wheelOwnershipRoute(t, surface, route) {
 		const j = r.jump, jump = jumpStillVerdict([{ ...j, ch: 'general', mult: 4 }], surface)[0];
 		const late = wheels[0]?.cancelled && r.afterFrame - wheels[0].at > 400;
 		const corrected = writes.some(([at, from, write], i) => i > 0 && at >= r.afterFrame && Math.abs(write.top - from) > 2);
-		await t.check(`${surface}: a slow owned wheel holds and corrects the landed view`, late && r.heldAtLayout && !!r.resizedAbove && corrected && j?.pending > 0 && Object.keys(j.s0?.rows ?? {}).length > 0 && jump.ok, `${jump.detail}; ${detail}`);
+		const stable = late && r.heldAtLayout && !!r.resizedAbove && corrected && j?.pending > 0 && Object.keys(j.s0?.rows ?? {}).length > 0 && jump.ok;
+		const afterSibling = r.sibling?.trusted && r.sibling.top > 0 && r.sibling.beforeDocument;
+		await t.check(sibling ? `${surface}: a sibling index scroll leaves the owned hold and correction intact` : `${surface}: a slow owned wheel holds and corrects the landed view`,
+			stable && (!sibling || afterSibling), `${jump.detail}; ${detail}`);
 		return;
 	}
 	const event = key ? r.keys[0] : wheels[0], end = ends[0]?.[0];
@@ -2584,7 +2612,7 @@ export async function chapterLifetimeRoute(t, surface) {
 for (const surface of ['normal', 'sandbox']) {
 	tests[`R93 #4 a fast wheel into lower Code fills visible lists before the frame (${surface})`] = (t) => flingRoute(t, surface, 'terminal');
 	tests[`FO-265 a jump's fill after its frame keeps the landed view still (${surface})`] = (t) => jumpStillRoute(t, surface);
-	for (const route of ['smooth-wheel', 'wheel-key', 'slow-owned'])
+	for (const route of ['smooth-wheel', 'wheel-key', 'slow-owned', 'sibling-scroll', 'index-landing'])
 		tests[`FO-265 scroll ownership: ${route} (${surface})`] = (t) => wheelOwnershipRoute(t, surface, route);
 	/* FO-245 round 3 (A245 high finding 1): the deep routes onto the chapter's unmounted last page */
 	tests[`R93 #4 a single long wheel to the bottom of a fresh Code & Tools paints its last page (${surface})`] = (t) => flingRoute(t, surface, 'wheel-bottom');

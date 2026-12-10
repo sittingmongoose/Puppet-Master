@@ -232,6 +232,7 @@ function o55fsFillNearAfterFrame(sc, jump) {
     if (own && o55fsWheelJump === jump) {
       if (filled && jump.held && PLACE.anchor?.kind === 'read') PLACE.correct();
       o55fsClearWheelJump();
+      pm51ReadOwnedLanding?.(sc);
     }
   }, 0));
 }
@@ -710,8 +711,8 @@ function o55fsRevealInView(sc) {
 }
 root.addEventListener('scroll', e => {
   const sc = e.target;
-  const own = o55fsTakeWheelJump(sc);
   if (sc.id !== 'settings-document') { o55fsEdge = null; return; }
+  const own = o55fsTakeWheelJump(sc);
   o55fsEdgeScroll(sc);
   const jumped = o55fsJumpedSinceLastScroll(sc);
   if (own || o55fsWheeling()) o55fsMountNear(sc);
@@ -764,8 +765,9 @@ window.addEventListener('wheel', e => {
   const top = sc.scrollTop, to = Math.max(0, Math.min(sc.scrollHeight - sc.clientHeight, top + e.deltaY));
   if (Math.abs(to - top) < 1 || o55fsInnerTakes(e.target, sc, e.deltaY)) return;
   e.preventDefault();
-  o55fsWheelJump = { sc, top: to, consumed: false, held: false };
   sc.scrollTo({ top: to, behavior: 'instant' });
+  const landed = sc.scrollTop;
+  if (Math.abs(landed - top) >= 1) o55fsWheelJump = { sc, top: landed, consumed: false, held: false };
 }, { passive: false });
 /* These global keys belong to Settings only while its panel can receive input. Onboarding leaves the active class
    in place beneath its inert app; modal dialogs can cover Settings without changing either (R97 P1). */
