@@ -1718,13 +1718,13 @@ class _DepthCitations:
             if isinstance(revision, str) and re.fullmatch(r"[0-9a-f]{40}", revision)
         )
         candidates = (*revisions, *self.maintenance_children(maintenance_source))
-        own = item.get("commit")
-        if isinstance(own, str) and re.fullmatch(r"[0-9a-f]{40}", own) and self.is_commit(own) and self.is_ancestor(own):
-            candidates = (*candidates, own)
         if require_commit:
             candidates = (*candidates, self.head())
         else:
             candidates = (None, *candidates)
+        own = item.get("commit")
+        if isinstance(own, str) and re.fullmatch(r"[0-9a-f]{40}", own) and self.is_commit(own) and self.is_ancestor(own):
+            candidates = (*candidates, own)
         for revision in dict.fromkeys(candidates):
             if require_commit and revision is None:
                 continue
