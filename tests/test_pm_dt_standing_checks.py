@@ -26,6 +26,25 @@ def anchor_schema(schema):
 
 
 class DateTimeStandingChecksTests(unittest.TestCase):
+    def test_standing_ten_preserves_verified_batch_attempt_evidence(self):
+        dt = standing.dt
+        inputs = dt.checker_inputs()
+        name = "tool.invoked"
+        contract = next(c for c in inputs["contracts"] if c["event_type"] == name)
+        fixture = inputs["fixtures"][name]
+
+        def history_probe():
+            history = dt.historical_results(contract, fixture, inputs["schemas"])
+            variant = next(v for v in history["variants"] if v["case"] == "batch_child_provider_fallback")
+            print(json.dumps({"routed_child": variant["result"], "withdrawn": history["withdrawn"]["result"]}))
+            return 0
+
+        for family, withdrawn in ((name, "retained"), (FAMILY, "unavailable")):
+            with self.subTest(family=family), mock.patch.object(dt, "main", side_effect=history_probe):
+                code, result = standing.run_fault(family, "10", reader_fault="withdrawn")
+                self.assertEqual(code, 0)
+                self.assertEqual(result, {"routed_child": "retained", "withdrawn": withdrawn})
+
     def test_standing_five_cuts_effective_checkpoint_max_length(self):
         dt = standing.dt
         contract = next(row for row in dt.load("Plans/dt_event_contracts.json")["families"]

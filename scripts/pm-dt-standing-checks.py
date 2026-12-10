@@ -165,7 +165,7 @@ def run_fault(name, number, ref_location='timestamp', reader_fault='live_state')
             weakened_historical = weakened(historical, FAULT_ROWS['10/withdrawn'])
         elif reader_fault == 'forged':
             weakened_historical = weakened(historical, FAULT_ROWS['10/forged'])
-        def changed_historical(c, a, b, e, schemas, context):
+        def changed_historical(c, a, b, e, schemas, context, *, verified_attempt_facts=()):
             if c['event_type'] == name:
                 if reader_fault == 'replay_history' and e['replay_policy'] == 'projector_replay_only':
                     return {'result': 'unavailable', 'value': None, 'external_effects': 0, 'append_count': 0}
@@ -173,8 +173,8 @@ def run_fault(name, number, ref_location='timestamp', reader_fault='live_state')
                     return {'result': 'unavailable', 'value': None, 'external_effects': 0, 'append_count': 0}
                 if reader_fault == 'live_state' and context['live_before'] is not None and not dt.transition(name, b['payload'], context['live_before'], b['owner_result']):
                     return {'result': 'unavailable', 'value': None, 'external_effects': 0, 'append_count': 0}
-                return weakened_historical(c, a, b, e, schemas, context)
-            return historical(c, a, b, e, schemas, context)
+                return weakened_historical(c, a, b, e, schemas, context, verified_attempt_facts=verified_attempt_facts)
+            return historical(c, a, b, e, schemas, context, verified_attempt_facts=verified_attempt_facts)
         dt.historical_read = changed_historical
     if number == '6':
         dt.producer_semantic_digest = lambda event: dt.sha(event) if event['event_type'] == name else digest(event)
