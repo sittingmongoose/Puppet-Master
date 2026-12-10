@@ -5834,9 +5834,15 @@ def command_paths(index: PlanIndex, unit_id: str) -> set[str]:
         except ValueError:
             tokens = value.split()
         for token in tokens:
-            token = token.strip("`'\",;").removeprefix("./")
+            token = token.strip("`'\",;")
+            if "://" in token:
+                continue
             if "=" in token:
-                token = token.split("=", 1)[1].strip("`'\",;")
+                token = token.split("=", 1)[1].strip("`'\",;").removeprefix("./")
+            elif token.startswith(("-", "/", "~", "$")):
+                continue
+            else:
+                token = token.removeprefix("./")
             if ("/" in token and not token.startswith(("-", "/", "~", "$")) and "://" not in token
                     and SURFACE_FILE.fullmatch(token) and "." in token.rsplit("/", 1)[-1]):
                 found.add(token)

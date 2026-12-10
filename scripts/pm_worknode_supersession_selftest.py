@@ -18132,7 +18132,8 @@ R14_CARRIER_SOURCE = ("The storage keeper keeps its governance records in the cl
 def r14_carrier_plan(module: ModuleType) -> dict[str, Any]:
     root = r13_base("wn-r14-carrier-")
     doc = "Plans/R14Carrier.md"
-    lines = ["# R14 carrier", "", "## Governance section", "", R14_CARRIER_GOVERN, ""]
+    lines = ["# R14 carrier", "", "## Governance section", "",
+             R14_CARRIER_GOVERN + " The binding prose routes through `Plans/binding-route.md` for every keeper.", ""]
     gov_place = r12_unit(lines, "CV-900", "Governance contract", "Governance records use one shared envelope.",
                          [R12_REAL_CRITERION])
     lines += ["### CV-900 consumer notes", "", "The consumer notes only repeat the heading here.", ""]
@@ -18141,7 +18142,13 @@ def r14_carrier_plan(module: ModuleType) -> dict[str, Any]:
     r12_record(root, doc, "CV-900", "Governance contract", "Governance records use one shared envelope.",
                [R12_REAL_CRITERION], gov_place, {"depends_on": ["R14-401"]})
     r12_record(root, doc, "R14-401", "Storage keeper", R14_CARRIER_SOURCE, [R12_REAL_CRITERION], src_place,
-               {"validation_surfaces": ["Plans/other-keeper.md"]})
+               {"validation_surfaces": ["runner --schema=./Plans/shape.schema.json",
+                                        "runner https://example.invalid/?schema=Plans/url-only.schema.json"]})
+    (root / "Plans/other-keeper.md").write_text("# Other keeper\n\nThe other keeper contract.\n",
+                                                encoding="utf-8")
+    (root / "Plans/binding-route.md").write_text("# Binding route\n\nThe binding route keeps its envelope closed.\n",
+                                                 encoding="utf-8")
+    (root / "Plans/shape.schema.json").write_text("{}", encoding="utf-8")
     (root / "Plans/other-keeper.md").write_text("# Other keeper\n\nThe other keeper contract.\n",
                                                 encoding="utf-8")
     index = module.PlanIndex(root, None)
@@ -18153,6 +18160,15 @@ def r14_carrier_case(found: dict[str, Any]) -> list[str]:
     if held.get("error"):
         return [f"the carrier plan could not be built: {held['error']}"]
     problems = []
+    module = found["module"]
+    index = held["index"]
+    direct = module.command_paths(index, "R14-401")
+    if "Plans/shape.schema.json" not in direct:
+        problems.append(f"command_paths drops the ./-prefixed option value: {sorted(direct)}")
+    if "./Plans/shape.schema.json" in direct:
+        problems.append(f"command_paths keeps the ./ prefix: {sorted(direct)}")
+    if len(direct) != 1:
+        problems.append(f"command_paths derives extra paths (URL token): {sorted(direct)}")
     for name in ("compiled", "targeted"):
         compiled = held[name]
         if compiled.get("error"):
@@ -18166,9 +18182,16 @@ def r14_carrier_case(found: dict[str, Any]) -> list[str]:
     compiled = held["compiled"]
     if not compiled.get("error"):
         read_set = ((compiled.get("worknode") or {}).get("request") or {}).get("read_set") or []
-        for path in ("Plans/other-keeper.md",):
+        packet = compiled.get("packet") or ""
+        if "Plans/binding-route.md" not in packet:
+            problems.append("the binding-prose route is not printed, so the case tests nothing")
+        for path in ("Plans/binding-route.md", "Plans/shape.schema.json"):
             if path not in read_set:
-                problems.append(f"read_set misses the printed Markdown contract route {path}: {read_set}")
+                problems.append(f"read_set misses the printed route {path}: {read_set}")
+        if "./Plans/shape.schema.json" in read_set:
+            problems.append(f"read_set keeps the ./ prefix on an option-assignment path: {read_set}")
+        if any("example.invalid" in path for path in read_set):
+            problems.append(f"read_set derives a path from a URL token: {read_set}")
     return problems
 
 
