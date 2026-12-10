@@ -25,8 +25,10 @@ def source_corpus(dt, c, f, schemas):
     for case in f['semantic_negatives']:
         base, negative = dt.semantic_case(f, case)
         add('semantic/' + case['case'], negative, base)
+    routed_fixture_facts = dt.verified_fixture_attempt_facts(f, 'batch_url_1')
     for case in f.get('source_join_negatives', []):
-        add('source_join/' + case['case'], [case[k] for k in ['prepared', 'completed', 'event']])
+        add('source_join/' + case['case'], [case[k] for k in ['prepared', 'completed', 'event']],
+            verified_attempt_facts=routed_fixture_facts)
     add('size/oversized_inline', dt.oversized_inline(c, f))
     add('replay/current_writer', [a, b, dict(e, replay_policy='projector_replay_only')])
     aa, bb, ee = closure(dt, f)
