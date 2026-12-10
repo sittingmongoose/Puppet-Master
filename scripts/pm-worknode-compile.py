@@ -281,7 +281,7 @@ LIST_START = re.compile(r"^(?:[-*+]|\d+[.)])\s")
 TABLE_RULE = re.compile(r"^\|[\s:|-]+\|?$")
 
 UNIT_ID = re.compile(r"\b[A-Z][A-Z0-9]{0,7}-\d{2,4}[A-Z]?\b")
-PLAN_PATH = re.compile(r"Plans/[\w./-]+\.(?:json|jsonl)")
+PLAN_PATH = re.compile(r"Plans/[\w./-]+\.(?:json|jsonl|md)")
 STRICT_UNIT_ID = re.compile(r"(?<![\w-])(?P<prefix>[A-Z][A-Z0-9]{1,7})-(?P<number>\d{2,4}[A-Z]?)(?:-A\d{3})?(?![\w-])")
 SECTION_NUMBER = r"\d+(?:\.\d+)*(?:[A-Za-z](?![A-Za-z]))?"
 SECTION_REF = re.compile(
@@ -5517,6 +5517,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
             worknode["state_history"] = [{"state": "blocked", "at": stamp, "generation": 0, "reason": "blocked at compile",
                                           "wake": skeleton_wake(blockers, blocking)}]
         companions: list[tuple[str, str]] = []
+        full_packet_text = packet_text
         if round13:
             worknode["request"]["read_set"] = carried_read_set(index, worknode, binding, plain_report["printed"])
             packet_text, companions = split_packet(worknode_id, packet_text)
@@ -5542,7 +5543,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                           "prerequisites": [entry["worknode_id"] for entry in worknode["prerequisites"]],
                           "wake": worknode.get("state_history", [{}])[-1].get("wake", []),
                           "units": len(group), "chars_raw": chars_raw,
-                          "chars_deduped": chars, "context_chars": len(packet_text),
+                          "chars_deduped": chars, "context_chars": len(full_packet_text),
                           "depends_on": sorted(edges[worknode_id]),
                           "status": worknode["status"], "check_only": bool(plan.get("check_scripts")),
                           "native_gate": gated, "plan_only": plan_text,
@@ -5561,7 +5562,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                                                        plain_report["printed"] if round13 else None),
                           "schema_cards": schema_cards_receipt(index, worknode, binding,
                                                                plain_report["card_bytes"] if round13 else None),
-                          **({"context_bytes": utf8_len(packet_text),
+                          **({"context_bytes": utf8_len(full_packet_text),
                               "section_bytes": section_bytes([packet_text] + [body for _, body in companions]),
                               "cuts": plain_report["cuts"],
                               "companions": [{"path": name, "bytes": utf8_len(body)} for name, body in companions]}
@@ -5570,7 +5571,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path, catalo
                           **({"schema_prose_ambiguities": schema_prose_lint(index, worknode, binding)[1]}
                              if round13 else {})})
         if packet_stats is not None:
-            worknodes[-1]["converted"] = packet_stats.receipt(len(packet_text))
+            worknodes[-1]["converted"] = packet_stats.receipt(len(full_packet_text))
     joined_documents = dict(known)
     joined_documents.update(built)
     journey_failures = graph_journey_problems(joined_documents, graph, build_phases(index.root), edges)
@@ -5834,7 +5835,9 @@ def command_paths(index: PlanIndex, unit_id: str) -> set[str]:
             tokens = value.split()
         for token in tokens:
             token = token.strip("`'\",;").removeprefix("./")
-            if ("/" in token and not token.startswith(("-", "/", "~", "$")) and "://" not in token and "=" not in token
+            if "=" in token:
+                token = token.split("=", 1)[1].strip("`'\",;")
+            if ("/" in token and not token.startswith(("-", "/", "~", "$")) and "://" not in token
                     and SURFACE_FILE.fullmatch(token) and "." in token.rsplit("/", 1)[-1]):
                 found.add(token)
     return found
@@ -5867,9 +5870,44 @@ def split_packet(worknode_id: str, text: str,
     if utf8_len(text) <= ceiling:
         return text, []
     blocks = re.split(PACKET_BLOCK_START, text)
+    pieces: list[str] = []
+    for block in blocks:
+        if utf8_len(block) <= ceiling - 1024:
+            pieces.append(block)
+            continue
+        lines = block.splitlines(keepends=True)
+        chunks: list[str] = []
+        current = ""
+        current_size = 0
+        for line in lines:
+            line_size = utf8_len(line)
+            if line_size > ceiling - 1024:
+                if current:
+                    chunks.append(current)
+                    current, current_size = "", 0
+                at = 0
+                while at < len(line):
+                    take = at
+                    size = 0
+                    while take < len(line) and size + len(line[take].encode("utf-8")) <= ceiling - 1024:
+                        size += len(line[take].encode("utf-8"))
+                        take += 1
+                    if take == at:
+                        take = at + 1
+                    chunks.append(line[at:take])
+                    at = take
+                continue
+            if current and current_size + line_size > ceiling - 1024:
+                chunks.append(current)
+                current, current_size = "", 0
+            current += line
+            current_size += line_size
+        if current:
+            chunks.append(current)
+        pieces.extend(chunks)
     parts: list[list[str]] = [[]]
     size = 0
-    for block in blocks:
+    for block in pieces:
         held = utf8_len(block)
         if parts[-1] and size + held > ceiling - 1024:
             parts.append([])
@@ -6130,9 +6168,6 @@ class ContextRenderer:
         if owned and self.printed.get(entry["cited_by"]) == "full":
             return held + [f"Exact text of this inline schema: {doc} L{start}-L{end}, printed above in "
                            f"{entry['cited_by']}."]
-        if len(source_lines) > 60:
-            return held + [f"Exact text of this inline schema: {doc} L{start}-L{end} ({len(source_lines)} lines, "
-                           f"not quoted here; read the plan lines)."]
         if self.converted is None:
             return held + [f"Exact text ({doc} L{start}-L{end}):", "```json"] + source_lines + ["```"]
         quote = self.converted.quote_lines(doc, list(zip(range(start, end + 1), source_lines)))
@@ -6190,7 +6225,14 @@ class ContextRenderer:
 
     def consumer_heading(self, unit_id: str, note: str = "") -> str:
         self.after_fence(unit_id, "dropped_not_printed")
-        return self.heading(unit_id, note)
+        lines = [self.heading(unit_id, note)]
+        if self.round13:
+            doc = self.index.units[unit_id]["source_location"]["path"]
+            governing = self.index.references.preceding_prose(unit_id)
+            shared = self.index.references.shared_intro(unit_id)
+            lines.extend(self.preceding_lines(unit_id, doc, shared, True))
+            lines.extend(self.preceding_lines(unit_id, doc, governing))
+        return "\n".join(lines) if len(lines) > 1 else lines[0]
 
     def after_fence(self, unit_id: str, disposition: str) -> tuple[str, ...]:
         if self.converted is None:
@@ -7719,18 +7761,31 @@ def payload_shape(held: dict[str, Any], closure: str) -> tuple[set[str], bool, s
         return set(props), closed, keyword_anchor(held, closure)
     names: set[str] = set()
     closed = True
-    queue = [props["payload"]]
+    closure_path: tuple[Any, ...] | None = None
+    queue: list[tuple[Any, tuple[Any, ...]]] = [(props["payload"], ("properties", "payload"))]
     visited = 0
     while queue and visited < 64:
-        part = queue.pop()
+        part, rel = queue.pop()
         visited += 1
         if not isinstance(part, dict):
             closed = closed and part is False
             continue
+        if closure_path is None and (part.get("additionalProperties") is False
+                                     or part.get("unevaluatedProperties") is False):
+            word = "additionalProperties" if part.get("additionalProperties") is False else "unevaluatedProperties"
+            if rel[:1] in (("$defs",), ("definitions",)) and len(rel) == 2:
+                closure_path = rel + (word,)
+            else:
+                closure_path = rel + (word,)
         ref = part.get("$ref")
         if isinstance(ref, str) and ref.startswith("#/"):
-            queue.append(pointer_node(held["document"], ref[1:]))
-        branches = [branch for word in ("anyOf", "oneOf", "allOf") for branch in part.get(word) or []]
+            target_rel = tuple(token.replace("~1", "/").replace("~0", "~")
+                               for token in ref[2:].split("/")) if ref[2:] else ()
+            queue.append((pointer_node(held["document"], ref[1:]), target_rel))
+        branches: list[tuple[Any, tuple[Any, ...]]] = []
+        for word in ("anyOf", "oneOf", "allOf"):
+            for number, branch in enumerate(part.get(word) or []):
+                branches.append((branch, rel + (word, number)))
         queue.extend(branches)
         if "properties" in part:
             names.update(part["properties"])
@@ -7738,6 +7793,18 @@ def payload_shape(held: dict[str, Any], closure: str) -> tuple[set[str], bool, s
                 closed = False
         elif not branches and not isinstance(ref, str):
             closed = False
+    if closed and closure_path is not None:
+        base_path = held["path"]
+        if closure_path[:1] in (("$defs",), ("definitions",)) and base_path[:1] in ((), ("$defs",), ("definitions",)):
+            parts = closure_path if base_path[:1] != closure_path[:1] or len(base_path) < 2 else closure_path
+            anchor_path = parts if base_path and closure_path[:1] == base_path[:1] and len(base_path) >= 2 \
+                and closure_path[:2] != base_path[:2] else None
+            if anchor_path is not None:
+                held2 = dict(held, path=())
+                return names, closed, keyword_anchor(held2, *anchor_path)
+            return names, closed, keyword_anchor(held, *(closure_path[2:] if base_path[:2] == closure_path[:2]
+                                                         else closure_path))
+        return names, closed, keyword_anchor(held, *closure_path)
     return names, closed, keyword_anchor(held, "properties", "payload")
 
 

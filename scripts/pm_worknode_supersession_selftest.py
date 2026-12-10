@@ -16938,6 +16938,8 @@ def r13_pair_plan(module: ModuleType) -> dict[str, Any]:
     payload = next(number for number, line in enumerate(schema_lines, 1) if number > beta and line == '    "payload": {')
     return {"root": root, "index": index, "beta_closure": next(number for number in closures if number > beta),
             "beta_payload": payload,
+            "beta_payload_closure": next(number for number, line in enumerate(schema_lines, 1)
+                                        if number > payload and '"additionalProperties": false' in line),
             "compiled": r11_compile(module, index, root, list(R13_PAIR_TEXTS), "r13-pair", None)}
 
 
@@ -16969,10 +16971,12 @@ def r13_pair_case(found: dict[str, Any]) -> list[str]:
         problems.append(f"the closed definition refusing the browser fields is not flagged once at its own closure: "
                         f"{[flag.get('schema_anchor') for flag in browser]} against {want}")
     meta = [flag for flag in beta if flag.get("field") == "meta"]
-    if len(meta) != 1 or not str(meta[0].get("schema_anchor", "")).startswith(
-            f"Plans/r13_pair.schema.json#/$defs/beta_source/properties/payload (L{held['beta_payload']}"):
-        problems.append("a payload field missing from the closed payload is not flagged at the payload property: "
-                        f"{[flag.get('schema_anchor') for flag in meta]}")
+    if len(meta) != 1 or str(meta[0].get("schema_anchor", "")).startswith(
+            f"Plans/r13_pair.schema.json#/$defs/beta_source/properties/payload (L{held['beta_payload']}") \
+            or "payload/additionalProperties" not in str(meta[0].get("schema_anchor", "")):
+        problems.append("a payload field missing from the closed payload is not flagged at the payload "
+                        f"branch closure: {[flag.get('schema_anchor') for flag in meta]} against "
+                        f"beta_payload_closure L{held['beta_payload_closure']}")
     return problems
 
 
@@ -17801,8 +17805,9 @@ def r14_localref_case(found: dict[str, Any]) -> list[str]:
     if len(hits) != 1:
         problems.append(f"payload.browser_token against the local-ref payload is flagged {len(hits)} times, not once: "
                         f"{[flag.get('schema_anchor') for flag in hits]}")
-    elif "properties/payload" not in str(hits[0].get("schema_anchor", "")):
-        problems.append(f"the local-ref flag is not anchored at the payload property: {hits[0].get('schema_anchor')}")
+    elif "annotation_input/additionalProperties" not in str(hits[0].get("schema_anchor", "")):
+        problems.append("the local-ref flag is not anchored at the referenced definition's closure: "
+                        f"{hits[0].get('schema_anchor')}")
     if "Schema card: inline schema in R14-101" not in (compiled.get("packet") or ""):
         problems.append("the inline local-ref schema gets no card")
     return problems
@@ -18117,6 +18122,181 @@ R13_CASES.append({"id": "r14-repeat-occurrence-label", "source": "round 14 M7: a
 R13_CASES.append({"id": "r14-lookup-after-fence-groups", "source": "round 14 M10 (item c): converted ID, "
                  "acceptance and search lookup print the after-fence label groups and legend",
                  "compiled": lambda found: r14_mark_case(found, "lookup")})
+R14_CARRIER_GOVERN = "The governing contract owns every record family and keeps both trust axes apart."
+R14_CARRIER_SOURCE = ("The storage keeper keeps its governance records in the closed record envelope "
+                      "and must keep the envelope closed.")
+
+
+def r14_carrier_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r14-carrier-")
+    doc = "Plans/R14Carrier.md"
+    lines = ["# R14 carrier", "", "## Governance section", "", R14_CARRIER_GOVERN, ""]
+    gov_place = r12_unit(lines, "CV-900", "Governance contract", "Governance records use one shared envelope.",
+                         [R12_REAL_CRITERION])
+    lines += ["### CV-900 consumer notes", "", "The consumer notes only repeat the heading here.", ""]
+    src_place = r12_unit(lines, "R14-401", "Storage keeper", R14_CARRIER_SOURCE, [R12_REAL_CRITERION])
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    r12_record(root, doc, "CV-900", "Governance contract", "Governance records use one shared envelope.",
+               [R12_REAL_CRITERION], gov_place, {"depends_on": ["R14-401"]})
+    r12_record(root, doc, "R14-401", "Storage keeper", R14_CARRIER_SOURCE, [R12_REAL_CRITERION], src_place,
+               {"validation_surfaces": ["Plans/other-keeper.md"]})
+    (root / "Plans/other-keeper.md").write_text("# Other keeper\n\nThe other keeper contract.\n",
+                                                encoding="utf-8")
+    index = module.PlanIndex(root, None)
+    return {"root": root, "index": index,
+            "compiled": r11_compile(module, index, root, ["R14-401"], "r14-carrier", None),
+            "targeted": r11_compile(module, module.PlanIndex(root, None), root, ["CV-900"], "r14-carrier-cv", None)}
+def r14_carrier_case(found: dict[str, Any]) -> list[str]:
+    held = r13_cached(found, "r14-carrier", lambda: r14_carrier_plan(found["module"]))
+    if held.get("error"):
+        return [f"the carrier plan could not be built: {held['error']}"]
+    problems = []
+    for name in ("compiled", "targeted"):
+        compiled = held[name]
+        if compiled.get("error"):
+            problems.append(f"the carrier plan does not compile ({name}): {compiled['error']}")
+            continue
+        packet = compiled.get("packet") or ""
+        if R14_CARRIER_GOVERN not in packet:
+            problems.append(f"the governing paragraph before CV-900 is missing from the {name} packet")
+        if "### CV-900 (" not in packet:
+            problems.append(f"the {name} packet does not name CV-900")
+    compiled = held["compiled"]
+    if not compiled.get("error"):
+        read_set = ((compiled.get("worknode") or {}).get("request") or {}).get("read_set") or []
+        for path in ("Plans/other-keeper.md",):
+            if path not in read_set:
+                problems.append(f"read_set misses the printed Markdown contract route {path}: {read_set}")
+    return problems
+
+
+def r14_bigblock_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    text = "# Context for WN-D-001\n\n## 2. Source units\n\n### R14-501 (Plans/Big.md, requirement)\n"
+    text += " ".join(f"word{number:06d}" for number in range(60000)) + "\n"
+    text += "## 5. Exact tokens and negative constraints\n\nExact tokens: `x`\n"
+    main, companions = module.split_packet("WN-D-001", text, ceiling=50000)
+    problems = []
+    files = [main] + [body for _, body in companions]
+    if not companions:
+        problems.append("a single required block over the ceiling gets no companion")
+    for body in files:
+        if len(body.encode("utf-8")) > 50000:
+            problems.append(f"an emitted file is {len(body.encode('utf-8'))} bytes, over the 50000 ceiling")
+    joined = module.joined_packet(Path("/nonexistent-r14"), main) if not companions else None
+    full = "".join(files)
+    for number in (0, 30000, 59999):
+        if full.count(f"word{number:06d}") != 1:
+            problems.append(f"word{number:06d} is not carried exactly once across the split files")
+    stats = module.ConvertedStats()
+    stats.not_yet.append({"kind": "unit", "plan": "Plans/Big.md", "unit": "R14-501", "chars": 5000})
+    receipt = stats.receipt(len(text))
+    if receipt["not_yet_converted_percent"] > 100.0:
+        problems.append(f"a small packet reports {receipt['not_yet_converted_percent']}% not yet converted")
+    return problems
+
+
+R14_LONG_INLINE_LINES = ["{", ' "$id": "pm.r14.longinline.v1",', ' "type": "object",',
+                         ' "additionalProperties": false,', ' "required": ["keeper_id"],',
+                         ' "properties": {"keeper_id": {"type": "string"}}}']
+R14_LONG_INLINE_LINES += [f' "x{number:02d}": {{"type": "string"}},' for number in range(70)]
+R14_LONG_INLINE_LINES[4] = ' "required": ["keeper_id"],'
+R14_LONG_INLINE_TEXT = ("The long inline keeper writes one record. The JSON Schema for this record is in section 3, "
+                        "\"Long inline schema (R14-501)\".")
+
+
+def r14_long_inline_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r14-longinline-")
+    doc = "Plans/R14LongInline.md"
+    body_lines = ["{", ' "$id": "pm.r14.longinline.v1",', ' "type": "object",',
+                  ' "additionalProperties": false,', ' "required": ["keeper_id"],', ' "properties": {']
+    for number in range(70):
+        comma = "," if number < 69 else ""
+        body_lines.append(f'  "field_{number:02d}": {{"type": "string"}}{comma}')
+    body_lines += ['  },', ' "description": "The long inline keeper must keep the exact fragment."', "}"]
+    lines = ["# R14 long inline", "", "## Keeper section", ""]
+    place = r12_unit(lines, "R14-501", "Long inline keeper", R14_LONG_INLINE_TEXT, [R12_REAL_CRITERION])
+    lines += ["## 3. Contracts", "", "### Long inline schema (R14-501)", "", "```json"]
+    start = len(lines) + 1
+    lines += body_lines
+    end = len(lines)
+    lines += ["```", ""]
+    raw = "\n".join(lines)
+    (root / doc).write_text(raw, encoding="utf-8")
+    r12_record(root, doc, "R14-501", "Long inline keeper", R14_LONG_INLINE_TEXT, [R12_REAL_CRITERION], place, {})
+    copy_file = root / "r14-longinline.txt"
+    copy_file.write_text(R11_LEGEND_WHOLE + "\n\n" + raw.replace(
+        "The long inline keeper must keep the exact fragment.",
+        "The long inline keeper must keep the exact fragment. " + r11_label()), encoding="utf-8")
+    manifest = root / "manifest.json"
+    manifest.write_text(json.dumps({doc: {"file": str(copy_file), "sha256": r11_sha(copy_file)}}), encoding="utf-8")
+    index = module.PlanIndex(root, None)
+    return {"root": root, "start": start, "end": end,
+            "plain": r11_compile(module, index, root, ["R14-501"], "r14-longinline", None),
+            "converted": r11_compile(module, module.PlanIndex(root, None), root, ["R14-501"],
+                                     "r14-longinline-conv", manifest)}
+
+
+def r14_long_inline_case(found: dict[str, Any]) -> list[str]:
+    held = r13_cached(found, "r14-longinline", lambda: r14_long_inline_plan(found["module"]))
+    if held.get("error"):
+        return [f"the long inline plan could not be built: {held['error']}"]
+    problems = []
+    for arm in ("plain", "converted"):
+        compiled = held[arm]
+        if compiled.get("error"):
+            problems.append(f"the long inline plan does not compile ({arm}): {compiled['error']}")
+            continue
+        packet = compiled.get("packet") or ""
+        card = r13_card_of(packet, "Schema card: inline schema in R14-501")
+        if not card:
+            problems.append(f"the long inline schema gets no card ({arm})")
+            continue
+        if "not quoted here" in card:
+            problems.append(f"the long inline definition is replaced by a pointer instead of its exact text ({arm})")
+        if "field_69" not in packet:
+            problems.append(f"the exact long inline fragment is not rendered ({arm})")
+        if f"Plans/R14LongInline.md L{held['start']}-L{held['end']}" not in card:
+            problems.append(f"the long inline card does not anchor its exact span ({arm})")
+    return problems
+
+
+def r14_nested_anchor_case(found: dict[str, Any]) -> list[str]:
+    held = r13_cached(found, "pair", lambda: r13_pair_plan(found["module"]))
+    if held.get("error"):
+        return [f"the pairing plan could not be built: {held['error']}"]
+    compiled = held["compiled"]
+    if compiled.get("error"):
+        return [f"the pairing plan does not compile: {compiled['error']}"]
+    entry = ((compiled.get("receipt") or {}).get("worknodes") or [{}])[0]
+    flags = entry.get("schema_prose_conflicts") or []
+    meta = [flag for flag in flags if flag.get("field") == "meta"]
+    problems = []
+    if len(meta) != 1:
+        problems.append(f"the nested payload field meta is flagged {len(meta)} times, not once: {meta}")
+    elif "additionalProperties" not in str(meta[0].get("schema_anchor", "")):
+        problems.append("the nested payload refusal is anchored at the enclosing property instead of the "
+                        f"branch closure: {meta[0].get('schema_anchor')}")
+    elif "/properties/payload/additionalProperties" not in str(meta[0].get("schema_anchor", "")):
+        problems.append("the nested payload refusal is not anchored at the payload branch closure: "
+                        f"{meta[0].get('schema_anchor')}")
+    return problems
+
+
+R13_CASES.append({"id": "r14-oversized-block-split", "source": "round 14 M5: a required block over the ceiling "
+                 "splits at an interior boundary so every emitted file meets the ceiling, and the "
+                 "not-yet-converted percent uses the full unsplit packet",
+                 "compiled": r14_bigblock_case})
+R13_CASES.append({"id": "r14-long-inline-exact", "source": "round 14 M2: a long inline definition renders its "
+                 "exact anchored fragment instead of a pointer",
+                 "compiled": r14_long_inline_case})
+R13_CASES.append({"id": "r14-carrier-governing-span", "source": "round 14 M3/M4: a consuming unit that stays a "
+                 "heading still carries its governing span, and a printed Markdown contract route reaches "
+                 "the read set",
+                 "compiled": r14_carrier_case})
+R13_CASES.append({"id": "r14-nested-lint-anchor", "source": "round 14 M6: a nested payload refusal anchors at "
+                 "the branch additionalProperties keyword, not the enclosing property",
+                 "compiled": r14_nested_anchor_case})
 
 
 def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]:
