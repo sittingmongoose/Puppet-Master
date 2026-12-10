@@ -167000,7 +167000,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-10T17:44:00Z",
+  "generated_at_utc": "2026-12-10T21:22:39Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -327832,8 +327832,8 @@
       "source_location": {
         "heading": "W-001 - Worktree Git Source-Preserving Bridge Retired",
         "heading_level": 3,
-        "heading_line": 4887,
-        "line": 4889,
+        "heading_line": 4889,
+        "line": 4891,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -327849,8 +327849,8 @@
       "source_location": {
         "heading": "W-002 - Worktree Git Plan Authority",
         "heading_level": 3,
-        "heading_line": 942,
-        "line": 944,
+        "heading_line": 944,
+        "line": 946,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -327866,8 +327866,8 @@
       "source_location": {
         "heading": "W-003 - Summary Goals Config Blocker And GUI Copy",
         "heading_level": 3,
-        "heading_line": 1012,
-        "line": 1014,
+        "heading_line": 1014,
+        "line": 1016,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -327883,8 +327883,8 @@
       "source_location": {
         "heading": "W-004 - Worktree Path Guard Rules",
         "heading_level": 3,
-        "heading_line": 1076,
-        "line": 1078,
+        "heading_line": 1078,
+        "line": 1080,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -327900,8 +327900,8 @@
       "source_location": {
         "heading": "W-005 - Assistant Worktree Command Ownership",
         "heading_level": 3,
-        "heading_line": 1137,
-        "line": 1139,
+        "heading_line": 1139,
+        "line": 1141,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -327917,8 +327917,8 @@
       "source_location": {
         "heading": "W-006 - Source Control Compare And Row UX",
         "heading_level": 3,
-        "heading_line": 1193,
-        "line": 1195,
+        "heading_line": 1195,
+        "line": 1197,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -327934,8 +327934,8 @@
       "source_location": {
         "heading": "W-007 - Worktree Branch Creation Policy",
         "heading_level": 3,
-        "heading_line": 1246,
-        "line": 1248,
+        "heading_line": 1248,
+        "line": 1250,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -327951,8 +327951,8 @@
       "source_location": {
         "heading": "W-008 - Restart Rehydration And PR Head Recovery",
         "heading_level": 3,
-        "heading_line": 1299,
-        "line": 1301,
+        "heading_line": 1301,
+        "line": 1303,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -327968,8 +327968,8 @@
       "source_location": {
         "heading": "W-009 - Conflict Worktree Preservation",
         "heading_level": 3,
-        "heading_line": 1352,
-        "line": 1354,
+        "heading_line": 1354,
+        "line": 1356,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -327985,8 +327985,8 @@
       "source_location": {
         "heading": "W-010 - Conflict Worktree User Affordance",
         "heading_level": 3,
-        "heading_line": 1406,
-        "line": 1408,
+        "heading_line": 1408,
+        "line": 1410,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328002,8 +328002,8 @@
       "source_location": {
         "heading": "W-011 - Node And Branch Sanitization",
         "heading_level": 3,
-        "heading_line": 1458,
-        "line": 1460,
+        "heading_line": 1460,
+        "line": 1462,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328019,8 +328019,8 @@
       "source_location": {
         "heading": "W-012 - Detached Head And Merge Target Validation",
         "heading_level": 3,
-        "heading_line": 1509,
-        "line": 1511,
+        "heading_line": 1511,
+        "line": 1513,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328036,8 +328036,8 @@
       "source_location": {
         "heading": "W-013 - Lane Worktree Lifecycle Handshake",
         "heading_level": 3,
-        "heading_line": 1563,
-        "line": 1565,
+        "heading_line": 1565,
+        "line": 1567,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328053,8 +328053,8 @@
       "source_location": {
         "heading": "W-014 - Worktree Row Ownership Presentation",
         "heading_level": 3,
-        "heading_line": 1622,
-        "line": 1624,
+        "heading_line": 1624,
+        "line": 1626,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328070,8 +328070,8 @@
       "source_location": {
         "heading": "W-015 - Allocation Strategy And Cleanup Lineage",
         "heading_level": 3,
-        "heading_line": 1677,
-        "line": 1679,
+        "heading_line": 1679,
+        "line": 1681,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328087,8 +328087,8 @@
       "source_location": {
         "heading": "W-016 - Runtime Lineage And Legacy State Migration",
         "heading_level": 3,
-        "heading_line": 1738,
-        "line": 1740,
+        "heading_line": 1740,
+        "line": 1742,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328104,8 +328104,8 @@
       "source_location": {
         "heading": "W-017 - Worktree Identity And Remote Context",
         "heading_level": 3,
-        "heading_line": 1802,
-        "line": 1804,
+        "heading_line": 1804,
+        "line": 1806,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328121,8 +328121,8 @@
       "source_location": {
         "heading": "W-018 - Multi Active SCM Status Strip",
         "heading_level": 3,
-        "heading_line": 1859,
-        "line": 1861,
+        "heading_line": 1861,
+        "line": 1863,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328138,8 +328138,8 @@
       "source_location": {
         "heading": "W-019 - Copy Reason Families And Receipt Lineage",
         "heading_level": 3,
-        "heading_line": 1922,
-        "line": 1924,
+        "heading_line": 1924,
+        "line": 1926,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328155,8 +328155,8 @@
       "source_location": {
         "heading": "W-020 - Worktree Docs Doctor And Optional Path Revalidation",
         "heading_level": 3,
-        "heading_line": 1986,
-        "line": 1988,
+        "heading_line": 1988,
+        "line": 1990,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328172,8 +328172,8 @@
       "source_location": {
         "heading": "W-021 - Git Exit Classification And Retry Policy",
         "heading_level": 3,
-        "heading_line": 2041,
-        "line": 2043,
+        "heading_line": 2043,
+        "line": 2045,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328189,8 +328189,8 @@
       "source_location": {
         "heading": "W-022 - Git Mutation Hard Error Verification",
         "heading_level": 3,
-        "heading_line": 2104,
-        "line": 2106,
+        "heading_line": 2106,
+        "line": 2108,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328206,8 +328206,8 @@
       "source_location": {
         "heading": "W-023 - Shared Git Binary Resolution",
         "heading_level": 3,
-        "heading_line": 2166,
-        "line": 2168,
+        "heading_line": 2168,
+        "line": 2170,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328223,8 +328223,8 @@
       "source_location": {
         "heading": "W-024 - GitHub PR API Only",
         "heading_level": 3,
-        "heading_line": 2218,
-        "line": 2220,
+        "heading_line": 2220,
+        "line": 2222,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328240,8 +328240,8 @@
       "source_location": {
         "heading": "W-025 - Git Config And Repo Project Context",
         "heading_level": 3,
-        "heading_line": 2271,
-        "line": 2273,
+        "heading_line": 2273,
+        "line": 2275,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328257,8 +328257,8 @@
       "source_location": {
         "heading": "W-026 - Branch Strategy And Naming SSOT",
         "heading_level": 3,
-        "heading_line": 2325,
-        "line": 2327,
+        "heading_line": 2327,
+        "line": 2329,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328274,8 +328274,8 @@
       "source_location": {
         "heading": "W-027 - Naming Pattern GUI Policy",
         "heading_level": 3,
-        "heading_line": 2378,
-        "line": 2380,
+        "heading_line": 2380,
+        "line": 2382,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328291,8 +328291,8 @@
       "source_location": {
         "heading": "W-028 - Commit Message Formatting",
         "heading_level": 3,
-        "heading_line": 2432,
-        "line": 2434,
+        "heading_line": 2434,
+        "line": 2436,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328308,8 +328308,8 @@
       "source_location": {
         "heading": "W-029 - Git Actions Log Path",
         "heading_level": 3,
-        "heading_line": 2483,
-        "line": 2485,
+        "heading_line": 2485,
+        "line": 2487,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328325,8 +328325,8 @@
       "source_location": {
         "heading": "W-030 - Empty Commit Handling",
         "heading_level": 3,
-        "heading_line": 2533,
-        "line": 2535,
+        "heading_line": 2535,
+        "line": 2537,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328342,8 +328342,8 @@
       "source_location": {
         "heading": "W-031 - Source Control GUI Owner Surface",
         "heading_level": 3,
-        "heading_line": 2582,
-        "line": 2584,
+        "heading_line": 2584,
+        "line": 2586,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328359,8 +328359,8 @@
       "source_location": {
         "heading": "W-032 - Worktree Topology View",
         "heading_level": 3,
-        "heading_line": 2636,
-        "line": 2638,
+        "heading_line": 2638,
+        "line": 2640,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328376,8 +328376,8 @@
       "source_location": {
         "heading": "W-033 - Safe Worktree Actions And Recovery Rows",
         "heading_level": 3,
-        "heading_line": 2691,
-        "line": 2693,
+        "heading_line": 2693,
+        "line": 2695,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328393,8 +328393,8 @@
       "source_location": {
         "heading": "W-034 - Source Control Graph And AI Commit Batching",
         "heading_level": 3,
-        "heading_line": 2753,
-        "line": 2755,
+        "heading_line": 2755,
+        "line": 2757,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328410,8 +328410,8 @@
       "source_location": {
         "heading": "W-035 - Review Mode And Compare Diff Identity",
         "heading_level": 3,
-        "heading_line": 2815,
-        "line": 2817,
+        "heading_line": 2817,
+        "line": 2819,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328427,8 +328427,8 @@
       "source_location": {
         "heading": "W-036 - Conflict Assistant",
         "heading_level": 3,
-        "heading_line": 2881,
-        "line": 2883,
+        "heading_line": 2883,
+        "line": 2885,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328444,8 +328444,8 @@
       "source_location": {
         "heading": "W-037 - Config Wiring Option B",
         "heading_level": 3,
-        "heading_line": 2942,
-        "line": 2944,
+        "heading_line": 2944,
+        "line": 2946,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328461,8 +328461,8 @@
       "source_location": {
         "heading": "W-038 - Execution-Affecting Projection Completeness",
         "heading_level": 3,
-        "heading_line": 3005,
-        "line": 3007,
+        "heading_line": 3007,
+        "line": 3009,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328478,8 +328478,8 @@
       "source_location": {
         "heading": "W-039 - Phase Dependency Order",
         "heading_level": 3,
-        "heading_line": 3066,
-        "line": 3068,
+        "heading_line": 3068,
+        "line": 3070,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328495,8 +328495,8 @@
       "source_location": {
         "heading": "W-040 - Phase 1 Config Wiring Checklist",
         "heading_level": 3,
-        "heading_line": 3119,
-        "line": 3121,
+        "heading_line": 3121,
+        "line": 3123,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328512,8 +328512,8 @@
       "source_location": {
         "heading": "W-041 - Phase 2 Worktree Checklist",
         "heading_level": 3,
-        "heading_line": 3176,
-        "line": 3178,
+        "heading_line": 3178,
+        "line": 3180,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328529,8 +328529,8 @@
       "source_location": {
         "heading": "W-042 - Phase 3 Git Checklist",
         "heading_level": 3,
-        "heading_line": 3240,
-        "line": 3242,
+        "heading_line": 3242,
+        "line": 3244,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328546,8 +328546,8 @@
       "source_location": {
         "heading": "W-043 - Phase 4 GUI Checklist",
         "heading_level": 3,
-        "heading_line": 3303,
-        "line": 3305,
+        "heading_line": 3305,
+        "line": 3307,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328563,8 +328563,8 @@
       "source_location": {
         "heading": "W-044 - Phase 5 Testing And Acceptance",
         "heading_level": 3,
-        "heading_line": 3365,
-        "line": 3367,
+        "heading_line": 3367,
+        "line": 3369,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328580,8 +328580,8 @@
       "source_location": {
         "heading": "W-045 - Phase Source Hints",
         "heading_level": 3,
-        "heading_line": 3421,
-        "line": 3423,
+        "heading_line": 3423,
+        "line": 3425,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328597,8 +328597,8 @@
       "source_location": {
         "heading": "W-046 - Required Optional Scope Matrix",
         "heading_level": 3,
-        "heading_line": 3477,
-        "line": 3479,
+        "heading_line": 3479,
+        "line": 3481,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328614,8 +328614,8 @@
       "source_location": {
         "heading": "W-047 - Config Schema Migration And Save Timing",
         "heading_level": 3,
-        "heading_line": 3535,
-        "line": 3537,
+        "heading_line": 3537,
+        "line": 3539,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328631,8 +328631,8 @@
       "source_location": {
         "heading": "W-048 - Doctor Project Path Context",
         "heading_level": 3,
-        "heading_line": 3595,
-        "line": 3597,
+        "heading_line": 3597,
+        "line": 3599,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328648,8 +328648,8 @@
       "source_location": {
         "heading": "W-049 - Dashboard Current Project Config Hint",
         "heading_level": 3,
-        "heading_line": 3648,
-        "line": 3650,
+        "heading_line": 3650,
+        "line": 3652,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328665,8 +328665,8 @@
       "source_location": {
         "heading": "W-050 - Conflict Worktree Persistence",
         "heading_level": 3,
-        "heading_line": 3701,
-        "line": 3703,
+        "heading_line": 3703,
+        "line": 3705,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328682,8 +328682,8 @@
       "source_location": {
         "heading": "W-051 - Git Binary And GitHub API Details",
         "heading_level": 3,
-        "heading_line": 3756,
-        "line": 3758,
+        "heading_line": 3758,
+        "line": 3760,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328699,8 +328699,8 @@
       "source_location": {
         "heading": "W-052 - Active Worktree Repopulation",
         "heading_level": 3,
-        "heading_line": 3809,
-        "line": 3811,
+        "heading_line": 3811,
+        "line": 3813,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328716,8 +328716,8 @@
       "source_location": {
         "heading": "W-053 - Granularity BranchStrategy Decision",
         "heading_level": 3,
-        "heading_line": 3861,
-        "line": 3863,
+        "heading_line": 3863,
+        "line": 3865,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328733,8 +328733,8 @@
       "source_location": {
         "heading": "W-054 - Git Worktree Integration Test Setup",
         "heading_level": 3,
-        "heading_line": 3916,
-        "line": 3918,
+        "heading_line": 3918,
+        "line": 3920,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328750,8 +328750,8 @@
       "source_location": {
         "heading": "W-055 - Worktree Doctor Scope",
         "heading_level": 3,
-        "heading_line": 3968,
-        "line": 3970,
+        "heading_line": 3970,
+        "line": 3972,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328767,8 +328767,8 @@
       "source_location": {
         "heading": "W-056 - Resolved Worktree Decisions",
         "heading_level": 3,
-        "heading_line": 4021,
-        "line": 4023,
+        "heading_line": 4023,
+        "line": 4025,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328784,8 +328784,8 @@
       "source_location": {
         "heading": "W-057 - Resolved Git Decisions",
         "heading_level": 3,
-        "heading_line": 4078,
-        "line": 4080,
+        "heading_line": 4080,
+        "line": 4082,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328801,8 +328801,8 @@
       "source_location": {
         "heading": "W-058 - Resolved Config Doctor Decisions",
         "heading_level": 3,
-        "heading_line": 4135,
-        "line": 4137,
+        "heading_line": 4137,
+        "line": 4139,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328818,8 +328818,8 @@
       "source_location": {
         "heading": "W-059 - DRY Platform Git Subagent SSOT",
         "heading_level": 3,
-        "heading_line": 4189,
-        "line": 4191,
+        "heading_line": 4191,
+        "line": 4193,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328835,8 +328835,8 @@
       "source_location": {
         "heading": "W-060 - Widget Reuse GUI DRY Compliance",
         "heading_level": 3,
-        "heading_line": 4247,
-        "line": 4249,
+        "heading_line": 4249,
+        "line": 4251,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328852,8 +328852,8 @@
       "source_location": {
         "heading": "W-061 - Crew Coordination State",
         "heading_level": 3,
-        "heading_line": 4310,
-        "line": 4312,
+        "heading_line": 4312,
+        "line": 4314,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328869,8 +328869,8 @@
       "source_location": {
         "heading": "W-062 - Lifecycle Quality Canon",
         "heading_level": 3,
-        "heading_line": 4379,
-        "line": 4381,
+        "heading_line": 4381,
+        "line": 4383,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328886,8 +328886,8 @@
       "source_location": {
         "heading": "W-063 - Worktree Safe Points And Retry Visibility",
         "heading_level": 3,
-        "heading_line": 4449,
-        "line": 4451,
+        "heading_line": 4451,
+        "line": 4453,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328903,8 +328903,8 @@
       "source_location": {
         "heading": "W-064 - Worktree Recovery Required Rules",
         "heading_level": 3,
-        "heading_line": 4510,
-        "line": 4512,
+        "heading_line": 4512,
+        "line": 4514,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328920,8 +328920,8 @@
       "source_location": {
         "heading": "W-065 - Dirty Conflict Runtime Alignment",
         "heading_level": 3,
-        "heading_line": 4567,
-        "line": 4569,
+        "heading_line": 4569,
+        "line": 4571,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328937,8 +328937,8 @@
       "source_location": {
         "heading": "W-066 - Package Lane Worktree Allocation Policy",
         "heading_level": 3,
-        "heading_line": 4630,
-        "line": 4632,
+        "heading_line": 4632,
+        "line": 4634,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328954,8 +328954,8 @@
       "source_location": {
         "heading": "W-067 - Source Control Lane Worktree Ownership UX",
         "heading_level": 3,
-        "heading_line": 4689,
-        "line": 4691,
+        "heading_line": 4691,
+        "line": 4693,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328971,8 +328971,8 @@
       "source_location": {
         "heading": "W-068 - Compatibility And Route Identity Guardrails",
         "heading_level": 3,
-        "heading_line": 4760,
-        "line": 4762,
+        "heading_line": 4762,
+        "line": 4764,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -328988,8 +328988,8 @@
       "source_location": {
         "heading": "W-069 - Cross-Lane Reuse Cleanup Scale Policy",
         "heading_level": 3,
-        "heading_line": 4822,
-        "line": 4824,
+        "heading_line": 4824,
+        "line": 4826,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -329005,8 +329005,8 @@
       "source_location": {
         "heading": "W-070 - Worktree Allocation And Lane Cleanup Header Recovery",
         "heading_level": 3,
-        "heading_line": 5028,
-        "line": 5030,
+        "heading_line": 5030,
+        "line": 5032,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -329022,8 +329022,8 @@
       "source_location": {
         "heading": "W-071 - Worktree Lease And Write Surface UX",
         "heading_level": 3,
-        "heading_line": 5067,
-        "line": 5069,
+        "heading_line": 5069,
+        "line": 5071,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -329039,8 +329039,8 @@
       "source_location": {
         "heading": "W-072 - Plans-To-Code Worktree Allocation And Source-Control Truth",
         "heading_level": 3,
-        "heading_line": 5132,
-        "line": 5134,
+        "heading_line": 5134,
+        "line": 5136,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -329056,8 +329056,8 @@
       "source_location": {
         "heading": "W-073 - Planning Greenfield, Worktree Boundary, And Source-Control Receipts",
         "heading_level": 3,
-        "heading_line": 5204,
-        "line": 5206,
+        "heading_line": 5206,
+        "line": 5208,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -329073,8 +329073,8 @@
       "source_location": {
         "heading": "W-074 - Discovery Remote Worktree Authority And No Local Substitution",
         "heading_level": 3,
-        "heading_line": 5340,
-        "line": 5342,
+        "heading_line": 5342,
+        "line": 5344,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -329090,8 +329090,8 @@
       "source_location": {
         "heading": "W-075 - Worktree Panel Filter Taxonomy And Chip Presentation",
         "heading_level": 3,
-        "heading_line": 5489,
-        "line": 5491,
+        "heading_line": 5491,
+        "line": 5493,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -329107,8 +329107,8 @@
       "source_location": {
         "heading": "W-076 - Concept Vocabulary Reconciliation Blocked By Gate",
         "heading_level": 3,
-        "heading_line": 5553,
-        "line": 5555,
+        "heading_line": 5555,
+        "line": 5557,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -329124,8 +329124,8 @@
       "source_location": {
         "heading": "W-077 - Worktree Lock And Unlock Surface With Provenance",
         "heading_level": 3,
-        "heading_line": 5599,
-        "line": 5601,
+        "heading_line": 5601,
+        "line": 5603,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -329141,8 +329141,8 @@
       "source_location": {
         "heading": "W-078 - Worktree Remove Escalation Ladder Canon",
         "heading_level": 3,
-        "heading_line": 5648,
-        "line": 5650,
+        "heading_line": 5650,
+        "line": 5652,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -329158,8 +329158,8 @@
       "source_location": {
         "heading": "W-079 - Worktree Row Expander Consumption",
         "heading_level": 3,
-        "heading_line": 5700,
-        "line": 5702,
+        "heading_line": 5702,
+        "line": 5704,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -329175,8 +329175,8 @@
       "source_location": {
         "heading": "W-080 - Child Worktree Ordered Custody And Isolation",
         "heading_level": 3,
-        "heading_line": 5754,
-        "line": 5756,
+        "heading_line": 5756,
+        "line": 5758,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -329192,8 +329192,8 @@
       "source_location": {
         "heading": "W-081 - Child Result Custody And Approved Integration",
         "heading_level": 3,
-        "heading_line": 5797,
-        "line": 5799,
+        "heading_line": 5799,
+        "line": 5801,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -329209,8 +329209,8 @@
       "source_location": {
         "heading": "W-082 - Child Worktree Typed Lease Lifecycle",
         "heading_level": 3,
-        "heading_line": 5839,
-        "line": 5841,
+        "heading_line": 5841,
+        "line": 5843,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -329226,8 +329226,8 @@
       "source_location": {
         "heading": "W-083 - Restart Reconciliation And Safe Child Cold Revival",
         "heading_level": 3,
-        "heading_line": 5887,
-        "line": 5889,
+        "heading_line": 5889,
+        "line": 5891,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -329243,8 +329243,8 @@
       "source_location": {
         "heading": "W-084 - Child Worktree Command FileSafe And Permissions Boundary",
         "heading_level": 3,
-        "heading_line": 5938,
-        "line": 5940,
+        "heading_line": 5940,
+        "line": 5942,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -329260,8 +329260,8 @@
       "source_location": {
         "heading": "W-095 - Project-Scope Worktree Command Payload Definitions",
         "heading_level": 3,
-        "heading_line": 5989,
-        "line": 5991,
+        "heading_line": 5991,
+        "line": 5993,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",
@@ -329277,8 +329277,8 @@
       "source_location": {
         "heading": "W-096 - Managed Planning Paths At Git Effect Boundaries",
         "heading_level": 3,
-        "heading_line": 7976,
-        "line": 7978,
+        "heading_line": 7978,
+        "line": 7980,
         "path": "Plans/WorktreeGitImprovement.md"
       },
       "status": "accepted",

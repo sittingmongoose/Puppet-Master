@@ -2,9 +2,9 @@
 
 Source: `Plans/WorktreeGitImprovement.md`
 
-Source lines: L870-L932
+Source lines: L872-L934
 
-Source SHA256: `5c2ab95d71c8bab0f2a5d0b73dde6fa1be6efa31414bca784d13e761a35af877`
+Source SHA256: `60e62ed4925b7a771400c986da8354caaeb0bc273642e620221b0497aafbe546`
 
 ---
 
@@ -45,7 +45,7 @@ The child-worktree lease is a typed durable Source Control resource coordinated 
 - **Generation and epoch:** the shared lease generation is monotonic for the exact worktree resource identity and remains fenced by holder, epoch, topology generation, and Source Location. Create, attach, renew, result capture, integrate, release, and cleanup compare all applicable fences. A stale holder, generation, epoch, topology, or source identity is rejected without mutation and cannot renew, release, overwrite result custody, or reconcile a replacement lease.
 - **Activation and renewal:** activation requires verified materialization identity plus current shared-runtime topology/resource admission. Renewal is a durable compare-and-swap by the same live holder/runtime identity before `renew_by`; it advances the shared generation and expiry atomically, records the prior generation/epoch, and cannot widen repository, worktree, branch, owner, mode, topology, resource policy, or permission scope. Scope change requires an explicit ownership transfer or new lease.
 - **Expiry:** wall-clock expiry stops new child dispatch and mutations but does not prove owner death, release the branch, delete the worktree, or discard a patch. The worktree remains preserved while the owner record enters reconciliation. Expiry during an in-flight Source Control/FileSafe transaction defers to that owner's journal and fence.
-- **Release:** release is idempotent and generation-checked. It requires a terminal child disposition, durable result/verified-empty custody, explicit integration disposition (`approved_integrated | approved_not_integrated | integration_failed_preserved | rejected_preserved`), and all required holds/refs. Release changes ownership eligibility; it is not physical remove/prune and cannot erase the branch or result artifact.
+- **Release:** release is idempotent and generation-checked. It requires a terminal child disposition, durable result/verified-empty custody, explicit integration disposition (`approved_integrated | approved_not_integrated | integration_failed_preserved | rejected_preserved`), and all required holds/refs. Release changes ownership eligibility; it is not physical remove/prune and cannot erase the branch or result artifact. It is also not record expiry: a run-linked worktree record remains until both the release plus its TTL and run completion plus its TTL have passed, and a runless record keeps the release anchor alone.
 - **Reconciliation:** startup and periodic reconciliation compare the lease, exact topology/source identities, repository common-dir inventory, worktree path/gitdir, branch/OIDs, baseline/result hashes, active Git operation, FileSafe transaction/holds, runtime owner liveness, resource admission, and permission visibility. Worktree-domain findings may include `verified_active`, `renewal_required`, `expired_preserved`, `materialization_missing`, `identity_mismatch`, `partial_creation_preserved`, `result_capture_required`, and `release_ready`; they are inputs to, not replacements for, the shared startup recovery outcomes `resumed | replayed | rolled_back | cleaned | quarantined | manual_recovery_required | terminal_unknown_with_disclosure`. Reconciliation never guesses ownership from directory or branch names and never adopts an unowned worktree without explicit recovery authority. Absence of evidence never becomes success.
 
 ### Integration failure and result survival

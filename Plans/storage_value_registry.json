@@ -191,7 +191,10 @@
     {
       "policy_id": "RP-WORKTREE-TOMBSTONE-365D",
       "retention_mode": "anchored_then_ttl",
-      "anchor_kind": "reference_release",
+      "later_of": [
+        "reference_release",
+        "run_completion"
+      ],
       "retain_indefinitely": false,
       "ttl_seconds": 31536000,
       "source_policy_ref": null,

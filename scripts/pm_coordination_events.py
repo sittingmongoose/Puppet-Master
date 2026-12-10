@@ -890,7 +890,7 @@ def ledger_failures(ledger: dict[str, Any] | None = None, *, root: Path = ROOT) 
             failures.append({"error": "ledger_producer_binding", **label})
         policy = policies.get(prepared["retention_policy_ref"]["policy_id"], {})
         if (policy.get("policy_version") != prepared["retention_policy_ref"]["policy_version"] or not policy.get("hold_eligible")
-                or (policy.get("anchor_kind") == "run_completion" and "run_id" not in row["required_context_fields"])):
+                or ("run_completion" in (policy.get("later_of") or [policy.get("anchor_kind")]) and "run_id" not in row["required_context_fields"])):
             failures.append({"error": "ledger_retention_binding", **label})
         if not {SP320, "Plans/storage-plan.md#SP-278", "Plans/orchestrator-subagent-integration.md#OSI-438"} <= set(row["consumer_contract_refs"]):
             failures.append({"error": "ledger_consumer_refs", **label})

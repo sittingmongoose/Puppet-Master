@@ -2,9 +2,9 @@
 
 Source: `Plans/WorktreeGitImprovement.md`
 
-Source lines: L934-L938
+Source lines: L936-L940
 
-Source SHA256: `5c2ab95d71c8bab0f2a5d0b73dde6fa1be6efa31414bca784d13e761a35af877`
+Source SHA256: `60e62ed4925b7a771400c986da8354caaeb0bc273642e620221b0497aafbe546`
 
 ---
 
