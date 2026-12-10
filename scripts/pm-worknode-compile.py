@@ -6073,10 +6073,11 @@ def binding_excerpt(index: PlanIndex, unit_id: str, needles: Iterable[str] = ())
 
     valid = [(sentence, outside, start, end) for sentence, outside, start, end in pieces
              if usable(sentence, outside)]
+    heading_line = location.get("heading_line") or location.get("line") or 0
     if not valid:
-        return "", 0, False
+        return "", heading_line, False
     if not any(BINDING_VERB.search(outside) for _, outside, _, _ in valid):
-        return "", 0, False
+        return "", heading_line, False
     needle_pos = next((position for position, (sentence, _, _, _) in enumerate(valid)
                        if any(needle in sentence for needle in wanted)), None)
     anchor_pos = needle_pos
@@ -7258,8 +7259,9 @@ def registry_selection_uncached(index: PlanIndex, entry: dict[str, Any],
             chosen.append(position)
             resolved.update(hit)
     family_names = {event_type for citer in entry["citers"] for event_type in index.unit_families(citer)}
+    registry_names = {value for identity, _, _ in rows for value in identity}
     named_missing = [f"{base}@{revision}" for base, revision in wanted.items()
-                     if revision is not None
+                     if revision is not None and (base in registry_names or base in family_names)
                      and not any(base in identity and row_revision == revision
                                  for identity, row_revision, _ in rows)]
     unresolved = sorted((family_names - resolved) | set(named_missing))
@@ -8110,7 +8112,7 @@ def label_own_block(joined: str, owner: str) -> str:
     at = joined.find(f"### {owner} (")
     if at < 0:
         return ""
-    later = re.search(r"(?m)^### [A-Z][A-Z0-9]*-\d+[A-Za-z]? \(|^## ", joined[at + 4:])
+    later = re.search(PACKET_BLOCK_START, joined[at + 4:])
     return joined[at:at + 4 + later.start()] if later else joined[at:]
 
 
