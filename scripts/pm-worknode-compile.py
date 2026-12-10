@@ -5912,23 +5912,50 @@ def split_packet(worknode_id: str, text: str,
         if current:
             chunks.append(current)
         pieces.extend(chunks)
-    parts: list[list[str]] = [[]]
-    size = 0
-    for block in pieces:
-        held = utf8_len(block)
-        if parts[-1] and size + held > ceiling - 1024:
-            parts.append([])
-            size = 0
-        parts[-1].append(block)
-        size += held
+
+    def pack(reserve: int) -> list[list[str]]:
+        packed: list[list[str]] = [[]]
+        held_size = 0
+        for block in pieces:
+            held = utf8_len(block)
+            if packed[-1] and held_size + held > ceiling - reserve:
+                packed.append([])
+                held_size = 0
+            packed[-1].append(block)
+            held_size += held
+        return packed
+
+    def continuation(worknode_id: str, count: int) -> str:
+        names = [f"{worknode_id}.context-{number}.md" for number in range(2, count + 1)]
+        return (PACKET_CONTINUED + ", ".join(names) + " (same folder); read them with this file: the "
+                f"packet is over the {ceiling:,}-byte ceiling, so it continues there at a block boundary.\n")
+
+    parts = pack(1024)
     if len(parts) == 1:
         return text, []
+    for _ in range(12):
+        reserve = utf8_len(continuation(worknode_id, len(parts)))
+        repacked = pack(reserve)
+        if len(repacked) == len(parts):
+            parts = repacked
+            break
+        parts = repacked
+        if len(parts) == 1:
+            return text, []
     names = [f"{worknode_id}.context-{number}.md" for number in range(2, len(parts) + 1)]
     title, line_end, rest = "".join(parts[0]).partition("\n")
-    main = (title + line_end + PACKET_CONTINUED + ", ".join(names) + " (same folder); read them with this file: the "
-            f"packet is over the {ceiling:,}-byte ceiling, so it continues there at a block boundary.\n" + rest)
+    main = title + line_end + continuation(worknode_id, len(parts)) + rest
+    header_len = len(f"# Context for {worknode_id}, continued (, after {worknode_id}.context.md)\n\n")
     companions = [(name, f"# Context for {worknode_id}, continued ({name}, after {worknode_id}.context.md)\n\n"
                    + "".join(part)) for name, part in zip(names, parts[1:])]
+    for index_name, (_, body) in enumerate(companions):
+        extra = utf8_len(body) - (header_len + utf8_len(names[index_name]))
+        if utf8_len(body) > ceiling and extra > 0:
+            moved = "".join(parts[index_name + 1])[-extra:]
+            parts[index_name + 1][-1] = parts[index_name + 1][-1][:len(parts[index_name + 1][-1]) - len(moved)] if moved else parts[index_name + 1][-1]
+            parts[index_name + 2 if index_name + 2 < len(parts) else index_name + 1].insert(0, moved) if index_name + 2 < len(parts) else None
+            companions = [(name, f"# Context for {worknode_id}, continued ({name}, after {worknode_id}.context.md)\n\n"
+                           + "".join(part)) for name, part in zip(names, parts[1:])]
     return main, companions
 
 

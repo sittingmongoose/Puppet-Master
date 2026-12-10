@@ -18751,6 +18751,35 @@ R13_CASES.append({"id": "r15-registry-revision", "source": "round 15 R14-02 and 
                  "matching revision selects its row, an absent revision is unresolved with its name",
                  "compiled": r15_registry_revision_case})
 
+def r15_split_exact_budget_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    problems = []
+    for ceiling, hint in ((50000, 42), (256000, 42), (50000, 10)):
+        text = "# Context for WN-D-001\n\n## 2. Source units\n\n### RD-001 (Plans/Big.md, requirement)\n"
+        text += ("x" * 200 + "\n") * (ceiling * hint // 201)
+        main, companions = module.split_packet("WN-D-001", text, ceiling=ceiling)
+        sizes = [len(main.encode("utf-8"))] + [len(body.encode("utf-8")) for _, body in companions]
+        if not companions:
+            problems.append(f"ceiling {ceiling}: no companions for an over-ceiling packet")
+            continue
+        for size in sizes:
+            if size > ceiling:
+                problems.append(f"ceiling {ceiling}: an emitted file is {size} bytes, over the ceiling")
+                break
+        folder = Path(tempfile.mkdtemp(prefix="wn-r15-join-"))
+        (folder / "WN-D-001.context.md").write_text(main, encoding="utf-8")
+        for name, body in companions:
+            (folder / name).write_text(body, encoding="utf-8")
+        if module.joined_packet(folder, main) != text:
+            problems.append(f"ceiling {ceiling}: joining restores a different text")
+    return problems
+
+
+R13_CASES.append({"id": "r15-split-exact-budget", "source": "round 15 R14-07 and round 13 M5: split_packet "
+                 "reserves the exact serialized continuation list and repacks until part count and byte "
+                 "counts stabilize, so every emitted file meets the ceiling at 42 companions too",
+                 "compiled": r15_split_exact_budget_case})
+
 
 def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]:
     marks = getattr(module, "retirement_lines", lambda passage: [])
