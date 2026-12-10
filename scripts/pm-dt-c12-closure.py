@@ -43,12 +43,12 @@ def main():
     check(schema['invalid'] == 0, 'schema-boundary exact first refusals')
     check(schema['uncontrolled_rules'] == 0, 'every local covering schema has a validated control')
     original_read = dt.historical_read
-    def observe(c, a, b, e, schemas, context):
+    def observe(c, a, b, e, schemas, context, *, verified_attempt_facts=()):
         before = dt.retained_store_snapshot()
         trace, old = [], dt.RECORDER
         dt.RECORDER = trace
         try:
-            result = original_read(c, a, b, e, schemas, context)
+            result = original_read(c, a, b, e, schemas, context, verified_attempt_facts=verified_attempt_facts)
         finally:
             dt.RECORDER = old
         after = dt.retained_store_snapshot()
@@ -76,8 +76,10 @@ def main():
             ledger.append(dict(family=name, case='semantic/' + case['case'], expected=expected, actual=actual,
                                control=control, status=status))
             check(status == 'KILLED', name + ': exact semantic ' + case['case'])
+        routed_fixture_facts = dt.verified_fixture_attempt_facts(f, 'batch_url_1')
         for case in f.get('source_join_negatives', []):
-            actual = dt.source_valid(c, case['prepared'], case['completed'], case['event'], inputs['schemas'])
+            actual = dt.source_valid(c, case['prepared'], case['completed'], case['event'], inputs['schemas'],
+                                     verified_attempt_facts=routed_fixture_facts)
             expected = case['expected']
             status = 'KILLED' if actual == expected else 'INVALID'
             ledger.append(dict(family=name, case='source_join/' + case['case'], expected=expected, actual=actual, status=status))
