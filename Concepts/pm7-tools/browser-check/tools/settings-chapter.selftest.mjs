@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { runInNewContext } from 'node:vm';
 import { readdirSync, readFileSync } from 'node:fs';
-import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, scaleNote, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, flingJump, jumpStillVerdict, jumpStillWorst, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
+import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, scaleNote, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, flingJump, jumpStillVerdict, jumpStillWorst, jumpRecalcs, jumpRecalcVerdict, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
 import { encodePng, decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 const uncomment = (src) => src.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
 	(token) => token.startsWith('/') ? token.replace(/[^\n]/g, ' ') : token);
@@ -566,7 +566,7 @@ const modeSpread = (img, rect) => {
 		const rect = { top: box.y, bottom: box.y + box.height, height: box.height, left: box.x, width: box.width, right: box.x + box.width };
 		const generalBox = { ...box, y: box.y - 38 };
 		const sc = { id: 'settings-document', scrollTop: 0, scrollHeight: 2800, clientHeight: 912,
-			getBoundingClientRect: () => rect, querySelectorAll: () => [] };
+			getBoundingClientRect: () => rect, querySelectorAll: () => [], addEventListener: () => {} };
 		const terminal = { getBoundingClientRect: () => ({ top: box.y + 500, bottom: box.y + 600, height: 100 }), querySelector: () => ({}) };
 		const last = { closest: () => ({ getBoundingClientRect: () => rect }), dataset: { workspaceMounted: 'false' } };
 		const root = {
@@ -936,12 +936,14 @@ const modeSpread = (img, rect) => {
 	assert.match(code, /\nroot\.addEventListener\('wheel', \(\) => \{ o55fsEdge = null; o55fsEdgeHeld = null; o55fsStepAt = -Infinity; \}, \{ capture: true, passive: true \}\);\n/, 'a wheel ends them');
 	assert.match(code, /\nroot\.addEventListener\('pointerdown', \(\) => \{ o55fsEdge = null; o55fsEdgeHeld = null; o55fsStepAt = -Infinity; \}, \{ capture: true, passive: true \}\);\n/, 'a pointer press ends them');
 	// the scroll handler: the take-over first, then r6's wheel mount or the step keys' look-ahead, then the fills and shows
-	assert.match(code, /root\.addEventListener\('scroll', e => \{\n  const sc = e\.target;\n  if \(sc\.id !== 'settings-document'\) \{ o55fsEdge = null; return; \}\n  o55fsEdgeScroll\(sc\);\n  const jumped = o55fsJumpedSinceLastScroll\(sc\);\n  if \(o55fsWheeling\(\)\) o55fsMountNear\(sc\);\n  else if \(o55fsStepping\(\)\) o55fsMountNear\(sc, o55fsStepDir\);\n  if \(jumped\) \{ o55fsFillAndShowInView\(sc\); o55fsRevealInView\(sc\); o55fsHoldAfterLayout\(sc\); o55fsFillNearAfterFrame\(sc\); \}\n  else \{ o55fsFillNear\(sc\); o55fsShowNear\(sc\); \}\n  o55fsScrollTops\.set\(sc, sc\.scrollTop\);\n\}, true\);/, 'the scroll handler: another scroller ends the note; the take-over, the wheel or step mount, then the fills and shows before the frame: a jump of half a view or more fills and shows only what is in the view, repeated until neither changes anything, and holds the reading line once the jump frame is laid out, and fills the view around it after the frame (FO-265)');
+	assert.match(code, /root\.addEventListener\('scroll', e => \{\n  const sc = e\.target;\n  if \(sc\.id !== 'settings-document'\) \{ o55fsEdge = null; return; \}\n  o55fsEdgeScroll\(sc\);\n  const jumped = o55fsJumpedSinceLastScroll\(sc\);\n  if \(o55fsWheeling\(\)\) o55fsMountNear\(sc\);\n  else if \(o55fsStepping\(\)\) o55fsMountNear\(sc, o55fsStepDir\);\n  if \(jumped && o55fsHoldAfterLayout\(sc\)\) \{ o55fsScrollTops\.set\(sc, sc\.scrollTop\); o55fsJumpFill\(sc\); o55fsFillNearAfterFrame\(sc\); return; \}\n  if \(jumped\) \{ o55fsFillAndShowInView\(sc\); o55fsRevealInView\(sc\); o55fsFillNearAfterFrame\(sc\); \}\n  else \{ o55fsFillNear\(sc\); o55fsShowNear\(sc\); \}\n  o55fsScrollTops\.set\(sc, sc\.scrollTop\);\n\}, true\);/, 'the scroll handler: another scroller ends the note; the take-over, the wheel or step mount, then the fills and shows before the frame: a jump of half a view or more reads the scroll position once before any write, makes the planned fills and shows for the view in one pass with no read after a write (FO-265 C2), has them checked and mended once the jump frame is laid out, where the reading line is held, and fills the view around it after the frame; without a ResizeObserver it fills and shows only what is in the view, repeated until neither changes anything (FO-265)');
+	assert.match(code, /if \(!s \|\| !s\.isConnected\) return;\n    if \(o55fsJumpMissed\(s\)\) o55fsJumpMend\(s\);\n    o55fsScrollTops\.set\(s, s\.scrollTop\);\n    if \(o55fsHoldsWheelJump\(\)\) PLACE\.hold\('read'\);/, 'the jump frame\'s layout checks the planned fills (pending rows, head spacers, tail gaps, skipped and unjudged sections, unrevealed blocks in view) and mends any miss before the hold, so nothing in view is left unfilled (FO-265 C2)');
 	assert.match(code, /function o55fsFillAndShowInView\(sc\) \{\n  for \(let round = 0; round < 4; round\+\+\) \{\n    const filled = o55fsFillNear\(sc, 0, true\), shown = o55fsShowNear\(sc\);\n    if \(!filled && !shown\) return;\n  \}\n\}/, 'fill and show repeat together: a section the show lays out can pull a pending list into the view (FO-265)');
 	{
 		const fill = fn('o55fsFill'), near = fn('o55fsFillNear'), rests = fn('o55fsFillRestsInView');
-		assert.match(fill, /const part = take != null && nodes\.filter\(n => n\.nodeType === 1\)\.length > take;\n  if \(part\) \{ p\.rest = \{ list, nodes \}; list\.replaceChildren\(\.\.\.o55fsTake\(nodes, take\)\); list\.removeAttribute\(O55FS_ATTR\); \}/, 'a jump\'s fill puts in only the rows down to the view\'s foot when the list has more, keeps the rest in page order on the pending entry and keeps the list\'s estimated height (FO-265 (ii))');
-		assert.match(fill, /if \(rest && rest\.list\.isConnected && sec && sec\.contains\(rest\.list\)\) \{\n    if \(take != null\) return false;\n    o55fs\.pending\.delete\(id\);\n    rest\.list\.append\(\.\.\.rest\.nodes\.splice\(0\)\);/, 'any later fill of that section appends the rest in order, so the list ends as the full fill draws it; another jump\'s fill leaves it');
+		assert.match(fill, /const count = nodes\.filter\(n => n\.nodeType === 1\)\.length, span = typeof take === 'number' \? \{ from: 0, to: take \} : take;\n  const from = span \? Math\.min\(Math\.max\(0, span\.from\), count\) : 0, to = span \? Math\.min\(count, Math\.max\(from, span\.to\)\) : count;\n  if \(from > 0 \|\| to < count\) \{\n    const head = from \? o55fsTake\(nodes, from\) : null, spacer = head && o55fsSpacer\(from\), shown = o55fsTake\(nodes, to - from\);\n    p\.rest = \{ list, nodes, head: head && \{ spacer, nodes: head \} \};\n    list\.replaceChildren\(\.\.\.\(spacer \? \[spacer\] : \[\]\), \.\.\.shown\); list\.removeAttribute\(O55FS_ATTR\);\n  \}/, 'a jump\'s fill puts in only the rows from just above the view to the view\'s foot when the list has more (a number takes rows from the first), stands one estimated-height spacer in for the rows above, keeps both ends in page order on the pending entry and keeps the list\'s estimated height (FO-265 (ii), C2)');
+		assert.match(code, /function o55fsSpacer\(rows\) \{\n  const d = document\.createElement\('div'\);\n  d\.setAttribute\(O55FS_HEAD, ''\); d\.setAttribute\('aria-hidden', 'true'\);\n  d\.style\.height = rows \* o55fsRowH\(\) \+ 'px';\n  return d;\n\}/, 'the spacer for the rows above the view is hidden from assistive technology and as tall as their estimate, so the view does not move when they come in (C2)');
+		assert.match(fill, /if \(rest && rest\.list\.isConnected && sec && sec\.contains\(rest\.list\)\) \{\n    if \(take != null\) return false;\n    o55fs\.pending\.delete\(id\);\n    const head = rest\.head;\n    if \(head && head\.spacer\.isConnected\) head\.spacer\.replaceWith\(\.\.\.head\.nodes\); else if \(head\) rest\.list\.prepend\(\.\.\.head\.nodes\);\n    rest\.list\.append\(\.\.\.rest\.nodes\.splice\(0\)\);/, 'any later fill of that section puts the rows above back in the spacer\'s place and appends the rest in order, so the list ends as the full fill draws it; another jump\'s fill leaves it');
 		assert.match(fill, /p\.rest = null;\n  const list = sec && sec\.querySelector/, 'a rest whose list a redraw replaced is dropped and the new shell is filled in full');
 		assert.match(near, /if \(!p \|\| \(part && p\.rest\) \|\| sec\.closest\('details:not\(\[open\]\)'\)\) continue;/, 'only the jump\'s fill skips a part-filled section; every other fill completes it');
 		assert.match(near, /near\.push\(\[sec\.dataset\.sectionId, part && box\.bottom > view\.bottom \? Math\.ceil\(\(view\.bottom - box\.top\) \/ o55fsRowH\(\)\) \+ 1 : null\]\);/, 'the jump cuts only a section that runs past the view\'s foot, at its estimated rows to the foot plus one');
@@ -1584,4 +1586,39 @@ const modeSpread = (img, rect) => {
 	assert.equal(verdict(blind).ok, false, 'no painted frame sampled after the jump frame is not a pass');
 	assert.equal(jumpStillWorst(view(0), [view(-3), view(-102), view(5)]).at, 1, 'the worst painted frame is the one reported');
 	console.log('PASS FO-265 jump still: every painted frame after the jump frame is judged, not only the samples at 150 ms and after settling');
+}
+{
+	const X = (name, ts, dur, args = {}, tid = 1) => ({ ph: 'X', pid: 1, tid, name, ts, dur, args });
+	const ev = (type, ts, dur) => X('EventDispatch', ts, dur, { data: { type } });
+	const ult = (ts, dur, n, tid = 1) => X('UpdateLayoutTree', ts, dur, { elementCount: n }, tid);
+	const fn = (ts, dur, line) => X('FunctionCall', ts, dur, { data: { functionName: '', lineNumber: line } });
+	const paint = X('Paint', 41000, 500);
+	const base = [ev('wheel', 0, 500), ev('scroll', 10000, 20000), fn(10100, 19000, 7), ult(10200, 800, 90)];
+	const one = jumpRecalcs([...base, ult(31000, 9000, 700), paint]);
+	assert.equal(one.scroll.recalcs, 1, 'the read pass is the scroll event\'s one recalculation');
+	assert.equal(one.recalcs.length, 2, 'and the frame\'s own step is the second');
+	assert.equal(one.forced, 1, 'only the read pass was asked for by script');
+	const pre = { wheel: true, pendingAtWheel: true, handler: 18, built: 24, above: 1, inView: 21, below: 2, aboveIds: { 'editor-terminal-look': 1 } };
+	const v = (c, d = pre) => jumpRecalcVerdict(c, d, 'basic-dark normal');
+	assert.deepEqual(v(one).map((r) => r.ok), [true, true], 'one read pass and the frame\'s own step, one row above the view: passes');
+	const loop = jumpRecalcs([...base, ult(12000, 3000, 1235), ult(16000, 500, 18), ult(31000, 900, 8), paint]);
+	assert.equal(v(loop)[0].ok, false, 'three recalculations inside the scroll event fail');
+	assert.match(v(loop)[0].detail, /3 in the scroll event, 4 from it to the paint/);
+	const later = jumpRecalcs([...base, fn(31000, 3000, 9), ult(31100, 2000, 700), fn(35000, 2000, 11), ult(35100, 1000, 80), ult(38000, 500, 5), paint]);
+	assert.equal(later.scroll.recalcs, 1, 'recalculations in later callbacks are outside the scroll event');
+	assert.equal(v(later)[0].ok, false, 'four up to the paint fail even when the scroll event recalculated once');
+	assert.match(v(later)[0].detail, /forced by FunctionCall@9 at 21\.1 ms/, 'and each names the script that asked for it');
+	const after = jumpRecalcs([...base, ult(31000, 900, 700), paint, ult(50000, 900, 70), ult(52000, 900, 70), ult(54000, 900, 70)]);
+	assert.equal(v(after)[0].ok, true, 'recalculations after the jump frame\'s paint belong to later frames');
+	const other = jumpRecalcs([...base, ult(31000, 900, 700), paint, ult(12000, 500, 5, 2), ult(13000, 500, 5, 2)]);
+	assert.equal(other.recalcs.length, 2, 'another thread\'s recalculations are not the page\'s');
+	assert.equal(v(jumpRecalcs([...base, ult(31000, 900, 700)]))[0].ok, false, 'a trace without the jump frame\'s paint is not a pass');
+	assert.equal(v(jumpRecalcs([ev('wheel', 0, 500)]))[0].ok, false, 'a wheel with no scroll event after it is not a pass');
+	assert.equal(jumpRecalcs([ev('scroll', 10, 5)]), null, 'no wheel in the trace: nothing to judge');
+	assert.equal(v(one, { ...pre, pendingAtWheel: false })[0].ok, false, 'a jump onto rows already filled tests nothing');
+	const tall = { ...pre, built: 55, above: 38, inView: 17, below: 0, aboveIds: { 'editor-terminal-look': 38 } };
+	assert.equal(v(one, tall)[1].ok, false, '38 rows built above the view fail');
+	assert.match(v(one, tall)[1].detail, /38 above the view \(editor-terminal-look 38\)/);
+	assert.equal(v(one, { ...pre, built: 0, above: 0 })[1].ok, false, 'a jump that built no rows did not fill');
+	console.log('PASS FO-265 C2 jump recalculations: the scroll event and the jump frame up to its paint are counted from the trace, and rows built above the view are counted');
 }

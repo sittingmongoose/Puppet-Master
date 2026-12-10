@@ -547,7 +547,7 @@ export function flingVerdict(r, film, route = 'terminal') {
 			detail: !f.frames ? 'no screencast frames' : f.unread ? `${f.frames} screencast frames, not read (no ${input} time, view or document box)` : `${f.frames} frames (${f.after} after the ${input}, largest gap ${f.maxGap} ms, median ${f.median} ms; largest gap from the last source frame to the frame after the first destination frame ${f.spanGap} ms${f.resolved ? '' : ', over three medians or unmeasured: a blank frame could be missing, not judged'}); settled view differs from the source in ${f.moved} of its pixels; settled detail [${(f.settled || []).join(', ')}], ${f.judged} bands in ${f.judgedQuarters} occupied quarters; first destination ${shown(f.dest)}${f.dest && f.dest.bad ? ' BLANK' : ''}; ${f.bad.length} blank or unfilled frame(s) from commit${f.bad.length ? ': ' + f.bad.slice(0, 8).map(shown).join('; ') : ''}; estimated unwitnessed capture intervals ${f.unwitnessed ?? 'unknown'}. An accepted gap can hide a blank shorter than about two capture intervals. The shortest observed real blank was one display frame.` }
 	].concat(R.input === 'wheel' ? [{ each: true, name: `FO-265 the wheel's move is on screen within ${FLING_PRESENT_MS} ms of its delivery (screencast: the first frame that shows it)`,
 		ok: !!f.shown && !f.unread && f.shown.dt <= FLING_PRESENT_MS,
-		detail: !f.frames ? 'no screencast frames' : f.unread ? 'not read' : f.shown ? `first frame that shows the move at ${f.shown.dt} ms after the wheel (frame ${f.shown.i}, capture median ${f.median} ms)` : 'no frame shows the move' }] : []);
+		detail: (!f.frames ? 'no screencast frames' : f.unread ? 'not read' : f.shown ? `first frame that shows the move at ${f.shown.dt} ms after the wheel (frame ${f.shown.i}, capture median ${f.median} ms)` : 'no frame shows the move') + (r.handler != null ? `; the page handled the first scroll event after it in ${r.handler} ms` : '') }] : []);
 }
 /* A blank in any attempt fails. Retry a clean unresolved capture or a Terminal look fill that finished
    between the commit and a real wheel, within the same five-attempt budget. All attempts must witness travel
@@ -1467,6 +1467,7 @@ export function armFling(route) {
 	const scroll=e=>{
 		const sc=e.target;
 		if(sc.id==='settings-document'&&R.wheel&&(R.tops||(R.tops=[])).length<400)R.tops.push(sc.scrollTop);
+		if(sc.id==='settings-document'&&R.wheel&&!R.timed){R.timed=true;const a=performance.now();sc.addEventListener('scroll',()=>{R.handler=Math.round((performance.now()-a)*10)/10;},{once:true});}
 		/* R132-FOLLOWUPS 3: only a scroll after the delivered wheel arms (flingScrollGate mirrors this in node) */
 		if(sc.id!=='settings-document'||!R.committed||!R.wheel||R.sampled||R.armed||Math.abs(sc.scrollTop-R.start)<R.height)return;
 		R.armed=true;
@@ -2053,6 +2054,111 @@ export async function jumpStillRoute(t, surface) {
 		for (const row of jumpStillVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
 	}
 }
+export const JUMP_RECALC = { forced: 1, frame: 3, above: 2, wait: 900, cats: ['devtools.timeline'], scripts: ['FunctionCall', 'EventDispatch', 'FireAnimationFrame', 'TimerFire', 'v8.callFunction'], paint: ['PrePaint', 'Paint', 'Layerize', 'Commit'] };
+export function jumpRecalcs(events) {
+	const key = (e) => `${e.pid}:${e.tid}`, ms = (us) => Math.round(us / 100) / 10;
+	const xs = (events || []).filter((e) => e && e.ph === 'X' && typeof e.ts === 'number');
+	const wheel = xs.filter((e) => e.name === 'EventDispatch' && e.args?.data?.type === 'wheel').sort((a, b) => a.ts - b.ts)[0];
+	if (!wheel) return null;
+	const on = xs.filter((e) => key(e) === key(wheel)).sort((a, b) => a.ts - b.ts);
+	const scroll = on.find((e) => e.name === 'EventDispatch' && e.args?.data?.type === 'scroll' && e.ts > wheel.ts);
+	if (!scroll) return { scroll: null, painted: false, recalcs: [], forced: 0, elements: 0 };
+	const end = scroll.ts + (scroll.dur || 0), paint = on.find((e) => JUMP_RECALC.paint.includes(e.name) && e.ts >= end);
+	const until = paint ? paint.ts : end;
+	const scripts = on.filter((e) => JUMP_RECALC.scripts.includes(e.name) && e.ts < until && e.ts + (e.dur || 0) > scroll.ts);
+	const recalcs = on.filter((e) => e.name === 'UpdateLayoutTree' && e.ts >= scroll.ts && e.ts < until).map((u) => {
+		const outer = scripts.filter((s) => s.ts <= u.ts && u.ts + (u.dur || 0) <= s.ts + (s.dur || 0)).sort((a, b) => (a.dur || 0) - (b.dur || 0))[0];
+		const d = outer?.args?.data || {};
+		return { at: ms(u.ts - scroll.ts), ms: ms(u.dur || 0), elements: u.args?.elementCount ?? null, forced: !!outer, inScroll: u.ts + (u.dur || 0) <= end, by: outer ? `${d.functionName || d.type || outer.name}${d.lineNumber != null ? '@' + d.lineNumber : ''}` : null };
+	});
+	const inScroll = (u) => u.ts + (u.dur || 0) <= end;
+	const mine = on.filter((e) => e.name === 'UpdateLayoutTree' && e.ts >= scroll.ts && inScroll(e)).length;
+	return { scroll: { ms: ms(scroll.dur || 0), recalcs: mine }, painted: !!paint, frameMs: ms(until - scroll.ts), recalcs, forced: recalcs.filter((r) => r.forced).length, elements: recalcs.reduce((a, r) => a + (r.elements || 0), 0) };
+}
+export function jumpRecalcVerdict(c, dom, label) {
+	const pre = !!dom && dom.wheel && dom.pendingAtWheel === true;
+	const list = c ? c.recalcs.map((r) => `${r.forced ? 'forced by ' + r.by + (r.inScroll ? ' in the scroll event' : '') : 'frame step'} at ${r.at} ms, ${r.ms} ms, ${r.elements ?? '?'} elements`).join('; ') : '';
+	const why = !dom || !dom.wheel ? 'no wheel was seen' : dom.pendingAtWheel !== true ? 'Terminal look had no pending rows at the wheel, so the jump filled nothing' : !c ? 'no wheel in the trace' : !c.scroll ? 'no scroll event after the wheel in the trace' : !c.painted ? 'the jump frame\'s paint is not in the trace' : '';
+	return [
+		{ name: `${label}: FO-265 C2 the jump's scroll event recalculates style at most ${JUMP_RECALC.forced} time(s), and its frame at most ${JUMP_RECALC.frame} times up to the paint`,
+			ok: pre && !!c && !!c.scroll && c.painted && c.scroll.recalcs <= JUMP_RECALC.forced && c.recalcs.length <= JUMP_RECALC.frame,
+			detail: why || `${c.scroll.recalcs} in the scroll event, ${c.recalcs.length} from it to the paint, ${c.forced} of them asked for by script (${c.elements} elements; scroll event ${c.scroll.ms} ms traced, paint ${c.frameMs} ms after it): ${list}` },
+		{ name: `${label}: FO-265 C2 the jump builds at most ${JUMP_RECALC.above} rows above the view`,
+			ok: pre && dom.built > 0 && dom.above <= JUMP_RECALC.above,
+			detail: why || `${dom.built} rows built by the jump: ${dom.above} above the view${dom.above ? ` (${Object.entries(dom.aboveIds).map(([k, v]) => `${k} ${v}`).join(', ')})` : ''}, ${dom.inView} in it, ${dom.below} below; scroll handling ${dom.handler} ms (traced)` }
+	];
+}
+export function jumpRecalcRecorder() {
+	const root = document.getElementById('pm-settings-root'), sc = root.querySelector('#settings-document');
+	const target = root.querySelector('#section-editor-terminal-look');
+	const R = window.__pscRecalc = { wheel: 0, built: null, handler: null, pendingAtWheel: null };
+	const before = new Set(sc.querySelectorAll('.setting-list > .setting-row'));
+	const onWheel = (e) => { if (!e.isTrusted || R.wheel) return; R.wheel = performance.now(); R.pendingAtWheel = !!target && !!target.querySelector('[data-o55-fill="pending"]'); };
+	const onScroll = (e) => {
+		const d = e.target;
+		if (!R.wheel || R.built || !d || d.id !== 'settings-document') return;
+		const a = performance.now();
+		d.addEventListener('scroll', () => { R.handler = Math.round((performance.now() - a) * 10) / 10; R.built = [...d.querySelectorAll('.setting-list > .setting-row')].filter((x) => !before.has(x)); }, { once: true });
+	};
+	window.addEventListener('wheel', onWheel, { capture: true, passive: true });
+	window.addEventListener('scroll', onScroll, true);
+	R.stop = () => { window.removeEventListener('wheel', onWheel, { capture: true }); window.removeEventListener('scroll', onScroll, true); };
+	if (!target) return 0;
+	const b = target.getBoundingClientRect(), v = sc.getBoundingClientRect();
+	return Math.ceil(b.top - v.top + b.height * 0.55);
+}
+export function jumpRecalcBuilt() {
+	const R = window.__pscRecalc;
+	if (!R) return null;
+	R.stop();
+	const sc = document.querySelector('#pm-settings-root #settings-document'), v = sc.getBoundingClientRect();
+	const c = { wheel: !!R.wheel, pendingAtWheel: R.pendingAtWheel, handler: R.handler, built: (R.built || []).length, above: 0, inView: 0, below: 0, aboveIds: {} };
+	for (const x of R.built || []) {
+		if (!x.isConnected) continue;
+		const b = x.getBoundingClientRect(), k = b.bottom <= v.top ? 'above' : b.top >= v.bottom ? 'below' : 'inView';
+		c[k]++;
+		if (k === 'above') { const s = x.closest('[data-section-id]')?.dataset.sectionId || '?'; c.aboveIds[s] = (c.aboveIds[s] || 0) + 1; }
+	}
+	return c;
+}
+export async function jumpRecalcRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const f = await t.app.open({ sandbox: surface === 'sandbox' });
+	await t.app.resetLayout().catch(() => {}); await f.locator('#tab-settings').click(); await t.settle();
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	const link = (ch) => f.locator(`#pm-settings-root .domain-link[data-domain="${ch}"]`).first();
+	for (const look of looks) {
+		await setLookBySetting(t, f, look);
+		if (!(await guardPaintedLook(t, f, look, `${look} ${surface}`))) return;
+		await link('general').click(); await t.page.waitForTimeout(700);
+		const client = await t.page.context().newCDPSession(t.page), events = [];
+		const done = new Promise((res) => client.on('Tracing.tracingComplete', res));
+		client.on('Tracing.dataCollected', (e) => { for (const x of e.value) events.push(x); });
+		let dom = null;
+		try {
+			await client.send('Tracing.start', { traceConfig: { includedCategories: JUMP_RECALC.cats, recordMode: 'recordContinuously' }, transferMode: 'ReportEvents' });
+			await link('code').click();
+			await f.waitForFunction(() => document.querySelector('#pm-settings-root .domain-link.active')?.dataset.domain === 'code' && !!document.querySelector('#pm-settings-root #section-editor-terminal-look'), null, { timeout: 5000 }).catch(() => {});
+			const box = await f.locator('#settings-document').boundingBox();
+			const delta = await f.evaluate(jumpRecalcRecorder);
+			await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
+			await t.page.mouse.wheel(0, delta);
+			await t.page.waitForTimeout(JUMP_RECALC.wait);
+		} finally {
+			await client.send('Tracing.end').catch(() => {});
+			let timer = 0;
+			await Promise.race([done, new Promise((r) => { timer = setTimeout(r, 15000); })]);
+			clearTimeout(timer);
+			await client.detach().catch(() => {});
+		}
+		dom = await f.evaluate(jumpRecalcBuilt).catch(() => null);
+		const c = jumpRecalcs(events);
+		t.log(`${look} ${surface} jump recalcs: ${JSON.stringify({ trace: events.length, ...c, dom })}`);
+		for (const row of jumpRecalcVerdict(c, dom, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
 /* FO-250 round 2 (R149 M1): the long-wheel jump must leave a wheel over a scroller inside the document that contains its
    overscroll to the browser, at that scroller's end too. Main: the AI & Providers and Memory rosters
    (overscroll-behavior: contain) keep a wheel at their end and the document stays still; 07f3a9ef1e jumped the document
@@ -2466,6 +2572,7 @@ export async function chapterLifetimeRoute(t, surface) {
 for (const surface of ['normal', 'sandbox']) {
 	tests[`R93 #4 a fast wheel into lower Code fills visible lists before the frame (${surface})`] = (t) => flingRoute(t, surface, 'terminal');
 	tests[`FO-265 a jump's fill after its frame keeps the landed view still (${surface})`] = (t) => jumpStillRoute(t, surface);
+	tests[`FO-265 C2 a jump recalculates style once in its scroll event and builds no rows above the view (${surface})`] = (t) => jumpRecalcRoute(t, surface);
 	/* FO-245 round 3 (A245 high finding 1): the deep routes onto the chapter's unmounted last page */
 	tests[`R93 #4 a single long wheel to the bottom of a fresh Code & Tools paints its last page (${surface})`] = (t) => flingRoute(t, surface, 'wheel-bottom');
 	/* FO-250: the same two routes with the document scrolling on the compositor, as it always does on macOS (FLING_COMPOSITE) */
