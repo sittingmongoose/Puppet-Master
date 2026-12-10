@@ -17958,6 +17958,165 @@ R13_CASES.append({"id": "r14-binding-not-reference", "source": "round 14 H4: a c
 R13_CASES.append({"id": "r14-brief-keeps-retirement", "source": "round 14 H5: the actual brief entry point keeps "
                  "the generated retirement and scoped-use subsection of the packet it briefs",
                  "compiled": r14_brief_case})
+R14_REPEAT = "The serialized ledger carries the exact durable replay."
+R14_LABEL_PLAN_UNITS = [
+    ("MD-001", "Cut criterion", "The keeper record reads its stored name from the closed intake gate.",
+     "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.",
+     "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this phase."),
+    ("MD-002", "Kept prose", "The keeper record writes its accepted name into the closed intake gate.",
+     "The keeper record holds one refused name at a time.",
+     "Do not create WorkNodes, NodeSeeds, executable queues, or production build tasks from this retired bridge."),
+    ("MD-003", "Second bridge", "The keeper record holds its refused name beside the closed intake gate.",
+     "The keeper record holds one refused name at a time.",
+     "Do not create WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks from this contract unit."),
+]
+R14_CUT_QUOTE = "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created"
+R14_NEG_PREFIX = "Do not create WorkNodes, NodeSeeds, executable queues,"
+
+
+def r14_labels2_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r14-labels2-")
+    doc = "Plans/R14Labels2.md"
+    lines = ["# R14 labels two", "", "## Keeper section", ""]
+    places = {}
+    for unit_id, name, text, criterion, negative in R14_LABEL_PLAN_UNITS:
+        places[unit_id] = r12_unit(lines, unit_id, name, text, [criterion])
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    for unit_id, name, text, criterion, negative in R14_LABEL_PLAN_UNITS:
+        r12_record(root, doc, unit_id, name, text, [criterion], places[unit_id],
+                   {"negative_constraints": [negative]})
+    raw = (root / doc).read_text(encoding="utf-8").split("\n")
+    runs = {
+        "MD-001": f" \u27e6line in acceptance_criteria: \u201c{R14_CUT_QUOTE}\u2026\u201d\u27e7 \u27e6do_not_build | required | firm\u27e7",
+        "MD-002": f" \u27e6line in negative_constraints: \u201c{R14_NEG_PREFIX}\u2026\u201d\u27e7 \u27e6do_not_build | required | firm\u27e7",
+        "MD-003": f" \u27e6line in negative_constraints: \u201c{R14_NEG_PREFIX}\u2026\u201d\u27e7 \u27e6do_not_build | required | firm\u27e7",
+    }
+    for unit_id in sorted(places, key=lambda held: places[held][1], reverse=True):
+        closed = raw.index("```", places[unit_id][1])
+        raw[closed + 1:closed + 1] = [runs[unit_id]]
+    copy_file = root / "r14-labels2.txt"
+    copy_file.write_text(R11_LEGEND_WHOLE + "\n\n" + "\n".join(raw), encoding="utf-8")
+    repeat_doc = "Plans/R14Repeat.md"
+    head_text = R14_REPEAT + " " + R14_REPEAT + " It keeps the old-result."
+    sib_text = R14_REPEAT + " " + R14_REPEAT + " It keeps the new-result."
+    units = [("RP-001", "Repeat head", R13_LABEL_BODY, [R13_LABEL_FIRST_CRITERION],
+              [R13_LABEL_FIRST_CRITERION], {"canonical_text": head_text}),
+             ("RP-002", "Repeat sibling", R13_LABEL_BODY, [R13_LABEL_SECOND_CRITERION],
+              [R13_LABEL_SECOND_CRITERION], {"canonical_text": sib_text})]
+    rp_places = r11_plan(root, repeat_doc, "R14 repeat", [], units, yaml_canonical=True)
+    rraw = (root / repeat_doc).read_text(encoding="utf-8").split("\n")
+    rruns = {
+        "RP-001": (" \u27e6line in canonical_text: \u201cThe serialized ledger\u2026\u201d\u27e7 \u27e6first repeat label\u27e7",),
+        "RP-002": (" \u27e6line in canonical_text: \u201cThe serialized ledger\u2026\u201d\u27e7 \u27e6first occurrence must label\u27e7",
+                    " \u27e6line in canonical_text: \u201cThe serialized ledger\u2026\u201d\u27e7 \u27e6second occurrence verify label\u27e7"),
+    }
+    for unit_id in sorted(rp_places, key=lambda held: rp_places[held][1], reverse=True):
+        closed = rraw.index("```", rp_places[unit_id][1])
+        rraw[closed + 1:closed + 1] = list(rruns[unit_id])
+    repeat_copy = root / "r14-repeat.txt"
+    repeat_copy.write_text(R11_LEGEND_WHOLE + "\n\n" + "\n".join(rraw), encoding="utf-8")
+    manifest = root / "r14-labels2.json"
+    manifest.write_text(json.dumps({doc: {"file": str(copy_file), "sha256": r11_sha(copy_file)},
+                                    repeat_doc: {"file": str(repeat_copy), "sha256": r11_sha(repeat_copy)}}),
+                        encoding="utf-8")
+    index = module.PlanIndex(root, None)
+    unit_ids = [held[0] for held in R14_LABEL_PLAN_UNITS]
+    return {"root": root, "index": index, "manifest": manifest, "doc": doc,
+            "compiled": r11_compile(module, index, root, unit_ids, "r14-labels2", manifest),
+            "shorthand": r11_compile(module, module.PlanIndex(root, None), root, ["RP-001", "RP-002"],
+                                     "r14-repeat", manifest)}
+
+
+def r14_mark_case(found: dict[str, Any], case: str) -> list[str]:
+    held = r13_cached(found, "r14-labels2", lambda: r14_labels2_plan(found["module"]))
+    if held.get("error"):
+        return [f"the round 14 label plan could not be built: {held['error']}"]
+    compiled = held["compiled"]
+    if compiled.get("error"):
+        return [f"the round 14 label plan does not compile: {compiled['error']}"]
+    packet = compiled.get("packet") or ""
+    problems = []
+    if case == "partial":
+        block = r13_unit_block(packet, "MD-001")
+        if "do_not_build" in block:
+            problems.append("a cut criterion sharing a prefix with a printed negative constraint keeps its "
+                            f"do_not_build force label: {block[:400]!r}")
+        if "\u27e6background: boilerplate criterion\u27e7" not in block:
+            problems.append("the truly cut criterion does not carry one boilerplate mark")
+        kept_block = r13_unit_block(packet, "MD-002")
+        if "The keeper record holds one refused name at a time." not in kept_block:
+            problems.append("the neighbouring printed criterion is missing, so the case tests nothing")
+        return problems
+    if case == "negative":
+        for unit_id, _, _, _, full in R14_LABEL_PLAN_UNITS[1:]:
+            block = r13_unit_block(packet, unit_id)
+            if full not in block:
+                problems.append(f"{unit_id}'s truncated prohibition is not printed in full beside its label: "
+                                f"{block[:400]!r}")
+            if f"\u201c{R14_NEG_PREFIX}\u2026\u201d" in block:
+                problems.append(f"{unit_id}'s label quote stays truncated although its full text is its own row")
+        return problems
+    if case == "repeat":
+        shorthand = held["shorthand"]
+        if shorthand.get("error"):
+            return [f"the repeated-line shorthand compile failed: {shorthand['error']}"]
+        spacket = shorthand.get("packet") or ""
+        block = r13_unit_block(spacket, "RP-002")
+        counts = r13_label_counts(shorthand)
+        if "Same text as RP-001, except:" not in block:
+            return ["the repeated sibling is not a shorthand block, so the case tests nothing"]
+        if "first occurrence must label" in block:
+            problems.append("the label of the first repeated occurrence is printed beside the second occurrence "
+                            "the shorthand shows")
+        if "second occurrence verify label" not in block:
+            problems.append("the label of the second repeated occurrence, the one the shorthand shows, is dropped")
+        if counts.get("dropped_shorthand") != 1:
+            problems.append(f"the receipt counts {counts.get('dropped_shorthand')} shorthand drops, not the one "
+                            "first occurrence")
+        return problems
+    if case == "lookup":
+        plain = r11_cli(found["compiler"], ["--root", str(held["root"]), "lookup", "MD-001"])
+        converted = r11_cli(found["compiler"], ["--root", str(held["root"]), "lookup", "MD-001",
+                                                "--converted-plans", str(held["manifest"])])
+        problems = []
+        if converted[0] != 0:
+            problems.append(f"lookup --converted-plans exits {converted[0]}: {converted[1][-1:]}")
+        text = "\n".join(converted[1])
+        if f"\u27e6line in acceptance_criteria: \u201c{R14_CUT_QUOTE}" not in text:
+            problems.append("converted ID lookup does not print the unit's after-fence label group")
+        if R11_LEGEND_WHOLE not in text:
+            problems.append("converted ID lookup does not print the legend")
+        search = r11_cli(found["compiler"], ["--root", str(held["root"]), "lookup", "--search", "closed intake gate",
+                                             "--converted-plans", str(held["manifest"])])
+        stext = "\n".join(search[1])
+        if search[0] != 0:
+            problems.append(f"converted search exits {search[0]}: {search[1][-1:]}")
+        if R11_LEGEND_WHOLE not in stext:
+            problems.append("converted search finds a unit without printing the legend")
+        if "\u27e6" not in stext:
+            problems.append("converted search prints raw plain text without converted labels")
+        acceptance = r11_cli(found["compiler"], ["--root", str(held["root"]), "lookup", "MD-001-A001",
+                                                 "--converted-plans", str(held["manifest"])])
+        atext = "\n".join(acceptance[1])
+        if f"\u27e6line in acceptance_criteria: \u201c{R14_CUT_QUOTE}" not in atext:
+            problems.append("converted acceptance lookup does not print the after-fence label group")
+        return problems
+    raise ValueError(case)
+
+
+R13_CASES.append({"id": "r14-cut-criterion-occurrence", "source": "round 14 M8 (item a): a cut criterion is "
+                 "resolved by its unit and source field, so a shared prefix with a printed constraint does not "
+                 "keep its force label; a complete copy keeps it",
+                 "compiled": lambda found: r14_mark_case(found, "partial")})
+R13_CASES.append({"id": "r14-negative-by-occurrence", "source": "round 14 M9 (item b): a truncated negative "
+                 "label quote is completed from its own unit's row when units share a prefix",
+                 "compiled": lambda found: r14_mark_case(found, "negative")})
+R13_CASES.append({"id": "r14-repeat-occurrence-label", "source": "round 14 M7: a repeated canonical line keeps "
+                 "each after-fence label on its own occurrence in a shorthand block",
+                 "compiled": lambda found: r14_mark_case(found, "repeat")})
+R13_CASES.append({"id": "r14-lookup-after-fence-groups", "source": "round 14 M10 (item c): converted ID, "
+                 "acceptance and search lookup print the after-fence label groups and legend",
+                 "compiled": lambda found: r14_mark_case(found, "lookup")})
 
 
 def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]:

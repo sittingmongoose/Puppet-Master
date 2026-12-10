@@ -6069,6 +6069,7 @@ class ContextRenderer:
             duplicate: list[str] = []
             own = next((number for number, section in enumerate(sections) if section.startswith(f"### {unit_id} (")),
                        None)
+            seen_probes: dict[str, int] = {}
             for run in runs:
                 if RUN_EXCERPT.search(run) and any(run.strip() in section for section in sections):
                     duplicate.append(run)
@@ -6076,8 +6077,16 @@ class ContextRenderer:
                 probe = run_probe(run)
                 target = None
                 if probe:
+                    occurrence = seen_probes.get(probe, 0)
+                    seen_probes[probe] = occurrence + 1
+                    source_text = " ".join(self.index.text(unit_id).split()) if unit_id in self.index.units else ""
+                    source_count = source_text.count(probe) if probe else 0
                     if own is not None and probe in stripped[own]:
-                        target = own
+                        places = [at for at in range(len(stripped[own]))
+                                  if stripped[own].startswith(probe, at)]
+                        target = None if source_count > 1 and occurrence >= len(places) else own
+                    elif source_count > 1:
+                        target = None
                     else:
                         target = next((number for number, text in enumerate(stripped) if probe in text), None)
                 if target is None:
@@ -6315,10 +6324,23 @@ class ContextRenderer:
         displayed = [(j1, j2) for _, _, j1, j2 in self.index.text_cost.expanded_ranges(head, unit_id) if j2 > j1]
         flat_criteria = [" ".join(strip_converted_labels(text).split()) for text in criteria]
         starts = {}
+        cursors: dict[str, int] = {}
         for run in other:
             if fence_field(run) == "canonical_text":
                 probe = run_probe(run, 1)
-                starts[run] = find_words(tokens, probe.split()) if probe else None
+                if not probe:
+                    starts[run] = None
+                    continue
+                words = probe.split()
+                at = cursors.get(probe, 0)
+                found_at = None
+                for position in range(at, len(tokens)):
+                    if tokens[position:position + len(words)] == words:
+                        found_at = position
+                        break
+                starts[run] = found_at
+                if found_at is not None:
+                    cursors[probe] = found_at + 1
         canonical: list[str] = []
         after_criteria: list[str] = []
         dropped: list[str] = []
@@ -7923,24 +7945,66 @@ def negative_constraint_texts(index: PlanIndex) -> list[tuple[str, str]]:
 def mark_cut_criteria(index: PlanIndex, sections: list[str]) -> list[str]:
     portable = " ".join(strip_converted_labels("\n".join(sections)).split())
     texts = negative_constraint_texts(index)
+    unit_headings = re.compile(r"(?m)^### ([A-Z][A-Z0-9]*-\d+[A-Za-z]?|DL-\d+) \(")
 
-    def acceptance(match: re.Match[str]) -> str:
+    def owner_before(section: str, at: int) -> str | None:
+        found = None
+        for match in unit_headings.finditer(section[:at]):
+            found = match.group(1)
+        return found
+
+    def acceptance_at(section: str, match: re.Match[str]) -> str:
         labels = LABEL_TOKEN.findall(match.group("tail"))
         forced = [label for label in labels if not label.startswith("\u27e6background")]
-        if not forced or " ".join(match.group("quote").removesuffix("\u2026").split()) in portable:
+        if not forced:
+            return match.group(0)
+        quote_flat = " ".join(match.group("quote").removesuffix("\u2026").split())
+        complete = not match.group("quote").endswith("\u2026")
+        owner = owner_before(section, match.start())
+        printed = False
+        if owner is not None and owner in index.units:
+            own_criteria = [" ".join(criterion_text(item).split())
+                            for item in index.units[owner].get("acceptance_criteria") or []]
+            matched = [text for text in own_criteria if text == quote_flat or text.startswith(quote_flat)]
+            if len(matched) == 1:
+                full = matched[0]
+                block_at = section.find(f"### {owner} (")
+                block = section[block_at:] if block_at >= 0 else section
+                flat_block = " ".join(strip_converted_labels(block).split())
+                printed = (f"- {full}" in flat_block or (complete and full in flat_block)
+                           or f"- {full}" in portable)
+            else:
+                printed = False
+        else:
+            printed = complete and quote_flat in portable
+        if printed:
             return match.group(0)
         kept = [BOILERPLATE_CRITERION_MARK if label in forced else label for label in labels]
         return match.group(1) + "".join(" " + label for label in kept)
 
-    def negative(match: re.Match[str]) -> str:
+    def negative_at(section: str, match: re.Match[str]) -> str:
         quote = match.group("quote")
         if not quote.endswith("\u2026"):
             return match.group(0)
         prefix = " ".join(quote.removesuffix("\u2026").split())
+        owner = owner_before(section, match.start())
+        if owner is not None and owner in index.units:
+            own = [plain_text(item) for item in index.units[owner].get("negative_constraints") or []]
+            own_found = [plain for plain in own
+                         if " ".join(plain.split()) != prefix and " ".join(plain.split()).startswith(prefix)]
+            if len(own_found) == 1:
+                return match.group(1) + own_found[0] + match.group(3)
+            if own_found:
+                return match.group(0)
         found = [plain for flat, plain in texts if flat != prefix and flat.startswith(prefix)]
         return match.group(0) if len(found) != 1 else match.group(1) + found[0] + match.group(3)
 
-    return [NEGATIVE_LABEL_LINE.sub(negative, ACCEPTANCE_LABEL_LINE.sub(acceptance, section)) for section in sections]
+    rendered: list[str] = []
+    for section in sections:
+        section = NEGATIVE_LABEL_LINE.sub(lambda m: negative_at(section, m), section)
+        section = ACCEPTANCE_LABEL_LINE.sub(lambda m: acceptance_at(section, m), section)
+        rendered.append(section)
+    return rendered
 
 
 def assemble_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[str, str], budget: int,
@@ -12621,6 +12685,9 @@ def lookup_text(index: PlanIndex, ids: list[str], pattern: str | None, doc: str 
             criterion = (converted_criterion(index, record["plan_unit_id"], record["criterion"], converted, stats)
                          if converted is not None else record["criterion"])
             out.append(f"{wanted} (of {record['plan_unit_id']}): {criterion}")
+            if converted is not None and record["plan_unit_id"] in index.units:
+                _, fence_runs = converted.after_unit_fence(index, record["plan_unit_id"])
+                out.extend(run.lstrip("\n") for run in fence_runs)
             shown_docs.append(record["owner_doc"])
             continue
         if wanted not in index.units:
@@ -12634,6 +12701,8 @@ def lookup_text(index: PlanIndex, ids: list[str], pattern: str | None, doc: str 
         else:
             shown_words, _ = converted_unit_text(index, wanted, converted)
             out.append(shown_words.strip())
+            _, fence_runs = converted.after_unit_fence(index, wanted)
+            out.extend(run.lstrip("\n") for run in fence_runs)
         if unit["owner_doc"] not in shown_docs:
             shown_docs.append(unit["owner_doc"])
         out.append("Acceptance units:")
@@ -12654,11 +12723,28 @@ def lookup_text(index: PlanIndex, ids: list[str], pattern: str | None, doc: str 
         for unit_id in sorted(index.units, key=index.order.__getitem__):
             if doc and Path(index.units[unit_id]["owner_doc"]).name != Path(doc).name:
                 continue
+            hit_line = None
             for line in index.text(unit_id).splitlines():
                 if expression.search(line):
-                    out.append(f"{unit_id} ({index.units[unit_id]['owner_doc']}, {index.kind(unit_id)}): {line.strip()[:240]}")
-                    found += 1
+                    hit_line = line
                     break
+            if hit_line is None:
+                continue
+            shown_line = hit_line.strip()[:240]
+            if converted is not None:
+                owner_doc = index.units[unit_id]["owner_doc"]
+                if owner_doc not in shown_docs:
+                    shown_docs.append(owner_doc)
+                quote = converted.quote(owner_doc, hit_line.strip(),
+                                        converted_unit_spans(index, unit_id))
+                if quote.matched():
+                    shown_line = quote.render()[:800]
+                _, fence_runs = converted.after_unit_fence(index, unit_id)
+                out.append(f"{unit_id} ({owner_doc}, {index.kind(unit_id)}): {shown_line}")
+                out.extend(run.lstrip("\n") for run in fence_runs)
+            else:
+                out.append(f"{unit_id} ({index.units[unit_id]['owner_doc']}, {index.kind(unit_id)}): {shown_line}")
+            found += 1
             if found >= limit:
                 out.append(f"stopped at {limit} units; narrow the pattern or pass --doc")
                 break
