@@ -17744,6 +17744,153 @@ def r14_localref_case(found: dict[str, Any]) -> list[str]:
 R13_CASES.append({"id": "r14-inline-localref-lint", "source": "round 14 H2: an inline schema whose payload is a "
                  "valid local $ref lints through the same resolver as an external schema and never crashes",
                  "compiled": r14_localref_case})
+R14_RECEIPT_SCHEMA = {"$schema": "https://json-schema.org/draft/2020-12/schema",
+                     "$id": "pm.r14.receipt.v1", "type": "object", "additionalProperties": False,
+                     "$defs": {"AppendReceipt": {"type": "object", "additionalProperties": False,
+                                                 "required": ["event_id", "sequence_id", "acknowledged_at_utc"],
+                                                 "properties": {"event_id": {"type": "string"},
+                                                              "sequence_id": {"type": "integer"},
+                                                              "acknowledged_at_utc": {"type": "string"}}},
+                               "other_record": {"type": "object", "properties": {"other_id": {"type": "string"}}}}}
+R14_STORAGE_REGISTRY = {"families": [{"family_id": "keeper.other_family", "schema_version": "1"},
+                                     {"family_id": "event_append_receipt_custody", "schema_version": "2.0.0",
+                                      "key_shape": "event_append_receipt_custody.v1:{storage_instance_id}"}]}
+R14_SPLIT_TEXT = ("Storage retains the exact first successful eleven-field AppendReceipt in the canonical "
+                  "event_append_receipt_custody family. The custody row keeps every receipt term durable.")
+R14_BINDING_TEXT = ("The keeper grants drafting only to the named families under reuse-first and review limits. "
+                    "Each owner must reuse existing definitions first and label new ones. "
+                    "| `keeper.writer_lease.granted` | A process received permission. | "
+                    "`MAIN:Plans/r14_cards.schema.json:385-400`; "
+                    "| `keeper.writer_lease.lost` | A process lost permission. | "
+                    "The grant admits no new event and skips no requirement.")
+
+
+def r14_split_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r14-split-")
+    (root / "Plans/r14_cards.schema.json").write_text(json.dumps(R14_RECEIPT_SCHEMA, indent=1) + "\n",
+                                                      encoding="utf-8")
+    (root / "Plans/storage_value_registry.json").write_text(
+        json.dumps(R14_STORAGE_REGISTRY, indent=1) + "\n", encoding="utf-8")
+    doc = "Plans/R14Split.md"
+    lines = ["# R14 split", "", "## Keeper section", ""]
+    place = r12_unit(lines, "R14-201", "Split keeper", R14_SPLIT_TEXT, [R12_REAL_CRITERION])
+    binding_place = r12_unit(lines, "R14-202", "Grant keeper", R14_BINDING_TEXT, [R12_REAL_CRITERION])
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    r12_record(root, doc, "R14-201", "Split keeper", R14_SPLIT_TEXT, [R12_REAL_CRITERION], place,
+               {"validation_surfaces": ["Plans/r14_cards.schema.json", "Plans/storage_value_registry.json"]})
+    r12_record(root, doc, "R14-202", "Grant keeper", R14_BINDING_TEXT, [R12_REAL_CRITERION], binding_place, {})
+    index = module.PlanIndex(root, None)
+    return {"root": root, "index": index,
+            "compiled": r11_compile(module, index, root, ["R14-201"], "r14-split", None),
+            "cut": r11_compile(module, index, root, ["R14-201", "R14-202"], "r14-split-cut", None, budget=1)}
+
+
+def r14_split_case(found: dict[str, Any]) -> list[str]:
+    held = r13_cached(found, "r14-split", lambda: r14_split_plan(found["module"]))
+    if held.get("error"):
+        return [f"the split-citation plan could not be built: {held['error']}"]
+    compiled = held["compiled"]
+    if compiled.get("error"):
+        return [f"the split-citation plan does not compile: {compiled['error']}"]
+    packet = compiled.get("packet") or ""
+    entry = ((compiled.get("receipt") or {}).get("worknodes") or [{}])[0]
+    problems = []
+    card = r13_card_of(packet, "Schema card: Plans/r14_cards.schema.json")
+    if "AppendReceipt [named by the citing text]" not in card:
+        problems.append("the schema card lists the named AppendReceipt as unnamed: the name in one fragment of "
+                        f"the citing unit does not reach the card for the path another fragment cites: {card[:300]!r}")
+    if "required [event_id, sequence_id, acknowledged_at_utc]" not in card:
+        problems.append("the AppendReceipt card does not print its required field list")
+    registry = r13_card_of(packet, "Registry card: Plans/storage_value_registry.json")
+    if "event_append_receipt_custody" not in registry or "key_shape" not in registry:
+        problems.append(f"the registry card omits the exact custody row named in another fragment: {registry[:300]!r}")
+    cards = entry.get("schema_cards") or {}
+    if any(item.get("registry") == "Plans/storage_value_registry.json"
+           and item.get("name") == "event_append_receipt_custody" for item in cards.get("unresolved_registry_entries") or []):
+        problems.append("the exact custody row is recorded unresolved although the registry holds it")
+    return problems
+
+
+def r14_binding_ref_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    held = r13_cached(found, "r14-split", lambda: r14_split_plan(module))
+    if held.get("error"):
+        return [f"the split-citation plan could not be built: {held['error']}"]
+    index = held["index"]
+    problems = []
+    for needles in ((), ["Plans/r14_cards.schema.json"], ["Plans/r14_cards.schema.json:385-400"]):
+        sentence, _ = module.binding_sentence(index, "R14-202", needles)
+        if sentence.startswith("`MAIN:") or "|" in sentence or "385-400" in sentence:
+            problems.append(f"with needles {needles} the binding sentence is only a reference: {sentence!r}")
+        if "must reuse existing definitions first" not in sentence and "only to the named families" not in sentence:
+            problems.append(f"with needles {needles} the binding sentence is not the grant with its limits: {sentence!r}")
+    return problems
+
+
+R14_RETIRED_LINE = "- The separate `old.name` name is retired, with no alias; live writes use `new_name` instead."
+R14_SCOPED_LINE = ("- Generation-1 `GenOneRecord` remains separate reader compatibility; the first writer uses "
+                   "`GenTwoFrame` only.")
+
+
+def r14_brief_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r14-brief-")
+    doc = "Plans/R14Brief.md"
+    lines = ["# R14 brief", "", R14_RETIRED_LINE, "", R14_SCOPED_LINE, "", "## Keeper section", ""]
+    text = "The brief keeper writes `new_name` on every record it keeps."
+    place = r12_unit(lines, "R14-301", "Brief keeper", text, [R12_REAL_CRITERION])
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    r12_record(root, doc, "R14-301", "Brief keeper", text, [R12_REAL_CRITERION], place,
+               {"preserved_exact_tokens": ["new_name", "old.name", "GenOneRecord"]})
+    index = module.PlanIndex(root, None)
+    plain = r11_compile(module, index, root, ["R14-301"], "r14-brief-plain", None)
+    return {"root": root, "index": index, "plain": plain}
+
+
+def r14_brief_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    held = r13_cached(found, "r14-brief", lambda: r14_brief_plan(module))
+    if held.get("error"):
+        return [f"the brief plan could not be built: {held['error']}"]
+    plain = held["plain"]
+    if plain.get("error"):
+        return [f"the brief plan does not compile: {plain['error']}"]
+    packet = plain.get("packet") or ""
+    if "Retired exact tokens" not in packet:
+        return ["the direct packet has no generated retirement subsection, so the case tests nothing"]
+    worknode = plain.get("worknode") or {}
+    out = held["root"] / "r14-brief-out.md"
+    code, lines = r11_cli(found["compiler"], ["--root", str(held["root"]), "brief",
+                                              str(Path(plain["out"]) / "WN-T-001.json"), "--out", str(out)])
+    problems = []
+    if code != 0:
+        problems.append(f"brief exits {code}: {lines[-2:]}")
+        return problems
+    brief = out.read_text(encoding="utf-8") if out.is_file() else ""
+    if "is retired, with no alias; live writes use `new_name` instead" not in brief:
+        problems.append("the brief drops the generated retirement note the direct packet carries")
+    if "remains separate reader compatibility" not in brief:
+        problems.append("the brief drops the scoped-use note the direct packet carries")
+    if "`old.name`" not in brief and "`new_name`" not in brief:
+        problems.append("the brief no longer lists the exact tokens")
+    receipt_path = out.with_name("r14-brief-out.receipt.json")
+    if receipt_path.is_file():
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        context = receipt.get("context") or {}
+        if context.get("path") == str(out) and context.get("bytes") and not brief:
+            problems.append("the brief receipt names an empty rendered context")
+    return problems
+
+
+R13_CASES.append({"id": "r14-split-citation-cards", "source": "round 14 H3: a unit naming AppendReceipt and "
+                 "event_append_receipt_custody in its prose and citing the schema and registry paths in its "
+                 "surfaces cards the exact definition with its fields and the exact registry row",
+                 "compiled": r14_split_case})
+R13_CASES.append({"id": "r14-binding-not-reference", "source": "round 14 H4: a cut unit whose card needle matches "
+                 "only a table reference still prints its grant with its limits, never a bare file slice",
+                 "compiled": r14_binding_ref_case})
+R13_CASES.append({"id": "r14-brief-keeps-retirement", "source": "round 14 H5: the actual brief entry point keeps "
+                 "the generated retirement and scoped-use subsection of the packet it briefs",
+                 "compiled": r14_brief_case})
 
 
 def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]:

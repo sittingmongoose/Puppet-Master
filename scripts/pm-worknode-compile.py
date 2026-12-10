@@ -5978,9 +5978,29 @@ def binding_sentence(index: PlanIndex, unit_id: str, needles: Iterable[str] = ()
     pieces = [(text[start:end], bare[start:end]) for start, end in zip(starts, ends) if text[start:end].strip()]
     pieces = pieces or [(text, bare)]
     wanted = [needle for needle in needles if needle]
-    chosen = next((sentence for sentence, _ in pieces if any(needle in sentence for needle in wanted)), None)
+
+    def usable(sentence: str, outside: str) -> bool:
+        words = sentence.replace("`", " ").split()
+        if len(words) < 4:
+            return False
+        if sentence.strip().startswith("|") or "|" in sentence:
+            return False
+        if sentence.strip().strip("`; ").startswith(("`", "MAIN:", "Plans/")) and not BINDING_VERB.search(outside):
+            return False
+        if sentence.strip().endswith("?") and not BINDING_VERB.search(outside):
+            return False
+        stripped = re.sub(r"[`*_>]", "", sentence).strip()
+        if re.fullmatch(r"(?:MAIN:)?Plans/[\w./-]+(?::\d+-\d+)?[;.]?", stripped):
+            return False
+        if sum(char.isalpha() for char in sentence) < 10:
+            return False
+        return True
+
+    valid = [(sentence, outside) for sentence, outside in pieces if usable(sentence, outside)]
+    pool = valid or pieces
+    chosen = next((sentence for sentence, _ in pool if any(needle in sentence for needle in wanted)), None)
     if chosen is None:
-        chosen = next((sentence for sentence, outside in pieces if BINDING_VERB.search(outside)), pieces[0][0])
+        chosen = next((sentence for sentence, outside in pool if BINDING_VERB.search(outside)), pool[0][0])
     doc = location["path"]
     lines = index.references.doc_lines(doc) if doc.endswith(".md") else []
     probe = " ".join(chosen.split()[:6])
@@ -7302,6 +7322,14 @@ def schema_citations(index: PlanIndex, worknode: dict[str, Any],
         return cache[key]
     found: dict[str, dict[str, Any]] = {}
     passage_docs: list[str] = []
+    citer_texts: dict[str, list[str]] = collections.defaultdict(list)
+    for citer, _, source_text in citation_sources(index, worknode, binding):
+        if source_text and source_text not in citer_texts[citer]:
+            citer_texts[citer].append(source_text)
+    for fresh_id in fresh_cited_units(index, worknode, binding):
+        for source_text in unit_printed_texts(index, fresh_id):
+            if source_text and source_text not in citer_texts[fresh_id]:
+                citer_texts[fresh_id].append(source_text)
 
     def inline_docs() -> list[str]:
         if not passage_docs:
@@ -7325,6 +7353,9 @@ def schema_citations(index: PlanIndex, worknode: dict[str, Any],
             held["citers"].append(citer)
         if text and text not in held["texts"]:
             held["texts"].append(text)
+        for source_text in citer_texts.get(citer, ()):
+            if source_text and source_text not in held["texts"]:
+                held["texts"].append(source_text)
 
     def scan(text: str, citer: str) -> None:
         for raw in SCHEMA_CITE.findall(text):
@@ -8209,14 +8240,19 @@ def prerequisites_section(worknode: dict[str, Any]) -> list[str]:
 def brief_context(context_text: str, worknode: dict[str, Any]) -> str:
     cut = context_text.rfind(PACKET_EXACT_HEADING)
     head, tail = context_text, ""
+    generated = ""
     if cut >= 0:
-        head, tail = context_text[:cut], context_text[cut + len(PACKET_EXACT_HEADING):]
-        later = re.search(r"(?m)^## (?:[6-9]|[1-9][0-9]+)\. ", tail)
-        tail = tail[later.start():] if later else ""
+        head, section5 = context_text[:cut], context_text[cut + len(PACKET_EXACT_HEADING):]
+        later = re.search(r"(?m)^## (?:[6-9]|[1-9][0-9]+)\. ", section5)
+        body = section5[:later.start()] if later else section5
+        span = generated_tokens_span(body)
+        if span is not None:
+            generated = body[span[0]:span[1]].rstrip()
+        tail = section5[later.start():] if later else ""
         if tail.startswith(PACKET_PREREQUISITES_HEADING):
             after = re.search(r"(?m)^## (?:[7-9]|[1-9][0-9]+)\. ", tail)
             tail = tail[after.start():] if after else ""
-    parts = [head.rstrip(), "\n".join(prerequisites_section(worknode)).rstrip(), tail.rstrip()]
+    parts = [head.rstrip(), generated, "\n".join(prerequisites_section(worknode)).rstrip(), tail.rstrip()]
     return "\n\n".join(part for part in parts if part)
 
 
