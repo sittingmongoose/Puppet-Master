@@ -79,7 +79,8 @@
           "$ref": "#/$defs/nonNegativeIntegerOrNull"
         },
         "cache_write_ttl": {
-          "$ref": "#/$defs/stringOrNull"
+          "$ref": "#/$defs/nonNegativeIntegerOrNull",
+          "description": "Token count in the successor edition; records which TTL bucket the count belongs to (the provider TTL-specific cache_write_ttl bucket, not cache_write_1h)."
         },
         "cache_write_breakdown_state": {
           "type": "string",
@@ -612,9 +613,8 @@
           "minLength": 1
         },
         "reasoning_tokens": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Compatibility/wire alias mirrored from usage.reasoning_tokens for UF-085 reasoning/thoughts drill-through; not source authority or an extra total."
+          "$ref": "#/$defs/nonNegativeIntegerOrNull",
+          "description": "Compatibility/wire alias mirrored from usage.reasoning_tokens for UF-085 reasoning/thoughts drill-through; not source authority or an extra total. Null means not reported and is never written as 0."
         },
         "total_tokens": {
           "$ref": "#/$defs/nonNegativeIntegerOrNull"

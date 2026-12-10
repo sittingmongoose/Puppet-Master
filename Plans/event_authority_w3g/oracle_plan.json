@@ -16282,7 +16282,7 @@
         },
         {
           "guard_id": "external_research.budget_denied:payload_form_exclusive",
-          "predicate": "exactly one owner-approved inline or SP-337 reference representation is selected",
+          "predicate": "exactly one owner-approved inline (payload={}, payload_ref=null) or SP-610 string payload_ref (payload={}) representation is selected",
           "positive": "The authentic complete external_research.budget_denied original satisfies only the named exclusive clause, with every peer guard valid. Exercise each applicable Project/application and current-write/retry or historical-read branch of this clause.",
           "negative": {
             "mutation": "add only a second representation of the same authentic payload while each representation and its commitment remains valid; preserve all peer predicate inputs and refresh only deterministic derivatives",
@@ -18049,7 +18049,7 @@
         },
         {
           "guard_id": "external_research.finding_classified:payload_form_exclusive",
-          "predicate": "exactly one owner-approved inline or SP-337 reference representation is selected",
+          "predicate": "exactly one owner-approved inline (payload={}, payload_ref=null) or SP-610 string payload_ref (payload={}) representation is selected",
           "positive": "The authentic complete external_research.finding_classified original satisfies only the named exclusive clause, with every peer guard valid. Exercise each applicable Project/application and current-write/retry or historical-read branch of this clause.",
           "negative": {
             "mutation": "add only a second representation of the same authentic payload while each representation and its commitment remains valid; preserve all peer predicate inputs and refresh only deterministic derivatives",
