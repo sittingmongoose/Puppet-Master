@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3303,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-10T13:23:42Z",
+  "generated_at_utc": "2026-12-10T16:40:14Z",
   "gui_related_units": {
     "count": 3959,
     "units": [
@@ -48001,7 +48001,7 @@
       {
         "actual": "331a0946fe09c9e5fbea9ef807efd1b382c0daba49113137b1a658c4251751ef",
         "error": "pnc019_source_hash_stale",
-        "expected": "b32bfb6f717832c2a13dc1e5d91f761d51aeeb96c905482497e8f2e95b4e0fa2",
+        "expected": "980d03d8c39ebaeb1bea3af818d6d9e64f870f9a89bc53cd8d4e71d1918dd859",
         "source_path": "Plans/storage_value_registry.json"
       },
       {
@@ -48160,10 +48160,6 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/runtime_artifact_cost_usage.schema.json"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/storage-plan.md"
       },
       {
@@ -48177,7 +48173,7 @@
       {
         "edition_sha256": "a8e5b4b65a6d992b5a8dccd9a1fb783a0c6346f968c4eb2a3f9c16b96771119a",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "0a057d0423cd60f37b96a7341a6d589973698dd490ff1294f7ac2a51157ace5b"
+        "recomputed_sha256": "4c02e3a4d2975cda2d929dc5bf2aff7f04ffd87aaa2fac7029a616a7db2ad11d"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

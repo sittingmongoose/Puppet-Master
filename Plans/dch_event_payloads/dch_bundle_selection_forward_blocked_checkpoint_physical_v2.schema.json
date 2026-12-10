@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pm.storage_value.dch_bundle_selection_forward_blocked_checkpoint_physical.v2",
+  "description": "Versioned inline-or-pointer physical value at the dch_bundle_selection_forward_blocked_checkpoint registry key: either the unchanged closed logical checkpoint (Plans/dch_event_payloads/dch_bundle_selection_forward_blocked_checkpoint.schema.json, schema_id pm.storage_value.dch_bundle_selection_forward_blocked_checkpoint.v1) inline, or one exact SP-337 pointer. The complete packed value behind a pointer is verified before the logical checkpoint schema and CAS joins are applied, and the stored pointer is measured at the same 16384-byte boundary as the inline value.",
+  "oneOf": [
+    {
+      "$ref": "dch_bundle_selection_forward_blocked_checkpoint.schema.json#"
+    },
+    {
+      "$ref": "#/$defs/checkpoint_pointer"
+    }
+  ],
+  "$defs": {
+    "checkpoint_pointer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload_ref"
+      ],
+      "properties": {
+        "payload_ref": {
+          "type": "string",
+          "pattern": "^payload:v1:[0-9a-f]{64}:(0|[1-9][0-9]*):application/msgpack$"
+        }
+      },
+      "description": "Physical pointer variant: one payload_ref (payload:v1:{lowercase_blake3_64}:{decimal_byte_size}:application/msgpack) with the canonical decimal byte size (0, or a non-zero digit followed by any digits; leading zeros refused), resolved through the permission-checked pack reader; the complete packed value is verified before the logical checkpoint schema and CAS joins are applied, and the stored pointer is measured at the same 16384-byte boundary as the inline value."
+    }
+  }
+}
