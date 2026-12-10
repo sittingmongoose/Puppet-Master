@@ -218,7 +218,6 @@
       "required": [
         "policy_id",
         "retention_mode",
-        "anchor_kind",
         "retain_indefinitely",
         "ttl_seconds",
         "source_policy_ref",
@@ -259,6 +258,27 @@
             "resolution",
             "source_record"
           ]
+        },
+        "later_of": {
+          "description": "Two or more distinct anchors from the anchor_kind enum, in place of anchor_kind. A record under this policy becomes expiry-eligible only after every anchor that applies to it has passed plus ttl_seconds, so the TTL is counted from the latest anchor; an anchor that does not exist for the record, such as run_completion on a runless record, does not bind it. Exactly one of anchor_kind and later_of is present.",
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "creation",
+              "last_observation",
+              "last_access",
+              "run_completion",
+              "thread_last_activity",
+              "terminal_transition",
+              "reference_release",
+              "migration_completion",
+              "explicit_delete",
+              "resolution",
+              "source_record"
+            ]
+          }
         },
         "retain_indefinitely": {
           "type": "boolean"
@@ -338,6 +358,20 @@
         }
       },
       "allOf": [
+        {
+          "oneOf": [
+            {
+              "required": [
+                "anchor_kind"
+              ]
+            },
+            {
+              "required": [
+                "later_of"
+              ]
+            }
+          ]
+        },
         {
           "if": {
             "properties": {

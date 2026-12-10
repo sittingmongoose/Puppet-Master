@@ -103,9 +103,10 @@ def missing_facets(body, row, policies):
             'explicit_delete':r'explicit[- ]delet(?:e|ion)',
             'reference_release':r'reference[- ]release',
         }
-        anchor = policy['anchor_kind'].lower()
-        if anchor not in flat and not re.search(aliases.get(anchor, r'(?!)'), flat):
-            missing.append(scope + ':anchor')
+        for named in policy.get('later_of') or [policy['anchor_kind']]:
+            anchor = named.lower()
+            if anchor not in flat and not re.search(aliases.get(anchor, r'(?!)'), flat):
+                missing.append(scope + ':anchor')
         if row['event_type'] in CREW:
             count = 'server counterpart' if scope == 'application' else 'project partition'
             if count not in flat:

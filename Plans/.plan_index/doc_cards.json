@@ -22765,7 +22765,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "a257be70a76a628910b26fb27eb5d05436fcc75124965ceea1314dc73aaaf0f3",
+      "sha256": "1fcb98b406a76a5dd97090488d568294064f92201b6aef4bfa55b9375260dbaf",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 783,
@@ -25252,7 +25252,7 @@
         "future Source Control worktree manager",
         "future worktree lock manager"
       ],
-      "line_count": 8046,
+      "line_count": 8048,
       "path": "Plans/WorktreeGitImprovement.md",
       "plan_unit_count": 86,
       "plan_unit_ids": [
@@ -25368,7 +25368,7 @@
         "worktree_panel_filter_drift",
         "worktree_row_presentation_drift"
       ],
-      "sha256": "5c2ab95d71c8bab0f2a5d0b73dde6fa1be6efa31414bca784d13e761a35af877",
+      "sha256": "60e62ed4925b7a771400c986da8354caaeb0bc273642e620221b0497aafbe546",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 86
@@ -25408,7 +25408,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-10T17:44:00Z",
+  "generated_at_utc": "2026-12-10T21:22:39Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
