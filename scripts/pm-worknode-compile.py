@@ -27,7 +27,7 @@ import jsonschema
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPILER_VERSION = "0.17.0"
+COMPILER_VERSION = "0.18.0"
 FORMAT_CHECKS_FROM = (0, 5, 0)
 AMENDMENT_CHECKS_FROM = (0, 6, 0)
 ROUND4_CHECKS_FROM = (0, 7, 0)
@@ -6695,6 +6695,46 @@ class LazySpans:
                 position = JSON_SPACE.match(text, position + 1).end()
 
 
+class InlineSpans:
+    def __init__(self, text: str, first_line: int) -> None:
+        self.spans: dict[tuple[Any, ...], tuple[int, int]] = {}
+        self.starts = [0]
+        self.starts.extend(itertools.accumulate(len(line) + 1 for line in text.split("\n")[:-1]))
+        self.first_line = first_line
+        try:
+            self.walk(text, (), JSON_SPACE.match(text, 0).end())
+        except (ValueError, IndexError, RecursionError):
+            self.spans = {}
+
+    def line_of(self, offset: int) -> int:
+        return self.first_line + bisect.bisect_right(self.starts, offset) - 1
+
+    def walk(self, text: str, path: tuple[Any, ...], position: int) -> int:
+        value, after = JSON_DECODER.raw_decode(text, position)
+        self.spans[path] = (self.line_of(position), self.line_of(max(position, after - 1)))
+        if isinstance(value, dict):
+            at = JSON_SPACE.match(text, position + 1).end()
+            while text[at] != "}":
+                key, at = json.decoder.scanstring(text, at + 1)
+                at = JSON_SPACE.match(text, JSON_SPACE.match(text, at).end() + 1).end()
+                at = self.walk(text, path + (key,), at)
+                at = JSON_SPACE.match(text, at).end()
+                if text[at] == ",":
+                    at = JSON_SPACE.match(text, at + 1).end()
+        elif isinstance(value, list):
+            at = JSON_SPACE.match(text, position + 1).end()
+            number = 0
+            while text[at] != "]":
+                at = self.walk(text, path + (number,), at)
+                number += 1
+                at = JSON_SPACE.match(text, at).end()
+                if text[at] == ",":
+                    at = JSON_SPACE.match(text, at + 1).end()
+        return after
+
+    def get(self, path: tuple[Any, ...], default: Any = None) -> Any:
+        return self.spans.get(path, default)
+
 def schema_trouble(index: PlanIndex, path: str) -> str | None:
     cache = index.__dict__.setdefault("schema_trouble_cache", {})
     if path not in cache:
@@ -7568,7 +7608,14 @@ def lint_objects(index: PlanIndex, entry: dict[str, Any]) -> list[dict[str, Any]
         span = entry.get("span")
         where = f"inline in {entry['cited_by']}" + (f" ({span[0]} L{span[1]}-L{span[2]})" if span else "")
         node = entry["inline"]
-        return [{"key": where, "node": node, "path": (), "spans": {}, "payload": True}] if isinstance(node, dict) else []
+        if not isinstance(node, dict):
+            return []
+        spans: Any = {}
+        if span:
+            block = "\n".join(index.references.doc_lines(span[0])[span[1] - 1:span[2]])
+            spans = InlineSpans(block, span[1])
+        return [{"key": where, "node": node, "path": (), "spans": spans, "payload": True,
+                 "document": node}]
     document, spans, trouble = schema_document(index, entry["path"])
     if trouble or not isinstance(document, dict):
         return []
@@ -9999,6 +10046,10 @@ def fixture_row_problem(fixture: Any) -> str | None:
     return None
 
 
+def readable_file(path: Path) -> bool:
+    return path.is_file() and os.access(path, os.R_OK)
+
+
 def check_fixture_rows(check: Any) -> list[Any]:
     held = check.get("fixtures") if isinstance(check, dict) else None
     return held if isinstance(held, list) else []
@@ -11357,8 +11408,16 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
                 fixture_path = (path.parent / fixture["path"]).resolve()
                 if not fixture_path.exists():
                     problems.append(f"{tag}: {owner} fixture {fixture['path']} is missing")
-                elif sha256_file(fixture_path) != fixture["sha256"]:
-                    problems.append(f"{tag}: {owner} fixture {fixture['path']} changed since the WorkNode was made")
+                elif not readable_file(fixture_path):
+                    problems.append(f"{tag}: {owner} fixture {fixture['path']} is not a readable file")
+                else:
+                    try:
+                        held_sha = sha256_file(fixture_path)
+                    except OSError:
+                        problems.append(f"{tag}: {owner} fixture {fixture['path']} is not a readable file")
+                        continue
+                    if held_sha != fixture["sha256"]:
+                        problems.append(f"{tag}: {owner} fixture {fixture['path']} changed since the WorkNode was made")
         for assumption in worknode["assumptions"]:
             if not assumption["key"].split(":", 1)[1]:
                 problems.append(f"{tag}: assumption without a key")
@@ -11632,9 +11691,14 @@ def fixture_guide(folder: Path, worknode: dict[str, Any], paths: list[str] | Non
         paths = sorted({fixture["path"] for _, check in worknode_checks(worknode) for fixture in valid_fixtures(check)})
     for path in paths:
         source = folder / path
-        if not source.exists():
+        if not readable_file(source):
             continue
-        document = json.loads(source.read_text(encoding="utf-8"))
+        try:
+            document = json.loads(source.read_text(encoding="utf-8"))
+        except (OSError, ValueError, UnicodeDecodeError):
+            continue
+        if not isinstance(document, dict):
+            continue
         lines += [f"### {path}", f"{document.get('case_count', len(document.get('cases', [])))} rows; "
                   f"{len(document.get('excluded', []))} excluded rows that are never run."]
         guide = document.get("guide")

@@ -5691,7 +5691,7 @@ R7_VERSION = "0.10.0"
 ROUND8 = "0.11.0"
 ROUND9 = "0.12.0"
 ROUND10 = "0.13.0"
-ROUND11 = "0.17.0"
+ROUND11 = "0.18.0"
 R7_ITEM_CHECK = "zeta_store_keeps_records"
 R7_RETIRED_LABEL = "Historical (replaced by the purge log)"
 R7_UNNAMED_OLD = "WN-P-005: never-drop trace: acceptance unit ZE-005-A003 is left over without naming a later WorkNode id"
@@ -16170,7 +16170,11 @@ def r13_fixture_check(found: dict[str, Any], fixtures: list[Any], name: str) -> 
 
 def r13_fixture_object_case(found: dict[str, Any]) -> list[str]:
     rows = [{"path": None, "sha256": "ab" * 32}, {"path": ["fixtures/a.json"], "sha256": "ab" * 32},
-            {"path": "fixtures/absent.json", "sha256": "cd" * 32}]
+            {"path": "fixtures/absent.json", "sha256": "cd" * 32},
+            {"path": "fixtures-dir", "sha256": "ef" * 32}]
+    root = r13_cached(found, "plain", lambda: None)["root"]
+    folder = root / "r13-fixture-objects"
+    (folder / "fixtures-dir").mkdir(parents=True, exist_ok=True)
     try:
         problems = r13_fixture_check(found, rows, "r13-fixture-objects")
     except Exception as error:
@@ -16180,8 +16184,19 @@ def r13_fixture_object_case(found: dict[str, Any]) -> list[str]:
         hits = [problem for problem in problems if "fixture {'path': " + shown in problem]
         if len(hits) != 1:
             found_problems.append(f"the fixture row with path {shown} is reported {len(hits)} times, not once: {hits}")
+    directory = [problem for problem in problems if "fixtures-dir" in problem]
+    if len(directory) != 1:
+        found_problems.append(f"the fixture row naming a directory is reported {len(directory)} times, not once: "
+                              f"{directory}")
     if not any("fixtures/absent.json is missing" in problem for problem in problems):
         found_problems.append("the valid neighbouring fixture row is no longer checked after a malformed one")
+    module = found["module"]
+    worknode = r13_check_worknode(found)
+    worknode["acceptance_items"][0]["check"]["fixtures"] = rows
+    try:
+        module.fixture_guide(folder, worknode)
+    except Exception as error:
+        found_problems.append(f"the fixture guide crashes on a directory fixture: {type(error).__name__}: {error}")
     return found_problems
 
 
@@ -17675,6 +17690,60 @@ R13_CASES.append({"id": "r13-registry-read-once", "source": "round 13 section 4:
 R13_CASES.append({"id": "r13-exact-word-prefilter", "source": "round 13 section 4: the word prefilter in front of the "
                   "amendment, worded-retirement, pointer, rule and still-current scans never rules out a match, including "
                   "letters that fold to ASCII under re.IGNORECASE", "compiled": r13_prefilter_case})
+R13_LOCALREF_LINES = [
+    "{", ' "$id": "pm.r14.localref.v1",', ' "type": "object",', ' "additionalProperties": false,',
+    ' "required": ["keeper_id"],',
+    ' "properties": {"keeper_id": {"type": "string"},',
+    '                "payload": {"$ref": "#/$defs/annotation_input"}},',
+    ' "$defs": {"annotation_input": {"type": "object", "additionalProperties": false,',
+    '                               "properties": {"note_text": {"type": "string"}}}}}']
+R13_LOCALREF_TEXT = ("The localref keeper writes one record. Payload: its inline schema in section 3 is the exact "
+                     "closed payload. The completed result joins payload.browser_token in full.")
+
+
+def r14_localref_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r14-localref-")
+    doc = "Plans/R14LocalRef.md"
+    lines = ["# R14 localref", "", "## Keeper section", ""]
+    place = r12_unit(lines, "R14-101", "Localref keeper", R13_LOCALREF_TEXT, [R12_REAL_CRITERION])
+    lines += ["## 3. Contracts", "", "### Localref schema (R14-101)", "",
+              "Per-operation JSON Schema for the R14-101 record.", "", "```json"]
+    start = len(lines) + 1
+    lines += R13_LOCALREF_LINES
+    end = len(lines)
+    lines += ["```", ""]
+    raw = "\n".join(lines)
+    (root / doc).write_text(raw, encoding="utf-8")
+    r12_record(root, doc, "R14-101", "Localref keeper", R13_LOCALREF_TEXT, [R12_REAL_CRITERION], place, {})
+    index = module.PlanIndex(root, None)
+    return {"root": root, "start": start, "end": end,
+            "compiled": r11_compile(module, index, root, ["R14-101"], "r14-localref", None)}
+
+
+def r14_localref_case(found: dict[str, Any]) -> list[str]:
+    held = r13_cached(found, "r14-localref", lambda: r14_localref_plan(found["module"]))
+    if held.get("error"):
+        return [f"the local-ref plan could not be built: {held['error']}"]
+    compiled = held["compiled"]
+    if compiled.get("error"):
+        return [f"an inline payload with a local $ref crashes the compile: {compiled['error']}"]
+    entry = ((compiled.get("receipt") or {}).get("worknodes") or [{}])[0]
+    flags = entry.get("schema_prose_conflicts") or []
+    problems = []
+    hits = [flag for flag in flags if flag.get("field") == "browser_token"]
+    if len(hits) != 1:
+        problems.append(f"payload.browser_token against the local-ref payload is flagged {len(hits)} times, not once: "
+                        f"{[flag.get('schema_anchor') for flag in hits]}")
+    elif "properties/payload" not in str(hits[0].get("schema_anchor", "")):
+        problems.append(f"the local-ref flag is not anchored at the payload property: {hits[0].get('schema_anchor')}")
+    if "Schema card: inline schema in R14-101" not in (compiled.get("packet") or ""):
+        problems.append("the inline local-ref schema gets no card")
+    return problems
+
+
+R13_CASES.append({"id": "r14-inline-localref-lint", "source": "round 14 H2: an inline schema whose payload is a "
+                 "valid local $ref lints through the same resolver as an external schema and never crashes",
+                 "compiled": r14_localref_case})
 
 
 def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]:
