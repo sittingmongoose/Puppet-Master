@@ -110,7 +110,7 @@ function o55fsFill(id, take = null) {
     o55fs.pending.delete(id);
     rest.list.append(...rest.nodes.splice(0));
     rest.list.style.removeProperty('min-height'); if (!rest.list.getAttribute('style')) rest.list.removeAttribute('style');
-    try { o55ArmDisclosures(sec); } catch (e) { /* cosmetic */ }
+    try { o55ArmDisclosures(sec); } catch (e) {}
     if (!o55fs.pending.size) o55fsDone();
     return true;
   }
