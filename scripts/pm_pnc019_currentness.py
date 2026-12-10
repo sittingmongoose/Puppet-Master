@@ -1647,6 +1647,7 @@ class _DepthCitations:
         self.files: dict[tuple[str, str | None], bytes | None] = {}
         self.digests: dict[tuple[str, str | None], str] = {}
         self.commits: dict[str, bool] = {}
+        self.ancestors: dict[str, bool] = {}
         self.maintenance_revisions: dict[str, tuple[str, ...]] = {}
         self.assessment_additions: dict[str, str | None] = {}
         self.plan_windows: dict[tuple[str, str | None], _DepthPlanWindows] = {}
@@ -1667,6 +1668,14 @@ class _DepthCitations:
             )
             self.commits[revision] = result.returncode == 0 and result.stdout == b"commit\n"
         return self.commits[revision]
+
+    def is_ancestor(self, revision: str) -> bool:
+        if revision not in self.ancestors:
+            result = subprocess.run(
+                ["git", "merge-base", "--is-ancestor", revision, "HEAD"], cwd=self.root, capture_output=True,
+            )
+            self.ancestors[revision] = result.returncode == 0
+        return self.ancestors[revision]
 
     def read(self, path: str, revision: str | None = None) -> bytes | None:
         key = (path, revision)
@@ -1709,6 +1718,9 @@ class _DepthCitations:
             if isinstance(revision, str) and re.fullmatch(r"[0-9a-f]{40}", revision)
         )
         candidates = (*revisions, *self.maintenance_children(maintenance_source))
+        own = item.get("commit")
+        if isinstance(own, str) and re.fullmatch(r"[0-9a-f]{40}", own) and self.is_commit(own) and self.is_ancestor(own):
+            candidates = (*candidates, own)
         if require_commit:
             candidates = (*candidates, self.head())
         else:
