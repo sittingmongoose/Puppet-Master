@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3303,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-10T09:06:53Z",
+  "generated_at_utc": "2026-12-10T12:06:48Z",
   "gui_related_units": {
     "count": 3959,
     "units": [
@@ -36861,8 +36861,8 @@
         "source_location": {
           "heading": "SP-656 — Preview subject UI and runtime identity mapping",
           "heading_level": 3,
-          "heading_line": 51268,
-          "line": 51270,
+          "heading_line": 51252,
+          "line": 51254,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -48001,7 +48001,7 @@
       {
         "actual": "331a0946fe09c9e5fbea9ef807efd1b382c0daba49113137b1a658c4251751ef",
         "error": "pnc019_source_hash_stale",
-        "expected": "8453caec692fc5e795f46a924306cc34c7be438c992473a87dab94ef305706c4",
+        "expected": "b32bfb6f717832c2a13dc1e5d91f761d51aeeb96c905482497e8f2e95b4e0fa2",
         "source_path": "Plans/storage_value_registry.json"
       },
       {
@@ -48065,6 +48065,10 @@
       {
         "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Executor_Protocol.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/External_Research.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48156,6 +48160,10 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/runtime_artifact_cost_usage.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/storage-plan.md"
       },
       {
@@ -48169,7 +48177,7 @@
       {
         "edition_sha256": "a8e5b4b65a6d992b5a8dccd9a1fb783a0c6346f968c4eb2a3f9c16b96771119a",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "594137ab9c2c8fc6a0fc596d3841e2787212905ce45913a6469f5bf3dc4eec4b"
+        "recomputed_sha256": "1566f8d63460883b7b1721443a5bff28ec3e190914c03214f65fac61517c7f43"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -49044,6 +49052,91 @@
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "execution_window.created",
         "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "external_research.budget_denied",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "external_research.finding_classified",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "external_research.job_terminal",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "external_research.packet_delivered",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "external_research.topic_started",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
           "positive_negative_oracles"
         ]
       },
@@ -50430,7 +50523,7 @@
         ]
       },
       {
-        "count": 3840,
+        "count": 3845,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {
