@@ -18707,6 +18707,50 @@ R13_CASES.append({"id": "r15-lookup-shared-completion", "source": "round 15 R14-
                  "row exactly as the packet does, and never borrow across units",
                  "compiled": r15_lookup_shared_case})
 
+R15_REGISTRY = {"families": [{"family_id": "event_append_receipt_custody", "schema_version": "2.0.0",
+                              "key_shape": "event_append_receipt_custody.v1:{storage_instance_id}"},
+                             {"family_id": "keeper.other_family", "schema_version": "1"}]}
+
+
+def r15_registry_revision_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    problems = []
+    for row, wanted in (({"family_id": "x.y", "schema_version": "2.0.0"}, "2.0.0"),
+                        ({"family_id": "x.y", "revision": "3"}, "3"),
+                        ({"family_id": "x.y"}, None),
+                        ({"family_id": "x.y", "schema_version": "9", "revision": "3"}, "9")):
+        got = module.registry_revision(row)
+        if got != wanted:
+            problems.append(f"registry_revision({row}) is {got!r}, not {wanted!r}")
+    root = r13_base("wn-r15-registry-")
+    doc = "Plans/R15Registry.md"
+    (root / "Plans/storage_value_registry.json").write_text(json.dumps(R15_REGISTRY), encoding="utf-8")
+    lines = ["# R15 registry", "", "## Keeper section", ""]
+    text = "Storage retains the custody row in the `event_append_receipt_custody@2.0.0` family for every record."
+    place = r12_unit(lines, "SP-001", "Keeper", text, [R12_REAL_CRITERION])
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    r12_record(root, doc, "SP-001", "Keeper", text, [R12_REAL_CRITERION], place, {})
+    index = module.PlanIndex(root, None)
+    entry = {"path": "Plans/storage_value_registry.json", "citers": ["SP-001"]}
+    chosen, unresolved = module.registry_selection(index, entry, [text])
+    if chosen != [0] or unresolved:
+        problems.append(f"an explicit @2.0.0 citation to the real row selects {chosen} unresolved {unresolved}")
+    wrong = "Storage retains the custody row in the `event_append_receipt_custody@9.0.0` family for every record."
+    chosen9, unresolved9 = module.registry_selection(index, entry, [wrong])
+    if "event_append_receipt_custody@9.0.0" not in unresolved9:
+        problems.append(f"an absent @9.0.0 revision yields no unresolved entry: {unresolved9}")
+    plain = "Storage retains the custody row in the event_append_receipt_custody family for every record."
+    chosen_plain, unresolved_plain = module.registry_selection(index, entry, [plain])
+    if chosen_plain != [0] or unresolved_plain:
+        problems.append(f"an unqualified citation selects {chosen_plain} unresolved {unresolved_plain}")
+    return problems
+
+
+R13_CASES.append({"id": "r15-registry-revision", "source": "round 15 R14-02 and round 13 H3: the registry "
+                 "revision reads each registry's version field (schema_version included); an explicit "
+                 "matching revision selects its row, an absent revision is unresolved with its name",
+                 "compiled": r15_registry_revision_case})
+
 
 def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]:
     marks = getattr(module, "retirement_lines", lambda passage: [])

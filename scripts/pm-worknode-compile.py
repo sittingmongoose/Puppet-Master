@@ -7160,8 +7160,10 @@ def registry_identity(row: dict[str, Any]) -> list[str]:
 
 
 def registry_revision(row: dict[str, Any]) -> str | None:
-    return next((value for key, value in row.items() if isinstance(value, str) and REGISTRY_REVISION.search(key)
-                 and not key.startswith("schema")), None)
+    for key, value in row.items():
+        if isinstance(value, str) and REGISTRY_REVISION.search(key):
+            return value
+    return None
 
 
 def registry_selection(index: PlanIndex, entry: dict[str, Any], texts: list[str]) -> tuple[list[int], list[str]]:
@@ -7205,7 +7207,11 @@ def registry_selection_uncached(index: PlanIndex, entry: dict[str, Any],
             chosen.append(position)
             resolved.update(hit)
     family_names = {event_type for citer in entry["citers"] for event_type in index.unit_families(citer)}
-    unresolved = sorted(name for name in family_names if name not in resolved)
+    named_missing = [f"{base}@{revision}" for base, revision in wanted.items()
+                     if revision is not None
+                     and not any(base in identity and row_revision == revision
+                                 for identity, row_revision, _ in rows)]
+    unresolved = sorted((family_names - resolved) | set(named_missing))
     return chosen, unresolved
 
 
