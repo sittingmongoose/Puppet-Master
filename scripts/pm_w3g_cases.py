@@ -8,6 +8,7 @@ None (accept) or (phase, row, code): the FIRST refusal of the complete checker m
 """
 import copy
 import hashlib
+import re
 
 import pm_w3g_events as m
 import pm_w3g_spec as spec
@@ -39,6 +40,9 @@ def run(c):
     before = copy.deepcopy(w)
     got = m.check(w)
     assert m.exact(w, before), 'the checker changed its input (a refusal must have zero new effects)'
+    if got is None:
+        assert m.V_ENVELOPE.is_valid(w['stored']), \
+            'the checker accepted a record the persisted EventRecord schema rejects'
     if c['boundary'] == HI:
         sealed = len(w['storage']['sealed'])
         out = m.retained_read(w)
@@ -86,22 +90,31 @@ def _sel(w):
     return m.payload_schema_id(w['family'], w['scope'])
 
 
+def _pack(w, body):
+    """One authorized SP-337 pack record for this exact Storage instance, family and scope."""
+    return dict(bytes=body, media_type=m.MEDIA, pack_synced=True, index_synced=True, authorized=True,
+                instance=m.INSTANCE, family=w['family'], scope_partition=w['native']['scope']['scope_partition'])
+
+
 # --- positives ---------------------------------------------------------------------------------------------
 def positives():
     out = []
     for f in m.FAMILIES:
         for s in m.SCOPES[f]:
             for b in (A, RT, HI, RS):
-                for form in ('inline', 'ref'):
-                    out.append(case(f'pos/{f}/{s}/{b}/{form}', f, s, b, None, form=form))
+                out.append(case(f'pos/{f}/{s}/{b}/inline', f, s, b, None))
             for v in spec.VARIANTS[f]:
                 if v == 'base':
                     continue
                 bounds = (HI,) if (f, v) in spec.HISTORY_ONLY_VARIANTS else (A, RT, HI)
                 for b in bounds:
                     out.append(case(f'pos/{f}/{s}/{b}/variant:{v}', f, s, b, None, variant=v))
-            # SP-337 full payload over the inline limit; every stored part bounded
+            # SP-337 overflow form (payload {} and the complete verified SP-610 ref): large body on the current
+            # write and on the retained read; the size alone selected it
             out.append(case(f'pos/{f}/{s}/append/sp337-large', f, s, A, None, form='ref', pad=17000))
+            out.append(case(f'pos/{f}/{s}/history/sp337-large', f, s, HI, None, form='ref', pad=17000))
+            # N2: a large envelope field is not an overflow trigger and is never measured against 16,384
+            out.append(case(f'pos/{f}/{s}/append/inline-large-envelope', f, s, A, None, corr_pad=17000))
             # retry comparison excludes Storage-assigned metadata (CV-317; standing check 6)
             out.append(case(f'pos/{f}/{s}/retry/storage-metadata-differs', f, s, RT, None,
                             mut=chain(at('retry.incoming.sequence_id', 99), at('retry.incoming.observed_at_utc', '2026-11-06T00:00:00Z'),
@@ -237,8 +250,8 @@ def common_negatives(f, scope):
     out = []
     op_other = 'op:other:1'
 
-    def add(table, field, boundary, mut, **kw):
-        out.append(case(f'neg/{f}/{scope}/{boundary}/{field}', f, scope, boundary, _row(table, field), mut=mut, **kw))
+    def add(table, field, boundary, mut, name=None, **kw):
+        out.append(case(f'neg/{f}/{scope}/{boundary}/{name or field}', f, scope, boundary, _row(table, field), mut=mut, **kw))
 
     # ad
     add('ad', 'membership', A, at('registry.family_admitted', False))
@@ -253,23 +266,48 @@ def common_negatives(f, scope):
     add('sc', 'identifier_spelling', A, at('request.source_record_ref', lambda w: w['request']['source_record_ref'].upper()))
     # pf
     add('pf', 'form_exclusive', A, lambda w: w['stored'].__setitem__('payload_ref', 'payload:v1:' + 'a' * 64))
+
+    def obsolete(w):
+        """The obsolete persisted form: payload null with a digest-only reference."""
+        w['stored']['payload'] = None
+        w['stored']['payload_ref'] = 'payload:v1:' + 'a' * 64
+    add('pf', 'form_exclusive', A, obsolete, name='form_exclusive/obsolete-digest-only')
+
+    def obsolete_complete(w):
+        """The obsolete form with the complete SP-610 string: still refused, an overflow payload must be {}."""
+        body = m.storage_value_bytes(w['event']['payload'], profile=m.EVENT_VALUE)
+        digest = m.blake3(body).hexdigest()
+        w['storage']['packs'] = {digest: _pack(w, body)}
+        w['stored']['payload'] = None
+        w['stored']['payload_ref'] = f'payload:v1:{digest}:{len(body)}:{m.MEDIA}'
+    add('pf', 'form_exclusive', A, obsolete_complete, name='form_exclusive/obsolete-null-payload', form='ref', pad=17000)
     add('pf', 'route_id', A, lambda w: w['stored'].__setitem__('payload_ref', w['stored']['payload_ref'].replace('payload:v1:', 'payload:v2:')),
-        form='ref')
-    add('pf', 'pack_present', A, at('storage.packs', {}), form='ref')
-    add('pf', 'pack_synced', A, lambda w: next(iter(w['storage']['packs'].values())).__setitem__('pack_synced', False), form='ref')
+        form='ref', pad=17000)
+    add('pf', 'pack_present', A, at('storage.packs', {}), form='ref', pad=17000)
+    add('pf', 'pack_authorized', A, lambda w: next(iter(w['storage']['packs'].values())).__setitem__('authorized', False),
+        form='ref', pad=17000)
+    add('pf', 'pack_synced', A, lambda w: next(iter(w['storage']['packs'].values())).__setitem__('pack_synced', False),
+        form='ref', pad=17000)
     add('pf', 'payload_form', A, lambda w: next(iter(w['storage']['packs'].values())).__setitem__(
-        'bytes', m.storage_value_bytes(dict(w['event']['payload'], schema_version='9.9.9'), profile=m.EVENT_VALUE)), form='ref')
+        'bytes', m.storage_value_bytes(dict(w['event']['payload'], schema_version='9.9.9'), profile=m.EVENT_VALUE)),
+        form='ref', pad=17000)
+    add('pf', 'pack_size', A, lambda w: w['stored'].__setitem__(
+        'payload_ref', re.sub(r':(\d+):application/msgpack$', lambda x: f':{int(x.group(1)) + 1}:application/msgpack',
+                              w['stored']['payload_ref'])), form='ref', pad=17000)
     add('pf', 'pack_media', A, lambda w: next(iter(w['storage']['packs'].values())).__setitem__('media_type', 'application/json'),
-        form='ref')
+        form='ref', pad=17000)
 
     def bad_pack(w):
         raw = b'\xc1'
         digest = m.blake3(raw).hexdigest()
-        w['storage']['packs'] = {digest: dict(bytes=raw, media_type=m.MEDIA, pack_synced=True, index_synced=True)}
-        w['stored']['payload_ref'] = 'payload:v1:' + digest
-    add('pf', 'pack_decodes', A, bad_pack, form='ref')
-    add('pf', 'value_size', A, None, pad=17000)
-    add('pf', 'stored_size', A, None, form='ref', corr_pad=17000)
+        w['storage']['packs'] = {digest: _pack(w, raw)}
+        w['stored']['payload_ref'] = f'payload:v1:{digest}:{len(raw)}:{m.MEDIA}'
+    add('pf', 'pack_decodes', A, bad_pack, form='ref', pad=17000)
+    add('pf', 'value_size', A, None, form='inline', pad=17000)
+    add('pf', 'form_size', A, None, form='ref')
+    add('pf', 'redb_value_size', A, chain(
+        at('checkpoint.stored_token.checkpoint_ref', 'ckpt-ref-3' + 'x' * 17000),
+        at('checkpoint.live_token.checkpoint_ref', 'ckpt-ref-3' + 'x' * 17000)))
     # en
     add('en', 'envelope_schema', A, ev(attempt_id=''), native_patch={})
     add('en', 'family_type', A, ev(event_type=other_family(f)))
@@ -540,9 +578,53 @@ def extra_cases():
     return out
 
 
+# --- N2: the encoded payload map alone decides the persisted form --------------------------------------------------
+_PADS = {}
+
+
+def _pad_for(f, scope, target):
+    """The record_ref pad whose SP-236 encoded payload map is exactly `target` bytes (the pack body is that encoding)."""
+    if (f, scope, target) not in _PADS:
+        pad = 0
+        for _ in range(8):
+            w = m.build_world(f, scope, pad=pad)
+            size = len(m.storage_value_bytes(w['event']['payload'], profile=m.EVENT_VALUE))
+            if size == target:
+                _PADS[(f, scope, target)] = pad
+                break
+            pad += target - size
+            assert pad >= 0, (f, scope, target, size)
+        else:
+            raise AssertionError(('no pad reaches the target encoded size', f, scope, target))
+    return _PADS[(f, scope, target)]
+
+
+def size_cases():
+    """N2: inline at 16,383 and 16,384, overflow at 16,385, and the obsolete small-body reference (860 bytes for
+    external_research.budget_denied, the unpadded default) refused. Each case carries exactly one defect."""
+    out = []
+    limit = m.INLINE_LIMIT
+    for f in m.FAMILIES:
+        for s in m.SCOPES[f]:
+            for size in (limit - 1, limit):
+                out.append(case(f'pos/size/{f}/{s}/append/inline-{size}', f, s, A, None,
+                                form='inline', pad=_pad_for(f, s, size)))
+            out.append(case(f'neg/size/{f}/{s}/append/inline-{limit + 1}', f, s, A, _row('pf', 'value_size'),
+                            form='inline', pad=_pad_for(f, s, limit + 1)))
+            out.append(case(f'pos/size/{f}/{s}/append/overflow-{limit + 1}', f, s, A, None,
+                            form='ref', pad=_pad_for(f, s, limit + 1)))
+            for size in (limit - 1, limit):
+                out.append(case(f'neg/size/{f}/{s}/append/overflow-{size}', f, s, A, _row('pf', 'form_size'),
+                                form='ref', pad=_pad_for(f, s, size)))
+            # the obsolete ref-form positive fixture, at the family's own unpadded payload size (860 bytes for
+            # external_research.budget_denied)
+            out.append(case(f'neg/size/{f}/{s}/append/overflow-default', f, s, A, _row('pf', 'form_size'), form='ref'))
+    return out
+
+
 def all_cases():
     out = positives()
     for f in m.FAMILIES:
         for s in m.SCOPES[f]:
             out += py_negatives(f, s) + common_negatives(f, s) + fx_negatives(f, s)
-    return out + extra_cases()
+    return out + extra_cases() + size_cases()

@@ -329,8 +329,8 @@ def implied_witnesses():
     def bad_root_pack(w):
         raw = m.storage_value_bytes([1], profile=m.EVENT_VALUE)
         digest = m.blake3(raw).hexdigest()
-        w['storage']['packs'] = {digest: dict(bytes=raw, media_type=m.MEDIA, pack_synced=True, index_synced=True)}
-        w['stored']['payload_ref'] = 'payload:v1:' + digest
+        w['storage']['packs'] = {digest: c._pack(w, raw)}
+        w['stored']['payload_ref'] = f'payload:v1:{digest}:{len(raw)}:{m.MEDIA}'
 
     def root_inline(w):
         w['stored']['payload'] = ['not', 'an', 'object']

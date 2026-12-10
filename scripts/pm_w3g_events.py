@@ -374,13 +374,15 @@ def workflow_scope(scope):
                 server_id=scope['server_id'])
 
 
-def build_world(f, scope='project', variant='base', boundary='append', neg=None, form='inline', pad=0, edition='current',
+def build_world(f, scope='project', variant='base', boundary='append', neg=None, form=None, pad=0, edition='current',
                 native_patch=None, corr_pad=0):
     """One coherent original and its boundary context, all derived once from the native facts.
 
     neg: (kind, changes) from pm_w3g_spec: 'pre' base-fact overrides before derive, 'post' independent
     expectation overrides after derive, 'payload' / 'payload_jcs' stored-payload field substitutions.
-    Every dependent copy, key, hash, pack and commitment is derived after the change."""
+    Every dependent copy, key, hash, pack and commitment is derived after the change. form: None lets the
+    encoded payload map alone decide inline or overflow (SP-337); an explicit 'inline' or 'ref' builds that
+    persisted form even where the size rule would choose the other one (a negative's single defect)."""
     neg = neg or ('pre', {})
     facts = spec.facts_for(f, variant, neg[1] if neg[0] == 'pre' else None)
     if neg[0] == 'post':
@@ -435,16 +437,27 @@ def build_world(f, scope='project', variant='base', boundary='append', neg=None,
 def finish_world(w):
     """Storage, receipt, group, pack, request, writer, reader, checkpoint, retry and restore state for the event."""
     f, ev = w['family'], w['event']
+    with exact_integer_digits():
+        try:
+            body = storage_value_bytes(ev['payload'], profile=EVENT_VALUE)
+        except Exception:
+            body = None     # an unencodable payload cannot be packed; it stays inline and PF10 refuses it
+    if w['form'] is None or body is None:   # SP-337: the encoded payload map alone decides the persisted form
+        w['form'] = 'ref' if body is not None and len(body) > INLINE_LIMIT else 'inline'
     stored = copy.deepcopy(ev)
     packs = {}
-    if w['form'] == 'ref':
-        with exact_integer_digits():
-            body = storage_value_bytes(ev['payload'], profile=EVENT_VALUE)
+    if w['form'] == 'ref':  # overflow: the empty payload map and the complete SP-610 reference to the packed body
         digest = blake3(body).hexdigest()
-        packs[digest] = dict(bytes=body, media_type=MEDIA, pack_synced=True, index_synced=True)
-        stored['payload'] = None
-        stored['payload_ref'] = 'payload:v1:' + digest
-        ev['payload_ref'] = 'payload:v1:' + digest
+        ref = f'payload:v1:{digest}:{len(body)}:{MEDIA}'
+        packs[digest] = dict(bytes=body, media_type=MEDIA, pack_synced=True, index_synced=True, authorized=True,
+                             instance=INSTANCE, family=f, scope_partition=w['native']['scope']['scope_partition'])
+        stored['payload'] = {}
+        stored['payload_ref'] = ref
+        ev['payload_ref'] = ref
+    else:                   # inline: the complete payload map and a null reference
+        stored['payload'] = copy.deepcopy(ev['payload'])
+        stored['payload_ref'] = None
+        ev['payload_ref'] = None
     event_id = ev['event_id']
     with exact_integer_digits():
         commitment = _ok(lambda: True) and _commit(ev)
@@ -640,16 +653,19 @@ ROWS = {
         ('SC04_identifier_spelling', 'identifier_spelling', 'the request source selector preserves the exact original source spelling', 'source_spelling_mismatch', ALLB),
     ]),
     'pf': ('Stored payload form and SP-337 / SP-340 sizes', [
-        ('PF01_form_exclusive', 'form_exclusive', 'exactly one of an inline object body or a payload:v1 reference is stored', 'payload_mismatch', ALLB),
-        ('PF02_route_id', 'route_id', 'a reference is payload:v1: followed by a 64-hex BLAKE3 id', 'payload_mismatch', ALLB),
+        ('PF01_form_exclusive', 'form_exclusive', 'a null payload_ref holds the complete inline payload map and a payload:v1 reference holds the empty map {}', 'payload_mismatch', ALLB),
+        ('PF02_route_id', 'route_id', 'a reference is the complete SP-610 string payload:v1:{64 lowercase hex}:{canonical decimal size}:application/msgpack', 'payload_mismatch', ALLB),
         ('PF03_pack_present', 'pack_present', 'authentic pack custody holds the referenced id', 'payload_mismatch', ALLB),
-        ('PF04_pack_synced', 'pack_synced', 'the pack bytes and index entry are synced', 'payload_mismatch', ALLB),
-        ('PF05_payload_form', 'payload_form', 'resolved pack bytes equal the genuine payload commitment (BLAKE3)', 'payload_mismatch', ALLB),
-        ('PF06_pack_media', 'pack_media', 'the pack media is the SP-236 application/msgpack encoding', 'payload_mismatch', ALLB),
-        ('PF07_pack_decodes', 'pack_decodes', 'the pack bytes decode under SP-1100 EVENT_VALUE to an object', 'payload_mismatch', ALLB),
-        ('PF08_physical_value', 'physical_value', 'the stored EventRecord encodes under SP-236/SP-1100 EVENT_VALUE (no unsupported number)', 'number_route_refused', ALLB),
-        ('PF09_value_size', 'value_size', 'an inline payload body is at most 16,384 encoded bytes', 'value_too_large', ALLB),
-        ('PF10_stored_size', 'stored_size', 'the stored EventRecord value is at most 16,384 encoded bytes', 'value_too_large', ALLB),
+        ('PF04_pack_authorized', 'pack_authorized', 'the pack is held for this exact Storage instance, family and scope with current access authorized', 'payload_mismatch', ALLB),
+        ('PF05_pack_synced', 'pack_synced', 'the pack bytes and index entry are synced', 'payload_mismatch', ALLB),
+        ('PF06_payload_form', 'payload_form', 'resolved pack bytes equal the genuine payload commitment (BLAKE3)', 'payload_mismatch', ALLB),
+        ('PF07_pack_size', 'pack_size', 'the reference decimal byte size equals the actual packed body length', 'payload_mismatch', ALLB),
+        ('PF08_pack_media', 'pack_media', 'the pack media is the SP-236 application/msgpack encoding', 'payload_mismatch', ALLB),
+        ('PF09_pack_decodes', 'pack_decodes', 'the pack bytes decode under SP-1100 EVENT_VALUE to an object', 'payload_mismatch', ALLB),
+        ('PF10_physical_value', 'physical_value', 'the stored EventRecord encodes under SP-236/SP-1100 EVENT_VALUE (no unsupported number)', 'number_route_refused', ALLB),
+        ('PF11_value_size', 'value_size', 'an inline payload map is at most 16,384 encoded bytes', 'value_too_large', ALLB),
+        ('PF12_form_size', 'form_size', 'the persisted form follows the encoded payload map size alone: only a body over 16,384 bytes is overflow', 'payload_mismatch', ALLB),
+        ('PF13_redb_value_size', 'redb_value_size', 'every redb-stored part (durable checkpoint token, first receipt) is at most 16,384 encoded bytes; the seglog envelope is not measured', 'value_too_large', ALLB),
     ]),
     'en': ('Resolved logical EventRecord (Contracts_V0 EventRecord 2.0.0, CV-317)', [
         ('EN01_envelope_schema', 'envelope_schema', 'the logical event validates EventRecord 2.0.0', 'invalid_payload', ALLB),
@@ -1182,29 +1198,46 @@ def observe(w):
     req_ok = types_ok and obs['identifier_fullmatch']
     obs['identifier_spelling'] = not req_ok or req['source_record_ref'] == native['record_ref']
     # pf --------------------------------------------------------------------------------------------------
+    # SP-337 (SP-1507): payload_ref alone decides the form. Inline holds the complete payload map and a null
+    # reference; overflow holds the empty map {} and the complete SP-610 string, verified against the
+    # authorized pack's actual bytes and decimal length.
     sp, sref = stored.get('payload'), stored.get('payload_ref')
     inline = type(sp) is dict and sref is None
-    external = sp is None and type(sref) is str
+    external = sp == {} and type(sref) is str
     obs['form_exclusive'] = inline or external
-    m = re.fullmatch(r'payload:v1:([0-9a-f]{64})', sref) if external else None
+    m = re.fullmatch(r'payload:v1:([0-9a-f]{64}):(0|[1-9][0-9]*):application/msgpack', sref) if external else None
     obs['route_id'] = not external or m is not None
     pack = sto['packs'].get(m.group(1)) if m else None
     obs['pack_present'] = m is None or type(pack) is dict
     p_ok = m is not None and type(pack) is dict
+    obs['pack_authorized'] = not p_ok or (pack.get('authorized') is True and pack.get('instance') == sto['instance']
+                                          and pack.get('family') == f
+                                          and pack.get('scope_partition') == native['scope']['scope_partition'])
     obs['pack_synced'] = not p_ok or (pack['pack_synced'] is True and pack['index_synced'] is True)
     obs['payload_form'] = not p_ok or blake3(pack['bytes']).hexdigest() == m.group(1)
+    obs['pack_size'] = not p_ok or int(m.group(2)) == len(pack['bytes'])
     obs['pack_media'] = not p_ok or pack['media_type'] == MEDIA
     obs['pack_decodes'] = not p_ok or _ok(lambda: type(decode_storage_value(pack['bytes'], profile=EVENT_VALUE)) is dict)
-    if p_ok and all(obs[k] for k in ('pack_synced', 'payload_form', 'pack_media', 'pack_decodes')):
-        verify_payload_bytes(pack['bytes'], byte_size=len(pack['bytes']), payload_id=m.group(1), media_type=pack['media_type'],
+    if p_ok and all(obs[k] for k in ('pack_authorized', 'pack_synced', 'payload_form', 'pack_size', 'pack_media',
+                                     'pack_decodes')):
+        verify_payload_bytes(pack['bytes'], byte_size=int(m.group(2)), payload_id=m.group(1), media_type=pack['media_type'],
                              expected_media_type=MEDIA)   # shared SP-337 arithmetic must agree (no custody proof)
     obs['physical_value'] = _ok(lambda: storage_value_bytes(stored, profile=EVENT_VALUE) is not None)
+    # the size decision counts the encoded payload map only, never the serialized envelope
     obs['value_size'] = not inline or not obs['physical_value'] or _ok(
         lambda: len(storage_value_bytes(sp, profile=EVENT_VALUE)) <= INLINE_LIMIT)
-    obs['stored_size'] = not obs['physical_value'] or not obs['value_size'] or _ok(
-        lambda: len(storage_value_bytes(stored, profile=EVENT_VALUE)) <= INLINE_LIMIT)
-    form_ok = all(obs[k] for k in ('form_exclusive', 'route_id', 'pack_present', 'pack_synced', 'payload_form', 'pack_media',
-                                   'pack_decodes', 'physical_value', 'value_size', 'stored_size'))
+    obs['form_size'] = not external or not p_ok or _ok(lambda: len(pack['bytes']) > INLINE_LIMIT)
+    # SP-340 bounds each value actually stored in redb; the EventRecord itself is retained in seglog
+    def _fits(p):
+        try:
+            return len(storage_value_bytes(p, profile=EVENT_VALUE)) <= INLINE_LIMIT
+        except Exception:
+            return True    # a value that cannot encode is refused by its own number/timestamp row, not as a size failure
+    redb_parts = [w['checkpoint']['stored_token'], sto['receipts'].get(ev['event_id'])]
+    obs['redb_value_size'] = all(type(p) is dict and _fits(p) for p in redb_parts)
+    form_ok = all(obs[k] for k in ('form_exclusive', 'route_id', 'pack_present', 'pack_authorized', 'pack_synced',
+                                   'payload_form', 'pack_size', 'pack_media', 'pack_decodes', 'physical_value',
+                                   'value_size', 'form_size'))
     # the logical event: inline body, or the decoded pack body with the payload:v1 ref kept
     logical = None
     if form_ok:
