@@ -422,5 +422,21 @@
         }
       }
     }
+  },
+  "$defs": {
+    "checkpoint_pointer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload_ref"
+      ],
+      "properties": {
+        "payload_ref": {
+          "type": "string",
+          "pattern": "^payload:v1:[0-9a-f]{64}:[0-9]+:application/msgpack$"
+        }
+      },
+      "description": "Physical pointer variant of the versioned inline-or-pointer checkpoint value at this key: one payload_ref (payload:v1:{lowercase_blake3_64}:{decimal_byte_size}:application/msgpack), resolved through the permission-checked pack reader; the complete packed value is verified before the logical checkpoint schema and CAS joins are applied, and the stored pointer is measured at the same 16384-byte boundary as the inline value. The inline form is the root object schema above; the closed logical checkpoint schema is unchanged."
+    }
   }
 }
