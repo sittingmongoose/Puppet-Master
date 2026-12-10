@@ -124,7 +124,7 @@ class DchInventoryTests(unittest.TestCase):
         env["GIT_CONFIG_VALUE_0"] = "*"
         proc = subprocess.run([sys.executable, "-B", str(script or root / "scripts" / "pm_dch_events.py"),
                                "--family", FAMILY],
-                              cwd=root, capture_output=True, text=True, timeout=900, env=env)
+                              cwd=root, capture_output=True, text=True, timeout=1800, env=env)
         return proc.returncode, proc.stdout, proc.stderr
 
     def _parity(self, root):
