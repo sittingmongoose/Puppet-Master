@@ -5065,3 +5065,13 @@ preserved_exact_tokens:
 - SP-278
 - projector_replay_only
 ```
+
+## Addendum — Git adapter stop tracking managed plans (2026-12-02)
+
+SCS-024 admits `cmd.source_control.stop_tracking_managed_plans` as the eighth Git-only adapter command under W-096. Dispatch uses the closed `git_command_request` envelope and `git_command_scope`, with the exact paths, index identity, preview reference and human confirmation reference. The authoritative Git worktree supplies its own index. The permission and FileSafe decisions apply to that worktree and selection.
+
+The Source Control status projection produces `pm.git_adapter.stop_tracking_managed_plans_preview.v1` before dispatch. This immutable preview records the bound repository context, currentness, worktree, index identity and generations, selected paths with HEAD and index blobs and on-disk identities, and availability or a refusal. Path-specific refusals name the path. Repo-wide handler_unavailable, unsupported, permission_denied and stale_projection refusals carry no path. Each change requires a new `preview_id`. Resolve the human confirmation ref to its bound preview_id before effect and refuse a confirmation for another preview. Before effect, dispatch checks preview and worktree identity, exact selection and index identity, expiry, current repository and index state, permission and FileSafe, and the recorded path findings. A substituted or stale preview requires a fresh preview and confirmation. An index blob that survives in neither HEAD nor disk produces the W-096 refusal naming the affected path even when HEAD or disk is absent.
+
+SCS-025 uses W-096 before cmd.source_control.remote.sync local reconciliation makes commits reachable. The source_control_command_result_v2 for that reconciliation and the separate cmd.source_control.remote.publish operation binds its own admission by operation_id.
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/Source_Control_System.md#SCS-024, ContractName:Plans/git_adapter_command_contracts.schema.json, ContractName:Plans/git_adapter_command_contract_fixtures.json

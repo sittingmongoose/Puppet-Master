@@ -3562,6 +3562,42 @@ def cmd_validate_project_output_fixtures(args: argparse.Namespace) -> dict[str, 
             "md_req_ids": sorted(md_req_ids),
         })
 
+    export_path = PLANS / "project_system_contract_fixtures.json"
+    try:
+        export_fixtures = load_json(export_path)
+        export = export_fixtures["a11_packaged_document_export"]
+        export_cases = {case["case_id"]: case["record"] for case in export_fixtures["projects_refresh_cases"]}
+        export_request = export_cases[export["request_case"]]
+        export_result = export_cases[export["result_case"]]
+        manifest = export["manifest"]
+        shards = export["shard_contents"]
+        ordered_shards = manifest["ordered_shards"]
+        rebuilt = "".join(shards[name] for name in ordered_shards)
+        if (
+            export["history_operand_ref"] is not None
+            or export["logical_path"] != ".puppet-master/project/requirements.md"
+            or export_request["selection"] != "requirements"
+            or export_request["export_format"] != export["export_format"]
+            or export["export_format"] != "rendered Markdown"
+            or export_result["outcome"] != "succeeded"
+            or any(export[key] != export_request[key] or export[key] != export_result[key]
+                   for key in ("approved_revision_ref", "destination_ref"))
+            or any(export_request[key] != export_result[key]
+                   for key in ("project_id", "approved_revision_sha256", "selection", "return_context"))
+            or len(ordered_shards) < 2
+            or len(ordered_shards) != len(shards)
+            or set(ordered_shards) != set(shards)
+            or hashlib.sha256(rebuilt.encode("utf-8")).hexdigest() != manifest["source_sha256"]
+            or rebuilt != export["delivered_markdown"]
+            or export["provenance"] != {
+                "approved_revision_ref": export["approved_revision_ref"],
+                "packaging_manifest_ref": manifest["ref"],
+            }
+        ):
+            failures.append({"path": rel(export_path), "error": "packaged_document_direct_export_mismatch"})
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        failures.append({"path": rel(export_path), "error": "packaged_document_export_fixture_unreadable", "detail": str(exc)})
+
     return report_status("validate-project-output-fixtures", failures, fixture_root=str(fixture_root.relative_to(ROOT)))
 
 

@@ -1768,3 +1768,9 @@ stale_retired_dispositions:
 ```
 
 ContractRef: ContractName:Plans/Jujutsu_Integration.md#JJI-023, ContractName:Plans/Plan_Document_System.md#PDS-003
+
+## Addendum — Managed planning paths on the Jujutsu writer route (2026-12-02)
+
+The inspected Jujutsu-authoritative backend consumes the managed path set in W-096. Jujutsu owns keeping those paths out of Puppet Master snapshots and publication on its admitted native writer route, using the current JJI-002 workspace, operation and immutable revision fence. Verify exclusion of already tracked changes and of changes carried by the outgoing range. An inherited unchanged path can pass publication. If the native route cannot enforce the exclusion, disclose its unavailability and refuse before the snapshot or publication effect. Inspection stays read-only under JJI-023. Colocation retains JJI-004's single-writer fence and separately certified compatibility preflight and reconciliation. Neither a Git-format remote nor a colocated Git index authorizes a Git fallback.
+
+ContractRef: ContractName:Plans/Jujutsu_Integration.md#JJI-002, ContractName:Plans/Jujutsu_Integration.md#JJI-004, ContractName:Plans/Jujutsu_Integration.md#JJI-023, ContractName:Plans/WorktreeGitImprovement.md#W-096

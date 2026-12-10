@@ -2,8 +2,221 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://puppetmaster.local/schemas/source-control/1.0.0/git_adapter_command_contracts.schema.json",
   "title": "Puppet Master Git adapter command contracts",
-  "description": "Git-only adapter command family owned by Plans/Source_Control_System.md (SCS-024): whole-file cmd.git.stage / cmd.git.unstage with paths[], Git-scoped local cmd.source_control.remote.update, and the canonical cmd.source_control.stash.create / stash.apply / branch.create / branch.delete commands with typed fields, Git-only backend fencing, expected HEAD/index/config generations, writer lease, permission/currentness, FileSafe, previews, and dangerous-action confirmation. This family is separate from the nineteen neutral commands in Plans/source_control_contracts.schema.json, which it does not modify. Candidate cmd.git.stash.* and cmd.git.branch.* spellings are not admitted as primaries. Static contract shapes only: no central catalog rows, native handlers, production wiring, Event Authority admission, remote calls, or runtime proof.",
+  "description": "Git-only adapter command family owned by Plans/Source_Control_System.md (SCS-024): whole-file cmd.git.stage / cmd.git.unstage with paths[], Git-scoped local cmd.source_control.remote.update, and the canonical cmd.source_control.stash.create / stash.apply / branch.create / branch.delete and cmd.source_control.stop_tracking_managed_plans commands with typed fields, Git-only backend fencing, expected HEAD/index/config generations, writer lease, permission/currentness, FileSafe, previews, and dangerous-action confirmation. This family is separate from the nineteen neutral commands in Plans/source_control_contracts.schema.json, which it does not modify. Candidate cmd.git.stash.* and cmd.git.branch.* spellings are not admitted as primaries. Static contract shapes for the catalog and production wiring. Native handler execution, Event Authority admission, remote calls and runtime proof are outside this schema.",
   "$defs": {
+    "stop_tracking_managed_plans_request": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/git_command_request"
+        },
+        {
+          "properties": {
+            "scope": {
+              "properties": {
+                "command_id": {
+                  "const": "cmd.source_control.stop_tracking_managed_plans"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "stop_tracking_managed_plans_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command_id",
+        "workspace_id",
+        "outcome",
+        "operation_receipt_ref",
+        "return_context",
+        "completed_at_utc"
+      ],
+      "properties": {
+        "command_id": {
+          "const": "cmd.source_control.stop_tracking_managed_plans"
+        },
+        "workspace_id": {
+          "$ref": "#/$defs/identity_id"
+        },
+        "outcome": {
+          "enum": [
+            "succeeded",
+            "refused",
+            "effect_unknown"
+          ]
+        },
+        "operation_receipt_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "preview_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "head_oid": {
+          "$ref": "#/$defs/git_oid"
+        },
+        "post_index_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "removed_paths": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/relative_repo_path"
+          }
+        },
+        "removed_entries": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "prior_blob_oid"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/relative_repo_path"
+              },
+              "prior_blob_oid": {
+                "$ref": "#/$defs/git_oid"
+              }
+            }
+          }
+        },
+        "reason_code": {
+          "enum": [
+            "stale_projection",
+            "preview_substituted",
+            "preview_expired",
+            "confirmation_required",
+            "permission_denied",
+            "invalid_path",
+            "file_safe_denied",
+            "blocked_conflict",
+            "diverged_head_index_disk",
+            "unsupported",
+            "handler_unavailable",
+            "write_failed",
+            "effect_unknown"
+          ]
+        },
+        "refused_path": {
+          "$ref": "#/$defs/relative_repo_path"
+        },
+        "return_context": {
+          "$ref": "#/$defs/git_return_context"
+        },
+        "completed_at_utc": {
+          "$ref": "#/$defs/timestamp"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "succeeded"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "required": [
+              "preview_ref",
+              "head_oid",
+              "post_index_generation",
+              "removed_paths",
+              "removed_entries"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "refused"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "required": [
+              "reason_code"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "effect_unknown"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "required": [
+              "reason_code"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason_code": {
+                "const": "diverged_head_index_disk"
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          },
+          "then": {
+            "required": [
+              "refused_path"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "not": {
+                  "const": "succeeded"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "preview_ref": false,
+              "head_oid": false,
+              "removed_paths": false,
+              "removed_entries": false,
+              "post_index_generation": false
+            }
+          },
+          "else": {
+            "properties": {
+              "reason_code": false,
+              "refused_path": false
+            }
+          }
+        }
+      ]
+    },
     "non_empty_string": {
       "type": "string",
       "minLength": 1
@@ -202,7 +415,8 @@
         "cmd.source_control.stash.create",
         "cmd.source_control.stash.apply",
         "cmd.source_control.branch.create",
-        "cmd.source_control.branch.delete"
+        "cmd.source_control.branch.delete",
+        "cmd.source_control.stop_tracking_managed_plans"
       ]
     },
     "git_command_scope": {
@@ -336,6 +550,12 @@
         },
         "irreversibility_disclosed": {
           "const": true
+        },
+        "index_identity_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "confirmation_ref": {
+          "$ref": "#/$defs/non_secret_ref"
         }
       },
       "allOf": [
@@ -477,6 +697,32 @@
               "irreversibility_disclosed"
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "command_id": {
+                "const": "cmd.source_control.stop_tracking_managed_plans"
+              }
+            },
+            "required": [
+              "command_id"
+            ]
+          },
+          "then": {
+            "required": [
+              "paths",
+              "preview_ref",
+              "index_identity_ref",
+              "confirmation_ref"
+            ]
+          },
+          "else": {
+            "properties": {
+              "index_identity_ref": false,
+              "confirmation_ref": false
+            }
+          }
         }
       ],
       "x-puppet-master-assertions": [
@@ -588,7 +834,30 @@
         "requested_at_utc": {
           "$ref": "#/$defs/timestamp"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "properties": {
+                  "command_id": {
+                    "const": "cmd.source_control.stop_tracking_managed_plans"
+                  }
+                }
+              }
+            },
+            "required": [
+              "scope"
+            ]
+          },
+          "then": {
+            "required": [
+              "return_context"
+            ]
+          }
+        }
+      ]
     },
     "git_command_result": {
       "type": "object",
@@ -1601,6 +1870,227 @@
         "the preview is immutable: any state, target, currentness, permission, FileSafe, or guard change needs a new preview_id"
       ]
     },
+    "stop_tracking_managed_plans_preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_id",
+        "preview_id",
+        "repo_id",
+        "workspace_id",
+        "scm_backend",
+        "expected_git_state",
+        "currentness_generation",
+        "currentness_ref",
+        "currentness_sha256",
+        "permission_snapshot_ref",
+        "file_safe_decision_ref",
+        "produced_at_utc",
+        "expires_at_utc",
+        "repository_context_ref",
+        "index_identity_ref",
+        "selected_paths",
+        "availability"
+      ],
+      "properties": {
+        "schema_id": {
+          "const": "pm.git_adapter.stop_tracking_managed_plans_preview.v1"
+        },
+        "preview_id": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "repo_id": {
+          "$ref": "#/$defs/identity_id"
+        },
+        "workspace_id": {
+          "$ref": "#/$defs/identity_id"
+        },
+        "scm_backend": {
+          "const": "git"
+        },
+        "expected_git_state": {
+          "$ref": "#/$defs/git_expected_state"
+        },
+        "currentness_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currentness_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "currentness_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "permission_snapshot_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "file_safe_decision_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "produced_at_utc": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "expires_at_utc": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "repository_context_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "index_identity_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "selected_paths": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 512,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "head_blob_oid",
+              "index_blob_oid",
+              "disk_identity"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/relative_repo_path"
+              },
+              "head_blob_oid": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/git_oid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "index_blob_oid": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/git_oid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "disk_identity": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "identity_ref",
+                  "blob_oid"
+                ],
+                "properties": {
+                  "identity_ref": {
+                    "$ref": "#/$defs/non_secret_ref"
+                  },
+                  "blob_oid": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/git_oid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "availability": {
+          "enum": [
+            "available",
+            "refused"
+          ]
+        },
+        "refusal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reason_code"
+          ],
+          "properties": {
+            "reason_code": {
+              "enum": [
+                "stale_projection",
+                "permission_denied",
+                "invalid_path",
+                "file_safe_denied",
+                "blocked_conflict",
+                "diverged_head_index_disk",
+                "unsupported",
+                "handler_unavailable"
+              ]
+            },
+            "path": {
+              "$ref": "#/$defs/relative_repo_path"
+            }
+          },
+          "if": {
+            "properties": {
+              "reason_code": {
+                "enum": [
+                  "invalid_path",
+                  "file_safe_denied",
+                  "blocked_conflict",
+                  "diverged_head_index_disk"
+                ]
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          },
+          "then": {
+            "required": [
+              "path"
+            ]
+          },
+          "else": {
+            "properties": {
+              "path": false
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "availability": {
+                "const": "refused"
+              }
+            },
+            "required": [
+              "availability"
+            ]
+          },
+          "then": {
+            "required": [
+              "refusal"
+            ]
+          },
+          "else": {
+            "properties": {
+              "refusal": false
+            }
+          }
+        }
+      ],
+      "x-puppet-master-assertions": [
+        "The status projection produces the preview before dispatch. A change to any previewed fact requires a new preview_id.",
+        "selected_paths contains one entry per exact path. A null blob OID denotes an absent version.",
+        "A selected index blob that matches neither HEAD nor disk requires refusal, including when one version is absent. A selected path without an index entry is unavailable.",
+        "Human confirmation_ref resolves to consent for exactly the preview_id named by preview_ref.",
+        "Dispatch checks the bound repository, worktree and its own index, exact path selection, expiry, revision fence, currentness, permission, FileSafe and selected path identities under the writer lease before effect."
+      ]
+    },
     "git_permission_decision": {
       "type": "object",
       "additionalProperties": false,
@@ -1637,7 +2127,8 @@
             "source_control.stash.create",
             "source_control.stash.apply",
             "source_control.branch.create",
-            "source_control.branch.delete"
+            "source_control.branch.delete",
+            "source_control.stop_tracking_managed_plans"
           ]
         },
         "decision": {
@@ -1742,6 +2233,925 @@
     },
     "GitRemotePublicationResultV2": {
       "$ref": "https://puppetmaster.local/schemas/automation_authority_contracts/1.0.0/automation_authority_contracts.schema.json#/$defs/action_receipt"
+    },
+    "managed_path_admission_ref": {
+      "type": "string",
+      "pattern": "^pm\\.w096\\.admission/[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    },
+    "managed_path_inspection_identity": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "commit_oid"
+          ],
+          "properties": {
+            "kind": {
+              "const": "candidate_commit"
+            },
+            "commit_oid": {
+              "$ref": "#/$defs/git_oid"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "base_oid",
+            "head_oid"
+          ],
+          "properties": {
+            "kind": {
+              "const": "outgoing_range"
+            },
+            "base_oid": {
+              "$ref": "#/$defs/git_oid"
+            },
+            "head_oid": {
+              "$ref": "#/$defs/git_oid"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "tree_oid"
+          ],
+          "properties": {
+            "kind": {
+              "const": "prospective_tree"
+            },
+            "tree_oid": {
+              "$ref": "#/$defs/git_oid"
+            }
+          }
+        }
+      ]
+    },
+    "managed_path_admission_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "rule_ref",
+        "boundary_kind",
+        "boundary_result",
+        "target_ref",
+        "managed_paths_inspected",
+        "carried_paths",
+        "decision",
+        "outcome"
+      ],
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "rule_ref": {
+          "const": "Plans/WorktreeGitImprovement.md#W-096"
+        },
+        "boundary_kind": {
+          "enum": [
+            "finalization",
+            "project_worktree_merge",
+            "push",
+            "pr_create_or_update",
+            "forge_review_merge",
+            "pm_commit",
+            "assistant_squash",
+            "assistant_merge_commit",
+            "assistant_rebase_ff",
+            "remote_sync"
+          ]
+        },
+        "boundary_result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "source_control_finalization_receipt",
+                "merge_or_promotion_receipt",
+                "source_control_operation_receipt",
+                "ChatWorktreeMergeResultV1",
+                "ChatWorktreePrResultV1",
+                "WorktreeMergeResultV1",
+                "source_control_command_result_v2",
+                "GitRemotePublicationResultV2",
+                "forge_command_result"
+              ]
+            },
+            "id": {
+              "$ref": "#/$defs/non_secret_ref"
+            }
+          }
+        },
+        "target_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "pinned_destination_oid": {
+          "$ref": "#/$defs/git_oid"
+        },
+        "inspected": {
+          "$ref": "#/$defs/managed_path_inspection_identity"
+        },
+        "recovered": {
+          "$ref": "#/$defs/managed_path_inspection_identity"
+        },
+        "managed_paths_inspected": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/relative_repo_path"
+          }
+        },
+        "carried_paths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/relative_repo_path"
+          }
+        },
+        "decision": {
+          "enum": [
+            "none_needed",
+            "leave_out",
+            "keep_as_own",
+            "reviewed_tracking_removal",
+            "unanswered"
+          ]
+        },
+        "consent_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "tracking_removals": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "prior_blob_oid",
+              "change"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/relative_repo_path"
+              },
+              "prior_blob_oid": {
+                "$ref": "#/$defs/git_oid"
+              },
+              "change": {
+                "const": "deleted"
+              }
+            }
+          }
+        },
+        "outcome": {
+          "enum": [
+            "admitted",
+            "recovered",
+            "kept_as_own",
+            "tracking_removal_published",
+            "blocked",
+            "refused",
+            "refused_before_inspection"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/identity_id"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "const": "admitted"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "decision": {
+                "const": "none_needed"
+              },
+              "carried_paths": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "const": "recovered"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "recovered"
+            ],
+            "properties": {
+              "decision": {
+                "const": "leave_out"
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "recovered"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "const": "kept_as_own"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "consent_ref"
+            ],
+            "properties": {
+              "decision": {
+                "const": "keep_as_own"
+              },
+              "carried_paths": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "const": "tracking_removal_published"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "consent_ref",
+              "tracking_removals"
+            ],
+            "properties": {
+              "decision": {
+                "const": "reviewed_tracking_removal"
+              },
+              "carried_paths": {
+                "minItems": 1
+              },
+              "inspected": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "candidate_commit",
+                      "outgoing_range"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "decision"
+            ],
+            "properties": {
+              "decision": {
+                "const": "keep_as_own"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "consent_ref"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "decision"
+            ],
+            "properties": {
+              "decision": {
+                "const": "reviewed_tracking_removal"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "consent_ref",
+              "tracking_removals"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "tracking_removals"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "const": "blocked"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "decision": {
+                "const": "unanswered"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "enum": [
+                  "blocked",
+                  "refused",
+                  "refused_before_inspection"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "const": "refused_before_inspection"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "managed_paths_inspected": {
+                "maxItems": 0
+              },
+              "carried_paths": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "required": [
+              "pinned_destination_oid",
+              "inspected"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "recovered"
+            ],
+            "properties": {
+              "inspected": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "candidate_commit"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "recovered": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "candidate_commit"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "recovered"
+            ],
+            "properties": {
+              "inspected": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "outgoing_range"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "recovered": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "outgoing_range"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "recovered"
+            ],
+            "properties": {
+              "inspected": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "prospective_tree"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "recovered": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "prospective_tree"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_result": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "source_control_finalization_receipt"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "finalization"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_result": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "merge_or_promotion_receipt"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "finalization",
+                  "project_worktree_merge",
+                  "push",
+                  "pr_create_or_update"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_result": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "source_control_operation_receipt"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "pm_commit"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_result": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "ChatWorktreeMergeResultV1"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "assistant_squash",
+                  "assistant_merge_commit",
+                  "assistant_rebase_ff"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_result": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "ChatWorktreePrResultV1"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "pr_create_or_update"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_result": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "WorktreeMergeResultV1"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "project_worktree_merge"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_result": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "source_control_command_result_v2"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "remote_sync",
+                  "push"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_result": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "GitRemotePublicationResultV2"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "push"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_result": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "forge_command_result"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "pr_create_or_update",
+                  "forge_review_merge"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "pm_commit",
+                  "assistant_merge_commit"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "inspected": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "candidate_commit"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "assistant_squash",
+                  "finalization"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "inspected": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "candidate_commit",
+                      "prospective_tree"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "project_worktree_merge"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "inspected": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "candidate_commit",
+                      "outgoing_range",
+                      "prospective_tree"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "assistant_rebase_ff",
+                  "remote_sync",
+                  "push",
+                  "pr_create_or_update",
+                  "forge_review_merge"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "inspected": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "outgoing_range"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_result": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "source_control_finalization_receipt",
+                      "merge_or_promotion_receipt"
+                    ]
+                  }
+                }
+              },
+              "outcome": {
+                "const": "recovered"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "inspected": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "candidate_commit",
+                      "outgoing_range"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_kind": {
+                "const": "assistant_squash"
+              },
+              "outcome": {
+                "enum": [
+                  "admitted",
+                  "recovered",
+                  "kept_as_own",
+                  "tracking_removal_published"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "inspected": {
+                "properties": {
+                  "kind": {
+                    "const": "candidate_commit"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   },
   "oneOf": [
@@ -1771,6 +3181,15 @@
     },
     {
       "$ref": "#/$defs/branch_delete_preview"
+    },
+    {
+      "$ref": "#/$defs/stop_tracking_managed_plans_preview"
+    },
+    {
+      "$ref": "#/$defs/stop_tracking_managed_plans_result"
+    },
+    {
+      "$ref": "#/$defs/managed_path_admission_record"
     }
   ],
   "x-git-adapter-commands": [
@@ -1780,7 +3199,8 @@
     "cmd.source_control.stash.create",
     "cmd.source_control.stash.apply",
     "cmd.source_control.branch.create",
-    "cmd.source_control.branch.delete"
+    "cmd.source_control.branch.delete",
+    "cmd.source_control.stop_tracking_managed_plans"
   ],
   "x-git-adapter-claim-boundary": "static owner contract only; every command remains handler_unavailable until exact native dispatcher evidence, central registration, permission/FileSafe routing, production wiring, and receipt disposition exist"
 }

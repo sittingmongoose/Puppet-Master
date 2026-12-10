@@ -64792,3 +64792,53 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/PRD_Builder.md#PRDB-025
+
+### DL-2617 - A11 keeps Puppet Master's plans out of the user's commits
+
+```yaml
+plan_unit_id: DL-2617
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  Jared's A11 handoff says, "Puppet Master keeps its plans in its own storage, never committing stale plan `.md` files into the user's code repository. A user who asks for a document gets it."
+
+  On 2026-12-02 lead P kept seglog canonical and assigned the shared managed-path rule to W-096. It covers .puppet-master/project/**, the live configured and interview planning paths it names, and each managed logical document's adjacent .docset subtree. It supersedes MiscPlan's broad automatic staging and retires the root PLAN.md example and old start-chain output route. The test-strategy.json companion remains an Orchestrator working-tree input. Materialized wizard evidence follows the package exclusion. Sibling evidence follows its existing tracking rules.
+
+  W-096 applies to every commit, local merge or fast-forward, local reconciliation, H-016 or W-072 finalization, push, PR creation or update (including Assistant auto-push), and Forge Merge Review (`cmd.forge.review.merge` and its `cmd.source_control.pr.merge` alias). For Forge Merge Review, inspect the review's exact outgoing range, bind existing `confirmation.expected_revision_ref` to the FGI-004 `review_revision` `head_revision` with no new provider field, and refuse when the selected provider cannot condition the merge on that head. For history-preserving effects, inspect all newly reachable commits, including reverted changes. Check the exact post-hook commit before target ref advancement. Keep requires human consent bound to the exact reviewed candidate and paths at both commit and ref update. A reviewed deletion-only tracking removal publishes under ordinary authority with its `consent_ref` resolving directly to the completed `stop_tracking_managed_plans_result` `operation_receipt_ref` (which supplies removed paths, prior blobs, preview binding and observed HEAD), with the deletion commit descending from that HEAD and the push range carrying that commit.
+
+  One managed_path_admission_record binds each attempted boundary to its exact native owner result with no foreign fields. H-016 carries pm.w096.admission/<record_id> in its existing evidence_refs and retains the frozen receipt grammar. Non-H-016 boundaries validate complete owner shapes (`GitRemotePublicationResultV2` / `action_receipt`, `source_control_command_result_v2`, `forge_command_result` for `pr_create_or_update` and `forge_review_merge`, `source_control_operation_receipt` for `cmd.git.commit`, `WorktreeMergeResultV1`, `ChatWorktreeMergeResultV1`, `ChatWorktreePrResultV1`) and resolve referenced dispatch receipts and outcome records (`operation_receipt`, `UICommandResponse`, ACD-619/ACD-620 payloads) for terminal status and settled commit where the result itself omits them. The §W.8.6 auto-push binds to `GitRemotePublicationResultV2` separately from `ChatWorktreePrResultV1`, which binds only the PR operation. Admission outcomes agree with the boundary status and settled commit, and the join returns named errors without raising. Refusal before inspection records the requested destination, reason and actually observed identities.
+
+  POA-052 binds by inspected authority. Git uses the common .git/info/exclude and the selected worktree's own index. Jujutsu uses native writer authority and discloses unavailable exclusion before effect. The Source Control action "Stop tracking Puppet Master's plan files" requires human confirmation of its exact immutable preview. The preview counts absent HEAD or disk versions, reports staged-only changes with the affected path, and declines a missing index entry. Repo-wide refusals omit the path. Remote and headless callers read the same projection and any affirmative consent remains human.
+
+  Export Project Plan Package selects an approved plan, requirements or package at the chosen destination. The request's export_format controls History matching, direct rendering and exact replay. Packaged single documents reassemble ordered shards, verify their source digest and deliver the complete document with provenance. Project Sync carries canonical content between computers. Projects without source control retain seglog, materialization and export. The export and stop-tracking commands have exact owner request and result pointers in Touch Closure.
+
+gui_related: true
+gui_classification_reason: The decision changes the notice, consent action and export experience.
+split_recommended: false
+depends_on: [POA-052, W-096, JJI-004]
+unblocks: []
+acceptance_criteria:
+  - W-096 applies at every commit, ref update and publication named in the owner, with one admission record per attempted boundary and matching result status and identities. Hold the post-hook inspection and preserve human consent for scoped Keep and stop tracking.
+  - POA-052 binds by actual backend, resolves linked-worktree exclusion and index separately and owns revision-stamped, format-bound exports, including reconstruction of packaged documents. MiscPlan preserves the sibling evidence and cleanup rules.
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+risk_class: owner_choice_drift
+reasoning_tier: standard
+context_scope: a11_project_plan_package_storage
+implementation_surfaces: [Plans/Project_Output_Artifacts.md, Plans/MiscPlan.md, Plans/WorktreeGitImprovement.md, Plans/Jujutsu_Integration.md, Plans/UI_Command_Catalog.md]
+node_compile_hint: {mode: owner_decision_contract, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - /mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md#A11
+  - /mnt/Cursor/share/puppet-master/2026-11-04-program/streams/P-a11/BRIEF-A11-PLAN-STORAGE.md
+  - /mnt/Cursor/share/puppet-master/2026-11-04-program/streams/P-a11/BRIEF-A11-FIX1.md
+  - /mnt/Cursor/share/puppet-master/2026-11-04-program/streams/P-a11/BRIEF-A11-FIX2.md
+  - /mnt/Cursor/share/puppet-master/2026-11-04-program/streams/P-a11/BRIEF-A11-FIX4.md
+  - /mnt/Cursor/share/puppet-master/2026-11-04-program/streams/P-a11/BRIEF-A11-FIX5.md
+preserved_exact_tokens: [A11, seglog, .git/info/exclude, .puppet-master/project/**, Stop tracking Puppet Master's plan files]
+negative_constraints:
+  - Do not change the comment-policy setting or introduce a plan storage, service or Git setting.
+owner_hints: [Plans/Decision_Log.md, Plans/Project_Output_Artifacts.md, Plans/MiscPlan.md]
+```
+
+ContractRef: ContractName:Plans/Project_Output_Artifacts.md#POA-052, ContractName:Plans/MiscPlan.md, ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/Jujutsu_Integration.md#JJI-004

@@ -4830,6 +4830,58 @@
       ]
     },
     {
+      "profile_id": "TCP-GIT-ADAPTER-STOP-TRACKING",
+      "requirement_refs": [
+        "Plans/Source_Control_System.md#SCS-024",
+        "Plans/WorktreeGitImprovement.md#W-096"
+      ],
+      "owner_plan": "Plans/Source_Control_System.md",
+      "plan_unit": "SCS-024",
+      "dry_contract_ref": "Plans/git_adapter_command_contracts.schema.json",
+      "payload_schema_ref": "Plans/git_adapter_command_contracts.schema.json#/$defs/stop_tracking_managed_plans_request",
+      "result_schema_ref": "Plans/git_adapter_command_contracts.schema.json#/$defs/stop_tracking_managed_plans_result",
+      "error_schema_ref": "Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_error",
+      "availability_rule": "Exact Git worktree and index, managed path selection, current immutable preview, and an available Git writer.",
+      "permission_gate": "Require the current target-bound permission, FileSafe and Git writer lease, with explicit human confirmation bound to the preview.",
+      "disabled_reason_rule": "Expose the typed availability or refusal reason and the refused path when the result carries one.",
+      "handler_owner": "Source Control Git adapter uses handlers::source_control::stop_tracking_managed_plans as the sole handler.",
+      "handler_status": "specified",
+      "wiring_status": "specified",
+      "production_or_simulation": "Static owner schema, fixtures and production-intent wiring. Native dispatch and index effect proof are pending.",
+      "gui_triggers": [
+        "Source Control Stop tracking Puppet Master's plan files"
+      ],
+      "return_route": "Return the typed terminal result or path-specific refusal to the initiating caller.",
+      "reverse_consumers": [
+        "Plans/Project_Output_Artifacts.md#POA-052",
+        "Plans/Wiring_Matrix.production.json"
+      ],
+      "event_refs": [
+        "none_pending_event_authority"
+      ],
+      "receipt_refs": [
+        "Plans/git_adapter_command_contracts.schema.json#/$defs/stop_tracking_managed_plans_result"
+      ],
+      "observable_work": [
+        "The owner result reports the affected paths, new index generation and operation receipt on success or the exact refusal on failure."
+      ],
+      "persistence_refs": [
+        "The selected Git worktree index and the existing Source Control operation receipt."
+      ],
+      "migration_refs": [
+        "Plans/WorktreeGitImprovement.md#W-096"
+      ],
+      "test_refs": [
+        "Plans/git_adapter_command_contract_fixtures.json",
+        "scripts/pm_git_adapter_commands.py",
+        "scripts/pm-touch-closure-verify.py",
+        "tests/test_pm_touch_closure_source.py"
+      ],
+      "evidence_refs": [
+        "static_contract_only"
+      ]
+    },
+    {
       "profile_id": "TCP-PM7-WORK",
       "requirement_refs": [
         "Plans/Shared_Integration_Runtime.md#SIR-054",
@@ -39897,6 +39949,57 @@
       "command_ids": [
         "cmd.backup.history.complete"
       ]
+    },
+    {
+      "profile_id": "TCP-PROJECT-PLAN-PACKAGE-EXPORT",
+      "requirement_refs": [
+        "Plans/Project_Output_Artifacts.md#POA-052",
+        "Plans/Orchestrator_Page.md#OP-049"
+      ],
+      "owner_plan": "Plans/Project_Output_Artifacts.md",
+      "plan_unit": "POA-052",
+      "dry_contract_ref": "Plans/project_system_contracts.schema.json",
+      "payload_schema_ref": "Plans/project_system_contracts.schema.json#/$defs/project_plan_package_export_request",
+      "result_schema_ref": "Plans/project_system_contracts.schema.json#/$defs/project_plan_package_export_result",
+      "error_schema_ref": "Plans/ui_command_response.schema.json#/$defs/UICommandError",
+      "availability_rule": "An exact approved revision and selection, supported format, matching export profile, and authorized destination are available.",
+      "permission_gate": "Require current Project export authority, the selected evidence redaction profile, FileSafe destination checks, and confirmation for overwrite.",
+      "disabled_reason_rule": "Expose the artifact owner availability and typed refusal reason.",
+      "handler_owner": "Project Output Artifacts uses handlers::project_artifacts::export_plan_package as the sole handler.",
+      "handler_status": "specified",
+      "wiring_status": "specified",
+      "production_or_simulation": "Static owner schema, fixtures and production intent. Native dispatcher and delivery proof are pending.",
+      "gui_triggers": [
+        "Project Plan Package export control"
+      ],
+      "return_route": "Return the typed terminal result or refusal to the captured initiating context.",
+      "reverse_consumers": [
+        "Plans/Project_Output_Artifacts.md#POA-052",
+        "Plans/Orchestrator_Page.md#OP-049",
+        "Plans/UI_Command_Catalog.md",
+        "Plans/Wiring_Matrix.production.json"
+      ],
+      "event_refs": [
+        "none_pending_event_authority"
+      ],
+      "receipt_refs": [
+        "Plans/project_system_contracts.schema.json#/$defs/project_plan_package_export_result"
+      ],
+      "observable_work": [
+        "Return the exact approved revision, destination and completed delivery receipt or refusal."
+      ],
+      "persistence_refs": [
+        "Approved seglog revision and export provenance receipt."
+      ],
+      "migration_refs": [],
+      "test_refs": [
+        "Plans/project_system_contract_fixtures.json",
+        "scripts/pm-plans-verify.py",
+        "tests/test_pm_touch_closure_source.py"
+      ],
+      "evidence_refs": [
+        "static_contract_only"
+      ]
     }
   ],
   "row_columns": [
@@ -45341,6 +45444,14 @@
       "Partial design closure only; selected request/result/schema/source/permission/Stop/return joins and real native evidence are required. Owner typed terminal result/receipt; acceptance alone does not prove Git effect. No EventRecord is admitted by this closure."
     ],
     [
+      "TOUCH-GITADAPTER-008",
+      "TCP-GIT-ADAPTER-STOP-TRACKING",
+      "command",
+      "cmd.source_control.stop_tracking_managed_plans",
+      "partial",
+      "W-096 requires an exact Git worktree and index, immutable path preview, current permission and FileSafe, and preview-bound human consent. Return the typed result or path-specific refusal to the initiating caller. Native dispatch and index effect proof are pending."
+    ],
+    [
       "TOUCH-FGI-053",
       "TCP-FB-486",
       "command",
@@ -48267,6 +48378,14 @@
       "cmd.backup.history.complete",
       "partial",
       "Partial design closure only; selected request/result/schema/source/permission/Stop/return joins and real native evidence are required. Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted."
+    ],
+    [
+      "TOUCH-POA-052",
+      "TCP-PROJECT-PLAN-PACKAGE-EXPORT",
+      "command",
+      "cmd.project.plan_package.export",
+      "partial",
+      "POA-052 routes the requested revision, selection, format and destination to the artifact owner and returns its delivery receipt or refusal to the initiating caller. Native effect evidence is pending."
     ]
   ],
   "excluded_tokens": [
