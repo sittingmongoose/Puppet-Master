@@ -18213,11 +18213,54 @@ def r14_bigblock_case(found: dict[str, Any]) -> list[str]:
     for number in (0, 30000, 59999):
         if full.count(f"word{number:06d}") != 1:
             problems.append(f"word{number:06d} is not carried exactly once across the split files")
-    stats = module.ConvertedStats()
-    stats.not_yet.append({"kind": "unit", "plan": "Plans/Big.md", "unit": "R14-501", "chars": 5000})
-    receipt = stats.receipt(len(text))
-    if receipt["not_yet_converted_percent"] > 100.0:
-        problems.append(f"a small packet reports {receipt['not_yet_converted_percent']}% not yet converted")
+    root = r13_base("wn-r15-receipt-")
+    doc = "Plans/R15Receipt.md"
+    big = " ".join(f"word{number:06d}" for number in range(30000))
+    gap_text = "The receipt keeper stores one record. " + big + " Unconverted tail sentence stays here."
+    lines = ["# R15 receipt", "", "## Keeper section", ""]
+    place = r12_unit(lines, "GP-001", "Receipt keeper", gap_text, [R12_REAL_CRITERION])
+    raw = "\n".join(lines)
+    (root / doc).write_text(raw, encoding="utf-8")
+    r12_record(root, doc, "GP-001", "Receipt keeper", gap_text, [R12_REAL_CRITERION], place, {})
+    copy_file = root / "r15-receipt.txt"
+    copy_file.write_text(R11_LEGEND_WHOLE + "\n\n" + raw, encoding="utf-8")
+    manifest = root / "r15-receipt.json"
+    manifest.write_text(json.dumps({doc: {"file": str(copy_file), "sha256": r11_sha(copy_file)}}), encoding="utf-8")
+    index = module.PlanIndex(root, None)
+    compiled = r11_compile(module, index, root, ["GP-001"], "r15-receipt-out", manifest)
+    if compiled.get("error"):
+        return problems + [f"the receipt compile failed: {compiled['error']}"]
+    entry = ((compiled.get("receipt") or {}).get("worknodes") or [{}])[0]
+    converted_receipt = entry.get("converted") or {}
+    out_dir = Path(compiled["out"])
+    main_path = out_dir / "WN-D-001.context.md"
+    joined = module.joined_packet(out_dir, main_path.read_text(encoding="utf-8"))
+    numerator = converted_receipt.get("not_yet_converted_chars")
+    if not numerator:
+        problems.append(f"the compile records no not-yet-converted gap through its public path: {converted_receipt}")
+    else:
+        expected = round(100 * numerator / len(joined), 1) if joined else 0.0
+        if converted_receipt.get("not_yet_converted_percent") != expected:
+            problems.append(f"compile receipt percent {converted_receipt.get('not_yet_converted_percent')} is not "
+                            f"{numerator} over the joined packet length {len(joined)} ({expected})")
+        if converted_receipt["not_yet_converted_percent"] > 100.0:
+            problems.append("the compiled packet reports over 100% not yet converted against its main file alone")
+    brief_out = root / "r15-receipt-brief.md"
+    code, brief_lines = r11_cli(found["compiler"], ["--root", str(root), "brief", str(out_dir / "WN-D-001.json"),
+                                                    "--converted-plans", str(manifest), "--out", str(brief_out)])
+    if code != 0:
+        problems.append(f"brief through the public path exits {code}: {brief_lines[-2:]}")
+    else:
+        brief_receipt_path = brief_out.with_name("r15-receipt-brief.receipt.json")
+        brief_receipt = json.loads(brief_receipt_path.read_text(encoding="utf-8")) if brief_receipt_path.is_file() else {}
+        brief_converted = brief_receipt.get("converted") or {}
+        brief_numerator = brief_converted.get("not_yet_converted_chars")
+        brief_text = brief_out.read_text(encoding="utf-8") if brief_out.is_file() else ""
+        if not brief_numerator:
+            problems.append(f"the brief receipt records no gap: {brief_converted}")
+        elif brief_converted.get("not_yet_converted_percent") != round(100 * brief_numerator / len(joined), 1):
+            problems.append(f"brief percent {brief_converted.get('not_yet_converted_percent')} does not recompute "
+                            f"over the joined packet length {len(joined)}")
     return problems
 
 
