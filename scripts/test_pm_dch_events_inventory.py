@@ -16,7 +16,6 @@ REGISTERED = "registered checkpoint exactly equals selected schema"
 INVENTORY_NAME = "event_datetime_inventory.json"
 EXCLUSIONS_NAME = "pm_event_datetime_exclusions.json"
 PIN = "428b564c75b3c922cd03bcbc766550e70d3e028345d7c3354dad20bf9ffe64b1"
-PREEXISTING = "bundle.selection_forward_blocked: absent registry (admission mode refused: registry_after_mismatch)"
 
 
 def _check_names(output):
@@ -85,6 +84,9 @@ class DchInventoryTests(unittest.TestCase):
     def _run(self, root, script=None):
         env = dict(os.environ)
         env["TMPDIR"] = str(self.scratch)
+        env["GIT_CONFIG_COUNT"] = "1"
+        env["GIT_CONFIG_KEY_0"] = "safe.directory"
+        env["GIT_CONFIG_VALUE_0"] = "*"
         proc = subprocess.run([sys.executable, "-B", str(script or root / "scripts" / "pm_dch_events.py"),
                                "--family", FAMILY],
                               cwd=root, capture_output=True, text=True, timeout=900, env=env)
@@ -144,9 +146,9 @@ class DchInventoryTests(unittest.TestCase):
     def test_fresh_inventory_passing_tree(self):
         self._assert_fresh_inventory_valid()
         code, out, err = self._run(self.fresh)
-        self.assertEqual(code, 1, (err[-3000:], _check_names(out)))
+        self.assertEqual(code, 0, (err[-3000:], _check_names(out)))
         failures = _check_names(out)
-        self.assertEqual(failures, [PREEXISTING], failures)
+        self.assertEqual(failures, [], failures)
         self.assertFalse(any("date-time inventory" in f for f in failures), failures)
         self.assertFalse(any(REGISTERED in f for f in failures), failures)
 
@@ -163,8 +165,7 @@ class DchInventoryTests(unittest.TestCase):
         self.assertEqual(code, 1, err)
         failures = _check_names(out)
         self.assertTrue(any(REGISTERED in f for f in failures), failures)
-        self.assertEqual(failures, ["bundle.selection_forward_blocked: " + REGISTERED,
-                                    PREEXISTING], failures)
+        self.assertEqual(failures, ["bundle.selection_forward_blocked: " + REGISTERED], failures)
 
 
 if __name__ == "__main__":
