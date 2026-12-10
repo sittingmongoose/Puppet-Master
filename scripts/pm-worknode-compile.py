@@ -5847,7 +5847,8 @@ def carried_read_set(index: PlanIndex, worknode: dict[str, Any], binding: dict[s
                      printed: dict[str, str]) -> list[str]:
     held = set(worknode["request"]["read_set"])
     units = list(dict.fromkeys(list(worknode["context"]["source_unit_ids"]) + [
-        unit_id for unit_id, state in printed.items() if state in ("full", "binding_sentence")]))
+        unit_id for unit_id, state in printed.items() if state in ("full", "binding_sentence")]
+        + list(worknode["context"].get("consumer_ids") or [])))
     exists = lambda path: (index.root / path).is_file()
     for unit_id in units:
         held.add(index.units[unit_id]["owner_doc"])

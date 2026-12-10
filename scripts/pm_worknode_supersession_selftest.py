@@ -18481,6 +18481,45 @@ R13_CASES.append({"id": "r15-binding-excerpt-conditions", "source": "round 15 R1
                  "excerpt emits a missing-binding diagnostic and never a bare reference as binding",
                  "compiled": r15_binding_excerpt_case})
 
+def r15_read_set_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    root = r13_base("wn-r15-readset-")
+    doc = "Plans/R15ReadSet.md"
+    lines = ["# R15 read set", "", "## Keeper section", "",
+             "The governing contract routes through `Plans/Assistant_Plan_Runtime.md` for every keeper.", ""]
+    place = r12_unit(lines, "CU-001", "Consumer", "The consumer follows RD-101 for every record it keeps.",
+                     [R12_REAL_CRITERION])
+    src_place = r12_unit(lines, "RD-101", "Source", "The source keeper keeps its record in the closed envelope.",
+                         [R12_REAL_CRITERION])
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    r12_record(root, doc, "CU-001", "Consumer", "The consumer follows RD-101 for every record it keeps.",
+               [R12_REAL_CRITERION], place, {})
+    r12_record(root, doc, "RD-101", "Source", "The source keeper keeps its record in the closed envelope.",
+               [R12_REAL_CRITERION], src_place, {})
+    (root / "Plans/Assistant_Plan_Runtime.md").write_text("# Runtime\n\nThe runtime keeps its envelope closed.\n",
+                                                          encoding="utf-8")
+    (root / "Plans/Back_Seat_Driver.md").write_text("# Driver\n\nThe driver keeps its envelope closed.\n",
+                                                    encoding="utf-8")
+    index = module.PlanIndex(root, None)
+    compiled = r11_compile(module, index, root, ["RD-101"], "r15-readset", None)
+    if compiled.get("error"):
+        return [f"the read-set plan does not compile: {compiled['error']}"]
+    packet = compiled.get("packet") or ""
+    read_set = ((compiled.get("worknode") or {}).get("request") or {}).get("read_set") or []
+    problems = []
+    if "Plans/Assistant_Plan_Runtime.md" not in packet:
+        return ["the consumer governing route is not printed, so the case tests nothing"]
+    if "Plans/Assistant_Plan_Runtime.md" not in read_set:
+        problems.append(f"a Markdown route printed in the consumer governing span is missing from read_set: {read_set}")
+    if "Plans/Back_Seat_Driver.md" in read_set:
+        problems.append(f"an unprinted Markdown path entered read_set: {read_set}")
+    return problems
+
+
+R13_CASES.append({"id": "r15-read-set-consumer-governing", "source": "round 15 R14-05 (stopping): a Markdown route "
+                 "printed in a consumer's governing span reaches read_set; an unprinted path does not",
+                 "compiled": r15_read_set_case})
+
 
 def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]:
     marks = getattr(module, "retirement_lines", lambda passage: [])
