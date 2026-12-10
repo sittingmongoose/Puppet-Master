@@ -167000,7 +167000,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-10T13:20:53Z",
+  "generated_at_utc": "2026-12-10T16:37:20Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -232003,8 +232003,8 @@
       "source_location": {
         "heading": "ERS-009 - The Limits The User Sets On A Research Topic",
         "heading_level": 3,
-        "heading_line": 426,
-        "line": 428,
+        "heading_line": 427,
+        "line": 429,
         "path": "Plans/External_Research.md"
       },
       "status": "accepted",
@@ -232020,8 +232020,8 @@
       "source_location": {
         "heading": "ERS-010 - Review Configuration And The Turn Budget",
         "heading_level": 3,
-        "heading_line": 473,
-        "line": 475,
+        "heading_line": 475,
+        "line": 477,
         "path": "Plans/External_Research.md"
       },
       "status": "accepted",
@@ -232037,8 +232037,8 @@
       "source_location": {
         "heading": "ERS-011 - Optional Cheap Breadth Stage",
         "heading_level": 3,
-        "heading_line": 516,
-        "line": 518,
+        "heading_line": 518,
+        "line": 520,
         "path": "Plans/External_Research.md"
       },
       "status": "accepted",
@@ -232054,8 +232054,8 @@
       "source_location": {
         "heading": "ERS-012 - Latency Target, Per-Stage Reporting And Concurrency",
         "heading_level": 3,
-        "heading_line": 557,
-        "line": 559,
+        "heading_line": 559,
+        "line": 561,
         "path": "Plans/External_Research.md"
       },
       "status": "accepted",
@@ -232071,8 +232071,8 @@
       "source_location": {
         "heading": "ERS-013 - Adjudication Truthfulness",
         "heading_level": 3,
-        "heading_line": 599,
-        "line": 601,
+        "heading_line": 601,
+        "line": 603,
         "path": "Plans/External_Research.md"
       },
       "status": "accepted",
@@ -232088,8 +232088,8 @@
       "source_location": {
         "heading": "ERS-014 - Run Provenance",
         "heading_level": 3,
-        "heading_line": 643,
-        "line": 645,
+        "heading_line": 645,
+        "line": 647,
         "path": "Plans/External_Research.md"
       },
       "status": "accepted",
@@ -232105,8 +232105,8 @@
       "source_location": {
         "heading": "ERS-1507 - external_research.budget_denied: prepared event contract",
         "heading_level": 3,
-        "heading_line": 727,
-        "line": 729,
+        "heading_line": 729,
+        "line": 731,
         "path": "Plans/External_Research.md"
       },
       "status": "accepted",
@@ -232122,8 +232122,8 @@
       "source_location": {
         "heading": "ERS-1508 - external_research.finding_classified: prepared event contract",
         "heading_level": 3,
-        "heading_line": 785,
-        "line": 787,
+        "heading_line": 787,
+        "line": 789,
         "path": "Plans/External_Research.md"
       },
       "status": "accepted",
@@ -232139,8 +232139,8 @@
       "source_location": {
         "heading": "ERS-1509 - external_research.job_terminal: prepared event contract",
         "heading_level": 3,
-        "heading_line": 843,
-        "line": 845,
+        "heading_line": 845,
+        "line": 847,
         "path": "Plans/External_Research.md"
       },
       "status": "accepted",
@@ -232156,8 +232156,8 @@
       "source_location": {
         "heading": "ERS-1510 - external_research.packet_delivered: prepared event contract",
         "heading_level": 3,
-        "heading_line": 901,
-        "line": 903,
+        "heading_line": 903,
+        "line": 905,
         "path": "Plans/External_Research.md"
       },
       "status": "accepted",
@@ -232173,8 +232173,8 @@
       "source_location": {
         "heading": "ERS-1511 - external_research.topic_started: prepared event contract",
         "heading_level": 3,
-        "heading_line": 959,
-        "line": 961,
+        "heading_line": 961,
+        "line": 963,
         "path": "Plans/External_Research.md"
       },
       "status": "accepted",

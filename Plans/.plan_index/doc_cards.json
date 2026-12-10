@@ -6472,7 +6472,7 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "6478b9404a4ad4c47d87ffc44baacb188279f6f815b6ccee2aeb8dd9a71d544a",
+      "sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 769,
@@ -9480,7 +9480,7 @@
         "Plans/external_research_contracts.schema.json",
         "Plans/usage-feature.md"
       ],
-      "line_count": 1091,
+      "line_count": 1093,
       "path": "Plans/External_Research.md",
       "plan_unit_count": 19,
       "plan_unit_ids": [
@@ -9524,7 +9524,7 @@
         "unapproved_scope_expansion",
         "unreviewed_canon_change"
       ],
-      "sha256": "e802b2bf2de0e6a903088a7635ac738da24902b5352661aba1140a55f4629cb0",
+      "sha256": "131cbef8c439cfc2d3173bf06288e96448b9b6901959f1df04f1512f95cfc50a",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 19
@@ -19700,7 +19700,7 @@
         "teacher_activity_trace_gap",
         "vision_artifact_lineage_loss"
       ],
-      "sha256": "b93ff486dc08ca9d0bdefcb61eb296845490f689d738f442518f3f35e3e66cc7",
+      "sha256": "af725bf2b450cf587d8b35628b50288ffc175f9e050fa772f8b61b3fa2e42588",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 78,
@@ -25408,7 +25408,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-10T13:20:53Z",
+  "generated_at_utc": "2026-12-10T16:37:20Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
