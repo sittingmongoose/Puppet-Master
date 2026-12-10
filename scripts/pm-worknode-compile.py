@@ -27,7 +27,7 @@ import jsonschema
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPILER_VERSION = "0.18.0"
+COMPILER_VERSION = "0.18.1"
 FORMAT_CHECKS_FROM = (0, 5, 0)
 AMENDMENT_CHECKS_FROM = (0, 6, 0)
 ROUND4_CHECKS_FROM = (0, 7, 0)
@@ -10250,13 +10250,13 @@ def row_limit_problems(worknode: dict[str, Any], folder: Path) -> list[str]:
                 continue
             seen.add(listed)
             target = (folder / listed).resolve()
-            if not target.is_file():
+            if not readable_file(target):
                 continue
             if target.suffix != ".json":
                 continue
             try:
                 data = json.loads(target.read_text(encoding="utf-8"))
-            except (ValueError, UnicodeDecodeError) as error:
+            except (ValueError, UnicodeDecodeError, OSError) as error:
                 problems.append(f"fixture {listed} cannot be read as JSON, so its generated_inputs rows cannot be checked: "
                                 f"{type(error).__name__}")
                 continue

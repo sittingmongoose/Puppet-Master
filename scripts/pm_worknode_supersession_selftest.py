@@ -5691,7 +5691,7 @@ R7_VERSION = "0.10.0"
 ROUND8 = "0.11.0"
 ROUND9 = "0.12.0"
 ROUND10 = "0.13.0"
-ROUND11 = "0.18.0"
+ROUND11 = "0.18.1"
 R7_ITEM_CHECK = "zeta_store_keeps_records"
 R7_RETIRED_LABEL = "Historical (replaced by the purge log)"
 R7_UNNAMED_OLD = "WN-P-005: never-drop trace: acceptance unit ZE-005-A003 is left over without naming a later WorkNode id"
@@ -18354,6 +18354,63 @@ R13_CASES.append({"id": "r14-notebook-dual-limits", "source": "round 14 L1: the 
                  "independently scoped limits -- the 65536-character request annotation apart from bytes, the "
                  "64 KiB request cap, and the 16 KiB stored-inline cap -- with a multibyte probe",
                  "compiled": r14_notebook_case})
+
+
+def r15_unreadable_fixture_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    worknode = r13_check_worknode(found)
+    root = r13_cached(found, "plain", lambda: None)["root"]
+    folder = root / "r15-unreadable-fixtures"
+    folder.mkdir(exist_ok=True)
+    rows = [{"path": "probe.json", "sha256": "ab" * 32}, {"path": "probe.bin", "sha256": "cd" * 32},
+            {"path": "probe-dir", "sha256": "ef" * 32}, {"path": "probe-link", "sha256": "12" * 32},
+            {"path": "absent.json", "sha256": "34" * 32}]
+    worknode["acceptance_items"][0]["check"]["fixtures"] = rows
+    (folder / "probe.json").write_text(json.dumps({"generated_inputs": [{"id": "g1", "method": "deterministic",
+                                                                        "max_seconds": 5}]}), encoding="utf-8")
+    (folder / "probe.bin").write_bytes(b"\x00\x01")
+    (folder / "probe-dir").mkdir(exist_ok=True)
+    link = folder / "probe-link"
+    if not link.exists() and not link.is_symlink():
+        link.symlink_to(folder / "probe-dir")
+    target = folder / f"{worknode['worknode_id']}.json"
+    target.write_text(json.dumps(worknode, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    schema = R13_SCHEMA_PATH if R13_SCHEMA_PATH.is_file() else found["root_schema"]
+    unreadable = [folder / "probe.json", folder / "probe.bin"]
+    for held in unreadable:
+        held.chmod(0o000)
+    try:
+        try:
+            problems = module.check_worknodes(r13_cached(found, "plain", lambda: None)["index"], [target], schema, True)
+        except Exception as error:
+            return [f"check crashes on an unreadable regular .json fixture: {type(error).__name__}: {error}"]
+        try:
+            guide_lines = module.fixture_guide(folder, worknode)
+        except Exception as error:
+            return [f"the fixture guide crashes on an unreadable fixture: {type(error).__name__}: {error}"]
+    finally:
+        for held in unreadable:
+            held.chmod(0o644)
+    found_problems = []
+    for name in ("probe.json", "probe.bin", "probe-dir", "probe-link"):
+        hits = [problem for problem in problems if name in problem and "not a readable file" in problem]
+        if len(hits) != 1:
+            found_problems.append(f"fixture {name} is reported unreadable {len(hits)} times, not once: {hits}")
+        json_hits = [problem for problem in problems if name in problem and "cannot be read as JSON" in problem]
+        if json_hits:
+            found_problems.append(f"fixture {name} is diagnosed twice (hash pass and row-limit reader): {json_hits}")
+    if not any("absent.json is missing" in problem for problem in problems):
+        found_problems.append("the absent neighbour fixture is no longer reported missing")
+    if guide_lines:
+        found_problems.append(f"the fixture guide prints rows for unreadable fixtures: {guide_lines}")
+    return found_problems
+
+
+R13_CASES.append({"id": "r15-unreadable-fixture-once", "source": "round 15 R14-01 (stopping) and round 13 H1: an "
+                 "unreadable regular .json fixture is one ordinary diagnostic from the shared readable-file reader, "
+                 "never a crash and never a second row-limit diagnosis; .bin, directory, symlink-to-directory and "
+                 "absent neighbours each report once",
+                 "compiled": r15_unreadable_fixture_case})
 
 
 def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]:
