@@ -116,10 +116,10 @@
       "sha256": "349375792092fdc3645c6d9891e423e7c3e66daad946fa930a3009d14379fa83"
     },
     {
-      "bytes": 5089400,
-      "line_count": 58212,
+      "bytes": 5089747,
+      "line_count": 58220,
       "path": "Plans/Contracts_V0.md",
-      "sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219"
+      "sha256": "6c202e032829de110cad3dc21c85a04574334e11e6ea5a2c49b67b9ea744f8f6"
     },
     {
       "bytes": 228136,
@@ -578,9 +578,9 @@
       "sha256": "6a1581022976a8491e479cca06ba71124ca542cce1273804a5da04e18c0ed1dd"
     }
   ],
-  "generated_at_utc": "2026-12-09T16:13:43Z",
-  "plans_manifest_sha256": "2dea29eace969ed10bf8f1f8f0e7b5db217ab124e952e9bc56d482ef1dac4376",
-  "run_id": "pds-20261209-009-current-planunit-snapshot",
+  "generated_at_utc": "2026-12-10T04:41:28Z",
+  "plans_manifest_sha256": "11048b91fc07bd328fb090969fed241db312eab865f7eeae63179af78a83bd36",
+  "run_id": "pds-20261210-002-current-planunit-snapshot",
   "schema_id": "pm.plan_migration.original_hashes.v1",
   "scope": "exact current top-level Plans/*.md"
 }

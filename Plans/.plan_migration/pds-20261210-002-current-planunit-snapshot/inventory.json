@@ -328,17 +328,17 @@
     },
     {
       "anchor_count": 6,
-      "bytes": 5089400,
+      "bytes": 5089747,
       "contractref_count": 325,
       "gui_related_inferred": true,
       "has_planunits_section": true,
       "heading_count": 1003,
-      "line_count": 58212,
+      "line_count": 58220,
       "path": "Plans/Contracts_V0.md",
       "plan_unit_count": 785,
       "plan_unit_parse_errors": [],
       "recommended_batch": "governance_seal_needed",
-      "sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219",
+      "sha256": "6c202e032829de110cad3dc21c85a04574334e11e6ea5a2c49b67b9ea744f8f6",
       "sharded": true,
       "span_count": 1003,
       "spec_locked": true
@@ -1637,12 +1637,12 @@
     }
   ],
   "expected_doc_count": 96,
-  "generated_at_utc": "2026-12-09T16:13:43Z",
+  "generated_at_utc": "2026-12-10T04:41:28Z",
   "locked_doc_count": 37,
   "pilot_doc": "Plans/00-plans-index.md",
   "plan_unit_count": 9657,
-  "plans_manifest_sha256": "2dea29eace969ed10bf8f1f8f0e7b5db217ab124e952e9bc56d482ef1dac4376",
-  "run_id": "pds-20261209-009-current-planunit-snapshot",
+  "plans_manifest_sha256": "11048b91fc07bd328fb090969fed241db312eab865f7eeae63179af78a83bd36",
+  "run_id": "pds-20261210-002-current-planunit-snapshot",
   "schema_id": "pm.plan_migration.inventory.v1",
   "scope": "exact current top-level Plans/*.md",
   "sharded_doc_count": 74,
@@ -1651,6 +1651,6 @@
   "span_count": 16524,
   "supersedes_run_ids": [
     "pds-20260611-002-atomize-planunits",
-    "pds-20261209-008-current-planunit-snapshot"
+    "pds-20261210-001-current-planunit-snapshot"
   ]
 }
