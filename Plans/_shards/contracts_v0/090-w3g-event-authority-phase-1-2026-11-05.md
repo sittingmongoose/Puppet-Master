@@ -4,7 +4,7 @@ Source: `Plans/Contracts_V0.md`
 
 Source lines: L53498-L54929
 
-Source SHA256: `6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037`
+Source SHA256: `e1960efcb20d170c607d0ccf99c1ba9bbc5045b4dc38457c11804150d5746163`
 
 ---
 
@@ -615,7 +615,7 @@ Payload selectors:
 
 - `ProjectPayloadV1`: `Plans/event_authority_w3g/payloads/external_research_budget_denied.schema.json#/$defs/ProjectPayloadV1`.
 
-Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
+Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is {} and payload_ref is null; the overflow form sets payload={} plus the verified SP-610 string payload_ref (`payload:v1:{lowercase_blake3_64}:{decimal_byte_size}:application/msgpack`), resolved through the permission-checked pack reader. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
 
 ContractRef: ContractName:Plans/External_Research.md#ERS-1507, ContractName:Plans/storage-plan.md#SP-1507
 
@@ -690,7 +690,7 @@ Payload selectors:
 
 - `ProjectPayloadV1`: `Plans/event_authority_w3g/payloads/external_research_finding_classified.schema.json#/$defs/ProjectPayloadV1`.
 
-Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
+Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is {} and payload_ref is null; the overflow form sets payload={} plus the verified SP-610 string payload_ref (`payload:v1:{lowercase_blake3_64}:{decimal_byte_size}:application/msgpack`), resolved through the permission-checked pack reader. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
 
 ContractRef: ContractName:Plans/External_Research.md#ERS-1508, ContractName:Plans/storage-plan.md#SP-1508
 

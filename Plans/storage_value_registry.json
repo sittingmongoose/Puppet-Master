@@ -156426,7 +156426,7 @@
       "key_shape": "projector.checkpoint.dch.bundle_selection_forward_blocked.v1:{storage_instance_id}:{scope_partition}",
       "compatibility_key_shapes": [],
       "value_schema_id": "pm.storage_value.dch_bundle_selection_forward_blocked_checkpoint.v1",
-      "value_schema_ref": "Plans/dch_event_payloads/dch_bundle_selection_forward_blocked_checkpoint.schema.json#",
+      "value_schema_ref": "Plans/dch_event_payloads/dch_bundle_selection_forward_blocked_checkpoint.schema.json# (versioned inline-or-pointer value at this key; packed value verified before the logical schema and CAS joins)",
       "owner_doc": "Plans/storage-plan.md#SP-610",
       "producer": [
         "projector.chat.bundle_selection_forward_blocked@1.0.0; specified_unimplemented"
