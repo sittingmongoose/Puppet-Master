@@ -18780,6 +18780,43 @@ R13_CASES.append({"id": "r15-split-exact-budget", "source": "round 15 R14-07 and
                  "counts stabilize, so every emitted file meets the ceiling at 42 companions too",
                  "compiled": r15_split_exact_budget_case})
 
+def r15_payload_absolute_anchor_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    problems = []
+    shapes = [
+        ({"$defs": {"wrapper": {"type": "object", "properties": {"payload": {"$ref": "#/definitions/closed"}}}},
+          "definitions": {"closed": {"type": "object", "properties": {"a": {"type": "string"}},
+                                     "unevaluatedProperties": False}}},
+         ("$defs", "wrapper"), "Plans/x.schema.json#/$defs/wrapper", "Plans/x.schema.json#/definitions/closed/unevaluatedProperties"),
+        ({"allOf": [{"type": "object", "properties": {"payload": {"$ref": "#/$defs/closed~1shape"}}}],
+          "$defs": {"closed/shape": {"type": "object", "properties": {"a": {"type": "string"}},
+                                     "unevaluatedProperties": False}}},
+         ("allOf", 0), "Plans/x.schema.json#/allOf/0", "Plans/x.schema.json#/$defs/closed~1shape/unevaluatedProperties"),
+        ({"$defs": {"ann": {"type": "object", "properties": {"payload": {"$ref": "#/$defs/closed"}}},
+                    "closed": {"type": "object", "properties": {"a": {"type": "string"}},
+                               "additionalProperties": False}}},
+         ("$defs", "ann"), "Plans/x.schema.json#/$defs/ann", "Plans/x.schema.json#/$defs/closed/additionalProperties"),
+    ]
+    for document, path, key, wanted in shapes:
+        node = document
+        for part in path:
+            node = node[part]
+        held = {"node": node, "path": path, "key": key, "spans": {}, "document": document}
+        try:
+            _, _, anchor = module.payload_shape(held, "additionalProperties")
+        except Exception as error:
+            problems.append(f"payload_shape crashes for {key}: {type(error).__name__}: {error}")
+            continue
+        if anchor != wanted:
+            problems.append(f"payload anchor for {key} is {anchor!r}, not the absolute {wanted!r}")
+    return problems
+
+
+R13_CASES.append({"id": "r15-payload-absolute-anchor", "source": "round 15 R14-10 and round 13 M6: a payload "
+                 "ref under $defs or allOf anchors at the decoded absolute target path, never the held "
+                 "prefix prepended to it; the flat sibling shape is unchanged",
+                 "compiled": r15_payload_absolute_anchor_case})
+
 
 def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]:
     marks = getattr(module, "retirement_lines", lambda passage: [])

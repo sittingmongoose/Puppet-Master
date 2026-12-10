@@ -7847,10 +7847,10 @@ def payload_shape(held: dict[str, Any], closure: str) -> tuple[set[str], bool, s
     names: set[str] = set()
     closed = True
     closure_path: tuple[Any, ...] | None = None
-    queue: list[tuple[Any, tuple[Any, ...]]] = [(props["payload"], ("properties", "payload"))]
+    queue: list[tuple[Any, tuple[Any, ...]]] = [(props["payload"], tuple(held["path"]) + ("properties", "payload"))]
     visited = 0
     while queue and visited < 64:
-        part, rel = queue.pop()
+        part, abs_path = queue.pop()
         visited += 1
         if not isinstance(part, dict):
             closed = closed and part is False
@@ -7858,19 +7858,16 @@ def payload_shape(held: dict[str, Any], closure: str) -> tuple[set[str], bool, s
         if closure_path is None and (part.get("additionalProperties") is False
                                      or part.get("unevaluatedProperties") is False):
             word = "additionalProperties" if part.get("additionalProperties") is False else "unevaluatedProperties"
-            if rel[:1] in (("$defs",), ("definitions",)) and len(rel) == 2:
-                closure_path = rel + (word,)
-            else:
-                closure_path = rel + (word,)
+            closure_path = abs_path + (word,)
         ref = part.get("$ref")
         if isinstance(ref, str) and ref.startswith("#/"):
-            target_rel = tuple(token.replace("~1", "/").replace("~0", "~")
+            target_abs = tuple(token.replace("~1", "/").replace("~0", "~")
                                for token in ref[2:].split("/")) if ref[2:] else ()
-            queue.append((pointer_node(held["document"], ref[1:]), target_rel))
+            queue.append((pointer_node(held["document"], ref[1:]), target_abs))
         branches: list[tuple[Any, tuple[Any, ...]]] = []
         for word in ("anyOf", "oneOf", "allOf"):
             for number, branch in enumerate(part.get(word) or []):
-                branches.append((branch, rel + (word, number)))
+                branches.append((branch, abs_path + (word, number)))
         queue.extend(branches)
         if "properties" in part:
             names.update(part["properties"])
@@ -7879,17 +7876,8 @@ def payload_shape(held: dict[str, Any], closure: str) -> tuple[set[str], bool, s
         elif not branches and not isinstance(ref, str):
             closed = False
     if closed and closure_path is not None:
-        base_path = held["path"]
-        if closure_path[:1] in (("$defs",), ("definitions",)) and base_path[:1] in ((), ("$defs",), ("definitions",)):
-            parts = closure_path if base_path[:1] != closure_path[:1] or len(base_path) < 2 else closure_path
-            anchor_path = parts if base_path and closure_path[:1] == base_path[:1] and len(base_path) >= 2 \
-                and closure_path[:2] != base_path[:2] else None
-            if anchor_path is not None:
-                held2 = dict(held, path=())
-                return names, closed, keyword_anchor(held2, *anchor_path)
-            return names, closed, keyword_anchor(held, *(closure_path[2:] if base_path[:2] == closure_path[:2]
-                                                         else closure_path))
-        return names, closed, keyword_anchor(held, *closure_path)
+        held2 = dict(held, path=())
+        return names, closed, keyword_anchor(held2, *closure_path)
     return names, closed, keyword_anchor(held, "properties", "payload")
 
 
