@@ -18412,6 +18412,75 @@ R13_CASES.append({"id": "r15-unreadable-fixture-once", "source": "round 15 R14-0
                  "absent neighbours each report once",
                  "compiled": r15_unreadable_fixture_case})
 
+def r15_binding_excerpt_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r15-binding-")
+    doc = "Plans/R15Binding.md"
+    lines = ["# R15 binding", "", "## Keeper section", ""]
+    grant = ("Each owner must reuse existing definitions first and label new ones in `Plans/shape.schema.json`. "
+             "Registration follows only after all required reviews pass. "
+             "This choice adds no approved event and skips no requirement. "
+             "The keeper also keeps a complete audit trail of every change.")
+    place = r12_unit(lines, "BD-001", "Grant keeper", grant, [R12_REAL_CRITERION])
+    filler = " ".join(["Filler sentence for the budget keeper here."] * 200)
+    ref_only = "`MAIN:Plans/shape.schema.json:6-21` " + filler
+    ref_place = r12_unit(lines, "BD-002", "Reference only", ref_only, [R12_REAL_CRITERION])
+    table_text = ("The keeper grants drafting only to the named families. "
+                  "| `keeper.writer_lease.granted` | A process received permission. | "
+                  "`MAIN:Plans/r14_cards.schema.json:385-400`; "
+                  "The grant admits no new event and skips no requirement.")
+    table_place = r12_unit(lines, "BD-003", "Table keeper", table_text, [R12_REAL_CRITERION])
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    r12_record(root, doc, "BD-001", "Grant keeper", grant, [R12_REAL_CRITERION], place, {"depends_on": ["BD-002"]})
+    r12_record(root, doc, "BD-002", "Reference only", ref_only, [R12_REAL_CRITERION], ref_place, {})
+    r12_record(root, doc, "BD-003", "Table keeper", table_text, [R12_REAL_CRITERION], table_place, {})
+    index = module.PlanIndex(root, None)
+    return {"root": root, "index": index, "doc": doc,
+            "cut": r11_compile(module, index, root, ["BD-001"], "r15-binding-cut", None, budget=1)}
+
+
+def r15_binding_excerpt_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    held = r13_cached(found, "r15-binding", lambda: r15_binding_excerpt_plan(module))
+    if held.get("error"):
+        return [f"the binding plan could not be built: {held['error']}"]
+    index = held["index"]
+    problems = []
+    excerpt = getattr(module, "binding_excerpt", None)
+    if excerpt is None:
+        return ["the compiler has no binding_excerpt carrying the contiguous grant with its conditions"]
+    sentence, _, usable = excerpt(index, "BD-001", ["Plans/shape.schema.json"])
+    if not usable:
+        problems.append("the grant unit yields no usable binding excerpt")
+    for needle in ("must reuse existing definitions first", "only after all required reviews pass",
+                   "adds no approved event"):
+        if needle not in sentence:
+            problems.append(f"the binding excerpt drops its qualifying condition {needle!r}: {sentence!r}")
+    ref_sentence, _, ref_usable = excerpt(index, "BD-002", ["Plans/shape.schema.json"])
+    if ref_usable:
+        problems.append(f"a reference-only unit yields a purported binding excerpt: {ref_sentence!r}")
+    if ref_sentence.startswith("`MAIN:"):
+        problems.append("the reference-only unit falls back to the rejected candidate as binding")
+    compiled = held["cut"]
+    if compiled.get("error"):
+        return problems + [f"the binding cut compile failed: {compiled['error']}"]
+    packet = compiled.get("packet") or ""
+    entry = ((compiled.get("receipt") or {}).get("worknodes") or [{}])[0]
+    cuts = entry.get("cuts") or []
+    missing = [cut for cut in cuts if cut.get("disposition") == "missing_binding"]
+    if not any(cut.get("unit") == "BD-002" for cut in missing):
+        problems.append(f"no missing-binding diagnostic is recorded for the reference-only unit: {cuts}")
+    if "Binding excerpt missing" not in packet:
+        problems.append("the packet marks no missing binding excerpt for the reference-only unit")
+    if "Binding sentence" in packet and "MAIN:Plans/shape.schema.json:6-21" in packet.split("Binding sentence")[-1][:200]:
+        problems.append("the packet still presents the bare reference as a binding sentence")
+    return problems
+
+
+R13_CASES.append({"id": "r15-binding-excerpt-conditions", "source": "round 15 R14-03 (stopping): a cut unit "
+                 "carries its contiguous operative grant with its qualifying conditions; a unit with no usable "
+                 "excerpt emits a missing-binding diagnostic and never a bare reference as binding",
+                 "compiled": r15_binding_excerpt_case})
+
 
 def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]:
     marks = getattr(module, "retirement_lines", lambda passage: [])

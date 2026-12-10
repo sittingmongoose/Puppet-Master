@@ -6008,15 +6008,16 @@ def find_words(tokens: list[str], words: list[str]) -> int | None:
     return None
 
 
-def binding_sentence(index: PlanIndex, unit_id: str, needles: Iterable[str] = ()) -> tuple[str, int]:
+def binding_excerpt(index: PlanIndex, unit_id: str, needles: Iterable[str] = ()) -> tuple[str, int, bool]:
     location = index.units[unit_id]["source_location"]
     text = " ".join(index.text(unit_id).split())
     bare = QUOTED_TEXT.sub(lambda match: " " * len(match.group(0)), text)
     breaks = list(SENTENCE_BREAK.finditer(text))
     starts = [0] + [match.end() for match in breaks]
     ends = [match.start() for match in breaks] + [len(text)]
-    pieces = [(text[start:end], bare[start:end]) for start, end in zip(starts, ends) if text[start:end].strip()]
-    pieces = pieces or [(text, bare)]
+    pieces = [(text[start:end], bare[start:end], start, end) for start, end in zip(starts, ends)
+              if text[start:end].strip()]
+    pieces = pieces or [(text, bare, 0, len(text))]
     wanted = [needle for needle in needles if needle]
 
     def usable(sentence: str, outside: str) -> bool:
@@ -6036,17 +6037,52 @@ def binding_sentence(index: PlanIndex, unit_id: str, needles: Iterable[str] = ()
             return False
         return True
 
-    valid = [(sentence, outside) for sentence, outside in pieces if usable(sentence, outside)]
-    pool = valid or pieces
-    chosen = next((sentence for sentence, _ in pool if any(needle in sentence for needle in wanted)), None)
-    if chosen is None:
-        chosen = next((sentence for sentence, outside in pool if BINDING_VERB.search(outside)), pool[0][0])
+    valid = [(sentence, outside, start, end) for sentence, outside, start, end in pieces
+             if usable(sentence, outside)]
+    if not valid:
+        return "", 0, False
+    if not any(BINDING_VERB.search(outside) for _, outside, _, _ in valid):
+        return "", 0, False
+    needle_pos = next((position for position, (sentence, _, _, _) in enumerate(valid)
+                       if any(needle in sentence for needle in wanted)), None)
+    anchor_pos = needle_pos
+    if anchor_pos is None:
+        anchor_pos = next((position for position, (_, outside, _, _) in enumerate(valid)
+                           if BINDING_VERB.search(outside)), 0)
+    def grant_word(piece: tuple[str, str, int, int]) -> bool:
+        outside = piece[1].lower()
+        return bool(BINDING_VERB.search(piece[1]) or "only" in outside or "no approved" in outside
+                    or "adds no" in outside or "skips no" in outside or "no new" in outside
+                    or "must reuse" in outside or "after all" in outside)
+
+    first = last = anchor_pos
+    if needle_pos is not None and grant_word(valid[anchor_pos]):
+        lo, hi = anchor_pos, anchor_pos
+        while hi + 1 < len(valid) and grant_word(valid[hi + 1]) and valid[hi + 1][2] - valid[hi][3] <= 2:
+            hi += 1
+        while lo > 0 and grant_word(valid[lo - 1]) and valid[lo][2] - valid[lo - 1][3] <= 2:
+            lo -= 1
+        qualifies = any(("only" in valid[pos][1].lower() or "no approved" in valid[pos][1].lower()
+                         or "adds no" in valid[pos][1].lower() or "skips no" in valid[pos][1].lower()
+                         or "no new" in valid[pos][1].lower() or "after all" in valid[pos][1].lower())
+                        for pos in range(lo, hi + 1) if pos != anchor_pos)
+        if hi - lo + 1 <= 4 and qualifies:
+            first, last = lo, hi
+    chosen = " ".join(sentence for sentence, _, _, _ in valid[first:last + 1])
     doc = location["path"]
     lines = index.references.doc_lines(doc) if doc.endswith(".md") else []
-    probe = " ".join(chosen.split()[:6])
+    probe = " ".join(valid[first][0].split()[:6])
     line = next((number for start, end in converted_unit_spans(index, unit_id) for number in range(start, end + 1)
                  if 0 < number <= len(lines) and probe and probe in " ".join(lines[number - 1].split())), None)
-    return chosen, line or location.get("heading_line") or location.get("line") or 0
+    return chosen, line or location.get("heading_line") or location.get("line") or 0, True
+
+
+def binding_sentence(index: PlanIndex, unit_id: str, needles: Iterable[str] = ()) -> tuple[str, int]:
+    sentence, line, usable = binding_excerpt(index, unit_id, needles)
+    if usable:
+        return sentence, line
+    text = " ".join(index.text(unit_id).split())
+    return text, index.units[unit_id]["source_location"].get("heading_line") or 0
 
 
 class ContextRenderer:
@@ -6180,7 +6216,16 @@ class ContextRenderer:
         self.printed[unit_id] = "binding_sentence"
         doc = self.index.units[unit_id]["source_location"]["path"]
         needles = [token for entry in self.card_entries if unit_id in entry["citers"] for token in [entry["key"]]]
-        sentence, line = binding_sentence(self.index, unit_id, needles)
+        sentence, line, usable = binding_excerpt(self.index, unit_id, needles)
+        if not usable:
+            self.cuts.append({"unit": unit_id, "anchor": f"{doc}:L{line}", "disposition": "missing_binding",
+                              "where": LOOKUP_COMMAND.format(unit=unit_id)})
+            lines = [self.heading(unit_id, BINDING_CUT_NOTE).rstrip("\n"),
+                     f"Binding excerpt missing ({doc}:L{line}): no usable grant sentence in {unit_id}; "
+                     f"its full text: `{LOOKUP_COMMAND.format(unit=unit_id)}`"]
+            lines.extend(self.card_lines_for(unit_id))
+            block = "\n".join(lines) + "\n"
+            return saved.apply(block) if saved else block
         self.cuts.append({"unit": unit_id, "anchor": f"{doc}:L{line}", "disposition": "binding_sentence",
                           "where": LOOKUP_COMMAND.format(unit=unit_id)})
         lines = [self.heading(unit_id, BINDING_CUT_NOTE).rstrip("\n")]
