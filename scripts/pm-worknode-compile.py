@@ -8055,14 +8055,47 @@ def negative_constraint_texts(index: PlanIndex) -> list[tuple[str, str]]:
     return held
 
 
+def label_own_block(joined: str, owner: str) -> str:
+    at = joined.find(f"### {owner} (")
+    if at < 0:
+        return ""
+    later = re.search(r"(?m)^### [A-Z][A-Z0-9]*-\d+[A-Za-z]? \(|^## ", joined[at + 4:])
+    return joined[at:at + 4 + later.start()] if later else joined[at:]
+
+
+def complete_label_quote(index: PlanIndex, owner: str | None, field: str, quote: str) -> str:
+    if owner is None or owner not in index.units or not quote.endswith("\u2026"):
+        return quote
+    prefix = " ".join(quote.removesuffix("\u2026").split())
+    rows = index.units[owner].get(field) or []
+    found = [plain_text(row) for row in rows
+             if " ".join(plain_text(row).split()) != prefix and " ".join(plain_text(row).split()).startswith(prefix)]
+    return found[0] if len(found) == 1 else quote
+
+
+_LABEL_QUOTE = re.compile("\u201c(?P<quote>[^\u201d]*)\u201d")
+
+
+def complete_label_run(index: PlanIndex, owner: str, run: str) -> str:
+    field = fence_field(run)
+    if field not in ("acceptance_criteria", "negative_constraints"):
+        return run
+    match = _LABEL_QUOTE.search(run)
+    if match is None:
+        return run
+    done = complete_label_quote(index, owner, field, match.group("quote"))
+    if done == match.group("quote"):
+        return run
+    return run[:match.start("quote")] + done + run[match.end("quote"):]
+
+
 def mark_cut_criteria(index: PlanIndex, sections: list[str]) -> list[str]:
     portable = " ".join(strip_converted_labels("\n".join(sections)).split())
-    texts = negative_constraint_texts(index)
     unit_headings = re.compile(r"(?m)^### ([A-Z][A-Z0-9]*-\d+[A-Za-z]?|DL-\d+) \(")
 
-    def owner_before(section: str, at: int) -> str | None:
+    def owner_before(text: str, at: int) -> str | None:
         found = None
-        for match in unit_headings.finditer(section[:at]):
+        for match in unit_headings.finditer(text[:at]):
             found = match.group(1)
         return found
 
@@ -8081,13 +8114,9 @@ def mark_cut_criteria(index: PlanIndex, sections: list[str]) -> list[str]:
             matched = [text for text in own_criteria if text == quote_flat or text.startswith(quote_flat)]
             if len(matched) == 1:
                 full = matched[0]
-                block_at = section.find(f"### {owner} (")
-                block = section[block_at:] if block_at >= 0 else section
+                block = label_own_block(section, owner)
                 flat_block = " ".join(strip_converted_labels(block).split())
-                printed = (f"- {full}" in flat_block or (complete and full in flat_block)
-                           or f"- {full}" in portable)
-            else:
-                printed = False
+                printed = (f"- {full}" in flat_block or (complete and full in flat_block))
         else:
             printed = complete and quote_flat in portable
         if printed:
@@ -8096,21 +8125,11 @@ def mark_cut_criteria(index: PlanIndex, sections: list[str]) -> list[str]:
         return match.group(1) + "".join(" " + label for label in kept)
 
     def negative_at(section: str, match: re.Match[str]) -> str:
-        quote = match.group("quote")
-        if not quote.endswith("\u2026"):
-            return match.group(0)
-        prefix = " ".join(quote.removesuffix("\u2026").split())
         owner = owner_before(section, match.start())
-        if owner is not None and owner in index.units:
-            own = [plain_text(item) for item in index.units[owner].get("negative_constraints") or []]
-            own_found = [plain for plain in own
-                         if " ".join(plain.split()) != prefix and " ".join(plain.split()).startswith(prefix)]
-            if len(own_found) == 1:
-                return match.group(1) + own_found[0] + match.group(3)
-            if own_found:
-                return match.group(0)
-        found = [plain for flat, plain in texts if flat != prefix and flat.startswith(prefix)]
-        return match.group(0) if len(found) != 1 else match.group(1) + found[0] + match.group(3)
+        done = complete_label_quote(index, owner, "negative_constraints", match.group("quote"))
+        if done == match.group("quote"):
+            return match.group(0)
+        return match.group(1) + done + match.group(3)
 
     rendered: list[str] = []
     for section in sections:
@@ -12791,6 +12810,13 @@ def lookup_text(index: PlanIndex, ids: list[str], pattern: str | None, doc: str 
     out: list[str] = []
     stats = ConvertedStats() if converted is not None else None
     shown_docs: list[str] = []
+
+    def shown_runs(unit_id: str) -> list[str]:
+        if converted is None or unit_id not in index.units:
+            return []
+        _, fence_runs = converted.after_unit_fence(index, unit_id)
+        return [complete_label_run(index, unit_id, run) for run in fence_runs]
+
     by_acceptance = {record["acceptance_unit_id"]: record for records in index.acceptance.values() for record in records}
     for wanted in ids:
         if wanted in by_acceptance:
@@ -12798,9 +12824,7 @@ def lookup_text(index: PlanIndex, ids: list[str], pattern: str | None, doc: str 
             criterion = (converted_criterion(index, record["plan_unit_id"], record["criterion"], converted, stats)
                          if converted is not None else record["criterion"])
             out.append(f"{wanted} (of {record['plan_unit_id']}): {criterion}")
-            if converted is not None and record["plan_unit_id"] in index.units:
-                _, fence_runs = converted.after_unit_fence(index, record["plan_unit_id"])
-                out.extend(run.lstrip("\n") for run in fence_runs)
+            out.extend(run.lstrip("\n") for run in shown_runs(record["plan_unit_id"]))
             shown_docs.append(record["owner_doc"])
             continue
         if wanted not in index.units:
@@ -12814,8 +12838,7 @@ def lookup_text(index: PlanIndex, ids: list[str], pattern: str | None, doc: str 
         else:
             shown_words, _ = converted_unit_text(index, wanted, converted)
             out.append(shown_words.strip())
-            _, fence_runs = converted.after_unit_fence(index, wanted)
-            out.extend(run.lstrip("\n") for run in fence_runs)
+            out.extend(run.lstrip("\n") for run in shown_runs(wanted))
         if unit["owner_doc"] not in shown_docs:
             shown_docs.append(unit["owner_doc"])
         out.append("Acceptance units:")
@@ -12852,9 +12875,8 @@ def lookup_text(index: PlanIndex, ids: list[str], pattern: str | None, doc: str 
                                         converted_unit_spans(index, unit_id))
                 if quote.matched():
                     shown_line = quote.render()[:800]
-                _, fence_runs = converted.after_unit_fence(index, unit_id)
                 out.append(f"{unit_id} ({owner_doc}, {index.kind(unit_id)}): {shown_line}")
-                out.extend(run.lstrip("\n") for run in fence_runs)
+                out.extend(run.lstrip("\n") for run in shown_runs(unit_id))
             else:
                 out.append(f"{unit_id} ({index.units[unit_id]['owner_doc']}, {index.kind(unit_id)}): {shown_line}")
             found += 1

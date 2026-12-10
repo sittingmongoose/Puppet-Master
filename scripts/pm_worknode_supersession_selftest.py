@@ -18520,6 +18520,125 @@ R13_CASES.append({"id": "r15-read-set-consumer-governing", "source": "round 15 R
                  "printed in a consumer's governing span reaches read_set; an unprinted path does not",
                  "compiled": r15_read_set_case})
 
+R15_NEG_A = "Do not create WorkNodes, NodeSeeds, executable queues, or dismiss the intake result."
+R15_NEG_B = "Do not create WorkNodes, NodeSeeds, executable queues, and keep the retired intake gate closed."
+R15_CRIT_FULL = "The stale catalogue criterion refuses every retired intake name at the closed gate."
+R15_CRIT_PREFIX = "The stale catalogue criterion refuses every retired intake name"
+
+
+def r15_labels_plan(module: ModuleType) -> dict[str, Any]:
+    root = r13_base("wn-r15-labels-")
+    doc = "Plans/R15Labels.md"
+    lines = ["# R15 labels", "", "## Keeper section", ""]
+    units = [
+        ("LB-001", "Source", "The keeper record reads its stored name from the closed intake gate.",
+         [R15_CRIT_FULL], {"negative_constraints": [R15_NEG_A]}),
+        ("LB-002", "Twin", "The keeper record writes its accepted name into the closed intake gate.",
+         ["The keeper record holds one refused name at a time."], {"negative_constraints": [R15_NEG_A]}),
+        ("LB-003", "Second bridge", "The keeper record holds its refused name beside the closed intake gate.",
+         ["The keeper record holds one refused name at a time."], {"negative_constraints": [R15_NEG_B]}),
+        ("LB-004", "No own negative", "The keeper record lists its catalogue beside the intake gate.",
+         ["The keeper record lists one catalogue at a time."], {"negative_constraints": []}),
+        ("LB-005", "Ambiguous negatives", "The keeper record keeps both intake rows beside the gate.",
+         ["The keeper record keeps one intake row at a time."],
+         {"negative_constraints": [R15_NEG_A, R15_NEG_B]}),
+    ]
+    places = {}
+    for unit_id, name, text, criteria, extra in units:
+        places[unit_id] = r12_unit(lines, unit_id, name, text, criteria)
+    (root / doc).write_text("\n".join(lines), encoding="utf-8")
+    for unit_id, name, text, criteria, extra in units:
+        r12_record(root, doc, unit_id, name, text, criteria, places[unit_id], extra)
+    raw = (root / doc).read_text(encoding="utf-8").split("\n")
+    neg_run = " \u27e6line in negative_constraints: \u201cDo not create WorkNodes, NodeSeeds, executable queues,\u2026\u201d\u27e7 \u27e6do_not_build | required | firm\u27e7"
+    runs = {
+        "LB-001": f" \u27e6line in acceptance_criteria: \u201c{R15_CRIT_PREFIX}\u2026\u201d\u27e7 \u27e6do_not_build | required | firm\u27e7",
+        "LB-002": neg_run, "LB-003": neg_run, "LB-004": neg_run, "LB-005": neg_run,
+    }
+    for unit_id in sorted(places, key=lambda held: places[held][1], reverse=True):
+        closed = raw.index("```", places[unit_id][1])
+        raw[closed + 1:closed + 1] = [runs[unit_id]]
+    copy_file = root / "r15-labels.txt"
+    copy_file.write_text(R11_LEGEND_WHOLE + "\n\n" + "\n".join(raw), encoding="utf-8")
+    manifest = root / "r15-labels.json"
+    manifest.write_text(json.dumps({doc: {"file": str(copy_file), "sha256": r11_sha(copy_file)}}), encoding="utf-8")
+    index = module.PlanIndex(root, None)
+    return {"root": root, "index": index, "manifest": manifest, "doc": doc,
+            "compiled": r11_compile(module, index, root, [held[0] for held in units], "r15-labels", manifest)}
+
+
+def r15_labels_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    held = r13_cached(found, "r15-labels", lambda: r15_labels_plan(module))
+    if held.get("error"):
+        return [f"the round 15 label plan could not be built: {held['error']}"]
+    compiled = held["compiled"]
+    if compiled.get("error"):
+        return [f"the round 15 label plan does not compile: {compiled['error']}"]
+    packet = compiled.get("packet") or ""
+    problems = []
+    kept = r13_unit_block(packet, "LB-001")
+    if R15_CRIT_FULL not in kept:
+        return ["the printed full criterion is missing, so the case tests nothing"]
+    if "do_not_build" not in kept:
+        problems.append("a complete printed criterion in its own block loses its force label to boilerplate")
+    if "\u27e6background: boilerplate criterion\u27e7" in kept:
+        problems.append("a complete printed criterion carries a boilerplate mark beside its force label")
+    for unit_id, full in (("LB-002", R15_NEG_A), ("LB-003", R15_NEG_B)):
+        block = r13_unit_block(packet, unit_id)
+        if full not in block:
+            problems.append(f"{unit_id}'s truncated prohibition is not completed from its own row: {block[:300]!r}")
+    ownless = r13_unit_block(packet, "LB-004")
+    if R15_NEG_A in ownless or R15_NEG_B in ownless:
+        problems.append("a unit with no matching negative row borrows another unit's prohibition text")
+    if "queues,\u2026" not in ownless:
+        problems.append("a unit with no matching row does not keep its truncated quote uncompleted")
+    ambiguous = r13_unit_block(packet, "LB-005")
+    label_line = next((line for line in ambiguous.splitlines() if "line in negative_constraints" in line), "")
+    if R15_NEG_A in label_line or R15_NEG_B in label_line:
+        problems.append("an ambiguous shared prefix is completed to one of two rows instead of staying truncated")
+    if "queues,\u2026" not in label_line:
+        problems.append("an ambiguous shared prefix does not stay truncated beside its label")
+    return problems
+
+
+def r15_lookup_shared_case(found: dict[str, Any]) -> list[str]:
+    module = found["module"]
+    held = r13_cached(found, "r15-labels", lambda: r15_labels_plan(module))
+    if held.get("error"):
+        return [f"the round 15 label plan could not be built: {held['error']}"]
+    index = held["index"]
+    compiler = found["compiler"]
+    problems = []
+    for args, needle in ((["LB-002"], R15_NEG_A), (["LB-002-A001"], None),
+                         (["--search", "closed intake gate"], R15_NEG_A)):
+        code, lines = r11_cli(compiler, ["--root", str(held["root"]), "lookup", *args,
+                                         "--converted-plans", str(held["manifest"])])
+        text = "\n".join(lines)
+        if code != 0:
+            problems.append(f"lookup {args} exits {code}: {lines[-2:]}")
+            continue
+        if needle is not None and needle not in text:
+            problems.append(f"lookup {args} does not print the full prohibition beside its label: {text[:400]!r}")
+        if "queues,\u2026" in text and needle is not None:
+            problems.append(f"lookup {args} leaves the prohibition truncated although its row is its own")
+    packet_lookup = "\n".join(r11_cli(compiler, ["--root", str(held["root"]), "lookup", "LB-004",
+                                                  "--converted-plans", str(held["manifest"])])[1])
+    if R15_NEG_A in packet_lookup or R15_NEG_B in packet_lookup:
+        problems.append("lookup for a unit with no matching row borrows another unit's prohibition")
+    return problems
+
+
+R13_CASES.append({"id": "r15-labels-by-occurrence", "source": "round 15 R14-12 (stopping), R14-13 and round 13 "
+                 "M8/M9: a complete printed criterion keeps force only in its owning block; a truncated "
+                 "prohibition completes only from its owning row, never across units, and an ambiguous "
+                 "prefix stays truncated",
+                 "compiled": r15_labels_case})
+R13_CASES.append({"id": "r15-lookup-shared-completion", "source": "round 15 R14-14 (stopping) and round 13 M10: "
+                 "converted ID, acceptance and search lookup complete a truncated prohibition from its owning "
+                 "row exactly as the packet does, and never borrow across units",
+                 "compiled": r15_lookup_shared_case})
+
 
 def handled(module: ModuleType, markdown: str) -> list[tuple[str, str | None, list[str], str, list[dict[str, Any]]]]:
     marks = getattr(module, "retirement_lines", lambda passage: [])
