@@ -66,6 +66,8 @@ def tearDownModule():
             os.environ[key] = value
 
 
+
+
 def _read(root, rel):
     return json.loads((root / rel).read_text(encoding="utf-8"))
 
@@ -243,6 +245,33 @@ def git_refused_code():
             admission_mode.reset_caches()
             try:
                 return admission_mode.verdict(CORRECTED, root=REPO).get("code")
+            finally:
+                admission_mode.reset_caches()
+
+
+def revision_git_refused_code():
+    with tempfile.TemporaryDirectory(prefix="pm-ea-revision-refused-") as scratch:
+        root = Path(scratch) / "case"
+        for rel in admission_mode.inputs([REVISED], REPO) + [PREPARED_ROWS]:
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(REPO / rel, root / rel)
+        rel = REVISION_DIR + "/" + REVISED + ".json"
+        record = _read(root, rel)
+        record["registry_after"]["sha256"] = _flip(record["registry_after"]["sha256"])
+        _write(root, rel, record)
+        entry = _prepared_entry(root)
+        subprocess.run(["git", "init", "--quiet", str(root)], check=True)
+        empty = Path(scratch) / "gitconfig"
+        empty.write_text("", encoding="utf-8")
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_CONFIG_")}
+        env.update({"GIT_CONFIG_GLOBAL": str(empty), "GIT_CONFIG_NOSYSTEM": "1",
+                    "GIT_TEST_ASSUME_DIFFERENT_OWNER": "1"})
+        with mock.patch.dict(os.environ, env, clear=True):
+            admission_mode.reset_caches()
+            try:
+                return admission_mode.revision_verdict(
+                    REVISED, root=root, successor_row=entry["registry_row"],
+                    predecessor=dict(entry["replaces"])).get("code")
             finally:
                 admission_mode.reset_caches()
 
@@ -841,8 +870,9 @@ class RevisionModeStandingNegatives(unittest.TestCase):
 
     def test_every_revision_refusal_code_is_reached(self):
         reached = {code for *_, mode, code in REVISION_SCENARIOS if mode == "refused"}
-        reached.add(git_refused_code())
+        reached.add(revision_git_refused_code())
         self.assertEqual(reached, set(admission_mode.REVISION_CODES))
+
 
 
 class Merge2Fix1EvidenceTests(unittest.TestCase):
@@ -987,3 +1017,12 @@ class LaneTempRoot(unittest.TestCase):
 class SuiteGitTrust(unittest.TestCase):
     def test_the_suite_sets_the_git_trust_its_git_calls_need(self):
         self.assertEqual(("1", "safe.directory", str(REPO)), tuple(os.environ.get(key) for key in TRUST_KEYS))
+
+
+class RevisionGitRefusal(unittest.TestCase):
+    def test_a_refused_tree_reports_the_revision_git_refusal(self):
+        self.assertEqual("git_refused", revision_git_refused_code())
+
+
+if __name__ == "__main__":
+    unittest.main()
