@@ -457,12 +457,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-556",
-       "line_start": 56957,
-       "line_end": 56957,
+       "line_start": 56941,
+       "line_end": 56941,
        "quote": "Current selected assignment (2026-11-19): filesafe.policy_degraded@2.0.0 is registered for application_or_project in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2307. Its event history selects Application = RP-OPERATIONAL-2555D@1.0.0 (anchor_kind=terminal_transition, count in app:filesafe_policy_degraded, one dedicated bucket per Puppet Master Server under DL-2450), Project = RP-OPERATIONAL-2555D@1.0.0 (anchor_kind=terminal_transition, cardinality_scope=project, count in the Project partition). The Application bucket retains records for 2,555 days (220,752,000 seconds) from the existing terminal-transition anchor and admits at most 2,000,000 retained records. An append that would exceed the limit fails closed if no expired unheld member is eligible for compaction. Overflow neither evicts unexpired or held records nor borrows room from or refuses writes to another bucket. Exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.",
        "quote_check": "exact",
-       "quote_scope": "unit SP-556, Plans/storage-plan.md:56876-56949",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "quote_scope": "unit SP-556, Plans/storage-plan.md:56868-56941",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-556",
@@ -508,8 +508,8 @@
        "line_end": 46135,
        "quote": "Current selected assignment (2026-11-19): filesafe.policy_degraded@2.0.0 is registered for application_or_project in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2307. Its event history selects Application = RP-OPERATIONAL-2555D@1.0.0 (anchor_kind=terminal_transition, count in app:filesafe_policy_degraded, one dedicated bucket per Puppet Master Server under DL-2450), Project = RP-OPERATIONAL-2555D@1.0.0 (anchor_kind=terminal_transition, cardinality_scope=project, count in the Project partition). The Application bucket retains records for 2,555 days (220,752,000 seconds) from the existing terminal-transition anchor and admits at most 2,000,000 retained records. An append that would exceed the limit fails closed if no expired unheld member is eligible for compaction. Overflow neither evicts unexpired or held records nor borrows room from or refuses writes to another bucket. Exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.",
        "quote_check": "exact",
-       "quote_scope": "unit CV-556, Plans/Contracts_V0.md:46041-46127",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "quote_scope": "unit CV-556, Plans/Contracts_V0.md:46049-46135",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/filesafe_event_sources/filesafe_policy_degraded.contract.json",
         "unit": "#/retention_policy_ref",

@@ -338,12 +338,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-585",
-       "line_start": 40425,
-       "line_end": 40425,
+       "line_start": 40427,
+       "line_end": 40427,
        "quote": "  Current selected assignment (2026-11-19): gate.evaluation_started@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2315. Its event history selects RP-RUNTIME-365D@1.0.0; Plans/storage-plan.md#SP-585 owns the event policy's existing anchors, counts, holds and deletion rules. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
        "quote_check": "exact",
-       "quote_scope": "unit SP-585, Plans/storage-plan.md:40405-40447",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "quote_scope": "unit SP-585, Plans/storage-plan.md:40409-40451",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-585",
@@ -368,12 +368,12 @@
       {
        "path": "scripts/pm-dt-event-contracts.py",
        "unit": "sweep2b",
-       "line_start": 2509,
-       "line_end": 2509,
+       "line_start": 2576,
+       "line_end": 2576,
        "quote": "now_refusal, now = exact_instant(value['now'])",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "file_sha256": "22600bbd03cdd58a65de95caac79d0a206c34a51a3055cccabbf6c1be9a2b9e1",
        "source_citation": {
         "path": "scripts/pm-dt-event-contracts.py",
         "unit": "sweep2b",

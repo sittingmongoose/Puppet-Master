@@ -459,12 +459,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-662",
-       "line_start": 52076,
-       "line_end": 52090,
+       "line_start": 52060,
+       "line_end": 52074,
        "quote": "  \\nCurrent selected assignment (2026-11-19): alert.rule_muted@1.0.0 is registered for project_only in Plans/event_family_registry.json,\\\n  \\ as recorded by Plans/Decision_Log.md#DL-2139. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; Plans/storage-plan.md#SP-662\\\n  \\ owns the event policy's existing anchors, counts, holds and deletion rules. Separate stored-value assignment:\\\n  \\ alert_rule_muted_checkpoint uses RP-PROJECTION-3GEN@1.0.0 under Plans/Decision_Log.md#DL-500; this assigns that\\\n  \\ stored value, not event history. Separate stored-value assignment: alert_rule_muted_operation uses RP-OPERATIONAL-2555D@1.0.0\\\n  \\ under Plans/Decision_Log.md#DL-501; this assigns that stored value, not event history. Separate stored-value\\\n  \\ assignment: shared_alert_state uses RP-CONFIG-CURRENT@1.0.0 under Plans/Decision_Log.md#DL-505; this assigns\\\n  \\ that stored value, not event history. Separate stored-value assignment: shared_alert_rule_state uses RP-CONFIG-CURRENT@1.0.0\\\n  \\ under Plans/Decision_Log.md#DL-505; this assigns that stored value, not event history. Separate checkpoint assignment:\\\n  \\ alert_rule_muted_checkpoint uses RP-PROJECTION-3GEN@1.0.0 under its existing Plans/storage-plan.md#SP-662 contract;\\\n  \\ checkpoint retention grants no event/source deletion. Original sources and coherent backups retain their independent\\\n  \\ owner policies; the event lifetime is not transferred to them. Current append/publication still requires the\\\n  \\ exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual\\\n  \\ missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption,\\\n  \\ new retention choice or governance seal follows.\"",
        "quote_check": "exact",
-       "quote_scope": "unit SP-662, Plans/storage-plan.md:51908-52117",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "quote_scope": "unit SP-662, Plans/storage-plan.md:51896-52106",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-662",
