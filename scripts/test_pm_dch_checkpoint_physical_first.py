@@ -1,4 +1,5 @@
 import copy
+import os
 import importlib
 import json
 import shutil
@@ -39,6 +40,8 @@ class DchCheckpointPhysicalFirstTests(unittest.TestCase):
         scripts = str(cls.root / "scripts")
         if scripts not in sys.path:
             sys.path.insert(0, scripts)
+        for name in ("pm_event_datetime_inventory", "pm_dch_events"):
+            sys.modules.pop(name, None)
         inventory = importlib.import_module("pm_event_datetime_inventory")
         path = cls.root / "Plans" / INVENTORY
         projected = inventory.source_inventory_projection(json.loads(path.read_text()), cls.root)
@@ -96,6 +99,19 @@ class DchCheckpointPhysicalFirstTests(unittest.TestCase):
     def test_valid_checkpoint_still_joins(self):
         row, case = self._fixture()
         self.assertTrue(self.events.checkpoint_joins(case["valid"], case["source"], row, case["key"]))
+
+
+class SharedProcessCheckout(unittest.TestCase):
+    def test_head_checker_survives_an_earlier_dch_test(self):
+        scratch = Path(tempfile.mkdtemp(prefix="dch-physical-shared-"))
+        self.addCleanup(shutil.rmtree, scratch, ignore_errors=True)
+        env = dict(os.environ)
+        env.update({"TMPDIR": str(scratch), "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "safe.directory",
+                    "GIT_CONFIG_VALUE_0": "*"})
+        proc = subprocess.run([sys.executable, "-B", "-m", "unittest", "test_pm_dch_case_expectations",
+                               "test_pm_dch_checkpoint_physical_first.DchCheckpointPhysicalFirstTests"],
+                              cwd=str(REPO / "scripts"), capture_output=True, text=True, timeout=7200, env=env)
+        self.assertEqual(0, proc.returncode, proc.stderr[-6000:])
 
 
 if __name__ == "__main__":
