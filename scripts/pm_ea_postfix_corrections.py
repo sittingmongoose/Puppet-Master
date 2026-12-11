@@ -56,7 +56,13 @@ class GitUnavailable(ValueError):
 def git_message(raw):
     text = raw.decode('utf-8', 'replace') if isinstance(raw, bytes) else str(raw or '')
     lines = [line.strip() for line in text.strip().splitlines() if line.strip()]
-    return lines[0] if lines else 'git failed'
+    if not lines:
+        return 'git failed'
+    marks = GIT_REFUSAL_MARKS + GIT_MISSING_MARKS + ('not a git repository',)
+    for line in lines:
+        if any(mark in line.lower() for mark in marks):
+            return line
+    return lines[0]
 
 
 def git_condition(message):

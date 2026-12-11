@@ -21,6 +21,16 @@ CORRECTED = FAMILIES[0]
 RECORD = admission_mode.RECORD_DIR + "/" + CORRECTED + ".json"
 REFUSED = {"GIT_TEST_ASSUME_DIFFERENT_OWNER": "1"}
 TRUSTED = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "safe.directory", "GIT_CONFIG_VALUE_0": str(REPO)}
+REAL_GIT = shutil.which("git")
+
+
+def warning_git(scratch):
+    bindir = Path(scratch) / "warning-bin"
+    bindir.mkdir(parents=True, exist_ok=True)
+    exe = bindir / "git"
+    exe.write_text("#!/bin/sh\nprintf 'warning: refname main is ambiguous\\n' >&2\nexec " + str(REAL_GIT) + ' "$@"\n')
+    exe.chmod(0o755)
+    return bindir
 
 
 @contextlib.contextmanager
@@ -129,6 +139,33 @@ class GitRefusalNaming(unittest.TestCase):
         import pm_dch_events as events
         with git_env(TRUSTED):
             self.assertIsNone(events.registration_refusal(CORRECTED, registry))
+
+    def test_a_warning_before_the_refusal_is_still_named(self):
+        raw = ("warning: refname 'main' is ambiguous.\n"
+               "fatal: detected dubious ownership in repository at '/x'\n")
+        message = corrections.git_message(raw.encode())
+        self.assertEqual("refused", corrections.git_condition(message))
+        self.assertIn("dubious ownership", message)
+
+    def test_a_warning_before_a_missing_repository_is_still_named(self):
+        raw = "warning: deprecated option ignored\nfatal: not a git repository (or any of the parent directories): .git\n"
+        message = corrections.git_message(raw.encode())
+        self.assertEqual("not_a_repository", corrections.git_condition(message))
+        self.assertIn("not a git repository", message)
+
+    def test_a_warning_free_message_is_unchanged(self):
+        refusal = "fatal: detected dubious ownership in repository at '/x'"
+        self.assertEqual(refusal, corrections.git_message((refusal + "\n").encode()))
+        self.assertEqual("git failed", corrections.git_message(b"\n  \n"))
+
+    def test_git_output_that_starts_with_a_warning_is_still_named_refused(self):
+        root = small_tree(self.scratch, CORRECTED)
+        bindir = warning_git(self.scratch)
+        with git_env(dict(REFUSED, PATH=str(bindir) + os.pathsep + os.environ.get("PATH", ""))):
+            verdict = admission_mode.verdict(CORRECTED, root=root)
+        self.assertEqual("refused", verdict["mode"], verdict)
+        self.assertEqual("git_refused", verdict["code"], verdict)
+        self.assertIn("dubious ownership", verdict["detail"]["reason"], verdict)
 
 
 if __name__ == "__main__":
