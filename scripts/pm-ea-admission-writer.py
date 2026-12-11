@@ -1045,6 +1045,54 @@ def refresh_dispositions(args) -> int:
     return int(bool(errors))
 
 
+def refresh_retention_locators(args) -> int:
+    """Project the retention citation each refreshed depth assessment names, and no other field."""
+    folder = args.report_dir.rstrip("/")
+    names = {item["event_type"] for item in load(folder + "/readiness-list.json")["ready"]}
+    lines = read_raw(LEDGER).splitlines(keepends=True)
+    updates, errors = [], []
+    checked = 0
+    for index, line in enumerate(lines):
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        event_type = row.get("event_type")
+        if event_type not in names:
+            continue
+        checked += 1
+        path = folder + "/depth/" + event_type + ".json"
+        mirror = f"{LEDGER_ROWS}/ROW_{event_type}.json"
+        if load(mirror) != row:
+            raise Gap("disposition mirror disagrees before maintenance: " + event_type)
+        cells = load(path)["rows"][0]["cells"]
+        projected = copy.deepcopy(row)
+        projected["evidence"]["retention"] = ledger_cell(cells["retention"], event_type)
+        touched = [key for key in row if key != "evidence" and projected[key] != row[key]]
+        touched += ["evidence." + field for field in row["evidence"]
+                    if field != "retention" and projected["evidence"][field] != row["evidence"][field]]
+        if touched:
+            raise Gap("retention locator maintenance touched another field: " + event_type)
+        changed = projected != row
+        problems = disposition_problems(projected, path)
+        if args.check and changed:
+            problems.append("retention_locator_differs_from_current_assessment")
+        if problems:
+            errors.append({"event_type": event_type, "problems": problems})
+        if changed:
+            updates.append((index, mirror, projected))
+    result = {"status": "fail" if errors else "pass", "checked": checked, "changed": len(updates),
+              "errors": errors, "check_only": args.check, "original_registry_checkpoints_preserved": True}
+    if not args.check and not errors:
+        for index, mirror, row in updates:
+            lines[index] = json.dumps(row, ensure_ascii=False) + "\n"
+            write_text(mirror, json.dumps(row, indent=2, ensure_ascii=False) + "\n")
+        write_text(LEDGER, "".join(lines))
+    if args.out:
+        Path(args.out).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(result))
+    return int(bool(errors))
+
+
 def apply_family(fam: dict, dl: str, args, state: dict) -> list[str]:
     et, row = fam["event_type"], fam["registry_row"]
     touched = []
@@ -1448,6 +1496,11 @@ def main(argv=None) -> int:
     d.add_argument("--check", action="store_true")
     d.add_argument("--out", default="")
     d.set_defaults(func=refresh_dispositions)
+    r = sub.add_parser("refresh-retention-locators", help="project refreshed retention locators into the CPU dispositions")
+    r.add_argument("--report-dir", default="reports/event-authority-20261116/admission-merge-2")
+    r.add_argument("--check", action="store_true")
+    r.add_argument("--out", default="")
+    r.set_defaults(func=refresh_retention_locators)
     args = parser.parse_args(argv)
     return args.func(args)
 

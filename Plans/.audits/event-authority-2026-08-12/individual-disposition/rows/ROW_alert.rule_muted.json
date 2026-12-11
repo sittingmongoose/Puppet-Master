@@ -41,7 +41,7 @@
     },
     "retention": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:52076-52090",
+      "citation": "Plans/storage-plan.md:52060-52074",
       "note": "Current exact-family BOUND retention assignment: {\"application_policy_ref\": null, \"decisions\": [\"DL-401\", \"DL-500\", \"DL-501\", \"DL-505\"], \"event_type\": \"alert.rule_muted\", \"existing_checkpoints\": [{\"family_id\": \"alert_rule_muted_checkpoint\", \"policy_ref\": \"RP-PROJECTION-3GEN@1.0.0\"}], \"grade_source\": \"reports/event-authority-20261104/DG6A.self-grade.json\", \"history_policy_ref\": \"RP-AUTHORITY-INDEFINITE@1.0.0\", \"lane\": \"DG6A\", \"original_and_checkpoint_assignments\": [{\"decision\": \"DL-500\", \"family_id\": \"alert_rule_muted_checkpoint\", \"policy_ref\": \"RP-PROJECTION-3GEN@1.0.0\"}, {\"decision\": \"DL-501\", \"family_id\": \"alert_rule_muted_operation\", \"policy_ref\": \"RP-OPERATIONAL-2555D@1.0.0\"}, {\"decision\": \"DL-505\", \"family_id\": \"shared_alert_state\", \"policy_ref\": \"RP-CONFIG-CURRENT@1.0.0\"}, {\"decision\": \"DL-505\", \"family_id\": \"shared_alert_rule_state\", \"policy_ref\": \"RP-CONFIG-CURRENT@1.0.0\"}], \"owner\": \"Plans/storage-plan.md#SP-662\", \"owner_line\": 45942, \"prior_finding\": \"Event, original operation and History checkpoint remain explicitly PENDING_RETENTION_DECISION; no new retention policy is chosen.\", \"question\": null, \"status\": \"BOUND\"}"
     },
     "redaction_custody": {

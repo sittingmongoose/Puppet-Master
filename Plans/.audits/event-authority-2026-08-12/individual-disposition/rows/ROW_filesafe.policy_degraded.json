@@ -37,7 +37,7 @@
     },
     "retention": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:56957; Plans/Contracts_V0.md:46135",
+      "citation": "Plans/storage-plan.md:56941; Plans/Contracts_V0.md:46135",
       "note": "SP-556 and its graph assign RP-OPERATIONAL-2555D from current Case L-3 non-authority-security-diagnostic defaults. Current FileSafe and CV-556 explicitly preserve advisory, non-authoritative degradation with enforcement intact. Source-body/index/checkpoint policies remain independent. No deletion choice or registry admission is made."
     },
     "redaction_custody": {

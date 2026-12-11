@@ -37,7 +37,7 @@
     },
     "retention": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:57097; Plans/filesafe_event_sources/safe_point_restored.contract.json:147; Plans/Decision_Log.md@0c904de00426b0089ba5d56349fda8ea16cc9f88:6397; Plans/storage-plan.md:57080",
+      "citation": "Plans/storage-plan.md:57081; Plans/filesafe_event_sources/safe_point_restored.contract.json:147; Plans/Decision_Log.md@0c904de00426b0089ba5d56349fda8ea16cc9f88:6397; Plans/storage-plan.md:57064",
       "note": "SP-558 applies landed DL-401 G28: RP-RUNTIME-365D in both real-run scopes, completion + 365 days, independent 1,000,000/run and applicable 5,000,000/Project successor limits, holds/protections. Snapshot/body/journal policies remain separate."
     },
     "redaction_custody": {
