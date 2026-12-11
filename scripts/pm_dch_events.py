@@ -923,6 +923,7 @@ def _checkpoint_joins(value, source, row, key):
     _input_types({'source': current_source, 'index_row': index_metadata})
 
     def verify():
+        _checkpoint_storage(value, source, row, key)
         schema_path = 'Plans/dch_event_payloads/dch_'+row['event_type'].replace('.', '_')+'_checkpoint.schema.json'
         schema = current_validator(json.loads((ROOT/schema_path).read_text()))
         require('cp_schema', dict(checkpoint_schema_valid=stored_validator(schema, schema_path, rule).is_valid(value)))
@@ -985,7 +986,6 @@ def _checkpoint_joins(value, source, row, key):
                                        publication_computer_id=publication['computer_id'], body_computer_id=p['computer_id'],
                                        publication_scope=publication['scope'], body_scope=p['scope']))
         require('cp_state', dict(state=value['state']))
-        _checkpoint_storage(value, source, row, key)
         return True
 
     if provenance is None:
