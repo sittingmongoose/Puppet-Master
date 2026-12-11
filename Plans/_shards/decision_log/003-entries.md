@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L13-L6215
+Source lines: L13-L6217
 
-Source SHA256: `6925007a8db9fd3979adb687c9ea6d704f9b30398d03f0893326966ce1a62c4f`
+Source SHA256: `0380ab61a9e0bc635ad3f5403fd64f29aa6929751e0b72d50fdf9d7464b8cad9`
 
 ---
 
@@ -4410,6 +4410,8 @@ SourceRef: `/mnt/Cursor/PuppetMaster-Evidence/event-authority-20261104/decision-
 ContractRef: ContractName:Plans/Decision_Log.md#DL-039, ContractName:Plans/Decision_Log.md#DL-045, ContractName:Plans/Decision_Log.md#DL-046, ContractName:Plans/Decision_Log.md#DL-078, ContractName:Plans/Decision_Log.md#DL-090, ContractName:Plans/Decision_Log.md#DL-091, ContractName:Plans/Decision_Log.md#DL-093, ContractName:Plans/Decision_Log.md#DL-094, ContractName:Plans/Decision_Log.md#DL-096
 
 ### DL-401: Retention assignments for the surviving candidate names
+
+> Superseded in part by the S-10 later-of ruling (2026-12-10). Only the run-linked facet changes: a run-linked worktree record expires only after both the original release plus its TTL and run completion plus its TTL have passed, the `later_of` of `RP-WORKTREE-TOMBSTONE-365D` recorded at Plans/storage-plan.md#SP-595 and #SP-596; a runless record keeps the single release anchor, and the Worktree year legend and G24 assignment below stay in force for it. Earlier ruling text and quoted user words are retained as history.
 
 Jared’s verbatim answer:
 
