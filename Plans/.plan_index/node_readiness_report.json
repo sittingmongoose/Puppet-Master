@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3303,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-11T13:38:22Z",
+  "generated_at_utc": "2026-12-11T17:46:06Z",
   "gui_related_units": {
     "count": 3959,
     "units": [
@@ -48047,6 +48047,12 @@
         "source_path": "Plans/Wiring_Matrix.production.json"
       },
       {
+        "actual": "c21829ffb0abee7452f61a6402ee5b3632bf9db9301eb2a6926fa5435c5c0ec6",
+        "error": "pnc019_source_hash_stale",
+        "expected": "9bd023918606df7861c38a7ffed4e7482b06d77cae3f25442591656abc6909a1",
+        "source_path": "scripts/pm_pnc019_currentness.py"
+      },
+      {
         "actual": "0b8cab95c2ecd36a338f712b60f94d9736830c8ef6f3a87f315d23aff204e1b1",
         "error": "pnc019_source_hash_stale",
         "expected": "f288689c580d44ee1106ce3406ff3f5c4e77814adf872c0c44b739a7a54a2e80",
@@ -48770,20 +48776,6 @@
           "redaction_custody",
           "consumers_checkpoints",
           "compatibility_withdrawal"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "panel.redocked",
-        "non_pass": [
-          "scope_identity"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "panel.undocked",
-        "non_pass": [
-          "scope_identity"
         ]
       },
       {
