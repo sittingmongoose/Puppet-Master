@@ -200,12 +200,18 @@ SCENARIOS = [
 
 
 def git_refused_code():
-    with mock.patch.dict(os.environ, {"GIT_TEST_ASSUME_DIFFERENT_OWNER": "1"}):
-        admission_mode.reset_caches()
-        try:
-            return admission_mode.verdict(CORRECTED, root=REPO).get("code")
-        finally:
+    with tempfile.TemporaryDirectory(prefix="pm-ea-git-untrusted-") as scratch:
+        empty = Path(scratch) / "gitconfig"
+        empty.write_text("", encoding="utf-8")
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_CONFIG_")}
+        env.update({"GIT_CONFIG_GLOBAL": str(empty), "GIT_CONFIG_NOSYSTEM": "1",
+                    "GIT_TEST_ASSUME_DIFFERENT_OWNER": "1"})
+        with mock.patch.dict(os.environ, env, clear=True):
             admission_mode.reset_caches()
+            try:
+                return admission_mode.verdict(CORRECTED, root=REPO).get("code")
+            finally:
+                admission_mode.reset_caches()
 
 
 def base_tree(repo: Path, target: Path) -> Path:
