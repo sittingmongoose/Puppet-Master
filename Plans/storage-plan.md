@@ -29915,6 +29915,66 @@ owner_hints: [Plans/storage-plan.md, Plans/Contracts_V0.md, Plans/Decision_Log.m
 
 ContractRef: ContractName:Plans/storage-plan.md#SP-291, ContractName:Plans/storage-plan.md#SP-292, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/Contracts_V0.md#CV-339, ContractName:Plans/storage-plan.md#SP-026, ContractName:Plans/storage-plan.md#SP-236, ContractName:Plans/storage-plan.md#SP-237, ContractName:Plans/Decision_Log.md#DL-045, ContractName:Plans/storage_boot_recovery_control.schema.json, ContractName:Plans/storage_boot_history_floor.schema.json, ContractName:Plans/storage_boot_history_pending.schema.json, ContractName:Plans/storage_boot_original_source_contracts.schema.json, ContractName:Plans/storage_value_registry.json
 
+### SP-3202 - Boot control schema object activation binding (F4-201)
+
+```yaml
+plan_unit_id: SP-3202
+unit_type: schema_contract
+status: accepted
+owner_doc: Plans/storage-plan.md
+canonical_text: |-
+  Newly authored canon-row owner for ruling F4-201: the activation binding of the control schema object Plans/storage_boot_recovery_control.schema.json that SP-292 names by its root $id only. The aggregate shape, its capture/publish contract and every control field stay with SP-291; this unit carries no aggregate field.
+  The schema's canonical root $id is https://puppetmaster.local/schemas/storage_boot_recovery_control/1.0.0 and its $schema is https://json-schema.org/draft/2020-12/schema.
+  For activation, that object's schema_sha256 map key is boot-control, and the value is the whole-object hash of the complete installed canonical schema object, never a single field, the aggregate or a raw-file digest; the map's other three keys and every installation predicate stay in SP-292.
+  $defs/selection requires storage_instance_id, root_generation, logical_root_fingerprint, actual_recovery_occurrence_ref, actual_recovery_occurrence_sha256, recovery_epoch.
+  $defs/issued requires first_append_receipt, original_segment_ref, original_event_value_commitment, observed_at_utc, persisted_at_utc, sequence_id.
+  The $id, $schema and both required sets above are copied from Plans/storage_boot_recovery_control.schema.json at the root, /$defs/selection and /$defs/issued. The digest itself is computed at installation from the installed object and is no canon literal, so this unit fixes the binding and the hashing rule, not a value that would age with the file.
+gui_related: false
+gui_classification_reason: Internal schema-object binding and continuity custody without visual presentation.
+depends_on: [SP-236, SP-286]
+unblocks: [SP-292]
+acceptance_criteria:
+  - The control schema root $id, the boot-control map key, the whole-object hash rule and both named required sets are carried unchanged, with no aggregate field.
+negative_constraints:
+  - Do not restate or reinterpret the aggregate fields, the other three schema_sha256 keys or any installation predicate owned by SP-291 and SP-292.
+  - Do not pin a computed digest, alias, proposal hash or repaired record as current admission.
+validation_surfaces:
+  - Plans/storage_boot_recovery_control.schema.json
+  - scripts/pm-s3bo-check.py
+risk_class: false_earliest_boot_history_or_lost_original_activation_continuity
+reasoning_tier: high
+context_scope: boot_first_receipt_continuity_and_pending_anchor
+implementation_surfaces:
+  - Plans/storage-plan.md
+  - Plans/storage_boot_recovery_control.schema.json
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - Plans/storage_boot_recovery_control.schema.json
+  - Plans/Decision_Log.md#DL-045
+preserved_exact_tokens:
+- "https://puppetmaster.local/schemas/storage_boot_recovery_control/1.0.0"
+- "https://json-schema.org/draft/2020-12/schema"
+- "boot-control"
+- "schema_sha256"
+- "storage_instance_id"
+- "root_generation"
+- "logical_root_fingerprint"
+- "actual_recovery_occurrence_ref"
+- "actual_recovery_occurrence_sha256"
+- "recovery_epoch"
+- "first_append_receipt"
+- "original_segment_ref"
+- "original_event_value_commitment"
+- "observed_at_utc"
+- "persisted_at_utc"
+- "sequence_id"
+```
+
+ContractRef: ContractName:Plans/storage_boot_recovery_control.schema.json, ContractName:Plans/storage-plan.md#SP-291, ContractName:Plans/storage-plan.md#SP-292
+
 ## Recovery original action custody and publication
 
 `storage.recovery_applied.capture.v1`, `storage.recovery_applied.publish.v1` and `storage.recovery_applied.read.v1` are internal roles of the actual StorageRecoveryCoordinator and its passive reader. They use one new compact canonical family, `storage_recovery_action_custody`, under `Plans/storage_recovery_action_custody.schema.json`. Its record tag is `pm.storage_value.storage_recovery_action_custody.v1@1.0.0`, encoded by the existing canonical MessagePack contract. The actual admitted root resolves `storage/migrations/recovery-actions/v1/{sha256_utf8(storage_instance_id)}/{input_sha256}.msgpack` through directory handles and no-follow confinement; path components are fixed or lowercase SHA-256. Same-directory exclusive temporary publication, file and parent synchronization, exact readback and original owner exclusion protect updates. This compact authority is not another Seglog, restore journal, maintenance-history dispatcher or permanent raw-control archive.
@@ -30443,6 +30503,121 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/storage-plan.md#SP-298, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-294, ContractName:Plans/Release_Supply_Chain.md#RSC-018, ContractName:Plans/goal_created_reader_contracts.schema.json
+
+### SP-3203 - Goal-created reader closed shapes (F4-210)
+
+```yaml
+plan_unit_id: SP-3203
+unit_type: schema_contract
+status: accepted
+owner_doc: Plans/storage-plan.md
+canonical_text: |-
+  Newly authored canon-row owner for ruling F4-210: the closed reader shapes of Plans/goal_created_reader_contracts.schema.json that SP-298 binds without their content. This unit owns all thirteen $defs and the seven /oneOf formats; encoding, numeric ranges, budget bounds and every owner/publication rule stay in SP-298.
+  The schema's canonical root $id is https://puppetmaster.local/schemas/goal_created_reader/1.0.0/schema.json and its $schema is https://json-schema.org/draft/2020-12/schema.
+  /oneOf lists, in order, ReadRequestV1, ReadPageV1, ReadFailureV1, PrivateGoalCreatedCursorV1, MemberRequestV1, MemberSuccessV1, MemberFailureV1. The complete $defs set is ReadRequestV1, BudgetV1, ReadPageV1, ObservationV1, ReadFailureV1, PrivateGoalCreatedCursorV1, IssuedPrivateGoalCreatedCursorV1, OpaqueCursorV1, SP278ReadToken, SP278WholeLastFrame, MemberRequestV1, MemberSuccessV1, MemberFailureV1.
+  ReadRequestV1 requires reader_binding, storage_instance_id, project_id, budget, cursor.
+  BudgetV1 requires max_observations, max_examined_frames, max_source_bytes, max_decoded_value_bytes, max_response_bytes.
+  ReadPageV1 requires reader_binding, storage_instance_id, project_id, observations, scan_complete, source_health, stop_reason, next_cursor, action_authority.
+  ObservationV1 requires event_id, sequence_id, payload_schema_id, project_id, goal_id, thread_id, occurred_at_utc, creation_goal_revision.
+  ReadFailureV1 requires reader_binding, storage_instance_id, project_id, status, reason, action_authority.
+  PrivateGoalCreatedCursorV1 requires format_tag, reader_binding, contract_version, storage_instance_id, project_id, budget, installed_reader_map_sha256, route_contract_sha256, sp278_read_token, captured_source_last_frame, last_scanned_frame, last_scanned_source_value_sha256.
+  IssuedPrivateGoalCreatedCursorV1 declares no required list of its own.
+  OpaqueCursorV1 declares no required list of its own.
+  SP278ReadToken requires storage_instance_id, checkpoint_key, checkpoint_ref, generation_id, generation_anchor_sha256, frontier_revision, frontier_sha256, index_dataset_name, source_selection, redb_snapshot_id.
+  SP278WholeLastFrame declares no required list of its own.
+  MemberRequestV1 requires reader_binding, storage_instance_id, project_id, thread_id, command_instance_id, member_ref.
+  MemberSuccessV1 requires status, member_ref, value, action_authority.
+  MemberFailureV1 requires status, member_ref, reason, action_authority.
+  Every shape name, format and required entry above is copied from Plans/goal_created_reader_contracts.schema.json at /$defs and /oneOf; the unit adds no field the schema does not hold.
+gui_related: false
+gui_classification_reason: Defines internal passive read formats without visual presentation.
+depends_on: [SP-278, SP-294]
+unblocks: [SP-298]
+acceptance_criteria:
+  - Every closed reader shape, its exact required list and all seven /oneOf formats are carried unchanged from the schema.
+negative_constraints:
+  - Do not restate encodings, numeric ranges, budget bounds or any owner/publication rule owned by SP-298.
+  - Do not grant Goal mutation, source issuance, event append, checkpoint publication or action authority from these shapes.
+validation_surfaces:
+  - Plans/goal_created_reader_contracts.schema.json
+  - Plans/goal_created_reader_contracts/resource-bindings.json
+risk_class: stale_reader_authority_or_fabricated_original_value
+reasoning_tier: high
+context_scope: goal_created_passive_original_reader
+implementation_surfaces:
+  - Plans/storage-plan.md
+  - Plans/goal_created_reader_contracts.schema.json
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - Plans/goal_created_reader_contracts.schema.json
+  - Plans/Decision_Log.md#DL-039
+preserved_exact_tokens:
+- "https://puppetmaster.local/schemas/goal_created_reader/1.0.0/schema.json"
+- "https://json-schema.org/draft/2020-12/schema"
+- "ReadRequestV1"
+- "ReadPageV1"
+- "ReadFailureV1"
+- "PrivateGoalCreatedCursorV1"
+- "MemberRequestV1"
+- "MemberSuccessV1"
+- "MemberFailureV1"
+- "BudgetV1"
+- "IssuedPrivateGoalCreatedCursorV1"
+- "ObservationV1"
+- "OpaqueCursorV1"
+- "SP278ReadToken"
+- "SP278WholeLastFrame"
+- "reader_binding"
+- "storage_instance_id"
+- "project_id"
+- "budget"
+- "cursor"
+- "max_observations"
+- "max_examined_frames"
+- "max_source_bytes"
+- "max_decoded_value_bytes"
+- "max_response_bytes"
+- "observations"
+- "scan_complete"
+- "source_health"
+- "stop_reason"
+- "next_cursor"
+- "action_authority"
+- "event_id"
+- "sequence_id"
+- "payload_schema_id"
+- "goal_id"
+- "thread_id"
+- "occurred_at_utc"
+- "creation_goal_revision"
+- "status"
+- "reason"
+- "format_tag"
+- "contract_version"
+- "installed_reader_map_sha256"
+- "route_contract_sha256"
+- "sp278_read_token"
+- "captured_source_last_frame"
+- "last_scanned_frame"
+- "last_scanned_source_value_sha256"
+- "checkpoint_key"
+- "checkpoint_ref"
+- "generation_id"
+- "generation_anchor_sha256"
+- "frontier_revision"
+- "frontier_sha256"
+- "index_dataset_name"
+- "source_selection"
+- "redb_snapshot_id"
+- "command_instance_id"
+- "member_ref"
+- "value"
+```
+
+ContractRef: ContractName:Plans/goal_created_reader_contracts.schema.json, ContractName:Plans/storage-plan.md#SP-298
 
 <a id="goal-update-original-command-custody-and-publication"></a>
 ## Original Goal update source, physical custody and publication
