@@ -85,6 +85,7 @@ CODES = (
     "admission_record_incomplete",
     "registry_before_mismatch",
     "registry_after_mismatch",
+    "git_refused",
     "decision_entry_does_not_pin_admission",
     "admission_landing_record_missing",
     "admission_record_without_registration",
@@ -93,6 +94,7 @@ CODES = (
 _FROZEN: dict = {}
 _HISTORY: dict = {}
 _STATES: dict = {}
+_GIT: dict = {}
 
 
 def canonical_sha256(value) -> str:
@@ -126,6 +128,7 @@ def reset_caches() -> None:
     _FROZEN.clear()
     _HISTORY.clear()
     _STATES.clear()
+    _GIT.clear()
 
 
 def _refused(event_type: str, code: str, detail) -> dict:
@@ -144,6 +147,10 @@ def _git_history(root: Path) -> dict | None:
     try:
         top = subprocess.run(["git", "-C", str(root), "rev-parse", "--show-toplevel"], env=env,
                              capture_output=True, text=True, timeout=60)
+        if top.returncode != 0:
+            from pm_ea_postfix_corrections import git_condition, git_message
+            message = git_message(top.stderr)
+            _GIT[root] = (git_condition(message), message)
         if top.returncode == 0 and Path(top.stdout.strip()).resolve() == root:
             log = subprocess.run(["git", "-C", str(root), "log", "--format=", "--raw", "--no-abbrev", "--no-renames",
                                   "-m", "HEAD", "--", REGISTRY], env=env, capture_output=True, text=True, timeout=300)
@@ -170,6 +177,24 @@ def _git_history(root: Path) -> dict | None:
     return history
 
 
+def _git_refusal(root: Path) -> dict | None:
+    root = Path(root).resolve()
+    known = _GIT.get(root)
+    if known is None or known[0] != "refused":
+        return None
+    return {"route": "git", "git": known[0], "reason": known[1]}
+
+
+def refusal_note(mode: dict) -> str:
+    detail = mode.get("detail") if isinstance(mode.get("detail"), dict) else {}
+    note = " (admission mode refused: " + str(mode.get("code"))
+    condition = detail.get("git")
+    if condition:
+        note += ": " + ("" if str(mode.get("code")) == "git_" + str(condition) else "git " + str(condition) + ": ")
+        note += str(detail.get("reason") or detail.get("message") or "")
+    return note + ")"
+
+
 def _prefix(doc: dict, revision: str, count: int) -> bytes:
     rebuilt = dict(doc)
     rebuilt["families"] = doc["families"][:count]
@@ -194,9 +219,12 @@ def registry_history_problem(record: dict, registry: dict, index: int, root: Pat
     historical_row_sha = record.get("registry_row_sha256")
     history_record = record
     if record.get("postfix_correction"):
-        from pm_ea_postfix_corrections import witness
+        from pm_ea_postfix_corrections import GitUnavailable, witness
         try:
             _, history_record = witness(record, root)
+        except GitUnavailable as exc:
+            return exc.code or "registry_after_mismatch", {"route": "postfix_correction", "git": exc.condition,
+                                                           "reason": exc.message}
         except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
             return "registry_after_mismatch", {"route":"postfix_correction", "reason":str(exc)}
         historical_row_sha = history_record["registry_row_sha256"]
@@ -249,6 +277,9 @@ def registry_history_problem(record: dict, registry: dict, index: int, root: Pat
                 rebuilt_before, rebuilt_after = this_before, this_after
     history = _git_history(root)
     if history is None:
+        refused = _git_refusal(root)
+        if refused is not None:
+            return "git_refused", refused
         # No git history here: a record whose pins predate a later registry-format change (such as one taken
         # before admission merge 1) cannot be proved in this tree and stays refused (fail-closed).
         detail = {"route": "rebuild", "git_history": "unavailable", "row_index": index,
@@ -511,6 +542,7 @@ REVISION_CODES = (
     "revision_manifest_mismatch",
     "revision_registry_before_mismatch",
     "revision_registry_after_mismatch",
+    "git_refused",
     "revision_decision_does_not_pin",
 )
 
@@ -653,6 +685,9 @@ def revision_history_problem(record: dict, registry: dict, event_type: str, root
         after_proved = True
     history = _git_history(root)
     if history is None:
+        refused = _git_refusal(root)
+        if refused is not None:
+            return "git_refused", refused
         detail = {"route": "rebuild", "git_history": "unavailable", "after_pin_rebuilt": after_proved}
         if after_proved:
             return "revision_registry_before_mismatch", dict(detail, pinned=before)

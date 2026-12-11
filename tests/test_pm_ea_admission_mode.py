@@ -11,18 +11,21 @@ scenario returns a verdict other than its expected one (an exception is reported
 import copy
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 
 import pm_ea_admission_mode as admission_mode  # noqa: E402
 
+CORRECTED = "config.migrated"          # post-landing correction; its witness reads Git
 ADMITTED = "scheduler.pass"            # merge 1, DX, DL-549
 OTHER = "subagent.context_rehydrated"  # merge 1, DM, DL-550
 PREPARED = "fixture.prepared"          # synthetic unregistered family; remains prepared after Usage admission
@@ -722,6 +725,12 @@ class AdmissionModeStandingNegatives(unittest.TestCase):
 
     def test_every_refusal_code_is_reached(self):
         reached = {code for *_, mode, code in SCENARIOS if mode == "refused"}
+        with mock.patch.dict(os.environ, {"GIT_TEST_ASSUME_DIFFERENT_OWNER": "1"}):
+            admission_mode.reset_caches()
+            try:
+                reached.add(admission_mode.verdict(CORRECTED, root=REPO).get("code"))
+            finally:
+                admission_mode.reset_caches()
         self.assertEqual(reached, set(admission_mode.CODES))
 
 
