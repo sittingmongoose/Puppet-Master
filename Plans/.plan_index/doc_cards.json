@@ -8474,7 +8474,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "0380ab61a9e0bc635ad3f5403fd64f29aa6929751e0b72d50fdf9d7464b8cad9",
+      "sha256": "17b5a52d13aa7c4a82f25d0967a22ef1341b5dba826b5a3e5e0eb51c06a8b900",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1026
@@ -25408,7 +25408,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-11T10:48:04Z",
+  "generated_at_utc": "2026-12-11T11:55:59Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
