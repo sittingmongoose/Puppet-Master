@@ -7072,8 +7072,8 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 779,
-        "True": 249
+        "False": 778,
+        "True": 250
       },
       "heading_count": 1268,
       "implementation_surfaces": [
@@ -7232,7 +7232,7 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64957,
+      "line_count": 64958,
       "path": "Plans/Decision_Log.md",
       "plan_unit_count": 1028,
       "plan_unit_ids": [
@@ -8476,7 +8476,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "d5539a96e2ef975a74b71e97e8dffa322b447fe530882998c5e0441b4e51a9ca",
+      "sha256": "be8493e2ab90df33114e6ff4025a8fa8b9e923404514db7dbe31d1ec31d1f660",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1028
@@ -10281,7 +10281,7 @@
         "tests/fixtures/pm7_shared",
         "tests/fixtures/usage_gui"
       ],
-      "line_count": 55301,
+      "line_count": 55303,
       "path": "Plans/FinalGUISpec.md",
       "plan_unit_count": 680,
       "plan_unit_ids": [
@@ -11112,7 +11112,7 @@
         "wand_sheet_presentation_drift",
         "web_client_stack_or_parity_drift"
       ],
-      "sha256": "f34e144132d9b6ae8b6b4c3fa2a53e29b2587d28156b2b2bc7f20c03d9e0dcf4",
+      "sha256": "60d45d08ea150dc7602521c5910142c3052f3d0d5eb6c36f588cbbbed98c9b24",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 668,
@@ -13727,7 +13727,7 @@
         "future Teacher thread model chips",
         "future model route resolver"
       ],
-      "line_count": 10783,
+      "line_count": 10793,
       "path": "Plans/Models_System.md",
       "plan_unit_count": 140,
       "plan_unit_ids": [
@@ -14010,7 +14010,7 @@
         "webresearch_tiering_automation_session_boundary",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "fff5e25983c4835b801f04932cd95505781c9bcef3ff81cbe1ad3d7d9ad4cb20",
+      "sha256": "3a8f199c62069f14aecaed81786d4d5bb0962dc598e3307505e653a30b206e8e",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 140
@@ -17395,8 +17395,8 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 32,
-        "True": 27
+        "False": 31,
+        "True": 28
       },
       "heading_count": 107,
       "implementation_surfaces": [
@@ -17449,7 +17449,7 @@
         "future existing owner handlers; handler_unavailable until native evidence",
         "scripts/pm-deferred-criteria-check.py"
       ],
-      "line_count": 6785,
+      "line_count": 6790,
       "path": "Plans/Planning_Wizard.md",
       "plan_unit_count": 59,
       "plan_unit_ids": [
@@ -17546,7 +17546,7 @@
         "unbounded_review_loop_or_suppressed_finding",
         "wizard_lifecycle_owner_drift"
       ],
-      "sha256": "c525adf95cc5aa775e90d252c18aa9cee18f203c407e8fe53dd95392e41ced59",
+      "sha256": "822aa4425468d72649065f55b4b91d0cd24dac61f457adca6e736ff21b3fd34c",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 58,
@@ -20644,7 +20644,7 @@
         "future shared Rust interface model and sole owner services; no implementation claimed",
         "future typed Settings owner projections"
       ],
-      "line_count": 5930,
+      "line_count": 5932,
       "path": "Plans/Settings_System.md",
       "plan_unit_count": 62,
       "plan_unit_ids": [
@@ -20769,7 +20769,7 @@
         "theme_or_layout_cross_project_leak",
         "unowned_preference_or_scope_drift"
       ],
-      "sha256": "b4888616e0ed33b8b85dc257941390a66a2f2380d2614a2954a7640f4ca3dbcf",
+      "sha256": "abfcf11cdd407c0e03c324b432dfce8d61a19be5ec4a7f999a48f4264a165997",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 62
@@ -25415,7 +25415,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-11T22:24:08Z",
+  "generated_at_utc": "2026-12-11T23:16:17Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
@@ -25423,8 +25423,8 @@
     "docs_with_plan_units": 96,
     "docs_without_plan_units": 0,
     "gui_related_counts": {
-      "False": 5725,
-      "True": 3959
+      "False": 5723,
+      "True": 3961
     },
     "plan_unit_count": 9684,
     "source_preserving_unit_count": 0,

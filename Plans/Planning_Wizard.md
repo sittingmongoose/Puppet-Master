@@ -6518,17 +6518,21 @@ canonical_text: >-
   could not be met.
 
   The plan names the roles, the wide reader, the better-way reader, the confirmer and the two verdict reviewers, and a
-  stand-in for each, never a model. The user chooses the model for each of them in the one Default models list of
-  Plans/Settings_System.md#SSYS-077, and Plans/Settings_System.md owns how that list offers them. A role the user
-  leaves blank uses the model of the Checking finished work job of MS-109, and that job, if blank too, follows
-  MS-109's own rule. The Planning Wizard asks no question about them under PWIZ-115. Plans/Models_System.md owns how
-  each role resolves to a model, under the Auditor Model of MS-110, and the Auditor's audit-to-repair loop that runs
-  this order. A role left with no usable model leaves the work blocked as MS-109 says, never passed. The gates for
-  user projects in Plans/Progression_Gates.md own the check that each part ran in order. The plan's verification
-  section records this order with Stage 4 of PWIZ-123. The Planning Wizard's own audits of plan text keep the bounded
-  review of PWIZ-028.
-gui_related: false
-gui_classification_reason: The roles reach the user only in the existing plan review and the feature's summary; the model for each role is chosen in Settings' Default models list, which Plans/Settings_System.md owns.
+  stand-in for each, never a model. In the one Default models list of Plans/Settings_System.md#SSYS-077, the user
+  opens the advanced Review roles list under Checking finished work. It starts collapsed. The user can choose a
+  different model for each role and each stand-in. Each override starts blank and shows the model and depth it
+  inherits from Checking finished work. If that job is blank too, it follows Everyday model under MS-109. Clearing
+  an override restores inheritance. The same stand-in and independence rules apply to chosen and inherited models.
+  No reader reviews its own work.
+
+  Plans/Settings_System.md owns how the list offers these choices. The Planning Wizard asks no question about them
+  under PWIZ-115. Plans/Models_System.md owns how each role resolves to a model under the Auditor Model of MS-110
+  and owns the Auditor's audit-to-repair loop that runs this order. A role left with no usable model leaves the
+  work blocked as MS-109 says, never passed. The gates for user projects in Plans/Progression_Gates.md own the
+  check that each part ran in order. The plan's verification section records this order with Stage 4 of PWIZ-123.
+  The Planning Wizard's own audits of plan text keep the bounded review of PWIZ-028.
+gui_related: true
+gui_classification_reason: The plan and feature summary name the roles. Settings shows their overrides and inherited models under Checking finished work.
 depends_on: [DL-2616, PWIZ-111, PWIZ-114, PWIZ-115, PWIZ-123, PWIZ-125, PWIZ-126, PWIZ-128, HITL-014]
 unblocks: []
 acceptance_criteria:
@@ -6545,6 +6549,7 @@ acceptance_criteria:
   - "At the round limit, findings that need made-up or impossible input alone let the feature pass with their reasons recorded. If the user accepts the feature with findings open, the review ends and the summary records the decision in the user's words and lists each open finding."
   - "A real finding still open after three rounds triggers one fresh start of the final review from one combined repair brief, with up to three more verdict rounds. Any required PWIZ-125 replay runs again, even on the same build. Neither the wide read nor the check of its findings runs again or counts as a verdict round. There is no second restart. Unless the user accepts the feature with findings open, a real finding still open at the second limit leaves the feature reported blocked with its open findings, never done."
   - "With approvals off by default or only an unrelated approval on, a risky feature finishes without waiting and its summary says in plain words that it touched something risky and finished without the user's yes. With an unrelated approval on it explains that no approval was set for this step. With a covering approval on, the feature waits for the user's yes to the final review's result at that approval's decision point under Plans/human-in-the-loop.md."
+  - "Open Review roles under Checking finished work, choose distinct models for all five roles and their five stand-ins and reload. Each choice survives. Clear any override and it again shows the model and depth inherited from Checking finished work, following Everyday model under MS-109 when both are blank. The seven main settings stay seven."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: review_quality_drift

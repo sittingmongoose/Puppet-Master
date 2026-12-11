@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-04T16:07:11Z",
+  "generated_at_utc": "2026-12-11T23:15:19Z",
   "index_path": "Plans/_shards/models_system/00-index.md",
-  "index_sha256": "6f654eb68778a05cf5c0942db99f0f6e0ce1a6e18fa84da9d37bd53844ee7f68",
+  "index_sha256": "7c515e698aa3decb22e9e7c3275d00037abe8aebaec96b5b14a866c7b690b34d",
   "manifest_path": "Plans/_shards/models_system/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/models_system/001-preamble.md",
-      "sha256": "93e4d465df4ee2742e311b7871cac1e843e01e31131e1cd6704043407580e157",
+      "sha256": "e84e9adcabfc646b5a8854d56bef5826ce8a130b02fb8b26ce471609cbd67309",
       "shard_id": "001",
       "source_line_end": 1,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Canonical owner-section requirements",
       "path": "Plans/_shards/models_system/002-canonical-owner-section-requirements.md",
-      "sha256": "c170a1d55458432a48d504f62a478311aca72a75f56820f02521efc987b2cafc",
+      "sha256": "c651514fa4f5c44e6f5720b8a27c507b10f1bf2ae7f1c2d53706ac5b86f8e2c5",
       "shard_id": "002",
       "source_line_end": 9,
       "source_line_start": 4,
@@ -26,7 +26,7 @@
     {
       "heading": "0. Scope and SSOT status",
       "path": "Plans/_shards/models_system/003-0.-scope-and-ssot-status.md",
-      "sha256": "acd43632a2125e1c7e0900ecdc291193fcb7ad2f9fd8223b3d8b3cd55a3761e5",
+      "sha256": "59401ef7c57d23092225a670d8e3934d5b0c5a64e31ea7b66eb543fa35fd910d",
       "shard_id": "003",
       "source_line_end": 32,
       "source_line_start": 11,
@@ -35,7 +35,7 @@
     {
       "heading": "Provider/model precedence and settings resolution",
       "path": "Plans/_shards/models_system/004-provider-model-precedence-and-settings-resolution.md",
-      "sha256": "5f90d4e675839195f7f6804b9228c702f0e3479167a3dc049bfc4e6e24a1ff19",
+      "sha256": "e97a60c2d3de78ea68f26ff28b191013450d060b82962d530b6e663674d00ff7",
       "shard_id": "004",
       "source_line_end": 204,
       "source_line_start": 34,
@@ -44,7 +44,7 @@
     {
       "heading": "1. Canonical model identifier",
       "path": "Plans/_shards/models_system/005-1.-canonical-model-identifier.md",
-      "sha256": "2be91c2021a7072056cc6966b24f8d7f5e17594a5ee759f5a00952b918f273df",
+      "sha256": "b5cfcb9c4a7fdbbca2c4f3710159c6ec9d6014c98df9fca7c8bc8091f6416672",
       "shard_id": "005",
       "source_line_end": 246,
       "source_line_start": 206,
@@ -53,7 +53,7 @@
     {
       "heading": "2. Model and runtime selection priority",
       "path": "Plans/_shards/models_system/006-2.-model-and-runtime-selection-priority.md",
-      "sha256": "cc90e8b0dcee50902ecfc0435364f145f356ed38ae61543721326ae5e5357bfb",
+      "sha256": "f5de10c375b137ea8ec5a3586a796f4bcccdac2b6fd55c9d3ff43307ede5ccba",
       "shard_id": "006",
       "source_line_end": 276,
       "source_line_start": 247,
@@ -62,7 +62,7 @@
     {
       "heading": "3. Model options configuration",
       "path": "Plans/_shards/models_system/007-3.-model-options-configuration.md",
-      "sha256": "8764c1feb115b22c1e11a12a7b07c06a27c77ea0826bcfbeb041c7b225c986a1",
+      "sha256": "4726aa040e22916c407052400046f98569ddc5e4781c4e356e0a6e41c08c3307",
       "shard_id": "007",
       "source_line_end": 292,
       "source_line_start": 277,
@@ -71,7 +71,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260624-001-provider-updates",
       "path": "Plans/_shards/models_system/008-ledger-compile-addendum-pldg-20260624-001-provider-updates.md",
-      "sha256": "8cf6605b828c0092661cdd21b53a2b4550a75525dd4783b29d7793b4bdea5262",
+      "sha256": "b0487c794b932ec0f4f8689c82d61efde5df06b548481d888fef3f56422e8c33",
       "shard_id": "008",
       "source_line_end": 540,
       "source_line_start": 294,
@@ -80,7 +80,7 @@
     {
       "heading": "4. Model availability and error handling",
       "path": "Plans/_shards/models_system/009-4.-model-availability-and-error-handling.md",
-      "sha256": "2afc1c3f5ffd211c0686f3e563d6aa479e2df076c1ebebf2a1fa941305b8d179",
+      "sha256": "931ad09d992a69c1a74122efa4bb4a012714ee8090436a1fac73d27da0fecd54",
       "shard_id": "009",
       "source_line_end": 672,
       "source_line_start": 542,
@@ -89,7 +89,7 @@
     {
       "heading": "5. Per-Persona runtime preferences",
       "path": "Plans/_shards/models_system/010-5.-per-persona-runtime-preferences.md",
-      "sha256": "b5e7d4b3d8e15e55860b64fb18d112c248ae9957d1fb8b45916b1e946cd0874b",
+      "sha256": "9c2c744c4b3a198b8ae785cb5f5657e2c3c22470a8a72f7097a2fa59871f4a5a",
       "shard_id": "010",
       "source_line_end": 683,
       "source_line_start": 673,
@@ -98,7 +98,7 @@
     {
       "heading": "6. Variants system",
       "path": "Plans/_shards/models_system/011-6.-variants-system.md",
-      "sha256": "9a4ccc135e65aa704a64bf0af5015c92b10be3654a2f265942462165cba728cc",
+      "sha256": "be73a6dc911ad0a7575ececc70877043628a330a9e32dd74ae40dcf8508ce7bb",
       "shard_id": "011",
       "source_line_end": 797,
       "source_line_start": 685,
@@ -107,7 +107,7 @@
     {
       "heading": "7. GUI requirements",
       "path": "Plans/_shards/models_system/012-7.-gui-requirements.md",
-      "sha256": "c4ab9811c00639146a49c52da921d3d3ce52dfcd12e9b647a89e8c0e47af3e51",
+      "sha256": "8531615988e4936b7991f317c8623dde1675dc79adce09a39a677d0ce0a495eb",
       "shard_id": "012",
       "source_line_end": 872,
       "source_line_start": 799,
@@ -116,7 +116,7 @@
     {
       "heading": "8. OpenCode baseline and Puppet Master deltas",
       "path": "Plans/_shards/models_system/013-8.-opencode-baseline-and-puppet-master-deltas.md",
-      "sha256": "079ab0dcfaf2382ffb8336228fa98a78f0e2378e3747819df667a592711b1dfe",
+      "sha256": "748e7f0675fb72e8433d181970c247d961a64cadd19f402a9f4bed5f5efbdf76",
       "shard_id": "013",
       "source_line_end": 895,
       "source_line_start": 873,
@@ -125,7 +125,7 @@
     {
       "heading": "9. Acceptance criteria",
       "path": "Plans/_shards/models_system/014-9.-acceptance-criteria.md",
-      "sha256": "82eee634f41b082dcac5fe0291564e272e364bb85b73addde4fd726cf096ce6d",
+      "sha256": "52b0ec470158d470aed3b97a1b13d6fc31cd69a28ceb7587a3a0325aeaa94f4c",
       "shard_id": "014",
       "source_line_end": 931,
       "source_line_start": 897,
@@ -134,7 +134,7 @@
     {
       "heading": "10. Persona Runtime Controls and Provider Capability Matrix (2026-03-06)",
       "path": "Plans/_shards/models_system/015-10.-persona-runtime-controls-and-provider-capability-matrix-2026.md",
-      "sha256": "95b058c42d453f289f771aad49d94ae1b6473a70e976777458855d8e4c81c1b9",
+      "sha256": "15d66af0a37efe2435511f33e8bbb7b8e69c56bf07da69d471dd4e34fd7854e2",
       "shard_id": "015",
       "source_line_end": 1269,
       "source_line_start": 932,
@@ -143,7 +143,7 @@
     {
       "heading": "Provider Failure-Class Alignment Addendum (2026-03-08)",
       "path": "Plans/_shards/models_system/016-provider-failure-class-alignment-addendum-2026-03-08.md",
-      "sha256": "8d2a01fa84193f089c64f8ba3cf33fa6c0eaf9f64ed96c731dc1e3a2eade2162",
+      "sha256": "ed66145546716ce39352f932709259cabb675f8303023a64ef142ab7bfeaa5ff",
       "shard_id": "016",
       "source_line_end": 1278,
       "source_line_start": 1271,
@@ -152,7 +152,7 @@
     {
       "heading": "Runtime Retry / Fallback Ownership Addendum (2026-03-09)",
       "path": "Plans/_shards/models_system/017-runtime-retry-fallback-ownership-addendum-2026-03-09.md",
-      "sha256": "116cbc91135877f0f181178c1ef35664b2e7a2e424261e8c91815e8cd27aad41",
+      "sha256": "234157e9c64801f12bba6076daa804681c2b3b7478173e7013c2cf2ac1146cdd",
       "shard_id": "017",
       "source_line_end": 1294,
       "source_line_start": 1279,
@@ -161,7 +161,7 @@
     {
       "heading": "Requested/Effective Model and Retry Ownership Canonical Alignment (2026-03-09)",
       "path": "Plans/_shards/models_system/018-requested-effective-model-and-retry-ownership-canonical-alignmen.md",
-      "sha256": "1d3b21516ddbc6d715957d0d33edd3ccd6cb859045e8a32bdc6eed1690e6c2fc",
+      "sha256": "a93443e8f3bea4707607d392ac5c022f8e66428d9c745b74f67d10f3f5f91097",
       "shard_id": "018",
       "source_line_end": 1302,
       "source_line_start": 1295,
@@ -170,7 +170,7 @@
     {
       "heading": "Model Selection Versus Runtime Retry Ownership Consolidation Addendum (2026-03-09)",
       "path": "Plans/_shards/models_system/019-model-selection-versus-runtime-retry-ownership-consolidation-add.md",
-      "sha256": "3b80b58e219b4e2e6b714472ae52dfa35548e7e917c414ed0e4e43dac8c91c0c",
+      "sha256": "9de0db1d20ffcdd71bdb95be137060a80ff4d8d6111e154cb843d77d30115eb7",
       "shard_id": "019",
       "source_line_end": 1312,
       "source_line_start": 1303,
@@ -179,7 +179,7 @@
     {
       "heading": "Requested / Effective Model Snapshot Alignment",
       "path": "Plans/_shards/models_system/020-requested-effective-model-snapshot-alignment.md",
-      "sha256": "aad072a0cbb44d0d166da67be9468ee111b63b019d73e9014731d3ac950bcf92",
+      "sha256": "194e981db7b88131e17cae3ff3d2d5f74666fd8ee0735e3246f3f64d7f36e8bf",
       "shard_id": "020",
       "source_line_end": 1341,
       "source_line_start": 1313,
@@ -188,7 +188,7 @@
     {
       "heading": "Provider/model selection policy and audit addendum",
       "path": "Plans/_shards/models_system/021-provider-model-selection-policy-and-audit-addendum.md",
-      "sha256": "61d846557d2a6dd0a28623f9a7859dfdbde9bc853e63c41f874dbaea1fbb047c",
+      "sha256": "01054a2b54bac446fcdb2b2b9d3cb47cbfad405b484607e0e798481f7ff0fb2e",
       "shard_id": "021",
       "source_line_end": 1437,
       "source_line_start": 1343,
@@ -197,7 +197,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/models_system/022-owner-consumer-map.md",
-      "sha256": "31b9ca36ee051e090040e71bc6ab6c50df1a23bc03b9036ed73cdfc80ea7f25d",
+      "sha256": "738cc775b2992c31b369357e0751c032ed665697bab8772d8a8227fcd14ec1fc",
       "shard_id": "022",
       "source_line_end": 1443,
       "source_line_start": 1439,
@@ -206,7 +206,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/models_system/023-planunits.md",
-      "sha256": "ea9dc127ba8c825cacdcd75609d2b269fbbfc6b56aeff99a4528e953ed5d77ec",
+      "sha256": "4b230d8e55b4dcb26edf97c787d1851192ed6de6337078d02485b9af5ea3a274",
       "shard_id": "023",
       "source_line_end": 7762,
       "source_line_start": 1445,
@@ -215,7 +215,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/models_system/024-migration-coverage.md",
-      "sha256": "22c98707c98ce5bdf077ee7c3b15ee252e124d197bafcbf7543f73c62e74965d",
+      "sha256": "a1ee93855fd70ad46439f98dbde95318a338faf0bffa4111c13cbaf06b9b3f32",
       "shard_id": "024",
       "source_line_end": 7774,
       "source_line_start": 7764,
@@ -224,7 +224,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260614-001",
       "path": "Plans/_shards/models_system/025-ledger-compile-addendum-pldg-20260614-001.md",
-      "sha256": "91625ca4c80039db8993dbf2fa65d0b4cc8f877abe931a4927260b3e4bb5abf5",
+      "sha256": "ff8371ec8e192328fb50a26f460463ea054effcb6aeb73b232f7880578ab3467",
       "shard_id": "025",
       "source_line_end": 7811,
       "source_line_start": 7776,
@@ -233,7 +233,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260616-001",
       "path": "Plans/_shards/models_system/026-ledger-compile-addendum-pldg-20260616-001.md",
-      "sha256": "6e468c157b68178d66eb7f2c2e5b14e7330f8d57311fb1a35e60943ab8aac357",
+      "sha256": "8209c1b2f8e07e54f25478042ceb5951a4f7899ab5612579c619d8ba8ee13b16",
       "shard_id": "026",
       "source_line_end": 7875,
       "source_line_start": 7813,
@@ -242,7 +242,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260616-002",
       "path": "Plans/_shards/models_system/027-ledger-compile-addendum-pldg-20260616-002.md",
-      "sha256": "44fbb43f35589a7c97ee8d160f16e00768f15f77691c2dddf162df5c5058fdba",
+      "sha256": "6a3e9e73fe7f1c991149ba57075560253565fdf375942903a86d19729929fe47",
       "shard_id": "027",
       "source_line_end": 7980,
       "source_line_start": 7877,
@@ -251,115 +251,115 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff",
       "path": "Plans/_shards/models_system/028-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md",
-      "sha256": "5775270be9797876d431f7989191f68b16aa0810b87d13396a681da280b42177",
+      "sha256": "26d6cd27c4bba7cadf92983f2a887cf43627fc24e97f9e735d002805dbca8986",
       "shard_id": "028",
-      "source_line_end": 8136,
+      "source_line_end": 8146,
       "source_line_start": 7982,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/models_system/029-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "59e855d5a76371c02c96cc47f3f5c2d22b7fda85382783983848bce93faeb6a0",
+      "sha256": "3354a440b0e62cb59a3d9f24811a09bd972c12f2062a7a571536932881799a21",
       "shard_id": "029",
-      "source_line_end": 8199,
-      "source_line_start": 8139,
+      "source_line_end": 8209,
+      "source_line_start": 8149,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260626-001-feature-name",
       "path": "Plans/_shards/models_system/030-ledger-compile-addendum-pldg-20260626-001-feature-name.md",
-      "sha256": "504dd56cd77de7f8b9cdc6222ed8ec934d2b944b5fcb233a40adc3c61c30e0ce",
+      "sha256": "d6fd9000695bd5887374c1317ab26ab4427d1e625a126392889b60c17a3f47f0",
       "shard_id": "030",
-      "source_line_end": 8455,
-      "source_line_start": 8202,
+      "source_line_end": 8465,
+      "source_line_start": 8212,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260629-001-feature-name",
       "path": "Plans/_shards/models_system/031-ledger-compile-addendum-pldg-20260629-001-feature-name.md",
-      "sha256": "8f71943bdc3a783ebd6a83c356aa89740627ed85910f1faafe5d8f9a4bcd7f9c",
+      "sha256": "1818b355e317e4ce699b1145c7dc247bb40c01610d904c6b66013f0b96682f11",
       "shard_id": "031",
-      "source_line_end": 8735,
-      "source_line_start": 8457,
+      "source_line_end": 8745,
+      "source_line_start": 8467,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260701-001-feature-intake",
       "path": "Plans/_shards/models_system/032-ledger-compile-addendum-pldg-20260701-001-feature-intake.md",
-      "sha256": "231123e515fcb325fe5c91e655e66fd6af72739e66f467460ad48e23c74464f7",
+      "sha256": "e2e7d08763266823e5f4e56bc41b8c95166bdaca88d89326140c2fa9f11782ce",
       "shard_id": "032",
-      "source_line_end": 8969,
-      "source_line_start": 8737,
+      "source_line_end": 8979,
+      "source_line_start": 8747,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260703-001-feature-intake",
       "path": "Plans/_shards/models_system/033-ledger-compile-addendum-pldg-20260703-001-feature-intake.md",
-      "sha256": "9c014942715980846df1264d0b2cd65b42306204f12fd419ae8765347e5ffea8",
+      "sha256": "cad35a1dfa06eac51ca09198cc09eb2b91068b151f0e53f6127c20b1a35ceb89",
       "shard_id": "033",
-      "source_line_end": 9910,
-      "source_line_start": 8971,
+      "source_line_end": 9920,
+      "source_line_start": 8981,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Residual Models Contract Cleanup Addendum - 2026-07-07",
       "path": "Plans/_shards/models_system/034-fable-residual-models-contract-cleanup-addendum-2026-07-07.md",
-      "sha256": "3ed5ea5d5acc7c55088ab12fe616192758224022d1242c1976f4feb398865d46",
+      "sha256": "e3b87fa31964a20e9c7055019b7b9cf07852ff4e67c7a2caab1f637f55dd49c8",
       "shard_id": "034",
-      "source_line_end": 10338,
-      "source_line_start": 9912,
+      "source_line_end": 10348,
+      "source_line_start": 9922,
       "split_rule": "heading-##"
     },
     {
       "heading": "Usage GUI Propagation Addendum - 2026-07-09",
       "path": "Plans/_shards/models_system/035-usage-gui-propagation-addendum-2026-07-09.md",
-      "sha256": "8cd1acd50e8e8e2a35985d29c7825a90ac8faea364608502a0f14223d26c38cc",
+      "sha256": "43a56f2c79db21cd5ad9b8969072d45b4c2320524bccd30aadcddb42a45a5b23",
       "shard_id": "035",
-      "source_line_end": 10402,
-      "source_line_start": 10340,
+      "source_line_end": 10412,
+      "source_line_start": 10350,
       "split_rule": "heading-##"
     },
     {
       "heading": "`run.started` Models owner join",
       "path": "Plans/_shards/models_system/036-run.started-models-owner-join.md",
-      "sha256": "e65cc64b05b72547b9c25c91680495495b91d35a7d2c81b9ff11f720a93d12e7",
+      "sha256": "9e38dab60b659fc006766cc7d2518213d2e17af1078f385ea643df329c7fc583",
       "shard_id": "036",
-      "source_line_end": 10411,
-      "source_line_start": 10405,
+      "source_line_end": 10421,
+      "source_line_start": 10415,
       "split_rule": "heading-##"
     },
     {
       "heading": "Remaining Runtime Canon Closure Addendum (2026-08-14)",
       "path": "Plans/_shards/models_system/037-remaining-runtime-canon-closure-addendum-2026-08-14.md",
-      "sha256": "441e5df22b4e061dd27700ce0831031a710cc90fa13cf9118cad60328fb3358f",
+      "sha256": "b8a6622cea95b48f8987a15efb086291d89366231300aaf70c49b18afefc6c04",
       "shard_id": "037",
-      "source_line_end": 10440,
-      "source_line_start": 10413,
+      "source_line_end": 10450,
+      "source_line_start": 10423,
       "split_rule": "heading-##"
     },
     {
       "heading": "Additive Correction v4 \u2014 Requested Versus Effective, And No Silent Fallback (2026-09-03)",
       "path": "Plans/_shards/models_system/038-additive-correction-v4-requested-versus-effective-and-no-silent-.md",
-      "sha256": "e6f44b062df223f2a1ffcc5dd0c295365a63e469cce920268ef6d402264c21ad",
+      "sha256": "e7ba1600b88113be02755c3fd3ba56072720a5abcc5634dbfe471eb6dd41cd82",
       "shard_id": "038",
-      "source_line_end": 10462,
-      "source_line_start": 10442,
+      "source_line_end": 10472,
+      "source_line_start": 10452,
       "split_rule": "heading-##"
     },
     {
       "heading": "Continuity Capability Snapshot Addendum (2026-09-05)",
       "path": "Plans/_shards/models_system/039-continuity-capability-snapshot-addendum-2026-09-05.md",
-      "sha256": "cec63e9c8c357ec69010775ff011c76f86e1073a699493f5c0abb0b6e684b9dd",
+      "sha256": "6cabe6ad21ab41ef71e5b9554bd99961e0917e644e85f6aba7de43cc80f2810e",
       "shard_id": "039",
-      "source_line_end": 10783,
-      "source_line_start": 10464,
+      "source_line_end": 10793,
+      "source_line_start": 10474,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 10783,
+    "line_count": 10793,
     "path": "Plans/Models_System.md",
-    "sha256": "fff5e25983c4835b801f04932cd95505781c9bcef3ff81cbe1ad3d7d9ad4cb20"
+    "sha256": "3a8f199c62069f14aecaed81786d4d5bb0962dc598e3307505e653a30b206e8e"
   }
 }

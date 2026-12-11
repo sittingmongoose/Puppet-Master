@@ -40795,6 +40795,516 @@
           "device": "about_this_project"
         }
       }
+    },
+    {
+      "id": "ai.models.review-roles-wide-reader",
+      "label": "Wide reader",
+      "desc": "Reads the whole feature once for faults without giving a verdict.",
+      "type": "model_picker",
+      "default": "inherit",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "related_features": [
+        "models",
+        "planning_wizard"
+      ],
+      "search": [
+        "Review roles",
+        "Checking finished work",
+        "wide reader"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "project"
+        ],
+        "computer_key": null,
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "computer": "same_for_you",
+          "device": "not_about_the_screen"
+        }
+      },
+      "model_picker": {
+        "catalog": "live",
+        "inherit_from": "ai.models.auditor-model",
+        "allow_exact_name": true,
+        "validate_before_save": "small_call",
+        "effort": "inside_picker",
+        "requires_enabled": []
+      },
+      "options": [
+        "inherit"
+      ],
+      "option_labels": {
+        "inherit": "Same as Checking finished work"
+      },
+      "presentation_contract": "Group under Checking finished work in the advanced Review roles list, collapsed by default. Clearing restores inheritance. Use the shared chat model picker as an overlay, with depth inside it. Show the inherited source and its current model/depth. Save explicit values as one model_selection. Exact typed names require a successful small call before saving. Refusal or unreachable service saves nothing. Acceptance proves no capability."
+    },
+    {
+      "id": "ai.models.review-roles-wide-reader-stand-in",
+      "label": "Wide reader stand-in",
+      "desc": "Stands in for the wide reader when the chosen model is unavailable or barred by the review rules.",
+      "type": "model_picker",
+      "default": "inherit",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "related_features": [
+        "models",
+        "planning_wizard"
+      ],
+      "search": [
+        "Review roles",
+        "Checking finished work",
+        "wide reader",
+        "stand-in",
+        "backup"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "project"
+        ],
+        "computer_key": null,
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "computer": "same_for_you",
+          "device": "not_about_the_screen"
+        }
+      },
+      "model_picker": {
+        "catalog": "live",
+        "inherit_from": "ai.models.auditor-model",
+        "allow_exact_name": true,
+        "validate_before_save": "small_call",
+        "effort": "inside_picker",
+        "requires_enabled": []
+      },
+      "options": [
+        "inherit"
+      ],
+      "option_labels": {
+        "inherit": "Same as Checking finished work"
+      },
+      "presentation_contract": "Group under Checking finished work in the advanced Review roles list, collapsed by default. Clearing restores inheritance. Use the shared chat model picker as an overlay, with depth inside it. Show the inherited source and its current model/depth. Save explicit values as one model_selection. Exact typed names require a successful small call before saving. Refusal or unreachable service saves nothing. Acceptance proves no capability."
+    },
+    {
+      "id": "ai.models.review-roles-better-way-reader",
+      "label": "Better-way reader",
+      "desc": "Looks for better ways to build the feature without giving a verdict.",
+      "type": "model_picker",
+      "default": "inherit",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "related_features": [
+        "models",
+        "planning_wizard"
+      ],
+      "search": [
+        "Review roles",
+        "Checking finished work",
+        "better-way reader"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "project"
+        ],
+        "computer_key": null,
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "computer": "same_for_you",
+          "device": "not_about_the_screen"
+        }
+      },
+      "model_picker": {
+        "catalog": "live",
+        "inherit_from": "ai.models.auditor-model",
+        "allow_exact_name": true,
+        "validate_before_save": "small_call",
+        "effort": "inside_picker",
+        "requires_enabled": []
+      },
+      "options": [
+        "inherit"
+      ],
+      "option_labels": {
+        "inherit": "Same as Checking finished work"
+      },
+      "presentation_contract": "Group under Checking finished work in the advanced Review roles list, collapsed by default. Clearing restores inheritance. Use the shared chat model picker as an overlay, with depth inside it. Show the inherited source and its current model/depth. Save explicit values as one model_selection. Exact typed names require a successful small call before saving. Refusal or unreachable service saves nothing. Acceptance proves no capability."
+    },
+    {
+      "id": "ai.models.review-roles-better-way-reader-stand-in",
+      "label": "Better-way reader stand-in",
+      "desc": "Stands in for the better-way reader when the chosen model is unavailable or barred by the review rules.",
+      "type": "model_picker",
+      "default": "inherit",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "related_features": [
+        "models",
+        "planning_wizard"
+      ],
+      "search": [
+        "Review roles",
+        "Checking finished work",
+        "better-way reader",
+        "stand-in",
+        "backup"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "project"
+        ],
+        "computer_key": null,
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "computer": "same_for_you",
+          "device": "not_about_the_screen"
+        }
+      },
+      "model_picker": {
+        "catalog": "live",
+        "inherit_from": "ai.models.auditor-model",
+        "allow_exact_name": true,
+        "validate_before_save": "small_call",
+        "effort": "inside_picker",
+        "requires_enabled": []
+      },
+      "options": [
+        "inherit"
+      ],
+      "option_labels": {
+        "inherit": "Same as Checking finished work"
+      },
+      "presentation_contract": "Group under Checking finished work in the advanced Review roles list, collapsed by default. Clearing restores inheritance. Use the shared chat model picker as an overlay, with depth inside it. Show the inherited source and its current model/depth. Save explicit values as one model_selection. Exact typed names require a successful small call before saving. Refusal or unreachable service saves nothing. Acceptance proves no capability."
+    },
+    {
+      "id": "ai.models.review-roles-confirmer",
+      "label": "Confirmer",
+      "desc": "Checks only the wide reader’s findings and their fixes.",
+      "type": "model_picker",
+      "default": "inherit",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "related_features": [
+        "models",
+        "planning_wizard"
+      ],
+      "search": [
+        "Review roles",
+        "Checking finished work",
+        "confirmer"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "project"
+        ],
+        "computer_key": null,
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "computer": "same_for_you",
+          "device": "not_about_the_screen"
+        }
+      },
+      "model_picker": {
+        "catalog": "live",
+        "inherit_from": "ai.models.auditor-model",
+        "allow_exact_name": true,
+        "validate_before_save": "small_call",
+        "effort": "inside_picker",
+        "requires_enabled": []
+      },
+      "options": [
+        "inherit"
+      ],
+      "option_labels": {
+        "inherit": "Same as Checking finished work"
+      },
+      "presentation_contract": "Group under Checking finished work in the advanced Review roles list, collapsed by default. Clearing restores inheritance. Use the shared chat model picker as an overlay, with depth inside it. Show the inherited source and its current model/depth. Save explicit values as one model_selection. Exact typed names require a successful small call before saving. Refusal or unreachable service saves nothing. Acceptance proves no capability."
+    },
+    {
+      "id": "ai.models.review-roles-confirmer-stand-in",
+      "label": "Confirmer stand-in",
+      "desc": "Stands in for the confirmer when the chosen model is unavailable or barred by the review rules.",
+      "type": "model_picker",
+      "default": "inherit",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "related_features": [
+        "models",
+        "planning_wizard"
+      ],
+      "search": [
+        "Review roles",
+        "Checking finished work",
+        "confirmer",
+        "stand-in",
+        "backup"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "project"
+        ],
+        "computer_key": null,
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "computer": "same_for_you",
+          "device": "not_about_the_screen"
+        }
+      },
+      "model_picker": {
+        "catalog": "live",
+        "inherit_from": "ai.models.auditor-model",
+        "allow_exact_name": true,
+        "validate_before_save": "small_call",
+        "effort": "inside_picker",
+        "requires_enabled": []
+      },
+      "options": [
+        "inherit"
+      ],
+      "option_labels": {
+        "inherit": "Same as Checking finished work"
+      },
+      "presentation_contract": "Group under Checking finished work in the advanced Review roles list, collapsed by default. Clearing restores inheritance. Use the shared chat model picker as an overlay, with depth inside it. Show the inherited source and its current model/depth. Save explicit values as one model_selection. Exact typed names require a successful small call before saving. Refusal or unreachable service saves nothing. Acceptance proves no capability."
+    },
+    {
+      "id": "ai.models.review-roles-verdict-reviewer-1",
+      "label": "Verdict reviewer 1",
+      "desc": "Reviews the feature independently alongside verdict reviewer 2.",
+      "type": "model_picker",
+      "default": "inherit",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "related_features": [
+        "models",
+        "planning_wizard"
+      ],
+      "search": [
+        "Review roles",
+        "Checking finished work",
+        "verdict reviewer 1"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "project"
+        ],
+        "computer_key": null,
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "computer": "same_for_you",
+          "device": "not_about_the_screen"
+        }
+      },
+      "model_picker": {
+        "catalog": "live",
+        "inherit_from": "ai.models.auditor-model",
+        "allow_exact_name": true,
+        "validate_before_save": "small_call",
+        "effort": "inside_picker",
+        "requires_enabled": []
+      },
+      "options": [
+        "inherit"
+      ],
+      "option_labels": {
+        "inherit": "Same as Checking finished work"
+      },
+      "presentation_contract": "Group under Checking finished work in the advanced Review roles list, collapsed by default. Clearing restores inheritance. Use the shared chat model picker as an overlay, with depth inside it. Show the inherited source and its current model/depth. Save explicit values as one model_selection. Exact typed names require a successful small call before saving. Refusal or unreachable service saves nothing. Acceptance proves no capability."
+    },
+    {
+      "id": "ai.models.review-roles-verdict-reviewer-1-stand-in",
+      "label": "Verdict reviewer 1 stand-in",
+      "desc": "Stands in for verdict reviewer 1 when the chosen model is unavailable or barred by the review rules.",
+      "type": "model_picker",
+      "default": "inherit",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "related_features": [
+        "models",
+        "planning_wizard"
+      ],
+      "search": [
+        "Review roles",
+        "Checking finished work",
+        "verdict reviewer 1",
+        "stand-in",
+        "backup"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "project"
+        ],
+        "computer_key": null,
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "computer": "same_for_you",
+          "device": "not_about_the_screen"
+        }
+      },
+      "model_picker": {
+        "catalog": "live",
+        "inherit_from": "ai.models.auditor-model",
+        "allow_exact_name": true,
+        "validate_before_save": "small_call",
+        "effort": "inside_picker",
+        "requires_enabled": []
+      },
+      "options": [
+        "inherit"
+      ],
+      "option_labels": {
+        "inherit": "Same as Checking finished work"
+      },
+      "presentation_contract": "Group under Checking finished work in the advanced Review roles list, collapsed by default. Clearing restores inheritance. Use the shared chat model picker as an overlay, with depth inside it. Show the inherited source and its current model/depth. Save explicit values as one model_selection. Exact typed names require a successful small call before saving. Refusal or unreachable service saves nothing. Acceptance proves no capability."
+    },
+    {
+      "id": "ai.models.review-roles-verdict-reviewer-2",
+      "label": "Verdict reviewer 2",
+      "desc": "Reviews the feature independently alongside verdict reviewer 1.",
+      "type": "model_picker",
+      "default": "inherit",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "related_features": [
+        "models",
+        "planning_wizard"
+      ],
+      "search": [
+        "Review roles",
+        "Checking finished work",
+        "verdict reviewer 2"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "project"
+        ],
+        "computer_key": null,
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "computer": "same_for_you",
+          "device": "not_about_the_screen"
+        }
+      },
+      "model_picker": {
+        "catalog": "live",
+        "inherit_from": "ai.models.auditor-model",
+        "allow_exact_name": true,
+        "validate_before_save": "small_call",
+        "effort": "inside_picker",
+        "requires_enabled": []
+      },
+      "options": [
+        "inherit"
+      ],
+      "option_labels": {
+        "inherit": "Same as Checking finished work"
+      },
+      "presentation_contract": "Group under Checking finished work in the advanced Review roles list, collapsed by default. Clearing restores inheritance. Use the shared chat model picker as an overlay, with depth inside it. Show the inherited source and its current model/depth. Save explicit values as one model_selection. Exact typed names require a successful small call before saving. Refusal or unreachable service saves nothing. Acceptance proves no capability."
+    },
+    {
+      "id": "ai.models.review-roles-verdict-reviewer-2-stand-in",
+      "label": "Verdict reviewer 2 stand-in",
+      "desc": "Stands in for verdict reviewer 2 when the chosen model is unavailable or barred by the review rules.",
+      "type": "model_picker",
+      "default": "inherit",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "related_features": [
+        "models",
+        "planning_wizard"
+      ],
+      "search": [
+        "Review roles",
+        "Checking finished work",
+        "verdict reviewer 2",
+        "stand-in",
+        "backup"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "project"
+        ],
+        "computer_key": null,
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "computer": "same_for_you",
+          "device": "not_about_the_screen"
+        }
+      },
+      "model_picker": {
+        "catalog": "live",
+        "inherit_from": "ai.models.auditor-model",
+        "allow_exact_name": true,
+        "validate_before_save": "small_call",
+        "effort": "inside_picker",
+        "requires_enabled": []
+      },
+      "options": [
+        "inherit"
+      ],
+      "option_labels": {
+        "inherit": "Same as Checking finished work"
+      },
+      "presentation_contract": "Group under Checking finished work in the advanced Review roles list, collapsed by default. Clearing restores inheritance. Use the shared chat model picker as an overlay, with depth inside it. Show the inherited source and its current model/depth. Save explicit values as one model_selection. Exact typed names require a successful small call before saving. Refusal or unreachable service saves nothing. Acceptance proves no capability."
     }
   ],
   "compatibility_reads": {

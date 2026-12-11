@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28747-L64957
+Source lines: L28747-L64958
 
-Source SHA256: `d5539a96e2ef975a74b71e97e8dffa322b447fe530882998c5e0441b4e51a9ca`
+Source SHA256: `be8493e2ab90df33114e6ff4025a8fa8b9e923404514db7dbe31d1ec31d1f660`
 
 ---
 
@@ -36125,17 +36125,18 @@ canonical_text: |-
 
   The order as built includes one exception to the three-round limit. Section 4 of /mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md (lines 546-550) says "a fresh start gets the final review's rounds again". If a real finding remains open after three rounds, the fixes are rebuilt from one combined brief and the final review alone starts over once, with up to three more rounds. Neither the wide read nor the check of its findings runs again. A real finding still open at the second limit leaves the feature blocked unless the user accepts it with findings open.
 
-  Plans/Planning_Wizard.md#PWIZ-129 records the order in the plan by roles: the wide reader, the better-way reader, the confirmer, the two verdict reviewers and a stand-in for each. The user picks the model for each role in the one Default models list that Plans/Settings_System.md owns (SSYS-077), and Plans/Models_System.md owns how a role resolves to a model and the Auditor's loop that runs the order. The units under DL-2615 are not reopened.
+  Plans/Planning_Wizard.md#PWIZ-129 records the order in the plan by roles: the wide reader, the better-way reader, the confirmer, the two verdict reviewers and a stand-in for each. In the one Default models list that Plans/Settings_System.md owns (SSYS-077), Checking finished work has an advanced Review roles list, collapsed by default. The user can override the model for each role and each stand-in separately. Each override starts blank and shows the effective model and depth inherited from Checking finished work, which follows Everyday model under MS-109 when blank. Clearing an override restores inheritance. PWIZ-129's independence and stand-in rules apply to the resulting choices. Plans/Models_System.md owns how a role resolves to a model and the Auditor's loop that runs the order. The units under DL-2615 are not reopened.
 
   On 2026-12-09 the program's decisions lead chose option B under Plans/Decision_Policy.md section 2 for the yes that ends risky work in Jared's process. In users' plans, a feature that crosses a risky contract waits for the user's yes only where the user has turned on an approval that covers the final review's result, and otherwise its summary says in plain words that it was risky and was finished without the user's yes. Approvals in Plans/human-in-the-loop.md stay off by default. Three practices Jared adopted after 2026-12-02 are asked on card WIZ-NEW-PRACTICES and are not part of this entry.
-gui_related: false
-gui_classification_reason: Records a product decision about the review order a plan records; the model choice for each role belongs to Plans/Settings_System.md.
+gui_related: true
+gui_classification_reason: Records where Settings offers Review roles and shows the inherited model for each blank override.
 split_recommended: false
 depends_on: [DL-2615, PWIZ-028, PWIZ-126]
 unblocks: [PWIZ-129]
 acceptance_criteria:
   - "Plans/Planning_Wizard.md#PWIZ-129 exists, cites DL-2616 and names review roles, never models."
   - "No unit under DL-2615 and no earlier Decision_Log entry is rewritten."
+  - "The seven main settings stay seven. Distinct choices for all five roles and their stand-ins survive reload. Clearing any override restores the same inheritance as an initially blank choice, showing the effective model from Checking finished work or, if that is blank, Everyday model under MS-109."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: owner_decision_fidelity
