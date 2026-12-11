@@ -252,12 +252,14 @@
   },
   {
    "check": "audit-governance",
-   "count": 8,
+   "count": 10,
    "error": "pnc019_source_hash_stale",
    "fingerprints": [
     "2a58f532ea39",
     "56f35a26ef66",
     "702fd70401af",
+    "7500493ee92a",
+    "79441123d01e",
     "b2a73128daf8",
     "c3f9f22e13ab",
     "c4329d5730c3",
@@ -269,9 +271,10 @@
   },
   {
    "check": "audit-governance",
-   "count": 1,
+   "count": 2,
    "error": "storage_value_registry_spec_lock_hash_stale",
    "fingerprints": [
+    "0e107512860c",
     "332cb1f846c0"
    ],
    "path": "Plans/Spec_Lock.json",
@@ -513,7 +516,27 @@
    "fingerprints": [
     "271f85538f3e"
    ],
+   "path": "Plans/storage_value_registry.schema.json",
+   "subcheck": "spec_lock"
+  },
+  {
+   "check": "audit-governance",
+   "count": 1,
+   "error": "stale_hash",
+   "fingerprints": [
+    "271f85538f3e"
+   ],
    "path": "scripts/pm-plans-verify.py",
+   "subcheck": "spec_lock"
+  },
+  {
+   "check": "audit-governance",
+   "count": 1,
+   "error": "stale_hash",
+   "fingerprints": [
+    "271f85538f3e"
+   ],
+   "path": "scripts/pm_pnc019_currentness.py",
    "subcheck": "spec_lock"
   },
   {
@@ -668,12 +691,14 @@
   },
   {
    "check": "run-gates",
-   "count": 8,
+   "count": 10,
    "error": "pnc019_source_hash_stale",
    "fingerprints": [
     "2a58f532ea39",
     "56f35a26ef66",
     "702fd70401af",
+    "7500493ee92a",
+    "79441123d01e",
     "b2a73128daf8",
     "c3f9f22e13ab",
     "c4329d5730c3",
@@ -685,9 +710,10 @@
   },
   {
    "check": "run-gates",
-   "count": 1,
+   "count": 2,
    "error": "storage_value_registry_spec_lock_hash_stale",
    "fingerprints": [
+    "0e107512860c",
     "332cb1f846c0"
    ],
    "path": "Plans/Spec_Lock.json",
@@ -879,18 +905,38 @@
    "fingerprints": [
     "271f85538f3e"
    ],
+   "path": "Plans/storage_value_registry.schema.json",
+   "subcheck": "verify_spec_lock"
+  },
+  {
+   "check": "run-gates",
+   "count": 1,
+   "error": "stale_hash",
+   "fingerprints": [
+    "271f85538f3e"
+   ],
    "path": "scripts/pm-plans-verify.py",
+   "subcheck": "verify_spec_lock"
+  },
+  {
+   "check": "run-gates",
+   "count": 1,
+   "error": "stale_hash",
+   "fingerprints": [
+    "271f85538f3e"
+   ],
+   "path": "scripts/pm_pnc019_currentness.py",
    "subcheck": "verify_spec_lock"
   }
  ],
  "checks": {
   "audit-governance": {
-   "failure_total": 6053,
+   "failure_total": 6106,
    "status": "fail",
    "subchecks": {
     "audit_closure": {
-     "exported": 560,
-     "reported": 560,
+     "exported": 562,
+     "reported": 562,
      "sampled": 100
     },
     "audit_status_index": {
@@ -898,22 +944,22 @@
      "sampled": 2
     },
     "evidence": {
-     "exported": 2734,
-     "reported": 2734,
+     "exported": 2757,
+     "reported": 2757,
      "sampled": 100
     },
     "implementation_readiness": {
-     "reported": 10,
-     "sampled": 10
+     "reported": 13,
+     "sampled": 13
     },
     "plan_graph": {
-     "exported": 2734,
-     "reported": 2734,
+     "exported": 2757,
+     "reported": 2757,
      "sampled": 100
     },
     "spec_lock": {
-     "reported": 13,
-     "sampled": 13
+     "reported": 15,
+     "sampled": 15
     }
    }
   },
@@ -928,12 +974,12 @@
    }
   },
   "run-gates": {
-   "failure_total": 6053,
+   "failure_total": 6106,
    "status": "fail",
    "subchecks": {
     "validate_audit_closure": {
-     "exported": 560,
-     "reported": 560,
+     "exported": 562,
+     "reported": 562,
      "sampled": 50
     },
     "validate_audit_status_index": {
@@ -941,27 +987,27 @@
      "sampled": 2
     },
     "validate_evidence": {
-     "exported": 2734,
-     "reported": 2734,
+     "exported": 2757,
+     "reported": 2757,
      "sampled": 50
     },
     "validate_implementation_readiness": {
-     "reported": 10,
-     "sampled": 10
+     "reported": 13,
+     "sampled": 13
     },
     "validate_plan_graph": {
-     "exported": 2734,
-     "reported": 2734,
+     "exported": 2757,
+     "reported": 2757,
      "sampled": 50
     },
     "verify_spec_lock": {
-     "reported": 13,
-     "sampled": 13
+     "reported": 15,
+     "sampled": 15
     }
    }
   }
  },
- "commit": "a1e2fd3a7c6b7bf7d79f0e14a7c88190ea76e48c",
+ "commit": "7fa02ade2926c67c3b0179d7b86afcd934c6f50f",
  "export_buckets": [
   {
    "check": "audit-governance",
@@ -975,7 +1021,7 @@
   },
   {
    "check": "audit-governance",
-   "count": 559,
+   "count": 561,
    "error": "audit_closure_validator_error",
    "fingerprints": [
     "005245d6aa42",
@@ -1189,6 +1235,7 @@
     "60da30eeb6f3",
     "623e5ef40c2f",
     "6251ba11a83e",
+    "6259e11c5115",
     "6284451c7884",
     "6341326c3aa1",
     "6375d48e091d",
@@ -1396,6 +1443,7 @@
     "bba293520fde",
     "bbf8d0aeeab3",
     "bc737ae35e1e",
+    "bc91a409bfa2",
     "bc9737ea5585",
     "bd60f5fe870c",
     "be6988a4d06c",
@@ -1545,7 +1593,7 @@
   },
   {
    "check": "audit-governance",
-   "count": 2733,
+   "count": 2755,
    "error": "artifact_hash_stale",
    "fingerprints": [
     "0010adc2c7ff",
@@ -1589,6 +1637,7 @@
     "033d69d428ec",
     "0360c0aa9bfc",
     "036d4d4162ce",
+    "03741185796b",
     "037b69806f54",
     "0383a6ea5b56",
     "039f355a8dbc",
@@ -1787,6 +1836,7 @@
     "161b9bfe109d",
     "1622cadf6c92",
     "1624247161f6",
+    "162eebd85409",
     "165673eb2b2a",
     "16626290d6e0",
     "16721ddddee6",
@@ -1920,6 +1970,7 @@
     "2339b5f26c13",
     "233a15a5501f",
     "233a65cb98eb",
+    "235d4346220f",
     "23645e2124f0",
     "239c46c04e59",
     "23a1146d4a53",
@@ -1966,6 +2017,7 @@
     "275dbeef0ed8",
     "27a43d2a59e1",
     "27c55d22f3dc",
+    "27c7f5c93945",
     "28209cb0d405",
     "2848eaad3de1",
     "285da90c149d",
@@ -2170,6 +2222,7 @@
     "392e2050056e",
     "3939a1122ca6",
     "393ceb84e18f",
+    "396d8ac6ef77",
     "3977d8e4cc29",
     "39d12ca6277b",
     "39fd888a61e5",
@@ -2257,6 +2310,7 @@
     "40ebfbbd25c7",
     "40f47ef85753",
     "4106abd8b340",
+    "4106bfe9fae6",
     "41119e44a3ae",
     "4129981245da",
     "4139baba20ea",
@@ -2317,6 +2371,7 @@
     "45ee880e72ff",
     "460db6948d68",
     "461046b9d038",
+    "4613021c388f",
     "462f25f6502e",
     "463e8541b16d",
     "464ac06fc356",
@@ -2427,6 +2482,7 @@
     "50c3d7978342",
     "50c99def9dc2",
     "50f914f61c5e",
+    "515676f7fabd",
     "517a220e3571",
     "5182b7d98d14",
     "518722806d24",
@@ -2473,6 +2529,7 @@
     "5468ea3841a5",
     "547e2b2fe529",
     "549b5c0e4b1b",
+    "549d21e290d6",
     "54ab56ad3b64",
     "54f695e6a660",
     "55149656df51",
@@ -2500,6 +2557,7 @@
     "567ee322aded",
     "569fece47c6f",
     "56a994cfc8e6",
+    "56befca734e9",
     "56bf1bc18252",
     "56e767e2cb54",
     "57002839c160",
@@ -2510,6 +2568,7 @@
     "575a76651e72",
     "575ff1644c98",
     "5771a63ac2e1",
+    "577c8cd7c1ea",
     "5787dbee78f5",
     "57c7848859fe",
     "57e093ca44ec",
@@ -2564,6 +2623,7 @@
     "5c6f3e104cc4",
     "5c94e31ec9d5",
     "5cdf4485a46d",
+    "5ce11fbd5104",
     "5cea2323ff65",
     "5cf6627f0e2a",
     "5d075395a8b4",
@@ -2621,6 +2681,7 @@
     "6174795e4d02",
     "61a800ff9329",
     "61b5a8039383",
+    "61eb049e89e3",
     "61f033d3cd94",
     "62315bc35bb9",
     "624892a99af4",
@@ -2844,6 +2905,7 @@
     "76b1f46cce1e",
     "76c3c78aa2b3",
     "76dceb8bdc49",
+    "76feb845eb97",
     "771355bd4d80",
     "771aef07ffa0",
     "7724f445148c",
@@ -2862,6 +2924,7 @@
     "784ab24433b4",
     "7879e9972e0b",
     "78d2cb90223f",
+    "78e3616a45f7",
     "791d92fc16db",
     "792318d0699d",
     "793356e329b3",
@@ -2884,6 +2947,7 @@
     "7abf270ab3ad",
     "7ac341832598",
     "7ad54f68f5ca",
+    "7b0225595a2a",
     "7b15aedd2669",
     "7b3224404b4a",
     "7ba81d333be4",
@@ -3603,6 +3667,7 @@
     "bf7b7b010237",
     "bf7fefed08b2",
     "bf94a1f72013",
+    "bf96c6853906",
     "bfa550bdc540",
     "bfa7082c150f",
     "bfb0baa9810e",
@@ -3727,6 +3792,7 @@
     "caa1dcc21864",
     "cab7a85003bc",
     "cabba384739c",
+    "cacf79f0155a",
     "caeee34986a7",
     "cb02e39fa8fa",
     "cb3fefe68eb1",
@@ -3962,6 +4028,7 @@
     "e001dae23bad",
     "e03125d720e9",
     "e034339d5489",
+    "e09ec767a6fe",
     "e0d79c7d2544",
     "e0ea55799538",
     "e0eb1401ae85",
@@ -4045,6 +4112,7 @@
     "e8bade6cb839",
     "e8c73a0ed54e",
     "e8c78124f702",
+    "e8f998d73eec",
     "e90649ad8153",
     "e90c5a67d0a4",
     "e9440bc0ba5f",
@@ -4222,6 +4290,7 @@
     "faaa0f17e72e",
     "fab9aa32f568",
     "fac26680191a",
+    "fae105722c10",
     "fae9f63e9090",
     "faf0bcb9f01f",
     "fb1c9c1bf977",
@@ -4247,6 +4316,7 @@
     "fce1ea114a5c",
     "fcea60c17fb5",
     "fd06c8119890",
+    "fd0a02727f92",
     "fd3f567c667a",
     "fd4160a82395",
     "fd4226487cc2",
@@ -4287,9 +4357,10 @@
   },
   {
    "check": "audit-governance",
-   "count": 1,
+   "count": 2,
    "error": "missing_ref",
    "fingerprints": [
+    "2c5b4affb96a",
     "80cfe6e615bf"
    ],
    "path": "Plans/.evidence/pm7-usage-recovery-plan-sharding-2026-08-29/evidence.json",
@@ -4297,7 +4368,7 @@
   },
   {
    "check": "audit-governance",
-   "count": 2733,
+   "count": 2755,
    "error": "artifact_hash_stale",
    "fingerprints": [
     "0010adc2c7ff",
@@ -4341,6 +4412,7 @@
     "033d69d428ec",
     "0360c0aa9bfc",
     "036d4d4162ce",
+    "03741185796b",
     "037b69806f54",
     "0383a6ea5b56",
     "039f355a8dbc",
@@ -4539,6 +4611,7 @@
     "161b9bfe109d",
     "1622cadf6c92",
     "1624247161f6",
+    "162eebd85409",
     "165673eb2b2a",
     "16626290d6e0",
     "16721ddddee6",
@@ -4672,6 +4745,7 @@
     "2339b5f26c13",
     "233a15a5501f",
     "233a65cb98eb",
+    "235d4346220f",
     "23645e2124f0",
     "239c46c04e59",
     "23a1146d4a53",
@@ -4718,6 +4792,7 @@
     "275dbeef0ed8",
     "27a43d2a59e1",
     "27c55d22f3dc",
+    "27c7f5c93945",
     "28209cb0d405",
     "2848eaad3de1",
     "285da90c149d",
@@ -4922,6 +4997,7 @@
     "392e2050056e",
     "3939a1122ca6",
     "393ceb84e18f",
+    "396d8ac6ef77",
     "3977d8e4cc29",
     "39d12ca6277b",
     "39fd888a61e5",
@@ -5009,6 +5085,7 @@
     "40ebfbbd25c7",
     "40f47ef85753",
     "4106abd8b340",
+    "4106bfe9fae6",
     "41119e44a3ae",
     "4129981245da",
     "4139baba20ea",
@@ -5069,6 +5146,7 @@
     "45ee880e72ff",
     "460db6948d68",
     "461046b9d038",
+    "4613021c388f",
     "462f25f6502e",
     "463e8541b16d",
     "464ac06fc356",
@@ -5179,6 +5257,7 @@
     "50c3d7978342",
     "50c99def9dc2",
     "50f914f61c5e",
+    "515676f7fabd",
     "517a220e3571",
     "5182b7d98d14",
     "518722806d24",
@@ -5225,6 +5304,7 @@
     "5468ea3841a5",
     "547e2b2fe529",
     "549b5c0e4b1b",
+    "549d21e290d6",
     "54ab56ad3b64",
     "54f695e6a660",
     "55149656df51",
@@ -5252,6 +5332,7 @@
     "567ee322aded",
     "569fece47c6f",
     "56a994cfc8e6",
+    "56befca734e9",
     "56bf1bc18252",
     "56e767e2cb54",
     "57002839c160",
@@ -5262,6 +5343,7 @@
     "575a76651e72",
     "575ff1644c98",
     "5771a63ac2e1",
+    "577c8cd7c1ea",
     "5787dbee78f5",
     "57c7848859fe",
     "57e093ca44ec",
@@ -5316,6 +5398,7 @@
     "5c6f3e104cc4",
     "5c94e31ec9d5",
     "5cdf4485a46d",
+    "5ce11fbd5104",
     "5cea2323ff65",
     "5cf6627f0e2a",
     "5d075395a8b4",
@@ -5373,6 +5456,7 @@
     "6174795e4d02",
     "61a800ff9329",
     "61b5a8039383",
+    "61eb049e89e3",
     "61f033d3cd94",
     "62315bc35bb9",
     "624892a99af4",
@@ -5596,6 +5680,7 @@
     "76b1f46cce1e",
     "76c3c78aa2b3",
     "76dceb8bdc49",
+    "76feb845eb97",
     "771355bd4d80",
     "771aef07ffa0",
     "7724f445148c",
@@ -5614,6 +5699,7 @@
     "784ab24433b4",
     "7879e9972e0b",
     "78d2cb90223f",
+    "78e3616a45f7",
     "791d92fc16db",
     "792318d0699d",
     "793356e329b3",
@@ -5636,6 +5722,7 @@
     "7abf270ab3ad",
     "7ac341832598",
     "7ad54f68f5ca",
+    "7b0225595a2a",
     "7b15aedd2669",
     "7b3224404b4a",
     "7ba81d333be4",
@@ -6355,6 +6442,7 @@
     "bf7b7b010237",
     "bf7fefed08b2",
     "bf94a1f72013",
+    "bf96c6853906",
     "bfa550bdc540",
     "bfa7082c150f",
     "bfb0baa9810e",
@@ -6479,6 +6567,7 @@
     "caa1dcc21864",
     "cab7a85003bc",
     "cabba384739c",
+    "cacf79f0155a",
     "caeee34986a7",
     "cb02e39fa8fa",
     "cb3fefe68eb1",
@@ -6714,6 +6803,7 @@
     "e001dae23bad",
     "e03125d720e9",
     "e034339d5489",
+    "e09ec767a6fe",
     "e0d79c7d2544",
     "e0ea55799538",
     "e0eb1401ae85",
@@ -6797,6 +6887,7 @@
     "e8bade6cb839",
     "e8c73a0ed54e",
     "e8c78124f702",
+    "e8f998d73eec",
     "e90649ad8153",
     "e90c5a67d0a4",
     "e9440bc0ba5f",
@@ -6974,6 +7065,7 @@
     "faaa0f17e72e",
     "fab9aa32f568",
     "fac26680191a",
+    "fae105722c10",
     "fae9f63e9090",
     "faf0bcb9f01f",
     "fb1c9c1bf977",
@@ -6999,6 +7091,7 @@
     "fce1ea114a5c",
     "fcea60c17fb5",
     "fd06c8119890",
+    "fd0a02727f92",
     "fd3f567c667a",
     "fd4160a82395",
     "fd4226487cc2",
@@ -7039,9 +7132,10 @@
   },
   {
    "check": "audit-governance",
-   "count": 1,
+   "count": 2,
    "error": "missing_ref",
    "fingerprints": [
+    "2c5b4affb96a",
     "80cfe6e615bf"
    ],
    "path": "Plans/.evidence/pm7-usage-recovery-plan-sharding-2026-08-29/evidence.json",
@@ -7059,7 +7153,7 @@
   },
   {
    "check": "run-gates",
-   "count": 559,
+   "count": 561,
    "error": "audit_closure_validator_error",
    "fingerprints": [
     "005245d6aa42",
@@ -7273,6 +7367,7 @@
     "60da30eeb6f3",
     "623e5ef40c2f",
     "6251ba11a83e",
+    "6259e11c5115",
     "6284451c7884",
     "6341326c3aa1",
     "6375d48e091d",
@@ -7480,6 +7575,7 @@
     "bba293520fde",
     "bbf8d0aeeab3",
     "bc737ae35e1e",
+    "bc91a409bfa2",
     "bc9737ea5585",
     "bd60f5fe870c",
     "be6988a4d06c",
@@ -7629,7 +7725,7 @@
   },
   {
    "check": "run-gates",
-   "count": 2733,
+   "count": 2755,
    "error": "artifact_hash_stale",
    "fingerprints": [
     "0010adc2c7ff",
@@ -7673,6 +7769,7 @@
     "033d69d428ec",
     "0360c0aa9bfc",
     "036d4d4162ce",
+    "03741185796b",
     "037b69806f54",
     "0383a6ea5b56",
     "039f355a8dbc",
@@ -7871,6 +7968,7 @@
     "161b9bfe109d",
     "1622cadf6c92",
     "1624247161f6",
+    "162eebd85409",
     "165673eb2b2a",
     "16626290d6e0",
     "16721ddddee6",
@@ -8004,6 +8102,7 @@
     "2339b5f26c13",
     "233a15a5501f",
     "233a65cb98eb",
+    "235d4346220f",
     "23645e2124f0",
     "239c46c04e59",
     "23a1146d4a53",
@@ -8050,6 +8149,7 @@
     "275dbeef0ed8",
     "27a43d2a59e1",
     "27c55d22f3dc",
+    "27c7f5c93945",
     "28209cb0d405",
     "2848eaad3de1",
     "285da90c149d",
@@ -8254,6 +8354,7 @@
     "392e2050056e",
     "3939a1122ca6",
     "393ceb84e18f",
+    "396d8ac6ef77",
     "3977d8e4cc29",
     "39d12ca6277b",
     "39fd888a61e5",
@@ -8341,6 +8442,7 @@
     "40ebfbbd25c7",
     "40f47ef85753",
     "4106abd8b340",
+    "4106bfe9fae6",
     "41119e44a3ae",
     "4129981245da",
     "4139baba20ea",
@@ -8401,6 +8503,7 @@
     "45ee880e72ff",
     "460db6948d68",
     "461046b9d038",
+    "4613021c388f",
     "462f25f6502e",
     "463e8541b16d",
     "464ac06fc356",
@@ -8511,6 +8614,7 @@
     "50c3d7978342",
     "50c99def9dc2",
     "50f914f61c5e",
+    "515676f7fabd",
     "517a220e3571",
     "5182b7d98d14",
     "518722806d24",
@@ -8557,6 +8661,7 @@
     "5468ea3841a5",
     "547e2b2fe529",
     "549b5c0e4b1b",
+    "549d21e290d6",
     "54ab56ad3b64",
     "54f695e6a660",
     "55149656df51",
@@ -8584,6 +8689,7 @@
     "567ee322aded",
     "569fece47c6f",
     "56a994cfc8e6",
+    "56befca734e9",
     "56bf1bc18252",
     "56e767e2cb54",
     "57002839c160",
@@ -8594,6 +8700,7 @@
     "575a76651e72",
     "575ff1644c98",
     "5771a63ac2e1",
+    "577c8cd7c1ea",
     "5787dbee78f5",
     "57c7848859fe",
     "57e093ca44ec",
@@ -8648,6 +8755,7 @@
     "5c6f3e104cc4",
     "5c94e31ec9d5",
     "5cdf4485a46d",
+    "5ce11fbd5104",
     "5cea2323ff65",
     "5cf6627f0e2a",
     "5d075395a8b4",
@@ -8705,6 +8813,7 @@
     "6174795e4d02",
     "61a800ff9329",
     "61b5a8039383",
+    "61eb049e89e3",
     "61f033d3cd94",
     "62315bc35bb9",
     "624892a99af4",
@@ -8928,6 +9037,7 @@
     "76b1f46cce1e",
     "76c3c78aa2b3",
     "76dceb8bdc49",
+    "76feb845eb97",
     "771355bd4d80",
     "771aef07ffa0",
     "7724f445148c",
@@ -8946,6 +9056,7 @@
     "784ab24433b4",
     "7879e9972e0b",
     "78d2cb90223f",
+    "78e3616a45f7",
     "791d92fc16db",
     "792318d0699d",
     "793356e329b3",
@@ -8968,6 +9079,7 @@
     "7abf270ab3ad",
     "7ac341832598",
     "7ad54f68f5ca",
+    "7b0225595a2a",
     "7b15aedd2669",
     "7b3224404b4a",
     "7ba81d333be4",
@@ -9687,6 +9799,7 @@
     "bf7b7b010237",
     "bf7fefed08b2",
     "bf94a1f72013",
+    "bf96c6853906",
     "bfa550bdc540",
     "bfa7082c150f",
     "bfb0baa9810e",
@@ -9811,6 +9924,7 @@
     "caa1dcc21864",
     "cab7a85003bc",
     "cabba384739c",
+    "cacf79f0155a",
     "caeee34986a7",
     "cb02e39fa8fa",
     "cb3fefe68eb1",
@@ -10046,6 +10160,7 @@
     "e001dae23bad",
     "e03125d720e9",
     "e034339d5489",
+    "e09ec767a6fe",
     "e0d79c7d2544",
     "e0ea55799538",
     "e0eb1401ae85",
@@ -10129,6 +10244,7 @@
     "e8bade6cb839",
     "e8c73a0ed54e",
     "e8c78124f702",
+    "e8f998d73eec",
     "e90649ad8153",
     "e90c5a67d0a4",
     "e9440bc0ba5f",
@@ -10306,6 +10422,7 @@
     "faaa0f17e72e",
     "fab9aa32f568",
     "fac26680191a",
+    "fae105722c10",
     "fae9f63e9090",
     "faf0bcb9f01f",
     "fb1c9c1bf977",
@@ -10331,6 +10448,7 @@
     "fce1ea114a5c",
     "fcea60c17fb5",
     "fd06c8119890",
+    "fd0a02727f92",
     "fd3f567c667a",
     "fd4160a82395",
     "fd4226487cc2",
@@ -10371,9 +10489,10 @@
   },
   {
    "check": "run-gates",
-   "count": 1,
+   "count": 2,
    "error": "missing_ref",
    "fingerprints": [
+    "2c5b4affb96a",
     "80cfe6e615bf"
    ],
    "path": "Plans/.evidence/pm7-usage-recovery-plan-sharding-2026-08-29/evidence.json",
@@ -10381,7 +10500,7 @@
   },
   {
    "check": "run-gates",
-   "count": 2733,
+   "count": 2755,
    "error": "artifact_hash_stale",
    "fingerprints": [
     "0010adc2c7ff",
@@ -10425,6 +10544,7 @@
     "033d69d428ec",
     "0360c0aa9bfc",
     "036d4d4162ce",
+    "03741185796b",
     "037b69806f54",
     "0383a6ea5b56",
     "039f355a8dbc",
@@ -10623,6 +10743,7 @@
     "161b9bfe109d",
     "1622cadf6c92",
     "1624247161f6",
+    "162eebd85409",
     "165673eb2b2a",
     "16626290d6e0",
     "16721ddddee6",
@@ -10756,6 +10877,7 @@
     "2339b5f26c13",
     "233a15a5501f",
     "233a65cb98eb",
+    "235d4346220f",
     "23645e2124f0",
     "239c46c04e59",
     "23a1146d4a53",
@@ -10802,6 +10924,7 @@
     "275dbeef0ed8",
     "27a43d2a59e1",
     "27c55d22f3dc",
+    "27c7f5c93945",
     "28209cb0d405",
     "2848eaad3de1",
     "285da90c149d",
@@ -11006,6 +11129,7 @@
     "392e2050056e",
     "3939a1122ca6",
     "393ceb84e18f",
+    "396d8ac6ef77",
     "3977d8e4cc29",
     "39d12ca6277b",
     "39fd888a61e5",
@@ -11093,6 +11217,7 @@
     "40ebfbbd25c7",
     "40f47ef85753",
     "4106abd8b340",
+    "4106bfe9fae6",
     "41119e44a3ae",
     "4129981245da",
     "4139baba20ea",
@@ -11153,6 +11278,7 @@
     "45ee880e72ff",
     "460db6948d68",
     "461046b9d038",
+    "4613021c388f",
     "462f25f6502e",
     "463e8541b16d",
     "464ac06fc356",
@@ -11263,6 +11389,7 @@
     "50c3d7978342",
     "50c99def9dc2",
     "50f914f61c5e",
+    "515676f7fabd",
     "517a220e3571",
     "5182b7d98d14",
     "518722806d24",
@@ -11309,6 +11436,7 @@
     "5468ea3841a5",
     "547e2b2fe529",
     "549b5c0e4b1b",
+    "549d21e290d6",
     "54ab56ad3b64",
     "54f695e6a660",
     "55149656df51",
@@ -11336,6 +11464,7 @@
     "567ee322aded",
     "569fece47c6f",
     "56a994cfc8e6",
+    "56befca734e9",
     "56bf1bc18252",
     "56e767e2cb54",
     "57002839c160",
@@ -11346,6 +11475,7 @@
     "575a76651e72",
     "575ff1644c98",
     "5771a63ac2e1",
+    "577c8cd7c1ea",
     "5787dbee78f5",
     "57c7848859fe",
     "57e093ca44ec",
@@ -11400,6 +11530,7 @@
     "5c6f3e104cc4",
     "5c94e31ec9d5",
     "5cdf4485a46d",
+    "5ce11fbd5104",
     "5cea2323ff65",
     "5cf6627f0e2a",
     "5d075395a8b4",
@@ -11457,6 +11588,7 @@
     "6174795e4d02",
     "61a800ff9329",
     "61b5a8039383",
+    "61eb049e89e3",
     "61f033d3cd94",
     "62315bc35bb9",
     "624892a99af4",
@@ -11680,6 +11812,7 @@
     "76b1f46cce1e",
     "76c3c78aa2b3",
     "76dceb8bdc49",
+    "76feb845eb97",
     "771355bd4d80",
     "771aef07ffa0",
     "7724f445148c",
@@ -11698,6 +11831,7 @@
     "784ab24433b4",
     "7879e9972e0b",
     "78d2cb90223f",
+    "78e3616a45f7",
     "791d92fc16db",
     "792318d0699d",
     "793356e329b3",
@@ -11720,6 +11854,7 @@
     "7abf270ab3ad",
     "7ac341832598",
     "7ad54f68f5ca",
+    "7b0225595a2a",
     "7b15aedd2669",
     "7b3224404b4a",
     "7ba81d333be4",
@@ -12439,6 +12574,7 @@
     "bf7b7b010237",
     "bf7fefed08b2",
     "bf94a1f72013",
+    "bf96c6853906",
     "bfa550bdc540",
     "bfa7082c150f",
     "bfb0baa9810e",
@@ -12563,6 +12699,7 @@
     "caa1dcc21864",
     "cab7a85003bc",
     "cabba384739c",
+    "cacf79f0155a",
     "caeee34986a7",
     "cb02e39fa8fa",
     "cb3fefe68eb1",
@@ -12798,6 +12935,7 @@
     "e001dae23bad",
     "e03125d720e9",
     "e034339d5489",
+    "e09ec767a6fe",
     "e0d79c7d2544",
     "e0ea55799538",
     "e0eb1401ae85",
@@ -12881,6 +13019,7 @@
     "e8bade6cb839",
     "e8c73a0ed54e",
     "e8c78124f702",
+    "e8f998d73eec",
     "e90649ad8153",
     "e90c5a67d0a4",
     "e9440bc0ba5f",
@@ -13058,6 +13197,7 @@
     "faaa0f17e72e",
     "fab9aa32f568",
     "fac26680191a",
+    "fae105722c10",
     "fae9f63e9090",
     "faf0bcb9f01f",
     "fb1c9c1bf977",
@@ -13083,6 +13223,7 @@
     "fce1ea114a5c",
     "fcea60c17fb5",
     "fd06c8119890",
+    "fd0a02727f92",
     "fd3f567c667a",
     "fd4160a82395",
     "fd4226487cc2",
@@ -13123,9 +13264,10 @@
   },
   {
    "check": "run-gates",
-   "count": 1,
+   "count": 2,
    "error": "missing_ref",
    "fingerprints": [
+    "2c5b4affb96a",
     "80cfe6e615bf"
    ],
    "path": "Plans/.evidence/pm7-usage-recovery-plan-sharding-2026-08-29/evidence.json",
@@ -13135,11 +13277,11 @@
  "max_fingerprints_per_bucket": 200,
  "readiness_audit_inputs": {
   "files": {
-   "Plans/.audits/event-authority-2026-08-13-currentness/CURRENT_EVENT_SOURCE_INVENTORY.json": "76c0a104ef4503997b9f63bff3d9c18f38a14f6ad94da496ec12f1cf1dc99a96",
-   "Plans/.audits/event-authority-2026-08-13-currentness/EVENT_FAMILY_DENOMINATOR_STATUS.json": "7f7e6406b1de0d3320059a8c4afc63cbca5d5566fc7b2640f6aca2e0d71ed91a",
-   "Plans/.audits/event-authority-2026-08-13-currentness/EVENT_OCCURRENCES.jsonl": "594137ab9c2c8fc6a0fc596d3841e2787212905ce45913a6469f5bf3dc4eec4b",
+   "Plans/.audits/event-authority-2026-08-13-currentness/CURRENT_EVENT_SOURCE_INVENTORY.json": "f8a34586122f098b0965411f004c37aa9c358c7816ed9aadb7c44b13bf5e905b",
+   "Plans/.audits/event-authority-2026-08-13-currentness/EVENT_FAMILY_DENOMINATOR_STATUS.json": "7db7d41736b43ebc14e80bfb97612220c5385d17753678dba7bcddbfd97b9046",
+   "Plans/.audits/event-authority-2026-08-13-currentness/EVENT_OCCURRENCES.jsonl": "dfe8cd1f8d9f413e23da0bfc0201368b5a8db15cb71b2ed6279237486826ced8",
    "Plans/.audits/event-authority-2026-08-13-currentness/README.md": "2aed56082044cc01c6e7bbed42acc5ec62c54047e0f8a1892d91257ad3fad529",
-   "Plans/.audits/event-authority-2026-08-13-currentness/VALIDATOR_RECEIPT.json": "cfd6765752ff2aae67c0e7a92efb11ec51d596b980499f72fa96bc162cc93521",
+   "Plans/.audits/event-authority-2026-08-13-currentness/VALIDATOR_RECEIPT.json": "dac03bff5ab2788eeb01961a7524b1a2b5e7cf1a34a4c5372e190bad38b18be9",
    "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/EXPECTED_252_EVENT_TYPES.tsv": "d59142bc9ceef3f8c2d2257b7a6fbe9307ddae236720a0ac5a8c62afc7c5f541",
    "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/GROUP_ARTIFACT_MANIFEST.json": "fc212fc26784ba0dec1094705b811663fb7a92f38289af0d20503a7f0247af5e",
    "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/QUARANTINED_EVENT_DISPOSITIONS.jsonl": "e77c83e1861c4b02739d7609c7c4fe066a6fe4f901a8e61511c698e0bb949294",
@@ -13150,14 +13292,14 @@
    "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/source_groups/group_e.jsonl": "52ad46cafed54f333ab144b7297ca2e188353adf38a3ee4488099e76f8acba2a",
    "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/source_groups/group_f.jsonl": "24585545a7234db0972ca58da2b8557416bab7ef74b75afbf318f6bfdb1c93d1",
    "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/source_groups/group_g.jsonl": "5e1f709cbf5a4f1bd19cec24d12b033cac79d4e0ce0e194d8babb13bdc0499db",
-   "Plans/.audits/event-authority-2026-08-13-currentness/closure/CLOSURE_EVIDENCE.json": "1fc1fde0b72c1441f8e2d44d1806df80955326b143d1751eff4e7affb1755afc",
-   "Plans/.audits/event-authority-2026-08-13-currentness/closure/EA27_EA29_CONTINUITY_RECEIPT.json": "9b78f2ed7fe2facb3f0a07434cf9144358c8b063d9471505eab5328c08d89413",
-   "Plans/.audits/event-authority-2026-08-13-currentness/closure/FROZEN_CHECK_RECEIPT.json": "4bfbfc7b732eda7ae2d62eadd481cb31c4ff0a00fd4f8c1f6db5e5df105c62be"
+   "Plans/.audits/event-authority-2026-08-13-currentness/closure/CLOSURE_EVIDENCE.json": "404664813d68ae4e570121972c246ec041b3d43729ee4c4dfee31f2b30d04e09",
+   "Plans/.audits/event-authority-2026-08-13-currentness/closure/EA27_EA29_CONTINUITY_RECEIPT.json": "167f683b9865db2507aca4d9ca3b1aee66ecba2cffd75324d976b4307bcf7bc4",
+   "Plans/.audits/event-authority-2026-08-13-currentness/closure/FROZEN_CHECK_RECEIPT.json": "f79a73566619a726ea878cff24180abb44d299b349f8028262765e779786dbce"
   },
   "schema_id": "pm.landing_check.readiness_audit_inputs.v1"
  },
- "recorded_at_utc": "2026-12-11T03:37:42Z",
- "run_dir": "Plans/.plan_migration/pds-20261211-001-current-planunit-snapshot",
+ "recorded_at_utc": "2026-12-11T23:47:14Z",
+ "run_dir": "Plans/.plan_migration/pds-20261211-002-current-planunit-snapshot",
  "schema_id": "pm.landing_check.baseline.v1",
  "untracked_inputs": [
   "tests/agent_packet_restrictions"
